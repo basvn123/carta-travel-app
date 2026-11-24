@@ -122,6 +122,13 @@ def test_a_community_centre_is_not_a_village_and_a_cueva_is_a_cave():
                           known=KNOWN | {"Cave"})["kind"] == "Cave"
 
 
+def test_a_heritage_flag_does_not_rescue_a_disaster_name():
+    v = n.classify_poi(poi("Getå railroad disaster", desc="1918 train derailment", heritage=True))
+    assert v["noise_reason"] == "event"
+    # a memorial of the same event stays
+    assert not n.classify_poi(poi("Getå disaster memorial", desc="Memorial", heritage=True))["noise_reason"]
+
+
 def test_a_town_hall_is_not_a_town():
     for name, desc in (("Gdansk Main Town Hall", "Town hall in Gdansk"),
                        ("Roemer", "City hall in Frankfurt"),

@@ -212,6 +212,7 @@ SITE_NAME_RE = re.compile(
     r"\b(museum|memorial|monument|battlefield|lion'?s mound|butte du lion|museo|mus[eé]e|"
     r"gedenkst[aä]tte|cemetery|castle|fort|park|ruins?|ossuary|trench(?:es)?)\b", re.IGNORECASE)
 FAMOUS_SITELINKS = 15
+DISASTER_NAME_RE = re.compile(r"\b(disaster|accident|massacre)\s*$", re.IGNORECASE)
 # A theatre or opera "company" is also a house you can visit (Slovak National Theatre).
 VENUE_DESC_RE = re.compile(r"\b(theatre|theater|opera house|concert hall|museum|gallery|stadium)\b", re.IGNORECASE)
 
@@ -273,7 +274,10 @@ def noise_reason(item, wd=None):
     # An event, unless the row is the site of it. "Battle of X" with a memorial
     # in desc is kept; the plain "Battle of Berlin" row is a date.
     if (EVENT_DESC_RE.search(desc) or EVENT_NAME_RE.search(name)) and not (
-            item.get("heritage")
+            # a heritage flag can come from a wrong wiki join (Geta railroad
+            # disaster carries one), so it never rescues a name that ends on
+            # disaster or accident; a memorial word still does
+            (item.get("heritage") and not DISASTER_NAME_RE.search(name))
             or re.search(r"\b(museum|memorial|monument|battlefield|site|mound|cemetery|park)\b", desc, re.I)
             or SITE_NAME_RE.search(name)):
         return "event"
