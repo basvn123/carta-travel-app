@@ -158,7 +158,7 @@ export function DestPriceCard({
     const f = cheapestFlight(files, airport, request);
     const q = f ? flightQuote({ out: f.out, back: f.back, kind: f.kind }, { paying: people, bagKey, babies: choices?.babies || 0 }) : null;
     return q ? { ...q, typical: f.typical, from: f.from } : null;
-  }, [fare, files, airport, request, people, bagKey]);
+  }, [fare, files, airport, request, people, bagKey, choices?.babies]);
   // T715 (plan F9, B10): the things to do here with a price, as switches in
   // the calculator, all off by default; never in the day figure or a card.
   const pricedDo = React.useMemo(() => (doItems || []).map((item) => {
@@ -426,6 +426,9 @@ export function DestPriceCard({
           {/* Getting there (T1026): every way that prices, one to pick; the
               pick is the way there in the total. Leg plates (G1); the unit
               is said once, in the head. */}
+          {rows.length === 0 && ways?.needsFerry && (
+            <div className="tcard-part"><p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p></div>
+          )}
           {rows.length > 0 && (
             <div className="tcard-part">
               <h4 className="tcard-h" id={`${uid}-ways`}>
@@ -465,8 +468,8 @@ export function DestPriceCard({
                 })}
               </PlateGroup>
               {pickNote && <p className="tcard-note">{pickNote}</p>}
-              {ways?.chosenMissing && <p className="tcard-note">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
-              {ways?.needsFerry && <p className="tcard-note">{t('destx.wayNeedsFerry')}</p>}
+              {ways?.chosenMissing && <p className="tcard-note" data-testid="way-chosen-missing">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
+              {rows.length > 0 && ways?.needsFerry && <p className="tcard-note" data-testid="way-needs-ferry">{t('destx.wayNeedsFerry')}</p>}
               {Number.isFinite(ways?.km) && (
                 <p className="tcard-fp-note">
                   <a href={methodUrl()} target="_blank" rel="noopener noreferrer">{t('footprint.note')}</a>

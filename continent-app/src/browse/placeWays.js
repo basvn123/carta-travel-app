@@ -64,7 +64,13 @@ export function waysThere({ dest, anchor: anchorIn, allDests = null, chosen = nu
   }
   const doorMinutes = rows.find((w) => w.mode === 'plane')?.transferMinutes;
   const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
-  if (!choice) return null;
+  if (!choice) {
+    // E4a (H-4): no way is priced and the place is across water: say that, rather than a card with nothing on it.
+    if (isOn('E4') && home && carReach(home, dest).ok === false) {
+      return { from: home?.name || '', km: wayKm(home, dest), rows: [], cheapest: null, fastest: null, pick: null, reason: null, needsFerry: true };
+    }
+    return null;
+  }
   // E4c (K-2, K-11): the way the traveller chose is the way the card opens on and prices; when it cannot be priced for this place
   // the card says so (`chosenMissing`) and shows the way it does price, never one swapped in silently.
   // E4a (H-4): a car to a place that needs a ferry is named, not left out without a word.
