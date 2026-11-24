@@ -85,7 +85,7 @@ export function surfaces({ from, to, mode = 'any', party: p = { adults: 2 } }) {
     const ex = wayRowsFor({ rows: [{ id: to, cost: {} }], destinations: dests, files: [file], request, mode, home, party, now: NOW }).get(to).cost.way;
     out.explore = ex && ex.perPerson > 0 ? { mode: ex.mode, eur: Math.round(ex.perPerson * party.seats * 100) / 100 } : null;
     // place page
-    const w = waysThere({ dest, anchor: destAnchor(dest) || null, home, party, flights: [file], request });
+    const w = waysThere({ dest, anchor: destAnchor(dest) || null, allDests: dests, home, party, flights: [file], request });
     const row = w && (mode === 'any' ? w.rows.find((r) => r.mode === w.pick) : w.rows.find((r) => r.mode === mode));
     out.place = row ? { mode: row.mode, eur: Math.round(row.perPerson * party.seats * 100) / 100 } : null;
     // places list
@@ -93,7 +93,7 @@ export function surfaces({ from, to, mode = 'any', party: p = { adults: 2 } }) {
       flights: file, tollFrom: TOLL_FROM, ground: (d, m) => groundReturn(d, home, m, party), day: STAY_DAY,
     });
     const wayEur = (r) => (r.transport_mode === 'car' ? r.driving?.total
-      : r.transport_mode === 'plane' ? r.flight_total + r.transfer_total + r.rental_total : r.way_total);
+      : r.transport_mode === 'plane' ? r.flight_total + (r.lap_fee_total || 0) + r.transfer_total + r.rental_total : r.way_total);
     out.places = q && Number.isFinite(wayEur(q)) ? { mode: q.transport_mode, eur: Math.round(wayEur(q) * 100) / 100 } : null;
     // planner: the own-car drive (the one way the planner prices from the traveller's own door)
     if (mode === 'car') {

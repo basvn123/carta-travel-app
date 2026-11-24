@@ -19,6 +19,7 @@
  */
 import { bagFee } from './bagFees.js';
 import { rule } from '../price/config.js';
+import { isOn } from '../flags.js';
 
 const NEAREST_SPREAD = rule('flights.nearest_day_spread');
 // T691: one default bag for every flight price (config request.default_bag).
@@ -77,9 +78,15 @@ export function fitsHours(dep, band = 'any') {
   return h >= from && h < to;
 }
 
-const fromDay = (date, v, source = 'swept') => (Array.isArray(v)
+// Flight file v2 (E4d, B-12, B-13), additive on v1: a day is [price, airline, dep, arr, stops, checkedMinute, tier?]; `tier` is
+// 'n', 'f' or 'l', the sweep tier that checked the day (near, far, late), so a fare's age is held to its own tier's limit and not
+// to how far ahead the day is now. A no-flight day is [null, null, null, null, null, checkedMinute, tier?] and ages like a fare;
+// a v1 file's plain null never ages (it carries no check time). v1 files read exactly as before.
+const TIER_AGE = { n: AGE.near, f: AGE.far, l: AGE.late };
+const fromDay = (date, v, source = 'swept') => (Array.isArray(v) && v[0] != null
   ? { date, price: v[0], airline: v[1], dep: v[2], arr: v[3], stops: v[4], checked: v[5] * 60000, source }
   : null);
+const limitFor = (date, v, now) => (isOn('E4') && TIER_AGE[v?.[6]] ? TIER_AGE[v[6]] * DAY_MS : maxAgeMs(date, now));
 
 /** The swept cheapest flight for one day: a leg, null (no flight that day) or undefined (not searched). */
 export function sweptDay(file, dir, airport, date, now = Date.now()) {
@@ -87,8 +94,10 @@ export function sweptDay(file, dir, airport, date, now = Date.now()) {
   if (!days || !(date in days)) return undefined;
   const v = days[date];
   if (v === null) return null;
+  // A v2 no-flight day: it counts for as long as a fare checked then would, and is unknown again after that (E4d, B-13).
+  if (Array.isArray(v) && v[0] == null) return !isOn('E4') || now - v[5] * 60000 <= limitFor(date, v, now) ? null : undefined;
   const leg = fromDay(date, v);
-  return leg && now - leg.checked <= maxAgeMs(date, now) ? leg : undefined;
+  return leg && now - leg.checked <= limitFor(date, v, now) ? leg : undefined;
 }
 
 /** Every fresh swept flight one way in a month ('2026-11'), or over all days. */
@@ -97,8 +106,9 @@ export function sweptLegs(file, dir, airport, month = null, now = Date.now()) {
   if (!days) return [];
   return Object.entries(days)
     .filter(([date]) => !month || date.startsWith(month))
-    .map(([date, v]) => fromDay(date, v))
-    .filter((leg) => leg && now - leg.checked <= maxAgeMs(leg.date, now));
+    .map(([date, v]) => [fromDay(date, v), v])
+    .filter(([leg, v]) => leg && now - leg.checked <= limitFor(leg.date, v, now))
+    .map(([leg]) => leg);
 }
 
 /** The cheapest swept flight in a month ('2026-11') or over all days: a leg or null. */
@@ -141,7 +151,7 @@ export function rankFlights(flights, rank = 'price') {
  * price comes first), else the swept one if it fits those hours.
  * live: the /api/flights answer for that day ({checked, flights}) or null.
  */
-export function pickLeg({ file, live, dir, airport, date, hours = 'any', rank = 'price', prefs = null, now = Date.now() }) {
+export function pickLeg({ file, live, dir, airport, date, hours = 'any', rank = 'price', prefs = null, now = Date.now(), after = null }) {
   if (live && Array.isArray(live.flights)) {
     const f = rankFlights(live.flights, rank).find((x) => fitsHours(x.dep, hours) && fitsPrefs(x, prefs));
     if (f) {
@@ -155,6 +165,13 @@ export function pickLeg({ file, live, dir, airport, date, hours = 'any', rank = 
   const swept = sweptDay(file, dir, airport, date, now);
   if (swept === null) return null;
   if (swept && fitsHours(swept.dep, hours) && fitsPrefs(swept, prefs)) return swept;
+  // E4d (B-7): the near tier checks only some days of a visit, so the exact day is often not in the file; the swept flight
+  // nearest the day (at most nearest_day_spread days off, after the way out for the way home) keeps its own date, which the
+  // screens show beside it, as the place page, Explore, Places and the finder already price it.
+  if (swept === undefined && isOn('E4')) {
+    const near = sweptNear(file, dir, airport, date, { now, after });
+    if (near && fitsHours(near.dep, hours) && fitsPrefs(near, prefs)) return near;
+  }
   return undefined;
 }
 

@@ -282,14 +282,14 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
       const inAirport = heldOut?.to || destAnchor(destinations[routed.in_from_id]);
       const outAirport = heldBack?.from || destAnchor(destinations[routed.out_from_id]);
       if (!home || !inAirport || !outAirport) return null;
-      const side = (dir, from, to, date) => {
+      const side = (dir, from, to, date, after = null) => {
         const held = dir === 'out' ? heldOut : heldBack;
         const fits = held && fitsHours(held.dep, hours[dir] || 'any') && fitsPrefs(held, state?.flightPrefs || null);
         const leg = fits ? heldAsLeg(held) : pickLeg({
           file, live: live?.get?.(`${from}-${to}-${date}`) || null, dir,
           airport: dir === 'out' ? to : from, date, hours: hours[dir] || 'any',
           rank: state?.flightRank || 'price',
-          prefs: state?.flightPrefs || null,
+          prefs: state?.flightPrefs || null, after,
         });
         // T713: babies fly on a lap for a fee a leg (party.baby_lap_fee_leg),
         // the same fee Explore's way there adds (party.js flightPerSeat).
@@ -298,7 +298,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
         return leg ? { ...leg, from, to, cost: lap > 0 ? { ...cost, lap, total: cost.total + lap } : cost } : leg;
       };
       const out = ownOut ? null : side('out', home, inAirport, first.arriveDate);
-      const back = ownBack ? null : side('back', outAirport, home, last.departDate);
+      const back = ownBack ? null : side('back', outAirport, home, last.departDate, out?.date || null);
       const access = ticked && row ? accessCost(row, { adults, children, babies, nights }) : null;
       const fare = (out?.cost?.total || 0) + (back?.cost?.total || 0);
       return {
