@@ -1505,6 +1505,8 @@ Worked example: 1000 km flight one way = 1000 x 1.08 x 126 / 1000 = 136.08 kg; r
 
 Worked example: Brussels to Annecy (566 km), no fare. Train EUR 180 return, 7.0 h; coach EUR 93, 10.6 h; car EUR 103, 8.1 h. Scores: train 180 + 30 x 7.0 = 390; coach 93 + 30 x 10.6 = 411; car 103 + 30 x 8.1 = 346. The card opens on the car; the coach keeps "Cheapest".
 
+**One way there (logic wave 4, flag `E4`).** With the flag on, Explore, the place page, Places and the planner price the way the same: reach is the landmass (a drive to York from London works, Mallorca needs a ferry); `carTrip` prices every drive (fuel at the average of the two countries, the toll of the countries crossed from `car.toll`, vignettes once, one speed curve); `planeWay` prices the plane door to door (fare, baby lap fee, the transfer, a hire share where the place needs a car) to the airport Places flies; a ground way over 20 hours is dropped everywhere; the traveller's chosen way is the way priced and named, and a way that cannot be priced is said so on the card. The worked example below is the old path: with the flag on, Brussels to Annecy by car for two is about EUR 285 return (fuel 187, tolls 99) on every screen, so the pick moves to the train.
+
 **Data behind it.** The flight sweep (`data/flights/{IATA}.json`), the leg estimator (`lib/transport.js`), `transfer.transfer_minutes_one_way` on gems, `way.choice`.
 
 **Where it lives.** `continent-app/src/lib/wayChoice.js`, `src/lib/travelWay.js` (`wayFor`), `src/browse/placeWays.js` (`waysThere`), `src/lib/price/compose.js`, `src/browse/DestPriceCard.jsx`; check `scripts/way_choice_pairs.mjs`, tests `tests/wayChoice.test.mjs`.

@@ -33,6 +33,7 @@ import { cheapestFlight, flightQuote } from '../lib/price/flight.js';
 import { flightFiles } from '../lib/settings/ways.js';
 import { whenText } from '../lib/settings/summary.js';
 import { destAnchor } from '../lib/origins.js';
+import { planeRoute } from '../lib/price/planeWay.js';
 import { AirlineMark, PassEnds, PassHead } from '../components/flights/Flights.jsx';
 import { stopsText } from '../lib/flights/flightText.js';
 import { useAirlines } from '../lib/flights/useAirlines.js';
@@ -144,7 +145,8 @@ export function DestPriceCard({
   // neither the card prices the stay alone, as before.
   const flightFile = ctx?.data?.flights || null;
   const bagKey = homeFlightSetup(ctx).bagKey;
-  const airport = destAnchor(dest);
+  // E4c (B-14): the airport the plane way is priced to (the place's own, else the nearest served one), as Places flies it.
+  const airport = isOn('E4') ? (planeRoute(dest, ctx?.data?.destinations)?.airport || null) : destAnchor(dest);
   // fixes-r1 E3: the Explore card's source (cheapestFlight over every home
   // airport file): the same checked pair, else the same typical fare.
   const files = React.useMemo(() => {
@@ -154,7 +156,7 @@ export function DestPriceCard({
   const carta = React.useMemo(() => {
     if (fare) return null;
     const f = cheapestFlight(files, airport, request);
-    const q = f ? flightQuote({ out: f.out, back: f.back, kind: f.kind }, { paying: people, bagKey }) : null;
+    const q = f ? flightQuote({ out: f.out, back: f.back, kind: f.kind }, { paying: people, bagKey, babies: choices?.babies || 0 }) : null;
     return q ? { ...q, typical: f.typical, from: f.from } : null;
   }, [fare, files, airport, request, people, bagKey]);
   // T715 (plan F9, B10): the things to do here with a price, as switches in
@@ -266,7 +268,7 @@ export function DestPriceCard({
   const fastest = ways?.fastest || null;
   // T1100: when the card opens on a dearer way than the cheapest, it says
   // why in numbers: the door-to-door hours of the pick against the cheapest.
-  const pickRow = !modePick && !fare && ways?.pick && ways.pick !== ways.cheapest
+  const pickRow = !modePick && !fare && ways?.pick && ways.pick !== ways.cheapest && ways.reason !== 'chosen'
     ? rows.find((w) => w.mode === ways.pick) : null;
   const cheapRow = pickRow ? rows.find((w) => w.mode === ways.cheapest) : null;
   const pickNote = pickRow && cheapRow && pickRow.doorHours != null && cheapRow.doorHours != null
@@ -463,6 +465,8 @@ export function DestPriceCard({
                 })}
               </PlateGroup>
               {pickNote && <p className="tcard-note">{pickNote}</p>}
+              {ways?.chosenMissing && <p className="tcard-note">{t('destx.wayChosenMissing', { mode: t(`way.${ways.chosenMissing}`) })}</p>}
+              {ways?.needsFerry && <p className="tcard-note">{t('destx.wayNeedsFerry')}</p>}
               {Number.isFinite(ways?.km) && (
                 <p className="tcard-fp-note">
                   <a href={methodUrl()} target="_blank" rel="noopener noreferrer">{t('footprint.note')}</a>
