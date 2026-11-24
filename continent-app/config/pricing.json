@@ -40,13 +40,52 @@
       "test": "tests/stayPrice.test.mjs"
     },
     "stay.dorm_child_weight": {
+      "value": 1,
+      "unit": "beds per child",
+      "kind": "estimate",
+      "source": "Owner default 4 (2026-11-23, E3): a child in a dorm gets one bed; read when flag E3 is new",
+      "date": "2026-11-23",
+      "review": "2027-04-24",
+      "test": "tests/stayLadder.test.mjs"
+    },
+    "stay.dorm_child_weight_before_e3": {
       "value": 0.5,
       "unit": "beds per child",
       "kind": "estimate",
-      "source": "Carta rule: two children share a dorm bed (T534)",
+      "source": "Carta rule: two children share a dorm bed (T534); read while flag E3 is old, deleted with the old path when E3 is flipped for good",
       "date": "2026-10-21",
       "review": "2027-04-24",
-      "test": "tests/priceEngine.test.mjs"
+      "test": "tests/stayLadder.test.mjs"
+    },
+    "stay.room_occupancy": {
+      "value": {
+        "adults": 2,
+        "children": 2
+      },
+      "unit": "people per room: adults, and children on top of them",
+      "kind": "estimate",
+      "source": "Owner default 4 (2026-11-23, E3): children share the parents room, up to 2 children a room; so 2 adults and 1 child book one room",
+      "date": "2026-11-23",
+      "review": "2027-04-24",
+      "test": "tests/stayLadder.test.mjs"
+    },
+    "stay.fallback_order": {
+      "value": {
+        "dorm": ["dorm", "private", "hotel2", "hotel3", "home"],
+        "private": ["private", "hotel2", "hotel3", "home"],
+        "room": ["room", "private", "hotel2", "hotel3", "home"],
+        "hotel2": ["hotel2", "hotel3", "private", "home"],
+        "hotel3": ["hotel3", "hotel2", "hotel4", "home"],
+        "hotel4": ["hotel4", "hotel5", "hotel3", "hotel2"],
+        "hotel5": ["hotel5", "hotel4", "hotel3"],
+        "home": ["home", "hotel3", "hotel4", "hotel2", "hotel5"]
+      },
+      "unit": "tiers, first offered wins",
+      "kind": "estimate",
+      "source": "Owner default 3 (2026-11-23, E3): a cheap request falls dorm, private room, 2-star, 3-star and an entire place only last, labelled; a dear request falls 5-star, 4-star, 3-star. Read when flag E3 is new",
+      "date": "2026-11-23",
+      "review": "2027-04-24",
+      "test": "tests/stayLadder.test.mjs"
     },
     "stay.thin_obs": {
       "value": 2,
@@ -365,11 +404,15 @@
       "value": {
         "default_seats": 2,
         "max_seats": 20,
-        "max_babies": 4
+        "max_babies": 4,
+        "baby_under_age": 2,
+        "child_under_age": 12,
+        "teen_under_age": 18,
+        "friends_max_adults": 5
       },
-      "unit": "people",
+      "unit": "people; ages in years; friends_max_adults: adults of a party still read as friends, above it a group",
       "kind": "estimate",
-      "source": "One cap for every screen (T691): before 12 (settings line, price cards), 20 (planner, share links, AI day plan) and 99 (party.js); babies 4 (settings line) and 19 (share links)",
+      "source": "One cap for every screen (T691): before 12 (settings line, price cards), 20 (planner, share links, AI day plan) and 99 (party.js); babies 4 (settings line) and 19 (share links). Owner default 2 (2026-11-23, E2): baby under 2, child 2 to 11, teen 12 to 17, priced as an adult; friends_max_adults is the old kindOfCounts cut of five",
       "date": "2026-10-24",
       "review": "2027-04-24",
       "test": "tests/priceEngine.test.mjs"

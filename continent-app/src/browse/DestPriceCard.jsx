@@ -7,7 +7,7 @@ import { addDays, fmtDate } from '../lib/dates.js';
 import { quoteNights } from '../lib/price/nights.js';
 import { isOn } from '../lib/flags.js';
 import { priceNotes } from '../lib/price/notes.js';
-import { NotMeasuredValue, ThinBedNote } from '../components/PriceNotes.jsx';
+import { NotMeasuredValue, ThinBedNote, ModelledBedNote, BedFallbackNote } from '../components/PriceNotes.jsx';
 import { useSettledFigure } from '../lib/figureChange.js';
 import {
   Button, Money, Segmented, Plate, PlateGroup, Formation, Figure, CostRow, CostSum,
@@ -212,7 +212,9 @@ export function DestPriceCard({
   };
   const nightsText = nights === 1 ? t('receipt.oneNight') : t('receipt.nNights', { n: nights });
   const peopleText = people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people });
-  const tier = costRow?.tierFallback ? 'home' : (costRow?.stayTier || choices?.stay_tier || 'home');
+  // The tier the bed was priced at: when the town lacks the one asked for, the one the ladder reached (E3), else the entire place as before.
+  const pricedTier = (costRow?.lines || []).find((x) => x.key === 'bed')?.basis?.tier;
+  const tier = costRow?.tierFallback ? (pricedTier || 'home') : (costRow?.stayTier || choices?.stay_tier || 'home');
   const profileKey = matchProfile(choices?.lifestyle || {});
   const vibe = profileKey ? t(PROFILE_LABEL_KEYS[profileKey]) : t('lifestyle.custom');
 
@@ -275,7 +277,7 @@ export function DestPriceCard({
     }) : '';
   const wayName = (w) => (w.mode === 'plane' ? (w.iata ? t('destx.flyToIata', { iata: w.iata }) : t('way.plane')) : t(`way.${w.mode}`));
   const fpText = (w) => {
-    const kg = returnKg(w.mode, ways?.km, { seats: people });
+    const kg = returnKg(w.mode, ways?.km, { seats: people, babies: choices?.babies || 0 });
     return kg == null ? '' : t('footprint.each', { kg: kgText(kg) });
   };
   const waySub = (w) => (w.mode === 'plane' && w.dep && w.arr
@@ -515,6 +517,8 @@ export function DestPriceCard({
                   <>
                     <Money value={l.eur} />
                     {l.thin && <ThinBedNote />}
+                    {l.modelled && !l.thin && <ModelledBedNote />}
+                    {l.fallback && <BedFallbackNote fallback={l.fallback} />}
                   </>
                 )}
               />
