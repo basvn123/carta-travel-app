@@ -10,6 +10,7 @@
  * one driving their own car has nothing to swap.
  */
 import { quoteTrip } from '../../price/trip.js';
+import { isOn } from '../../flags.js';
 
 /** Local fares the days carry (the transport line of each stop's day). */
 function localFares(quote) {
@@ -28,7 +29,11 @@ const idOf = (pref) => (pref === 'car' ? 'car' : pref === 'owncar' ? 'owncar' : 
 
 export const local = {
   price({ row, quote, state, ctx }) {
-    const eurGroup = localOf(quote);
+    // E4b (H-10): the 'public' option is priced as public transport only, as its label says; with 'auto' the engine
+    // may drive a hop, so a quote that drove is priced again as public before the pick says "public".
+    const drove = isOn('E4') && state.transportPref === 'auto' && quote.legs.some((l) => l && !l.no_road && l.mode === 'car');
+    const base = drove ? quoteTrip({ ...state, transportPref: 'public' }, { data: ctx.data, countryInsights: ctx.countryInsights }) : quote;
+    const eurGroup = localOf(base);
     const current = idOf(state.transportPref);
     const facts = (id, q) => ({
       mode: id,
@@ -41,13 +46,13 @@ export const local = {
         .filter((o) => !(ctx.noCar && o.id === 'car'))
         .map((o) => {
           if (o.id === current) return { id: o.id, labelKey: `tf.opt.local.${o.id}`, facts: facts(o.id, quote), eurGroup };
-          const q = quoteTrip({ ...state, transportPref: o.transport }, { data: ctx.data, countryInsights: ctx.countryInsights });
+          const q = quoteTrip({ ...state, transportPref: isOn('E4') && o.transport === 'auto' ? 'public' : o.transport }, { data: ctx.data, countryInsights: ctx.countryInsights });
           return { id: o.id, labelKey: `tf.opt.local.${o.id}`, facts: facts(o.id, q), eurGroup: localOf(q) };
         });
     }
     return {
       eurGroup,
-      pick: { id: current, labelKey: `tf.opt.local.${current}`, facts: facts(current, quote), eurGroup },
+      pick: { id: current, labelKey: `tf.opt.local.${current}`, facts: facts(current, base), eurGroup },
       options,
       because: `transport:${state.transportPref || 'auto'}`,
       quality: localFares(quote) > 0 ? 'measured' : 'modelled',

@@ -840,15 +840,6 @@
     "MAX_STYLES"
    ]
   },
-  "travelWay.js": {
-   "why": "a limit, threshold, share or scoring cut that is not a euro amount (counts, scores, hours, distances); a number in it that behaves like a rule is tagged per name under ruleNumbers with its engine wave",
-   "names": [
-    "MAX_GROUND_HOURS"
-   ],
-   "ruleNumbers": {
-    "MAX_GROUND_HOURS": "E4 one way there: longest ground trip; E4 (ROADMAP G4)"
-   }
-  },
   "tripDates.js": {
    "why": "a limit, threshold, share or scoring cut that is not a euro amount (counts, scores, hours, distances); a number in it that behaves like a rule is tagged per name under ruleNumbers with its engine wave",
    "names": [

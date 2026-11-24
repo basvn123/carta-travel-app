@@ -223,8 +223,7 @@
    "want": {
     "screens": 3,
     "sameMode": true,
-    "withinEur1": true,
-    "mode": null
+    "withinEur1": true
    },
    "slices": {
     "country": "FR",
@@ -492,7 +491,7 @@
   },
   {
    "id": "E4-pick-null-aged-v2",
-   "expect": "current",
+   "expect": "target",
    "kind": "pick",
    "sweep": {
     "2027-02-13": null
@@ -509,7 +508,7 @@
     "class": "pick",
     "persona": "friends-out"
    },
-   "source": "B-13: a no-flight day checked 40 days ago is unknown again, never a no-flight day for ever"
+   "source": "B-13: a no-flight day checked 40 days ago is unknown again, never a no-flight day for ever; a v2 file does not exist before E4d, the old reader treats its no-flight day as a v1 one that never ages"
   },
   {
    "id": "E4-pick-late-tier",

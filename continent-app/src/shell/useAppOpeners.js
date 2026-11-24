@@ -1,12 +1,13 @@
 import { useCallback, useState, useEffect, useRef } from 'react';
 import { readJourneyFromUrl } from '../lib/journeys.js';
 import { countryFromHash, countryHash } from '../lib/urlState.js';
+import { isOn } from '../lib/flags.js';
 
 export function useAppOpeners({
   goToTab, setCountryFilter, setPendingBeach, setPendingCategory, setPendingCountry,
   setPendingCycle, setPendingDaySeed, setPendingLake, setPendingMountain, setPendingRegion,
   setPendingSharedTrip, setPendingTrail, setPendingTrip, setPendingTripPlanId,
-  setPendingTripSeed,
+  setPendingTripSeed, transportMode = 'any',
 }) {
   // The six category tiles (T498, roadmap 1.3b A) and every door that names
   // a layer come through here. The country travels with the traveller
@@ -92,14 +93,16 @@ export function useAppOpeners({
     setPendingSharedTrip({
       stops,
       label: trip.name || '',
-      transportPref: trip.transport === 'car' ? 'owncar' : 'public',
+      // E4b (H-6, owner default 15): a library car trip opens as the traveller's own car when their way is the car,
+      // else as a hire car, priced; it used to open as an own car with no drive for every traveller.
+      transportPref: trip.transport === 'car' ? (isOn('E4') && transportMode !== 'car' ? 'car' : 'owncar') : 'public',
       legModes,
       // Nobody has said when. The planner asks for the window itself rather
       // than inventing dates a published trip never carried.
       tripStart: '',
     });
     goToTab('trip');
-  }, [goToTab, setPendingSharedTrip]);
+  }, [goToTab, setPendingSharedTrip, transportMode]);
 
   /** Open one published trip's page from the planner. Stable, like every
    *  other callback handed to the two planner tabs: they stay mounted behind

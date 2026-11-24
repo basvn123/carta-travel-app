@@ -24,6 +24,7 @@ import { legTransportOptions } from './transport.js';
 import { partyOf, flightPerSeat, CHILD_TICKET_SHARE } from './party.js';
 import { isOn } from './flags.js';
 import { chooseWay, wayKm, transferMinutesOf } from './wayChoice.js';
+import { rule } from './price/config.js';
 
 export { partyOf, foodShare, ticketShare, flightPerSeat, BABY_LAP_FEE_LEG } from './party.js';
 
@@ -42,8 +43,9 @@ export function travelMode(choices) {
   return TRAVEL_MODES.includes(m) ? m : 'any';
 }
 
-// A ground journey longer than this one way is not a way anyone takes.
-export const MAX_GROUND_HOURS = 20;
+// A ground journey longer than this one way is not a way anyone takes: one cap for every screen
+// (config way.choice max_ground_hours; B-11: Places and the planner used to price a 24 hour drive).
+export const MAX_GROUND_HOURS = rule('way.choice').max_ground_hours;
 
 const isoCache = new WeakMap();
 /** Country name to ISO2, read off the catalogue (origins carry a name only). */
@@ -117,8 +119,11 @@ export function groundReturn(dest, home, mode, party) {
 export function wayFor(dest, mode, { home, party, flight = null, ground = null } = {}) {
   const ways = [];
   if ((mode === 'plane' || mode === 'any') && flight?.perSeat > 0) {
+    // E4c (D13, owner default 6): `flight.door` is planeWay's last leg and hire share, so the plane is priced door to door.
+    const door = flight.door || null;
     ways.push({
-      mode: 'plane', perPerson: flightPerSeat(flight.perSeat, party), airline: flight.airline || null,
+      mode: 'plane', perPerson: flightPerSeat(flight.perSeat, party) + (door ? door.lastLeg + door.hireShare : 0), airline: flight.airline || null,
+      ...(door ? { airport: door.airport, lastLeg: door.lastLeg, hireShare: door.hireShare, transferMinutes: door.transferMinutes } : {}),
       ...(Number.isFinite(flight.minutes) ? { minutes: flight.minutes } : {}),
       // G12: a route's median fare, not a fare for any date; the price
       // sheet labels it. `from` is the home airport it was priced from.
@@ -135,7 +140,8 @@ export function wayFor(dest, mode, { home, party, flight = null, ground = null }
     if (r) ways.push({ mode: g, perPerson: r.perPerson, hours: r.hours });
   }
   if (!ways.length) return null;
-  const choice = chooseWay(ways, { km: wayKm(home, dest), transferMinutes: transferMinutesOf(dest) });
+  const doorMinutes = ways.find((w) => w.mode === 'plane')?.transferMinutes;
+  const choice = chooseWay(ways, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
   const pick = choice && ways.find((w) => w.mode === choice.pick);
   return pick || ways.reduce((a, b) => (b.perPerson < a.perPerson ? b : a));
 }

@@ -833,7 +833,7 @@ function TravelApp() {
     goToTab, setCountryFilter, setPendingBeach, setPendingCategory, setPendingCountry,
     setPendingCycle, setPendingDaySeed, setPendingLake, setPendingMountain, setPendingRegion,
     setPendingSharedTrip, setPendingTrail, setPendingTrip, setPendingTripPlanId,
-    setPendingTripSeed,
+    setPendingTripSeed, transportMode: choices.transport_mode,
   });
   // Leaving the region page for another surface: its entry stays.
   const leaveRegionPage = useCallback(() => {
