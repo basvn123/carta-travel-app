@@ -1,0 +1,278 @@
+[
+ {
+  "persona": "family-toddler",
+  "month": 7,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 448, place plane 448, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 528, place plane 528, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 448, place plane 448, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 528, place plane 528, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "hiking-couple",
+  "month": 9,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "friends-out",
+  "month": 6,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore car 381, place car 381, places train 1052",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore car 381, place car 381, places train 1052",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "slow-culture",
+  "month": 10,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "backpacker",
+  "month": 8,
+  "was": [
+   "gem:annecy: explore train 179, place train 179, places train 179",
+   "gem:york: explore train 263, place train 263, places train 263",
+   "PMI: explore plane 194, place plane 194, places plane 296",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore train 33, place train 33, places car 27",
+   "LIS: explore plane 234, place plane 234, places plane 234"
+  ],
+  "now": [
+   "gem:annecy: explore train 179, place train 179, places train 179",
+   "gem:york: explore train 263, place train 263, places train 263",
+   "PMI: explore plane 194, place plane 194, places plane 296",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore train 33, place train 33, places car 27",
+   "LIS: explore plane 234, place plane 234, places plane 234"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "beach-family",
+  "month": 7,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore train 789, place train 789, places train 789",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore train 789, place train 789, places train 789",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "cyclist",
+  "month": 5,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "foodie",
+  "month": 4,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "skier",
+  "month": 2,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore car 381, place car 381, places train 1052",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places car 311",
+   "gem:york: explore car 381, place car 381, places train 1052",
+   "PMI: explore plane 776, place plane 776, places plane 878",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 936, place plane 936, places plane 936"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "wellness",
+  "month": 11,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "island-hopper",
+  "month": 6,
+  "was": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "now": [
+   "gem:annecy: explore car 205, place car 205, places train 357",
+   "gem:york: explore train 526, place train 526, places train 526",
+   "PMI: explore plane 388, place plane 388, places plane 490",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore car 32, place car 32, places car 27",
+   "LIS: explore plane 468, place plane 468, places plane 468"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ },
+ {
+  "persona": "no-car-rail",
+  "month": 5,
+  "was": [
+   "gem:annecy: explore train 179, place train 179, places train 179",
+   "gem:york: explore train 263, place train 263, places train 263",
+   "PMI: explore plane 194, place plane 194, places plane 296",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore train 33, place train 33, places car 27",
+   "LIS: explore plane 234, place plane 234, places plane 234"
+  ],
+  "now": [
+   "gem:annecy: explore train 179, place train 179, places train 179",
+   "gem:york: explore train 263, place train 263, places train 263",
+   "PMI: explore plane 194, place plane 194, places plane 296",
+   "gem:galway-cliffs: explore no way, place no way, places no way",
+   "gem:bruges: explore train 33, place train 33, places car 27",
+   "LIS: explore plane 234, place plane 234, places plane 234"
+  ],
+  "same": true,
+  "added": [],
+  "dropped": []
+ }
+]

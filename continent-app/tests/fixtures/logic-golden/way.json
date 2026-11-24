@@ -1,0 +1,557 @@
+{
+ "_about": "The one way there, engine E4 (logic wave 4). Each case runs the real screens that price the way to a place (Explore's settings line, the place page, the Places list, the planner's own-car drive) or the planner's flight pick, on real places cut from the wire (way-places.json) and a stand-in sweep file (FARE_EUR, a distance stand-in, not a measured price). It states what the screens print: drivable or not, the airport flown to, whether the four screens agree within 1 euro and on the mode, the mode priced for the way the traveller chose, and the leg the planner's pick finds. 'current' is a regression guard; 'target' fails until E4 is on.",
+ "cases": [
+  {
+   "id": "E4-reach-york-from-london",
+   "expect": "target",
+   "kind": "drivable",
+   "from": "LON",
+   "to": "gem:york",
+   "want": {
+    "explore": true,
+    "place": true,
+    "places": true,
+    "planner": true
+   },
+   "slices": {
+    "country": "GB",
+    "class": "reach",
+    "persona": "hiking-couple"
+   },
+   "source": "B-2 probe P10: York is a drive from London on every screen; road_connected=false read as an island cut off Places and the planner"
+  },
+  {
+   "id": "E4-reach-york-from-brussels",
+   "expect": "target",
+   "kind": "drivable",
+   "from": "BRU",
+   "to": "gem:york",
+   "want": {
+    "explore": true,
+    "place": true,
+    "places": true,
+    "planner": true
+   },
+   "slices": {
+    "country": "GB",
+    "class": "reach",
+    "persona": "hiking-couple"
+   },
+   "source": "B-2: the Channel is crossed by car (LeShuttle or ferry, priced by the leg engine); every screen prices York from Brussels by car"
+  },
+  {
+   "id": "E4-reach-mallorca-palma",
+   "expect": "current",
+   "kind": "drivable",
+   "from": "BRU",
+   "to": "PMI",
+   "want": {
+    "explore": false,
+    "place": false,
+    "places": false,
+    "planner": false
+   },
+   "slices": {
+    "country": "ES",
+    "class": "reach",
+    "persona": "beach-family"
+   },
+   "source": "B-2 and H-4: Palma is an island, no drive from the continent on any screen"
+  },
+  {
+   "id": "E4-reach-mallorca-soller",
+   "expect": "current",
+   "kind": "drivable",
+   "from": "BRU",
+   "to": "gem:soller",
+   "want": {
+    "explore": false,
+    "place": false,
+    "places": false,
+    "planner": false
+   },
+   "slices": {
+    "country": "ES",
+    "class": "reach",
+    "persona": "beach-family"
+   },
+   "source": "B-2 and H-4: Soller is on Mallorca, no drive from Brussels"
+  },
+  {
+   "id": "E4-reach-galway-airport",
+   "expect": "target",
+   "kind": "airport",
+   "from": "BRU",
+   "to": "gem:galway-cliffs",
+   "want": {
+    "flies": "SNN"
+   },
+   "slices": {
+    "country": "IE",
+    "class": "reach",
+    "persona": "hiking-couple"
+   },
+   "source": "B-2 probe P5: Galway reaches Shannon (64 km), Knock or Dublin by plane; the plane-reach index skipped every Irish town as an island"
+  },
+  {
+   "id": "E4-reach-bath-airport",
+   "expect": "target",
+   "kind": "airport",
+   "from": "BRU",
+   "to": "gem:bath",
+   "want": {
+    "flies": "LHR"
+   },
+   "slices": {
+    "country": "GB",
+    "class": "reach",
+    "persona": "hiking-couple"
+   },
+   "source": "B-2 probe P5: Bath reaches London Heathrow by plane"
+  },
+  {
+   "id": "E4-cap-lisbon-car",
+   "expect": "target",
+   "kind": "cap",
+   "from": "BRU",
+   "to": "LIS",
+   "party": {
+    "adults": 4
+   },
+   "want": {
+    "explore": false,
+    "place": false,
+    "places": false,
+    "planner": false
+   },
+   "slices": {
+    "country": "PT",
+    "class": "cap",
+    "persona": "friends-out"
+   },
+   "source": "B-11 probe P6: Brussels to Lisbon is 24.7 hours at the wheel; Explore drops a ground way over 20 hours, Places and the planner priced it; one cap (way.choice max_ground_hours)"
+  },
+  {
+   "id": "E4-cap-annecy-car",
+   "expect": "current",
+   "kind": "cap",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "party": {
+    "adults": 4
+   },
+   "want": {
+    "explore": true,
+    "place": true,
+    "places": true,
+    "planner": true
+   },
+   "slices": {
+    "country": "FR",
+    "class": "cap",
+    "persona": "friends-out"
+   },
+   "source": "A nine hour drive is under the cap on every screen"
+  },
+  {
+   "id": "E4-car-annecy-4",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "B-1 probe P2: Brussels to Annecy by car was 205 euro on Explore and the place page, 311 in Places and the planner (the Brussels corridor tolls); one carTrip, all four within 1 euro"
+  },
+  {
+   "id": "E4-car-york-london",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "LON",
+   "to": "gem:york",
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "GB",
+    "class": "car",
+    "persona": "hiking-couple"
+   },
+   "source": "B-1 and B-2: London to York by car priced the same on all four screens"
+  },
+  {
+   "id": "E4-car-bruges",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "car",
+   "from": "BRU",
+   "to": "gem:bruges",
+   "want": {
+    "screens": 4,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "car"
+   },
+   "slices": {
+    "country": "BE",
+    "class": "car",
+    "persona": "backpacker"
+   },
+   "source": "B-1: a short drive: Explore used a flat 1.81 euro a litre, Places the destination country's fuel; one price"
+  },
+  {
+   "id": "E4-car-any-annecy",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "any",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "screens": 3,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": null
+   },
+   "slices": {
+    "country": "FR",
+    "class": "car",
+    "persona": "friends-out"
+   },
+   "source": "B-1: the way weighed under any way is the same mode and price on Explore, the place page and Places (they picked a car and a train)"
+  },
+  {
+   "id": "E4-plane-annecy",
+   "expect": "target",
+   "kind": "doorToDoor",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "screens": 3,
+    "withinEur1": true,
+    "lapFeeOnEveryScreen": true
+   },
+   "slices": {
+    "country": "FR",
+    "class": "plane",
+    "persona": "hiking-couple"
+   },
+   "source": "B-3 and B-14: Annecy has no anchor airport; Places flies it via Geneva with the transfer and Explore and the place page showed no plane row; one planeWay, door to door (owner default 6)"
+  },
+  {
+   "id": "E4-plane-annecy-baby",
+   "expect": "target",
+   "kind": "doorToDoor",
+   "party": {
+    "adults": 2,
+    "babies": 1
+   },
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "screens": 3,
+    "withinEur1": true,
+    "lapFeeOnEveryScreen": true
+   },
+   "slices": {
+    "country": "FR",
+    "class": "plane",
+    "persona": "family-toddler"
+   },
+   "source": "A-16: a baby's lap fee is in the plane way on every screen, the place card's flight quote left it out"
+  },
+  {
+   "id": "E4-plane-soller",
+   "expect": "target",
+   "kind": "doorToDoor",
+   "from": "BRU",
+   "to": "gem:soller",
+   "want": {
+    "screens": 3,
+    "withinEur1": true,
+    "lapFeeOnEveryScreen": true
+   },
+   "slices": {
+    "country": "ES",
+    "class": "plane",
+    "persona": "beach-family"
+   },
+   "source": "B-3: Soller on Mallorca has no stored transfer; the plane way is the fare to Palma plus the last leg, the same on every screen"
+  },
+  {
+   "id": "E4-plane-palma",
+   "expect": "target",
+   "kind": "agree",
+   "mode": "any",
+   "from": "BRU",
+   "to": "PMI",
+   "want": {
+    "screens": 3,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "plane"
+   },
+   "slices": {
+    "country": "ES",
+    "class": "plane",
+    "persona": "beach-family"
+   },
+   "source": "B-4 and B-3: Brussels to Palma is a plane on every screen, 388 euro on Explore and the place page against 490 in Places (the hire counted there only)"
+  },
+  {
+   "id": "E4-plane-lisbon",
+   "expect": "current",
+   "kind": "agree",
+   "mode": "any",
+   "from": "BRU",
+   "to": "LIS",
+   "want": {
+    "screens": 3,
+    "sameMode": true,
+    "withinEur1": true,
+    "mode": "plane"
+   },
+   "slices": {
+    "country": "PT",
+    "class": "plane",
+    "persona": "friends-out"
+   },
+   "source": "Brussels to Lisbon: a plane on every screen and the same price (the airport tier has no transfer or hire)"
+  },
+  {
+   "id": "E4-named-plane-annecy",
+   "expect": "target",
+   "kind": "named",
+   "mode": "plane",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "explore": "plane",
+    "place": "plane",
+    "places": "plane"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "named",
+    "persona": "hiking-couple"
+   },
+   "source": "K-2: the plane is the chosen way; Explore priced the car silently and the place page had no plane row; the chosen way is the way priced"
+  },
+  {
+   "id": "E4-named-train-annecy",
+   "expect": "current",
+   "kind": "named",
+   "mode": "train",
+   "from": "BRU",
+   "to": "gem:annecy",
+   "want": {
+    "explore": "train",
+    "place": "train",
+    "places": "train"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "named",
+    "persona": "hiking-couple"
+   },
+   "source": "K-11: the train is the chosen way; every screen prices the train"
+  },
+  {
+   "id": "E4-named-car-york",
+   "expect": "target",
+   "kind": "named",
+   "mode": "car",
+   "from": "LON",
+   "to": "gem:york",
+   "want": {
+    "explore": "car",
+    "place": "car",
+    "places": "car"
+   },
+   "slices": {
+    "country": "GB",
+    "class": "named",
+    "persona": "hiking-couple"
+   },
+   "source": "B-2 and K-2: the car is the chosen way to York from London and is priced on every screen"
+  },
+  {
+   "id": "E4-pick-near-day",
+   "expect": "target",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-12": 80,
+    "2027-02-14": 95
+   },
+   "date": "2027-02-13",
+   "want": {
+    "price": 80,
+    "date": "2027-02-12"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-7: no swept flight for the exact day (the near tier checks every fourth day); the planner took the nearest day within 4 days and keeps that day's date; it said no flight"
+  },
+  {
+   "id": "E4-pick-exact-day",
+   "expect": "current",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-12": 80,
+    "2027-02-13": 120
+   },
+   "date": "2027-02-13",
+   "want": {
+    "price": 120,
+    "date": "2027-02-13"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-7: an exact swept day wins over a nearer, cheaper one"
+  },
+  {
+   "id": "E4-pick-back-after",
+   "expect": "target",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-12": 70,
+    "2027-02-15": 90
+   },
+   "date": "2027-02-13",
+   "dir": "back",
+   "after": "2027-02-13",
+   "want": {
+    "price": 90,
+    "date": "2027-02-15"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-7 and T1019: the way home is picked after the way out; the near day before it does not count"
+  },
+  {
+   "id": "E4-pick-null-v1",
+   "expect": "current",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-13": null
+   },
+   "date": "2027-02-13",
+   "want": {
+    "price": "none",
+    "date": null
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-13: a v1 file's no-flight day carries no check time; it stays a no-flight day"
+  },
+  {
+   "id": "E4-pick-null-fresh-v2",
+   "expect": "target",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-13": null
+   },
+   "nullChecked": 1,
+   "v2": true,
+   "date": "2027-02-13",
+   "want": {
+    "price": "none",
+    "date": null
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-13: a v2 file's no-flight day carries its check time; checked a day ago it is a no-flight day"
+  },
+  {
+   "id": "E4-pick-null-aged-v2",
+   "expect": "current",
+   "kind": "pick",
+   "sweep": {
+    "2027-02-13": null
+   },
+   "nullChecked": 40,
+   "v2": true,
+   "date": "2027-02-13",
+   "want": {
+    "price": "unknown",
+    "date": null
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-13: a no-flight day checked 40 days ago is unknown again, never a no-flight day for ever"
+  },
+  {
+   "id": "E4-pick-late-tier",
+   "expect": "target",
+   "kind": "pick",
+   "sweep": {
+    "2027-07-04": 110
+   },
+   "ageDays": 20,
+   "tier": "l",
+   "v2": true,
+   "date": "2027-07-04",
+   "want": {
+    "price": 110,
+    "date": "2027-07-04"
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-12: a fare the box's late tier checked 20 days ago, for a day 175 days ahead, is fresh (the late tier's limit is 32 days); the days-ahead rule called it stale under the far tier's 16"
+  },
+  {
+   "id": "E4-pick-late-v1",
+   "expect": "current",
+   "kind": "pick",
+   "sweep": {
+    "2027-07-04": 110
+   },
+   "ageDays": 20,
+   "date": "2027-07-04",
+   "want": {
+    "price": "unknown",
+    "date": null
+   },
+   "slices": {
+    "country": "FR",
+    "class": "pick",
+    "persona": "friends-out"
+   },
+   "source": "B-12: a v1 file has no tier; the days-ahead rule stays: 20 days old at 175 days ahead is stale"
+  }
+ ]
+}

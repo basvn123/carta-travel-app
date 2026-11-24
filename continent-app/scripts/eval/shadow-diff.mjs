@@ -6,7 +6,7 @@
  * flips its flag in config/flags.json.
  *
  *   node scripts/eval/shadow-diff.mjs <engine> --out <folder>
- *   engine: E2 (cars, footprint and day budget per persona party), E3 (the bed per persona in each stay-set town), E1 (budget search and trip label per persona), E5 (months fine per persona), E6 (top 10 For you per persona), E1 (totals), E9 (state-scope journeys per persona), noop (the fixture engine)
+ *   engine: E4 (the way and its price on four screens per persona), E2 (cars, footprint and day budget per persona party), E3 (the bed per persona in each stay-set town), E1 (budget search and trip label per persona), E5 (months fine per persona), E6 (top 10 For you per persona), E1 (totals), E9 (state-scope journeys per persona), noop (the fixture engine)
  *
  * An engine's new path is registered in scripts/eval/lib/logic-engines.mjs
  * (ENGINE_PATHS). Until a wave registers it, the engine reports "no new path
@@ -21,6 +21,7 @@ import { personaTotals } from './lib/totals-engine.mjs';
 import { replayJourneys } from './lib/state-engine.mjs';
 import { personaParty } from './lib/party-engine.mjs';
 import { personaStay } from './lib/stay-engine.mjs';
+import { personaWay } from './lib/way-engine.mjs';
 
 const places = () => Object.values(PLACES);
 /** What one persona sees from an engine path: a short list of place ids. */
@@ -36,9 +37,11 @@ export const VIEWS = {
   E2: (which, p) => Object.entries(personaParty(p, which)).map(([k, v]) => `${k}: ${v}`),
   // E3 (logic wave 3): the bed of three nights the persona's tier gets in each town of the stay set.
   E3: (which, p) => personaStay(p, which).map((r) => `${r.town} ${r.tier} for ${r.party}: ${r.got}`),
+  // E4 (logic wave 4): the way (mode and the party's return price) each of four screens shows a persona for six places.
+  E4: (which, p) => personaWay(p, which).map((r) => `${r.place}: ${r.line}`),
 };
 const NOOP_PATH = (pool) => pool.map((x) => x.id);
-const pathsOf = (engine) => (engine === 'noop' ? { old: NOOP_PATH, new: NOOP_PATH } : (engine === 'E1' || engine === 'E2' || engine === 'E3' || engine === 'E9') ? { old: 'old', new: 'new' } : ENGINE_PATHS[engine]);
+const pathsOf = (engine) => (engine === 'noop' ? { old: NOOP_PATH, new: NOOP_PATH } : (engine === 'E1' || engine === 'E2' || engine === 'E3' || engine === 'E4' || engine === 'E9') ? { old: 'old', new: 'new' } : ENGINE_PATHS[engine]);
 
 /** The diff as data: one row per persona with the old and new lists. */
 export function shadowDiff(engine) {

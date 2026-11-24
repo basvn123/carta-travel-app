@@ -1,0 +1,471 @@
+{
+ "_about": "The way-there golden set catalogue (E4, G1): real places cut from public/app_data.json (generated 2026-06-07) by scripts/eval/build-way-fixture.mjs. The homes are towns with the airport their sweep file flies from. Fares are NOT in here: way-engine.mjs builds a stand-in sweep file from FARE_EUR (a distance stand-in, not a measured price).",
+ "homes": {
+  "BRU": {
+   "name": "Brussels",
+   "lat": 50.8467,
+   "lon": 4.3525,
+   "iso2": "BE",
+   "country": "Belgium",
+   "airport": "BRU"
+  },
+  "LON": {
+   "name": "London",
+   "lat": 51.5074,
+   "lon": -0.1278,
+   "iso2": "GB",
+   "country": "United Kingdom",
+   "airport": "LHR"
+  }
+ },
+ "origins": {
+  "BRU": {
+   "name": "Brussels",
+   "city": "Brussels",
+   "country": "Belgium",
+   "lat": 50.9014,
+   "lon": 4.4844
+  },
+  "LHR": {
+   "name": "London Heathrow",
+   "city": "London",
+   "country": "United Kingdom",
+   "lat": 51.4707,
+   "lon": -0.4599
+  },
+  "STN": {
+   "name": "London Stansted",
+   "city": "London, Essex",
+   "country": "United Kingdom",
+   "lat": 51.885,
+   "lon": 0.235
+  },
+  "DUB": {
+   "name": "Dublin",
+   "city": "Dublin",
+   "country": "Ireland",
+   "lat": 53.4287,
+   "lon": -6.2621
+  },
+  "AMS": {
+   "name": "Amsterdam Airport Schiphol",
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "lat": 52.3086,
+   "lon": 4.7639
+  }
+ },
+ "destinations": {
+  "gem:annecy": {
+   "id": "gem:annecy",
+   "city": "Annecy",
+   "country": "France",
+   "iso2": "FR",
+   "tier": "gem",
+   "lat": 45.8992,
+   "lon": 6.1294,
+   "city_lat": 45.8992,
+   "city_lon": 6.1294,
+   "anchor_airport": null,
+   "iata": null,
+   "transfer": {
+    "transfer_minutes_one_way": 90,
+    "transfer_eur_one_way_pp": 22,
+    "summary": "~90 min from LYS; €22/person one-way"
+   },
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": true,
+    "rental_eur_per_day": 47
+   },
+   "driving_toll": {
+    "toll_rt_eur": 95.37,
+    "vignettes_eur": 43,
+    "crossings_eur": 0,
+    "total_rt_eur": 138.37,
+    "countries": {
+     "BE": 139,
+     "FR": 596,
+     "CH": 20
+    },
+    "vignettes": [
+     "Switzerland annual vignette (only option)"
+    ],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-06-07"
+   }
+  },
+  "LYS": {
+   "id": "LYS",
+   "city": "Lyon",
+   "country": "France",
+   "iso2": "FR",
+   "tier": "airport",
+   "lat": 45.7256,
+   "lon": 5.0811,
+   "city_lat": 45.74906,
+   "city_lon": 4.84789,
+   "anchor_airport": null,
+   "iata": "LYS",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 47
+   },
+   "driving_toll": {
+    "toll_rt_eur": 99.85,
+    "vignettes_eur": 0,
+    "crossings_eur": 0,
+    "total_rt_eur": 99.85,
+    "countries": {
+     "BE": 137,
+     "FR": 624
+    },
+    "vignettes": [],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-06-07"
+   }
+  },
+  "GVA": {
+   "id": "GVA",
+   "city": "Geneva",
+   "country": "Switzerland",
+   "iso2": "CH",
+   "tier": "airport",
+   "lat": 46.2381,
+   "lon": 6.109,
+   "city_lat": 46.20222,
+   "city_lon": 6.14569,
+   "anchor_airport": "GVA",
+   "iata": "GVA",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 69
+   },
+   "driving_toll": {
+    "toll_rt_eur": 88.18,
+    "vignettes_eur": 43,
+    "crossings_eur": 0,
+    "total_rt_eur": 131.18,
+    "countries": {
+     "BE": 138,
+     "FR": 551,
+     "CH": 20
+    },
+    "vignettes": [
+     "Switzerland annual vignette (only option)"
+    ],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-06-07"
+   }
+  },
+  "gem:york": {
+   "id": "gem:york",
+   "city": "York",
+   "country": "United Kingdom",
+   "iso2": "GB",
+   "tier": "gem",
+   "lat": 53.96,
+   "lon": -1.0873,
+   "city_lat": 53.96,
+   "city_lon": -1.0873,
+   "anchor_airport": null,
+   "iata": null,
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 60
+   }
+  },
+  "MAN": {
+   "id": "MAN",
+   "city": "Manchester",
+   "country": "United Kingdom",
+   "iso2": "GB",
+   "tier": "airport",
+   "lat": 53.3537,
+   "lon": -2.275,
+   "city_lat": 53.47873,
+   "city_lon": -2.24994,
+   "anchor_airport": "MAN",
+   "iata": "MAN",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 60
+   }
+  },
+  "LBA": {
+   "id": "LBA",
+   "city": "Leeds Bradford",
+   "country": "United Kingdom",
+   "iso2": "GB",
+   "tier": "airport",
+   "lat": 53.8659,
+   "lon": -1.6606,
+   "city_lat": 53.79648,
+   "city_lon": -1.54785,
+   "anchor_airport": null,
+   "iata": "LBA",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 60
+   }
+  },
+  "PMI": {
+   "id": "PMI",
+   "city": "Palma de Mallorca",
+   "country": "Spain",
+   "iso2": "ES",
+   "tier": "airport",
+   "lat": 39.5517,
+   "lon": 2.7388,
+   "city_lat": 39.56939,
+   "city_lon": 2.65024,
+   "anchor_airport": "PMI",
+   "iata": "PMI",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": true,
+    "rental_eur_per_day": 30
+   }
+  },
+  "gem:soller": {
+   "id": "gem:soller",
+   "city": "Soller",
+   "country": "Spain",
+   "iso2": "ES",
+   "tier": "gem",
+   "lat": 39.7675,
+   "lon": 2.714,
+   "city_lat": 39.7675,
+   "city_lon": 2.714,
+   "anchor_airport": "PMI",
+   "iata": null,
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": true,
+    "rental_eur_per_day": 30
+   }
+  },
+  "gem:valldemossa": {
+   "id": "gem:valldemossa",
+   "city": "Valldemossa",
+   "country": "Spain",
+   "iso2": "ES",
+   "tier": "gem",
+   "lat": 39.71167778,
+   "lon": 2.62258056,
+   "anchor_airport": "PMI",
+   "iata": null,
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": true,
+    "rental_eur_per_day": 30
+   }
+  },
+  "gem:galway-cliffs": {
+   "id": "gem:galway-cliffs",
+   "city": "Galway & Cliffs of Moher",
+   "country": "Ireland",
+   "iso2": "IE",
+   "tier": "gem",
+   "lat": 53.2707,
+   "lon": -9.0568,
+   "city_lat": 53.2707,
+   "city_lon": -9.0568,
+   "anchor_airport": null,
+   "iata": null,
+   "transfer": {
+    "transfer_minutes_one_way": 75,
+    "transfer_eur_one_way_pp": 18,
+    "summary": "~75 min from SNN; €18/person one-way"
+   },
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 52
+   }
+  },
+  "SNN": {
+   "id": "SNN",
+   "city": "Shannon",
+   "country": "Ireland",
+   "iso2": "IE",
+   "tier": "airport",
+   "lat": 52.7019,
+   "lon": -8.9248,
+   "city_lat": 52.70295,
+   "city_lon": -8.84657,
+   "anchor_airport": null,
+   "iata": "SNN",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 52
+   }
+  },
+  "DUB": {
+   "id": "DUB",
+   "city": "Dublin",
+   "country": "Ireland",
+   "iso2": "IE",
+   "tier": "airport",
+   "lat": 53.4213,
+   "lon": -6.2701,
+   "city_lat": 53.34854,
+   "city_lon": -6.26025,
+   "anchor_airport": "DUB",
+   "iata": "DUB",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 52
+   }
+  },
+  "KOW": {
+   "id": "KOW",
+   "city": "Knock",
+   "country": "Ireland",
+   "iso2": "IE",
+   "tier": "airport",
+   "lat": 53.91,
+   "lon": -8.8181,
+   "city_lat": 53.91,
+   "city_lon": -8.8181,
+   "anchor_airport": null,
+   "iata": "KOW",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 52
+   }
+  },
+  "gem:bruges": {
+   "id": "gem:bruges",
+   "city": "Bruges",
+   "country": "Belgium",
+   "iso2": "BE",
+   "tier": "gem",
+   "lat": 51.2093,
+   "lon": 3.2247,
+   "city_lat": 51.2093,
+   "city_lon": 3.2247,
+   "anchor_airport": "BRU",
+   "iata": null,
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 45
+   },
+   "driving_toll": {
+    "toll_rt_eur": 0,
+    "vignettes_eur": 0,
+    "crossings_eur": 0,
+    "total_rt_eur": 0,
+    "countries": {
+     "BE": 138
+    },
+    "vignettes": [],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-06-07"
+   }
+  },
+  "LIS": {
+   "id": "LIS",
+   "city": "Lisbon",
+   "country": "Portugal",
+   "iso2": "PT",
+   "tier": "airport",
+   "lat": 38.7813,
+   "lon": -9.1359,
+   "city_lat": 38.72236,
+   "city_lon": -9.1487,
+   "anchor_airport": "LIS",
+   "iata": "LIS",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": true,
+    "car_needed": false,
+    "rental_eur_per_day": 26
+   },
+   "driving_toll": {
+    "toll_rt_eur": 198.24,
+    "vignettes_eur": 0,
+    "crossings_eur": 0,
+    "total_rt_eur": 198.24,
+    "countries": {
+     "BE": 98,
+     "FR": 840,
+     "ES": 488,
+     "PT": 352
+    },
+    "vignettes": [],
+    "crossings": [],
+    "source": "toll_v1",
+    "_src": "toll_tables",
+    "_asof": "2026-06-07"
+   }
+  },
+  "gem:bath": {
+   "id": "gem:bath",
+   "city": "Bath",
+   "country": "United Kingdom",
+   "iso2": "GB",
+   "tier": "gem",
+   "lat": 51.3811,
+   "lon": -2.359,
+   "city_lat": 51.3811,
+   "city_lon": -2.359,
+   "anchor_airport": null,
+   "iata": null,
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 60
+   }
+  },
+  "LHR": {
+   "id": "LHR",
+   "city": "London (Heathrow)",
+   "country": "United Kingdom",
+   "iso2": "GB",
+   "tier": "airport",
+   "lat": 51.47,
+   "lon": -0.4543,
+   "city_lat": 51.50772,
+   "city_lon": -0.1274,
+   "anchor_airport": null,
+   "iata": "LHR",
+   "transfer": null,
+   "local_transport": {
+    "road_connected": false,
+    "car_needed": false,
+    "rental_eur_per_day": 60
+   }
+  }
+ }
+}
