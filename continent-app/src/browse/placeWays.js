@@ -20,6 +20,8 @@
 import { cheapestFlight } from '../lib/price/flight.js';
 import { groundReturn, flightPerSeat, GROUND_MODES } from '../lib/travelWay.js';
 import { chooseWay, legDuration, wayKm, transferMinutesOf } from '../lib/wayChoice.js';
+import { isOn } from '../lib/flags.js';
+import { planeRoute, planeWay } from '../lib/price/planeWay.js';
 
 const hhmm = (s) => {
   const m = typeof s === 'string' ? /^(\d{1,2}):(\d{2})/.exec(s) : null;
@@ -28,9 +30,13 @@ const hhmm = (s) => {
 
 export { legDuration };
 
-export function waysThere({ dest, anchor, home = null, party = null, flights = null, request = null, bagKey } = {}) {
+export function waysThere({ dest, anchor: anchorIn, allDests = null, home = null, party = null, flights = null, request = null, bagKey } = {}) {
   if (!dest) return null;
   const rows = [];
+  // E4c (B-14): with the catalogue the airport is the one Places flies to, so a place with no anchor of its own still
+  // has a plane way, door to door (the transfer and the hire where the place needs one), and the airport named is the priced one.
+  const route = isOn('E4') && allDests ? planeRoute(dest, allDests) : null;
+  const anchor = isOn('E4') && allDests ? route?.airport || null : anchorIn;
   // fixes-r1 E3: the card's own source (lib/price/flight.js cheapestFlight):
   // the same checked pair, else the same typical fare, from every home
   // airport file given (`flights`: one file or a list).
@@ -38,10 +44,12 @@ export function waysThere({ dest, anchor, home = null, party = null, flights = n
   const req = bagKey && request && !request.baggage ? { ...request, baggage: bagKey } : request;
   const f = anchor ? cheapestFlight(files, anchor, req) : null;
   if (f) {
-    const pp = flightPerSeat(f.perSeat, party);
+    const pw = route ? planeWay(dest, { route, party, fare: f.perSeat, nights: request?.nights, start: f.typical ? null : f.out?.date }) : null;
+    const pp = pw ? pw.perPerson : flightPerSeat(f.perSeat, party);
     if (pp > 0) {
       rows.push({
         mode: 'plane', perPerson: pp, minutes: legDuration(f.out),
+        ...(pw ? { lastLeg: pw.lastLeg, hireShare: pw.hireShare, transferMinutes: pw.transferMinutes } : {}),
         dep: hhmm(f.out.dep), arr: hhmm(f.out.arr), airline: f.out.airline || null, iata: anchor,
         ...(f.typical ? { typical: true } : {}), from: f.from,
       });
@@ -53,7 +61,8 @@ export function waysThere({ dest, anchor, home = null, party = null, flights = n
       if (r && r.perPerson > 0) rows.push({ mode, perPerson: r.perPerson, hours: r.hours });
     }
   }
-  const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: transferMinutesOf(dest) });
+  const doorMinutes = rows.find((w) => w.mode === 'plane')?.transferMinutes;
+  const choice = chooseWay(rows, { km: wayKm(home, dest), transferMinutes: Number.isFinite(doorMinutes) ? doorMinutes : transferMinutesOf(dest) });
   if (!choice) return null;
   return {
     from: home?.name || '', km: wayKm(home, dest), rows: choice.rows,
