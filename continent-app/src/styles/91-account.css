@@ -1153,3 +1153,98 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
   .ac-page.is-arrive * { animation: none !important; }
   .ac-me-go { transition: none; }
 }
+
+/* ══ Round 3 (owner, 2026-11-29) ═══════════════════════════════════════════
+   "Lots of empty space" on the Trips and Friends tiles, "fix the white
+   background" on Your data, and the Trip Pass "looks too AI: clean, more
+   modern". Each tile now has a ground of its own (a photo or a quiet tint,
+   never a control colour); the pass is one flat dark card and the plans one
+   clean list, no glow and no glass. */
+
+/* Trips: the trips' own photos fill the tile, the figure white on the fade. */
+.ac-ft-mos { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; z-index: 0; }
+.ac-ft-mos img, .ac-ft-mos .ladder-pic, .ac-ft-mos .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.ac-ft-trips.has-photo { background: var(--text); }
+.ac-ft-trips.has-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--photo-fade); }
+.ac-ft-trips.has-photo dd, .ac-ft-trips.has-photo dt, .ac-ft-trips.has-photo .ac-ft-sub { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+
+/* Friends: a warm ground, the faces large along the top. */
+.ac-panel .ac-ft-fr { background-color: var(--wash-1); background-image: none; }
+.ac-ft-fr .frn-stack { position: absolute; top: var(--space-3); right: var(--space-3); left: auto; z-index: 1; }
+.ac-ft-fr .frn-stack .frn-face { width: 44px; height: 44px; font-size: var(--text-lead); font-weight: 800; border-color: var(--wash-1); }
+.ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -12px; }
+@media (min-width: 769px) {
+  .ac-ft-fr .frn-stack { top: var(--space-4); right: var(--space-4); }
+  .ac-ft-fr .frn-stack .frn-face { width: 46px; height: 46px; font-size: var(--text-lead); }
+  .ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -12px; }
+}
+
+/* Your data: every tile on its own quiet ground, AI chats the one dark tile. */
+.ac-panel .ac-dtiles > .ac-dt-saves { background: var(--wash-1); }
+.ac-panel .ac-dtiles > .ac-dt-photos { background: var(--map-sea-soft); }
+.ac-panel .ac-dtiles > .ac-dt-days { background: var(--map-been-soft); }
+.ac-panel .ac-dtiles > .ac-dt-friends { background: var(--wash-2); }
+.ac-panel .ac-dtiles > .ac-dt-trips:not(.is-photo) { background: var(--surface-sunken); }
+.ac-panel .ac-dtiles > .ac-dt-chats { background: var(--umber-950); }
+.ac-panel .ac-dtiles > .ac-dt-chats dd { color: var(--on-umber); }
+.ac-panel .ac-dtiles > .ac-dt-chats dt { color: var(--on-umber-2); }
+.ac-panel .ac-dtiles > .ac-dt-chats .ac-dt-art > .ai-tag { background: var(--umber-glass); color: var(--on-umber); }
+.ac-panel .ac-dtiles > .ac-dt :is(.ac-dt-art > svg:not(.ac-dt-route), .ac-dt-art > .ai-tag) { background: var(--glass); }
+.ac-panel .ac-dtiles > .ac-dt-days .ac-dt-route circle { fill: var(--map-been-soft); }
+.ac-panel .ac-dtiles > .ac-dt-friends .frn-face { outline-color: var(--wash-2); }
+.ac-panel .ac-dtiles > .ac-dt { box-shadow: none; }
+
+/* The Trip Pass, clean: the light page, one flat dark pass card, one list of
+   plans. Overrides the round 1 umber glow. */
+.ac-page.is-umber { background: none; color: inherit; min-height: 0; }
+@media (min-width: 769px) {
+  .ac-page.is-umber .ac-pane { padding: 0; border-radius: 0; background: none; color: inherit; box-shadow: none; }
+}
+.ac-page.is-umber .ac-pane .ac-h1, .ac-page.is-umber .ac-pane .ac-group-h { color: var(--text); }
+.ac-page.is-umber .ac-pane .ac-back { color: var(--text); }
+.ac-page.is-umber .ac-pane .ac-back svg { background: var(--glass); color: var(--text); box-shadow: var(--elev-soft); }
+.ac-page.is-umber .ac-plancard {
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--umber-950);
+  border: 0;
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-lift);
+  backdrop-filter: none;
+  color: var(--on-umber);
+}
+.ac-page.is-umber .ac-plancard.is-loading { background: var(--surface-sunken); box-shadow: none; }
+.ac-page.is-umber .ac-plan-name { gap: var(--space-1); }
+.ac-page.is-umber .ac-plan-name b { font-size: var(--text-hero-name); font-weight: 900; letter-spacing: var(--tracking-hero-name); line-height: 1; }
+.ac-page.is-umber .ac-plan-name span, .ac-page.is-umber .ac-plan-free { color: var(--on-umber-2); font-size: var(--text-body); }
+.ac-page.is-umber .ac-plancard .ui-chip { background: var(--umber-glass); color: var(--on-umber); border-color: transparent; }
+.ac-page.is-umber .ac-meter { gap: var(--space-2); }
+.ac-page.is-umber .ac-meter-row { color: var(--on-umber-2); font-size: var(--text-body); }
+.ac-page.is-umber .ac-meter-row b { color: var(--on-umber); font-weight: 800; }
+.ac-page.is-umber .ac-meter-bar { height: 6px; background: var(--umber-line); }
+.ac-page.is-umber .ac-meter-bar > span { background: var(--on-umber); }
+.ac-page.is-umber .ac-plancard .btn { background: var(--on-umber); color: var(--text); border-color: transparent; }
+
+.ac-page.is-umber .ac-plans { gap: 0; background: var(--surface); border-radius: var(--radius-hero); box-shadow: var(--elev-soft); overflow: hidden; }
+.ac-page.is-umber .ac-pc { gap: var(--space-2); padding: var(--space-4) var(--space-5); background: none; border: 0; border-radius: 0; box-shadow: none; outline-color: transparent; color: var(--text); }
+.ac-page.is-umber .ac-pc + .ac-pc { border-top: 1px solid var(--border-soft); }
+@media (min-width: 700px) {
+  .ac-page.is-umber .ac-pc + .ac-pc { border-top: 0; border-left: 1px solid var(--border-soft); }
+}
+.ac-page.is-umber .ac-pc.is-mine { background: var(--select-row); outline-color: transparent; }
+.ac-page.is-umber .ac-pc.is-mine .ui-chip { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+.ac-page.is-umber .ac-pc-p { font-size: var(--text-figure-lg); font-weight: 900; letter-spacing: -0.04em; }
+.ac-page.is-umber .ac-pc ul { gap: var(--space-1); font-size: var(--text-label); }
+.ac-page.is-umber .ac-pc li svg { color: var(--text-3); }
+
+/* Phone: a little more height so the faces clear the figure. */
+@media (max-width: 768px) {
+  .ac-figs.n-3.has-map { grid-template-rows: 128px 128px; }
+  .ac-ft-fr .frn-stack .frn-face { width: 38px; height: 38px; font-size: var(--text-body); }
+  .ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -10px; }
+}
+
+/* The price view in the ticket: the switch on its own line, never squeezing its label. */
+.ac-panel .ac-tk-list .ac-row.is-static.ac-tk-prices { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-2); padding-bottom: var(--space-3); }
+.ac-tk-prices .ac-row-label { white-space: nowrap; }
+.ac-tk-prices .ac-seg { grid-column: 1 / -1; justify-self: stretch; }

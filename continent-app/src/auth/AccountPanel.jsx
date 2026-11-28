@@ -36,7 +36,7 @@ import { PlanView } from './account/PlanView.jsx';
 import { Button, Chip } from '../components/ui/index.js';
 import { PriceViewSwitch } from '../components/PriceViewSwitch.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
-import { ChevronRightIcon } from '../components/Icons.jsx';
+import { ChevronRightIcon, DiningIcon } from '../components/Icons.jsx';
 import {
   AccountCover, DataTiles, FigureTiles, StrokeText, TravelTicket,
 } from './account/AccountReel.jsx';
@@ -872,7 +872,10 @@ export function AccountPanel({
       )}
       {travel && (
         <TravelTicket v={travel} href={hrefOf('travel')} onOpen={() => go('travel')}>
-          <Row icon={BedIcon} label={t('ac.stay')} value={`${travel.bed}, ${travel.vibe}`} href={hrefOf('travel')} onClick={() => go('travel')} />
+          <Row icon={BedIcon} label={t('ac.stay')} value={travel.bed} href={hrefOf('travel')} onClick={() => go('travel')} />
+          {/* The lifestyle said by name (owner, 2026-11-29: "Stay, easygoing"
+              did not say what it was): how you eat and drink, its profile. */}
+          <Row icon={DiningIcon} label={t('lifestyle.profile')} value={travel.vibe} href={hrefOf('travel')} onClick={() => go('travel')} />
           {travel.party > 1 && (
             <Row icon={ReceiptIcon} label={t('party.view')} className="ac-tk-prices">
               <PriceViewSwitch className="ac-seg" />

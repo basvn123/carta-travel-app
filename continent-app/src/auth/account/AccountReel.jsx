@@ -97,20 +97,19 @@ export function FigureTiles({ facts, destinations }) {
       </div>
     ),
     facts.trips != null && (
-      <div className="ac-ft ac-ft-side" key="trips">
-        <dt>{t('ac.nTrips')}</dt>
-        <dd>{facts.trips}</dd>
-        {/* What the polaroids show, in words: the newest trips' places. */}
-        {shots.length > 0 && <span className="ac-ft-sub">{shots.map((d) => d.city).join(', ')}</span>}
+      // Owner 2026-11-29 ("lots of empty space"): the trips' own photos fill
+      // the tile, side by side, the figure in white on their fade.
+      <div className={`ac-ft ac-ft-side ac-ft-trips${shots.length ? ' has-photo' : ''}`} key="trips">
         {shots.length > 0 && (
-          <span className="ac-pol" aria-hidden="true">
+          <span className="ac-ft-mos" aria-hidden="true">
             {shots.map((d) => (
-              <span key={d.id || d.city}>
-                <HeroImage url={d.image.url} city={d.city} iso2={d.iso2} maxWidth={160} sizes="48px" ratio={[1, 1]} />
-              </span>
+              <HeroImage key={d.id || d.city} url={d.image.url} city={d.city} iso2={d.iso2} maxWidth={320} sizes="120px" ratio={[3, 4]} eager />
             ))}
           </span>
         )}
+        <dt>{t('ac.nTrips')}</dt>
+        <dd>{facts.trips}</dd>
+        {shots.length > 0 && <span className="ac-ft-sub">{shots.map((d) => d.city).join(', ')}</span>}
       </div>
     ),
     facts.friends != null && (
@@ -212,7 +211,7 @@ export function DataTiles({ facts, destinations }) {
   return (
     <dl className="ac-know ac-dtiles" aria-label={t('ac.keeps')}>
       {items.map(([k, n, label, art]) => (
-        <div key={k} className={`ac-dt${art === 'photo' ? ' is-photo' : ''}`}>
+        <div key={k} className={`ac-dt ac-dt-${k}${art === 'photo' ? ' is-photo' : ''}`}>
           {art === 'photo' && (
             <span className="ac-dt-bg" aria-hidden="true">
               <HeroImage url={cover.image.url} city={cover.city} iso2={cover.iso2} maxWidth={320} sizes="120px" ratio={[1, 1]} />

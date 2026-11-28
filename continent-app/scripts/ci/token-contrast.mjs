@@ -96,6 +96,12 @@ const PAIRS = [
   ['--on-umber', '--umber-900', 4.5, 'text at the top of the umber glow'],
   ['--on-umber-2', '--umber-950', 4.5, 'second line on the umber Plan view'],
   ['--text', '--map-been-soft', 4.5, 'a country code over a visited country'],
+  // Round 3: the quiet grounds of the Your data and Friends tiles.
+  ['--text-2', '--wash-1', 4.5, 'a tile label on the warm wash'],
+  ['--text-2', '--wash-2', 4.5, 'a tile label on the cream wash'],
+  ['--text-2', '--map-sea-soft', 4.5, 'a tile label on the sage ground'],
+  ['--text-2', '--map-been-soft', 4.5, 'a tile label on the sand ground'],
+  ['--text-2', '--select-row', 4.5, 'a plan line on the held plan row'],
 ];
 
 // Non-text marks against what they sit on, at the 3:1 floor (T438).
