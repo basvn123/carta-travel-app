@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { stampTilt } from './atlas/pastBeside.js';
 import { MiniRoute } from './atlas/MiniRoute.jsx';
 import { useI18n } from '../../i18n/index.jsx';
@@ -263,7 +263,7 @@ export function Badges({ items }) {
   const [open, setOpen] = useState('');
   const picked = items.find((b) => b.id === open);
   return (
-    <Sect id="mt-badges-h" full title={t('mt.milestones')}>
+    <Sect id="mt-badges-h" full title={t('mt.milestones')} count={t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}>
       <div className="atlas-badges">
         {items.map((b) => {
           const Icon = BADGE_ICON[b.key] || GlobeIcon;
@@ -370,6 +370,91 @@ export function PastRow({ x, top = false, withYear = false, rating = false, onRa
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * One year of past trips as photo slivers (K1, the approved comp after
+ * zeepalm's month accordion): one trip open wide with its name, nights,
+ * month and grade (or Give a grade) on the photo; the others thin, the name
+ * written up the photo. A tap on a thin sliver opens it wide; the open one's
+ * name and photo open its memory, as the card did. The rate taps, the move
+ * against Viantra's estimate and each trip's memory and panels follow under
+ * the row. The newest trip of the year starts open.
+ */
+export function PastYear({
+  year, rows, rateId = '', onRateOpen, onRate, onLift = null, geo = null, trips = [], bestGrade = -1,
+}) {
+  const { t } = useI18n();
+  const newest = rows.reduce((a, b) => (String(b.start || '') > String(a.start || '') ? b : a), rows[0]);
+  const [pick, setPick] = useState('');
+  const wide = rows.find((x) => x.id === pick) || rows.find((x) => x.open) || newest;
+  const nameRef = useRef(null);
+  const moved = useRef(false);
+  useEffect(() => { if (moved.current) { moved.current = false; nameRef.current?.focus(); } }, [pick]);
+  const nights = rows.reduce((n, x) => n + (x.nights > 0 ? x.nights : 0), 0);
+  const lift = (x) => (onLift ? {
+    onMouseEnter: () => onLift(x.id), onMouseLeave: () => onLift(''), onFocus: () => onLift(x.id), onBlur: () => onLift(''),
+  } : {});
+  const photo = (x) => {
+    const trip = trips.find((tr) => tr.id === x.id);
+    return !x.img && geo && trip?.stops?.length ? <MiniRoute geo={geo} trip={trip} /> : (
+      <HeroImage url={x.img} city={x.title} iso2={x.iso2} className="mt-sliv-imgel" maxWidth={640} ratio={[3, 4]} sizes="(min-width: 768px) 320px, 70vw" />
+    );
+  };
+  const rating = rateId === wide.id && wide.grade == null && onRate;
+  const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
+  return (
+    <div className="atlas-pyear mt-pyear">
+      <h4 className="atlas-pyear-h">
+        {year}
+        <span>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</span>
+      </h4>
+      <div className="mt-sliv">
+        {rows.map((x) => {
+          const month = monthShort(x.start);
+          if (x.id !== wide.id) {
+            const words = [x.title, month].filter(Boolean).join(', ');
+            return (
+              <Pressable key={x.id} className="mt-sliv-s" aria-label={words} onClick={() => { moved.current = true; setPick(x.id); }} {...lift(x)}>
+                <span className="mt-sliv-img" aria-hidden="true">{photo(x)}</span>
+                <span className="mt-sliv-v" aria-hidden="true">{words}</span>
+              </Pressable>
+            );
+          }
+          const meta = [x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '', month].filter(Boolean).join(', ');
+          return (
+            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}`} {...lift(x)}>
+              <span className="mt-sliv-img" onClick={x.onOpen} aria-hidden="true">{photo(x)}</span>
+              {(x.menuActions?.length > 0 || x.onRemove) && (
+                <CardMenu actions={x.menuActions || []} onRemove={x.onRemove} removeLabel={x.removeLabel} />
+              )}
+              <span className="mt-sliv-info">
+                <Pressable ref={nameRef} className="mt-sliv-name" onClick={x.onOpen} aria-expanded={x.open}><span>{x.title}</span></Pressable>
+                <span className="mt-sliv-meta">
+                  {(x.flags || []).map((c) => <CountryFlag key={c} country={c} size={14} />)}
+                  <span>{meta}</span>
+                </span>
+                {x.grade != null ? (
+                  <GradeCells n={x.grade} top={x.grade === bestGrade} label={t('mt.gradeAria', { n: x.grade })} />
+                ) : onRate ? (
+                  <GradeEmpty>
+                    <Pressable className="ink-give" aria-expanded={rating} onClick={() => onRateOpen?.(wide.id)}>{t('mt.giveGrade')}</Pressable>
+                  </GradeEmpty>
+                ) : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {rating && <div className="mt-pgrid-open atlas-ratebox"><RateTrip title={wide.title} onRate={onRate} /></div>}
+      {wideMoved && (
+        <div className="mt-pgrid-open">
+          <MoveInk delta={wide.vs} className="mt-past-est">{t(wide.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(wide.vs)) })}</MoveInk>
+        </div>
+      )}
+      {rows.map((x) => (x.below ? <div key={`b-${x.id}`} className="mt-pgrid-open">{x.below}</div> : null))}
+    </div>
   );
 }
 

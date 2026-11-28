@@ -1349,3 +1349,142 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mytrips .mt-saved .mt-pcard-ph > .mt-menu > .icon-btn::before { background: var(--surface); }
 }
+
+/* ==== Your Europe at reel level (K1, tEurope.png) ==== */
+/* The year filter as paper pills; the chosen one solid terracotta, flat
+   (owner round 3, 2026-11-29: no coloured shadow on a chosen thing). */
+.mt-yearpills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.mt-yearpill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text-2);
+  font: 700 var(--text-label) / 1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.mt-yearpill[aria-pressed="true"] { background: var(--action); color: var(--action-text); box-shadow: none; }
+.mt-yearpill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Past trips as years of photo slivers (zeepalm's month accordion): one
+   open wide, the rest thin with the name written up the photo. A year with
+   many trips scrolls inside its row, never the page. */
+.mt-sliv {
+  display: flex;
+  gap: 6px;
+  height: 220px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.mt-sliv-s {
+  position: relative;
+  flex: 0 0 var(--tap);
+  min-width: var(--tap);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sliver);
+  background: var(--surface-sunken);
+  box-shadow: var(--elev-soft);
+  color: var(--neutral-0);
+  cursor: pointer;
+}
+.mt-sliv-s.is-open { flex: 1 0 180px; cursor: default; }
+.mt-sliv-img { position: absolute; inset: 0; display: block; }
+.mt-sliv-s.is-open .mt-sliv-img { cursor: pointer; }
+.mt-sliv-img img, .mt-sliv-img .mt-sliv-imgel, .mt-sliv-img svg { width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.mt-sliv-s::after { content: ""; position: absolute; inset: 0; background: var(--mt-scrim-sliver); pointer-events: none; }
+.mt-sliv-s.is-open::after { background: var(--photo-fade); }
+.mt-sliv-v {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 1;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  max-height: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 var(--text-label) / 1 var(--ui);
+  text-shadow: var(--text-on-photo-shadow);
+}
+.mt-sliv-s:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mt-sliv-s > .mt-menu { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.mt-sliv-s > .mt-menu > .icon-btn::before { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
+.mt-sliv-info {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  pointer-events: none;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.mt-sliv-info > * { pointer-events: auto; }
+.mt-sliv-name {
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: flex-end;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  font: 900 var(--text-mt-sliver) / 1 var(--ui);
+  letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.mt-sliv-name:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.mt-sliv-meta { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-label); font-weight: 700; }
+/* The grade on the photo: white cells on a faint glass, the figure in white. */
+.mt-sliv-info .ink-grade-cells { border-color: var(--neutral-0); }
+.mt-sliv-info .ink-grade-cells i { background: var(--mt-glass-tap); }
+.mt-sliv-info .ink-grade-cells i + i { border-inline-start-color: transparent; }
+.mt-sliv-info .ink-grade-cells i.is-on, .mt-sliv-info .ink-grade.is-top .ink-grade-cells i.is-on { background: var(--neutral-0); }
+.mt-sliv-info .ink-grade > b, .mt-sliv-info .ink-grade > b small { color: var(--neutral-0); }
+.mt-sliv-info .ink-grade.is-none .ink-grade-cells { border-color: var(--neutral-0); }
+.mt-sliv-info .ink-give { min-height: var(--tap); color: var(--neutral-0); }
+.mt-pyear { gap: 10px; }
+/* The hero column beside the map holds one stack: card, pills, years. */
+.mt-panel .atlas-eu-hero:not(.is-first) { grid-template-columns: minmax(0, 1fr); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mt-sliv-s > .mt-menu > .icon-btn::before { background: var(--surface); }
+}
+
+/* Milestones as round paper medals, the icon in terracotta; the ones ahead
+   outlined. No dark ground (owner round 3). The stamp's square ink frame
+   from G12 goes: the medal is the disc. */
+.mt-panel .atlas-badge, .mt-panel .atlas-badge.is-locked { width: 84px; height: auto; min-height: var(--tap); border: 0; outline-color: transparent; rotate: 0deg; }
+.mt-panel .atlas-badge:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mt-panel .atlas-badge i {
+  width: 58px;
+  height: 58px;
+  border: 0;
+  outline: 0;
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--umber-700);
+}
+.mt-panel .atlas-badge.is-locked i { border: 0; background: transparent; box-shadow: var(--mt-ring-line); color: var(--text-3); }
+.mt-panel .atlas-badge[aria-pressed="true"] i { box-shadow: var(--mt-ring); }
+
+/* The year card: the studio's card exactly as it renders, tilted a few
+   degrees on --elev-lift, Edit and Share beside it; nothing behind it. */
+.mt-panel .atlas-yc-wrap { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-5); }
+.mt-panel .atlas-ycbtn { rotate: -4deg; border-radius: var(--radius-card); }
+.mt-panel .atlas-ycbtn .atlas-ycbox { box-shadow: var(--elev-lift); }
+.mt-panel .atlas-yc-acts { grid-template-columns: 1fr; max-width: 200px; }
+@media (max-width: 359px) {
+  .mt-panel .atlas-yc-wrap { grid-template-columns: 1fr; justify-items: center; }
+}
+

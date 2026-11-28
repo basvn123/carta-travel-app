@@ -138,16 +138,18 @@ export function UnitSheet({ choices, setChoices, onClose }) {
  * paper pill that shows the two settings a figure means, the span ("A day"
  * or "Whole trip") beside a euro disc and the party ("1 person", "{n}
  * people") beside a person disc, then a chevron. It opens Show prices, as
- * before; its name is the setting in words, as before.
+ * before; its name is the words it shows plus Show prices.
  */
 export function UnitButton({ choices, onOpen }) {
   const { t } = useI18n();
   const u = priceUnit(choices);
   return (
-    <Pressable className="mt-unit-btn mt-pc" onClick={onOpen} aria-label={`${unitWords(t, choices)}. ${t('ac.showPrices')}`}>
+    <Pressable className="mt-unit-btn mt-pc" onClick={onOpen}>
       <span><i aria-hidden="true"><EuroIcon size={14} /></i>{t(u.span === 'trip' ? 'mt.wholeTrip' : 'mt.perDay')}</span>
       <span><i aria-hidden="true"><PersonIcon size={14} /></i>{u.n === 1 ? t('mt.onePerson') : t('mt.nPeople', { n: u.n })}</span>
       <ChevronDownIcon size={14} />
+      {/* The name is the words on the pill plus what it opens (axe label-content-name-mismatch). */}
+      <span className="sr-only">{`. ${t('ac.showPrices')}`}</span>
     </Pressable>
   );
 }

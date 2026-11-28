@@ -11,7 +11,7 @@ import { Frame2 } from './atlas/Ink.jsx';
 import { StrokeTitle, GhostSlivers, GhostCaption } from './Waiting.jsx';
 import { CountriesCard } from './CountriesCard.jsx';
 import {
-  Badges, CostChart, Extremes, MonthsChart, PastRow, Sect, YearBars, YearCardSection,
+  Badges, CostChart, Extremes, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardSection,
 } from './EuropeParts.jsx';
 
 // The plate moved to ./atlas/AtlasPlate.jsx (G12 Phase B), which takes
@@ -157,24 +157,37 @@ export function YourEurope({
       {rate}
       {byGrade ? (
         <div className="atlas-prows mt-pgrid is-ranked">{ranked.map((x) => row(x, true))}</div>
-      ) : years.map((y) => {
-        const rows = inYear.filter((x) => x.year === y);
-        const nights = rows.reduce((n, x) => n + (x.nights > 0 ? x.nights : 0), 0);
-        return (
-          <div className="atlas-pyear" key={y}>
-            <h4 className="atlas-pyear-h">
-              {y}
-              {nights > 0 && <span>{t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights })}</span>}
-            </h4>
-            <div className="atlas-prows mt-pgrid">{rows.map((x) => row(x))}</div>
-          </div>
-        );
-      })}
+      ) : years.map((y) => (
+        // K1: each year a row of photo slivers, the newest trip open wide.
+        <PastYear
+          key={y}
+          year={y}
+          rows={inYear.filter((x) => x.year === y)}
+          rateId={rowRate}
+          onRateOpen={(id) => setRowRate((v) => (v === id ? '' : id))}
+          onRate={onGrade ? (n) => { onGrade(rowRate, n); setRowRate(''); } : undefined}
+          onLift={onLift}
+          geo={geo}
+          trips={trips}
+          bestGrade={bestGrade}
+        />
+      ))}
     </Sect>
   );
   const first = trips.length < 3;
   // K1 round 2: the countries card leads the tab.
   const cc = been && been.size > 0 ? <CountriesCard been={been} total={total} share={share} onList={onList} /> : null;
+  // K1: the year filter as pills under the countries card (the comp); the
+  // map's legend keeps only its keys. The same filter the year bars set.
+  const yearsAll = [...bars].map((b) => b.year).sort((a, b) => b - a);
+  const pills = yearsAll.length > 1 ? (
+    <div className="mt-yearpills" role="group" aria-label={t('mt.yearFilter')}>
+      <Pressable className="mt-yearpill" aria-pressed={year == null} onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable>
+      {yearsAll.map((y) => (
+        <Pressable key={y} className="mt-yearpill" aria-pressed={year === y} onClick={() => onYear?.(year === y ? null : y)}>{y}</Pressable>
+      ))}
+    </div>
+  ) : null;
   const yc = ycModel ? (
     <YearCardSection model={ycModel} geo={geo} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
   ) : null;
@@ -187,28 +200,28 @@ export function YourEurope({
       onFill={() => onFill?.(tv.find((x) => !(x.spendPP > 0))?.id)}
     />
   );
-  // Two parts (owner review 2026-11-22, "one clean whole"): the hero stands
-  // beside the map from 1100 px, the rest runs the full width under both,
-  // the past trips on the left and the cost, milestones and year card beside.
-  // On a phone they simply follow each other.
+  // Two parts: the hero (the countries card, the year pills and the past
+  // trips as slivers) stands beside the map from 1100 px; the rest runs the
+  // full width under both, the charts on the left and the cost, milestones
+  // and year card beside. On a phone they follow each other in the comp's
+  // order (K1, approved 2026-11-28).
   return (
     <div className="mt-europe atlas-eu">
       {example && <ExampleBar onClose={onExampleClose} />}
       {first ? (
         <>
-          <div className="atlas-hero atlas-eu-hero is-first">{cc}{pastSect}</div>
+          <div className="atlas-hero atlas-eu-hero is-first">{cc}{pills}{pastSect}</div>
           <div className="atlas-rest atlas-eu-rest is-first">{cost}<Badges items={items} />{yc}</div>
         </>
       ) : (
         <>
-          <div className="atlas-hero atlas-eu-hero">
-            {cc}
-            <YearBars data={bars} year={year} onYear={onYear} />
-            <MonthsChart months={months} ex={ex} />
-            {ex && <Extremes ex={ex} />}
-          </div>
+          <div className="atlas-hero atlas-eu-hero">{cc}{pills}{pastSect}</div>
           <div className="atlas-rest atlas-eu-rest">
-            <div className="atlas-eu-list">{pastSect}</div>
+            <div className="atlas-eu-list">
+              <YearBars data={bars} year={year} onYear={onYear} />
+              <MonthsChart months={months} ex={ex} />
+              {ex && <Extremes ex={ex} />}
+            </div>
             <div className="atlas-eu-side">{cost}<Badges items={items} />{yc}</div>
           </div>
         </>
