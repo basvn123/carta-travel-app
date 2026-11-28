@@ -990,7 +990,7 @@
 .mt-figs-ring .is-track { stroke: var(--border); }
 .mt-figs-ring .is-fill { stroke: var(--action); stroke-linecap: round; }
 .mt-figs-bars { align-items: flex-end; gap: 3px; height: 30px; margin-bottom: 4px; }
-.mt-figs-bars i { width: 7px; border-radius: 2px; background: var(--edge); opacity: 0.6; }
+.mt-figs-bars i { width: 7px; border-radius: var(--radius-mark); background: var(--edge); opacity: 0.6; }
 .mt-figs-bars i.is-on { background: var(--action); opacity: 1; }
 .mt-figs-stack { display: flex; }
 .mt-figs-stack > span {

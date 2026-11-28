@@ -543,6 +543,8 @@
   --mt-stage-h:       410px;
   --radius-stage:     26px;
   --radius-sliver:    16px;
+  --radius-mark:      2px;       /* a tiny bar in a figure */
+  --radius-cell:      4px;       /* a country square in a region row */
   --text-mt-title:    38px;      /* "My trips" over the map: 38, 64 from 1100 px */
   --text-mt-title-wide: 64px;
   --text-mt-empty:    34px;      /* an empty tab's question */
