@@ -17,6 +17,8 @@ import { useBcp47, useMonths } from './flowHooks.js';
 import { syncParty, syncWhen } from './appSync.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
+import { FootNext } from './PlanStage.jsx';
+import { StepNextContext } from './stepNext.js';
 import {
   WhoScreen, AgesScreen, SleepScreen, StayScreen, WhenScreen, FromScreen, WayScreen, AirportsScreen, LikesScreen, BudgetScreen, PickScreen,
   NowWhereScreen, NowUntilScreen,
@@ -50,7 +52,7 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
   if (!q) return null;
   const Custom = CUSTOM[id] || (id === 'tell' ? TellBody : null);
   const label = doneLabel || t('pf.continue');
-  return (
+  const body = (
     <>
       {/* T900 (owner, plan days board 2026-10-30): no help line under a
           question; the question and its answers say it. A question may still
@@ -68,6 +70,7 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
             onPick={(v) => setPicked((cur) => toggleValue(q, cur, v))}
           />
           <div className="pf-foot">
+            <FootNext />
             <Button
               variant="primary"
               block
@@ -84,6 +87,8 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
       )}
     </>
   );
+  // In a sheet (Save, not Continue) the foot names no next step.
+  return doneLabel ? <StepNextContext.Provider value={null}>{body}</StepNextContext.Provider> : body;
 }
 
 /**
@@ -280,6 +285,7 @@ function TellBody({ settings, commit }) {
         {state.phase === 'error' && errorText(state.code, state.name)}
       </p>
       <div className="pf-foot">
+        <FootNext />
         <Button variant="primary" block onClick={go}>{text.trim() || state.phase === 'done' ? t('pf.continue') : t('pf.tell.skip')}</Button>
       </div>
       {open && (

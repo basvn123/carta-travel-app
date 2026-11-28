@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { Button } from '../../components/ui/index.js';
-import { ArrowRightIcon, PlusIcon, SparkIcon } from '../../components/Icons.jsx';
+import { ArrowRightIcon, PlusIcon, SparkIcon, SuitcaseIcon } from '../../components/Icons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { StyleCards } from '../../browse/styles/StyleCards.jsx';
 import { styleName, useStyleFigures } from '../../browse/styles/styleBits.jsx';
@@ -35,7 +35,7 @@ export function useHoldApp() {
  *
  *   settings, save(next)   the trip's settings and their store
  */
-export function StyleSwitch({ settings, save }) {
+export function StyleSwitch({ settings, save, pill = false }) {
   const { t } = useI18n();
   const app = useHoldApp();
   const ts = app?.travelStyles || null;
@@ -61,7 +61,7 @@ export function StyleSwitch({ settings, save }) {
   };
   const held = Boolean(ts.held && settings.style && settings.style !== ts.activeId);
   return (
-    <div className="pf-stylebar">
+    <div className={`pf-stylebar${pill ? ' is-pill' : ''}`}>
       <Button
         ref={btnRef}
         variant="secondary"
@@ -72,7 +72,17 @@ export function StyleSwitch({ settings, save }) {
         aria-label={t('pf.style.aria', { name })}
         onClick={() => setOpen(true)}
       >
-        {name}
+        {/* K1 step D (owner 2026-11-28, "a state line is a designed
+            control"): on a question the switch is one glass pill, the state
+            in ink, the action in terracotta with its arrow, as on Plan home. */}
+        {pill ? (
+          <>
+            <SuitcaseIcon size={16} className="pf-stylebar-icon" />
+            <span className="pf-stylebar-name">{name}</span>
+            <span className="pf-stylebar-go">{t(st ? 'pf.door.styleChange' : 'pf.door.styleChoose')}</span>
+            <ArrowRightIcon size={14} className="pf-stylebar-arrow" />
+          </>
+        ) : name}
       </Button>
       {held && (
         <span className="pf-stylebar-held">

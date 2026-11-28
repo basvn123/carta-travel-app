@@ -5,7 +5,8 @@ import { Button, IconButton } from '../../components/ui/index.js';
 import { ArrowRightIcon, HomeIcon, MapPinIcon, PlusIcon, SettingsIcon } from '../../components/Icons.jsx';
 import { TripHead } from '../TripSummary.jsx';
 import { partyText } from '../../lib/party.js';
-import { PlanStage, SheetHead } from './PlanStage.jsx';
+import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
+import { StepNextContext } from './stepNext.js';
 import { usePickTick, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
 import { QuestionBody } from './QuestionScreen.jsx';
@@ -277,13 +278,19 @@ export function TripFlow({ onLand = null }) {
     const pos = progressOf(questions, phase);
     // T1103: the refine walk began on the trips, so its first question goes back there.
     const back = returnTo || prevScreen(guide, phase) || (quick.current ? TRIPS_SCREEN : 'home');
+    // K1 step D (the flow comp): the head and the glass bar name the next
+    // question; back from a refine walk, the next stop is the trips.
+    const after = questions.includes(phase) && !returnTo ? questions[questions.indexOf(phase) + 1] : null;
+    const nextName = after ? t(`pf.step.${after}`) : '';
     body = (
-      <div className="pf-step" ref={stepRef}>
+      <div className="pf-step pf-q" ref={stepRef}>
         <SheetHead
           onBack={() => { setReturnTo(null); setPhase(back); }}
           backLabel={t('pf.back')}
           position={pos.index >= 0 && questions.includes(phase) ? t('pf.position', { x: pos.index + 1, n: questions.length }) : ''}
           marks={questions.includes(phase) ? questions.map((id) => ({ key: id, now: id === phase, done: settings.answered.includes(id) })) : null}
+          here={questions.includes(phase) ? t(`pf.step.${phase}`) : ''}
+          next={nextName}
           end={bar}
         />
         {studio && (
@@ -291,13 +298,16 @@ export function TripFlow({ onLand = null }) {
             <FlowSide rows={sideRows} fit={fit} heading={false} />
           </SideFold>
         )}
-        {/* G12: the trip's style, switchable for this trip, on every step. */}
-        <StyleSwitch settings={settings} save={save} />
-        <h2 className="pf-title" tabIndex={-1}>{q ? t(q.titleKey) : ''}</h2>
-        <QuestionBody id={phase} settings={settings} commit={(s) => { save(s); afterGuide(phase, s); }} />
+        <StepTitle text={q ? t(q.titleKey) : ''} />
+        {/* G12: the trip's style, switchable for this trip, on every step;
+            K1 step D puts it as a pill under the question (the comp). */}
+        <StyleSwitch settings={settings} save={save} pill />
+        <StepNextContext.Provider value={nextName || null}>
+          <QuestionBody id={phase} settings={settings} commit={(s) => { save(s); afterGuide(phase, s); }} />
+        </StepNextContext.Provider>
         {/* G12 §12: a quiet way past the rest of the questions. */}
         {questions.includes(phase) && (
-          <Button variant="quiet" size="sm" className="pf-show-now" onClick={() => { setReturnTo(null); setWalked(true); setPhase(landingOf(settings)); }}>
+          <Button variant="quiet" size="sm" className="pf-show-now" iconEnd={<ArrowRightIcon size={15} />} onClick={() => { setReturnTo(null); setWalked(true); setPhase(landingOf(settings)); }}>
             {t('pf.showNow')}
           </Button>
         )}
