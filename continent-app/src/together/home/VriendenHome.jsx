@@ -279,8 +279,12 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
   const kind = { group: 'vr.kGroup', circle: 'vr.kCircle', list: 'vr.kList' }[m.kind];
   const together = m.saffron && m.src?.start ? daysIn(m.src.start, m.src.end || m.src.start) : 0;
   // The faces sit on the photo's lower right; the title keeps clear of them.
-  const nf = Math.min(3, m.people.length);
-  const facesW = nf ? 30 + (nf - 1) * 22 + (m.people.length > 3 ? 40 : 0) + 16 : 0;
+  // A moment you share ("You and Sam in Lisbon") stacks your face first, as
+  // its title names you first (K1 comp).
+  const withMe = (m.kind === 'overlap' || m.kind === 'coplan' || m.kind === 'myTrip') && m.people.length
+    ? [{ id: me, name: meName }, ...m.people] : m.people;
+  const nf = Math.min(3, withMe.length);
+  const facesW = nf ? 30 + (nf - 1) * 22 + (withMe.length > 3 ? 40 : 0) + 16 : 0;
   return (
     <article ref={ref} className={`vr-m is-${scale}${m.saffron ? ' is-saffron' : ''}`} style={{ '--fw': `${facesW}px` }}>
       <span className="vr-m-ph">
@@ -302,7 +306,7 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
         {!m.saffron && kind && <span className="vr-m-kind">{t(kind)}</span>}
       </span>
       <span className="vr-m-tx">
-        <Faces people={m.people} me={me} />
+        <Faces people={withMe} me={me} />
         <h3 className="vr-m-t">
           {/* The title and its fact are one block with one gap at every scale
               (judge v3-2 fix 5); the fact is part of the card's one control. */}

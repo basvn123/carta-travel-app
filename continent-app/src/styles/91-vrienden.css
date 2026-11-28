@@ -615,16 +615,26 @@ button.vr-m-go:focus-visible::after { outline: var(--stroke-focus) solid var(--f
 .vr-m.is-saffron .vr-m-acts > .vr-lnk:only-child { grid-column: 2; }
 .vr-m.is-full { max-width: 640px; }
 
-/* A phone's later months: compact rows, a 96 px photo and the words beside */
+/* A phone's later months: compact row cards on paper, the 3:2 photo left,
+   the title, then the dates with the faces at the end of their line. */
 @media (max-width: 767.98px) {
-  .vr-m.is-row:not(.is-nu) { grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
-  .vr-m.is-row:not(.is-nu) > .vr-m-tx { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
-  .vr-m.is-row:not(.is-nu) > .vr-m-ph { grid-area: auto; border-radius: var(--radius-action); }
+  .vr-m.is-row:not(.is-nu) {
+    grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--space-3); align-items: center; padding: 10px;
+    border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft);
+  }
+  .vr-m.is-row:not(.is-nu) > .vr-m-tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: end; min-width: 0; }
+  .vr-m.is-row:not(.is-nu) > .vr-m-ph { grid-area: auto; border-radius: var(--radius-action); box-shadow: none; }
   .vr-m.is-row:not(.is-nu) > .vr-m-ph::after, .vr-m.is-row .vr-m-kind { display: none; }
-  .vr-m.is-row:not(.is-nu) .vr-m-t { grid-area: auto; display: block; width: 100%; padding: 0; font-size: var(--text-lead); font-weight: 800; color: var(--text); text-shadow: none; }
-  .vr-m.is-row:not(.is-nu) .vr-m-f { color: var(--text-2); }
-  .vr-m.is-row:not(.is-nu) .vr-m-faces { grid-area: auto; margin: 0; justify-self: start; }
-  .vr-m.is-row:not(.is-nu) .vr-m-faces .frn-face { border-color: var(--surface-page); }
+  .vr-m.is-row:not(.is-nu) .vr-m-t { grid-area: 1 / 1; display: block; width: 100%; padding: 0; font-size: var(--text-body); font-weight: 800; color: var(--text); text-shadow: none; }
+  .vr-m.is-row:not(.is-nu) .vr-m-go { min-height: var(--tap); }
+  .vr-m.is-row:not(.is-nu) .vr-m-f { font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+  .vr-m.is-row:not(.is-nu) .vr-m-faces { grid-area: 1 / 2; align-self: end; justify-self: end; margin: 0; }
+  .vr-m.is-row:not(.is-nu) .vr-m-faces .frn-face { width: 24px; height: 24px; }
+  .vr-m.is-row:not(.is-nu) > .vr-m-tx > :not(.vr-m-t):not(.vr-m-faces) { grid-column: 1 / -1; }
+  /* A band's last moment ends the spine: the next month follows at the band gap. */
+  .vr-band-l > .vr-mo:last-child { padding-bottom: 0; }
+  .vr-band-l > .vr-mo:last-child > .vr-gut::before { bottom: 0; }
+  .vr-band + .vr-band > .vr-band-head { margin-top: var(--space-5); }
 }
 
 /* "+ New": two rows, a new circle or a new group trip */
