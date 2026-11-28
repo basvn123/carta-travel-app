@@ -365,10 +365,10 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
    headline with its painted stroke, faces that lift on a paper ring, Now as
    floating paper rows, every moment a graded 3:2 photo card with its title
    and dates on the fade, faces on its foot and its kind as a glass pill; the
-   soonest overlap lifts higher and carries the screen's one saffron mark.
+   soonest overlap is one lifted card with its lanes and carries the
+   screen's one saffron mark.
    From 1100 px a sticky left column (headline, status, Now, roster) and the
-   month ruler as pills over a grid of three. The overlap's lanes and its two
-   actions keep their look of 0017 (owner, 2026-11-28: being redrawn). */
+   month ruler as pills over a grid of three. */
 .vr-panel .tg-page.vr-v3,
 .vr-panel .tg-page.vr-out,
 .vr-panel .tg-page.vr-fp { position: relative; isolation: isolate; }
@@ -378,11 +378,14 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .vr-roster, .vr-ruler { display: none; }
 .vr-panel .atlas-example button { min-height: var(--tap); }
 
-/* The wash: Plan's warm ground behind the top, fading into stone. */
-.vr-wash {
-  position: absolute; inset: 0 0 auto; z-index: -1; height: 520px;
-  background: var(--wash-ground); pointer-events: none;
+/* The wash: Plan's warm ground behind the top, fading into stone. It is
+   painted on the scrolling panel, edge to edge at every width, wherever a
+   Friends view carries the .vr-wash marker; it scrolls with the page. */
+.vr-panel:has(.vr-wash) {
+  background-color: var(--surface-page); background-image: var(--wash-ground);
+  background-repeat: no-repeat; background-size: 100% 560px; background-attachment: local;
 }
+.vr-wash { display: none; }
 
 /* the head: the headline with its stroke, Invite as a glass pill */
 .vr-panel .vr-v3 .vr-head { align-items: flex-end; justify-content: space-between; min-height: 0; }
@@ -576,9 +579,40 @@ button.vr-m-go:focus-visible::after { outline: var(--stroke-focus) solid var(--f
 .vr-m-kind { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text-2); font-weight: 700; }
 /* The soonest overlap's days together: the screen's one saffron mark. */
 .vr-m-tog { background: var(--sun-400); color: var(--text); font-weight: 900; }
-/* The lanes and the overlap's actions keep 0017's look (being redrawn). */
 .vr-m-acts { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.vr-m .vr-lanes { position: relative; z-index: 3; width: 100%; }
+
+/* The soonest overlap as one card (K1 round 2, owner 2026-11-28): paper on
+   the lifted shadow, the photo's top corners only; under it a date scale
+   (weekday over date), the shared days shaded across the scale and both
+   lanes, a lane per person with their face and a round bar (yours ink, the
+   friend's grey), then Plan a day together across the card and Hide. */
+.vr-m.is-saffron { gap: 0; overflow: hidden; border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-lift); }
+.vr-m.is-saffron > .vr-m-ph { border-radius: var(--radius-field) var(--radius-field) 0 0; box-shadow: none; }
+.vr-m.is-saffron button.vr-m-go:focus-visible::after { outline-offset: -3px; }
+.vr-m .vr-lanes { --face: 26px; position: relative; z-index: 3; display: grid; gap: 0; width: 100%; padding: var(--space-3) var(--space-3) 0; }
+.vr-m .vr-lanes-scale {
+  position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin-left: calc(var(--face) + var(--space-2)); padding-top: var(--space-1);
+}
+.vr-m .vr-lanes-scale span { display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 32px; font: inherit; text-align: center; }
+.vr-m .vr-lanes-scale small { font-size: var(--text-micro); font-weight: 700; line-height: 1; color: var(--text-2); }
+.vr-m .vr-lanes-scale b { font-size: var(--text-label); font-weight: 900; line-height: 1; color: var(--text); }
+.vr-m .vr-lane { position: relative; z-index: 1; height: 36px; gap: var(--space-2); }
+.vr-m .vr-lane .frn-face { width: 26px; height: 26px; font-size: var(--text-micro); }
+.vr-m .vr-track { height: 12px; }
+.vr-m .vr-bar { border-radius: var(--radius-pill); }
+.vr-m .vr-bar.is-you { background: var(--text); }
+.vr-m .vr-bar.is-them { background: var(--edge); }
+.vr-m .vr-over {
+  position: absolute; z-index: 0; top: var(--space-3); bottom: 0;
+  left: calc(var(--space-3) + var(--face) + var(--space-2) + (100% - 2 * var(--space-3) - var(--face) - var(--space-2)) * var(--l));
+  width: calc((100% - 2 * var(--space-3) - var(--face) - var(--space-2)) * var(--w));
+  border: 0; border-radius: var(--radius-panel); background: var(--surface-sunken);
+}
+.vr-m.is-saffron .vr-m-acts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); padding: var(--space-3); }
+.vr-m.is-saffron .vr-m-act { display: grid; min-width: 0; }
+.vr-panel .vr-m.is-saffron .vr-m-act .btn { border: var(--stroke-edge) solid var(--text); border-radius: var(--radius-action); background: var(--surface); color: var(--text); font-weight: 800; }
+.vr-m.is-saffron .vr-m-acts > .vr-lnk:only-child { grid-column: 2; }
 .vr-m.is-full { max-width: 640px; }
 
 /* A phone's later months: compact rows, a 96 px photo and the words beside */
@@ -770,7 +804,7 @@ span.vr-ro-row { cursor: default; }
   .vr-v3 .vr-main, .vr-main .vr-band.is-undated { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The soonest overlap spans two columns at 2:1 (only from 1100: at two
      across it would outgrow its largest photo file). */
-  .vr-main .vr-mo.is-wide { grid-column: span 2; }
+  .vr-main .vr-mo.is-wide { grid-column: span 2; grid-row: span 2; }
   .vr-main .vr-mo.is-wide .vr-m-ph { aspect-ratio: 2 / 1; }
   .vr-main .vr-mo.is-wide .vr-m-t { font-size: var(--text-headline); }
   /* Three across: the two-across fill no longer applies; the three-across one does. */
@@ -808,18 +842,16 @@ span.vr-ro-row { cursor: default; }
 
 /* One staged arrival on one clock (the comp's .play rules), only under
    .is-arriving (VriendenHome useArrival: once a session, through the door,
-   never at first paint or on a deep link): the wash, the headline rises and
+   never at first paint or on a deep link): the headline rises and
    its stroke paints, the faces lift 40 ms apart, the Now rows lift, the
    soonest overlap settles and its saffron pill springs (the only overshoot),
    the cards rise 60 ms apart. Never a figure. Reduced motion: none of it. */
-@keyframes vr-a-wash { from { opacity: 0; } }
 @keyframes vr-a-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes vr-a-lift { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
 @keyframes vr-a-settle { from { opacity: 0; transform: scale(1.045); } }
 @keyframes vr-a-stroke { from { stroke-dashoffset: 1; } }
 @keyframes vr-a-spring { 0% { opacity: 0; transform: scale(0.4); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: no-preference) {
-  .vr-home.is-arriving .vr-wash { animation: vr-a-wash var(--dur-arrival) var(--ease-settle) both; }
   .vr-home.is-arriving .vr-a { animation: vr-a-rise var(--dur-4) var(--ease-settle) both; animation-delay: calc(var(--t, 0) * 1ms); }
   .vr-home.is-arriving .vr-a.is-lift { animation-name: vr-a-lift; }
   .vr-home.is-arriving .vr-a.vr-a-hero { animation-name: vr-a-settle; animation-duration: var(--dur-arrival); }

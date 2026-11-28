@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
-import { CheckIcon, ChevronDownIcon, CloseIcon, EyeIcon, RouteIcon } from '../../components/Icons.jsx';
+import { CalendarIcon, CheckIcon, ChevronDownIcon, CloseIcon, EyeIcon, EyeOffIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { FriendTripPanel } from '../../auth/FriendTripPanel.jsx';
@@ -149,7 +149,8 @@ function monShort(iso, lang) {
  */
 function fillLast(cells, cols) {
   if (!cells.length) return {};
-  const total = cells.reduce((n, c) => n + (c.wide && cols === 3 ? 2 : 1), 0);
+  // At three across the soonest overlap spans two columns and two rows (K1 round 2).
+  const total = cells.reduce((n, c) => n + (c.wide && cols === 3 ? 4 : 1), 0);
   const rest = total % cols;
   const last = cells[cells.length - 1];
   if (!rest || (last.wide && cols === 3)) return {};
@@ -186,6 +187,10 @@ function Faces({ people, me }) {
 
 /* ---------------------------------------------------------- the overlap lanes */
 
+// Past this many days a column would drop under 24 px on a phone: only the
+// shared days and the two ends carry their weekday and date (K1 round 2).
+const LANE_LABELS_ALL = 11;
+
 function Lanes({ o, me, meName, draw }) {
   const { t, lang } = useI18n();
   const g = laneGeometry(o);
@@ -193,12 +198,21 @@ function Lanes({ o, me, meName, draw }) {
   const who = firstName(o.friendName);
   const inOver = (d) => d >= o.start && d <= o.end;
   const pos = (sp) => ({ '--l': sp.left / 100, '--w': sp.width / 100 });
+  const wd = new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' });
+  const n = g.days.length;
+  const labelled = (d, i) => n <= LANE_LABELS_ALL || inOver(d) || i === 0 || i === n - 1;
   return (
-    <div key={draw} className={`vr-lanes${draw ? ' is-draw' : ''}`} role="img" aria-label={t('vr.lanesLabel', {
+    <div key={draw} className={`vr-lanes${draw ? ' is-draw' : ''}`} style={{ '--n': n }} role="img" aria-label={t('vr.lanesLabel', {
       a: fmtShort(o.mine.start, o.mine.end, lang, j), who, b: fmtShort(o.theirs.start, o.theirs.end, lang, j), c: fmtShort(o.start, o.end, lang, j),
     })}>
-      <span className="vr-lanes-scale" aria-hidden="true" style={{ '--n': g.days.length }}>
-        {g.days.map((d) => <span key={d} className={inOver(d) ? 'is-on' : undefined}>{Number(d.slice(8))}</span>)}
+      {/* The shared days, shaded across the scale and both lanes. */}
+      <span className="vr-over" aria-hidden="true" style={pos(g.over)} />
+      <span className="vr-lanes-scale" aria-hidden="true">
+        {g.days.map((d, i) => (
+          <span key={d} className={inOver(d) ? 'is-on' : undefined}>
+            {labelled(d, i) && <><small>{wd.format(new Date(`${d}T12:00:00Z`)).replace('.', '').slice(0, 2)}</small><b>{Number(d.slice(8))}</b></>}
+          </span>
+        ))}
       </span>
       <span className="vr-lane" aria-hidden="true">
         <ToneFace id={me} me={me} name={meName || t('tg.you')} size="sm" />
@@ -208,7 +222,6 @@ function Lanes({ o, me, meName, draw }) {
         <ToneFace id={o.friendId} me={me} name={o.friendName} emoji={o.emoji} size="sm" />
         <span className="vr-track"><i className="vr-bar is-them" style={pos(g.them)} /></span>
       </span>
-      <span className="vr-over" aria-hidden="true" style={pos(g.over)} />
     </div>
   );
 }
@@ -223,11 +236,9 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
   const meet = useContext(MeetCtx);
   const ref = useRef(null);
   const [draw, setDraw] = useState(0);
-  // The lanes and their saffron frame show when the traveller opens the
-  // overlap card, and draw as they appear (judge v3-2 fix 6); at rest the card
-  // is a plain card with its dates. (K1: the lanes and the overlap's actions
-  // are kept as they were; their new look is still being drawn.)
-  const [lanesOn, setLanesOn] = useState(false);
+  // The soonest overlap is one card: the photo, the date scale with both
+  // lanes under it, then its actions (K1 round 2, owner 2026-11-28). The
+  // lanes stand at rest and draw in only when the traveller taps the card.
   const lead = m.kind === 'circle' ? m.lead?.destId : null;
   const { photo } = placeOf(destinations, lead ? [lead] : m.placeIds);
   const places = joinNames(m.placeIds.slice(0, 2).map((id) => name(id)), lang) || m.city || fmtWhere(m.src?.cities || []);
@@ -253,11 +264,7 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
   }
   const opens = m.kind === 'overlap' || m.kind === 'friendTrip';
   const tap = () => {
-    // The lanes draw when the traveller opens the card, never on scroll.
-    if (m.kind === 'overlap') {
-      if (!lanesOn && !reduced()) setDraw((d) => d + 1);
-      setLanesOn((v) => !v);
-    }
+    if (m.kind === 'overlap' && m.saffron && !reduced()) setDraw((d) => d + 1);
     // The example has no trip to open: a tap only draws the lanes.
     if (!ex) onOpen(m, ref.current);
   };
@@ -306,16 +313,16 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
             </Pressable>
           )}
         </h3>
-        {m.kind === 'overlap' && m.saffron && lanesOn && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
+        {m.kind === 'overlap' && m.saffron && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
         {m.kind === 'overlap' && (
           <span className="vr-m-acts">
             {/* Plan samen een dag leaves for the planner, so in the example it stays still. */}
             {m.src.destId && (
               <span className="vr-m-act" inert={ex ? '' : undefined}>
-                <Button variant="secondary" size="sm" iconStart={<RouteIcon size={16} />} onClick={() => onPlanDay?.(m.src.destId, m.src.start)}>{t('tg.planDayTogether')}</Button>
+                <Button variant="secondary" size="sm" block iconStart={<CalendarIcon size={16} />} onClick={() => onPlanDay?.(m.src.destId, m.src.start)}>{t('tg.planDayTogether')}</Button>
               </span>
             )}
-            <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => meet.hide(m.src.key)}>{t('tg.hide')}</Button>
+            <Button variant="quiet" size="sm" className="vr-lnk" iconStart={<EyeOffIcon size={16} />} onClick={() => meet.hide(m.src.key)}>{t('tg.hide')}</Button>
           </span>
         )}
         {hiddenKey && (
