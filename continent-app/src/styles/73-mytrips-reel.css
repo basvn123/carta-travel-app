@@ -898,3 +898,65 @@
 @media (max-width: 1099px) {
   .mytrips .atlas-slot.is-europe.is-empty .atlas-floatchip.is-hint { bottom: 106px; }
 }
+
+/* ==== Round 2, part 2: the route on the hero card, on a scale of its nights ==== */
+.mytrips .mt-route { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-4) var(--space-4) var(--space-1); }
+.mt-route-names { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+.mt-route-names > div { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.mt-route-names i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-text);
+  font-size: var(--text-caption);
+  font-style: normal;
+  font-weight: 900;
+}
+.mt-route-names span { display: grid; gap: 3px; min-width: 0; }
+.mt-route-names b { font-size: var(--text-lead); font-weight: 800; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+.mt-route-names small { font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+.mt-route-bar { display: flex; align-items: center; height: 26px; }
+.mt-route-seg {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  justify-content: space-evenly;
+  min-width: 12px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--umber-600);
+}
+.mt-route-seg.is-b { background: var(--umber-700); }
+.mt-route-seg span { width: 4px; height: 4px; border-radius: 50%; background: var(--surface); opacity: 0.85; }
+.mt-route-leg {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 26px;
+  margin: 0 -4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+}
+.mt-route-gap { flex: none; width: 4px; }
+.mt-route-dates { position: relative; height: 14px; }
+.mt-route-dates span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.mt-route-dates span.is-first { transform: none; }
+.mt-route-dates span.is-last { transform: translateX(-100%); }

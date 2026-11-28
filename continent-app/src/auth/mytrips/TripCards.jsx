@@ -7,7 +7,7 @@ import { CalendarIcon, CheckIcon, ChevronRightIcon, PersonIcon, ListDayIcon, Upl
 import { formatMoney } from '../../lib/money.js';
 import { CardMenu, Faces, whenText } from './parts.jsx';
 import { MarkPlate, ReadyTiles, AfterTrip, ShareMenu } from './TripParts.jsx';
-import { JourneyLine } from './atlas/JourneyLine.jsx';
+import { TripRoute } from './TripRoute.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 
 /** A step's state as a drawn mark: done, part done, not yet. */
@@ -72,7 +72,7 @@ export function NextTripCard({
   people = [], crewLine = '', party = null, readiness = null, nudge = null,
   onOpen, onPlanDays, nextStep = null, coplanBy = '', menuActions = [], onRemove, removeLabel, onAddBooking = null,
   plateValue = null, plateLabel = '', onUnit = null, onStep = null, onImage = null, onShare = null,
-  onEurope = null, countryLabel = '', example = false, lineStops = [],
+  onEurope = null, countryLabel = '', example = false, lineStops = [], routeStart = null, legModes = [],
 }) {
   const { t } = useI18n();
   const head = Math.max(party || 0, people.length + 1);
@@ -122,9 +122,10 @@ export function NextTripCard({
         </div>
       </div>
       {lineStops.length > 0 && (
-        <JourneyLine
-          variant="card"
+        <TripRoute
           stops={lineStops}
+          start={routeStart}
+          modes={legModes}
           className="mt-next-line"
           label={lineStops.map((s) => `${s.city} ${t(s.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: s.nights })}`).join(', ')}
         />

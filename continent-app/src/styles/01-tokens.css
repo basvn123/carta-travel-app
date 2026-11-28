@@ -539,6 +539,7 @@
   --mt-ring:          0 0 0 3px var(--action);
   --mt-ring-paper:    0 0 0 2px var(--surface);
   --mt-ring-paper3:   0 0 0 3px var(--surface);
+  --mt-ring-line:     inset 0 0 0 1.5px var(--border);
   --mt-stage-h:       410px;
   --radius-stage:     26px;
   --radius-sliver:    16px;

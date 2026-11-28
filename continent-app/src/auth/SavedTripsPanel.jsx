@@ -780,6 +780,8 @@ export function SavedTripsPanel({
         countdown: n != null && n > 0 ? { n, place: firstTown(p) } : null,
         // G12 atlas: the journey line under the photo, every day still to come.
         lineStops: tripStops(p).map((s, i) => ({ ...s, city: destinations[s.id]?.city || s.city || planCities(p)[i] || '' })),
+        routeStart: p.start_date || null,
+        legModes: figure?.legModes || [],
         when,
         dates: fmtRange(p.start_date, p.end_date),
         nights,
