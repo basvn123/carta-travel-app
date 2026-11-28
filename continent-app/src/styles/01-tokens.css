@@ -538,6 +538,7 @@
   --mt-glass-tap:     rgb(255 255 255 / 0.2);
   --mt-ring:          0 0 0 3px var(--action);
   --mt-ring-paper:    0 0 0 2px var(--surface);
+  --mt-ring-paper3:   0 0 0 3px var(--surface);
   --mt-stage-h:       410px;
   --radius-stage:     26px;
   --radius-sliver:    16px;

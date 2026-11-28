@@ -84,17 +84,19 @@ export function tripsLayer({ today = null, todayAt = null, ahead = [], past = []
   const first = next.located[0];
   const many = trips.length > 1;
   const routes = trips.filter((t) => t.located.length > 1).map((t) => ({ id: t.id, pts: t.located.map(xy), kind: 'next' }));
-  const stops = trips.flatMap((t, ti) => t.located.map((s, i) => ({ x: s.x, y: s.y, big: ti === 0 && i === 0, sun: ti === 0 && i === 0 })));
+  // K1 round 2: the next trip's stops are photo pins (the name in the frame,
+  // the stop number at the foot), so only the other trips keep plain dots.
+  const stops = trips.slice(1).flatMap((t) => t.located.map((s) => ({ x: s.x, y: s.y })));
   return {
     state: many ? 'many' : 'one',
     focus: (many ? trips.flatMap((t) => t.located) : next.located).map(xy),
     pad: many ? 0.1 : 0.18,
     routes,
     stops,
-    labels: first.city ? [{ x: first.x, y: first.y, t: first.city }] : [],
-    // K1 reel level: the next trip's stops as photo pins, and the count of
-    // trips ahead for the chip on the map's foot.
-    pins: next.located.filter((s) => s.img).map((s) => ({ x: s.x, y: s.y, img: s.img, city: s.city || '' })),
+    labels: [],
+    // K1 reel level: the next trip's stops as photo pins, numbered as on the
+    // hero card's route, and the count of trips ahead for the chip.
+    pins: next.located.map((s, i) => ({ x: s.x, y: s.y, img: s.img || '', city: s.city || '', n: i + 1 })),
     ahead: trips.length,
     summary: many ? { key: 'mt.mapTripsMany', n: trips.length, name: next.title } : { key: 'mt.mapTripsNext', name: next.title },
   };

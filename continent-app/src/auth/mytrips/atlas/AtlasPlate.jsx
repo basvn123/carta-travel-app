@@ -270,8 +270,12 @@ export function AtlasPlate({
         <div className="atlas-pins" aria-hidden="true">
           {L.pins.map((p, i) => (
             <span key={`p-${i}`} className={`atlas-pin${i === L.pins.length - 1 ? ' is-big' : ''}`} style={{ ...pct(vb, p.x, p.y), '--tilt': `${i % 2 ? 5 : -4}deg`, '--t': 260 + i * 120 }}>
-              <span className="atlas-pin-pol"><HeroImage url={p.img} city={p.city} className="atlas-pin-img" maxWidth={160} ratio={[1, 1]} sizes="80px" /></span>
+              <span className="atlas-pin-pol">
+                <span className="atlas-pin-im"><HeroImage url={p.img} city={p.city} className="atlas-pin-img" maxWidth={180} ratio={[1, 1]} sizes="84px" /></span>
+                {p.city && <span className="atlas-pin-c">{p.city}</span>}
+              </span>
               <i className="atlas-pin-stem" />
+              <span className="atlas-pin-n">{p.n}</span>
             </span>
           ))}
         </div>

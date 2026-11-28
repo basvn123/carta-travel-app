@@ -502,30 +502,52 @@
   position: absolute;
   display: grid;
   justify-items: center;
-  transform: translate(-50%, -100%);
+  /* The number disc's centre stands on the place. */
+  transform: translate(-50%, calc(-100% + 11px));
 }
 .atlas-pin-pol {
   display: block;
-  width: 52px;
-  height: 52px;
-  padding: 4px;
+  width: 60px;
+  padding: 4px 4px 0;
   border-radius: var(--radius-control);
   background: var(--surface);
   box-shadow: var(--elev-lift);
   transform: rotate(var(--tilt, -4deg));
 }
-.atlas-pin.is-big .atlas-pin-pol { width: 74px; height: 74px; padding: 5px; }
-.atlas-pin-pol picture,
-.atlas-pin-pol img,
-.atlas-pin-pol .atlas-pin-img {
+.atlas-pin.is-big .atlas-pin-pol { width: 84px; padding: 5px 5px 0; }
+.atlas-pin-im { display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-sunken); }
+.atlas-pin-im picture,
+.atlas-pin-im img,
+.atlas-pin-im .atlas-pin-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.atlas-pin-c {
   display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: var(--radius-sm);
-  object-fit: cover;
-  filter: var(--photo-grade);
+  padding: 6px 0;
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.atlas-pin-stem { display: block; width: 2px; height: 10px; background: var(--text); }
+.atlas-pin.is-big .atlas-pin-c { padding: 7px 0; }
+.atlas-pin-stem { display: block; width: 2px; height: 8px; background: var(--text); }
+.atlas-pin-n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--mt-ring-paper3), var(--elev-soft);
+  font-size: var(--text-caption);
+  font-weight: 900;
+  line-height: 1;
+}
 
 .mytrips .atlas-floatchip.is-ahead {
   top: auto;
