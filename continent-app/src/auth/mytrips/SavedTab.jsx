@@ -6,7 +6,7 @@ import { Button, Chip, ChipGroup, Field, ScorePlate } from '../../components/ui/
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
-import { PriceControl, ExampleBar } from './TripParts.jsx';
+import { UnitButton, UnitSheet, ExampleBar } from './TripParts.jsx';
 import { WatchRail, WatchSheet, useWatched } from './Watch.jsx';
 import { SectHead, MoveInk, NoPrice, Silhouette } from './atlas/Ink.jsx';
 import { NAME_OF } from './atlas/plateData.js';
@@ -241,6 +241,8 @@ export function SavedTab({
   const [active, setActive] = useState('');
   const [people, setPeople] = useState(null); // null, or the list id whose people are open
   const [shareFailed, setShareFailed] = useState(false);
+  // K1 round 2: the price entry is the one pill that opens Show prices, as on Trips.
+  const [unitOpen, setUnitOpen] = useState(false);
   const itemRefs = useRef(new Map());
   // The map is drawn only where it shows: beside the list, or when asked for.
   const wide = useWide();
@@ -442,7 +444,8 @@ export function SavedTab({
 
       {/* One compact row (owner review): the price control; Kiezen at its end from 1100 px. */}
       <div className="mt-saved-tools">
-        <PriceControl choices={choices} setChoices={setChoices} />
+        <UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />
+        {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
         {/* G12 atlas: from 1100 px Kiezen ends the tools row; a phone keeps it in the list head. */}
         {shown.length > 0 && (
           <Pressable className="mt-kies is-tools" aria-pressed={choosing}
