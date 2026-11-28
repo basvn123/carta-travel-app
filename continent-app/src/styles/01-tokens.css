@@ -553,6 +553,7 @@
   --text-mt-hero-fig: 72px;      /* Your Europe's count */
   --text-mt-chart:    30px;      /* a chart card's lead figure */
   --text-mt-sliver:   24px;
+  --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

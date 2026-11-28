@@ -119,6 +119,7 @@ import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab } from './shell/la
 import { AppOverlays } from './shell/AppOverlays.jsx';
 import { useAppOpeners } from './shell/useAppOpeners.js';
 import { useAppSettingsValue } from './shell/useAppSettingsValue.js';
+import { markArrival } from './auth/mytrips/arrival.js';
 
 // Once someone picks "continue without an account" on the entry gate, don't
 // ask again on this device, only a fresh sign-in should bring accounts back.
@@ -412,7 +413,7 @@ function TravelApp() {
     setAccountOpen(false);
     setTogetherOpen(false);
     setGuidesOpen(false);
-    if (!savedTripsOpen) pushOverlay('trips');
+    if (!savedTripsOpen) { pushOverlay('trips'); markArrival(); }
     setSavedTripsOpen(true);
   };
   // Closed by its own control (Escape, a panel's close), a page steps back

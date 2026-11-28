@@ -84,6 +84,7 @@ import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords } from './mytrip
 import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
+import { shouldArrive, ARRIVAL_MS } from './mytrips/arrival.js';
 
 /**
  * My trips (T434, rebuilt as Concept A by T923 to T927). One header with
@@ -301,6 +302,14 @@ export function SavedTripsPanel({
   const [drawnTab, setDrawnTab] = useState(tab);
   const [tabDraw, setTabDraw] = useState(false);
   if (drawnTab !== tab) { setDrawnTab(tab); setTabDraw(true); }
+  // K1: the staged arrival, decided once at mount (see mytrips/arrival.js);
+  // the class comes off when it has played so a later render never replays it.
+  const [arriving, setArriving] = useState(() => shouldArrive());
+  useEffect(() => {
+    if (!arriving) return undefined;
+    const id = setTimeout(() => setArriving(false), ARRIVAL_MS);
+    return () => clearTimeout(id);
+  }, [arriving]);
 
   const authed = !!user || (SAVED_MOCK && MOCK_VARIANT !== 'guest');
   const [trips, setTrips] = useState(SAVED_MOCK && !MOCK_BARE ? MOCK_FAVS : []);
@@ -1501,7 +1510,7 @@ export function SavedTripsPanel({
           <ShareReceiptSheet plan={receiptPlan} data={data} stayTier={stayTier} lifestyle={lifestyle} onClose={() => setReceiptFor('')} />
         </Suspense>
       )}
-      <div className="panel open account-panel saved-trips-panel">
+      <div className={`panel open account-panel saved-trips-panel${arriving ? ' is-arriving' : ''}`}>
         <header className="panel-header saved-panel-header mt-header">
           <MyTripsHead
             tab={tab}
