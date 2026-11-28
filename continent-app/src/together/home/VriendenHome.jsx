@@ -121,7 +121,7 @@ export function LooksLike({ destinations, me = '', meName = '' }) {
     <figure className="vr-looks" role="img" aria-label={`${t('vr.looksLike')}: ${title}. ${t('vr.looksLine')}`}>
       <span className="vr-looks-ph" aria-hidden="true">
         {dest && <HeroImage url={dest.image.url} image={dest.image} className="vr-looks-img" maxWidth={1280} ratio={[3, 2]}
-          sizes="(min-width: 1100px) 640px, (min-width: 768px) 640px, calc(100vw - 40px)" />}
+          sizes="(min-width: 768px) 640px, calc(100vw - 24px)" />}
         <span className="vr-looks-tag"><EyeIcon size={14} />{t('vr.looksLike')}</span>
         <span className="vr-looks-tx"><b>{title}</b><span>{t('vr.looksLine')}</span></span>
         <span className="vr-looks-faces">
@@ -149,11 +149,12 @@ function monShort(iso, lang) {
  */
 function fillLast(cells, cols) {
   if (!cells.length) return {};
-  // At three across the soonest overlap spans two columns and two rows (K1 round 2).
-  const total = cells.reduce((n, c) => n + (c.wide && cols === 3 ? 4 : 1), 0);
+  // The soonest overlap spans two columns at two across, and two columns and
+  // two rows at three across (K1 round 2).
+  const total = cells.reduce((n, c) => n + (c.wide ? (cols === 3 ? 4 : 2) : 1), 0);
   const rest = total % cols;
   const last = cells[cells.length - 1];
-  if (!rest || (last.wide && cols === 3)) return {};
+  if (!rest || last.wide) return {};
   return { [last.id]: ` vr-fill${cols}-${cols - rest + 1}` };
 }
 const joinFill = (...maps) => maps.reduce((o, m) => {
@@ -285,9 +286,9 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
       <span className="vr-m-ph">
         {photo?.image?.url ? (
           <HeroImage url={photo.image.url} image={photo.image} className="vr-m-img" maxWidth={1280} ratio={[3, 2]}
-            sizes={m.saffron ? '(min-width: 1100px) 50vw, (min-width: 768px) 50vw, calc(100vw - 96px)'
+            sizes={m.saffron ? '(min-width: 1100px) 50vw, (min-width: 768px) 50vw, calc(100vw - 80px)'
               : scale === 'row' ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, 96px'
-                : dated ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 96px)' : '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 40px)'} />
+                : dated ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 80px)' : '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 24px)'} />
         ) : (
           <span className="vr-m-none" aria-hidden="true">
             <ToneFace id={face?.id || me} me={me} name={face?.name || meName} emoji={face?.emoji} />

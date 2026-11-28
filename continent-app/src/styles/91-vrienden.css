@@ -781,6 +781,21 @@ span.vr-ro-row { cursor: default; }
   .vr-main .vr-mo.vr-fill2-2.is-more .vr-more { width: calc((100% - var(--space-4)) / 2); }
 }
 
+/* A tablet: the soonest overlap spans the two columns, its photo in the
+   first and the lanes and actions beside it, so the column next to it never
+   stands empty under a short card (verify: no void over 200 px). */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .vr-main .vr-mo.is-wide { grid-column: span 2; }
+  .vr-main .vr-mo.is-wide > .vr-m.is-saffron { grid-template-columns: calc((100% - var(--space-4)) / 2) minmax(0, 1fr); align-items: start; }
+  .vr-main .vr-mo.is-wide > .vr-m.is-saffron > .vr-m-ph,
+  .vr-main .vr-mo.is-wide .vr-m.is-saffron .vr-m-t,
+  .vr-main .vr-mo.is-wide .vr-m.is-saffron .vr-m-faces { grid-row: 1 / span 2; grid-column: 1; }
+  .vr-main .vr-mo.is-wide > .vr-m.is-saffron > .vr-m-ph { border-radius: var(--radius-field) 0 0 var(--radius-field); }
+  .vr-main .vr-mo.is-wide .vr-m.is-saffron .vr-lanes { grid-row: 1; grid-column: 2; align-self: end; }
+  .vr-main .vr-mo.is-wide .vr-m.is-saffron .vr-m-acts { grid-row: 2; grid-column: 2; align-self: start; }
+  .vr-main .vr-mo.is-wide .vr-mo-panel { grid-column: 1 / -1; }
+}
+
 @media (min-width: 1100px) {
   .vr-panel .tg-page.vr-v3 { grid-template-columns: 360px minmax(0, 1fr); column-gap: var(--space-8); row-gap: var(--space-4); align-items: start; }
   .vr-v3 > .vr-left {
