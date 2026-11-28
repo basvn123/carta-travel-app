@@ -286,6 +286,28 @@ export function HomeIcon({ size = 16, className = '' }) {
   );
 }
 
+/** The euro as a line mark (K1, the price control's unit disc): a C open to
+ *  the right with its two bars. Drawn, so no currency sign sits in code. */
+export function EuroIcon({ size = 14, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M17.5 6.2A7 7 0 1 0 17.5 17.8" />
+      <path d="M4.5 10h9M4.5 14h8" />
+    </svg>
+  );
+}
+
 export function PersonIcon({ size = 14, className = '' }) {
   return (
     <svg

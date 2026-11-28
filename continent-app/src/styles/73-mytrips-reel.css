@@ -1016,3 +1016,62 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mytrips .mt-figs { background: var(--surface); }
 }
+
+/* ==== Round 2, part 4: the price control entry and the day plate ==== */
+.mytrips .mt-unit-btn.mt-pc {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0;
+  min-height: var(--tap);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.mytrips .mt-pc > span { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-2); }
+.mytrips .mt-pc > span + span { border-left: 1px solid var(--border); }
+.mytrips .mt-pc i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--mt-done-tint);
+  color: var(--action);
+}
+.mytrips .mt-pc > svg { margin-right: 6px; color: var(--text-2); }
+@media (hover: hover) { .mytrips .mt-unit-btn.mt-pc:hover { background: var(--surface-hover); } }
+
+.mytrips .mt-panel .mt-next-on .mt-mark-plate {
+  display: grid;
+  gap: 3px;
+  min-height: var(--tap);
+  padding: 9px 12px 8px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  text-align: end;
+  text-shadow: none;
+  clip-path: none;
+}
+.mytrips .mt-panel .mt-next-on .mt-mark-plate::before,
+.mytrips .mt-panel .mt-next-on .mt-mark-plate::after { display: none; }
+.mytrips .mt-panel .mt-next-on .mt-mark-unit { font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+.mytrips .mt-panel .mt-next-on .mt-mark-fig {
+  font-size: var(--text-mt-fig);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}

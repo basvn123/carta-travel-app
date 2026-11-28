@@ -801,6 +801,7 @@ export function SavedTripsPanel({
         menuActions: planMenu(p, parts, device),
         plateValue: tripInUnit(figure, choices),
         plateLabel: figure ? t('mt.unitPlateAria', { unit: unitWords(t, choices, figure.party), price: formatMoney(tripInUnit(figure, choices) || 0) }) : '',
+        plateUnit: figure ? unitWords(t, choices, figure.party) : '',
         onUnit: () => setUnitOpen(true),
         onStep: (key) => stepDoor(p, key, device),
         onImage: () => shareRoute(p, figure),
@@ -1183,6 +1184,7 @@ export function SavedTripsPanel({
       figure: fig, party: fig?.party || 2, readiness: readinessSteps(p, { assignments: {}, extras: {} }),
       plateValue: val,
       plateLabel: fig ? t('mt.unitPlateAria', { unit: unitWords(t, choices, fig.party), price: formatMoney(val || 0) }) : '',
+      plateUnit: fig ? unitWords(t, choices, fig.party) : '',
       onUnit: () => setUnitOpen(true), onStep: toPlan, onPlanDays: toPlan,
       onEurope: () => pickTab('europe'), countryLabel: countryName('SI', 'Slovenia'),
     };

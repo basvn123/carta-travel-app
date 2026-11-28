@@ -71,7 +71,7 @@ export function NextTripCard({
   id = '', title, sub, img, iso2, countries = [], countdown = null, when, dates, nights, figure,
   people = [], crewLine = '', party = null, readiness = null, nudge = null,
   onOpen, onPlanDays, nextStep = null, coplanBy = '', menuActions = [], onRemove, removeLabel, onAddBooking = null,
-  plateValue = null, plateLabel = '', onUnit = null, onStep = null, onImage = null, onShare = null,
+  plateValue = null, plateLabel = '', plateUnit = '', onUnit = null, onStep = null, onImage = null, onShare = null,
   onEurope = null, countryLabel = '', example = false, lineStops = [], routeStart = null, legModes = [],
 }) {
   const { t } = useI18n();
@@ -115,7 +115,7 @@ export function NextTripCard({
             </p>
           </div>
           {figure && plateValue != null ? (
-            <MarkPlate value={plateValue} est={figure.est} label={plateLabel} onOpen={onUnit} />
+            <MarkPlate value={plateValue} est={figure.est} label={plateLabel} unit={plateUnit} onOpen={onUnit} />
           ) : (
             <p className="mt-next-money is-none">{t('saved.factNoPrice')}</p>
           )}
