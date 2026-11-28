@@ -1,0 +1,228 @@
+/* My trips at reel level (K1, the owner-approved comp of 2026-11-28,
+   .work/2026-11-28-trips-friends-reel-redesign/comp). Decision 0019: the
+   picture leads. The map is the stage (full bleed on a phone and tablet, a
+   rounded panel beside the hero from 1100 px), "My trips" stands on it, the
+   tabs float as one glass pill on its foot, cards lift on soft depth, photos
+   carry one grade and words sit on them only over the dark fade.
+   Imported by auth/SavedTripsPanel.jsx after 70-mytrips.css, so it loads in
+   the page's own chunk and wins its ties. Tokens only (01-tokens.css, the
+   "My trips at reel level (K1)" block and the atmosphere block above it). */
+
+/* ==== The shell: the stage, the headline, the tabs ==== */
+
+.mytrips .saved-trips-panel { background: var(--surface-page); }
+
+.mytrips .saved-panel-header.mt-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: none;
+  border: 0;
+}
+
+.mt-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.mytrips .mt-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-mt-title);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-hero-q);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.mytrips .mt-head-book.icon-btn {
+  flex: none;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  border: 0;
+  color: var(--text);
+}
+
+.mytrips .mt-head-acts .btn {
+  border: 0;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  border-radius: var(--radius-pill);
+}
+
+/* The tabs: one glass pill, the chosen one solid terracotta (the comp draws
+   40 px pills; they are built at the 44 px target). */
+.mytrips .mt-tabs {
+  position: relative;
+  top: auto;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.mytrips .mt-tabs .ui-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: 5px;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-lift);
+}
+
+.mytrips .mt-tabs .ui-tab {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.mytrips .mt-tabs .ui-tab::after { display: none; }
+.mytrips .mt-tabs .ui-tab.is-selected { background: var(--action); color: var(--action-text); }
+@media (hover: hover) {
+  .mytrips .mt-tabs .ui-tab:not(.is-selected):hover { color: var(--text); background: var(--surface); }
+}
+
+/* The map plate in the comp's colours (land, sea, white borders). */
+.mytrips .atlas-plate {
+  --atlas-land: var(--mt-map-land);
+  --atlas-sea: var(--mt-map-sea);
+  --atlas-border: var(--mt-map-border);
+}
+
+.mytrips .atlas-plate .mt-eumap-land,
+.mytrips .atlas-plate .mt-eumap-dot { stroke-width: 1.1; }
+
+/* Phone and tablet: the stage. The map slot leaves the flow and fills the
+   top of the panel; the head holds the headline at its top and the tabs at
+   its foot, 34 px over the map's edge. Every tab and state keeps the same
+   stage height, so a tab switch moves nothing. */
+@media (max-width: 1099px) {
+  .mytrips .saved-panel-header.mt-header {
+    min-height: calc(var(--mt-stage-h) + 20px);
+    padding: var(--space-3) var(--page-gutter) 0;
+  }
+
+  .mytrips .mt-tabs { margin-top: auto; }
+  .mytrips .mt-head-acts .btn { min-height: var(--tap); }
+
+  .mytrips .saved-trips-panel .mt-panel,
+  .mytrips .saved-trips-panel .atlas-body,
+  .mytrips .saved-trips-panel .atlas-content { position: static; }
+
+  .mytrips .mt-panel .atlas-slot {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    height: var(--mt-stage-h);
+    margin: 0;
+  }
+
+  .mytrips .mt-panel .atlas-slot .atlas-map {
+    height: 100%;
+    border-radius: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* The veil over the top keeps the headline on ink; the fade at the foot
+     runs the map into the stone ground. */
+  .mytrips .mt-panel .atlas-slot::before,
+  .mytrips .mt-panel .atlas-slot::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .mytrips .mt-panel .atlas-slot::before {
+    top: 0;
+    height: 140px;
+    background:
+      radial-gradient(80% 90% at 90% 0%, var(--wash-1), transparent 70%),
+      linear-gradient(180deg, var(--mt-map-veil) 0%, transparent 100%);
+  }
+
+  .mytrips .mt-panel .atlas-slot::after {
+    bottom: 0;
+    height: 150px;
+    background: linear-gradient(180deg, transparent, var(--surface-page) 92%);
+  }
+
+  /* What floats on the stage sits over the fade, on the map's foot. */
+  .mytrips .mt-panel .atlas-slot .atlas-under,
+  .mytrips .mt-panel .atlas-slot .mt-atlas-pick {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 0 var(--page-gutter);
+  }
+
+  .mytrips .mt-panel .atlas-slot .atlas-under { bottom: 54px; }
+  .mytrips .mt-panel .atlas-slot .mt-atlas-pick { bottom: 104px; margin: 0; }
+  .mytrips .mt-panel { padding-top: var(--space-5); }
+}
+
+/* Tablet: the phone's column, centred, under the full-width stage. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .mytrips .saved-panel-header.mt-header,
+  .mytrips .mt-panel { max-width: calc(620px + 2 * var(--page-gutter)); margin-inline: auto; }
+}
+
+/* From 1100 px: a warm wash behind the top, "My trips" large with the head
+   buttons at its right, the tabs under it; the map a rounded panel beside
+   the hero. */
+@media (min-width: 1100px) {
+  .mytrips .saved-trips-panel {
+    background:
+      var(--wash-ground) top / 100% 560px no-repeat,
+      var(--surface-page);
+  }
+
+  .mytrips .saved-panel-header.mt-header { gap: var(--space-5); padding-top: var(--space-5); }
+  .mytrips .mt-title { font-size: var(--text-mt-title-wide); }
+  .mytrips .mt-top { align-items: center; }
+  .mytrips .mt-tabs { width: min(100%, 440px); }
+  .mytrips .mt-tabs .ui-tab { font-size: var(--text-lead); }
+
+  .mytrips .mt-panel .atlas-slot .atlas-map {
+    border-radius: var(--radius-stage);
+    box-shadow: var(--elev-lift);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* No blur: every glass layer stands on solid paper. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mytrips .mt-head-book.icon-btn,
+  .mytrips .mt-head-acts .btn,
+  .mytrips .mt-tabs .ui-tabs { background: var(--surface); }
+}

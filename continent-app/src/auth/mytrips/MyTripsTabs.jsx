@@ -65,12 +65,11 @@ export function Empty({ title, line, action, icon = null, tone = 'umber' }) {
 export const MT_TABS = ['trips', 'saved', 'europe'];
 
 /**
- * The page head (T923, T989): the three underline tabs (no counts since
- * decision 0016: the tab names the place, the sections count),
- * sticky under the app header, in the style of Explore's category tabs, and
- * at their right Add a booking (an icon on a phone; with New trip as buttons
- * from 700 px). No visible "My trips" title (owner, T989): the tab bar and
- * the lit door say where you are; the name stays for screen readers.
+ * The page head (T923, T989; K1 reel level, the approved comp of
+ * 2026-11-28): "My trips" as a visible headline over the map stage, Add a
+ * booking beside it (a glass disc on a phone; with New trip as buttons from
+ * 700 px), then the three tabs as one glass pill on the stage's foot (no
+ * counts since decision 0016: the tab names the place, the sections count).
  */
 export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
   const { t } = useI18n();
@@ -81,26 +80,28 @@ export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
   ];
   return (
     <>
-      <h1 className="sr-only">{t('saved.title')}</h1>
+      <div className="mt-top">
+        <h1 className="mt-title">{t('saved.title')}</h1>
+        {/* End check: a phone has no header buttons, so the booking door
+            stays reachable (above all during a trip, when the readiness
+            block is not shown). */}
+        {onAddBooking && (
+          <IconButton className="mt-head-book" label={t('mt.addBooking')} onClick={onAddBooking}>
+            <UploadIcon size={18} />
+          </IconButton>
+        )}
+        <div className="mt-head-acts">
+          {onAddBooking && (
+            <Button size="sm" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
+          )}
+          {onNewTrip && (
+            <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
+          )}
+        </div>
+      </div>
       <div className="mt-tabs">
         <div className="mt-tabs-bar">
           <Tabs label={t('saved.title')} tabs={tabs} value={tab} onChange={onTab} panelId="mytrips-panel" className="mt-tabs-row" />
-          {/* End check: a phone has no header buttons, so the booking door
-              stays reachable (above all during a trip, when the readiness
-              block is not shown). */}
-          {onAddBooking && (
-            <IconButton className="mt-head-book" label={t('mt.addBooking')} onClick={onAddBooking}>
-              <UploadIcon size={18} />
-            </IconButton>
-          )}
-          <div className="mt-head-acts">
-            {onAddBooking && (
-              <Button size="sm" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
-            )}
-            {onNewTrip && (
-              <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
-            )}
-          </div>
         </div>
       </div>
     </>

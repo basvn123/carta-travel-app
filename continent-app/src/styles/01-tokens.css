@@ -518,6 +518,35 @@
   --tracking-hero-name: -0.035em;
   --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
   --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
+  /* My trips at reel level (K1) */
+  /* The map stage (approved comp 2026-11-28): warm paper land, a cool haze
+     for the sea, white borders; the countries been in a warm sand, deeper
+     for the newest year. A veil over the stage's top keeps the headline on
+     ink. */
+  --mt-map-land:      #f5f1e9;
+  --mt-map-sea:       #d9e2e0;
+  --mt-map-border:    #ffffff;
+  --mt-map-been:      #dcc6a6;
+  --mt-map-been-deep: #b98f62;
+  --mt-map-veil:      rgb(240 233 222 / 0.94);
+  --mt-done-tint:     #f6e7df;   /* a done step on Ready for the trip */
+  --mt-ghost-edge:    rgb(70 80 73 / 0.42);   /* the dashed waiting shapes */
+  --mt-ghost-fill:    rgb(255 255 255 / 0.5);
+  --mt-skeleton:      rgb(70 80 73 / 0.1);
+  --mt-scrim-row:     linear-gradient(90deg, rgb(16 20 18 / 0.8), rgb(16 20 18 / 0.55));
+  --mt-scrim-sliver:  linear-gradient(180deg, rgb(16 20 18 / 0.15), rgb(16 20 18 / 0.7));
+  --mt-glass-tap:     rgb(255 255 255 / 0.2);
+  --mt-ring:          0 0 0 3px var(--action);
+  --mt-ring-paper:    0 0 0 2px var(--surface);
+  --mt-stage-h:       410px;
+  --radius-stage:     26px;
+  --radius-sliver:    16px;
+  --text-mt-title:    38px;      /* "My trips" over the map: 38, 64 from 1100 px */
+  --text-mt-title-wide: 64px;
+  --text-mt-empty:    34px;      /* an empty tab's question */
+  --text-mt-fig:      26px;      /* a figure tile and the day plate */
+  --text-mt-hero-fig: 72px;      /* Your Europe's count */
+  --text-mt-sliver:   24px;
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

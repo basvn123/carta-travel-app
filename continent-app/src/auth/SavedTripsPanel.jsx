@@ -45,6 +45,8 @@ import {
 } from './mytrips/savedMocks.js';
 import { DayPrice } from '../browse/ExploreCards.jsx';
 import '../styles/70-mytrips.css';
+// K1 reel level: after the page's own sheet, so its ties go to the new look.
+import '../styles/73-mytrips-reel.css';
 import { InstallHint } from './InstallHint.jsx';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
