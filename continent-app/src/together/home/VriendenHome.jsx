@@ -56,10 +56,82 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // The row's leave (opacity, translate, height) is --dur-3.
 const LEAVE_MS = 320;
-// The once-per-visit entrance (an owner exception, decision 0017 v3): the
-// timeline rises in the first time the traveller opens Vrienden through the
-// door in this page load; never on a deep link, never with reduced motion.
-let entered = false;
+// One staged arrival (K1, decision 0019; it replaced the once-per-load rise of
+// decision 0017 v3): once a session, when the traveller opens Friends through
+// its door. Never at the app's first paint or on a deep link, never with
+// reduced motion (drawAllowed); CSS plays it from .is-arriving.
+const ARRIVED = 'carta.friendsArrived.v1';
+function useArrival() {
+  const [on] = useState(() => {
+    try {
+      if (!drawAllowed() || sessionStorage.getItem(ARRIVED)) return false;
+      sessionStorage.setItem(ARRIVED, '1');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return on;
+}
+
+// The scroller a sticky element sticks in: the nearest ancestor that scrolls.
+function scrollerOf(el) {
+  for (let p = el?.parentElement; p; p = p.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(p).overflowY)) return p;
+  }
+  return null;
+}
+const daysIn = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5) + 1;
+// The catalogue photo behind "What it looks like": Lisbon, else the first of
+// these with a photo. An illustration, never data.
+const LOOKS_PLACES = ['LIS', 'OPO', 'NAP', 'FLR', 'PRG', 'BCN'];
+
+/* ---------------------------------------------------------- shared parts */
+
+/**
+ * The page's headline with the painted stroke under it (K1): the same
+ * stroke as Plan's question, the page's one hand-made element.
+ */
+export function FriendsHeadline({ headRef }) {
+  const { t } = useI18n();
+  return (
+    <h1 className="vr-h1 vr-big" ref={headRef} tabIndex={-1} data-focus-quiet="">
+      <span className="vr-stroke">
+        {t('tg.title')}
+        <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M3 10 C 30 4, 70 3, 117 8" />
+        </svg>
+      </span>
+    </h1>
+  );
+}
+
+/**
+ * "What it looks like" (K1, the empty and signed-out states): one catalogue
+ * photo with an overlap's look, you and a "?" face. An illustration, not
+ * data, so it reads as one picture and holds no control.
+ */
+export function LooksLike({ destinations, me = '', meName = '' }) {
+  const { t } = useI18n();
+  const id = LOOKS_PLACES.find((k) => destinations?.[k]?.image?.url) || null;
+  const name = usePlaceNames(destinations, id ? [id] : []);
+  const dest = id ? destinations[id] : null;
+  const title = t('vr.looksTitle', { place: id ? name(id, dest.city) : '' });
+  return (
+    <figure className="vr-looks" role="img" aria-label={`${t('vr.looksLike')}: ${title}. ${t('vr.looksLine')}`}>
+      <span className="vr-looks-ph" aria-hidden="true">
+        {dest && <HeroImage url={dest.image.url} image={dest.image} className="vr-looks-img" maxWidth={1280} ratio={[3, 2]}
+          sizes="(min-width: 1100px) 640px, (min-width: 768px) 640px, calc(100vw - 40px)" />}
+        <span className="vr-looks-tag"><EyeIcon size={14} />{t('vr.looksLike')}</span>
+        <span className="vr-looks-tx"><b>{title}</b><span>{t('vr.looksLine')}</span></span>
+        <span className="vr-looks-faces">
+          {me ? <ToneFace id={me} me={me} name={meName} size="sm" /> : <span className="vr-gface-d is-you" />}
+          <span className="vr-gface-d">?</span>
+        </span>
+      </span>
+    </figure>
+  );
+}
 
 function monthName(month, lang, today, style = 'long') {
   const d = new Date(`${month}-15T12:00:00Z`);
@@ -143,7 +215,7 @@ function Lanes({ o, me, meName, draw }) {
 
 /* ---------------------------------------------------------- one card */
 
-function Moment({ m, scale, me, meName, destinations, open, onOpen, onPlanDay }) {
+function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPlanDay }) {
   const { t, lang } = useI18n();
   const name = useName();
   const who = useWho();
@@ -151,10 +223,8 @@ function Moment({ m, scale, me, meName, destinations, open, onOpen, onPlanDay })
   const meet = useContext(MeetCtx);
   const ref = useRef(null);
   const [draw, setDraw] = useState(0);
-  // The lanes and their saffron frame show when the traveller opens the
-  // overlap card, and draw as they appear (judge v3-2 fix 6); at rest the card
-  // is a plain card with its dates.
-  const [lanesOn, setLanesOn] = useState(false);
+  // The lanes stand under the soonest overlap's photo (K1 comp) and draw in
+  // only when the traveller taps the card (judge v3-2 fix 6), never on scroll.
   const lead = m.kind === 'circle' ? m.lead?.destId : null;
   const { photo } = placeOf(destinations, lead ? [lead] : m.placeIds);
   const places = joinNames(m.placeIds.slice(0, 2).map((id) => name(id)), lang) || m.city || fmtWhere(m.src?.cities || []);
@@ -180,11 +250,7 @@ function Moment({ m, scale, me, meName, destinations, open, onOpen, onPlanDay })
   }
   const opens = m.kind === 'overlap' || m.kind === 'friendTrip';
   const tap = () => {
-    // The lanes draw when the traveller opens the card, never on scroll.
-    if (m.kind === 'overlap') {
-      if (!lanesOn && !reduced()) setDraw((d) => d + 1);
-      setLanesOn((v) => !v);
-    }
+    if (m.kind === 'overlap' && m.saffron && !reduced()) setDraw((d) => d + 1);
     // The example has no trip to open: a tap only draws the lanes.
     if (!ex) onOpen(m, ref.current);
   };
@@ -193,18 +259,32 @@ function Moment({ m, scale, me, meName, destinations, open, onOpen, onPlanDay })
     ? [...meet.hidden].find((k) => k.startsWith(`${m.src.ownerId}:${m.src.tripPlanId}:`)) : null;
   const face = m.people[0];
   const factEl = fact ? <span className={`vr-m-f${m.withYou ? ' is-you' : ''}`}>{fact}</span> : null;
+  // The kind as a glass pill on the photo; the soonest overlap carries the
+  // saffron "days together" pill instead, the screen's one saffron mark.
+  const kind = { group: 'vr.kGroup', circle: 'vr.kCircle', list: 'vr.kList' }[m.kind];
+  const together = m.saffron && m.src?.start ? daysIn(m.src.start, m.src.end || m.src.start) : 0;
+  // The faces sit on the photo's lower right; the title keeps clear of them.
+  const nf = Math.min(3, m.people.length);
+  const facesW = nf ? 30 + (nf - 1) * 22 + (m.people.length > 3 ? 40 : 0) + 16 : 0;
   return (
-    <article ref={ref} className={`vr-m is-${scale}${m.saffron ? ' is-saffron' : ''}`}>
+    <article ref={ref} className={`vr-m is-${scale}${m.saffron ? ' is-saffron' : ''}`} style={{ '--fw': `${facesW}px` }}>
       <span className="vr-m-ph">
         {photo?.image?.url ? (
           <HeroImage url={photo.image.url} image={photo.image} className="vr-m-img" maxWidth={1280} ratio={[3, 2]}
-            sizes={m.saffron ? '(min-width: 1100px) 50vw, (min-width: 768px) 50vw, calc(100vw - 88px)'
-              : scale === 'row' ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, 96px' : '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 88px)'} />
+            sizes={m.saffron ? '(min-width: 1100px) 50vw, (min-width: 768px) 50vw, calc(100vw - 96px)'
+              : scale === 'row' ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, 96px'
+                : dated ? '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 96px)' : '(min-width: 1100px) 30vw, (min-width: 768px) 50vw, calc(100vw - 40px)'} />
         ) : (
           <span className="vr-m-none" aria-hidden="true">
             <ToneFace id={face?.id || me} me={me} name={face?.name || meName} emoji={face?.emoji} />
           </span>
         )}
+        {together > 0 && (
+          <span className="vr-m-tog">
+            <HouseIcon.people size={14} />{together === 1 ? t('vr.dayTogether') : t('vr.daysTogether', { n: together })}
+          </span>
+        )}
+        {!m.saffron && kind && <span className="vr-m-kind">{t(kind)}</span>}
       </span>
       <span className="vr-m-tx">
         <Faces people={m.people} me={me} />
@@ -219,7 +299,7 @@ function Moment({ m, scale, me, meName, destinations, open, onOpen, onPlanDay })
             </Pressable>
           )}
         </h3>
-        {m.kind === 'overlap' && m.saffron && lanesOn && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
+        {m.kind === 'overlap' && m.saffron && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
         {m.kind === 'overlap' && (
           <span className="vr-m-acts">
             {/* Plan samen een dag leaves for the planner, so in the example it stays still. */}
@@ -307,7 +387,7 @@ function NuRow({ w, me, destinations, onView, run, leaving, onLeave, onLater, la
           face disc on the ground, no grey slab (judge v3-2 fix 3). */}
       {photo?.image?.url ? (
         <span className="vr-m-ph">
-          <HeroImage url={photo.image.url} image={photo.image} className="vr-m-img" maxWidth={640} ratio={[3, 2]} sizes="96px" />
+          <HeroImage url={photo.image.url} image={photo.image} className="vr-m-img" maxWidth={640} ratio={[3, 2]} sizes="64px" />
         </span>
       ) : (
         <span className={`vr-m-ph is-face${w.person.group ? ' is-group' : ''}`} aria-hidden="true">
@@ -317,16 +397,18 @@ function NuRow({ w, me, destinations, onView, run, leaving, onLeave, onLater, la
       <span className="vr-m-tx">
         <h3 className="vr-m-t">{ex && <span className="sr-only">{t('mt.example')}: </span>}{title}</h3>
         {fact && <span className="vr-m-f">{fact}</span>}
-        <span className="vr-m-acts">
-          {ok && (
-            <Button variant="primary" size="sm" onClick={press} disabled={gone}>
-              {gone && <span className="vr-tick" aria-hidden="true"><CheckIcon size={14} /></span>}{ok[0]}
-            </Button>
-          )}
-          {ok && laterOk && <Button variant="secondary" size="sm" onClick={() => onLater(w.id)}>{t('vr.later')}</Button>}
-          {secondary && <Button variant="secondary" size="sm" onClick={() => (ex ? onLeave(w.id, local) : run(secondary[1]))}>{secondary[0]}</Button>}
-          {no && <IconButton className="vr-m-x" label={`${t('friends.decline')}, ${w.person.name}`} onClick={() => (ex ? onLeave(w.id, local) : run(no))}><CloseIcon size={16} /></IconButton>}
-        </span>
+        {/* Later is the row's quiet second line (K1 comp); the answer stays
+            the first button of the actions. */}
+        {ok && laterOk && <Button variant="quiet" size="sm" className="vr-later" onClick={() => onLater(w.id)}>{t('vr.later')}</Button>}
+      </span>
+      <span className="vr-m-acts">
+        {ok && (
+          <Button variant="primary" size="sm" onClick={press} disabled={gone}>
+            {gone && <span className="vr-tick" aria-hidden="true"><CheckIcon size={14} /></span>}{ok[0]}
+          </Button>
+        )}
+        {secondary && <Button variant="secondary" size="sm" onClick={() => (ex ? onLeave(w.id, local) : run(secondary[1]))}>{secondary[0]}</Button>}
+        {no && <IconButton className="vr-m-x" label={`${t('friends.decline')}, ${w.person.name}`} onClick={() => (ex ? onLeave(w.id, local) : run(no))}><CloseIcon size={16} /></IconButton>}
       </span>
     </article>
   );
@@ -358,8 +440,8 @@ function NuBand({ items, me, destinations, onView, onError, onExDone }) {
         )}
       </div>
       <ul className="vr-band-l">
-        {shown.map((w) => (
-          <li key={w.id} className="vr-mo">
+        {shown.map((w, i) => (
+          <li key={w.id} className="vr-mo vr-a is-lift" style={{ '--t': 480 + i * 60 }}>
             <span className="vr-gut" aria-hidden="true"><span className="vr-dot is-now" /></span>
             <NuRow w={w} me={me} destinations={destinations} onView={onView} run={run} leaving={leaving} onLeave={onLeave}
               onLater={(id) => setLater((l) => [...l.filter((x) => x !== id), id])} laterOk={items.length > 1} onExDone={onExDone} />
@@ -372,7 +454,7 @@ function NuBand({ items, me, destinations, onView, onError, onExDone }) {
 
 /* ---------------------------------------------------------- a time band */
 
-function Band({ id, label, head = null, className = '', moments, hidden = [], moreLabel = '', scale, me, meName, destinations, openId, onOpen, onPlanDay, dated, more = false, onMore, fill = {} }) {
+function Band({ id, label, head = null, className = '', moments, hidden = [], moreLabel = '', scale, me, meName, destinations, openId, onOpen, onPlanDay, dated, more = false, onMore, fill = {}, order = 0 }) {
   const { lang } = useI18n();
   const list = more ? [...moments, ...hidden] : moments;
   return (
@@ -386,7 +468,8 @@ function Band({ id, label, head = null, className = '', moments, hidden = [], mo
           const panel = m.kind === 'overlap' ? m.src.theirs.tripPlanId : m.kind === 'friendTrip' ? m.src.tripPlanId : '';
           const open = Boolean(panel) && openId === panel;
           return (
-            <li key={m.id} id={domId(m.id)} className={`vr-mo${m.saffron ? ' is-wide' : ''}${fill[m.id] || ''}`}>
+            <li key={m.id} id={domId(m.id)} className={`vr-mo vr-a${m.saffron ? ' is-wide vr-a-hero' : ''}${fill[m.id] || ''}`}
+              style={{ '--t': 620 + Math.min(i + order, 8) * 60 }}>
               <span className="vr-gut" aria-hidden="true">
                 {/* From 1100 px the month heads are inside the grid's flow: the
                     first card of a month carries its ruled month name. */}
@@ -395,7 +478,7 @@ function Band({ id, label, head = null, className = '', moments, hidden = [], mo
                   <span className="vr-plate"><b className="num">{Number(m.at.slice(8))}</b><span>{monShort(m.at, lang)}</span></span>
                 ) : <span className="vr-dot" />}
               </span>
-              <Moment m={m} scale={scale} me={me} meName={meName} destinations={destinations} open={open}
+              <Moment m={m} scale={scale} dated={dated} me={me} meName={meName} destinations={destinations} open={open}
                 onOpen={onOpen} onPlanDay={onPlanDay} />
               {open && <div className="vr-mo-panel"><FriendTripPanel planId={panel} destinations={destinations} /></div>}
             </li>
@@ -441,19 +524,22 @@ function NewSheet({ canCircle, canGroup, onView, onClose }) {
 /* ---------------------------------------------------------- the strip, the status */
 
 // The name a face is read by holds its visible word (WCAG 2.5.3): the
-// visible first name or "Gevraagd", with the rest of the name for screen
-// readers only.
-function FaceButton({ person, me, line, before = '', after = '', onPress, kind = 'friend' }) {
+// visible first name (and "Asked" under it), with the rest of the name for
+// screen readers only.
+function FaceButton({ person, me, line, before = '', after = '', sub = '', badge = 0, face = null, onPress, kind = 'friend' }) {
   const ex = useContext(ExCtx);
   const ref = useRef(null);
   const inner = (
     <>
       <span className="vr-face-d" data-shared="">
-        <ToneFace id={person.id} me={me} name={person.name} emoji={person.emoji} />
+        {face || <ToneFace id={person.id} me={me} name={person.name} emoji={person.emoji} />}
       </span>
+      {/* What waits on you from this friend; the status line says the total. */}
+      {badge > 0 && <span className="vr-face-w num" aria-hidden="true">{badge}</span>}
       <span className="vr-face-n">
         {before && <span className="sr-only">{before}</span>}{line}{after && <span className="sr-only">{after}</span>}
       </span>
+      {sub && <span className="vr-face-s">{sub}</span>}
     </>
   );
   if (ex || !onPress) return <span className={`vr-face is-${kind}`}>{inner}</span>;
@@ -461,7 +547,17 @@ function FaceButton({ person, me, line, before = '', after = '', onPress, kind =
 }
 const restOf = (full, first) => (full && full !== first && full.startsWith(first) ? full.slice(first.length) : '');
 
-function Strip({ items, me, meName, meEmoji, onMe, onFriend, onCircle, onPending }) {
+// A circle's face: up to four of its members, small, in one paper disc.
+function CircleFace({ circle, me }) {
+  const ms = (circle?.members || []).filter((m) => m.status === 'joined').slice(0, 4);
+  return (
+    <span className="vr-face-circ" aria-hidden="true">
+      {ms.map((m) => <ToneFace key={m.userId} id={m.userId} me={me} name={m.name} emoji={m.emoji} size="sm" />)}
+    </span>
+  );
+}
+
+function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending }) {
   const { t } = useI18n();
   const ex = useContext(ExCtx);
   const [all, setAll] = useState(false);
@@ -472,12 +568,12 @@ function Strip({ items, me, meName, meEmoji, onMe, onFriend, onCircle, onPending
   return (
     <nav className="vr-strip" aria-label={t('vr.peopleNav')} tabIndex={ex ? 0 : undefined}>
       <ul>
-        <li><FaceButton person={{ id: me, name: meName, emoji: meEmoji }} me={me} line={t('vr.you')} kind="me" onPress={onMe} /></li>
-        {shown.map((p) => (
-          <li key={`${p.kind}:${p.id}`}>
-            {p.kind === 'friend' && <FaceButton person={p} me={me} line={firstName(p.name)} after={restOf(p.name, firstName(p.name))} onPress={(el) => onFriend(p.id, el)} />}
-            {p.kind === 'pending' && <FaceButton person={p} me={me} kind="pending" before={`${p.name}, `} line={t('vr.asked')} onPress={() => onPending(p)} />}
-            {p.kind === 'circle' && <FaceButton person={{ id: p.id, name: p.name }} me={me} kind="circle" line={p.name} onPress={() => onCircle(p.id)} />}
+        <li className="vr-a is-lift" style={{ '--t': 240 }}><FaceButton person={{ id: me, name: meName, emoji: meEmoji }} me={me} line={t('vr.you')} kind="me" onPress={onMe} /></li>
+        {shown.map((p, i) => (
+          <li key={`${p.kind}:${p.id}`} className="vr-a is-lift" style={{ '--t': 280 + Math.min(i, 7) * 40 }}>
+            {p.kind === 'friend' && <FaceButton person={p} me={me} line={firstName(p.name)} after={restOf(p.name, firstName(p.name))} badge={waits?.get(p.id) || 0} onPress={(el) => onFriend(p.id, el)} />}
+            {p.kind === 'pending' && <FaceButton person={p} me={me} kind="pending" line={firstName(p.name)} after={`${restOf(p.name, firstName(p.name))}, `} sub={t('vr.asked')} onPress={() => onPending(p)} />}
+            {p.kind === 'circle' && <FaceButton person={{ id: p.id, name: p.name }} me={me} kind="circle" line={p.name} face={<CircleFace circle={p.circle} me={me} />} onPress={() => onCircle(p.id)} />}
           </li>
         ))}
         {rest > 0 && !all && (
@@ -493,11 +589,39 @@ function Strip({ items, me, meName, meEmoji, onMe, onFriend, onCircle, onPending
   );
 }
 
+// The status line sticks on a phone; once stuck it floats as a glass pill,
+// so at rest it is the comp's plain line on the wash.
+function useStuck(ref) {
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const sc = scrollerOf(el);
+    const target = sc || window;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const cs = getComputedStyle(el);
+      if (cs.position !== 'sticky') { setStuck(false); return; }
+      const top = (sc ? sc.getBoundingClientRect().top : 0) + (parseFloat(cs.top) || 0);
+      const scrolled = sc ? sc.scrollTop : window.scrollY;
+      setStuck(scrolled > 0 && el.getBoundingClientRect().top <= top + 1);
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    target.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { target.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [ref]);
+  return stuck;
+}
+
 function Status({ count, next, hasFriends, onGo, ex }) {
   const { t } = useI18n();
   const name = useName();
   const who = useWho();
   const prev = useRef(count);
+  const ref = useRef(null);
+  const stuck = useStuck(ref);
   const [roll, setRoll] = useState(false);
   // The count rolls only when the traveller changed it (an Aanvaard).
   useEffect(() => {
@@ -520,7 +644,7 @@ function Status({ count, next, hasFriends, onGo, ex }) {
     target = domId(next.id);
   } else body = <span>{hasFriends ? t('vr.nothingShared') : t('vr.noFriendsYet')}</span>;
   return (
-    <div className="vr-status" role="status">
+    <div ref={ref} className={`vr-status vr-a${stuck ? ' is-stuck' : ''}`} style={{ '--t': 160 }} role="status">
       {target && !ex ? (
         <Pressable className="vr-status-go" onClick={() => onGo(target)}>{body}<ChevronDownIcon size={16} className="vr-status-chev" /></Pressable>
       ) : <span className="vr-status-go">{body}</span>}
@@ -606,13 +730,39 @@ function Roster({ items, me, meName, meEmoji, meLine, onMe, meets, onFriend, onC
 
 function Ruler({ bands, labels, onGo }) {
   const { t } = useI18n();
+  const ref = useRef(null);
+  const [on, setOn] = useState(bands[0]?.key || '');
+  // The month in view is the chosen pill (K1 comp): the last month whose
+  // first card has passed under the ruler. Only where the ruler shows.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || bands.length < 2) return undefined;
+    const sc = scrollerOf(el);
+    const target = sc || window;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      if (!el.getClientRects().length) return;
+      const edge = el.getBoundingClientRect().bottom + 24;
+      let cur = bands[0].key;
+      for (const bd of bands) {
+        const first = document.querySelector(`#vr-b-${bd.key} li`);
+        if (first && first.getBoundingClientRect().top <= edge) cur = bd.key;
+      }
+      setOn(cur);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(check); };
+    target.addEventListener('scroll', onScroll, { passive: true });
+    return () => { target.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [bands]);
   if (bands.length < 2) return null;
   return (
-    <nav className="vr-ruler" aria-label={t('vr.months')}>
-      {bands.map((b) => (
-        <Pressable key={b.key} className="vr-ruler-m" onClick={() => onGo(`vr-b-${b.key}`)}>
-          <span>{labels[b.key]}</span>
-          <i aria-hidden="true">{[...b.moments, ...b.hidden].map((m) => <b key={m.id} />)}</i>
+    <nav ref={ref} className="vr-ruler vr-a" style={{ '--t': 200 }} aria-label={t('vr.months')}>
+      {bands.map((bd) => (
+        <Pressable key={bd.key} className={`vr-ruler-m${on === bd.key ? ' is-on' : ''}`} aria-current={on === bd.key ? 'true' : undefined}
+          onClick={() => { setOn(bd.key); onGo(`vr-b-${bd.key}`); }}>
+          <span>{labels[bd.key]}</span>
+          <i aria-hidden="true">{[...bd.moments, ...bd.hidden].map((m) => <b key={m.id} />)}</i>
         </Pressable>
       ))}
     </nav>
@@ -636,11 +786,7 @@ export function VriendenHome({
   const [opened, setOpened] = useState([]);
   const [newOpen, setNewOpen] = useState(false);
   const [pendingOpen, setPendingOpen] = useState(null);
-  const [enter] = useState(() => {
-    if (entered || !drawAllowed()) return false;
-    entered = true;
-    return true;
-  });
+  const arriving = useArrival();
   const today = todayIso();
   const friends = s.links.filter((l) => l.kind === 'friend');
   const onError = () => setError(t('friends.unavailable'));
@@ -733,64 +879,114 @@ export function VriendenHome({
     ? { hidden: new Set(exHidden), hide: (k) => setExHidden((h) => [...h, k]), show: (k) => setExHidden((h) => h.filter((x) => x !== k)) }
     : { hidden: s.hidden || new Set(), hide: (k) => togetherActions.hideMeet(k), show: (k) => togetherActions.showMeet(k) };
 
+  // What waits on you, per friend: the ink dot on their face in the strip.
+  const waits = new Map();
+  for (const w of tl.now) if (w.person?.id) waits.set(w.person.id, (waits.get(w.person.id) || 0) + 1);
+  // Friends, but nothing shared and nothing waiting (K1 comp eQuiet): a ghost
+  // of the first moment card and New as two tiles.
+  const quiet = !ex && hasFriends && !tl.now.length && !tl.bands.length && !tl.undated.length;
+
   return (
     <NamesCtx.Provider value={name}>
-      <div className={`tg-page vr-page vr-home vr-v3${ex ? ' is-example' : ''}${zero ? ' is-zero' : ''}`}>
-        <div className="vr-head">
-          <h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg.title')}</h1>
-          {/* With no friends the invite is the body's primary, as My trips' Plan is; never two.
-              In the example it is outlined, so it does not stack a second dark fill under the bar. */}
-          {!zero && (
-            <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
-              variant={friends.length || ex ? 'umber' : 'primary'} block={false} />
-          )}
+      <div className={`tg-page vr-page vr-home vr-v3${ex ? ' is-example' : ''}${zero ? ' is-zero' : ''}${quiet ? ' is-quiet' : ''}${arriving ? ' is-arriving' : ''}`}>
+        <div className="vr-wash" aria-hidden="true" />
+        <div className="vr-left">
+          <div className="vr-head vr-a" style={{ '--t': 60 }}>
+            <FriendsHeadline headRef={headRef} />
+            {/* With no friends the invite is the body's primary, as My trips' Plan is; never two.
+                Otherwise a glass pill beside the headline (K1 comp). */}
+            {!zero && (
+              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
+                variant="glass" block={false} />
+            )}
+          </div>
+          {error && <div className="auth-error" role="alert">{error}</div>}
+          {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
+          <ExCtx.Provider value={Boolean(ex)}>
+          <MeetCtx.Provider value={meetCtx}>
+            <Status count={tl.count} next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />
+            {/* A strip holding only Jij says nothing the status does not
+                (judge v3-2 fix 2); Jij stays first in the desktop roster. */}
+            {(strip.length > 0 || ex) && <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
+              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen((c) => (c?.id === p.id ? null : p))} />}
+            {pendingOpen && !ex && (
+              <p className="vr-pending">
+                <span>{pendingOpen.name}, {t('tg.requestSent')}</span>
+                <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => { togetherActions.remove(pendingOpen.linkId); setPendingOpen(null); }}>{t('friends.cancel')}</Button>
+              </p>
+            )}
+            <div className="vr-side">
+              <NuBand items={tl.now} me={me} destinations={destinations} onView={onView} onError={onError} onExDone={(id) => setExDone((d) => [...d, id])} />
+              <Roster items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji}
+                meLine={!ex && s.me?.handle ? `@${s.me.handle}` : t('vr.whatFriendsSee')} onMe={() => onView('me')} meets={data.meets} onFriend={openFriend} onCircle={(id) => onView('circle', id)}
+                onCancel={(linkId) => togetherActions.remove(linkId)} />
+            </div>
+          </MeetCtx.Provider>
+          </ExCtx.Provider>
         </div>
-        {error && <div className="auth-error" role="alert">{error}</div>}
-        {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
+        {/* The My trips first-use block (MyTripsTabs): one line, a picture of
+            what comes, the primary, then "See an example" with the eye
+            (judge v3-1 fix 6; K1 comp fZero). */}
+        {zero && (
+          <div className="mt-first vr-first">
+            <p className="vr-purpose vr-a" style={{ '--t': 160 }}>{t('vr.purpose')}</p>
+            <div className="vr-ghosts" aria-hidden="true">
+              <span className="vr-gface is-you"><ToneFace id={me} me={me} name={meName} emoji={s.me?.avatarEmoji} /><span>{t('vr.you')}</span></span>
+              <span className="vr-gface is-1"><span className="vr-gface-d">?</span><span>{t('vr.aFriend')}</span></span>
+              <span className="vr-gface is-2"><span className="vr-gface-d">?</span></span>
+              <span className="vr-gface is-3"><span className="vr-gface-d">?</span></span>
+            </div>
+            <div className="vr-a" style={{ '--t': 300 }}><LooksLike destinations={destinations} me={me} meName={meName} /></div>
+            <div className="mt-first-acts vr-a is-lift" style={{ '--t': 420 }}>
+              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
+                variant="primary" block />
+              <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={() => setExample(true)}>{t('mt.seeExample')}</Button>
+            </div>
+            {/* Jij (your handle, what friends see, milestones) one tap away on
+                a phone too, where there is no strip yet (judge v3-3). */}
+            <Button variant="quiet" size="sm" className="vr-lnk vr-first-me" onClick={() => onView('me')}>{t('vr.whatFriendsSee')}</Button>
+          </div>
+        )}
         <ExCtx.Provider value={Boolean(ex)}>
         <MeetCtx.Provider value={meetCtx}>
-          {/* A strip holding only Jij says nothing the status does not
-              (judge v3-2 fix 2); Jij stays first in the desktop roster. */}
-          {(strip.length > 0 || ex) && <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} onMe={() => onView('me')}
-            onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen((c) => (c?.id === p.id ? null : p))} />}
-          {pendingOpen && !ex && (
-            <p className="vr-pending">
-              <span>{pendingOpen.name}, {t('tg.requestSent')}</span>
-              <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => { togetherActions.remove(pendingOpen.linkId); setPendingOpen(null); }}>{t('friends.cancel')}</Button>
-            </p>
-          )}
-          {/* The My trips first-use block (MyTripsTabs): one line, the primary,
-              then "Bekijk een voorbeeld" with the eye (judge v3-1 fix 6). */}
-          {zero && (
-            <div className="mt-first vr-first">
-              <p className="vr-purpose">{t('vr.purpose')}</p>
-              <div className="mt-first-acts">
-                <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
-                  variant="primary" block />
-                <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={() => setExample(true)}>{t('mt.seeExample')}</Button>
-              </div>
-              {/* Jij (your handle, what friends see, milestones) one tap away on
-                  a phone too, where there is no strip yet (judge v3-3). */}
-              <Button variant="quiet" size="sm" className="vr-lnk vr-first-me" onClick={() => onView('me')}>{t('vr.whatFriendsSee')}</Button>
-            </div>
-          )}
-          <div className="vr-side">
-            <Status count={tl.count} next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />
-            <NuBand items={tl.now} me={me} destinations={destinations} onView={onView} onError={onError} onExDone={(id) => setExDone((d) => [...d, id])} />
-            <Roster items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji}
-              meLine={!ex && s.me?.handle ? `@${s.me.handle}` : t('vr.whatFriendsSee')} onMe={() => onView('me')} meets={data.meets} onFriend={openFriend} onCircle={(id) => onView('circle', id)}
-              onCancel={(linkId) => togetherActions.remove(linkId)} />
-          </div>
-          <div className={`vr-main${enter ? ' is-enter' : ''}`}>
+          <div className="vr-main">
             <Ruler bands={tl.bands} labels={ruler} onGo={go} />
-            {tl.bands.map((b) => (
+            {tl.bands.map((b, bi) => (
               <Band key={b.key} id={`vr-b-${b.key}`} label={labels[b.key]} moments={b.moments} hidden={b.hidden} scale={b.scale} dated
-                more={opened.includes(b.key)} onMore={() => setOpened((o) => [...o, b.key])} fill={fill}
+                more={opened.includes(b.key)} onMore={() => setOpened((o) => [...o, b.key])} fill={fill} order={bi * 2}
                 moreLabel={t('vr.moreIn', { n: b.hidden.length, month: b.thisMonth ? t('vr.thisMonth').toLowerCase() : monthName(b.month, lang, today) })}
                 {...bandProps} />
             ))}
-            {(tl.undated.length > 0 || newBtn) && (
-              <Band id="vr-b-undated" className=" is-undated" label={t('vr.undated')} head={newBtn} moments={tl.undated} scale="row" dated={false} fill={undatedFill} {...bandProps} />
+            {/* Zonder datum: photo cards like the months (K1 comp). */}
+            {!quiet && (tl.undated.length > 0 || newBtn) && (
+              <Band id="vr-b-undated" className=" is-undated" label={t('vr.undated')} head={newBtn} moments={tl.undated} scale="full" dated={false}
+                fill={undatedFill} order={tl.bands.length * 2} {...bandProps} />
+            )}
+            {quiet && (
+              <div className="vr-quiet">
+                <div className="vr-ghost vr-a" style={{ '--t': 400 }} aria-hidden="true">
+                  <span className="vr-ghost-ph"><HouseIcon.people size={30} /></span>
+                  <span className="vr-ghost-l" />
+                </div>
+                <p className="vr-ghost-cap">{t('vr.quietCap')}</p>
+                {(canCircle || canGroup) && (
+                  <section className="vr-band vr-newtiles-sec" aria-labelledby="vr-new-h2">
+                    <div className="vr-band-head"><h2 className="vr-band-h" id="vr-new-h2">{t('vr.new')}</h2></div>
+                    <div className="vr-newtiles">
+                      {canCircle && (
+                        <Pressable className="vr-newtile vr-a is-lift" style={{ '--t': 500 }} onClick={() => onView('newcircle')}>
+                          <i aria-hidden="true"><HouseIcon.people size={20} /></i><b>{t('vr.newCircle')}</b>
+                        </Pressable>
+                      )}
+                      {canGroup && (
+                        <Pressable className="vr-newtile vr-a is-lift" style={{ '--t': 560 }} onClick={() => onView('newgroup')}>
+                          <i aria-hidden="true"><HouseIcon.euro size={20} /></i><b>{t('tg.newGroup')}</b>
+                        </Pressable>
+                      )}
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
           </div>
         </MeetCtx.Provider>
