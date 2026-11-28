@@ -898,7 +898,9 @@ export function VriendenHome({
   for (const w of tl.now) if (w.person?.id) waits.set(w.person.id, (waits.get(w.person.id) || 0) + 1);
   // Friends, but nothing shared and nothing waiting (K1 comp eQuiet): a ghost
   // of the first moment card and New as two tiles.
-  const quiet = !ex && hasFriends && !tl.now.length && !tl.bands.length && !tl.undated.length;
+  // Your own trips may stand on the timeline; with no friend on any moment
+  // the page is still "nothing shared yet".
+  const quiet = !ex && hasFriends && !tl.now.length && [...tl.bands.flatMap((b) => [...b.moments, ...b.hidden]), ...tl.undated].every((m) => !m.people.length);
 
   return (
     <NamesCtx.Provider value={name}>
@@ -972,8 +974,8 @@ export function VriendenHome({
                 {...bandProps} />
             ))}
             {/* Zonder datum: photo cards like the months (K1 comp). */}
-            {!quiet && (tl.undated.length > 0 || newBtn) && (
-              <Band id="vr-b-undated" className=" is-undated" label={t('vr.undated')} head={newBtn} moments={tl.undated} scale="full" dated={false}
+            {(tl.undated.length > 0 || (newBtn && !quiet)) && (
+              <Band id="vr-b-undated" className=" is-undated" label={t('vr.undated')} head={quiet ? null : newBtn} moments={tl.undated} scale="full" dated={false}
                 fill={undatedFill} order={tl.bands.length * 2} {...bandProps} />
             )}
             {quiet && (

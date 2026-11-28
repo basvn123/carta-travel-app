@@ -12,6 +12,7 @@ import { useTogether, togetherActions, shareOf } from './useTogether.js';
 import { ToneFace, Block, nameOf, firstName, fmtShort } from './parts.jsx';
 import { claimShared } from '../lib/sharedElement.js';
 import { AskJoin } from './AskJoin.jsx';
+import { useOverlaps } from './signals.jsx';
 
 /**
  * A friend's page (T930): their face, name and handle with "Invite to a
@@ -135,12 +136,18 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
     return null;
   }, [myOwn, theirTrips, share, destinations, today]);
 
-  const bothSaved = useMemo(() => {
+  // Every place you both saved: the rail shows four, the shared facts count all.
+  const savedBoth = useMemo(() => {
     const mine = new Set([...(favorites || []), ...(s.mockSaves || [])]);
     if (!share.showSaves || !mine.size) return [];
     return share.saves.filter((k) => mine.has(k)).map(parseFavKey)
-      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).slice(0, 4).map((p) => destinations[p.id]);
+      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).map((p) => destinations[p.id]);
   }, [share, favorites, destinations, s.mockSaves]);
+  const bothSaved = savedBoth.slice(0, 4);
+  // The next days you share with this friend (the home's overlaps).
+  const meets = useOverlaps(s);
+  const meet = useMemo(() => meets.filter((o) => o.friendId === friendId && o.end >= today)
+    .sort((a, b) => a.start.localeCompare(b.start))[0] || null, [meets, friendId, today]);
 
   const next = useMemo(() => theirTrips
     .filter((tr) => tr.endDate && tr.endDate >= today)
@@ -170,6 +177,12 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
 
   const nextDest = next ? destOf(next) : null;
   const nextName = next ? next.label || (next.cities || []).join(', ') : '';
+  const bothN = [...you].filter((c) => them.has(c)).length;
+  const month = (iso) => new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)).replace('.', '');
+  // The next shared place: your overlap with them, else their next trip.
+  const soon = meet
+    ? { dest: destinations?.[meet.destId] || null, at: meet.start, line: t('vr.figTogether', { place: destinations?.[meet.destId]?.city || meet.city || '' }) }
+    : next?.startDate ? { dest: nextDest, at: next.startDate, line: t('vr.figNext', { place: (next.cities || [])[0] || nextName }) } : null;
 
   return (
     <div className="tg-page vr-fp">
@@ -219,8 +232,42 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
       </div>
       {error && <div className="auth-error" role="alert">{error}</div>}
       {notice && <div className="auth-notice auth-notice-inline" role="status">{notice}</div>}
-      {/* K1: the figures row (countries you both know, places you both
-          saved, the next shared moment) waits for its redesigned comp. */}
+      {/* The shared facts (K1 round 2): one surface, a picture over each
+          figure; a fact with no data is left out. */}
+      {((you.size > 0 && them.size > 0) || savedBoth.length > 0 || soon) && (
+        <ul className="vr-shf">
+          {you.size > 0 && them.size > 0 && (
+            <li>
+              <span className="vr-shf-v" aria-hidden="true">
+                <svg className="vr-venn" viewBox="0 0 46 30"><circle className="is-you" cx="15" cy="15" r="13" /><circle className="is-them" cx="31" cy="15" r="13" /></svg>
+              </span>
+              <b className="num">{bothN}</b><span>{t(bothN === 1 ? 'vr.figBoth1' : 'vr.figBoth')}</span>
+            </li>
+          )}
+          {savedBoth.length > 0 && (
+            <li>
+              <span className="vr-shf-v vr-shf-stack" aria-hidden="true">
+                {savedBoth.slice(0, 3).map((d) => (
+                  <span key={d.id} className="vr-shf-ph">
+                    <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="vr-fp-img" maxWidth={320} sizes="44px" ratio={[1, 1]} />
+                  </span>
+                ))}
+              </span>
+              <b className="num">{savedBoth.length}</b><span>{t(savedBoth.length === 1 ? 'vr.figSaved1' : 'vr.figSaved')}</span>
+            </li>
+          )}
+          {soon && (
+            <li>
+              <span className="vr-shf-v" aria-hidden="true">
+                <span className="vr-shf-ph is-one">
+                  <HeroImage url={soon.dest?.image?.url || null} city={soon.dest?.city} iso2={soon.dest?.iso2} className="vr-fp-img" maxWidth={320} sizes="44px" ratio={[4, 3]} />
+                </span>
+              </span>
+              <b>{month(soon.at)}</b><span>{soon.line}</span>
+            </li>
+          )}
+        </ul>
+      )}
 
       <div className="tg-grid">
         <div className="tg-col">

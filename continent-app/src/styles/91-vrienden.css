@@ -864,8 +864,7 @@ span.vr-ro-row { cursor: default; }
    name, the handle and Invite to a trip; then "You and Sam" in a paper
    card, their tip as a glass quote, "You both saved" as a rail of photo
    tiles with the day figure on a paper pill, and "Next" as a photo card
-   with Ask to join on it. The figures row of the comp waits (owner,
-   2026-11-28: being redrawn). */
+   with Ask to join on it. */
 .vr-panel .tg-page.vr-fp { gap: var(--space-5); }
 .vr-fp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .vr-panel .vr-fp .tg-back {
@@ -891,6 +890,26 @@ span.vr-ro-row { cursor: default; }
 .vr-fp-invite { margin-top: var(--space-3); }
 .vr-panel .vr-fp-invite > .btn { border: var(--stroke-edge) solid var(--text); border-radius: var(--radius-panel); background: var(--surface); color: var(--text); font-weight: 800; }
 .vr-fp-invite .tg-menu-list { left: 50%; transform: translateX(-50%); }
+/* The shared facts (K1 round 2): one paper surface, three columns split by
+   hairlines, a small picture over each figure. */
+.vr-shf {
+  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; max-width: 560px; justify-self: center;
+  margin: 0; padding: var(--space-3) var(--space-1); list-style: none;
+  border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft);
+}
+.vr-shf li { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 0 var(--space-3); }
+.vr-shf li + li { border-inline-start: var(--stroke-hair) solid var(--border); }
+.vr-shf-v { display: flex; align-items: center; height: 34px; }
+.vr-shf b { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
+.vr-shf li > span:last-child { font-size: var(--text-micro); font-weight: 700; line-height: 1.25; color: var(--text-2); overflow-wrap: anywhere; hyphens: auto; }
+.vr-venn { width: 46px; height: 30px; }
+.vr-venn .is-you { fill: var(--text); }
+.vr-venn .is-them { fill: var(--edge); fill-opacity: 0.85; }
+.vr-shf-ph { display: block; flex: none; width: 34px; height: 34px; overflow: hidden; border-radius: var(--radius-control); background: var(--border-soft); box-shadow: var(--elev-soft), 0 0 0 2px var(--surface); }
+.vr-shf-stack .vr-shf-ph + .vr-shf-ph { margin-inline-start: -12px; }
+.vr-shf-stack .vr-shf-ph:nth-child(1) { transform: rotate(-6deg); }
+.vr-shf-stack .vr-shf-ph:nth-child(3) { transform: rotate(5deg); }
+.vr-shf-ph.is-one { width: 44px; }
 .vr-fp .tg-h2 { font-size: var(--text-band-head); font-weight: 900; letter-spacing: -0.03em; }
 .vr-fp-duo .tg-duo { padding: var(--space-3); border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft); }
 .vr-panel .vr-fp .tg-tip {
