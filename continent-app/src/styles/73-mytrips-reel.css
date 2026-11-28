@@ -1125,3 +1125,85 @@
 .mt-cc-dots i { flex: none; width: 11px; height: 11px; border-radius: var(--radius-cell); background: var(--surface-hover); box-shadow: var(--mt-ring-line); }
 .mt-cc-dots i.is-on { background: var(--action); box-shadow: none; }
 .mt-cc-reg em { font-style: normal; font-weight: 800; color: var(--text); text-align: end; font-variant-numeric: tabular-nums; }
+
+/* ==== Round 2, part 6: Nights per year and the month clock ==== */
+.mt-panel .atlas-sect.mt-chart {
+  gap: var(--space-2);
+  padding: 16px 16px 14px;
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.mt-panel .atlas-sect.mt-chart > .ink-sh { margin-bottom: 0; }
+.mt-chart .ink-sh-act { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mt-chart-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--mt-done-tint);
+  color: var(--umber-700);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.mt-chart-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin: var(--space-1) 0 0; }
+.mt-chart-big b { font-size: var(--text-mt-chart); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
+.mt-chart-big small { font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
+.mt-ybars { position: relative; display: grid; gap: var(--space-3); align-items: end; height: 120px; margin-top: var(--space-3); }
+.mt-ybars-avg { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--text-3); pointer-events: none; }
+.mt-ybars-avg span {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  padding-left: 4px;
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1;
+}
+.mytrips .mt-ybar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 6px;
+  height: 100%;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.mt-ybar em { font-style: normal; font-size: var(--text-label); font-weight: 900; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.mt-ybar i {
+  display: block;
+  border-radius: var(--radius-panel) var(--radius-panel) var(--radius-cell) var(--radius-cell);
+  background: var(--surface-hover);
+  box-shadow: var(--mt-ring-edge);
+}
+.mt-ybar.is-lead em { color: var(--umber-700); }
+.mt-ybar.is-lead i { background: var(--action); box-shadow: var(--elev-soft); }
+.mt-ybar[aria-pressed="true"] i { outline: var(--stroke-focus) solid var(--umber-700); outline-offset: 2px; }
+.mt-ybar:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mt-ylab { display: grid; gap: var(--space-3); text-align: center; font-size: var(--text-caption); font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.mt-ylab .is-lead { color: var(--text); font-weight: 900; }
+.mt-clock-wrap { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-3); align-items: center; }
+.mt-clock { display: block; width: 150px; height: 150px; overflow: visible; }
+.mt-clock path.is-top { fill: var(--action); }
+.mt-clock path.is-on { fill: var(--neutral-500); }
+.mt-clock path.is-zero { fill: var(--surface-hover); }
+.mt-clock text { font-family: var(--ui); font-size: var(--text-micro); font-weight: 800; fill: var(--text-2); }
+.mt-clock text.is-c1 { font-size: var(--text-title); font-weight: 900; fill: var(--text); }
+.mt-clock text.is-c2 { font-size: var(--text-micro); font-weight: 700; }
+.mt-clock-facts { display: grid; gap: 10px; min-width: 0; }
+.mt-clock-facts div { display: grid; gap: 3px; }
+.mt-clock-facts b { font-size: var(--text-body); font-weight: 900; line-height: 1.15; color: var(--text); overflow-wrap: anywhere; }
+.mt-clock-facts span { font-size: var(--text-caption); font-weight: 700; line-height: 1.25; color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .mt-ybar i { transition: background-color var(--dur-2) var(--ease-out); }
+}

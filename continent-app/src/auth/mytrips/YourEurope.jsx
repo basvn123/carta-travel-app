@@ -4,7 +4,7 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
 import { EyeIcon, PlusIcon } from '../../components/Icons.jsx';
 import { countryName } from '../../lib/countryName.js';
-import { extremes, nightsPerMonth, nightsPerYear, tripLogOrder, tripYear } from '../../lib/atlasFacts.js';
+import { extremes, nightsPerYear, tripLogOrder, tripsPerMonth, tripYear } from '../../lib/atlasFacts.js';
 import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
@@ -54,7 +54,7 @@ function badgeOf(t, m, fmtMonth) {
  *   onFill(id) opens the memory form for a trip without spend
  */
 export function YourEurope({
-  trips = [], year = null, onYear, ramp = {}, geo, milestones = [], countries = 0, past = [],
+  trips = [], year = null, onYear, geo, milestones = [], countries = 0, past = [],
   onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
   example = false, onExample, onExampleClose, onLift = null, been = null, total = 0, share = 0, onList = null,
 }) {
@@ -69,7 +69,7 @@ export function YourEurope({
   const has = trips.length > 0;
   const tv = useMemo(() => (year == null ? trips : trips.filter((x) => tripYear(x) === year)), [trips, year]);
   const bars = useMemo(() => nightsPerYear(trips), [trips]);
-  const months = useMemo(() => nightsPerMonth(trips, { year }), [trips, year]);
+  const months = useMemo(() => tripsPerMonth(trips, { year }), [trips, year]);
   const ex = useMemo(() => (tv.length > 1 ? extremes(tv) : null), [tv]);
   const log = useMemo(() => tripLogOrder(trips), [trips]);
 
@@ -203,14 +203,8 @@ export function YourEurope({
         <>
           <div className="atlas-hero atlas-eu-hero">
             {cc}
-            <Sect
-              id="mt-npy-h"
-              title={t('mt.nightsPerYear')}
-              action={year != null ? <Pressable className="atlas-lnk" onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable> : null}
-            >
-              <YearBars data={bars} ramp={ramp} year={year} onYear={onYear} />
-            </Sect>
-            <Sect id="mt-months-h" title={t('mt.whenYouTravel')}><MonthsChart months={months} /></Sect>
+            <YearBars data={bars} year={year} onYear={onYear} />
+            <MonthsChart months={months} ex={ex} />
             {ex && <Extremes ex={ex} />}
           </div>
           <div className="atlas-rest atlas-eu-rest">

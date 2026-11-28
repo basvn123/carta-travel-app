@@ -540,6 +540,7 @@
   --mt-ring-paper:    0 0 0 2px var(--surface);
   --mt-ring-paper3:   0 0 0 3px var(--surface);
   --mt-ring-line:     inset 0 0 0 1.5px var(--border);
+  --mt-ring-edge:     inset 0 0 0 1.5px var(--neutral-500);   /* a grey chart mark: 3.87 on paper */
   --mt-stage-h:       410px;
   --radius-stage:     26px;
   --radius-sliver:    16px;
@@ -550,6 +551,7 @@
   --text-mt-empty:    34px;      /* an empty tab's question */
   --text-mt-fig:      26px;      /* a figure tile and the day plate */
   --text-mt-hero-fig: 72px;      /* Your Europe's count */
+  --text-mt-chart:    30px;      /* a chart card's lead figure */
   --text-mt-sliver:   24px;
 }
 

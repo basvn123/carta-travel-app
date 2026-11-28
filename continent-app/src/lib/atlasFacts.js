@@ -57,6 +57,40 @@ export function nightsPerMonth(trips = [], { year = null } = {}) {
   return m;
 }
 
+/** Trips per month by the month each trip started, January first (12
+ *  numbers), optionally for one year: the month clock counts trips, not nights. */
+export function tripsPerMonth(trips = [], { year = null } = {}) {
+  const m = Array(12).fill(0);
+  trips.forEach((t) => {
+    if (!ISO_RE.test(t?.start || '')) return;
+    if (year != null && tripYear(t) !== year) return;
+    m[Number(t.start.slice(5, 7)) - 1] += 1;
+  });
+  return m;
+}
+
+const SEASON_OF = ['winter', 'winter', 'spring', 'spring', 'spring', 'summer', 'summer', 'summer', 'autumn', 'autumn', 'autumn', 'winter'];
+
+/** The season the trips cluster in, or null. A chip may name a season only
+ *  when the trips really sit there (round 2, honest numbers): at least three
+ *  trips, the busiest month inside it, and two thirds of all trips in its
+ *  three months. */
+export function travelSeason(months = []) {
+  const total = months.reduce((a, b) => a + b, 0);
+  if (total < 3) return null;
+  const key = SEASON_OF[months.indexOf(Math.max(...months))];
+  const inIt = months.reduce((n, v, i) => (SEASON_OF[i] === key ? n + v : n), 0);
+  return inIt * 3 >= total * 2 ? key : null;
+}
+
+/** The year a chart leads with: the picked year, else the latest full year
+ *  (the current one is still running), else the newest. */
+export function leadYear(bars = [], picked = null, now = new Date().getUTCFullYear()) {
+  if (picked != null && bars.some((b) => b.year === picked)) return picked;
+  const full = [...bars].reverse().find((b) => b.year < now);
+  return (full || bars[bars.length - 1] || { year: null }).year;
+}
+
 const stopsOf = (trips) => {
   const seen = new Map();
   trips.forEach((t) => (t.stops || []).forEach((s) => {
