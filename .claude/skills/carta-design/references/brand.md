@@ -1,5 +1,7 @@
 # Brand rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 Covers everything the app makes that leaves the screen or stands beside it: the PDF exports, the share cards (OG) and the share receipt, the icons, favicon and PWA images, the emails, the KML and ICS exports, the blog, the reading pages (terms, privacy, imprint, cookies, help, press, partner, AI) and the 404. Look rules rewritten by the brand lane of the house style run (2026-11); the product rules under them bind as before.
 
 Numbers and money (cents on exports), photography licensing, copy and the quality floor: see shared-product-rules.md. The site footer: see home.md.

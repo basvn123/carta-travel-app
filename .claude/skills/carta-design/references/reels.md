@@ -1,0 +1,73 @@
+# The target: the owner's reference accounts (decision 0019)
+
+The owner wants Viantra to look like the work of three Instagram accounts: **zeepalm.labs**, **uiux.build** and **_averaks_** (owner, 2026-11-28: "I like everything from zeepalm.labs and uiux.build, _averaks_. As close as possible, follow this"). This file describes their visual language in words, frame by frame, so every visual task can start from it without the owner pushing (SKILL.md section 0). It describes; it never copies their art, logos or wording.
+
+Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the accounts when a task needs a frame this file does not cover; add what you learn here.
+
+## What makes them premium, in one list
+1. **The picture carries the screen.** One big photo per screen, graded so every photo in the set shares one light (golden hour, warm, slightly lifted shadows). The UI around it stays quiet.
+2. **The ground has atmosphere.** A soft wash or haze at the top of the screen (peach, cream, sky) that fades into a light ground. Never a flat grey.
+3. **Depth.** Cards and fields float on soft, wide, low shadows; a sheet slides up over a photo with large top corners.
+4. **One accent, on the action only.** A single bright colour on the arrow inside the search field or the main button. Everything else is ink and white.
+5. **Editorial type.** A big, tight headline (tracking about -0.03em), short, often ending with a full stop or a question mark. A small greeting or label above it.
+6. **One hand-made element.** A brush stroke under a word, a drawn route, an illustrated city, contour lines.
+7. **The figure as hero.** A price set huge, with its unit small beside it.
+8. **One staged arrival.** Each part enters on its own slice of one clock: the sheet, then the title, then the figure, a small spring on one badge.
+9. **Fewer words.** A screen says its one thing; labels are one or two words; no paragraphs.
+10. **A whole set in one system.** uiux.build shows 25 screens of one app in one grid: the same radius, the same photo grade, the same buttons on every screen.
+
+## Per account
+
+### zeepalm.labs (Flutter app concepts, shown in the iOS simulator next to the code)
+- **Travel home (Airbnb-style):** a pink haze behind the header; a search pill (white, soft shadow) with a round accent arrow at its end; a row of category tiles with icons, the chosen one tinted; one large photo card (about 24 px corners) with a "Most loved" tag, a heart disc, the place with a pin icon and a price pill with an arrow on the photo's lower edge; a "Discover nearby" rail of small photo tiles with place and price; a floating bottom dock with a central brand button.
+- **Ride home (Uber-style):** "Good morning," in small grey, then "Where to next?" in a large serif with a hand-drawn brush stroke under one word (a custom painter, animated by progress); the search pill with the accent arrow; an isometric illustrated city with a pin and a car on a route; three quick-pick pills with icons (Home, Work, Airport); a "Your usual ride" card on a soft warm tint.
+- **Trip map:** a map with photo pins joined by a drawn route; a search field and filter icon; a "Pins" rail of photos in scalloped stamp frames; a month accordion where the month in focus is a wide photo card and the others are thin vertical slivers.
+- **Stay detail (Booking-style):** the photo fills the top 40 %, round paper discs for back, share and save; a sheet rises over it with large top corners; the title types in; the rating seal springs (overshoot); then the price, the best-value mark and the room rows each arrive on their own time slice.
+- **Technique:** one `clock`, every element on `span(t, start, end)` with its own curve; custom painters for marks; Flutter. The look is a choreography as much as a layout.
+
+### uiux.build (Darpan, product designer; app and web case studies as carousels)
+- **Travello, a travel app in 25+ screens:** a full-bleed photo splash (a plane wing over clouds at dusk) with a small logo; onboarding with the photo filling the top and a black pill "Get started"; "Hello, Darpan" and "Where to next?" over a search field; a hero destination card with the city name and "From" price on the photo and a round arrow; "Popular destinations" as square photo tiles with names under them; filter pills where the chosen one is solid black; a detail page with photo, name, rating, the price "per person" large, highlight icons and one black "Book now" bar; a package choice as rows with photo, facts and price; a calendar with a solid black chosen day; a map with pins and a hotel card floating over it; a confirmation with a green tick in a circle.
+- **Before and after redesigns** (for example a mail app): the same content, cleaner hierarchy, softer chips, more air.
+- **Look:** a near-white ground, ink black for the main action and the chosen state, 20 to 24 px card corners, very clean photos all in one grade, a clean sans throughout, almost no colour besides the photos.
+
+### _averaks_ (an Australian web studio; websites, CRMs, apps)
+- **Studio posts:** huge, tight grotesk headlines that end with a full stop ("Who we are.", "How to get started."); thin flowing contour lines across a white ground; numbered steps in small outlined circles with one solid; hairlines; a lot of white.
+- **Offer post:** a black pill label, then a headline, then the figure set enormous ("$1500", about four times the headline), then a short line, then the work on a laptop and a phone with soft reflections.
+- **Client sites:** full-bleed photo heroes with a dark fade under white text, a small tracked label, a pill button; an elegant serif on the softer brands.
+
+## The same thing in Viantra's terms
+
+| In the reels | In Viantra | Why it changes |
+|---|---|---|
+| A graded photo set, often AI-made | Licensed photos (Wikimedia, Unsplash licence) given one grade per surface through a token (`--photo-grade`, a CSS filter), chosen for warm light | No AI pictures of real places; the grade makes mixed sources read as one set |
+| A haze behind the header | A wash taken from the page's own photo (its main tones, much lighter) fading into stone; on screens with no photo, a stone to warm-stone wash | Atmosphere that belongs to the place shown |
+| A brush stroke under a word | The blaze painted under one word | The house sign for "here" |
+| Accent arrow inside the search pill | Terracotta "Surprise me" or "Show" inside the field; the only terracotta on the screen | One accent, on the action |
+| Price pill on the photo | The day figure on a paper pill on the photo ("€62 a day", through `formatMoney()`), or a "Not yet" pill | Honest numbers; the cost of a day is the product |
+| The figure as hero ("$1500") | The day figure or trip total set huge where the screen is about it (place page, receipt, trip), unit small beside it | The figure is the loudest thing |
+| Contour lines on the ground | The relief, drawn only from the page's real peaks, with a printed height | No relief without real peaks |
+| Black pill buttons, black chosen chips | Terracotta main action; chosen chips solid terracotta; secondary in ink | Brand colour story (BRAND.md) |
+| Month accordion of photos | Trips as photo slivers on the route line, the next one open | The journey line is a house sign |
+| A sheet rising over a photo | `DialogSheet` with 16 px top corners over the photo top, figures settling in | Kit part, house radius |
+| Choreography on one clock | One staged arrival per screen from `motionTokens.js` (settle curve, under about 700 ms, once per session); the spring only on one small badge | Decision 0019; reduced motion shows the end state |
+| Serif headline (Uber) | Overpass 800 by default; a display face only if the owner picks one for a surface | The serif-plus-terracotta look is a known AI tell |
+
+## The level check (run on every comp before the owner sees it)
+Hold the comp next to the matching frames above at the same size. Each "no" is fixed first.
+1. Does one photo carry the screen, in the shared grade?
+2. Does the ground have atmosphere at the top, not a flat colour?
+3. Do the field and the floating cards have soft depth?
+4. Is terracotta only on the main action and the chosen things?
+5. Is the headline big, tight and short, with at most one small line above it?
+6. Is there exactly one hand-made element (the blaze stroke, the route, the relief)?
+7. Is the figure, where there is one, the loudest thing on the screen?
+8. Is there one staged arrival, and does reduced motion show the end state?
+9. Could you remove one more word?
+10. Would this screen sit in the same 25-screen grid as the others (radius, grade, buttons)?
+
+## Screen recipes
+- **A start or plan screen:** greeting line, big question with the blaze stroke, search field with the action inside, quick-pick pills, then one hero photo card (the next trip or the season's trip) with its figure pill, then one rail.
+- **A list:** filter pills (chosen solid), then rows or rail cards; each card is photo first, name, place, figure pill. About ten rows per phone screen in a list (PRODUCT.md); big photo cards only on rails.
+- **A detail page:** the photo fills the top 40 %, paper discs on it; a sheet rises with the name, the Score plate, the figure huge with its unit, then highlights as icons, then one main action pinned at the foot.
+- **A flow step:** one question, big; answers as rows or tiles with photos where the answer is a place or a style; the route of steps as waymarks; Continue pinned.
+- **A confirmation:** one drawn mark arriving (the blaze painting in), one line, one action.

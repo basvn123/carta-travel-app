@@ -50,15 +50,16 @@ How sources are marked. Most rules come from a research round in November 2026 (
 ### 2.1 The standard pipeline
 The project's crew plugin runs this as a playbook. Use `crew:design` for any visual task bigger than a small fix; it runs the full `crew:deep-task` pipeline with design settings (explorer areas, three directions, critic lenses, a rubric, screenshot verification). For a small fix (crew level L1), use only the rubric and the screenshots (steps 1, 7 and 8).
 
+0. **Target picture first** (decision 0019). Pick two or three reference frames from `.claude/skills/carta-design/references/reels.md` that match the screen's job, build a comp to that level, and get the owner's yes before any code. The directions in step 3 are variations on that target, not three takes on the rules. List the look defaults the target overrides; that list is the brief.
 1. **Brief and rubric.** Write the task in a few lines: who looks, on what device, in what mood, what the screen must do. Pick a rubric before you design (section 10 has a template). Name the "mode" of each surface, using the words of the `impeccable` skill: Operate (a tool used to get work done), Persuade (a marketing page), Read (long text) or Experience (a showpiece).
 2. **Explore.** Map what exists before you invent: the current screens with screenshots, the components and CSS, the user jobs per screen, the technical limits, the product's own world (its artefacts), references inside and outside the market, the installed tools. Write each finding to a file with evidence.
 3. **Diverge.** Write 15 to 20 ideas, then keep three directions that sit in clearly different aesthetic territories. Each one must name one choice that only makes sense for this product. If two directions differ only in colour, they are one direction.
 4. **Propose.** Each direction becomes a full proposal: tokens, type, ground graphics, signature components, interaction system, layouts at three angles, copy, and a mapping that shows every existing function is still there. Build an HTML prototype of 2 to 3 key screens with real data.
-5. **Critique by lenses.** One critic per lens, each reading all proposals: hierarchy and clarity, accessibility, ownability and brand fit, generic-design detector, feasibility and scale, interaction and feel, three angles. Each issue is tagged blocker, major or minor with a concrete fix. Run one revision round.
+5. **Critique by lenses.** One critic per lens, each reading all proposals: matches the target picture (first, and it can block), hierarchy and clarity, accessibility, ownability and brand fit, generic-design detector, feasibility and scale, interaction and feel, three angles. Each issue is tagged blocker, major or minor with a concrete fix. Run one revision round.
 6. **Decide.** Judges score the revised prototypes from screenshots. Record the decision, what was taken from the losing directions, the must-fix list and the risks in a decision file. If the owner chooses, record their words.
 7. **Build tokens first.** Tokens, fonts, the shared kit, the interaction kit, the app shell and the background graphic system come before any screen. Screens then change in lanes (one area each), every lane on the same foundation.
 8. **Verify at three angles.** Mechanical checks green first (lint, tests, contrast, design lint, build), then screenshots at phone, tablet and desktop, the width sweep, the DOM checks.
-9. **Judge from evidence.** A fresh judge who did not see the work being made scores screenshots plus code against the rubric. Fix in one batch, confirm in one round, stop. Anything left goes to the report or the backlog, not into an endless loop.
+9. **Judge from evidence.** A fresh judge who did not see the work being made puts the screenshots next to the approved comp and its reference frames at the same size, then scores against the rubric. The owner's eye is final; a rubric total never overrules it. Fix in one batch, confirm in one round, stop. Anything left goes to the report or the backlog, not into an endless loop.
 
 In this app: the house style run of November 2026 ran these nine steps with seven explorers, three directions ("Waymark", "Line", "Ledger"), seven critic lenses, two proposal rounds and three judges per round. The owner picked a hybrid: Waymark's structure, signature elements and motion with Line's brown and beige colours and rail cards, a little rounder. See [`../decisions/0012-house-style.md`](../decisions/0012-house-style.md).
 
@@ -481,11 +482,11 @@ In this app: `continent-app/src/lib/haptics.js` holds the three patterns, the 50
 2. List order while the user reads.
 3. Paragraphs, labels and headings in app screens. Streaming text that really streams is not an effect.
 4. The map camera on its own.
-5. Anything at the first paint of an app screen: no entrance choreography, no fade-up rows, no stagger.
+5. Anything at app start, and fade-up on every row. One staged arrival when the traveller opens a screen is allowed (decision 0019): under about 700 ms, once per session, settle curve, reduced motion shows the end state.
 6. Hover beyond a `--dur-1` colour change; focus rings at all.
 7. Keyboard shortcuts and keyboard focus moves.
 8. Loops, except a real loading indicator.
-9. Blur of any kind; scale on text-heavy cards below the large press scale.
+9. Animated blur; scale on text-heavy cards below the large press scale. (A static blur on a floating layer is allowed, decision 0019.)
 10. Confetti, particles, sparkles, sound.
 11. Anything tied to scroll position (no parallax, no scroll-scrubbed motion).
 12. DOM overlays while the map camera moves.
@@ -614,7 +615,7 @@ The detector in one sentence: if you can swap the product's name and nothing els
 - **Title Case Headings, "Oops!", exclamation marks on success:** sentence case, calm statements.
 
 ### 9.6 Motion
-- **Fade-up on every section,** animate-on-scroll everywhere: one authored moment per screen; app screens have no entrance choreography.
+- **Fade-up on every section,** animate-on-scroll everywhere: one authored moment per screen, which may be one staged arrival (decision 0019).
 - **Count-up statistics:** old to new, nothing in between.
 - **Bounce or elastic easing on content:** springs without overshoot; a small overshoot only on the touched control.
 - **Animating width, height, margin:** transform and opacity.
@@ -631,7 +632,7 @@ The detector in one sentence: if you can swap the product's name and nothing els
 
 ### 9.8 Forbidden defaults (from the November 2026 house style plan)
 Treat these as hard bans in this app and as a strong default for any product:
-- The crew design list: purple to blue gradient, centred hero with two buttons, three identical feature cards, glassmorphism and blurred blobs, Inter or the system font alone, stock 3D or people-at-laptops illustration, emoji icons, fake logo strips, one big radius everywhere, filler copy.
+- The crew design list: purple to blue gradient, centred hero with two buttons, three identical feature cards, glass and blurred blobs with no layer or reason under them, Inter or the system font alone, stock 3D or people-at-laptops illustration, emoji icons, fake logo strips, one big radius everywhere, filler copy.
 - The 2025 to 2026 AI tells: cream ground with a serif display and terracotta accent, the dark neon gradient "tech" look, bento grids for their own sake, gradient text, a sparkles icon for AI, card inside card inside card, an eyebrow kicker above every heading, everything centred.
 - Travel clichés: dotted world map, plane with a dashed trail, globe icon, polaroid stacks, handwritten "wanderlust" script, passport stamps as wallpaper, compass rose logo.
 - In this app only: the old "Lagoon" look as a whole (warm grey ground, white rounded cards, a clone of a big rental site's structure). The umber brown itself stays, by owner rule, inside the new system.
@@ -641,7 +642,7 @@ Treat these as hard bans in this app and as a strong default for any product:
 ## 10. Verification and judging
 
 ### 10.1 Order of checks
-1. **Mechanical checks, green before you look.** Lint, tests, build, the design lint, the contrast script, axe, docs checks. In this app, in `continent-app/`: `npm run lint`, `npm test`, `node scripts/ci/design-lint.mjs`, `node scripts/ci/token-contrast.mjs`, the matching `scripts/verify_*.mjs`, `scripts/verify_axe.mjs`, the fast build from `CLAUDE.md`; at the root the two docs checks. The design lint fails on hex colours outside `:root`, gradients, literal shadows, missing outlines, em dashes, middots, banned words, marquee or parallax, literal font sizes, radii, z-index and motion values. It is baseline-based: it fails only when a violation count rises.
+1. **Mechanical checks, green before you look.** Lint, tests, build, the design lint, the contrast script, axe, docs checks. In this app, in `continent-app/`: `npm run lint`, `npm test`, `node scripts/ci/design-lint.mjs`, `node scripts/ci/token-contrast.mjs`, the matching `scripts/verify_*.mjs`, `scripts/verify_axe.mjs`, the fast build from `CLAUDE.md`; at the root the two docs checks. The design lint fails on hex colours outside `:root`, literal shadows, missing outlines, em dashes, middots, banned words, marquee or parallax, literal font sizes, radii, z-index and motion values. It is baseline-based: it fails only when a violation count rises.
 2. **DOM checks over screenshots wherever a script can assert it.** Horizontal scroll, overflow, target sizes, focus order, the number of running animations under reduced motion, haptic calls (stub `navigator.vibrate` in a touch context: one call with `10` for a chip tap, none for a scroll, `[10, 60, 14]` for a save), honest figures (record every value of a total during a change; only the old and new values may appear).
 3. **Screenshots at three angles:** 390 x 844, 820 x 1180 (and 1180 x 820 for main screens), 1440 x 900, plus the width sweep. Capture states too: empty, loading, error, long translation, reduced motion. Screenshots go in the run folder and are never committed.
 4. **Look once, batched.** All angles together, one critique pass, one batch of fixes, one confirm round, stop.
@@ -649,7 +650,9 @@ Treat these as hard bans in this app and as a strong default for any product:
 6. **Report two lists:** "checked, with evidence" (a ratio, a grep, a `file:line`, a screenshot) and "not verified". A tick without evidence is not a finding.
 
 ### 10.2 Rubric template
-Score each criterion 0 to 5. Multiply by the weight. "Hard" criteria must reach their pass mark whatever the total. The total maximum is 135.
+For this app, criterion 12 (matches the target) comes first and is hard; the owner's verdict on the side-by-side beats the total (decision 0019).
+
+Score each criterion 0 to 5. Multiply by the weight. "Hard" criteria must reach their pass mark whatever the total. The total maximum is 155.
 
 | # | Criterion | What a 4 looks like | Weight | Pass at |
 |---|---|---|---|---|
@@ -664,6 +667,7 @@ Score each criterion 0 to 5. Multiply by the weight. "Hard" criteria must reach 
 | 9 | Feels alive | Every selection, toggle, add, save, step and screen change has a designed, consistent response from one interaction system; it confirms what changed and never delays the task; reduced motion shows the end state | 3 | 4 |
 | 10 | Every size, three angles (hard) | Its own layout at phone, tablet and desktop; screenshots at 390, 820, 1180 and 1440 look deliberate; sweep 360 to 1920 shows no horizontal scroll, broken grid or orphan; touch and pointer both work | 3 | 4 |
 | 11 | Every function intact (hard) | Nothing the product does today is missing or changed: every feature, control, filter, flow step, setting and data field works as before; only look, layout, motion and wording changed; tests green. In a prototype: every control of today's screen is present | 3 | 5 |
+| 12 | Matches the target (hard) | Next to the approved comp and its reference frames at the same size, it reads as the same level: atmosphere on the ground, depth, imagery that carries the screen, one hand-made element, one staged arrival | 4 | 4 |
 
 Calibrate criterion 1 before scoring: write what a 2 and a 4 look like for this product (section 3.4 has this app's calibration). For a small task, score only the criteria the task touches.
 

@@ -1,5 +1,7 @@
 # Home rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 > The product rules below (what these screens show, what each control does, how numbers behave) bind. The look is in "The look (house style 2026-11)" at the end, written by the home lane of the house style run; `DESIGN.md` and the carta-design `SKILL.md` win where they say more.
 
 Covers the home page (`src/browse/home/`) and the marketing surfaces, including the site footer.

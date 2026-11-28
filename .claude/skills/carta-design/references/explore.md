@@ -1,5 +1,7 @@
 # Explore rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 Covers Explore (overview and focused view), the map and list, rails, filters, the category tabs (the Places tiles), search, the settings line and the Lifestyle control, the start dialog, travel styles, and Trip styles as a row.
 
 Numbers and money, cost on cards, best value, ratings, copy, photography licensing, controls and the quality floor: see shared-product-rules.md. Ask Viantra's chat: see account.md, section "Ask Viantra". The site footer: see home.md. The item pages behind the outdoor tabs: see outdoors.md. The place page: see place.md.

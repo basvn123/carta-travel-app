@@ -1,5 +1,7 @@
 # Account rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 Covers My trips, Account, Together, sign in, the pass and pricing, the paywall, the Ask Viantra chat, settings, the first run, and empty and error states. The look rules below were written by the account lane of the house style run (2026-11); the product rules after them bind as before. `DESIGN.md` and the carta-design `SKILL.md` win where this file is silent.
 
 ## Look (house style, account lane 2026-11)

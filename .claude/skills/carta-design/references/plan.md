@@ -1,5 +1,7 @@
 # Plan rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 > Look rules below were written by the plan lane of the house style run (2026-11); they sit on `DESIGN.md` and the carta-design `SKILL.md`. The product rules after them (what each screen shows, what each control does, how numbers behave) bind as before.
 
 Covers the plan flow, the wizard, the trip finder, "Trips for you", ready-made trips (trip styles) and journeys.

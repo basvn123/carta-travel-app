@@ -1,5 +1,7 @@
 # Place rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 Covers the place (destination) page, the receipt, the cost card and cost bar, food, climate, the gallery, the rating, the region and country pages, and the flight sheet on the place. The look rules come first (the place lane of the house style run, 2026-11-16), then the product rules these screens keep (what they show, what each control does, how numbers behave). Both bind.
 
 ## The look (house style)

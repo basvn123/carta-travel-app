@@ -43,6 +43,7 @@ CI: `.github/workflows/ci.yml` runs on every push (app lint, tests, fast build; 
 ## Design
 - Read `BRAND.md` and `PRODUCT.md` before any screen or string. Grep `DESIGN.md`; never read `continent-app/src/i18n/en.js`, `continent-app/src/styles.css` or a wire file whole.
 - `continent-app/src/styles/01-tokens.css` `:root` is the token source of truth. `DESIGN.md`'s token header is generated from it (`node continent-app/scripts/ci/design-md-tokens.mjs`; `tests/designMdTokens.test.mjs` fails on drift); a token change regenerates it in the same commit.
+- **Picture first** (`docs/decisions/0019-picture-first.md`): a visual task starts from a target picture the owner approves (frames from the reference accounts in the carta-design skill's `references/reels.md`, or a generated comp), then builds to match it and is judged side by side with it. The owner's eye beats any rubric score. A reference or taste note from the owner is added to `references/reels.md` the same turn, and a look rule that blocks it is loosened where it lives.
 - The carta-design skill (the house style, `docs/decisions/0012-house-style.md`) wins over every other design source. Accessibility, honest numbers, the copy rules, licensed photography and every function kept always bind. Answer its pre-ship questions before shipping a visual change. General practice for any visual task: `docs/design/craft-guide.md`.
 - For anything a traveller sees, look at every touched screen at three angles: phone (390), tablet (820 and 1180) and desktop (1440), plus a width sweep. Prefer the DOM checks in `continent-app/scripts/verify_*.mjs` over screenshots. Screenshots go in the run folder and are never committed.
 
@@ -50,6 +51,7 @@ CI: `.github/workflows/ci.yml` runs on every push (app lint, tests, fast build; 
 - Run reports are committed: `.work/<run>/report.md` and `.work/INDEX.md` are tracked, the rest of a run folder is not. Cloud sessions share only git. See `docs/decisions/0002-run-history-in-work-index.md`.
 - Open items: an owner-only step goes into the right file in `docs/owner/`; an engineering follow-up goes into the matching `ROADMAP.md` item. Nothing else keeps a backlog. See `docs/decisions/0003-open-items-owner-steps-and-roadmap.md`.
 - Branches are named `p15-<slug>`. Every report says how to undo it (normally `git revert`); data migrations say if they are one-way and schema changes carry a down migration. Production baseline: tag `prod-2026-09` (`8b53babed`).
+- Design runs (`crew:design`): the target picture replaces "three directions from rules". Directions are variations on the approved target; critics add a "matches the target" lens; the judge scores screenshots next to the target at the same size. Look defaults the target overrides are the brief, not findings.
 - A ROADMAP research row (`C-R1`, `E-R3`) counts as the research for a tool choice.
 
 ## Shared checkout and disk

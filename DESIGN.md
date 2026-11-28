@@ -354,7 +354,8 @@ The visual layer, for any agent that builds a screen. The tokens above are gener
 8. **Photos:** licensed and credited; no text on a photo outside `.hs-photo-scrim`.
 9. **Logo:** Gate V only (`BRAND.md`); the blaze is never the logo.
 10. **Light only**, until a theme is decided as its own feature.
-11. **One accent:** terracotta is the only colour on a page; warnings, delete, best value and money owed are ink.
+11. **One accent:** terracotta is the only colour for action and choice; warnings, delete, best value and money owed are ink. Atmosphere (a ground wash, a photo's own tones, a graded image) may carry other colours, never on a control or a state.
+12. **Picture first** (decision 0019): a visual task starts from an owner-approved comp built from the reference frames in `.claude/skills/carta-design/references/reels.md`. The comp overrides any look default below; the fixed rules above still bind.
 
 **Free to change:** every value (as long as contrast passes and the page keeps one accent), the faces, durations and springs, and the anatomy of every part, the signature parts included. They are today's identity: keep the job each does, change how it looks. Everything below this section and in `components.md` is the current default, a record of what is built, not a law.
 
@@ -413,7 +414,7 @@ Breakpoints come from `scripts/ci/css-breakpoints.mjs` (360, 380, 420, 430, 480,
 
 ## Elevation & Depth
 
-Only what floats casts a shadow; every shadow is ink, never colour.
+Default: only what floats casts a shadow; every shadow is ink, never colour. An approved comp may add soft depth to cards on an atmospheric ground (see Atmosphere and depth); it becomes a new `--elev-*` token, never a literal.
 
 | Token | Value | For |
 |---|---|---|
@@ -422,7 +423,17 @@ Only what floats casts a shadow; every shadow is ink, never colour.
 | `--elev-3` | ink ring at 6 %, then `0 18px 48px -12px` ink at 32 % | A dialog |
 | `--scrim` | ink at 42 % | Behind a modal sheet or dialog |
 
-No coloured top or side border on a panel; no decorative gradient, glass or glow.
+No coloured top or side border on a panel.
+
+## Atmosphere and depth (decision 0019)
+
+The reference accounts get their level from materials, not layout. These are allowed when the approved comp calls for them, each as tokens in `01-tokens.css`:
+- **Ground atmosphere:** a soft wash or gradient behind the top of a screen, ideally taken from the page's own photo (its dominant tones, heavily lightened), fading into stone. Never behind figures; text on it passes 4.5:1 at the worst point.
+- **Graded photography:** one grade per surface (warmth, lift, contrast) so photos from different sources read as one set. Licensed only; never an AI picture of a real place.
+- **Soft depth:** cards that lift off an atmospheric ground with a soft ink shadow; one depth language per screen.
+- **Glass:** blur only on a layer that floats over a photo or the map (a sheet, a bar, a chip on a photo), with a solid fallback.
+- **One hand-made element per screen:** a painted stroke, a drawn route, an illustration of a non-real scene.
+- **One staged arrival:** when the traveller opens the screen, under about 700 ms, settle curve, reduced motion shows the end state.
 
 ## Shapes
 
@@ -467,10 +478,10 @@ One line each; the full spec of every part is in `@docs/design/components.md`. S
 - **Do** keep the main button rare: one solid main action per screen.
 - **Do** let ink carry warnings, delete and best value with a word, an icon or an outline.
 - **Do** draw the relief only from real peaks, always with a printed height.
-- **Don't** add a second accent, a tinted box, a gradient, glass or a glow.
-- **Don't** put text on a photo or on the relief's contours; a control on a photo is a paper disc.
+- **Don't** add a second accent for action or choice, gradient text, or glass and glow with no layer under them to justify it.
+- **Don't** put text on a photo without a scrim that passes contrast, or on the relief's contours; a control on a photo is a paper disc.
 - **Don't** use the blaze as decoration or a plate as an ordinary card.
-- **Don't** stagger rows, overshoot a figure or animate at first paint.
+- **Don't** stagger list rows, overshoot a figure or animate at app start; the one staged arrival per screen is the exception.
 - **Don't** reach for the travel clichés: a dotted world map, a plane with a dashed trail, a globe, polaroids, handwritten "wanderlust", a compass rose, a sparkle for AI.
 
 ## Signature graphics

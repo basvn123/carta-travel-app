@@ -7,9 +7,25 @@ description: The app's house style and way of working (the footpath style, decis
 
 Viantra is a trip planner to explore Europe with, and it shows what each day really costs. Whoever plans, the money is always on the table, so trust in the numbers is the product. The house style dresses prices in **the furniture of a European footpath**: the blaze painted where you choose, the signpost plate that holds a place, a time on foot and euros as one unit, the relief drawn only from a place's real peaks, and the formation, where getting there, the bed and food couple in front of the day figure. Modern, unique, alive, clean and honest.
 
-This skill wins over every other design source (CLAUDE.md says so). Read, in this order:
+This skill wins over every other design source (CLAUDE.md says so).
+
+## 0. Picture first (decision 0019), the automatic loop
+
+The look the owner wants is the look of three Instagram accounts: **zeepalm.labs, uiux.build and _averaks_**. Their visual language, frame by frame, is in `references/reels.md`. Every visual task runs this loop by itself, without the owner having to push for it:
+
+1. **Pick the target.** From `references/reels.md`, choose the two or three reference frames closest to the screen's job (a home, a list, a detail, an onboarding, a sheet). Name what each one gives: ground, depth, imagery, type, motion.
+2. **Make the comp before code.** Build a hi-fi comp of the screen at phone and desktop (an HTML artifact with real data and the app's real photos, colour graded; or a generated image with `imagegen-frontend-mobile` for the phone). Put it next to the reference frames.
+3. **Self-check against the target, not the rules.** Hold the comp next to the frames at the same size and answer: does the ground have atmosphere, do things have depth, does the imagery carry the screen, is there one hand-made element, is there one staged arrival? Any "no" is fixed before the owner sees it.
+4. **The owner says yes to the comp** (an artifact with before, comp and the reference frames described side by side). Nothing in the app changes before that yes.
+5. **Build to match** in tokens and kit, then run section 9 and judge side by side with the comp. The owner's eye beats a rubric score.
+
+**Your input is written down, the same turn.** When the owner sends a reference (a reel, a screenshot, a site, an account) or a taste note ("too white", "more like this"), add it to `references/reels.md` (what it shows, in words, with the link) before designing, and the newest owner input wins over every older look rule in these files. A look rule that keeps blocking what the owner asks for is removed or loosened in the file where it lives, in the same change, and the report says so. The owner never has to repeat a preference.
+
+What binds whatever the picture shows is section 1. Everything in sections 2, 5 and 8 that is a look default gives way to the approved comp; the report lists which defaults it overrode.
+
+Read, in this order:
 1. `BRAND.md` (the promise, the brand lines, the voice, the logo and colour story; it wins on tone), `PRODUCT.md` (who, the vocabulary, the number rules, the banned words) and `DESIGN.md` (every token, part and rule with values) at the repo root.
-2. The reference file for your screens in `references/`: `explore.md`, `place.md`, `outdoors.md`, `plan.md`, `trip.md`, `account.md`, `home.md`, `brand.md`, and `shared-product-rules.md` for rules every screen keeps. Their product rules bind; their look sections were written by each screen's lane (2026-11) and win over any older dated section in the same file. `app-rules.md` is a pointer; `_split-log.md` records the 2026-11-15 split.
+2. The reference file for your screens in `references/`: `explore.md`, `place.md`, `outdoors.md`, `plan.md`, `trip.md`, `account.md`, `home.md`, `brand.md`, and `shared-product-rules.md` for rules every screen keeps. `reels.md` is the visual target for every screen (section 0). Their product rules bind; their look sections were written by each screen's lane (2026-11) and win over any older dated section in the same file. `app-rules.md` is a pointer; `_split-log.md` records the 2026-11-15 split.
 3. `docs/design/craft-guide.md` for general practice (process, tools, judging).
 Token values live in `continent-app/src/styles/01-tokens.css` (copied in `assets/tokens.css` for sketches; the app file wins). The live index of every part: `/?styleguide`.
 
@@ -23,14 +39,14 @@ Token values live in `continent-app/src/styles/01-tokens.css` (copied in `assets
 
 ## 2. The look in one screen
 
-The current defaults. `DESIGN.md` "Overview" says which rules hold whatever the look; everything else here may change through the tokens and the kit.
+The current defaults, which an approved comp (section 0) may override: atmosphere on the ground, soft depth, glass on a floating layer, tints, a graded photo, a choreographed arrival. `DESIGN.md` "Overview" says which rules hold whatever the look; everything else here may change through the tokens and the kit.
 
 - Ground stone `#eef0ea`, paper `#ffffff` for sheets and cards, ink `#1e2421`; terracotta `#a54a26` (the `--umber-*` scale) is the one accent: the main action, links, every chosen thing, the blaze, the route and the chosen pin. A chosen chip fills solid. Delete, warnings, best value and money owed are ink. No second accent and no tinted boxes.
 - Overpass for every word and figure with tabular figures; Sofia Sans Extra Condensed for plate names only; nothing under 12 px.
 - Radius: 8 controls, 12 panels and sheets, 16 photos and cards, pills for chips, wagons and segments. Panels flat on a hairline; only floating things cast a shadow.
 - The figure is always the loudest thing in its row or card.
 - Selected: the wash, umber 800 text, an umber edge, and a mark (tick, paint bar, thumb or blaze).
-- Text never on a photo or on the relief's contours; no side stripes; no blaze as decoration; no plate as an ordinary card.
+- Text on a photo only with a scrim that passes contrast at its worst point; never on the relief's contours; no side stripes; no blaze as decoration; no plate as an ordinary card.
 
 ## 3. Build with the parts
 
@@ -42,7 +58,7 @@ Design and check every screen at phone (390 x 844, holding at 360), tablet (820 
 
 ## 5. Alive, from one system
 
-Every selection, toggle, add, save, step and screen change answers from the interaction kit (DESIGN.md "Motion & Micro-interaction"): the press springs back on `--ease-tick`, a selection paints, a switch thumb springs, a saved thing pops, a sheet follows the finger, a figure the traveller changed rolls once with a delta note (`Figure`). Overshoot only on the control the finger touched; figures, plates, pins and surfaces settle. One signature moment per screen. Never animate a price the traveller did not change, list order while reading, or anything at first paint. Haptics (`src/lib/haptics.js`) only on a touch commit, through the kit; never on navigation or opening a sheet. Reduced motion: the end state at once.
+Every selection, toggle, add, save, step and screen change answers from the interaction kit (DESIGN.md "Motion & Micro-interaction"): the press springs back on `--ease-tick`, a selection paints, a switch thumb springs, a saved thing pops, a sheet follows the finger, a figure the traveller changed rolls once with a delta note (`Figure`). Overshoot only on the control the finger touched; figures, plates, pins and surfaces settle. One signature moment per screen, which may be a staged arrival when the traveller opens the screen (under about 700 ms, once per session, settle curve, reduced motion shows the end state). Never animate a price the traveller did not change, or list order while reading. Haptics (`src/lib/haptics.js`) only on a touch commit, through the kit; never on navigation or opening a sheet. Reduced motion: the end state at once.
 
 ## 6. Always use impeccable
 
@@ -55,11 +71,12 @@ Every design task runs through the **impeccable** skill; it is the craft engine,
 
 ## 7. How a design task runs
 
+0. **Target and comp** (section 0): reference frames from `references/reels.md`, a comp, the owner's yes.
 1. **Read** PRODUCT.md, DESIGN.md, this skill and your screen's reference file.
 2. **Map the screen**: its one job, its main action, the information order, every control it has today (that list is your function-parity checklist).
 3. **Build** from the parts and tokens; restyle, never remove.
 4. **Check**: a fast build served statically (CLAUDE.md commands), screenshots at 390, 820, 1180 and 1440, the width sweep, `verify_axe.mjs`, the `verify_*.mjs` scripts for the screen, `npm test`, `npm run lint`, `design-lint`, `token-contrast`, `verify_relief.mjs` if it draws a relief.
-5. **Judge**: a fresh judge scores from the screenshots and code against the rubric in `docs/design/craft-guide.md`.
+5. **Judge**: screenshots side by side with the approved comp and its reference frames first; then the rubric in `docs/design/craft-guide.md` for the hard criteria only (accessibility, honest numbers, three angles, every function).
 6. **Report** with crew's `document-run`: screens checked at three angles, before and after, what departed from DESIGN.md and why, how to undo.
 
 ## 8. Never
@@ -67,12 +84,12 @@ Every design task runs through the **impeccable** skill; it is the craft engine,
 - Remove or change a function to make a screen look cleaner.
 - Text on a photo or the relief's contours; a relief without real peaks and a printed height; a relief in a list header.
 - A side stripe or coloured top border on a panel; a blaze as decoration; a plate as an ordinary card.
-- A sparkle icon for AI (Ask has a boxed "AI" tag), a globe, a compass rose, a plane with a dashed trail, emoji.
-- Gradient text, glassmorphism, card in card in card, an eyebrow above every heading, one big radius everywhere.
+- A sparkle icon for AI (Ask has a boxed "AI" tag), a globe, a compass rose, a plane with a dashed trail, emoji, AI-generated photos of real places.
+- Gradient text, card in card in card, an eyebrow above every heading, one big radius everywhere. (Glass, blur, soft gradients on the ground and soft shadows are tools now, used when the comp calls for them; decision 0019.)
 - A made-up number, a sum of rounded lines presented as the total, "free forever".
 - An em or en dash.
 
-## 9. Before you ship (the seven questions, plus two)
+## 9. Before you ship (the seven questions, plus three)
 
 1. Is the screen's one job and main action obvious in 5 seconds at 390 and at 1440?
 2. Is every function it had still there, working the same?
@@ -83,3 +100,4 @@ Every design task runs through the **impeccable** skill; it is the craft engine,
 7. Did impeccable's detector run clean, and is there one thing left to remove?
 8. **Three angles:** phone, tablet and desktop each deliberate, and the width sweep clean?
 9. **Interaction:** does every selection, toggle, add, save, step and screen change answer from the interaction kit, with haptics only on commits, and does reduced motion show the end state?
+10. **The target:** next to the approved comp and its reference frames at the same size, does it read as the same level: atmosphere, depth, imagery, one hand-made element, one staged arrival?

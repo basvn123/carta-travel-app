@@ -1,5 +1,7 @@
 # Components and patterns
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 The detail behind `DESIGN.md`: how each part looks and behaves today. Read the section for the part you build; `DESIGN.md` "Overview" says what may change (all of this, within the fixed rules). Change a part in `continent-app/src/components/ui/` and its demo at `/?styleguide`, then update its section here.
 
 
