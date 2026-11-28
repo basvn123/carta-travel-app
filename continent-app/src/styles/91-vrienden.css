@@ -158,14 +158,6 @@
 .vr-pop .vr-qr .tg-qr { width: 140px; }
 .vr-pop-acts { display: grid; gap: var(--space-2); justify-items: start; min-width: 0; }
 
-/* ── the guest card ─────────────────────────────────────────────────── */
-.vr-guest { display: grid; gap: var(--space-4); justify-items: center; text-align: center; padding: var(--space-6) var(--space-2); max-width: 420px; margin: 0 auto; width: 100%; }
-.vr-guest .vr-h1 { margin: 0; font-size: var(--text-headline); }
-.vr-steps { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; border-top: var(--stroke-hair) solid var(--border); text-align: start; }
-.vr-steps li { display: flex; gap: var(--space-3); align-items: center; min-height: 48px; border-bottom: var(--stroke-hair) solid var(--border); font-size: var(--text-body); font-weight: 600; }
-.vr-step-n { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-sm); border: 1.5px solid var(--umber-800); font-size: var(--text-micro); font-weight: 800; color: var(--umber-800); }
-.vr-steps li.is-done .vr-step-n { background: var(--umber-600); border-color: var(--umber-600); color: var(--action-text); }
-
 /* ── Jij ────────────────────────────────────────────────────────────── */
 .vr-mecard { display: flex; gap: var(--space-3); align-items: center; min-width: 0; }
 .vr-mecard .frn-face-lg { width: 72px; height: 72px; font-size: var(--text-title); }
@@ -366,135 +358,246 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 @keyframes vr-sheet { from { transform: translateY(40%); } }
 @keyframes vr-rise { from { transform: translateY(8px); opacity: 0; } }
 
-/* ── the home, version 3: one timeline (decision 0017, "Version 3") ─────
-   One spine: a 1.5 px umber-300 rule in a 44 px gutter, a date plate (the
-   day in the plate face, the month at 12 px) or a dot per moment. One card:
-   a 3:2 photo at radius 16, no border and no shadow, faces under it, a
-   title that wraps, one fact, at most one primary plus Later. Only the
-   status line is sticky on a phone. */
-.vr-panel .tg-page.vr-v3 { gap: var(--space-3); }
-.vr-v3 .vr-side { display: contents; }
+/* ── the home at reel level (K1, decision 0019; the approved comp of
+   2026-11-28, .work/2026-11-28-trips-friends-reel-redesign/comp) ─────────
+   Version 3's one timeline keeps its order and every control (decision
+   0017); the look follows the comp: the Plan wash behind the top, the
+   headline with its painted stroke, faces that lift on a paper ring, Now as
+   floating paper rows, every moment a graded 3:2 photo card with its title
+   and dates on the fade, faces on its foot and its kind as a glass pill; the
+   soonest overlap lifts higher and carries the screen's one saffron mark.
+   From 1100 px a sticky left column (headline, status, Now, roster) and the
+   month ruler as pills over a grid of three. The overlap's lanes and its two
+   actions keep their look of 0017 (owner, 2026-11-28: being redrawn). */
+.vr-panel .tg-page.vr-v3,
+.vr-panel .tg-page.vr-out,
+.vr-panel .tg-page.vr-fp { position: relative; isolation: isolate; }
+.vr-panel .tg-page.vr-v3 { gap: var(--space-4); }
+.vr-v3 .vr-left, .vr-v3 .vr-side { display: contents; }
 .vr-v3 .vr-main { display: grid; min-width: 0; }
 .vr-roster, .vr-ruler { display: none; }
 .vr-panel .atlas-example button { min-height: var(--tap); }
 
-/* the face strip: a nav of buttons, one row that scrolls sideways */
-/* Positioned, so the screen-reader-only name parts stay inside the scroller. */
-.vr-strip { position: relative; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.vr-strip::-webkit-scrollbar { display: none; }
-.vr-strip ul { display: flex; gap: var(--space-2); margin: 0; padding: 2px 2px var(--space-1); list-style: none; }
-.vr-strip li { flex: none; scroll-snap-align: start; }
-.vr-face {
-  display: grid; justify-items: center; align-content: start; gap: var(--space-1); width: 64px; min-height: var(--tap);
-  padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+/* The wash: Plan's warm ground behind the top, fading into stone. */
+.vr-wash {
+  position: absolute; inset: 0 0 auto; z-index: -1; height: 520px;
+  background: var(--wash-ground); pointer-events: none;
 }
-.vr-face:focus-visible, .vr-ro-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
-.vr-face-d { display: grid; place-items: center; line-height: 0; }
-.vr-face-d .frn-face { width: 44px; height: 44px; }
-.vr-face-n { max-width: 64px; font-size: var(--text-micro); font-weight: 700; line-height: 1.2; color: var(--text-2); text-align: center; overflow-wrap: anywhere; }
-.vr-face.is-me .vr-face-n { color: var(--text); }
-.vr-face.is-me .frn-face { outline: var(--stroke-edge) solid var(--umber-800); outline-offset: 2px; }
-.vr-face.is-pending .frn-face { box-sizing: border-box; background: var(--surface-page); border: var(--stroke-edge) solid var(--text-3); color: var(--text-2); }
-.vr-face.is-circle .frn-face { border-radius: var(--radius-panel); background: var(--umber-800); color: var(--action-text); }
-.vr-face.is-all .frn-face { background: var(--surface-sunken); color: var(--text); font-weight: 800; }
-.vr-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin: 0; font-size: var(--text-body); color: var(--text-2); }
-.vr-fhead-face { line-height: 0; }
 
-/* the status line: the page in one line, the only sticky thing on a phone */
-.vr-status { position: sticky; top: 0; z-index: 3; min-width: 0; background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
+/* the head: the headline with its stroke, Invite as a glass pill */
+.vr-panel .vr-v3 .vr-head { align-items: flex-end; justify-content: space-between; min-height: 0; }
+.vr-panel .vr-big {
+  margin: 0; padding-bottom: var(--space-3);
+  font-size: var(--text-hero-q); font-weight: 900; line-height: var(--leading-hero-q);
+  letter-spacing: var(--tracking-hero-q); color: var(--text); overflow-wrap: normal;
+}
+.vr-stroke { position: relative; display: inline-block; white-space: nowrap; }
+.vr-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 16px; overflow: visible; pointer-events: none; }
+.vr-stroke path { fill: none; stroke: var(--action); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.vr-panel .vr-invite-btn.is-glass {
+  flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill);
+  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft); color: var(--text); font-weight: 800;
+}
+
+/* the status line: plain on the wash; once it sticks it floats as glass */
+.vr-status {
+  position: sticky; top: var(--space-2); z-index: 3; justify-self: start; min-width: 0; max-width: 100%;
+  margin-inline-start: calc(-1 * var(--space-2)); padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill); background: transparent; border: 0;
+  transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.vr-status.is-stuck { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
 .vr-v3.is-example .vr-status { position: static; }
 .vr-status-go {
-  display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; padding: 0; border: 0; background: none;
+  display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none;
   font: inherit; font-size: var(--text-lead); font-weight: 800; color: var(--text); text-align: start; cursor: pointer;
 }
 .vr-status-go > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.vr-status-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-pill); }
 .vr-status-r { margin-inline-start: auto; font-size: var(--text-body); font-weight: 700; color: var(--text-2); white-space: nowrap; }
 .vr-status-chev { flex: none; color: var(--text-3); }
-.vr-ct { display: inline-block; font: 800 24px/1 var(--plate-face); color: var(--umber-800); vertical-align: -2px; }
-/* The first-use block is My trips' own (72-atlas.css .mt-first); here only
-   the invite's wrapper stretches and the example button keeps My trips'
-   panel look (an ink edge, no well; 73-mytrips-ink.css). */
-.vr-first .mt-first-acts .vr-invite { display: grid; }
-.vr-panel .vr-first .btn.mt-soft { border-color: var(--text); background: transparent; }
-.vr-v3 > .vr-first { grid-column: 1 / -1; }
-.vr-first-me { justify-self: start; }
-/* One line of purpose under the h1, no second heading (judge v3-2 fix 2). */
-.vr-purpose { margin: 0; max-width: 52ch; font-size: var(--text-lead); line-height: 1.4; color: var(--text-2); }
+.vr-ct {
+  display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-inline-end: var(--space-1); padding: 0 7px;
+  border-radius: var(--radius-pill); background: var(--text); color: var(--surface);
+  font-size: var(--text-label); font-weight: 900; line-height: 1; vertical-align: 1px;
+}
+/* No friends yet: the purpose line takes the status's place; the status
+   still speaks to a screen reader. */
+.vr-v3.is-zero .vr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* the spine */
-.vr-band { display: grid; min-width: 0; scroll-margin-top: 56px; }
+/* the face strip: 64 px faces on a paper ring, names under them */
+.vr-strip {
+  position: relative; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); scroll-padding-inline: var(--page-gutter);
+}
+.vr-strip::-webkit-scrollbar { display: none; }
+.vr-strip ul { display: flex; gap: var(--space-3); margin: 0; padding: var(--space-1) 3px var(--space-2); list-style: none; }
+.vr-strip li { flex: none; scroll-snap-align: start; }
+.vr-face {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-2); width: 64px; min-height: var(--tap);
+  padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
+}
+.vr-face:focus-visible, .vr-ro-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-control); }
+.vr-face-d { display: grid; place-items: center; line-height: 0; }
+.vr-face-d .frn-face {
+  width: 64px; height: 64px; font-size: var(--text-face); font-weight: 900;
+  box-shadow: var(--elev-soft), 0 0 0 3px var(--surface);
+}
+.vr-face-n { max-width: 64px; font-size: var(--text-micro); font-weight: 700; line-height: 1.2; color: var(--text); text-align: center; overflow-wrap: anywhere; }
+.vr-face-s { margin-top: calc(-1 * var(--space-1)); font-size: var(--text-micro); font-weight: 600; line-height: 1.2; color: var(--text-2); }
+/* You: paper with an ink outline (account.md: never umber for a person). */
+.vr-panel .vr-face.is-me .frn-face, .vr-panel .vr-gface.is-you .frn-face { outline-color: transparent; box-shadow: var(--elev-soft), inset 0 0 0 2px var(--text); }
+.vr-face.is-pending .frn-face { box-sizing: border-box; background: transparent; border: 0; box-shadow: none; outline: 2px dashed var(--text-3); outline-offset: -2px; color: var(--text-2); }
+.vr-face.is-all .frn-face { background: var(--surface); color: var(--text); font-weight: 800; }
+.vr-face-circ {
+  display: grid; grid-template-columns: repeat(2, 22px); place-content: center; gap: 2px; width: 64px; height: 64px;
+  border-radius: 50%; background: var(--surface); box-shadow: var(--elev-soft);
+}
+.vr-face-circ .frn-face { width: 22px; height: 22px; font-size: var(--text-micro); letter-spacing: -0.04em; }
+/* What waits on you from this friend: a small ink dot with its count. */
+.vr-face-w {
+  position: absolute; top: -2px; right: -2px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px;
+  border-radius: var(--radius-pill); background: var(--text); color: var(--surface);
+  font-size: var(--text-micro); font-weight: 900; line-height: 1; box-shadow: var(--elev-soft), 0 0 0 2px var(--surface-page);
+}
+.vr-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin: 0; font-size: var(--text-body); color: var(--text-2); }
+.vr-fhead-face { line-height: 0; }
+/* Faces wear the neutral ramp, all light so a face never reads as a slab. */
+.vr-panel .frn-face.tg-tone-3, .vr-sheet-wrap .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }
+
+/* the bands and their heads */
+.vr-panel .vr-lnk { color: var(--action-hover); font-weight: 800; min-height: var(--tap); }
+.vr-band { display: grid; min-width: 0; scroll-margin-top: 64px; }
 .vr-band-head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); margin-top: var(--space-3); }
-.vr-band-h { margin: 0; font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.vr-band-h { margin: 0; font-size: var(--text-band-head); font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); }
 .vr-band-h:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .vr-band-head > .btn, .vr-band-head > .vr-new { margin-inline-start: auto; }
 .vr-band-l { display: grid; margin: 0; padding: 0; list-style: none; }
-.vr-mo { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: var(--space-3); padding-bottom: var(--space-5); min-width: 0; }
+
+/* the spine (a phone): a dotted ink line, each date a paper plate */
+.vr-mo { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); column-gap: var(--space-3); padding-bottom: var(--space-5); min-width: 0; }
 .vr-gut { position: relative; display: grid; justify-items: center; align-content: start; grid-row: 1 / span 2; }
-.vr-gut::before { content: ""; position: absolute; top: 0; bottom: calc(-1 * var(--space-5)); left: 50%; width: 1.5px; margin-left: -0.75px; background: var(--umber-300); }
-.vr-plate { position: relative; display: grid; justify-items: center; width: 44px; padding-bottom: var(--space-1); background: var(--surface-page); }
-.vr-plate b { font: 800 26px/1 var(--plate-face); color: var(--text); }
-.vr-plate span { font-size: var(--text-micro); font-weight: 700; color: var(--text-2); }
-.vr-dot { position: relative; width: 11px; height: 11px; margin-top: 16px; box-sizing: border-box; border-radius: 50%; background: var(--surface-page); border: 2px solid var(--umber-600); }
-.vr-dot.is-now { background: var(--umber-600); }
+.vr-gut::before { content: ""; position: absolute; top: var(--space-2); bottom: calc(-1 * var(--space-5)); left: 50%; margin-left: -1px; border-left: 2px dotted var(--text-3); opacity: 0.6; }
+.vr-plate {
+  position: relative; z-index: 1; display: grid; justify-items: center; gap: 3px; width: 46px; padding: 7px 0 6px;
+  border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--elev-soft);
+}
+.vr-plate b { font-size: var(--text-face); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
+.vr-plate span { font-size: var(--text-micro); font-weight: 800; line-height: 1; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.vr-dot { position: relative; width: 11px; height: 11px; margin-top: 16px; box-sizing: border-box; border-radius: 50%; background: var(--surface-page); border: 2px solid var(--text-3); }
 .vr-mo-panel { grid-column: 2; margin-top: var(--space-3); min-width: 0; }
 .vr-mo.is-more { padding-bottom: var(--space-3); }
-.vr-mo.is-more .vr-dot { margin-top: 16px; }
 .vr-more { justify-self: start; }
 .vr-more-n, .vr-mo-month { display: none; }
+/* No date yet: the cards take the full width, no spine. */
+.vr-band.is-undated .vr-band-l { gap: var(--space-4); }
+.vr-band.is-undated .vr-mo { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+.vr-band.is-undated .vr-gut { display: none; }
+.vr-band.is-undated .vr-mo-panel { grid-column: 1; }
 
-/* one card */
-.vr-m { position: relative; display: grid; gap: var(--space-2); align-content: start; min-width: 0; }
-.vr-m-ph { display: block; aspect-ratio: 3 / 2; border-radius: var(--radius-card); overflow: hidden; }
+/* Now: floating paper rows */
+.vr-band.is-nu .vr-band-l { gap: var(--space-2); }
+.vr-band.is-nu .vr-mo { display: block; padding-bottom: 0; max-height: 480px; }
+.vr-band.is-nu .vr-gut { display: none; }
+.vr-m.is-nu {
+  display: grid; grid-template-columns: 63px minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
+  border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft);
+}
+.vr-m.is-nu .vr-m-ph { display: block; width: 63px; height: 42px; border-radius: var(--radius-action); overflow: hidden; }
+.vr-m.is-nu .vr-m-img { filter: var(--photo-grade); }
+/* A person row: the face on the card, no slab (judge v3-2 fix 3). */
+.vr-m.is-nu .vr-m-ph.is-face { display: flex; align-items: center; justify-content: center; width: 63px; height: 48px; background: none; }
+.vr-m.is-nu .vr-m-ph.is-face .frn-face { width: 48px; height: 48px; border: 0; font-size: var(--text-lead); font-weight: 900; }
+.vr-m.is-nu .vr-m-ph.is-group .frn-face { border-radius: var(--radius-panel); }
+.vr-m.is-nu .vr-m-tx { display: grid; gap: 2px; justify-items: start; min-width: 0; }
+.vr-m.is-nu .vr-m-t { margin: 0; font-size: var(--text-body); font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.vr-m.is-nu .vr-m-f { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
+/* Later: the row's quiet second line; its 44 px target overlaps the row's
+   padding, so the line stays one line tall. */
+.vr-panel .vr-m.is-nu .vr-later {
+  justify-content: flex-start; min-height: var(--tap); min-width: var(--tap); margin-block: -14px; padding: 0;
+  font-size: var(--text-micro); font-weight: 600; color: var(--text-2);
+}
+.vr-m.is-nu .vr-m-acts { display: flex; align-items: center; gap: var(--space-1); }
+.vr-panel .vr-m.is-nu .vr-m-acts .btn-primary { padding-inline: var(--space-3); border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
+.vr-panel .vr-m.is-nu .vr-m-acts .btn-secondary { padding-inline: var(--space-3); border-radius: var(--radius-panel); border: var(--stroke-edge) solid var(--text); background: var(--surface); }
+.vr-m-x { flex: none; border-radius: 50%; color: var(--text-2); }
+.vr-tick { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-inline-end: var(--space-1); border-radius: 50%; background: var(--action-text); color: var(--umber-700); }
+
+/* one moment: a graded 3:2 photo card, the words on its fade */
+.vr-m:not(.is-nu) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; min-width: 0; }
+.vr-m:not(.is-nu) > .vr-m-tx { display: contents; }
+.vr-m:not(.is-nu) > .vr-m-ph {
+  grid-area: 1 / 1; position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden;
+  border-radius: var(--radius-field); background: var(--border-soft); box-shadow: var(--elev-soft);
+}
+.vr-m.is-saffron > .vr-m-ph { box-shadow: var(--elev-lift); }
+.vr-m:not(.is-nu) > .vr-m-ph::after { content: ""; position: absolute; inset: auto 0 0; height: 66%; background: var(--photo-fade); pointer-events: none; }
+.vr-m:not(.is-nu) .vr-m-img { filter: var(--photo-grade); }
 .vr-m-none { display: grid; place-items: center; width: 100%; height: 100%; background: var(--surface-sunken); }
-/* A Nu person row: the 40 px disc at the left of the 96 px slot, on the
-   ground with a hairline ring so every tone reads (no grey slab). */
-.vr-m-ph.is-face { display: flex; align-items: center; background: none; aspect-ratio: auto; height: var(--tap); }
-.vr-m-ph.is-face .frn-face { width: 40px; height: 40px; box-sizing: border-box; border: var(--stroke-hair) solid var(--border); }
-.vr-m-ph.is-group .frn-face { border-radius: var(--radius-panel); background: var(--umber-800); color: var(--action-text); border-color: var(--umber-800); }
-.vr-m-tx { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
-.vr-m-faces { display: inline-flex; align-items: center; min-height: 28px; }
-/* A phone card stands alone in its row, so an empty face line takes no room
-   there; in the grids it keeps its height so titles line up (judge v3-3). */
-@media (max-width: 767.98px) { .vr-m-faces:empty { display: none; } }
-.vr-m-faces .frn-face { box-sizing: content-box; border: 2px solid var(--surface-page); }
-.vr-m-faces .frn-face + .frn-face { margin-left: -6px; }
-.vr-m-more { margin-inline-start: var(--space-1); font-size: var(--text-micro); font-weight: 700; color: var(--text-2); }
-.vr-m-t { width: 100%; margin: 0; font-size: var(--text-lead); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.vr-m-go { display: grid; gap: 2px; align-content: start; justify-items: start; width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.vr-m-none .frn-face { width: 56px; height: 56px; font-size: var(--text-face); }
+/* The title covers the photo and sets its words at the foot, so every title
+   in a row of cards starts at the photo's top (verify: one top per row). */
+.vr-m:not(.is-nu) .vr-m-t {
+  grid-area: 1 / 1; z-index: 1; align-self: stretch; display: flex; align-items: flex-end; width: auto; margin: 0;
+  padding: var(--space-3) calc(var(--fw, 0px) + var(--space-2)) var(--space-3) var(--space-4);
+  font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em;
+  color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); overflow-wrap: anywhere; pointer-events: none;
+}
+.vr-m-go { display: grid; gap: 2px; align-content: end; justify-items: start; width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; pointer-events: auto; }
 span.vr-m-go { min-height: 0; }
-/* The title and its fact take the card's width (a fit-content span wrapped
-   word by word in the wide fill layout). */
 .vr-m-go > .vr-m-tt, .vr-m-go > .vr-m-f { justify-self: stretch; min-width: 0; }
 /* The title is the card's one link; its hit area covers the card, and the
    actions sit above it (no button inside a button). */
-button.vr-m-go::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-/* The ring is drawn on the card-wide hit area below, not on the title. */
+button.vr-m-go::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-field); }
 button.vr-m-go:focus-visible { outline: var(--stroke-focus) solid transparent; }
 button.vr-m-go:focus-visible::after { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
-.vr-m-f { font-size: var(--text-body); font-weight: 400; line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
-.vr-m-f.is-you { color: var(--umber-700); font-weight: 700; }
-.vr-m-acts { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.vr-m .vr-lanes { position: relative; z-index: 1; width: 100%; }
-/* Weigeren sits at the row's top corner, so Aanvaard and Later keep one line. */
-.vr-m.is-nu .vr-m-acts { position: static; }
-.vr-m-x { position: absolute; top: calc(-1 * var(--space-2)); inset-inline-end: calc(-1 * var(--space-2)); }
-.vr-m.is-nu:has(.vr-m-x) .vr-m-t { padding-inline-end: var(--space-7); }
-.vr-tick { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-inline-end: var(--space-1); border-radius: 50%; background: var(--action-text); color: var(--umber-700); }
-
-/* row scale: a 96 x 64 photo at the left, the same lines at the right */
-/* Below 1100 a full card stays at 640 px or less, so its 1280 px photo is sharp at 2x. */
+.vr-m:not(.is-nu) .vr-m-f { font-size: var(--text-label); font-weight: 600; line-height: 1.3; letter-spacing: 0; color: var(--on-plate); }
+.vr-m-f { font-size: var(--text-body); line-height: 1.35; color: var(--text-2); overflow-wrap: anywhere; }
+.vr-m-f.is-you { font-weight: 800; }
+/* Faces on the photo's foot, each on a paper ring; "+n" a paper pill. */
+.vr-m:not(.is-nu) .vr-m-faces {
+  grid-area: 1 / 1; z-index: 2; align-self: end; justify-self: end; display: inline-flex; align-items: center;
+  margin: 0 var(--space-3) var(--space-3) 0; pointer-events: none;
+}
+.vr-m-faces:empty { display: none; }
+.vr-m-faces .frn-face { box-sizing: content-box; width: 30px; height: 30px; font-size: var(--text-micro); border: 2px solid var(--surface); }
+.vr-m-faces .frn-face + .frn-face { margin-left: -8px; }
+.vr-m-more {
+  display: inline-flex; align-items: center; min-height: 24px; margin-inline-start: var(--space-1); padding: 0 var(--space-2);
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-micro); font-weight: 800;
+}
+.vr-m-kind, .vr-m-tog {
+  position: absolute; top: var(--space-3); left: var(--space-3); z-index: 1; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-label); line-height: 1;
+}
+.vr-m-kind { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text-2); font-weight: 700; }
+/* The soonest overlap's days together: the screen's one saffron mark. */
+.vr-m-tog { background: var(--sun-400); color: var(--text); font-weight: 900; }
+/* The lanes and the overlap's actions keep 0017's look (being redrawn). */
+.vr-m-acts { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.vr-m .vr-lanes { position: relative; z-index: 3; width: 100%; }
 .vr-m.is-full { max-width: 640px; }
-.vr-m.is-row { grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
-.vr-m.is-row .vr-m-ph { border-radius: var(--radius-control); }
-.vr-m.is-row .vr-m-none .frn-face { width: 40px; height: 40px; }
-.vr-m.is-row .vr-m-go { min-height: var(--tap); }
-.vr-band.is-nu .vr-mo { max-height: 480px; }
 
-/* "+ Nieuw": two rows, a new kring or a new group trip */
+/* A phone's later months: compact rows, a 96 px photo and the words beside */
+@media (max-width: 767.98px) {
+  .vr-m.is-row:not(.is-nu) { grid-template-columns: 96px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+  .vr-m.is-row:not(.is-nu) > .vr-m-tx { display: grid; gap: var(--space-1); justify-items: start; min-width: 0; }
+  .vr-m.is-row:not(.is-nu) > .vr-m-ph { grid-area: auto; border-radius: var(--radius-action); }
+  .vr-m.is-row:not(.is-nu) > .vr-m-ph::after, .vr-m.is-row .vr-m-kind { display: none; }
+  .vr-m.is-row:not(.is-nu) .vr-m-t { grid-area: auto; display: block; width: 100%; padding: 0; font-size: var(--text-lead); font-weight: 800; color: var(--text); text-shadow: none; }
+  .vr-m.is-row:not(.is-nu) .vr-m-f { color: var(--text-2); }
+  .vr-m.is-row:not(.is-nu) .vr-m-faces { grid-area: auto; margin: 0; justify-self: start; }
+  .vr-m.is-row:not(.is-nu) .vr-m-faces .frn-face { border-color: var(--surface-page); }
+}
+
+/* "+ New": two rows, a new circle or a new group trip */
 .vr-new { position: relative; display: inline-flex; }
 .vr-new-menu {
   position: absolute; inset-inline-end: 0; top: 100%; z-index: 4; display: grid; min-width: 232px; padding: var(--space-1);
-  border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--elev-2);
+  border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-lift);
 }
 .vr-new-row {
   display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-3);
@@ -505,103 +608,171 @@ button.vr-m-go:focus-visible::after { outline: var(--stroke-focus) solid var(--f
 .vr-new-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
 @media (hover: hover) { .vr-new-row:hover { background: var(--surface-hover); } }
 
+/* Nothing shared yet (K1 comp eQuiet): a dashed ghost of the first moment,
+   one caption, then New as two paper tiles. */
+.vr-quiet { display: grid; gap: var(--space-2); grid-column: 1 / -1; min-width: 0; max-width: 720px; }
+.vr-ghost { display: grid; gap: var(--space-3); padding: var(--space-3); border: 2px dashed var(--border); border-radius: var(--radius-hero); }
+.vr-ghost-ph { display: grid; place-items: center; height: 170px; border-radius: var(--radius-card); background: var(--glass-quiet); color: var(--text-3); }
+.vr-ghost-l { width: 55%; height: 12px; border-radius: var(--radius-pill); background: var(--border-soft); }
+.vr-ghost-cap { margin: 0; font-size: var(--text-micro); font-weight: 700; color: var(--text-3); text-align: center; }
+.vr-newtiles-sec .vr-band-head { margin-top: var(--space-5); }
+.vr-newtiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-2); }
+.vr-newtile {
+  display: grid; align-content: space-between; justify-items: start; gap: var(--space-3); min-height: 132px; padding: var(--space-4);
+  border: 0; border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft);
+  font: inherit; color: var(--text); text-align: start; cursor: pointer;
+}
+.vr-newtile i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-panel); background: var(--action-tint); color: var(--action); }
+.vr-newtile b { font-size: var(--text-lead); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.vr-newtile:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* No friends yet (K1 comp fZero): the purpose, you and three dashed places
+   fading out, "What it looks like", then Invite, See an example, What
+   friends see. My trips' first-use classes stay for the verify script. */
+.vr-panel .vr-first { display: grid; gap: var(--space-4); margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; max-width: 640px; }
+.vr-purpose { margin: 0; max-width: 52ch; font-size: var(--text-lead); font-weight: 700; line-height: 1.35; color: var(--text-2); }
+.vr-ghosts { display: flex; gap: var(--space-3); padding: var(--space-1) 3px 0; }
+.vr-gface { display: grid; justify-items: center; align-content: start; gap: var(--space-2); width: 64px; font-size: var(--text-micro); font-weight: 700; color: var(--text); }
+.vr-gface .frn-face, .vr-gface .vr-gface-d { width: 64px; height: 64px; font-size: var(--text-face); font-weight: 900; }
+.vr-gface-d { display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; outline: 2px dashed var(--text-3); outline-offset: -2px; color: var(--text-2); }
+.vr-gface.is-1 .vr-gface-d { opacity: 0.55; }
+.vr-gface.is-2 .vr-gface-d { opacity: 0.4; }
+.vr-gface.is-3 .vr-gface-d { opacity: 0.25; }
+.vr-panel .vr-first .mt-first-acts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; }
+.vr-first .mt-first-acts .vr-invite { display: grid; }
+.vr-panel .vr-first .vr-invite-btn { min-height: 52px; border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
+.vr-panel .vr-first .btn.mt-soft { min-height: var(--tap); border: var(--stroke-edge) solid var(--text); border-radius: var(--radius-panel); background: var(--surface); color: var(--text); }
+.vr-first-me { justify-self: center; }
+
+/* "What it looks like": an illustration in the overlap's look */
+.vr-looks { margin: 0; min-width: 0; max-width: 640px; }
+.vr-looks-ph { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-field); background: var(--border-soft); box-shadow: var(--elev-soft); }
+.vr-looks-ph::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: var(--photo-fade); pointer-events: none; }
+.vr-looks-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.vr-looks-tag {
+  position: absolute; top: var(--space-3); left: var(--space-3); z-index: 1; display: inline-flex; align-items: center; gap: 6px;
+  min-height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-pill);
+  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  font-size: var(--text-label); font-weight: 800; line-height: 1; color: var(--text);
+}
+.vr-looks-tx {
+  position: absolute; left: var(--space-4); right: 84px; bottom: var(--space-3); z-index: 1; display: grid; gap: 2px;
+  color: var(--on-plate); text-shadow: var(--text-on-photo-shadow);
+}
+.vr-looks-tx b { font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; }
+.vr-looks-tx span { font-size: var(--text-label); font-weight: 600; }
+.vr-looks-faces { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 1; display: inline-flex; }
+.vr-looks-faces .frn-face, .vr-looks-faces .vr-gface-d {
+  box-sizing: content-box; width: 30px; height: 30px; border: 2px solid var(--surface); border-radius: 50%;
+  font-size: var(--text-micro); font-weight: 800;
+}
+.vr-looks-faces .vr-gface-d { display: grid; place-items: center; outline-color: transparent; background: var(--neutral-150); color: var(--text); }
+.vr-looks-faces .vr-gface-d.is-you { background: var(--surface); box-shadow: var(--elev-soft), inset 0 0 0 2px var(--text); }
+.vr-looks-faces > * + * { margin-left: -8px; }
+
+/* signed out and loading: the same frame */
+.vr-panel .tg-page.vr-out { max-width: calc(640px + 2 * var(--page-gutter)); gap: var(--space-4); }
+.vr-panel .vr-out-go { min-height: 52px; border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
+.vr-guest { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.vr-guest-h { margin: 0; font-size: var(--text-band-head); font-weight: 900; line-height: 1.15; letter-spacing: -0.03em; color: var(--text); overflow-wrap: anywhere; }
+.vr-steps { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; border-top: var(--stroke-hair) solid var(--border); }
+.vr-steps li { display: flex; gap: var(--space-3); align-items: center; min-height: 52px; border-bottom: var(--stroke-hair) solid var(--border); font-size: var(--text-lead); font-weight: 700; }
+.vr-step-n { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; border: var(--stroke-edge) solid var(--text-3); font-size: var(--text-label); font-weight: 900; color: var(--text-2); }
+.vr-steps li.is-done .vr-step-n { background: var(--action); border-color: var(--action); color: var(--action-text); }
+
 /* desktop roster and month ruler */
 .vr-roster { gap: var(--space-1); align-content: start; }
+.vr-roster .vr-band-h { font-size: var(--text-label); font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-2); }
 .vr-roster ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .vr-roster > .btn { justify-self: start; }
-.vr-roster li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.vr-roster li { display: flex; align-items: center; gap: var(--space-2); min-width: 0; border-bottom: var(--stroke-hair) solid var(--border); }
 .vr-ro-row {
-  display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; min-height: 56px; padding: var(--space-1) 0;
+  display: flex; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; min-height: 56px; padding: var(--space-2) 0;
   border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer;
 }
 span.vr-ro-row { cursor: default; }
+.vr-ro-row .vr-face-d .frn-face { width: 40px; height: 40px; font-size: var(--text-label); box-shadow: none; }
 .vr-ro-tx { display: grid; min-width: 0; }
-.vr-ro-tx b { font-size: var(--text-body); overflow-wrap: anywhere; }
-.vr-ro-tx span { font-size: var(--text-caption); color: var(--text-2); overflow-wrap: anywhere; }
+.vr-ro-tx b { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+.vr-ro-tx span { font-size: var(--text-micro); color: var(--text-2); overflow-wrap: anywhere; }
 .vr-roster .vr-band-h + ul { margin-top: var(--space-1); }
-.vr-roster ul + .vr-band-h { margin-top: var(--space-4); }
-.vr-ruler { gap: var(--space-1); padding-block: var(--space-1); background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
+.vr-roster ul + .vr-band-h, .vr-roster .btn + .vr-band-h { margin-top: var(--space-4); }
+.vr-ruler { gap: var(--space-2); padding-block: var(--space-1) var(--space-2); }
 .vr-ruler-m {
-  display: grid; gap: 4px; justify-items: start; align-content: center; min-width: var(--tap); min-height: var(--tap); padding: 0 var(--space-2);
-  border: 0; border-radius: var(--radius-control); background: none; font: inherit; font-size: var(--text-body); font-weight: 700; color: var(--text-2); cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--space-2); min-width: var(--tap); min-height: var(--tap); padding: 0 var(--space-4);
+  border: 0; border-radius: var(--radius-pill); background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft); font: inherit; font-size: var(--text-body); font-weight: 700; color: var(--text-2); cursor: pointer;
 }
-.vr-ruler-m i { display: flex; gap: 3px; min-height: 5px; }
-.vr-ruler-m i b { width: 5px; height: 5px; border-radius: 50%; background: var(--umber-600); }
-.vr-ruler-m:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
-@media (hover: hover) { .vr-ruler-m:hover { color: var(--text); background: var(--surface-hover); } }
+.vr-ruler-m i { display: flex; gap: 3px; }
+.vr-ruler-m i b { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); }
+.vr-ruler-m.is-on { background: var(--action); color: var(--action-text); box-shadow: none; }
+.vr-ruler-m.is-on i b { background: currentColor; }
+.vr-ruler-m:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .vr-ruler-m:not(.is-on):hover { color: var(--text); background: var(--surface); } }
 
-/* From 768 px the months are one grid of full cards (two across, three
-   from 1100), so a tablet uses its width (judge v3-2 fix 4). The grid flows
-   across the months without holes: the date plate above each card names its
-   month, so the month heading is kept for screen readers only. */
+/* Glass needs blur; without it the glass is paper. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vr-panel .vr-invite-btn.is-glass, .vr-status.is-stuck, .vr-m-kind, .vr-looks-tag, .vr-ruler-m:not(.is-on), .vr-ghost-ph,
+  .vr-fp .tg-back, .vr-fp-more, .vr-fp .tg-tip { background: var(--surface); }
+}
+
+/* From 768 px the months are one grid of photo cards (two across, three
+   from 1100). The plates and month heads step back: each card carries its
+   dates, the ruler names the months (K1 comp); the heads stay for screen
+   readers. */
 @media (min-width: 768px) {
-  /* Dense flow: a cell left open by the wide overlap card is filled. */
-  .vr-v3 .vr-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--space-7) var(--space-4); align-items: start; }
-  .vr-main > .vr-ruler, .vr-main .vr-band.is-undated > .vr-band-head { grid-column: 1 / -1; }
+  .vr-v3 .vr-main { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; gap: var(--space-5) var(--space-4); align-items: start; }
+  .vr-main > .vr-ruler, .vr-main .vr-band.is-undated > .vr-band-head, .vr-main > .vr-quiet { grid-column: 1 / -1; }
   .vr-main .vr-band, .vr-main .vr-band-l { display: contents; }
   .vr-main .vr-band:not(.is-undated) > .vr-band-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .vr-main .vr-band-head { margin-top: 0; }
-  /* The Nu band's spine ends before the first month head (judge v3-3). */
-  .vr-v3 .vr-side + .vr-main { margin-top: var(--space-7); }
-  /* Room for the first month's ruled head when no month ruler sits above it. */
-  .vr-v3 .vr-main:not(:has(> .vr-ruler)) { padding-top: var(--space-5); }
-  /* The spine: every cell stands on a 1.5 px umber rule with its date plate
-     on it, and the first cell of a month carries the ruled month head above
-     the rule (the same 12/800 head as the phone's bands). */
-  .vr-main .vr-mo { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); padding: var(--space-2) 0 0; align-content: start; border-top: 1.5px solid var(--umber-300); }
-  .vr-main .vr-mo-month {
-    display: block; position: absolute; bottom: calc(100% + var(--space-2)); inset-inline-start: 0; white-space: nowrap;
-    font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2);
-  }
-  /* Zonder datum is its own grid under the months, so the dense flow above
-     never pulls an undated card in among the dated ones. */
+  .vr-v3 .vr-left + .vr-main { margin-top: var(--space-3); }
+  .vr-main .vr-mo { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-2); padding: 0; align-content: start; }
+  .vr-main .vr-gut { display: none; }
   .vr-main .vr-band.is-undated { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); align-items: start; }
+  .vr-main .vr-band.is-undated > .vr-band-head { margin-top: var(--space-3); }
   .vr-main .vr-mo.is-more { padding-bottom: 0; }
   .vr-main .vr-mo.is-more .vr-more {
     display: grid; place-content: center; justify-items: center; gap: var(--space-1); width: 100%; aspect-ratio: 3 / 2;
-    margin-top: calc(26px + var(--space-2)); border-radius: var(--radius-card); background: var(--surface-sunken);
+    border-radius: var(--radius-field); background: var(--glass-quiet); box-shadow: var(--elev-soft);
   }
-  .vr-main .vr-more-n { display: block; font: 800 40px/1 var(--plate-face); color: var(--umber-800); }
-  .vr-main .vr-gut { position: static; grid-row: auto; justify-items: start; }
-  .vr-main .vr-gut::before { display: none; }
-  .vr-main .vr-gut:not(:has(.vr-plate)) { display: none; }
-  .vr-main .vr-plate { display: flex; align-items: baseline; gap: var(--space-1); width: auto; padding: 0; background: none; }
+  .vr-main .vr-more-n { display: block; font-size: var(--text-figure-lg); font-weight: 900; color: var(--text); }
   .vr-main .vr-m.is-full { max-width: none; }
   .vr-main .vr-mo-panel { grid-column: 1; margin-top: 0; }
-  .vr-main .vr-m.is-row { grid-template-columns: minmax(0, 1fr); }
-  .vr-main .vr-m.is-row .vr-m-ph { border-radius: var(--radius-card); }
   /* The last card of a grid takes the free columns of its row (judge v3-2
-     fix 1): its photo keeps one column's width, the words sit beside it. */
+     fix 1): its photo keeps one column's width, what sits under a card
+     (lanes, actions) moves beside it. */
   .vr-main .vr-mo.vr-fill2-2 { grid-column: span 2; }
   .vr-main .vr-mo.vr-fill2-2 > .vr-m { grid-template-columns: calc((100% - var(--space-4)) / 2) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
   .vr-main .vr-mo.vr-fill2-2.is-more .vr-more { width: calc((100% - var(--space-4)) / 2); }
 }
 
 @media (min-width: 1100px) {
-  .vr-panel .tg-page.vr-v3 { grid-template-columns: 360px minmax(0, 1fr); column-gap: var(--space-7); row-gap: var(--space-4); align-items: start; }
-  .vr-v3 > .vr-head, .vr-v3 > .auth-error, .vr-v3 > .mt-exbar, .vr-v3 > .vr-pending { grid-column: 1 / -1; }
-  .vr-v3 > .vr-strip { display: none; }
-  .vr-v3 .vr-side {
-    position: sticky; top: var(--space-4); grid-column: 1; display: grid; gap: var(--space-3); align-content: start; min-width: 0;
-    /* 25 friends outgrow the screen: the column scrolls on its own. */
-    max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-inline-end: var(--space-2);
+  .vr-panel .tg-page.vr-v3 { grid-template-columns: 360px minmax(0, 1fr); column-gap: var(--space-8); row-gap: var(--space-4); align-items: start; }
+  .vr-v3 > .vr-left {
+    grid-column: 1; grid-row: 1 / span 2; position: sticky; top: var(--space-4); display: grid; gap: var(--space-4); align-content: start; min-width: 0;
+    /* 25 friends outgrow the screen: the column scrolls on its own; the
+       inline padding keeps the cards' soft shadows inside its clip. */
+    max-height: calc(100dvh - 120px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    margin-inline: calc(-1 * var(--space-4)); padding: var(--space-1) var(--space-4) var(--space-5);
   }
-  .vr-v3 .vr-main { grid-column: 2; }
-  .vr-v3 .vr-side + .vr-main { margin-top: 0; }
+  .vr-v3 .vr-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+  .vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+  .vr-v3 .vr-left + .vr-main { margin-top: 0; }
+  .vr-panel .vr-v3 .vr-big { font-size: var(--text-side-q); }
   .vr-v3 .vr-status { position: static; }
-  /* No friends yet: the first-use block heads the right column and your own
-     trips run under it across the width; the status and Jij sit left. */
-  .vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 2; padding-top: 0; }
-  .vr-v3.is-zero .vr-side { grid-row: 2 / span 2; }
-  .vr-v3.is-zero .vr-main { grid-row: 3; }
-  .vr-v3.is-zero > .vr-first { padding-bottom: var(--space-4); }
+  .vr-v3 .vr-strip { display: none; }
+  /* No friends yet: the first-use block heads the right column. */
+  .vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 1; }
+  .vr-v3.is-zero > .vr-main { grid-row: 2; }
   .vr-roster { display: grid; }
-  .vr-ruler { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; }
+  .vr-ruler { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; }
   .vr-v3 .vr-main, .vr-main .vr-band.is-undated { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* The soonest overlap spans two columns at 2:1 (only from 1100: at two
-     across it would outgrow its largest photo file); one row, since its lanes
-     show only once it is opened. */
+     across it would outgrow its largest photo file). */
   .vr-main .vr-mo.is-wide { grid-column: span 2; }
+  .vr-main .vr-mo.is-wide .vr-m-ph { aspect-ratio: 2 / 1; }
+  .vr-main .vr-mo.is-wide .vr-m-t { font-size: var(--text-headline); }
   /* Three across: the two-across fill no longer applies; the three-across one does. */
   .vr-main .vr-mo.vr-fill2-2 { grid-column: auto; }
   .vr-main .vr-mo.vr-fill2-2 > .vr-m { grid-template-columns: minmax(0, 1fr); }
@@ -612,17 +783,10 @@ span.vr-ro-row { cursor: default; }
   .vr-main .vr-mo.vr-fill3-3 > .vr-m { grid-template-columns: calc((100% - 2 * var(--space-4)) / 3) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
   .vr-main .vr-mo.vr-fill3-2.is-more .vr-more { width: calc((100% - var(--space-4)) / 2); }
   .vr-main .vr-mo.vr-fill3-3.is-more .vr-more { width: calc((100% - 2 * var(--space-4)) / 3); }
-  .vr-main .vr-mo.is-wide .vr-m-ph { aspect-ratio: 2 / 1; }
-  /* On the wide card the dates and its two actions share one line, so it is
-     no taller than the two cards beside it need. */
-  .vr-main .vr-mo.is-wide .vr-m-tx { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); }
-  .vr-main .vr-mo.is-wide .vr-m-faces, .vr-main .vr-mo.is-wide .vr-lanes { grid-column: 1 / -1; }
-  .vr-main .vr-mo.is-wide .vr-m-tx > .vr-m-t { grid-column: 1; grid-row: 2; }
-  .vr-main .vr-mo.is-wide .vr-m-tx > .vr-m-acts { grid-column: 2; grid-row: 2; }
-  .vr-main .vr-mo.is-wide .vr-m-tx > .vr-lanes { grid-row: 3; }
+  .vr-panel .tg-page.vr-out { padding-top: var(--space-6); }
 }
 
-/* motion: all of it follows a tap, except the once-per-visit entrance */
+/* motion: every move follows a tap, except the one staged arrival */
 @media (prefers-reduced-motion: no-preference) {
   .vr-band.is-nu .vr-mo { transition: max-height var(--dur-3) var(--ease-out), padding var(--dur-3) var(--ease-out); }
   .vr-band.is-nu .vr-mo:has(.is-leaving) { max-height: 0; padding-bottom: 0; overflow: hidden; }
@@ -630,14 +794,110 @@ span.vr-ro-row { cursor: default; }
   .vr-m.is-nu.is-leaving { opacity: 0; transform: translateX(24px); }
   .vr-tick { animation: vr-tick var(--dur-tick) var(--ease-tick) both; }
   .vr-ct.is-roll { animation: vr-roll var(--dur-2) var(--ease-out) both; }
-  .vr-main.is-enter { animation: vr-rise var(--dur-4) var(--ease-out) both; }
-  .vr-m, .vr-face-d, .vr-ro-row .vr-face-d { transition: transform var(--dur-press) var(--ease-out); }
+  .vr-m, .vr-face-d, .vr-ro-row .vr-face-d, .vr-newtile { transition: transform var(--dur-press) var(--ease-out); }
   .vr-m:has(> .vr-m-tx > .vr-m-t > button.vr-m-go:active) { transform: scale(var(--press-scale-lg)); }
   .vr-face:active .vr-face-d, .vr-ro-row:active .vr-face-d { transform: scale(var(--press-scale-sm)); }
+  .vr-newtile:active { transform: scale(var(--press-scale-lg)); }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1100px) {
-  .vr-m-img { transition: transform var(--dur-4) var(--ease-out); }
+  .vr-m:not(.is-nu) .vr-m-img { transition: transform var(--dur-4) var(--ease-out); }
   .vr-m:has(button.vr-m-go):hover .vr-m-img { transform: scale(1.03); }
 }
 @keyframes vr-roll { from { transform: translateY(60%); opacity: 0; } }
 @keyframes vr-tick { from { transform: scale(0.4); } }
+
+/* One staged arrival on one clock (the comp's .play rules), only under
+   .is-arriving (VriendenHome useArrival: once a session, through the door,
+   never at first paint or on a deep link): the wash, the headline rises and
+   its stroke paints, the faces lift 40 ms apart, the Now rows lift, the
+   soonest overlap settles and its saffron pill springs (the only overshoot),
+   the cards rise 60 ms apart. Never a figure. Reduced motion: none of it. */
+@keyframes vr-a-wash { from { opacity: 0; } }
+@keyframes vr-a-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes vr-a-lift { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes vr-a-settle { from { opacity: 0; transform: scale(1.045); } }
+@keyframes vr-a-stroke { from { stroke-dashoffset: 1; } }
+@keyframes vr-a-spring { 0% { opacity: 0; transform: scale(0.4); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .vr-home.is-arriving .vr-wash { animation: vr-a-wash var(--dur-arrival) var(--ease-settle) both; }
+  .vr-home.is-arriving .vr-a { animation: vr-a-rise var(--dur-4) var(--ease-settle) both; animation-delay: calc(var(--t, 0) * 1ms); }
+  .vr-home.is-arriving .vr-a.is-lift { animation-name: vr-a-lift; }
+  .vr-home.is-arriving .vr-a.vr-a-hero { animation-name: vr-a-settle; animation-duration: var(--dur-arrival); }
+  .vr-home.is-arriving .vr-stroke path { animation: vr-a-stroke var(--dur-settle) var(--ease-settle) both; animation-delay: 420ms; }
+  .vr-home.is-arriving .vr-m-tog { animation: vr-a-spring var(--dur-pop) var(--ease-tick) both; animation-delay: 900ms; }
+}
+
+/* ── a friend's page at reel level (K1 comp fFriend) ─────────────────────
+   A soft wash, Back and More as glass, the face big on a paper ring, the
+   name, the handle and Invite to a trip; then "You and Sam" in a paper
+   card, their tip as a glass quote, "You both saved" as a rail of photo
+   tiles with the day figure on a paper pill, and "Next" as a photo card
+   with Ask to join on it. The figures row of the comp waits (owner,
+   2026-11-28: being redrawn). */
+.vr-panel .tg-page.vr-fp { gap: var(--space-5); }
+.vr-fp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.vr-panel .vr-fp .tg-back {
+  margin: 0; min-height: var(--tap); padding: 0 var(--space-4) 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
+  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft); color: var(--text); font-weight: 800;
+}
+.vr-panel .vr-fp-more {
+  width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--text);
+  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft);
+}
+.vr-fp-top .tg-menu-list { left: auto; right: 0; }
+.vr-fp-head { display: grid; justify-items: center; gap: var(--space-1); text-align: center; min-width: 0; }
+.vr-fp-head .vr-fhead-face .frn-face {
+  width: 112px; height: 112px; font-size: var(--text-face-lg); font-weight: 900;
+  box-shadow: var(--elev-lift), 0 0 0 5px var(--surface);
+}
+.vr-fp-name {
+  margin: var(--space-4) 0 0; max-width: 100%; font-size: var(--text-hero-name); font-weight: 900; line-height: 1.05;
+  letter-spacing: var(--tracking-hero-name); color: var(--text); overflow-wrap: anywhere;
+}
+.vr-fp-handle { font-weight: 700; color: var(--text-2); }
+.vr-fp-invite { margin-top: var(--space-3); }
+.vr-panel .vr-fp-invite > .btn { border: var(--stroke-edge) solid var(--text); border-radius: var(--radius-panel); background: var(--surface); color: var(--text); font-weight: 800; }
+.vr-fp-invite .tg-menu-list { left: 50%; transform: translateX(-50%); }
+.vr-fp .tg-h2 { font-size: var(--text-band-head); font-weight: 900; letter-spacing: -0.03em; }
+.vr-fp-duo .tg-duo { padding: var(--space-3); border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft); }
+.vr-panel .vr-fp .tg-tip {
+  padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-field);
+  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft);
+}
+.vr-fp .tg-tip q { color: var(--text); }
+.vr-unit {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--space-3); border: var(--stroke-hair) solid var(--border);
+  border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-micro); font-weight: 700; color: var(--text-2); white-space: nowrap;
+}
+.vr-fp-rail {
+  display: flex; gap: var(--space-3); margin: 0 calc(-1 * var(--page-gutter)); padding: var(--space-1) var(--page-gutter) var(--space-2);
+  list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-gutter); scrollbar-width: none;
+}
+.vr-fp-rail::-webkit-scrollbar { display: none; }
+.vr-fp-tile { flex: 0 0 132px; display: grid; gap: var(--space-1); align-content: start; scroll-snap-align: start; }
+.vr-fp-tile-ph { position: relative; display: block; height: 132px; overflow: hidden; border-radius: var(--radius-tile); background: var(--border-soft); box-shadow: var(--elev-soft); }
+.vr-fp-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.vr-fp-fig {
+  position: absolute; left: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--space-3);
+  border-radius: var(--radius-pill); background: var(--surface); color: var(--text); box-shadow: var(--elev-soft);
+  font-size: var(--text-figure); font-weight: 900; line-height: 1;
+}
+.vr-fp-tile b { margin-top: var(--space-1); font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+.vr-panel .vr-fp-tile .vr-lnk { justify-self: start; justify-content: flex-start; margin-top: -10px; padding: 0; font-size: var(--text-label); }
+.vr-fp-next { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-field); background: var(--border-soft); box-shadow: var(--elev-soft); }
+.vr-fp-next-ph { position: absolute; inset: 0; }
+.vr-fp-next-ph::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: var(--photo-fade); pointer-events: none; }
+.vr-fp-next-tx {
+  position: absolute; left: var(--space-4); right: 150px; bottom: var(--space-3); z-index: 1; display: grid; gap: 2px;
+  color: var(--on-plate); text-shadow: var(--text-on-photo-shadow);
+}
+.vr-fp-next-tx b { font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.vr-fp-next-tx span { font-size: var(--text-label); font-weight: 600; }
+.vr-fp-ask { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
+.vr-panel .vr-fp-ask .btn { border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
+.vr-fp-ask .tg-askjoin-err { position: absolute; right: 0; bottom: calc(100% + var(--space-2)); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--surface); white-space: nowrap; }
+@media (min-width: 1024px) {
+  .vr-fp-rail { margin: 0; padding-inline: 2px; scroll-padding-inline: 0; }
+  .vr-fp-head .vr-fhead-face .frn-face { width: 128px; height: 128px; }
+}
