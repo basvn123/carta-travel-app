@@ -960,3 +960,59 @@
 }
 .mt-route-dates span.is-first { transform: none; }
 .mt-route-dates span.is-last { transform: translateX(-100%); }
+
+/* ==== Round 2, part 3: Your figures, one glass strip, one door ==== */
+.mytrips .mt-figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 28px;
+  align-items: stretch;
+  width: 100%;
+  padding: 14px 6px 14px 14px;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+.mytrips .mt-figs:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mt-figs-c { display: grid; align-content: start; gap: 6px; min-width: 0; padding-right: 10px; }
+.mt-figs-c + .mt-figs-c { padding-left: 12px; border-left: 1px solid var(--border); }
+.mt-figs-v { display: flex; align-items: center; height: 34px; }
+.mt-figs-c > b { font-size: var(--text-mt-fig); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mt-figs-c > b small { margin-left: 2px; font-size: var(--text-label); font-weight: 800; letter-spacing: 0; color: var(--text-2); }
+.mt-figs-l { font-size: var(--text-caption); font-weight: 700; line-height: 1.2; color: var(--text-2); }
+.mt-figs-ring { width: 34px; height: 34px; }
+.mt-figs-ring circle { fill: none; stroke-width: 5; }
+.mt-figs-ring .is-track { stroke: var(--border); }
+.mt-figs-ring .is-fill { stroke: var(--action); stroke-linecap: round; }
+.mt-figs-bars { align-items: flex-end; gap: 3px; height: 30px; margin-bottom: 4px; }
+.mt-figs-bars i { width: 7px; border-radius: 2px; background: var(--edge); opacity: 0.6; }
+.mt-figs-bars i.is-on { background: var(--action); opacity: 1; }
+.mt-figs-stack { display: flex; }
+.mt-figs-stack > span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  box-shadow: var(--mt-ring-paper);
+  transform: rotate(var(--tilt, 0deg));
+}
+.mt-figs-stack > span + span { margin-left: -12px; }
+.mt-figs-stack picture,
+.mt-figs-stack img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.mt-figs-go { display: grid; place-items: center; color: var(--text-2); }
+
+/* Phone and tablet: under the hero card. From 1100 px with a hero: under the map. */
+.mytrips .atlas-slot .mt-figs.is-in-map { display: none; }
+@media (min-width: 1100px) {
+  .mytrips .atlas-body:has(.atlas-hero) .mt-figs.is-in-col { display: none; }
+  .mytrips .atlas-body:has(.atlas-hero) > .atlas-slot .mt-figs.is-in-map { display: grid; flex: none; margin-top: var(--space-4); }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mytrips .mt-figs { background: var(--surface); }
+}

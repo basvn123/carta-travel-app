@@ -120,7 +120,7 @@ export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
 export function TripsTab({
   authed, configured, loading, error, onRetry, today = null, next, coming = [], planning = [], dayPlans = [],
   friendsShared, friendFaces = [], onOpenFriends, onPlanTrip, onAllInPlan, onSignIn, signInLine = true,
-  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, onLift = null, hasPast = false,
+  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, onLift = null, hasPast = false, figures = null,
 }) {
   const { t } = useI18n();
   const nothing = !example && !today && !next && !coming.length && !planning.length && !dayPlans.length;
@@ -198,6 +198,7 @@ export function TripsTab({
               )}
             </div>
           )}
+          {figures}
           <div className="atlas-rest mt-trips-rest">
           {/* Today and the next trip are the focal cards; the grade can wait. */}
           {rate}

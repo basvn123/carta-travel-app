@@ -7706,6 +7706,7 @@ export const es = {
   "mt.ycIn": "{year} en Europa",
   "mt.ycLand1": "país",
   "mt.ycLandN": "países",
+  "mt.ycNight1": "noche",
   "mt.ycNights": "noches",
   "mt.ycTrip1": "viaje",
   "mt.ycTripN": "viajes",

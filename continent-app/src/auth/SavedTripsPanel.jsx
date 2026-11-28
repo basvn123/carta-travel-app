@@ -70,7 +70,8 @@ import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
 import { defaultStudio, yearCardModel } from './mytrips/yearCardModel.js';
 import { CountrySheet } from './mytrips/EuropeParts.jsx';
-import { tripYear, yearCard } from '../lib/atlasFacts.js';
+import { nightsPerYear, tripYear, yearCard } from '../lib/atlasFacts.js';
+import { FiguresStrip } from './mytrips/FiguresStrip.jsx';
 import { publishTasteInputs } from './mytrips/tasteInputs.js';
 import { AddBookingSheet } from './mytrips/AddBookingSheet.jsx';
 import { SavedTab } from './mytrips/SavedTab.jsx';
@@ -1474,6 +1475,21 @@ export function SavedTripsPanel({
     />
   ) : null;
 
+  // K1 round 2: Your figures on Trips, from the record Your Europe shows;
+  // left out while the record is empty and in example mode.
+  const figYears = useMemo(() => nightsPerYear(atlasPast), [atlasPast]);
+  const figsOf = (where) => (!showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
+    <FiguresStrip
+      className={where}
+      countries={beenIso.size}
+      total={catalogueCountries}
+      years={figYears}
+      trips={atlasPast.length}
+      covers={pastTrips.slice(0, 3).map((x) => resolveImage({ ids: x.ids })).filter(Boolean)}
+      onOpen={() => pickTab('europe')}
+    />
+  ) : null);
+
   const receiptPlan = receiptFor ? datedPlans.find((p) => p.id === receiptFor) : null;
 
   return (
@@ -1521,7 +1537,9 @@ export function SavedTripsPanel({
             listRef={countriesRef}
             savedEmpty={!shortRows.length && !example}
             savedHost={setSavedMapEl}
-          />
+          >
+            {tab === 'trips' ? figsOf('is-in-map') : null}
+          </AtlasSlot>
             </React.Fragment>,
             <React.Fragment key="content">
           <div className="atlas-content"><div className="atlas-full atlas-col">
@@ -1541,6 +1559,7 @@ export function SavedTripsPanel({
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
               rate={rateNode}
+              figures={figsOf('is-in-col')}
               hasPast={pastTrips.length > 0}
               unit={<UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />}
               onLift={setLift}
