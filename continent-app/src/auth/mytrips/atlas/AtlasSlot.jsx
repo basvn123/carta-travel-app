@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n/index.jsx';
 import { activeLocale } from '../../../lib/localeState.js';
-import { PencilIcon } from '../../../components/Icons.jsx';
+import { PencilIcon, MapPinIcon } from '../../../components/Icons.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { AtlasPlate, CountryPick } from './AtlasPlate.jsx';
 import { landShare, plateColours, stateOf } from './plateData.js';
@@ -69,7 +69,15 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
     const L = trips || { whole: true, state: 'empty', summary: { key: 'mt.mapTripsEmpty' } };
     empty = L.state === 'empty';
     const { key, ...vars } = L.summary || { key: 'mt.mapTripsEmpty' };
-    plate = <AtlasPlate geo={geo} layer={L} been={trips?.been} next={trips?.nextIso} label={t(key, vars)} drawKey={drawKey} cornerT={cornerT} />;
+    plate = (
+      <AtlasPlate geo={geo} layer={L} been={trips?.been} next={trips?.nextIso} label={t(key, vars)} drawKey={drawKey} cornerT={cornerT}>
+        {L.ahead > 0 && (
+          <span className="atlas-floatchip is-ahead" aria-hidden="true">
+            <MapPinIcon size={14} />{t(L.ahead === 1 ? 'mt.tripsAhead1' : 'mt.tripsAheadN', { n: L.ahead })}
+          </span>
+        )}
+      </AtlasPlate>
+    );
   } else {
     const E = europe;
     const n = E.been.size;

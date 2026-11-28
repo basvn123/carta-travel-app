@@ -92,6 +92,10 @@ export function tripsLayer({ today = null, todayAt = null, ahead = [], past = []
     routes,
     stops,
     labels: first.city ? [{ x: first.x, y: first.y, t: first.city }] : [],
+    // K1 reel level: the next trip's stops as photo pins, and the count of
+    // trips ahead for the chip on the map's foot.
+    pins: next.located.filter((s) => s.img).map((s) => ({ x: s.x, y: s.y, img: s.img, city: s.city || '' })),
+    ahead: trips.length,
     summary: many ? { key: 'mt.mapTripsMany', n: trips.length, name: next.title } : { key: 'mt.mapTripsNext', name: next.title },
   };
 }

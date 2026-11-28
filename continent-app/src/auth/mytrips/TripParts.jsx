@@ -10,6 +10,7 @@ import {
 import { priceUnit, setSpan, setPeople, stepNights, MAX_PEOPLE } from '../../lib/price/priceView.js';
 import { formatMoney } from '../../lib/money.js';
 import { Frame2, Silhouette } from './atlas/Ink.jsx';
+import { HeroImage } from '../../components/HeroImage.jsx';
 
 /* Reizen (G12, Phase C): the parts of the approved reference's Trips tab
    that the trip card, the rows and the panel share. */
@@ -232,11 +233,14 @@ export function ExampleBar({ onClose }) {
  * atlas: a map scale bar on the ground, the country's silhouette from the
  * plate's own geometry beside the question; hover or focus fills up to n.
  */
-export function RateTrip({ title, onRate, shape = '' }) {
+export function RateTrip({ title, onRate, shape = '', img = '' }) {
   const { t } = useI18n();
   const [pre, setPre] = useState(0);
+  // K1 reel level: with the trip's photo it is a photo card, the question
+  // and the ten taps on a dark fade over it.
   return (
-    <section className="mt-rate" aria-labelledby="mt-rate-h">
+    <section className={`mt-rate${img ? ' has-photo' : ''}`} aria-labelledby="mt-rate-h">
+      {img && <span className="mt-rate-bg" aria-hidden="true"><HeroImage url={img} city={title} className="mt-rate-img" maxWidth={640} ratio={[16, 9]} sizes="(min-width: 1100px) 620px, 100vw" /></span>}
       <div className="mt-rate-h">
         <Silhouette d={shape} className="mt-rate-shape" />
         <b id="mt-rate-h">{t('mt.rateQ', { trip: title })}</b>

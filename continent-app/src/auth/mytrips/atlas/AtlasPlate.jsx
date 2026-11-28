@@ -8,6 +8,7 @@ import { clampFrame, frame, keepMarks, viewBoxOf } from './project.js';
 import { WHOLE } from './layers.js';
 import { wishDraw } from './wish.js';
 import { fillStep } from './pastBeside.js';
+import { HeroImage } from '../../../components/HeroImage.jsx';
 
 /**
  * The map: land you have not been to one flat grey, been in umber, the next
@@ -260,6 +261,18 @@ export function AtlasPlate({
           ))}
           {(L.corners || []).map((c) => (
             <span key={`ct-${c.key}`} className="atlas-ml atlas-ml-corner" style={pct(vb, c.x + c.dx * k, c.y + c.dy * k)}>{cornerT[c.key] || c.key.toUpperCase()}</span>
+          ))}
+        </div>
+      )}
+      {size && L.pins?.length > 0 && (
+        // K1 reel level: the next trip's stops as small tilted photo pins
+        // (decorative; the plate's label names the map).
+        <div className="atlas-pins" aria-hidden="true">
+          {L.pins.map((p, i) => (
+            <span key={`p-${i}`} className={`atlas-pin${i === L.pins.length - 1 ? ' is-big' : ''}`} style={{ ...pct(vb, p.x, p.y), '--tilt': `${i % 2 ? 5 : -4}deg`, '--t': 260 + i * 120 }}>
+              <span className="atlas-pin-pol"><HeroImage url={p.img} city={p.city} className="atlas-pin-img" maxWidth={160} ratio={[1, 1]} sizes="80px" /></span>
+              <i className="atlas-pin-stem" />
+            </span>
           ))}
         </div>
       )}

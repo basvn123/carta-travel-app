@@ -8,7 +8,7 @@ import { PlusIcon, UploadIcon, ChevronRightIcon, EyeIcon } from '../../component
 import { ExampleBar } from './TripParts.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
-import { NextTripCard, TripRow } from './TripCards.jsx';
+import { NextTripCard, TripRow, TripTile } from './TripCards.jsx';
 import { TripPrice } from './parts.jsx';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
@@ -186,8 +186,9 @@ export function TripsTab({
             <div className="mt-two">
               {coming.length > 0 && (
                 <Section id="mt-coming" title={t('mt.comingUp')} action={priced(coming) ? unit : null}>
-                  <div className="mt-rows">
-                    {coming.map((r) => <TripRow key={r.id} {...r} onLift={onLift}><JoinsLine planId={r.id} />{r.below}</TripRow>)}
+                  {/* K1 reel level: later trips as a rail of square photo tiles. */}
+                  <div className="mt-rail">
+                    {coming.map((r) => <TripTile key={r.id} {...r} onLift={onLift}><JoinsLine planId={r.id} />{r.below}</TripTile>)}
                   </div>
                 </Section>
               )}

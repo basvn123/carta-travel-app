@@ -1131,7 +1131,8 @@ export function SavedTripsPanel({
   const [atlasYear, setAtlasYear] = useState(null);
   const atlasStopsOf = (ids, cityOf) => ids.map((id, i) => {
     const c = destCoords(id);
-    return c ? { id, city: cityOf(i) || destinations[id]?.city || '', ...c } : null;
+    // K1 reel level: each stop's photo, for the next trip's photo pins.
+    return c ? { id, city: cityOf(i) || destinations[id]?.city || '', img: resolveImage({ ids: [id] }) || '', ...c } : null;
   }).filter(Boolean);
   const atlasTrip = (p) => {
     const st = tripStops(p);
@@ -1203,6 +1204,7 @@ export function SavedTripsPanel({
   const rateNode = toRate && !showExample ? (
     <RateTrip
       title={toRate.title}
+      img={resolveImage({ ids: toRate.ids, cities: toRate.kind === 'plan' ? planCities(toRate.item) : [], countries: journeyParts(toRate.item).countries })}
       shape={rateIso ? atlasGeo?.countries?.find((c) => c.cc === rateIso)?.d || '' : ''}
       onRate={(n) => {
         const before = loadMemory(toRate.id) || emptyMemory();

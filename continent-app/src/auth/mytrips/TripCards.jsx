@@ -3,11 +3,12 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, Card } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlagStack } from '../../components/CountryFlag.jsx';
-import { CheckIcon, ChevronRightIcon, PersonIcon, ListDayIcon, UploadIcon } from '../../components/Icons.jsx';
+import { CalendarIcon, CheckIcon, ChevronRightIcon, PersonIcon, ListDayIcon, UploadIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { CardMenu, Faces, whenText } from './parts.jsx';
 import { MarkPlate, ReadyTiles, AfterTrip, ShareMenu } from './TripParts.jsx';
 import { JourneyLine } from './atlas/JourneyLine.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 
 /** A step's state as a drawn mark: done, part done, not yet. */
 function StepMark({ state }) {
@@ -56,12 +57,15 @@ export function Readiness({ readiness, onAddBooking = null }) {
 }
 
 /**
- * The next trip (G12, Phase C, the approved reference): the photo inside the
- * content with no words on it, the title row with the flags, the share icon
- * and the menu; the countdown beside the umber mark plate (a tap opens
- * Prijzen tonen); who is going; Ready for the trip as four step tiles; at
- * most one price nudge; Plan the days, the next missing step and Open trip;
- * then "Na deze reis", collapsed. Edit, share and delete stay in the menu.
+ * The next trip, the page's hero card (K1 reel level, the approved comp of
+ * 2026-11-28; was G12 Phase C). The graded photo carries the trip: the
+ * countdown as a glass pill, Share and More as glass discs, and on the dark
+ * fade at its foot "Up next", the name, dates and nights, who is going and
+ * the day plate (a tap opens Show prices). Under the photo, on the card's
+ * paper: the journey line, Ready for the trip as four step tiles, at most
+ * one price nudge, Plan the days and the next missing step, Open trip and
+ * Add a booking as quiet links, then "After this trip", collapsed. A click
+ * on the photo opens the trip, as before.
  */
 export function NextTripCard({
   id = '', title, sub, img, iso2, countries = [], countdown = null, when, dates, nights, figure,
@@ -74,9 +78,48 @@ export function NextTripCard({
   const head = Math.max(party || 0, people.length + 1);
   return (
     <article className={`mt-next-card mt-trip${example ? ' is-example' : ''}`} aria-labelledby={`mt-next-${id}`}>
-      <div className="mt-next-media" onClick={onOpen} aria-hidden="true">
-        <HeroImage url={img} city={title} iso2={iso2} className="mt-next-img" maxWidth={960} ratio={[16, 9]}
-          sizes="(min-width: 1100px) 540px, 100vw" eager />
+      <div className="mt-next-photo">
+        <div className="mt-next-media" onClick={onOpen} aria-hidden="true">
+          <HeroImage url={img} city={title} iso2={iso2} className="mt-next-img" maxWidth={960} ratio={[16, 9]}
+            sizes="(min-width: 1100px) 540px, 100vw" eager />
+        </div>
+        {countdown ? (
+          <p className="mt-cd">
+            <CalendarIcon size={14} />
+            <b>{countdown.n}</b>
+            <span>{countdown.place
+              ? t(countdown.n === 1 ? 'mt.cdDays1' : 'mt.cdDaysN', { place: countdown.place })
+              : t(countdown.n === 1 ? 'saved.inDays1' : 'saved.inDaysN', { n: countdown.n })}</span>
+          </p>
+        ) : when ? <p className="mt-cd is-when"><CalendarIcon size={14} /><span>{whenText(t, when)}</span></p> : null}
+        <div className="mt-next-acts-top">
+          {(onImage || onShare) && <ShareMenu onImage={onImage} onShare={onShare} />}
+          {!example && <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} />}
+        </div>
+        <div className="mt-next-on">
+          <div className="mt-thead-t">
+            <p className="mt-next-lab">{t('mt.upNext')}</p>
+            <h3 className="mt-next-title" id={`mt-next-${id}`}>
+              <span>{title}</span>
+              {countries.length > 0 && <CountryFlagStack countries={countries} size={16} />}
+            </h3>
+            {(dates || nights > 0) && (
+              <p className="mt-next-dates">
+                {[dates, nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}
+              </p>
+            )}
+            {sub && <p className="mt-next-sub">{sub}</p>}
+            <p className="mt-going">
+              {head > 1 && <Faces people={people} />}
+              <span>{crewLine || (head > 1 ? t('saved.goingN', { n: head }) : t('saved.goingYou'))}</span>
+            </p>
+          </div>
+          {figure && plateValue != null ? (
+            <MarkPlate value={plateValue} est={figure.est} label={plateLabel} onOpen={onUnit} />
+          ) : (
+            <p className="mt-next-money is-none">{t('saved.factNoPrice')}</p>
+          )}
+        </div>
       </div>
       {lineStops.length > 0 && (
         <JourneyLine
@@ -86,46 +129,8 @@ export function NextTripCard({
           label={lineStops.map((s) => `${s.city} ${t(s.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: s.nights })}`).join(', ')}
         />
       )}
-      <div className="mt-thead">
-        <div className="mt-thead-t">
-          <h3 className="mt-next-title" id={`mt-next-${id}`}>
-            <span>{title}</span>
-            {countries.length > 0 && <CountryFlagStack countries={countries} size={16} />}
-          </h3>
-          {(dates || nights > 0) && (
-            <p className="mt-next-dates">
-              {[dates, nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}
-            </p>
-          )}
-          {sub && <p className="mt-next-sub">{sub}</p>}
-        </div>
-        {(onImage || onShare) && <ShareMenu onImage={onImage} onShare={onShare} />}
-        {!example && <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} />}
-      </div>
       {coplanBy && <p className="mt-next-coplan"><PersonIcon size={14} /> {t('coplan.ownedBy', { who: coplanBy })}</p>}
-      <div className="mt-duo">
-        {countdown ? (
-          <p className="mt-cd">
-            <b>{countdown.n}</b>
-            <span>{countdown.place
-              ? t(countdown.n === 1 ? 'mt.cdDays1' : 'mt.cdDaysN', { place: countdown.place })
-              : t(countdown.n === 1 ? 'saved.inDays1' : 'saved.inDaysN', { n: countdown.n })}</span>
-          </p>
-        ) : when ? <p className="mt-cd is-when"><span>{whenText(t, when)}</span></p> : null}
-        {figure && plateValue != null ? (
-          <MarkPlate value={plateValue} est={figure.est} label={plateLabel} onOpen={onUnit} />
-        ) : (
-          <p className="mt-next-money is-none">{t('saved.factNoPrice')}</p>
-        )}
-      </div>
-      <p className="mt-going">
-        {head > 1 && <Faces people={people} />}
-        <span>{crewLine || (head > 1 ? t('saved.goingN', { n: head }) : t('saved.goingYou'))}</span>
-      </p>
       <ReadyTiles readiness={readiness} onStep={onStep} />
-      {onAddBooking && (
-        <Button variant="quiet" size="sm" className="mt-add-booking" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
-      )}
       {nudge && (
         <p className="mt-nudge">
           <span className="mt-nudge-dot" aria-hidden="true" />
@@ -140,24 +145,31 @@ export function NextTripCard({
         {onPlanDays && (
           <Button variant="primary" iconStart={<ListDayIcon size={18} />} onClick={onPlanDays}>{t('mt.planTheDays')}</Button>
         )}
-        <div className="mt-acts-two">
-          {nextStep && (
-            <Button onClick={nextStep.onClick} aria-expanded={nextStep.expanded}>{nextStep.label}</Button>
-          )}
-          <Button variant={onPlanDays ? 'secondary' : 'primary'} onClick={onOpen}>{t('saved.openTrip')}</Button>
-        </div>
+        {nextStep && (
+          <Button variant="secondary" onClick={nextStep.onClick} aria-expanded={nextStep.expanded}>{nextStep.label}</Button>
+        )}
+        {!onPlanDays && (
+          <Button variant="primary" onClick={onOpen}>{t('saved.openTrip')}</Button>
+        )}
       </div>
+      {(onPlanDays || onAddBooking) && (
+        <div className="mt-next-links">
+          {onPlanDays && <Button variant="quiet" size="sm" onClick={onOpen}>{t('saved.openTrip')}</Button>}
+          {onAddBooking && (
+            <Button variant="quiet" size="sm" className="mt-add-booking" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
+          )}
+        </div>
+      )}
       {onEurope && <AfterTrip country={countryLabel} nights={nights} onEurope={onEurope} />}
     </article>
   );
 }
 
 /**
- * A later trip, a draft or a day plan: a ruled row on the ground (a 4:3
- * photo, 120 x 90 on a phone to 160 x 120 from 1100 px; name, when,
- * figure), the whole row one button, its menu beside it.
- * `onLift` tells the map which route to lift while the row is hovered or
- * focused.
+ * A later trip, a draft or a day plan: a ruled row on the ground (a 56 px
+ * photo thumb on soft depth; name, when, figure), the whole row one button,
+ * its menu beside it. `onLift` tells the map which route to lift while the
+ * row is hovered or focused.
  */
 export function TripRow({
   id, title, img, iso2, meta, figure = null, onOpen, menuActions = [], onRemove, removeLabel, children, chip = null, onLift = null,
@@ -181,6 +193,38 @@ export function TripRow({
           ? <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} />
           : <ChevronRightIcon size={18} className="mt-row-go" aria-hidden="true" />}
       />
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A later trip on the Upcoming rail (K1 reel level): a square graded photo
+ * with the day figure on a paper pill and More as a glass disc, the name and
+ * dates under it. The same props and behaviour as TripRow: the name opens
+ * the trip, the menu edits, plans, shares or removes it with Undo, and
+ * pointing at it lifts its route on the map.
+ */
+export function TripTile({
+  id, title, img, iso2, meta, figure = null, onOpen, menuActions = [], onRemove, removeLabel, children, onLift = null,
+}) {
+  const lift = onLift ? {
+    onMouseEnter: () => onLift(id), onMouseLeave: () => onLift(''),
+    onFocus: () => onLift(id), onBlur: () => onLift(''),
+  } : {};
+  return (
+    <div className="mt-tile-wrap" {...lift}>
+      <div className="mt-ttile">
+        <span className="mt-ttile-ph" onClick={onOpen} aria-hidden="true">
+          <HeroImage url={img} city={title} iso2={iso2} className="mt-ttile-img" maxWidth={330} ratio={[1, 1]} sizes="150px" />
+        </span>
+        {figure && <span className="mt-ttile-fig">{figure}</span>}
+        {(menuActions.length > 0 || onRemove) && (
+          <span className="mt-ttile-menu"><CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} /></span>
+        )}
+        <Pressable className="mt-ttile-name" onClick={onOpen}>{title}</Pressable>
+        {meta && <span className="mt-ttile-meta">{meta}</span>}
+      </div>
       {children}
     </div>
   );
