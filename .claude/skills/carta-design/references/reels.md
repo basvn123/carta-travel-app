@@ -42,7 +42,7 @@ Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the a
 
 ## Owner notes on the flow comp, round 1 (2026-11-28)
 - Give a control under a headline room: the style pill sat too close under "Who's going?".
-- The ranking moment must feel like the reels, not a diagram: the dot board with dashed arcs from the airport was not understood and the white progress card was too plain. Build it from the reels' materials (photo slivers, a huge figure, numbered step marks, one warm glow), and make it move while it works.
+- The ranking moment must feel like the reels, not a diagram: the dot board with dashed arcs from the airport was not understood and the white progress card was too plain. Build it from the reels' materials (photo slivers, a huge figure, numbered step marks), and make it move while it works.
 - A status badge and a figure side by side must align on one baseline and read as one designed unit, not two loose pills.
 - A hero trip card states only what helps choosing (no "door to door" jargon); facts as icons over values, the price clear.
 - The results head (answers, sort, filters) must be calm and structured: one answers summary, one sort control, one filter button, not three rows of chips.
@@ -56,6 +56,10 @@ Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the a
 - A price breakdown is a figure-first card: a small ink label, the total set huge, one line on what it covers, then a list where each part has its icon, what it is in words and its amount. A split bar that needs decoding goes; a bar stays only where it answers a question at a glance.
 - Settings that set the price are one calm card (label, value, one Change action), not tiles each with an arrow.
 - The owner approved the flow comp after round 3 ("if this is done, you can start").
+
+## Owner notes on the flow comp, round 3 (2026-11-29)
+- "These colours look AI slop" (the ranking moment on dark umber with a terracotta glow). Keep every Plan screen on the stone ground and the warm wash; no dark brown grounds, no orange glows, no glowing bars. This overrides any older note that puts a premium moment on umber with a glow.
+- Photos that change in one card slide over one another; never cross-fade two photos (or two names) into a blend.
 
 ## The same thing in Viantra's terms
 
