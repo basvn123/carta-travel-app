@@ -35,6 +35,28 @@ Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the a
 - **Offer post:** a black pill label, then a headline, then the figure set enormous ("$1500", about four times the headline), then a short line, then the work on a laptop and a phone with soft reflections.
 - **Client sites:** full-bleed photo heroes with a dark fade under white text, a small tracked label, a pill button; an elegant serif on the softer brands.
 
+## Owner notes on Plan home and the flow (2026-11-28)
+- **No text is ever cut off** (owner, on the built Plan home: a field hint ending in "a b"). No ellipsis, no clipped hint, no chip running off the edge under a fade, no rail resting on half a tile with a cut name. Text wraps and its container grows; a row of pills wraps onto a second line; a rail rests on whole tiles and snaps to them. This beats the comp's one-row picks and peeking rails.
+- **A state line is a designed control** (owner: "No style, Choose a style, make this better"): one glass pill with an icon, the state in ink and the action in terracotta with an arrow, not loose text and a text button. Keep the space under it tight to what follows.
+- **The whole Plan flow at reel level** (owner, next task): every stage after Plan home, on phone and desktop, made top notch and easy to use: the questions, the moment the trips are ranked (a loading moment worth watching, never a spinner on blank), the results, the trip overview, the day plan, every button and section, and how everything updates as the traveller changes things. A full comp artifact comes first.
+
+## Owner notes on the flow comp, round 1 (2026-11-28)
+- Give a control under a headline room: the style pill sat too close under "Who's going?".
+- The ranking moment must feel like the reels, not a diagram: the dot board with dashed arcs from the airport was not understood and the white progress card was too plain. Build it from the reels' materials (photo slivers, a huge figure, numbered step marks, one warm glow), and make it move while it works.
+- A status badge and a figure side by side must align on one baseline and read as one designed unit, not two loose pills.
+- A hero trip card states only what helps choosing (no "door to door" jargon); facts as icons over values, the price clear.
+- The results head (answers, sort, filters) must be calm and structured: one answers summary, one sort control, one filter button, not three rows of chips.
+- The price section (total, flights, stay, food) gets the most craft on the page: a clear total, a breakdown with icons and words, no icon-only wagons.
+- Settings tiles (When, Who, From, Stay) as designed tiles with icon, value and label, not a cramped table.
+- Choice cards need their own drawn icons and human subtext (what happens for me), never system wording.
+- A day page shows no "a day" price; headlines that wrap keep tight line spacing (about 1.0).
+
+## Owner notes on the flow comp, round 2 (2026-11-29)
+- Facts on a trip are the reels' highlight icons (a round paper disc with the icon, the value, a plain line), not a boxed table of cells.
+- A price breakdown is a figure-first card: a small ink label, the total set huge, one line on what it covers, then a list where each part has its icon, what it is in words and its amount. A split bar that needs decoding goes; a bar stays only where it answers a question at a glance.
+- Settings that set the price are one calm card (label, value, one Change action), not tiles each with an arrow.
+- The owner approved the flow comp after round 3 ("if this is done, you can start").
+
 ## The same thing in Viantra's terms
 
 | In the reels | In Viantra | Why it changes |
