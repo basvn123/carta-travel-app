@@ -223,8 +223,11 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
   const meet = useContext(MeetCtx);
   const ref = useRef(null);
   const [draw, setDraw] = useState(0);
-  // The lanes stand under the soonest overlap's photo (K1 comp) and draw in
-  // only when the traveller taps the card (judge v3-2 fix 6), never on scroll.
+  // The lanes and their saffron frame show when the traveller opens the
+  // overlap card, and draw as they appear (judge v3-2 fix 6); at rest the card
+  // is a plain card with its dates. (K1: the lanes and the overlap's actions
+  // are kept as they were; their new look is still being drawn.)
+  const [lanesOn, setLanesOn] = useState(false);
   const lead = m.kind === 'circle' ? m.lead?.destId : null;
   const { photo } = placeOf(destinations, lead ? [lead] : m.placeIds);
   const places = joinNames(m.placeIds.slice(0, 2).map((id) => name(id)), lang) || m.city || fmtWhere(m.src?.cities || []);
@@ -250,7 +253,11 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
   }
   const opens = m.kind === 'overlap' || m.kind === 'friendTrip';
   const tap = () => {
-    if (m.kind === 'overlap' && m.saffron && !reduced()) setDraw((d) => d + 1);
+    // The lanes draw when the traveller opens the card, never on scroll.
+    if (m.kind === 'overlap') {
+      if (!lanesOn && !reduced()) setDraw((d) => d + 1);
+      setLanesOn((v) => !v);
+    }
     // The example has no trip to open: a tap only draws the lanes.
     if (!ex) onOpen(m, ref.current);
   };
@@ -299,7 +306,7 @@ function Moment({ m, scale, dated, me, meName, destinations, open, onOpen, onPla
             </Pressable>
           )}
         </h3>
-        {m.kind === 'overlap' && m.saffron && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
+        {m.kind === 'overlap' && m.saffron && lanesOn && <Lanes o={m.src} me={me} meName={meName} draw={draw} />}
         {m.kind === 'overlap' && (
           <span className="vr-m-acts">
             {/* Plan samen een dag leaves for the planner, so in the example it stays still. */}

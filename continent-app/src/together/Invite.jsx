@@ -9,7 +9,6 @@ import { buildFriendInviteUrl } from '../auth/friends.js';
 import { Frame2 } from '../auth/mytrips/atlas/Ink.jsx';
 import { useTogether } from './useTogether.js';
 import { QrCode } from './Privacy.jsx';
-import { ToneFace, nameOf } from './parts.jsx';
 import { drawAllowed } from './vrienden.js';
 
 /**
@@ -22,8 +21,8 @@ import { drawAllowed } from './vrienden.js';
  *                  at the button (the QR, Kopieer link, find by username).
  *                  Esc and a click outside close it; focus returns to the
  *                  button (useFocusTrap hands it back).
- *   GuestInvite    signed out with a friend link: "@bas invites you", three
- *                  ruled steps and Sign in. The handle is held through the
+ *   GuestInvite    signed out with a friend link: "@bas invites you" and three
+ *                  ruled steps under the signed-out frame's Sign in. The handle is held through the
  *                  sign-in round trip (holdFriendHandle in friends.js);
  *                  after it the request is one tap on the Add screen, and
  *                  nothing is sent on anybody's behalf. No name is looked up
@@ -156,7 +155,7 @@ export function InviteButton({ open, onOpen, onClose, onFind, variant = 'umber',
     // No handle yet, so no link: the button goes straight to finding by username.
     return (
       <Button variant={variant === 'primary' ? 'primary' : 'secondary'} size={block ? undefined : 'sm'} block={block}
-        className={`vr-invite-btn${variant === 'umber' ? ' is-umber' : ''}`} iconStart={<HouseIcon.invite size={18} />} onClick={onFind}>
+        className={`vr-invite-btn${variant === 'umber' || variant === 'glass' ? ` is-${variant}` : ''}`} iconStart={<HouseIcon.invite size={18} />} onClick={onFind}>
         {t('vr.invite')}
       </Button>
     );
@@ -164,7 +163,7 @@ export function InviteButton({ open, onOpen, onClose, onFind, variant = 'umber',
   return (
     <span className="vr-invite">
       <Button variant={variant === 'primary' ? 'primary' : 'secondary'} size={block ? undefined : 'sm'} block={block}
-        className={`vr-invite-btn${variant === 'umber' ? ' is-umber' : ''}`} iconStart={<HouseIcon.invite size={18} />}
+        className={`vr-invite-btn${variant === 'umber' || variant === 'glass' ? ` is-${variant}` : ''}`} iconStart={<HouseIcon.invite size={18} />}
         aria-haspopup="dialog" aria-expanded={open} onClick={open ? onClose : onOpen}>
         {t('vr.invite')}
       </Button>
@@ -186,19 +185,18 @@ export function InviteQr() {
   );
 }
 
-/** Signed out, opened from a friend's link. */
-export function GuestInvite({ handle, onSignIn, headRef }) {
+/** Signed out, opened from a friend's link: under the signed-out frame,
+ *  "@bas invites you" and the three steps as waymark rows (K1 comp eOut). */
+export function GuestInvite({ handle }) {
   const { t } = useI18n();
   return (
-    <div className="vr-guest">
-      <span className="vr-guest-face"><ToneFace id={handle} name={nameOf({ handle })} size="lg" /></span>
-      <h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('vr.guestTitle', { handle })}</h1>
+    <section className="vr-guest" aria-labelledby="vr-guest-h">
+      <h2 className="vr-guest-h" id="vr-guest-h">{t('vr.guestTitle', { handle })}</h2>
       <ol className="vr-steps" aria-label={t('vr.guestSteps')}>
         <li className="is-done"><span className="vr-step-n" aria-hidden="true"><CheckIcon size={14} /></span>{t('vr.guestStep1')}</li>
         <li><span className="vr-step-n" aria-hidden="true">2</span>{t('vr.guestStep2')}</li>
         <li><span className="vr-step-n" aria-hidden="true">3</span>{t('vr.guestStep3')}</li>
       </ol>
-      <Button variant="primary" block onClick={onSignIn}>{t('saved.signIn')}</Button>
-    </div>
+    </section>
   );
 }
