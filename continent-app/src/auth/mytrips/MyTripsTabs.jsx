@@ -2,7 +2,8 @@ import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Tabs, IconButton, Blaze } from '../../components/ui/index.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
-import { LoadingBlock, ErrorBlock } from '../../components/StateBlocks.jsx';
+import { ErrorBlock } from '../../components/StateBlocks.jsx';
+import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { PlusIcon, UploadIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
 import { ExampleBar } from './TripParts.jsx';
@@ -13,6 +14,7 @@ import { TripPrice } from './parts.jsx';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
 import { FaceStack } from '../FriendFaces.jsx';
+import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -134,7 +136,21 @@ export function TripsTab({
   return (
     <>
       {loading && authed ? (
-        <LoadingBlock label={t('saved.loading')} rows={2} shape="card" />
+        // K1: the page's own layout in grey placeholders, never a spinner.
+        <div className="mt-skel" role="status" aria-busy="true">
+          <span className="sr-only">{t('saved.loading')}</span>
+          <div className="mt-skel-card">
+            <Skeleton className="mt-skel-ph" h={300} />
+            <div className="mt-skel-body">
+              <Skeleton w="62%" h={22} />
+              <Skeleton h={52} />
+              <Skeleton h={52} />
+            </div>
+          </div>
+          <div className="mt-skel-rail">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="mt-skel-tile" h={150} />)}
+          </div>
+        </div>
       ) : error ? (
         <ErrorBlock message={t('state.savedFailed')} onRetry={onRetry} retryLabel={t('layer.retry')} />
       ) : nothing ? (
@@ -144,7 +160,7 @@ export function TripsTab({
           <div className="mt-first">
             {/* A traveller with past trips is not new here: the plate above shows
                 their routes, so the line asks for the next one (judgement 1). */}
-            <h3 className="mt-first-title">{t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')}</h3>
+            <StrokeTitle className="mt-first-title" text={t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')} />
             <div className="mt-first-acts">
               <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onPlanTrip}>{t('saved.planTrip')}</Button>
               {onExample && (
@@ -157,6 +173,9 @@ export function TripsTab({
                 <Button variant="quiet" size="sm" onClick={onSignIn}>{t('saved.signIn')}</Button>
               </p>
             )}
+            {/* K1: the shape of what a first trip fills in, never an invented one. */}
+            <GhostTrip steps={[t('mt.tileDates'), t('mt.tileTravel'), t('mt.tileBeds'), t('mt.tileDays')]} />
+            <GhostCaption>{t('mt.ghostTrips')}</GhostCaption>
           </div>
           {/* Plan is the focal action; the grade can wait (judgement 2). */}
           {rate}

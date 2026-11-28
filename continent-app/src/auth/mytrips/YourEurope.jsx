@@ -8,6 +8,7 @@ import { extremes, nightsPerMonth, nightsPerYear, tripLogOrder, tripYear } from 
 import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
+import { StrokeTitle, GhostSlivers, GhostCaption } from './Waiting.jsx';
 import {
   Badges, CostChart, Extremes, MonthsChart, PastRow, Sect, YearBars, YearCardSection,
 } from './EuropeParts.jsx';
@@ -74,10 +75,13 @@ export function YourEurope({
   if (!has && !pastForm && !error) {
     return (
       <div className="mt-europe atlas-eu is-empty">
+        <StrokeTitle as="h3" className="atlas-empty-h" text={t('mt.whereBeen')} />
         <div className="atlas-empty-acts">
-          <Pressable className="atlas-btn" onClick={onAddPast}><PlusIcon size={18} />{t('saved.addPastTrip')}</Pressable>
+          <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
           {onExample && <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={onExample}>{t('mt.seeExample')}</Button>}
         </div>
+        <GhostSlivers />
+        <GhostCaption>{t('mt.ghostEurope')}</GhostCaption>
         {/* Desktop: the column beside the map shows the shape of what a first trip fills in,
             the same three charts as bare shapes, no figures (owner review 2026-11-22). */}
         <div className="atlas-ghost" aria-hidden="true">

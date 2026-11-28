@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { StrokeTitle, GhostGrid, GhostCaption } from './Waiting.jsx';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, ChipGroup, Field, ScorePlate } from '../../components/ui/index.js';
@@ -359,11 +360,13 @@ export function SavedTab({
       <>
         {top}
         <div className="atlas-empty">
-          <h2 className="atlas-empty-h">{t('mt.savedEmptyTitle')}</h2>
+          <StrokeTitle as="h2" className="atlas-empty-h" text={t('mt.savedEmptyTitle')} />
           <div className="atlas-empty-acts">
             <Button variant="primary" iconStart={<BookmarkIcon size={18} />} onClick={onBrowse}>{t('mt.discoverPlaces')}</Button>
             {onExample && <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={onExample}>{t('mt.seeExample')}</Button>}
           </div>
+          <GhostGrid />
+          <GhostCaption>{t('mt.ghostSaved')}</GhostCaption>
         </div>
       </>
     );

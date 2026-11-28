@@ -5,6 +5,7 @@ import { PencilIcon, MapPinIcon } from '../../../components/Icons.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { AtlasPlate, CountryPick } from './AtlasPlate.jsx';
 import { landShare, plateColours, stateOf } from './plateData.js';
+import { GhostStops } from '../Waiting.jsx';
 
 const FILL_KEY = 'mt-eu-filled';
 
@@ -71,6 +72,7 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
     const { key, ...vars } = L.summary || { key: 'mt.mapTripsEmpty' };
     plate = (
       <AtlasPlate geo={geo} layer={L} been={trips?.been} next={trips?.nextIso} label={t(key, vars)} drawKey={drawKey} cornerT={cornerT}>
+        {L.state === 'empty' && <GhostStops />}
         {L.ahead > 0 && (
           <span className="atlas-floatchip is-ahead" aria-hidden="true">
             <MapPinIcon size={14} />{t(L.ahead === 1 ? 'mt.tripsAhead1' : 'mt.tripsAheadN', { n: L.ahead })}
