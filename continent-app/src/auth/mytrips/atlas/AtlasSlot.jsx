@@ -1,10 +1,9 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n/index.jsx';
-import { activeLocale } from '../../../lib/localeState.js';
 import { PencilIcon, MapPinIcon } from '../../../components/Icons.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { AtlasPlate, CountryPick } from './AtlasPlate.jsx';
-import { landShare, plateColours, stateOf } from './plateData.js';
+import { plateColours, stateOf } from './plateData.js';
 import { GhostStops } from '../Waiting.jsx';
 
 const FILL_KEY = 'mt-eu-filled';
@@ -45,7 +44,6 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
     }
     setFill(play);
   }, [tab]);
-  const share = useMemo(() => (europe ? landShare(geo, europe.been) : 0), [geo, europe]);
   if (tab === 'saved') {
     if (savedEmpty) {
       const L = { whole: true, state: 'empty', summary: { key: 'mt.mapTripsEmpty' } };
@@ -61,7 +59,6 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
   }
   if (tab !== 'trips' && tab !== 'europe') return null;
 
-  const nf = (n, d = 0) => Number(n).toLocaleString(activeLocale(), { maximumFractionDigits: d });
   const cornerT = { n: 'N', s: t('mt.compassS'), e: t('mt.compassE'), w: t('mt.compassW') };
   let plate;
   let under = null;
@@ -104,12 +101,8 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
         onPick={onPick}
         cornerT={cornerT}
       >
-        {n > 0 ? (
-          <span className="atlas-floatchip">
-            <b>{t('mt.nOf', { n, total: E.total })}</b>
-            {share > 0 && <span>{t('mt.europeShare', { n: nf(share, share < 10 ? 1 : 0) })}</span>}
-          </span>
-        ) : (
+        {/* K1 round 2: with a record the count lives in the countries card under the tabs. */}
+        {n === 0 && (
           <span className="atlas-floatchip is-hint"><PencilIcon size={16} />{t('mt.tapCountries')}</span>
         )}
       </AtlasPlate>

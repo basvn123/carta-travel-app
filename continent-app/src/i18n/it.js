@@ -7561,6 +7561,8 @@ export const it = {
   "mt.tapCountries": "Tocca i paesi in cui sei stato",
   "mt.nOf": "{n} su {total}",
   "mt.europeShare": "{n}% del territorio europeo",
+  "mt.ofEuropeLand": "della superficie d’Europa",
+  "mt.countriesInEurope": "paesi d’Europa",
   "mt.yearFilter": "Anno",
   "mt.legendHand": "A mano",
   "mt.legendNextShort": "Prossimo",

@@ -8161,6 +8161,8 @@ export const en = {
   "mt.tapCountries": "Tap the countries you have been to",
   "mt.nOf": "{n} of {total}",
   "mt.europeShare": "{n}% of Europe's land",
+  "mt.ofEuropeLand": "of Europe's land",
+  "mt.countriesInEurope": "countries in Europe",
   "mt.yearFilter": "Year",
   "mt.legendHand": "By hand",
   "mt.legendNextShort": "Next",

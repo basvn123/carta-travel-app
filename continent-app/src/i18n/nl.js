@@ -7572,6 +7572,8 @@ export const nl = {
   "mt.tapCountries": "Tik op de landen waar je was",
   "mt.nOf": "{n} van {total}",
   "mt.europeShare": "{n}% van Europa's land",
+  "mt.ofEuropeLand": "van het land in Europa",
+  "mt.countriesInEurope": "landen in Europa",
   "mt.yearFilter": "Jaar",
   "mt.legendHand": "Zelf",
   "mt.legendNextShort": "Volgende",

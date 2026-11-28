@@ -64,7 +64,7 @@ import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
 import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
 import { NoPrice } from './mytrips/atlas/Ink.jsx';
-import { useEuropeMap, NAME_OF } from './mytrips/atlas/plateData.js';
+import { useEuropeMap, NAME_OF, landShare } from './mytrips/atlas/plateData.js';
 import { tripsLayer, europeLayer } from './mytrips/atlas/layers.js';
 import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
@@ -1626,6 +1626,10 @@ export function SavedTripsPanel({
               ramp={europeMap.ramp}
               geo={atlasGeo}
               milestones={euExample ? exMilestones : milestones}
+              been={euBeen}
+              total={catalogueCountries}
+              share={landShare(atlasGeo, euBeen)}
+              onList={() => setCountriesOpen(true)}
               countries={euBeen.size}
               past={pastRows}
               onGrade={gradeTrip}
