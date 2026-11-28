@@ -76,6 +76,15 @@ const PAIRS = [
   ['--gem-ink', '--gem-bg', 4.5, 'hidden gem badge'],
   ['--on-fill', '--kind-metro', 4.5, 'label on the metro kind fill'],
   ['--on-fill', '--kind-city', 4.5, 'label on the city kind fill'],
+  // Atmosphere and depth (decision 0019, K1 step D): text on the wash, on the
+  // photo fade at its worst point (the 0.62 stop over a white sky) and on
+  // glass over a black photo.
+  ['--text', '--wash-1', 4.5, 'ink on the wash'],
+  ['--text-2', '--wash-1', 4.5, 'the greeting and knows line on the wash'],
+  ['--text-2', '--wash-2', 4.5, 'secondary text on the wash'],
+  ['--action-hover', '--wash-1', 4.5, 'a quiet link on the wash'],
+  ['--action-text', '--photo-fade-worst', 4.5, 'white words on the photo fade'],
+  ['--text', '--glass-worst', 4.5, 'ink on glass over a photo'],
   // The house style (G1, 2026-11): plates, the formation, selected rows, the relief band, the map.
   ['--on-plate', '--plate', 4.5, 'text on a plate and the Score'],
   ['--on-plate-2', '--plate', 4.5, 'second line on a plate'],
