@@ -41,8 +41,10 @@ function PriceProof({ destinations, costs, preferId }) {
   useSettledFigure(ref, figure);
   if (!d || eur == null) return null;
   return (
+    // K1 reel: the proof is the page's hero, the photo full width with the
+    // day figure set huge on its fade (the figure is the product).
     <section className="ac-proof" aria-label={t('ac.proofAria', { city: d.city })}>
-      <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="ac-proof-img" maxWidth={160} sizes="64px" ratio={[1, 1]} />
+      <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="ac-proof-img" maxWidth={960} sizes="(min-width: 769px) 640px, 100vw" ratio={[4, 3]} />
       <span className="ac-proof-tx">
         <b>{d.city}</b>
         <span>{t('ac.withSettings')}</span>

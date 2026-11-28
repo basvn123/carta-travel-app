@@ -25,7 +25,9 @@ import { IS_ACCOUNT_MOCK, MOCK_FACTS } from './accountMock.js';
  * A figure whose read failed is null, and the page leaves it out: a part
  * without data is not rendered (no zero that is really "unknown").
  */
-const EMPTY = { loaded: false, trips: null, countries: null, dayPlans: null, chats: null, photos: null, nextTripDest: null };
+const EMPTY = {
+  loaded: false, trips: null, countries: null, countryNames: [], tripPlaces: [], dayPlans: null, chats: null, photos: null, nextTripDest: null,
+};
 
 export function useAccountFacts({ user, destinations, favorites }) {
   const tg = useTogether();
@@ -45,6 +47,8 @@ export function useAccountFacts({ user, destinations, favorites }) {
       const today = new Date().toISOString().slice(0, 10);
       const list = Array.isArray(plans) ? plans : null;
       let countries = null;
+      let countryNames = [];
+      let tripPlaces = [];
       let photos = null;
       let nextTripDest = null;
       if (list) {
@@ -59,9 +63,16 @@ export function useAccountFacts({ user, destinations, favorites }) {
           }
         });
         photos = shots;
-        countries = visitedRecord({
+        countryNames = visitedRecord({
           pastPlans: past, memories, destinations: destinations || {}, manualCountries: loadVisitedCountries(),
-        }).countries.length;
+        }).countries;
+        countries = countryNames.length;
+        // K1 reel: the trips tile shows the newest trips' first places as
+        // photos (fetchTripPlans orders newest first); only places with a photo.
+        tripPlaces = list
+          .map((p) => (p.destination_ids || []).find((id) => destinations?.[id]?.image?.url))
+          .filter(Boolean)
+          .slice(0, 3);
         const next = list
           .filter((p) => p.start_date && p.start_date >= today)
           .sort((a, b) => String(a.start_date).localeCompare(String(b.start_date)))
@@ -72,6 +83,8 @@ export function useAccountFacts({ user, destinations, favorites }) {
         loaded: true,
         trips: list ? list.length : null,
         countries,
+        countryNames,
+        tripPlaces,
         photos,
         nextTripDest,
         dayPlans: Array.isArray(days) ? days.filter((r) => !r.deleted_at).length : null,
@@ -82,9 +95,14 @@ export function useAccountFacts({ user, destinations, favorites }) {
   }, [userId, destinations]);
 
   if (IS_ACCOUNT_MOCK) return MOCK_FACTS;
+  const friendLinks = tg.signedIn ? tg.links.filter((l) => l.kind === 'friend') : null;
   return {
     ...facts,
-    friends: tg.signedIn ? tg.links.filter((l) => l.kind === 'friend').length : null,
+    friends: friendLinks ? friendLinks.length : null,
+    // The faces on the friends tile: the first three, as Friends draws them.
+    friendPeople: (friendLinks || []).slice(0, 3).map((l) => ({
+      id: l.userId, name: l.displayName || l.handle || '', emoji: l.avatarEmoji || '',
+    })),
     saves: favorites && typeof favorites.size === 'number' ? favorites.size : null,
   };
 }

@@ -33,7 +33,13 @@ import { useIsAdmin } from '../hooks/useIsAdmin.js';
 import { FaqView } from './account/FaqView.jsx';
 import { FeedbackView } from './account/FeedbackView.jsx';
 import { PlanView } from './account/PlanView.jsx';
-import { Button, Chip, Blaze } from '../components/ui/index.js';
+import { Button, Chip } from '../components/ui/index.js';
+import { PriceViewSwitch } from '../components/PriceViewSwitch.jsx';
+import { HeroImage } from '../components/HeroImage.jsx';
+import { ChevronRightIcon } from '../components/Icons.jsx';
+import {
+  AccountCover, DataTiles, FigureTiles, StrokeText, TravelTicket,
+} from './account/AccountReel.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
 import { GoogleButton } from './GoogleButton.jsx';
 import { useTogether } from '../together/useTogether.js';
@@ -219,6 +225,15 @@ export function AccountPanel({
   const panelRef = useRef(null);
   const headRef = useRef(null);
   const [view, setView] = useState(() => normalView(initialView));
+  // K1 reel: one staged arrival, once a session, only when Account is opened
+  // from inside the app (not when it is the first thing a reload paints).
+  const [arrive] = useState(() => {
+    try {
+      if (window.sessionStorage.getItem('viantra.ac.arrived')) return false;
+      window.sessionStorage.setItem('viantra.ac.arrived', '1');
+    } catch { return false; }
+    return typeof performance !== 'undefined' && performance.now() > 2500;
+  });
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [imprintOpen, setImprintOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
@@ -746,13 +761,18 @@ export function AccountPanel({
     >
       <Icon size={20} />
       <span>{label}</span>
-      {/* The blaze marks where you are (house style: "here"). */}
-      {railOn === v && <Blaze size="sm" className="ac-rail-here" />}
     </a>
   );
 
   const rail = (
     <nav className="ac-rail" aria-label={t('account.tag')}>
+      {/* K1 reel: who you are, at the head of the glass rail. */}
+      {signedIn && (
+        <span className="ac-rail-who" aria-hidden="true">
+          <span className="ac-face">{avatarEmoji || monogram(storedName, storedEmail)}</span>
+          <span><b>{storedName || storedEmail}</b>{storedHandle && <span>@{storedHandle}</span>}</span>
+        </span>
+      )}
       {railLink('home', PersonIcon, t('account.menuOverview'))}
       {SECTIONS.map((x) => railLink(x.v, x.Icon, x.label))}
       {signedIn && (
@@ -793,60 +813,56 @@ export function AccountPanel({
     </>
   );
 
-  const travelRows = travel ? (
-    <>
-      <Row icon={MapPinIcon} label={t('ac.home')} value={travel.home} href={hrefOf('travel')} onClick={() => go('travel')} />
-      <Row icon={FriendsIcon} label={t('ac.travellers')} value={travel.people} href={hrefOf('travel')} onClick={() => go('travel')} />
-      <Row icon={BedIcon} label={t('ac.stay')} value={`${travel.bed}, ${travel.vibe}`} href={hrefOf('travel')} onClick={() => go('travel')} />
-      {travel.party > 1 && (
-        <Row icon={ReceiptIcon} label={t('party.view')} value={travel.priceView} href={hrefOf('travel')} onClick={() => go('travel')} />
-      )}
-    </>
-  ) : null;
 
-  // The identity card: face, name, handle, plan; then three counts.
-  const nums = [
-    facts.trips != null && { k: 'trips', n: facts.trips, label: t('ac.nTrips') },
-    facts.countries != null && { k: 'countries', n: facts.countries, label: t('ac.nCountries') },
-    facts.friends != null && { k: 'friends', n: facts.friends, label: t('ac.nFriends') },
-  ].filter(Boolean);
+  const since = signedIn && user?.created_at ? (() => {
+    try { return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(user.created_at)); } catch { return ''; }
+  })() : '';
+  // K1 reel: the face over the cover's foot, the name big with the stroke,
+  // the handle and since when; the whole block opens the profile.
   const identity = signedIn && (
     <a
       className="ac-me"
       href={hrefOf('profile')}
       onClick={(e) => { if (!plainClick(e)) return; e.preventDefault(); go('profile'); }}
     >
-      {/* Named by what it shows, then what it does (T1128, WCAG 2.5.3: the
-          old aria-label left out the plan and the counts on the card). */}
-      <span className="ac-face" aria-hidden="true">{avatarEmoji || monogram(storedName, storedEmail)}</span>
+      {/* Named by what it shows, then what it does (T1128, WCAG 2.5.3). */}
+      <span className="ac-face" aria-hidden="true">
+        {avatarEmoji || monogram(storedName, storedEmail)}
+        <span className="ac-face-ed"><PencilIcon size={14} /></span>
+      </span>
       <span className="ac-me-tx">
-        <b>{storedName || storedEmail}</b>
+        <b className="ac-me-name"><StrokeText text={storedName || storedEmail} /></b>
         {' '}
-        {storedHandle ? <span>@{storedHandle}</span> : storedName ? <span>{storedEmail}</span> : null}
+        <span className="ac-me-sub">
+          {storedHandle ? <span className="ac-me-handle">@{storedHandle}</span> : storedName ? <span>{storedEmail}</span> : null}
+          {since && <span>{t('ac.memberSince', { date: since })}</span>}
+        </span>
       </span>
       {PASSES_ON && entitlement.known && (
         <Chip kind="status" tone="neutral" className="ac-me-plan">{t(TIERS[tierKey].labelKey)}</Chip>
       )}
-      {nums.length > 0 && (
-        <dl className="ac-nums">
-          {nums.map((x) => (
-            <div key={x.k}>
-              <dt>{x.label}</dt>
-              <dd>{x.n}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <span className="ac-me-go" aria-hidden="true"><ChevronRightIcon size={18} /></span>
       <span className="sr-only">{`, ${t('ac.editProfile')}`}</span>
     </a>
   );
+  const coverDest = signedIn ? destinations?.[facts.nextTripDest] : null;
+  const guestDest = destinations?.LIS || destinations?.OPO || null;
 
   const overview = (
     <>
-      <h1 className="ac-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('account.tag')}</h1>
+      <AccountCover dest={coverDest} />
+      {/* Signed in, the name is the head the eye reads; the h1 stays for
+          screen readers and focus. Signed out it is the big title. */}
+      <h1 className={`ac-h1${signedIn ? ' ac-h1-sr' : ' ac-h1-big'}`} ref={headRef} tabIndex={-1} data-focus-quiet="">
+        {signedIn ? t('account.tag') : <StrokeText text={t('account.tag')} />}
+      </h1>
       {identity}
+      {signedIn && <FigureTiles facts={facts} destinations={destinations} />}
       {!signedIn && configured && (
         <section className="ac-signin" aria-labelledby="ac-signin-h">
+          {guestDest?.image?.url && (
+            <HeroImage url={guestDest.image.url} city={guestDest.city} iso2={guestDest.iso2} className="ac-signin-img" maxWidth={960} sizes="(min-width: 769px) 640px, 100vw" ratio={[16, 9]} />
+          )}
           <h2 className="ac-signin-h" id="ac-signin-h">{t('ac.signInTitle')}</h2>
           <div className="ac-signin-btns">
             <GoogleButton />
@@ -854,7 +870,16 @@ export function AccountPanel({
           </div>
         </section>
       )}
-      <Group id="ac-g-travel" title={t('ac.travel')}>{travelRows}</Group>
+      {travel && (
+        <TravelTicket v={travel} href={hrefOf('travel')} onOpen={() => go('travel')}>
+          <Row icon={BedIcon} label={t('ac.stay')} value={`${travel.bed}, ${travel.vibe}`} href={hrefOf('travel')} onClick={() => go('travel')} />
+          {travel.party > 1 && (
+            <Row icon={ReceiptIcon} label={t('party.view')} className="ac-tk-prices">
+              <PriceViewSwitch className="ac-seg" />
+            </Row>
+          )}
+        </TravelTicket>
+      )}
       {signedIn && (
         <Group id="ac-g-plan" title={t('ac.plan')}>
           {PASSES_ON && <Row icon={TicketIcon} label={t(TIERS[tierKey].labelKey)} value={planWhen} href={hrefOf('plan')} onClick={() => go('plan')} />}
@@ -924,7 +949,7 @@ export function AccountPanel({
           {titleOf(parent)}
         </a>
       )}
-      <h1 className="ac-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{title}</h1>
+      <h1 className="ac-h1" ref={headRef} tabIndex={-1} data-focus-quiet=""><StrokeText text={title} /></h1>
     </div>
   );
 
@@ -1396,20 +1421,10 @@ export function AccountPanel({
   }
 
   if (view === 'data' && user) {
-    const know = [
-      ['trips', facts.trips, 'ac.nTrips'], ['saves', facts.saves, 'ac.nSaves'], ['photos', facts.photos, 'ac.nPhotos'],
-      ['days', facts.dayPlans, 'ac.nDayPlans'], ['friends', facts.friends, 'ac.nFriends'], ['chats', facts.chats, 'ac.nChats'],
-    ].filter(([, n]) => n != null);
     pane = (
       <>
         {head(t('account.dataTitle'))}
-        {know.length > 0 && (
-          <dl className="ac-know" aria-label={t('ac.keeps')}>
-            {know.map(([k, n, label]) => (
-              <div key={k}><dt>{t(label)}</dt><dd>{n}</dd></div>
-            ))}
-          </dl>
-        )}
+        <DataTiles facts={facts} destinations={destinations} />
         <Group id="ac-data">
           <Row
             icon={DownloadIcon}
@@ -1458,7 +1473,7 @@ export function AccountPanel({
   return (
     <div className="saved-shell account-shell">
       <div className="panel open account-panel saved-trips-panel ac-panel" ref={panelRef}>
-        <div className={`ac-page${view === 'home' ? ' is-home' : ''}`}>
+        <div className={`ac-page${view === 'home' ? ' is-home' : ''}${view === 'home' && coverDest?.image?.url ? ' has-cover' : ''}${view === 'plan' ? ' is-umber' : ''}${arrive ? ' is-arrive' : ''}`}>
           {rail}
           <div className="ac-pane" key={view}>{pane}</div>
         </div>

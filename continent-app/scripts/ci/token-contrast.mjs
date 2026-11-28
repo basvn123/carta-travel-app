@@ -91,6 +91,11 @@ const PAIRS = [
   ['--text', '--map-water', 4.5, 'map label on water'],
   ['--text', '--world-water', 4.5, 'text near a missing-photo tile'],
   ['--action-text', '--danger', 4.5, 'label on a destructive fill'],
+  // Account at reel level (K1): the Plan view in umber.
+  ['--on-umber', '--umber-950', 4.5, 'text on the umber Plan view'],
+  ['--on-umber', '--umber-900', 4.5, 'text at the top of the umber glow'],
+  ['--on-umber-2', '--umber-950', 4.5, 'second line on the umber Plan view'],
+  ['--text', '--map-been-soft', 4.5, 'a country code over a visited country'],
 ];
 
 // Non-text marks against what they sit on, at the 3:1 floor (T438).
