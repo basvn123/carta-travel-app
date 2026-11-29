@@ -53,3 +53,21 @@
   .autoplan-meter { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .autoplan-meter > span { transition: none; } }
+
+/* K1 step D, page 5, stage 6 (the flow comp): the ink plate with the day
+   and town, Stop, and a light bar that fills as the days land. */
+.autoplan { border: 0; border-radius: var(--radius-hero); background: var(--plate); color: var(--on-plate); box-shadow: var(--elev-lift); grid-template-columns: auto minmax(0, 1fr) auto; }
+.autoplan-text { font-size: var(--text-body); font-weight: 700; }
+.autoplan-icon, .autoplan.is-done .autoplan-icon, .autoplan.is-fail .autoplan-icon { background: color-mix(in srgb, var(--on-plate) 14%, transparent); color: var(--on-plate); }
+.autoplan-meter { grid-column: 1 / -1; height: 6px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-plate) 18%, transparent); }
+.autoplan-meter > span { border-radius: inherit; background: var(--on-plate-2); }
+.autoplan .btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-plate) 14%, transparent); color: var(--on-plate); font-weight: 800; }
+.autoplan .btn.btn-primary { background: var(--on-plate); color: var(--plate); }
+.autoplan .btn:focus-visible, .autoplan-close:focus-visible { outline-color: var(--focus-on-dark); }
+.autoplan-close { color: var(--on-plate); }
+.autoplan-close:hover { background: color-mix(in srgb, var(--on-plate) 14%, transparent); }
+@media (max-width: 480px) {
+  .autoplan.is-run { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .autoplan.is-run .autoplan-acts { grid-column: auto; }
+  .autoplan.is-run .autoplan-meter { grid-column: 1 / -1; }
+}

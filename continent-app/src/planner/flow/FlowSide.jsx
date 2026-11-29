@@ -42,6 +42,10 @@ export function usePersonaFit(spec) {
 export function FlowSide({ rows, fit = null, heading = true }) {
   const { t, lang } = useI18n();
   const nf = useMemo(() => new Intl.NumberFormat(lang), [lang]);
+  // K1 step D review: only what was answered; the trail already shows the
+  // steps to come, and "Not yet" is the word for a missing figure.
+  const shown = rows.filter((r) => r.answer);
+  if (!shown.length && !fit) return null;
   return (
     <div className="pf-side-in">
       {heading && <h2 className="pf-side-h">{t('pf.side.title')}</h2>}
@@ -66,22 +70,24 @@ export function FlowSide({ rows, fit = null, heading = true }) {
           )}
         </div>
       )}
+      {shown.length > 0 && (
       <dl className="pf-side-rows">
-        {rows.map((r) => (
+        {shown.map((r) => (
           <div key={r.id} className={`pf-side-row${r.now ? ' is-now' : ''}`}>
             <dt>{r.label}</dt>
             <dd>
               {r.onClick ? (
-                <Button variant="quiet" size="sm" className={`pf-side-val${r.answer ? '' : ' is-none'}`} onClick={r.onClick}>
-                  {r.answer || t('pf.side.notYet')}
+                <Button variant="quiet" size="sm" className="pf-side-val" onClick={r.onClick}>
+                  {r.answer}
                 </Button>
               ) : (
-                <span className={`pf-side-val${r.answer ? '' : ' is-none'}`}>{r.answer || t('pf.side.notYet')}</span>
+                <span className="pf-side-val">{r.answer}</span>
               )}
             </dd>
           </div>
         ))}
       </dl>
+      )}
     </div>
   );
 }

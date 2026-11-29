@@ -1616,20 +1616,8 @@
   .app-header-brand .brand-mark { width: auto; height: 30px; }
   .app-header-brand .brand-name { font-size: 22px; color: var(--accent); }
 
-  /* ── The bottom panel: the accent tick and the accent colour mark where
-     you are. The other tabs are --ink-soft: --accent-soft as text is
-     2.6:1 on the paper, under the 4.5:1 floor (T186). ── */
-  .bottom-nav {
-    background: var(--paper);
-    border-top: 1px solid var(--rule-soft);
-  }
-  .bottom-nav-item { color: var(--ink-soft); }
-  /* Hover only where a pointer hovers (T444): on touch the tapped item
-     kept the brown, so two items looked active. */
-  @media (hover: hover) {
-    .bottom-nav-item:hover { color: var(--accent); }
-  }
-  .bottom-nav-item.active { color: var(--accent); }
+  /* The bottom panel's old paper bar and accent colours are gone: the
+     floating glass dock (10-shell.css, K1 step D) is the one look. */
 
   /* ── Explore: the same bands, the same tiles, the same cards. ── */
   .explore-wrap { padding-top: 8px; }

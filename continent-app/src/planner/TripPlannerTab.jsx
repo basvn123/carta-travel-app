@@ -48,6 +48,10 @@ import { useTripMap } from './trip/useTripMap.js';
 import { useTripPlannerEffects } from './trip/useTripPlannerEffects.js';
 import { useTripHistory } from './trip/useTripHistory.js';
 import { AssumptionBar } from './flow/AssumptionBar.jsx';
+import { checkWalk } from './flow/assumptions.js';
+
+// The trip page's settings cell for each guess the flow can make.
+const GUESS_CELL = Object.freeze({ who: 'people', when: 'dates', from: 'from' });
 import { receiptOfQuote } from '../lib/price/receiptDiff.js';
 
 // The trip page's map card and its full-size view (T819): room above each
@@ -59,7 +63,7 @@ const FULL_MAP_PAD = { top: 110, left: 80, right: 200, bottom: 80 };
 // The trip page's tabs, in order (T819); the address carries one (T828).
 // T1015: 'notes' was missing, so every tap on the Notes tab fell back to
 // the Overview (the tab never opened).
-const TRIP_TABS = ['overview', 'itinerary', 'costs', 'days', 'notes'];
+const TRIP_TABS = ['overview', 'itinerary', 'costs', 'notes'];
 
 
 
@@ -659,10 +663,16 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       <div className="trip-planner-screen trip-planner-blank">
         <div className="pf is-trip is-trip-page">
           {saveError && <ErrorBlock className="trip-footer-error" message={saveError} />}
-          {/* G12 §3.3: the shared assumption bar; its chips open the trip
-              settings, which keep the route, dates and party in step. */}
-          <AssumptionBar settings={tripSettings} save={saveTripSet} onEdit={() => setSettingsOpen(true)} onMore={() => setSettingsOpen(true)} receipt={tp.stops.length ? receiptOfQuote(tp.priced) : null} />
           <TripPageSummary
+            // G12 §3.3: the shared assumption bar; its chips open the trip
+            // settings, which keep the route, dates and party in step. K1
+            // step D, stage 5: the style switch is the foot of the "What the
+            // price depends on" card; More is the menu's Trip settings. Stage
+            // 5 review: a guessed cell carries its own dashed mark and one
+            // Check in the card head opens the settings, as the chips did.
+            assume={<AssumptionBar settings={tripSettings} save={saveTripSet} foot onEdit={() => setSettingsOpen(true)} receipt={tp.stops.length ? receiptOfQuote(tp.priced) : null} />}
+            guesses={checkWalk(tripSettings).map((id) => GUESS_CELL[id])}
+            onCheck={() => setSettingsOpen(true)}
             carDelta={carDelta} carTip={carTip} cardMap={cardMap} data={data} fullMap={fullMap}
             handleSave={handleSave} handleStartOver={handleStartOver} headCount={headCount}
             hist={hist} onPlanDay={onPlanDay} onPlanHome={onPlanHome} renameTrip={renameTrip}

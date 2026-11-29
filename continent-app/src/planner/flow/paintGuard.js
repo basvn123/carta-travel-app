@@ -60,3 +60,29 @@ export function useStepIn(ref, step) {
     el.classList.add('pl-step-in');
   }, [ref, step]);
 }
+
+/** K1 open points: a control that takes focus never stays under the glass
+ *  Continue bar. Chrome's focus scroll leaves a control inside the
+ *  scroller's scroll-padding band, so a focused stepper could sit under the
+ *  bar; this scrolls it clear (the bar's top less a gap). Presentation only. */
+const BAR_GAP_PX = 16;
+export function useFocusClearOfBar(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const onFocus = (e) => {
+      const target = e.target;
+      const bar = el.querySelector(':scope > .pf-foot');
+      if (!bar || !target?.getBoundingClientRect || bar.contains(target)) return;
+      const r = target.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      const over = r.bottom - (b.top - BAR_GAP_PX);
+      if (over <= 0 || r.top >= b.bottom) return;
+      let sc = el.parentElement;
+      while (sc && !(sc.scrollHeight > sc.clientHeight && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      (sc || document.scrollingElement)?.scrollBy?.({ top: over, behavior: 'instant' });
+    };
+    el.addEventListener('focusin', onFocus);
+    return () => el.removeEventListener('focusin', onFocus);
+  }, [ref]);
+}

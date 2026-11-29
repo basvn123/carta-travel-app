@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Money } from '../../components/ui/index.js';
 import { BedIcon, ClockIcon, MapPinIcon, PlusIcon, SparkIcon, SunIcon, TicketIcon, PiggyIcon } from '../../components/Icons.jsx';
@@ -61,26 +61,76 @@ export function DayStart({ leaveMin = null, first = null, highC = null, tickets 
  * with its date; the day in hand dark, an empty day marked with a ring. A
  * row that scrolls on a phone (Wanderlog's and Stippl's day pills).
  *
- *   days [{ k, label, date, empty }], current, onPick(k), onAll
+ *   days [{ k, label, date, iso, empty }], current, onPick(k), onAll
+ *
+ * With an `iso` date the pill reads the weekday over the date (K1 stage 7,
+ * the approved comp); the day's number stays first in its text for screen
+ * readers and the verify scripts.
+ *
+ * K1 open points (no text cut off): the rail rests on whole pills. All
+ * days stands outside the scroller; when the days do not fit, each pill is
+ * sized so a whole number fills the rail (never under its widest label)
+ * and the rail snaps to them, so no pill sits half out at the edge.
  */
 export function DayPills({ days, current, onPick, onAll = null }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const rowRef = useRef(null);
+  const [pillW, setPillW] = useState(null);
+  useLayoutEffect(() => {
+    const ul = rowRef.current;
+    if (!ul) return undefined;
+    const fit = () => {
+      const cs = getComputedStyle(ul);
+      const gap = parseFloat(cs.columnGap) || 0;
+      const room = ul.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      const pills = [...ul.querySelectorAll('.dpl-pill')];
+      if (!pills.length || room <= 0) return;
+      // The widest label with the pill's own padding: no pill is sized under it.
+      const need = Math.max(...pills.map((b) => {
+        const bs = getComputedStyle(b);
+        const label = Math.max(0, ...[...b.querySelectorAll('.btn-label > *:not(.sr-only)')].map((x) => x.getBoundingClientRect().width));
+        return Math.max(parseFloat(bs.minWidth) || 0, label + (parseFloat(bs.paddingLeft) || 0) + (parseFloat(bs.paddingRight) || 0));
+      }));
+      const n = Math.max(1, Math.floor((room + gap) / (need + gap)));
+      setPillW(n >= pills.length ? null : (room - (n - 1) * gap) / n);
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(fit);
+    ro.observe(ul);
+    return () => ro.disconnect();
+  }, [days.length, lang]);
   return (
-    <nav className="dpl" aria-label={t('dayws.daySwitchAria')}>
-      <ul className="dpl-row">
-        {onAll && (
-          <li><Button variant="secondary" size="sm" className="dpl-pill is-all" onClick={onAll}>{t('days.allDays')}</Button></li>
-        )}
+    <nav className={`dpl${pillW ? ' is-fit' : ''}`} aria-label={t('dayws.daySwitchAria')}>
+      {onAll && (
+        <Button variant="secondary" size="sm" className="dpl-pill is-all" onClick={onAll}>{t('days.allDays')}</Button>
+      )}
+      <ul className="dpl-row" ref={rowRef} style={pillW ? { '--dpl-w': `${pillW}px` } : undefined}>
         {days.map((d) => (
           <li key={d.k}>
             <Button variant="secondary" size="sm" className={`dpl-pill${d.k === current ? ' is-now' : ''}${d.empty ? ' is-empty' : ''}`}
               aria-current={d.k === current ? 'date' : undefined} onClick={() => onPick(d.k)}>
-              <span className="dpl-day">{d.label}</span>
-              {d.date && <span className="dpl-date">{d.date}</span>}
+              {d.iso ? (
+                <>
+                  <span className="sr-only">{d.label}, </span>
+                  <span className="dpl-wd">{pillWeekday(d.iso, lang)}</span>
+                  <b className="dpl-n">{Number(d.iso.slice(8, 10))}</b>
+                </>
+              ) : (
+                <>
+                  <span className="dpl-day">{d.label}</span>
+                  {d.date && <span className="dpl-date">{d.date}</span>}
+                </>
+              )}
             </Button>
           </li>
         ))}
       </ul>
     </nav>
   );
+}
+
+function pillWeekday(iso, lang) {
+  // Noon UTC so no time zone moves the day.
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang || 'en', { weekday: 'short', timeZone: 'UTC' });
 }

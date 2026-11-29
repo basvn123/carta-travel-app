@@ -44,8 +44,12 @@
 
 /* T898: one day. The days as chips, Start your day on top, the town's
    guide folded at the end. */
-.dpl { margin: 0 calc(-1 * var(--space-1)); }
-.dpl-row { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-1); overflow-x: auto; list-style: none; scrollbar-width: none; }
+.dpl { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 calc(-1 * var(--space-1)); }
+/* K1 open points: All days stands outside the scroller, which rests on whole pills (DayPills). */
+.dpl > .dpl-pill.is-all { flex: none; margin: var(--space-1) 0 var(--space-1) var(--space-1); }
+.dpl-row { display: flex; flex: 1 1 auto; min-width: 0; gap: var(--space-2); margin: 0; padding: var(--space-1); overflow-x: auto; list-style: none; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-1); }
+.dpl-row li { scroll-snap-align: start; }
+.dpl.is-fit .dpl-row .dpl-pill.btn { width: var(--dpl-w); }
 .dpl-row::-webkit-scrollbar { display: none; }
 .dpl-day { font-weight: 600; }
 .dpl-date { font-size: var(--text-caption); font-weight: 500; color: var(--text-3); }

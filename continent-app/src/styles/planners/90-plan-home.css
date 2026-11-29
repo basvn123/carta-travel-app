@@ -50,79 +50,13 @@
 .pf-carta-rail > .ctc { scroll-snap-align: start; }
 .pf-carta-grid .pf-carta-ghost { height: auto; aspect-ratio: 4 / 6; }
 
-/* T903, T988, T989: the Plan home with trips. No visible title (owner,
-   T989): the page opens on two equal tiles, New trip and Viantra's own trips
-   (an umber door with a small deck, Explore's folder, T964); then Up next as
-   the page's photograph; then Upcoming, Planning and Past as tabs, only those
-   with trips (dated trips as Explore's rail cards, drafts as rows). */
-/* T999, T1001 (owner): New trip is as wide as its plus and its words at
-   every width. On a phone the door takes the rest of the row; from 560 px
-   (T1002, owner: a full-width bar was far too wide) the door is as wide as
-   its name and its deck, beside New trip (T1044: no arrow; the deck sits
-   at the end at every width, so phone and desktop read the same). */
-@media (min-width: 600px) {
-  .pfh .pfh-door-name { flex: none; padding-right: var(--space-5); white-space: nowrap; }
-}
-
-/* New trip: no tile of its own (T1001, owner), the plus on a brown disc and
-   the words, straight on the page ground (the kit Button, its quiet look
-   replaced). */
-.pfh .pfh-new.btn:active { transform: scale(0.985); }
-.pfh .pfh-new.btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-@media (hover: hover) {
-  .pfh .pfh-new.btn:hover .pfh-new-plus { transform: rotate(90deg); }
-}
-
-/* On a phone the door is the rest of the row, as tall as New trip, every
-   photograph whole inside the tile (T1002, owner). */
-@media (max-width: 599px) {
-  .pfh .pfh-door-name { font-size: var(--text-body); line-height: var(--leading-tight); }
-  .pfh .pfh-door-deck { width: 62px; height: 48px; }
-  .pfh .pfh-door-photo { width: 32px; height: 42px; top: 3px; left: calc(var(--i) * 14px); }
-}
-
-/* The door: the Ask door's and Explore's umber, a soft sheen from its top
-   end, three photographs fanned at its end. */
-.pfh-door:active { transform: scale(0.985); }
-.pfh-door-photo:nth-child(2) { top: 0; }
-@keyframes pfh-deal { from { opacity: 0; transform: translateX(calc(var(--i) * -24px)) rotate(0deg); } }
-@media (hover: hover) {
-  .pfh-door:hover .pfh-door-photo { transform: translateX(calc((var(--i) - 1) * 5px)) translateY(-2px) rotate(calc((var(--i) - 1) * 11deg)); }
-}
-
-/* Up next: the cover is the card. A slow drift on the photograph is the one
-   moving thing; the words sit on an eased dark fall at the bottom (T1044:
-   more stops, so the tint has no visible edge), with a hairline inside the
-   corners so a pale sky still has a frame. */
-.pfh .pfh-next:active { transform: scale(0.99); }
-@keyframes pfh-drift { from { transform: scale(1.02); } to { transform: scale(1.07) translate(-1%, 0.6%); } }
-@media (hover: hover) {
-  .pfh .pfh-next:hover .pfh-next-media { transform: scale(1.025); }
-  .pfh .pfh-next:hover .pfh-next-go { transform: translateX(3px); background: var(--action); color: var(--surface); }
-}
-
-/* A trip with no photo yet: TripArt (T990) fills the photo's place. */
-
-/* The tabs: only those with trips. */
-.pfh-tabs { display: flex; gap: var(--space-1); overflow-x: auto; border-bottom: 1px solid var(--border-soft); scrollbar-width: none; }
-.pfh-tab-n { padding: 1px var(--space-2); border-radius: var(--radius-pill); background: var(--surface-sunken); font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+/* T903, T988, T989: Plan home's draft rows (Planning tab). The page's look
+   is the K1 step D section at the end of this file. */
 .pfh-row { position: relative; display: flex; align-items: center; gap: var(--space-1); padding-right: var(--space-2); border-top: 1px solid var(--border-soft); }
 .pfh-row-name { display: flex; align-items: center; gap: var(--space-1); overflow: hidden; font-size: var(--text-body); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .pfh-row-meta { overflow: hidden; font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
 .pfh-row-edited { font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; }
 @media (max-width: 480px) { .pfh-row-edited { display: none; } }
-
-/* Dated trips as Explore's rail cards (80-story-rail.css): the photograph
-   with its corners (square on a phone, 4:5 wider), one solid chip on it,
-   the name and the dates on the page under it. */
-.pfh-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) var(--space-3); margin: 0; padding: var(--space-4) 0 0; list-style: none; }
-@media (min-width: 769px) { .pfh-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); } }
-.pfh-card { position: relative; min-width: 0; }
-.pfh-card-media { position: relative; display: block; aspect-ratio: 1 / 1; margin-bottom: var(--space-2); overflow: hidden; border-radius: var(--radius-card); background: var(--surface-sunken); }
-@media (min-width: 769px) { .pfh-card-media { aspect-ratio: 4 / 5; } }
-.pfh-card-more { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; }
-@media (hover: hover) { .pfh .pfh-card-hit:hover .pfh-card-img { transform: scale(1.04); } }
-/* T904: Delete the empty drafts, asked once in place. */
 
 /* T989: Delete the empty drafts. A quiet line under the list; pressed, one
    small card: the question beside a trash disc, Cancel and Delete as two
@@ -187,26 +121,8 @@
 /* House style (plan lane 2026-11): Your trips shows its name, a page title
    over the two doors (New trip, Ready-made trips). */
 
-/* House style (plan lane 2026-11): Up next is the photo with its words
-   under it on paper (text never on a photo; the drift loop and the dark
-   fall are gone), side by side from 769 px. The Ready-made trips door is
-   paper with an edge: New trip is the screen's one umber action. */
-.pfh a.pfh-next .pfh-next-img { position: absolute; inset: 0; animation: none; }
 /* A draft row keeps its menu in the row (the card rule from 1024 px puts it over the photo corner). */
 .pfh .pfh-row .pf-trip-more { position: static; margin: 0; }
-
-/* Polish round 1: the Ready-made card's country carries its flag (rail-card grammar). */
-
-/* Polish round 1: a trip without a photo shows its trip art whole (the art
-   is square; a wide crop cut its trail's end mark). */
-.pfh a.pfh-next.is-blank .pfh-next-media { aspect-ratio: 4 / 3; }
-@media (min-width: 769px) {
-  .pfh a.pfh-next.is-blank { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
-  .pfh a.pfh-next.is-blank .pfh-next-media { aspect-ratio: 1 / 1; min-height: 0; align-self: center; }
-}
-
-/* Polish round 1: the door's three photos lie flat and overlap (no tilted
-   polaroid deck), in the house photo treatment. */
 
 /* Integration (P1): the unit is said once, right-aligned in the first
    section's title row, next to the figures it explains. */
@@ -228,4 +144,461 @@
 .ctc .ctc-price .jcap-fig.is-none { font-weight: 400; color: var(--text-3); }
 @media (hover: hover) {
   .ctc .ctc-hit:hover .ctc-img { transform: scale(1.03); }
+}
+
+/* ---- K1 step D: Plan home at reel level (decision 0019; the approved comp
+   of 2026-11-28, .work/2026-11-28-plan-reel-redesign) ----
+   A warm wash behind the top, a greeting over the question with its painted
+   stroke, one lifted field with the action inside, a row of quick picks,
+   then one graded photo card (the next trip, or the season's ready-made
+   style) and two rails. Phone and tablet stack; from 1180 px the words sit
+   left of the hero card and the two rails share a row under them. */
+.pfx {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100%;
+  padding: var(--space-3) 0 var(--space-8);
+}
+.pfx-wash {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 460px;
+  background: var(--wash-ground);
+  pointer-events: none;
+}
+.pfx-top,
+.pfx-lower {
+  width: 100%;
+  max-width: calc(var(--w-detail) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+.pfx-top { display: flex; flex-direction: column; }
+.pfx-intro { min-width: 0; }
+
+/* The door: greeting, question, field, picks, knows. */
+.pfx .pf-door { display: flex; flex-direction: column; margin: 0; }
+.pf-door-hello { margin: 0; font-size: var(--text-lead); font-weight: 600; color: var(--text-2); }
+.pf-door-q {
+  margin: 6px 0 0;
+  font-size: var(--text-hero-q);
+  font-weight: 900;
+  line-height: var(--leading-hero-q);
+  letter-spacing: var(--tracking-hero-q);
+  color: var(--text);
+  text-wrap: balance;
+}
+.pf-door-stroke { position: relative; display: inline-block; white-space: nowrap; }
+.pf-door-stroke svg { position: absolute; left: -4px; bottom: -12px; width: calc(100% + 6px); height: 16px; overflow: visible; pointer-events: none; }
+.pf-door-stroke path { fill: none; stroke: var(--action); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+.pfx .pf-door-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 7px 7px 7px var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.pfx .pf-door-line:focus-within { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pf-door-search { flex: none; color: var(--text-2); }
+.pfx .pf-door-line .pf-prompt-field {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: 160px;
+  padding: var(--space-3) 0;
+  border-radius: 0;
+  field-sizing: content;
+  line-height: var(--leading-ui);
+}
+.pfx .pf-door-line .pf-prompt-field::placeholder { color: var(--text-3); opacity: 1; }
+/* Owner 2026-11-28: no text is ever cut off. The hint wraps and the field
+   grows to hold it, as it does for typed words. */
+.pfx .pf-door-go.btn {
+  flex: none;
+  align-self: flex-end;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: var(--radius-action);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  box-shadow: var(--elev-action);
+}
+
+/* Quick picks wrap onto a second row rather than run off the edge (owner
+   2026-11-28: no text cut off), so every pick is whole at every width. */
+.pf-door-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: 14px;
+  padding-bottom: var(--space-2);
+}
+/* The two lists flow as one group, so a context pick can share a row with a chip. */
+.pfx .pf-door-chips,
+.pfx .pf-door-cards { display: contents; }
+.pfx .pf-door-picks li { max-width: 100%; list-style: none; }
+.pfx .pf-door-pick.ui-chip,
+.pfx .pf-door-pick.btn {
+  gap: 7px;
+  height: auto;
+  min-height: 40px;
+  padding: 0 var(--space-4) 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-quiet);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  max-width: 100%;
+  padding-block: var(--space-2);
+  text-align: start;
+  white-space: normal;
+}
+@media (pointer: coarse) {
+  .pfx .pf-door-pick.ui-chip,
+  .pfx .pf-door-pick.btn { min-height: var(--tap); }
+}
+.pfx .pf-door-pick .ui-chip-icon,
+.pfx .pf-door-pick .btn-icon { color: var(--action); }
+.pfx .pf-door-pick.ui-chip.is-selected { background: var(--action); color: var(--action-text); box-shadow: none; }
+@media (hover: hover) {
+  .pfx .pf-door-pick.ui-chip:hover,
+  .pfx .pf-door-pick.btn:hover { background: var(--surface); }
+  .pfx .pf-door-pick.ui-chip.is-selected:hover { background: var(--action); }
+}
+.pfx .pf-door-budget { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); margin-top: var(--space-1); }
+/* The style line: one glass pill as wide as its words; the state in ink,
+   the action in terracotta with its arrow. Wraps inside the pill, never cut. */
+.pfx .pf-door-knows {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: flex-start;
+  gap: 2px var(--space-2);
+  max-width: 100%;
+  margin: 0;
+  padding: 2px 2px 2px var(--space-3);
+  border-radius: var(--radius-field);
+  background: var(--glass-quiet);
+  box-shadow: var(--elev-soft);
+  font-size: var(--text-body);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+.pf-door-knows-icon { flex: none; color: var(--action); }
+.pf-door-knows-text { min-width: 0; padding-top: 2px; font-weight: 600; }
+.pfx .pf-door-knows .pf-door-knows-go.btn {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--action-hover);
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+@media (pointer: coarse) {
+  .pfx .pf-door-knows .pf-door-knows-go.btn { min-height: var(--tap); }
+}
+@media (hover: hover) {
+  .pfx .pf-door-knows .pf-door-knows-go.btn:hover { background: var(--surface); }
+}
+
+/* Cheaper since you kept it: one slim glass line. */
+.pfx .pf-open-resume {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--glass-quiet);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  text-decoration: none;
+}
+.pfx .pf-open-resume:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pf-open-resume-icon { display: inline-flex; flex: none; color: var(--action); }
+.pf-open-resume-text { display: flex; flex: 1; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
+.pf-open-resume-label { font-weight: 800; }
+.pf-open-resume-name { color: var(--text-2); }
+.pf-open-resume > svg { flex: none; color: var(--text-3); }
+
+/* The hero card: one graded photo, the countdown and More as glass on it,
+   the name on the dark fade at its foot, the round white arrow. */
+.pfx-hero {
+  position: relative;
+  height: 330px;
+  margin-top: var(--space-4);
+  border-radius: var(--radius-hero);
+  background: var(--surface-sunken);
+  box-shadow: var(--elev-lift);
+}
+.pfx-hero-hit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  color: var(--action-text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+.pfx-hero-hit:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.pfx-hero-hit:active { transform: scale(var(--press-scale-lg)); }
+.pfx-hero-hit::after { content: ""; position: absolute; inset: auto 0 0; height: 62%; background: var(--photo-fade); pointer-events: none; }
+.pfx-hero-media { position: absolute; inset: 0; overflow: hidden; }
+.pfx-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.pfx .pfx-art { position: absolute; inset: 0; filter: none; }
+.pfx-cd {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.pfx-cd svg { flex: none; color: var(--action); }
+.pfx-hero-more { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.pfx-hero-more .pf-trip-more,
+.pfx .pfh-card-more .pf-trip-more { position: relative; top: auto; right: auto; margin: 0; }
+.pfx-hero-more .icon-btn-photo,
+.pfx .pfh-card-more .icon-btn-photo {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+}
+.pfx-hero-more .pf-trip-pop { right: 0; left: auto; }
+.pfx-hero-txt {
+  position: absolute;
+  inset: auto 18px 18px;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.pfx-hero-words { display: flex; flex-direction: column; gap: 6px; min-width: 0; text-shadow: var(--text-on-photo-shadow); }
+.pfx-hero-lab { font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.pfx .pfx-hero-name {
+  font-size: var(--text-hero-name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-hero-name);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pfx-hero-dt { font-size: var(--text-lead); font-weight: 500; font-variant-numeric: tabular-nums; }
+.pfx-hero-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) {
+  .pfx-hero-hit:hover .pfx-hero-go { transform: translateX(3px); }
+  .pfx-hero-hit:hover .pfx-img { transform: scale(1.02); }
+  .pfx-img { transition: transform var(--dur-4) var(--ease-out); }
+}
+
+/* The rows under it: a head with pills, then a rail. */
+.pfx-rowh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: 26px;
+}
+.pfx .pfx-h {
+  margin: 0;
+  font-size: var(--text-rail-head);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-hero-name);
+  color: var(--text);
+}
+.pfx .pfh-mine { display: block; }
+.pfx .pfh-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px; padding: 4px; overflow: visible; border: 0; }
+.pfx .pfh-tab.btn,
+.pfx-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: auto;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-quiet);
+  box-shadow: var(--elev-soft);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (pointer: coarse) {
+  .pfx .pfh-tab.btn,
+  .pfx-see { min-height: var(--tap); }
+}
+.pfx .pfh-tab.btn::after { display: none; }
+.pfx .pfh-tab.btn.is-on { background: var(--action); color: var(--action-text); box-shadow: none; }
+.pfx .pfh-tab-n { margin-inline-start: 6px; padding: 0; background: none; color: inherit; font-size: var(--text-label); font-weight: 800; }
+.pfx-see { color: var(--text); }
+.pfx-see:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.pfx-rail {
+  display: flex;
+  gap: var(--space-3);
+  margin: 14px 0 0;
+  padding: var(--space-1) 0 var(--space-5);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+}
+.pfx-rail::-webkit-scrollbar { display: none; }
+.pfx-rail { --per: 2; }
+/* Whole tiles only: the rail shows exactly --per tiles and snaps to them,
+   so no name is ever cut at the edge (owner 2026-11-28). */
+.pfx .pfh-card,
+.pfx-tall { flex: 0 0 calc((100% - (var(--per) - 1) * var(--space-3)) / var(--per)); min-width: 0; scroll-snap-align: start; }
+.pfx .pfh-card { position: relative; }
+.pfx .pfh-card-hit { display: block; color: var(--text); text-decoration: none; }
+.pfx .pfh-card-hit:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; border-radius: var(--radius-tile); }
+.pfx .pfh-card-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: var(--surface-sunken);
+  box-shadow: var(--elev-soft);
+}
+.pfx .pfh-card-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.pfx .pfh-card-media .pfh-art { filter: none; }
+.pfx .pfh-card-name {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.pfx .pfh-card-when { display: block; margin-top: 2px; font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.pfx .pfh-card-more { position: absolute; top: 6px; right: 6px; z-index: 2; }
+.pfx .pfh-rows { margin-top: 14px; box-shadow: var(--elev-soft); border: 0; }
+
+/* Ready-made trips: tall tiles, the style's name on a fade. */
+.pfx-ready-rail { color: var(--action-text); }
+.pfx-tall-ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-tile);
+  background: var(--surface-sunken);
+  box-shadow: var(--elev-soft);
+}
+.pfx-tall-ph::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: var(--photo-fade); }
+.pfx-tall.is-wait .pfx-tall-ph::after { display: none; }
+.pfx-tall-name {
+  position: absolute;
+  inset: auto var(--space-3) 11px;
+  z-index: 1;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-shadow: var(--text-on-photo-shadow);
+}
+
+/* Tablet portrait: the same column, the hero taller. */
+@media (min-width: 769px) {
+  .pfx-hero { height: 420px; }
+  .pfx-rail { --per: 4; }
+}
+
+/* From 1180 px: the words left, the hero right; the rails share a row. */
+@media (min-width: 1180px) {
+  .pfx { padding-top: var(--space-5); }
+  .pfx-wash { height: 560px; }
+  .pfx-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(440px, 40vw, 560px);
+    align-items: start;
+    gap: var(--space-9);
+  }
+  .pfx-hero { margin-top: 0; }
+  .pf-door-hello { font-size: var(--text-title); }
+  .pfx .pf-door-line { margin-top: 34px; padding-left: 20px; }
+  .pfx .pf-door-line .pf-prompt-field { font-size: var(--text-figure); }
+  .pfx .pf-door-go.btn { height: 52px; min-height: 52px; padding-inline: 20px; }
+  .pf-door-picks { margin-top: var(--space-4); }
+  .pfx .pf-door-knows { margin-top: var(--space-3); }
+  .pfx-lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-8);
+    margin-top: var(--space-6);
+  }
+  .pf-open.pfx .pfx-lower { grid-template-columns: minmax(0, 1fr); }
+  .pfx-rowh { margin-top: 0; }
+  .pfh .pfx-tall:nth-child(n + 5) { display: none; }
+}
+
+/* One staged arrival, on one clock (the comp's .play rules): the wash, the
+   words rise, the stroke paints, the field and the picks lift, the hero
+   settles and its photo slower, the countdown springs (the only overshoot),
+   the tiles rise, the dock and the header come up. Never a price. Reduced
+   motion: nothing moves, the end state at once. */
+@keyframes pfx-wash { from { opacity: 0; } }
+@keyframes pfx-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pfx-lift { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes pfx-settle { from { opacity: 0; transform: scale(1.045); } }
+@keyframes pfx-photo { from { transform: scale(1.06); } }
+@keyframes pfx-stroke { from { stroke-dashoffset: 1; } }
+@keyframes pfx-spring { 0% { opacity: 0; transform: scale(0.4); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes pfx-dock { from { opacity: 0; transform: translateY(30px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pfx.is-arriving .pfx-wash { animation: pfx-wash var(--dur-arrival) var(--ease-settle) both; }
+  .pfx.is-arriving .pfa { animation: pfx-rise var(--dur-4) var(--ease-settle) both; animation-delay: calc(var(--t, 0) * 1ms); }
+  .pfx.is-arriving .pfa.is-lift { animation-name: pfx-lift; }
+  .pfx.is-arriving .pfa-hero { animation: pfx-settle var(--dur-arrival) var(--ease-settle) both; animation-delay: 240ms; }
+  .pfx.is-arriving .pfa-hero .pfx-img { animation: pfx-photo var(--dur-arrival-long) var(--ease-settle) both; animation-delay: 240ms; }
+  .pfx.is-arriving .pf-door-stroke path { animation: pfx-stroke var(--dur-settle) var(--ease-settle) both; animation-delay: 420ms; }
+  .pfx.is-arriving .pfx-cd { animation: pfx-spring var(--dur-pop) var(--ease-tick) both; animation-delay: 640ms; }
+  body:has(.pfx.is-arriving) .bottom-nav { animation: pfx-dock var(--dur-4) var(--ease-settle) both; animation-delay: 120ms; }
+  body:has(.pfx.is-arriving) .top-bar { animation: pfx-rise var(--dur-4) var(--ease-settle) both; }
 }

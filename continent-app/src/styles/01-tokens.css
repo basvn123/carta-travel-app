@@ -410,7 +410,11 @@
   --page-gutter:  var(--gutter);
   --page-inset:   max(var(--page-gutter), calc((100vw - var(--w-browse)) / 2));
   --header-h:     64px;
-  --bottom-nav-h: calc(64px + env(safe-area-inset-bottom, 0px));
+  /* The floating dock (K1 step D): its height, the gap around it, and the
+     strip it reserves (dock, the gap under it and the home indicator). */
+  --dock-h:       66px;
+  --dock-inset:   14px;
+  --bottom-nav-h: calc(var(--dock-h) + var(--dock-inset) + env(safe-area-inset-bottom, 0px));
   --drawer-strip: 72px;
 
   /* Motion (DESIGN.md "Motion & Micro-interaction"): one vocabulary. --dur-1 to --dur-4 and
@@ -478,9 +482,47 @@
   --plan-ground:      var(--surface-page);
   --text-plan-hero:   clamp(32px, 3.9vw, 56px);
   --tracking-plan:    -0.025em;
+
+  /* Atmosphere and depth (decision 0019; first used by Plan home, K1 step D,
+     from the approved comp of 2026-11-28). A warm wash behind the top of a
+     page, two soft depths for things that lift off it, one photo grade, a
+     dark fade for words on a photo and glass for what floats on a photo.
+     The wash is static for now; taking it from the cover photo is a follow-up. */
+  --wash-1:           #f3dccb;   /* warm, the next trip's photo lightened */
+  --wash-2:           #e9e3d6;
+  --wash-ground:      radial-gradient(90% 70% at 85% 0%, var(--wash-1) 0%, rgb(243 220 203 / 0) 70%),
+                      radial-gradient(70% 60% at 0% 10%, var(--wash-2) 0%, rgb(233 227 214 / 0) 70%),
+                      linear-gradient(180deg, rgb(243 228 214 / 0.55) 0%, rgb(238 240 234 / 0) 100%);
+  --elev-soft:        0 1px 2px rgb(30 36 33 / 0.06), 0 10px 28px -10px rgb(30 36 33 / 0.22);
+  --elev-lift:        0 2px 4px rgb(30 36 33 / 0.06), 0 24px 48px -18px rgb(30 36 33 / 0.38);
+  --elev-action:      0 8px 18px -8px rgb(165 74 38 / 0.7);   /* the one primary inside a lifted field */
+  --photo-grade:      saturate(1.08) contrast(1.05) sepia(0.10) brightness(1.03);
+  /* Words sit on the photo only where the fade is at least its 0.62 stop. */
+  --photo-fade:       linear-gradient(180deg, rgb(16 20 18 / 0) 0%, rgb(16 20 18 / 0.62) 46%, rgb(16 20 18 / 0.8) 100%);
+  --photo-fade-worst: #6b6d6c;   /* that 0.62 stop over a white sky */
+  --text-on-photo-shadow: 0 1px 12px rgb(16 20 18 / 0.35);
+  --radius-hero:      22px;      /* the one hero card on a page */
+  --radius-field:     18px;      /* the lifted question field */
+  --radius-tile:      16px;      /* a photo tile on a rail */
+  --radius-dock:      24px;
+  --radius-action:    13px;      /* the primary inside the lifted field */
+  --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */
+  --glass:            rgb(255 255 255 / 0.84);   /* with --glass-blur; solid --surface where blur is off */
+  --glass-quiet:      rgb(255 255 255 / 0.78);   /* quick picks and tabs on the wash */
+  --glass-worst:      #d6d6d6;   /* --glass over a black photo */
+  --glass-blur:       blur(16px);
+  --text-hero-q:      44px;      /* the page's question: 44, 60, 78; Overpass 900 */
+  --tracking-hero-q:  -0.04em;
+  --leading-hero-q:   0.98;
+  --text-hero-name:   34px;      /* the name on the hero card: 34, 40, 44 */
+  --tracking-hero-name: -0.035em;
+  --text-step-q:      40px;      /* a Plan flow question beside its stroke: 40, 48, 56; Overpass 900 (K1, the flow comp) */
+  --text-count-hero:  96px;      /* the ranking moment's count of trips priced, in the plate face: 96, 128 (K1, the flow comp) */
+  --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
+  --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */
-@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; } }
-@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; } }
+@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-rail-head: 26px; } }
+@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-count-hero: 128px; --text-rail-head: 30px; } }
 @media (min-width: 1440px) { :root { --page-gutter: 48px; } }

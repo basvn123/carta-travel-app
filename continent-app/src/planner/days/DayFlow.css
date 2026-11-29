@@ -1,0 +1,226 @@
+/* K1 step D, page 5, stages 6 and 7 (the approved flow comp): the one day
+   overview and the day page. Tokens only; the arrival on one clock, none
+   under reduced motion. */
+
+/* ---- Your days (TripDaysOverview) ---- */
+.tdo-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-4); }
+.tdo-head-txt { display: grid; gap: var(--space-2); min-width: 0; }
+.tdo .tdo-title {
+  margin: 0;
+  font-size: var(--text-step-q);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.tdo .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.tdo .pf-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
+.tdo .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; }
+.tdo .tdo-sub { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+.tdo .tdo-sub.is-count { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-3); }
+.tdo .tdo-fill-all.btn { min-height: var(--tap-main); border-radius: var(--radius-pill); }
+
+.tdo .tdo-daylist { display: grid; gap: 10px; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.tdo .tdo-dayrow { display: grid; gap: var(--space-1); }
+.tdo .tdo-dayrow::before { content: none; }
+.tdo .tdo-dayrow .tdo-day.btn {
+  display: flex;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px var(--space-3) 10px 10px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  text-align: left;
+}
+@media (hover: hover) { .tdo .tdo-dayrow .tdo-day.btn:hover { background: var(--surface); box-shadow: var(--elev-lift); } }
+.tdo .tdo-day .btn-label { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); flex: 1; min-width: 0; white-space: normal; }
+.tdo .tdo-dn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-card);
+  background: var(--surface-sunken);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.tdo .is-done .tdo-dn { background: var(--action); color: var(--action-text); }
+.tdo .is-work .tdo-dn { background: var(--surface); outline: var(--stroke-focus) solid var(--action); outline-offset: calc(-1 * var(--stroke-focus)); color: var(--action-hover); }
+.tdo .tdo-day-text { display: grid; gap: 2px; min-width: 0; }
+.tdo .tdo-day-when { overflow: visible; font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); white-space: normal; overflow-wrap: anywhere; text-overflow: clip; color: var(--text); }
+.tdo .tdo-day-n { font-size: var(--text-micro); font-weight: 500; line-height: var(--leading-tight); color: var(--text-2); overflow-wrap: anywhere; }
+.tdo .tdo-day-n.is-empty { color: var(--text-3); }
+.tdo .tdo-day-photos { display: flex; gap: 0; }
+.tdo .tdo-day-photos img {
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  border: var(--stroke-focus) solid var(--surface);
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  filter: var(--photo-grade);
+}
+.tdo .tdo-day-photos img:first-child { margin-left: 0; }
+.tdo .tdo-day-skel {
+  width: 70px;
+  height: 30px;
+  border-radius: var(--radius-control);
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-page) 40%, var(--surface-sunken) 80%);
+  background-size: 200% 100%;
+}
+.tdo .tdo-fill.btn { justify-self: start; min-height: var(--tap); margin-left: 54px; color: var(--action-hover); font-weight: 700; }
+.tdo .tpi { margin-top: var(--space-6); }
+.tdo.is-running { padding-bottom: 140px; }
+
+@keyframes tdo-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tdo-shim { to { background-position: -200% 0; } }
+@keyframes tdo-done { 40% { transform: scale(1.12); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tdo .tdo-dayrow { animation: tdo-rise var(--dur-3) var(--ease-settle) both; animation-delay: calc(min(var(--i, 0), 8) * 50ms); }
+  .tdo .tdo-day-skel { animation: tdo-shim var(--dur-loop) linear infinite; }
+  .tdo .is-done .tdo-dn { animation: tdo-done var(--dur-settle) var(--ease-tick); }
+}
+
+/* ---- Plan your days (DaysPrompt): three answer cards with drawn icons ---- */
+.pdh .fsheet-title { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+.pdh .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.pdh .pf-stroke svg { position: absolute; left: -3px; bottom: -9px; width: calc(100% + 5px); height: 11px; overflow: visible; pointer-events: none; }
+.pdh .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
+.pdh.is-how .pdh-ways { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pdh.is-how .btn.pdh-way {
+  position: relative;
+  min-height: 0;
+  padding: 14px;
+  border: 0;
+  outline: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  text-align: left;
+}
+.pdh.is-how .pdh-way .btn-label { display: grid; grid-template-columns: 58px minmax(0, 1fr) 24px; align-items: center; gap: 14px; width: 100%; white-space: normal; }
+.pdh.is-how .btn.pdh-way.is-on { background: var(--surface); outline: var(--stroke-focus) solid var(--action); outline-offset: 0; }
+.pdh.is-how .pdh-way-ic { width: 58px; height: 58px; border-radius: var(--radius-field); background: var(--select-bg); color: var(--text); }
+.pdh.is-how .pdh-way-ic svg { width: 30px; height: 30px; }
+.pdh.is-how .pdh-way.is-on .pdh-way-ic { background: var(--action); color: var(--action-text); }
+.pdh.is-how .pdh-way-txt { display: grid; gap: 2px; }
+.pdh.is-how .pdh-way-name { padding: 0; font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; }
+.pdh.is-how .pdh-way-sub { font-size: var(--text-label); line-height: 1.35; color: var(--text-2); }
+.pdh.is-how .pdh-way-tick { position: static; width: 24px; height: 24px; border: 2px solid var(--edge); border-radius: var(--radius-pill); background: none; }
+.pdh.is-how .pdh-way.is-on .pdh-way-tick { display: grid; place-items: center; border: 0; background: var(--action); }
+.pdh.is-how .pdh-way.is-on .pdh-way-tick::after { content: ""; width: 9px; height: 5px; border-left: 2.5px solid var(--action-text); border-bottom: 2.5px solid var(--action-text); transform: translateY(-1px) rotate(-45deg); }
+.pdh.is-how .pdh-chips .chip { min-height: var(--tap); }
+.pdh.is-how .pdh-foot .btn { min-height: var(--tap-main); border-radius: var(--radius-pill); }
+@media (min-width: 769px) { .pdh.is-how .pdh-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pdh.is-how .pdh-way .btn-label { grid-template-columns: minmax(0, 1fr) 24px; } .pdh.is-how .pdh-way-ic { grid-column: 1 / -1; } .pdh.is-how .btn.pdh-way { align-items: flex-start; } .pdh.is-how .pdh-way-tick { position: absolute; top: 14px; right: 14px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pdh.is-how .btn.pdh-way { transition: box-shadow var(--dur-2) var(--ease-settle), transform var(--dur-2) var(--ease-tick); }
+  .pdh.is-how .btn.pdh-way:active { transform: scale(0.98); }
+}
+
+/* ---- A day: its own note and pace ---- */
+.dayws-own { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0; }
+.dayws-own .tpd-note, .dayws-own .tpd-note-form { flex: 1 1 100%; }
+
+/* ---- A day (stage 7, at the comp's level): the date pills lead, the name
+   big and tight with the stroke under its last word, the stops as paper
+   cards (time, name and cost, the photo on the right), then the two
+   buttons and one quiet row for saving, the pace and the note ---- */
+/* The sheet's column already spaces its blocks (24 px): the head adds
+   only a little before the name, so the name sits tight on the stops. */
+.day-ws .dayws-titlebar { margin: var(--space-1) 0 var(--space-2); }
+.day-ws .dayws-titlebar h1.dayws-title { margin: 0; font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+/* The drawer used to hide the name (the dark strip said it); now the name
+   leads the sheet and the strip is a quiet line. */
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
+.day-ws.is-drawer .dayws-titlebar h1.dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+.day-ws .dayws-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.day-ws .dayws-title .pf-stroke svg { position: absolute; left: 50%; bottom: -10px; width: max(calc(100% + 5px), 28px); transform: translateX(-50%); height: 12px; overflow: visible; pointer-events: none; }
+.day-ws .dayws-title .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
+
+.day-ws .dpl { gap: 6px; }
+.day-ws .dpl > .dpl-pill.is-all { margin-bottom: var(--space-2); }
+.day-ws .dpl-row { gap: 6px; padding: var(--space-1) var(--space-1) var(--space-2); }
+.day-ws .dpl.is-fit .dpl-row .dpl-pill.btn { width: var(--dpl-w); }
+.day-ws .dpl-pill.btn { min-height: 60px; min-width: 56px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+.day-ws .dpl-pill.btn .btn-label { display: grid; justify-items: center; align-content: center; gap: 3px; }
+.day-ws .dpl-wd { font-size: var(--text-micro); font-weight: 700; line-height: 1; color: var(--text-2); }
+.day-ws .dpl-n { font-size: var(--text-figure); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+.day-ws .dpl-pill.is-empty .dpl-n::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.5; vertical-align: middle; }
+.day-ws .dpl-pill.btn.is-now, .day-ws .dpl-pill.btn[aria-current] { background: var(--action); color: var(--action-text); box-shadow: none; }
+.day-ws .dpl-pill.btn.is-now .dpl-date,
+.day-ws .dpl-pill.btn.is-now .dpl-wd,
+.day-ws .dpl-pill.btn.is-now .dpl-n { color: var(--action-text); }
+
+/* Start your day and the hours: one compact row. */
+.day-ws .dayws-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); }
+.day-ws .dayws-glance .dst { display: flex; flex-wrap: wrap; align-items: center; flex: 1 1 18rem; min-width: 0; gap: var(--space-2) var(--space-4); padding: 0; border: 0; background: none; box-shadow: none; }
+.day-ws .dayws-glance .dst { flex-direction: row; justify-content: flex-start; margin: 0; }
+.day-ws .dayws-glance .dst.is-empty { flex-basis: 100%; }
+.day-ws .dayws-glance .dst-top { justify-content: flex-start; }
+.day-ws .dayws-glance .dst-h { font-size: var(--text-body); }
+.day-ws .dayws-glance .dst-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.day-ws .dayws-glance .dst-fact dd { font-size: var(--text-label); }
+.day-ws .dayws-glance .days-card,
+.day-ws.is-page .dayws-glance .days-card { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.day-ws .dayws-glance .days-time > b,
+.day-ws.is-page .dayws-glance .days-time > b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+.day-ws .dayws-glance .days-route { margin: 0; font-size: var(--text-label); }
+
+/* The panel's own heading repeats the day's name: kept for screen readers,
+   its tools on one line, so the stops follow the head. */
+.day-ws .dayp { padding-top: 0; gap: var(--space-2); }
+.day-ws .dayp.is-head-after .dayp-head { margin-top: var(--space-3); }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } .day-ws .dayp.is-head-after { padding-top: 0; } }
+.day-ws .dayp-head .dayp-h { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A stop: the comp's card. */
+.day-ws .dayp .dayt > li.dayt-stop {
+  grid-template-columns: 52px minmax(0, 1fr) 56px auto;
+  grid-template-areas: "time body mark tools";
+  align-items: center;
+  margin-block: 3px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.day-ws .dayp .dayt.is-untimed > li.dayt-stop { grid-template-columns: minmax(0, 1fr) 56px auto; grid-template-areas: "body mark tools"; padding-left: var(--space-4); }
+.day-ws .dayp .dayt-stop .dayt-time { grid-area: time; padding: 0; text-align: center; font-size: var(--text-lead); font-weight: 900; }
+.day-ws .dayp .dayt-stop .dayt-mark { grid-area: mark; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-mark .day-thumb { width: 56px; height: 56px; border-radius: var(--radius-control); }
+.day-ws .dayp .dayt-stop .dayt-body { grid-area: body; min-width: 0; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-tools { grid-area: tools; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-name { font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; }
+.day-ws .dayp .dayt-stop .dayt-ticket { color: var(--text); font-weight: 700; }
+
+/* The day ends in two buttons: the day in Google Maps (ghost) and Change
+   this day (primary). */
+.day-ws .dayws-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.day-ws .dayws-acts .dayx-gmaps { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.day-ws .dayws-acts .dayx-gmaps-h { flex-basis: 100%; margin: 0; }
+.day-ws .dayws-acts .btn { min-height: var(--tap-main); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-weight: 800; }
+.day-ws .dayws-acts .dayx-gmaps .btn { border: 0; background: var(--glass); box-shadow: var(--elev-soft); color: var(--text); }
+.day-ws .dayws-acts .btn.dayws-change { box-shadow: var(--elev-action); }
+@media (max-width: 768px) { .day-ws .dayws-acts > * { flex: 1 1 auto; } .day-ws .dayws-acts .dayx-gmaps .btn { width: 100%; } }
+
+.day-ws .dayws-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
+.day-ws .dayws-quiet .dayws-own { display: contents; }
+.day-ws .dayws-quiet .btn.dayws-save { min-height: var(--tap); }
+.day-ws .dayws-daybar { margin-top: var(--space-3); }
+
+/* The phone strip on a day: a quiet line, never the dark plate. */
+.day-ws .day-strip-lite { display: grid; gap: 2px; min-width: 0; }
+.day-ws .day-strip-lite .day-strip-title,
+.day-ws .day-strip-lite .day-strip-sub { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+.day-ws .day-strip-lite .day-strip-title { font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
+.day-ws .map-drawer:not(.is-strip) .day-strip-lite .day-strip-title { display: none; }
+
+/* ---- A day: its receipt, a quiet row at the end of the day ---- */
+.day-ws .btn.dayws-costs-row { display: flex; width: 100%; min-height: var(--tap); margin: var(--space-3) 0 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 700; }
+.day-ws .btn.dayws-costs-row .btn-label { flex: 1; text-align: left; white-space: normal; }
+.day-ws .btn.dayws-costs-row .btn-icon { color: var(--text-3); }

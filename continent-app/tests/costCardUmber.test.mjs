@@ -72,10 +72,12 @@ async function render(search) {
   }
 }
 
-test('default look unchanged: the arc card, no umber variant (DOM check)', async () => {
+// K1 step D, stage 5: the default card is figure first; the icon-only train (ccard-arc) is gone.
+test('default look: the figure-first card, no umber variant (DOM check)', async () => {
   const html = await render(null);
   assert.match(html, /class="ccard"/);
-  assert.match(html, /ccard-arc/);
+  assert.match(html, /ccard-plbl/);
+  assert.doesNotMatch(html, /ccard-arc/);
   assert.doesNotMatch(html, /is-umber|ccu-/);
   const plain = await render('');
   assert.doesNotMatch(plain, /is-umber|ccu-/, 'a browser with no query keeps the arc');

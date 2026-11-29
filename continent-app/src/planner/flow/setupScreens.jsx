@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { StyleDoorContext } from './stepNext.js';
 import { useBcp47, useMonths, whenText } from './flowHooks.js';
 import { formatMoney } from '../../lib/money.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
@@ -33,6 +34,7 @@ import { StyleCards } from '../../browse/styles/StyleCards.jsx';
 import { useStyleFigures } from '../../browse/styles/styleBits.jsx';
 import { holdForTrip } from './styleSeed.js';
 import { useHoldApp } from './StyleBar.jsx';
+import { FootNext } from './PlanStage.jsx';
 import { answer, markAnswered, normalizeSettings, withPartyKind, PARTY_KINDS, WAYS } from './tripSettings.js';
 import { MAX_TRIP_NIGHTS, addDaysUTC, nightsBetween, windowFromStart } from '../../lib/tripDates.js';
 
@@ -60,6 +62,7 @@ function Foot({ onContinue, disabled = false, label }) {
   const { t } = useI18n();
   return (
     <div className="pf-foot">
+      <FootNext />
       <Button variant="primary" block disabled={disabled} onClick={onContinue}>{label || t('pf.continue')}</Button>
     </div>
   );
@@ -72,7 +75,8 @@ const KIND_ICONS = { solo: 'PersonIcon', couple: 'HeartIcon', friends: 'FriendsI
 /** The Who rows' options (T764: shared with the taste profile's first question). */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export function partyKindOptions(t) {
-  return Object.keys(PARTY_KINDS).map((k) => ({ value: k, icon: KIND_ICONS[k], label: t(`pf.who.${k}`) }));
+  // K1 step D (the flow comp): each answer says, in a line, what it means for the traveller.
+  return Object.keys(PARTY_KINDS).map((k) => ({ value: k, icon: KIND_ICONS[k], label: t(`pf.who.${k}`), sub: t(`pf.who.${k}Sub`) }));
 }
 
 export function WhoScreen({ settings, commit, doneLabel }) {
@@ -93,6 +97,7 @@ export function WhoScreen({ settings, commit, doneLabel }) {
   // picked one active, Back undoes) and its stay half prices the trip.
   const ts = app?.travelStyles;
   const holdApp = useHoldApp();
+  const doorInPill = useContext(StyleDoorContext);
   const figures = useStyleFigures(ts?.list, app?.data?.destinations);
   const pickStyle = (id) => {
     const st = ts.list.find((x) => x.id === id);
@@ -113,7 +118,7 @@ export function WhoScreen({ settings, commit, doneLabel }) {
           </Button>
         </div>
       )}
-      {ts && !ts.list?.length && (
+      {ts && !ts.list?.length && !doorInPill && (
         <Button variant="quiet" size="sm" className="pf-style-door" onClick={() => ts.setOpen({ view: 'create' })}>
           {t('studio.create')}
         </Button>
@@ -681,6 +686,7 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
         </ChipGroup>
       </div>
       <div className="pf-foot">
+        <FootNext />
         <Button variant="primary" block disabled={!eur} onClick={() => save(eur)}>{doneLabel || t('pf.continue')}</Button>
         <Button variant="quiet" block onClick={() => save(0)}>{t('pf.budget.none')}</Button>
       </div>

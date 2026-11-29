@@ -58,13 +58,16 @@ export function CostArc({ parts, children }) {
  */
 export function CostRow({
   k, lead, label, sub = '', edits = false, fig, figText = '', onAct = null, actLabel = '', popup = false,
-  go = true, className = '', ...rest
+  go = true, className = '', mark = '', ...rest
 }) {
   const body = (
     <>
       {lead}
       <span className="ccard-what">
         <span className="ccard-label">{label}</span>
+        {/* K1 step D, stage 5: a short mark after the label (Paid), outside
+            the label so the label stays the part's name. */}
+        {mark && <>{' '}<em className="ccard-mark">{mark}</em></>}
         {/* A space between the label and its sub, so the visible words match the name (WCAG 2.5.3). */}
         {sub && ' '}
         {sub && (
@@ -87,7 +90,7 @@ export function CostRow({
     <li className={`ccard-row ccard-k-${k}${className}`} {...rest}>
       {onAct ? (
         <button type="button" className="ccard-hit" onClick={onAct} aria-haspopup={popup ? 'dialog' : undefined}
-          aria-label={[label, sub, figText, actLabel].filter(Boolean).join('. ')}>
+          aria-label={[label, mark, sub, figText, actLabel].filter(Boolean).join('. ')}>
           {body}
         </button>
       ) : <div className="ccard-hit">{body}</div>}

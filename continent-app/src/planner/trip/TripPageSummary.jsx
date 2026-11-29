@@ -5,8 +5,6 @@ import { plannerStore } from '../plannerStore.js';
 import { PARTIAL_DOORS } from '../../lib/plan/doors.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { staysFromImports } from '../flow/importStays.js';
-import { TripDays } from './TripDays.jsx';
-import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
 import { IconButton } from '../../components/ui/index.js';
 import { BookmarkIcon } from '../../components/Icons.jsx';
 import { MoreMenu } from './MoreMenu.jsx';
@@ -18,10 +16,13 @@ export function TripPageSummary({
   onPlanDay, onPlanHome, renameTrip, renderItinerary, saveChip, saveStatus, saveTripSet, saved,
   setAskDays, setChipOpen, setFlightSheet, setSettingsOpen, setShareOpen, setToast,
   setTravelPaid, setTripTab, settingsGearRef, t, tp, trace, tripName, tripOrigin, tripSet,
-  tripTab, wideTrip,
+  tripTab, wideTrip, assume = null, guesses = [], onCheck = null,
 }) {
   return (
     <TripSummary
+      assume={assume}
+      guesses={guesses}
+      onCheck={onCheck}
       onRename={renameTrip}
       onChip={(kind, ref) => {
         // The chip rises near the top first, so the editor hung from it
@@ -112,16 +113,6 @@ export function TripPageSummary({
         costs: renderItinerary(['receipt'], true),
         // T889: the Notes tab, the trip extras inline.
         notes: renderItinerary(['extras']),
-        // T849-T851: the Days tab, each day as a card of what it holds.
-        days: (
-          <TripDays
-            dayPlan={tp.dayPlan}
-            dayTrips={tp.priced?.dayTrips || []}
-            planKey={tp.planId || TRIP_DRAFT_PLAN_ID}
-            onPlanDay={onPlanDay ? (day) => onPlanDay({ planId: tp.planId, stopIndex: day.stopIndex, dayIndex: day.dayOfStay - 1 }) : null}
-            onCartaPlan={onPlanDay ? () => onPlanDay({ planId: tp.planId, stopIndex: 0, dayIndex: 0, autoFill: true }) : null}
-          />
-        ),
       }}
       map={cardMap}
       mapFull={fullMap}

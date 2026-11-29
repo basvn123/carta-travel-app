@@ -16,7 +16,7 @@ import { stayTierFor } from '../../lib/recommend/adapters/stay.js';
 import { keepHidden, repriceTrip } from '../../lib/recommend/trips.js';
 import { crowdTier, dayHighs, doorMinutes } from '../../lib/recommend/compare.js';
 import { partyText } from '../../lib/party.js';
-import { budgetRulerFor } from '../../lib/budgetBasis.js';
+import { budgetRulerFor, tripSpendOn } from '../../lib/budgetBasis.js';
 import { missingLines } from '../../lib/recommend/budgetCompass.js';
 
 /** How many trips before "Show more trips" (the CountryMatchCards page). */
@@ -142,6 +142,19 @@ export function budgetBadge(trip, { locale } = {}) {
 /** Does the trip's total leave a line out (a slot with no figure, things to do aside)? */
 export function totalLeavesOut(trip) {
   return trip.slots.some((s) => s.eur == null && s.id !== 'activities');
+}
+
+/**
+ * What a day of the trip costs a person (K1 step D, stage 3 review): the
+ * engine's own day basis (lib/budgetBasis.js, bed and the day's spend a
+ * night, the unit Explore prices a place in), read only when the bed and
+ * the days are priced, as the day budget is judged. Null otherwise, so the
+ * card falls back to the trip total.
+ */
+export function dayPrice(trip) {
+  if (!trip || missingLines(trip, 'day').length) return null;
+  const v = tripSpendOn(trip, 'day');
+  return Number.isFinite(v) && v > 0 ? v : null;
 }
 
 /** A signed whole-euro difference, the way the plan total writes one: "+€24", "-€24". */
@@ -497,15 +510,22 @@ export function stageLines(settings, { t, lang = 'en', when, data = null, origin
     const from = settings.from?.name || origin?.name || '';
     if (from) out.push({ key: 'flights', text: t('tf.load.overland', { city: from }) });
   } else if (towns.length) {
-    const city = joinList(towns, lang);
+    // K1 open points: the line names the home airport and counts the rest
+    // ("Brussels and 8 more airports"); every town stays in `full`, the
+    // step's accessible name and title.
+    const rest = towns.length - 1;
+    const short = rest > 0
+      ? t(rest === 1 ? 'tf.load.cityMoreOne' : 'tf.load.cityMoreN', { city: towns[0], n: new Intl.NumberFormat(lang).format(rest) })
+      : towns[0];
     const w = settings.when;
-    let text = t('tf.load.flightsAny', { city });
-    if (w.mode === 'exact' && when?.start) {
-      text = t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
-    } else if (w.mode === 'months' && when?.start) {
-      text = t('tf.stage.flightsIn', { city, months: when.start });
-    }
-    out.push({ key: 'flights', text });
+    const line = (city) => {
+      if (w.mode === 'exact' && when?.start) {
+        return t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
+      }
+      if (w.mode === 'months' && when?.start) return t('tf.stage.flightsIn', { city, months: when.start });
+      return t('tf.load.flightsAny', { city });
+    };
+    out.push(rest > 0 ? { key: 'flights', text: line(short), full: line(joinList(towns, lang)) } : { key: 'flights', text: line(short) });
   }
   const stayRow = SLOT_ROWS.find((r) => r.id === 'stay');
   const tier = stayTierFor({ stayTier: stayTier || null, priority: settings.priority, settings }, stayRow);

@@ -3,9 +3,12 @@ import '../../styles/planners.css';
 import { useI18n } from '../../i18n/index.jsx';
 import { loadTripDraft } from '../tripDraftStore.js';
 import { Button, ChoiceRows, IconButton } from '../../components/ui/index.js';
-import { ClockIcon, SettingsIcon } from '../../components/Icons.jsx';
-import { PlanStage, SheetHead } from './PlanStage.jsx';
-import { usePickTick, useStepIn } from './paintGuard.js';
+import { ArrowRightIcon, ClockIcon, SettingsIcon } from '../../components/Icons.jsx';
+import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
+import { StepNextContext, StyleDoorContext } from './stepNext.js';
+import { FlowSide, usePersonaFit } from './FlowSide.jsx';
+import { personaOf } from '../../lib/recommend/persona.js';
+import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
 import { askedSetup, askOpen, firstAsked, nextAfterAnswer, tripUnderWay, prevScreen, progressOf, quickStop } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
@@ -59,6 +62,8 @@ export function PlanFlow({
   const [trips, removePlan] = useHomeTrips(destinations);
   const [settings, save] = useTripSettings();
   const app = useSettings();
+  // Your trip so far counts the places that fit, once the answers weigh any (as on the guide questions).
+  const fit = usePersonaFit(personaOf(settings.guide));
   // T1123 (G4): a reload in the middle of the setup comes back to the same
   // question (the answers were never lost, only the screen), not to the
   // opening, whose Start planning would begin another trip.
@@ -69,6 +74,7 @@ export function PlanFlow({
   const stepRef = useRef(null);
   useStepIn(stepRef, screen);
   usePickTick(stepRef);
+  useFocusClearOfBar(stepRef);
   // T1030: Explore's doors and a closed trip page open Viantra's own trips
   // here (openAt: { screen: 'carta', style, cc, n }), the one trip library.
   const [cartaStart, setCartaStart] = useState(null);
@@ -269,6 +275,7 @@ export function PlanFlow({
 
   let body;
   let rail = null;
+  let side = null;
   if (screen === 'kind') {
     body = (
       <KindSheet
@@ -333,26 +340,57 @@ export function PlanFlow({
         }]}
       />
     );
+    // K1 step D (the flow comp): the head names this step and the one after
+    // it, the next one the walk would ask (Back's rule: what the style, the
+    // words or the page hold is passed over); the glass bar says it again.
+    let after = steps[pos.index + 1] || null;
+    while (after && !askOpen(settings, after)) after = steps[steps.indexOf(after) + 1] || null;
+    const nextName = after ? t(`pf.step.${after}`) : '';
+    // Your trip so far beside the question from 1100 px (as on the guide
+    // questions): every step's answer, each done one a way back to it.
+    side = (
+      <FlowSide
+        rows={steps.map((id) => {
+          const done = settings.answered.includes(id);
+          return {
+            id,
+            label: t(`pf.step.${id}`),
+            answer: done ? stepAnswer(t, id, settings, { when: whenWords, locale: lang }) : '',
+            now: id === screen,
+            onClick: done && id !== screen ? () => go(id) : null,
+          };
+        })}
+        fit={fit}
+      />
+    );
     body = (
-      <div className="pf-step" ref={stepRef}>
+      <div className="pf-step pf-q" ref={stepRef}>
         <SheetHead
           onBack={back}
           backLabel={t('pf.back')}
           position={t('pf.position', { x: pos.index + 1, n: steps.length })}
           marks={steps.map((id) => ({ key: id, now: id === screen, done: settings.answered.includes(id) }))}
+          here={t(`pf.step.${screen}`)}
+          next={nextName}
+          end={bar}
         />
-        {/* G12: the trip's style, switchable for this trip, on every step. */}
-        {settings.kind !== 'now' && <StyleSwitch settings={settings} save={save} />}
-        <h2 className="pf-title" tabIndex={-1}>{q ? t(q.titleKey) : ''}</h2>
-        <QuestionBody
-          id={screen}
-          settings={settings}
-          commit={(s) => { save(s); next(screen, s); }}
-        />
+        <StepTitle text={q ? t(q.titleKey) : ''} />
+        {/* G12: the trip's style, switchable for this trip, on every step;
+            K1 step D puts it as a pill under the question (the comp). */}
+        {settings.kind !== 'now' && <StyleSwitch settings={settings} save={save} pill createDoor={screen === 'who'} />}
+        <StyleDoorContext.Provider value={settings.kind !== 'now'}>
+        <StepNextContext.Provider value={nextName || null}>
+          <QuestionBody
+            id={screen}
+            settings={settings}
+            commit={(s) => { save(s); next(screen, s); }}
+          />
+        </StepNextContext.Provider>
+        </StyleDoorContext.Provider>
         {/* G12 §12: a quiet way past the rest; what was not answered keeps
             its default and shows dashed in the assumption bar. */}
         {settings.kind !== 'now' && screen !== 'tell' && (
-          <Button variant="quiet" size="sm" className="pf-show-now" onClick={() => quickCreate(settings, 'trips')}>
+          <Button variant="quiet" size="sm" className="pf-show-now" iconEnd={<ArrowRightIcon size={15} />} onClick={() => quickCreate(settings, 'trips')}>
             {t('pf.showNow')}
           </Button>
         )}
@@ -363,7 +401,8 @@ export function PlanFlow({
   return (
     <div className="pf" ref={sheetRef}>
       {pageBar}
-      <PlanStage bar={bar} rail={rail} sheetLabel={t('pf.sheet')}>
+      {/* The gear stands in a question's own head (as on the guide questions). */}
+      <PlanStage bar={rail ? null : bar} rail={rail} side={side} sheetLabel={t('pf.sheet')}>
         {body}
       </PlanStage>
       {settingsOpen && (

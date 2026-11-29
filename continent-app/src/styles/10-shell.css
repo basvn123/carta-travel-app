@@ -536,23 +536,34 @@
    and its height variable zeroes out: every panel and map offset uses
    var(--bottom-nav-h), so the layout reclaims the strip. ───────── */
 
+/* K1 step D (owner 2026-11-28, the Plan comp's dock): the bar floats. A
+   glass dock inset from the edges and the home indicator, --radius-dock,
+   lifted on --elev-lift; solid paper where blur is off. --bottom-nav-h
+   still reserves its whole height plus the gap under it, so no panel or
+   map offset changes and nothing hides behind it. */
 .bottom-nav {
   position: fixed;
-  bottom: 0; left: 0; right: 0;
+  left: var(--dock-inset);
+  right: var(--dock-inset);
+  bottom: calc(var(--dock-inset) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-nav);
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)); /* T905: Explore, Plan, My trips */
   align-items: center;
-  /* 64 px plus the home-indicator inset (--bottom-nav-h carries both): the
-     slots keep --tap-main on a notched phone, where the old 86 px box with
-     the inset inside it left them 34 px (1.3a "Fouten"). */
-  height: var(--bottom-nav-h);
-  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  /* Chrome that recedes (T391, brief V4-1): the page ground, one --rule
-     hairline, no blur and no fourth shadow. */
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  height: var(--dock-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-dock);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-lift);
 }
+@supports not (backdrop-filter: blur(1px)) {
+  .bottom-nav { background: var(--surface); }
+}
+.bottom-nav .nav-marker { display: none; }
+.bottom-nav .bottom-nav-item.active .bottom-nav-icon { color: var(--action); }
+.bottom-nav .bottom-nav-item.active .bottom-nav-label { color: var(--text); font-weight: 700; }
 
 .bottom-nav-item {
   position: relative;

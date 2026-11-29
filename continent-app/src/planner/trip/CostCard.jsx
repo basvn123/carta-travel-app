@@ -1,11 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Figure, Money, Plate, Segmented } from '../../components/ui/index.js';
-import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { Button, Figure, Money, Segmented } from '../../components/ui/index.js';
 // A missing price is the kit's "Not yet" (price.notMeasured), the same word as the wagon beside it.
 import { NotYet } from '../../components/ui/StateBlock.jsx';
 import { PriceNotes } from '../../components/PriceNotes.jsx';
-import { BedIcon, CarIcon, ChevronRightIcon, DiningIcon, PencilIcon, RouteIcon } from '../../components/Icons.jsx';
+import { BedIcon, CarIcon, CheckIcon, ChevronRightIcon, DiningIcon, PencilIcon, RouteIcon } from '../../components/Icons.jsx';
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
@@ -57,57 +56,6 @@ export function CostBar({ tiles, lang = 'en' }) {
   );
 }
 
-const TRAIN_ICON = { travel: HouseIcon.flight, around: HouseIcon.route, stay: HouseIcon.bed, food: HouseIcon.food };
-
-/**
- * The cost post's train (house style 2026-11, the trip lane; replaces the
- * T1003 half arc in the card that ships): the trip's four parts coupled like
- * wagons, each as long as its share of the total, each with its icon, no
- * figure (the rows under it carry every figure; the arc had none either).
- * Every part is inside the total, so none is outlined (DESIGN.md: the
- * outlined pill means "outside the day figure" and nothing else). A part
- * without a figure yet is the dashed "Not yet" wagon, set apart after the
- * train; a part that is not needed draws nothing. The class `ccard-arc`
- * stays on it: it is still the card's drawing of its parts.
- * A wagon that arrives right after the traveller's own act couples in
- * (`hs-couple-in`); one that arrives any other way just appears.
- */
-function CostTrain({ tiles, mine = false }) {
-  const { t } = useI18n();
-  const seen = useRef(null);
-  const shown = tiles.filter((x) => !x.missing && !x.empty && x.eur > 0);
-  const missing = tiles.filter((x) => x.missing);
-  const before = seen.current;
-  const keys = shown.map((x) => x.key).join(',');
-  // What was drawn is remembered after the render (an effect, so a second
-  // render pass never sees its own wagons as old).
-  useEffect(() => { seen.current = new Set(keys ? keys.split(',') : []); }, [keys]);
-  return (
-    <div className="ccard-arc ccard-train" aria-hidden="true">
-      <span className="ccard-train-run">
-        {shown.map((x) => {
-          const Glyph = x.key === 'travel' && x.driving ? HouseIcon.car : TRAIN_ICON[x.key];
-          const fresh = mine && before && !before.has(x.key);
-          return (
-            <span key={x.key} className={`hs-wagon ccard-wagon is-${x.key}${fresh ? ' hs-couple-in' : ''}`} style={{ '--ww': Math.max(1, Math.round(x.eur)) }}>
-              {Glyph && <Glyph size={16} />}
-            </span>
-          );
-        })}
-      </span>
-      {missing.map((x) => {
-        const Glyph = TRAIN_ICON[x.key];
-        return (
-          <span key={x.key} className="hs-wagon is-none ccard-wagon">
-            {Glyph && <Glyph size={16} />}
-            <span>{t('price.notMeasured')}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 /**
  * What the trip costs (T1003, owner 2026-11-02: "fully redesign it: too busy,
  * no white card, another visual than the two line bars, Viantra colours,
@@ -139,13 +87,15 @@ function CostTrain({ tiles, mine = false }) {
  *   lifestyle      { bed, vibe } from useLifestyleParts()
  *   onStyleSpend    opens the Lifestyle panel
  *   onChangeFlight(dir)  opens the flight sheet
+ *   cta            K1 step D, stage 5: the page's primary at the card's foot
+ *                  (Plan your days from 1024 px), or null
  *   mine           the traveller changed something a moment ago (house
  *                  style): the total rolls with its delta note; otherwise
  *                  a new total swaps in place without motion
  */
 export function CostCard({
   priced, people = 1, per = 'group', onPer, budget = null, onOpen = null, onAll = null, onAddPaid = null, aroundNote = '',
-  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null,
+  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null, cta = null,
 }) {
   const { t, lang } = useI18n();
   const [variant] = useState(readVariant);
@@ -162,13 +112,15 @@ export function CostCard({
   // is still to plan; a part with no price yet is named, never counted.
   const split = bookedSplit(priced);
   const splitMiss = split ? [...new Set([...split.unpriced, ...split.notYet])].map((k) => t(LABEL[k])).join(', ') : '';
+  // K1 step D, stage 5: the split as two chips, paid in ink with a tick.
   const splitLine = split ? (
-    <p className="ccard-booked" data-booked-split="">
-      <span>{split.paid > 0
-        ? t('tp.booked.split', { paid: money(split.paid / div), rest: money(split.toPlan / div) })
-        : t('tp.booked.rest', { rest: money(split.toPlan / div) })}</span>
-      {splitMiss && <span className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</span>}
-    </p>
+    <div className="ccard-booked" data-booked-split="">
+      <p className="ccard-chips">
+        {split.paid > 0 && <span className="ccard-chip is-paid"><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: money(split.paid / div) })}</span>}
+        <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>
+      </p>
+      {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
+    </div>
   ) : null;
 
   // G12 L11: fly home from the last stop, both totals in the card's unit.
@@ -213,7 +165,8 @@ export function CostCard({
     const edits = act && (k === 'stay' || k === 'food' || (k === 'travel' && onChangeFlight && carriers.length));
     return (
       <CostRow key={k} k={k} className={tile.empty ? ' is-empty' : ''} data-tile={k} data-eur={tile.eur}
-        lead={lead} label={label} sub={sub} edits={!!edits} fig={fig} figText={figText} onAct={act} actLabel={actLabel} />
+        lead={lead} label={label} sub={sub} edits={!!edits} fig={fig} figText={figText} onAct={act} actLabel={actLabel}
+        mark={!umber && split?.marks?.includes(k) ? t('tp.booked.paidMark') : ''} />
     );
   };
 
@@ -272,38 +225,50 @@ export function CostCard({
     );
   }
 
+  // K1 step D, stage 5 (the approved flow comp; owner round 2: the figure
+  // first): the same card as the trip you open. A small ink label with who
+  // the total is for, the total huge in whole euros (it rolls only after the
+  // traveller's own act), a person's share, the paid and still to plan
+  // chips, then every part as a row with its icon, its words and its amount
+  // (Paid on the traveller's own parts, Not yet outside every sum, a
+  // Rounding line when the rounded rows do not add up), the budget as a
+  // ring and one line, and the page's primary when the card carries it. The
+  // icon-only train is gone: the rows carry the same parts in words.
+  const perLine = per === 'group' && people > 1 && Number.isFinite(priced?.perPerson)
+    ? t('plan.aPerson', { price: money(priced.perPerson) }) : '';
+  const printed = tiles.filter((x) => !x.missing && !x.empty).reduce((n, x) => n + Math.round(x.eur / div), 0);
+  const rounding = Number.isFinite(shown) && printed > 0 ? Math.round(shown) - printed : 0;
   return (
     <section className="ccard" aria-labelledby={headId} data-testid="ts-total">
+      <h2 className="sr-only" id={headId}>{t('tf.tp.price')}</h2>
       <div className="ccard-top">
-        <h2 className="ccard-h" id={headId}>{t('tf.tp.price')}</h2>
+        <p className="ccard-plbl ccard-unit">{unit}</p>
         {people > 1 && (
           <Segmented size="sm" className="ccard-per" label={t('tp.showFor')} value={per} onChange={onPer}
             options={[{ value: 'group', label: t('tp.forGroup') }, { value: 'person', label: t('tp.forPerson') }]} />
         )}
       </div>
-
-      {/* House style: the total is the screen's one total plate, its unit
-          the plate's label; the train of its four parts under it. */}
-      <Plate
-        variant="total"
-        className="ccard-total"
-        name={<span className="ccard-unit">{unit}</span>}
-        fig={(
-          <span className="ccard-n" data-total={Number.isFinite(total) ? String(total) : ''}>
-            {Number.isFinite(shown)
-              ? <Figure value={shown} precision="cents" mine={mine} still={!mine} delta={mine} label={unit} />
-              : <NotYet />}
-          </span>
-        )}
-      />
-      {tiles.length > 0 && <CostTrain tiles={tiles} mine={mine} />}
-
-      {budget && <div className="ccard-budget">{budget}</div>}
+      <p className="ccard-total">
+        <span className="ccard-n" data-total={Number.isFinite(total) ? String(total) : ''}>
+          {Number.isFinite(shown)
+            ? <Figure value={shown} precision="whole" mine={mine} still={!mine} delta={mine} label={unit} />
+            : <NotYet />}
+        </span>
+      </p>
+      {perLine && <p className="ccard-pp">{perLine}</p>}
       {splitLine}
-      {jawLine}
 
-      <ul className="ccard-rows">{tiles.map(rowOf)}</ul>
-      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" />
+      <ul className="ccard-rows">
+        {tiles.map(rowOf)}
+        {rounding !== 0 && (
+          <CostRow k="rounding" className=" is-rounding" lead={<span className="ccard-ico" aria-hidden="true" />} label={t('place.rounding')}
+            fig={<>{' '}<span className="money">{`${rounding > 0 ? '+' : '−'}${money(Math.abs(rounding))}`}</span></>} />
+        )}
+      </ul>
+      {budget && <div className="ccard-budget">{budget}</div>}
+      {jawLine}
+      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+      {cta && <div className="ccard-cta">{cta}</div>}
 
       {(onAll || onAddPaid) && (
         <div className="ccard-foot">

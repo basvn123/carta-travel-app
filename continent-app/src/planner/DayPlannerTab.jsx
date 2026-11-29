@@ -39,6 +39,7 @@ import { loadDayDetail, saveDayDetail } from './dayDetail.js';
 import { ticketOf, dayTicketTotals } from '../lib/dayTickets.js';
 import { DayCostBar, DayStrip, DayReceiptSheet } from './DayCost.jsx';
 import { MapDrawer } from '../components/MapDrawer.jsx';
+import { drawerVisiblePx } from '../lib/mapDrawerState.js';
 import { PageBar } from '../browse/PageBar.jsx';
 import { DayCrumbs } from './days/DayCrumbs.jsx';
 import { quoteTrip } from '../lib/tripTotal.js';
@@ -224,6 +225,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     return () => mq.removeEventListener('change', onChange);
   }, []);
   const [drawer, setDrawer] = useState('half');
+  // K1 step D, stage 6: on a phone the day overview is a page of its own
+  // (the comp's Your days), so the drawer opens full over the map.
+  // A day opens with the map on top and the sheet at half (stage 7).
+  useEffect(() => { setDrawer(overview ? 'full' : 'half'); }, [overview]);
   // How much structure the traveller wants on a day (owner T492-c), kept
   // per traveller on this device.
   const [detail, setDetailState] = useState(loadDayDetail);
@@ -419,7 +424,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           const a = loadAssignments(targetPlanId || TRIP_DRAFT_PLAN_ID);
           const onDay = a?.[Math.max(0, stopIndex || 0)]?.[Math.max(0, dayIndex || 0)] || [];
           // T672: "Plan your days" opens the trip's days overview first.
-          setOverview(Boolean(wantOverview));
+          // K1 step D, stage 6: so does "Plan them for me" when Viantra can
+          // run the queue, so the days fill in front of the traveller.
+          const queued = Boolean(autoFill && ((user && authConfigured) || AI_PLAN_MOCK != null));
+          setOverview(Boolean(wantOverview) || queued);
           // T674: the trip's day rhythm (trip settings) under the day's own
           // prefs: what was set on a day stays; what was never set follows
           // the rhythm. The detail level is the device's, set when answered.
@@ -1029,7 +1037,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ...(aiStyle ? { style: aiStyle } : {}),
     });
     // The bot answers with names and reasons; the photos are already here.
-    return res.ok ? { ...res, plan: decorateAiStops(res.plan, items) } : res;
+    // `items` goes back with the answer: its ids index this full list, not the
+    // placeholder one the caller's render may still hold (K1 stage 7 fix).
+    return res.ok ? { ...res, plan: decorateAiStops(res.plan, items), items } : res;
   };
 
   // Group size only exists on the trip planner's draft; standalone day plans
@@ -1341,6 +1351,26 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const mapStopsAll = useMemo(() => routePins, [pinsKey]); // eslint-disable-line react-hooks/exhaustive-deps -- value key
   const routeSegs = useMemo(() => (routeChecked ? routeSegments(dayRoute) : null), [routeChecked, dayRoute]);
   const deskFitPadding = useMemo(() => ({ top: 60, left: 60, right: 60, bottom: 60 }), []);
+  // K1 open points: on a phone the day's route frames inside the part of the
+  // map the sheet leaves open (the sheet's real height in its state, from the
+  // stage it lies in), with room for a whole pin on every side. A guess of 45 %
+  // of the window put the route high and its top pins against the edge.
+  const stageRef = useRef(null);
+  const [stageH, setStageH] = useState(0);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const read = () => setStageH(el.clientHeight);
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isDesk]);
+  const sheetCover = stageH > 0
+    ? drawerVisiblePx(drawer === 'full' ? 'half' : drawer, stageH)
+    : (drawer === 'strip' ? 96 : Math.round((typeof window !== 'undefined' ? window.innerHeight : 700) * 0.45));
+  const phoneFitPadding = useMemo(() => ({ top: 72, left: 52, right: 64, bottom: sheetCover + 44 }), [sheetCover]);
 
   // Timeline row <-> map marker sync. Marker order is routePins (all of which
   // carry coordinates): the stay pin, when present, shifts every stop marker
@@ -1398,7 +1428,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const [extras, setExtras] = useState(() => loadTripExtras(plan?.id));
   useEffect(() => { setExtras(loadTripExtras(plan?.id)); }, [plan?.id]);
   const setNotes = (text) => {
-    const next = { ...extras, notes: text };
+    // Read the stored extras, not this screen's copy: the day notes and own
+    // ideas on the days overview write the same record (K1 stage 6).
+    const next = { ...loadTripExtras(plan?.id), notes: text };
     setExtras(next);
     persistTripExtras(plan?.id, next);
   };
@@ -2114,15 +2146,18 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         goToPlanDay(k); setOverview(false); setAdding(null);
         setBotPreset({ ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true);
       }}
+      // K1 step D, stage 6: the days fill in on this overview, row by row.
       onFillEmpty={() => {
-        setOverview(false);
         const tripSettings = fromDraft(plannerStore.getState());
         if ((user && authConfigured) || AI_PLAN_MOCK != null) {
           setAutoQueue({ phase: 'init', planKey: plan?.id || TRIP_DRAFT_PLAN_ID, preset: dayAiPreset(tripSettings), list: [], i: 0, planned: 0, code: '' });
         } else {
+          setOverview(false);
           setBotPreset({ ...dayAiPreset(tripSettings), autoRun: true }); setAiOpen(true);
         }
       }}
+      autoQueue={autoQueue}
+      planKey={plan?.id || TRIP_DRAFT_PLAN_ID}
     />
   ) : null;
 
@@ -2155,6 +2190,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       walkLeg={walkLeg}
+      dayPace={dayPace}
+      onDayCosts={dayCost ? openReceipt : null}
+      onDayPace={(v) => {
+        const next = { ...prefs, dayPace: { ...(prefs?.dayPace || {}), [`${stopIdx}-${dayIdx}`]: v } };
+        setPrefs(next); persistPrefs(plan?.id, next);
+      }}
     />
   );
 
@@ -2165,7 +2206,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       {autoQueue && autoQueue.phase !== 'init' && (
         <AutoPlanBar
           queue={autoQueue}
-          city={stop?.dest?.city || ''}
+          // K1 open points: the town ("Rome"), not the airport's name ("Rome (Fiumicino)").
+          city={cityLabel(stop?.dest?.city || '')}
           onStop={() => setAutoQueue((q) => (q ? { ...q, phase: 'stopped' } : q))}
           onResume={() => setAutoQueue((q) => (q ? { ...q, phase: 'run', code: '' } : q))}
           onPass={() => paywall.require('plans')}
@@ -2192,15 +2234,19 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           <div className="dayws-panel">
             {pageBar}
             <div className="dayws-scroll">{overviewBody || dayBody}</div>
-            <DayCostBar
-              dayCost={dayCost}
+            {/* K1 step D, stage 7 (owner: no day price on a day page): the
+                cost bar shows on All days only, and there without a day
+                figure (the trip's total); a day's receipt opens from the
+                day's own "What this day costs" row. */}
+            {overviewBody && <DayCostBar
+              dayCost={null}
               dayNumber={dayNumber}
               trip={tripPriced ? { priced: tripPriced } : null}
               onOpen={openReceipt}
               onOpenTrip={backToTrip}
               receiptId={receiptId}
               open={receiptOpen}
-            />
+            />}
           </div>
           <div className="dayws-map">
             {mapNode({ fitPadding: deskFitPadding })}
@@ -2210,9 +2256,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ) : (
         <>
           {pageBar}
-          <div className="dayws-stage">
+          <div className="dayws-stage" ref={stageRef}>
             <div className="dayws-map is-under">
-              {mapNode({ padBottom: drawer === 'strip' ? 96 : Math.round((typeof window !== 'undefined' ? window.innerHeight : 700) * 0.45) })}
+              {mapNode({ padBottom: sheetCover, fitPadding: phoneFitPadding })}
             </div>
             <MapDrawer
               className="dayws-drawer"
@@ -2220,7 +2266,14 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               onStateChange={setDrawer}
               ariaLabel={dayTitle}
               labels={{ strip: t('drawer.dayStrip'), half: t('drawer.dayHalf'), full: t('drawer.dayFull') }}
-              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={dayCost} onOpen={openReceipt} dayNumber={dayNumber} />}
+              // K1 stage 7: on a day the strip is a quiet line, not the dark
+              // plate; the big day name in the sheet carries the title.
+              strip={overviewOn ? <DayStrip title={dayTitle} sub={daySub} dayCost={null} onOpen={openReceipt} dayNumber={dayNumber} /> : (
+                <div className="day-strip-lite">
+                  <b className="day-strip-title">{dayTitle}</b>
+                  {daySub && <span className="day-strip-sub">{daySub}</span>}
+                </div>
+              )}
             >
               <div className="dayws-drawer-body">{overviewBody || dayBody}</div>
             </MapDrawer>

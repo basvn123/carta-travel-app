@@ -171,9 +171,11 @@ export const QUESTIONS = {
   'r:pace': {
     titleKey: 'pf.q.pace',
     options: [
-      opt('packed', 'BoltIcon', { labelKey: 'pf.o.packed' }),
-      opt('balanced', 'ScaleIcon', { labelKey: 'pf.o.balanced' }),
-      opt('slow', 'LeafIcon', { labelKey: 'pf.o.slowPace' }),
+      // K1 step D, stage 6: one pace vocabulary everywhere (Relaxed,
+      // Balanced, Packed, the Days words), each with a human line.
+      opt('slow', 'LeafIcon', { labelKey: 'tp.pace.relaxed', subKey: 'pf.o.paceSlowSub' }),
+      opt('balanced', 'ScaleIcon', { labelKey: 'tp.pace.balanced', subKey: 'pf.o.paceBalancedSub' }),
+      opt('packed', 'BoltIcon', { labelKey: 'tp.pace.packed', subKey: 'pf.o.pacePackedSub' }),
     ],
     key: 'pace',
   },
