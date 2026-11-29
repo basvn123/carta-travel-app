@@ -123,7 +123,7 @@ export function StyleSwitch({ settings, save, pill = false, createDoor = false }
  * (createFrom, then the studio on its name), so the next trip skips them.
  * Shown only while the traveller has no style at all.
  */
-export function SaveStyleOffer({ settings }) {
+export function SaveStyleOffer({ settings, line = false }) {
   const { t } = useI18n();
   const app = useSettings();
   const ctx = useFirstRun();
@@ -133,6 +133,16 @@ export function SaveStyleOffer({ settings }) {
     const id = ts.createFrom(styleDraftOfTrip(settings, ctx?.choices || {}));
     ts.setOpen(id ? { view: 'edit', id, step: 'name' } : { view: 'create' });
   };
+  // K1 step D, stage 3: inside the refine card it is one follow-up line,
+  // so two lookalike cards no longer stack (the flow comp, simpler 3).
+  if (line) {
+    return (
+      <div className="pf-savestyle pf-refine-follow">
+        <p className="pf-refine-follow-t"><b id="pf-savestyle-title">{t('pf.saveStyle.title')}</b> {t('pf.saveStyle.sub')}</p>
+        <Button variant="quiet" size="sm" iconEnd={<ArrowRightIcon size={16} />} onClick={go} aria-describedby="pf-savestyle-title">{t('pf.saveStyle.go')}</Button>
+      </div>
+    );
+  }
   return (
     <section className="pf-refine pf-savestyle" aria-labelledby="pf-savestyle-title">
       <span className="pf-refine-icon" aria-hidden="true"><SparkIcon size={20} /></span>

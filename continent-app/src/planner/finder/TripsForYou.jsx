@@ -1,15 +1,15 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Segmented } from '../../components/ui/index.js';
-import { CheckIcon, ListDayIcon, MapPinIcon, ScaleIcon } from '../../components/Icons.jsx';
-import { SheetHead } from '../flow/PlanStage.jsx';
+import { CheckIcon, FilterIcon, ListDayIcon, MapPinIcon, ScaleIcon } from '../../components/Icons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
 import { MAX_COMPARE } from '../../lib/recommend/compare.js';
 import { answersKey } from './finderHooks.js';
 import { readSkips, writeSkips } from '../../lib/recommend/keptStore.js';
 import { TripCard } from './TripCard.jsx';
 import { TripCompare } from './TripCompare.jsx';
-import { SortMenu } from './SortMenu.jsx';
 import { PAGE, QUICK_FILTERS, SORTS, answersLine, countryLabel, filterTrips, shortDuration, sortTrips, thereMinutes, totalLeavesOut, tripName } from './finderText.js';
 import { themedRows, rowWhy } from '../../lib/recommend/rows.js';
 import { useKept } from '../../lib/recommend/keptStore.js';
@@ -37,11 +37,13 @@ const cheapestOf = (trips) => {
 const TripsMap = lazy(() => import('./TripsMap.jsx'));
 
 // From 1024 px the map stands beside the list (T880), as on Explore.
+// K1 step D, stage 3 (the flow comp): below that List and Map are one
+// floating pill above the dock (it was tabs on a phone and a pill on a
+// tablet: one control now, the same two views).
 const WIDE = '(min-width: 1024px)';
-// G12 B7a (R7): below 820 px List and Map are two tabs at the top of the
-// results, not a floating pill the traveller has to find; 820 to 1023 px
-// keeps the pill, and from 1024 px the map stands beside the list.
-const PHONE = '(max-width: 819.98px)';
+// The sort as one segmented control (the flow comp): the three most used;
+// Warmest and Quietest sit behind Filters, and a chosen one joins the row.
+const SEG_SORTS = ['match', 'cheapest', 'shortest'];
 function useWide(query = WIDE) {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && Boolean(window.matchMedia?.(query).matches));
   useEffect(() => {
@@ -178,7 +180,7 @@ function useVisit(store, settings, fallback) {
  * (keptStore), Skip in its menu hides it for these answers; the hidden ones
  * are counted under the list with "Show them again".
  */
-export function TripsForYou({ input = null, settings, trips: found, pricing = 0, pinned = [], destinations, originName, home = null, markedId = null, onBack, onOpen, onReopen, onPlan, cardRefs, keeper, ui, headEnd = null, refine = null }) {
+export function TripsForYou({ input = null, settings, trips: found, pricing = 0, pinned = [], destinations, originName, home = null, markedId = null, onBack, onOpen, onReopen, onPlan, cardRefs, keeper, ui, headEnd = null, refine = null, answersBar = null }) {
   const { t, lang } = useI18n();
   const [skips, setSkips] = useSkips(settings);
   // G12 early results: a list that opened while pricing fades each new card
@@ -220,7 +222,8 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   const moreBusy = Boolean(more) && more.left !== 0;
   const [sort, setSortState] = useVisit(VIEW, settings, { sort: 'match', map: false, side: true, quick: [] });
   const wide = useWide();
-  const phone = useWide(PHONE);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersRef = useRef(null);
   // G12 L8: under a ceiling the trips over it leave the list; up to three
   // just over (within 10%) come back apart under "Just over".
   const capped = budgetSplit(found, settings.guide?.budget);
@@ -273,6 +276,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
     snapshot();
     setSortState({ ...sort, sort: value });
   };
+  const filtersOn = quick.length + (SEG_SORTS.includes(sort.sort) ? 0 : 1);
   const setMap = (on) => setSortState({ ...sort, map: on });
   const setSide = (on) => setSortState({ ...sort, side: on });
   const toggleQuick = (k) => {
@@ -400,9 +404,9 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       <SheetHead onBack={onBack} backLabel={t('pf.back')} end={headEnd} />
       <div className="tff-head">
         {/* G12 early results: no count until every trip is priced, so the head never claims a partial number. */}
-        <h2 className="pf-title tff-title" tabIndex={-1} ref={titleRef} aria-live="polite">
-          {pricing > 0 ? t('tf.list.title') : t(trips.length === 1 ? 'tf.list.titleOne' : 'tf.list.titleN', { n: trips.length })}
-        </h2>
+        {/* K1 step D, stage 3: the comp's big title, its last word on the stroke. */}
+        <StepTitle className="tff-title" live ref={titleRef}
+          text={pricing > 0 ? t('tf.list.title') : t(trips.length === 1 ? 'tf.list.titleOne' : 'tf.list.titleN', { n: trips.length })} />
       </div>
       {spendLine && <p className="tff-spendref">{spendLine}</p>}
       {/* G12 L15: a Vrienden group's band, the trips that fit everyone (only those that can be judged).
@@ -411,56 +415,67 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       {!pricing && band && band.judged > 0 && (
         <p className="tff-spendref" data-band="">{t('tf.band.line', { eur: formatMoney(band.eur, { locale: lang }), n: band.fits, m: band.judged })}</p>
       )}
-      {answers.chips.length > 0 && (
-        <ul className="tff-answers" aria-label={t('tf.chip.change')}>
-          {answers.chips.map((c) => (
-            <li key={c.id}>
-              <Button variant="secondary" size="sm" className="tff-answer" aria-label={t('tf.chip.changeOne', { answer: c.label })} onClick={() => onReopen(c.q)}>
-                {c.label}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {/* T1103: after the short setup, the way to fit the trips closer. */}
-      {refine}
+      {/* K1 step D, stage 3 (the flow comp, simpler 1): one answers card.
+          Its edit button lists every answer, each reopening its question as
+          the list's own chip row did; the chips under it edit in place. */}
+      {answersBar?.({ answers, onReopen })}
 
       {/* G12 early results: a sort or filter would reorder cards that are still
           arriving, so the toolbar waits for the whole list (React 18 has no
           boolean inert, so it is written as an empty string). */}
       <div className={`tff-toolbar${pricing > 0 ? ' is-waiting' : ''}`} role="toolbar" aria-label={t('tf.quick.label')}
         inert={pricing > 0 ? '' : undefined} aria-disabled={pricing > 0 || undefined}>
-        <SortMenu label={t('tf.sort.label')} value={sort.sort} onChange={setSort}
-          options={SORTS.map((v) => ({ key: v, label: t(`tf.sort.${v}`) }))} />
+        {/* K1 step D, stage 3 (the flow comp): the sort as one segmented
+            control and every filter behind Filters, with how many are on. */}
+        <Segmented size="sm" className="tff-sortseg" label={t('tf.sort.label')} value={sort.sort} onChange={setSort}
+          options={(SEG_SORTS.includes(sort.sort) ? SEG_SORTS : [...SEG_SORTS, sort.sort])
+            .map((v) => ({ value: v, label: t(v === 'shortest' ? 'tf.sort.segShortest' : `tf.sort.${v}`) }))} />
+        <Button ref={filtersRef} variant="secondary" size="sm" className={`tff-filters${filtersOn ? ' is-on' : ''}`}
+          iconStart={<FilterIcon size={16} />} aria-haspopup="dialog" aria-expanded={filtersOpen}
+          aria-label={filtersOn ? t('tf.filters.on', { n: filtersOn }) : undefined} onClick={() => setFiltersOpen(true)}>
+          {t('tf.filters.btn')}
+          {filtersOn > 0 && <span className="tff-filters-n" aria-hidden="true">{filtersOn}</span>}
+        </Button>
         {ticked.length >= 2 && (
           <Button variant="secondary" size="sm" className="tff-cmp-open" iconStart={<ScaleIcon size={16} />} onClick={() => setComparing(true)}>
             {t('tf.cmp.openN', { n: ticked.length })}
           </Button>
         )}
-        {Object.keys(QUICK_FILTERS).map((k) => {
-          const on = quick.includes(k);
-          return (
-            <Button key={k} variant="secondary" size="sm" className={`tff-quick${on ? ' is-on' : ''}`} aria-pressed={on}
-              iconStart={on ? <CheckIcon size={14} /> : null} onClick={() => toggleQuick(k)}>
-              {t(`tf.quick.${k}`)}
-            </Button>
-          );
-        })}
-        {wide && (
-          <Button variant="secondary" size="sm" className="tff-view" iconStart={<MapPinIcon size={16} />} aria-pressed={side} onClick={() => setSide(!side)}>
-            {t(side ? 'tf.view.hideMap' : 'tf.view.showMap')}
+        {wide && !side && (
+          <Button variant="secondary" size="sm" className="tff-view" iconStart={<MapPinIcon size={16} />} aria-pressed={false} onClick={() => setSide(true)}>
+            {t('tf.view.showMap')}
           </Button>
         )}
       </div>
-
-      {phone && trips.length > 0 && (
-        <Segmented size="sm" block className="tff-viewtabs" label={t('tf.view.label')} value={onMap ? 'map' : 'list'}
-          onChange={(v) => setMap(v === 'map')}
-          options={[
-            { value: 'list', label: t('explore.viewList'), icon: <ListDayIcon size={16} /> },
-            { value: 'map', label: t('explore.viewMap'), icon: <MapPinIcon size={16} /> },
-          ]} />
+      {filtersOpen && (
+        <SheetShell title={t('tf.quick.label')} onClose={() => setFiltersOpen(false)} anchorRef={filtersRef} width={420} className="pf-settings tff-filters-sheet">
+          <div className="tff-filters-body">
+            <div className="tff-quicks" role="group" aria-label={t('tf.quick.label')}>
+              {Object.keys(QUICK_FILTERS).map((k) => {
+                const on = quick.includes(k);
+                return (
+                  <Button key={k} variant="secondary" size="sm" className={`tff-quick${on ? ' is-on' : ''}`} aria-pressed={on}
+                    iconStart={on ? <CheckIcon size={14} /> : null} onClick={() => toggleQuick(k)}>
+                    {t(`tf.quick.${k}`)}
+                  </Button>
+                );
+              })}
+            </div>
+            <h3 className="tff-filters-h">{t('tf.filters.sortMore')}</h3>
+            <div className="tff-quicks" role="group" aria-label={t('tf.filters.sortMore')}>
+              {SORTS.filter((v) => !SEG_SORTS.includes(v)).map((v) => {
+                const on = sort.sort === v;
+                return (
+                  <Button key={v} variant="secondary" size="sm" className={`tff-quick${on ? ' is-on' : ''}`} aria-pressed={on}
+                    iconStart={on ? <CheckIcon size={14} /> : null} onClick={() => setSort(on ? 'match' : v)}>
+                    {t(`tf.sort.${v}`)}
+                  </Button>
+                );
+              })}
+            </div>
+            <Button variant="primary" block onClick={() => setFiltersOpen(false)}>{t('tf.filters.done')}</Button>
+          </div>
+        </SheetShell>
       )}
       {ml.undo && (
         <p className="tff-ml-note" role="status">
@@ -548,6 +563,10 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
         const list = rows.length ? (
           <>
             <ol className="tff-list">{trips.slice(0, PAGE).map(item)}</ol>
+            {/* T1103: after the short setup, the way to fit the trips closer
+                (K1 step D, stage 3: under the first trips, so the best pick
+                leads the page). */}
+            {refine}
             <section className="tff-rows" aria-labelledby="tff-rows-h">
               <h3 className="tff-rows-h" id="tff-rows-h">{t('tf.row.label')}</h3>
               {rows.map((r) => (
@@ -572,6 +591,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
           <>
             <ol className="tff-list">{trips.slice(0, shown).map(item)}</ol>
             {pricing > 0 && pricingLine(pricing)}
+            {refine}
             {searchMoreSection}
           </>
         );
@@ -588,6 +608,9 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
               <div className="tff-split-list">{empty || list}</div>
               <div className="tff-split-map">
                 {map}
+                <Button variant="secondary" size="sm" className="tff-view is-on-map" iconStart={<ListDayIcon size={16} />} aria-pressed onClick={() => setSide(false)}>
+                  {t('tf.view.hideMap')}
+                </Button>
                 {picked && <div className="tff-mapcard is-float">{card(picked)}</div>}
               </div>
             </div>
@@ -603,11 +626,14 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
         }
         return empty || list;
       })()}
-      {!wide && !phone && trips.length > 0 && (
+      {!wide && trips.length > 0 && (
         <div className="tff-fab-slot">
-          <Button variant="secondary" size="sm" className="tff-fab" iconStart={onMap ? <ListDayIcon size={16} /> : <MapPinIcon size={16} />} onClick={() => setMap(!onMap)}>
-            {t(onMap ? 'explore.viewList' : 'explore.viewMap')}
-          </Button>
+          <Segmented size="sm" className="tff-viewtabs" label={t('tf.view.label')} value={onMap ? 'map' : 'list'}
+            onChange={(v) => setMap(v === 'map')}
+            options={[
+              { value: 'list', label: t('explore.viewList'), icon: <ListDayIcon size={16} /> },
+              { value: 'map', label: t('explore.viewMap'), icon: <MapPinIcon size={16} /> },
+            ]} />
         </div>
       )}
       {hidden > 0 && (

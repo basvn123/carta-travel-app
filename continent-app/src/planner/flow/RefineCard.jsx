@@ -14,8 +14,10 @@ import { ArrowRightIcon, BedIcon, SparkIcon } from '../../components/Icons.jsx';
  *   onSleep()  the where-you-sleep screen, back to the trips
  *   count      T1123 (G4): how many questions Fit these to me asks, said
  *              before they start (0 leaves the count out)
+ *   children   K1 step D, stage 3 (the flow comp's "one card offering
+ *              help"): Save as travel style as the card's follow-up line
  */
-export function RefineCard({ onFit, onSleep, count = 0 }) {
+export function RefineCard({ onFit, onSleep, count = 0, children = null }) {
   const { t } = useI18n();
   return (
     <section className="pf-refine" aria-labelledby="pf-refine-title">
@@ -32,6 +34,7 @@ export function RefineCard({ onFit, onSleep, count = 0 }) {
           {t('pf.refine.go')}
         </Button>
       </div>
+      {children}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Formation, IconButton } from '../../components/ui/index.js';
+import { Button, IconButton } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { CarIcon, CheckIcon, HeartIcon, MoreIcon, PlaneIcon, ScaleIcon, SunIcon } from '../../components/Icons.jsx';
@@ -181,15 +181,6 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
   const offDays = [off.out, off.back].filter(Boolean).map((d) => fmtDate(d, true)).join(', ');
   const badge = budgetBadge(trip, { locale: lang });
   const used = trip.budget?.eur ? (trip.budget.eur + trip.budget.delta) / trip.budget.eur : null;
-  // House style: the price row is the formation. The stay and food wagons
-  // couple in front of the trip's own total (the engine's figures, never
-  // summed here); getting there is the outlined pill only when the total
-  // leaves the flight out, the one thing the outline means (DESIGN.md).
-  const slotEur = (id) => {
-    const s = trip.slots?.find((x) => x.id === id);
-    return s ? (Number.isFinite(s.eurGroup) ? s.eurGroup : null) : undefined;
-  };
-  const flightEur = slotEur('flight');
   // G12 R1: every card says why it is here: two facts on the best pick, one on the rest.
   const reasons = why ? [why] : (trip.reasons || []).slice(0, feat ? 2 : 1).map((r) => factText(r, { t, lang })).filter(Boolean);
 
@@ -260,7 +251,7 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
             {trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}
             <span>{bases > 1 ? `${country}, ${t('tf.card.bases', { n: bases })}` : country}</span>
           </p>
-          {feat && <span className="tff-card-toplbl">{t('tf.card.top')}</span>}
+          {feat && <span className="tff-card-toplbl"><CheckIcon size={14} />{t('tf.card.top')}</span>}
           {reasons.length > 0 && (
             <ul className="tff-card-why">
               {reasons.map((r) => <li key={r}>{r}</li>)}
@@ -289,17 +280,12 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
         {best && <p className="tff-card-tags"><span className="tff-card-best">{t('tf.card.best')}</span></p>}
         <div className="tff-card-price">
           <p className="tff-card-total">
-            {total ? (
-              <span className="tff-total-eur money">
-                <Formation
-                  go={partial ? { mode: f.way === 'car' ? 'car' : 'flight', amount: flightEur ?? null } : undefined}
-                  bed={slotEur('stay')}
-                  food={slotEur('food')}
-                  day={group}
-                  dayLabel={unit}
-                />
-              </span>
-            ) : <span className="tff-total-eur">{t('money.onRequest')}</span>}
+            {/* K1 step D, stage 3 (the flow comp; owner round 1: the price
+                clear, no icon-only wagons): the trip's total as one figure,
+                what it covers in words under it. The parts are the trip's page. */}
+            {total
+              ? <span className="tff-total-eur money">{total}</span>
+              : <span className="tff-total-eur">{t('money.onRequest')}</span>}
             <span className="tff-total-unit">{unit}</span>
           </p>
           {(compare || keep?.onSkip) && (

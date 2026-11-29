@@ -103,12 +103,12 @@ export function SheetHead({ onBack, backLabel, onClose, closeLabel, position = '
  * home's question). Split on the last space, so it works in every
  * language; the title's text stays the question, the stroke is drawn.
  */
-export const StepTitle = React.forwardRef(function StepTitle({ text }, ref) {
+export const StepTitle = React.forwardRef(function StepTitle({ text, className = '', live = false }, ref) {
   const cut = text.lastIndexOf(' ');
   const head = cut > 0 ? text.slice(0, cut + 1) : '';
   const last = cut > 0 ? text.slice(cut + 1) : text;
   return (
-    <h2 className="pf-title" tabIndex={-1} ref={ref}>
+    <h2 className={`pf-title ${className}`.trim()} tabIndex={-1} ref={ref} aria-live={live ? 'polite' : undefined}>
       {head}
       {last && (
         <span className="pf-stroke">

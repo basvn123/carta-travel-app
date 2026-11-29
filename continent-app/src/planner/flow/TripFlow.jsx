@@ -260,7 +260,13 @@ export function TripFlow({ onLand = null }) {
           // G12 §12: with no travel style, Save as travel style after the first result.
           // G12 §3.3: the shared assumption bar on the list and the found trip.
           bar={<AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />}
-          refine={(<><AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />{walked ? null : <RefineCard count={openGuideQuestions(settings).length || questions.length} onFit={start} onSleep={() => reopen('sleep')} />}<SaveStyleOffer settings={settings} /></>)}
+          // K1 step D, stage 3: the answers as one summary card (the list's
+          // gear is the settings door, so the card has no More), and one help
+          // card with Save as travel style as its follow-up line.
+          answersBar={(extra) => <AssumptionBar settings={settings} save={save} summary {...extra} />}
+          refine={walked
+            ? <SaveStyleOffer settings={settings} />
+            : <RefineCard count={openGuideQuestions(settings).length || questions.length} onFit={start} onSleep={() => reopen('sleep')}><SaveStyleOffer settings={settings} line /></RefineCard>}
           headEnd={bar}
           onWiden={reopen}
           edits={finderEdits}
