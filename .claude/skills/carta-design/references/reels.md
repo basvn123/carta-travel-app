@@ -1,6 +1,6 @@
 # The target: the owner's reference accounts (decision 0019)
 
-The owner wants Viantra to look like the work of three Instagram accounts: **zeepalm.labs**, **uiux.build** and **_averaks_** (owner, 2026-11-28: "I like everything from zeepalm.labs and uiux.build, _averaks_. As close as possible, follow this"). This file describes their visual language in words, frame by frame, so every visual task can start from it without the owner pushing (SKILL.md section 0). It describes; it never copies their art, logos or wording.
+The owner wants Viantra to look like the work of three Instagram accounts: **zeepalm.labs**, **uiux.build** and **_averaks_** (owner, 2026-11-28: "I like everything from zeepalm.labs and uiux.build, _averaks_. As close as possible, follow this"). On 2026-11-28 the owner added **adrien.ninet** and their saved reels ("this is the quality that I need and that I want my system to be set up for"). This file describes their visual language in words, frame by frame, so every visual task can start from it without the owner pushing (SKILL.md section 0). It describes; it never copies their art, logos or wording.
 
 Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the accounts when a task needs a frame this file does not cover; add what you learn here.
 
@@ -35,6 +35,37 @@ Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the a
 - **Offer post:** a black pill label, then a headline, then the figure set enormous ("$1500", about four times the headline), then a short line, then the work on a laptop and a phone with soft reflections.
 - **Client sites:** full-bleed photo heroes with a dark fade under white text, a small tracked label, a pill button; an elegant serif on the softer brands.
 
+### adrien.ninet (AI designer and founder; added by the owner 2026-11-28)
+- Tutorials on making AI-built UI look designed, not generated. His "unslop" rule set names what makes AI apps look alike: **stock icons, gradient heroes and empty empty states**. Read as a checklist: our own icons (`HouseIcons.jsx`), the picture as the hero instead of a gradient, and every empty state carrying a real first thing to do plus a picture of what it will look like.
+- Short, bold title cards over a person or a product ("The Journey", "The Stack"): one or two words, very heavy, on the image.
+
+### The owner's saved reels (read 2026-11-28)
+The saved list is mostly AI tooling; the design ones and what each adds:
+- **zeepalm.labs, trip map** ([DgJ93-9IByd](https://www.instagram.com/p/DgJ93-9IByd/)): the closest frame to My trips. A map fills the top half with photo pins (small polaroids with a white edge, tilted a few degrees) joined by a hand-drawn route; a glass search field floats on the map's foot; a "Pins" rail of photo stamps (scalloped frames) where each card carries the place, a pin glyph and a **stack of friends' faces with "+4"**; a "Shared with friends" toggle in the rail head; then a year ("2026", "18 places, 6 cities") as an accordion of tall photo slivers with the month written vertically, the month in focus opened wide.
+- **mutazdotdev, "cheap vs premium"** ([DgOjo9_hMmd](https://www.instagram.com/p/DgOjo9_hMmd/)): four differences, none changes what the app does: 1. loading shows the layout with grey placeholders, never a spinner on blank; 2. images fade in softly, never pop; 3. buttons press down with you and give a slight haptic; 4. an empty screen shows a clear first thing to do. (We have all four as parts: `Skeleton`, the photo fade, the press spring with `haptics.js`, `StateBlock`. Use them on every screen.)
+- **uiux.build, MediCare before and after** ([DfMjW3Pz75M](https://www.instagram.com/p/DfMjW3Pz75M/)): "Your app doesn't need more features, it needs better UX." Before: a promo banner, an 8-icon grid, two offers. After: "Good morning!", the search field, **one** big action card, the user's own numbers as two small figure tiles, the next appointment as one row. Lesson: lead with the person's own next thing; put the rest one tap away.
+- **uiux.build, colour cards**: stacked pill swatches; the brown one (`#2b211b` to `#f3e6d3`) is a near match for our umber scale, so the brand already sits in their world.
+- **uiux.build, Travello profile screen** (post [DgPKwezt7Xb](https://www.instagram.com/p/DgPKwezt7Xb/), last screen): a round photo face centred, the name, the email small, a tinted "Premium member" pill, then rows (My trips, Saved places, Notifications, Payment methods, Settings, Help) with an icon, a label and a chevron. The figures are the profile.
+- **zeepalm.labs, Paywall** ([Df1X9mIouyL](https://www.instagram.com/reel/Df1X9mIouyL/)): a near-black ground with one coloured glow behind a product picture, a small pill label, a two-line headline ending in a full stop, one grey line, a glass panel of perks (icon disc, bold name, grey line), one wide pill button with an arrow. The rewards reel ([Df6oT2LoWuN](https://www.instagram.com/reel/Df6oT2LoWuN/)) is the same world with a warm orange glow rising from the foot, a tracked caps label, a big white headline and a white pill "Continue": a premium moment is dark with one warm light. In Viantra: the pass and plan screens in umber with a terracotta glow (Account comp, 2026-11-28).
+
+## Screen recipe for an account page (2026-11-28)
+Opens on the traveller, not on settings: the next trip's photo as a cover fading into the wash (the wash alone when there is none), the face over its foot, the name big with the stroke, the handle small; the counts as figure tiles that each carry their proof (owner 2026-11-28: a plain number strip is too flat): Countries on the Europe plate with the visited countries filled and their codes, Trips with three trip photos as tilted polaroids, Friends with the face stack; only the known ones, never a 0, and no line explaining a missing one; "Your travel" as a ticket (the home airport code huge in the plate face, the travellers as person glyphs, a perforation, the stay with a photo, the price view); a data page's counts as picture tiles (photo tiles for trips and photos, the route for day plans, faces for friends); then every other setting as soft paper groups of rows (icon tile, label, value in ink, chevron). Inner views: a big title with the stroke, the one figure that matters (the day price, the plans left) as the hero. Comp: `.work/2026-11-28-account-reel-redesign/comp/`.
+
+## Screen recipes for people and personal pages (2026-11-28)
+- **A personal hub (My trips):** the next trip as the hero photo card (name and dates on the fade, the countdown as a glass pill, the day figure on a paper pill), then the traveller's own figures as small tiles (countries, nights, trips), then rails. The map is a stage, not a panel: full bleed at the top on a phone with photo pins and the drawn route, a glass field or tab bar floating on its foot. Past trips as a year of photo slivers. Saved places as a photo grid with figure pills on the photos.
+- **A people page (Friends):** faces lead. A strip of large round faces (photo or tone with initials) with a soft ring for "waiting on you"; the one thing that needs an answer as a glass card with one action; shared moments as photo cards with a stack of faces on the photo's foot ("+2"), the city name on the fade; the soonest overlap as the one wide hero. A friend's page opens on their face, big, over a wash, with the shared figures in a row (both been, you saved the same, next trip).
+
+- **An empty state** (owner asked 2026-11-28, "how will you design the empty states?"): never an empty empty state (adrien.ninet, mutazdotdev). The screen keeps its full frame (map or wash, headline, tabs, dock) so content arriving later changes nothing around it. The hand-made element shows in its waiting form: the route and the stroke drawn dashed, painted solid by the first real thing. A ghost of what comes: dashed outlines in the shape of the real card, never invented trips, people or prices. Then one primary action and See an example (example mode under its pill, never saved or counted). Signed out: the same frame, one "What it looks like" photo card, Sign in. Loading: the same layout in shimmering grey placeholders, never a spinner on blank.
+
+## Owner notes on the small parts (2026-11-28, round 2 of My trips and Friends)
+The owner loved the comps and then flagged every small part that was drawn as a plain box or a plain row: a map label under a pin ("cluttered"), the journey line ("needs to be better"), three figure tiles, the "A day, a person" chip, the "14 of 44 countries" figure, two bar charts ("nicer, more interactive, more insightful"), the overlap lanes with their buttons, and the figures row on a friend's page. The lesson: **a small part gets the same craft as the hero.** In practice:
+- No label pill hanging under a photo pin: put the name in the photo's own frame (a caption strip), the rest in the journey line.
+- Figures are not three identical white boxes: one surface with hairline dividers, each figure with its own small visual (a ring, a photo stack, a mini map), and a door.
+- A setting shows its current value as a designed control (icon, value, divider, value), not as a text chip.
+- A big figure carries its context visually (a ring or segmented bar, a breakdown), not a sentence beside it.
+- A chart answers a question: value labels on the bars, the change against last year, the peak named, a tap selects. Use an unusual form when it fits (a month clock instead of twelve bars).
+- Comparison bars (two people's dates) sit on a real date scale with faces at their starts and the shared days marked; actions get icons and full width.
+
 ## The same thing in Viantra's terms
 
 | In the reels | In Viantra | Why it changes |
@@ -50,6 +81,8 @@ Read 2026-11-28 in the owner's signed-in Chrome (DevTools window). Re-read the a
 | Month accordion of photos | Trips as photo slivers on the route line, the next one open | The journey line is a house sign |
 | A sheet rising over a photo | `DialogSheet` with 16 px top corners over the photo top, figures settling in | Kit part, house radius |
 | Choreography on one clock | One staged arrival per screen from `motionTokens.js` (settle curve, under about 700 ms, once per session); the spring only on one small badge | Decision 0019; reduced motion shows the end state |
+| Friends' faces stacked on a pin card ("+4") | A face stack on the photo's foot (paper ring round each face), the count in ink on a paper pill | Faces are neutral tones, never umber (umber means chosen) |
+| Saffron in a moment (none in the reels) | Saffron stays the one "together" mark per screen (decision 0017) on the soonest overlap | A second colour only for one meaning, once |
 | Serif headline (Uber) | Overpass 800 by default; a display face only if the owner picks one for a surface | The serif-plus-terracotta look is a known AI tell |
 
 ## The level check (run on every comp before the owner sees it)

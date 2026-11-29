@@ -11,7 +11,7 @@ This skill wins over every other design source (CLAUDE.md says so).
 
 ## 0. Picture first (decision 0019), the automatic loop
 
-The look the owner wants is the look of three Instagram accounts: **zeepalm.labs, uiux.build and _averaks_**. Their visual language, frame by frame, is in `references/reels.md`. Every visual task runs this loop by itself, without the owner having to push for it:
+The look the owner wants is the look of three Instagram accounts: **zeepalm.labs, uiux.build and _averaks_** (plus adrien.ninet and the owner's saved reels, 2026-11-28). Their visual language, frame by frame, is in `references/reels.md`. Every visual task runs this loop by itself, without the owner having to push for it:
 
 1. **Pick the target.** From `references/reels.md`, choose the two or three reference frames closest to the screen's job (a home, a list, a detail, an onboarding, a sheet). Name what each one gives: ground, depth, imagery, type, motion.
 2. **Make the comp before code.** Build a hi-fi comp of the screen at phone and desktop (an HTML artifact with real data and the app's real photos, colour graded; or a generated image with `imagegen-frontend-mobile` for the phone). Put it next to the reference frames.
