@@ -1,4 +1,4 @@
-import { CheckIcon, BookmarkIcon, CloseIcon } from '../../components/Icons.jsx';
+import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon } from '../../components/Icons.jsx';
 import { Button, Chip, IconButton, Segmented } from '../../components/ui/index.js';
 import { DayPills, DayStart } from './DayStart.jsx';
 import { DaySwitcher, DayStayBar } from '../DayWorkspaceChrome.jsx';
@@ -29,6 +29,7 @@ export function DayBody({
   setOverview, setStayQuery, setStayResults, setStopIdx, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
   stopIdx, stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
+  onDayCosts = null,
 }) {
   return (
     <>
@@ -190,6 +191,14 @@ export function DayBody({
             detail={detail}
             onDetail={setDetail}
           />
+
+          {/* K1 stage 7: the day's receipt, a quiet row at the end of the
+              day. No figure on it: the owner took the "a day" price off the
+              day page, not the receipt behind it. */}
+          {onDayCosts && (
+            <Button variant="quiet" className="dayws-costs-row" onClick={onDayCosts} aria-haspopup="dialog"
+              iconEnd={<ChevronRightIcon size={18} />}>{t('dayws.dayCostsRow')}</Button>
+          )}
 
           {/* House style (G1): the day's kit, its town and its exports;
               a column of their own beside the list on a tablet. */}

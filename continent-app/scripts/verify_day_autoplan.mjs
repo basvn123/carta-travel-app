@@ -1,0 +1,96 @@
+// K1 step D, stage 7 fixes: "Plan them for me" fills every day it counts, and
+// the phone map frames the shown day's stops on every day change.
+//
+// Two bugs this guards:
+//   1. The first day of a town started on the render that still held the
+//      town's placeholder list (no coordinates), so Viantra's answer matched
+//      no place: the day stayed empty while the bar said "planned 7 days".
+//   2. An easeTo with padding (an empty day framing its town) left that
+//      padding on the map, MapLibre added it to every later fitBounds, the
+//      fit did not fit a phone map, and the map kept the last day's town.
+//
+// Needs a build with the verify seams (VITE_E2E_SEAMS=1, for ?aiplanmock),
+// served at CARTA_BASE or http://127.0.0.1:$CARTA_PORT (default 4193).
+// Run from inside continent-app/:  node scripts/verify_day_autoplan.mjs
+import { chromium } from 'playwright';
+
+const BASE = process.env.CARTA_BASE || `http://127.0.0.1:${Number(process.env.CARTA_PORT) || 4193}`;
+
+let failed = 0;
+const fail = (msg) => { failed += 1; console.error('  FAIL:', msg); };
+const pass = (msg) => console.log('  ok:', msg);
+
+const draft = {
+  tripStart: '2027-05-08',
+  stops: [{ destinationId: 'gem:como', nights: 3, activities: [] }, { destinationId: 'VCE', nights: 4, activities: [] }],
+  anchorId: 'BGY', groupSize: 2, transportPref: 'auto', pace: 'balanced', baggage: 'small', label: '',
+};
+const hash = `trip=0.${Buffer.from(JSON.stringify(draft)).toString('base64url')}`;
+
+// Numbered pins inside the part of the phone map the sheet leaves open.
+const pinsInView = (page) => page.evaluate(() => {
+  const m = document.querySelector('.dayws-map .maplibregl-map');
+  if (!m) return { all: 0, inView: 0 };
+  const r = m.getBoundingClientRect();
+  const all = [...document.querySelectorAll('.dayws-map .maplibregl-marker')];
+  const inView = all.filter((e) => {
+    const b = e.getBoundingClientRect();
+    return b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= Math.min(r.bottom, innerHeight * 0.55);
+  });
+  return { all: all.length, inView: inView.length };
+});
+
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  console.log(`phone 390, motion ${reducedMotion}`);
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    for (const k of ['continent.guestMode.v1', 'continent.mapGuideDismissed.v1', 'continent.homeSeen.v1', 'carta.fareNoticeSeen', 'carta.welcomeSeen', 'carta.welcomeSeen.v1']) localStorage.setItem(k, '1');
+    localStorage.setItem('continent.lang.v1', 'en');
+  });
+  try {
+    await page.goto(`${BASE}/?o=CRL&aiplanmock=1#${hash}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await page.locator('.pf-open, button').filter({ hasText: /Open trip/ }).first().click({ timeout: 120000 });
+    await page.locator('[data-testid="ts-total"]').waitFor({ timeout: 120000 });
+    await page.locator('.tpg-plan, .tpg-dock-go').filter({ visible: true }).first().click();
+    await page.locator('.pdh').waitFor();
+    // Plan them for me is the default choice: Continue, then Plan my days.
+    await page.locator('.pdh-foot .btn-primary').click();
+    await page.waitForTimeout(400);
+    await page.locator('.pdh-foot .btn-primary').click();
+    await page.waitForFunction(() => /planned/i.test(document.querySelector('[data-testid=autoplan]')?.innerText || ''), null, { timeout: 90000 });
+    const bar = (await page.locator('[data-testid=autoplan]').innerText()).replace(/\s+/g, ' ');
+    const counted = Number(bar.match(/planned (\d+)/i)?.[1] || 0);
+    const rows = await page.locator('.tdo-day').allInnerTexts();
+    const empty = rows.filter((r) => /Nothing planned yet/i.test(r)).length;
+    if (counted === rows.length - empty && empty === 0) pass(`the bar counts ${counted} days and every day row is filled`);
+    else fail(`the bar counts ${counted}, ${empty} of ${rows.length} rows are empty`);
+
+    await page.locator('.autoplan-close').click().catch(() => {});
+    await page.waitForTimeout(1200);
+    // The run ended on Venice; Lake Como days must bring the map to Lake Como.
+    for (const [label, open] of [
+      ['day 2 from All days', () => page.locator('.tdo-day').nth(1).click()],
+      ['day 5 from the pills', () => page.locator('.dpl-pill').filter({ hasText: /^Day 5/ }).first().click()],
+      ['day 1 from the pills', () => page.locator('.dpl-pill').filter({ hasText: /^Day 1/ }).first().click()],
+    ]) {
+      await open();
+      // The sheet and the map settle in their own time: poll up to 8 s.
+      let p = { all: 0, inView: 0 };
+      for (let i = 0; i < 16; i += 1) {
+        await page.waitForTimeout(500);
+        p = await pinsInView(page);
+        if (p.all > 0 && p.inView === p.all && i >= 3) break;
+      }
+      if (p.all > 0 && p.inView === p.all) pass(`${label}: all ${p.all} numbered pins in view`);
+      else { fail(`${label}: ${p.inView} of ${p.all} numbered pins in view`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/autoplan-fail-${reducedMotion}.png` }); }
+    }
+  } catch (e) {
+    fail(e.message.split('\n')[0]);
+  }
+  await browser.close();
+}
+
+if (failed) { console.error(`verify_day_autoplan: ${failed} failure(s)`); process.exit(1); }
+console.log('verify_day_autoplan: all ok');

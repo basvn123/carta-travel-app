@@ -7229,6 +7229,7 @@ export const fr = {
   "dayws.costBarName": "Jour {n} : {price} par personne et par jour. Ce que comprend le prix",
   "dayws.costBarTripName": "Votre voyage coûte {price} pour {people}. Retour au voyage",
   "dayws.receiptTitle": "Ce que coûte le jour {n}",
+  "dayws.dayCostsRow": "Ce que coûte cette journée",
   "dayws.receiptHolds": "Le lit et les repas selon votre Lifestyle, et les billets dont Viantra connaît le prix. Les transports locaux ne sont pas inclus.",
   "dayws.receiptTripNamed": "{name}",
   "dayws.receiptLifestyle": "Changer votre Lifestyle",

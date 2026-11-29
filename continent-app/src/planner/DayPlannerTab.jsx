@@ -1036,7 +1036,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ...(aiStyle ? { style: aiStyle } : {}),
     });
     // The bot answers with names and reasons; the photos are already here.
-    return res.ok ? { ...res, plan: decorateAiStops(res.plan, items) } : res;
+    // `items` goes back with the answer: its ids index this full list, not the
+    // placeholder one the caller's render may still hold (K1 stage 7 fix).
+    return res.ok ? { ...res, plan: decorateAiStops(res.plan, items), items } : res;
   };
 
   // Group size only exists on the trip planner's draft; standalone day plans
@@ -2168,6 +2170,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       walkLeg={walkLeg}
       dayPace={dayPace}
+      onDayCosts={dayCost ? openReceipt : null}
       onDayPace={(v) => {
         const next = { ...prefs, dayPace: { ...(prefs?.dayPace || {}), [`${stopIdx}-${dayIdx}`]: v } };
         setPrefs(next); persistPrefs(plan?.id, next);
@@ -2210,9 +2213,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
             {pageBar}
             <div className="dayws-scroll">{overviewBody || dayBody}</div>
             {/* K1 step D, stage 7 (owner: no day price on a day page): the
-                cost bar and its day receipt stay on All days only. */}
+                cost bar shows on All days only, and there without a day
+                figure (the trip's total); a day's receipt opens from the
+                day's own "What this day costs" row. */}
             {overviewBody && <DayCostBar
-              dayCost={dayCost}
+              dayCost={null}
               dayNumber={dayNumber}
               trip={tripPriced ? { priced: tripPriced } : null}
               onOpen={openReceipt}
@@ -2239,7 +2244,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               onStateChange={setDrawer}
               ariaLabel={dayTitle}
               labels={{ strip: t('drawer.dayStrip'), half: t('drawer.dayHalf'), full: t('drawer.dayFull') }}
-              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={overviewBody ? dayCost : null} onOpen={openReceipt} dayNumber={dayNumber} />}
+              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={null} onOpen={openReceipt} dayNumber={dayNumber} />}
             >
               <div className="dayws-drawer-body">{overviewBody || dayBody}</div>
             </MapDrawer>

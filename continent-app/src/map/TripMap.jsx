@@ -231,6 +231,12 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
   const markersRef = useRef([]);
   const poiMarkersRef = useRef([]);
   const lastFrameKeyRef = useRef(null);
+  // The framing in flight ({ land, until }). map.resize() stops any
+  // camera animation, so a container that changes size while the route is
+  // being framed (a phone day page opening the sheet from full to half, K1
+  // stage 7) would leave the map on the last day's town; the resize below
+  // lands the framing instead.
+  const framingRef = useRef(null);
   const declutterRef = useRef(null);
   const readyRef = useRef(false);
   const onSelectRef = useRef(onSelectStop);
@@ -512,6 +518,8 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
       let wasLaidOut = laidOut(containerRef.current);
       ro = new ResizeObserver(() => {
         map.resize();
+        const f = framingRef.current;
+        if (f && Date.now() < f.until) f.land();
         const el = containerRef.current;
         if (!el) return;
         const now = laidOut(el);
@@ -583,6 +591,20 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
       try { z = map.cameraForBounds(bounds, { padding: opts.padding })?.zoom ?? null; } catch { z = null; }
       frameZoomRef.current = z == null ? null : Math.min(z, opts.maxZoom ?? Infinity);
       map._syncPinZoom?.();
+    };
+
+    // K1 stage 7 fix: an easeTo with `padding` (an empty day framing its
+    // town, one stop, the picked stop) leaves that padding on the map, and
+    // MapLibre adds it to every later fitBounds' own padding. On a phone that
+    // is more than the map is tall, so the fit was skipped ("cannot fit
+    // within canvas") and the map kept the last town. A route framing starts
+    // from no padding of its own.
+    const fitRoute = (bounds, opts) => {
+      const land = () => { map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 }); map.fitBounds(bounds, { ...opts, duration: 0 }); };
+      framingRef.current = { land, until: Date.now() + opts.duration + 200 };
+      map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+      rememberFrameZoom(bounds, opts);
+      map.fitBounds(bounds, opts);
     };
 
     const draw = () => {
@@ -780,21 +802,19 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
           maxZoom: fitMaxZoom,
           duration: 700,
         };
-        rememberFrameZoom(bounds, opts);
-        map.fitBounds(bounds, opts);
+        fitRoute(bounds, opts);
         return;
       }
       if (pts.length === 0 && hasLngLat({ lat: focusLat, lon: focusLon })) {
-        map.easeTo({
-          center: [focusLon, focusLat],
-          zoom: focusZoom ?? 11,
-          duration: 700,
-          padding: { bottom: padBottom },
-        });
+        const cam = { center: [focusLon, focusLat], zoom: focusZoom ?? 11, padding: { bottom: padBottom } };
+        framingRef.current = { land: () => map.jumpTo(cam), until: Date.now() + 900 };
+        map.easeTo({ ...cam, duration: 700 });
       } else if (pts.length === 1) {
         frameZoomRef.current = 6;
         map._syncPinZoom?.();
-        map.easeTo({ center: [pts[0].lon, pts[0].lat], zoom: 6, duration: 700, padding: { bottom: padBottom } });
+        const cam = { center: [pts[0].lon, pts[0].lat], zoom: 6, padding: { bottom: padBottom } };
+        framingRef.current = { land: () => map.jumpTo(cam), until: Date.now() + 900 };
+        map.easeTo({ ...cam, duration: 700 });
       } else if (pts.length >= 2) {
         const bounds = pts.reduce(
           (b, p) => b.extend([p.lon, p.lat]),
@@ -808,8 +828,7 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
           maxZoom: fitMaxZoom,
           duration: 700,
         };
-        rememberFrameZoom(bounds, opts);
-        map.fitBounds(bounds, opts);
+        fitRoute(bounds, opts);
       }
     };
 

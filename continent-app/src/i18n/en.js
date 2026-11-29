@@ -7829,6 +7829,7 @@ export const en = {
   "dayws.costBarName": "Day {n}: {price} a person a day. What the price holds",
   "dayws.costBarTripName": "Your trip costs {price} for {people}. Back to the trip",
   "dayws.receiptTitle": "What Day {n} costs",
+  "dayws.dayCostsRow": "What this day costs",
   "dayws.receiptHolds": "The bed and the food at your Lifestyle, and the tickets Viantra knows the price of. Local transport is not included.",
   "dayws.receiptTripNamed": "{name}",
   "dayws.receiptLifestyle": "Change your Lifestyle",

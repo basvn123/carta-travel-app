@@ -14,8 +14,10 @@ export function useDayAiApply({
   // prefs. Route mode flips to manual so the AI's deliberate chronology
   // (indoor stops in the hot hours) is not instantly reshuffled.
   // T899: the chat stays open beside the day on a desktop after Add.
-  const applyAiResult = (result, { keepOpen = false } = {}) => {
-    const { orderedIdx } = splitAiPlan(result, activities.items);
+  // `items` is the list the answer was asked against (runAi's full list).
+  // Returns how many places went on the day.
+  const applyAiResult = (result, { keepOpen = false, items = null } = {}) => {
+    const { orderedIdx } = splitAiPlan(result, items || activities.items);
     if (orderedIdx.length) {
       const next = {
         ...assignments,
@@ -42,6 +44,7 @@ export function useDayAiApply({
     setPrefs(saved);
     persistPrefs(plan?.id, saved);
     if (!keepOpen) setAiOpen(false);
+    return orderedIdx.length;
   };
 
   // T823: the queue that plans every day. It moves the planner to each day
@@ -92,14 +95,19 @@ export function useDayAiApply({
       }
       autoBusy.current = false;
       entitlement?.refresh?.();
+      // K1 stage 7 fix: the first day of a town started on the render that
+      // still held the town's placeholder list (no coordinates), so the
+      // answer matched no place, the day stayed empty and the bar still
+      // counted it as planned. The answer is now put on the map against the
+      // list it was asked with, and a day that got no place is not counted.
+      const placed = res.ok ? applyAiResult(res.plan, { items: res.items }) : 0;
       setAutoQueue((q) => {
         if (!q || q.phase !== 'run') return q;
-        if (res.ok) return { ...q, i: q.i + 1, planned: q.planned + 1 };
+        if (res.ok && placed > 0) return { ...q, i: q.i + 1, planned: q.planned + 1 };
         // Too few places in one town is that day's matter, not the trip's.
-        if (res.code === 'too_few') return { ...q, i: q.i + 1, skipped: (q.skipped || 0) + 1 };
+        if (res.ok || res.code === 'too_few') return { ...q, i: q.i + 1, skipped: (q.skipped || 0) + 1 };
         return { ...q, phase: 'fail', code: res.code || 'ai_error' };
       });
-      if (res.ok) applyAiResult(res.plan);
     })();
   }, [autoQueue, stops, stopIdx, dayIdx, stop]); // eslint-disable-line react-hooks/exhaustive-deps -- runAi and applyAiResult are rebuilt every render; the queue reads them on the render that lands on its day
 
