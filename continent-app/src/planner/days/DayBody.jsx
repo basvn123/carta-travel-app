@@ -19,7 +19,7 @@ import './DayFlow.css';
 
 export function DayBody({
   addBody, addCityId, addStandaloneCity, adding, aiPlan, allCityOptions, assignedItems,
-  assignments, canMoveRow, cityAddOpen, data, dayBands, dayCost, dayIdx, dayMonth, dayMoreItems,
+  assignments, canMoveRow, cityAddOpen, data, dayBands, dayIdx, dayMonth, dayMoreItems,
   dayNumber, daySaveState, dayStepFree, dayTicketRows, dayTickets, dayTitle, dayTripFrom,
   dayTripView, days, detail, downloadIcsFile, downloadKmlFile, downloadPdf, dwellOf,
   flaggedLegs, flashRow, focusRow, gmapsParts, goToPlanDay, isNarrow, kitTools, moveAssigned,
@@ -77,7 +77,8 @@ export function DayBody({
           first={assignedItems[0] ? { name: assignedItems[0].name, arriveMin: scheduleShown?.rows?.[0]?.arriveMin ?? null } : null}
           highC={dayMonth ? (data?.destinations?.[stop.destination_id]?.taste?.tmax_by_month?.[dayMonth - 1] ?? stop.dest?.taste?.tmax_by_month?.[dayMonth - 1] ?? null) : null}
           tickets={dayTickets}
-          dayCost={dayCost}
+          // Stage 7: no day price on a day page (owner note).
+          dayCost={null}
           stayLabel={stayLabel}
           onPlan={() => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); }}
           onAdd={() => openAdd('end')}

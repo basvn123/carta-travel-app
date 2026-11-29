@@ -226,7 +226,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const [drawer, setDrawer] = useState('half');
   // K1 step D, stage 6: on a phone the day overview is a page of its own
   // (the comp's Your days), so the drawer opens full over the map.
-  useEffect(() => { if (overview) setDrawer('full'); }, [overview]);
+  // A day opens with the map on top and the sheet at half (stage 7).
+  useEffect(() => { setDrawer(overview ? 'full' : 'half'); }, [overview]);
   // How much structure the traveller wants on a day (owner T492-c), kept
   // per traveller on this device.
   const [detail, setDetailState] = useState(loadDayDetail);
@@ -2208,7 +2209,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           <div className="dayws-panel">
             {pageBar}
             <div className="dayws-scroll">{overviewBody || dayBody}</div>
-            <DayCostBar
+            {/* K1 step D, stage 7 (owner: no day price on a day page): the
+                cost bar and its day receipt stay on All days only. */}
+            {overviewBody && <DayCostBar
               dayCost={dayCost}
               dayNumber={dayNumber}
               trip={tripPriced ? { priced: tripPriced } : null}
@@ -2216,7 +2219,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               onOpenTrip={backToTrip}
               receiptId={receiptId}
               open={receiptOpen}
-            />
+            />}
           </div>
           <div className="dayws-map">
             {mapNode({ fitPadding: deskFitPadding })}
@@ -2236,7 +2239,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               onStateChange={setDrawer}
               ariaLabel={dayTitle}
               labels={{ strip: t('drawer.dayStrip'), half: t('drawer.dayHalf'), full: t('drawer.dayFull') }}
-              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={dayCost} onOpen={openReceipt} dayNumber={dayNumber} />}
+              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={overviewBody ? dayCost : null} onOpen={openReceipt} dayNumber={dayNumber} />}
             >
               <div className="dayws-drawer-body">{overviewBody || dayBody}</div>
             </MapDrawer>
