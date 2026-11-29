@@ -6,18 +6,21 @@ import { ScoreChip } from '../../components/RatingBadge.jsx';
 import NotYet from '../../components/NotYet.jsx';
 import { Button, Card, Chip, ChipGroup, ChoiceRows, IconButton } from '../../components/ui/index.js';
 import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon, SparkIcon } from '../../components/Icons.jsx';
-import { formatEst } from '../../lib/money.js';
 import { addDays, fmtDate } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { usePlannerStore } from '../plannerStore.js';
 import { fromDraft, goalOfGoals } from '../flow/tripSettings.js';
 import { plainRow, buildIdeaSections, poiRowsFor, savedKeys, toggleSaved, placeIdea, dayOfIdea } from './dayIdeas.js';
-import { costOverview } from './tripCost.js';
 import { useStopIdeas } from './useStopIdeas.js';
+import { StrokeText } from '../flow/PlanStage.jsx';
+import { useTripDayStore } from '../trip/useTripDayStore.js';
+import { OwnIdeas } from '../trip/OwnIdeas.jsx';
+import { ideasOnDay } from '../trip/ownIdeas.js';
+import '../TripSummary.css';
+import './DayFlow.css';
 
-const BAR_SHADES = ['--kind-metro', '--kind-city', '--kind-town', '--kind-village'];
-// T897: one colour a day, the edge of its row (the cost colours, muted).
-const DAY_SHADES = ['--action', '--cost-travel', '--cost-around', '--cost-stay', '--cost-food'];
+// A row names its first places, then "and n more".
+const NAMED = 2;
 
 /**
  * Your days (T672), the trip's days at a glance and what they can be made of:
@@ -33,12 +36,25 @@ const DAY_SHADES = ['--action', '--cost-travel', '--cost-around', '--cost-stay',
  * names the trip and, while days are empty, offers to fill them all; every
  * day is a row with its own colour, its date and town, its stops and
  * whether it is planned; the money and the ideas follow.
+ *
+ * K1 step D, page 5, stage 6 (the approved flow comp, simpler 6): the one
+ * day overview. "Your days" big with its stroke; each day a row with its
+ * number disc (terracotta once planned), the town and date, its first
+ * places by name and their photos. While Viantra plans (autoQueue) the
+ * rows fill in here: the day in hand shimmers, the rest say Next. The
+ * trip page's Days tab folded in: the traveller's own ideas sit under the
+ * days, the booked activities and ideas put on a day are named in its
+ * row, and a day's note and pace moved to the day itself. The money tiles
+ * left: the cost lives on the trip's cost card.
+ *
+ *   autoQueue  the day planner's queue ({ phase, list: [[si, di]], i }), or null
+ *   planKey    the plan's store key (own ideas, booked activities)
  */
 export function TripDaysOverview({
   tripName, stops, planDays, assignments, prefs, itemsForStop, ensurePois, destinations,
-  tripPriced, onChange, onOpenDay, onFillDay = null, onFillEmpty = null,
+  onChange, onOpenDay, onFillDay = null, onFillEmpty = null, autoQueue = null, planKey = '',
 }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const draft = usePlannerStore();
   const settings = useMemo(() => fromDraft(draft), [draft]);
   const [si, setSi] = useState(0);
@@ -49,13 +65,9 @@ export function TripDaysOverview({
 
   useEffect(() => { ensurePois?.(stops.map((s) => s.destination_id)); }, [stops, ensurePois]);
 
-  // ---- the money ----
-  const party = tripPriced?.party
-    ? Math.max(1, (tripPriced.party.adults || 0) + (tripPriced.party.children || 0) + (tripPriced.party.babies || 0))
-    : Math.max(1, settings.party.adults + settings.party.kids);
-  const nights = stops.reduce((n, s) => n + (s.nights || 0), 0);
-  const money = useMemo(() => costOverview(tripPriced, { party, nights }), [tripPriced, party, nights]);
-  const est = (v, precision = 'whole') => formatEst(v, t('money.est'), { precision, locale: lang });
+  // ---- the trip extras (own ideas, booked activities), the Days tab's ----
+  const store = useTripDayStore(planKey, stops.map((x) => x.dest).filter(Boolean));
+  const extras = store.extras || {};
 
   // ---- the stop's ideas ----
   const stay = dest && Number.isFinite(dest.lat) ? { lat: dest.city_lat ?? dest.lat, lon: dest.city_lon ?? dest.lon } : null;
@@ -95,16 +107,37 @@ export function TripDaysOverview({
   const onDay = (row) => dayOfIdea({ assignments, prefs, si, destId, baseLen, row });
 
   // ---- the days ----
+  const running = autoQueue?.phase === 'run';
+  const queued = running ? autoQueue.list.slice(autoQueue.i).map(([qs, qd]) => `${qs}-${qd}`) : [];
   const dayCards = planDays.map((d, k) => {
     const s = stops[d.si];
     const list = assignments?.[d.si]?.[d.di] || [];
     const items = s ? itemsForStop(s).items : [];
     const photos = list.map((i) => items[i]?.img).filter(Boolean).slice(0, 3);
     const iso = s?.arrive_date ? addDays(s.arrive_date, d.di) : '';
-    return { k, si: d.si, di: d.di, n: list.length, photos, iso, city: cityLabel(s?.dest?.city || '') };
+    const names = [
+      ...list.map((i) => items[i]?.name),
+      ...(extras.dayExtras?.[k + 1] || []).map((a) => a.name),
+      ...ideasOnDay(extras, k + 1).map((x) => x.text),
+    ].filter(Boolean);
+    const at = queued.indexOf(`${d.si}-${d.di}`);
+    const state = at === 0 ? 'work' : at > 0 ? 'next' : list.length ? 'done' : '';
+    return { k, si: d.si, di: d.di, n: list.length, names, photos, iso, state, city: cityLabel(s?.dest?.city || '') };
   });
 
   const emptyN = dayCards.filter((d) => !d.n).length;
+  const plannedN = dayCards.filter((d) => d.n).length;
+  const lineOf = (d) => {
+    if (d.state === 'work') return t('days.planningNow');
+    if (d.state === 'next') return t('days.next');
+    if (!d.names.length) return t('days.empty');
+    const shown = d.names.slice(0, NAMED).join(', ');
+    return d.names.length > NAMED ? `${shown} ${t('tp.days.more', { n: d.names.length - NAMED })}` : shown;
+  };
+  const first = stops[0]?.arrive_date || '';
+  const lastStop = stops[stops.length - 1];
+  const end = lastStop?.arrive_date ? addDays(lastStop.arrive_date, lastStop.nights || 0) : '';
+  const range = first && end ? t('plan.dateRange', { a: fmtDate(first), b: fmtDate(end) }) : '';
 
   const metaOf = (r) => {
     const parts = [];
@@ -163,39 +196,43 @@ export function TripDaysOverview({
   };
 
   return (
-    <div className="tdo">
+    <div className={`tdo${running ? ' is-running' : ''}`}>
       <header className="tdo-head">
         <div className="tdo-head-txt">
-          <h1 className="tdo-title">{tripName || t('days.title')}</h1>
-          <p className="tdo-sub">{t('days.headSub', { n: planDays.length, planned: dayCards.filter((d) => d.n).length })}</p>
+          <h1 className="tdo-title"><StrokeText text={t('days.title')} /></h1>
+          <p className="tdo-sub">{[tripName, range].filter(Boolean).join(', ')}</p>
+          <p className="tdo-sub is-count">{t('days.headSub', { n: planDays.length, planned: plannedN })}</p>
         </div>
-        {onFillEmpty && emptyN > 0 && (
-          <Button variant="primary" size="sm" iconStart={<SparkIcon size={16} />} onClick={onFillEmpty}>
+        {onFillEmpty && emptyN > 0 && !running && (
+          <Button variant="primary" iconStart={<SparkIcon size={16} />} className="tdo-fill-all" onClick={onFillEmpty}>
             {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
           </Button>
         )}
       </header>
 
       <section className="tdo-days" aria-labelledby="tdo-days-h">
-        <h2 className="tdo-h2" id="tdo-days-h">{t('days.yourDays')}</h2>
+        <h2 className="sr-only" id="tdo-days-h">{t('days.yourDays')}</h2>
         <ol className="tdo-daylist">
           {dayCards.map((d) => (
-            <li key={d.k} className="tdo-dayrow" style={{ '--tdo-c': `var(${DAY_SHADES[d.k % DAY_SHADES.length]})` }}>
+            <li key={d.k} className={`tdo-dayrow${d.state ? ` is-${d.state}` : ''}`} style={{ '--i': d.k }}>
               <Button variant="quiet" className="tdo-day" onClick={() => onOpenDay(d.k)} iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}>
-                <span className="tdo-day-num">{t('itin.dayN', { n: d.k + 1 })}</span>
+                <span className="tdo-dn" aria-hidden="true">{d.k + 1}</span>
                 <span className="tdo-day-text">
-                  <span className="tdo-day-when">{[d.iso ? fmtDate(d.iso, true) : '', d.city].filter(Boolean).join(', ')}</span>
-                  <span className={`tdo-day-n${d.n ? '' : ' is-empty'}`}>
-                    {d.n ? t(d.n === 1 ? 'day.statStop' : 'day.statStops', { n: d.n }) : t('days.empty')}
+                  <span className="tdo-day-when">
+                    <span className="sr-only">{`${t('itin.dayN', { n: d.k + 1 })}, `}</span>
+                    {[d.city, d.iso ? fmtDate(d.iso, true) : ''].filter(Boolean).join(', ')}
                   </span>
+                  <span className={`tdo-day-n${d.n || d.names.length ? '' : ' is-empty'}`}>{lineOf(d)}</span>
                 </span>
-                {d.photos.length > 0 && (
+                {d.state === 'work' ? (
+                  <span className="tdo-day-skel" aria-hidden="true" />
+                ) : d.photos.length > 0 && (
                   <span className="tdo-day-photos" aria-hidden="true">
                     {d.photos.map((u) => <img key={u} src={u} alt="" loading="lazy" />)}
                   </span>
                 )}
               </Button>
-              {!d.n && onFillDay && (
+              {!d.n && !d.state && onFillDay && !running && (
                 <Button variant="quiet" size="sm" className="tdo-fill" iconStart={<SparkIcon size={14} />} onClick={() => onFillDay(d.k)}>
                   {t('days.fill')}
                 </Button>
@@ -205,44 +242,7 @@ export function TripDaysOverview({
         </ol>
       </section>
 
-      {money && (
-        <section className="tdo-money" aria-labelledby="tdo-money-h">
-          <h2 className="sr-only" id="tdo-money-h">{t('days.money')}</h2>
-          <div className="tdo-tiles">
-            <div className="tdo-tile">
-              <span className="tdo-tile-label">{t('days.total')}</span>
-              <span className="tdo-tile-fig">{est(money.total, 'cents')}</span>
-              <span className="tdo-tile-sub">{party === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: party })}</span>
-            </div>
-            <div className="tdo-tile">
-              <span className="tdo-tile-label">{t('days.perDay')}</span>
-              <span className="tdo-tile-fig">{money.perPersonDay != null ? est(money.perPersonDay) : t('data.notYet')}</span>
-              <span className="tdo-tile-sub">{t('days.nNights', { n: nights })}</span>
-            </div>
-          </div>
-          {money.parts.length > 1 && (
-            <>
-              <span className="tdo-bar" aria-hidden="true">
-                {money.parts.map((p, i) => (
-                  <span key={p.key} style={{ flexGrow: p.share, background: `var(${BAR_SHADES[i % BAR_SHADES.length]})` }} />
-                ))}
-              </span>
-              <dl className="tdo-parts">
-                {money.parts.map((p, i) => (
-                  <div key={p.key} className="tdo-part">
-                    <dt>
-                      <span className="tdo-swatch" style={{ background: `var(${BAR_SHADES[i % BAR_SHADES.length]})` }} aria-hidden="true" />
-                      {t(`days.part.${p.key}`)}
-                    </dt>
-                    <dd>{est(p.eur, 'cents')}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
-          )}
-          {money.missing > 0 && <p className="tdo-note">{t('days.missing', { n: money.missing })}</p>}
-        </section>
-      )}
+      <OwnIdeas store={store} dayPlan={planDays.map((d, k) => ({ dayNum: k + 1, stop: stops[d.si] }))} />
 
       <section className="tdo-ideas" aria-labelledby="tdo-ideas-h">
         <h2 className="tdo-h2" id="tdo-ideas-h">{t('days.ideasFor', { city: cityLabel(dest?.city || '') })}</h2>

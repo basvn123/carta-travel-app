@@ -296,7 +296,8 @@ export function TripSummary({
     { id: 'overview', label: t('tp.tab.overview') },
     { id: 'itinerary', label: t('tp.tab.itinerary') },
     { id: 'costs', label: t('tp.tab.costs') },
-    { id: 'days', label: t('tp.tab.days') },
+    // K1 step D, stage 6 (simpler 6): the Days tab folded into the one day
+    // overview, reached by Plan your days.
     // T889: the bookings, notes and packing list, in their own tab.
     panels.notes && { id: 'notes', label: t('tp.tab.notes') },
   ].filter(Boolean);

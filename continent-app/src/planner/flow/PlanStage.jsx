@@ -104,11 +104,23 @@ export function SheetHead({ onBack, backLabel, onClose, closeLabel, position = '
  * language; the title's text stays the question, the stroke is drawn.
  */
 export const StepTitle = React.forwardRef(function StepTitle({ text, className = '', live = false }, ref) {
+  return (
+    <h2 className={`pf-title ${className}`.trim()} tabIndex={-1} ref={ref} aria-live={live ? 'polite' : undefined}>
+      <StrokeText text={text} />
+    </h2>
+  );
+});
+
+/**
+ * The words of a title with the stroke under the last one, for a heading
+ * that is not a question's own (the Plan your days sheet, Your days).
+ */
+export function StrokeText({ text }) {
   const cut = text.lastIndexOf(' ');
   const head = cut > 0 ? text.slice(0, cut + 1) : '';
   const last = cut > 0 ? text.slice(cut + 1) : text;
   return (
-    <h2 className={`pf-title ${className}`.trim()} tabIndex={-1} ref={ref} aria-live={live ? 'polite' : undefined}>
+    <>
       {head}
       {last && (
         <span className="pf-stroke">
@@ -118,9 +130,9 @@ export const StepTitle = React.forwardRef(function StepTitle({ text, className =
           </svg>
         </span>
       )}
-    </h2>
+    </>
   );
-});
+}
 
 /**
  * The words beside Continue in a question's glass bar: "Next" over the

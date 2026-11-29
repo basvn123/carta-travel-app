@@ -224,6 +224,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     return () => mq.removeEventListener('change', onChange);
   }, []);
   const [drawer, setDrawer] = useState('half');
+  // K1 step D, stage 6: on a phone the day overview is a page of its own
+  // (the comp's Your days), so the drawer opens full over the map.
+  useEffect(() => { if (overview) setDrawer('full'); }, [overview]);
   // How much structure the traveller wants on a day (owner T492-c), kept
   // per traveller on this device.
   const [detail, setDetailState] = useState(loadDayDetail);
@@ -419,7 +422,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           const a = loadAssignments(targetPlanId || TRIP_DRAFT_PLAN_ID);
           const onDay = a?.[Math.max(0, stopIndex || 0)]?.[Math.max(0, dayIndex || 0)] || [];
           // T672: "Plan your days" opens the trip's days overview first.
-          setOverview(Boolean(wantOverview));
+          // K1 step D, stage 6: so does "Plan them for me" when Viantra can
+          // run the queue, so the days fill in front of the traveller.
+          const queued = Boolean(autoFill && ((user && authConfigured) || AI_PLAN_MOCK != null));
+          setOverview(Boolean(wantOverview) || queued);
           // T674: the trip's day rhythm (trip settings) under the day's own
           // prefs: what was set on a day stays; what was never set follows
           // the rhythm. The detail level is the device's, set when answered.
@@ -1398,7 +1404,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const [extras, setExtras] = useState(() => loadTripExtras(plan?.id));
   useEffect(() => { setExtras(loadTripExtras(plan?.id)); }, [plan?.id]);
   const setNotes = (text) => {
-    const next = { ...extras, notes: text };
+    // Read the stored extras, not this screen's copy: the day notes and own
+    // ideas on the days overview write the same record (K1 stage 6).
+    const next = { ...loadTripExtras(plan?.id), notes: text };
     setExtras(next);
     persistTripExtras(plan?.id, next);
   };
@@ -2114,15 +2122,18 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         goToPlanDay(k); setOverview(false); setAdding(null);
         setBotPreset({ ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true);
       }}
+      // K1 step D, stage 6: the days fill in on this overview, row by row.
       onFillEmpty={() => {
-        setOverview(false);
         const tripSettings = fromDraft(plannerStore.getState());
         if ((user && authConfigured) || AI_PLAN_MOCK != null) {
           setAutoQueue({ phase: 'init', planKey: plan?.id || TRIP_DRAFT_PLAN_ID, preset: dayAiPreset(tripSettings), list: [], i: 0, planned: 0, code: '' });
         } else {
+          setOverview(false);
           setBotPreset({ ...dayAiPreset(tripSettings), autoRun: true }); setAiOpen(true);
         }
       }}
+      autoQueue={autoQueue}
+      planKey={plan?.id || TRIP_DRAFT_PLAN_ID}
     />
   ) : null;
 
@@ -2155,6 +2166,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       walkLeg={walkLeg}
+      dayPace={dayPace}
+      onDayPace={(v) => {
+        const next = { ...prefs, dayPace: { ...(prefs?.dayPace || {}), [`${stopIdx}-${dayIdx}`]: v } };
+        setPrefs(next); persistPrefs(plan?.id, next);
+      }}
     />
   );
 

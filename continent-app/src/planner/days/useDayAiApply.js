@@ -60,7 +60,9 @@ export function useDayAiApply({
           if (!(have?.[si]?.[di]?.length > 0)) list.push([si, di]);
         }
       });
-      setOverview(false);
+      // K1 step D, stage 6: the run shows on the days overview, each row
+      // filling in as its day is planned (no jump to a day page).
+      setOverview(true);
       setAutoQueue((q) => ({ ...q, phase: list.length ? 'run' : 'done', list, total: stops.reduce((n, st) => n + st.nights, 0) }));
       return;
     }

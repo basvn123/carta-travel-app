@@ -1,5 +1,5 @@
 import { CheckIcon, BookmarkIcon, CloseIcon } from '../../components/Icons.jsx';
-import { Button, Chip, IconButton } from '../../components/ui/index.js';
+import { Button, Chip, IconButton, Segmented } from '../../components/ui/index.js';
 import { DayPills, DayStart } from './DayStart.jsx';
 import { DaySwitcher, DayStayBar } from '../DayWorkspaceChrome.jsx';
 import { fmtDate as fmtDateFull } from '../../lib/dates.js';
@@ -11,6 +11,11 @@ import { DaySummary, DayGmaps, DayKit, DayExports } from '../DayOverview.jsx';
 import { DayTripTransport } from '../DayTripTransport.jsx';
 import { DayPlanPanel } from '../DayPlanPanel.jsx';
 import { DayTownGuide } from './DayTownGuide.jsx';
+import { DayNote } from '../trip/DayNote.jsx';
+import { useTripDayStore } from '../trip/useTripDayStore.js';
+import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
+import '../TripSummary.css';
+import './DayFlow.css';
 
 export function DayBody({
   addBody, addCityId, addStandaloneCity, adding, aiPlan, allCityOptions, assignedItems,
@@ -23,7 +28,7 @@ export function DayBody({
   setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setDayIdx, setDetail, setHoverRow,
   setOverview, setStayQuery, setStayResults, setStopIdx, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
-  stopIdx, stops, t, tripMode, walkKmDay, walkLeg,
+  stopIdx, stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
 }) {
   return (
     <>
@@ -45,6 +50,12 @@ export function DayBody({
           onPick={goToPlanDay}
           onAll={() => setOverview(true)}
         />
+      )}
+
+      {/* K1 step D, stage 6: the day's note and pace moved here from the
+          trip page's Days tab, which folded into the one day overview. */}
+      {stop && !plan.standalone && planDays.length > 0 && (
+        <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} pace={dayPace} onPace={onDayPace} t={t} />
       )}
 
       {stop && plan.standalone && planDays.length > 0 && (
@@ -207,5 +218,19 @@ export function DayBody({
         </>
       )}
     </>
+  );
+}
+
+/** A day's own note and pace (T851), read and written where the Days tab kept them. */
+function DayOwn({ planKey, dayNum, pace, onPace, t }) {
+  const store = useTripDayStore(planKey);
+  return (
+    <div className="dayws-own">
+      {onPace && (
+        <Segmented size="sm" label={t('tp.pace.label', { n: dayNum })} value={pace} onChange={onPace}
+          options={['relaxed', 'balanced', 'packed'].map((v) => ({ value: v, label: t(`tp.pace.${v}`) }))} />
+      )}
+      <DayNote day={dayNum} store={store} />
+    </div>
   );
 }

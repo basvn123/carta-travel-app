@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, ChipGroup, Segmented } from '../../components/ui/index.js';
-import { CheckIcon, ListDayIcon, PencilIcon, SparkIcon } from '../../components/Icons.jsx';
+import { ArrowRightIcon } from '../../components/Icons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useTripSettings } from './flowHooks.js';
 import { RHYTHM, markAnswered, normalizeSettings } from './tripSettings.js';
 import { daysPrefill } from './daysPrefill.js';
 import { useHoldApp } from './StyleBar.jsx';
+import { StrokeText } from './PlanStage.jsx';
+import '../days/DayFlow.css';
 
 /**
  * Plan your days (T658; T896, the owner's plan days board 2026-10-30): how
@@ -25,13 +27,21 @@ import { useHoldApp } from './StyleBar.jsx';
  * the style, so they are asked, the goal and food opening prefilled
  * (daysPrefill.js). How the days are planned stays the first question.
  *
+ * K1 step D, page 5, stage 6 (the approved flow comp): the three ways are
+ * answer cards with their own drawn icon and a line on what happens for
+ * the traveller, and the pace sits right under them, in the one pace
+ * vocabulary (Relaxed, Balanced, Packed). The pace is saved with every
+ * way, since every way plans days at that pace; it left the second screen.
+ *
  *   onPlan(how)   'carta' | 'bot' | 'self'
  */
 const WAYS = [
-  { value: 'carta', Icon: ListDayIcon },
-  { value: 'bot', Icon: SparkIcon },
-  { value: 'self', Icon: PencilIcon },
+  { value: 'carta', Icon: DaysDrawn, name: 'pf.dh.forMe', sub: 'pf.dh.forMeSub' },
+  { value: 'bot', Icon: AskDrawn, name: 'pf.dh.together', sub: 'pf.dh.togetherSub' },
+  { value: 'self', Icon: SelfDrawn, name: 'pf.dh.self', sub: 'pf.dh.myselfSub' },
 ];
+// The trip's rhythm keeps 'slow'; the words are the one pace set (tp.pace).
+const PACES = [['slow', 'relaxed'], ['balanced', 'balanced'], ['packed', 'packed']];
 
 export function DaysPrompt({ onClose, onPlan }) {
   const { t } = useI18n();
@@ -51,17 +61,20 @@ export function DaysPrompt({ onClose, onPlan }) {
   const flip = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const finish = (how) => {
-    let next = { ...settings, daysHow: how };
+    let next = { ...settings, daysHow: how, rhythm: { ...settings.rhythm, pace: pace || settings.rhythm.pace } };
+    const ids = ['r:pace'];
     if (how === 'carta') {
-      next = { ...next, rhythm: { ...settings.rhythm, goals, pace, mornings, keep, detail, food } };
-      // An answer the travel style gave and left as it was stays the style's,
-      // so switching the trip's style later still moves it; one the
-      // traveller changed here is theirs.
-      const kept = { 'r:pace': pace === settings.rhythm.pace, 'r:mornings': mornings === settings.rhythm.mornings };
-      for (const id of ['r:pace', 'r:mornings', 'r:goal', 'r:detail', 'r:food']) {
-        if (kept[id] && settings.sources?.[id] === 'style') continue;
-        next = markAnswered(next, id);
-      }
+      next = { ...next, rhythm: { ...next.rhythm, goals, mornings, keep, detail, food } };
+      ids.push('r:mornings', 'r:goal', 'r:detail', 'r:food');
+    }
+    // An answer the travel style gave and left as it was stays the style's,
+    // so switching the trip's style later still moves it; one the
+    // traveller changed here is theirs.
+    const kept = { 'r:pace': pace === settings.rhythm.pace, 'r:mornings': mornings === settings.rhythm.mornings };
+    for (const id of ids) {
+      if (kept[id] && settings.sources?.[id] === 'style') continue;
+      if (id === 'r:pace' && how !== 'carta' && kept[id]) continue;
+      next = markAnswered(next, id);
     }
     save(normalizeSettings(next));
     onPlan(how);
@@ -69,24 +82,26 @@ export function DaysPrompt({ onClose, onPlan }) {
 
   const goLabel = way === 'bot' ? t('pf.dh.goBot') : way === 'self' ? t('pf.dh.goSelf') : t('pf.continue');
   return (
-    <SheetShell title={view === 'how' ? t('pf.dh.title') : t('pf.dh.prefsTitle')} onClose={onClose} width={760} className="pf-days pdh">
+    <SheetShell title={view === 'how' ? <StrokeText text={t('pf.dh.title')} /> : t('pf.dh.prefsTitle')} onClose={onClose} width={760} className={`pf-days pdh is-${view}`}>
       {view === 'how' ? (
         <div className="pdh-body">
           <div className="pdh-ways" role="radiogroup" aria-label={t('pf.dh.title')}>
-            {WAYS.map(({ value, Icon }) => (
+            {WAYS.map(({ value, Icon, name, sub }) => (
               <Button key={value} variant="quiet" role="radio" aria-checked={way === value}
                 className={`pdh-way${way === value ? ' is-on' : ''}`} onClick={() => setWay(value)}>
-                <span className="pdh-way-ic" aria-hidden="true"><Icon size={22} /></span>
+                <span className="pdh-way-ic" aria-hidden="true"><Icon /></span>
                 <span className="pdh-way-txt">
-                  <span className="pdh-way-name">{t(`pf.dh.${value}`)}</span>
-                  {/* T1017 (owner): the way's name only, no subline. */}
+                  <span className="pdh-way-name">{t(name)}</span>
+                  <span className="pdh-way-sub">{t(sub)}</span>
                 </span>
-                <span className="pdh-way-tick" aria-hidden="true">{way === value && <CheckIcon size={13} />}</span>
+                <span className="pdh-way-tick" aria-hidden="true" />
               </Button>
             ))}
           </div>
+          <OneChips id="pdh-pace" label={t('pf.dh.pace')} value={pace} onChange={setPace} styled={first.from.pace === 'style' && pace === first.pace}
+            options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
           <div className="pdh-foot">
-            <Button variant="primary" onClick={() => (way === 'carta' ? setView('prefs') : finish(way))}>{goLabel}</Button>
+            <Button variant="primary" iconEnd={<ArrowRightIcon size={16} />} onClick={() => (way === 'carta' ? setView('prefs') : finish(way))}>{goLabel}</Button>
           </div>
         </div>
       ) : (
@@ -100,8 +115,6 @@ export function DaysPrompt({ onClose, onPlan }) {
                 ))}
               </div>
             </div>
-            <OneChips id="pdh-pace" label={t('pf.dh.pace')} value={pace} onChange={setPace} styled={first.from.pace === 'style' && pace === first.pace}
-              options={['slow', 'balanced', 'packed'].map((v) => ({ value: v, label: t(`pf.dh.pace.${v}`) }))} />
             <OneChips id="pdh-start" label={t('pf.dh.start')} value={mornings} onChange={setMornings} styled={first.from.mornings === 'style' && mornings === first.mornings}
               options={['early', 'onthego', 'slow'].map((v) => ({ value: v, label: t(`pf.dh.start.${v}`) }))} />
             <div className="pdh-group">
@@ -149,5 +162,37 @@ function OneChips({ id, label, value, onChange, options, styled = false }) {
         ))}
       </ChipGroup>
     </div>
+  );
+}
+
+/* The three ways, drawn in the house icon style (32 grid, 2.2 stroke, round
+   ends; the flow comp's icDays, icAsk and icSelf): a calendar with a tick,
+   a speech bubble holding a card, a list with a pen. */
+const DRAWN = { viewBox: '0 0 32 32', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
+function DaysDrawn() {
+  return (
+    <svg {...DRAWN}>
+      <rect x="5" y="7" width="22" height="20" rx="4" />
+      <path d="M5 13h22M11 4v5M21 4v5" />
+      <path d="m10.5 19 2.5 2.5 4.5-4.5" />
+      <circle cx="22" cy="20" r="1.4" fill="currentColor" />
+    </svg>
+  );
+}
+function AskDrawn() {
+  return (
+    <svg {...DRAWN}>
+      <path d="M6 8.5A3.5 3.5 0 0 1 9.5 5h13A3.5 3.5 0 0 1 26 8.5v9a3.5 3.5 0 0 1-3.5 3.5H14l-6 5v-5.2A3.5 3.5 0 0 1 6 17.5Z" />
+      <rect x="10.5" y="9.5" width="11" height="7" rx="1.5" strokeWidth="1.8" />
+      <path d="M13.3 14.6l1.3-3.4 1.3 3.4M13.8 13.5h1.7M18.4 11.2v3.4" strokeWidth="1.5" />
+    </svg>
+  );
+}
+function SelfDrawn() {
+  return (
+    <svg {...DRAWN}>
+      <path d="M7 9h9M7 15h7M7 21h5" />
+      <path d="M17.5 24.5 18 20 25.5 12.5a2.1 2.1 0 0 1 3 3L21 23Z" />
+    </svg>
   );
 }
