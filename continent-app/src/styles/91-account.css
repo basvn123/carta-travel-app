@@ -600,3 +600,747 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 .ac-list a.ac-row:active, .ac-list .ac-row.btn:active { background: var(--surface-sunken); }
 /* The current value is a figure of the traveller's own, in ink. */
 .ac-list .ac-row-v { color: var(--text); font-weight: 600; }
+
+/* ══ Reel level (K1, decision 0019; the owner-approved comp of 2026-11-28,
+   .work/2026-11-28-account-reel-redesign/comp/) ═══════════════════════════
+   The approved picture overrides the account lane's ledger and flat-panel
+   defaults above (references/account.md). What it calls for: a warm wash
+   behind the top; the next trip's photo as a cover; the name big with the
+   stroke; the figures as tiles that carry their proof; Your travel as a
+   ticket; every other group as a paper card with soft depth; the rail as a
+   glass panel with the current item in terracotta; the Plan view in umber
+   with one glow; one staged arrival. Selectors and ids scripts pin stay. */
+
+.ac-panel {
+  background-color: var(--surface-page);
+  background-image: var(--wash-ground);
+  background-size: 100% 520px;
+  background-repeat: no-repeat;
+}
+
+/* The cover: full bleed on a phone, fading into the ground; a hero card
+   beside the rail. Decorative (the next trip lives on My trips). */
+.ac-cover {
+  position: relative;
+  height: 300px;
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--page-gutter)) 0;
+  overflow: hidden;
+}
+.ac-cover img, .ac-cover .ladder-pic, .ac-cover .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+/* The photo fades out (a mask, so the wash shows through: no seam). */
+.ac-cover { -webkit-mask-image: linear-gradient(180deg, black 45%, transparent 100%); mask-image: linear-gradient(180deg, black 45%, transparent 100%); }
+.ac-cover-pill {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.ac-cover-pill svg { color: var(--primary); }
+@supports not (backdrop-filter: blur(1px)) { .ac-cover-pill { background: var(--surface); } }
+@media (min-width: 769px) {
+  .ac-cover { margin: 0; height: 300px; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+  .ac-cover { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* The h1 stays for screen readers and focus when the name leads. */
+.ac-h1.ac-h1-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Who you are: the face over the cover's foot, the name big with the
+   stroke, the handle and since when. One link to the profile. */
+.ac-me,
+.ac-panel .ac-me {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "face face" "tx go" "plan plan";
+  align-items: end;
+  gap: var(--space-4) var(--space-3);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  position: relative;
+  z-index: 1;
+}
+.ac-page.has-cover .ac-me { margin-top: -88px; }
+@media (min-width: 769px) { .ac-page.has-cover .ac-me { margin-top: -76px; padding-left: var(--space-5); } }
+@media (hover: hover) { .ac-panel .ac-me:hover { background: none; } .ac-panel .ac-me:hover .ac-me-go { box-shadow: var(--elev-lift); } }
+.ac-me .ac-face {
+  grid-area: face;
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: var(--stroke-edge) solid var(--text);
+  outline: 0;
+  box-shadow: var(--elev-lift);
+  color: var(--text);
+  font-size: var(--text-display);
+  font-weight: 900;
+  box-sizing: border-box;
+}
+.ac-face-ed {
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--surface);
+  border: 3px solid var(--surface-page);
+}
+.ac-me-tx { grid-area: tx; display: grid; gap: var(--space-4); min-width: 0; }
+.ac-me .ac-me-tx .ac-me-name .ac-u { font-size: inherit; color: inherit; }
+.ac-me .ac-me-tx .ac-me-name {
+  font-size: var(--text-hero-q);
+  font-weight: 900;
+  letter-spacing: var(--tracking-hero-q);
+  line-height: var(--leading-hero-q);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 769px) { .ac-me .ac-me-tx .ac-me-name { font-size: var(--text-display); } }
+.ac-me-sub { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+.ac-me .ac-me-tx .ac-me-sub span { font-size: var(--text-body); }
+.ac-me .ac-me-sub .ac-me-handle { color: var(--text); font-weight: 800; }
+.ac-me-go {
+  grid-area: go;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  transition: box-shadow var(--dur-2) var(--ease-out);
+}
+.ac-me .ac-me-plan { grid-area: plan; justify-self: start; }
+
+/* The stroke under one word: Plan's and Friends' stroke. */
+.ac-u { position: relative; display: inline-block; white-space: nowrap; }
+.ac-stroke { position: absolute; left: -3px; bottom: -0.24em; width: calc(100% + 6px); height: 0.34em; overflow: visible; pointer-events: none; }
+.ac-stroke path { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 260; stroke-dashoffset: 0; vector-effect: non-scaling-stroke; }
+
+/* The figures, each with its proof. */
+.ac-figs {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-auto-rows: 150px;
+  gap: 10px;
+}
+.ac-figs.n-3.has-map { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: 113px 113px; grid-auto-rows: auto; }
+.ac-figs.n-3.has-map .ac-ft-map { grid-row: span 2; }
+.ac-figs.n-1 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 769px) {
+  .ac-figs, .ac-figs.n-3.has-map { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-template-rows: 176px; }
+  .ac-figs.n-3.has-map { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .ac-figs.n-2.has-map { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  .ac-figs.n-3.has-map .ac-ft-map { grid-row: auto; }
+}
+.ac-ft {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  padding: var(--space-4) var(--space-4) 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "fig art" "lab lab";
+  align-content: end;
+  align-items: end;
+  column-gap: var(--space-2);
+}
+.ac-ft dd {
+  grid-area: fig;
+  margin: 0;
+  position: relative;
+  z-index: 1;
+  font-size: var(--text-display);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.ac-ft dt { grid-area: lab; position: relative; z-index: 1; margin-top: 6px; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.ac-ft .frn-stack, .ac-ft .ac-pol { grid-area: art; align-self: center; }
+.ac-ft .frn-stack .frn-face { width: 34px; height: 34px; font-size: var(--text-label); outline: 2.5px solid var(--surface); }
+.ac-ft .frn-stack .frn-face + .frn-face { margin-left: -10px; }
+/* The map tile: the plate fills it, the figure on a paper fade at the top. */
+.ac-ft-map { background: var(--map-sea-soft); grid-template-areas: "fig" "lab" "codes"; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: stretch; }
+.ac-eu { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ac-eu path { fill: var(--map-land-soft); stroke: var(--neutral-150); stroke-width: 0.8; }
+.ac-eu path.is-been { fill: var(--map-been-soft); stroke: var(--surface); }
+.ac-eu .ac-eu-ctx { fill: var(--surface-page); stroke: none; }
+.ac-ft-map::after { content: ""; position: absolute; inset: 0 0 auto; height: 58%; background: linear-gradient(180deg, var(--surface) 0%, transparent 100%); opacity: 0.94; }
+.ac-ft-map dd, .ac-ft-map dt { z-index: 2; }
+.ac-ft-codes { grid-area: codes; align-self: end; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px; }
+.ac-ft-codes i {
+  font-style: normal;
+  font-family: var(--plate-face);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  min-height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+}
+/* Three trip photos as polaroids. */
+.ac-pol { position: relative; width: 74px; height: 66px; flex: none; }
+.ac-pol > span {
+  position: absolute;
+  width: 46px;
+  height: 50px;
+  padding: 3px 3px 9px;
+  box-sizing: border-box;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elev-soft);
+}
+.ac-pol img, .ac-pol .ladder-pic, .ac-pol .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); filter: var(--photo-grade); }
+.ac-pol > span:nth-child(1) { left: 0; top: 10px; transform: rotate(-11deg); }
+.ac-pol > span:nth-child(2) { left: 14px; top: 2px; transform: rotate(-2deg); }
+.ac-pol > span:nth-child(3) { left: 28px; top: 8px; transform: rotate(9deg); }
+
+/* Round 2 (owner, 2026-11-28: "can this be enhanced, based on the reels"):
+   the side tiles were a figure and a small picture in a lot of white. Now
+   the picture carries the tile (zeepalm's photo pins, uiux.build's tiles):
+   bigger polaroids fanned from the top corner, past its edge; the friends'
+   faces large on the warm wash; one line names what the picture shows. */
+.ac-ft-side { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "lab" "sub"; padding-top: 0; }
+.ac-ft-side dd, .ac-ft-side dt, .ac-ft-sub { position: relative; z-index: 2; }
+.ac-ft-sub {
+  grid-area: sub;
+  margin-top: 3px;
+  font-size: var(--text-micro);
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ac-ft-side .ac-pol { position: absolute; top: -6px; right: -6px; width: 104px; height: 82px; z-index: 1; }
+.ac-ft-side .ac-pol > span { width: 56px; height: 64px; padding: 4px 4px 12px; box-shadow: var(--elev-lift); }
+.ac-ft-side .ac-pol > span:nth-child(1) { left: 0; top: 18px; transform: rotate(-12deg); }
+.ac-ft-side .ac-pol > span:nth-child(2) { left: 22px; top: 6px; transform: rotate(-3deg); }
+.ac-ft-side .ac-pol > span:nth-child(3) { left: 44px; top: 14px; transform: rotate(8deg); }
+.ac-ft-fr { background-color: var(--surface); background-image: var(--wash-ground); }
+.ac-ft-side .frn-stack { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 1; }
+.ac-ft-side .frn-stack .frn-face { width: 36px; height: 36px; font-size: var(--text-label); font-weight: 800; border-width: 3px; outline-color: transparent; }
+.ac-ft-side .frn-stack .frn-face + .frn-face { margin-left: -12px; }
+@media (min-width: 769px) {
+  .ac-ft-side { padding: var(--space-5); }
+  .ac-ft-side .ac-pol { top: -4px; right: 6px; width: 150px; height: 116px; }
+  .ac-ft-side .ac-pol > span { width: 78px; height: 90px; padding: 5px 5px 16px; }
+  .ac-ft-side .ac-pol > span:nth-child(1) { left: 0; top: 26px; }
+  .ac-ft-side .ac-pol > span:nth-child(2) { left: 34px; top: 10px; }
+  .ac-ft-side .ac-pol > span:nth-child(3) { left: 66px; top: 22px; }
+  .ac-ft-side .frn-stack { top: var(--space-5); right: var(--space-5); }
+  .ac-ft-side .frn-stack .frn-face { width: 52px; height: 52px; font-size: var(--text-lead); }
+  .ac-ft-side .frn-stack .frn-face + .frn-face { margin-left: -16px; }
+  .ac-ft-sub { font-size: var(--text-label); }
+}
+
+/* Your travel, as a ticket. */
+.ac-ticket {
+  position: relative;
+  display: grid;
+  background: var(--surface);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-soft);
+  min-width: 0;
+}
+.ac-tk-h {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 1;
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  pointer-events: none;
+}
+.ac-tk-main {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: end;
+  padding: 58px var(--space-4) var(--space-4);
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  color: var(--text);
+  text-decoration: none;
+}
+@media (hover: hover) { .ac-tk-main:hover { background: var(--surface-hover); } }
+.ac-tk-main:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
+.ac-tk-change {
+  position: absolute;
+  top: 6px;
+  right: var(--space-3);
+  min-height: var(--tap);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--action-hover);
+}
+.ac-tk-home, .ac-tk-who { display: flex; flex-direction: column; min-width: 0; }
+.ac-tk-who { align-items: flex-end; text-align: right; gap: var(--space-2); }
+.ac-tk-lab { font-size: var(--text-micro); font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-2); }
+.ac-tk-code { display: block; margin-top: var(--space-2); font-family: var(--plate-face); font-size: var(--text-ticket); font-weight: 800; line-height: 0.86; letter-spacing: 0.01em; }
+.ac-tk-town { display: block; margin-top: var(--space-2); font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ac-tk-city { display: block; margin-top: 6px; font-size: var(--text-body); font-weight: 700; color: var(--text-2); }
+.ac-tk-leg { display: flex; align-items: center; gap: 5px; margin-top: var(--space-3); color: var(--text); }
+.ac-tk-leg i { width: 9px; height: 9px; border-radius: var(--radius-pill); background: var(--text); flex: none; }
+.ac-tk-leg em { width: 84px; border-top: 2px dashed var(--edge); }
+.ac-tk-ppl { display: flex; align-items: flex-end; gap: 2px; }
+.ac-tk-person { width: 28px; height: 28px; fill: var(--text); }
+.ac-tk-person.is-young { width: 20px; height: 20px; }
+.ac-tk-who b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+.ac-tk-perf { position: relative; margin: 0 18px; border-top: 2px dashed var(--border); }
+.ac-tk-perf::before, .ac-tk-perf::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-page);
+}
+.ac-tk-perf::before { left: -30px; }
+.ac-tk-perf::after { right: -30px; }
+.ac-panel .ac-tk-list { margin: 0; background: none; box-shadow: none; border-radius: 0 0 var(--radius-hero) var(--radius-hero); overflow: hidden; }
+.ac-tk-list .ac-row:first-child { border-top: 0; }
+
+/* Every other group: a paper card with soft depth, rows with an icon tile. */
+.ac-panel .ac-list {
+  margin-inline: 0;
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-soft);
+  overflow: hidden;
+}
+.ac-panel .ac-list .ac-row, .ac-panel .ac-list .ac-row.btn { min-height: 58px; padding: var(--space-2) 14px var(--space-2) var(--space-3); }
+.ac-panel .ac-list .ac-row + .ac-row { border-top: 1px solid var(--border-soft); }
+.ac-panel .ac-list .ac-row-icon {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 9px;
+  border-radius: var(--radius-control);
+  background: var(--surface-page);
+  color: var(--text);
+}
+.ac-panel .ac-list .ai-tag.ac-row-icon { width: auto; height: auto; padding: 9px 7px; }
+.ac-panel .ac-group-h { font-size: var(--text-lead); font-weight: 800; color: var(--text-2); padding-left: var(--space-1); }
+.ac-panel .ac-group { gap: var(--space-2); }
+@media (hover: hover) { .ac-panel .ac-list a.ac-row:hover, .ac-panel .ac-list .ac-row.btn:hover { background: var(--surface-hover); } }
+.ac-panel .ac-signout.btn { justify-self: stretch; min-height: 54px; border-radius: var(--radius-field); }
+.ac-panel .ac-page.is-home .ac-foot { justify-content: center; margin-left: 0; }
+.ac-page.is-home .ac-pane { gap: var(--space-5); }
+@media (min-width: 1024px) {
+  .ac-page.is-home .ac-pane { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-5); }
+  .ac-page.is-home .ac-pane > :is(.ac-cover, .ac-h1, .ac-me, .ac-figs, .ac-signin, .ac-out-ask, .ac-signout, .ac-foot) { grid-column: 1 / -1; }
+}
+
+/* The rail: a glass panel, who you are at its head, the current item in
+   terracotta (the Plan comp's tabs: chosen is terracotta). */
+@media (min-width: 769px) {
+  .ac-panel .ac-rail {
+    padding: 14px;
+    border-radius: var(--radius-dock);
+    background: var(--glass);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--elev-soft);
+  }
+  @supports not (backdrop-filter: blur(1px)) { .ac-panel .ac-rail { background: var(--surface); } }
+}
+.ac-rail-who { display: flex; align-items: center; gap: var(--space-3); padding: 6px 6px 14px; margin-bottom: var(--space-2); border-bottom: 1px solid var(--border-soft); min-width: 0; }
+.ac-rail-who .ac-face { width: var(--tap); height: var(--tap); flex: none; font-size: var(--text-lead); font-weight: 800; }
+.ac-rail-who b { display: block; font-size: var(--text-lead); font-weight: 900; overflow-wrap: anywhere; }
+.ac-rail-who span span { font-size: var(--text-label); color: var(--text-2); }
+.ac-panel .ac-rail-a { border-radius: var(--radius-card); }
+.ac-panel .ac-rail-a[aria-current="page"],
+.ac-panel .ac-rail-a[aria-current="page"]:hover { background: var(--primary); color: var(--primary-text); }
+.ac-panel .ac-rail-a[aria-current="page"] svg { color: var(--primary-text); }
+
+/* A section's head: the back link as a glass disc, the title big with the stroke. */
+.ac-panel .ac-back svg {
+  box-sizing: content-box;
+  padding: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.ac-panel .ac-back { gap: var(--space-2); color: var(--text); font-weight: 800; }
+.ac-panel .ac-head .ac-h1,
+.ac-panel .ac-h1.ac-h1-big { font-size: var(--text-hero-name); font-weight: 900; letter-spacing: var(--tracking-hero-name); line-height: 1; padding-bottom: 0.12em; }
+.ac-panel .ac-h1.ac-h1-big { font-size: var(--text-hero-q); letter-spacing: var(--tracking-hero-q); }
+@media (min-width: 769px) { .ac-panel .ac-h1.ac-h1-big { font-size: var(--text-hero-name); } }
+
+/* Your travel: the proof is the hero, the day figure huge on the photo. */
+.ac-panel .ac-proof {
+  position: relative;
+  display: block;
+  height: 340px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-lift);
+  color: var(--surface);
+}
+.ac-panel .ac-proof .ac-proof-img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; filter: var(--photo-grade); }
+.ac-panel .ac-proof .ladder-pic { position: absolute; inset: 0; }
+.ac-panel .ac-proof::after { content: ""; position: absolute; inset: auto 0 0; height: 78%; background: var(--photo-fade); }
+.ac-panel .ac-proof-tx { position: absolute; left: 18px; right: 18px; bottom: 108px; z-index: 1; gap: var(--space-1); }
+.ac-panel .ac-proof-tx b { font-size: var(--text-title); font-weight: 900; text-shadow: var(--text-on-photo-shadow); }
+.ac-panel .ac-proof-tx span { font-size: var(--text-micro); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--surface); }
+.ac-panel .ac-proof-fig { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 1; display: flex; align-items: baseline; gap: var(--space-3); justify-items: start; text-align: left; }
+.ac-panel .ac-proof-fig b { font-size: var(--text-proof); font-weight: 900; line-height: 0.9; letter-spacing: -0.055em; text-shadow: var(--text-on-photo-shadow); }
+.ac-panel .ac-proof-fig small { font-size: var(--text-lead); font-weight: 800; color: var(--surface); max-width: 8em; }
+@media (min-width: 769px) { .ac-panel .ac-proof { height: 380px; } }
+
+/* Your data: picture tiles. */
+.ac-panel .ac-know.ac-dtiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.ac-panel .ac-dtiles > .ac-dt {
+  position: relative;
+  min-width: 0;
+  height: 112px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: "art" "." "fig" "lab";
+  gap: 0;
+  padding: 11px var(--space-3);
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.ac-dt dd { grid-area: fig; margin: 0; position: relative; z-index: 1; font-size: var(--text-signpost); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.ac-dt dt { grid-area: lab; position: relative; z-index: 1; margin-top: 5px; font-size: var(--text-micro); font-weight: 800; color: var(--text-2); }
+.ac-dt-art { grid-area: art; position: relative; z-index: 1; justify-self: start; display: flex; }
+.ac-dt-art > svg:not(.ac-dt-route), .ac-dt-art > .ai-tag {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: var(--radius-control);
+  background: var(--surface-page);
+  color: var(--text);
+}
+.ac-dt-art > .ai-tag { width: auto; height: auto; }
+.ac-dt-route { width: 64px; height: 30px; margin: -2px 0 0 -4px; }
+.ac-dt-route path { fill: none; stroke: var(--text-3); stroke-width: 2; stroke-dasharray: 3 4; stroke-linecap: round; }
+.ac-dt-route circle { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.ac-dt-art .frn-face { width: 28px; height: 28px; font-size: var(--text-micro); outline: 2px solid var(--surface); }
+.ac-dt-art .frn-face + .frn-face { margin-left: -8px; }
+.ac-dt-bg { position: absolute; inset: 0; }
+.ac-dt-bg img, .ac-dt-bg .ladder-pic, .ac-dt-bg .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.ac-dt.is-photo::after { content: ""; position: absolute; inset: 0; background: var(--photo-fade); }
+.ac-dt.is-photo dd, .ac-panel .ac-dtiles .ac-dt.is-photo dt { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+.ac-dt.is-photo .ac-dt-art > svg { background: var(--glass); }
+
+/* Profile: the face large, the avatar shelf as round discs, the form on paper. */
+.account-shell .ac-pane .account-profile-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-3); width: 100%; box-sizing: border-box; }
+.account-shell .ac-pane .account-profile-head .account-hub-avatar-lg {
+  width: 132px;
+  height: 132px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: var(--stroke-edge) solid var(--text);
+  box-shadow: var(--elev-lift);
+  color: var(--text);
+  font-size: var(--text-display);
+  font-weight: 900;
+}
+.account-shell .ac-pane .account-avatar-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-2); justify-self: stretch; width: 100%; max-width: 420px; margin-inline: auto; box-sizing: border-box; }
+.account-shell .ac-pane .account-avatar-opt { width: 100%; height: auto; aspect-ratio: 1; border: 0; background: var(--surface); box-shadow: var(--elev-soft); }
+.account-shell .ac-pane .account-avatar-opt.on { outline: 3px solid var(--primary); outline-offset: 0; background: var(--surface); }
+.account-shell .ac-pane > .panel-section .auth-form-inline { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-hero); box-shadow: var(--elev-soft); }
+.account-shell .ac-pane > .panel-section .auth-form-inline .auth-submit:not(.btn) { width: 100%; min-height: 50px; border-radius: var(--radius-action); }
+.account-shell .ac-pane > .panel-section .auth-form-inline :is(.auth-field input, .acct-handle-row) { background: var(--surface); border: var(--stroke-edge) solid var(--edge); border-radius: var(--radius-panel); }
+.account-shell .ac-pane > .panel-section .auth-form-inline .acct-handle-row input { border: 0; }
+
+/* Signed out: one photo card with the two ways in. */
+.ac-panel .ac-signin { padding: 0; gap: 0; overflow: hidden; border: 0; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+.ac-signin-img, .ac-signin .ladder-pic { display: block; width: 100%; height: 200px; object-fit: cover; filter: var(--photo-grade); }
+.ac-panel .ac-signin-h { padding: var(--space-4) var(--space-4) 0; font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.03em; }
+.ac-panel .ac-signin-btns { padding: var(--space-3) var(--space-4) var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.ac-panel .ac-signin-btns .btn { width: 100%; min-height: 50px; }
+
+/* The Plan view, umber with one warm glow: the one dark screen. */
+.ac-page.is-umber { background: var(--umber-glow); color: var(--on-umber); min-height: 100vh; }
+@media (min-width: 769px) {
+  .ac-page.is-umber { background: none; color: inherit; min-height: 0; }
+  .ac-page.is-umber .ac-pane { padding: var(--space-6); border-radius: var(--radius-hero); background: var(--umber-glow); color: var(--on-umber); box-shadow: var(--elev-lift); }
+}
+.ac-page.is-umber .ac-pane .ac-h1, .ac-page.is-umber .ac-pane .ac-back, .ac-page.is-umber .ac-pane .ac-group-h { color: var(--on-umber); }
+.ac-page.is-umber .ac-pane .ac-back svg { background: var(--umber-glass); color: var(--on-umber); box-shadow: none; }
+.ac-page.is-umber .ac-plancard { background: var(--umber-glass); border: 1px solid var(--umber-line); border-radius: var(--radius-hero); color: var(--on-umber); backdrop-filter: var(--glass-blur); }
+.ac-page.is-umber .ac-plancard.is-loading { background: var(--umber-glass); }
+.ac-page.is-umber .ac-plan-name b { font-size: var(--text-hero-name); font-weight: 900; letter-spacing: var(--tracking-hero-name); }
+.ac-page.is-umber .ac-plan-name span, .ac-page.is-umber .ac-plan-free, .ac-page.is-umber .ac-meter-row { color: var(--on-umber-2); }
+.ac-page.is-umber .ac-meter-row b { color: var(--on-umber); }
+.ac-page.is-umber .ac-meter-bar { height: 10px; background: var(--umber-line); }
+.ac-page.is-umber .ac-meter-bar > span { background: var(--on-umber); }
+.ac-page.is-umber .ac-pc { background: var(--on-umber); border: 0; border-radius: var(--radius-hero); color: var(--text); }
+.ac-page.is-umber .ac-pc.is-mine { outline: 3px solid var(--primary); outline-offset: 0; }
+.ac-page.is-umber .ac-pc-p { font-size: var(--text-figure-lg); font-weight: 900; letter-spacing: -0.04em; }
+
+/* One staged arrival on one clock (comp .play rules), once a session and
+   only when Account is opened from inside the app. Figures never count up. */
+@keyframes ac-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ac-lift { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes ac-settle { from { opacity: 0; transform: scale(1.045); } }
+@keyframes ac-spring { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ac-draw { from { stroke-dashoffset: 260; } }
+.ac-page.is-arrive.is-home .ac-cover img { animation: ac-settle var(--dur-arrival-long) var(--ease-settle) both; animation-delay: 120ms; }
+.ac-page.is-arrive.is-home .ac-me .ac-face { animation: ac-spring var(--dur-pop) var(--ease-pop) both; animation-delay: 520ms; }
+.ac-page.is-arrive.is-home .ac-me-tx { animation: ac-rise var(--dur-arrival) var(--ease-settle) both; animation-delay: 80ms; }
+.ac-page.is-arrive.is-home .ac-me-name .ac-stroke path { animation: ac-draw var(--dur-4) var(--ease-settle) both; animation-delay: 440ms; }
+.ac-page.is-arrive.is-home .ac-figs > div { animation: ac-lift var(--dur-arrival) var(--ease-settle) both; }
+.ac-page.is-arrive.is-home .ac-figs > div:nth-child(1) { animation-delay: 300ms; }
+.ac-page.is-arrive.is-home .ac-figs > div:nth-child(2) { animation-delay: 340ms; }
+.ac-page.is-arrive.is-home .ac-figs > div:nth-child(3) { animation-delay: 380ms; }
+.ac-page.is-arrive.is-home :is(.ac-ticket, .ac-group) { animation: ac-rise var(--dur-arrival) var(--ease-settle) both; animation-delay: 420ms; }
+@media (prefers-reduced-motion: reduce) {
+  .ac-page.is-arrive * { animation: none !important; }
+  .ac-me-go { transition: none; }
+}
+
+/* ══ Round 3 (owner, 2026-11-29) ═══════════════════════════════════════════
+   "Lots of empty space" on the Trips and Friends tiles, "fix the white
+   background" on Your data, and the Trip Pass "looks too AI: clean, more
+   modern". Each tile now has a ground of its own (a photo or a quiet tint,
+   never a control colour); the pass is one flat dark card and the plans one
+   clean list, no glow and no glass. */
+
+/* Trips: the trips' own photos fill the tile, the figure white on the fade. */
+.ac-ft-mos { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; z-index: 0; }
+.ac-ft-mos img, .ac-ft-mos .ladder-pic, .ac-ft-mos .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.ac-ft-trips.has-photo { background: var(--text); }
+.ac-ft-trips.has-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--photo-fade); }
+.ac-ft-trips.has-photo dd, .ac-ft-trips.has-photo dt, .ac-ft-trips.has-photo .ac-ft-sub { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+
+/* Friends: a warm ground, the faces large along the top. */
+.ac-panel .ac-ft-fr { background-color: var(--wash-1); background-image: none; }
+.ac-ft-fr .frn-stack { position: absolute; top: var(--space-3); right: var(--space-3); left: auto; z-index: 1; }
+.ac-ft-fr .frn-stack .frn-face { width: 44px; height: 44px; font-size: var(--text-lead); font-weight: 800; border-color: var(--wash-1); }
+.ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -12px; }
+@media (min-width: 769px) {
+  .ac-ft-fr .frn-stack { top: var(--space-4); right: var(--space-4); }
+  .ac-ft-fr .frn-stack .frn-face { width: 46px; height: 46px; font-size: var(--text-lead); }
+  .ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -12px; }
+}
+
+/* Your data: every tile on its own quiet ground, AI chats the one dark tile. */
+.ac-panel .ac-dtiles > .ac-dt-saves { background: var(--wash-1); }
+.ac-panel .ac-dtiles > .ac-dt-photos { background: var(--map-sea-soft); }
+.ac-panel .ac-dtiles > .ac-dt-days { background: var(--map-been-soft); }
+.ac-panel .ac-dtiles > .ac-dt-friends { background: var(--wash-2); }
+.ac-panel .ac-dtiles > .ac-dt-trips:not(.is-photo) { background: var(--surface-sunken); }
+.ac-panel .ac-dtiles > .ac-dt-chats { background: var(--umber-950); }
+.ac-panel .ac-dtiles > .ac-dt-chats dd { color: var(--on-umber); }
+.ac-panel .ac-dtiles > .ac-dt-chats dt { color: var(--on-umber-2); }
+.ac-panel .ac-dtiles > .ac-dt-chats .ac-dt-art > .ai-tag { background: var(--umber-glass); color: var(--on-umber); }
+.ac-panel .ac-dtiles > .ac-dt :is(.ac-dt-art > svg:not(.ac-dt-route), .ac-dt-art > .ai-tag) { background: var(--glass); }
+.ac-panel .ac-dtiles > .ac-dt-days .ac-dt-route circle { fill: var(--map-been-soft); }
+.ac-panel .ac-dtiles > .ac-dt-friends .frn-face { outline-color: var(--wash-2); }
+.ac-panel .ac-dtiles > .ac-dt { box-shadow: none; }
+
+/* The Trip Pass, clean: the light page, one flat dark pass card, one list of
+   plans. Overrides the round 1 umber glow. */
+.ac-page.is-umber { background: none; color: inherit; min-height: 0; }
+@media (min-width: 769px) {
+  .ac-page.is-umber .ac-pane { padding: 0; border-radius: 0; background: none; color: inherit; box-shadow: none; }
+}
+.ac-page.is-umber .ac-pane .ac-h1, .ac-page.is-umber .ac-pane .ac-group-h { color: var(--text); }
+.ac-page.is-umber .ac-pane .ac-back { color: var(--text); }
+.ac-page.is-umber .ac-pane .ac-back svg { background: var(--glass); color: var(--text); box-shadow: var(--elev-soft); }
+.ac-page.is-umber .ac-plancard {
+  gap: var(--space-5);
+  padding: var(--space-5);
+  background: var(--umber-950);
+  border: 0;
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-lift);
+  backdrop-filter: none;
+  color: var(--on-umber);
+}
+.ac-page.is-umber .ac-plancard.is-loading { background: var(--surface-sunken); box-shadow: none; }
+.ac-page.is-umber .ac-plan-name { gap: var(--space-1); }
+.ac-page.is-umber .ac-plan-name b { font-size: var(--text-hero-name); font-weight: 900; letter-spacing: var(--tracking-hero-name); line-height: 1; }
+.ac-page.is-umber .ac-plan-name span, .ac-page.is-umber .ac-plan-free { color: var(--on-umber-2); font-size: var(--text-body); }
+.ac-page.is-umber .ac-plancard .ui-chip { background: var(--umber-glass); color: var(--on-umber); border-color: transparent; }
+.ac-page.is-umber .ac-meter { gap: var(--space-2); }
+.ac-page.is-umber .ac-meter-row { color: var(--on-umber-2); font-size: var(--text-body); }
+.ac-page.is-umber .ac-meter-row b { color: var(--on-umber); font-weight: 800; }
+.ac-page.is-umber .ac-meter-bar { height: 6px; background: var(--umber-line); }
+.ac-page.is-umber .ac-meter-bar > span { background: var(--on-umber); }
+.ac-page.is-umber .ac-plancard .btn { background: var(--on-umber); color: var(--text); border-color: transparent; }
+
+.ac-page.is-umber .ac-plans { gap: 0; background: var(--surface); border-radius: var(--radius-hero); box-shadow: var(--elev-soft); overflow: hidden; }
+.ac-page.is-umber .ac-pc { gap: var(--space-2); padding: var(--space-4) var(--space-5); background: none; border: 0; border-radius: 0; box-shadow: none; outline-color: transparent; color: var(--text); }
+.ac-page.is-umber .ac-pc + .ac-pc { border-top: 1px solid var(--border-soft); }
+@media (min-width: 700px) {
+  .ac-page.is-umber .ac-pc + .ac-pc { border-top: 0; border-left: 1px solid var(--border-soft); }
+}
+.ac-page.is-umber .ac-pc.is-mine { background: var(--select-row); outline-color: transparent; }
+.ac-page.is-umber .ac-pc.is-mine .ui-chip { background: var(--primary); color: var(--primary-text); border-color: transparent; }
+.ac-page.is-umber .ac-pc-p { font-size: var(--text-figure-lg); font-weight: 900; letter-spacing: -0.04em; }
+.ac-page.is-umber .ac-pc ul { gap: var(--space-1); font-size: var(--text-label); }
+.ac-page.is-umber .ac-pc li svg { color: var(--text-3); }
+
+/* Phone: a little more height so the faces clear the figure. */
+@media (max-width: 768px) {
+  .ac-figs.n-3.has-map { grid-template-rows: 128px 128px; }
+  .ac-ft-fr .frn-stack .frn-face { width: 38px; height: 38px; font-size: var(--text-body); }
+  .ac-ft-fr .frn-stack .frn-face + .frn-face { margin-left: -10px; }
+}
+
+/* The price view in the ticket: the switch on its own line, never squeezing its label. */
+.ac-panel .ac-tk-list .ac-row.is-static.ac-tk-prices { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-2); padding-bottom: var(--space-3); }
+.ac-tk-prices .ac-row-label { white-space: nowrap; }
+.ac-tk-prices .ac-seg { grid-column: 1 / -1; justify-self: stretch; }
+
+/* ══ Your data as an archive shelf (owner picked B, 2026-11-29) ═════════════
+   Each count is the thing it counts, on paper with soft depth; the picture
+   fills the top of the tile, the figure and its word sit at the foot. */
+.ac-panel .ac-know.ac-shelf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+@media (min-width: 1024px) { .ac-panel .ac-know.ac-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ac-panel .ac-shelf > .ac-ob {
+  position: relative;
+  min-width: 0;
+  min-height: 184px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas: "." "fig" "lab";
+  padding: var(--space-3) 14px;
+  background: var(--surface);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-soft);
+}
+.ac-ob dd { grid-area: fig; margin: 0; position: relative; z-index: 2; font-size: var(--text-signpost); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--text); }
+.ac-panel .ac-shelf .ac-ob dt { grid-area: lab; position: relative; z-index: 2; margin-top: 5px; font-size: var(--text-micro); font-weight: 800; color: var(--text-2); }
+.ac-ob-art { position: absolute; inset: 0 0 auto; height: 108px; z-index: 1; }
+.ac-ob-ico { position: absolute; left: 14px; top: 14px; width: 40px; height: 40px; border-radius: var(--radius-control); display: grid; place-items: center; background: var(--surface-page); color: var(--text); }
+
+/* Trips: a fanned stack of trip cards. */
+.ac-ob-stack > span {
+  position: absolute;
+  top: 12px;
+  left: calc(50% - 58px + var(--i) * 28px);
+  width: 62px;
+  height: 74px;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elev-lift);
+  transform: rotate(calc(-10deg + var(--i) * 10deg)) translateY(calc(var(--i) * -4px + 4px));
+  background: var(--surface-sunken);
+}
+.ac-ob-stack img, .ac-ob-stack .ladder-pic, .ac-ob-stack .hero-blank,
+.ac-ob-th img, .ac-ob-th .ladder-pic, .ac-ob-th .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+
+/* Saves: shingled place cards, each with its bookmark. */
+.ac-ob-shing > span {
+  position: absolute;
+  left: calc(10px + var(--i) * 8px);
+  top: calc(12px + var(--i) * 28px);
+  width: calc(100% - 36px);
+  max-width: 190px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 3px;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elev-soft);
+  transform: rotate(calc(-3deg + var(--i) * 3deg));
+}
+.ac-ob-th { width: 24px; height: 24px; flex: none; overflow: hidden; border-radius: var(--radius-sm); }
+.ac-ob-nm { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-micro); font-weight: 800; color: var(--text); }
+.ac-ob-mark { margin-left: auto; width: 10px; height: 13px; flex: none; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+
+/* Photos: a contact sheet of your own photos; empty frames when none here. */
+.ac-ob-sheet { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2px; height: 100%; }
+.ac-ob-k-photos .ac-ob-art { height: 100%; }
+.ac-ob-sheet img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.ac-ob-sheet.is-empty { inset: 12px 12px auto; height: 80px; gap: 4px; grid-template-rows: repeat(3, 1fr); }
+.ac-ob-sheet.is-empty > span { border: 1.5px dashed var(--edge); border-radius: var(--radius-sm); }
+.ac-ob-k-photos.is-dark::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--photo-fade); }
+.ac-ob-k-photos.is-dark dd, .ac-panel .ac-shelf .ac-ob-k-photos.is-dark dt { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+
+/* Day plans: a small day-by-day timeline, the days filling up. */
+.ac-ob-days { position: absolute; inset: 16px 14px auto; display: grid; gap: 7px; }
+.ac-ob-days > span { display: flex; align-items: center; gap: 6px; font-size: var(--text-micro); font-weight: 800; color: var(--text-2); }
+.ac-ob-days i { width: 10px; height: 10px; flex: none; border-radius: var(--radius-pill); border: 2px solid var(--text); background: var(--surface); box-sizing: border-box; }
+.ac-ob-days b { flex: 1; height: 8px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--map-been-soft) calc(var(--w) * 100%), var(--surface-sunken) 0); }
+
+/* Friends: the faces large, overlapping, centred. */
+.ac-ob-faces { position: absolute; inset: 18px 0 auto; display: flex; justify-content: center; }
+.ac-ob-faces .frn-face { width: 54px; height: 54px; font-size: var(--text-lead); font-weight: 900; box-shadow: var(--elev-soft); }
+.ac-ob-faces .frn-stack .frn-face + .frn-face { margin-left: -14px; }
+
+/* AI chats: the newest exchange as two bubbles. */
+.ac-ob-chat { position: absolute; inset: 12px 12px auto; display: grid; gap: 6px; }
+.ac-ob-chat > span { max-width: 88%; padding: 6px 9px; border-radius: var(--radius-panel); font-size: var(--text-micro); font-weight: 700; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ac-ob-chat .is-me { justify-self: end; background: var(--text); color: var(--surface); border-bottom-right-radius: var(--radius-sm); }
+.ac-ob-chat .is-vi { justify-self: start; background: var(--surface-page); color: var(--text); border-bottom-left-radius: var(--radius-sm); }
+.ac-ob-chat .is-vi .ai-tag { margin-right: 4px; vertical-align: 1px; }

@@ -565,6 +565,24 @@
   --text-mt-chart:    30px;      /* a chart card's lead figure */
   --text-mt-sliver:   24px;
   --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
+
+  /* Account at reel level (K1, the approved comp of 2026-11-28): the Plan
+     view as the one dark screen, umber with one warm glow (zeepalm's
+     paywall, in our brown); the visited countries on the figure tile. */
+  --umber-900:        #2b211b;
+  --umber-950:        #1d1713;
+  --on-umber:         #f6ede4;   /* 15.6 on --umber-950 */
+  --on-umber-2:       #d8c8b8;   /* second line on umber */
+  --umber-glass:      rgb(255 255 255 / 0.08);
+  --umber-line:       rgb(255 255 255 / 0.14);
+  --umber-glow:       radial-gradient(70% 55% at 80% 12%, rgb(181 83 44 / 0.7) 0%, rgb(181 83 44 / 0) 70%),
+                      radial-gradient(60% 50% at 0% 0%, rgb(120 72 44 / 0.55) 0%, rgb(120 72 44 / 0) 70%),
+                      linear-gradient(180deg, var(--umber-900) 0%, var(--umber-950) 100%);
+  --map-been-soft:    #d8b998;   /* a visited country on a small plate */
+  --map-land-soft:    var(--neutral-0);
+  --map-sea-soft:     #e3e9e6;
+  --text-ticket:      64px;      /* the home airport code on the Your travel ticket, plate face */
+  --text-proof:       72px;      /* the day figure on Your travel's photo */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

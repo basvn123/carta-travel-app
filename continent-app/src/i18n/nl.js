@@ -8058,6 +8058,8 @@ export const nl = {
   "ac.editProfile": "Bewerk je profiel",
   "ac.eatPace": "Eten en tempo",
   "ac.withSettings": "Met jouw instellingen",
+  "ac.nextTrip": "{city}, je volgende reis",
+  "ac.memberSince": "Lid sinds {date}",
   "ac.proofAria": "{city} geprijsd met jouw instellingen",
   "ac.showPrices": "Prijzen tonen",
   "ac.meterSearches": "Live zoekopdrachten",

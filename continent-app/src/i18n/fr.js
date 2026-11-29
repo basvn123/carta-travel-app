@@ -8047,6 +8047,8 @@ export const fr = {
   "ac.editProfile": "Modifier votre profil",
   "ac.eatPace": "Repas et rythme",
   "ac.withSettings": "Avec vos réglages",
+  "ac.nextTrip": "{city}, votre prochain voyage",
+  "ac.memberSince": "Membre depuis {date}",
   "ac.proofAria": "{city} au prix de vos réglages",
   "ac.showPrices": "Afficher les prix",
   "ac.meterSearches": "Recherches en direct",

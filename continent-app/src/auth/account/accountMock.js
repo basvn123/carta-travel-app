@@ -51,6 +51,13 @@ export const MOCK_FACTS = Object.freeze({
   dayPlans: 23,
   chats: 11,
   nextTripDest: 'LIS',
+  // K1 reel: what the figure tiles draw (names as the visited record holds them).
+  countryNames: ['Austria', 'Belgium', 'Croatia', 'Czechia', 'France', 'Germany', 'Hungary', 'Italy', 'Netherlands', 'Norway', 'Portugal', 'Spain'],
+  tripPlaces: ['PRG', 'DBV', 'LIS'],
+  savePlaces: ['NAP', 'OPO', 'LIS'],
+  photoSrcs: [],
+  lastChat: { q: 'A quiet coast in May?', a: 'Try Kotor or Ohrid.' },
+  friendPeople: [{ id: 'u-sam', name: 'Sam', emoji: '' }, { id: 'u-jo', name: 'Jo', emoji: '' }, { id: 'u-ana', name: 'Ana', emoji: '' }],
 });
 
 /** The entitlement the fixture holds, shaped like useEntitlement's. */

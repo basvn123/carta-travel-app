@@ -8646,6 +8646,8 @@ export const en = {
   "ac.editProfile": "Edit your profile",
   "ac.eatPace": "Eating and pace",
   "ac.withSettings": "With your settings",
+  "ac.nextTrip": "{city}, your next trip",
+  "ac.memberSince": "Member since {date}",
   "ac.proofAria": "{city} priced with your settings",
   "ac.showPrices": "Show prices",
   "ac.meterSearches": "Live searches",
