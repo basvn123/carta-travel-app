@@ -1159,7 +1159,7 @@
 /* The slivers. */
 /* On a phone the slivers give way to the steps, so the pinned best card
    never covers them: about 200 px on an 844 px screen. */
-.tff-slivers { grid-area: slivers; display: flex; gap: 6px; height: clamp(150px, calc(100dvh - 640px), 270px); }
+.tff-slivers { grid-area: slivers; display: flex; gap: 6px; height: clamp(96px, calc(100dvh - 700px), 270px); }
 .tff-sl-now,
 .tff-sl {
   position: relative;
@@ -1449,7 +1449,7 @@
 
 /* The sort as one segmented control, then Filters with its count. */
 .tff-trips .tff-toolbar {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--space-2);
   margin: var(--space-3) 0 0;
@@ -1459,9 +1459,7 @@
 }
 .tff-trips .tff-toolbar > .tff-sortseg { flex: 1 1 auto; }
 .tff-sortseg.seg {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
   gap: 2px;
   min-width: 0;
   padding: 4px;
@@ -1470,16 +1468,17 @@
   background: var(--surface-sunken);
 }
 .tff-sortseg .seg-item {
-  min-width: 0;
+  flex: 1 0 auto;
   min-height: var(--tap);
-  padding: 4px var(--space-2);
+  padding: 4px 10px;
   border-radius: var(--radius-card);
   color: var(--text-2);
   font-weight: 800;
   line-height: var(--leading-tight);
   text-align: center;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  /* Stage 3 review: a segment never wraps; the row lets Filters drop under
+     the sort when both do not fit (German at 360 px). */
+  white-space: nowrap;
 }
 .tff-sortseg .seg-item.is-selected { background: var(--surface); color: var(--text); box-shadow: var(--elev-soft); }
 .tff-trips .tff-filters.btn {
@@ -1772,3 +1771,40 @@
   .tff-trips .tff-asum { animation-delay: var(--dur-1); }
   .tff-trips .tff-toolbar { animation-delay: var(--dur-2); }
 }
+
+/* ---- K1 step D, page 5: the stage 3 review (2026-11-29) ----
+   The day figure with the trip's total as its smaller line; on a phone the
+   best pick's figure stays left and its menu joins the heart on the photo,
+   so the floating List and Map pill never rests on a price; from 1024 px
+   the map is a sticky column from the top of the page. */
+.tff-card-trip { margin: 0; font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
+.tff-card-trip .money { font-weight: 800; color: var(--text); }
+.tff-trips .tff-card:not(.is-feat) .tff-card-trip { grid-column: 1; }
+.tff-trips .tff-card.is-feat .tff-card-price {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-areas: "tot more" "trip more";
+  align-items: center;
+  justify-content: end;
+  column-gap: var(--space-2);
+  row-gap: 4px;
+}
+.tff-trips .tff-card.is-feat .tff-card-total { grid-area: tot; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 6px; margin: 0; }
+.tff-trips .tff-card.is-feat .tff-card-trip { grid-area: trip; text-align: end; }
+.tff-trips .tff-card.is-feat .tff-card-more { grid-area: more; }
+@media (max-width: 599px) {
+  .tff-trips .tff-card.is-feat { position: relative; }
+  .tff-trips .tff-card.is-feat .tff-card-price { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tot" "trip"; justify-content: stretch; }
+  .tff-trips .tff-card.is-feat .tff-card-total { display: grid; justify-content: start; justify-items: start; gap: 2px; }
+  .tff-trips .tff-card.is-feat .tff-card-trip { text-align: start; }
+  .tff-trips .tff-card.is-feat .tff-card-more {
+    position: absolute;
+    z-index: 3;
+    grid-area: auto;
+    top: calc(var(--space-3) + var(--tap) + var(--space-2));
+    right: var(--space-3);
+  }
+}
+/* The list ends clear of the floating pill. */
+@media (max-width: 1023px) { .tff-trips .tff-fab-slot { margin-top: var(--space-5); } }
+.tff-split-main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }

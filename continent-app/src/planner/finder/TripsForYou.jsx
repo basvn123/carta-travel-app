@@ -399,9 +399,33 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
     />
   );
 
+  const mapNode = (
+    <Suspense fallback={<div className="tff-map is-loading" aria-busy="true"><span className="sr-only">{t('state.loading')}</span></div>}>
+      <TripsMap trips={trips} destinations={destinations} pickedId={picked?.id || null} cheapestId={cheapestId} onPick={setPickedId} label={t('tf.map.label')}
+        home={home} hotId={hotId} onHot={setHotId}
+        pad={side ? { top: 72, right: 64, bottom: 320, left: 64 } : 56} />
+    </Suspense>
+  );
+  // K1 step D, stage 3 review (the comp's desktop frame): from 1024 px the
+  // map is a sticky column beside everything under the head (title, answers,
+  // sort, list), not beside the list alone.
+  const wrapSide = (body) => (side ? (
+    <div className="tff-split">
+      <div className="tff-split-main">{body}</div>
+      <div className="tff-split-map">
+        {mapNode}
+        <Button variant="secondary" size="sm" className="tff-view is-on-map" iconStart={<ListDayIcon size={16} />} aria-pressed onClick={() => setSide(false)}>
+          {t('tf.view.hideMap')}
+        </Button>
+        {picked && <div className="tff-mapcard is-float">{card(picked)}</div>}
+      </div>
+    </div>
+  ) : body);
+
   return (
-    <div className={`pf-step tff-trips${arriving ? ' is-arriving' : ''}`}>
+    <div className={`pf-step tff-trips${side ? ' has-side' : ''}${arriving ? ' is-arriving' : ''}`}>
       <SheetHead onBack={onBack} backLabel={t('pf.back')} end={headEnd} />
+      {wrapSide(<>
       <div className="tff-head">
         {/* G12 early results: no count until every trip is priced, so the head never claims a partial number. */}
         {/* K1 step D, stage 3: the comp's big title, its last word on the stroke. */}
@@ -595,31 +619,13 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
             {searchMoreSection}
           </>
         );
-        const map = (
-          <Suspense fallback={<div className="tff-map is-loading" aria-busy="true"><span className="sr-only">{t('state.loading')}</span></div>}>
-            <TripsMap trips={trips} destinations={destinations} pickedId={picked?.id || null} cheapestId={cheapestId} onPick={setPickedId} label={t('tf.map.label')}
-              home={home} hotId={hotId} onHot={setHotId}
-              pad={side ? { top: 72, right: 64, bottom: 320, left: 64 } : 56} />
-          </Suspense>
-        );
-        if (side) {
-          return (
-            <div className="tff-split">
-              <div className="tff-split-list">{empty || list}</div>
-              <div className="tff-split-map">
-                {map}
-                <Button variant="secondary" size="sm" className="tff-view is-on-map" iconStart={<ListDayIcon size={16} />} aria-pressed onClick={() => setSide(false)}>
-                  {t('tf.view.hideMap')}
-                </Button>
-                {picked && <div className="tff-mapcard is-float">{card(picked)}</div>}
-              </div>
-            </div>
-          );
-        }
+        // K1 step D, stage 3 review: from 1024 px the map is its own column
+        // from the top of the page (wrapSide), so here only the list.
+        if (side) return <div className="tff-split-list">{empty || list}</div>;
         if (onMap) {
           return (
             <div className="tff-mapview">
-              {map}
+              {mapNode}
               {picked && <div className="tff-mapcard">{card(picked)}</div>}
             </div>
           );
@@ -672,6 +678,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
           onPlan={onPlan}
         />
       )}
+      </>)}
     </div>
   );
 }

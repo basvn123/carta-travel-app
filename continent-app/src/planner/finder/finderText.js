@@ -16,7 +16,7 @@ import { stayTierFor } from '../../lib/recommend/adapters/stay.js';
 import { keepHidden, repriceTrip } from '../../lib/recommend/trips.js';
 import { crowdTier, dayHighs, doorMinutes } from '../../lib/recommend/compare.js';
 import { partyText } from '../../lib/party.js';
-import { budgetRulerFor } from '../../lib/budgetBasis.js';
+import { budgetRulerFor, tripSpendOn } from '../../lib/budgetBasis.js';
 import { missingLines } from '../../lib/recommend/budgetCompass.js';
 
 /** How many trips before "Show more trips" (the CountryMatchCards page). */
@@ -142,6 +142,19 @@ export function budgetBadge(trip, { locale } = {}) {
 /** Does the trip's total leave a line out (a slot with no figure, things to do aside)? */
 export function totalLeavesOut(trip) {
   return trip.slots.some((s) => s.eur == null && s.id !== 'activities');
+}
+
+/**
+ * What a day of the trip costs a person (K1 step D, stage 3 review): the
+ * engine's own day basis (lib/budgetBasis.js, bed and the day's spend a
+ * night, the unit Explore prices a place in), read only when the bed and
+ * the days are priced, as the day budget is judged. Null otherwise, so the
+ * card falls back to the trip total.
+ */
+export function dayPrice(trip) {
+  if (!trip || missingLines(trip, 'day').length) return null;
+  const v = tripSpendOn(trip, 'day');
+  return Number.isFinite(v) && v > 0 ? v : null;
 }
 
 /** A signed whole-euro difference, the way the plan total writes one: "+€24", "-€24". */

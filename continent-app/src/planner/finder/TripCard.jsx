@@ -8,7 +8,7 @@ import { formatMoney } from '../../lib/money.js';
 import { CROWD_KEYS } from '../../lib/recommend/compare.js';
 import { fmtDate, monthName } from '../../lib/dates.js';
 import { flightOffDays } from '../../lib/recommend/adapters/flight.js';
-import { budgetBadge, cardFacts, countryLabel, factText, groupHead, shortDuration, stopsText, totalLeavesOut, tripName, tripPhotos } from './finderText.js';
+import { budgetBadge, cardFacts, countryLabel, dayPrice, factText, groupHead, shortDuration, stopsText, totalLeavesOut, tripName, tripPhotos } from './finderText.js';
 
 /**
  * The trip's photo on a card (T810, one photo since T869): the first
@@ -170,6 +170,12 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
   const unit = head > 1 && pp
     ? t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })
     : t(`tf.card.forYou${partial ? 'Partial' : ''}`);
+  // K1 step D, stage 3 review (the flow comp): the figure is what a day costs
+  // a person (the engine's day basis, finderText dayPrice) when the bed and
+  // the days are priced; the trip's total is then the smaller line.
+  const dayEur = dayPrice(trip);
+  const day = dayEur != null ? formatMoney(dayEur, { locale: lang }) : null;
+  const tripFor = t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head });
   const pct = trip.match?.pct;
   const bases = trip.places.length;
   const country = countryLabel(trip, lang);
@@ -281,13 +287,24 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
         <div className="tff-card-price">
           <p className="tff-card-total">
             {/* K1 step D, stage 3 (the flow comp; owner round 1: the price
-                clear, no icon-only wagons): the trip's total as one figure,
-                what it covers in words under it. The parts are the trip's page. */}
-            {total
-              ? <span className="tff-total-eur money">{total}</span>
-              : <span className="tff-total-eur">{t('money.onRequest')}</span>}
-            <span className="tff-total-unit">{unit}</span>
+                clear, no icon-only wagons): one figure, a day a person when the
+                engine has it, else the trip's total; what it covers in words
+                under it. The parts are the trip's page. */}
+            {day ? (
+              <>
+                <span className="tff-total-eur money">{day}</span>
+                <span className="tff-total-unit">{t('mt.figDayShort')}</span>
+              </>
+            ) : (
+              <>
+                {total
+                  ? <span className="tff-total-eur money">{total}</span>
+                  : <span className="tff-total-eur">{t('money.onRequest')}</span>}
+                <span className="tff-total-unit">{unit}</span>
+              </>
+            )}
           </p>
+          {day && total && <p className="tff-card-trip"><span className="money">{total}</span> {tripFor}</p>}
           {(compare || keep?.onSkip) && (
             <CardMenu
               name={name}

@@ -7,7 +7,7 @@ import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
 import { useKeepTrip, useTripFinder } from './finderHooks.js';
-import { countryLabel, groupHead, stageLines, totalLeavesOut, tripName, tripPhotos, widenQuestion } from './finderText.js';
+import { countryLabel, dayPrice, groupHead, stageLines, totalLeavesOut, tripName, tripPhotos, widenQuestion } from './finderText.js';
 import { durationMs, prefersReducedMotion } from '../../lib/motion.js';
 import { TripsForYou } from './TripsForYou.jsx';
 import { FoundTripPage } from './FoundTripPage.jsx';
@@ -236,12 +236,22 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
 }
 
 /** The best trip's figure, as its card in the list prints it (TripCard):
- *  the trip's total, a person's share under it; "Not yet" when unpriced. */
+ *  a day a person when the engine has it (dayPrice), else the trip's
+ *  total and a person's share under it; "Not yet" when unpriced. */
 function BestFigure({ trip }) {
   const { t, lang } = useI18n();
   const partial = totalLeavesOut(trip);
   const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
   if (!Number.isFinite(group)) return <span className="tff-rank-best-f is-none"><b>{t('pf.side.notYet')}</b></span>;
+  const day = dayPrice(trip);
+  if (day != null) {
+    return (
+      <span className="tff-rank-best-f">
+        <b>{formatMoney(day, { locale: lang })}</b>
+        <small>{t('mt.figDayShort')}</small>
+      </span>
+    );
+  }
   const pp = Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
   const unit = groupHead(trip) > 1 && pp
     ? t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })
