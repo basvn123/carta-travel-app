@@ -146,7 +146,7 @@ test("bookedSplit: paid is the traveller's own fare and stays; the rest is still
     flight: { own: true, cost_total: 300 }, cartaFlight: {}, travelSplit: { legacy: true, out: 300, back: 0 },
     stayCosts: [{ ownAccom: true, accomTotal: 400 }],
   };
-  assert.deepEqual(bookedSplit(priced), { paid: 700, toPlan: 250, notYet: [], unpriced: [] });
+  assert.deepEqual(bookedSplit(priced), { paid: 700, toPlan: 250, notYet: [], unpriced: [], marks: ['travel', 'stay'] });
 });
 
 test("bookedSplit: a booked flight with no price is named, never counted", () => {
