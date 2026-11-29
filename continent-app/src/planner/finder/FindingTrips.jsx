@@ -47,6 +47,14 @@ const STEP_EVERY_MS = 160;
 // that shimmer while the pricing goes on.
 const SLIVERS = 4;
 const WAITING = 2;
+// K1 open points: the moment stands until it has shown something: the
+// first priced trip's photo on screen for SHOWN_BEAT_MS, so a run that
+// prices every trip at once still shows a place before the list. A slow
+// photo never holds the list past HOLD_CAP_MS from the first frame. Named
+// constants, not motion tokens: under reduced motion the content keeps the
+// same timing (only the slide goes), and durationMs() is 0 there.
+const SHOWN_BEAT_MS = 900;
+const HOLD_CAP_MS = 2500;
 
 /**
  * The ranking moment (T797, T867; K1 step D, page 5, from the approved flow
@@ -79,14 +87,6 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
   const reduced = useMemo(() => prefersReducedMotion(), []);
   const mountAt = useRef(Date.now());
   const landAt = reduced ? 0 : STEPS_FROM_MS + lines.length * STEP_EVERY_MS + durationMs('--dur-3');
-  const [placed, setPlaced] = useState(reduced);
-  useEffect(() => {
-    if (placed) return undefined;
-    const id = setTimeout(() => setPlaced(true), Math.max(0, landAt - (Date.now() - mountAt.current)));
-    return () => clearTimeout(id);
-  }, [placed, landAt]);
-  useEffect(() => { if (placed) onLanded?.(); }, [placed, onLanded]);
-  useEffect(() => { titleRef.current?.focus({ preventScroll: true }); }, []);
 
   // The trips priced so far, in the order they were priced (the last one on
   // the wide card): every new `last` joins the end.
@@ -125,6 +125,27 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
     };
   }, [seen, loaded]);
 
+  const destinations = finder.data?.destinations;
+  const photoOf = (trip) => tripPhotos(trip, destinations).find((p) => p?.url) || null;
+  // A trip with no photo at all draws the world tile at once: it counts as shown.
+  const ready = (trip) => loaded.has(trip.id) || !photoOf(trip);
+  const now = seen.slice(-2);
+  const top = [...now].reverse().find(ready) || null;
+
+  // The list may rise once the steps have landed and a photo has stood its
+  // beat, or at the cap (K1 open points).
+  const [shownAt, setShownAt] = useState(0);
+  useEffect(() => { if (top && !shownAt) setShownAt(Date.now()); }, [top, shownAt]);
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    if (placed) return undefined;
+    const at = Math.min(HOLD_CAP_MS, Math.max(landAt, shownAt ? shownAt - mountAt.current + SHOWN_BEAT_MS : Infinity));
+    const id = setTimeout(() => setPlaced(true), Math.max(0, at - (Date.now() - mountAt.current)));
+    return () => clearTimeout(id);
+  }, [placed, landAt, shownAt]);
+  useEffect(() => { if (placed) onLanded?.(); }, [placed, onLanded]);
+  useEffect(() => { titleRef.current?.focus({ preventScroll: true }); }, []);
+
   if (failed) {
     const q = widenQuestion(settings, guide);
     return (
@@ -142,18 +163,12 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
   }
 
   const found = finder.trips?.length || 0;
-  const destinations = finder.data?.destinations;
   const nf = new Intl.NumberFormat(lang);
   const working = lines.findIndex((l) => !finder.stages[l.key]);
   const live = found && placed
     ? t(found === 1 ? 'tf.load.foundOne' : 'tf.load.foundN', { n: found })
     : (lines[working] || lines[lines.length - 1])?.text || '';
-  const photoOf = (trip) => tripPhotos(trip, destinations).find((p) => p?.url) || null;
   const nameOf = (trip) => tripName(trip, destinations, lang);
-  // A trip with no photo at all draws the world tile at once: it counts as shown.
-  const ready = (trip) => loaded.has(trip.id) || !photoOf(trip);
-  const now = seen.slice(-2);
-  const top = [...now].reverse().find(ready) || null;
   const before = seen.slice(0, -1).slice(-SLIVERS).reverse();
   const waits = finder.trips ? 0 : WAITING;
   const total = finder.total || 0;
@@ -208,9 +223,11 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
           {lines.map((l, i) => {
             const done = Boolean(finder.stages[l.key]);
             return (
-              <li key={l.key} className={`tff-rank-step${done ? ' is-done' : i === working ? ' is-work' : ''}`} style={{ animationDelay: stepDelay(i) }}>
+              <li key={l.key} className={`tff-rank-step${done ? ' is-done' : i === working ? ' is-work' : ''}`} style={{ animationDelay: stepDelay(i) }} title={l.full || undefined}>
                 <span className="tff-rank-mark" aria-hidden="true">{done ? <CheckIcon size={18} /> : i + 1}</span>
-                <span className="tff-rank-text">{l.text}</span>
+                {/* The short line on screen, every airport for a screen reader (K1 open points). */}
+                <span className="tff-rank-text" aria-hidden={l.full ? 'true' : undefined}>{l.text}</span>
+                {l.full && <span className="sr-only">{l.full}</span>}
                 {done && <span className="sr-only">{t('tf.load.done')}</span>}
               </li>
             );

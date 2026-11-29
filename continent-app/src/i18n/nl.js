@@ -9354,6 +9354,8 @@ export const nl = {
   "tf.load.brief": "Jouw reis",
   "tf.load.foundOne": "1 reis gevonden",
   "tf.load.foundN": "{n} reizen gevonden",
+  "tf.load.cityMoreOne": "{city} en 1 andere luchthaven",
+  "tf.load.cityMoreN": "{city} en {n} andere luchthavens",
   "tf.load.failedTitle": "Nog geen reizen die passen",
   "tf.load.none": "Viantra vond geen geprijsde reis bij deze antwoorden. Verruim er een en probeer opnieuw.",
   "tf.load.error": "De reizen konden nu niet geprijsd worden. Wijzig een antwoord om het opnieuw te proberen.",

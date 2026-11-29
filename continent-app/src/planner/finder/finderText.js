@@ -510,15 +510,22 @@ export function stageLines(settings, { t, lang = 'en', when, data = null, origin
     const from = settings.from?.name || origin?.name || '';
     if (from) out.push({ key: 'flights', text: t('tf.load.overland', { city: from }) });
   } else if (towns.length) {
-    const city = joinList(towns, lang);
+    // K1 open points: the line names the home airport and counts the rest
+    // ("Brussels and 8 more airports"); every town stays in `full`, the
+    // step's accessible name and title.
+    const rest = towns.length - 1;
+    const short = rest > 0
+      ? t(rest === 1 ? 'tf.load.cityMoreOne' : 'tf.load.cityMoreN', { city: towns[0], n: new Intl.NumberFormat(lang).format(rest) })
+      : towns[0];
     const w = settings.when;
-    let text = t('tf.load.flightsAny', { city });
-    if (w.mode === 'exact' && when?.start) {
-      text = t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
-    } else if (w.mode === 'months' && when?.start) {
-      text = t('tf.stage.flightsIn', { city, months: when.start });
-    }
-    out.push({ key: 'flights', text });
+    const line = (city) => {
+      if (w.mode === 'exact' && when?.start) {
+        return t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
+      }
+      if (w.mode === 'months' && when?.start) return t('tf.stage.flightsIn', { city, months: when.start });
+      return t('tf.load.flightsAny', { city });
+    };
+    out.push(rest > 0 ? { key: 'flights', text: line(short), full: line(joinList(towns, lang)) } : { key: 'flights', text: line(short) });
   }
   const stayRow = SLOT_ROWS.find((r) => r.id === 'stay');
   const tier = stayTierFor({ stayTier: stayTier || null, priority: settings.priority, settings }, stayRow);

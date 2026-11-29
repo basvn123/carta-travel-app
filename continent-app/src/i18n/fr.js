@@ -9343,6 +9343,8 @@ export const fr = {
   "tf.load.brief": "Votre voyage",
   "tf.load.foundOne": "1 voyage trouvé",
   "tf.load.foundN": "{n} voyages trouvés",
+  "tf.load.cityMoreOne": "{city} et 1 autre aéroport",
+  "tf.load.cityMoreN": "{city} et {n} autres aéroports",
   "tf.load.failedTitle": "Aucun voyage ne correspond encore",
   "tf.load.none": "Viantra n'a trouvé aucun voyage chiffré pour ces réponses. Élargissez-en une et réessayez.",
   "tf.load.error": "Les voyages n'ont pas pu être chiffrés pour l'instant. Modifiez une réponse pour réessayer.",

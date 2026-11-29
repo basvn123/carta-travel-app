@@ -9936,6 +9936,8 @@ export const en = {
   "tf.load.brief": "Your trip",
   "tf.load.foundOne": "1 trip found",
   "tf.load.foundN": "{n} trips found",
+  "tf.load.cityMoreOne": "{city} and 1 more airport",
+  "tf.load.cityMoreN": "{city} and {n} more airports",
   "tf.load.failedTitle": "No trips fit yet",
   "tf.load.none": "Viantra found no priced trip for these answers. Widen one and try again.",
   "tf.load.error": "The trips could not be priced right now. Change an answer to try again.",
