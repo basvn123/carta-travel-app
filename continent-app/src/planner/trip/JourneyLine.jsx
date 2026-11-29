@@ -11,8 +11,10 @@ const MODE_ICON = { fly: HouseIcon.flight, flight: HouseIcon.flight, train: Hous
  * are umber pills as long as their nights, legs a short ink line with the
  * mode's icon (dashed for a flight), home ends ink discs, the nights at the
  * end. Static: it shows the route, it does nothing (the footpath under it
- * holds every control). It always fits its width: a pill shrinks to its
- * number, the name comes back where the pill has room (a container query).
+ * holds every control). It always fits its width: the pills carry only
+ * their number, and the names stand under the line as a list that wraps
+ * (K1 step D, stage 5 review: a name squeezed into a short pill was cut
+ * off on a phone, and no text may be cut off).
  *
  *   stops   stopDetails ({ nights, dest })
  *   legs    the mode of each leg between two stops ('train', 'bus', ...)
@@ -33,6 +35,7 @@ export function JourneyLine({ stops = [], legs = [], way = '', home = false }) {
     );
   };
   const items = [];
+  const names = [];
   if (home) items.push(<li key="h0" className="tpg-line-home" aria-hidden="true" />);
   if (way) items.push(<Leg key="w0" k="w0" mode={way} />);
   stops.forEach((s, i) => {
@@ -40,11 +43,14 @@ export function JourneyLine({ stops = [], legs = [], way = '', home = false }) {
     const city = cityLabel(s.dest?.city || '') || t('itin.unknown');
     items.push(
       <li key={`s${i}`} className="tpg-line-stop" style={{ '--n': Math.max(1, s.nights || 1) }}>
-        <span className="tpg-line-pill">
-          <span className="tpg-line-no" aria-hidden="true">{i + 1}</span>
-          <span className="tpg-line-name">{city}</span>
-          <span className="sr-only">, {nightsText(s.nights || 0)}</span>
-        </span>
+        <span className="tpg-line-pill"><span className="tpg-line-no">{i + 1}</span></span>
+      </li>,
+    );
+    names.push(
+      <li key={`n${i}`} className="tpg-line-nm">
+        <span className="tpg-line-no" aria-hidden="true">{i + 1}</span>
+        <span className="tpg-line-name">{city}</span>
+        <small>{nightsText(s.nights || 0)}</small>
       </li>,
     );
   });
@@ -52,8 +58,12 @@ export function JourneyLine({ stops = [], legs = [], way = '', home = false }) {
   if (home) items.push(<li key="h1" className="tpg-line-home" aria-hidden="true" />);
   return (
     <div className="tpg-line">
-      <ol className="tpg-line-row" aria-label={t('tp.line.label')}>{items}</ol>
-      {nights > 0 && <p className="tpg-line-sum">{nightsText(nights)}</p>}
+      {/* The drawn line is a picture of the list under it. */}
+      <div className="tpg-line-top">
+        <ol className="tpg-line-row" aria-hidden="true">{items}</ol>
+        {nights > 0 && <p className="tpg-line-sum">{nightsText(nights)}</p>}
+      </div>
+      <ol className="tpg-line-names" aria-label={t('tp.line.label')}>{names}</ol>
     </div>
   );
 }

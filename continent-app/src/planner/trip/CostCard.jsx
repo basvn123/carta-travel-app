@@ -267,7 +267,7 @@ export function CostCard({
       </ul>
       {budget && <div className="ccard-budget">{budget}</div>}
       {jawLine}
-      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" />
+      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
       {cta && <div className="ccard-cta">{cta}</div>}
 
       {(onAll || onAddPaid) && (

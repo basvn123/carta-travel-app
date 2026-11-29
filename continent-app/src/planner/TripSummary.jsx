@@ -203,7 +203,7 @@ export function TripSummary({
   onCar = null, carDelta = null,
   // G12 L11: the open-jaw choice for the cost card (useTripPlanner openJaw + names, onPick).
   openJaw = null,
-  assume = null,
+  assume = null, guesses = [], onCheck = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -481,14 +481,23 @@ export function TripSummary({
       <section className="tpg-setc" aria-labelledby={`${uid}-setc`}>
         <div className="tpg-setc-h">
           <h2 className="tpg-setc-k" id={`${uid}-setc`}>{t('tp.bar.label')}</h2>
+          {/* Stage 5 review: one Check for every guess, beside Change; the
+              guessed cells carry their own dashed mark. */}
+          {guesses.length > 0 && onCheck && (
+            <Button variant="secondary" size="sm" className="tpg-setc-check pf-abar-check" aria-label={t('pf.abar.check')} onClick={onCheck}>
+              {t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length })}
+            </Button>
+          )}
           <Button variant="primary" size="sm" className="tpg-setc-change tpg-change" iconStart={<PencilIcon size={14} />} aria-label={t('tp.change')} aria-haspopup="dialog" onClick={change}>
             {t('tp.cost.change')}
           </Button>
         </div>
       <div className="tpg-tripbar" role="group" aria-label={t('tp.bar.label')}>
-        {cells.map(({ key, Icon, label, text, sub, onClick, dialog }) => (
-          <Button key={key} variant="quiet" className="tpg-cell" onClick={onClick} data-chip={key}
-            aria-label={t('tp.bar.edit', { what: label, value: [text, sub].filter(Boolean).join(', ') })} aria-haspopup={dialog ? 'dialog' : undefined}
+        {cells.map(({ key, Icon, label, text, sub, onClick, dialog }) => {
+          const guessed = guesses.includes(key);
+          return (
+          <Button key={key} variant="quiet" className={`tpg-cell${guessed ? ' pf-abar-chip is-assumed' : ''}`} onClick={onClick} data-chip={key}
+            aria-label={`${t('tp.bar.edit', { what: label, value: [text, sub].filter(Boolean).join(', ') })}${guessed ? `. ${t('tp.bar.guessed')}` : ''}`} aria-haspopup={dialog ? 'dialog' : undefined}
             ref={(el) => { chipEls.current[key] = el; }}>
             {/* Each part ends in a space inside its own box: a bare space
                 between grid items has no box, so the visible text read as
@@ -496,8 +505,10 @@ export function TripSummary({
             <span className="tpg-cell-k">{Icon && <Icon size={14} aria-hidden="true" />}{`${label} `}</span>
             <span className="tpg-cell-v">{sub ? `${text} ` : text}</span>
             {sub && <span className="tpg-cell-sub">{sub}</span>}
+            {guessed && <span className="tpg-cell-guess" aria-hidden="true">{t('tp.bar.guessed')}</span>}
           </Button>
-        ))}
+          );
+        })}
       </div>
         {assume}
       </section>

@@ -125,39 +125,38 @@
 /* The journey line (DESIGN.md "Journey line", built by this lane): the trip
    on one line. Stops are umber pills as long as their nights, legs a short
    ink line with the mode's icon (dashed for a flight), home ends ink discs,
-   the nights at the end. Static and always the width of the page: a pill
-   shrinks to its number, its name comes back where it has room. */
-.tpg-line { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+   the nights at the end. The pills carry their number; the names stand
+   under the line and wrap, so no name is ever cut off (K1 step D, stage 5
+   review). */
+.tpg-line { display: grid; gap: var(--space-2); min-width: 0; }
+.tpg-line-top { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .tpg-line-row { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .tpg-line-home { flex: none; width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--plate); }
 .tpg-line-leg { position: relative; display: grid; flex: 0 0 var(--space-6); place-items: center; height: 24px; }
 .tpg-line-leg::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 2px solid var(--text); }
 .tpg-line-leg.is-flight::before { border-top-style: dashed; }
 .tpg-line-mode { position: relative; display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); border: var(--stroke-edge) solid var(--edge); background: var(--surface); color: var(--text); }
-.tpg-line-stop { flex: var(--n, 1) 1 0; min-width: 24px; container-type: inline-size; }
+.tpg-line-stop { flex: var(--n, 1) 1 0; min-width: 24px; }
 .tpg-line-pill {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
   height: 28px;
   padding: 0 var(--space-2);
-  overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--action);
   color: var(--action-text);
   font-size: var(--text-label);
   font-weight: 700;
   line-height: 1;
-  white-space: nowrap;
 }
 .tpg-line-no { font-variant-numeric: tabular-nums; }
-.tpg-line-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@container (min-width: 88px) {
-  .tpg-line-pill { justify-content: flex-start; padding: 0 var(--space-3); }
-  .tpg-line-name { position: static; display: block; width: auto; height: auto; clip-path: none; text-overflow: ellipsis; }
-}
 .tpg-line-sum { flex: none; margin: 0; font-size: var(--text-label); font-weight: 700; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tpg-line-names { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.tpg-line-nm { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; font-size: var(--text-label); line-height: var(--leading-tight); }
+.tpg-line-nm .tpg-line-no { display: inline-grid; place-items: center; align-self: center; width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; }
+.tpg-line-name { font-weight: 800; color: var(--text); overflow-wrap: anywhere; }
+.tpg-line-nm small { font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
 @media (max-width: 419px) { .tpg-line-leg { flex-basis: var(--space-5); } .tpg-line-mode { width: 16px; height: 16px; } .tpg-line-mode svg { width: 10px; height: 10px; } }
 
 /* The trip bar (T885): every input of the price, label over value, a pencil
@@ -2041,6 +2040,14 @@ span.tbp-seg { cursor: default; }
 .tpg .tpbud-txt small { font-size: var(--text-label); color: var(--text-2); }
 .tpg .ccard:not(.is-umber) .tpbud-left { margin: 0; font-size: var(--text-label); font-weight: 700; color: var(--text); }
 .tpg .ccard:not(.is-umber) .tpbud.is-compact > .tpbud-edit.btn { justify-self: start; margin-left: calc(-1 * var(--space-2)); }
+.tpg .ccard:not(.is-umber) .tpbud.is-compact > .tpbud-ringline.is-empty.btn { justify-self: stretch; justify-content: flex-start; min-height: var(--tap); margin: 0; color: var(--text); text-decoration: none; }
+.tpg .tpbud-ringline.is-empty .btn-label { display: contents; }
+.tpg .tpbud-ring.is-empty { background: none; border: var(--stroke-edge) dashed var(--edge); }
+.tpg .tpbud-ring.is-empty::after { content: none; }
+@media (hover: hover) { .tpg .tpbud-ringline.is-empty.btn:hover { background: var(--surface-hover); } }
+/* The price note: one small muted line led by the info mark. */
+.tpg .ccard:not(.is-umber) .pnotes.has-icon { display: flex; align-items: flex-start; gap: 6px; padding: 0; color: var(--text-2); }
+.tpg .pnotes.has-icon .pnotes-ic { flex: none; margin-top: 1px; color: var(--text-3); }
 .tpg .ccard:not(.is-umber) [data-open-jaw] { margin-top: var(--space-3); }
 .tpg .ccard:not(.is-umber) .ccard-notes { margin-top: var(--space-3); }
 .tpg .ccard-cta { margin-top: var(--space-4); }
@@ -2107,3 +2114,13 @@ span.tbp-seg { cursor: default; }
 .tpg-setc .tpg-asum .pf-abar-chip.is-assumed.btn { border: var(--stroke-hair) dashed var(--edge); background: transparent; color: var(--text); }
 .tpg-setc .tpg-asum .pf-abar-check.btn { margin-left: auto; min-height: var(--tap); color: var(--action-hover); font-weight: 800; text-decoration: none; white-space: nowrap; }
 .tpg-setc .tpg-asum .pf-abar-delta { margin: 0; padding: var(--space-2) var(--space-4); }
+
+/* Stage 5 review: a guessed value is marked on its own cell (a dashed
+   inset and a small Guessed tag); one Check sits in the card head. */
+.tpg-setc .tpg-cell.is-assumed.btn { position: relative; border-style: solid; color: var(--text); }
+.tpg-setc .tpg-cell.is-assumed.btn::after { content: ""; position: absolute; inset: 6px; border: var(--stroke-hair) dashed var(--edge); border-radius: var(--radius-panel); pointer-events: none; }
+.tpg-setc .tpg-cell-guess { justify-self: start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-page); font-size: var(--text-micro); font-weight: 700; color: var(--text-2); }
+.tpg-setc-h { gap: var(--space-2); }
+.tpg-setc-k { flex: 1 1 auto; }
+.tpg-setc .tpg-setc-check.btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; white-space: nowrap; text-decoration: none; }
+.tpg-setc .tpg-asum .tff-asum-a2 { border-top-style: solid; }

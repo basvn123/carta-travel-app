@@ -35,9 +35,10 @@ import { signedMoney } from '../finder/finderText.js';
  *                         words, Viantra's guesses on a dashed line with
  *                         Check, and an edit button for every answer
  *   foot                  K1 step D, stage 5: on the trip page, inside the
- *                         "What the price depends on" card: only the guesses
- *                         (dashed, with Check), the style switch and the
- *                         delta line; the card's cells show the given answers
+ *                         "What the price depends on" card: the style switch
+ *                         and the delta line; the card's cells show every
+ *                         answer and mark the guessed ones, its head holds
+ *                         Check (stage 5 review)
  *   answers               with summary: the list's answers line
  *                         (finderText answersLine: { chips }), each chip
  *                         reopening its question through onReopen(q), as the
@@ -104,20 +105,15 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
     </SheetShell>
   );
   if (foot) {
-    const guessed = chips.filter((c) => c.assumed);
+    // Stage 5 review: the guesses are marked on the card's own cells and
+    // Check sits in its head (TripSummary); the foot keeps the style switch
+    // and the line on what a change did.
     return (
       <div className="pf-abar-wrap tff-asum tpg-asum">
         <div className="tff-asum-a2">
-          {guessed.length > 0 && <p className="tff-asum-gk">{t('tf.asum.guess')}</p>}
-          <ul className="pf-abar is-guess" aria-label={t('pf.abar.label')}>
-            {guessed.map(chip)}
+          <ul className="pf-abar" aria-label={t('pf.abar.label')}>
             <li><StyleSwitch settings={settings} save={save} /></li>
           </ul>
-          {toCheck.length > 0 && (
-            <Button variant="quiet" size="sm" className="pf-abar-check" aria-label={t('pf.abar.check')} iconEnd={<ArrowRightIcon size={14} />} onClick={(e) => startCheck(e.currentTarget)}>
-              {t('tf.asum.check')}
-            </Button>
-          )}
         </div>
         {deltaLine}
         {sheet}

@@ -126,7 +126,10 @@ try {
         // T278: no carrier and no time from the frozen snapshots.
         if (/Ryanair|Aviasales|Wizz|easyJet|\d{2}:\d{2}|departs/i.test(flightText)) fail(`${where} a flight card names a snapshot carrier or time: "${flightText.replace(/\s+/g, ' ')}"`);
         else ok(`${where} the flight cards name no carrier and no time`);
-        if (!flightsRow || (flightsRow.eur || 0) !== 0 || !/not available/i.test(flightsRow.aria)) fail(`${where} the Flights row should carry no figure ("${flightsRow?.aria}")`);
+        // K1 step D, stage 5 review: the house word for a missing figure is
+        // "Not yet" (PRODUCT.md vocabulary); the older "not available" stays
+        // accepted for the umber card.
+        if (!flightsRow || (flightsRow.eur || 0) !== 0 || !/not available|not yet/i.test(flightsRow.aria)) fail(`${where} the Flights row should carry no figure ("${flightsRow?.aria}")`);
         else ok(`${where} the cost card's Flights row carries no figure`);
         if (!(Math.abs(sum - card.total) <= card.rows.length)) fail(`${where} rows add up to €${sum}, the total says €${card.total}`);
         else ok(`${where} the rows add up to the total (€${Math.round(sum)} vs €${Math.round(card.total)}) with no flight in them`);

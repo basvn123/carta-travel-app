@@ -111,9 +111,17 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
           )}
         </>
       )}
-      {compact && !editing && (
+      {compact && !editing && has && (
         <Button variant="quiet" size="sm" className="tpbud-edit" onClick={() => setEditing(true)}>
-          {t(has ? 'tp.bud.edit' : 'tp.bud.set')}
+          {t('tp.bud.edit')}
+        </Button>
+      )}
+      {/* Stage 5 review: no budget yet is the budget line's empty state, an
+          outlined ring with Set a budget, not a loose link. */}
+      {compact && !editing && !has && (
+        <Button variant="quiet" className="tpbud-edit tpbud-ringline is-empty" onClick={() => setEditing(true)}>
+          <span className="tpbud-ring is-empty" aria-hidden="true" />
+          <span className="tpbud-txt"><b>{t('tp.bud.set')}</b></span>
         </Button>
       )}
       {editing && (
