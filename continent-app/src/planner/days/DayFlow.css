@@ -126,15 +126,96 @@
 .dayws-own { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-3) 0; }
 .dayws-own .tpd-note, .dayws-own .tpd-note-form { flex: 1 1 100%; }
 
-/* ---- A day (stage 7): the name big and tight, the day pills as cards,
-   stops on paper with their photo, Google Maps as a pill ---- */
-.day-ws .dayws-title { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
+/* ---- A day (stage 7, at the comp's level): the date pills lead, the name
+   big and tight with the stroke under its last word, the stops as paper
+   cards (time, name and cost, the photo on the right), then the two
+   buttons and one quiet row for saving, the pace and the note ---- */
+/* The sheet's column already spaces its blocks (24 px): the head adds
+   only a little before the name, so the name sits tight on the stops. */
+.day-ws .dayws-titlebar { margin: var(--space-1) 0 var(--space-2); }
+.day-ws .dayws-titlebar h1.dayws-title { margin: 0; font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
+/* The drawer used to hide the name (the dark strip said it); now the name
+   leads the sheet and the strip is a quiet line. */
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
+.day-ws.is-drawer .dayws-titlebar h1.dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+.day-ws .dayws-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.day-ws .dayws-title .pf-stroke svg { position: absolute; left: 50%; bottom: -10px; width: max(calc(100% + 5px), 28px); transform: translateX(-50%); height: 12px; overflow: visible; pointer-events: none; }
+.day-ws .dayws-title .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
+
 .day-ws .dpl-row { gap: 6px; padding: var(--space-1) var(--space-1) var(--space-2); }
-.day-ws .dpl-pill.btn { min-height: 56px; min-width: 64px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+.day-ws .dpl-pill.btn { min-height: 60px; min-width: 56px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+.day-ws .dpl-pill.btn .btn-label { display: grid; justify-items: center; align-content: center; gap: 3px; }
+.day-ws .dpl-wd { font-size: var(--text-micro); font-weight: 700; line-height: 1; color: var(--text-2); }
+.day-ws .dpl-n { font-size: var(--text-figure); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
+.day-ws .dpl-pill.is-empty .dpl-n::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.5; vertical-align: middle; }
 .day-ws .dpl-pill.btn.is-now, .day-ws .dpl-pill.btn[aria-current] { background: var(--action); color: var(--action-text); box-shadow: none; }
-.day-ws .dpl-pill.btn.is-now .dpl-date { color: var(--action-text); }
-.day-ws .dayp .dayt-stop { margin-block: 2px; padding: var(--space-2); background: var(--surface); box-shadow: var(--elev-soft); }
-.day-ws .dayx-gmaps .btn { min-height: var(--tap); border-radius: var(--radius-pill); }
+.day-ws .dpl-pill.btn.is-now .dpl-date,
+.day-ws .dpl-pill.btn.is-now .dpl-wd,
+.day-ws .dpl-pill.btn.is-now .dpl-n { color: var(--action-text); }
+
+/* Start your day and the hours: one compact row. */
+.day-ws .dayws-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); }
+.day-ws .dayws-glance .dst { display: flex; flex-wrap: wrap; align-items: center; flex: 1 1 18rem; min-width: 0; gap: var(--space-2) var(--space-4); padding: 0; border: 0; background: none; box-shadow: none; }
+.day-ws .dayws-glance .dst { flex-direction: row; justify-content: flex-start; margin: 0; }
+.day-ws .dayws-glance .dst.is-empty { flex-basis: 100%; }
+.day-ws .dayws-glance .dst-top { justify-content: flex-start; }
+.day-ws .dayws-glance .dst-h { font-size: var(--text-body); }
+.day-ws .dayws-glance .dst-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.day-ws .dayws-glance .dst-fact dd { font-size: var(--text-label); }
+.day-ws .dayws-glance .days-card,
+.day-ws.is-page .dayws-glance .days-card { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.day-ws .dayws-glance .days-time > b,
+.day-ws.is-page .dayws-glance .days-time > b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+.day-ws .dayws-glance .days-route { margin: 0; font-size: var(--text-label); }
+
+/* The panel's own heading repeats the day's name: kept for screen readers,
+   its tools on one line, so the stops follow the head. */
+.day-ws .dayp { padding-top: 0; gap: var(--space-2); }
+.day-ws .dayp.is-head-after .dayp-head { margin-top: var(--space-3); }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } .day-ws .dayp.is-head-after { padding-top: 0; } }
+.day-ws .dayp-head .dayp-h { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* A stop: the comp's card. */
+.day-ws .dayp .dayt > li.dayt-stop {
+  grid-template-columns: 52px minmax(0, 1fr) 56px auto;
+  grid-template-areas: "time body mark tools";
+  align-items: center;
+  margin-block: 3px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.day-ws .dayp .dayt.is-untimed > li.dayt-stop { grid-template-columns: minmax(0, 1fr) 56px auto; grid-template-areas: "body mark tools"; padding-left: var(--space-4); }
+.day-ws .dayp .dayt-stop .dayt-time { grid-area: time; padding: 0; text-align: center; font-size: var(--text-lead); font-weight: 900; }
+.day-ws .dayp .dayt-stop .dayt-mark { grid-area: mark; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-mark .day-thumb { width: 56px; height: 56px; border-radius: var(--radius-control); }
+.day-ws .dayp .dayt-stop .dayt-body { grid-area: body; min-width: 0; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-tools { grid-area: tools; padding: 0; }
+.day-ws .dayp .dayt-stop .dayt-name { font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; }
+.day-ws .dayp .dayt-stop .dayt-ticket { color: var(--text); font-weight: 700; }
+
+/* The day ends in two buttons: the day in Google Maps (ghost) and Change
+   this day (primary). */
+.day-ws .dayws-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.day-ws .dayws-acts .dayx-gmaps { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+.day-ws .dayws-acts .dayx-gmaps-h { flex-basis: 100%; margin: 0; }
+.day-ws .dayws-acts .btn { min-height: var(--tap-main); padding: 0 var(--space-5); border-radius: var(--radius-pill); font-weight: 800; }
+.day-ws .dayws-acts .dayx-gmaps .btn { border: 0; background: var(--glass); box-shadow: var(--elev-soft); color: var(--text); }
+.day-ws .dayws-acts .btn.dayws-change { box-shadow: var(--elev-action); }
+@media (max-width: 768px) { .day-ws .dayws-acts > * { flex: 1 1 auto; } .day-ws .dayws-acts .dayx-gmaps .btn { width: 100%; } }
+
+.day-ws .dayws-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: var(--space-4) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
+.day-ws .dayws-quiet .dayws-own { display: contents; }
+.day-ws .dayws-quiet .btn.dayws-save { min-height: var(--tap); }
+.day-ws .dayws-daybar { margin-top: var(--space-3); }
+
+/* The phone strip on a day: a quiet line, never the dark plate. */
+.day-ws .day-strip-lite { display: grid; gap: 2px; min-width: 0; }
+.day-ws .day-strip-lite .day-strip-title,
+.day-ws .day-strip-lite .day-strip-sub { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
+.day-ws .day-strip-lite .day-strip-title { font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
+.day-ws .map-drawer:not(.is-strip) .day-strip-lite .day-strip-title { display: none; }
 
 /* ---- A day: its receipt, a quiet row at the end of the day ---- */
 .day-ws .btn.dayws-costs-row { display: flex; width: 100%; min-height: var(--tap); margin: var(--space-3) 0 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 700; }

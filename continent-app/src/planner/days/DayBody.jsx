@@ -1,8 +1,9 @@
-import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon } from '../../components/Icons.jsx';
+import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon, SparkIcon } from '../../components/Icons.jsx';
 import { Button, Chip, IconButton, Segmented } from '../../components/ui/index.js';
 import { DayPills, DayStart } from './DayStart.jsx';
 import { DaySwitcher, DayStayBar } from '../DayWorkspaceChrome.jsx';
-import { fmtDate as fmtDateFull } from '../../lib/dates.js';
+import { addDays, fmtDate as fmtDateFull } from '../../lib/dates.js';
+import { StrokeText } from '../flow/PlanStage.jsx';
 import { dayAiPreset, fromDraft } from '../flow/tripSettings.js';
 import { plannerStore } from '../plannerStore.js';
 import { cityLabel } from '../../lib/placeName.js';
@@ -31,33 +32,56 @@ export function DayBody({
   stopIdx, stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
   onDayCosts = null,
 }) {
+  const askDay = () => { setBotPreset(plan.standalone ? null : dayAiPreset(fromDraft(plannerStore.getState()))); setAiOpen(true); };
+  // Start your day and the time summary as one compact row: under the head
+  // on a wide screen, after the stops on a phone (the strip already says the
+  // hours there). An empty day keeps its Plan and Add on top everywhere.
+  const glanceFirst = !isNarrow || assignedItems.length === 0;
+  const glance = stop && !adding ? (
+    <div className="dayws-glance">
+      <DayStart
+        leaveMin={scheduleShown && assignedItems.length ? scheduleShown.startMin : null}
+        first={assignedItems[0] ? { name: assignedItems[0].name, arriveMin: scheduleShown?.rows?.[0]?.arriveMin ?? null } : null}
+        highC={dayMonth ? (data?.destinations?.[stop.destination_id]?.taste?.tmax_by_month?.[dayMonth - 1] ?? stop.dest?.taste?.tmax_by_month?.[dayMonth - 1] ?? null) : null}
+        tickets={dayTickets}
+        // Stage 7: no day price on a day page (owner note).
+        dayCost={null}
+        stayLabel={stayLabel}
+        onPlan={() => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); }}
+        onAdd={() => openAdd('end')}
+      />
+      {assignedItems.length > 0 && (
+        <DaySummary
+          schedule={scheduleShown}
+          stops={assignedItems.length}
+          walkKm={walkKmDay || 0}
+          route={routeState ? { state: routeState, flagged: flaggedLegs } : null}
+        />
+      )}
+    </div>
+  ) : null;
   return (
     <>
-      <div className="dayws-titlebar">
-        <h1 className="dayws-title">{dayTitle}</h1>
-        {plan.standalone || daySaveState === 'saved' ? (
-          <span className="day-save-status" title={t('dayws.autoSavedTitle')}><CheckIcon size={14} /> {t('dayws.saved')}</span>
-        ) : (
-          <Button size="sm" iconStart={<BookmarkIcon size={16} />} onClick={saveToSavedTrips}>{t('dayws.saveDay')}</Button>
-        )}
-      </div>
-
       {/* T898: the days as chips, All days first inside a trip; a lone
-          standalone plan keeps the switcher with its menu. */}
+          standalone plan keeps the switcher with its menu. K1 stage 7 (the
+          comp): the pills lead the sheet, weekday over date when known. */}
       {stop && !plan.standalone && planDays.length > 0 && (
         <DayPills
-          days={planDays.map((d, k) => ({ k, label: t('dayws.crumbDay', { n: k + 1 }), empty: !(assignments?.[d.si]?.[d.di] || []).length }))}
+          days={planDays.map((d, k) => ({
+            k,
+            label: t('dayws.crumbDay', { n: k + 1 }),
+            iso: stops[d.si]?.arrive_date ? addDays(stops[d.si].arrive_date, d.di) : null,
+            empty: !(assignments?.[d.si]?.[d.di] || []).length,
+          }))}
           current={dayNumber - 1}
           onPick={goToPlanDay}
           onAll={() => setOverview(true)}
         />
       )}
 
-      {/* K1 step D, stage 6: the day's note and pace moved here from the
-          trip page's Days tab, which folded into the one day overview. */}
-      {stop && !plan.standalone && planDays.length > 0 && (
-        <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} pace={dayPace} onPace={onDayPace} t={t} />
-      )}
+      <div className="dayws-titlebar">
+        <h1 className="dayws-title"><StrokeText text={dayTitle} /></h1>
+      </div>
 
       {stop && plan.standalone && planDays.length > 0 && (
         <DaySwitcher
@@ -71,65 +95,10 @@ export function DayBody({
         />
       )}
 
-      {/* T898: Start your day, what is needed before leaving, on top. */}
-      {stop && !adding && (
-        <DayStart
-          leaveMin={scheduleShown && assignedItems.length ? scheduleShown.startMin : null}
-          first={assignedItems[0] ? { name: assignedItems[0].name, arriveMin: scheduleShown?.rows?.[0]?.arriveMin ?? null } : null}
-          highC={dayMonth ? (data?.destinations?.[stop.destination_id]?.taste?.tmax_by_month?.[dayMonth - 1] ?? stop.dest?.taste?.tmax_by_month?.[dayMonth - 1] ?? null) : null}
-          tickets={dayTickets}
-          // Stage 7: no day price on a day page (owner note).
-          dayCost={null}
-          stayLabel={stayLabel}
-          onPlan={() => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); }}
-          onAdd={() => openAdd('end')}
-        />
-      )}
-
-      {stop && (stops.length > 1 || cityAddOpen) && (
-        <div className="dayws-daybar">
-          {stops.length > 1 && (
-            <div className="dayws-cities" role="group" aria-label={t('dayws.citiesAria')}>
-              {stops.map((s, i) => (
-                <Chip
-                  key={i}
-                  selected={i === stopIdx}
-                  onClick={() => { setStopIdx(i); setDayIdx(0); }}
-                >{cityLabel(s.dest?.city || t('day.unknown'))}</Chip>
-              ))}
-            </div>
-          )}
-          {cityAddOpen && plan.standalone && (
-            <div className="dayws-city-add">
-              <Dropdown
-                value={addCityId}
-                onChange={setAddCityId}
-                options={allCityOptions}
-                placeholder={t('dayws.cityPickPlaceholder')}
-                searchPlaceholder={t('dayws.cityPickSearch')}
-              />
-              <Button size="sm" onClick={() => { addStandaloneCity(); setCityAddOpen(false); }} disabled={!addCityId}>{t('dayws.cityAdd')}</Button>
-              <IconButton label={t('shape.close')} onClick={() => { setCityAddOpen(false); setAddCityId(''); }}><CloseIcon size={16} /></IconButton>
-            </div>
-          )}
-        </div>
-      )}
+      {glanceFirst && glance}
 
       {adding ? addBody : (
         <>
-          {assignedItems.length > 0 && (
-            <DaySummary
-              schedule={scheduleShown}
-              stops={assignedItems.length}
-              walkKm={walkKmDay || 0}
-              route={routeState ? { state: routeState, flagged: flaggedLegs } : null}
-            />
-          )}
-
-          {/* T487: the day in Google Maps, under the day's head where a
-              traveller looks when they set off; in the drawer on a phone. */}
-          <DayGmaps parts={gmapsParts} dayNumber={stop && planDays.length > 0 ? dayNumber : null} />
-
           {plan.standalone && stop && (
             <DayStayBar
               stayLabel={stayLabel}
@@ -183,14 +152,74 @@ export function DayBody({
             focusIdx={focusRow}
             onAdd={openAdd}
             onBestRoute={optimizeNow}
-            onAskCarta={() => { setBotPreset(plan.standalone ? null : dayAiPreset(fromDraft(plannerStore.getState()))); setAiOpen(true); }}
+            onAskCarta={askDay}
             canBestRoute={assignedItems.length >= 2}
             aiSummary={aiPlan?.summary || ''}
             walksBlock={pinnedWalksBlock}
             tickets={dayTicketRows}
             detail={detail}
             onDetail={setDetail}
+            // K1 stage 7 (the comp): the stops follow the head on every width.
+            headAfter
           />
+
+          {!glanceFirst && glance}
+
+          {/* K1 stage 7 (the comp): the day ends in two buttons, the day in
+              Google Maps and Change this day, which opens the same day
+              planner as the panel's Ask. */}
+          {stop && (
+            <div className="dayws-acts">
+              <DayGmaps parts={gmapsParts} dayNumber={stop && planDays.length > 0 ? dayNumber : null} />
+              {assignedItems.length > 0 && (
+                <Button variant="primary" className="dayws-change" iconStart={<SparkIcon size={16} />} onClick={askDay}>{t('tp.days.change')}</Button>
+              )}
+            </div>
+          )}
+
+          {/* K1 stage 7: saving, the pace and the day's note in one quiet
+              row after the stops, so the stops lead the sheet. */}
+          <div className="dayws-quiet">
+            {plan.standalone || daySaveState === 'saved' ? (
+              <span className="day-save-status" title={t('dayws.autoSavedTitle')}><CheckIcon size={14} /> {t('dayws.saved')}</span>
+            ) : (
+              <Button size="sm" variant="quiet" className="dayws-save" iconStart={<BookmarkIcon size={16} />} onClick={saveToSavedTrips}>{t('dayws.saveDay')}</Button>
+            )}
+            {/* K1 step D, stage 6: the day's note and pace moved here from the
+                trip page's Days tab, which folded into the one day overview. */}
+            {stop && !plan.standalone && planDays.length > 0 && (
+              <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} pace={dayPace} onPace={onDayPace} t={t} />
+            )}
+          </div>
+
+          {stop && (stops.length > 1 || cityAddOpen) && (
+            <div className="dayws-daybar">
+              {stops.length > 1 && (
+                <div className="dayws-cities" role="group" aria-label={t('dayws.citiesAria')}>
+                  {stops.map((s, i) => (
+                    <Chip
+                      key={i}
+                      selected={i === stopIdx}
+                      onClick={() => { setStopIdx(i); setDayIdx(0); }}
+                    >{cityLabel(s.dest?.city || t('day.unknown'))}</Chip>
+                  ))}
+                </div>
+              )}
+              {cityAddOpen && plan.standalone && (
+                <div className="dayws-city-add">
+                  <Dropdown
+                    value={addCityId}
+                    onChange={setAddCityId}
+                    options={allCityOptions}
+                    placeholder={t('dayws.cityPickPlaceholder')}
+                    searchPlaceholder={t('dayws.cityPickSearch')}
+                  />
+                  <Button size="sm" onClick={() => { addStandaloneCity(); setCityAddOpen(false); }} disabled={!addCityId}>{t('dayws.cityAdd')}</Button>
+                  <IconButton label={t('shape.close')} onClick={() => { setCityAddOpen(false); setAddCityId(''); }}><CloseIcon size={16} /></IconButton>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* K1 stage 7: the day's receipt, a quiet row at the end of the
               day. No figure on it: the owner took the "a day" price off the

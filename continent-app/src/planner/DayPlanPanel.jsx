@@ -388,7 +388,7 @@ export function DayPlanPanel({
   items, dayNumber, city, schedule, bands = [], legs = [], stayLeg = null, offPath = [], start = null,
   onMove, canMove, onRemove, rowRefs, flashIdx, onHoverRow, focusIdx = null,
   onAdd, onAskCarta, onBestRoute, canBestRoute = false, aiSummary = '', dwellOf, stepFree = false, compact = false,
-  walksBlock = null, tickets = [], detail = 'list', onDetail,
+  walksBlock = null, tickets = [], detail = 'list', onDetail, headAfter = false,
 }) {
   const { t, lang } = useI18n();
   const listRef = useRef(null);
@@ -551,16 +551,24 @@ export function DayPlanPanel({
     });
   }
 
-  return (
-    <div className="dayp">
+  const top = (
+    <>
       {head}
       {aiSummary && <p className="dayp-summary"><SparkIcon size={14} /> {aiSummary}</p>}
       {/* T1215: the summary is the model's words. */}
       {aiSummary && <AiMark className="dayp-ai-mark" />}
+    </>
+  );
+  return (
+    <div className={`dayp${headAfter ? ' is-head-after' : ''}`}>
+      {/* K1 stage 7: with headAfter the stops lead the day; the panel's tools
+          and Viantra's summary follow them. */}
+      {!headAfter && top}
 
       <ol className={`dayt${timed ? '' : ' is-untimed'}${banded ? ' is-bands' : ''}`} ref={listRef}>
         {body}
       </ol>
+      {headAfter && top}
 
       {walksBlock}
 

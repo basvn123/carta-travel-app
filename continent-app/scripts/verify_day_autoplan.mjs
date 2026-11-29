@@ -86,6 +86,16 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
       if (p.all > 0 && p.inView === p.all) pass(`${label}: all ${p.all} numbered pins in view`);
       else { fail(`${label}: ${p.inView} of ${p.all} numbered pins in view`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/autoplan-fail-${reducedMotion}.png` }); }
     }
+    // K1 stage 7 at the comp's level: pills, then the name, then the stops,
+    // then Google Maps and Change this day; a dated pill reads its weekday.
+    const order = await page.evaluate(() => {
+      const y = (s) => document.querySelector(s)?.getBoundingClientRect().top ?? null;
+      return { pills: y('.dpl'), name: y('.dayws-title'), stop: y('.dayt-stop'), acts: y('.dayws-acts'), wd: document.querySelector('.dpl-pill.is-now .dpl-wd')?.textContent || '' };
+    });
+    if (order.pills < order.name && order.name < order.stop && order.stop < order.acts) pass('the day reads pills, name, stops, then the two buttons');
+    else fail(`day order wrong: ${JSON.stringify(order)}`);
+    if (order.wd === 'Sat') pass('the day 1 pill reads its weekday (Sat, 2027-05-08)');
+    else fail(`the day 1 pill reads "${order.wd}", not Sat`);
   } catch (e) {
     fail(e.message.split('\n')[0]);
   }

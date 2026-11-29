@@ -2244,7 +2244,14 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               onStateChange={setDrawer}
               ariaLabel={dayTitle}
               labels={{ strip: t('drawer.dayStrip'), half: t('drawer.dayHalf'), full: t('drawer.dayFull') }}
-              strip={<DayStrip title={dayTitle} sub={daySub} dayCost={null} onOpen={openReceipt} dayNumber={dayNumber} />}
+              // K1 stage 7: on a day the strip is a quiet line, not the dark
+              // plate; the big day name in the sheet carries the title.
+              strip={overviewOn ? <DayStrip title={dayTitle} sub={daySub} dayCost={null} onOpen={openReceipt} dayNumber={dayNumber} /> : (
+                <div className="day-strip-lite">
+                  <b className="day-strip-title">{dayTitle}</b>
+                  {daySub && <span className="day-strip-sub">{daySub}</span>}
+                </div>
+              )}
             >
               <div className="dayws-drawer-body">{overviewBody || dayBody}</div>
             </MapDrawer>

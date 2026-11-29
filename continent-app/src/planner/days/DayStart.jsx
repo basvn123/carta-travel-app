@@ -61,10 +61,14 @@ export function DayStart({ leaveMin = null, first = null, highC = null, tickets 
  * with its date; the day in hand dark, an empty day marked with a ring. A
  * row that scrolls on a phone (Wanderlog's and Stippl's day pills).
  *
- *   days [{ k, label, date, empty }], current, onPick(k), onAll
+ *   days [{ k, label, date, iso, empty }], current, onPick(k), onAll
+ *
+ * With an `iso` date the pill reads the weekday over the date (K1 stage 7,
+ * the approved comp); the day's number stays first in its text for screen
+ * readers and the verify scripts.
  */
 export function DayPills({ days, current, onPick, onAll = null }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <nav className="dpl" aria-label={t('dayws.daySwitchAria')}>
       <ul className="dpl-row">
@@ -75,12 +79,27 @@ export function DayPills({ days, current, onPick, onAll = null }) {
           <li key={d.k}>
             <Button variant="secondary" size="sm" className={`dpl-pill${d.k === current ? ' is-now' : ''}${d.empty ? ' is-empty' : ''}`}
               aria-current={d.k === current ? 'date' : undefined} onClick={() => onPick(d.k)}>
-              <span className="dpl-day">{d.label}</span>
-              {d.date && <span className="dpl-date">{d.date}</span>}
+              {d.iso ? (
+                <>
+                  <span className="sr-only">{d.label}, </span>
+                  <span className="dpl-wd">{pillWeekday(d.iso, lang)}</span>
+                  <b className="dpl-n">{Number(d.iso.slice(8, 10))}</b>
+                </>
+              ) : (
+                <>
+                  <span className="dpl-day">{d.label}</span>
+                  {d.date && <span className="dpl-date">{d.date}</span>}
+                </>
+              )}
             </Button>
           </li>
         ))}
       </ul>
     </nav>
   );
+}
+
+function pillWeekday(iso, lang) {
+  // Noon UTC so no time zone moves the day.
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang || 'en', { weekday: 'short', timeZone: 'UTC' });
 }
