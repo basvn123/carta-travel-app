@@ -329,11 +329,16 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
   // Initialise once.
   useEffect(() => {
     if (mapRef.current) return;
+    // K1 open points: a map that already knows its place starts there (the
+    // first stop, else the focus town), not on all of Europe: a framing cut
+    // short (a slow phone, a resize mid ease) then still shows the trip.
+    const firstStop = stops.find(hasLngLat);
+    const first = firstStop || (hasLngLat({ lat: focus?.lat, lon: focus?.lon }) ? focus : null);
     const map = new maplibregl.Map({
       container: containerRef.current,
       style: MAP_STYLES[basemap] || MAP_STYLE,
-      center: [10, 48],
-      zoom: 3.6,
+      center: first ? [first.lon, first.lat] : [10, 48],
+      zoom: firstStop ? 6 : first ? (focus.zoom ?? 11) : 3.6,
       attributionControl: { compact: true },
       interactive: true,
       // A map embedded in a scrolling column must not eat the wheel: reading
@@ -517,9 +522,12 @@ export function TripMap({ stops = [], padBottom = 320, onSelectStop, selectedInd
       const laidOut = (el) => el.clientWidth >= 40 && el.clientHeight >= 40;
       let wasLaidOut = laidOut(containerRef.current);
       ro = new ResizeObserver(() => {
+        // resize() stops a running camera animation: a framing still under
+        // way (in its time, or easing late on a slow device) lands instead.
+        const easing = map.isEasing?.() || false;
         map.resize();
         const f = framingRef.current;
-        if (f && Date.now() < f.until) f.land();
+        if (f && (Date.now() < f.until || (easing && Date.now() < f.until + 4000))) f.land();
         const el = containerRef.current;
         if (!el) return;
         const now = laidOut(el);

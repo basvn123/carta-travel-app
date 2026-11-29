@@ -78,13 +78,14 @@ export function DayCostBar({ dayCost, dayNumber, trip = null, onOpen, onOpenTrip
           onClick={onOpenTrip || undefined}
           disabled={!onOpenTrip}
           aria-label={t('dayws.costBarTripName', {
-            price: t('money.estSpoken', { price: formatMoney(priced.grandTotal, { precision: 'cents', locale: lang }) }),
+            price: t('money.estSpoken', { price: formatMoney(priced.grandTotal, { locale: lang }) }),
             people: peopleWord(tripPeople, t),
           })}
         >
           <span className="dcb-lbl">{t('plan.yourTrip')}</span>
           <span className="dcb-fig">
-            <span ref={tripRef} className="dcb-n"><Money value={priced.grandTotal} est precision="cents" /></span>
+            {/* K1 open points: whole euros, as the trip page prints the total. */}
+            <span ref={tripRef} className="dcb-n"><Money value={priced.grandTotal} est /></span>
             <span className="dcb-unit">{t('receipt.total', { people: peopleWord(tripPeople, t) })}</span>
           </span>
         </Button>

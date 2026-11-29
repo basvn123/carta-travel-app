@@ -39,6 +39,7 @@ import { loadDayDetail, saveDayDetail } from './dayDetail.js';
 import { ticketOf, dayTicketTotals } from '../lib/dayTickets.js';
 import { DayCostBar, DayStrip, DayReceiptSheet } from './DayCost.jsx';
 import { MapDrawer } from '../components/MapDrawer.jsx';
+import { drawerVisiblePx } from '../lib/mapDrawerState.js';
 import { PageBar } from '../browse/PageBar.jsx';
 import { DayCrumbs } from './days/DayCrumbs.jsx';
 import { quoteTrip } from '../lib/tripTotal.js';
@@ -1350,6 +1351,26 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const mapStopsAll = useMemo(() => routePins, [pinsKey]); // eslint-disable-line react-hooks/exhaustive-deps -- value key
   const routeSegs = useMemo(() => (routeChecked ? routeSegments(dayRoute) : null), [routeChecked, dayRoute]);
   const deskFitPadding = useMemo(() => ({ top: 60, left: 60, right: 60, bottom: 60 }), []);
+  // K1 open points: on a phone the day's route frames inside the part of the
+  // map the sheet leaves open (the sheet's real height in its state, from the
+  // stage it lies in), with room for a whole pin on every side. A guess of 45 %
+  // of the window put the route high and its top pins against the edge.
+  const stageRef = useRef(null);
+  const [stageH, setStageH] = useState(0);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return undefined;
+    const read = () => setStageH(el.clientHeight);
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [isDesk]);
+  const sheetCover = stageH > 0
+    ? drawerVisiblePx(drawer === 'full' ? 'half' : drawer, stageH)
+    : (drawer === 'strip' ? 96 : Math.round((typeof window !== 'undefined' ? window.innerHeight : 700) * 0.45));
+  const phoneFitPadding = useMemo(() => ({ top: 72, left: 52, right: 64, bottom: sheetCover + 44 }), [sheetCover]);
 
   // Timeline row <-> map marker sync. Marker order is routePins (all of which
   // carry coordinates): the stay pin, when present, shifts every stop marker
@@ -2185,7 +2206,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       {autoQueue && autoQueue.phase !== 'init' && (
         <AutoPlanBar
           queue={autoQueue}
-          city={stop?.dest?.city || ''}
+          // K1 open points: the town ("Rome"), not the airport's name ("Rome (Fiumicino)").
+          city={cityLabel(stop?.dest?.city || '')}
           onStop={() => setAutoQueue((q) => (q ? { ...q, phase: 'stopped' } : q))}
           onResume={() => setAutoQueue((q) => (q ? { ...q, phase: 'run', code: '' } : q))}
           onPass={() => paywall.require('plans')}
@@ -2234,9 +2256,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       ) : (
         <>
           {pageBar}
-          <div className="dayws-stage">
+          <div className="dayws-stage" ref={stageRef}>
             <div className="dayws-map is-under">
-              {mapNode({ padBottom: drawer === 'strip' ? 96 : Math.round((typeof window !== 'undefined' ? window.innerHeight : 700) * 0.45) })}
+              {mapNode({ padBottom: sheetCover, fitPadding: phoneFitPadding })}
             </div>
             <MapDrawer
               className="dayws-drawer"
