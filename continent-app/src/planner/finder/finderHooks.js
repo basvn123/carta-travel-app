@@ -166,7 +166,7 @@ export function useTripFinder(settings) {
   // The Yes and Not me on the taste chips (T1215, T1152-c), node and verdict only.
   const { verdicts } = useTasteVerdicts();
   const verdictKey = verdictsKey(verdicts);
-  const [run, setRun] = useState({ key: null, stages: NO_STAGES, early: null, shown: null, left: null, trips: null, error: null, input: null });
+  const [run, setRun] = useState({ key: null, stages: NO_STAGES, early: null, shown: null, left: null, priced: 0, total: null, last: null, trips: null, error: null, input: null });
   const runId = useRef(0);
 
   const origin = useMemo(() => originOf(data), [data]);
@@ -182,7 +182,7 @@ export function useTripFinder(settings) {
     if (!data?.destinations || countryInsights == null) return undefined;
     const id = ++runId.current;
     const alive = () => runId.current === id;
-    setRun({ key, stages: NO_STAGES, early: null, shown: null, left: null, trips: null, error: null, input: null });
+    setRun({ key, stages: NO_STAGES, early: null, shown: null, left: null, priced: 0, total: null, last: null, trips: null, error: null, input: null });
     (async () => {
       try {
         const [flights, layerIndexes] = await Promise.all([
@@ -268,7 +268,8 @@ export function useTripFinder(settings) {
             if (!grew && pins.ids.length && clock() - pushedAt < LEFT_EVERY_MS) return;
             pushedAt = clock();
             const shown = pins.ids.map((id) => pins.trips.get(id));
-            setRun((r) => ({ ...r, early: ranked.slice(0, EARLY), shown, left: pending.length }));
+            // K1 step D (the ranking moment): how many are priced of how many, and the trip priced last, for the photo that slides in.
+            setRun((r) => ({ ...r, early: ranked.slice(0, EARLY), shown, left: pending.length, priced: some.length, total: some.length + pending.length, last: some.findLast(Boolean) || null }));
           },
         });
         if (!built || !alive()) return;
@@ -279,7 +280,7 @@ export function useTripFinder(settings) {
         // and figures never change when the rest of the list arrives.
         const trips = rank(built).map((x) => pins.trips.get(x.id) || x);
         const shown = pins.ids.map((id) => pins.trips.get(id));
-        setRun((r) => ({ ...r, trips, shown, left: 0, early: trips.slice(0, EARLY), stages: { ...r.stages, likes: true } }));
+        setRun((r) => ({ ...r, trips, shown, left: 0, priced: r.total ?? built.length, total: r.total ?? built.length, early: trips.slice(0, EARLY), stages: { ...r.stages, likes: true } }));
       } catch (error) {
         if (alive()) setRun((r) => ({ ...r, trips: [], error }));
       }
@@ -293,6 +294,9 @@ export function useTripFinder(settings) {
     early: fresh ? run.early : null,
     shown: fresh ? run.shown : null,
     left: fresh ? run.left : null,
+    priced: fresh ? run.priced : 0,
+    total: fresh ? run.total : null,
+    last: fresh ? run.last : null,
     key,
     trips: fresh ? run.trips : null,
     error: fresh ? run.error : null,

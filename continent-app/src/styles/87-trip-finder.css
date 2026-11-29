@@ -1290,3 +1290,235 @@
 }
 /* G12 L12: own past spend, a quiet reference line under the title (decision 0013). */
 .tff-spendref { margin: 0 0 var(--space-2); font-size: var(--text-caption); color: var(--text-2); }
+
+/* ---- K1 step D, page 5: the ranking moment (decision 0019; the approved
+   flow comp of 2026-11-29, stage 2; owner round 3: no dark ground, no
+   glow, photos slide over one another and never blend) ----
+   On the stone and the warm wash: the trip priced last on a wide photo
+   card, the ones before it as named slivers, two shimmering ones still to
+   come; the count huge in the plate face over a plain ink bar; three
+   numbered steps; the best so far as a paper card (pinned at the foot on a
+   phone). From 1024 px the words stand left of a tall stack of slivers. */
+.pf:has(.tff-rank) {
+  background-color: var(--plan-ground);
+  background-image: var(--wash-ground);
+  background-repeat: no-repeat;
+  background-size: 100% 460px;
+  background-attachment: local;
+}
+.tff-rank > .pf-head .icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.pf-stage .pf-step.tff-rank > .pf-title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-hero-name);
+  font-weight: 900;
+  line-height: var(--leading-hero-q);
+  letter-spacing: var(--tracking-hero-q);
+  color: var(--text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.tff-rank .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.tff-rank .pf-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
+.tff-rank .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+.tff-rank-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "slivers" "fig" "steps" "best";
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+/* The slivers. */
+.tff-slivers { grid-area: slivers; display: flex; gap: 6px; height: clamp(160px, 22vh, 270px); }
+.tff-sl-now,
+.tff-sl {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+.tff-sl-now { flex: 1 1 auto; min-width: 0; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+.tff-sl { flex: 0 0 30px; border-radius: var(--radius-card); box-shadow: var(--elev-soft); }
+.tff-sl-photo { position: absolute; inset: 0; z-index: 1; }
+.tff-sl-photo.is-top { z-index: 2; }
+.tff-sl-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.tff-sl-now::after,
+.tff-sl::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--photo-fade); pointer-events: none; }
+.tff-sl-now::after { inset: 45% 0 0; }
+.tff-sl::after { inset: 40% 0 0; }
+.tff-sl-now.is-wait::after,
+.tff-sl.is-wait::after { display: none; }
+.tff-sl-now.is-wait,
+.tff-sl.is-wait {
+  box-shadow: none;
+  background: linear-gradient(180deg, var(--surface-sunken) 0%, var(--surface) 50%, var(--surface-sunken) 100%);
+  background-size: 100% 200%;
+}
+.tff-sl-cap { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; display: grid; justify-items: start; gap: var(--space-2); }
+.tff-sl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+.tff-sl-pill i { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--action); }
+.tff-sl-name {
+  max-width: 100%;
+  color: var(--action-text);
+  font-size: var(--text-headline);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.tff-sl-vn {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 4;
+  max-height: calc(100% - 28px);
+  transform: translateX(-50%) rotate(180deg);
+  writing-mode: vertical-rl;
+  color: var(--action-text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+  text-shadow: var(--text-on-photo-shadow);
+}
+
+/* The count and its bar. */
+.tff-rank-fig { grid-area: fig; display: grid; gap: var(--space-3); }
+.tff-rank-count { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0; }
+.tff-rank-count b {
+  font-family: var(--plate-face);
+  font-size: var(--text-count-hero);
+  font-weight: 800;
+  line-height: 0.8;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tff-rank-count span { display: grid; gap: 4px; padding-bottom: 4px; font-size: var(--text-lead); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); }
+.tff-rank-count em { font-family: var(--plate-face); font-size: var(--text-figure-lg); font-style: normal; font-weight: 800; line-height: 1; color: var(--text); }
+.tff-rank-bar { height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
+.tff-rank-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); transition: width var(--dur-3) var(--ease-out); }
+
+/* The three steps: done is an ink disc with a tick, in hand a terracotta
+   ring, still to come a paper disc with its number. */
+.tff-rank-steps { grid-area: steps; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tff-rank-step { display: grid; justify-items: center; align-content: start; gap: var(--space-2); text-align: center; font-size: var(--text-label); font-weight: 700; line-height: var(--leading-tight); color: var(--text-3); }
+.tff-rank-text { max-width: 100%; overflow-wrap: anywhere; }
+.tff-rank-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text-3);
+  font-size: var(--text-lead);
+  font-weight: 900;
+}
+.tff-rank-step.is-done,
+.tff-rank-step.is-work { color: var(--text); }
+.tff-rank-step.is-done .tff-rank-mark { background: var(--text); color: var(--surface); box-shadow: none; }
+.tff-rank-step.is-work .tff-rank-mark { color: var(--select-ink); }
+.tff-rank-step.is-work .tff-rank-mark::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border: 3px solid transparent;
+  border-top-color: var(--action);
+  border-right-color: var(--action);
+  border-radius: var(--radius-pill);
+}
+
+/* The best so far: photo, name, the figure as its card prints it. */
+.tff-rank-best {
+  grid-area: best;
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--elev-lift);
+}
+.tff-rank-best-ph { width: 64px; height: 64px; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-sunken); }
+.tff-rank-best-t { display: grid; gap: 4px; min-width: 0; }
+.tff-rank-best-k { display: inline-flex; align-items: center; gap: 5px; color: var(--action-hover); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.tff-rank-best-t b { font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.tff-rank-best-t small { font-size: var(--text-label); color: var(--text-2); }
+.tff-rank-best-f { display: grid; gap: 3px; max-width: 9rem; text-align: end; }
+.tff-rank-best-f b { font-size: var(--text-title); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tff-rank-best-f small { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
+.tff-rank-best-f.is-none b { font-size: var(--text-body); color: var(--text-3); }
+
+@media (min-width: 769px) {
+  .tff-slivers { height: 340px; }
+  .tff-rank-best { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .tff-rank-best-ph { width: 76px; height: 76px; }
+  .tff-rank-best-f b { font-size: var(--text-figure-lg); }
+}
+@media (min-width: 1024px) {
+  .tff-rank-grid {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "fig slivers" "steps slivers" "best slivers";
+    column-gap: var(--space-8);
+    row-gap: var(--space-6);
+    align-items: start;
+  }
+  .tff-slivers { height: 560px; }
+  .tff-rank-best { position: static; }
+  .pf-stage .pf-step.tff-rank > .pf-title { font-size: var(--text-step-q); }
+}
+
+/* It moves while it works: the photo just priced slides in over the one
+   before, its name rises, the pill's dot breathes, the ring turns, the
+   waiting slivers shimmer, the steps land one by one and a tick springs.
+   The list then rises from below. Reduced motion: all of it stands. */
+@keyframes tff-slide-in { from { transform: translateX(100%); } }
+@keyframes tff-name-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tff-shim { from { background-position: 0 200%; } to { background-position: 0 -200%; } }
+@keyframes tff-turn { to { transform: rotate(360deg); } }
+@keyframes tff-blink { from { opacity: 0.35; } }
+@keyframes tff-step-land { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tff-tick-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes tff-list-rise { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tff-sl-photo.is-top { animation: tff-slide-in var(--dur-arrival) var(--ease-out) both; }
+  .tff-sl-name { animation: tff-name-in var(--dur-3) var(--ease-settle) both; }
+  .tff-sl-now.is-wait,
+  .tff-sl.is-wait { animation: tff-shim var(--dur-breathe) linear infinite; }
+  .tff-sl-pill i { animation: tff-blink var(--dur-blink) var(--ease-in-out) infinite alternate; }
+  .tff-rank-step { animation: tff-step-land var(--dur-3) var(--ease-settle) both; }
+  .tff-rank-step.is-work .tff-rank-mark::before { animation: tff-turn var(--dur-spin) linear infinite; }
+  .tff-rank-step.is-done .tff-rank-mark svg { animation: tff-tick-pop var(--dur-tick) var(--ease-tick) both; }
+  .tff-under.is-rising > .tff-trips { animation: tff-list-rise var(--dur-arrival) var(--ease-settle) both; }
+}

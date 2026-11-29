@@ -517,11 +517,12 @@
   --text-hero-name:   34px;      /* the name on the hero card: 34, 40, 44 */
   --tracking-hero-name: -0.035em;
   --text-step-q:      40px;      /* a Plan flow question beside its stroke: 40, 48, 56; Overpass 900 (K1, the flow comp) */
+  --text-count-hero:  96px;      /* the ranking moment's count of trips priced, in the plate face: 96, 128 (K1, the flow comp) */
   --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
   --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */
 @media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-rail-head: 26px; } }
-@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-rail-head: 30px; } }
+@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-count-hero: 128px; --text-rail-head: 30px; } }
 @media (min-width: 1440px) { :root { --page-gutter: 48px; } }
