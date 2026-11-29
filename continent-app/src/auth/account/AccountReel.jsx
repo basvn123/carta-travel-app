@@ -192,42 +192,96 @@ export function TravelTicket({ v, href, onOpen, children }) {
 }
 
 /**
- * What Viantra keeps, as picture tiles (Your data). Trips on the newest
- * trip's place, day plans with the drawn route, friends with their faces;
- * the rest with their icon. A description list, as before (.ac-know).
+ * What Viantra keeps, as an archive shelf (owner picked direction B,
+ * 2026-11-29: "do something different, the quality of the reels"). Each
+ * count is drawn as the thing it counts: trips as a fanned stack of trip
+ * cards, saves as shingled place cards with the bookmark, photos as a
+ * contact sheet of the traveller's own photos (empty frames when there are
+ * none on this device, never catalogue pictures), day plans as a small day
+ * timeline, friends as their faces, AI chats as the newest exchange. Every
+ * picture is decorative; the description list carries the counts (.ac-know).
  */
+const Img = ({ d, sizes = '96px' }) => (
+  <HeroImage url={d.image.url} city={d.city} iso2={d.iso2} maxWidth={320} sizes={sizes} ratio={[1, 1]} />
+);
+
+function ShelfArt({ k, facts, destinations }) {
+  const { t } = useI18n();
+  const dest = (ids) => (ids || []).map((id) => destinations?.[id]).filter((d) => d?.image?.url).slice(0, 3);
+  if (k === 'trips') {
+    const ds = dest(facts.tripPlaces);
+    if (!ds.length) return <span className="ac-ob-ico"><HouseIcon.ticket size={18} /></span>;
+    return <span className="ac-ob-stack">{ds.map((d, i) => <span key={d.id || d.city} style={{ '--i': i }}><Img d={d} /></span>)}</span>;
+  }
+  if (k === 'saves') {
+    const ds = dest(facts.savePlaces);
+    if (!ds.length) return <span className="ac-ob-ico"><HouseIcon.star size={18} /></span>;
+    return (
+      <span className="ac-ob-shing">
+        {ds.map((d, i) => (
+          <span key={d.id || d.city} style={{ '--i': i }}>
+            <span className="ac-ob-th"><Img d={d} sizes="32px" /></span>
+            <span className="ac-ob-nm">{d.city}</span>
+            <i className="ac-ob-mark" />
+          </span>
+        ))}
+      </span>
+    );
+  }
+  if (k === 'photos') {
+    const own = (facts.photoSrcs || []).slice(0, 12);
+    return (
+      <span className={`ac-ob-sheet${own.length ? '' : ' is-empty'}`}>
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i}>{own[i] ? <img src={own[i]} alt="" loading="lazy" decoding="async" /> : null}</span>
+        ))}
+      </span>
+    );
+  }
+  if (k === 'days') {
+    return (
+      <span className="ac-ob-days">
+        {[1, 0.7, 0.42].map((w, i) => (
+          <span key={i}><i />{t('day.dayN', { n: i + 1 })}<b style={{ '--w': w }} /></span>
+        ))}
+      </span>
+    );
+  }
+  if (k === 'friends') {
+    return facts.friendPeople?.length
+      ? <span className="ac-ob-faces"><ToneFaces people={facts.friendPeople} size="lg" max={3} /></span>
+      : <span className="ac-ob-ico"><HouseIcon.people size={18} /></span>;
+  }
+  if (k === 'chats') {
+    const c = facts.lastChat;
+    if (!c) return <span className="ac-ob-ico"><AiTag /></span>;
+    return (
+      <span className="ac-ob-chat">
+        <span className="is-me">{c.q}</span>
+        {c.a && <span className="is-vi"><AiTag />{c.a}</span>}
+      </span>
+    );
+  }
+  return null;
+}
+
 export function DataTiles({ facts, destinations }) {
   const { t } = useI18n();
-  const cover = (facts.tripPlaces || []).map((id) => destinations?.[id]).find((d) => d?.image?.url);
   const items = [
-    ['trips', facts.trips, 'ac.nTrips', cover ? 'photo' : <HouseIcon.ticket size={16} />],
-    ['saves', facts.saves, 'ac.nSaves', <HouseIcon.star size={16} />],
-    ['photos', facts.photos, 'ac.nPhotos', <CameraIcon size={16} />],
-    ['days', facts.dayPlans, 'ac.nDayPlans', 'route'],
-    ['friends', facts.friends, 'ac.nFriends', 'faces'],
-    ['chats', facts.chats, 'ac.nChats', <AiTag />],
+    ['trips', facts.trips, 'ac.nTrips'],
+    ['saves', facts.saves, 'ac.nSaves'],
+    ['photos', facts.photos, 'ac.nPhotos'],
+    ['days', facts.dayPlans, 'ac.nDayPlans'],
+    ['friends', facts.friends, 'ac.nFriends'],
+    ['chats', facts.chats, 'ac.nChats'],
   ].filter(([, n]) => n != null);
   if (!items.length) return null;
+  const ownPhotos = (facts.photoSrcs || []).length > 0;
   return (
-    <dl className="ac-know ac-dtiles" aria-label={t('ac.keeps')}>
-      {items.map(([k, n, label, art]) => (
-        <div key={k} className={`ac-dt ac-dt-${k}${art === 'photo' ? ' is-photo' : ''}`}>
-          {art === 'photo' && (
-            <span className="ac-dt-bg" aria-hidden="true">
-              <HeroImage url={cover.image.url} city={cover.city} iso2={cover.iso2} maxWidth={320} sizes="120px" ratio={[1, 1]} />
-            </span>
-          )}
-          <span className="ac-dt-art" aria-hidden="true">
-            {art === 'photo' ? <HouseIcon.ticket size={16} />
-              : art === 'route' ? (
-                <svg className="ac-dt-route" viewBox="0 0 64 32" focusable="false">
-                  <path d="M6 26 C 20 26, 18 8, 32 10 S 50 22, 58 6" />
-                  <circle cx="6" cy="26" r="4" /><circle cx="32" cy="10" r="4" /><circle cx="58" cy="6" r="4" />
-                </svg>
-              )
-                : art === 'faces' ? (facts.friendPeople?.length ? <ToneFaces people={facts.friendPeople} size="sm" max={3} /> : <HouseIcon.people size={16} />)
-                  : art}
-          </span>
+    <dl className="ac-know ac-shelf" aria-label={t('ac.keeps')}>
+      {items.map(([k, n, label]) => (
+        <div key={k} className={`ac-ob ac-ob-k-${k}${k === 'photos' && ownPhotos ? ' is-dark' : ''}`}>
+          <span className="ac-ob-art" aria-hidden="true"><ShelfArt k={k} facts={facts} destinations={destinations} /></span>
           <dt>{t(label)}</dt>
           <dd>{n}</dd>
         </div>

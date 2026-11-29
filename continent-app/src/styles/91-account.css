@@ -1248,3 +1248,99 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 .ac-panel .ac-tk-list .ac-row.is-static.ac-tk-prices { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-2); padding-bottom: var(--space-3); }
 .ac-tk-prices .ac-row-label { white-space: nowrap; }
 .ac-tk-prices .ac-seg { grid-column: 1 / -1; justify-self: stretch; }
+
+/* ══ Your data as an archive shelf (owner picked B, 2026-11-29) ═════════════
+   Each count is the thing it counts, on paper with soft depth; the picture
+   fills the top of the tile, the figure and its word sit at the foot. */
+.ac-panel .ac-know.ac-shelf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+@media (min-width: 1024px) { .ac-panel .ac-know.ac-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ac-panel .ac-shelf > .ac-ob {
+  position: relative;
+  min-width: 0;
+  min-height: 184px;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  grid-template-areas: "." "fig" "lab";
+  padding: var(--space-3) 14px;
+  background: var(--surface);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-soft);
+}
+.ac-ob dd { grid-area: fig; margin: 0; position: relative; z-index: 2; font-size: var(--text-signpost); font-weight: 900; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--text); }
+.ac-panel .ac-shelf .ac-ob dt { grid-area: lab; position: relative; z-index: 2; margin-top: 5px; font-size: var(--text-micro); font-weight: 800; color: var(--text-2); }
+.ac-ob-art { position: absolute; inset: 0 0 auto; height: 108px; z-index: 1; }
+.ac-ob-ico { position: absolute; left: 14px; top: 14px; width: 40px; height: 40px; border-radius: var(--radius-control); display: grid; place-items: center; background: var(--surface-page); color: var(--text); }
+
+/* Trips: a fanned stack of trip cards. */
+.ac-ob-stack > span {
+  position: absolute;
+  top: 12px;
+  left: calc(50% - 58px + var(--i) * 28px);
+  width: 62px;
+  height: 74px;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elev-lift);
+  transform: rotate(calc(-10deg + var(--i) * 10deg)) translateY(calc(var(--i) * -4px + 4px));
+  background: var(--surface-sunken);
+}
+.ac-ob-stack img, .ac-ob-stack .ladder-pic, .ac-ob-stack .hero-blank,
+.ac-ob-th img, .ac-ob-th .ladder-pic, .ac-ob-th .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+
+/* Saves: shingled place cards, each with its bookmark. */
+.ac-ob-shing > span {
+  position: absolute;
+  left: calc(10px + var(--i) * 8px);
+  top: calc(12px + var(--i) * 28px);
+  width: calc(100% - 36px);
+  max-width: 190px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px 3px 3px;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+  box-shadow: var(--elev-soft);
+  transform: rotate(calc(-3deg + var(--i) * 3deg));
+}
+.ac-ob-th { width: 24px; height: 24px; flex: none; overflow: hidden; border-radius: var(--radius-sm); }
+.ac-ob-nm { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-micro); font-weight: 800; color: var(--text); }
+.ac-ob-mark { margin-left: auto; width: 10px; height: 13px; flex: none; background: var(--primary); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%); }
+
+/* Photos: a contact sheet of your own photos; empty frames when none here. */
+.ac-ob-sheet { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 2px; height: 100%; }
+.ac-ob-k-photos .ac-ob-art { height: 100%; }
+.ac-ob-sheet img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.ac-ob-sheet.is-empty { inset: 12px 12px auto; height: 80px; gap: 4px; grid-template-rows: repeat(3, 1fr); }
+.ac-ob-sheet.is-empty > span { border: 1.5px dashed var(--edge); border-radius: var(--radius-sm); }
+.ac-ob-k-photos.is-dark::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--photo-fade); }
+.ac-ob-k-photos.is-dark dd, .ac-panel .ac-shelf .ac-ob-k-photos.is-dark dt { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+
+/* Day plans: a small day-by-day timeline, the days filling up. */
+.ac-ob-days { position: absolute; inset: 16px 14px auto; display: grid; gap: 7px; }
+.ac-ob-days > span { display: flex; align-items: center; gap: 6px; font-size: var(--text-micro); font-weight: 800; color: var(--text-2); }
+.ac-ob-days i { width: 10px; height: 10px; flex: none; border-radius: var(--radius-pill); border: 2px solid var(--text); background: var(--surface); box-sizing: border-box; }
+.ac-ob-days b { flex: 1; height: 8px; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--map-been-soft) calc(var(--w) * 100%), var(--surface-sunken) 0); }
+
+/* Friends: the faces large, overlapping, centred. */
+.ac-ob-faces { position: absolute; inset: 18px 0 auto; display: flex; justify-content: center; }
+.ac-ob-faces .frn-face { width: 54px; height: 54px; font-size: var(--text-lead); font-weight: 900; box-shadow: var(--elev-soft); }
+.ac-ob-faces .frn-stack .frn-face + .frn-face { margin-left: -14px; }
+
+/* AI chats: the newest exchange as two bubbles. */
+.ac-ob-chat { position: absolute; inset: 12px 12px auto; display: grid; gap: 6px; }
+.ac-ob-chat > span { max-width: 88%; padding: 6px 9px; border-radius: var(--radius-panel); font-size: var(--text-micro); font-weight: 700; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ac-ob-chat .is-me { justify-self: end; background: var(--text); color: var(--surface); border-bottom-right-radius: var(--radius-sm); }
+.ac-ob-chat .is-vi { justify-self: start; background: var(--surface-page); color: var(--text); border-bottom-left-radius: var(--radius-sm); }
+.ac-ob-chat .is-vi .ai-tag { margin-right: 4px; vertical-align: 1px; }

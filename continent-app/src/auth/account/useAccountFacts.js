@@ -7,6 +7,7 @@ import { loadVisitedCountries } from '../../lib/visitedCountries.js';
 import { visitedRecord } from '../../lib/myTrips.js';
 import { useTogether } from '../../together/useTogether.js';
 import { IS_ACCOUNT_MOCK, MOCK_FACTS } from './accountMock.js';
+import { favDestIds } from '../../lib/favorites.js';
 
 /**
  * What the Account page counts (T933, T936): the three figures under the
@@ -50,6 +51,7 @@ export function useAccountFacts({ user, destinations, favorites }) {
       let countryNames = [];
       let tripPlaces = [];
       let photos = null;
+      let photoSrcs = [];
       let nextTripDest = null;
       if (list) {
         const past = list.filter((p) => p.end_date && p.end_date < today);
@@ -60,6 +62,8 @@ export function useAccountFacts({ user, destinations, favorites }) {
           if (m) {
             if (past.includes(p)) memories[p.id] = m;
             shots += (m.photos || []).length;
+            // K1 archive shelf: the traveller's own photos for the contact sheet.
+            (m.photos || []).forEach((ph) => { if (ph?.src && photoSrcs.length < 12) photoSrcs.push(ph.src); });
           }
         });
         photos = shots;
@@ -87,8 +91,10 @@ export function useAccountFacts({ user, destinations, favorites }) {
         tripPlaces,
         photos,
         nextTripDest,
+        photoSrcs,
         dayPlans: Array.isArray(days) ? days.filter((r) => !r.deleted_at).length : null,
         chats: Array.isArray(chats) ? chats.filter((r) => !r.deleted_at).length : null,
+        lastChat: lastChatOf(chats),
       });
     });
     return () => { live = false; };
@@ -104,5 +110,26 @@ export function useAccountFacts({ user, destinations, favorites }) {
       id: l.userId, name: l.displayName || l.handle || '', emoji: l.avatarEmoji || '',
     })),
     saves: favorites && typeof favorites.size === 'number' ? favorites.size : null,
+    // The saves tile's place cards: the first three saved places.
+    savePlaces: favorites ? safeIds(favorites).filter((id) => destinations?.[id]).slice(0, 3) : [],
   };
+}
+
+function safeIds(favorites) {
+  try { return favDestIds(favorites); } catch { return []; }
+}
+
+/** The newest chat as the AI chats tile shows it: its question (the title)
+ *  and the first sentence of Viantra's written answer, when there is one. */
+function lastChatOf(rows) {
+  if (!Array.isArray(rows)) return null;
+  const live = rows.filter((r) => !r.deleted_at && (r.title || r.turns?.length))
+    .sort((a, b) => String(b.updated_at || '').localeCompare(String(a.updated_at || '')));
+  const r = live[0];
+  if (!r) return null;
+  const turn = Array.isArray(r.turns) ? r.turns[0] : null;
+  const q = String(r.title || turn?.q || '').trim();
+  const sentences = turn?.written?.sentences;
+  const a = Array.isArray(sentences) && typeof sentences[0] === 'string' ? sentences[0].trim() : '';
+  return q ? { q, a } : null;
 }
