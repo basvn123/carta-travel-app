@@ -1,8 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Blaze } from '../components/ui/index.js';
+import { Button } from '../components/ui/index.js';
 import { ArrowLeftIcon } from '../components/Icons.jsx';
-import { HouseIcon } from '../components/HouseIcons.jsx';
 import { LoadingBlock } from '../components/StateBlocks.jsx';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
@@ -13,7 +12,7 @@ import { GroupView, NewGroup } from './GroupTrips.jsx';
 import { useOverlaps } from './signals.jsx';
 import { MeView } from './MeView.jsx';
 import { GuestInvite } from './Invite.jsx';
-import { VriendenHome } from './home/VriendenHome.jsx';
+import { VriendenHome, FriendsHeadline, LooksLike } from './home/VriendenHome.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
 import { drawAllowed } from './vrienden.js';
@@ -96,31 +95,24 @@ export function TogetherPage({
 
   let body;
   if (!s.signedIn && s.loaded) {
-    body = pendingHandle ? (
-      <div className="tg-page vr-page">
-        <GuestInvite handle={pendingHandle} onSignIn={onOpenAuth} headRef={headRef} />
-      </div>
-    ) : (
-      // T991 (owner): signed out, Vrienden is one card: the people glyph on
-      // the waiting path, the title, the one line and Sign in.
-      <div className="tg-page">
-        <div className="tg-out">
-          <div className="tg-out-art" aria-hidden="true">
-            <Blaze size="lg" state="blank" />
-            <HouseIcon.people size={28} />
-          </div>
-          <div className="tg-out-body">
-            <h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg.title')}</h1>
-            <p className="tg-out-line">{t('tg.signInLine')}</p>
-            <Button variant="primary" className="tg-out-go" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
-          </div>
-        </div>
+    // Signed out (K1 comp eOut): the page's own frame, its wash and headline,
+    // the one line, "What it looks like" and Sign in; a held friend link adds
+    // "@bas invites you" with the three steps under it.
+    body = (
+      <div className="tg-page vr-page vr-out">
+        <div className="vr-wash" aria-hidden="true" />
+        <FriendsHeadline headRef={headRef} />
+        <p className="vr-purpose">{t('tg.signInLine')}</p>
+        <LooksLike destinations={destinations} />
+        <Button variant="primary" block className="vr-out-go" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
+        {pendingHandle && <GuestInvite handle={pendingHandle} />}
       </div>
     );
   } else if (!s.loaded) {
     body = (
-      <div className="tg-page vr-page">
-        <div className="vr-head"><h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg.title')}</h1></div>
+      <div className="tg-page vr-page vr-out">
+        <div className="vr-wash" aria-hidden="true" />
+        <FriendsHeadline headRef={headRef} />
         <LoadingBlock label={t('saved.loading')} rows={3} />
       </div>
     );

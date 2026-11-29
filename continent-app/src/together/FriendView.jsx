@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button, IconButton } from '../components/ui/index.js';
-import { MoreIcon } from '../components/Icons.jsx';
+import { ChevronDownIcon, MoreIcon } from '../components/Icons.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { COUNTRY_ISO2 } from '../components/CountryFlag.jsx';
 import { formatMoney } from '../lib/money.js';
@@ -11,6 +12,7 @@ import { useTogether, togetherActions, shareOf } from './useTogether.js';
 import { ToneFace, Block, nameOf, firstName, fmtShort } from './parts.jsx';
 import { claimShared } from '../lib/sharedElement.js';
 import { AskJoin } from './AskJoin.jsx';
+import { useOverlaps } from './signals.jsx';
 
 /**
  * A friend's page (T930): their face, name and handle with "Invite to a
@@ -134,12 +136,18 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
     return null;
   }, [myOwn, theirTrips, share, destinations, today]);
 
-  const bothSaved = useMemo(() => {
+  // Every place you both saved: the rail shows four, the shared facts count all.
+  const savedBoth = useMemo(() => {
     const mine = new Set([...(favorites || []), ...(s.mockSaves || [])]);
     if (!share.showSaves || !mine.size) return [];
     return share.saves.filter((k) => mine.has(k)).map(parseFavKey)
-      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).slice(0, 4).map((p) => destinations[p.id]);
+      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).map((p) => destinations[p.id]);
   }, [share, favorites, destinations, s.mockSaves]);
+  const bothSaved = savedBoth.slice(0, 4);
+  // The next days you share with this friend (the home's overlaps).
+  const meets = useOverlaps(s);
+  const meet = useMemo(() => meets.filter((o) => o.friendId === friendId && o.end >= today)
+    .sort((a, b) => a.start.localeCompare(b.start))[0] || null, [meets, friendId, today]);
 
   const next = useMemo(() => theirTrips
     .filter((tr) => tr.endDate && tr.endDate >= today)
@@ -167,59 +175,104 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
   const destOf = (tr) => (tr.destinationIds || []).map((id) => destinations?.[id]).find(Boolean);
   const dayOf = (d) => (d ? costs?.get?.(d.id)?.dayEur : null);
 
+  const nextDest = next ? destOf(next) : null;
+  const nextName = next ? next.label || (next.cities || []).join(', ') : '';
+  const bothN = [...you].filter((c) => them.has(c)).length;
+  const month = (iso) => new Intl.DateTimeFormat(lang, { month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)).replace('.', '');
+  // The next shared place: your overlap with them, else their next trip.
+  const soon = meet
+    ? { dest: destinations?.[meet.destId] || null, at: meet.start, line: t('vr.figTogether', { place: destinations?.[meet.destId]?.city || meet.city || '' }) }
+    : next?.startDate ? { dest: nextDest, at: next.startDate, line: t('vr.figNext', { place: (next.cities || [])[0] || nextName }) } : null;
+
   return (
-    <div className="tg-page">
-      <div className="tg-head is-sub">{back}</div>
-      <div className="tg-fhead">
+    <div className="tg-page vr-fp">
+      <div className="vr-wash is-friend" aria-hidden="true" />
+      <div className="vr-fp-top">
+        {back}
+        <span className="tg-menu" ref={more.ref}>
+          <IconButton className="vr-fp-more" label={t('tg.more')} aria-haspopup="menu" aria-expanded={more.open} onClick={() => more.setOpen((v) => !v)}>
+            <MoreIcon size={20} />
+          </IconButton>
+          {more.open && (
+            <span className="tg-menu-list" role="menu">
+              <Button variant="quiet" size="sm" role="menuitem" className="tg-menu-item" onClick={() => drop(togetherActions.remove)}>
+                {t('friends.remove')}
+              </Button>
+              <Button variant="quiet" size="sm" role="menuitem" className="tg-menu-item is-danger" onClick={() => drop(togetherActions.block)}>
+                {t('tg.block')}
+              </Button>
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="vr-fp-head">
         {/* The face tapped on Vrienden grows into this one (G16 v3). */}
         <span className="vr-fhead-face" ref={(el) => claimShared(el, `friend:${link.userId}`)}>
           <ToneFace id={link.userId} name={name} emoji={link.avatarEmoji} size="lg" />
         </span>
-        <span className="tg-fhead-tx">
-          <h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{name}</h1>
-          <span className="tg-muted">@{link.handle}</span>
-        </span>
-        <span className="tg-fhead-acts">
-          {invitable.length > 0 && (
-            <span className="tg-menu" ref={invite.ref}>
-              <Button variant="secondary" size="sm" aria-haspopup="menu" aria-expanded={invite.open} onClick={() => invite.setOpen((v) => !v)}>
-                {t('tg.inviteToTrip')}
-              </Button>
-              {invite.open && (
-                <span className="tg-menu-list" role="menu">
-                  {invitable.map((p) => (
-                    <Button key={p.id} variant="quiet" size="sm" role="menuitem" className="tg-menu-item" onClick={() => inviteTo(p.id)}>
-                      {p.label || (p.cities || []).join(', ')}
-                    </Button>
-                  ))}
-                </span>
-              )}
-            </span>
-          )}
-          <span className="tg-menu" ref={more.ref}>
-            <IconButton label={t('tg.more')} aria-haspopup="menu" aria-expanded={more.open} onClick={() => more.setOpen((v) => !v)}>
-              <MoreIcon size={20} />
-            </IconButton>
-            {more.open && (
+        <h1 className="vr-fp-name" ref={headRef} tabIndex={-1} data-focus-quiet="">{name}</h1>
+        <span className="vr-fp-handle">@{link.handle}</span>
+        {invitable.length > 0 && (
+          <span className="tg-menu vr-fp-invite" ref={invite.ref}>
+            <Button variant="secondary" aria-haspopup="menu" aria-expanded={invite.open} onClick={() => invite.setOpen((v) => !v)}
+              iconStart={<HouseIcon.plus size={16} />} iconEnd={<ChevronDownIcon size={16} />}>
+              {t('tg.inviteToTrip')}
+            </Button>
+            {invite.open && (
               <span className="tg-menu-list" role="menu">
-                <Button variant="quiet" size="sm" role="menuitem" className="tg-menu-item" onClick={() => drop(togetherActions.remove)}>
-                  {t('friends.remove')}
-                </Button>
-                <Button variant="quiet" size="sm" role="menuitem" className="tg-menu-item is-danger" onClick={() => drop(togetherActions.block)}>
-                  {t('tg.block')}
-                </Button>
+                {invitable.map((p) => (
+                  <Button key={p.id} variant="quiet" size="sm" role="menuitem" className="tg-menu-item" onClick={() => inviteTo(p.id)}>
+                    {p.label || (p.cities || []).join(', ')}
+                  </Button>
+                ))}
               </span>
             )}
           </span>
-        </span>
+        )}
       </div>
       {error && <div className="auth-error" role="alert">{error}</div>}
       {notice && <div className="auth-notice auth-notice-inline" role="status">{notice}</div>}
+      {/* The shared facts (K1 round 2): one surface, a picture over each
+          figure; a fact with no data is left out. */}
+      {((you.size > 0 && them.size > 0) || savedBoth.length > 0 || soon) && (
+        <ul className="vr-shf">
+          {you.size > 0 && them.size > 0 && (
+            <li>
+              <span className="vr-shf-v" aria-hidden="true">
+                <svg className="vr-venn" viewBox="0 0 46 30"><circle className="is-you" cx="15" cy="15" r="13" /><circle className="is-them" cx="31" cy="15" r="13" /></svg>
+              </span>
+              <b className="num">{bothN}</b><span>{t(bothN === 1 ? 'vr.figBoth1' : 'vr.figBoth')}</span>
+            </li>
+          )}
+          {savedBoth.length > 0 && (
+            <li>
+              <span className="vr-shf-v vr-shf-stack" aria-hidden="true">
+                {savedBoth.slice(0, 3).map((d) => (
+                  <span key={d.id} className="vr-shf-ph">
+                    <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="vr-fp-img" maxWidth={320} sizes="44px" ratio={[1, 1]} />
+                  </span>
+                ))}
+              </span>
+              <b className="num">{savedBoth.length}</b><span>{t(savedBoth.length === 1 ? 'vr.figSaved1' : 'vr.figSaved')}</span>
+            </li>
+          )}
+          {soon && (
+            <li>
+              <span className="vr-shf-v" aria-hidden="true">
+                <span className="vr-shf-ph is-one">
+                  <HeroImage url={soon.dest?.image?.url || null} city={soon.dest?.city} iso2={soon.dest?.iso2} className="vr-fp-img" maxWidth={320} sizes="44px" ratio={[4, 3]} />
+                </span>
+              </span>
+              <b>{month(soon.at)}</b><span>{soon.line}</span>
+            </li>
+          )}
+        </ul>
+      )}
 
       <div className="tg-grid">
         <div className="tg-col">
           {(you.size > 0 || them.size > 0) && (
-            <Block id="tg-duo-h" title={t('tg.youAnd', { who })} className="tg-o-meet tg-cardblock">
+            <Block id="tg-duo-h" title={t('tg.youAnd', { who })} className="tg-o-meet vr-fp-duo">
               <DuoMap you={you} them={them} name={who} t={t} />
             </Block>
           )}
@@ -234,31 +287,35 @@ export function FriendView({ back, headRef, friendId, destinations, costs, favor
             </Block>
           )}
           {bothSaved.length > 0 && (
-            <Block id="tg-both-h" title={t('tg.bothSaved')} className="tg-o-plans">
-              <div className="tg-list">
+            <Block id="tg-both-h" title={t('tg.bothSaved')} className="tg-o-plans" action={<span className="vr-unit">{t('cmp.day')}</span>}>
+              <ul className="vr-fp-rail">
                 {bothSaved.map((d) => (
-                  <div className="tg-bi" key={d.id}>
-                    <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="tg-bi-img" maxWidth={160} sizes="56px" ratio={[1, 1]} />
-                    <span className="tg-bi-tx">
-                      <b>{d.city}</b>
-                      {Number.isFinite(dayOf(d)) && <span>{t('tg.aDay', { price: formatMoney(dayOf(d), { precision: 'whole' }) })}</span>}
+                  <li className="vr-fp-tile" key={d.id}>
+                    <span className="vr-fp-tile-ph">
+                      <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="vr-fp-img" maxWidth={640} sizes="132px" ratio={[1, 1]} />
+                      <span className="vr-fp-fig num">
+                        {Number.isFinite(dayOf(d)) ? formatMoney(dayOf(d), { precision: 'whole' }) : t('pf.side.notYet')}
+                      </span>
                     </span>
-                    {onPlanPlace && <Button variant="secondary" size="sm" onClick={() => onPlanPlace(d.id)}>{t('tg.planTogether')}</Button>}
-                  </div>
+                    <b>{d.city}</b>
+                    {onPlanPlace && <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => onPlanPlace(d.id)}>{t('tg.planTogether')}</Button>}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </Block>
           )}
           {next && (
             <Block id="tg-next-h" title={t('tg.next')} className="tg-o-people">
-              <div className="tg-bi">
-                <HeroImage url={destOf(next)?.image?.url || null} city={destOf(next)?.city || (next.cities || [])[0]} iso2={destOf(next)?.iso2}
-                  className="tg-bi-img" maxWidth={160} sizes="56px" ratio={[1, 1]} />
-                <span className="tg-bi-tx">
-                  <b>{next.label || (next.cities || []).join(', ')}</b>
+              <div className="vr-fp-next">
+                <span className="vr-fp-next-ph">
+                  <HeroImage url={nextDest?.image?.url || null} city={nextDest?.city || (next.cities || [])[0]} iso2={nextDest?.iso2}
+                    className="vr-fp-img" maxWidth={1280} sizes="(min-width: 1024px) 40vw, calc(100vw - 40px)" ratio={[3, 2]} />
+                </span>
+                <span className="vr-fp-next-tx">
+                  <b>{nextName}</b>
                   <span>{fmtShort(next.startDate, next.endDate, lang, t('friends.dateJoin'))}</span>
                 </span>
-                <AskJoin trip={next} />
+                <AskJoin trip={next} variant="primary" className="vr-fp-ask" />
               </div>
             </Block>
           )}

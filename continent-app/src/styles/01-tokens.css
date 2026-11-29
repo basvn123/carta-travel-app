@@ -478,6 +478,15 @@
      --dur-reveal (a --dur-draw alias was removed as unread in K17). */
   --dur-fill-step:    240ms;
 
+  /* Friends at reel level (K1) */
+  /* The approved comp of 2026-11-28: the headline in its 360 px column from
+     1100 px (the page's --text-hero-q would not fit "Vrienden" there), a
+     band's head, a face's initials in the strip and on a friend's page. */
+  --text-side-q:      64px;
+  --text-band-head:   21px;
+  --text-face:        20px;
+  --text-face-lg:     38px;
+
   /* The Plan opening (T743): read only by 86-plan-flow.css. */
   --plan-ground:      var(--surface-page);
   --text-plan-hero:   clamp(32px, 3.9vw, 56px);

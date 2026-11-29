@@ -10,7 +10,7 @@ import { useTogether, togetherActions } from './useTogether.js';
  * the button reads "Requested" and does nothing more. Drawn only for a trip
  * that has not ended, that you are not on yet, and only once 057 exists.
  */
-export function AskJoin({ trip, className = '' }) {
+export function AskJoin({ trip, className = '', variant = 'secondary' }) {
   const { t } = useI18n();
   const s = useTogether();
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export function AskJoin({ trip, className = '' }) {
   };
   return (
     <span className={`tg-askjoin ${className}`.trim()}>
-      <Button variant="secondary" size="sm" disabled={asked} loading={busy}
+      <Button variant={variant} size="sm" disabled={asked} loading={busy}
         iconStart={asked ? <CheckIcon size={16} /> : null} onClick={asked ? undefined : ask}>
         {asked ? t('tg2.requested') : t('tg2.askJoin')}
       </Button>

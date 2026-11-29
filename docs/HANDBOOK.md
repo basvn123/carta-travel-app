@@ -2981,6 +2981,8 @@ This section covers the parts of Viantra that sit around the travel content: the
 
 **What it does.** The page behind the header's people door (`?tab=together`, renamed from Samen/Together on 2026-11-23: Vrienden, Friends, Freunde, Amis, Amigos, Amici). People first, one graphic idea a section, in ink and photo.
 
+**The look (K1 reel level, 2026-11-28, decision 0019).** The approved comp of `.work/2026-11-28-trips-friends-reel-redesign`: Plan's warm wash behind the top, the headline with Plan's painted stroke, 64 px faces on a paper ring (an ink dot counts what a friend waits on), Now as floating paper rows, every moment a graded 3:2 photo card with its title and dates on the fade and its kind as a glass pill, the soonest overlap one lifted card with a date scale, both lanes and its actions (the one saffron mark: "{n} days together"), the month ruler as pills from 1100 px. No friends and signed out show a "What it looks like" photo card; friends with nothing shared show a dashed ghost and New as two tiles; a friend's page opens on the big face, a shared-facts surface, then the duo map, tip, saved rail and Next as photo cards. One staged arrival once a session through the door (`carta.friendsArrived.v1`), never at first paint, a deep link or with reduced motion. Every function and the parts below work as before.
+
 **How it works.**
 - **Door:** `HouseIcon.people` and the waiting badge on every width, the word from 1100 px; its name is "Vrienden" (`tg.doorAria`). `TogetherIcon` is retired; `FriendsIcon` no longer appears in Vrienden.
 - **Version 3, one timeline** (2026-11-23, decision 0017 "Version 3"; `together/home/timeline.js` builds it, `together/home/VriendenHome.jsx` draws it):
