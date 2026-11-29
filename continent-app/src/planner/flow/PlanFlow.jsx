@@ -8,7 +8,7 @@ import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
 import { StepNextContext, StyleDoorContext } from './stepNext.js';
 import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
-import { usePickTick, useStepIn } from './paintGuard.js';
+import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
 import { askedSetup, askOpen, firstAsked, nextAfterAnswer, tripUnderWay, prevScreen, progressOf, quickStop } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
@@ -74,6 +74,7 @@ export function PlanFlow({
   const stepRef = useRef(null);
   useStepIn(stepRef, screen);
   usePickTick(stepRef);
+  useFocusClearOfBar(stepRef);
   // T1030: Explore's doors and a closed trip page open Viantra's own trips
   // here (openAt: { screen: 'carta', style, cc, n }), the one trip library.
   const [cartaStart, setCartaStart] = useState(null);

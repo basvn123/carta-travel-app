@@ -7,7 +7,7 @@ import { TripHead } from '../TripSummary.jsx';
 import { partyText } from '../../lib/party.js';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
-import { usePickTick, useStepIn } from './paintGuard.js';
+import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { FlowRail } from './FlowRail.jsx';
@@ -95,6 +95,7 @@ export function TripFlow({ onLand = null }) {
   const stepRef = useRef(null);
   useStepIn(stepRef, phase);
   usePickTick(stepRef);
+  useFocusClearOfBar(stepRef);
   useEffect(() => {
     rememberPlace('trip', tripsStore.getActiveId(), { phase, walked, quick: quick.current });
   }, [phase, walked]);
