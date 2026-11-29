@@ -116,8 +116,14 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
               {words.length > 0 && <li className="tff-asum-words">{words.join(', ')}</li>}
             </ul>
           </div>
-          {answers?.chips?.length > 0 && onReopen && (
+          {answers?.chips?.length > 0 && onReopen ? (
             <IconButton ref={editRef} className="tff-asum-ed" label={t('tf.asum.edit')} aria-haspopup="dialog" aria-expanded={listOpen} onClick={() => setListOpen(true)}>
+              <PencilIcon size={16} />
+            </IconButton>
+          ) : onMore && (
+            // Stage 4 review: on the found trip (no answers line behind it)
+            // the card's edit is the bar's old More, the trip settings.
+            <IconButton className="tff-asum-ed" label={t('pf.settings')} aria-haspopup="dialog" onClick={onMore}>
               <PencilIcon size={16} />
             </IconButton>
           )}

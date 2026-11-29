@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Figure, IconButton } from '../../components/ui/index.js';
+import { Button, Figure, IconButton, NotYet } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import {
@@ -87,9 +87,28 @@ function Credit({ url, t }) {
  * the page's head lies on the first photo over an ink fade (`children`,
  * T881), so the name is the first thing read.
  */
-function Gallery({ photos, name, t, children = null }) {
+function Gallery({ photos, name, t, children = null, onFirst = null }) {
   const track = useRef(null);
   const [at, setAt] = useState(0);
+  // Stage 4 review: a photo still loading is the shimmer and fades in once
+  // it has loaded (as on the ranking moment), never a flat grey block. Load
+  // does not bubble, so one capture listener on the track hears every img.
+  const [ready, setReady] = useState(() => new Set());
+  const urls = photos.map((p) => p.url).join('|');
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return undefined;
+    const mark = (img) => {
+      const url = img?.closest?.('[data-url]')?.dataset.url;
+      if (url) setReady((r) => (r.has(url) ? r : new Set(r).add(url)));
+    };
+    const onLoad = (e) => { if (e.target.tagName === 'IMG') mark(e.target); };
+    el.addEventListener('load', onLoad, true);
+    el.querySelectorAll('img').forEach((img) => { if (img.complete && img.naturalWidth) mark(img); });
+    return () => el.removeEventListener('load', onLoad, true);
+  }, [urls]);
+  const firstReady = photos.length > 0 && ready.has(photos[0].url);
+  useEffect(() => { onFirst?.(firstReady); }, [firstReady, onFirst]);
   const step = () => {
     const el = track.current;
     const slide = el?.firstElementChild;
@@ -114,7 +133,7 @@ function Gallery({ photos, name, t, children = null }) {
       {children && <div className="tff-gal-ov">{children}</div>}
       <div className="tff-gal-track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label={t('tf.pv.gallery', { name })}>
         {photos.map((p, i) => (
-          <div className="tff-gal-slide" key={p.url}>
+          <div className={`tff-gal-slide${ready.has(p.url) ? ' is-ready' : ''}`} key={p.url} data-url={p.url}>
             <HeroImage url={p.url} city={p.city} iso2={p.iso2} className="tff-gal-img" maxWidth={1280} sizes="(max-width: 768px) 100vw, 640px" ratio={[3, 2]} eager={i === 0} />
           </div>
         ))}
@@ -209,20 +228,24 @@ const GROUP_ICON = { travel: PlaneIcon, around: BusIcon, stay: BedIcon, food: Di
  * page from 1024 px.
  */
 function PriceCard({ trip, t, lang, onLine, onPlan, ui, delta = null }) {
-  const { NotYet } = ui;
   const airlines = ui.useAirlines();
   const airline = (code) => ui.airlineName(airlines, code);
   const head = groupHead(trip);
   const partial = totalLeavesOut(trip);
   const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
   const lines = trip.slots.filter((s) => GROUP_OF[s.id]);
-  const money = (eur) => formatMoney(eur, { precision: 'cents', locale: lang });
+  // Stage 4 review: the parts print in whole euros like the total; when the
+  // rounded parts do not add up to the engine's total, a Rounding line says
+  // by how much (PRODUCT.md number rules). Display only.
+  const money = (eur) => formatMoney(eur, { locale: lang });
   const flight = trip.slots.find((s) => s.id === 'flight');
   const driving = flight?.pick?.id === 'drive';
   const codes = !driving && trip.origin && trip.gateway?.iata ? t('tf.tp.codes', { from: trip.origin, to: trip.gateway.iata }) : '';
   const pp = head > 1 && Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
   const badge = budgetBadge(trip, { locale: lang });
   const unpriced = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
+  const printed = lines.reduce((sum, s) => (unpriced(s) ? sum : sum + Math.round(s.eurGroup)), 0);
+  const rounding = Number.isFinite(group) ? Math.round(group) - printed : 0;
   return (
     <section className="tff-tp-price" aria-labelledby="tff-tp-price-h">
       {/* K1 step D, stage 4 (owner round 2: the figure first): a small ink
@@ -256,7 +279,7 @@ function PriceCard({ trip, t, lang, onLine, onPlan, ui, delta = null }) {
               <>
                 <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={18} /></span>
                 <span className="tff-cost-name"><b>{label}</b>{sub && <small>{sub}</small>}</span>
-                <span className="tff-tp-line-fig">{none ? <NotYet /> : <span className="money">{money(s.eurGroup)}</span>}</span>
+                <span className="tff-tp-line-fig">{none ? <NotYet className="tff-tp-notyet" /> : <span className="money">{money(s.eurGroup)}</span>}</span>
               </>
             );
             return (
@@ -270,6 +293,15 @@ function PriceCard({ trip, t, lang, onLine, onPlan, ui, delta = null }) {
               </li>
             );
           })}
+          {rounding !== 0 && (
+            <li className="tff-tp-line is-rounding">
+              <div className="tff-tp-line-btn is-static">
+                <span className="tff-cost-ic is-rounding" aria-hidden="true" />
+                <span className="tff-cost-name"><b>{t('place.rounding')}</b></span>
+                <span className="tff-tp-line-fig money">{`${rounding > 0 ? '+' : '−'}${money(Math.abs(rounding))}`}</span>
+              </div>
+            </li>
+          )}
         </ul>
       </div>
       {badge && (
@@ -430,6 +462,9 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
   const titleRef = useRef(null);
   const rowFocus = useRef(null);
   const [line, setLine] = useState(null);
+  // The fade and the white name on the photo paint only once the first
+  // photo is there (stage 4 review); until then the head is ink on the shimmer.
+  const [photoOn, setPhotoOn] = useState(false);
   const keeper = useKeepTrip({ destinations, lang, keepWith });
   // A swapped line moves the group total; another trip opened in place does not count as a change.
   const delta = useTotalDelta(trip.total?.group ?? null);
@@ -527,40 +562,43 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
         </IconButton>
       </div>
 
-      {(() => {
-        // The head (T881) follows the gallery at every width (house style:
-        // text never sits on a photo). Rendered once, so the page keeps one h1.
-        const head = (
-          <header className="tff-tp-head">
-            <div className="tff-tp-titlerow">
-              <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
-              {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} className="is-head" />}
-            </div>
-            <p className="tff-pv-meta">
-              <span className="tff-meta-item">{trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}{countryLabel(trip, lang)}</span>
-              <span className="tff-meta-item"><CalendarIcon size={14} />{dates}</span>
-              <span className="tff-meta-item"><MoonIcon size={14} />{t('tf.keep.nights', { n: trip.nights })}</span>
-              <span className="tff-meta-item"><MapPinIcon size={14} />{t(bases === 1 ? 'tf.card.base1' : 'tf.card.bases', { n: bases })}</span>
-            </p>
-          </header>
-        );
-        return (
-          <>
-            {/* K1 step D, stage 4: the photo fills the top; on a phone the
-                head is the sheet rising over it, from 1024 px it lies on
-                the big photo over the fade (one h1 either way). */}
-            <div className="tff-tp-hero">
-              <Gallery photos={photos} name={name} t={t}>{null}</Gallery>
-              {head}
-            </div>
-            {/* G12 §3.3: what this price assumed, the same bar as the list. */}
-            {/* G12 L9: the bar compares this trip's price before and after a chip change. */}
-            {bar && React.isValidElement(bar) ? React.cloneElement(bar, { receipt: receiptOfTrip(trip) }) : bar}
-          </>
-        );
-      })()}
-
       <div className="tff-tp-grid">
+        {(() => {
+          // The head (T881) follows the gallery at every width (house style:
+          // text never sits on a photo). Rendered once, so the page keeps one h1.
+          const head = (
+            <header className="tff-tp-head">
+              <div className="tff-tp-titlerow">
+                <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
+                {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} className="is-head" />}
+              </div>
+              <p className="tff-pv-meta">
+                <span className="tff-meta-item">{trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}{countryLabel(trip, lang)}</span>
+                <span className="tff-meta-item"><CalendarIcon size={14} />{dates}</span>
+                <span className="tff-meta-item"><MoonIcon size={14} />{t('tf.keep.nights', { n: trip.nights })}</span>
+                <span className="tff-meta-item"><MapPinIcon size={14} />{t(bases === 1 ? 'tf.card.base1' : 'tf.card.bases', { n: bases })}</span>
+              </p>
+            </header>
+          );
+          return (
+            <>
+              {/* K1 step D, stage 4: the photo fills the top; on a phone the
+                  head is the sheet rising over it, from 769 px it lies on
+                  the big photo over the fade (one h1 either way); from
+                  1024 px it shares the main column, the price card sticky
+                  beside it from the top (stage 4 review). */}
+              <div className={`tff-tp-hero${photos.length ? ' has-gal' : ''}${photoOn ? ' is-photo' : ''}`}>
+                <Gallery photos={photos} name={name} t={t} onFirst={setPhotoOn}>{null}</Gallery>
+                {head}
+              </div>
+              {/* G12 §3.3: what this price assumed, the same bar as the list. */}
+              {/* G12 L9: the bar compares this trip's price before and after a chip change. */}
+              {/* Stage 4 review: the same answers card as the list (summary). */}
+              {bar && <div className="tff-tp-abar">{React.isValidElement(bar) ? React.cloneElement(bar, { receipt: receiptOfTrip(trip) }) : bar}</div>}
+            </>
+          );
+        })()}
+
         <div className="tff-tp-lead">
           {who && <p className="tff-tp-prose tff-tp-lede">{who}</p>}
           <FactBand trip={trip} destinations={destinations} t={t} lang={lang} />

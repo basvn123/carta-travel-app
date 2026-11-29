@@ -2057,3 +2057,53 @@
   .tff-tp .tff-tp-facts,
   .tff-tp .tff-tp-price { animation: tff-lift var(--dur-3) var(--ease-settle) both var(--dur-2); }
 }
+
+/* ---- K1 step D, page 5: the stage 4 review (2026-11-29) ----
+   The photo and the head sit in the page's grid: from 1024 px they share
+   the main column and the price card is sticky beside them from the top of
+   the content. A photo still loading is the shimmer and fades in; the fade
+   and the white name only paint once the first photo is there. The answers
+   card is the list's own; a part without a price reads Not yet; a Rounding
+   line closes the parts on the total. */
+.tff-tp .tff-tp-grid { grid-template-areas: "hero" "abar" "lead" "side" "main"; }
+.tff-tp .tff-tp-hero { grid-area: hero; min-width: 0; }
+.tff-tp .tff-tp-abar { grid-area: abar; min-width: 0; }
+.tff-tp .tff-tp-abar .tff-asum { margin: 0; }
+@media (min-width: 769px) {
+  .tff-tp .tff-tp-grid { grid-template-areas: "hero hero" "abar abar" "lead side" "main side"; }
+}
+@media (min-width: 1024px) {
+  .tff-tp .tff-tp-grid { grid-template-areas: "hero side" "abar side" "lead side" "main side"; }
+  .tff-tp .tff-tp-side { top: var(--space-4); }
+  .tff-tp .tff-tp-gal .tff-gal-track { grid-auto-columns: calc((100% - 4px) / 1.45); }
+  .tff-tp .tff-tp-hero.has-gal .tff-tp-head { width: calc((100% - 4px) / 1.45); }
+}
+
+/* The shimmer until a photo has loaded, then the photo fades in. */
+.tff-tp .tff-tp-gal .tff-gal-slide {
+  background: linear-gradient(180deg, var(--surface-sunken) 0%, var(--surface) 50%, var(--surface-sunken) 100%);
+  background-size: 100% 200%;
+}
+.tff-tp .tff-tp-gal .tff-gal-slide.is-ready { background: var(--surface-sunken); }
+.tff-tp .tff-tp-gal .tff-gal-img { transition: opacity var(--dur-4) var(--ease-settle); }
+.tff-tp .tff-tp-gal .tff-gal-slide:not(.is-ready) .tff-gal-img { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .tff-tp .tff-tp-gal .tff-gal-slide:not(.is-ready) { animation: tff-shim var(--dur-breathe) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tff-tp .tff-tp-gal .tff-gal-img { transition: none; }
+}
+@media (min-width: 769px) {
+  /* Before the first photo: the name in ink on the shimmer, no fade. */
+  .tff-tp .tff-tp-hero:not(.is-photo) .tff-tp-head { background: none; color: var(--text); }
+  .tff-tp .tff-tp-hero:not(.is-photo) .tff-tp-title.pf-title,
+  .tff-tp .tff-tp-hero:not(.is-photo) .tff-pv-meta,
+  .tff-tp .tff-tp-hero:not(.is-photo) .tff-pv-meta svg { color: var(--text); text-shadow: none; }
+  .tff-tp .tff-tp-hero:not(.has-gal) .tff-tp-head { position: relative; width: auto; height: auto; padding: 0; }
+}
+
+/* Not yet and Rounding in the parts list. */
+.tff-tp .tff-tp-notyet { font-size: var(--text-body); font-weight: 700; color: var(--text-2); }
+.tff-tp .tff-tp-price .tff-cost-ic.is-rounding { background: none; }
+.tff-tp .tff-tp-line.is-rounding .tff-cost-name b { font-weight: 600; color: var(--text-2); }
+.tff-tp .tff-tp-line.is-rounding .tff-tp-line-fig { font-size: var(--text-body); font-weight: 700; color: var(--text-2); }

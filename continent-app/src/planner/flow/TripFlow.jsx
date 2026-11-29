@@ -240,7 +240,7 @@ export function TripFlow({ onLand = null }) {
         <PlaceLander
           ui={FINDER_UI}
           settings={settings}
-          bar={<AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />}
+          bar={<AssumptionBar settings={settings} save={save} summary onMore={() => setSettingsOpen(true)} />}
           onBack={() => setPhase(walked && questions.length ? questions[questions.length - 1] : 'home')}
           onList={() => setPhase(TRIPS_SCREEN)}
           onLand={(plan) => { setMarkedId(plan.tripId); landPlan(plan, 'know'); }}
@@ -259,7 +259,7 @@ export function TripFlow({ onLand = null }) {
           onBack={() => setPhase(walked ? questions[questions.length - 1] : 'home')}
           // G12 §12: with no travel style, Save as travel style after the first result.
           // G12 §3.3: the shared assumption bar on the list and the found trip.
-          bar={<AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />}
+          bar={<AssumptionBar settings={settings} save={save} summary onMore={() => setSettingsOpen(true)} />}
           // K1 step D, stage 3: the answers as one summary card (the list's
           // gear is the settings door, so the card has no More), and one help
           // card with Save as travel style as its follow-up line.
