@@ -34,20 +34,23 @@ test('tripsLayer: nothing ahead but past trips draws their routes, no saffron po
   assert.deepEqual(L.summary, { key: 'mt.mapTripsPast', n: 2 });
 });
 
-test('tripsLayer: one trip frames its stops, the first stop takes the one saffron point', () => {
+// K1 round 2 (owner approved 2026-11-28): the next trip's stops are numbered
+// photo pins with the name in the frame; the saffron point and label went.
+test('tripsLayer: one trip frames its stops as numbered photo pins', () => {
   const L = tripsLayer({ ahead: [{ id: 'a', title: 'Austria', stops: [HALL, VIE] }] });
   assert.equal(L.state, 'one');
   assert.equal(L.routes.length, 1);
-  assert.equal(L.stops.filter((s) => s.sun).length, 1);
-  assert.equal(L.labels[0].t, 'Hallstatt');
+  assert.deepEqual(L.pins.map((p) => [p.city, p.n]), [['Hallstatt', 1], ['Vienna', 2]]);
+  assert.equal(L.stops.length, 0);
   assert.equal(L.summary.key, 'mt.mapTripsNext');
 });
 
-test('tripsLayer: many trips, still one saffron point; a trip without located stops is left out', () => {
+test('tripsLayer: many trips, pins for the next one only; a trip without located stops is left out', () => {
   const L = tripsLayer({ ahead: [{ id: 'a', title: 'Austria', stops: [HALL] }, { id: 'b', title: 'Portugal', stops: [LIS, POR] }, { id: 'c', stops: [{ city: 'Nowhere' }] }] });
   assert.equal(L.state, 'many');
   assert.equal(L.summary.n, 2);
-  assert.equal(L.stops.filter((s) => s.sun).length, 1);
+  assert.equal(L.pins.length, 1);
+  assert.equal(L.stops.length, 2);
   assert.deepEqual(L.routes.map((r) => r.id), ['b']);
 });
 
