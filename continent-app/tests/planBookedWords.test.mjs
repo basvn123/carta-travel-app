@@ -92,6 +92,7 @@ test("the sentence's rows land on the trip page as the traveller's, the receipt 
   assert.equal(split.paid, 600, "the flight and the hotel, as typed");
   assert.ok(split.toPlan > 0 && Math.abs(split.paid + split.toPlan - q.grandTotal) < 0.01);
   assert.deepEqual(split.unpriced, []);
+  assert.deepEqual(split.marks, ["travel", "stay"], "the Paid mark on the flight and the stay rows");
 });
 
 test("rows the words made follow the words; a file's rows win over them", { skip }, () => {

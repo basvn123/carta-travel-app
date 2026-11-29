@@ -48,7 +48,8 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
   const missing = has ? costTiles(priced).filter((x) => x.missing).map((x) => x.key) : [];
   const left = has && check && !check.over ? moneyLeft(priced, budget, { party, nights, missing }) : null;
   const share = has && Number.isFinite(spent) ? Math.min(1, spent / budget.eur) : 0;
-  const money = (v, p = 'cents') => formatMoney(v, { precision: p, locale: lang });
+  // K1 step D, stage 5: inside the price card every figure is whole euros.
+  const money = (v, p = compact ? 'whole' : 'cents') => formatMoney(v, { precision: p, locale: lang });
   const save = () => {
     const n = Math.round(Number(String(eur).replace(',', '.')) || 0);
     onSave({ ...(budget || {}), kind, mode, eur: Math.max(0, Math.min(100000, n)) });
@@ -73,7 +74,26 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
           <span className="tpbud-for">{t('receipt.total', { people: party === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: party }) })}</span>
         </p>
       )}
-      {has && check && !editing && (
+      {has && check && !editing && compact && (
+        <>
+          {/* K1 step D, stage 5 (the comp's budget line): a ring for the
+              share spent, the gap first, what it is measured on under it. */}
+          <div className="tpbud-ringline">
+            <span className={`tpbud-ring${check.over ? ' is-over' : ''}`} role="img" style={{ '--p': Math.round(share * 100) }}
+              aria-label={t('tp.bud.barAria', { spent: money(spent), budget: money(budget.eur, 'whole') })} />
+            <span className="tpbud-txt">
+              <b className={`tpbud-gap${check.over ? ' is-over' : ''}`}>{t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') })}</b>
+              <small>{t(budget.kind === 'total' ? 'tp.bud.ofTrip' : 'tp.bud.ofDay', { spent: money(spent), budget: money(budget.eur, 'whole') })}</small>
+            </span>
+          </div>
+          {left && (
+            <p className="tpbud-left" data-testid="tp-budget-left">
+              {t(party > 1 ? 'tp.bud.leftGroup' : 'tp.bud.left', { eur: money(left.group, 'whole') })}
+            </p>
+          )}
+        </>
+      )}
+      {has && check && !editing && !compact && (
         <>
           <div className="tpbud-bar" role="img" aria-label={t('tp.bud.barAria', { spent: money(spent), budget: money(budget.eur, 'whole') })}>
             <span style={{ width: `${Math.round(share * 100)}%` }} className={check.over ? 'is-over' : ''} />

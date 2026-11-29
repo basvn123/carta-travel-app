@@ -1832,3 +1832,278 @@ span.tbp-seg { cursor: default; }
 
 /* ---- The Costs receipt: a paper panel on the hairline ---- */
 .tpg.is-costs .plan-total { border: 0; border-radius: var(--radius-panel); background: var(--surface); box-shadow: var(--elev-1); }
+
+/* ==== K1 step D, page 5, stage 5: your trip (decision 0019; the approved
+   flow comp of 2026-11-29, stage 5; owner rounds 1 to 3) ====
+   The cover photo carries the name, the countdown and the booked pills;
+   the round buttons are glass discs over it on a phone. "What the price
+   depends on" is one calm paper card (label, the values with their icons,
+   one Change) with the guesses and the style switch at its foot. The price
+   card is the trip you open's: an ink label, the total huge in whole euros,
+   the paid and still to plan chips, each part a row with its icon on a soft
+   tile, Paid on the traveller's own, the budget as a ring and one line. Up
+   to 1023 px Plan your days is pinned in a glass bar above the dock; from
+   1024 px the side column starts at the top of the content, beside the
+   cover, and the price card carries Plan your days. */
+.tpg { --tpg-cover-h: 300px; }
+
+/* The round buttons: glass discs. */
+.tpg-top .ts-back.btn,
+.tpg-top .tpg-bar .icon-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.tpg-top .ts-back.btn { margin-left: 0; padding: 0 var(--space-4) 0 var(--space-3); font-weight: 800; }
+.tpg-top .tpg-bar .icon-btn[aria-pressed="true"] { color: var(--action); }
+
+/* The cover: the photo, the fade, the pills, the name. */
+.tpg-head.has-photo {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: var(--tpg-cover-h);
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--surface-sunken) 0%, var(--surface) 50%, var(--surface-sunken) 100%);
+  background-size: 100% 200%;
+}
+.tpg-head.has-photo .tpg-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+.tpg-head.has-photo .tpg-photo-img { filter: var(--photo-grade); opacity: 0; transition: opacity var(--dur-4) var(--ease-settle); }
+.tpg-head.has-photo.is-photo .tpg-photo-img { opacity: 1; }
+.tpg-head.has-photo.is-photo::after { content: ""; position: absolute; inset: 30% 0 0; z-index: 1; background: var(--photo-fade); pointer-events: none; }
+.tpg-head.has-photo .tpg-ov {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: calc(var(--tap) + var(--space-6)) var(--space-5) var(--space-5);
+}
+.tpg-head.has-photo .tpg-ov > .tpg-where.btn { margin-top: 0; }
+.tpg-head.has-photo .tpg-name-row { width: 100%; align-items: flex-end; gap: var(--space-2); }
+.tpg-head.has-photo .tpg-name {
+  font-size: var(--text-hero-name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-hero-name);
+}
+.tpg-head.has-photo.is-photo .tpg-name,
+.tpg-head.has-photo.is-photo .tpg-where span { color: var(--action-text); text-shadow: var(--text-on-photo-shadow); }
+.tpg-head.has-photo .tpg-where.btn { color: var(--text); font-weight: 700; }
+.tpg-head.has-photo .tpg-rename.icon-btn,
+.tpg-head.has-photo .tpg-pill {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: none;
+  color: var(--text);
+}
+.tpg-head.has-photo .tpg-rename.icon-btn { border-radius: var(--radius-pill); }
+.tpg-pill { min-height: 32px; font-weight: 800; }
+.tpg-pill svg { flex: none; color: var(--action); }
+@media (prefers-reduced-motion: no-preference) {
+  .tpg-head.has-photo:not(.is-photo) { animation: tpg-shim var(--dur-breathe) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .tpg-head.has-photo .tpg-photo-img { transition: none; } }
+@keyframes tpg-shim { from { background-position: 0 200%; } to { background-position: 0 -200%; } }
+
+/* A phone: the cover runs edge to edge under the glass buttons. */
+@media (max-width: 768px) {
+  .tpg.has-cover { position: relative; padding-top: 0; }
+  .tpg.has-cover > .tpg-top { position: absolute; top: var(--space-3); left: var(--page-gutter); right: var(--page-gutter); z-index: 3; }
+  .tpg.has-cover .ts-back.btn { width: var(--tap); padding: 0; justify-content: center; }
+  .tpg.has-cover .tpg-back-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tpg-head.has-photo { margin: 0 calc(-1 * var(--page-gutter)); }
+  .tpg-head.has-photo .tpg-ov { padding-inline: var(--page-gutter); }
+}
+@media (min-width: 769px) {
+  .tpg-head.has-photo { grid-template-columns: none; grid-template-areas: none; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+  .tpg-head.has-photo .tpg-ov { padding: var(--space-6); }
+  .tpg-head.has-photo .tpg-name { font-size: var(--text-plan-hero); }
+}
+
+/* What the price depends on: one card, one Change. */
+.tpg-setc { overflow: hidden; border-radius: var(--radius-hero); background: var(--surface); box-shadow: var(--elev-soft); }
+.tpg-setc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
+.tpg-setc-k { margin: 0; font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+.tpg-setc .tpg-setc-change.btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; white-space: nowrap; }
+.tpg-setc .tpg-tripbar { border-radius: 0; background: none; box-shadow: none; }
+.tpg-setc .tpg-cell.btn { gap: 5px; min-height: var(--tap); padding: var(--space-3) var(--space-4) var(--space-3); border-top: var(--stroke-hair) solid var(--border-soft); }
+.tpg-setc .tpg-cell-k { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+.tpg-setc .tpg-cell-k svg { flex: none; color: var(--action); }
+.tpg-setc .tpg-cell-v { font-size: var(--text-lead); font-weight: 900; letter-spacing: -0.02em; }
+@media (min-width: 600px) { .tpg-setc .tpg-cell.btn { border-top: var(--stroke-hair) solid var(--border-soft); } }
+.tpg-setc .tpg-asum.tff-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg-setc .tpg-asum .tff-asum-a2 { border-top: var(--stroke-hair) dashed var(--edge); }
+
+/* The price card, the figure first (the trip you open's card). */
+.tpg .ccard:not(.is-umber) {
+  gap: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-hero);
+  box-shadow: var(--elev-lift);
+}
+@media (min-width: 1024px) { .tpg .tpg-side .ccard:not(.is-umber) { padding: var(--space-5); } }
+.tpg .ccard:not(.is-umber) .ccard-top { flex-wrap: wrap; gap: var(--space-2); }
+.tpg .ccard:not(.is-umber) .ccard-plbl {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.tpg .ccard:not(.is-umber) .ccard-total { margin: var(--space-3) 0 0; }
+.tpg .ccard:not(.is-umber) .ccard-n { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); font-size: var(--text-total); font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; color: var(--text); }
+.tpg .ccard:not(.is-umber) .ccard-n .hs-delta { font-size: var(--text-label); letter-spacing: 0; }
+.tpg .ccard:not(.is-umber) .ccard-pp { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+.tpg .ccard:not(.is-umber) .ccard-booked { justify-items: start; gap: var(--space-2); margin-top: var(--space-3); }
+.tpg .ccard-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.tpg .ccard-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  background: var(--select-bg);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.tpg .ccard-chip.is-paid { background: var(--text); color: var(--surface); }
+.tpg .ccard:not(.is-umber) .ccard-booked-miss { margin: 0; font-size: var(--text-label); color: var(--text-2); }
+.tpg .ccard:not(.is-umber) .ccard-rows { margin-top: var(--space-4); }
+.tpg .ccard:not(.is-umber) .ccard-hit { min-height: 64px; padding: var(--space-3) 0; gap: var(--space-3); }
+.tpg .ccard:not(.is-umber) .ccard-ico { width: 40px; height: 40px; border-radius: var(--radius-panel); background: var(--select-bg); color: var(--action); }
+.tpg .ccard:not(.is-umber) .ccard-ico.is-marks { width: auto; padding: 0 4px; }
+.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-ico { background: none; }
+.tpg .ccard:not(.is-umber) .ccard-what { gap: 3px; }
+.tpg .ccard:not(.is-umber) .ccard-label { font-weight: 800; }
+.tpg .ccard:not(.is-umber) .ccard-sub { white-space: normal; overflow-wrap: anywhere; }
+.tpg .ccard:not(.is-umber) .ccard-fig { font-size: var(--text-lead); font-weight: 900; }
+.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-label,
+.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-fig { font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+.tpg .ccard-mark {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--text-micro);
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* The budget: a ring for the share spent and one line. */
+.tpg .ccard:not(.is-umber) .ccard-budget { margin-top: var(--space-3); }
+.tpg .ccard:not(.is-umber) .tpbud.is-compact { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.tpg .tpbud-ringline { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-panel); background: var(--surface-page); }
+.tpg .tpbud-ring {
+  --p: 0;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: conic-gradient(var(--action) calc(var(--p) * 1%), var(--surface-sunken) 0);
+}
+.tpg .tpbud-ring::after { content: ""; position: absolute; inset: 5px; border-radius: inherit; background: var(--surface-page); }
+.tpg .tpbud-ring.is-over { background: conic-gradient(var(--danger) calc(var(--p) * 1%), var(--surface-sunken) 0); }
+.tpg .tpbud-txt { display: grid; gap: 2px; min-width: 0; }
+.tpg .tpbud-txt b { font-size: var(--text-body); font-weight: 800; color: var(--text); }
+.tpg .tpbud-txt b.is-over { color: var(--danger); }
+.tpg .tpbud-txt small { font-size: var(--text-label); color: var(--text-2); }
+.tpg .ccard:not(.is-umber) .tpbud-left { margin: 0; font-size: var(--text-label); font-weight: 700; color: var(--text); }
+.tpg .ccard:not(.is-umber) .tpbud.is-compact > .tpbud-edit.btn { justify-self: start; margin-left: calc(-1 * var(--space-2)); }
+.tpg .ccard:not(.is-umber) [data-open-jaw] { margin-top: var(--space-3); }
+.tpg .ccard:not(.is-umber) .ccard-notes { margin-top: var(--space-3); }
+.tpg .ccard-cta { margin-top: var(--space-4); }
+.tpg .ccard-cta .tpg-plan.btn { width: 100%; min-height: var(--tap-main); }
+.tpg .ccard:not(.is-umber) .ccard-foot { margin-top: var(--space-2); }
+
+/* Plan your days, pinned in a glass bar above the dock up to 1023 px. */
+.tpg-dock {
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  bottom: calc(var(--bottom-nav-h) + var(--space-2));
+  justify-content: space-between;
+  padding: 10px 10px 10px var(--space-4);
+  border-radius: var(--radius-hero);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-lift);
+}
+.tpg-dock .btn { box-shadow: none; }
+.tpg-dock-fig { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; margin: 0; }
+.tpg-dock-fig small { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
+.tpg-dock-fig b { font-size: var(--text-lead); font-weight: 900; letter-spacing: -0.02em; color: var(--text); }
+.tpg-dock .tpg-dock-go.btn { flex: 0 1 auto; min-height: var(--tap-main); }
+@media (min-width: 769px) { .tpg-dock { left: auto; width: min(30rem, calc(100% - 2 * var(--page-gutter))); } }
+
+/* From 1024 px: the side column from the top of the content. */
+@media (min-width: 1024px) {
+  .tpg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+    grid-template-rows: repeat(5, auto) 1fr;
+    grid-template-areas: "top top" "head side" "line side" "setc side" "tabs side" "body side";
+    align-items: start;
+    column-gap: var(--space-6);
+  }
+  .tpg > .tpg-top { grid-area: top; }
+  .tpg > .tpg-head { grid-area: head; }
+  .tpg > .tpg-line { grid-area: line; }
+  .tpg > .tpg-setc { grid-area: setc; }
+  .tpg > .tpg-tabs { grid-area: tabs; }
+  .tpg > .tpg-body { grid-area: body; display: block; }
+  .tpg > .tpg-side { grid-area: side; }
+  .tpg-setc .tpg-tripbar { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+}
+@media (min-width: 1280px) { .tpg { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: var(--space-7); } }
+
+/* The arrival on one clock: the cover settles, the cards lift. */
+@keyframes tpg-lift { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tpg-setc { animation: tpg-lift var(--dur-3) var(--ease-settle) both var(--dur-2); }
+  .tpg .ccard:not(.is-umber) { animation: tpg-lift var(--dur-3) var(--ease-settle) both var(--dur-3); }
+}
+
+/* The cover's photo fills the cover (no grid area of the old two-column head). */
+.tpg-head.has-photo { grid-template-areas: none; grid-template-columns: none; }
+.tpg-head.has-photo .tpg-photo, .tpg-head.has-photo .tpg-ov { grid-area: auto; }
+.tpg-head.has-photo .tpg-photo .ladder-pic { position: absolute; inset: 0; }
+/* The guesses at the card's foot (the stage 3 card's look, here on its own sheet). */
+.tpg-setc .tpg-asum .tff-asum-a2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); padding: 10px var(--space-3) 10px var(--space-4); background: var(--surface-page); }
+.tpg-setc .tpg-asum .tff-asum-gk { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+.tpg-setc .tpg-asum .pf-abar { flex: 0 1 auto; gap: 6px; min-width: 0; margin: 0; }
+.tpg-setc .tpg-asum .pf-abar-chip.btn, .tpg-setc .tpg-asum .pf-stylebar-btn.btn { min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 700; }
+.tpg-setc .tpg-asum .pf-abar-chip.is-assumed.btn { border: var(--stroke-hair) dashed var(--edge); background: transparent; color: var(--text); }
+.tpg-setc .tpg-asum .pf-abar-check.btn { margin-left: auto; min-height: var(--tap); color: var(--action-hover); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.tpg-setc .tpg-asum .pf-abar-delta { margin: 0; padding: var(--space-2) var(--space-4); }

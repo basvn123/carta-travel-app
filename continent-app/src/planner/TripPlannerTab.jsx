@@ -659,10 +659,13 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       <div className="trip-planner-screen trip-planner-blank">
         <div className="pf is-trip is-trip-page">
           {saveError && <ErrorBlock className="trip-footer-error" message={saveError} />}
-          {/* G12 §3.3: the shared assumption bar; its chips open the trip
-              settings, which keep the route, dates and party in step. */}
-          <AssumptionBar settings={tripSettings} save={saveTripSet} onEdit={() => setSettingsOpen(true)} onMore={() => setSettingsOpen(true)} receipt={tp.stops.length ? receiptOfQuote(tp.priced) : null} />
           <TripPageSummary
+            // G12 §3.3: the shared assumption bar; its chips open the trip
+            // settings, which keep the route, dates and party in step. K1
+            // step D, stage 5: its guesses, Check and the style switch are the
+            // foot of the "What the price depends on" card (the cells there
+            // show the given answers; More is the menu's Trip settings).
+            assume={<AssumptionBar settings={tripSettings} save={saveTripSet} foot onEdit={() => setSettingsOpen(true)} receipt={tp.stops.length ? receiptOfQuote(tp.priced) : null} />}
             carDelta={carDelta} carTip={carTip} cardMap={cardMap} data={data} fullMap={fullMap}
             handleSave={handleSave} handleStartOver={handleStartOver} headCount={headCount}
             hist={hist} onPlanDay={onPlanDay} onPlanHome={onPlanHome} renameTrip={renameTrip}

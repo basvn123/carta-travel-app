@@ -1,12 +1,13 @@
-import React, { useState, useId, useRef } from 'react';
+import React, { useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
 import { Button, IconButton, Tabs } from '../components/ui/index.js';
 import {
-  ArrowLeftIcon, CalendarIcon, MoonIcon, PersonIcon, PencilIcon, SparkIcon, ShareIcon,
+  ArrowLeftIcon, ArrowRightIcon, BedIcon, CalendarIcon, MoonIcon, PersonIcon, PencilIcon, SparkIcon, ShareIcon,
   ExpandIcon, ShrinkIcon, UndoIcon, RedoIcon, RouteIcon,
 } from '../components/Icons.jsx';
+import { PlaneIcon } from '../components/TransportIcons.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
 import { useAirlines } from '../lib/flights/useAirlines.js';
@@ -174,6 +175,17 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  *   trace                T1005: the trip's points for the drawn map (TripTrace)
  *   bar                  round buttons on the top row (save)
  *   footer               the saved line under the page
+ *   assume               K1 step D, stage 5: the assumption bar's foot (the
+ *                        guesses with Check, the style switch), inside the
+ *                        "What the price depends on" card
+ *
+ * K1 step D, stage 5 (the approved flow comp, simpler 2 and 9): the cover
+ * photo carries the name, the countdown and the booked pills; "What the
+ * price depends on" is the page's one settings door (each value opens its
+ * own editor, Change opens Change your trip); the price card is figure
+ * first; Plan your days is pinned in a glass bar up to 1023 px and the
+ * price card's primary from 1024 px, where the side column starts at the
+ * top of the content.
  */
 export function TripSummary({
   name, tripStart, tripEnd, party, stopDetails, stayCosts = [], stayTier = 'home',
@@ -191,6 +203,7 @@ export function TripSummary({
   onCar = null, carDelta = null,
   // G12 L11: the open-jaw choice for the cost card (useTripPlanner openJaw + names, onPick).
   openJaw = null,
+  assume = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -249,6 +262,21 @@ export function TripSummary({
     .map((s) => ({ url: s.dest.image.url, city: cityLabel(s.dest.city) }))
     .filter((p, i, a) => a.findIndex((q) => q.url === p.url) === i)
     .slice(0, 3);
+  // The white name and the fade paint only once the cover photo has loaded;
+  // until then the cover is the shimmer and the name ink (stage 4 review).
+  const photoRef = useRef(null);
+  const [photoOn, setPhotoOn] = useState('');
+  const coverUrl = photos[0]?.url || '';
+  useEffect(() => {
+    const el = photoRef.current;
+    if (!el) return undefined;
+    const done = () => setPhotoOn(coverUrl);
+    const onLoad = (e) => { if (e.target.tagName === 'IMG') done(); };
+    el.addEventListener('load', onLoad, true);
+    if ([...el.querySelectorAll('img')].some((i) => i.complete && i.naturalWidth)) done();
+    return () => el.removeEventListener('load', onLoad, true);
+  }, [coverUrl]);
+  const coverOn = Boolean(coverUrl) && photoOn === coverUrl;
   const places = [...new Set(stopDetails.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean))];
   const lead = stopDetails.find((s) => s.dest)?.dest || null;
   // The country in the reader's language ("Griekenland", not the wire's "Greece").
@@ -276,10 +304,10 @@ export function TripSummary({
   // T885: the trip bar, every input of the price as a label over its value,
   // one tap each to its own editor (T836's chip editors, the Lifestyle sheet).
   const cells = [
-    { key: 'dates', label: t('tp.bar.when'), text: datesShort || dates || t('pf.when.unsure'), sub: datesShort ? datesSub : nightsNote, onClick: openChip('dates'), dialog: Boolean(onChip) },
-    { key: 'people', label: t('tp.bar.who'), text: people, onClick: openChip('people'), dialog: Boolean(onChip) },
-    origin && { key: 'from', label: t('tp.bar.from'), text: origin, onClick: openChip('from'), dialog: Boolean(onChip) },
-    onStyleSpend && lifestyle && { key: 'lifestyle', label: t('tp.bar.stay'), text: lifestyle.bed, sub: lifestyle.vibe, onClick: onStyleSpend, dialog: true },
+    { key: 'dates', Icon: CalendarIcon, label: t('tp.bar.when'), text: datesShort || dates || t('pf.when.unsure'), sub: datesShort ? datesSub : nightsNote, onClick: openChip('dates'), dialog: Boolean(onChip) },
+    { key: 'people', Icon: PersonIcon, label: t('tp.bar.who'), text: people, onClick: openChip('people'), dialog: Boolean(onChip) },
+    origin && { key: 'from', Icon: PlaneIcon, label: t('tp.bar.from'), text: origin, onClick: openChip('from'), dialog: Boolean(onChip) },
+    onStyleSpend && lifestyle && { key: 'lifestyle', Icon: BedIcon, label: t('tp.bar.stay'), text: lifestyle.bed, sub: lifestyle.vibe, onClick: onStyleSpend, dialog: true },
   ].filter(Boolean);
 
   // T886, T888: one primary, then the trip's two doors: Change your trip
@@ -313,7 +341,14 @@ export function TripSummary({
     <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine}
       aroundNote={carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : ''}
       onOpen={(k) => go('costs', `tp-cost-${k}`)} onAll={() => go('costs')} onAddPaid={onAddPaid}
-      lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} openJaw={openJaw} />
+      lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} openJaw={openJaw}
+      // From 1024 px Plan your days is the price card's primary (the comp's
+      // desktop frame); below that it is pinned in the glass bar.
+      cta={wide && onPlanDays ? (
+        <Button variant="primary" className="tpg-tool is-primary tpg-plan" iconEnd={<ArrowRightIcon size={18} />} onClick={onPlanDays}>
+          {t('trip.planYourDays')}
+        </Button>
+      ) : null} />
   );
 
   // House style (G1): below 1024 px the cost post leads the Overview (a
@@ -357,25 +392,19 @@ export function TripSummary({
       : (panels[tab] || null);
 
   const whereLine = [leadCountry, t(places.length === 1 ? 'tp.places1' : 'tp.placesN', { n: places.length })].filter(Boolean).join(', ');
+  const dock = !wide && onPlanDays;
   return (
-    <div className={`tpg is-${tab}${wide ? '' : ' has-dock'}`}>
+    <div className={`tpg is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}`}>
+      {/* K1 step D, stage 5: Change your trip left the top row for the
+          settings card's Change, and Plan your days for the price card (from
+          1024 px) or the pinned bar; the round buttons are glass on the cover. */}
       <div className="tpg-top">
         {onPlanHome ? (
           <Button variant="quiet" size="sm" className="ts-back" iconStart={<ArrowLeftIcon size={18} />} onClick={onPlanHome}>
-            {t('trip.sum.allTrips')}
+            <span className="tpg-back-t">{t('trip.sum.allTrips')}</span>
           </Button>
         ) : <span />}
         <span className="tpg-bar">
-          {wide && (
-            <Button variant="secondary" size="sm" className="tpg-change" iconStart={<PencilIcon size={16} />} onClick={change}>
-              {t('tp.change')}
-            </Button>
-          )}
-          {wide && onPlanDays && (
-            <Button variant="primary" size="sm" className="tpg-tool is-primary tpg-plan" iconStart={<SparkIcon size={16} />} onClick={onPlanDays}>
-              {t('trip.planYourDays')}
-            </Button>
-          )}
           {bar}
           {onExport && (
             // T847: Share this trip, beside Save and the settings.
@@ -390,8 +419,19 @@ export function TripSummary({
           the page; the photo beside it (under it on a phone) carries no text
           (DESIGN.md "Signature graphics"). Without a photo the same head stands
           alone. */}
-      <header className={`tpg-head${photos.length ? ' has-photo' : ''}`}>
+      <header className={`tpg-head${photos.length ? ' has-photo' : ''}${coverOn ? ' is-photo' : ''}`}>
+        {photos.length > 0 && (
+          <div className="tpg-photo" ref={photoRef}>
+            <HeroImage url={photos[0].url} city={photos[0].city} className="tpg-photo-img" ratio={[3, 2]} maxWidth={1280} sizes="(max-width: 1023px) 100vw, 820px" eager />
+          </div>
+        )}
         <div className="tpg-ov">
+          {(countdown || bookedNow.of > 0) && (
+            <p className="tpg-pills">
+              {countdown && <span className="tpg-pill"><CalendarIcon size={14} aria-hidden="true" />{countdown}</span>}
+              {bookedNow.of > 0 && <span className={`tpg-pill${bookedNow.n ? ' is-some' : ''}`}><span className="tpg-pill-dot" aria-hidden="true" />{t('tp.bookedOf', { n: bookedNow.n, of: bookedNow.of })}</span>}
+            </p>
+          )}
           {naming != null ? (
             <>
               <h1 className="sr-only">{title}</h1>
@@ -425,18 +465,7 @@ export function TripSummary({
             {lead?.iso2 && <CountryFlag country={lead.iso2} size={13} />}
             <span>{whereLine}</span>
           </Button>
-          {(countdown || bookedNow.of > 0) && (
-            <p className="tpg-pills">
-              {countdown && <span className="tpg-pill">{countdown}</span>}
-              {bookedNow.of > 0 && <span className={`tpg-pill${bookedNow.n ? ' is-some' : ''}`}><span className="tpg-pill-dot" aria-hidden="true" />{t('tp.bookedOf', { n: bookedNow.n, of: bookedNow.of })}</span>}
-            </p>
-          )}
         </div>
-        {photos.length > 0 && (
-          <div className="tpg-photo">
-            <HeroImage url={photos[0].url} city={photos[0].city} className="tpg-photo-img" ratio={[3, 2]} maxWidth={1200} eager />
-          </div>
-        )}
       </header>
 
       <JourneyLine
@@ -446,21 +475,32 @@ export function TripSummary({
         home={Boolean(origin)}
       />
 
+      {/* K1 step D, stage 5 (simpler 2): the one settings door. Each value
+          still opens its own editor; Change opens Change your trip, whose
+          menu reaches every input and All trip settings. */}
+      <section className="tpg-setc" aria-labelledby={`${uid}-setc`}>
+        <div className="tpg-setc-h">
+          <h2 className="tpg-setc-k" id={`${uid}-setc`}>{t('tp.bar.label')}</h2>
+          <Button variant="primary" size="sm" className="tpg-setc-change tpg-change" iconStart={<PencilIcon size={14} />} aria-label={t('tp.change')} aria-haspopup="dialog" onClick={change}>
+            {t('tp.cost.change')}
+          </Button>
+        </div>
       <div className="tpg-tripbar" role="group" aria-label={t('tp.bar.label')}>
-        {cells.map(({ key, label, text, sub, onClick, dialog }) => (
+        {cells.map(({ key, Icon, label, text, sub, onClick, dialog }) => (
           <Button key={key} variant="quiet" className="tpg-cell" onClick={onClick} data-chip={key}
             aria-label={t('tp.bar.edit', { what: label, value: [text, sub].filter(Boolean).join(', ') })} aria-haspopup={dialog ? 'dialog' : undefined}
             ref={(el) => { chipEls.current[key] = el; }}>
             {/* Each part ends in a space inside its own box: a bare space
                 between grid items has no box, so the visible text read as
                 "When6 Nov" (T1128, WCAG 2.5.3). */}
-            <span className="tpg-cell-k">{`${label} `}</span>
+            <span className="tpg-cell-k">{Icon && <Icon size={14} aria-hidden="true" />}{`${label} `}</span>
             <span className="tpg-cell-v">{sub ? `${text} ` : text}</span>
             {sub && <span className="tpg-cell-sub">{sub}</span>}
-            <PencilIcon size={14} className="tpg-cell-pen" aria-hidden="true" />
           </Button>
         ))}
       </div>
+        {assume}
+      </section>
 
       <div className="tpg-tabs" id={`${uid}-tabs`}>
         <Tabs label={t('tp.tabsLabel')} tabs={tabs} value={tab} onChange={(id) => onTab?.(id)} panelId={`${uid}-panel`} />
@@ -481,14 +521,16 @@ export function TripSummary({
           {body}
           {footer}
         </div>
-        {wide && (
-          <aside className="tpg-side" aria-label={t('tp.sideLabel')}>
-            {costCard}
-            {tools}
-            {mapCard}
-          </aside>
-        )}
       </div>
+      {/* From 1024 px the side column starts at the top of the content,
+          beside the cover (the page is a grid there). */}
+      {wide && (
+        <aside className="tpg-side" aria-label={t('tp.sideLabel')}>
+          {costCard}
+          {tools}
+          {mapCard}
+        </aside>
+      )}
 
       {changing && (
         <ChangeTripSheet
@@ -511,19 +553,19 @@ export function TripSummary({
         />
       )}
 
-      {/* T829, T886: below 1024 px the next steps stay in view in a bar over
-          the bottom nav: Change your trip and Plan your days. The total is
-          the cost card's alone, so the page says it once. */}
-      {!wide && (
+      {/* T829, T886; K1 step D, stage 5 (simpler 9): below 1024 px Plan
+          your days stays in view in a glass bar above the dock, beside what
+          it plans (your days and when). Change your trip is the settings
+          card's Change. The total is the cost card's alone. */}
+      {dock && (
         <div className="tpg-dock" data-testid="tpg-dock">
-          <Button variant="secondary" className="tpg-dock-change" iconStart={<PencilIcon size={16} />} onClick={change}>
-            {t('tp.change')}
+          <p className="tpg-dock-fig">
+            {(datesShort || dates) && <small>{datesShort || dates}</small>}
+            <b>{t('pf.set.days')}</b>
+          </p>
+          <Button variant="primary" className="tpg-dock-go" iconEnd={<ArrowRightIcon size={18} />} onClick={onPlanDays}>
+            {t('trip.planYourDays')}
           </Button>
-          {onPlanDays && (
-            <Button variant="primary" className="tpg-dock-go" iconStart={<SparkIcon size={16} />} onClick={onPlanDays}>
-              {t('trip.planYourDays')}
-            </Button>
-          )}
         </div>
       )}
     </div>

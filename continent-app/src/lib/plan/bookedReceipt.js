@@ -3,7 +3,7 @@
  * lane L4, decision §3.5 and N2): a trip with booked parts splits its
  * total into what the traveller already paid and what Viantra still prices.
  *
- *   bookedSplit(priced) -> { paid, toPlan, notYet: [tileKey], unpriced: [part] } | null
+ *   bookedSplit(priced) -> { paid, toPlan, notYet: [tileKey], unpriced: [part], marks: [tileKey] } | null
  *
  * Every figure is quoteTrip()'s own (lib/price/trip.js): `paid` is the
  * traveller's own way there and home (parts.travel, a typed or booked fare;
@@ -33,5 +33,10 @@ export function bookedSplit(priced) {
   const paid = r2(travelPaid + stays.reduce((n, s) => n + (s.accomTotal || 0), 0));
   const notYet = costTiles(priced).filter((x) => x.missing).map((x) => x.key);
   const unpriced = flightOwn && !(travelPaid > 0) ? ['travel'] : [];
-  return { paid, toPlan: r2(Math.max(0, priced.grandTotal - paid)), notYet, unpriced };
+  // K1 step D, stage 5: the tiles that are wholly the traveller's own, for
+  // the Paid mark on the price card's rows (a stay tile only when every
+  // stay was priced by the traveller).
+  const priced2 = (priced.stayCosts || []).filter(Boolean);
+  const marks = [...(travelPaid > 0 ? ['travel'] : []), ...(stays.length && stays.length === priced2.length ? ['stay'] : [])];
+  return { paid, toPlan: r2(Math.max(0, priced.grandTotal - paid)), notYet, unpriced, marks };
 }

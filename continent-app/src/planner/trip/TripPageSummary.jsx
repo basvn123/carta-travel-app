@@ -18,10 +18,11 @@ export function TripPageSummary({
   onPlanDay, onPlanHome, renameTrip, renderItinerary, saveChip, saveStatus, saveTripSet, saved,
   setAskDays, setChipOpen, setFlightSheet, setSettingsOpen, setShareOpen, setToast,
   setTravelPaid, setTripTab, settingsGearRef, t, tp, trace, tripName, tripOrigin, tripSet,
-  tripTab, wideTrip,
+  tripTab, wideTrip, assume = null,
 }) {
   return (
     <TripSummary
+      assume={assume}
       onRename={renameTrip}
       onChip={(kind, ref) => {
         // The chip rises near the top first, so the editor hung from it

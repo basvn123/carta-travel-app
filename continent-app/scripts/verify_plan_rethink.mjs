@@ -345,10 +345,15 @@ if (landed) {
   await shot('7-lander-trip');
   check('lander trip page: the open-jaw toggle (two towns)', (await page.locator('[data-open-jaw]').count()) === 1);
   // The bar takes the page's gutter (it ran flush to the screen edge before).
+  // K1 step D, stage 5: the bar is the foot of the "What the price depends
+  // on" card, so the card is what lines up with the page (the tabs' edge);
+  // the name now lies on the cover photo with its own inset.
   const gap = await page.evaluate(() => {
-    const chip = document.querySelector('.is-trip-page .pf-abar-chip')?.getBoundingClientRect();
-    const h = document.querySelector('.is-trip-page .tpg-name')?.getBoundingClientRect();
-    return chip && h ? Math.round(chip.x - h.x) : null;
+    const card = document.querySelector('.is-trip-page .tpg-setc');
+    const bar = card?.querySelector('.pf-abar-wrap');
+    const tabs = document.querySelector('.is-trip-page .tpg-tabs')?.getBoundingClientRect();
+    const c = card?.getBoundingClientRect();
+    return bar && c && tabs ? Math.round(c.x - tabs.x) : null;
   });
   check('lander trip page: the assumption bar lines up with the page', gap === 0, `${gap}px`);
   check('lander trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
@@ -430,7 +435,8 @@ await shot('10-booked-trip');
 const said = async (sel) => ((await page.locator(sel).first().innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
 check('booked: the sentence lands on its trip page', (await page.locator('.is-trip-page').count()) === 1);
 const split = await said('[data-booked-split]');
-check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^Paid €\s?1,180, Still to plan €\s?[\d,]+/.test(split), split);
+// K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
+check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180 paid €\s?[\d,]+ still to plan/.test(split), split);
 const head = (await page.locator('.tpg-pill').allInnerTexts()).map((s) => s.trim()).find((s) => /booked/.test(s)) || '';
 const list = await said('.tbp-n');
 check('booked: the head and Still to book count alike', Boolean(head) && head === list, `${head} | ${list}`);

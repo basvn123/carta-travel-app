@@ -34,12 +34,16 @@ import { signedMoney } from '../finder/finderText.js';
  *                         said as solid chips with the places and likes in
  *                         words, Viantra's guesses on a dashed line with
  *                         Check, and an edit button for every answer
+ *   foot                  K1 step D, stage 5: on the trip page, inside the
+ *                         "What the price depends on" card: only the guesses
+ *                         (dashed, with Check), the style switch and the
+ *                         delta line; the card's cells show the given answers
  *   answers               with summary: the list's answers line
  *                         (finderText answersLine: { chips }), each chip
  *                         reopening its question through onReopen(q), as the
  *                         list's own chip row did
  */
-export function AssumptionBar({ settings, save, onEdit = null, onMore = null, receipt = null, summary = false, answers = null, onReopen = null }) {
+export function AssumptionBar({ settings, save, onEdit = null, onMore = null, receipt = null, summary = false, foot = false, answers = null, onReopen = null }) {
   const { t, lang } = useI18n();
   const delta = useChipDelta(settings, receipt, save);
   const app = useSettings();
@@ -99,6 +103,27 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
       </div>
     </SheetShell>
   );
+  if (foot) {
+    const guessed = chips.filter((c) => c.assumed);
+    return (
+      <div className="pf-abar-wrap tff-asum tpg-asum">
+        <div className="tff-asum-a2">
+          {guessed.length > 0 && <p className="tff-asum-gk">{t('tf.asum.guess')}</p>}
+          <ul className="pf-abar is-guess" aria-label={t('pf.abar.label')}>
+            {guessed.map(chip)}
+            <li><StyleSwitch settings={settings} save={save} /></li>
+          </ul>
+          {toCheck.length > 0 && (
+            <Button variant="quiet" size="sm" className="pf-abar-check" aria-label={t('pf.abar.check')} iconEnd={<ArrowRightIcon size={14} />} onClick={(e) => startCheck(e.currentTarget)}>
+              {t('tf.asum.check')}
+            </Button>
+          )}
+        </div>
+        {deltaLine}
+        {sheet}
+      </div>
+    );
+  }
   if (summary) {
     const given = chips.filter((c) => !c.assumed);
     const guessed = chips.filter((c) => c.assumed);
