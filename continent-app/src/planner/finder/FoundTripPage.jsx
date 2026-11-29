@@ -1,10 +1,10 @@
-import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Figure, IconButton, Plate } from '../../components/ui/index.js';
+import { Button, Figure, IconButton } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import {
-  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BedIcon, BikeIcon, BootIcon, BusIcon, CalendarIcon, CarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CityIcon, ClockIcon, DiamondIcon, DiningIcon, FriendsIcon, HeartIcon, LakeIcon, LotusIcon, MapPinIcon, MoonIcon, MuseumIcon, MusicIcon, PalmIcon, PlaneIcon, SnowIcon, SunIcon, SwimIcon,
+  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BedIcon, BikeIcon, BootIcon, BusIcon, CalendarIcon, CarIcon, CheckIcon, ChevronRightIcon, CityIcon, ClockIcon, DiamondIcon, DiningIcon, FriendsIcon, HeartIcon, LakeIcon, LotusIcon, MapPinIcon, MoonIcon, MuseumIcon, MusicIcon, PalmIcon, PlaneIcon, SnowIcon, SunIcon, SwimIcon,
 } from '../../components/Icons.jsx';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { fetchDestPoiMap } from '../../lib/appData.js';
@@ -182,7 +182,11 @@ function FactBand({ trip, destinations, t, lang }) {
     <dl className="tff-tp-facts" aria-label={t('tf.tp.factsLabel')}>
       {facts.map(({ key, Icon, label, value }) => (
         <div key={key} className="tff-tp-fact" data-fact={key}>
-          <dt><span className="tff-tp-fact-ic" aria-hidden="true"><Icon size={18} /></span>{label}</dt>
+          {/* K1 step D, stage 4 (owner round 2): a round paper disc with the
+              icon, the value, a plain line; the label stays the dt for a
+              screen reader and reads under the value. */}
+          <span className="tff-tp-fact-ic" aria-hidden="true"><Icon size={22} /></span>
+          <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -204,18 +208,14 @@ const GROUP_ICON = { travel: PlaneIcon, around: BusIcon, stay: BedIcon, food: Di
  * in the bar pinned above the nav (PlanDock) instead. Sticky beside the
  * page from 1024 px.
  */
-function PriceCard({ trip, t, lang, onLine, onPlan, keeper, name, ui, delta = null }) {
+function PriceCard({ trip, t, lang, onLine, onPlan, ui, delta = null }) {
   const { NotYet } = ui;
-  const [open, setOpen] = useState(false);
-  const bodyId = useId();
   const airlines = ui.useAirlines();
   const airline = (code) => ui.airlineName(airlines, code);
   const head = groupHead(trip);
   const partial = totalLeavesOut(trip);
   const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
   const lines = trip.slots.filter((s) => GROUP_OF[s.id]);
-  const parts = lines.filter((s) => (s.eurGroup ?? 0) > 0);
-  const sum = parts.reduce((n, s) => n + s.eurGroup, 0);
   const money = (eur) => formatMoney(eur, { precision: 'cents', locale: lang });
   const flight = trip.slots.find((s) => s.id === 'flight');
   const driving = flight?.pick?.id === 'drive';
@@ -225,36 +225,25 @@ function PriceCard({ trip, t, lang, onLine, onPlan, keeper, name, ui, delta = nu
   const unpriced = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
   return (
     <section className="tff-tp-price" aria-labelledby="tff-tp-price-h">
-      <div className="tff-cost-top">
-        <h2 className="tff-tp-price-h" id="tff-tp-price-h">{t('tf.tp.price')}</h2>
-        <Button variant="secondary" size="sm" className="tff-cost-tog" aria-expanded={open} aria-controls={bodyId}
-          iconEnd={<ChevronDownIcon size={16} />} onClick={() => setOpen((v) => !v)}>
-          {t(open ? 'tf.cost.close' : 'tf.cost.open')}
-        </Button>
-      </div>
-      {/* House style: the trip total on the signpost plate, as the trip page
-          prints its total; it rolls once only after the traveller's own swap
-          of a line (useTotalDelta), never on its own. */}
-      <Plate variant="total" className="tff-tp-total"
-        name={<span className="tff-tp-unit">{t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head })}</span>}
-        fig={(
-          <span className="tff-tp-eur money">
-            {Number.isFinite(group)
-              ? <Figure value={group} mine={delta != null} still={delta == null} />
-              : t('money.onRequest')}
-          </span>
-        )}
-      >
+      {/* K1 step D, stage 4 (owner round 2: the figure first): a small ink
+          label with who the total is for, the total set huge (it rolls once
+          only after the traveller's own swap, useTotalDelta), one line on
+          what it covers, then every part with its icon, its words and its
+          amount. The cost bar and the Breakdown fold are gone: the list is
+          always open, each line with choices still opens its picker. */}
+      <h2 className="sr-only" id="tff-tp-price-h">{t('tf.tp.price')}</h2>
+      <p className="tff-tp-plbl">{t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head })}</p>
+      <p className="tff-tp-total">
+        <span className="tff-tp-eur money">
+          {Number.isFinite(group)
+            ? <Figure value={group} mine={delta != null} still={delta == null} />
+            : t('money.onRequest')}
+        </span>
         {/* What the last swap did to the total, for three seconds (useTotalDelta). */}
         {delta != null && Math.abs(delta) >= 1 && <span className="tff-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
-      </Plate>
+      </p>
       {pp && <p className="tff-cost-pp">{t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })}</p>}
-      {parts.length > 1 && sum > 0 && (
-        <span className="tff-tp-costbar" aria-hidden="true">
-          {parts.map((s) => <span key={s.id} className={`is-${GROUP_OF[s.id]}`} style={{ flexGrow: s.eurGroup / sum }} />)}
-        </span>
-      )}
-      <div className={`tff-cost-body${open ? ' is-open' : ''}`} id={bodyId} inert={open ? undefined : ''}>
+      <div className="tff-cost-body is-open">
         <ul className="tff-tp-lines" aria-label={t('tf.cost.lines')}>
           {lines.map((s) => {
             const g = GROUP_OF[s.id];
@@ -289,15 +278,6 @@ function PriceCard({ trip, t, lang, onLine, onPlan, keeper, name, ui, delta = nu
         </p>
       )}
       <div className="tff-tp-acts">
-        <IconButton
-          tone="surface"
-          className={`tff-pv-heart${keeper.isKept(trip.id) ? ' is-kept' : ''}`}
-          pressed={keeper.isKept(trip.id)}
-          label={t('tf.keep.one', { name })}
-          onClick={() => keeper.toggle(trip)}
-        >
-          <HeartIcon size={18} />
-        </IconButton>
         <Button variant="primary" className="tff-tp-plan" onClick={() => onPlan(trip)}>{t('tf.rc.plan')}</Button>
       </div>
     </section>
@@ -530,10 +510,21 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
 
   return (
     <article className="tff-tp" aria-labelledby="tff-tp-title" ref={pageRef}>
+      {/* K1 step D, stage 4: glass discs on the photo, back and the heart
+          (the heart moved here from the price card: one heart, same keep). */}
       <div className="tff-tp-bar">
         <Button variant="quiet" className="tff-tp-back" iconStart={<ArrowLeftIcon size={20} />} onClick={onBack}>
-          {t('tf.tp.back')}
+          <span className="tff-tp-back-t">{t('tf.tp.back')}</span>
         </Button>
+        <IconButton
+          tone="surface"
+          className={`tff-pv-heart tff-tp-heart${keeper.isKept(trip.id) ? ' is-kept' : ''}`}
+          pressed={keeper.isKept(trip.id)}
+          label={t('tf.keep.one', { name })}
+          onClick={() => keeper.toggle(trip)}
+        >
+          <HeartIcon size={18} />
+        </IconButton>
       </div>
 
       {(() => {
@@ -542,8 +533,8 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
         const head = (
           <header className="tff-tp-head">
             <div className="tff-tp-titlerow">
-              {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} className="is-head" />}
               <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
+              {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} className="is-head" />}
             </div>
             <p className="tff-pv-meta">
               <span className="tff-meta-item">{trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}{countryLabel(trip, lang)}</span>
@@ -555,8 +546,13 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
         );
         return (
           <>
-            <Gallery photos={photos} name={name} t={t}>{null}</Gallery>
-            {head}
+            {/* K1 step D, stage 4: the photo fills the top; on a phone the
+                head is the sheet rising over it, from 1024 px it lies on
+                the big photo over the fade (one h1 either way). */}
+            <div className="tff-tp-hero">
+              <Gallery photos={photos} name={name} t={t}>{null}</Gallery>
+              {head}
+            </div>
             {/* G12 §3.3: what this price assumed, the same bar as the list. */}
             {/* G12 L9: the bar compares this trip's price before and after a chip change. */}
             {bar && React.isValidElement(bar) ? React.cloneElement(bar, { receipt: receiptOfTrip(trip) }) : bar}
@@ -574,7 +570,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
 
         <aside className="tff-tp-side">
           {exactNote && <p className="tff-tp-flightday" role="status">{t(exactNote.key, exactNote.vars)}</p>}
-          <PriceCard trip={trip} t={t} lang={lang} ui={ui} name={name} keeper={keeper} onPlan={onPlan} onLine={setLine} delta={sameTrip ? delta : null} />
+          <PriceCard trip={trip} t={t} lang={lang} ui={ui} onPlan={onPlan} onLine={setLine} delta={sameTrip ? delta : null} />
         </aside>
 
         <div className="tff-tp-main">

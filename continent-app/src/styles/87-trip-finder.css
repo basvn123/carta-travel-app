@@ -1779,6 +1779,7 @@
    the map is a sticky column from the top of the page. */
 .tff-card-trip { margin: 0; font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
 .tff-card-trip .money { font-weight: 800; color: var(--text); }
+.tff-card-price > .tff-card-trip { grid-column: 1; }
 .tff-trips .tff-card:not(.is-feat) .tff-card-trip { grid-column: 1; }
 .tff-trips .tff-card.is-feat .tff-card-price {
   display: grid;
@@ -1808,3 +1809,251 @@
 /* The list ends clear of the floating pill. */
 @media (max-width: 1023px) { .tff-trips .tff-fab-slot { margin-top: var(--space-5); } }
 .tff-split-main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* ---- K1 step D, page 5: a trip you open (decision 0019; the approved flow
+   comp of 2026-11-29, stage 4; owner round 2: highlight icons, the figure
+   first) ----
+   On a phone the photo fills the top under glass discs (back, the heart),
+   the head rises over it as a sheet with the name and the match pill; the
+   facts are round paper discs with the value and a plain line; the price
+   card states who the total is for on a small ink label, the total huge,
+   one line on what it covers and every part as a row; the levers say their
+   saving; up to 1023 px the figure and Plan this trip sit in a glass bar
+   above the dock. From 769 px the name lies on the big photo over the fade,
+   the price card beside the page. */
+.tff-tp { position: relative; }
+.tff-tp-bar { position: relative; z-index: 3; justify-content: space-between; gap: var(--space-2); margin-left: 0; }
+.tff-tp .tff-tp-back.btn,
+.tff-tp .tff-tp-heart.icon-btn {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-weight: 800;
+}
+.tff-tp .tff-tp-back.btn { padding: 0 var(--space-4) 0 var(--space-3); }
+.tff-tp .tff-tp-heart.icon-btn { width: var(--tap); height: var(--tap); }
+.tff-tp .tff-tp-heart.is-kept { color: var(--action); }
+.tff-tp-hero { position: relative; }
+.tff-tp .tff-tp-titlerow { flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.tff-tp .tff-tp-title.pf-title {
+  font-size: var(--text-hero-name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-hero-name);
+  overflow-wrap: anywhere;
+}
+.tff-tp .tff-ring.is-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 0 var(--space-3) 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+}
+.tff-tp .tff-ring.is-head .tff-ring-arc { width: 22px; height: 22px; }
+.tff-tp .tff-ring.is-head .tff-ring-arc .is-arc { stroke: var(--action); }
+.tff-tp .tff-ring.is-head .tff-ring-txt { font-size: var(--text-label); font-weight: 800; color: var(--text); }
+.tff-tp .tff-pv-meta { font-weight: 700; }
+/* No text cut off (owner): the caption, the credit and a sight's line wrap. */
+.tff-tp .tff-gal-name,
+.tff-tp .tff-tp-credit { overflow: visible; text-overflow: clip; white-space: normal; max-width: none; }
+.tff-tp .tff-sight-desc { display: block; -webkit-line-clamp: none; overflow: visible; }
+.tff-tp .tff-tp-h { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.03em; }
+.tff-tp .tff-tp-lede { color: var(--text-2); }
+
+/* The highlights: a round paper disc, the value, a plain line. */
+.tff-tp .tff-tp-lead .tff-tp-facts { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--space-4) var(--space-2); }
+.tff-tp .tff-tp-facts > .tff-tp-fact {
+  grid-column: auto;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.tff-tp .tff-tp-fact .tff-tp-fact-ic {
+  position: static;
+  order: 0;
+  width: 52px;
+  height: 52px;
+  margin: 0 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--action);
+}
+.tff-tp .tff-tp-fact dd { order: 1; font-size: var(--text-body); font-weight: 900; line-height: var(--leading-tight); letter-spacing: -0.01em; }
+.tff-tp .tff-tp-fact dt { order: 2; font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
+
+/* The price card, the figure first. */
+.tff-tp .tff-tp-price {
+  gap: 0;
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-hero);
+  background: var(--surface);
+  box-shadow: var(--elev-lift);
+}
+.tff-tp-plbl {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.tff-tp .tff-tp-total { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; }
+.tff-tp .tff-tp-eur { font-size: var(--text-total); font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; color: var(--text); }
+.tff-tp .tff-tp-total .tff-delta { border-color: var(--border); background: var(--surface); color: var(--text); }
+.tff-tp .tff-cost-pp { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
+.tff-tp .tff-cost-body { display: block; margin-top: var(--space-4); border-top: var(--stroke-hair) solid var(--border-soft); }
+.tff-tp .tff-cost-body > .tff-tp-lines { overflow: visible; opacity: 1; }
+.tff-tp .tff-tp-price .tff-tp-line { border-bottom: var(--stroke-hair) solid var(--border-soft); }
+.tff-tp .tff-tp-price .tff-tp-line:last-child { border-bottom: 0; }
+.tff-tp .tff-tp-price .tff-tp-line-btn.btn,
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: var(--space-3); padding: var(--space-3) 0; }
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.tff-tp .tff-tp-price .tff-cost-ic { width: 40px; height: 40px; border: 0; border-radius: var(--radius-panel); background: var(--select-bg); color: var(--action); }
+.tff-tp .tff-cost-name { gap: 3px; }
+.tff-tp .tff-cost-name b { font-size: var(--text-body); font-weight: 800; }
+.tff-tp .tff-cost-name small { overflow: visible; text-overflow: clip; white-space: normal; color: var(--text-2); }
+.tff-tp .tff-tp-line-fig { font-size: var(--text-lead); font-weight: 900; letter-spacing: -0.01em; }
+.tff-tp .tff-cost-fit { margin-top: var(--space-3); }
+.tff-tp .tff-tp-acts { margin-top: var(--space-4); }
+
+/* The levers, each with its saving. */
+.tff-tp .tff-levers { display: grid; gap: var(--space-2); }
+.tff-tp .tff-lever.btn {
+  display: flex;
+  width: 100%;
+  height: auto;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-align: start;
+  white-space: normal;
+}
+.tff-tp .tff-lever .btn-label { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); width: 100%; }
+.tff-tp .tff-lever-diff { max-width: 55%; color: var(--action-hover); font-weight: 900; text-align: end; white-space: normal; }
+
+/* The pinned glass bar, up to 1023 px. */
+.tff-tp .tff-tp-dock {
+  bottom: var(--space-3);
+  margin: 0;
+  padding: 10px 10px 10px var(--space-4);
+  border: 0;
+  border-radius: var(--radius-hero);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--elev-lift);
+}
+.tff-tp .tff-dock-total .money { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.03em; }
+.tff-tp .tff-dock-total span:last-child { font-weight: 600; }
+@media (max-width: 1023px) {
+  .tff-tp .tff-tp-dock { display: flex; }
+  .tff-tp .tff-tp-acts { display: none; }
+}
+@media (min-width: 1024px) { .tff-tp .tff-tp-dock { display: none; } }
+
+/* A phone: the photo fills the top, the head rises over it as a sheet. */
+@media (max-width: 768px) {
+  .pf:has(.tff-tp) { background-image: none; }
+  .tff-tp-bar { position: absolute; top: var(--space-3); left: 0; right: 0; }
+  .tff-tp .tff-tp-back.btn { width: var(--tap); padding: 0; justify-content: center; }
+  .tff-tp-back-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tff-tp-hero { margin: 0 calc(-1 * var(--gutter)); }
+  .tff-tp .tff-tp-gal .tff-gal-track { border-radius: 0; }
+  .tff-tp .tff-tp-gal .tff-gal-slide { height: 340px; }
+  .tff-tp .tff-tp-gal .tff-gal-img { filter: var(--photo-grade); }
+  .tff-tp .tff-tp-gal .tff-gal-cap {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: calc(var(--radius-hero) + var(--space-3));
+    z-index: 2;
+    align-items: flex-end;
+    padding: 0;
+    pointer-events: none;
+  }
+  .tff-tp .tff-tp-gal .tff-gal-cap > span:not(:empty) {
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    color: var(--text-2);
+    pointer-events: auto;
+  }
+  .tff-tp .tff-tp-gal .tff-tp-credit { color: var(--text-2); }
+  .tff-tp .tff-tp-head {
+    position: relative;
+    z-index: 2;
+    margin-top: calc(-1 * var(--radius-hero));
+    padding: var(--space-5) var(--gutter) 0;
+    border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+    background: var(--plan-ground);
+  }
+}
+
+/* From 769 px: the name on the big photo over the fade. */
+@media (min-width: 769px) {
+  .tff-tp { --tp-hero-h: 400px; }
+  .tff-tp .tff-tp-gal .tff-gal-track { border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+  .tff-tp .tff-tp-gal .tff-gal-slide { height: var(--tp-hero-h); }
+  .tff-tp .tff-tp-gal .tff-gal-img { filter: var(--photo-grade); }
+  .tff-tp .tff-tp-gal .tff-gal-prev.icon-btn,
+  .tff-tp .tff-tp-gal .tff-gal-next.icon-btn { top: calc(var(--tp-hero-h) / 2 - var(--tap) / 2); }
+  .tff-tp .tff-tp-head {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc((100% - 4px) / 2.2);
+    height: var(--tp-hero-h);
+    align-content: end;
+    padding: var(--space-6);
+    border-radius: var(--radius-hero) 0 0 var(--radius-hero);
+    background: var(--photo-fade);
+    color: var(--action-text);
+    pointer-events: none;
+  }
+  .tff-tp .tff-tp-head a,
+  .tff-tp .tff-tp-head button { pointer-events: auto; }
+  .tff-tp .tff-tp-title.pf-title { color: var(--action-text); font-size: var(--text-plan-hero); text-shadow: var(--text-on-photo-shadow); }
+  .tff-tp .tff-ring.is-head { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  .tff-tp .tff-pv-meta,
+  .tff-tp .tff-pv-meta svg { color: var(--action-text); text-shadow: var(--text-on-photo-shadow); }
+}
+@media (min-width: 1024px) { .tff-tp { --tp-hero-h: 460px; } }
+
+/* The arrival: the sheet rises, the highlights and the price card lift. */
+@keyframes tff-sheet-up { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .tff-tp .tff-tp-head { animation: tff-sheet-up var(--dur-arrival) var(--ease-settle) both; }
+  .tff-tp .tff-tp-facts,
+  .tff-tp .tff-tp-price { animation: tff-lift var(--dur-3) var(--ease-settle) both var(--dur-2); }
+}
