@@ -1333,6 +1333,7 @@
 
 /* The Who step's door into the studio sits under the pill, left, not centred. */
 .pf-step.pf-q .btn.pf-style-door { align-self: flex-start; margin: 0; padding-inline: 0; }
+.pf-stylebar.is-pill .btn.pf-style-door { min-height: var(--tap); padding-inline: var(--space-2); }
 
 /* Show the trips now: a terracotta text link with its arrow. */
 .pf-step.pf-q > .pf-show-now.btn {
@@ -1371,6 +1372,10 @@
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--elev-lift);
 }
+/* A control reached by keyboard scrolls clear of the glass bar (focus not
+   hidden under it): the scroller keeps the bar's height free at its foot. */
+html:has(.pf-q),
+.pf:has(.pf-q) { scroll-padding-bottom: calc(var(--tap) * 2 + var(--space-5)); }
 .pf-q > .pf-foot > .btn { flex: none; width: auto; min-height: 50px; padding-inline: var(--space-5); border-radius: var(--radius-card); font-size: var(--text-lead); font-weight: 800; }
 .pf-q > .pf-foot > .btn-primary { box-shadow: var(--elev-action); }
 .pf-q > .pf-foot > .btn-primary:disabled { box-shadow: none; }

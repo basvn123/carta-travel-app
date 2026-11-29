@@ -35,7 +35,7 @@ export function useHoldApp() {
  *
  *   settings, save(next)   the trip's settings and their store
  */
-export function StyleSwitch({ settings, save, pill = false }) {
+export function StyleSwitch({ settings, save, pill = false, createDoor = false }) {
   const { t } = useI18n();
   const app = useHoldApp();
   const ts = app?.travelStyles || null;
@@ -84,6 +84,13 @@ export function StyleSwitch({ settings, save, pill = false }) {
           </>
         ) : name}
       </Button>
+      {/* The Who step's door into the studio, beside the pill (moved here
+          from the Who body; same button, same studio view). */}
+      {pill && createDoor && !ts.list?.length && (
+        <Button variant="quiet" size="sm" className="pf-style-door" onClick={() => ts.setOpen({ view: 'create' })}>
+          {t('studio.create')}
+        </Button>
+      )}
       {held && (
         <span className="pf-stylebar-held">
           <span className="pf-stylebar-kicker">{t('styles.kickerChanged')}</span>

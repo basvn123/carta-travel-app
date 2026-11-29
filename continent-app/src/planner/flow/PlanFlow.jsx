@@ -5,7 +5,7 @@ import { loadTripDraft } from '../tripDraftStore.js';
 import { Button, ChoiceRows, IconButton } from '../../components/ui/index.js';
 import { ArrowRightIcon, ClockIcon, SettingsIcon } from '../../components/Icons.jsx';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
-import { StepNextContext } from './stepNext.js';
+import { StepNextContext, StyleDoorContext } from './stepNext.js';
 import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { usePickTick, useStepIn } from './paintGuard.js';
@@ -376,7 +376,8 @@ export function PlanFlow({
         <StepTitle text={q ? t(q.titleKey) : ''} />
         {/* G12: the trip's style, switchable for this trip, on every step;
             K1 step D puts it as a pill under the question (the comp). */}
-        {settings.kind !== 'now' && <StyleSwitch settings={settings} save={save} pill />}
+        {settings.kind !== 'now' && <StyleSwitch settings={settings} save={save} pill createDoor={screen === 'who'} />}
+        <StyleDoorContext.Provider value={settings.kind !== 'now'}>
         <StepNextContext.Provider value={nextName || null}>
           <QuestionBody
             id={screen}
@@ -384,6 +385,7 @@ export function PlanFlow({
             commit={(s) => { save(s); next(screen, s); }}
           />
         </StepNextContext.Provider>
+        </StyleDoorContext.Provider>
         {/* G12 §12: a quiet way past the rest; what was not answered keeps
             its default and shows dashed in the assumption bar. */}
         {settings.kind !== 'now' && screen !== 'tell' && (

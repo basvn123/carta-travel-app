@@ -7,3 +7,11 @@ import { createContext } from 'react';
  * it to null, so a popover never names a next step.
  */
 export const StepNextContext = createContext(null);
+
+
+/**
+ * True when the question's style pill row already carries "Create a travel
+ * style" (K1 step D review: the door sits beside the pill, not centred
+ * under it), so the Who body does not draw a second one.
+ */
+export const StyleDoorContext = createContext(false);

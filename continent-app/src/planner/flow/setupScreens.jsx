@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useContext, useMemo, useState } from 'react';
+import { StyleDoorContext } from './stepNext.js';
 import { useBcp47, useMonths, whenText } from './flowHooks.js';
 import { formatMoney } from '../../lib/money.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
@@ -96,6 +97,7 @@ export function WhoScreen({ settings, commit, doneLabel }) {
   // picked one active, Back undoes) and its stay half prices the trip.
   const ts = app?.travelStyles;
   const holdApp = useHoldApp();
+  const doorInPill = useContext(StyleDoorContext);
   const figures = useStyleFigures(ts?.list, app?.data?.destinations);
   const pickStyle = (id) => {
     const st = ts.list.find((x) => x.id === id);
@@ -116,7 +118,7 @@ export function WhoScreen({ settings, commit, doneLabel }) {
           </Button>
         </div>
       )}
-      {ts && !ts.list?.length && (
+      {ts && !ts.list?.length && !doorInPill && (
         <Button variant="quiet" size="sm" className="pf-style-door" onClick={() => ts.setOpen({ view: 'create' })}>
           {t('studio.create')}
         </Button>

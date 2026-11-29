@@ -97,6 +97,34 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
     setSeen((cur) => (cur.some((x) => x.id === last.id) ? cur : [...cur, last].slice(-(SLIVERS + 2))));
   }, [last?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- one entry per trip priced
 
+  // K1 step D review: a photo shows (with its fade and name) only once it has
+  // loaded; until then its card or sliver is the shimmer. Load events do not
+  // bubble, so the slivers listen in the capture phase.
+  const sliversRef = useRef(null);
+  const [loaded, setLoaded] = useState(() => new Set());
+  useEffect(() => {
+    const el = sliversRef.current;
+    if (!el) return undefined;
+    const mark = (img) => {
+      const id = img?.closest?.('[data-trip]')?.getAttribute('data-trip');
+      if (id) setLoaded((cur) => (cur.has(id) ? cur : new Set(cur).add(id)));
+    };
+    const onLoad = (e) => { if (e.target?.tagName === 'IMG') mark(e.target); };
+    el.addEventListener('load', onLoad, true);
+    const imgs = [...el.querySelectorAll('img')];
+    const each = (img) => () => mark(img);
+    const own = imgs.map((img) => {
+      if (img.complete && img.naturalWidth) { mark(img); return null; }
+      const f = each(img);
+      img.addEventListener('load', f);
+      return [img, f];
+    }).filter(Boolean);
+    return () => {
+      el.removeEventListener('load', onLoad, true);
+      own.forEach(([img, f]) => img.removeEventListener('load', f));
+    };
+  }, [seen, loaded]);
+
   if (failed) {
     const q = widenQuestion(settings, guide);
     return (
@@ -122,7 +150,10 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
     : (lines[working] || lines[lines.length - 1])?.text || '';
   const photoOf = (trip) => tripPhotos(trip, destinations).find((p) => p?.url) || null;
   const nameOf = (trip) => tripName(trip, destinations, lang);
+  // A trip with no photo at all draws the world tile at once: it counts as shown.
+  const ready = (trip) => loaded.has(trip.id) || !photoOf(trip);
   const now = seen.slice(-2);
+  const top = [...now].reverse().find(ready) || null;
   const before = seen.slice(0, -1).slice(-SLIVERS).reverse();
   const waits = finder.trips ? 0 : WAITING;
   const total = finder.total || 0;
@@ -134,29 +165,29 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
       <SheetHead onBack={onBack} backLabel={t('pf.back')} end={headEnd} />
       <StepTitle text={t(`tf.load.title.${kind}`)} ref={titleRef} />
       <div className="tff-rank-grid">
-        <div className="tff-slivers" aria-hidden="true">
-          <div className={`tff-sl-now${now.length ? '' : ' is-wait'}`}>
-            {now.map((trip, i) => {
+        <div className="tff-slivers" aria-hidden="true" ref={sliversRef}>
+          <div className={`tff-sl-now${top ? '' : ' is-wait'}`}>
+            {now.map((trip) => {
               const ph = photoOf(trip);
               return (
-                <span key={trip.id} className={`tff-sl-photo${i === now.length - 1 ? ' is-top' : ''}`}>
-                  {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={640} />}
+                <span key={trip.id} data-trip={trip.id} className={`tff-sl-photo${ready(trip) ? ' is-ready' : ''}${trip === top ? ' is-top' : ''}`}>
+                  {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={640} eager />}
                 </span>
               );
             })}
-            {now.length > 0 && (
+            {top && (
               <span className="tff-sl-cap">
                 <span className="tff-sl-pill"><i />{t('tf.load.justPriced')}</span>
-                <span key={now[now.length - 1].id} className="tff-sl-name">{nameOf(now[now.length - 1])}</span>
+                <span key={top.id} className="tff-sl-name">{nameOf(top)}</span>
               </span>
             )}
           </div>
           {before.map((trip) => {
             const ph = photoOf(trip);
             return (
-              <span key={trip.id} className="tff-sl">
-                {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={160} />}
-                <span className="tff-sl-vn">{nameOf(trip)}</span>
+              <span key={trip.id} data-trip={trip.id} className={`tff-sl${ready(trip) ? '' : ' is-wait'}`}>
+                {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={160} eager />}
+                {ready(trip) && <span className="tff-sl-vn">{nameOf(trip)}</span>}
               </span>
             );
           })}
@@ -190,8 +221,8 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
             <span className="tff-rank-best-ph">
               {photoOf(best) && <HeroImage url={photoOf(best).url} city={photoOf(best).city || best.country} iso2={photoOf(best).iso2 || best.iso2} className="tff-sl-img" maxWidth={160} ratio={[1, 1]} />}
             </span>
+            <span className="tff-rank-best-k"><CheckIcon size={13} />{t('tf.load.best')}</span>
             <span className="tff-rank-best-t">
-              <span className="tff-rank-best-k"><CheckIcon size={13} />{t('tf.load.best')}</span>
               <b>{nameOf(best)}</b>
               <small>{countryLabel(best, lang)}</small>
             </span>

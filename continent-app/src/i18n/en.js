@@ -9918,7 +9918,7 @@ export const en = {
   "tf.load.likes": "Matching places to {likes}",
   "tf.load.likesAny": "Matching places to your answers",
   "tf.load.done": "Done",
-  "tf.load.justPriced": "Last priced",
+  "tf.load.justPriced": "Newly priced",
   "tf.load.ofN": "of {n}",
   "tf.load.priced": "trips priced",
   "tf.load.best": "Best so far",
