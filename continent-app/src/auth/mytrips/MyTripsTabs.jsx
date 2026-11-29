@@ -2,17 +2,19 @@ import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Tabs, IconButton, Blaze } from '../../components/ui/index.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
-import { LoadingBlock, ErrorBlock } from '../../components/StateBlocks.jsx';
+import { ErrorBlock } from '../../components/StateBlocks.jsx';
+import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { PlusIcon, UploadIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
 import { ExampleBar } from './TripParts.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
-import { NextTripCard, TripRow } from './TripCards.jsx';
+import { NextTripCard, TripRow, TripTile } from './TripCards.jsx';
 import { TripPrice } from './parts.jsx';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
 import { FaceStack } from '../FriendFaces.jsx';
+import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -65,12 +67,11 @@ export function Empty({ title, line, action, icon = null, tone = 'umber' }) {
 export const MT_TABS = ['trips', 'saved', 'europe'];
 
 /**
- * The page head (T923, T989): the three underline tabs (no counts since
- * decision 0016: the tab names the place, the sections count),
- * sticky under the app header, in the style of Explore's category tabs, and
- * at their right Add a booking (an icon on a phone; with New trip as buttons
- * from 700 px). No visible "My trips" title (owner, T989): the tab bar and
- * the lit door say where you are; the name stays for screen readers.
+ * The page head (T923, T989; K1 reel level, the approved comp of
+ * 2026-11-28): "My trips" as a visible headline over the map stage, Add a
+ * booking beside it (a glass disc on a phone; with New trip as buttons from
+ * 700 px), then the three tabs as one glass pill on the stage's foot (no
+ * counts since decision 0016: the tab names the place, the sections count).
  */
 export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
   const { t } = useI18n();
@@ -81,26 +82,28 @@ export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
   ];
   return (
     <>
-      <h1 className="sr-only">{t('saved.title')}</h1>
+      <div className="mt-top">
+        <h1 className="mt-title">{t('saved.title')}</h1>
+        {/* End check: a phone has no header buttons, so the booking door
+            stays reachable (above all during a trip, when the readiness
+            block is not shown). */}
+        {onAddBooking && (
+          <IconButton className="mt-head-book" label={t('mt.addBooking')} onClick={onAddBooking}>
+            <UploadIcon size={18} />
+          </IconButton>
+        )}
+        <div className="mt-head-acts">
+          {onAddBooking && (
+            <Button size="sm" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
+          )}
+          {onNewTrip && (
+            <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
+          )}
+        </div>
+      </div>
       <div className="mt-tabs">
         <div className="mt-tabs-bar">
           <Tabs label={t('saved.title')} tabs={tabs} value={tab} onChange={onTab} panelId="mytrips-panel" className="mt-tabs-row" />
-          {/* End check: a phone has no header buttons, so the booking door
-              stays reachable (above all during a trip, when the readiness
-              block is not shown). */}
-          {onAddBooking && (
-            <IconButton className="mt-head-book" label={t('mt.addBooking')} onClick={onAddBooking}>
-              <UploadIcon size={18} />
-            </IconButton>
-          )}
-          <div className="mt-head-acts">
-            {onAddBooking && (
-              <Button size="sm" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
-            )}
-            {onNewTrip && (
-              <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
-            )}
-          </div>
         </div>
       </div>
     </>
@@ -117,7 +120,7 @@ export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
 export function TripsTab({
   authed, configured, loading, error, onRetry, today = null, next, coming = [], planning = [], dayPlans = [],
   friendsShared, friendFaces = [], onOpenFriends, onPlanTrip, onAllInPlan, onSignIn, signInLine = true,
-  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, onLift = null, hasPast = false,
+  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, onLift = null, hasPast = false, figures = null,
 }) {
   const { t } = useI18n();
   const nothing = !example && !today && !next && !coming.length && !planning.length && !dayPlans.length;
@@ -133,7 +136,21 @@ export function TripsTab({
   return (
     <>
       {loading && authed ? (
-        <LoadingBlock label={t('saved.loading')} rows={2} shape="card" />
+        // K1: the page's own layout in grey placeholders, never a spinner.
+        <div className="mt-skel" role="status" aria-busy="true">
+          <span className="sr-only">{t('saved.loading')}</span>
+          <div className="mt-skel-card">
+            <Skeleton className="mt-skel-ph" h={300} />
+            <div className="mt-skel-body">
+              <Skeleton w="62%" h={22} />
+              <Skeleton h={52} />
+              <Skeleton h={52} />
+            </div>
+          </div>
+          <div className="mt-skel-rail">
+            {[0, 1, 2].map((i) => <Skeleton key={i} className="mt-skel-tile" h={150} />)}
+          </div>
+        </div>
       ) : error ? (
         <ErrorBlock message={t('state.savedFailed')} onRetry={onRetry} retryLabel={t('layer.retry')} />
       ) : nothing ? (
@@ -143,7 +160,7 @@ export function TripsTab({
           <div className="mt-first">
             {/* A traveller with past trips is not new here: the plate above shows
                 their routes, so the line asks for the next one (judgement 1). */}
-            <h3 className="mt-first-title">{t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')}</h3>
+            <StrokeTitle className="mt-first-title" text={t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')} />
             <div className="mt-first-acts">
               <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onPlanTrip}>{t('saved.planTrip')}</Button>
               {onExample && (
@@ -156,6 +173,9 @@ export function TripsTab({
                 <Button variant="quiet" size="sm" onClick={onSignIn}>{t('saved.signIn')}</Button>
               </p>
             )}
+            {/* K1: the shape of what a first trip fills in, never an invented one. */}
+            <GhostTrip steps={[t('mt.tileDates'), t('mt.tileTravel'), t('mt.tileBeds'), t('mt.tileDays')]} />
+            <GhostCaption>{t('mt.ghostTrips')}</GhostCaption>
           </div>
           {/* Plan is the focal action; the grade can wait (judgement 2). */}
           {rate}
@@ -178,6 +198,7 @@ export function TripsTab({
               )}
             </div>
           )}
+          {figures}
           <div className="atlas-rest mt-trips-rest">
           {/* Today and the next trip are the focal cards; the grade can wait. */}
           {rate}
@@ -185,8 +206,9 @@ export function TripsTab({
             <div className="mt-two">
               {coming.length > 0 && (
                 <Section id="mt-coming" title={t('mt.comingUp')} action={priced(coming) ? unit : null}>
-                  <div className="mt-rows">
-                    {coming.map((r) => <TripRow key={r.id} {...r} onLift={onLift}><JoinsLine planId={r.id} />{r.below}</TripRow>)}
+                  {/* K1 reel level: later trips as a rail of square photo tiles. */}
+                  <div className="mt-rail">
+                    {coming.map((r) => <TripTile key={r.id} {...r} onLift={onLift}><JoinsLine planId={r.id} />{r.below}</TripTile>)}
                   </div>
                 </Section>
               )}

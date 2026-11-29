@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { stampTilt } from './atlas/pastBeside.js';
 import { MiniRoute } from './atlas/MiniRoute.jsx';
 import { useI18n } from '../../i18n/index.jsx';
@@ -12,6 +12,7 @@ import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
 import { EuropeMap } from './atlas/AtlasPlate.jsx';
+import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { YearCard } from './YearStudio.jsx';
@@ -23,113 +24,139 @@ import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty } from './atlas/Ink.j
  * four extremes, the trip log, the milestone badges, the year card preview
  * and the past trips. Charts are SVG at the column's real width (measured),
  * so text never scales; every colour comes from tokens in 72-atlas.css.
+ * K1 round 2 redrew the two charts as paper cards in HTML and SVG at a
+ * fixed size (73-mytrips-reel.css).
  */
-
-/** The width a chart gets: its box, measured, so 12 px stays 12 px. */
-function useWidth(fallback = 358) {
-  const ref = useRef(null);
-  const [w, setW] = useState(fallback);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const set = () => { const x = Math.round(el.getBoundingClientRect().width); if (x > 0) setW(x); };
-    set();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(set);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, w];
-}
 
 const nf = (n, d = 0) => Number(n).toLocaleString(activeLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
-export function Sect({ title, count = null, action = null, full = false, children, id }) {
+export function Sect({ title, count = null, action = null, full = false, children, id, className = '' }) {
   return (
-    <section className={`atlas-sect${full ? ' is-full' : ''}`} aria-labelledby={id}>
+    <section className={`atlas-sect${full ? ' is-full' : ''}${className ? ` ${className}` : ''}`} aria-labelledby={id}>
       <SectHead id={id} title={title} count={count} action={action} />
       {children}
     </section>
   );
 }
 
-/** Nachten per jaar: a bar per year; a tap filters the map and the charts. */
-export function YearBars({ data, ramp = {}, year, onYear }) {
+/**
+ * Nights per year (K1 round 2, owner approved 2026-11-28): a paper card with
+ * the lead year's figure big (the picked year, else the latest full year),
+ * the change on the year before when both exist, labelled bars and a dashed
+ * average. Each bar is a button: a tap filters the map and the charts as the
+ * year tap always did, a second tap clears it.
+ */
+export function YearBars({ data, year, onYear }) {
   const { t } = useI18n();
-  const [ref, w] = useWidth();
-  const h = 108;
-  const n = Math.max(1, data.length);
-  const bw = Math.max(14, Math.min(46, (w - 20) / n - 12));
-  const gap = (w - n * bw) / (n + 1);
+  const lead = leadYear(data, year);
+  const at = data.find((d) => d.year === lead);
+  const prev = data.find((d) => d.year === lead - 1);
   const max = Math.max(1, ...data.map((d) => d.nights));
-  const base = h - 20;
+  const diff = at && prev ? at.nights - prev.nights : 0;
+  const most = data.length > 1 && at && at.nights === max;
+  const avg = data.length > 1 ? data.reduce((s, d) => s + d.nights, 0) / data.length : null;
+  const px = (v) => Math.max(4, Math.round((v / max) * BAR_MAX));
+  const cols = { gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` };
+  const chip = diff !== 0 ? (
+    <span className="mt-chart-chip">{t(diff > 0 ? 'mt.deltaUp' : 'mt.deltaDown', { n: Math.abs(diff), year: prev.year })}</span>
+  ) : null;
+  const all = year != null ? <Pressable className="atlas-lnk" onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable> : null;
   return (
-    <div ref={ref} className="atlas-chartbox">
-      <svg className="atlas-chart atlas-bars" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="group" aria-label={t('mt.nightsPerYear')}>
-        <line className="atlas-base" x1="0" x2={w} y1={base + 0.5} y2={base + 0.5} />
-        {data.map((d, i) => {
-          const bh = ((h - 40) * d.nights) / max;
-          const x = gap + i * (bw + gap);
-          const pick = () => onYear?.(year === d.year ? null : d.year);
-          return (
-            <g
-              key={d.year}
-              role="button"
-              tabIndex={0}
-              aria-pressed={year === d.year}
-              aria-label={t('mt.yearBarAria', { year: d.year, n: d.nights })}
-              className={`atlas-bar${year === d.year ? ' is-on' : ''}`}
-              onClick={pick}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } }}
-            >
-              <rect className="atlas-bar-hit" x={x - gap / 2} y="0" width={bw + gap} height={h} />
-              {/* Every bar keeps its year's paint; a picked year is ringed, never the others dimmed. */}
-              <rect className={`is-r${ramp[d.year] ?? 2}`} x={x} y={base - Math.max(2, bh)} width={bw} height={Math.max(2, bh)} rx="2" />
-              {year === d.year && <rect className="atlas-bar-ring" x={x - 3.5} y={base - Math.max(2, bh) - 3.5} width={bw + 7} height={Math.max(2, bh) + 3.5} rx="4" />}
-              {/* One text with the year first and a space, so the visible text ("2025 9") sits inside the name
-                  ("2025: 9 nights"); two text elements read as "20259" (axe label-content-name-mismatch). */}
-              <text textAnchor="middle">
-                <tspan className="atlas-bar-y" x={x + bw / 2} y={h - 4}>{d.year}</tspan>{' '}
-                <tspan className="is-v" x={x + bw / 2} y={h - 26 - bh}>{d.nights}</tspan>
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+    <Sect id="mt-npy-h" className="mt-chart" title={t('mt.nightsPerYear')} action={chip || all ? <>{chip}{all}</> : null}>
+      {at && (
+        <p className="mt-chart-big">
+          <b>{at.nights}</b>
+          <small>{t('mt.nightsInYear', { year: at.year })}{most ? `, ${t('mt.yourMost')}` : ''}</small>
+        </p>
+      )}
+      <div className="mt-ybars" style={cols} role="group" aria-label={t('mt.nightsPerYear')}>
+        {avg != null && (
+          <span className="mt-ybars-avg" style={{ bottom: `${px(avg)}px` }} aria-hidden="true">
+            <span>{t('mt.avgN', { n: Math.round(avg) })}</span>
+          </span>
+        )}
+        {data.map((d) => (
+          <Pressable
+            key={d.year}
+            className={`mt-ybar${d.year === lead ? ' is-lead' : ''}`}
+            aria-pressed={year === d.year}
+            aria-label={t('mt.yearBarAria', { year: d.year, n: d.nights })}
+            onClick={() => onYear?.(year === d.year ? null : d.year)}
+          >
+            <em>{d.nights}</em>
+            <i style={{ height: `${px(d.nights)}px` }} />
+          </Pressable>
+        ))}
+      </div>
+      {/* The years under the bars; each bar's name already says its year. */}
+      <div className="mt-ylab" style={cols} aria-hidden="true">
+        {data.map((d) => <span key={d.year} className={d.year === lead ? 'is-lead' : ''}>{d.year}</span>)}
+      </div>
+    </Sect>
   );
 }
 
-/** Wanneer je reist: nights per month, January first. */
-export function MonthsChart({ months }) {
+const BAR_MAX = 86;
+const CLOCK = { c: 75, r0: 36, r1: 66 };
+
+/** One month's wedge on the clock, January at the top, clockwise. */
+function wedge(i, v, max) {
+  const { c, r0, r1 } = CLOCK;
+  const a0 = ((i * 30 - 90 + 2) * Math.PI) / 180;
+  const a1 = (((i + 1) * 30 - 90 - 2) * Math.PI) / 180;
+  const r = r0 + (r1 - r0) * (v ? v / max : 0.08);
+  const P = (a, rr) => `${(c + rr * Math.cos(a)).toFixed(1)} ${(c + rr * Math.sin(a)).toFixed(1)}`;
+  return `M${P(a0, r0)} L${P(a0, r)} A${r} ${r} 0 0 1 ${P(a1, r)} L${P(a1, r0)} A${r0} ${r0} 0 0 0 ${P(a0, r0)}Z`;
+}
+
+/**
+ * When you travel (K1 round 2): a month clock of trips by the month they
+ * started, the top month in terracotta, empty months a pale sliver; beside
+ * it up to three facts the record holds: the top month, the months never
+ * travelled (left out when there are none) and the furthest north. A season
+ * chip only when the trips cluster there (lib/atlasFacts.travelSeason).
+ */
+export function MonthsChart({ months, ex = null }) {
   const { t } = useI18n();
-  const [ref, w] = useWidth();
-  const h = 70;
-  const slot = w / 12;
-  const bw = Math.min(16, slot - 6);
-  const max = Math.max(1, ...months);
-  const top = months.indexOf(Math.max(...months));
-  const base = h - 18;
-  const fmt = new Intl.DateTimeFormat(activeLocale(), { month: 'narrow', timeZone: 'UTC' });
-  const long = new Intl.DateTimeFormat(activeLocale(), { month: 'long', timeZone: 'UTC' });
-  const label = months.map((v, i) => `${long.format(Date.UTC(2020, i, 1))} ${v}`).join(', ');
+  const loc = activeLocale();
+  const fmt = (style) => new Intl.DateTimeFormat(loc, { month: style, timeZone: 'UTC' });
+  const [narrow, short, long] = [fmt('narrow'), fmt('short'), fmt('long')];
+  const m = (f, i) => f.format(Date.UTC(2020, i, 1)).replace(/\.$/, '');
+  const total = months.reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  const max = Math.max(...months);
+  const top = months.indexOf(max);
+  const trips = (n) => t(n === 1 ? 'mt.trips1' : 'mt.tripsN', { n });
+  const never = months.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+  let neverText = '';
+  if (never.length) {
+    const names = never.map((i) => m(never.length > 3 ? short : long, i));
+    try { neverText = new Intl.ListFormat(loc, { type: 'conjunction' }).format(names); } catch { neverText = names.join(', '); }
+  }
+  const season = travelSeason(months);
+  const list = months.map((v, i) => `${m(long, i)} ${v}`).join(', ');
+  const { c, r1 } = CLOCK;
   return (
-    <div ref={ref} className="atlas-chartbox">
-      <svg className="atlas-chart" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={t('mt.monthsAria', { list: label })}>
-        <line className="atlas-base" x1="0" x2={w} y1={base + 0.5} y2={base + 0.5} />
-        {months.map((v, i) => {
-          const bh = v ? Math.max(6, ((h - 22) * v) / max) : 2;
-          const x = i * slot + (slot - bw) / 2;
-          return (
-            <g key={i}>
-              {/* An empty month is a short tick on the baseline; the busiest month in umber 800. */}
-              <rect className={!v ? 'is-zero' : i === top ? 'is-top' : 'is-on'} x={x} y={base - bh} width={bw} height={bh} rx={v ? 2 : 0} />
-              <text x={i * slot + slot / 2} y={h - 3} textAnchor="middle">{fmt.format(Date.UTC(2020, i, 1))}</text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
+    <Sect id="mt-months-h" className="mt-chart" title={t('mt.whenYouTravel')} action={season ? <span className="mt-chart-chip">{t(`ask.q.season.${season}`)}</span> : null}>
+      <div className="mt-clock-wrap">
+        <svg className="mt-clock" viewBox="-12 -12 174 174" role="img" aria-label={t('mt.clockAria', { month: m(long, top), list })}>
+          {months.map((v, i) => (
+            <path key={i} className={i === top ? 'is-top' : v ? 'is-on' : 'is-zero'} d={wedge(i, v, max)} />
+          ))}
+          {months.map((_, i) => {
+            const a = ((i * 30 - 75) * Math.PI) / 180;
+            return <text key={i} x={(c + (r1 + 10) * Math.cos(a)).toFixed(1)} y={(c + (r1 + 10) * Math.sin(a) + 4).toFixed(1)} textAnchor="middle">{m(narrow, i)}</text>;
+          })}
+          <text className="is-c1" x={c} y={c + 3} textAnchor="middle">{m(short, top)}</text>
+          <text className="is-c2" x={c} y={c + 18} textAnchor="middle">{trips(max)}</text>
+        </svg>
+        <div className="mt-clock-facts">
+          <div><b>{m(long, top)}</b><span>{t('mt.yourMonth')}, {trips(max)}</span></div>
+          {neverText && <div><b>{neverText}</b><span>{t('mt.neverAway')}</span></div>}
+          {ex?.n && <div><b>{t('mt.badgeNorth')}</b><span>{ex.n.city}, {t('mt.degN', { n: nf(Math.abs(ex.n.lat), 1) })}</span></div>}
+        </div>
+      </div>
+    </Sect>
   );
 }
 
@@ -236,7 +263,7 @@ export function Badges({ items }) {
   const [open, setOpen] = useState('');
   const picked = items.find((b) => b.id === open);
   return (
-    <Sect id="mt-badges-h" full title={t('mt.milestones')}>
+    <Sect id="mt-badges-h" full title={t('mt.milestones')} count={t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}>
       <div className="atlas-badges">
         {items.map((b) => {
           const Icon = BADGE_ICON[b.key] || GlobeIcon;
@@ -343,6 +370,91 @@ export function PastRow({ x, top = false, withYear = false, rating = false, onRa
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * One year of past trips as photo slivers (K1, the approved comp after
+ * zeepalm's month accordion): one trip open wide with its name, nights,
+ * month and grade (or Give a grade) on the photo; the others thin, the name
+ * written up the photo. A tap on a thin sliver opens it wide; the open one's
+ * name and photo open its memory, as the card did. The rate taps, the move
+ * against Viantra's estimate and each trip's memory and panels follow under
+ * the row. The newest trip of the year starts open.
+ */
+export function PastYear({
+  year, rows, rateId = '', onRateOpen, onRate, onLift = null, geo = null, trips = [], bestGrade = -1,
+}) {
+  const { t } = useI18n();
+  const newest = rows.reduce((a, b) => (String(b.start || '') > String(a.start || '') ? b : a), rows[0]);
+  const [pick, setPick] = useState('');
+  const wide = rows.find((x) => x.id === pick) || rows.find((x) => x.open) || newest;
+  const nameRef = useRef(null);
+  const moved = useRef(false);
+  useEffect(() => { if (moved.current) { moved.current = false; nameRef.current?.focus(); } }, [pick]);
+  const nights = rows.reduce((n, x) => n + (x.nights > 0 ? x.nights : 0), 0);
+  const lift = (x) => (onLift ? {
+    onMouseEnter: () => onLift(x.id), onMouseLeave: () => onLift(''), onFocus: () => onLift(x.id), onBlur: () => onLift(''),
+  } : {});
+  const photo = (x) => {
+    const trip = trips.find((tr) => tr.id === x.id);
+    return !x.img && geo && trip?.stops?.length ? <MiniRoute geo={geo} trip={trip} /> : (
+      <HeroImage url={x.img} city={x.title} iso2={x.iso2} className="mt-sliv-imgel" maxWidth={640} ratio={[3, 4]} sizes="(min-width: 768px) 320px, 70vw" />
+    );
+  };
+  const rating = rateId === wide.id && wide.grade == null && onRate;
+  const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
+  return (
+    <div className="atlas-pyear mt-pyear">
+      <h4 className="atlas-pyear-h">
+        {year}
+        <span>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</span>
+      </h4>
+      <div className="mt-sliv">
+        {rows.map((x) => {
+          const month = monthShort(x.start);
+          if (x.id !== wide.id) {
+            const words = [x.title, month].filter(Boolean).join(', ');
+            return (
+              <Pressable key={x.id} className="mt-sliv-s" aria-label={words} onClick={() => { moved.current = true; setPick(x.id); }} {...lift(x)}>
+                <span className="mt-sliv-img" aria-hidden="true">{photo(x)}</span>
+                <span className="mt-sliv-v" aria-hidden="true">{words}</span>
+              </Pressable>
+            );
+          }
+          const meta = [x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '', month].filter(Boolean).join(', ');
+          return (
+            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}`} {...lift(x)}>
+              <span className="mt-sliv-img" onClick={x.onOpen} aria-hidden="true">{photo(x)}</span>
+              {(x.menuActions?.length > 0 || x.onRemove) && (
+                <CardMenu actions={x.menuActions || []} onRemove={x.onRemove} removeLabel={x.removeLabel} />
+              )}
+              <span className="mt-sliv-info">
+                <Pressable ref={nameRef} className="mt-sliv-name" onClick={x.onOpen} aria-expanded={x.open}><span>{x.title}</span></Pressable>
+                <span className="mt-sliv-meta">
+                  {(x.flags || []).map((c) => <CountryFlag key={c} country={c} size={14} />)}
+                  <span>{meta}</span>
+                </span>
+                {x.grade != null ? (
+                  <GradeCells n={x.grade} top={x.grade === bestGrade} label={t('mt.gradeAria', { n: x.grade })} />
+                ) : onRate ? (
+                  <GradeEmpty>
+                    <Pressable className="ink-give" aria-expanded={rating} onClick={() => onRateOpen?.(wide.id)}>{t('mt.giveGrade')}</Pressable>
+                  </GradeEmpty>
+                ) : null}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      {rating && <div className="mt-pgrid-open atlas-ratebox"><RateTrip title={wide.title} onRate={onRate} /></div>}
+      {wideMoved && (
+        <div className="mt-pgrid-open">
+          <MoveInk delta={wide.vs} className="mt-past-est">{t(wide.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(wide.vs)) })}</MoveInk>
+        </div>
+      )}
+      {rows.map((x) => (x.below ? <div key={`b-${x.id}`} className="mt-pgrid-open">{x.below}</div> : null))}
+    </div>
   );
 }
 

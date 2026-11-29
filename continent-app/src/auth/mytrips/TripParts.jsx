@@ -5,11 +5,12 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import {
   CalendarIcon, PlaneIcon, BedIcon, SunIcon, CheckIcon, ChevronRightIcon, ChevronDownIcon, EyeIcon, CloseIcon,
-  PersonIcon, FriendsIcon, PlusIcon, ShareIcon, LinkIcon, DownloadIcon, MoonIcon, GlobeIcon, CameraIcon,
+  PersonIcon, FriendsIcon, PlusIcon, EuroIcon, ShareIcon, LinkIcon, DownloadIcon, MoonIcon, GlobeIcon, CameraIcon,
 } from '../../components/Icons.jsx';
 import { priceUnit, setSpan, setPeople, stepNights, MAX_PEOPLE } from '../../lib/price/priceView.js';
 import { formatMoney } from '../../lib/money.js';
 import { Frame2, Silhouette } from './atlas/Ink.jsx';
+import { HeroImage } from '../../components/HeroImage.jsx';
 
 /* Reizen (G12, Phase C): the parts of the approved reference's Trips tab
    that the trip card, the rows and the panel share. */
@@ -132,22 +133,34 @@ export function UnitSheet({ choices, setChoices, onClose }) {
   );
 }
 
-/** The unit as a quiet button: the control says the unit, not each row. */
+/**
+ * The price control's entry (K1 round 2, owner approved 2026-11-28): one
+ * paper pill that shows the two settings a figure means, the span ("A day"
+ * or "Whole trip") beside a euro disc and the party ("1 person", "{n}
+ * people") beside a person disc, then a chevron. It opens Show prices, as
+ * before; its name is the words it shows plus Show prices.
+ */
 export function UnitButton({ choices, onOpen }) {
   const { t } = useI18n();
+  const u = priceUnit(choices);
   return (
-    <Pressable className="mt-unit-btn" onClick={onOpen}>
-      {unitWords(t, choices)}<ChevronDownIcon size={14} />
+    <Pressable className="mt-unit-btn mt-pc" onClick={onOpen}>
+      <span><i aria-hidden="true"><EuroIcon size={14} /></i>{t(u.span === 'trip' ? 'mt.wholeTrip' : 'mt.perDay')}</span>
+      <span><i aria-hidden="true"><PersonIcon size={14} /></i>{u.n === 1 ? t('mt.onePerson') : t('mt.nPeople', { n: u.n })}</span>
+      <ChevronDownIcon size={14} />
+      {/* The name is the words on the pill plus what it opens (axe label-content-name-mismatch). */}
+      <span className="sr-only">{`. ${t('ac.showPrices')}`}</span>
     </Pressable>
   );
 }
 
-/** The umber mark plate (Revision 2): the figure only, a chevron; a tap opens Prijzen tonen. */
-export function MarkPlate({ value, est = false, label, onOpen }) {
+/** The day plate on the hero photo (K1 round 2): paper, the unit small over
+ *  the figure; a tap opens Show prices. `unit` is the setting in words. */
+export function MarkPlate({ value, est = false, label, unit = '', onOpen }) {
   return (
     <Pressable className="mt-mark-plate" onClick={onOpen} aria-label={label}>
+      {unit && <small className="mt-mark-unit">{unit}</small>}
       <b className="mt-mark-fig">{est ? '~' : ''}{formatMoney(value)}</b>
-      <ChevronDownIcon size={18} />
     </Pressable>
   );
 }
@@ -232,11 +245,14 @@ export function ExampleBar({ onClose }) {
  * atlas: a map scale bar on the ground, the country's silhouette from the
  * plate's own geometry beside the question; hover or focus fills up to n.
  */
-export function RateTrip({ title, onRate, shape = '' }) {
+export function RateTrip({ title, onRate, shape = '', img = '' }) {
   const { t } = useI18n();
   const [pre, setPre] = useState(0);
+  // K1 reel level: with the trip's photo it is a photo card, the question
+  // and the ten taps on a dark fade over it.
   return (
-    <section className="mt-rate" aria-labelledby="mt-rate-h">
+    <section className={`mt-rate${img ? ' has-photo' : ''}`} aria-labelledby="mt-rate-h">
+      {img && <span className="mt-rate-bg" aria-hidden="true"><HeroImage url={img} city={title} className="mt-rate-img" maxWidth={640} ratio={[16, 9]} sizes="(min-width: 1100px) 620px, 100vw" /></span>}
       <div className="mt-rate-h">
         <Silhouette d={shape} className="mt-rate-shape" />
         <b id="mt-rate-h">{t('mt.rateQ', { trip: title })}</b>

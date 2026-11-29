@@ -45,6 +45,8 @@ import {
 } from './mytrips/savedMocks.js';
 import { DayPrice } from '../browse/ExploreCards.jsx';
 import '../styles/70-mytrips.css';
+// K1 reel level: after the page's own sheet, so its ties go to the new look.
+import '../styles/73-mytrips-reel.css';
 import { InstallHint } from './InstallHint.jsx';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
@@ -62,13 +64,14 @@ import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
 import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
 import { NoPrice } from './mytrips/atlas/Ink.jsx';
-import { useEuropeMap, NAME_OF } from './mytrips/atlas/plateData.js';
+import { useEuropeMap, NAME_OF, landShare } from './mytrips/atlas/plateData.js';
 import { tripsLayer, europeLayer } from './mytrips/atlas/layers.js';
 import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
 import { defaultStudio, yearCardModel } from './mytrips/yearCardModel.js';
 import { CountrySheet } from './mytrips/EuropeParts.jsx';
-import { tripYear, yearCard } from '../lib/atlasFacts.js';
+import { nightsPerYear, tripYear, yearCard } from '../lib/atlasFacts.js';
+import { FiguresStrip } from './mytrips/FiguresStrip.jsx';
 import { publishTasteInputs } from './mytrips/tasteInputs.js';
 import { AddBookingSheet } from './mytrips/AddBookingSheet.jsx';
 import { SavedTab } from './mytrips/SavedTab.jsx';
@@ -81,6 +84,7 @@ import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords } from './mytrip
 import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
+import { shouldArrive, ARRIVAL_MS } from './mytrips/arrival.js';
 
 /**
  * My trips (T434, rebuilt as Concept A by T923 to T927). One header with
@@ -298,6 +302,14 @@ export function SavedTripsPanel({
   const [drawnTab, setDrawnTab] = useState(tab);
   const [tabDraw, setTabDraw] = useState(false);
   if (drawnTab !== tab) { setDrawnTab(tab); setTabDraw(true); }
+  // K1: the staged arrival, decided once at mount (see mytrips/arrival.js);
+  // the class comes off when it has played so a later render never replays it.
+  const [arriving, setArriving] = useState(() => shouldArrive());
+  useEffect(() => {
+    if (!arriving) return undefined;
+    const id = setTimeout(() => setArriving(false), ARRIVAL_MS);
+    return () => clearTimeout(id);
+  }, [arriving]);
 
   const authed = !!user || (SAVED_MOCK && MOCK_VARIANT !== 'guest');
   const [trips, setTrips] = useState(SAVED_MOCK && !MOCK_BARE ? MOCK_FAVS : []);
@@ -778,6 +790,8 @@ export function SavedTripsPanel({
         countdown: n != null && n > 0 ? { n, place: firstTown(p) } : null,
         // G12 atlas: the journey line under the photo, every day still to come.
         lineStops: tripStops(p).map((s, i) => ({ ...s, city: destinations[s.id]?.city || s.city || planCities(p)[i] || '' })),
+        routeStart: p.start_date || null,
+        legModes: figure?.legModes || [],
         when,
         dates: fmtRange(p.start_date, p.end_date),
         nights,
@@ -796,6 +810,7 @@ export function SavedTripsPanel({
         menuActions: planMenu(p, parts, device),
         plateValue: tripInUnit(figure, choices),
         plateLabel: figure ? t('mt.unitPlateAria', { unit: unitWords(t, choices, figure.party), price: formatMoney(tripInUnit(figure, choices) || 0) }) : '',
+        plateUnit: figure ? unitWords(t, choices, figure.party) : '',
         onUnit: () => setUnitOpen(true),
         onStep: (key) => stepDoor(p, key, device),
         onImage: () => shareRoute(p, figure),
@@ -1129,7 +1144,8 @@ export function SavedTripsPanel({
   const [atlasYear, setAtlasYear] = useState(null);
   const atlasStopsOf = (ids, cityOf) => ids.map((id, i) => {
     const c = destCoords(id);
-    return c ? { id, city: cityOf(i) || destinations[id]?.city || '', ...c } : null;
+    // K1 reel level: each stop's photo, for the next trip's photo pins.
+    return c ? { id, city: cityOf(i) || destinations[id]?.city || '', img: resolveImage({ ids: [id] }) || '', ...c } : null;
   }).filter(Boolean);
   const atlasTrip = (p) => {
     const st = tripStops(p);
@@ -1177,6 +1193,7 @@ export function SavedTripsPanel({
       figure: fig, party: fig?.party || 2, readiness: readinessSteps(p, { assignments: {}, extras: {} }),
       plateValue: val,
       plateLabel: fig ? t('mt.unitPlateAria', { unit: unitWords(t, choices, fig.party), price: formatMoney(val || 0) }) : '',
+      plateUnit: fig ? unitWords(t, choices, fig.party) : '',
       onUnit: () => setUnitOpen(true), onStep: toPlan, onPlanDays: toPlan,
       onEurope: () => pickTab('europe'), countryLabel: countryName('SI', 'Slovenia'),
     };
@@ -1201,6 +1218,7 @@ export function SavedTripsPanel({
   const rateNode = toRate && !showExample ? (
     <RateTrip
       title={toRate.title}
+      img={resolveImage({ ids: toRate.ids, cities: toRate.kind === 'plan' ? planCities(toRate.item) : [], countries: journeyParts(toRate.item).countries })}
       shape={rateIso ? atlasGeo?.countries?.find((c) => c.cc === rateIso)?.d || '' : ''}
       onRate={(n) => {
         const before = loadMemory(toRate.id) || emptyMemory();
@@ -1468,6 +1486,21 @@ export function SavedTripsPanel({
     />
   ) : null;
 
+  // K1 round 2: Your figures on Trips, from the record Your Europe shows;
+  // left out while the record is empty and in example mode.
+  const figYears = useMemo(() => nightsPerYear(atlasPast), [atlasPast]);
+  const figsOf = (where) => (!showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
+    <FiguresStrip
+      className={where}
+      countries={beenIso.size}
+      total={catalogueCountries}
+      years={figYears}
+      trips={atlasPast.length}
+      covers={pastTrips.slice(0, 3).map((x) => resolveImage({ ids: x.ids })).filter(Boolean)}
+      onOpen={() => pickTab('europe')}
+    />
+  ) : null);
+
   const receiptPlan = receiptFor ? datedPlans.find((p) => p.id === receiptFor) : null;
 
   return (
@@ -1477,7 +1510,7 @@ export function SavedTripsPanel({
           <ShareReceiptSheet plan={receiptPlan} data={data} stayTier={stayTier} lifestyle={lifestyle} onClose={() => setReceiptFor('')} />
         </Suspense>
       )}
-      <div className="panel open account-panel saved-trips-panel">
+      <div className={`panel open account-panel saved-trips-panel${arriving ? ' is-arriving' : ''}`}>
         <header className="panel-header saved-panel-header mt-header">
           <MyTripsHead
             tab={tab}
@@ -1515,7 +1548,9 @@ export function SavedTripsPanel({
             listRef={countriesRef}
             savedEmpty={!shortRows.length && !example}
             savedHost={setSavedMapEl}
-          />
+          >
+            {tab === 'trips' ? figsOf('is-in-map') : null}
+          </AtlasSlot>
             </React.Fragment>,
             <React.Fragment key="content">
           <div className="atlas-content"><div className="atlas-full atlas-col">
@@ -1535,6 +1570,7 @@ export function SavedTripsPanel({
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
               rate={rateNode}
+              figures={figsOf('is-in-col')}
               hasPast={pastTrips.length > 0}
               unit={<UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />}
               onLift={setLift}
@@ -1599,6 +1635,10 @@ export function SavedTripsPanel({
               ramp={europeMap.ramp}
               geo={atlasGeo}
               milestones={euExample ? exMilestones : milestones}
+              been={euBeen}
+              total={catalogueCountries}
+              share={landShare(atlasGeo, euBeen)}
+              onList={() => setCountriesOpen(true)}
               countries={euBeen.size}
               past={pastRows}
               onGrade={gradeTrip}

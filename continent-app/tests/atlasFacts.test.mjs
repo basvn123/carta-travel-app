@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   nightDates, nightsPerYear, nightsPerMonth, extremes, straightKm, routeKm,
-  savedPerCountry, firstVisitYear, tripLogOrder, yearCard,
+  savedPerCountry, firstVisitYear, tripLogOrder, yearCard, tripsPerMonth, travelSeason, leadYear,
 } from '../src/lib/atlasFacts.js';
 
 const stop = (city, lat, lon, country) => ({ id: city, city, lat, lon, country });
@@ -33,6 +33,25 @@ test('nights per year and per month', () => {
   assert.equal(all.reduce((a, b) => a + b, 0), 16);
   assert.equal(all[1], 5);
   assert.deepEqual(nightsPerMonth(trips, { year: 2025 }).slice(0, 2), [1, 5]);
+});
+
+test('trips per month, the season chip and the lead year (K1 round 2)', () => {
+  const m = tripsPerMonth(trips);
+  assert.equal(m.reduce((a, b) => a + b, 0), trips.filter((x) => /^\d{4}-\d\d-\d\d/.test(x.start || '')).length);
+  assert.equal(tripsPerMonth(trips, { year: 1999 }).reduce((a, b) => a + b, 0), 0);
+  // Three summer trips and one in March: two thirds in summer, the chip says so.
+  assert.equal(travelSeason([0, 0, 1, 0, 0, 0, 2, 1, 0, 0, 0, 0]), 'summer');
+  // Spread over the year: no chip.
+  assert.equal(travelSeason([1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0]), null);
+  // Under three trips is no pattern.
+  assert.equal(travelSeason([0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0]), null);
+  assert.equal(travelSeason([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]), 'winter');
+  const bars = [{ year: 2024, nights: 3 }, { year: 2025, nights: 9 }, { year: 2026, nights: 2 }];
+  assert.equal(leadYear(bars, null, 2026), 2025);
+  assert.equal(leadYear(bars, 2024, 2026), 2024);
+  assert.equal(leadYear(bars, 1990, 2026), 2025);
+  assert.equal(leadYear([{ year: 2026, nights: 2 }], null, 2026), 2026);
+  assert.equal(leadYear([], null, 2026), null);
 });
 
 test('the four extremes and straight-line distance', () => {

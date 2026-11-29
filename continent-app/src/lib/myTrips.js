@@ -167,6 +167,9 @@ export function tripFigure(plan, { data, stayTier, lifestyle } = {}) {
     // price is stored (planBedOf), or null where the traveller typed their
     // own stay or Viantra has no bed price.
     bedNights: (priced.stayCosts || []).map(bedNightOf),
+    // K1: the mode the engine priced for each leg between stops (train, bus,
+    // car, fly, ferry or null), for the route on the trip card.
+    legModes: (priced.legs || []).map((l) => l?.mode || null),
   };
 }
 
