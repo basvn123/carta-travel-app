@@ -55,8 +55,6 @@
 .pfh-row { position: relative; display: flex; align-items: center; gap: var(--space-1); padding-right: var(--space-2); border-top: 1px solid var(--border-soft); }
 .pfh-row-name { display: flex; align-items: center; gap: var(--space-1); overflow: hidden; font-size: var(--text-body); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
 .pfh-row-meta { overflow: hidden; font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
-.pfh-row-edited { font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; }
-@media (max-width: 480px) { .pfh-row-edited { display: none; } }
 
 /* T989: Delete the empty drafts. A quiet line under the list; pressed, one
    small card: the question beside a trash disc, Cancel and Delete as two

@@ -1800,7 +1800,7 @@ Planning is everything that turns "I want to go somewhere" into a dated, priced 
 
 **Data behind it.** Device trips in `carta.trips.v1` (`tripsStore.js`), one trip planned at a time in the planner draft keys; signed-in trips in Supabase `trip_plans` and `trip_plan_stops` (migration 002). Prices from the price engine and the flight sweep.
 
-**Where it lives.** App: `continent-app/src/planner/flow/` (`PlanFlow.jsx`, `PlanHome.jsx`, `PlanDoor.jsx`, `TripFlow.jsx`, `QuestionScreen.jsx`, `setupScreens.jsx`, `questions.js`, `flowGraph.js`, `tellChips.js`, `tripSettings.js`, `AssumptionBar.jsx`), `continent-app/src/planner/finder/`, `continent-app/src/lib/plan/`, `continent-app/src/lib/cartaRoute.js`, `continent-app/src/planner/tripsStore.js`. Latest: `T1103`, `T1044-plan-home-head.md`, `T1002-door-fit.md`.
+**Where it lives.** App: `continent-app/src/planner/flow/` (`PlanFlow.jsx`, `PlanHome.jsx` with `PlaceTop.jsx`, `QuickStarts.jsx`, `KindFlow.jsx`, `TypeSheet.jsx` and `PhotoCredits.jsx`, `TripFlow.jsx`, `QuestionScreen.jsx`, `setupScreens.jsx`, `questions.js`, `flowGraph.js`, `tellChips.js`, `tripSettings.js`, `AssumptionBar.jsx`), `continent-app/src/planner/finder/`, `continent-app/src/lib/plan/`, `continent-app/src/lib/cartaRoute.js`, `continent-app/src/planner/tripsStore.js`. Latest: `T1103`, `T1044-plan-home-head.md`, `T1002-door-fit.md`.
 
 **Limits.**
 - A stop takes up to 60 nights in the trip settings and the booking import alike (`MAX_TRIP_NIGHTS` from `lib/tripDates.js`, owner T812-b, 2026-11-12). A long stop is priced night by night with no long-stay discount; discounts wait on T173-d (T101-b).

@@ -3360,11 +3360,8 @@ color: var(--ink-soft);
 .pfh-row-img { display: block; width: 56px; height: 56px; overflow: hidden; border-radius: var(--radius-control); object-fit: cover; }
 .pfh-row-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pfh-row-cloud { flex: none; color: var(--text-3); }
-.pfh-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
 @media (hover: hover) { .pfh-row:hover { background: var(--surface-hover); } }
 
-.pfh-clear { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); font-size: var(--text-label); color: var(--text-2); }
-.btn.pfh-clear-btn { color: var(--text-2); }
 .carta-route.rec { border-color: var(--accent); }
 .bgo-track .bgo-card { height: 232px; }
 @media (hover: hover) {
