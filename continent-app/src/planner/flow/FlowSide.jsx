@@ -1,7 +1,7 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
-import { ChevronDownIcon, ChevronRightIcon } from '../../components/Icons.jsx';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { personaFit, personaMatches, picksOf } from '../../lib/recommend/persona.js';
@@ -10,9 +10,9 @@ import { personaFit, personaMatches, picksOf } from '../../lib/recommend/persona
  * Your trip so far (T894, the owner's plan flow studio board 2026-10-30):
  * once travellers are picked, how many places fit them and the three that
  * fit best on top, then every answer of the trip, each a way back to its
- * step, in one column beside the question from 1100 px. The places move
- * as travellers are ticked (Kayak's live map, Zillow's count on the button). Below 1100 px the same
- * column folds behind one button over the question (SideFold).
+ * step, in one column beside the question from 1024 px. The places move
+ * as travellers are ticked (Kayak's live map, Zillow's count on the button). Below 1024 px the
+ * pill "Trip settings" on the question holds the same answers (K1, checkpoint D1).
  */
 
 /** The places that fit the persona answer, the best three with the pick each fits most. */
@@ -100,23 +100,6 @@ export function FlowSide({ rows, fit = null, heading = true, onSettings = null, 
           </span>
         </Button>
       )}
-    </div>
-  );
-}
-
-/** Your trip so far below 1100 px: one button over the question, the column under it when open. */
-export function SideFold({ summary, children }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  return (
-    <div className="pf-fold">
-      <Button variant="secondary" className="pf-fold-btn" aria-expanded={open} aria-controls={id}
-        iconEnd={<ChevronDownIcon size={16} />} onClick={() => setOpen((v) => !v)}>
-        <span className="pf-fold-t">{t('pf.side.title')}</span>
-        {summary && <span className="pf-fold-s">{summary}</span>}
-      </Button>
-      {open && <div className="pf-fold-body" id={id}>{children}</div>}
     </div>
   );
 }

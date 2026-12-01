@@ -78,5 +78,9 @@ test('the sheet hands the text over unchanged and keeps the door\'s contract', (
   assert.match(src, /onStart\(\{ text: line, seed, tell: tell \|\| Boolean\(line\) \}\)/);
   assert.match(src, /maxLength=\{600\}/);
   assert.match(src, /noTokens: true/);
-  assert.match(src, /onClick=\{\(\) => go\(true\)\}>\{t\('pf\.type\.booked'\)\}/, 'the interim way to the booking upload');
+  // K1 (checkpoint D1): the interim "I've booked something" row is gone; the booking row stands on Tell and on Booked.
+  assert.doesNotMatch(src, /pf\.type\.booked|tsh-booked/, 'no interim way to the booking upload');
+  const flow = readFileSync(new URL('../src/planner/flow/QuestionScreen.jsx', import.meta.url), 'utf8');
+  assert.match(flow, /id === 'booked' && store/, 'the booking row stands on "What have you booked already?"');
+  assert.match(flow, /<BookingRow reader=\{reader\} \/>/, 'and on Tell');
 });

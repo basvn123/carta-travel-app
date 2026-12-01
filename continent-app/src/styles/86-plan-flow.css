@@ -156,8 +156,6 @@
 
 /* The Who step's door into the studio (G12): a quiet button, one 44 px
    target, at the start of its line under the style cards. */
-.btn.pf-style-door { justify-self: start; min-height: var(--tap); margin-bottom: var(--space-4); }
-.pf-style .btn.pf-style-door { margin-bottom: 0; }
 
 /* The row into the Style Studio (Style Studio, G12): icon, label, the
    style in use, chevron, one 44 px target. */
@@ -700,21 +698,7 @@
    rest wait as rings; a hairline joins them. The "x of n" text stays,
    small, beside the path on a phone; where the trail pane shows (769 px
    up) the path and the text step back, the trail says it once. */
-.pf-marks { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); padding: 0; list-style: none; }
-.pf-marks::before { content: ""; position: absolute; left: var(--space-2); right: var(--space-2); top: 50%; height: var(--stroke-hair); background: var(--border); }
-.pf-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border: var(--stroke-edge) solid var(--edge);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--surface);
-}
-.pf-mark.is-done { border-color: var(--action); background: var(--action); }
-.pf-mark.is-now { width: auto; height: auto; border: 0; background: none; }
+
 .pf-head-pos .pf-pos-text { display: block; margin-top: var(--space-1); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .pf-read-chips > li { animation: none; }
@@ -797,7 +781,6 @@
   .pf-stage.is-studio > .pf-sheet > .pf-step { flex: 1 0 auto; width: min(100%, var(--w-read)); }
   .pf-stage.is-studio.is-wide > .pf-sheet > .pf-step { width: min(100%, var(--w-detail)); }
   .pf-stage.is-studio > .pf-bar { right: var(--space-4); }
-  .pf-stage.is-studio .pf-marks,
   .pf-stage.is-studio .pf-head-pos .pf-pos-text { display: none; }
   .pf-stage.is-studio .pf-step > .pf-title { font-size: var(--text-headline); }
 }
@@ -954,23 +937,6 @@
 .pf-fit-txt small { overflow: hidden; font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
 @keyframes pf-fit-in { from { opacity: 0.3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-.pf-fold { display: flex; flex-direction: column; gap: var(--space-2); }
-.btn.pf-fold-btn {
-  justify-content: space-between;
-  width: 100%;
-  height: auto;
-  min-height: 48px;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-card);
-  text-align: left;
-}
-.pf-fold-btn .btn-label { display: flex; flex: 1; align-items: baseline; min-width: 0; }
-.pf-fold-t { font-size: var(--text-label); font-weight: 700; color: var(--text); }
-.pf-fold-s { flex: 1; min-width: 0; margin-left: var(--space-2); overflow: hidden; font-size: var(--text-caption); font-weight: 500; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
-.pf-fold-btn[aria-expanded="true"] .btn-icon { transform: rotate(180deg); }
-.pf-fold-body { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); }
-.pf-fold-body .pf-side-in { position: static; max-height: none; padding: 0; overflow: visible; }
-@media (min-width: 1024px) { .pf-fold { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-fit-place { animation: none; } }
 
 /* T1103 (G12): the refine card on the trips after the short setup. One
@@ -1022,9 +988,6 @@
 /* ---- Polish round 1 (plan lane, orchestrator's judges) ---- */
 
 /* When: each segment reads its word over its value. */
-.pf-when-seg { display: inline-grid; justify-items: center; line-height: var(--leading-tight); }
-.pf-when-seg > span { font-size: var(--text-caption); font-weight: 600; opacity: 0.85; }
-.pf-when-seg > b { font-weight: 800; }
 
 /* Step change: the question settles in (opacity and a short rise on the
    settle curve, no overshoot), only when the step really changed; reduced
@@ -1099,7 +1062,7 @@
 .pf-stylebar-btn.is-none { border-style: dashed; }
 .pf-stylebar-held { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--text-label); }
 .pf-stylebar-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.pf-show-now { display: block; margin: var(--space-3) auto 0; }
+
 .pf-abar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); padding: 0; list-style: none; }
 .pf-abar-chip.is-assumed { border-style: dashed; color: var(--text-2); }
 .pf-abar .pf-stylebar { margin: 0; }
@@ -1152,49 +1115,6 @@
   box-shadow: var(--elev-soft);
   color: var(--text);
 }
-.pf-q .pf-marks {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  justify-content: stretch;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-}
-.pf-q .pf-marks::before { display: none; }
-.pf-q .pf-seg { flex: 1 1 0; min-width: 4px; height: 2px; background: var(--border); }
-.pf-q .pf-seg.is-done { background: var(--action); }
-.pf-q .pf-mark {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--edge);
-  background: var(--surface-page);
-}
-.pf-q .pf-mark.is-done { border-color: var(--action); background: var(--action); color: var(--action-text); }
-.pf-q .pf-mark.is-now {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.pf-q .pf-pos-line {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px var(--space-3);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  color: var(--text-3);
-}
-.pf-q .pf-pos-line:empty { display: none; }
-.pf-q .pf-pos-line .pf-pos-text { display: block; margin: 0; font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
-.pf-q .pf-pos-next { text-align: end; }
 
 /* The question: big, tight, its last word on the painted stroke. */
 .pf-stage .pf-step.pf-q > .pf-title {
@@ -1212,29 +1132,6 @@
 .pf-q .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 /* The style: one glass pill with room under the question (owner, round 1). */
-.pf-step.pf-q > .pf-stylebar { margin: var(--space-4) 0 0; }
-.pf-stylebar.is-pill .pf-stylebar-btn.btn {
-  height: auto;
-  min-height: 40px;
-  max-width: 100%;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--glass-quiet);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  white-space: normal;
-  text-align: start;
-}
-.pf-stylebar.is-pill .btn.pf-stylebar-btn .btn-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; min-width: 0; }
-.pf-stylebar-icon { flex: none; color: var(--action); }
-.pf-stylebar-go { color: var(--action-hover); font-weight: 800; }
-.pf-stylebar-arrow { flex: none; color: var(--action-hover); }
-@media (pointer: coarse) { .pf-stylebar.is-pill .pf-stylebar-btn.btn { min-height: var(--tap); } }
-@media (hover: hover) { .pf-stylebar.is-pill .pf-stylebar-btn.btn:hover { background: var(--surface); } }
 
 /* The answers: paper cards, an icon tile, the label over a human line, the
    round mark on the right. Chosen: a terracotta ring, the tile filled, the
@@ -1332,21 +1229,8 @@
 }
 
 /* The Who step's door into the studio sits under the pill, left, not centred. */
-.pf-step.pf-q .btn.pf-style-door { align-self: flex-start; margin: 0; padding-inline: 0; }
-.pf-stylebar.is-pill .btn.pf-style-door { min-height: var(--tap); padding-inline: var(--space-2); }
 
 /* Show the trips now: a terracotta text link with its arrow. */
-.pf-step.pf-q > .pf-show-now.btn {
-  display: inline-flex;
-  align-self: flex-start;
-  margin: var(--space-1) 0 0;
-  padding-inline: 0;
-  background: none;
-  color: var(--action-hover);
-  font-size: var(--text-body);
-  font-weight: 700;
-}
-@media (hover: hover) { .pf-step.pf-q > .pf-show-now.btn:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }
 
 /* Continue in a glass bar: the next step's name, then the button. Pinned
    above the dock on a phone and at the pane's foot from 769 px; it stays at
@@ -1380,9 +1264,7 @@ html:has(.pf-q),
 .pf-q > .pf-foot > .btn-primary { box-shadow: var(--elev-action); }
 .pf-q > .pf-foot > .btn-primary:disabled { box-shadow: none; }
 .pf-q > .pf-foot > .btn-primary:only-child { flex: 1 1 auto; }
-.pf-foot-next { display: flex; flex: 1 1 8rem; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
-.pf-foot-next small { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
-.pf-foot-next b { font-size: var(--text-figure); font-weight: 900; letter-spacing: -0.02em; line-height: var(--leading-tight); color: var(--text); }
+
 @media (min-width: 769px) {
   .pf-stage.is-studio .pf-step.pf-q > .pf-foot { bottom: var(--space-5); margin: auto 0 var(--space-5); }
 }
@@ -1400,10 +1282,8 @@ html:has(.pf-q),
    question has no paper pane of its own. */
 @media (min-width: 769px) {
   .pf-stage.is-studio:has(.pf-q) > .pf-sheet { border-left: 0; background: none; }
-  .pf-stage.is-studio .pf-q .pf-marks,
-  .pf-stage.is-studio .pf-q .pf-pos-next { display: none; }
-  .pf-stage.is-studio .pf-q .pf-head-pos .pf-pos-text,
-  .pf-stage.is-studio .pf-q .pf-pos-line .pf-pos-text {
+
+  .pf-stage.is-studio .pf-q .pf-head-pos .pf-pos-text {
     display: block;
     font-size: var(--text-caption);
     font-weight: 800;
@@ -1455,8 +1335,7 @@ html:has(.pf-q),
 .pf-stage:has(.pf-q) .pf-side-val { font-size: var(--text-body); font-weight: 800; }
 .pf-stage:has(.pf-q) .btn.pf-side-val { justify-content: flex-end; margin: 0 calc(-1 * var(--space-2)) 0 0; text-align: end; }
 .pf-stage:has(.pf-q) .pf-fit { padding: 0; background: none; }
-.pf-stage:has(.pf-q) .pf-fit-txt small,
-.pf-q .pf-fold-s { overflow: visible; white-space: normal; text-overflow: clip; }
+.pf-stage:has(.pf-q) .pf-fit-txt small { overflow: visible; white-space: normal; text-overflow: clip; }
 
 /* One arrival a question, when the step changes (useStepIn): the stroke
    paints, the answers lift in turn. Reduced motion: the end state. */
@@ -1548,7 +1427,7 @@ html:has(.pf-q),
   top: calc(var(--tap) + var(--space-3));
   right: calc(-1 * var(--pf-edge));
 }
-.pf-stage .pf-step.pf-q > .pf-title { margin: var(--space-2) var(--pf-tab-room) 0 0; }
+.pf-stage .pf-step.pf-q > .pf-title { margin: var(--space-2) var(--pf-tab-room) var(--space-2) 0; }
 
 /* A style held for this trip: who it is, Keep, Undo. */
 .pf-held {
@@ -1557,7 +1436,7 @@ html:has(.pf-q),
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--space-2);
-  margin: var(--space-4) 0 0;
+  margin: var(--space-4) 0 var(--space-2);
   padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
   border-radius: var(--radius-row);
   background: var(--dock-tint);
@@ -1570,12 +1449,18 @@ html:has(.pf-q),
 .pf-held .btn { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
 
 /* The content follows its title with no gap of its own; the room left on
-   the screen sits above the foot (margin-top: auto there). */
-.pf-q > .pf-title + *,
-.pf-q > .pf-held + * { margin-top: var(--space-2); } /* on top of the step's own row gap: 20 px in all */
+   the screen sits above the foot (margin-top: auto there). The 8 px on top
+   of the step's own row gap (20 px in all) is the title's and the held
+   strip's own bottom margin: a rule on "whatever follows" (+ *) is refused
+   by the css-routes gate, it could override the route sheets. */
 /* Every control of a question is a full target under a thumb (the credits link too). */
 @media (max-width: 768px) { .pf-q .btn { min-height: var(--tap); } }
-.pf-q > .pf-title + .pf-held { margin-top: var(--space-4); }
+.pf-q > .pf-title + .pf-held { margin-top: var(--space-2); }
+/* The answer rows bring 8 px of their own: under a title or the strip that is the title's. */
+.pf-q > .pf-title + .ui-crows,
+.pf-q > .pf-held + .ui-crows { margin-top: 0; }
+/* From 1024 px the picture is not drawn, so the rows after it are the first content. */
+@media (min-width: 1024px) { .pf-q > .pf-pic + .ui-crows { margin-top: 0; } }
 
 /* Answers: rows on the ground, a hairline between, the glyph in a disc, the
    mark at the end. Chosen: a terracotta edge, cream fill, the disc filled,

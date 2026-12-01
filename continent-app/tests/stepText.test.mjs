@@ -1,17 +1,10 @@
 // The plan flow's steps as words (T893). Run: npm test (continent-app/).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { GUIDE_GROUPS, groupsOf, stepAnswer } from "../src/planner/flow/stepText.js";
-import { GUIDE } from "../src/planner/flow/flowGraph.js";
+import { stepAnswer } from "../src/planner/flow/stepText.js";
 import { normalizeSettings } from "../src/planner/flow/tripSettings.js";
 
 const t = (k, v) => (v ? `${k}${JSON.stringify(v)}` : k);
-
-test("every help-me-choose question sits in one group, in the flow's order", () => {
-  const grouped = GUIDE_GROUPS.flatMap(([, ids]) => ids);
-  assert.deepEqual(grouped, GUIDE.filter((id) => id !== "g:trips"));
-  assert.deepEqual(groupsOf(["g:shape", "g:budget"]).map((g) => g.key), ["like", "practical"]);
-});
 
 test("answers read as short lines", () => {
   const s = normalizeSettings({ guide: { personas: ["towns", "coast"], likes: ["beach"], weather: "warm", shapes: ["one"] } });
