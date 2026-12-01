@@ -71,3 +71,18 @@ test('every new string stands in six languages, with its slots', () => {
     assert.ok(val('pf.home.q').includes(val('pf.home.qWord')), `${lang}: the question holds its stroked word`);
   }
 });
+
+test('the Budget question keeps the ceiling within reach', () => {
+  const src = read('src/planner/flow/setupScreens.jsx');
+  assert.match(src, /const \[cap, setCap\] = useState\(start\.mode === 'cap'\);/);
+  assert.match(src, /const mode = cap \? 'cap' : 'soft';/);
+  assert.match(src, /<Switch className="pf-budget-cap" label=\{t\('pf\.budget\.cap'\)\} checked=\{cap\} onChange=\{setCap\} \/>/);
+  assert.equal((src.match(/per: 'group', mode, groupEur: n|per: 'person', mode, eur: n/g) || []).length, 2, 'both readings carry the mode');
+});
+
+test('the start picker offers here and home, and asks the device only once', () => {
+  const src = read('src/browse/settings/StartStep.jsx');
+  assert.match(src, /const away = start\.kind !== 'here' && whereDiffers\(where, startName\);/);
+  assert.match(src, /if \(away && where\.point\) \{\s*setLocNote\(''\);\s*if \(start\.setHere\(where\.point\)\) onChange\(\);/);
+  assert.match(src, /t\('settings\.sheet\.yourStart', \{ name: startName \}\)/);
+});

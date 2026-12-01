@@ -6,6 +6,8 @@ import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { orderedCountries, townRows, searchStart } from './startModel.js';
+import { useWhereabouts } from '../../lib/useWhereabouts.js';
+import { whereDiffers } from '../../lib/whereabouts.js';
 
 /** The reader's own country from the browser's language ("nl-BE" is BE),
  *  for the top of the list before they have picked one. */
@@ -43,6 +45,14 @@ export function StartStep({ model, onChange }) {
   const [query, setQuery] = React.useState('');
   const [locating, setLocating] = React.useState(false);
   const [locNote, setLocNote] = React.useState('');
+  // K1 (reel tabs v2): Plan home's plate may already know where the
+  // traveller is. When that is another place than the start, this step
+  // offers both: "here" (the located town, picked with the point already
+  // known, so the device is not asked twice) and the start as it stands.
+  // The start still changes only on a tap, so a price never jumps by itself.
+  const where = useWhereabouts();
+  const startName = start.kind === 'country' ? countryName(start.country) : (start.place?.name || '');
+  const away = start.kind !== 'here' && whereDiffers(where, startName);
 
   // The start's own country on top (flow-B M3): a country start, a town's
   // country, the home airport's country, and only then the browser's.
@@ -78,6 +88,12 @@ export function StartStep({ model, onChange }) {
   const pickTown = (town) => { start.setPlace(town); setLocNote(''); onChange(); };
 
   const locate = () => {
+    if (away && where.point) {
+      setLocNote('');
+      if (start.setHere(where.point)) onChange();
+      else setLocNote(t('settings.sheet.hereFar'));
+      return;
+    }
     if (!navigator.geolocation) { setLocNote(t('settings.sheet.hereFailed')); return; }
     setLocating(true);
     setLocNote('');
@@ -137,11 +153,20 @@ export function StartStep({ model, onChange }) {
         <span className="set-here-text">
           {locating ? t('settings.sheet.locating') : t('settings.sheet.here')}
           {hereOn && start.place?.name && <span className="set-pick-sub">{start.place.name}</span>}
+          {away && !locating && <span className="set-pick-sub">{where.name}</span>}
         </span>
         {hereOn && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>}
       </Pressable>
       {/* Denied or failed: one plain line, and the list stays. */}
       <p className="set-note" role="status">{locNote}</p>
+
+      {away && startName && (
+        <p className="set-pick is-on set-your-start" aria-current="true">
+          <span className="set-pick-pin" aria-hidden="true"><HouseIcon.pin size={18} /></span>
+          <span className="set-pick-name">{t('settings.sheet.yourStart', { name: startName })}</span>
+          <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>
+        </p>
+      )}
 
       <div className="set-search">
         <HouseIcon.search size={18} className="set-search-ic" />

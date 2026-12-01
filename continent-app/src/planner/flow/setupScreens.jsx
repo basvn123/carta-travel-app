@@ -621,6 +621,9 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
     return start.eur;
   });
   const group = per === 'group';
+  // K1 (control audit P8): a ceiling or a guide, asked here now that Plan
+  // home's budget pill is gone, so the ceiling is never out of reach.
+  const [cap, setCap] = useState(start.mode === 'cap');
   const grouped = (n) => n.toLocaleString(bcp47);
   // The currency sign as the one money formatter writes it, not a literal.
   const sign = formatMoney(0).replace(/[\d\s.,]/g, '');
@@ -634,9 +637,10 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
     setPer(next);
   };
   const save = (n) => {
+    const mode = cap ? 'cap' : 'soft';
     const budget = n && group
-      ? { kind: 'total', per: 'group', groupEur: n, eur: Math.round(n / people) }
-      : { kind: 'total', per: 'person', eur: n };
+      ? { kind: 'total', per: 'group', mode, groupEur: n, eur: Math.round(n / people) }
+      : { kind: 'total', per: 'person', mode, eur: n };
     commit(answer(settings, 'g:budget', { guide: { ...settings.guide, budget } }));
   };
   const onType = (e) => {
@@ -685,6 +689,7 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
             </Chip>
           ))}
         </ChipGroup>
+        <Switch className="pf-budget-cap" label={t('pf.budget.cap')} checked={cap} onChange={setCap} />
       </div>
       <div className="pf-foot">
         <FootNext />
