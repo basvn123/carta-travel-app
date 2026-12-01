@@ -424,6 +424,9 @@
   --dock-h:       64px;
   --bottom-nav-h: calc(var(--dock-h) + var(--safe-bottom));
   --dock-rise:    34px;
+  /* What a bar that floats centred over the dock keeps free above it: the +
+     stands that far over the bar's top. 0 where there is no dock. */
+  --dock-clear:   var(--dock-rise);
   --dock-mid-w:   88px;
   --dock-plus:    64px;
   --dock-cap-h:   52px;      /* the capsule behind the place showing, and each place's target */

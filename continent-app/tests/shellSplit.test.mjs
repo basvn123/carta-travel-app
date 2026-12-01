@@ -29,12 +29,21 @@ test('no header is drawn below 1024 px; the bar stays as the measured, bare top'
 });
 
 test('the dock hides from 1024 px and the header keeps no room below it', () => {
-  assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; \}\s*\.bottom-nav \{ display: none; \}\s*\}/);
+  assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}\s*\.bottom-nav \{ display: none; \}\s*\}/);
   assert.match(shell, /@media \(max-width: 1023px\) \{\s*:root \{ --header-h: 0px; \}\s*\}/);
   assert.doesNotMatch(shell, /@media \(min-width: 769px\) \{\s*:root \{ --bottom-nav-h: 0px; \}/);
   // The + rises over the line where a page over a tab ends: the dock is above those pages.
   assert.match(shell, /\n\.bottom-nav \{[^}]*z-index: calc\(var\(--z-shell\) \+ 2\);/);
   assert.match(read('src/styles/25-feature-pages.css'), /\.saved-shell, \.account-shell \{[^}]*left: 0; right: 0; bottom: var\(--bottom-nav-h\);/);
+});
+
+test('a bar that floats centred over the dock stands clear of the +', () => {
+  const tokens = read('src/styles/01-tokens.css');
+  assert.match(tokens, /--dock-clear:\s+var\(--dock-rise\);/);
+  assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}/);
+  assert.match(v6, /html\.kbd-open \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}/);
+  assert.match(read('src/planner/TripSummary.css'), /bottom: calc\(var\(--bottom-nav-h\) \+ var\(--dock-clear\) \+ var\(--space-2\)\);/);
+  assert.match(read('src/planner/days/AutoPlanBar.css'), /var\(--bottom-nav-h, 64px\) \+ var\(--dock-clear, 0px\)/);
 });
 
 test('the phone header\'s rules are gone; the header\'s tablet rules start at 1024 px', () => {

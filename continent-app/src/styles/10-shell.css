@@ -767,7 +767,7 @@
    layout keeps for one is 0. Must come after the base .bottom-nav rule (same
    specificity) so display:none wins the cascade. */
 @media (min-width: 1024px) {
-  :root { --bottom-nav-h: 0px; }
+  :root { --bottom-nav-h: 0px; --dock-clear: 0px; }
   .bottom-nav { display: none; }
 }
 @media (max-width: 1023px) {

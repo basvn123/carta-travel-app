@@ -215,7 +215,7 @@
    its rule) under 1024 px, where the dock sits over the bottom nav. */
 @media (max-width: 1023px) {
   body:has(.tpg-dock) .bottom-slot {
-    bottom: calc(var(--bottom-nav-h) + var(--tap) + 2 * var(--space-2) + 1px + var(--space-3));
+    bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--tap) + 2 * var(--space-2) + 1px + var(--space-3));
   }
 }
 
@@ -2058,7 +2058,8 @@ span.tbp-seg { cursor: default; }
 .tpg-dock {
   left: var(--page-gutter);
   right: var(--page-gutter);
-  bottom: calc(var(--bottom-nav-h) + var(--space-2));
+  /* Clear of the +, which rises over the bar's top in the middle (K1, reel tabs v2). */
+  bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-2));
   justify-content: space-between;
   padding: 10px 10px 10px var(--space-4);
   border-radius: var(--radius-hero);

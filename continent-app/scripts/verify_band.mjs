@@ -42,7 +42,8 @@ const corners = (page) => page.evaluate(() => {
     if (!b.width) return null;
     return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), vis: getComputedStyle(el).visibility };
   };
-  const nav = document.querySelector('.bottom-nav');
+  // K1 (reel tabs v2): the bar's top is its side's; the nav's box also holds the rise of the +.
+  const nav = document.querySelector('.bottom-nav-side') || document.querySelector('.bottom-nav');
   const nb = nav && nav.getBoundingClientRect();
   return { heart: r('.corner-slot--left .corner-btn'), map: r('.corner-map .corner-btn'), navTop: nb && nb.height ? Math.round(nb.top) : innerHeight };
 });
@@ -166,7 +167,7 @@ async function searchPanel(page, tag, phone) {
   check(`${tag}: nothing lies over the field's focus ring`, ring.over.length === 0, ring.over.join(', '));
   if (phone) {
     const p = await page.evaluate(() => {
-      const nav = document.querySelector('.bottom-nav');
+      const nav = document.querySelector('.bottom-nav-side') || document.querySelector('.bottom-nav');
       const nb = nav?.getBoundingClientRect();
       const navTop = nb && nb.height ? nb.top : innerHeight;
       const slots = [...document.querySelectorAll('.corner-slot')].map((el) => {

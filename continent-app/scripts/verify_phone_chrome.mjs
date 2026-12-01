@@ -82,7 +82,9 @@ async function measure(page) {
     if (nav && shown(nav)) {
       const nr = nav.getBoundingClientRect();
       const probe = document.elementFromPoint(Math.round(nr.left + nr.width / 4), Math.round(nr.top + nr.height / 2));
-      if (probe && nav.contains(probe)) navTop = nr.top;
+      // K1 (reel tabs v2): the nav's box includes the 34 px rise of the +,
+      // which is paper only in the middle; the bar's own top is its side's.
+      if (probe && nav.contains(probe)) navTop = (nav.querySelector('.bottom-nav-side') || nav).getBoundingClientRect().top;
     }
     // With a dialog open, only its own primaries are the screen's.
     const modals = [...document.querySelectorAll('[aria-modal="true"]')].filter(shown);
