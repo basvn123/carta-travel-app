@@ -191,6 +191,19 @@ Round 2 is approved except for five notes:
 4. Airlines: use the real airline logos ("I have them, if not find them").
 5. Costs: it feels busy, make it more space efficient. The shared-costs function (add a cost, divide it, assign it to people, like Tricount) must be fully integrated here, and reachable while on the trip itself. "Really important": professional, simple, efficient, easy, not complex, top UI.
 
+## Owner notes on the trips and trip page comp, round 3 (2026-12-02)
+1. The flight detail sheet's foot line "Price found on Google Flights, checked 28 Nov. Prices may have changed. See it there": "remove this". After being told twice, the source line is gone from every screen, the flight's own detail included. "Book" is the door to the live price.
+2. The price card in the day view: "the €66, it is not clear with what this belongs". The big figure must carry its own label and visibly own the parts that make it up; what is not part of it is clearly apart.
+3. "Rounding, in the estimate €0.40": "what does it mean, can you remove it?" No "Rounding" line. Printed lines are rounded so that they add up to the total exactly (the cent that is left goes to the largest line).
+4. Shared costs (the Tricount-like part): the receipt upload and the voice entry exist and must be in the design, prominent and easy; tie the whole thing to the reels and their quality; "it needs to be really easy to use"; and "one thing you need to enhance is the colour use" (the settle-up sheet read flat). Use the house colours with more life: terracotta, its tints, saffron as the "together" colour, warm neutrals for faces; no new hues such as teal.
+Rules changed for these notes (in `SKILL.md` section 1): no flight price source line anywhere; no "Rounding" line, lines are made to add up.
+
+## Owner notes on the trips and trip page comp, round 4 (2026-12-02)
+The price card passed without a note. Two notes:
+1. Compare: "needs to be human, language, more custom, it can be more simple, try to enhance this UI". A table of labels and values reads like a spreadsheet. Say it the way a friend would ("Lagos is €170 cheaper", "Dubrovnik gets you there 45 minutes sooner"), fewer rows, a made look.
+2. Costs and balances: "use green for in the plus and red for in the minus"; "everything with these costs must be as simple as possible, UI must be clear, professional, modern and easy to quickly grasp an overview"; "enhance the colours, make it more professional"; "every functionality must be clear".
+Rule loosened for note 2 (in `SKILL.md` section 2): in money balances only, green means you get money back and red means you owe, always with a plus or minus sign and a word; terracotta stays the one accent everywhere else.
+
 ## The level check (run on every comp before the owner sees it)
 Hold the comp next to the matching frames above at the same size. Each "no" is fixed first.
 1. Does one photo carry the screen, in the shared grade?
