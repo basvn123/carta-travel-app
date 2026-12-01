@@ -77,8 +77,9 @@ test('flush on the bottom edge; the strip it reserves leaves the rise out', () =
 test('one source for the dock: no later layer restyles it', () => {
   const later = read('src/styles/60-v6-shell.css');
   const rules = [...later.matchAll(/^[^\n{}]*\.bottom-nav[\w-]*[^\n{}]*\{[^}]*\}/gm)].map((m) => m[0]);
-  // What may stay: the link reset, and the three reasons the bar steps aside.
-  const allowed = [/text-decoration: none/, /view-transition-name: shell-nav/, /^html\.kbd-open \.bottom-nav \{ display: none; \}/, /guide-foot[^{]*\.bottom-nav \{ display: none; \}/];
+  // What may stay: the link reset, the view transition's name, and the bar
+  // stepping aside for the keyboard.
+  const allowed = [/text-decoration: none/, /view-transition-name: shell-nav/, /^html\.kbd-open \.bottom-nav \{ display: none; \}/];
   const extra = rules.filter((r) => !allowed.some((a) => a.test(r.trim())));
   assert.deepEqual(extra, []);
   assert.doesNotMatch(later, /nav-count/);

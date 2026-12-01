@@ -257,7 +257,7 @@ export default function AskChat(props) {
     // The top of the page it answers about (under the settings line), else
     // the foot of the header.
     const shell = document.querySelector('.explore-shell:not(.ask-picks)')?.getBoundingClientRect();
-    const header = document.querySelector('.app-header')?.getBoundingClientRect();
+    const header = document.querySelector('.top-bar')?.getBoundingClientRect();
     const top = Math.round(shell?.top > 0 ? shell.top : header?.bottom || 0);
     document.documentElement.style.setProperty('--chat-top', `${top}px`);
     document.documentElement.classList.add('ac-open');

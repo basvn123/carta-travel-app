@@ -497,7 +497,7 @@ html [data-focus-quiet]:focus-visible { outline-color: transparent; }
    dock takes its own in 10-shell.css), so a notch or a rounded landscape
    corner never clips a tab. */
 .top-bar {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: max(var(--sbw, 0px), env(safe-area-inset-right, 0px));
 }
@@ -508,23 +508,11 @@ html [data-focus-quiet]:focus-visible { outline-color: transparent; }
 html.kbd-open { --bottom-nav-h: 0px; }
 html.kbd-open .bottom-nav { display: none; }
 
-/* Inside a planner's step flow on a phone (T468, roadmap 1.9): while a
-   wizard step with its Back and Next footer is the screen, the bar steps
-   aside as it does for the keyboard. The flow's fixed chrome was about 30
-   percent of an iPhone 13 and a Pixel 5 (header, the step's footer and the
-   86 px bar), against the quarter carta-design allows a multi-step flow;
-   without the bar it is under a fifth. The footer's Back, the header's brand
-   mark and the system back still leave the flow. A planner tab kept mounted
-   behind another tab (.tab-keep-hidden) or under My trips or Account
-   ([inert]) does not count, so the bar is back everywhere else. */
-@media (max-width: 768px) {
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) { --bottom-nav-h: 0px; }
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .bottom-nav { display: none; }
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .trip-wizard-modal.wiz-inline .guide-foot,
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .guide-foot {
-    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  }
-}
+/* Inside a planner's step flow the dock stays (K1, reel tabs v2). It used to
+   step aside there (T468), when a header stood above the step and its brand
+   mark was the way out; below 1024 px there is no header now, so the dock is
+   the way out of a step that has no Back. Chrome is the step's footer and
+   the 64 px bar, under the quarter carta-design allows a multi-step flow. */
 
 /* A short landscape screen (844 x 390 on a phone): one compact header row, so
    the header and the settings line leave the page more than a quarter of the
@@ -721,10 +709,47 @@ html.kbd-open .bottom-nav { display: none; }
 .account-door:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* The page face (K1, reel tabs v2; components/PageFace.jsx): the account
-   door in the head of a root page. A header carries that door at every
-   width for now, so the face stays out of the page until the header leaves
-   the narrower widths. */
+   door in the head of a root page, where no header shows (below 1024 px).
+   In the page's flow: it scrolls away with the page and covers nothing.
+   Signed in it is the initial on a 44 px disc with a paper ring; signed out
+   the header's split pill (90-together.css). */
 .page-face { display: none; }
+@media (max-width: 1023px) {
+  .page-face { display: inline-flex; flex: none; align-items: center; }
+  .page-face .account-door-disc.has-initial {
+    width: var(--tap);
+    height: var(--tap);
+    font-size: var(--text-lead);
+    font-weight: 800;
+    outline: 3px solid var(--surface);
+    outline-offset: -3px;
+    box-shadow: var(--elev-soft);
+  }
+  .page-face .account-door.on { background: none; }
+  /* Pinned to the top right of a head that has no row of its own for it
+     (Plan home), or of the home film. */
+  .page-face.is-corner,
+  .page-face.is-photo {
+    position: absolute;
+    top: 0;
+    right: max(var(--page-gutter), env(safe-area-inset-right, 0px));
+    z-index: 4;
+  }
+  .page-face.is-photo { top: calc(var(--safe-top) + var(--space-3)); }
+  /* Plan home: the face stands beside the greeting, which takes the face's
+     height so the question under it starts clear of it. */
+  .pfx-top:has(> .page-face) { position: relative; }
+  .pfx-top:has(> .page-face) .pf-door-hello { display: flex; align-items: center; min-height: var(--tap); }
+  /* Friends, signed out: the headline alone pushes nothing, so the face
+     takes the far end itself. */
+  .vr-out .vr-head > .page-face { margin-left: auto; }
+}
+/* Explore on a narrow phone, signed out: the split pill is 106 px, so Ask
+   keeps its glyph and its name and drops its word; the search field keeps
+   room for its hint. */
+@media (max-width: 430px) {
+  .band-row:has(> .page-face[data-face="guest"]) .band-ask-word { display: none; }
+}
 
 /* The skip link (1.3a, landmarks): first in the tab order, out of sight
    until it has focus, then a kit secondary in the top corner. */
@@ -743,6 +768,9 @@ html.kbd-open .bottom-nav { display: none; }
    T999 (owner): at every width, a bar with no settings band under it has no
    rule; it stands on the page's own colour. */
 .top-bar:not(:has(.settings-line)) { border-bottom: 0; }
+/* Below 1024 px the bar holds no header (K1, reel tabs v2): on Explore it is
+   the band, elsewhere only the top inset, and it draws no rule. */
+.top-bar.is-bare { border-bottom: 0; }
 
 /* The settings line on a phone (T622, owner 2026-10-23): four equal
    buttons, an icon over one short word (When, From, Stay, Transport), so
@@ -862,29 +890,6 @@ html.kbd-open .settings-done { display: none; }
   color: var(--text-2);
 }
 
-/* T905 (owner 2026-10-30, the Plan home board's phone frame): on a phone the
-   header comes back as one slim row, the logo on the left and the account
-   door on the right, on every place; the places themselves stay in the
-   bottom nav, which drops its Account slot (Explore, Plan, My trips). The
-   top bar is measured into --filter-h, so every page below moves with it. */
-@media (max-width: 768px) {
-  .app-header {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 56px;
-    padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) 0 max(var(--space-4), env(safe-area-inset-left, 0px));
-    background: var(--surface);
-    border-bottom: 1px solid var(--border-soft);
-  }
-  .app-header .header-nav,
-  .app-header .header-search-slot { display: none; }
-  .app-header .app-header-brand .brand-name { font-size: var(--text-title); }
-  .app-header .app-header-account { height: auto; min-height: 0; margin-left: auto; }
-}
-
 /* ==========================================================================
    The house shell (G1, house style 2026-11, DESIGN.md "Shell and the three
    angles"). The chrome lies on the stone ground with one hairline; the
@@ -892,12 +897,11 @@ html.kbd-open .settings-done { display: none; }
    are in is marked by the umber paint bar under it (desktop and tablet) or
    a blaze over its icon (phone), both gliding on the nav marker. Each angle
    is its own layout:
-     phone   to 768    a slim row (wordmark, travel style as an icon, rings,
-                       account) and the bottom nav of three
-     tablet  769-1279  one row; the three places stack icon over word in
-                       short columns, the travel style shows its icon only
-     desktop 1280 up   one row; places with icon and word, the travel style
-                       door with its label
+     phone and small tablet  to 1023    no header: the dock at the bottom
+                       (10-shell.css) and the page face in each page's head
+     tablet  1024-1279 one row; the places stack icon over word in short
+                       columns
+     desktop 1280 up   one row; places with icon and word
    ========================================================================== */
 .top-bar { background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
@@ -905,7 +909,7 @@ html.kbd-open .settings-done { display: none; }
    It takes the name's font-size token and stands 1.15em tall, the lockup's
    ratio of arch to capitals, so it follows the name at every angle. */
 .app-header .app-header-brand .brand-mark { width: auto; font-size: var(--text-headline); height: 1.15em; }
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .app-header .app-header-brand .brand-mark { font-size: var(--text-title); }
 }
 .app-header-brand .brand-name {
@@ -967,27 +971,11 @@ html.kbd-open .settings-done { display: none; }
 .header-plan:active { background: var(--primary-press); scale: var(--press-scale); }
 .header-plan:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .header-plan .nav-dot { background: var(--primary-text); }
-/* The phone's slim header has no room for it, and the dock's + is there. */
-@media (max-width: 768px) {
-  .app-header .header-plan { display: none; }
-}
 /* Account and Together doors: plain ink icons; the chosen one takes the wash. */
 .account-door.on { background: var(--select-bg); color: var(--select-ink); }
 
-/* Phone: one slim row that always fits. */
-@media (max-width: 768px) {
-  /* No rule under the header: the search below stands on the same ground
-     (G12, place-prices 4, owner shot 14). */
-  .app-header { background: var(--surface-page); border-bottom: 0; gap: var(--space-2); }
-  .app-header .app-header-brand .brand-name { font-size: var(--text-headline); }
-  .app-header .app-header-account { gap: 0; flex: none; }
-}
-@media (max-width: 360px) {
-  .app-header .app-header-brand .brand-name { font-size: var(--text-title); }
-}
-
 /* Tablet: places stack icon over word. */
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .app-header { gap: var(--space-4); padding: 0 var(--page-gutter); min-height: var(--header-h); }
   .header-nav { gap: var(--space-1); }
   .header-nav .header-nav-item { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 12px; }

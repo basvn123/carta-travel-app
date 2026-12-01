@@ -5,7 +5,10 @@
    Write max-width as boundary minus 1 for 600, 1024 and 1280 (599, 1023, 1279),
    min-width as the boundary, and keep the old 768 pair (max-width 768,
    min-width 769). The three angles of the house style: phone up to 768,
-   tablet 769 to 1279 (portrait 820, landscape 1180), desktop 1280 and up. */
+   tablet 769 to 1279 (portrait 820, landscape 1180), desktop 1280 and up.
+   Two splits, not one (K1, reel tabs v2): the LAYOUT splits at 768 (one
+   column below, panes from 769); the SHELL splits at 1024 (the dock and the
+   page face below, the header from 1024). */
 /* ==========================================================================
    Design tokens: the house style (G1, 2026-11-15, decision 0012, DESIGN.md).
 

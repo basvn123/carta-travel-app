@@ -1,9 +1,8 @@
 // Haptics (G1, G5; house style 2026-11, DESIGN.md "Motion & Micro-interaction"): one short,
-// optional tick, confirm or warn on a touch COMMIT. Never on pointerdown (a
-// scroll that starts on a control would buzz), never on opening a sheet,
-// scrolling, load or a timer, and never on navigation, with one exception
-// the owner approved with the dock (K1, reel tabs v2, checkpoint B): a press
-// on a place or on the + in the dock ticks once, on click.
+// optional tick, confirm or warn on a tap that does something, navigation
+// included (owner, 2026-12-01: a place or the + in the dock ticks). On the
+// tap itself (click), once per tap. Never on pointerdown (a scroll that
+// starts on a control would buzz), never on scrolling, load or a timer.
 //
 // Android and a Play Store TWA use navigator.vibrate; a Capacitor build uses
 // its Haptics plugin from window.Capacitor (no import, so the web bundle does

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useSyncExternalStore, Suspense, startTransition, useDeferredValue } from 'react';
 import { AppHeader } from './components/AppHeader.jsx';
 import { ShellFaceContext } from './shell/ShellFaceContext.js';
+import { useHasHeader } from './hooks/useIsDesktop.js';
 import { setFooterNavigate } from './components/SiteFooter.jsx';
 import { AnnouncementBar, PassExpiryBanner, BottomSlot } from './components/AnnouncementBar.jsx';
 import { SettingsContext } from './components/SettingsLine.jsx';
@@ -600,7 +601,8 @@ function TravelApp() {
   }, [goToTab]);
 
   // The one door for a place or a view, whatever pressed it: the header, the
-  // bottom nav, the logo, Account's "How Viantra works" and the home page.
+  // dock, the page face, the logo, Account's "How Viantra works" and the
+  // home page.
   // A view key (map, places, trip, day) passes straight to goToTab.
   const goTo = (key) => {
     if (key === 'trips') { openSaved(); return; }
@@ -1598,7 +1600,10 @@ function TravelApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a localStorage read, refreshed on a section change and when a page over the tab closes
   }, [activeTab, savedTripsOpen, accountOpen]);
 
-  const appHeader = (
+  // The header carries the places from 1024 px; below it the dock and the
+  // page face do, and no header is drawn at all (K1, reel tabs v2).
+  const hasHeader = useHasHeader();
+  const appHeader = !hasHeader ? null : (
     <AppHeader
       user={user}
       place={place}
@@ -1702,11 +1707,14 @@ function TravelApp() {
       >
         {t('a11y.skipToContent')}
       </a>
-      <header className={`top-bar${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
+      {/* Below 1024 px the bar is bare: no header in it, only Explore's
+          band. The element stays, because it is what --filter-h measures
+          and it carries the top inset. */}
+      <header className={`top-bar${hasHeader ? '' : ' is-bare'}${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
         {/* G12 (Explore top, decision.md APPROVED 2026-11-18): on Explore
             and its five layers the band under the header holds the search,
             Settings and the settings in one line, on every width, so it
-            never scrolls away; on a phone the header folds into it. */}
+            never scrolls away. */}
         {settingsParts === undefined ? (
           <ExploreBand head={appHeader} places={activeTab === 'map'} onSearch={dockSearch}
             onPickCategory={openExploreSection} />
