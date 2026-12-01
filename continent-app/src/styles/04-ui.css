@@ -158,6 +158,12 @@
 .seg-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .seg-item:disabled { color: var(--text-3); cursor: not-allowed; }
 .seg-icon { display: inline-flex; }
+/* A segment with a second line (a count under its word): stacked, the track
+   squarer so two lines sit in it. */
+.seg:has(.has-sub) { border-radius: var(--radius-field); }
+.seg-item.has-sub { flex-direction: column; gap: 0; padding-block: var(--space-2); border-radius: var(--radius-card); white-space: normal; }
+.seg-sub { font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
+.seg-item.is-selected .seg-sub { color: inherit; }
 
 /* ---- Tabs --------------------------------------------------------------- */
 .ui-tabs {

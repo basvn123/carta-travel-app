@@ -7,13 +7,11 @@ import { Button, Chip, ChoiceRows } from '../../components/ui/index.js';
 import { PlusIcon, UploadIcon } from '../../components/Icons.jsx';
 import { QUESTIONS, toggleValue } from './questions.js';
 import { answer, markAnswered, normalizeSettings, fromImports } from './tripSettings.js';
-import { parseTrip, placeCountries, tripVocab } from '../../lib/plan/parseTrip.js';
-import { loadSearchIndex } from '../../lib/searchIndex.js';
-import { loadAskLexicon } from '../../lib/ask/data.js';
+import { parseTrip, placeCountries } from '../../lib/plan/parseTrip.js';
 import { formatMoney } from '../../lib/money.js';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { tellChips, tellSettings } from './tellChips.js';
-import { useBcp47, useMonths } from './flowHooks.js';
+import { useBcp47, useMonths, useTripVocab } from './flowHooks.js';
 import { syncParty, syncWhen } from './appSync.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
@@ -120,23 +118,8 @@ function TellBody({ settings, commit }) {
   const anchorRef = useRef(null);
   const fileRef = useRef(null);
 
-  // The catalogue's vocabulary: towns and countries at once, the search
-  // index's aliases ("Roma") and the lexicon's exonyms when they arrive.
-  const destinations = ctx?.data?.destinations;
-  const origins = ctx?.data?.meta?.origins;
-  const [extra, setExtra] = useState({ index: null, lexicon: null });
-  useEffect(() => {
-    let live = true;
-    Promise.all([loadSearchIndex(), loadAskLexicon()]).then(([index, lexicon]) => {
-      if (live) setExtra({ index: index || null, lexicon: lexicon || null });
-    }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  const vocab = useMemo(
-    () => (destinations ? tripVocab({ destinations, lang, index: extra.index, lexicon: extra.lexicon }) : null),
-    [destinations, lang, extra],
-  );
-  const parseCtx = useMemo(() => ({ vocab, lang, destinations, origins }), [vocab, lang, destinations, origins]);
+  // The catalogue's vocabulary (flowHooks useTripVocab, shared with Plan home's typed sheet).
+  const parseCtx = useTripVocab();
   const [parsed, setParsed] = useState(() => parseTrip(settings.note || '', parseCtx));
   // Read again a beat after the last key, and when the vocabulary grows.
   useEffect(() => {

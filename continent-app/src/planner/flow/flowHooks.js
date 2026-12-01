@@ -2,10 +2,14 @@
  * flowHooks.js (T655): the hooks and small helpers the planner flow's
  * screens share, kept apart from the component files (fast refresh).
  */
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { plannerStore, usePlannerStore } from '../plannerStore.js';
 import { fromDraft, draftPatch, normalizeSettings } from './tripSettings.js';
+import { useFirstRun } from '../../lib/firstRunContext.js';
+import { tripVocab } from '../../lib/plan/parseTrip.js';
+import { loadSearchIndex } from '../../lib/searchIndex.js';
+import { loadAskLexicon } from '../../lib/ask/data.js';
 
 /**
  * The trip settings, read from the planner draft and written back to it on
@@ -20,6 +24,32 @@ export function useTripSettings() {
     plannerStore.set(draftPatch(s, plannerStore.getState()));
   }, []);
   return [settings, save];
+}
+
+/**
+ * What parseTrip reads a typed line against (T858; shared by Tell and Plan
+ * home's typed sheet, K1): the catalogue's towns and countries at once, the
+ * search index's aliases ("Roma") and the lexicon's exonyms when they arrive.
+ *   -> { vocab, lang, destinations, origins }, stable until one of them changes
+ */
+export function useTripVocab() {
+  const { lang } = useI18n();
+  const ctx = useFirstRun();
+  const destinations = ctx?.data?.destinations;
+  const origins = ctx?.data?.meta?.origins;
+  const [extra, setExtra] = useState({ index: null, lexicon: null });
+  useEffect(() => {
+    let live = true;
+    Promise.all([loadSearchIndex(), loadAskLexicon()]).then(([index, lexicon]) => {
+      if (live) setExtra({ index: index || null, lexicon: lexicon || null });
+    }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const vocab = useMemo(
+    () => (destinations ? tripVocab({ destinations, lang, index: extra.index, lexicon: extra.lexicon }) : null),
+    [destinations, lang, extra],
+  );
+  return useMemo(() => ({ vocab, lang, destinations, origins }), [vocab, lang, destinations, origins]);
 }
 
 /** The language's BCP 47 tag, for Intl dates and month names. */

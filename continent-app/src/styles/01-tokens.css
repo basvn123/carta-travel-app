@@ -610,6 +610,36 @@
   --map-sea-soft:     #e3e9e6;
   --text-ticket:      64px;      /* the home airport code on the Your travel ticket, plate face */
   --text-proof:       72px;      /* the day figure on Your travel's photo */
+
+  /* Plan home at reel level (K1, reel tabs v2, checkpoint C approved
+     2026-12-01): the photo of the traveller's place melting into a sand
+     ground, one loud action, discs on a drawn line, the cover-flow of
+     ready-made kinds, the Style tab on the edge. Cream stands where paper
+     white stood (owner: as little plain white as possible). */
+  --plan-photo-h:     262px;     /* the place photo on a phone */
+  --plan-photo-desk:  470px;     /* the same photo as a card from 1024 px */
+  --plan-photo-melt:  linear-gradient(180deg, var(--mask-solid) 0%, var(--mask-solid) 52%, rgb(0 0 0 / 0.5) 76%, transparent 100%);
+  --plan-sand:        #f4ebdf;
+  --plan-sand-mid:    #f2ece3;
+  --plan-ground-melt: linear-gradient(180deg, var(--plan-sand) 0%, var(--plan-sand-mid) 46%, var(--surface-page) 100%);
+  --plan-cream:       #fbf5ec;   /* plates, discs, rows and sheets: warm, never white */
+  --plan-q-top:       150px;     /* the question starts under the Style tab */
+  --plan-go-h:        62px;      /* the one loud pill */
+  --plan-go-disc:     46px;      /* its arrow disc */
+  --plan-disc:        56px;      /* a quick start disc */
+  --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */
+  --plan-stroke:      #d9825a;   /* the brush under one word of the question: a mark */
+  --style-tab-w:      52px;
+  --style-tab-h:      104px;
+  --style-tab-tint:   #f0d9c6;   /* the tab with no style chosen */
+  --elev-style-tab:   0 10px 22px rgb(165 74 38 / 0.34);
+  --cf-w-0:           132px;     /* the cover-flow: the open sliver, its neighbours, the rest */
+  --cf-w-1:           54px;
+  --cf-w-2:           40px;
+  --cf-h-0:           190px;
+  --cf-h-1:           160px;
+  --cf-h-2:           132px;
+  --radius-flow:      26px;      /* the open sliver and the next trip's card */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

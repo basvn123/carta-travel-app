@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components -- small helpers shared across the app */
 import { FamilyIcon, FriendsIcon, HeartIcon, PersonIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { partyText } from '../../lib/party.js';
 import { QUESTIONS } from '../../planner/flow/questions.js';
 import { summaryParts } from '../../lib/travelStyles.js';
@@ -9,6 +10,13 @@ import { useMemo } from 'react';
 /** The glyph of a style, from who comes: it is how travellers name them. */
 export const WHO_ICONS = { solo: PersonIcon, couple: HeartIcon, friends: FriendsIcon, family: FamilyIcon, group: FriendsIcon };
 export const styleIcon = (style) => WHO_ICONS[style?.who?.kind] || PersonIcon;
+
+/** The same, as one solid glyph for the Style tab (K1, reel tabs v2): it
+ *  stands alone on terracotta, so a stroke icon would read thin. */
+export const WHO_GLYPHS = {
+  solo: HouseIcon.profile, couple: HouseIcon.heartSolid, friends: HouseIcon.dockFriends, family: HouseIcon.family, group: HouseIcon.dockFriends,
+};
+export const styleGlyph = (style) => WHO_GLYPHS[style?.who?.kind] || HouseIcon.profile;
 
 /** A style's name: the one the traveller typed, else its template's. */
 export function styleName(t, style) {

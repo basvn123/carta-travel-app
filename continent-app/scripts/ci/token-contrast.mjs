@@ -112,12 +112,24 @@ const PAIRS = [
   ['--text-2', '--map-sea-soft', 4.5, 'a tile label on the sage ground'],
   ['--text-2', '--map-been-soft', 4.5, 'a tile label on the sand ground'],
   ['--text-2', '--select-row', 4.5, 'a plan line on the held plan row'],
+  // Plan home at reel level (K1, reel tabs v2): the sand ground, cream, the Style tab.
+  ['--text', '--plan-sand', 4.5, 'the question on the sand ground'],
+  ['--text-2', '--plan-sand', 4.5, 'second lines on the sand ground'],
+  ['--text-3', '--plan-sand', 4.5, 'metadata on the sand ground'],
+  ['--text', '--plan-cream', 4.5, 'ink on a cream plate, disc or row'],
+  ['--text-2', '--plan-cream', 4.5, 'second lines on cream'],
+  ['--text-3', '--plan-cream', 4.5, 'metadata on cream'],
+  ['--primary', '--plan-cream', 4.5, 'the cheaper mark and the arrow on cream'],
+  ['--action-hover', '--plan-sand', 4.5, 'the Photo credits link on the sand ground'],
+  ['--text', '--style-tab-tint', 4.5, 'the Style tab with no style'],
+  ['--plan-sand', '--primary', 4.5, 'the Style tab with a style: ground colour on terracotta'],
 ];
 
 // Non-text marks against what they sit on, at the 3:1 floor (T438).
 const MARKS = [
   ['--focus', '--surface', 'focus ring on a card'],
   ['--focus', '--surface-page', 'focus ring on the page'],
+  ['--focus', '--plan-sand', 'focus ring on the sand ground (K1, reel tabs v2)'],
   ['--focus', '--select-bg', 'focus ring on a selected item'],
   ['--select-border', '--surface', 'selected edge on a card'],
   ['--rate', '--surface', 'rating star on a card'],
