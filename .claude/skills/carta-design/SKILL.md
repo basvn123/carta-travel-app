@@ -32,7 +32,7 @@ Token values live in `continent-app/src/styles/01-tokens.css` (copied in `assets
 ## 1. What binds, always
 
 - **Every function stays.** A visual change never removes a feature, a control, a flow step, a setting or a data field, and never changes what a button does (owner, 2026-11-13). A secondary control may move into a menu only if it stays reachable and behaves the same. If a visual idea needs a logic change, write it down as a suggestion; do not build it.
-- **Honest numbers.** Every euro through `formatMoney()`. No made-up figure; a missing one is "Not yet" and stays out of every sum. A total is the engine's own total, with a "Rounding" line where printed lines do not add up. The flight price is Google Flights', with a link and "prices may have changed"; its checked time shows where the screen has room (owner T840).
+- **Honest numbers.** Every euro through `formatMoney()`. No made-up figure; a missing one is "Not yet" and stays out of every sum. A total is the engine's own total, with a "Rounding" line where printed lines do not add up. The flight price is Google Flights'. Its source, link, checked time and "prices may have changed" live in the flight's own detail (one tap from the price), not on cards, lists or the price summary (owner, 2026-12-01: "this can't be mentioned" there; this replaces T840's "where the screen has room").
 - **Accessibility.** Text 4.5:1, marks 3:1 (`scripts/ci/token-contrast.mjs`), 44 px targets, a visible 3 px focus ring, reduced motion shows the end state, colour never alone, real links and buttons, axe serious and critical 0.
 - **Copy.** No em or en dashes, no middots as separators, no banned words (PRODUCT.md), six languages through i18n keys, sentence case, the vocabulary in PRODUCT.md (one name per object). Minimal text: no unit sentences or sublines the context gives; the unit is said once.
 - **One accent:** terracotta is the only colour on a page (BRAND.md "Colour"). Licensed photography with its credit; never AI pictures of places.
@@ -84,7 +84,7 @@ Every design task runs through the **impeccable** skill; it is the craft engine,
 - Remove or change a function to make a screen look cleaner.
 - Text on a photo or the relief's contours; a relief without real peaks and a printed height; a relief in a list header.
 - A side stripe or coloured top border on a panel; a blaze as decoration; a plate as an ordinary card.
-- A sparkle icon for AI (Ask has a boxed "AI" tag), a globe, a compass rose, a plane with a dashed trail, emoji, AI-generated photos of real places.
+- A sparkle icon for AI, or an "AI" logo or tag on a choice or button (owner, 2026-12-01: say in words what Ask does instead), a globe, a compass rose, a plane with a dashed trail, emoji, AI-generated photos of real places.
 - Gradient text, card in card in card, an eyebrow above every heading, one big radius everywhere. (Glass, blur, soft gradients on the ground and soft shadows are tools now, used when the comp calls for them; decision 0019.)
 - A made-up number, a sum of rounded lines presented as the total, "free forever".
 - An em or en dash.

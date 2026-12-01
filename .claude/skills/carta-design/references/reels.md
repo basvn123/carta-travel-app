@@ -164,6 +164,33 @@ The owner loved the comps and then flagged every small part that was drawn as a 
 
 - Approval of the questions (checkpoint D1, 2026-12-01), with two changes: "style a button a bit below. the x at the top must be as much to the right as possible" (the Style half circle sits just under the top row, beside the title, which keeps clear of it; the cross is the right-most thing in the top row), and "make sure you optimize spacing ... a big gap between who's going and the actual content" (content follows its title directly; never a stretch of empty ground between a heading and what it heads; spare room goes above the main button). "All the other things are perfect."
 
+## Owner notes on the trips and trip page comp (2026-12-01, checkpoint D2+D3, round 1)
+Fourteen notes on the first page; the general lessons first, then each.
+- General: photos carry these screens and must be large, full width and well cropped; every message (empty, error, nothing found) is designed, never a bare sentence, on every step; give the traveller the rich facts they need to choose, but keep it simple and clean; "custom, professional, insightful".
+1. The cover-flow of photos on the wait: the sizing must be better, each photo must fit its frame.
+2. "No flight from Brussels fits 12 to 19 May within your budget." as plain text: show messages in a visually designed way. Holds for every step.
+3. The answers line on the trips list ("2 people, 12 to 19 May, Brussels", "1 answer guessed", "Trip settings"): better structured and nicer.
+4. The best-fit card: more insight into why it is the best fit, still simple and clean.
+5. The other trips: bigger photos, the full width, a richer UI with the facts people use to choose. "This is really important."
+6. Compare: really complete, custom and professional, exactly what people need to decide.
+7. The price card: "for the bed and food" needs a nicer way to be said. "Google Flights, seen 28 Nov" must go: "this can't be mentioned!!!"
+8. That whole price section needs a much better UI.
+9. "Saved" and "In 32 days" on the trip photo need a nicer UI.
+10. The town names under the day strip ("Porto", "Pinhão") must be tied visually to the days they cover. The flight block: show the airline's own mark, no "seen 28 Nov", as professional as the flight cards in the reels.
+11. "Metro to the centre, 30 min": find a nicer place and shape for it.
+12. Costs: people must be able to change their costs. Combine the estimated trip cost with entering what you really paid, and put the existing shared-costs (Tricount-like) function to real use here.
+13. "Plan your days": the first two choices ("Viantra plans them", "Plan them with Ask") are not clear; make the difference much clearer, and do not use the "AI" logo.
+14. The day plan: much cleaner. The walk lines, the plus buttons and the chosen stop overlap; "really make this super clean".
+Rules loosened for these notes (in `SKILL.md`): the flight price's source and checked time no longer print on cards (they move into the flight's own detail); no boxed "AI" tag on a choice.
+
+## Owner notes on the trips and trip page comp, round 2 (2026-12-01): "everything else is perfect"
+Round 2 is approved except for five notes:
+1. Compare: "must be cleaner, less cluttered, modern, better UI. Base on the reels! It's a lot of info which is not well structured."
+2. The price card: "let people choose how they see it, a day or total", and make it cleaner.
+3. The price card: remove the white (cream) card background behind it, "this makes it more ugly". Same lesson as the Custom Trips block on Plan home: a made object sits on the ground, not in a pale box.
+4. Airlines: use the real airline logos ("I have them, if not find them").
+5. Costs: it feels busy, make it more space efficient. The shared-costs function (add a cost, divide it, assign it to people, like Tricount) must be fully integrated here, and reachable while on the trip itself. "Really important": professional, simple, efficient, easy, not complex, top UI.
+
 ## The level check (run on every comp before the owner sees it)
 Hold the comp next to the matching frames above at the same size. Each "no" is fixed first.
 1. Does one photo carry the screen, in the shared grade?
