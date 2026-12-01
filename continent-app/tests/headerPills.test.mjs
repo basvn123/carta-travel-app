@@ -32,6 +32,32 @@ test('signed out: a Sign in pill that calls requestAuth; signed in: the avatar',
   assert.match(read('src/App.jsx'), /<AppHeader[\s\S]*?onSignIn=\{requestAuth\}/);
 });
 
+// K1 (reel tabs v2, checkpoint B): the header carries the dock's places in
+// the dock's order, Friends with the count of what waits, and Plan as the one
+// filled action.
+test('the header: Home, Explore, Friends, My trips, then Plan a trip', () => {
+  const src = read('src/components/AppHeader.jsx');
+  const keys = [...src.slice(src.indexOf('export const PLACE_ITEMS'), src.indexOf('export const PLAN_ITEM')).matchAll(/key: '(\w+)'/g)].map((m) => m[1]);
+  assert.deepEqual(keys, ['home', 'explore', 'together', 'trips']);
+  const header = src.slice(src.indexOf('export function AppHeader'));
+  assert.match(header, /const waiting = useWaiting\(\);/);
+  assert.match(header, /aria-label=\{n \? t\('tg\.doorWaiting', \{ n \}\) : undefined\}/);
+  assert.match(header, /className="nav-badge" aria-hidden="true">\{n > 9 \? '9\+' : n\}/);
+  assert.match(header, /tab="plan"\s+data-nav="plan"\s+className=\{`header-plan/);
+  assert.match(header, /t\(planInProgress \? 'nav\.continue' : PLAN_ITEM\.labelKey\)/);
+  assert.doesNotMatch(header, /header-search-slot|savedCount/);
+  assert.match(src, /export function useWaiting\(\) \{\s*const s = useTogether\(\);\s*return s\.signedIn \? waitingCount\(s\) : 0;/);
+});
+
+test('Home is a place again; a first visit still opens on Explore', () => {
+  const visit = read('src/lib/homeVisit.js');
+  assert.doesNotMatch(visit, /HOME_OFF/);
+  assert.match(visit, /export const FIRST_VISIT_OPENS_HOME = false;/);
+  const app = read('src/App.jsx');
+  assert.doesNotMatch(app, /HOME_OFF/);
+  assert.match(app, /if \(!FIRST_VISIT_OPENS_HOME\) return false;/);
+});
+
 // G16 (decision 0017): the door is the glyph and the badge on every width,
 // with the word "Vrienden" from 1100 px.
 test('44 px pills; the word shows from 1100 px and, signed out, hides under 400 px', () => {

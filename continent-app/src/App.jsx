@@ -94,7 +94,7 @@ import { loadSweptOrigins } from './lib/flights/flightData.js';
 import { useAppData } from './hooks/useAppData.js';
 import { Button } from './components/Button.jsx';
 import { CATALOGUE_MODE, loadFullCatalogue } from './lib/appData.js';
-import { readFirstVisit, markHomeSeen, HOME_OFF } from './lib/homeVisit.js';
+import { readFirstVisit, markHomeSeen, FIRST_VISIT_OPENS_HOME } from './lib/homeVisit.js';
 import { PASSES_ON } from './lib/pricing.js';
 import { useDestinationSearch } from './hooks/useDestinationSearch.js';
 import { useAccountSync } from './hooks/useAccountSync.js';
@@ -124,12 +124,13 @@ import { markArrival } from './auth/mytrips/arrival.js';
 // Once someone picks "continue without an account" on the entry gate, don't
 // ask again on this device, only a fresh sign-in should bring accounts back.
 const GUEST_KEY = 'continent.guestMode.v1';
-// A first visit with no link opens on the home page (T194, lib/homeVisit.js).
+// A first visit with no link can open on the home page (T194); for now it
+// opens on Explore (lib/homeVisit.js FIRST_VISIT_OPENS_HOME).
 // Read here, once, at module load: a component initializer runs twice under
 // StrictMode and the dossier reader strips the hash between the two passes,
 // so a hash link would read as a first visit on the second pass.
 const FIRST_VISIT = (() => {
-  if (HOME_OFF) return false;
+  if (!FIRST_VISIT_OPENS_HOME) return false;
   try { return readFirstVisit(window.localStorage, window.location.search, window.location.hash); } catch { return false; }
 })();
 
@@ -483,7 +484,6 @@ function TravelApp() {
   // press on the section already showing change nothing on screen, so they
   // commit at once.
   const goToTab = useCallback((key, opts = {}) => {
-    if (HOME_OFF && key === 'home') key = 'map';
     if (!PASSES_ON && key === 'pricing') key = 'map'; // no pricing page while the app is free
     const from = activeTabRef.current;
     const commit = () => {
@@ -558,8 +558,7 @@ function TravelApp() {
   // (owner decision 2026-10-07); a first visit with no link opens on it (T194).
   // T496: the places are Explore, Plan, My trips and Account; Explore opens
   // on Places (owner T489-h), so a return visit with no link lands there.
-  // While the home page is off (lib/homeVisit.js HOME_OFF) a link to it opens Explore.
-  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? ((HOME_OFF && bootRoute.view === 'home') || (!PASSES_ON && bootRoute.view === 'pricing') ? 'map' : bootRoute.view) : null;
+  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? (!PASSES_ON && bootRoute.view === 'pricing' ? 'map' : bootRoute.view) : null;
   const [activeTab, setActiveTab] = useState(urlTab || (firstVisit ? 'home' : 'map'));
   if (activeTabRef.current === null) activeTabRef.current = activeTab;
 
@@ -1604,7 +1603,6 @@ function TravelApp() {
       user={user}
       place={place}
       onNavigate={goTo}
-      savedCount={savedCount}
       planInProgress={planInProgress}
       onSignIn={requestAuth}
     />

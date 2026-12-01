@@ -70,5 +70,7 @@ test('every former style door leads into the studio', () => {
 test('My trips wears the ticket', () => {
   assert.match(read('components/HouseIcons.jsx'), /ticket: glyph\('ticket'/);
   assert.doesNotMatch(read('components/HouseIcons.jsx'), /cairn: glyph/);
-  assert.match(read('components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', Icon: HouseIcon\.ticket/);
+  // K1 (reel tabs v2): in the header and the dock it is the cut-paper ticket.
+  assert.match(read('components/HouseIcons.jsx'), /dockTrips: solid\('dockTrips'/);
+  assert.match(read('components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', dockLabelKey: 'nav\.dockTrips', Icon: HouseIcon\.dockTrips/);
 });

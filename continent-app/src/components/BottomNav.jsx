@@ -1,7 +1,16 @@
 import React, { useRef } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { SectionLink, NavCount, PLACE_ITEMS } from './AppHeader.jsx';
+import { SectionLink, NavCount } from './AppHeader.jsx';
+import { HouseIcon } from './HouseIcons.jsx';
 import { useNavMarker } from '../lib/motion.js';
+
+// The bar's own three places until the new dock replaces it (K1, reel tabs
+// v2): the header's list now holds Home and Friends and leaves Plan out.
+const PLACE_ITEMS = [
+  { key: 'explore', labelKey: 'nav.explore', Icon: HouseIcon.signpost },
+  { key: 'plan', labelKey: 'nav.plan', Icon: HouseIcon.route },
+  { key: 'trips', labelKey: 'nav.myTrips', Icon: HouseIcon.ticket },
+];
 
 // Bottom navigation, PHONE only (hidden by CSS from 769 px, where the same
 // places live in AppHeader). Equal slots of --tap-main (T496, roadmap 1.3a T1

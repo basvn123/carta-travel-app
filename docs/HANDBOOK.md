@@ -140,7 +140,9 @@ Discover is the part of Viantra where a traveller finds a place: the home page, 
 
 ### Home page
 
-**Temporarily off (owner, 2026-11-22).** `HOME_OFF` in `src/lib/homeVisit.js` is true: no visit opens on the home page, and `?tab=home` or any link to it opens Explore (`App.jsx`: the first visit, the boot route and `goToTab`). Set it to false to bring the home page back.
+**Home is a place again (K1, reel tabs v2, 2026-12-01).** `HOME_OFF` is gone: the Home place in the header, the logo and `?tab=home` open the home page. A first visit with no link still opens on Explore, because `FIRST_VISIT_OPENS_HOME` in `src/lib/homeVisit.js` is false until Home is redesigned (checkpoint G of that run); set it to true to send a first visit to Home.
+
+**The header's places (K1, reel tabs v2).** `PLACE_ITEMS` in `src/components/AppHeader.jsx` is Home, Explore, Friends, My trips, in that order, each with the cut-paper icon it also wears in the dock (`HouseIcon.dockHome`, `dockExplore`, `dockFriends`, `dockTrips`). The place showing stands in terracotta on a tinted capsule (`--dock-tint`) that glides between places (`useNavMarker`). Friends carries a count of what waits on you (`useWaiting()`, the `.nav-badge`; its name then reads "Friends, 2 waiting on you"). Plan left the row: "Plan a trip" (`.header-plan`, `PLAN_ITEM`) is the one filled action at the right, and reads "Continue" with a dot while an unsaved plan is on the device. The shortlist count after My trips is gone from the header.
 
 **What it does.** The home page opens a first visit with a full-screen film of real places, the line "A cheap flight is not a cheap trip" and an Ask Viantra field. Scrolling down, it shows what a week really costs at one place (flight, bed, food), a short tour of the app, a budget slider over real places, and the three plans. Anything typed in the field opens Viantra's chat on Explore, already asking.
 

@@ -986,25 +986,67 @@ html.kbd-open .settings-done { display: none; }
   letter-spacing: 0.01em;
   color: var(--text);
 }
-.header-nav-item { color: var(--text-2); font-weight: 700; border-radius: var(--radius-control); }
+/* K1, reel tabs v2 (checkpoint B): the header carries the dock's places with
+   the dock's look. Each place is a pill; the one showing stands in
+   terracotta on the capsule's tint, and the capsule glides between them.
+   --icon-cut is the ground under a cut-paper icon, so its cuts stay cuts. */
+.app-header { --icon-cut: var(--surface-page); }
+.header-nav-item { position: relative; color: var(--text-2); font-weight: 700; border-radius: var(--radius-pill); }
 .header-nav-item.active,
-.header-nav-item.active:hover { background: none; color: var(--text); }
+.header-nav-item.active:hover { background: none; color: var(--action); --icon-cut: var(--dock-tint); }
 @media (hover: hover) {
-  .header-nav-item:hover { background: var(--surface-hover); color: var(--text); }
+  .header-nav-item:hover { background: var(--surface-hover); color: var(--text); --icon-cut: var(--surface-hover); }
 }
-/* The marker is the paint bar now: transparent box, a 3 px umber bar at
-   its foot, gliding (and stretching) to the chosen place. */
-.header-nav .nav-marker { background: none; border-radius: 0; }
-.header-nav .nav-marker::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -9px;
-  height: var(--stroke-route);
+.header-nav .nav-marker { background: var(--dock-tint); border-radius: var(--radius-pill); }
+.header-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-dock) var(--ease-out), width var(--dur-dock) var(--ease-out); }
+/* What waits on you in Friends: a count on terracotta, ringed by its ground. */
+.nav-badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
   background: var(--action);
+  color: var(--action-text);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.header-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-3) var(--ease-settle), width var(--dur-3) var(--ease-settle); }
+/* "Plan a trip": the one filled action in the header, the dock's + with its
+   word beside it. */
+.header-plan {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: var(--text-body);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease-out), scale var(--dur-press) var(--ease-tick);
+}
+@media (hover: hover) {
+  .header-plan:hover { background: var(--primary-hover); }
+}
+.header-plan:active { background: var(--primary-press); scale: var(--press-scale); }
+.header-plan:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.header-plan .nav-dot { background: var(--primary-text); }
+/* Until the dock carries Friends and the + (the next two steps of K1, reel
+   tabs v2): the phone's slim header keeps its Friends door and has no room
+   for "Plan a trip"; from 769 px Friends is a place in the row. */
+@media (max-width: 768px) {
+  .app-header .header-plan { display: none; }
+}
+@media (min-width: 769px) {
+  .app-header .tg-door { display: none; }
+}
 /* The bottom nav: the marker is a blaze over the chosen icon. */
 .bottom-nav { background: var(--surface); border-top: var(--stroke-hair) solid var(--border); }
 .bottom-nav .nav-marker { background: none; border-radius: 0; }
@@ -1057,7 +1099,8 @@ html.kbd-open .settings-done { display: none; }
   .header-nav { gap: var(--space-1); }
   .header-nav .header-nav-item { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 12px; }
   .header-nav .header-nav-label { display: inline; font-size: var(--text-caption); }
-  .header-nav .nav-marker::after { bottom: -4px; }
+  .header-nav .nav-marker { border-radius: var(--radius-dock-cap); }
+  .header-nav .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); }
   .app-header .app-header-brand .brand-name { display: inline; font-size: var(--text-title); }
 }
 /* Desktop: icon and word in one line. */
@@ -1067,5 +1110,6 @@ html.kbd-open .settings-done { display: none; }
   .header-nav .header-nav-item { min-height: var(--tap); padding: 8px 12px; font-size: var(--text-body); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .header-plan { transition: none; }
   .header-nav .nav-marker[data-slide="true"], .bottom-nav .nav-marker[data-slide="true"] { transition: none; }
 }
