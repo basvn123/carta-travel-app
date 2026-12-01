@@ -20,6 +20,7 @@ import { useTogether } from '../../together/useTogether.js';
 import { planGroupTrip } from '../../together/signals.jsx';
 import { openVrienden } from '../../together/openVrienden.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
+import { PageFace } from '../../components/PageFace.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 function door(go) {
@@ -486,6 +487,7 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
       <div className={rootCls('pfh')}>
         <div className="pfx-wash" aria-hidden="true" />
         <div className="pfx-top">
+          <PageFace variant="corner" />
           <div className="pfx-intro">{doorNode}</div>
           {next && <UpNext trip={next} onOpen={() => onOpenTrip(next)} onDelete={del(next)} />}
         </div>
@@ -538,6 +540,7 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
           reader and the tab's focus; the question is what the eye reads. */}
       <Title className="pf-title pf-open-title sr-only" tabIndex={-1}>{t('pf.home.planTitle')}</Title>
       <div className="pfx-top">
+        <PageFace variant="corner" />
         <div className="pfx-intro">{doorNode}</div>
         {fan !== null && <SeasonHero tp={fan?.[0] || null} onOpen={onOpenTrips} />}
       </div>

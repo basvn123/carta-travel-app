@@ -15,6 +15,7 @@ import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
 import { FaceStack } from '../FriendFaces.jsx';
 import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
+import { PageFace } from '../../components/PageFace.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -100,6 +101,7 @@ export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
             <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
           )}
         </div>
+        <PageFace />
       </div>
       <div className="mt-tabs">
         <div className="mt-tabs-bar">

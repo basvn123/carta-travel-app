@@ -17,7 +17,7 @@
 
 /* G12 (decision.md step 10): a header pill is 44 px tall. Signed out, Sign
    in is one (Friends is a place in the row and in the dock now, K1). */
-.app-header .hdr-pill {
+:is(.app-header, .page-face) .hdr-pill {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -55,11 +55,13 @@
   font-weight: 600;
 }
 .app-header-account:has(.hdr-pill) { gap: var(--space-2); }
-/* The guest's split pill (Explore rails, owner 2026-11-18): one outline
+/* These pills also stand in the page face (components/PageFace.jsx), the
+   header's account door on a page that has no header above it.
+   The guest's split pill (Explore rails, owner 2026-11-18): one outline
    around the person face (Account) and "Sign in" (the dialog), so the
    header holds two shapes instead of three. Each half is its own 44 px
    control with its own focus ring; the outline darkens on either's hover. */
-.app-header .acct-split {
+:is(.app-header, .page-face) .acct-split {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -70,15 +72,15 @@
   color: var(--action-text);
   transition: background-color var(--dur-1) var(--ease-out);
 }
-.app-header .acct-split .account-door { width: calc(var(--tap) - 2px); height: calc(var(--tap) - 2px); }
-.app-header .acct-split .account-door-disc {
+:is(.app-header, .page-face) .acct-split .account-door { width: calc(var(--tap) - 2px); height: calc(var(--tap) - 2px); }
+:is(.app-header, .page-face) .acct-split .account-door-disc {
   width: 32px;
   height: 32px;
   background: var(--action-hover);
   color: var(--action-text);
   box-shadow: none;
 }
-.app-header .acct-split .btn.hdr-pill.signin-pill {
+:is(.app-header, .page-face) .acct-split .btn.hdr-pill.signin-pill {
   min-height: calc(var(--tap) - 2px);
   padding: 0 var(--space-4) 0 var(--space-1);
   border: 0;
@@ -87,19 +89,19 @@
   font-weight: 700;
 }
 @media (hover: hover) {
-  .app-header .acct-split:hover { background: var(--action-hover); border-color: var(--action-hover); }
-  .app-header .acct-split .account-door:not(.on):hover { background: transparent; }
-  .app-header .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--action-press); }
+  :is(.app-header, .page-face) .acct-split:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover { background: transparent; }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--action-press); }
 }
 /* Signed in, the avatar is the initial on beige with a thin umber ring,
    so it reads as a person, not as an empty button. */
-.app-header .account-door-disc.has-initial {
+:is(.app-header, .page-face) .account-door-disc.has-initial {
   background: var(--action);
   color: var(--action-text);
   font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hdr-pill, .app-header .acct-split { transition: none; }
+  .hdr-pill, :is(.app-header, .page-face) .acct-split { transition: none; }
 }
 
 /* ── Faces in four tones ─────────────────────────────────────────────── */

@@ -25,6 +25,7 @@ import { ToneFace, fmtShort, firstName, nameOf } from '../parts.jsx';
 import { placeOf, daysUntil, drawAllowed } from '../vrienden.js';
 import { usePlaceNames, joinNames } from '../PlaceName.jsx';
 import { buildTimeline, waitingOf, stripOf, exampleTimeline, NOW_CAP, STRIP_CAP } from './timeline.js';
+import { PageFace } from '../../components/PageFace.jsx';
 
 /**
  * The Vrienden home, version 3 (G16, decision 0017): one timeline.
@@ -920,6 +921,7 @@ export function VriendenHome({
               <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
                 variant="glass" block={false} />
             )}
+            <PageFace />
           </div>
           {error && <div className="auth-error" role="alert">{error}</div>}
           {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}

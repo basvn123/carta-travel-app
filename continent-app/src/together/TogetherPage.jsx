@@ -13,6 +13,7 @@ import { useOverlaps } from './signals.jsx';
 import { MeView } from './MeView.jsx';
 import { GuestInvite } from './Invite.jsx';
 import { VriendenHome, FriendsHeadline, LooksLike } from './home/VriendenHome.jsx';
+import { PageFace } from '../components/PageFace.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
 import { drawAllowed } from './vrienden.js';
@@ -101,7 +102,7 @@ export function TogetherPage({
     body = (
       <div className="tg-page vr-page vr-out">
         <div className="vr-wash" aria-hidden="true" />
-        <FriendsHeadline headRef={headRef} />
+        <div className="vr-head"><FriendsHeadline headRef={headRef} /><PageFace /></div>
         <p className="vr-purpose">{t('tg.signInLine')}</p>
         <LooksLike destinations={destinations} />
         <Button variant="primary" block className="vr-out-go" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
@@ -112,7 +113,7 @@ export function TogetherPage({
     body = (
       <div className="tg-page vr-page vr-out">
         <div className="vr-wash" aria-hidden="true" />
-        <FriendsHeadline headRef={headRef} />
+        <div className="vr-head"><FriendsHeadline headRef={headRef} /><PageFace /></div>
         <LoadingBlock label={t('saved.loading')} rows={3} />
       </div>
     );

@@ -19,6 +19,7 @@ import { QuickChips } from '../filters/QuickChips.jsx';
 const SearchPanel = React.lazy(() => import('../search/SearchPanel.jsx').then((m) => ({ default: m.SearchPanel })));
 import { SummaryChips, useSummaryItems } from './SummaryChips.jsx';
 import { useQuickReturn } from './useQuickReturn.js';
+import { PageFace } from '../../components/PageFace.jsx';
 import '../../styles/80-band.css';
 
 /** The one country the list is narrowed to, read from the address the tab
@@ -376,6 +377,8 @@ export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
                 <span className="band-settings-word">{t('band.settings')}</span>
               </Pressable>
             )}
+            {/* Where no header shows, the way to Account ends the row. */}
+            <PageFace />
           </div>
         </div>
       </div>

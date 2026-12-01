@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useSyncExternalStore, Suspense, startTransition, useDeferredValue } from 'react';
 import { AppHeader } from './components/AppHeader.jsx';
+import { ShellFaceContext } from './shell/ShellFaceContext.js';
 import { setFooterNavigate } from './components/SiteFooter.jsx';
 import { AnnouncementBar, PassExpiryBanner, BottomSlot } from './components/AnnouncementBar.jsx';
 import { SettingsContext } from './components/SettingsLine.jsx';
@@ -1607,6 +1608,11 @@ function TravelApp() {
     />
   );
 
+  // What the page face reads (components/PageFace.jsx): the same four
+  // things the header's account door gets. A new object each render, like
+  // the header's props: goTo is this render's own closure.
+  const shellFace = { user, place, onNavigate: goTo, onSignIn: requestAuth };
+
   if (recoveryMode) {
     return <ResetPasswordScreen />;
   }
@@ -1681,6 +1687,7 @@ function TravelApp() {
     >
     <FirstRunContext.Provider value={firstRun}>
     <SettingsContext.Provider value={settingsValue}>
+    <ShellFaceContext.Provider value={shellFace}>
     <div className="app" onClick={() => setSelectedId(null)}>
       {/* The one way past the chrome for a keyboard (T496, 1.3a): first in
           the tab order, out of sight until it has focus. */}
@@ -2116,6 +2123,7 @@ function TravelApp() {
         )}
       </BottomSlot>
     </div>
+    </ShellFaceContext.Provider>
     </SettingsContext.Provider>
     </FirstRunContext.Provider>
     {/* ?legal=terms|privacy|imprint opens the matching text on load; the

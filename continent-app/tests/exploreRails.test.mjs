@@ -137,7 +137,7 @@ test('signed out, Account and Sign in share one split pill', () => {
   assert.match(acc, /<span className="acct-split">\s*\{door\}\s*<Button[^>]*signin-pill/);
   const css = read('src/styles/90-together.css');
   // Solid terracotta since the owner's choice of 2026-11-28 (K1 step C).
-  assert.match(css, /\.app-header \.acct-split \{[^}]*border: 1px solid var\(--action\);[^}]*background: var\(--action\)/);
+  assert.match(css, /:is\(\.app-header, \.page-face\) \.acct-split \{[^}]*border: 1px solid var\(--action\);[^}]*background: var\(--action\)/);
 });
 
 test('one spacing rule for Explore: T983 no longer squeezes the rails', () => {

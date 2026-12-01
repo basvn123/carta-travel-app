@@ -720,6 +720,12 @@ html.kbd-open .bottom-nav { display: none; }
 .account-door.on .account-door-disc { background: var(--surface); color: var(--select-ink); }
 .account-door:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+/* The page face (K1, reel tabs v2; components/PageFace.jsx): the account
+   door in the head of a root page. A header carries that door at every
+   width for now, so the face stays out of the page until the header leaves
+   the narrower widths. */
+.page-face { display: none; }
+
 /* The skip link (1.3a, landmarks): first in the tab order, out of sight
    until it has focus, then a kit secondary in the top corner. */
 .skip-link {
