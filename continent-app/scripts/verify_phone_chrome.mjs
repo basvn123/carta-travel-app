@@ -110,9 +110,9 @@ async function measure(page) {
 
     // Labels cut inside their control.
     const clipped = [];
-    for (const lab of document.querySelectorAll('.btn-label, .ui-tab, .ui-chip, .ui-tile-label, .bottom-nav-label, .header-nav-label, .plan-start-title')) {
+    for (const lab of document.querySelectorAll('.btn-label, .ui-tab, .ui-chip, .ui-tile-label, .bottom-nav-label, .bottom-nav-plus-label, .header-nav-label, .plan-start-title')) {
       // A search field shows the typed query and may cut it: a field, not a label.
-      if (!shown(lab) || lab.closest('.gsearch-trigger, .header-search-slot')) continue;
+      if (!shown(lab) || lab.closest('.gsearch-trigger')) continue;
       const r = lab.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
       const cs = getComputedStyle(lab);
@@ -198,7 +198,8 @@ const SCREENS = [
   ['plan-chooser', async (p) => open(p, '?tab=plan', '.plan-start')],
   ['lifestyle', async (p) => { await open(p, '?tab=explore', '.bottom-nav', 5000); await tap(p, '.settings-bed:visible, .settings-part-lifestyle:visible'); }],
   ['pass', async (p) => open(p, '?tab=pricing', 'h1')],
-  ['account', async (p) => { await open(p, '?tab=explore', '.bottom-nav'); await tap(p, '.bottom-nav .bottom-nav-item >> nth=-1'); }],
+  // K1 (reel tabs v2): Account opens through the page face, not a slot in the bar.
+  ['account', async (p) => { await open(p, '?tab=explore', '.bottom-nav'); await tap(p, '.page-face .account-door:visible'); }],
   ['mytrips', async (p) => {
     await open(p, '?tab=explore&savedmock', '.bottom-nav');
     await p.locator('.bottom-nav-item', { hasText: 'My trips' }).first().click();

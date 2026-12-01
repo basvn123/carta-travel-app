@@ -1144,8 +1144,6 @@
    keeps the width (the phone cut it to two words beside a separate one). */
 .gsearch.has-value .btn.gsearch-trigger { padding-right: calc(var(--tap) + var(--space-1)); }
 .gsearch-clear { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
-.header-search-slot .gsearch { flex: 1 1 auto; }
-.header-search-slot .btn.gsearch-trigger { min-height: 40px; }
 
 /* --- The panel: white, full height on a phone --------------------------- */
 .fsheet.gsearch-sheet { background: var(--surface); }

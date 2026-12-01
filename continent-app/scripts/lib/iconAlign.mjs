@@ -18,7 +18,7 @@
 // 1279 px) is skipped: there the word has no icon beside it to level with.
 export const ICON_ALIGN_JS = `(() => {
   const SEL = '.xquick-chip, .xquick-clear, .band-chip, .band-filters, .band-ask, .band-settings, .xap-chip, .xap-filters, .xap-clear, .btn, '
-    + '.seg-item, .ui-tab, .header-nav-item, .tg-door';
+    + '.seg-item, .ui-tab, .header-nav-item, .header-plan';
   const out = [];
   const cv = document.createElement('canvas').getContext('2d');
   for (const el of document.querySelectorAll(SEL)) {
@@ -28,7 +28,7 @@ export const ICON_ALIGN_JS = `(() => {
     const svg = [...el.querySelectorAll('svg')].find((s) => s.getClientRects().length && !s.closest('.band-count'));
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.textContent.trim() && n.parentElement.getClientRects().length
-        && !n.parentElement.closest('.band-count, .sr-only, .nav-count, .tg-door-n') ? 1 : 2),
+        && !n.parentElement.closest('.band-count, .sr-only, .nav-badge') ? 1 : 2),
     });
     const tn = walker.nextNode();
     if (!svg || !tn) continue;

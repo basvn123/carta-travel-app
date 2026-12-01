@@ -111,7 +111,10 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   const page = await open({ width: 1440, height: 900 });
   const read = () => page.evaluate(READ);
   // T502: the header items carry no title now; the label is the name.
-  const nav = (name) => page.locator('.header-nav-item').filter({ has: page.locator('.header-nav-label', { hasText: new RegExp(`^${name}$`) }) }).click();
+  // K1 (reel tabs v2): Plan left the row of places for the header's one
+  // filled action, "Plan a trip"; every door carries data-nav.
+  const KEY = { Home: 'home', Explore: 'explore', Plan: 'plan', Friends: 'together', 'My trips': 'trips' };
+  const nav = (name) => page.locator(`.app-header [data-nav="${KEY[name]}"]`).click();
     const TABS = [
     ['Explore', 'explore', 'explore'],
     ['Plan', 'plan', 'plan'],
@@ -122,8 +125,8 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   // T502: three places (T473 decision, built T496-T501); Account is the icon.
   const labels = await page.locator('.header-nav-item .header-nav-label').evaluateAll((els) => els.map((e) => e.textContent.trim()));
-  check('header lists the three places',
-    labels.join('|') === 'Explore|Plan|My trips', labels.join('|'));
+  check('header lists the four places, and Plan a trip beside them',
+    labels.join('|') === 'Home|Explore|Friends|My trips' && await page.locator('.app-header .header-plan').count() === 1, labels.join('|'));
   check('the header has no Home tab, strapline or pass button',
     await page.evaluate(() => !document.querySelector('.brand-sub, .shell-pass-btn, .header-pricing-btn')));
 
@@ -265,10 +268,14 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 {
   const page = await open({ width: 390, height: 844 });
   const read = () => page.evaluate(READ);
-  // T1089: 0 Explore, 1 Plan, 2 My trips; Account is the header avatar.
-  const item = (i) => page.locator('nav.bottom-nav[aria-label="Sections"] .bottom-nav-item').nth(i).click();
-  check('phone: the bottom nav carries three links',
-    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 3);
+  // K1 (reel tabs v2): the dock is Home, Explore | + | Friends, My trips;
+  // Account is the page face. The old slot numbers map to their places:
+  // 0 Explore, 1 Plan (the +), 2 My trips.
+  const SLOT = ['explore', 'plan', 'trips'];
+  const item = (i) => page.locator(`nav.bottom-nav[aria-label="Sections"] [data-nav="${SLOT[i]}"]`).click();
+  check('phone: the dock carries four places and the +',
+    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 4
+    && await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-plus').count() === 1);
 
   await openAccount(page);
   await page.waitForTimeout(1100);

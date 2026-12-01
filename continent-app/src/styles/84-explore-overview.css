@@ -563,11 +563,6 @@
     gap: var(--space-1);
     max-width: min(60vw, 220px);
   }
-  .explore-shell.is-focus .xbar.xbar .xtools--phone > .dock.trip-dock {
-    position: static;
-    padding-left: 0;
-    background: none;
-  }
 }
 .xchip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The phone row's chips are kit Buttons with their own class, not .xchip:

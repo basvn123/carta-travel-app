@@ -6,7 +6,6 @@
 .btn.ac-door .btn-icon { color: var(--text-2); }
 .btn.ac-door[aria-expanded='true'] { background: var(--select-bg); border-color: var(--select-border); color: var(--select-ink); }
 .btn.ac-door[aria-expanded='true'] .btn-icon { color: var(--select-ink); }
-.header-search-slot .btn.ac-door { min-height: 40px; margin-left: auto; }
 /* Phone: Ask Viantra and Filters share the row in two equal halves. */
 
 /* The Plan start page: the door under the title, the column's width. */

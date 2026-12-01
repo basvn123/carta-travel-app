@@ -225,9 +225,10 @@ async function timelineRules(page, v) {
         if (r.left < n.right && r.right > n.left && r.top < n.bottom + 16 && r.bottom > n.top - 16) out.push(`month head ${Math.round(r.top - n.bottom)} px from the Nu band`);
       }
     }
-    // Judge v3-1 fix 8: the header door's count is the status line's count.
+    // Judge v3-1 fix 8: the count on the Friends place (the dock's badge
+    // below 1024 px, the header's from there) is the status line's count.
     if (variant !== 'example') {
-      const door = document.querySelector('.tg-door-n')?.textContent.trim() || '0';
+      const door = [...document.querySelectorAll('.bottom-nav-badge, .nav-badge')].find((e) => e.getClientRects().length)?.textContent.trim() || '0';
       const ct = root.querySelector('.vr-ct')?.textContent.trim() || '0';
       if (door !== '9+' && door !== ct) out.push(`door count ${door} but status ${ct}`);
     }

@@ -1397,7 +1397,6 @@
    (display: contents) and the tab keeps its own absolute layout. */
 .places-shell, .explore-shell { display: contents; }
 .side-panel { display: none; }
-.header-search-slot { display: none; }
 
 /* The photo-forward Explore card furniture: built into the DOM at every
    width, shown only on desktop. */
@@ -1438,44 +1437,6 @@
   .header-nav-label { display: inline; }
 
   /* Friends folds to its icon; the avatar already says who. */
-
-  /* The search field the active browse tab portals in. */
-  .header-search-slot {
-    display: flex;
-    flex: 0 1 320px;
-    min-width: 150px;
-  }
-  .header-search-slot:empty { display: none; }
-  .header-search-slot .places-search {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-    margin: 0;
-    position: relative;
-  }
-  /* The header's search is a field like every other (T474, row T435-h):
-     the control radius, the field's focus (the ring and an action edge). */
-  .header-search-slot .places-search input {
-    height: 38px;
-    border-radius: var(--radius-control);
-    border-color: var(--border);
-    background: var(--surface-sunken);
-  }
-  .header-search-slot .places-search input:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
-    border-color: var(--action);
-    background: var(--surface);
-  }
-  .header-search-slot .places-search input:focus { background: var(--surface); }
-  /* The suggestion list needs more room than the field: hang it from the
-     right edge so it grows leftwards into the bar's empty middle. */
-  .header-search-slot .places-sugg {
-    left: auto;
-    right: 0;
-    width: 430px;
-    max-width: calc(100vw - 48px);
-  }
 
   /* ── The shells: side panel plus scrolling content, one hairline. ── */
   .places-shell, .explore-shell {
@@ -1582,7 +1543,6 @@
   .app-header { gap: 10px; padding: 9px 16px; }
   .header-nav { gap: 0; }
   .header-nav-item { margin: 0 2px; }
-  .header-search-slot { flex: 0 1 180px; min-width: 110px; }
 }
 @media (min-width: 769px) and (max-width: 1023px) {
   .app-header { gap: 8px; }
@@ -1590,11 +1550,6 @@
   .app-header-brand .brand-name { display: none; }
 }
 
-/* Wrapping is decided on flex-basis, not on the shrunken size, so on the
-   narrowest desktop step the slot's base width has to come down too. */
-@media (min-width: 769px) and (max-width: 1023px) {
-  .header-search-slot { flex-basis: 110px; }
-}
 
 /* ==========================================================================
    Mobile browse chrome v4: the phone face of the same design language the
