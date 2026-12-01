@@ -602,3 +602,286 @@
   body:has(.pfx.is-arriving) .bottom-nav { animation: pfx-dock var(--dur-4) var(--ease-settle) both; animation-delay: 120ms; }
   body:has(.pfx.is-arriving) .top-bar { animation: pfx-rise var(--dur-4) var(--ease-settle) both; }
 }
+
+/* ---- Plan home, reel tabs v2: the parts (K1, checkpoint C approved 2026-12-01) ----
+   The place photo and its plate, the one loud pill, the quick starts on a
+   drawn line, the cover-flow of ready-made kinds, the typed sheet and the
+   credits link. Cream and tints stand where paper white stood. */
+.pfx-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: var(--plan-photo-h);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: var(--plan-photo-melt);
+  mask-image: var(--plan-photo-melt);
+}
+.pfx-photo .pfx-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; filter: var(--photo-grade); }
+.pfx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-main); }
+.pfx-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap-main);
+  padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-flow);
+  background: var(--plan-cream);
+  color: var(--text);
+  box-shadow: var(--elev-soft);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.pfx-loc:active { scale: var(--press-scale); }
+.pfx-loc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pfx-loc-pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: 50%;
+  background: var(--dock-tint);
+  --icon-cut: var(--dock-tint);
+}
+.pfx-loc-txt { display: flex; flex-direction: column; min-width: 0; }
+.pfx-loc-lab { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
+.pfx-loc-name { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.pfx-loc-chev { display: inline-block; margin-inline-start: var(--space-1); vertical-align: middle; rotate: 90deg; }
+
+/* The one loud thing: a terracotta pill, its arrow on a cream disc. Shared
+   by the page's main action and the typed sheet's button. */
+.pfx-go.btn {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  height: auto;
+  min-height: var(--plan-go-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--elev-plus);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+}
+.pfx-go.btn .btn-label { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.pfx-go.btn .btn-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--plan-go-disc);
+  height: var(--plan-go-disc);
+  border-radius: 50%;
+  background: var(--plan-cream);
+  color: var(--primary);
+}
+.pfx-go.btn:active { background: var(--primary-press); }
+@media (hover: hover) { .pfx-go.btn:hover { background: var(--primary-hover); } }
+
+/* Quick starts: cream discs with a solid icon, a word under each, all on
+   one drawn line, in even columns. */
+.pfq {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pfq::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--plan-disc) / 2) 12% auto;
+  border-top: 2px dashed var(--plan-line);
+  pointer-events: none;
+}
+.pfq-item { min-width: 0; }
+.pfq-btn {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-label);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pfq-disc {
+  display: grid;
+  place-items: center;
+  width: var(--plan-disc);
+  height: var(--plan-disc);
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  --icon-cut: var(--plan-cream);
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.pfq-btn:active .pfq-disc { scale: var(--press-scale-sm); }
+.pfq-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+.pfq-word { display: block; max-width: 100%; overflow-wrap: anywhere; }
+.pfq-sub { display: block; font-size: var(--text-caption); font-weight: 800; color: var(--primary); }
+
+/* The sheets Plan home opens stand on stone, their rows on cream. */
+.fsheet.pfx-sheet { background: var(--surface-page); }
+.pfq-groups { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+.pfq-group,
+.tsh-rec {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-9);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+.pfq-group:focus-visible,
+.tsh-rec:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pfq-group-ic,
+.tsh-rec-pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--dock-tint);
+  --icon-cut: var(--dock-tint);
+}
+.pfq-group-name { flex: 1; min-width: 0; font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+.pfq-group-go, .tsh-rec-add { flex: none; color: var(--text-2); }
+
+/* Viantra's Custom Trips: the cover-flow. No card behind the slivers. */
+.kf { min-width: 0; margin-top: var(--space-5); }
+.kf-head { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-3); }
+.kf-heads { flex: 1; min-width: 0; }
+.kf-sub { margin: 2px 0 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+.kf .kf-all.icon-btn { flex: none; border-radius: 50%; background: var(--text); color: var(--plan-cream); }
+.kf-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--cf-h-0);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.kf-sl {
+  position: relative;
+  flex: none;
+  width: var(--cf-w-2);
+  height: var(--cf-h-2);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-hero);
+  background: var(--surface-sunken);
+  color: var(--action-text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: width var(--dur-4) var(--ease-settle), height var(--dur-4) var(--ease-settle);
+}
+.kf-sl.is-n1 { width: var(--cf-w-1); height: var(--cf-h-1); }
+/* The open sliver gives way on a narrow phone, so five always fit. */
+.kf-sl.is-n0 { flex: 0 1 var(--cf-w-0); min-width: var(--space-9); height: var(--cf-h-0); border-radius: var(--radius-flow); box-shadow: var(--elev-lift); }
+.kf-sl::after { content: ""; position: absolute; inset: 0; background: var(--mt-scrim-sliver); pointer-events: none; }
+.kf-sl .kf-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); pointer-events: none; }
+.kf-sl:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.kf-name {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  rotate: -90deg;
+  white-space: nowrap;
+  font-family: var(--font);
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: var(--text-on-photo-shadow);
+  pointer-events: none;
+}
+.kf-sl.is-n0 .kf-name {
+  inset: auto var(--space-2) var(--space-4);
+  translate: none;
+  rotate: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--text-lead);
+  line-height: var(--leading-tight);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) { .kf-sl { transition: none; } }
+
+/* The typed sheet: the field, what was understood, recommendations, one tap
+   chips, and the button that says what happens next. */
+.tsh .fsheet-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.tsh-toks, .tsh-recs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tsh-recs { display: grid; }
+.tsh-toks li { max-width: 100%; }
+.tsh-tok {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--dock-tint);
+  color: var(--primary-press);
+  --icon-cut: var(--dock-tint);
+  font-family: var(--font);
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+  cursor: pointer;
+}
+.tsh-tok:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tsh-tok svg { flex: none; }
+.tsh-tok-name { min-width: 0; overflow-wrap: anywhere; }
+.tsh-lab { margin: var(--space-2) 0; font-size: var(--text-caption); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); }
+.tsh-rec-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.tsh-rec-name { font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
+.tsh-rec-sub { font-size: var(--text-label); font-weight: 600; color: var(--text-3); }
+.tsh-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tsh-foot { position: sticky; bottom: 0; display: grid; gap: var(--space-1); margin-top: var(--space-2); padding: var(--space-3) 0 var(--space-3); background: var(--surface-page); }
+
+/* Photo credits: a quiet link at the foot, the credits in a sheet. */
+.pfx-credits { margin: var(--space-5) 0 0; }
+.pfx-credits .pfx-credits-btn.btn { padding-inline: 0; color: var(--action-hover); font-size: var(--text-caption); font-weight: 600; text-decoration: underline; }
+.pfx-credit-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pfx-credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--text-body); color: var(--text); }
+.pfx-credit-text { min-width: 0; overflow-wrap: anywhere; }
+.pfx-credit-link { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--action-hover); font-weight: 700; }

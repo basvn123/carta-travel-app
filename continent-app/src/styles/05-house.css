@@ -712,3 +712,41 @@ button.hs-plate, a.hs-plate { cursor: pointer; width: 100%; }
 p.hs-warn { display: flex; margin: 0; }
 .field.is-unsure .field-control input,
 .field.is-unsure .field-control select { border-color: var(--text); }
+
+/* The Style tab (K1, reel tabs v2; owner 2026-12-01): a half circle out of
+   the right edge of a positioned page, the door to the Style Studio. A soft
+   tint with an ink icon when no style is chosen; all terracotta, its glyph
+   and word in the page's ground colour, with one. Never white. The page sets
+   --style-tab-top so it sits as high as it goes. */
+.style-tab {
+  position: absolute;
+  top: var(--style-tab-top, var(--space-4));
+  right: 0;
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  width: var(--style-tab-w);
+  height: var(--style-tab-h);
+  padding: 0 0 0 var(--space-2);
+  border: 0;
+  border-radius: var(--style-tab-w) 0 0 var(--style-tab-w);
+  background: var(--style-tab-tint);
+  color: var(--text);
+  --icon-cut: var(--style-tab-tint);
+  box-shadow: var(--elev-soft);
+  font-family: var(--font);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: translate var(--dur-3) var(--ease-settle);
+}
+.style-tab.is-set { background: var(--primary); color: var(--plan-sand); --icon-cut: var(--primary); box-shadow: var(--elev-style-tab); }
+.style-tab:active { translate: var(--space-1) 0; }
+.style-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.style-tab-icon { display: grid; place-items: center; }
+.style-tab-word { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .style-tab { transition: none; } }

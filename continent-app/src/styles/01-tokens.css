@@ -635,7 +635,7 @@
   --elev-style-tab:   0 10px 22px rgb(165 74 38 / 0.34);
   --cf-w-0:           132px;     /* the cover-flow: the open sliver, its neighbours, the rest */
   --cf-w-1:           54px;
-  --cf-w-2:           40px;
+  --cf-w-2:           44px;      /* a thin sliver is still a 44 px target */
   --cf-h-0:           190px;
   --cf-h-1:           160px;
   --cf-h-2:           132px;

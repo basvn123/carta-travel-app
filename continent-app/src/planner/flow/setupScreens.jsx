@@ -591,7 +591,8 @@ export function LikesScreen({ settings, commit, doneLabel }) {
 // ---- Budget ----
 
 // The quick amounts under the field (T753: the whole trip only).
-const TRIP_STEPS = [500, 800, 1200, 1800, 2500, 4000];
+// eslint-disable-next-line react-refresh/only-export-components -- shared with Plan home's typed sheet (K1)
+export const TRIP_STEPS = [500, 800, 1200, 1800, 2500, 4000];
 const BUDGET_MAX = 100000;
 
 /**
