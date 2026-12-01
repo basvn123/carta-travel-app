@@ -241,8 +241,14 @@ TASKS = [
             [PY, "pipeline/mountains/build_peaks.py", "--skip-export"],
             [PY, "pipeline/mountains/terrain.py", "--workers", "4"],
             [PY, "pipeline/mountains/season.py"],
+            # The outdoor pages pass owns `routes`, `lift_info` and
+            # `hut_info` on these rows and the export never writes them, so
+            # it runs inside the publish: the gate judged a bare export and
+            # failed every country on `routes N -> 0` (2026-11-30).
             [PY, PUBLISH, "--layer", "peaks", *REBUILD_GATE, "--",
-             PY, "pipeline/mountains/export_peaks.py"],
+             PY, "pipeline/mountains/export_peaks.py", "::",
+             PY, "pipeline/outdoor/derive_outdoor_pages.py",
+             "--layers", "mountains"],
         ],
         "guard": guard_mountains,
         "note": ("the Mountains category on the Destinations tab: summits, "

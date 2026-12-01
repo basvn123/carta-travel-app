@@ -1039,6 +1039,30 @@ def wire_unrated(peak, tier, images=None):
     return row
 
 
+WIKIDATA_ID = re.compile(r"-Q\d+$")
+
+
+def published_wikidata_ids(out_dir, countries):
+    """The ids the current wire already publishes (rated or listed) that carry
+    a Wikidata id. Owner call, 2026-12-01: the D25 re-ranking cut 183
+    published peaks (the Dent d'Herens, the Bluemlisalp), so a peak the app
+    already shows and Wikidata knows is kept the way a famous seed is: rated
+    beyond the quota when it passes the gates, listed when it does not.
+    Read before the export overwrites the files; no file, no protection."""
+    ids = set()
+    for cc in countries:
+        try:
+            doc = json.loads((Path(out_dir) / f"{cc}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for key in ("mountains", "listed"):
+            for row in doc.get(key) or []:
+                rid = row.get("id") or ""
+                if WIKIDATA_ID.search(rid):
+                    ids.add(rid)
+    return ids
+
+
 def keep_famous(rows, kept, famous_ids):
     """The rows the quota and the country ceiling kept, plus every famous
     row (D25) they cut: a famous item that passed every gate ships rated,
@@ -1354,6 +1378,8 @@ def main():
         [t for rows in scored_by_cc.values() for t in rows])
 
     out_dir = Path(args.out)
+    kept_before = published_wikidata_ids(out_dir, countries)
+    print(f"[mountains] {len(kept_before)} published Wikidata peaks protected")
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     qmod = _region_quotas()
     index = []
@@ -1422,7 +1448,7 @@ def main():
         # region quota or the country ceiling; it ships rated, beyond them.
         famous = {peak_id(p) for p, _c, _s in scored
                   if (p.get("seed") or {}).get("why") == "famous"}
-        rows = keep_famous(rows, kept, famous)
+        rows = keep_famous(rows, kept, famous | kept_before)
         rows.sort(key=lambda r: -r["score"])
 
         # STEP 5: the floors. Country first, then every applicable region.
@@ -1437,9 +1463,10 @@ def main():
         # LISTED row (unrated coverage), not an editorial one: no person put
         # it on the list, the famous coverage report did.
         for peak, _comps, _score in unrated_pool:
-            if (peak.get("seed") or {}).get("why") != "famous":
-                continue
             rid = peak_id(peak)
+            if (peak.get("seed") or {}).get("why") != "famous" \
+                    and rid not in kept_before:
+                continue
             if rid in seen_ids or any(
                     haversine_km(peak["lat"], peak["lon"], r["lat"], r["lon"])
                     <= DUPLICATE_KM for r in rows + listed):

@@ -2431,7 +2431,9 @@ Viantra shows walks, bike routes, beaches, lakes and peaks on their own pages. E
 7. **Gate** (`export_peaks.py`):
    - `MIN_SCORE = 5.0`, `MIN_IMAGES = 4`, `PUBLISH_MAX = 300`, `DUPLICATE_KM = 1.0`;
    - at least `COUNTRY_FLOOR = 8` per country and `RANGE_FLOOR = 2` per GMBA range;
-   - tiers are rated, listed and editorial.
+   - tiers are rated, listed and editorial;
+   - a peak the current wire already publishes with a Wikidata id (`-Q…` in its id) is kept like a famous seed: rated beyond the quota and the country cap when it passes the gates, listed when it does not (`published_wikidata_ids`, owner call 2026-12-01, after the D25 re-ranking cut 183 published peaks);
+   - the `mountains` task publishes the export and `derive_outdoor_pages.py --layers mountains` together, because that pass owns `routes`, `lift_info` and `hut_info` and the export never writes them.
 8. **Page sections** (`MountainPage.jsx`): routes to the top, huts and lifts, when to go, before you go (hazards, slope, safety), other peaks. The page never writes a route description.
 
 **Data behind it.** Wikidata (CC0), OSM (ODbL), Copernicus GLO-30, NASA POWER. ERA5 is written but needs `CDSAPI_KEY`. Tasks: `mountains` and `peak_context` (quarterly). They need the Wikidata cache (`guard_mountains`). The wire holds 728 rated peaks.
