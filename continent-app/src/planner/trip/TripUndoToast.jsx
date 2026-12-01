@@ -4,18 +4,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { CloseIcon } from '../../components/Icons.jsx';
 import { UNDO_MS } from '../../auth/mytrips/parts.jsx';
-
-const KEY = {
-  stopRemoved: 'tp.undo.removed', stopAdded: 'tp.undo.added', stopsMoved: 'tp.undo.moved',
-  stopSwapped: 'tp.undo.swapped', nights: 'tp.undo.nights', balanced: 'tp.undo.dates', dates: 'tp.undo.dates',
-  people: 'tp.undo.people', from: 'tp.undo.from', other: 'tp.undo.other',
-};
-
-/** The message for a change, or '' for one that needs none (the name). */
-function changeText(t, change, cityOf) {
-  if (!change || !KEY[change.kind]) return '';
-  return t(KEY[change.kind], { city: change.id ? cityOf(change.id) : '' });
-}
+import { changeText } from './undoText.js';
 
 /**
  * The trip page's Undo message (T835, carta-design "Bottom slot and undo"):

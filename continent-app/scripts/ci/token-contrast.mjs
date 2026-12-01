@@ -125,6 +125,9 @@ const PAIRS = [
   ['--plan-sand', '--primary', 4.5, 'the Style tab with a style: ground colour on terracotta'],
   ['--primary-press', '--dock-tint', 4.5, 'an understood chip in the typed sheet'],
   ['--primary', '--plan-sand', 4.5, 'the cheaper mark under a quick start'],
+  // The trips (K1, reel tabs v2, checkpoint D2+D3): the dark line and its action.
+  ['--action-text', '--line-dark', 4.5, 'the dark line: "2 trips ticked", "Lagos hidden"'],
+  ['--action-text', '--line-dark-pill', 4.5, 'the action inside the dark line: Compare, Undo'],
 ];
 
 // Non-text marks against what they sit on, at the 3:1 floor (T438).

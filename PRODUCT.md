@@ -83,13 +83,13 @@ One word per object, on every screen, in all six languages and in docs.
 | Trips the app made | **Ready-made trips** | guides, ready-made routes |
 | Explore's places | **Places** (tab: **Explore**) | Destinations |
 | A missing figure | **Not yet** | Unknown, Price on request |
-| The unit in lists | **A day, a person** | bed and food for one person a day |
+| The unit in lists | **A day, a person** (Plan's trips list leads with the whole trip for the group, the day figure under it; owner, 2026-12-01) | bed and food for one person a day |
 | The unit switch | **Per person** / **Whole group** | |
 | Who travels | **People** | Travellers, party |
 | How they spend | **Lifestyle** | How you'll spend |
 | The quality figure | **Score** (out of 10) | rating, stars, match % |
 | Getting to the place | **Getting there** | transport to |
-| The AI | **Ask** (boxed "AI" tag) | assistant, copilot, chat |
+| The AI | **Ask Viantra** (no tag, no "AI" logo; owner, 2026-12-01) | the Viantra bot, assistant, copilot, chat |
 
 ## Evidence on hand
 

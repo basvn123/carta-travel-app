@@ -8,7 +8,7 @@
  *
  *   <Icon as={HouseIcon.signpost} size="md" />
  *
- * No sparkle for AI (Ask carries a boxed "AI" tag), no globe for countries
+ * No sparkle and no "AI" tag (Ask Viantra says in words what it does), no globe for countries
  * (borders), no compass rose, no plane with a dashed trail.
  */
 import React from 'react';
@@ -141,6 +141,16 @@ export const HouseIcon = {
   bedHostel: solid('bedHostel', <><rect {...fill2} x="6.6" y="5" width="5.2" height="2.8" rx="1.4" /><rect {...fill2} x="6.6" y="12.4" width="5.2" height="2.8" rx="1.4" /><rect {...fill} x="3" y="3" width="2.4" height="18" rx="1.2" /><rect {...fill} x="18.6" y="3" width="2.4" height="18" rx="1.2" /><rect {...fill} x="3" y="8.4" width="18" height="3.2" rx="1.2" /><rect {...fill} x="3" y="15.8" width="18" height="3.2" rx="1.2" /></>),
   bedRoom: solid('bedRoom', <><path {...fill} d="M10.9 3.1a1.8 1.8 0 0 1 2.2 0l7.2 5.8c.45.36.7.9.7 1.47V19a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 19v-8.63c0-.57.26-1.1.7-1.47z" /><path {...cut} strokeLinejoin="round" d="M8 17v-4.6M8 15.2h8V17" /></>),
   pickActivities: solid('pickActivities', <><circle {...fill2} cx="17.2" cy="6.6" r="3" /><path {...fill} d="M2.7 19.3l6.1-9.8a1.4 1.4 0 0 1 2.4 0l3 4.8 1.4-2.1a1.4 1.4 0 0 1 2.3 0l3.5 5.5a1.5 1.5 0 0 1-1.3 2.3H3.9a1.5 1.5 0 0 1-1.2-.7z" /></>),
+  // The trips and a found trip (K1, reel tabs v2, checkpoint D2+D3): the comp's
+  // "still needed" list, drawn in the same hand. Two rails and their knobs for
+  // Filters (the Style tab keeps its three); the map is `dockExplore`.
+  filters: solid('filters', <><rect {...fill2} x="2.8" y="6.6" width="18.4" height="2.4" rx="1.2" /><rect {...fill2} x="2.8" y="15" width="18.4" height="2.4" rx="1.2" /><rect {...fill} x="13" y="3.8" width="4.4" height="8" rx="2.2" /><rect {...fill} x="6.6" y="12.2" width="4.4" height="8" rx="2.2" /></>),
+  listRows: solid('listRows', <><rect {...fill} x="2.8" y="4.4" width="4" height="4" rx="1.3" /><rect {...fill} x="2.8" y="10" width="4" height="4" rx="1.3" /><rect {...fill} x="2.8" y="15.6" width="4" height="4" rx="1.3" /><rect {...fill2} x="9" y="5.2" width="12.2" height="2.4" rx="1.2" /><rect {...fill2} x="9" y="10.8" width="12.2" height="2.4" rx="1.2" /><rect {...fill2} x="9" y="16.4" width="12.2" height="2.4" rx="1.2" /></>),
+  retry: solid('retry', <><path {...line} d="M19.4 12.6a7.4 7.4 0 1 1-2.6-6.3" /><path {...fill} d="M20.6 3.4v5.8a.8.8 0 0 1-.8.8H14a.6.6 0 0 1-.42-1.02l5.98-5.98a.6.6 0 0 1 1.04.4z" /></>),
+  hide: solid('hide', <><path {...fill} fillRule="evenodd" d="M12 5.2c4.6 0 8 3.4 9.4 5.7a2 2 0 0 1 0 2.2c-1.4 2.3-4.8 5.7-9.4 5.7s-8-3.4-9.4-5.7a2 2 0 0 1 0-2.2C4 8.6 7.4 5.2 12 5.2zm0 3.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" /><path {...cut} strokeWidth="3.4" d="M4.6 3.6l15 16.8" /><path {...line} d="M4.6 3.6l15 16.8" /></>),
+  outLink: solid('outLink', <><path {...fill2} d="M5.4 5.4h6.2v2.6H6.6v9.4H16v-5h2.6v6.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V6.8a1.4 1.4 0 0 1 1.4-1.4z" /><path {...line} d="M11 13l8.2-8.2" /><path {...fill} d="M13.6 3.2h6.4a.8.8 0 0 1 .8.8v6.4a.6.6 0 0 1-1.02.42l-6.6-6.6a.6.6 0 0 1 .42-1.02z" /></>),
+  coin: solid('coin', <><circle {...fill} cx="12" cy="12" r="9.2" /><path {...cut} d="M14.8 8.6a3.8 3.8 0 1 0 0 6.8M7.6 10.9h4.8M7.6 13.2h4.2" /></>),
+  undoSolid: solid('undoSolid', <><path {...line} d="M5.6 9.6h8.6a5 5 0 0 1 0 10h-3.4" /><path {...fill} d="M8.4 4.6v10a.6.6 0 0 1-1 .44L2.6 10.2a.8.8 0 0 1 0-1.2l4.8-4.84a.6.6 0 0 1 1 .44z" /></>),
   signpost: glyph('signpost', <><path d="M11 21.5V2.5" /><path d="M4 4.5h12.5l3 3-3 3H4z" /><path d="M18 13H7.5l-3 2.75 3 2.75H18z" /></>),
   route: glyph('route', <><path d="M6 18.5V10a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3" /><path d="M3 18.5h6v3H3z" /><path d="M15 2.5h6v3h-6z" /></>),
   // My trips (Style Studio, G12): a ticket, the thing a booked trip leaves in

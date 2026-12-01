@@ -154,7 +154,7 @@ export function TermsOfService({ onClose }) {
             a route, a swim or a climb is safe for you.
           </p>
 
-          <h3>The Viantra bot and other AI features</h3>
+          <h3>Ask Viantra and other AI features</h3>
           <p>
             Day plans, booking imports and live search are produced with the
             help of a large language model. Its output can be confidently
@@ -171,7 +171,7 @@ export function TermsOfService({ onClose }) {
           <p>
             You can use the map, the destination pages and one trip without an
             account. Saving more than one trip, syncing across devices, the
-            Viantra bot and every pass need an account, because a pass is granted
+            Ask Viantra and every pass need an account, because a pass is granted
             to an account. Keep your sign-in details to yourself and tell us if
             you think somebody else is using them. You must be at least 18 to
             buy a pass; younger travellers may use the free features and may
@@ -190,7 +190,7 @@ export function TermsOfService({ onClose }) {
             only the paid actions stop until you buy again.
           </p>
           <p>
-            The paid features, at the date above, are: Viantra bot day plans up
+            The paid features, at the date above, are: Ask Viantra day plans up
             to a fair-use ceiling, live web search for events and opening
             hours up to a separate ceiling, exporting plans as PDF, calendar
             and map files, importing booking confirmations, saving more than
@@ -213,7 +213,7 @@ export function TermsOfService({ onClose }) {
           <p>
             A pass does not buy travel, tickets, rooms or any booking. It does
             not buy a guarantee that any estimate will match a real price, that
-            the Viantra bot will be right, that any place will be open, or that
+            Ask Viantra will be right, that any place will be open, or that
             the app will be available every minute of its term. It does not buy
             priority support. And it does not buy features that we describe as
             coming soon; only what is listed and working on the day you pay.
@@ -287,7 +287,7 @@ export function TermsOfService({ onClose }) {
           <h3>Refunds</h3>
           <p>
             Beyond your right to withdraw we refund in three cases. First, if
-            you ask within 14 days of buying and you have used no Viantra bot
+            you ask within 14 days of buying and you have used no Ask Viantra
             plan, no live search and no export on that pass, we refund the
             whole amount, not only the unused share. Second, if the paid
             features are

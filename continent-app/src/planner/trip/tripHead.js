@@ -23,6 +23,23 @@ export function countdownText(t, tripStart, tripEnd, now = new Date()) {
 }
 
 /**
+ * The countdown as parts for the stub on the trip's photo (K1, reel tabs v2,
+ * checkpoint D2+D3): a number and its state, so the stub prints the number
+ * big and the words small. The same calendar-day rule as countdownText.
+ *   -> null without dates, else { state: 'before', n } (n days to go, 1 is
+ *      tomorrow), { state: 'on', n, of } (day n of the trip), { state: 'past' }
+ */
+export function countdownParts(tripStart, tripEnd, now = new Date()) {
+  if (!tripStart) return null;
+  const today = dayNum(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+  const start = dayNum(tripStart);
+  const end = tripEnd ? dayNum(tripEnd) : start;
+  if (today < start) return { state: 'before', n: start - today };
+  if (today <= end) return { state: 'on', n: today - start + 1, of: end - start + 1 };
+  return { state: 'past' };
+}
+
+/**
  * The trip's name as shown (T885): the traveller's own, else its places
  * ("Corfu", "Split and Hvar"). A name that is only the country a finder
  * trip landed with ("Greece" for a week in Corfu) reads as its places too.
