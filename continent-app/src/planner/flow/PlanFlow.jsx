@@ -12,7 +12,7 @@ import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
-import { askedSetup, askOpen, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
+import { askedSetup, askOpen, basicsOf, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
 import { exploreAnswers, seedToSettings } from '../../lib/plan/seed.js';
 import { bookedLanding } from '../../lib/plan/doors.js';
@@ -362,31 +362,39 @@ export function PlanFlow({
     );
   } else {
     const q = QUESTIONS[screen];
-    // T893: from 1100 px the setup questions stand beside their step list.
+    // T893: from 1024 px the setup questions stand beside their step list.
     const whenWords = whenText(t, settings.when, months, bcp47);
     const steps = list.filter((id) => id !== 'create');
+    const tell = screen === 'tell' || Boolean((settings.note || '').trim());
+    // K1 (checkpoint D1): two groups, as the count reads: the basics, then
+    // the fine-tune questions (the rest of the setup and the guide questions
+    // the trip will ask). A trip under way has one list and no fork.
+    const now = settings.kind === 'now';
+    const railItem = (id, i) => {
+      const done = settings.answered.includes(id);
+      return {
+        id,
+        n: i + 1,
+        label: t(`pf.step.${id}`),
+        answer: done ? stepAnswer(t, id, settings, { when: whenWords, locale: lang }) : '',
+        done,
+        now: id === screen,
+        // Only a setup step is a way back here; the guide questions open in the trip.
+        onClick: done && id !== screen && steps.includes(id) ? () => go(id) : null,
+      };
+    };
+    const basicIds = now ? steps : basicsOf(settings, { tell });
+    const fineIds = now ? [] : fineOf(settings);
     rail = (
       <FlowRail
         label={t('pf.groups')}
-        groups={[{
-          key: 'trip',
-          label: t('pf.group.trip'),
-          items: steps.map((id, i) => {
-            const done = settings.answered.includes(id);
-            return {
-              id,
-              n: i + 1,
-              label: t(`pf.step.${id}`),
-              answer: done ? stepAnswer(t, id, settings, { when: whenWords, locale: lang }) : '',
-              done,
-              now: id === screen,
-              onClick: done && id !== screen ? () => go(id) : null,
-            };
-          }),
-        }]}
+        groups={[
+          { key: 'basics', label: now ? '' : t('pf.group.basics'), items: basicIds.map(railItem) },
+          ...(fineIds.length ? [{ key: 'fine', label: t('pf.group.fine'), items: fineIds.map(railItem) }] : []),
+        ]}
       />
     );
-    // Your trip so far beside the question from 1100 px (as on the guide
+    // Your trip so far beside the question from 1024 px (as on the guide
     // questions): every step's answer, each done one a way back to it.
     side = (
       <FlowSide
@@ -401,11 +409,11 @@ export function PlanFlow({
           };
         })}
         fit={fit}
+        onSettings={() => setSettingsOpen(true)}
       />
     );
     // K1 (checkpoint D1): the count and the foot come from one place
     // (flowGraph stepCount, footOf), shared with the guide questions.
-    const tell = screen === 'tell' || Boolean((settings.note || '').trim());
     const at = stepCount(settings, screen, { tell });
     const foot = footOf(settings, screen, { tell, resume: stopResume.current });
     const footCtx = {

@@ -1,7 +1,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
-import { ChevronDownIcon } from '../../components/Icons.jsx';
+import { ChevronDownIcon, ChevronRightIcon } from '../../components/Icons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { personaFit, personaMatches, picksOf } from '../../lib/recommend/persona.js';
@@ -38,14 +38,17 @@ export function usePersonaFit(spec) {
 /**
  *   rows   [{ id, label, answer, now, onClick }]
  *   fit    usePersonaFit() or null
+ *   onSettings, settingsSub   K1 (checkpoint D1): the last row opens Trip
+ *                             settings; the line under it says what waits
+ *                             there once the trip exists
  */
-export function FlowSide({ rows, fit = null, heading = true }) {
+export function FlowSide({ rows, fit = null, heading = true, onSettings = null, settingsSub = '' }) {
   const { t, lang } = useI18n();
   const nf = useMemo(() => new Intl.NumberFormat(lang), [lang]);
   // K1 step D review: only what was answered; the trail already shows the
   // steps to come, and "Not yet" is the word for a missing figure.
   const shown = rows.filter((r) => r.answer);
-  if (!shown.length && !fit) return null;
+  if (!shown.length && !fit && !onSettings) return null;
   return (
     <div className="pf-side-in">
       {heading && <h2 className="pf-side-h">{t('pf.side.title')}</h2>}
@@ -87,6 +90,15 @@ export function FlowSide({ rows, fit = null, heading = true }) {
           </div>
         ))}
       </dl>
+      )}
+      {onSettings && (
+        <Button variant="quiet" className="pf-side-settings" aria-haspopup="dialog" haptic="tick"
+          iconEnd={<ChevronRightIcon size={16} />} onClick={onSettings}>
+          <span className="pf-side-set">
+            <span className="pf-side-set-t">{t('pf.settings')}</span>
+            {settingsSub && <span className="pf-side-set-s">{settingsSub}</span>}
+          </span>
+        </Button>
       )}
     </div>
   );

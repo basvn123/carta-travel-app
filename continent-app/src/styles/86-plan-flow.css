@@ -804,7 +804,7 @@
 @media (min-width: 1024px) { .pf-stage { --pf-trail-w: 272px; } }
 /* The month grid keeps rows a hand high in the wide pane, so a whole month sits above Continue. */
 @media (min-width: 1024px) { .pf-stage.is-studio .pf-step .cal-inline .cal-day { aspect-ratio: auto; height: var(--tap-main); } }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .pf-stage.is-studio:has(> .pf-side) { grid-template-columns: var(--pf-trail-w) minmax(0, 1fr) 320px; }
   .pf-stage.is-studio > .pf-side { display: block; grid-column: 3; grid-row: 1; align-self: stretch; min-width: 0; border-left: var(--stroke-hair) solid var(--border); background: var(--surface-page); }
 }
@@ -970,7 +970,7 @@
 .pf-fold-btn[aria-expanded="true"] .btn-icon { transform: rotate(180deg); }
 .pf-fold-body { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); }
 .pf-fold-body .pf-side-in { position: static; max-height: none; padding: 0; overflow: visible; }
-@media (min-width: 1100px) { .pf-fold { display: none; } }
+@media (min-width: 1024px) { .pf-fold { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-fit-place { animation: none; } }
 
 /* T1103 (G12): the refine card on the trips after the short setup. One
@@ -1416,7 +1416,7 @@ html:has(.pf-q),
 @media (min-width: 1024px) {
   .pf-stage.is-studio .pf-q .ui-crows:not(.pf-reach .ui-crows) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .pf-stage.is-studio:has(.pf-q) > .pf-side { border-left: 0; background: none; }
 }
 
@@ -1895,3 +1895,66 @@ html:has(.pf-q),
 }
 /* Trip settings: "Without a style" under the style row, a full target. */
 .pf-set-nostyle.btn { min-height: var(--tap); align-self: flex-start; }
+
+/* ---- K1, checkpoint D1, tablet and desktop: the studio (step list,
+   question, Your trip so far) starts at 1024 px with the app's header; the
+   answers of a rows question stand as tiles there, and in two columns on a
+   tablet (769 to 1023 px). ---- */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .pf-step.pf-q > .ui-crows:not(.pf-who-discs):not(.pf-when-tiles) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+  .pf-step.pf-q > .ui-crows > .pf-book-row { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .pf-step.pf-q > .ui-crows.is-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--plan-hero-w), 1fr));
+    gap: var(--space-3);
+  }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: var(--plan-hero-h);
+    padding: var(--space-4);
+    border: 0;
+    background: var(--plan-cream);
+  }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow > .ui-crow-mark { position: absolute; top: var(--space-4); right: var(--space-4); }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow > .ui-crow-text { flex: none; width: 100%; }
+  .pf-step.pf-q > .ui-crows.is-tiles > .pf-book-row { grid-column: 1 / -1; margin-top: 0; }
+}
+
+/* The step list: a ring for the step in hand, the later ones on one line. */
+.pf-stage:has(.pf-q) .pf-rail-step.is-now .pf-rail-dot {
+  border: 2px solid var(--primary);
+  background: var(--plan-cream);
+  box-shadow: none;
+}
+.pf-rail-more {
+  padding: var(--space-1) var(--space-3) var(--space-2) calc(var(--space-3) + var(--space-6) + var(--space-3));
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-2);
+  list-style: none;
+}
+
+/* Your trip so far: the last row opens Trip settings. */
+.btn.pf-side-settings {
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  color: var(--text);
+  text-align: left;
+}
+.pf-side-set { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pf-side-set-t { font-size: var(--text-body); font-weight: 800; }
+.pf-side-set-s { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }

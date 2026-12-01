@@ -14,7 +14,8 @@ import { QuestionBody } from './QuestionScreen.jsx';
 import { FlowRail } from './FlowRail.jsx';
 import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
-import { groupsOf, stepAnswer } from './stepText.js';
+import { stepAnswer } from './stepText.js';
+import { fineOf } from './flowGraph.js';
 import { TripSettingsSheet } from './TripSettingsSheet.jsx';
 import { selectionOfPlan } from '../../lib/plan/doors.js';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
@@ -171,7 +172,7 @@ export function TripFlow({ onLand = null, onExit = null }) {
   // (derived from its answers since the persona question left, G12).
   const fit = usePersonaFit(personaOf(settings.guide));
   const sideRows = [...tripSteps, ...stepItems(questions)];
-  const side = studio ? <FlowSide rows={sideRows} fit={fit} /> : null;
+  const side = studio ? <FlowSide rows={sideRows} fit={fit} onSettings={() => setSettingsOpen(true)} settingsSub={t('pf.side.settingsSub')} /> : null;
   // While a question shows, a Studio pick is for this trip.
   useTripStyleDoor(Boolean(QUESTIONS[phase]), settings, save);
   /** The cross: out to Plan home; the trip keeps its place, marked paused so the + says "Continue". */
@@ -182,9 +183,21 @@ export function TripFlow({ onLand = null, onExit = null }) {
   const rail = studio ? (
     <FlowRail
       label={t('pf.groups')}
+      // K1 (checkpoint D1): two groups, as the count reads. The basics and
+      // the fine-tune answers given before the trip was made open the trip
+      // settings (the trip exists, so there is no walking back into them).
       groups={[
-        { key: 'trip', label: t('pf.group.trip'), items: tripSteps },
-        ...groupsOf(questions).map((g) => ({ key: g.key, label: t(`pf.group.${g.key}`), items: stepItems(g.ids) })),
+        { key: 'basics', label: t('pf.group.basics'), items: tripSteps },
+        {
+          key: 'fine',
+          label: t('pf.group.fine'),
+          items: [
+            ...fineOf(settings).filter((id) => !questions.includes(id)).map((id) => ({
+              id, label: t(`pf.step.${id}`), answer: answerOf(id), done: true, onClick: () => setSettingsOpen(true),
+            })),
+            ...stepItems(questions),
+          ],
+        },
       ]}
     />
   ) : null;
