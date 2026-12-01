@@ -235,7 +235,12 @@
      "2",
      "--",
      "<PY>",
-     "pipeline/mountains/export_peaks.py"
+     "pipeline/mountains/export_peaks.py",
+     "::",
+     "<PY>",
+     "pipeline/outdoor/derive_outdoor_pages.py",
+     "--layers",
+     "mountains"
     ]
    ],
    "guard": "<fn guard_mountains>",
