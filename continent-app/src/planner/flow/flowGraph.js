@@ -124,7 +124,11 @@ export function askedSetup(s) {
   if (s.kind === 'now') return NOW_SETUP.filter((id) => id !== 'tell');
   const list = setupScreens(s).filter((id) => id !== 'tell');
   if (s.party.kids > 0) list.splice(list.indexOf('who') + 1, 0, 'ages');
-  return list;
+  // K1 (reel tabs v2, checkpoint D1, decision 1 A, owner 2026-12-01): the
+  // basics first, so the trips can be shown after From; where you sleep and
+  // what matters most move behind them. Which questions are asked, and every
+  // skip rule, are unchanged. Way back (B): return `list` as it is.
+  return [...list.filter((id) => BASICS.includes(id)), ...list.filter((id) => !BASICS.includes(id))];
 }
 
 /** Whether question `id` is still to ask: kid ages while one is missing, else not given by words, a seed pin or the style. */
