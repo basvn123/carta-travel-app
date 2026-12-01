@@ -114,6 +114,24 @@ await tapCheck('door');
 // ---- The short way to the trips ----
 await page.locator('.pfx-words > .pfx-go').first().click();
 const steps = { questions: 0, styleBar: 0 };
+// K1 (reel tabs v2, checkpoint D1): a question's style control is the Style
+// tab; "Show my trips" is the main button on the last basic and the quiet
+// one after it; "Fine-tune first" is the quiet one on the last basic.
+const styleTab = () => page.locator('.pf-step.pf-q > .style-tab');
+const footBtn = (re) => page.locator('.pf-step.pf-q [data-foot]').filter({ hasText: re }).first();
+/** Give the question on screen an answer when its button still waits for one. */
+const wake = async () => {
+  const btn = page.locator('.pf-foot [data-foot="main"]').first();
+  if (!(await btn.count()) || !(await btn.isDisabled())) return;
+  const opts = page.locator('.pf [role=radio]:visible, .pf [role=checkbox]:visible, .pf button[aria-pressed]:visible');
+  const n = Math.min(await opts.count(), 8);
+  for (let k = 0; k < n && (await btn.isDisabled()); k++) {
+    const o = opts.nth(k);
+    if ((await o.getAttribute('aria-checked')) === 'true' || (await o.getAttribute('aria-pressed')) === 'true') continue;
+    await o.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  }
+};
 let last = '';
 let priced = false;
 for (let i = 0; i < 80 && !priced; i++) {
@@ -128,15 +146,18 @@ for (let i = 0; i < 80 && !priced; i++) {
   if (tt !== last) {
     last = tt;
     steps.questions += 1;
-    if (await page.locator('.pf-stylebar').count()) steps.styleBar += 1;
+    if (await styleTab().count()) steps.styleBar += 1;
     await shot(`2-q${steps.questions}`);
     check(`question "${tt}": no sideways scroll`, (await overflow()) <= 1);
     await tapCheck(`question "${tt}"`);
   }
-  if (await page.locator('.pf-show-now').count()) { await page.locator('.pf-show-now').first().click(); continue; }
+  await wake();
+  const show = footBtn(/^Show my trips$/);
+  if ((await show.count()) && !(await show.isDisabled())) { await show.click(); continue; }
   const btn = page.locator('.pf-foot .btn-primary').first();
   if ((await btn.count()) && !(await btn.isDisabled())) await btn.click();
 }
+check('no old way past the questions (.pf-show-now, the style pill)', (await page.locator('.pf-show-now, .pf-stylebar.is-pill').count()) === 0);
 check('a priced list is reached', priced);
 check('the style control on every question', steps.styleBar === steps.questions, `${steps.styleBar}/${steps.questions}`);
 // G12 early results: the cards shown while the rest is priced keep their
@@ -287,10 +308,13 @@ const walkTo = async (answer = async () => {}) => {
     if (tt !== lastT) {
       lastT = tt;
       seen.push(tt);
-      check(`"${tt}": the style control`, (await page.locator('.pf-stylebar').count()) >= 1);
+      check(`"${tt}": the style control`, (await styleTab().count()) === 1);
       await answer(tt);
       await page.waitForTimeout(250);
     }
+    // At the fork "Fine-tune first" walks on, so every question is still seen.
+    const fine = footBtn(/^Fine-tune first$/);
+    if ((await fine.count()) && !(await fine.isDisabled())) { await fine.click(); continue; }
     const btn = page.locator('.pf-foot .btn-primary').first();
     if ((await btn.count()) && !(await btn.isDisabled())) { await btn.click(); continue; }
     const opt = page.locator('.pf-sheet [role=radio]').first();
@@ -382,15 +406,18 @@ check('styled: the Style tab names the style and takes the terracotta', /Food we
 await page.locator('.pfx-words > .pfx-go').first().click();
 let switchedAt = '';
 const styledSeen = await walkTo(async (tt) => {
-  check(`styled "${tt}": the bar names the style`, /Food weekends|City sprint/.test(await page.locator('.pf-stylebar').first().innerText().catch(() => '')));
+  check(`styled "${tt}": the Style tab names the style`, /Food weekends|City sprint/.test((await page.locator('.pf-step.pf-q > .style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
   if (/^When/.test(tt) && !switchedAt) {
     await pickMonth('May');
-    await page.locator('.pf-stylebar-btn').first().click();
+    // The Style tab opens the Studio; a pick there is for this trip.
+    await styleTab().first().click();
     await page.waitForTimeout(500);
-    await page.locator('[role=dialog]').last().getByText('City sprint').first().click();
+    await page.locator('.sst-card-hit').filter({ hasText: 'City sprint' }).first().click();
+    await page.waitForTimeout(400);
+    await page.locator('.sst-close').first().click().catch(() => {});
     await page.waitForTimeout(800);
     switchedAt = tt;
-    check('styled: the switch says "Changed for now"', (await page.locator('.pf-stylebar-held').count()) === 1);
+    check('styled: the held strip says "for this trip" with Keep and Undo', (await page.locator('.pf-step.pf-q .pf-held').count()) === 1 && (await page.locator('.pf-held button').count()) === 2, (await page.locator('.pf-held').first().innerText().catch(() => '')).replace(/\s+/g, ' '));
     await shot('8-styled-switch');
   }
   if (/budget\?/.test(tt)) await inSheet('No set budget').click();
