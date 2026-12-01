@@ -80,6 +80,7 @@ import { readCycleFromUrl } from './lib/cycling.js';
 import { readTripFromUrl } from './lib/trips.js';
 import { loadTripDraft } from './planner/tripDraftStore.js';
 import { tripsStore } from './planner/tripsStore.js';
+import { askResume, onPausedChange, pausedRun } from './planner/flow/flowMemory.js';
 import { loadDeviceTrip } from './planner/deviceTripStore.js';
 import { bindDayPlanCloud } from './planner/dayPlanSync.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
@@ -616,7 +617,15 @@ function TravelApp() {
     if (key === 'explore') { goToTab('map'); return; }
     // T895 (owner, plan days board 2026-10-30): Plan always opens the Plan
     // overview, from inside a trip or a day too, so it is never a dead end.
-    if (key === 'plan') { goToTab('planstart'); return; }
+    if (key === 'plan') {
+      // K1 (reel tabs v2): with a question run paused by its cross, the +
+      // ("Continue") picks it up: in the trip, or on the Plan question.
+      const run = pausedRun(tripsStore.getActiveId());
+      if (run?.where === 'trip') { goToTab('trip'); return; }
+      if (run) askResume();
+      goToTab('planstart');
+      return;
+    }
     goToTab(key);
   };
   // The site footer's links (T594) go through this same door: a place or view
@@ -1594,11 +1603,14 @@ function TravelApp() {
   // just written its draft.
   // The place on screen, which the header and the bottom nav mark.
   const place = accountOpen ? 'account' : savedTripsOpen ? 'trips' : togetherOpen ? 'together' : placeOf(activeTab);
+  // K1 (reel tabs v2): a question run paused by its cross counts too.
+  const [pausedTick, setPausedTick] = useState(0);
+  useEffect(() => onPausedChange(() => setPausedTick((n) => n + 1)), []);
   const planInProgress = useMemo(() => {
     const d = loadTripDraft();
-    return !!(d && !d.planId && d.stops?.length);
+    return !!(d && !d.planId && d.stops?.length) || !!pausedRun(tripsStore.getActiveId());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a localStorage read, refreshed on a section change and when a page over the tab closes
-  }, [activeTab, savedTripsOpen, accountOpen]);
+  }, [activeTab, savedTripsOpen, accountOpen, pausedTick]);
 
   // The header carries the places from 1024 px; below it the dock and the
   // page face do, and no header is drawn at all (K1, reel tabs v2).

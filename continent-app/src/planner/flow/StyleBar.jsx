@@ -1,4 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { setTripStyleDoor } from './tripStyleDoor.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
@@ -115,6 +116,63 @@ export function StyleSwitch({ settings, save, pill = false, createDoor = false }
       )}
     </div>
   );
+}
+
+/**
+ * The held strip under a question's title (K1, reel tabs v2, checkpoint D1):
+ * a style picked in the Studio from a question is for this trip, and this
+ * strip says so with the two ways out. It shows while the hold lasts (the
+ * pill's rule, unchanged), so Keep and Undo are never lost: Keep makes the
+ * picked style the app's, Undo goes back to the app's own and re-seeds the
+ * trip from it.
+ */
+export function StyleHeld({ settings, save }) {
+  const { t } = useI18n();
+  const app = useHoldApp();
+  const ts = app?.travelStyles || null;
+  if (!ts) return null;
+  const held = Boolean(ts.held && settings.style && settings.style !== ts.activeId);
+  if (!held) return null;
+  const st = (ts.list || []).find((x) => x.id === settings.style) || null;
+  const undo = () => {
+    ts.revert?.();
+    save(restyleTrip(settings, ts.active || null));
+  };
+  return (
+    <div className="pf-held" role="status">
+      <span className="pf-held-name">{t('pf.style.heldFor', { name: st ? styleName(t, st) : t('pf.style.none') })}</span>
+      <span className="pf-held-acts">
+        <Button variant="quiet" size="sm" haptic="confirm" onClick={() => ts.keep?.()}>{t('pf.style.keepAll')}</Button>
+        <Button variant="quiet" size="sm" haptic="tick" onClick={undo}>{t('studio.heldUndo')}</Button>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * While a question shows, a pick in the Style Studio is for this trip
+ * (tripStyleDoor): held through holdForTrip, exactly as the pill's sheet
+ * did. Cleared when the question leaves, so a later Studio visit from
+ * Explore switches the app's style again. Not for a trip under way.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- a hook beside the strip it feeds
+export function useTripStyleDoor(on, settings, save) {
+  const app = useHoldApp();
+  const live = useRef(null);
+  live.current = { settings, save, app };
+  const styleId = settings.style || '';
+  useEffect(() => {
+    if (!on) return undefined;
+    setTripStyleDoor({
+      styleId,
+      pick: (id) => {
+        const cur = live.current;
+        const next = holdForTrip(cur.settings, 'style', id, cur.app);
+        if (next !== cur.settings) cur.save(next);
+      },
+    });
+    return () => setTripStyleDoor(null);
+  }, [on, styleId]);
 }
 
 /**

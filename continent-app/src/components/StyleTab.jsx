@@ -17,12 +17,16 @@ import { styleGlyph, styleName } from '../browse/styles/styleBits.jsx';
  *
  * The page that mounts it is positioned, and sets --style-tab-top so the tab
  * sits as high as it goes without touching what stands above it.
+ *
+ *   styleId   on a Plan question: the trip's own style ('' for none), which
+ *             may differ from the app's while it is held for this trip.
+ *             Left out, the tab shows the app's active style.
  */
-export function StyleTab({ className = '' }) {
+export function StyleTab({ className = '', styleId = undefined }) {
   const { t } = useI18n();
   const ts = useSettings()?.travelStyles || null;
   if (!ts) return null;
-  const st = ts.active || null;
+  const st = styleId === undefined ? ts.active || null : (ts.list || []).find((x) => x.id === styleId) || null;
   const Glyph = st ? styleGlyph(st) : HouseIcon.style;
   return (
     <Pressable className={`style-tab${st ? ' is-set' : ''}${className ? ` ${className}` : ''}`} haptic="tick"

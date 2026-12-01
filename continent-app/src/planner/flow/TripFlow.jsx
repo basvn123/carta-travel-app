@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { plannerStore } from '../plannerStore.js';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { ArrowRightIcon, HomeIcon, MapPinIcon, PlusIcon, SettingsIcon } from '../../components/Icons.jsx';
+import { StyleTab } from '../../components/StyleTab.jsx';
 import { TripHead } from '../TripSummary.jsx';
 import { partyText } from '../../lib/party.js';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
@@ -11,19 +12,19 @@ import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { FlowRail } from './FlowRail.jsx';
-import { FlowSide, SideFold, usePersonaFit } from './FlowSide.jsx';
+import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { groupsOf, stepAnswer } from './stepText.js';
 import { TripSettingsSheet } from './TripSettingsSheet.jsx';
 import { selectionOfPlan } from '../../lib/plan/doors.js';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
-import { GUIDE_SKIP, TRIPS_SCREEN, continueTo, landingOf, openingGuide, guideQuestions, guideScreens, openGuideQuestions, prevScreen, progressOf } from './flowGraph.js';
+import { GUIDE_SKIP, TRIPS_SCREEN, continueTo, footOf, landingOf, openingGuide, guideQuestions, guideScreens, openGuideQuestions, prevScreen, stepCount } from './flowGraph.js';
 import { takePlan } from '../../lib/recommend/keptStore.js';
 import { clearQuickStart, peekQuickMode } from './quickStart.js';
 import { recallPlace, rememberPlace } from './flowMemory.js';
 import { tripsStore } from '../tripsStore.js';
 import { RefineCard } from './RefineCard.jsx';
-import { SaveStyleOffer, StyleSwitch } from './StyleBar.jsx';
+import { SaveStyleOffer, StyleHeld, useTripStyleDoor } from './StyleBar.jsx';
 import { AssumptionBar } from './AssumptionBar.jsx';
 import NotYet from '../../components/NotYet.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
@@ -60,7 +61,7 @@ const FINDER_UI = { NotYet, AirlineMark, useAirlines, airlineName };
  *   onLand(selection)   T863 to T866: a trip a door made, straight onto the
  *                       trip page (the planner's loadFromWizard hand-over)
  */
-export function TripFlow({ onLand = null }) {
+export function TripFlow({ onLand = null, onExit = null }) {
   const { t, lang } = useI18n();
   const [settings, save] = useTripSettings();
   // T870: an address with a trip page on it (#tf=<id>) opens on the trips,
@@ -171,7 +172,13 @@ export function TripFlow({ onLand = null }) {
   const fit = usePersonaFit(personaOf(settings.guide));
   const sideRows = [...tripSteps, ...stepItems(questions)];
   const side = studio ? <FlowSide rows={sideRows} fit={fit} /> : null;
-  const foldSummary = fit ? t('pf.side.chip', { n: fit.count }) : [settings.from?.name, whenWords.start].filter(Boolean).join(', ');
+  // While a question shows, a Studio pick is for this trip.
+  useTripStyleDoor(Boolean(QUESTIONS[phase]), settings, save);
+  /** The cross: out to Plan home; the trip keeps its place, marked paused so the + says "Continue". */
+  const exit = () => {
+    rememberPlace('trip', tripsStore.getActiveId(), { phase, walked, quick: quick.current, paused: true });
+    onExit?.();
+  };
   const rail = studio ? (
     <FlowRail
       label={t('pf.groups')}
@@ -282,42 +289,41 @@ export function TripFlow({ onLand = null }) {
     );
   } else {
     const q = QUESTIONS[phase];
-    const pos = progressOf(questions, phase);
     // T1103: the refine walk began on the trips, so its first question goes back there.
     const back = returnTo || prevScreen(guide, phase) || (quick.current ? TRIPS_SCREEN : 'home');
-    // K1 step D (the flow comp): the head and the glass bar name the next
-    // question; back from a refine walk, the next stop is the trips.
-    const after = questions.includes(phase) && !returnTo ? questions[questions.indexOf(phase) + 1] : null;
-    const nextName = after ? t(`pf.step.${after}`) : '';
+    // K1 (checkpoint D1): the same count and foot as the setup questions
+    // (flowGraph stepCount, footOf): "Fine-tune, n of N" runs on from them.
+    const at = stepCount(settings, phase);
+    const foot = footOf(settings, phase, { returnTo });
+    const footCtx = {
+      main: foot.main,
+      label: foot.main === 'show' ? t('pf.go.show')
+        : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) }) : t('pf.continue'),
+      flightsLabel: t('pf.go.flights'),
+      // G12 §12: a quiet way past the rest of the questions.
+      quiet: foot.quiet === 'show'
+        ? { label: t('pf.go.show'), withAnswer: false, onClick: () => { setReturnTo(null); setWalked(true); setPhase(landingOf(settings)); } }
+        : null,
+    };
     body = (
-      <div className="pf-step pf-q" ref={stepRef}>
+      <div className="pf-step pf-q" ref={stepRef} data-step={phase} data-group={at?.group || ''}>
         <SheetHead
           onBack={() => { setReturnTo(null); setPhase(back); }}
-          backLabel={t('pf.back')}
-          position={pos.index >= 0 && questions.includes(phase) ? t('pf.position', { x: pos.index + 1, n: questions.length }) : ''}
-          marks={questions.includes(phase) ? questions.map((id) => ({ key: id, now: id === phase, done: settings.answered.includes(id) })) : null}
-          here={questions.includes(phase) ? t(`pf.step.${phase}`) : ''}
-          next={nextName}
-          end={bar}
+          backLabel={t('pf.backOne')}
+          onClose={onExit ? exit : null}
+          closeLabel={t('pf.exit')}
+          dashes={at ? { x: at.x, n: at.n } : null}
+          count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
+          onSettings={() => setSettingsOpen(true)}
+          settingsRef={gearRef}
         />
-        {studio && (
-          <SideFold summary={foldSummary}>
-            <FlowSide rows={sideRows} fit={fit} heading={false} />
-          </SideFold>
-        )}
+        {/* The trip's style: the tab opens the Studio, where a pick is for this trip. */}
+        <StyleTab styleId={settings.style || ''} />
         <StepTitle text={q ? t(q.titleKey) : ''} />
-        {/* G12: the trip's style, switchable for this trip, on every step;
-            K1 step D puts it as a pill under the question (the comp). */}
-        <StyleSwitch settings={settings} save={save} pill />
-        <StepNextContext.Provider value={nextName || null}>
+        <StyleHeld settings={settings} save={save} />
+        <StepNextContext.Provider value={footCtx}>
           <QuestionBody id={phase} settings={settings} commit={(s) => { save(s); afterGuide(phase, s); }} />
         </StepNextContext.Provider>
-        {/* G12 §12: a quiet way past the rest of the questions. */}
-        {questions.includes(phase) && (
-          <Button variant="quiet" size="sm" className="pf-show-now" iconEnd={<ArrowRightIcon size={15} />} onClick={() => { setReturnTo(null); setWalked(true); setPhase(landingOf(settings)); }}>
-            {t('pf.showNow')}
-          </Button>
-        )}
       </div>
     );
   }

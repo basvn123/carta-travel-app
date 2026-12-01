@@ -8683,6 +8683,7 @@ export const es = {
   "pf.count.now": "De viaje, {x} de {n}",
   "pf.count.aria": "Pregunta {x} de {n}",
   "pf.backOne": "Una pregunta atrás",
+  "pf.exit": "Cerrar, volver al plan",
   "pf.kept": "Respuestas guardadas. El + permite continuar.",
   "pf.keptWide": "Respuestas guardadas.",
   "pf.group.basics": "Lo básico",

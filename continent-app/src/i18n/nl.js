@@ -8694,6 +8694,7 @@ export const nl = {
   "pf.count.now": "Op reis, {x} van {n}",
   "pf.count.aria": "Vraag {x} van {n}",
   "pf.backOne": "Een vraag terug",
+  "pf.exit": "Sluiten, terug naar Plan",
   "pf.kept": "Je antwoorden zijn bewaard. Tik op + om verder te gaan.",
   "pf.keptWide": "Je antwoorden zijn bewaard.",
   "pf.group.basics": "Basis",

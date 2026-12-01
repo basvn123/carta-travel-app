@@ -1475,3 +1475,272 @@ html:has(.pf-q),
   .pf-q.pl-step-in .ui-crow:nth-child(n + 5),
   .pf-q.pl-step-in .pf-like:nth-child(n + 5) { animation-delay: 320ms; }
 }
+
+/* ---- K1, reel tabs v2, checkpoint D1 (owner approved 2026-12-01): the
+   question step. It stands on the block above (K1 step D) and changes what
+   the approved picture changes: the sand ground; a head of back disc,
+   dashes and the cross as the right-most control; the count and the pill
+   "Trip settings" under it; the Style tab just under the head row, out of
+   the right edge, with the title kept clear of it; the content right under
+   its title, the spare room above the button; answers as rows with a disc
+   and a mark, no card; one loud pill and at most one quiet line as the
+   foot; no dock under 1024 px. Cream and tint, never plain white. ---- */
+
+.pf:has(.pf-q) {
+  background-color: var(--plan-sand);
+  background-image: var(--plan-ground-melt);
+  background-size: 100% 100%;
+}
+.pf-step.pf-q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* How far the step's box stands from the screen's right edge, and the
+     room the tab takes from the lines beside it. */
+  --pf-edge: var(--page-gutter);
+  --pf-tab-room: calc(var(--style-tab-w) - var(--pf-edge) + var(--space-2));
+}
+
+/* The head: cream discs, one dash a question, the one asked now wider. */
+.pf-q > .pf-head .icon-btn {
+  background: var(--plan-cream);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.pf-q > .pf-head .pf-pos-text:empty { display: none; }
+.pf-q .pf-dashes {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.pf-dash { flex: 1 1 0; min-width: 0; height: var(--plan-dash-h); border-radius: var(--radius-pill); background: var(--plan-hair); }
+.pf-dash.is-done,
+.pf-dash.is-now { background: var(--primary); }
+.pf-dash.is-now { flex-grow: 2; }
+
+.pf-q > .pf-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  margin: var(--space-2) var(--pf-tab-room) 0 0;
+}
+.pf-count { min-width: 0; font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); }
+.pf-meta .pf-settings-pill.btn {
+  flex: none;
+  min-height: var(--tap);
+  padding-inline: var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+
+/* The Style tab: just under the head row, out of the right edge. */
+.pf-q > .style-tab {
+  top: calc(var(--tap) + var(--space-3));
+  right: calc(-1 * var(--pf-edge));
+}
+.pf-stage .pf-step.pf-q > .pf-title { margin: var(--space-2) var(--pf-tab-room) 0 0; }
+
+/* A style held for this trip: who it is, Keep, Undo. */
+.pf-held {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-row);
+  background: var(--dock-tint);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.pf-held-name { min-width: 0; overflow-wrap: anywhere; }
+.pf-held-acts { display: inline-flex; flex-wrap: wrap; }
+.pf-held .btn { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+
+/* The content follows its title with no gap of its own; the room left on
+   the screen sits above the foot (margin-top: auto there). */
+.pf-q > .pf-title + *,
+.pf-q > .pf-held + * { margin-top: var(--space-2); } /* on top of the step's own row gap: 20 px in all */
+/* Every control of a question is a full target under a thumb (the credits link too). */
+@media (max-width: 768px) { .pf-q .btn { min-height: var(--tap); } }
+.pf-q > .pf-title + .pf-held { margin-top: var(--space-4); }
+
+/* Answers: rows on the ground, a hairline between, the glyph in a disc, the
+   mark at the end. Chosen: a terracotta edge, cream fill, the disc filled,
+   the mark ticked (never colour alone). */
+.pf-q .ui-crows { gap: 0; }
+.pf-q .ui-crow {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-3);
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-row);
+  background: none;
+  box-shadow: none;
+}
+.pf-q .ui-crow.is-on {
+  border-bottom-color: transparent;
+  background: var(--plan-cream);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.pf-q .ui-crow-icon {
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-q .ui-crow.is-on .ui-crow-icon { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .ui-crow-mark { border-color: var(--plan-mark); background: none; }
+.pf-q .ui-crow.is-on .ui-crow-mark.is-dot,
+.pf-q .ui-crow.is-on .ui-crow-mark.is-box { background: var(--primary); }
+.pf-q .ui-crow-ripple {
+  position: absolute;
+  left: var(--rip-x, 50%);
+  top: var(--rip-y, 50%);
+  width: var(--space-3);
+  height: var(--space-3);
+  margin: calc(-1 * var(--space-3) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes pf-rip { from { opacity: 0.2; transform: scale(1); } to { opacity: 0; transform: scale(44); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-q .ui-crow-ripple { display: block; }
+  .pf-q .ui-crow[data-rip] .ui-crow-ripple { animation: pf-rip var(--dur-answer) var(--ease-out) both; }
+  .pf-q.pl-step-in > .pf-title { animation: pf-q-lift var(--dur-step) var(--ease-settle) both; }
+}
+
+/* Who: five discs on a drawn line, the same radio group. */
+.pf-q .ui-crows.pf-who-discs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.pf-q .pf-who-discs::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: calc(var(--plan-disc) / 2);
+  border-top: 2px dashed var(--plan-line);
+}
+.pf-q .pf-who-discs .ui-crow {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 0 var(--space-1);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  text-align: center;
+  min-width: 0;
+}
+/* The chosen one is the filled disc and its underlined word, not a boxed row. */
+.pf-q .pf-who-discs .ui-crow.is-on:not(:focus-visible) { outline-color: transparent; }
+.pf-q .pf-who-discs .ui-crow.is-on { background: none; }
+.pf-q .pf-who-discs .ui-crow-text { width: 100%; padding-inline: var(--space-1); text-wrap: balance; }
+.pf-q .pf-who-discs .ui-crow-mark,
+.pf-q .pf-who-discs .ui-crow-sub,
+.pf-q .pf-who-discs .ui-crow-ripple { display: none; }
+.pf-q .pf-who-discs .ui-crow-icon {
+  position: relative;
+  width: var(--plan-disc);
+  height: var(--plan-disc);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  --icon-cut: var(--plan-cream);
+}
+.pf-q .pf-who-discs .ui-crow.is-on .ui-crow-icon { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .pf-who-discs .ui-crow-text { flex: none; align-items: center; }
+.pf-q .pf-who-discs .ui-crow-label { font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); letter-spacing: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.pf-q .pf-who-discs .ui-crow.is-on .ui-crow-label { font-weight: 800; color: var(--action-hover); text-decoration: underline; text-underline-offset: 3px; }
+.pf-q .pf-group { margin-top: var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); }
+
+/* The foot: one loud pill, at most one quiet line under it, on the ground. */
+.pf-step.pf-q > .pf-foot.is-step,
+.pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin: auto 0 0;
+  padding: var(--space-5) 0 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent 0, var(--surface-page) var(--space-5));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.pf-q > .pf-foot.is-step > .btn.btn-go {
+  flex: none;
+  width: 100%;
+  min-height: var(--plan-go-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-title);
+}
+.pf-q > .pf-foot.is-step > .btn.btn-go:disabled { box-shadow: none; }
+.pf-q > .pf-foot.is-step > .btn.pf-foot-quiet {
+  align-self: center;
+  width: auto;
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+
+/* No dock on a question below the header's width: the foot is the screen's
+   last thing, and the cross is the way out. */
+@media (max-width: 1023px) {
+  body:has(.pf-step.pf-q) .bottom-nav { display: none; }
+}
+@media (min-width: 1024px) {
+  .pf-stage.is-studio .pf-step.pf-q { --pf-edge: 0px; }
+  .pf-stage.is-studio .pf-q .ui-crows.pf-who-discs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+}
+
+/* The toast on Plan home after the cross. */
+.pf-kept {
+  position: fixed;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  bottom: calc(var(--tap) * 2 + var(--space-5) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+  justify-content: space-between;
+}
+.pf-kept-text.is-wide { display: none; }
+.pf-kept .pf-kept-go.btn { flex: none; min-height: var(--tap); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1024px) {
+  .pf-kept { left: auto; right: var(--space-5); bottom: var(--space-5); }
+  .pf-kept-text.is-phone { display: none; }
+  .pf-kept-text.is-wide { display: inline; }
+}

@@ -1,20 +1,18 @@
 import React, { useContext } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Blaze, IconButton } from '../../components/ui/index.js';
-import { usePaintOnStep } from './paintGuard.js';
-import { ArrowLeftIcon, CloseIcon } from '../../components/Icons.jsx';
+import { Button, IconButton } from '../../components/ui/index.js';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { StepNextContext } from './stepNext.js';
 
 /**
  * PlanStage (T654, T748): the planner's one layout. The step sits on the
- * Plan place's warm paper: straight on it on a phone, on a white card
- * centred on the page from 769 px. T654 put a map of Europe behind it; it
- * showed no stops on any step, so T748 took it out (owner 2026-10-27).
+ * Plan place's warm ground: straight on it on a phone, between the step list
+ * and Your trip so far where there is room (the studio).
  *
  *   bar       round buttons, top right (settings, share)
  *   wide      a wider card on desktop, for steps that hold a list of places
- *   rail      T893: the step list (FlowRail), left of the question from
- *             1100 px; with it the stage is three columns (the studio)
+ *   rail      T893: the step list (FlowRail), left of the question
  *   side      T894: Your trip so far (FlowSide), right of the question
  */
 export function PlanStage({ bar = null, wide = false, rail = null, side = null, sheetLabel, children }) {
@@ -32,68 +30,67 @@ export function PlanStage({ bar = null, wide = false, rail = null, side = null, 
 }
 
 /**
- * The head of a step on the sheet: a round back control on the left, the
- * position in the middle, a close on the right (Polarsteps' question sheet).
- * Either side may be absent; the middle stays centred.
+ * The head of a step. On a question (K1, reel tabs v2, checkpoint D1): the
+ * back disc on the left, one dash a question between (the one asked now
+ * wider), the cross as the right-most control; under it a row with the
+ * count ("Basics, 2 of 5") and the pill "Trip settings".
  *
- * `marks` (T858): one mark a question, [{ key, done, now }], drawn over the
- * position: a question the words or a screen already answered shows ticked,
- * so a skipped question reads as done instead of the count jumping. The
- * position text stays the spoken one.
+ *   onBack, backLabel     one question back
+ *   onClose, closeLabel   the cross: out of the questions, the answers kept
+ *   dashes                { x, n }: the question asked now and how many there are
+ *   count                 the count in words
+ *   onSettings, settingsRef   the pill "Trip settings"
  *
- * `end` puts another round control (the trip's settings gear) where the
- * close would stand, so it lines up with the back control (owner, plan flow
- * walk) instead of floating in a bar above the step.
- *
- * `here` and `next` (K1 step D, the approved flow comp): the step's own
- * name beside the position ("Who, 3 of 6") and the one after it ("Then:
- * When"), on a line under the waymark path. Either may be absent.
+ * The screens that are not questions (the trips, the flights first) still
+ * pass `position` (a line of text in the middle) and `end` (their own round
+ * control where the cross would stand).
  */
-export function SheetHead({ onBack, backLabel, onClose, closeLabel, position = '', marks = null, end = null, here = '', next = '' }) {
+export function SheetHead({
+  onBack, backLabel, onClose, closeLabel, position = '', end = null,
+  dashes = null, count = '', onSettings = null, settingsRef = null,
+}) {
   const { t } = useI18n();
-  const nowStep = marks?.find((m) => m.now)?.key ?? position;
-  const paint = usePaintOnStep(nowStep);
   return (
-    <div className={`pf-head${here || next ? ' has-line' : ''}`}>
-      <span className="pf-head-side">
-        {onBack && (
-          <IconButton tone="surface" label={backLabel} onClick={onBack} className="pf-round">
-            <ArrowLeftIcon size={18} />
-          </IconButton>
-        )}
-      </span>
-      <span className="pf-head-pos">
-        {marks?.length > 1 && (
-          <span className="pf-marks" aria-hidden="true">
-            {marks.map((m, i) => (
-              <React.Fragment key={m.key}>
-                {/* The path between two waymarks: walked in terracotta up to the step asked now. */}
-                {i > 0 && <span className={`pf-seg${marks.slice(i).some((x) => x.now) ? ' is-done' : ''}`} />}
-                <span className={`pf-mark${m.now ? ' is-now' : m.done ? ' is-done' : ''}`}>
-                  {m.now && <Blaze size="sm" className={paint ? 'hs-paint' : ''} />}
-                  {m.done && !m.now && (
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"
-                      strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-                  )}
-                </span>
-              </React.Fragment>
-            ))}
-          </span>
-        )}
-        <span className="pf-pos-line">
-          <span className="pf-pos-text">{here && position ? t('pf.head.at', { step: here, pos: position }) : position}</span>
-          {next && <span className="pf-pos-next">{t('pf.head.then', { name: next })}</span>}
+    <>
+      <div className="pf-head">
+        <span className="pf-head-side">
+          {onBack && (
+            <IconButton tone="surface" label={backLabel} onClick={onBack} haptic="tick" className="pf-round pf-head-back">
+              <HouseIcon.back size={20} />
+            </IconButton>
+          )}
         </span>
-      </span>
-      <span className="pf-head-side is-end">
-        {end}
-        {!end && onClose && (
-          <IconButton tone="surface" label={closeLabel} onClick={onClose} className="pf-round">
-            <CloseIcon size={16} />
-          </IconButton>
-        )}
-      </span>
-    </div>
+        <span className="pf-head-pos">
+          {dashes && dashes.n > 1 && (
+            <span className="pf-dashes" role="img" aria-label={t('pf.count.aria', { x: dashes.x, n: dashes.n })}>
+              {Array.from({ length: dashes.n }, (_, i) => (
+                <span key={i} className={`pf-dash${i + 1 === dashes.x ? ' is-now' : i + 1 < dashes.x ? ' is-done' : ''}`} />
+              ))}
+            </span>
+          )}
+          {position && <span className="pf-pos-text">{position}</span>}
+        </span>
+        <span className="pf-head-side is-end">
+          {end}
+          {!end && onClose && (
+            <IconButton tone="surface" label={closeLabel} onClick={onClose} haptic="tick" className="pf-round pf-head-close">
+              <HouseIcon.close size={20} />
+            </IconButton>
+          )}
+        </span>
+      </div>
+      {(count || onSettings) && (
+        <div className="pf-meta">
+          <span className="pf-count">{count}</span>
+          {onSettings && (
+            <Button ref={settingsRef} variant="secondary" size="sm" className="pf-settings-pill" haptic="tick"
+              aria-haspopup="dialog" iconEnd={<ChevronRightIcon size={14} />} onClick={onSettings}>
+              {t('pf.settings')}
+            </Button>
+          )}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -135,18 +132,43 @@ export function StrokeText({ text }) {
 }
 
 /**
- * The words beside Continue in a question's glass bar: "Next" over the
- * name of the step after this one (StepNextContext). Nothing when the step
- * is the last, or when the question sits in a sheet.
+ * The foot of a question (K1, reel tabs v2, checkpoint D1): one loud pill
+ * and at most one quiet line under it. What they say comes from the flow
+ * (StepNextContext: "Next: When", "Show my trips" with "Fine-tune first"
+ * under it on the last basic, "Show my trips" as the quiet way past a
+ * fine-tune question). In a sheet the context is null and the foot is the
+ * sheet's own button ("Save").
+ *
+ *   onGo       store the answer and move on (the body's own commit)
+ *   disabled   nothing chosen yet
+ *   label      the body's own word for the button (a sheet's "Save", Tell's
+ *              "Skip, ask me", "Show the flights"); else the flow's
  */
-export function FootNext() {
+export function StepFoot({ onGo, disabled = false, label = '' }) {
   const { t } = useI18n();
   const next = useContext(StepNextContext);
-  if (!next) return null;
+  if (!next) {
+    return (
+      <div className="pf-foot">
+        <Button variant="primary" block disabled={disabled} onClick={onGo} data-foot="main">{label || t('pf.continue')}</Button>
+      </div>
+    );
+  }
+  const quiet = next.quiet;
   return (
-    <span className="pf-foot-next">
-      <small>{t('pf.foot.next')}</small>
-      <b>{next}</b>
-    </span>
+    <div className="pf-foot is-step">
+      {/* `block` keeps the class the older walk scripts look for (.btn-primary.btn-block). */}
+      <Button variant="primary" go block disabled={disabled} onClick={onGo} data-foot="main" haptic={next.main === 'next' ? 'tick' : 'confirm'}>
+        {label || next.label}
+      </Button>
+      {quiet && (
+        // "Fine-tune first" stores this answer too, so it waits for one;
+        // "Show my trips" goes with what is stored.
+        <Button variant="quiet" className="pf-foot-quiet" data-foot="quiet" haptic="tick"
+          disabled={quiet.withAnswer ? disabled : false} onClick={() => quiet.onClick(onGo)}>
+          {quiet.label}
+        </Button>
+      )}
+    </div>
   );
 }

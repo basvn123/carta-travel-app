@@ -39,9 +39,37 @@ function writeAll(storage, all) {
 /** Keep (or with value null, forget) one place for this trip. */
 export function rememberPlace(where, tripId, value, storage = sessionStore()) {
   const all = { ...readAll(storage) };
+  const was = Boolean(all[where]?.paused);
   if (value == null || !tripId) delete all[where];
   else all[where] = { ...value, trip: String(tripId) };
   writeAll(storage, all);
+  // The dock's + reads "Continue" while a run is paused: tell it when that changes.
+  if (was !== Boolean(all[where]?.paused)) pausedListeners.forEach((fn) => fn());
+}
+
+const pausedListeners = new Set();
+/** Hear a run being paused or picked up again (App's "Continue" on the +). */
+export function onPausedChange(fn) {
+  pausedListeners.add(fn);
+  return () => pausedListeners.delete(fn);
+}
+
+// The + was tapped while a run is paused on Plan home: PlanFlow takes the
+// request when it mounts, or hears it when it is already on screen.
+let resumeAsked = false;
+const resumeListeners = new Set();
+export function askResume() {
+  resumeAsked = true;
+  resumeListeners.forEach((fn) => fn());
+}
+export function takeResume() {
+  const v = resumeAsked;
+  resumeAsked = false;
+  return v;
+}
+export function onResumeAsked(fn) {
+  resumeListeners.add(fn);
+  return () => resumeListeners.delete(fn);
 }
 
 /**

@@ -1,5 +1,4 @@
-import React, { useContext, useMemo, useState } from 'react';
-import { StyleDoorContext } from './stepNext.js';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useBcp47, useMonths, whenText } from './flowHooks.js';
 import { formatMoney } from '../../lib/money.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
@@ -30,11 +29,7 @@ import { LifestyleStep } from './LifestyleStep.jsx';
 import { StayTypes } from './StayTypes.jsx';
 import { VisibilityChoice } from './VisibilityChoice.jsx';
 import { PartyEditor } from '../PartyEditor.jsx';
-import { StyleCards } from '../../browse/styles/StyleCards.jsx';
-import { useStyleFigures } from '../../browse/styles/styleBits.jsx';
-import { holdForTrip } from './styleSeed.js';
-import { useHoldApp } from './StyleBar.jsx';
-import { FootNext } from './PlanStage.jsx';
+import { StepFoot } from './PlanStage.jsx';
 import { answer, markAnswered, normalizeSettings, withPartyKind, PARTY_KINDS, WAYS } from './tripSettings.js';
 import { MAX_TRIP_NIGHTS, addDaysUTC, nightsBetween, windowFromStart } from '../../lib/tripDates.js';
 
@@ -58,19 +53,14 @@ function todayISO() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** The step's foot (PlanStage StepFoot): the flow names the button, a sheet says Save. */
 function Foot({ onContinue, disabled = false, label }) {
-  const { t } = useI18n();
-  return (
-    <div className="pf-foot">
-      <FootNext />
-      <Button variant="primary" block disabled={disabled} onClick={onContinue}>{label || t('pf.continue')}</Button>
-    </div>
-  );
+  return <StepFoot onGo={onContinue} disabled={disabled} label={label} />;
 }
 
 // ---- Who is going ----
 
-const KIND_ICONS = { solo: 'PersonIcon', couple: 'HeartIcon', friends: 'FriendsIcon', family: 'FamilyIcon', group: 'FriendsIcon' };
+const KIND_ICONS = { solo: 'whoSolo', couple: 'whoCouple', friends: 'whoFriends', family: 'whoFamily', group: 'whoGroup' };
 
 /** The Who rows' options (T764: shared with the taste profile's first question). */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -89,78 +79,28 @@ export function WhoScreen({ settings, commit, doneLabel }) {
     syncParty(app, p);
     commit(answer(s, 'who', {}));
   };
-  // Who comes decides the travel style (owner, 2026-11-12: "dependent on who
-  // you travel with, you choose a trip setting"): a style picked here fills
-  // this trip's party and every answer the style holds. G12 plan rethink
-  // (decision §4, one hold mechanism): it is this trip's style, not the
-  // app's; the active style is held ("Changed for now", Keep makes the
-  // picked one active, Back undoes) and its stay half prices the trip.
-  const ts = app?.travelStyles;
-  const holdApp = useHoldApp();
-  const doorInPill = useContext(StyleDoorContext);
-  const figures = useStyleFigures(ts?.list, app?.data?.destinations);
-  const pickStyle = (id) => {
-    const st = ts.list.find((x) => x.id === id);
-    if (!st) return;
-    setS(holdForTrip(s, 'style', st, holdApp));
-  };
+  // K1 (reel tabs v2, checkpoint D1): the travel style is chosen in the
+  // Style Studio through the Style tab, for this trip (tripStyleDoor); a
+  // pick there re-seeds the trip, party included, so this screen starts
+  // again from the trip's settings when the style changes under it.
+  useEffect(() => { setS(settings); }, [settings.style]); // eslint-disable-line react-hooks/exhaustive-deps -- only a style change resets the screen
   return (
     <>
-      {ts?.list?.length > 0 && (
-        <div className="pf-style">
-          <p className="pf-label">{t('styles.tripStyle')}</p>
-          <StyleCards compact list={ts.list} activeId={s.style || ts.activeId} onPick={pickStyle} label={t('styles.tripStyle')} figures={figures} />
-          <p className="pf-note">{t('styles.whoNote')}</p>
-          {/* G12 (flow-3 m5): the one door into the studio from here, so a
-              style can be changed without leaving the trip. */}
-          <Button variant="quiet" size="sm" className="pf-style-door" onClick={() => ts.setOpen({ view: 'overview' })}>
-            {t('filter.pricedForEdit')}
-          </Button>
-        </div>
-      )}
-      {ts && !ts.list?.length && !doorInPill && (
-        <Button variant="quiet" size="sm" className="pf-style-door" onClick={() => ts.setOpen({ view: 'create' })}>
-          {t('studio.create')}
-        </Button>
-      )}
+      {/* Five discs on a drawn line (the comp): the same radio group. */}
       <ChoiceRows
+        className="pf-who-discs"
         label={t('pf.q.who')}
         options={partyKindOptions(t)}
         value={[p.kind]}
         onPick={(k) => setS((cur) => withPartyKind(cur, k))}
       />
       <div className="pf-group">
+        {/* Decision 3: no age is filled in for a child; the Ages step (or
+            the trip settings) asks each one, so no price rests on a guess. */}
         <PartyEditor
           value={{ adults: p.adults, children: p.kids, babies: p.babies }}
-          onChange={({ adults, children, babies }) => setParty({
-            adults, kids: children, babies,
-            kidAges: [...p.kidAges, ...Array(Math.max(0, children - p.kidAges.length)).fill(7)].slice(0, children),
-          })}
+          onChange={({ adults, children, babies }) => setParty({ adults, kids: children, babies, kidAges: p.kidAges.slice(0, children) })}
         />
-        {p.kids > 0 && (
-          <div className="pf-ages">
-            <p className="pf-label">{t('pf.who.ages')}</p>
-            <div className="pf-ages-row">
-              {Array.from({ length: p.kids }, (_, i) => (
-                <Field
-                  key={i}
-                  as="select"
-                  label={t('pf.who.ageOf', { n: i + 1 })}
-                  value={p.kidAges[i] ?? 7}
-                  onChange={(e) => {
-                    const ages = [...p.kidAges];
-                    ages[i] = Number(e.target.value);
-                    setParty({ kidAges: ages });
-                  }}
-                >
-                  {Array.from({ length: 9 }, (_, k) => k + 3).map((a) => (
-                    <option key={a} value={a}>{t('pf.who.age', { n: a })}</option>
-                  ))}
-                </Field>
-              ))}
-            </div>
-          </div>
-        )}
         <Switch
           label={t('pf.who.slow')}
           hint={t('pf.who.slowHint')}
@@ -181,7 +121,9 @@ export function WhoScreen({ settings, commit, doneLabel }) {
 export function AgesScreen({ settings, commit, doneLabel }) {
   const { t } = useI18n();
   const p = settings.party;
-  const [ages, setAges] = useState(() => Array.from({ length: p.kids }, (_, i) => p.kidAges[i] ?? 7));
+  // Decision 3 (checkpoint D1): nothing is filled in; the button waits until every age is chosen.
+  const [ages, setAges] = useState(() => Array.from({ length: p.kids }, (_, i) => p.kidAges[i] ?? ''));
+  const ready = ages.every((a) => a !== '');
   return (
     <>
       <div className="pf-ages-row">
@@ -191,8 +133,9 @@ export function AgesScreen({ settings, commit, doneLabel }) {
             as="select"
             label={t('pf.who.ageOf', { n: i + 1 })}
             value={a}
-            onChange={(e) => setAges((cur) => cur.map((x, k) => (k === i ? Number(e.target.value) : x)))}
+            onChange={(e) => setAges((cur) => cur.map((x, k) => (k === i ? (e.target.value === '' ? '' : Number(e.target.value)) : x)))}
           >
+            <option value="">{t('pf.ages.choose')}</option>
             {Array.from({ length: 9 }, (_, k) => k + 3).map((n) => (
               <option key={n} value={n}>{t('pf.who.age', { n })}</option>
             ))}
@@ -201,6 +144,7 @@ export function AgesScreen({ settings, commit, doneLabel }) {
       </div>
       <Foot
         onContinue={() => commit(markAnswered(normalizeSettings({ ...settings, party: { ...p, kidAges: ages } }), 'ages'))}
+        disabled={!ready}
         label={doneLabel}
       />
     </>
@@ -683,6 +627,8 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
         </div>
         <p className="pf-budget-other" id="pf-budget-other" aria-live="polite">{other}</p>
         <ChipGroup label={t('pf.budget.quick')} className="pf-budget-steps">
+          {/* "No set budget" leads the quick amounts (the comp); the same save(0) as the old quiet button. */}
+          {!doneLabel && <Chip kind="choice" selected={false} onClick={() => save(0)}>{t('pf.budget.none')}</Chip>}
           {steps.map((n) => (
             <Chip key={n} kind="choice" selected={eur === n} onClick={() => setEur(n)}>
               {formatMoney(n)}
@@ -691,11 +637,7 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
         </ChipGroup>
         <Switch className="pf-budget-cap" label={t('pf.budget.cap')} checked={cap} onChange={setCap} />
       </div>
-      <div className="pf-foot">
-        <FootNext />
-        <Button variant="primary" block disabled={!eur} onClick={() => save(eur)}>{doneLabel || t('pf.continue')}</Button>
-        <Button variant="quiet" block onClick={() => save(0)}>{t('pf.budget.none')}</Button>
-      </div>
+      <StepFoot onGo={() => save(eur)} disabled={!eur} label={doneLabel} />
     </>
   );
 }

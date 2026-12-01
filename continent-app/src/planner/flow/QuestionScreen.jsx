@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
 import { usePaywall } from '../../hooks/usePaywall.jsx';
@@ -15,7 +15,7 @@ import { useBcp47, useMonths, useTripVocab } from './flowHooks.js';
 import { syncParty, syncWhen } from './appSync.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
-import { FootNext } from './PlanStage.jsx';
+import { StepFoot } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
 import {
   WhoScreen, AgesScreen, SleepScreen, StayScreen, WhenScreen, FromScreen, WayScreen, AirportsScreen, LikesScreen, BudgetScreen, PickScreen,
@@ -47,9 +47,9 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
   const [picked, setPicked] = useState(() => (q?.read ? q.read(settings) : []));
   // A new question starts from its stored answer.
   useEffect(() => { setPicked(q?.read ? q.read(settings) : []); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- reset on a new question only, not on every save
+  const next = useContext(StepNextContext);
   if (!q) return null;
   const Custom = CUSTOM[id] || (id === 'tell' ? TellBody : null);
-  const label = doneLabel || t('pf.continue');
   const body = (
     <>
       {/* T900 (owner, plan days board 2026-10-30): no help line under a
@@ -67,20 +67,14 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
             value={picked}
             onPick={(v) => setPicked((cur) => toggleValue(q, cur, v))}
           />
-          <div className="pf-foot">
-            <FootNext />
-            <Button
-              variant="primary"
-              block
-              disabled={!picked.length}
-              onClick={() => commit(answer(settings, id, q.write(settings, picked)))}
-            >
-              {label}
-            </Button>
-            {q.skippable && !doneLabel && (
-              <Button variant="secondary" block onClick={() => commit(markAnswered(settings, id))}>{t('pf.skip')}</Button>
-            )}
-          </div>
+          {/* K1 (checkpoint D1): no Skip beside the button; a skippable
+              rows question carries its own "nothing" answer (g:avoid's
+              "Nothing in particular" writes the same empty list). */}
+          <StepFoot
+            onGo={() => commit(answer(settings, id, q.write(settings, picked)))}
+            disabled={!picked.length}
+            label={doneLabel || (id === 'g:how' && picked[0] === 'flight' && next?.flightsLabel) || ''}
+          />
         </>
       )}
     </>
@@ -267,10 +261,7 @@ function TellBody({ settings, commit }) {
         {state.phase === 'done' && (state.n ? t('pf.tell.read', { n: state.n }) : t('extras.importNothing'))}
         {state.phase === 'error' && errorText(state.code, state.name)}
       </p>
-      <div className="pf-foot">
-        <FootNext />
-        <Button variant="primary" block onClick={go}>{text.trim() || state.phase === 'done' ? t('pf.continue') : t('pf.tell.skip')}</Button>
-      </div>
+      <StepFoot onGo={go} label={text.trim() || state.phase === 'done' ? '' : t('pf.tell.skip')} />
       {open && (
         <SheetShell
           title={open === 'places' ? t('pf.places.title') : t(q?.titleKey || 'pf.q.tell')}

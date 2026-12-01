@@ -368,7 +368,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
         {/* T656: the trip's page before a route (TripFlow). G12 L14: the
             wizard it once handed its planning steps to is folded; every
             door lands on a priced trip (onLand). */}
-        <TripFlow onOpenJourney={onOpenJourney} onLand={handleWizardComplete} />
+        <TripFlow onOpenJourney={onOpenJourney} onLand={handleWizardComplete} onExit={onPlanHome} />
         {saveNotice && <div className="trip-save-toast" role="status">{saveNotice}</div>}
         {keepChoice && (
           <KeepTripChoice

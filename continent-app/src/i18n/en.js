@@ -9276,6 +9276,7 @@ export const en = {
   "pf.count.now": "On a trip, {x} of {n}",
   "pf.count.aria": "Question {x} of {n}",
   "pf.backOne": "Back one question",
+  "pf.exit": "Close, back to Plan",
   "pf.kept": "Your answers are kept. Tap + to continue.",
   "pf.keptWide": "Your answers are kept.",
   "pf.group.basics": "Basics",
