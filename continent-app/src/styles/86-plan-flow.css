@@ -1720,8 +1720,11 @@ html:has(.pf-q),
 
 /* No dock on a question below the header's width: the foot is the screen's
    last thing, and the cross is the way out. */
+/* A tab kept alive but hidden (.tab-keep-hidden, App.jsx) may still hold a
+   question: only one on screen hides the dock (seen in a browser: the cross
+   on a guide question left Plan home without its dock). */
 @media (max-width: 1023px) {
-  body:has(.pf-step.pf-q) .bottom-nav { display: none; }
+  body:has(.pf:not(.tab-keep-hidden .pf) .pf-step.pf-q) .bottom-nav { display: none; }
 }
 @media (min-width: 1024px) {
   .pf-stage.is-studio .pf-step.pf-q { --pf-edge: 0px; }
@@ -1881,3 +1884,14 @@ html:has(.pf-q),
   border-radius: var(--radius-pill);
   font-size: var(--text-title);
 }
+
+/* ---- K1, checkpoint D1: a question takes the dock's room on a phone and a
+   tablet (the dock is hidden there), so the button sits low and the spare
+   room is above it, as in the approved picture. The safe area stays under
+   the button. ---- */
+@media (max-width: 1023px) {
+  body .pf:has(> .pf-stage .pf-step.pf-q) { bottom: 0; }
+  body .pf:has(> .pf-stage .pf-step.pf-q) .pf-sheet { padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+}
+/* Trip settings: "Without a style" under the style row, a full target. */
+.pf-set-nostyle.btn { min-height: var(--tap); align-self: flex-start; }

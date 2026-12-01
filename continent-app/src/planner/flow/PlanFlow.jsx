@@ -3,6 +3,8 @@ import '../../styles/planners.css';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, ChoiceRows } from '../../components/ui/index.js';
 import { ClockIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
 import { StyleTab } from '../../components/StyleTab.jsx';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
@@ -119,7 +121,8 @@ export function PlanFlow({
   // Every move lands at the top of the sheet, focus on its heading, so a
   // screen reader hears the new question and a phone shows its start.
   useEffect(() => {
-    if (screen === 'home') return;
+    // Plan home, and the two sheets over it (a sheet takes the focus itself).
+    if (screen === 'home' || screen === 'kind' || screen === 'now') return;
     const el = sheetRef.current?.querySelector('.pf-title');
     if (el) el.focus({ preventScroll: true });
     sheetRef.current?.scrollIntoView?.({ block: 'start' });
@@ -261,7 +264,9 @@ export function PlanFlow({
   };
 
   // The opening is a page of its own on warm paper (T743): no map, no sheet.
-  if (screen === 'home') {
+  // K1 (checkpoint D1): "What do you want to plan?" and "On a trip now" are
+  // sheets over it, not steps of their own.
+  if (screen === 'home' || screen === 'kind' || screen === 'now') {
     return (
       <div className="pf is-opening" ref={sheetRef}>
         <PlanHome
@@ -293,6 +298,32 @@ export function PlanFlow({
             <Button variant="quiet" size="sm" className="pf-kept-go" haptic="tick" onClick={resume}>{t('pf.continue')}</Button>
           </div>
         )}
+        {screen === 'kind' && (
+          <KindSheet
+            value={kind}
+            onPick={setKind}
+            onClose={() => go('home')}
+            onContinue={() => {
+              if (kind === 'now') { go('now'); return; }
+              const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
+              if (s !== settings) save(s);
+              afterKind(s);
+            }}
+            onPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
+          />
+        )}
+        {screen === 'now' && (
+          <OnTripSheet
+            onBack={() => go('kind')}
+            onClose={() => go('home')}
+            onPick={(v) => {
+              if (v !== 'add') { onNavigate('day'); return; }
+              // T675: adding a trip under way asks where you are and until when.
+              if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
+              go('tell');
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -317,34 +348,7 @@ export function PlanFlow({
   let body;
   let rail = null;
   let side = null;
-  if (screen === 'kind') {
-    body = (
-      <KindSheet
-        value={kind}
-        onPick={setKind}
-        onClose={() => go('home')}
-        onContinue={() => {
-          if (kind === 'now') { go('now'); return; }
-          const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
-          if (s !== settings) save(s);
-          afterKind(s);
-        }}
-        onPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
-      />
-    );
-  } else if (screen === 'now') {
-    body = (
-      <OnTripSheet
-        onBack={() => go('kind')}
-        onPick={(v) => {
-          if (v !== 'add') { onNavigate('day'); return; }
-          // T675: adding a trip under way asks where you are and until when.
-          if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
-          go('tell');
-        }}
-      />
-    );
-  } else if (screen === 'create') {
+  if (screen === 'create') {
     body = (
       <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
         <CreateScreen
@@ -565,48 +569,52 @@ function useHomeTrips(destinations) {
  * where you are. The first and last open the day planner, whose start offers
  * the saved trips and "Use my location"; the middle runs the setup questions.
  */
-function OnTripSheet({ onBack, onPick }) {
+function OnTripSheet({ onBack, onClose, onPick }) {
   const { t } = useI18n();
   const [pick, setPick] = useState('day');
   return (
-    <div className="pf-step">
-      <SheetHead onBack={onBack} backLabel={t('pf.back')} />
-      <h2 className="pf-title" tabIndex={-1}>{t('pf.now.title')}</h2>
-      <ChoiceRows
-        label={t('pf.now.title')}
-        options={[
-          { value: 'day', icon: 'ListDayIcon', label: t('pf.now.day'), sub: t('pf.now.daySub') },
-          { value: 'add', icon: 'UploadIcon', label: t('pf.now.add'), sub: t('pf.now.addSub') },
-          { value: 'today', icon: 'CrosshairIcon', label: t('pf.now.today'), sub: t('pf.now.todaySub') },
-        ]}
-        value={[pick]}
-        onPick={setPick}
-      />
-      <div className="pf-foot">
-        <Button variant="primary" block onClick={() => onPick(pick)}>{t('pf.continue')}</Button>
+    <SheetShell title={t('pf.now.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet is-now">
+      <div className="pf-set-edit">
+        <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<HouseIcon.back size={16} />} onClick={onBack}>
+          {t('pf.back')}
+        </Button>
+        <ChoiceRows
+          label={t('pf.now.title')}
+          options={[
+            { value: 'day', icon: 'nowDay', label: t('pf.now.day'), sub: t('pf.now.daySub') },
+            { value: 'add', icon: 'nowAdd', label: t('pf.now.add'), sub: t('pf.now.addSub') },
+            { value: 'today', icon: 'nowHere', label: t('pf.now.today'), sub: t('pf.now.todaySub') },
+          ]}
+          value={[pick]}
+          onPick={setPick}
+        />
+        <div className="pf-foot">
+          <Button variant="primary" block haptic="tick" onClick={() => onPick(pick)}>{t('pf.continue')}</Button>
+        </div>
       </div>
-    </div>
+    </SheetShell>
   );
 }
 
-/** "What do you want to plan?", the Polarsteps trip-kind sheet. */
+/** "What do you want to plan?", the Polarsteps trip-kind sheet, over Plan home (close = Cancel). */
 function KindSheet({ value, onPick, onClose, onContinue, onPast }) {
   const { t } = useI18n();
   const options = [
-    { value: 'new', icon: 'CalendarIcon', label: t('pf.kind.new') },
-    { value: 'now', icon: 'ShoeIcon', label: t('pf.kind.now') },
+    { value: 'new', icon: 'kindNew', label: t('pf.kind.new') },
+    { value: 'now', icon: 'kindNow', label: t('pf.kind.now') },
   ];
   return (
-    <div className="pf-step">
-      <h2 className="pf-title" tabIndex={-1}>{t('pf.kind.title')}</h2>
-      <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
-      <div className="pf-foot">
-        <Button variant="primary" block onClick={onContinue}>{t('pf.continue')}</Button>
-        <Button variant="secondary" block onClick={onClose}>{t('pf.cancel')}</Button>
+    <SheetShell title={t('pf.kind.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet">
+      <div className="pf-set-edit">
+        <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
+        <div className="pf-foot">
+          <Button variant="primary" block haptic="tick" onClick={onContinue}>{t('pf.continue')}</Button>
+          <Button variant="secondary" block onClick={onClose}>{t('pf.cancel')}</Button>
+        </div>
+        <Button variant="quiet" size="sm" className="pf-past" iconStart={<ClockIcon size={16} />} onClick={onPast}>
+          {t('pf.kind.past')}
+        </Button>
       </div>
-      <Button variant="quiet" size="sm" className="pf-past" iconStart={<ClockIcon size={16} />} onClick={onPast}>
-        {t('pf.kind.past')}
-      </Button>
-    </div>
+    </SheetShell>
   );
 }

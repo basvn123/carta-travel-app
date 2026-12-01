@@ -62,7 +62,12 @@ test('every former style door leads into the studio', () => {
     /import\('\.\/styles\/StyleStudio\.jsx'\)\.then\(\(\) => \{\s*if \(!live \|\| !hereRef\.current[^\n]*\n\s*markStartSeen\(\);\s*stylesRef\.current\?\.setOpen\(\{ view: 'create' \}\)/,
     'the first-visit door opens the studio create view',
   );
-  assert.match(read('planner/flow/TripSettingsSheet.jsx'), /<StyleCards\s+compact/, "the trip settings pick a style from the studio's cards");
+  // K1 (checkpoint D1): one row opens the Studio, where a pick is for this trip; "Without a style" sits under it.
+  const sheet = read('planner/flow/TripSettingsSheet.jsx');
+  assert.doesNotMatch(sheet, /StyleCards/, 'the trip settings draw no style cards of their own');
+  assert.match(sheet, /openStudio\(ts\)/, 'the trip settings open the Style Studio');
+  assert.match(sheet, /setTripStyleDoor\(own\)/, 'a Studio pick from the trip settings is for this trip');
+  assert.match(sheet, /holdForTrip\(s, 'style', null, holdApp\)/, '"Without a style" holds the trip without one');
   // K1 (reel tabs v2, checkpoint D1): on a question the style is picked in the
   // Studio itself, through the Style tab, for this trip: the Who screen has no
   // cards of its own, the flows set the trip door, the Studio asks for it, and

@@ -130,6 +130,8 @@ for (let i = 0; i < 60 && !priced; i++) {
     taps += 1;
     continue;
   }
+  // The trip-kind question is a sheet over Plan home now (K1, checkpoint D1).
+  if (await page.locator('.pf-kind-sheet').count()) { seen.kind = true; break; }
   const tt = await title();
   if (!tt) continue; // the loader, or a screen still arriving
   if (/what do you want to plan/i.test(tt)) seen.kind = true;
