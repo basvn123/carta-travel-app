@@ -100,6 +100,12 @@
   color: var(--action-text);
   font-weight: 700;
 }
+/* In the header the split pill's halves are 42 px inside its 1 px edge; in
+   the page face, under a thumb, each half is a full 44 px target. After the
+   rules above (same weight), so it wins by order. */
+.page-face .acct-split { height: calc(var(--tap) + 2px); }
+.page-face .acct-split .account-door { width: var(--tap); height: var(--tap); }
+.page-face .acct-split .btn.hdr-pill.signin-pill { min-height: var(--tap); }
 @media (prefers-reduced-motion: reduce) {
   .hdr-pill, :is(.app-header, .page-face) .acct-split { transition: none; }
 }
