@@ -28,7 +28,41 @@ function glyph(name, body) {
   return G;
 }
 
+/*
+ * The cut-paper glyphs of the dock (K1, reel tabs v2, checkpoint B): solid
+ * shapes, not strokes, so a place reads at 24 px under a thumb. Their parts:
+ * .hs-fill is the shape, .hs-fill-2 the thing behind it at a third of the
+ * ink, .hs-cut a line cut through the shape in the colour of the ground it
+ * sits on. That ground changes (paper, the capsule's tint), so the cut reads
+ * --icon-cut from whatever holds the icon.
+ */
+const CUT = { stroke: 'var(--icon-cut, var(--surface))' };
+const fill = { className: 'hs-fill', fill: 'currentColor' };
+const fill2 = { className: 'hs-fill-2', fill: 'currentColor', fillOpacity: 0.32 };
+const cut = { className: 'hs-cut', style: CUT, strokeWidth: 1.6, strokeLinecap: 'round' };
+
+function solid(name, body) {
+  function S({ size = 24, className = '' }) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="none"
+        className={`hs-icon hs-icon-solid hs-icon-${name}${className ? ` ${className}` : ''}`}
+        aria-hidden="true" focusable="false">
+        {body}
+      </svg>
+    );
+  }
+  S.displayName = `HouseIcon(${name})`;
+  return S;
+}
+
 export const HouseIcon = {
+  dockHome: solid('dockHome', <><path {...fill} fillRule="evenodd" d="M10.9 3.1a1.8 1.8 0 0 1 2.2 0l7.2 5.8c.45.36.7.9.7 1.47V19a2.3 2.3 0 0 1-2.3 2.3H5.3A2.3 2.3 0 0 1 3 19v-8.63c0-.57.26-1.1.7-1.47zM9.5 21.3h5v-5.2a2.5 2.5 0 0 0-5 0z" /></>),
+  // Explore is a folded map: a signpost read as swap arrows at dock size.
+  dockExplore: solid('dockExplore', <><path {...fill} d="M3 7.1c0-.5.3-.9.8-1.1l4.4-1.6c.5-.2 1-.2 1.5 0l4.6 1.7c.3.1.6.1.9 0l3.9-1.5A1.4 1.4 0 0 1 21 5.9v10.9c0 .5-.3.9-.8 1.1l-4.4 1.7c-.5.2-1 .2-1.5 0l-4.6-1.7a1.3 1.3 0 0 0-.9 0l-3.9 1.5A1.4 1.4 0 0 1 3 18.1z" /><path {...cut} d="M9 5.4v12M15 6.8v12" /></>),
+  dockFriends: solid('dockFriends', <><circle {...fill2} cx="16.6" cy="7.9" r="3" /><path {...fill2} d="M15.2 12.4c3.5-.3 6.3 1.9 6.3 5.3v.7a1.4 1.4 0 0 1-1.4 1.4h-3.6z" /><circle {...fill} cx="8.9" cy="7.3" r="3.8" /><path {...fill} d="M2.5 18.4c0-3.5 2.8-5.9 6.4-5.9s6.4 2.4 6.4 5.9v.3a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5z" /></>),
+  dockTrips: solid('dockTrips', <><path {...fill} d="M4.6 5h14.8A1.6 1.6 0 0 1 21 6.6v2.5a.6.6 0 0 1-.4.56 2.5 2.5 0 0 0 0 4.68.6.6 0 0 1 .4.56v2.5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17.4v-2.5a.6.6 0 0 1 .4-.56 2.5 2.5 0 0 0 0-4.68.6.6 0 0 1-.4-.56V6.6A1.6 1.6 0 0 1 4.6 5z" /><path {...cut} d="M14.8 7.7v1.1M14.8 11.45v1.1M14.8 15.2v1.1" /><path {...cut} d="M6.9 10.2h4.4M6.9 13.8h2.6" /></>),
+  dockPlus: solid('dockPlus', <><path className="hs-stroke" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" d="M12 5.2v13.6M5.2 12h13.6" /></>),
+  profile: solid('profile', <><circle {...fill} cx="12" cy="7.6" r="4.4" /><path {...fill} d="M3.8 19.2c0-3.8 3.7-6.2 8.2-6.2s8.2 2.4 8.2 6.2a1.9 1.9 0 0 1-1.9 1.9H5.7a1.9 1.9 0 0 1-1.9-1.9z" /></>),
   signpost: glyph('signpost', <><path d="M11 21.5V2.5" /><path d="M4 4.5h12.5l3 3-3 3H4z" /><path d="M18 13H7.5l-3 2.75 3 2.75H18z" /></>),
   route: glyph('route', <><path d="M6 18.5V10a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3" /><path d="M3 18.5h6v3H3z" /><path d="M15 2.5h6v3h-6z" /></>),
   // My trips (Style Studio, G12): a ticket, the thing a booked trip leaves in

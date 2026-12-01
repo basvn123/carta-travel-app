@@ -415,6 +415,18 @@
   --dock-h:       66px;
   --dock-inset:   14px;
   --bottom-nav-h: calc(var(--dock-h) + var(--dock-inset) + env(safe-area-inset-bottom, 0px));
+  /* The device insets as tokens (K1, reel tabs v2): rules read these, never
+     env() itself, so a check can set an inset a headless browser cannot. */
+  --safe-bottom:  env(safe-area-inset-bottom, 0px);
+  --safe-top:     env(safe-area-inset-top, 0px);
+  /* The dock that rises around the + (K1, reel tabs v2, checkpoint B shape A):
+     the + stands --dock-rise above the bar, inside the middle --dock-mid-w. */
+  --dock-rise:    34px;
+  --dock-mid-w:   88px;
+  --dock-plus:    64px;
+  --dock-cap-h:   52px;      /* the capsule behind the place showing, and each place's target */
+  --dock-item-min: 64px;     /* a place is as wide as its word, never under this */
+  --dock-gap:     28px;      /* tablet: the places stay next to the + */
   --drawer-strip: 72px;
 
   /* Motion (DESIGN.md "Motion & Micro-interaction"): one vocabulary. --dur-1 to --dur-4 and
@@ -514,6 +526,16 @@
   --radius-field:     18px;      /* the lifted question field */
   --radius-tile:      16px;      /* a photo tile on a rail */
   --radius-dock:      24px;
+  --radius-dock-cap:  18px;      /* the capsule behind the place showing */
+  /* The dock (K1, reel tabs v2): the capsule's tint, the bar's shadow (read
+     through drop-shadow, so it follows the rise), the +'s own glow and the
+     ripple under the finger. */
+  --dock-tint:        #f6e4d8;
+  --elev-dock:        0 -6px 14px rgb(30 36 33 / 0.10);
+  --elev-plus:        0 10px 22px rgb(165 74 38 / 0.36);
+  --ripple-ink:       rgb(255 255 255 / 0.45);
+  --dur-dock:         380ms;     /* the capsule slides to the next place */
+  --dur-ripple:       700ms;     /* the ripple grows for 400 ms, then fades */
   --radius-action:    13px;      /* the primary inside the lifted field */
   --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */
   --glass:            rgb(255 255 255 / 0.84);   /* with --glass-blur; solid --surface where blur is off */

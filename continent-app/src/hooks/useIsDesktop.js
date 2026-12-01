@@ -1,22 +1,32 @@
 import { useEffect, useState } from 'react';
 
-// The one width the whole app already splits on: below 769px the BottomNav
-// owns navigation and every desktop-only surface folds away. Kept as a hook
-// rather than a CSS-only rule because both browse tabs move their search
-// field on desktop and where a node LIVES is a DOM decision CSS cannot make:
-// Explore portals its field into the header, Destinations renders its one
-// field at the head of its column instead of inside the toolbar card.
-const QUERY = '(min-width: 769px)';
+// Two widths, two questions (K1, reel tabs v2). The LAYOUT splits at 769 px:
+// from there a page lays out in panes and desktop-only surfaces unfold.
+// The SHELL splits at 1024 px: below it the dock at the bottom owns
+// navigation and there is no header; from it the header does. They are hooks
+// rather than CSS-only rules because where a node LIVES is a DOM decision CSS
+// cannot make (Explore's band renders its own head only when no header does).
+const LAYOUT_QUERY = '(min-width: 769px)';
+const SHELL_QUERY = '(min-width: 1024px)';
 
-export function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(QUERY).matches,
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
   );
   useEffect(() => {
-    const mq = window.matchMedia(QUERY);
-    const onChange = (e) => setIsDesktop(e.matches);
+    const mq = window.matchMedia(query);
+    const onChange = (e) => setMatches(e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return isDesktop;
+  }, [query]);
+  return matches;
+}
+
+export function useIsDesktop() {
+  return useMediaQuery(LAYOUT_QUERY);
+}
+
+/** True where the header carries the places (from 1024 px); below it the dock does. */
+export function useHasHeader() {
+  return useMediaQuery(SHELL_QUERY);
 }
