@@ -45,17 +45,50 @@ await page.addInitScript(() => {
 const shot = (name) => page.screenshot({ path: `${OUT}/${W}-${name}.png` }).catch(() => {});
 const title = async () => ((await page.locator('.pf-title').first().textContent({ timeout: 500 }).catch(() => '')) || '').trim();
 
+// K1 (reel tabs v2): "Surprise me" is the fast path. On its own page, so the
+// main walk below starts clean: the disc reaches the priced trips with no
+// question, or stops on the one question a price cannot do without (no
+// start set, or children without ages: flowGraph quickStop).
+if (EXPECT) {
+  const ctx2 = await browser.newContext({ viewport: { width: W, height: W < 769 ? 844 : 900 }, serviceWorkers: 'block' });
+  const p2 = await ctx2.newPage();
+  await p2.addInitScript(() => {
+    try {
+      localStorage.setItem('continent.lang.v1', 'en');
+      localStorage.setItem('continent.homeSeen.v1', '1');
+      localStorage.setItem('continent.mapGuideDismissed.v1', '1');
+      localStorage.setItem('carta.fareNoticeSeen', '1');
+    } catch { /* none */ }
+  });
+  await p2.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
+  await p2.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
+  await p2.locator('[data-quick="surprise"]').click();
+  let reached = false;
+  const asked = new Set();
+  for (let i = 0; i < 80 && !reached; i++) {
+    await p2.waitForTimeout(350);
+    if (await p2.locator('.tff-trips').count()) { reached = true; break; }
+    const q = ((await p2.locator('.pf-title').first().textContent({ timeout: 300 }).catch(() => '')) || '').trim();
+    if (q && !(await p2.locator('.pfx').count())) asked.add(q);
+    if (asked.size) break;
+  }
+  await p2.screenshot({ path: `${OUT}/${W}-surprise.png` }).catch(() => {});
+  check('Surprise me: the trips with no question (or only the one a price needs)', reached || asked.size === 1,
+    reached ? 'reached the trips' : `stopped on: ${[...asked].join(' | ') || 'nothing'}`);
+  await ctx2.close();
+}
+
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 60000 });
+await page.waitForSelector('.pfx-go', { timeout: 60000 });
 await shot('0-plan-home');
 if (EXPECT) {
-  check('the door: one line, three chips', (await page.locator('.pf-door textarea').count()) === 1 && (await page.locator('.pf-door-chips li').count()) === 3);
+  check('Plan home: one action, one typed line, three or four quick starts, no pills', (await page.locator('.pfx-words > .pfx-go').count()) === 1 && (await page.locator('.pfx-line').count()) === 1 && [3, 4].includes(await page.locator('.pfq-btn').count()) && (await page.locator('.pf-door-chips li, .pf-door-pick').count()) === 0);
 }
 const t0 = Date.now();
 let taps = 0;
 const screens = ['Plan home'];
 const steps = { questions: 0, styleBar: 0, showNow: 0 };
-await page.locator('.pf-door .btn-primary').first().click();
+await page.locator('.pfx-words > .pfx-go').first().click();
 taps += 1;
 
 let last = '';

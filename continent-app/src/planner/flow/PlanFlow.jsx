@@ -176,7 +176,11 @@ export function PlanFlow({
    * Tell with it, where the words are read and shown as chips.
    */
   const tellNext = useRef(false);
-  const startTrip = ({ text = '', seed = null, tell = false } = {}) => {
+  // K1 (control audit P19): "Surprise me" is the fast path, straight to the
+  // priced trips; quickStop and the trip-kind sheet still guard it.
+  const fastNext = useRef(false);
+  const startTrip = ({ text = '', seed = null, tell = false, fast = false } = {}) => {
+    fastNext.current = Boolean(fast) && !text && !tell;
     // The booked chip opens Tell (its upload and typed sentence) even with no line.
     tellNext.current = Boolean(tell);
     tripsStore.startNew();
@@ -194,7 +198,8 @@ export function PlanFlow({
   };
   /** After the kind sheet: Tell with a typed line, else the first open question. */
   const afterKind = (s) => {
-    if ((s.note || '').trim() || tellNext.current) { tellNext.current = false; go('tell'); return; }
+    if ((s.note || '').trim() || tellNext.current) { tellNext.current = false; fastNext.current = false; go('tell'); return; }
+    if (fastNext.current) { fastNext.current = false; quickCreate(s, 'trips'); return; }
     const first = firstAsked(s);
     if (first) go(first); else quickCreate(s);
   };
@@ -249,7 +254,8 @@ export function PlanFlow({
             if (trip.device) tripsStore.remove(trip.id);
             if (trip.planId) removePlan(trip.planId);
           }}
-          onOpenTrips={() => go('carta')}
+          // K1: the cover-flow's open sliver lands on that kind; its arrow on all of them.
+          onOpenTrips={(slug) => { setCartaStart(slug ? { style: slug, cc: null, n: Date.now() } : null); go('carta'); }}
           onOpenKept={() => { showKeptNext(); onNavigate('trips'); }}
         />
       </div>

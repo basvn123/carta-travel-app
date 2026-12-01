@@ -71,7 +71,7 @@ const overflow = () => page.evaluate(() => document.documentElement.scrollWidth 
 
 /** Visible tap targets in the plan flow under 44 px on either side. */
 const smallTargets = () => page.evaluate(() => {
-  const root = document.querySelector('.pf') || document.querySelector('.pf-door')?.closest('main') || document.body;
+  const root = document.querySelector('.pf') || document.querySelector('.pfx')?.closest('main') || document.body;
   const els = root.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], input[type=checkbox], select');
   const out = [];
   for (const el of els) {
@@ -99,20 +99,20 @@ const tapCheck = async (where) => {
 
 // ---- The door ----
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
 await page.waitForTimeout(400);
 await shot('1-door');
-check('door: one line and three chips', (await page.locator('.pf-door textarea').count()) === 1 && (await page.locator('.pf-door-chips li').count()) === 3);
+check('door: one action, one typed line, three or four quick starts, no pills', (await page.locator('.pfx-words > .pfx-go').count()) === 1 && (await page.locator('.pfx-line').count()) === 1 && [3, 4].includes(await page.locator('.pfq-btn').count()) && (await page.locator('.pf-door-chips li, .pf-door-pick').count()) === 0);
 // With no style the door opens the Style Studio from its style line; with one
 // it names it (B3: the door has no trip yet to hold a style for).
-const doorStyle = (await page.locator('.pf-door .pf-stylebar, .pf-door-knows, .pf-door-style').count()) > 0;
+const doorStyle = (await page.locator('.pfx > .style-tab').count()) === 1;
 check('door: a style control', doorStyle);
 check('door: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-check('door: signed out, no Friends card', (await page.locator('.pf-door-cards').getByText(/^Plan with /).count()) === 0);
+check('door: signed out, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').count()) === 1 && (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
 await tapCheck('door');
 
 // ---- The short way to the trips ----
-await page.locator('.pf-door .btn-primary').first().click();
+await page.locator('.pfx-words > .pfx-go').first().click();
 const steps = { questions: 0, styleBar: 0 };
 let last = '';
 let priced = false;
@@ -309,10 +309,10 @@ const pickMonth = async (name) => {
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
-await page.locator('.pf-door').getByText('A place').first().click();
-await page.locator('#pf-door-field').fill('Porto and Lisbon');
-await page.locator('.pf-door .btn-primary').first().click();
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.locator('.pfx-line').first().click();
+await page.locator('#pf-type-field').fill('Porto and Lisbon');
+await page.locator('.tsh-go').first().click();
 const landerSeen = await walkTo(async (tt) => {
   if (/^When/.test(tt)) await pickMonth('June');
   if (/budget\?/.test(tt)) await inSheet('No set budget').click();
@@ -376,10 +376,10 @@ const HELD = [/^Who's going/, /^How do you like to travel/, /^What matters most/
 await page.context().close();
 page = await openPage(STYLES);
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
 await page.waitForTimeout(400);
-check('styled: the door names the style', /Food weekends/.test(await page.locator('.pf-door').innerText()));
-await page.locator('.pf-door .btn-primary').first().click();
+check('styled: the Style tab names the style and takes the terracotta', /Food weekends/.test((await page.locator('.style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
+await page.locator('.pfx-words > .pfx-go').first().click();
 let switchedAt = '';
 const styledSeen = await walkTo(async (tt) => {
   check(`styled "${tt}": the bar names the style`, /Food weekends|City sprint/.test(await page.locator('.pf-stylebar').first().innerText().catch(() => '')));
@@ -419,9 +419,10 @@ await tapCheck('styled list');
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
-await page.locator('#pf-door-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
-await page.locator('.pf-door').getByText("I've booked something").first().click();
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.locator('.pfx-line').first().click();
+await page.locator('#pf-type-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
+await page.locator('.tsh-booked').first().click();
 for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) {
   await page.waitForTimeout(400);
   const btn = page.locator('.pf-foot .btn-primary').first();
@@ -450,24 +451,26 @@ if (FRIENDS) {
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock=empty`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pf-door', { timeout: 90000 });
+  await page.waitForSelector('.pfx-go', { timeout: 90000 });
   await page.waitForTimeout(800);
-  check('friends: no groups, no card', (await page.locator('.pf-door-cards').getByText(/^Plan with /).count()) === 0);
+  check('friends: no groups, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pf-door', { timeout: 90000 });
-  const card = page.locator('.pf-door-cards button').filter({ hasText: /^Plan with / });
+  await page.waitForSelector('.pfx-go', { timeout: 90000 });
+  await page.locator('[data-quick="friends"][aria-haspopup="dialog"]').waitFor({ timeout: 10000 }).catch(() => {});
+  await tapCheck('friends door');
+  await page.locator('[data-quick="friends"]').click();
+  const card = page.locator('.pfq-sheet .pfq-group');
   await card.first().waitFor({ timeout: 10000 }).catch(() => {});
   await shot('11-friends-door');
   const cardText = ((await card.first().innerText().catch(() => '')) || '').trim();
-  check('friends: one "Plan with <group>" card', (await card.count()) === 1 && /^Plan with \S/.test(cardText), cardText);
-  check('friends: All groups beside it (two groups in play)', (await page.locator('.pf-door-cards').getByText('All groups', { exact: true }).count()) === 1);
+  check('friends: the two fixture groups are listed', (await card.count()) === 2 && cardText.length > 0, `${await card.count()}: ${cardText}`);
+  check('friends: All friends at the foot of the list', (await page.locator('.pfq-sheet .pfq-all').getByText('All friends', { exact: true }).count()) === 1);
   check('friends: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-  await tapCheck('friends door');
   await card.first().click();
   let left = false;
-  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pf-door').count()) === 0; }
+  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pfx-go').count()) === 0; }
   await shot('12-friends-plan');
   check('friends: the card opens Plan with the group', left);
 }

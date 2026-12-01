@@ -57,9 +57,9 @@ const READ = () => {
   // planners. Explore is the default place, so its address carries no tab.
   return {
     explore: shown('.explore-tab'),
-    // T1089: Plan's first page is PlanHome (.pf-open-start is its door); a trip or day
+    // T1089: Plan's first page is PlanHome (.pfx-go is its main action); a trip or day
     // being planned shows .trip-planner-screen.
-    plan: shown('.pf-open-start'),
+    plan: shown('.pfx-go'),
     trip: shown('.trip-planner-screen:not(.day-flow-screen)'),
     day: shown('.day-flow-screen'),
     // T1089: Account, My trips and Together all borrow .saved-trips-panel; the
@@ -151,7 +151,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   // one-question flow (mode=new); the day planner is reached by ?mode=day.
   await nav('Plan');
   await page.waitForTimeout(1500);
-  await page.locator('.pf-open-start').first().click();
+  await page.locator('.pfx-go').first().click();
   await page.waitForTimeout(2600);
   const onStart = await read();
   check('Plan -> Start planning opens the question flow and writes mode=new',
@@ -319,7 +319,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   // T1089: Plan home's Start planning is the door; the question flow is a focus
   // screen (the desktop header steps aside), the system back leaves it.
-  await page.locator('.pf-open-start').first().click();
+  await page.locator('.pfx-go').first().click();
   await page.waitForTimeout(2600);
   check('phone: Start planning opens the question flow', await page.locator('h2.pf-title').first().isVisible());
   // T1089: Start planning replaces Plan home's history entry, so one system

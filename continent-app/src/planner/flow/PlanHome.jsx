@@ -1,54 +1,52 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { tabHref } from '../../lib/urlState.js';
-import { loadJourneyIndex } from '../../lib/journeys.js';
+import { loadJourneyIndex, typeLabel } from '../../lib/journeys.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { TripArt } from '../../components/TripArt.jsx';
-import { Button, Chip, IconButton } from '../../components/ui/index.js';
+import { Button, IconButton, Segmented } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { StyleTab } from '../../components/StyleTab.jsx';
 import { countdownText } from '../trip/tripHead.js';
-import {
-  ArrowRightIcon, CalendarIcon, ChevronRightIcon, CloudIcon, HeartIcon, MoreIcon, TrashIcon,
-} from '../../components/Icons.jsx';
+import { CloudIcon, MoreIcon, TrashIcon } from '../../components/Icons.jsx';
 import { useBcp47 } from './flowHooks.js';
 import { useKept, useKeptDrops } from '../../lib/recommend/keptStore.js';
-import { formatMoney } from '../../lib/money.js';
 import { loadFlightFile } from '../../lib/flights/flightData.js';
-import { PlanDoor } from './PlanDoor.jsx';
 import { pastAgainSeed } from '../../lib/plan/seedWriters.js';
 import { doorGroups } from '../../lib/plan/doorGroup.js';
 import { useTogether } from '../../together/useTogether.js';
 import { planGroupTrip } from '../../together/signals.jsx';
 import { openVrienden } from '../../together/openVrienden.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
-import { PageFace } from '../../components/PageFace.jsx';
+import { useWhereabouts } from '../../lib/useWhereabouts.js';
+import { openSettings } from '../../browse/settings/settingsSheetStore.js';
+import { haptic } from '../../lib/haptics.js';
+import { CardMenu } from '../../auth/mytrips/parts.jsx';
+import { PlaceTop } from './PlaceTop.jsx';
+import { QuickStarts } from './QuickStarts.jsx';
+import { KindFlow } from './KindFlow.jsx';
+import { TypeSheet } from './TypeSheet.jsx';
+import { PhotoCredits } from './PhotoCredits.jsx';
+import { kindsFrom, startIndex } from './kindFlowModel.js';
 
-/** A plain click stays in the app; a modified click opens the address. */
+/** A plain click stays in the app (with its tick); a modified click opens the address. */
 function door(go) {
   return (e) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
+    haptic('tick');
     go();
   };
 }
 
-// The season's style, by month: what a week in Europe is for then. It leads
-// the Ready-made rail and is the hero of a page with no trips yet; the
-// others are the library's next styles with a photograph.
+// The season's kind, by month: what a week in Europe is for then. It opens
+// the cover-flow, and its photo stands at the top of the page when Viantra
+// has no photo of the traveller's own place.
 const SEASON = {
   1: 'winter-sports', 2: 'winter-sports', 3: 'city', 4: 'hiking', 5: 'hiking', 6: 'hiking',
   7: 'water-sports', 8: 'water-sports', 9: 'hiking', 10: 'hiking', 11: 'city', 12: 'winter-sports',
 };
-const FAN = ['city', 'water-sports', 'cycling', 'cozy-towns', 'hiking', 'culinary', 'rail'];
-const RAIL_SIZE = 5;
-
-/** Up to five style photographs, the month's style first. */
-function loadFan(month) {
-  return loadJourneyIndex().then((ix) => {
-    const bySlug = new Map((ix?.types || []).filter((tp) => tp.hero?.url).map((tp) => [tp.slug, tp]));
-    const order = [...new Set([SEASON[month], ...FAN, ...bySlug.keys()])].filter((s) => bySlug.has(s)).slice(0, RAIL_SIZE);
-    return order.length >= 3 ? order.map((s) => bySlug.get(s)) : null;
-  }).catch(() => null);
-}
 
 /**
  * Plan home's staged arrival (K1 step D, decision 0019): once per session,
@@ -73,61 +71,28 @@ function useArrival() {
 }
 
 /**
- * Viantra's own trips as a rail of tall style photographs, each name on a
- * dark fade (K1 step D). "See all" is the link; the photographs open the
- * same page for a pointer and stay out of the tab order, so a keyboard meets
- * one stop, as the old door was one link.
+ * The question, with the brush stroke under one named word (the page's one
+ * hand-made element, decision 0019). The word comes from its own key, so the
+ * stroke sits under "next" and its like in every language, not under
+ * whatever happens to be last.
  */
-function ReadyRail({ fan, onOpen, headTag = 'h2', delay = 700 }) {
-  const { t } = useI18n();
-  const Head = headTag;
-  if (fan === null) return null;
-  const tiles = fan || [null, null, null, null];
+function Question({ text, word }) {
+  const at = word ? text.lastIndexOf(word) : -1;
   return (
-    <section className="pfx-ready" aria-labelledby="pfx-ready-h">
-      <div className="pfx-rowh pfa" style={{ '--t': delay }}>
-        <Head className="pfx-h" id="pfx-ready-h">{t('pf.home.browse')}</Head>
-        <a className="pfx-see" href={tabHref('places')} onClick={door(onOpen)}
-          aria-label={t('rail.seeAllNamed', { title: t('pf.home.browse') })}>
-          {t('rail.seeAllPlain')}
-          <ArrowRightIcon size={14} />
-        </a>
-      </div>
-      <a className="pfx-rail pfx-ready-rail" href={tabHref('places')} onClick={door(onOpen)} tabIndex={-1} aria-hidden="true">
-        {tiles.map((tp, i) => (
-          <span key={tp?.slug || i} className={`pfx-tall pfa${tp ? '' : ' is-wait'}`} style={{ '--t': delay + 40 + i * 60 }}>
-            <span className="pfx-tall-ph">
-              {tp && <HeroImage url={tp.hero.url} city={tp.name} className="pfx-img" maxWidth={480} sizes="190px" ratio={[3, 4]} />}
-              {tp && <span className="pfx-tall-name">{tp.name}</span>}
-            </span>
+    <h2 className="pfx-q pfa" id="pfx-q" style={{ '--t': 160 }}>
+      {at < 0 ? text : (
+        <>
+          {text.slice(0, at)}
+          <span className="pfx-stroke">
+            {word}
+            <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M2 7 C 28 2, 74 2, 118 5 C 119 6, 118 7, 116 7 C 80 6, 40 8, 5 11 C 2 11, 1 8, 2 7 Z" />
+            </svg>
           </span>
-        ))}
-      </a>
-    </section>
-  );
-}
-
-/**
- * A page with no trips yet: the season's ready-made style is the hero card,
- * one link to Viantra's trips, as the next trip is on a page with trips.
- */
-function SeasonHero({ tp, onOpen }) {
-  const { t } = useI18n();
-  return (
-    <div className="pfx-hero pfa-hero">
-      <a className="pfx-hero-hit" href={tabHref('places')} onClick={door(onOpen)}>
-        <span className="pfx-hero-media" aria-hidden="true">
-          {tp && <HeroImage url={tp.hero.url} city={tp.name} className="pfx-img" maxWidth={1280} ratio={[4, 3]} sizes="(min-width: 1180px) 560px, 100vw" />}
-        </span>
-        <span className="pfx-hero-txt">
-          <span className="pfx-hero-words">
-            <span className="pfx-hero-lab">{t('pf.home.browse')}</span>
-            <span className="pfx-hero-name">{tp ? tp.name : t('pf.home.browse')}</span>
-          </span>
-          <span className="pfx-hero-go" aria-hidden="true"><ArrowRightIcon size={20} /></span>
-        </span>
-      </a>
-    </div>
+          {text.slice(at + word.length)}
+        </>
+      )}
+    </h2>
   );
 }
 
@@ -183,7 +148,7 @@ function TripMore({ name, onDelete, tone = 'photo', account = false }) {
   return (
     <div className="pf-trip-more" ref={boxRef}
       onBlur={(e) => { if (open && e.relatedTarget && !boxRef.current?.contains(e.relatedTarget)) close(false); }}>
-      <IconButton ref={btnRef} tone={tone} label={label}
+      <IconButton ref={btnRef} tone={tone} label={label} haptic="tick"
         aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
         <MoreIcon size={18} />
       </IconButton>
@@ -200,7 +165,7 @@ function TripMore({ name, onDelete, tone = 'photo', account = false }) {
           <p className="pf-trip-ask-text">{t(account ? 'pf.home.deleteAskAccount' : 'pf.home.deleteAsk')}</p>
           <div className="pf-trip-ask-row">
             <Button variant="secondary" size="sm" className="pf-trip-keep" onClick={() => close()}>{t('pf.cancel')}</Button>
-            <Button variant="danger" size="sm" onClick={() => { close(false); onDelete(); }}>{t('pf.home.delete')}</Button>
+            <Button variant="danger" size="sm" haptic="confirm" onClick={() => { close(false); onDelete(); }}>{t('pf.home.delete')}</Button>
           </div>
         </div>
       )}
@@ -240,13 +205,13 @@ function Cover({ trip, className, sizes, ratio, compact = false }) {
 }
 
 /**
- * Up next (T903, the owner's Plan home board; T988 made it the page's
- * photograph): the nearest dated trip, else the last one worked on. The
- * cover fills the card and drifts slowly, the name and the dates sit on it,
- * the countdown is a chip and the round arrow says the card opens the trip.
- * A trip with no photo yet stands on TripArt (T990), its own ground.
+ * The next trip (T903; K1 reel tabs v2 moved it inside the Upcoming
+ * segment): the nearest dated trip as one photo card, the countdown a chip
+ * on it, the name and the facts on the dark fade, More at full size beside
+ * the link (a menu never inside a link). A trip with no photo yet stands on
+ * TripArt (T990), its own ground. No day figure: the card adds no number.
  */
-function UpNext({ trip, onOpen, onDelete }) {
+function NextCard({ trip, onOpen, onDelete }) {
   const { t } = useI18n();
   const bcp47 = useBcp47();
   const cd = trip.start ? countdownText(t, trip.start, trip.end) : '';
@@ -257,44 +222,35 @@ function UpNext({ trip, onOpen, onDelete }) {
     whenLine(t, trip, bcp47),
     nights && !String(trip.name || '').includes(nights) ? nights : '',
   ].filter(Boolean).join(', ');
-  // K1 step D: the comp's hero card. The whole card is one link to the
-  // trip; More sits beside the link (a menu never inside a link).
   return (
-    <div className={`pfx-hero pfa-hero${trip.cover ? '' : ' is-blank'}`}>
-      <a className="pfx-hero-hit" href={tabHref('trip')} onClick={door(onOpen)}>
-        <span className="pfx-hero-media" aria-hidden="true">
+    <div className={`pfx-next${trip.cover ? '' : ' is-blank'}`}>
+      <a className="pfx-next-hit" href={tabHref('trip')} onClick={door(onOpen)}>
+        <span className="pfx-next-media" aria-hidden="true">
           {trip.cover
-            ? <HeroImage url={trip.cover} city={trip.name} className="pfx-img" maxWidth={1280} ratio={[4, 3]} sizes="(min-width: 1180px) 560px, 100vw" />
+            ? <HeroImage url={trip.cover} city={trip.name} className="pfx-img" maxWidth={1280} ratio={[4, 3]} sizes="(min-width: 1024px) 480px, 100vw" />
             : <TripArt seed={trip.id} className="pfx-img pfx-art" />}
         </span>
-        {cd && <span className="pfx-cd"><CalendarIcon size={14} />{cd}</span>}
-        <span className="pfx-hero-txt">
-          <span className="pfx-hero-words">
-            <span className="pfx-hero-lab">{t('pf.home.upNext')}</span>
-            <span className="pfh-next-name pfx-hero-name" id={`pfh-next-${trip.id}`}>{trip.name}</span>
-            <span className="pfx-hero-dt">{facts}</span>
-          </span>
-          <span className="pfx-hero-go" aria-hidden="true"><ArrowRightIcon size={20} /></span>
+        {cd && <span className="pfx-next-cd">{cd}</span>}
+        <span className="pfx-next-txt">
+          <span className="pfh-next-name pfx-next-name" id={`pfh-next-${trip.id}`}>{trip.name}</span>
+          <span className="pfx-next-facts">{facts}</span>
         </span>
       </a>
-      {onDelete && <span className="pfx-hero-more"><TripMore name={trip.name} onDelete={onDelete} account={trip.account} /></span>}
+      {onDelete && <span className="pfx-next-more"><TripMore name={trip.name} onDelete={onDelete} account={trip.account} /></span>}
     </div>
   );
 }
 
 /**
- * A dated trip (upcoming or past) as Explore's rail cards are drawn (T988):
- * the photograph with its corners and a solid chip for the countdown, the
- * name and the dates on the page under it. Nights and places stay on the
- * trip itself.
+ * A dated trip (upcoming or past) as a square tile on a rail (T988, K1 step
+ * D): the photograph, the name and the dates on the page under it. Nights
+ * and places stay on the trip itself.
  */
-function OwnCard({ trip, onOpen, onDelete, i = 0 }) {
+function OwnCard({ trip, onOpen, onDelete }) {
   const { t } = useI18n();
   const bcp47 = useBcp47();
-  // K1 step D: a square tile on a rail, name and dates under the photo (the
-  // countdown is the hero's; the tile says when in dates).
   return (
-    <li className="pfh-card pfa" style={{ '--t': 680 + i * 60 }}>
+    <li className="pfh-card">
       <a className="pfh-card-hit" href={tabHref('trip')} onClick={door(onOpen)}>
         <span className="pfh-card-media">
           <Cover trip={trip} className="pfh-card-img" ratio={[1, 1]} sizes="150px" />
@@ -307,12 +263,11 @@ function OwnCard({ trip, onOpen, onDelete, i = 0 }) {
   );
 }
 
-/** A trip being planned: one row, newest first (lists suit what is managed). */
+/** A trip being planned: one row on the ground, newest first (lists suit what is managed). */
 function DraftRow({ trip, onOpen, onDelete }) {
   const { t, lang } = useI18n();
   const bcp47 = useBcp47();
-  const meta = whenLine(t, trip, bcp47);
-  const edited = editedText(t, trip.updatedAt, lang);
+  const sub = [whenLine(t, trip, bcp47), editedText(t, trip.updatedAt, lang)].filter(Boolean).join(', ');
   return (
     <li className="pfh-row">
       <a className="pfh-row-hit" href={tabHref('trip')} onClick={door(onOpen)}>
@@ -322,11 +277,7 @@ function DraftRow({ trip, onOpen, onDelete }) {
             {trip.name}
             {trip.account && <CloudIcon size={14} className="pfh-row-cloud" />}
           </span>
-          <span className="pfh-row-meta">{meta}</span>
-        </span>
-        <span className="pfh-row-end">
-          <Chip kind="status" tone="neutral">{t(trip.stopCount ? 'pf.home.planning' : 'pf.home.empty')}</Chip>
-          {edited && <span className="pfh-row-edited">{edited}</span>}
+          <span className="pfh-row-meta">{sub}</span>
         </span>
       </a>
       {onDelete && <TripMore name={trip.name} onDelete={onDelete} tone="plain" account={trip.account} />}
@@ -338,76 +289,89 @@ const TABS = ['upcoming', 'planning', 'past'];
 
 /**
  * T904: the drafts with nothing in them (no places, no dates, on this
- * device) can go in one step. T989: a quiet line under the list; pressed, it
- * becomes one small card that asks, with Cancel and Delete side by side.
+ * device) can go in one step. K1 (reel tabs v2): the way in is the Planning
+ * list's own "More"; this is the one small card that asks, Cancel and Delete
+ * side by side (T989).
  */
-function ClearEmpty({ trips, onDelete }) {
+function ClearEmpty({ trips, onDelete, onClose }) {
   const { t } = useI18n();
-  const [asking, setAsking] = useState(false);
   const cardRef = useRef(null);
-  useEffect(() => { if (asking) cardRef.current?.querySelector('.pfh-clear-keep')?.focus(); }, [asking]);
+  useEffect(() => { cardRef.current?.querySelector('.pfh-clear-keep')?.focus(); }, []);
   if (!trips.length) return null;
   const n = trips.length;
-  if (!asking) {
-    return (
-      <div className="pfh-clear">
-        <Button variant="quiet" size="sm" className="pfh-clear-btn" iconStart={<TrashIcon size={16} />} onClick={() => setAsking(true)}>
-          {t(n === 1 ? 'pf.home.clearOne' : 'pf.home.clear', { n })}
-        </Button>
-      </div>
-    );
-  }
   return (
     <div className="pfh-clear-card" role="group" aria-labelledby="pfh-clear-q" ref={cardRef}>
       <span className="pfh-clear-icon" aria-hidden="true"><TrashIcon size={20} /></span>
       <p className="pfh-clear-q" id="pfh-clear-q">{t(n === 1 ? 'pf.home.clearAskOne' : 'pf.home.clearAsk', { n })}</p>
       <div className="pfh-clear-acts">
-        <Button variant="secondary" className="pfh-clear-keep" onClick={() => setAsking(false)}>{t('pf.cancel')}</Button>
-        <Button variant="danger" onClick={() => { setAsking(false); trips.forEach(onDelete); }}>{t('pf.home.clearGo')}</Button>
+        <Button variant="secondary" className="pfh-clear-keep" onClick={onClose}>{t('pf.cancel')}</Button>
+        <Button variant="danger" haptic="confirm" onClick={() => { onClose(); trips.forEach(onDelete); }}>{t('pf.home.clearGo')}</Button>
       </div>
     </div>
   );
 }
 
 /**
- * PlanHome (T743 to T747, T809; K1 step D, the reel-level comp of
- * 2026-11-28), the Plan place's first page. A warm wash, the door (greeting,
- * the question, the field, quick picks), then one hero photo card: the next
- * trip, or with no trips the season's ready-made style. With trips, "Your
- * trips" follows as tabs over a rail of tiles (drafts as rows), and the
- * Ready-made rail beside it from 1180 px, under it below. One staged arrival
- * when the traveller opens Plan (useArrival).
+ * PlanHome (T743 to T747, T809; K1 reel tabs v2, checkpoint C approved
+ * 2026-12-01), the Plan place's first page. One layout, with or without
+ * trips: a photo of the traveller's place melting into a sand ground, the
+ * plate that says where that is, the question, one loud action ("Plan with
+ * Viantra" starts the questions), the quiet typed line that opens a sheet,
+ * and the quick starts in one even row. Then "Your trips" (only with trips):
+ * one segmented control with counts over the list, the next trip inside
+ * Upcoming. Then "Viantra's Custom Trips" as a cover-flow, and the photo
+ * credits as a link at the foot. The Style tab stands on the right edge, as
+ * high as it goes under the page face; the question starts below it. One
+ * staged arrival when the traveller opens Plan (useArrival).
  *
  *   trips                [{ id, name, cover, start, end, months, nights,
  *                          stopCount, status, account }], ready to draw
- *   onStart()            a new trip: the trip-kind sheet
+ *   onStart(door)        a new trip: {} asks the questions, { fast } goes
+ *                        straight to priced trips, { text, seed, tell } is
+ *                        the typed sheet's hand-off
  *   onOpenTrip(trip)     that trip, in the trip planner
  *   onDeleteTrip(trip)   a device trip, after its confirm
- *   onOpenTrips()        Viantra's own trips (T752)
+ *   onOpenTrips(slug?)   Viantra's own trips (T752), on one kind when named
  *   onOpenKept()         My trips on the kept trips (T807)
- *
- * A trip kept from the trip finder whose flight got cheaper since (T807)
- * shows as one line under the actions, the biggest drop only.
  */
 export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onDeleteTrip, onOpenTrips, onOpenKept = null }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const kept = useKept();
   const drops = useKeptDrops(kept, loadFlightFile);
-  const dropped = kept.filter((r) => drops[r.id]).sort((a, b) => drops[b.id].perPerson - drops[a.id].perPerson)[0] || null;
+  // T807: kept trips whose flight got cheaper since, as a mark on "From saved".
+  const cheaper = kept.filter((r) => drops[r.id]).length;
   const Title = titleTag;
-  const [fan, setFan] = useState(undefined);
   const arriving = useArrival();
+  const [typing, setTyping] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const lineRef = useRef(null);
 
+  // The kinds of ready-made trips: every one the index lists with a photo.
+  const [index, setIndex] = useState(null);
   useEffect(() => {
     let live = true;
-    loadFan(new Date().getMonth() + 1).then((v) => { if (live) setFan(v); });
+    loadJourneyIndex().then((ix) => { if (live) setIndex(ix); }).catch(() => {});
     return () => { live = false; };
   }, []);
+  const kinds = useMemo(() => kindsFrom(index).map((k) => ({ ...k, name: typeLabel(k.slug, t, k.name) })), [index, t]);
+  const seasonAt = startIndex(kinds, SEASON[new Date().getMonth() + 1]);
 
-  // T903 (owner, Plan home board 2026-10-30): with trips, the page is where
-  // you come back to: your trips first, the slogan and the fan only greet a
-  // first visit. T988: no in-season rail; Viantra's trips are the door under
-  // the head, its deck from the same fan.
+  // Where the traveller is, and the photo that stands for it: the place's
+  // own, else the season's kind; until either arrives the sand ground shows.
+  const where = useWhereabouts();
+  const destinations = useFirstRun()?.data?.destinations || null;
+  const placeImg = where.id ? destinations?.[where.id]?.image : null;
+  const seasonKind = kinds[seasonAt] || null;
+  const photo = useMemo(() => {
+    if (placeImg?.url) return { url: placeImg.url, label: where.name, page: placeImg.page || '' };
+    if (seasonKind) return { url: seasonKind.hero.url, label: seasonKind.name, author: seasonKind.hero.author, licence: seasonKind.hero.licence, page: seasonKind.hero.page };
+    return null;
+  }, [placeImg, where.name, seasonKind]);
+  const credits = useMemo(() => [
+    photo,
+    ...kinds.map((k) => ({ url: k.hero.url, label: k.name, author: k.hero.author, licence: k.hero.licence, page: k.hero.page })),
+  ].filter(Boolean), [photo, kinds]);
+
   const byState = useMemo(() => {
     const today = todayISO();
     const out = { upcoming: [], planning: [], past: [] };
@@ -417,16 +381,16 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
     out.planning.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     return out;
   }, [trips]);
-  const [tab, setTab] = useState(() => TABS.find((k) => byState[k].length) || 'planning');
-  const next = byState.upcoming[0] || byState.planning[0] || null;
-  // G12 L5: the door replaces Start planning (the same start, now with a
-  // line, three chips and the cards that have something behind them).
+  // The segment showing: the traveller's pick, else the first with a trip.
+  const [picked, setPicked] = useState(null);
+  const on = picked || TABS.find((k) => byState[k].length) || 'upcoming';
+  const list = byState[on];
   const lastPast = byState.past[0] || null;
-  // G12 L12 (decision §3.2 S10): the door's past-trip card plans again
-  // somewhere new: that trip's month, length and own logged spend (a
-  // reference line only, decision 0013) and every country of a past trip
-  // after the new ones. The spend store loads on the tap only, so Plan's
-  // first load does not carry it.
+  // G12 L12 (decision §3.2 S10): "Like {past trip}" plans again somewhere
+  // new: that trip's month, length and own logged spend (a reference line
+  // only, decision 0013) and every country of a past trip after the new
+  // ones. The spend store loads on the tap only, so Plan's first load does
+  // not carry it.
   const planAgain = async (past) => {
     const been = [...new Set(byState.past.flatMap((x) => x.iso2s || []))];
     let spendPP = null;
@@ -438,115 +402,103 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
     }
     onStart({ seed: pastAgainSeed({ id: past.planId, name: past.name, start: past.start, nights: past.nights, stops: past.stopCount, spendPP }, { been }) });
   };
-  // G12 follow-up: the Friends card reads the Together store the header door
-  // already loads at start, so the door adds no fetch and never waits on it;
-  // signed out or before the load it is simply absent. The tap goes through
-  // Vrienden's own seam (planGroupTrip, source 'friends', the band soft).
+  // G12 follow-up: "With friends" reads the Together store the header door
+  // already loads at start, so it adds no fetch and never waits on it. A tap
+  // on a group goes through Vrienden's own seam (planGroupTrip, source
+  // 'friends', the band soft); with no group in play it opens Friends.
   const tg = useTogether();
-  const destinations = useFirstRun()?.data?.destinations || null;
   const groupsInPlay = useMemo(
     () => (tg.signedIn ? doorGroups({ groups: tg.groups, circles: tg.circles, destinations, today: todayISO() }) : []),
     [tg.signedIn, tg.groups, tg.circles, destinations],
   );
-  const topGroup = groupsInPlay[0] || null;
-  // T807: a kept trip whose flight got cheaper, the biggest drop only, as
-  // one slim glass line under the knows line.
-  const dropLine = dropped && onOpenKept ? (
-    <a className="pf-open-resume pf-open-drop pfa" style={{ '--t': 340 }} href={tabHref('trips')} onClick={door(onOpenKept)}>
-      <span className="pf-open-resume-icon" aria-hidden="true"><HeartIcon size={18} /></span>
-      <span className="pf-open-resume-text">
-        <span className="pf-open-resume-label">{t('pf.home.cheaper')}</span>
-        <span className="pf-open-resume-name">
-          {t('pf.home.cheaperBy', { name: dropped.name || dropped.country, price: formatMoney(drops[dropped.id].perPerson, { locale: lang }) })}
-        </span>
-      </span>
-      <ChevronRightIcon size={18} />
-    </a>
-  ) : null;
-  const doorNode = (
-    <PlanDoor onStart={onStart} kept={kept} onOpenKept={onOpenKept} after={dropLine}
-      past={lastPast ? { name: lastPast.name, nights: lastPast.nights || null, onPlan: () => planAgain(lastPast) } : null}
-      group={topGroup ? {
-        title: topGroup.title || t('tg.groupTrips'),
-        onPlan: () => planGroupTrip(topGroup.group, topGroup.place),
-        onAll: groupsInPlay.length > 1 ? () => openVrienden('home') : null,
-      } : null} />
-  );
-  const rootCls = (extra) => `pfx${arriving ? ' is-arriving' : ''} ${extra}`;
 
-  if (trips.length > 0) {
-    const del = (trip) => () => onDeleteTrip(trip);
-    // T1044-a (owner 2026-11-12): Upcoming and its count leave out the Up
-    // next trip, which the hero card already shows (with its own More).
-    const shown = { ...byState, upcoming: byState.upcoming.filter((x) => x !== next) };
-    // T988: a tab with no trips is not drawn, so no "No past trips yet".
-    const tabs = TABS.filter((k) => shown[k].length);
-    const on = tabs.includes(tab) ? tab : tabs[0];
-    const list = shown[on] || [];
-    return (
-      <div className={rootCls('pfh')}>
-        <div className="pfx-wash" aria-hidden="true" />
-        <div className="pfx-top">
-          <PageFace variant="corner" />
-          <div className="pfx-intro">{doorNode}</div>
-          {next && <UpNext trip={next} onOpen={() => onOpenTrip(next)} onDelete={del(next)} />}
-        </div>
+  const del = (trip) => () => onDeleteTrip(trip);
+  const countText = (n) => t(n === 1 ? 'pf.home.count1' : 'pf.home.countN', { n });
+  const empties = byState.planning.filter((x) => !x.account && !x.stopCount && !x.start);
+  const rest = on === 'upcoming' ? list.slice(1) : list;
 
-        <div className="pfx-lower">
-          {tabs.length > 0 && (
-            <section className="pfh-mine" aria-labelledby="pfh-tabs-h">
-              <div className="pfx-rowh pfa" style={{ '--t': 640 }}>
-                <Title className="pf-title pfh-title pfx-h" id="pfh-tabs-h" tabIndex={-1}>{t('pf.home.tripsTitle')}</Title>
-                <div className="pfh-tabs" role="tablist" aria-label={t('pf.home.yourTrips')}>
-                  {tabs.map((k) => (
-                    <Button key={k} variant="quiet" role="tab" aria-selected={on === k} id={`pfh-tab-${k}`} aria-controls="pfh-panel"
-                      className={`pfh-tab${on === k ? ' is-on' : ''}`} haptic="tick" onClick={() => setTab(k)}>
-                      {t(`pf.home.tab.${k}`)}
-                      <span className="pfh-tab-n">{shown[k].length}</span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              <div id="pfh-panel" role="tabpanel" aria-labelledby={`pfh-tab-${on}`}>
-                {on === 'planning' ? (
-                  <>
-                    <ul className="pfh-rows">
-                      {list.map((trip) => <DraftRow key={trip.id} trip={trip} onOpen={() => onOpenTrip(trip)} onDelete={del(trip)} />)}
-                    </ul>
-                    <ClearEmpty trips={list.filter((x) => !x.account && !x.stopCount && !x.start)} onDelete={onDeleteTrip} />
-                  </>
-                ) : (
-                  <ul className="pfh-cards pfx-rail">
-                    {list.map((trip, i) => <OwnCard key={trip.id} i={i} trip={trip} onOpen={() => onOpenTrip(trip)} onDelete={del(trip)} />)}
-                  </ul>
-                )}
-              </div>
-            </section>
-          )}
-          {/* With only the Up next trip there is no list; the page keeps its h1. */}
-          {tabs.length === 0 && <Title className="sr-only" tabIndex={-1}>{t('pf.home.tripsTitle')}</Title>}
-          <ReadyRail fan={fan} onOpen={onOpenTrips} />
-        </div>
-      </div>
-    );
-  }
-
-  // No trips yet: the same top, the season's ready-made style as the hero
-  // card (one link to Viantra's trips), then the Ready-made rail.
   return (
-    <div className={rootCls('pf-open')}>
-      <div className="pfx-wash" aria-hidden="true" />
+    <div className={`pfx pfh${arriving ? ' is-arriving' : ''}`}>
+      <StyleTab />
       {/* House style (integration, P10): the page's name, for a screen
           reader and the tab's focus; the question is what the eye reads. */}
-      <Title className="pf-title pf-open-title sr-only" tabIndex={-1}>{t('pf.home.planTitle')}</Title>
+      <Title className="pf-title sr-only" tabIndex={-1}>{t('pf.home.planTitle')}</Title>
       <div className="pfx-top">
-        <PageFace variant="corner" />
-        <div className="pfx-intro">{doorNode}</div>
-        {fan !== null && <SeasonHero tp={fan?.[0] || null} onOpen={onOpenTrips} />}
+        <PlaceTop where={where} photo={photo} onOpenStart={() => openSettings({ step: 'start' })} />
+        <div className="pfx-words">
+          <Question text={t('pf.home.q')} word={t('pf.home.qWord')} />
+          <Button variant="primary" className="pfx-go pfa" style={{ '--t': 260 }} haptic="tick"
+            iconEnd={<HouseIcon.arrow size={22} />} onClick={() => onStart({})}>
+            {t('pf.go')}
+          </Button>
+          <Pressable ref={lineRef} className="pfx-line pfa" style={{ '--t': 260 }} haptic="tick" aria-haspopup="dialog" onClick={() => setTyping(true)}>
+            <HouseIcon.search size={20} />
+            <span className="pfx-line-txt">{t('pf.type.line')}</span>
+          </Pressable>
+          <QuickStarts
+            onSurprise={() => onStart({ fast: true })}
+            groups={groupsInPlay}
+            onGroup={(g) => planGroupTrip(g.group, g.place)}
+            onAllFriends={() => openVrienden('home')}
+            cheaper={cheaper}
+            onOpenKept={onOpenKept}
+            past={lastPast ? { name: lastPast.name, onPlan: () => planAgain(lastPast) } : null}
+          />
+        </div>
       </div>
-      <div className="pfx-lower">
-        <ReadyRail fan={fan ? fan.slice(1) : fan} onOpen={onOpenTrips} delay={640} />
+
+      <div className={`pfx-lower${trips.length ? '' : ' is-solo'}`}>
+        {trips.length > 0 && (
+          <section className="pfh-mine pfa" style={{ '--t': 320 }} aria-labelledby="pfh-mine-h">
+            <h2 className="pfx-h" id="pfh-mine-h">{t('pf.home.tripsTitle')}</h2>
+            {/* All three segments always, a count under each, so the row never changes width. */}
+            <Segmented block className="pfh-seg" label={t('pf.home.tripsTitle')} value={on} onChange={(k) => { setPicked(k); setClearing(false); }}
+              options={TABS.map((k) => ({ value: k, label: t(`pf.home.tab.${k}`), sub: countText(byState[k].length) }))} />
+            <div className="pfh-panel" role="region" aria-label={t(`pf.home.tab.${on}`)}>
+              {list.length === 0 && <p className="pfh-none">{t(`pf.home.none.${on}`)}</p>}
+              {on === 'planning' && list.length > 0 && (
+                <>
+                  <div className="pfh-listhead">
+                    <span className="pfh-listhead-n">{t(list.length === 1 ? 'pf.home.planning1' : 'pf.home.planningN', { n: list.length })}</span>
+                    {empties.length > 0 && (
+                      <CardMenu label={t('pf.home.listMore')} actions={[{
+                        key: 'clear',
+                        label: t(empties.length === 1 ? 'pf.home.clearOne' : 'pf.home.clear', { n: empties.length }),
+                        icon: <TrashIcon size={16} />,
+                        onClick: () => setClearing(true),
+                      }]} />
+                    )}
+                  </div>
+                  {clearing && <ClearEmpty trips={empties} onDelete={onDeleteTrip} onClose={() => setClearing(false)} />}
+                  <ul className="pfh-rows">
+                    {list.map((trip) => <DraftRow key={trip.id} trip={trip} onOpen={() => onOpenTrip(trip)} onDelete={del(trip)} />)}
+                  </ul>
+                </>
+              )}
+              {on !== 'planning' && list.length > 0 && (
+                <>
+                  {on === 'upcoming' && <NextCard trip={list[0]} onOpen={() => onOpenTrip(list[0])} onDelete={del(list[0])} />}
+                  {rest.length > 0 && (
+                    <ul className="pfh-cards pfx-rail">
+                      {rest.map((trip) => <OwnCard key={trip.id} trip={trip} onOpen={() => onOpenTrip(trip)} onDelete={del(trip)} />)}
+                    </ul>
+                  )}
+                </>
+              )}
+            </div>
+          </section>
+        )}
+        <KindFlow kinds={kinds} start={seasonAt} onOpenKind={(slug) => onOpenTrips(slug)} onOpenAll={() => onOpenTrips()} />
       </div>
+
+      <div className="pfx-foot">
+        <PhotoCredits photos={credits} />
+      </div>
+
+      {typing && (
+        <TypeSheet anchorRef={lineRef} onClose={() => setTyping(false)}
+          onStart={(d) => { setTyping(false); onStart(d); }} />
+      )}
     </div>
   );
 }

@@ -283,7 +283,7 @@ async function walkPassMoment({ base, shots }) {
     // To the trip page: the shortest honest walk, then the first trip.
     const toTrip = async (q) => {
       await page.goto(`${base}/?tab=plan&${q}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('.pf-open, .pfh-new', { timeout: 60000 });
+      await page.waitForSelector('.pfx-go', { timeout: 60000 });
       await page.getByRole('button', { name: 'Start planning' }).first().click();
       for (let i = 0; i < 60; i++) {
         await page.waitForTimeout(350);

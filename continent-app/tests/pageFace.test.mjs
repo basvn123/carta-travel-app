@@ -34,7 +34,8 @@ test('a guest keeps both doors: the person disc to Account and Sign in', () => {
 test('mounted in the head of the five root pages, and nowhere on Account', () => {
   const mounts = {
     'src/browse/band/ExploreBand.jsx': /<PageFace \/>\s*<\/div>\s*<\/div>\s*<\/div>/,
-    'src/planner/flow/PlanHome.jsx': /<div className="pfx-top">\s*<PageFace variant="corner" \/>/g,
+    // K1 (reel tabs v2): Plan home is one layout; its face stands beside the plate, in PlaceTop.
+    'src/planner/flow/PlaceTop.jsx': /<\/Pressable>\s*<PageFace \/>\s*<\/div>/,
     'src/auth/mytrips/MyTripsTabs.jsx': /<div className="mt-head-acts">[\s\S]*?<\/div>\s*<PageFace \/>\s*<\/div>/,
     'src/together/home/VriendenHome.jsx': /<div className="vr-head vr-a"[\s\S]*?<PageFace \/>\s*<\/div>/,
     'src/together/TogetherPage.jsx': /<div className="vr-head"><FriendsHeadline headRef=\{headRef\} \/><PageFace \/><\/div>/g,
@@ -45,9 +46,10 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
     assert.match(src, re, file);
     assert.match(src, /import \{ PageFace \} from '[./]+\/components\/PageFace\.jsx';/, file);
   }
-  // Plan home has two heads (with and without a next trip), Friends two
-  // waiting states: each carries the face.
-  assert.equal(read('src/planner/flow/PlanHome.jsx').match(mounts['src/planner/flow/PlanHome.jsx']).length, 2);
+  // Plan home mounts PlaceTop once and no face of its own; Friends has two
+  // waiting states, each with the face.
+  assert.equal(read('src/planner/flow/PlanHome.jsx').match(/<PlaceTop /g).length, 1);
+  assert.doesNotMatch(read('src/planner/flow/PlanHome.jsx'), /PageFace/);
   assert.equal(read('src/together/TogetherPage.jsx').match(mounts['src/together/TogetherPage.jsx']).length, 2);
   assert.doesNotMatch(read('src/auth/AccountPanel.jsx'), /PageFace/);
 });

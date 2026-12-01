@@ -89,15 +89,18 @@ test("several groups: the most recently active first", () => {
   assert.deepEqual(list.map((g) => g.id), ["g-new", "c1", "g-old"]);
 });
 
-test("the door: one card through planGroupTrip, All groups only with more than one", () => {
+test("With friends: each group through planGroupTrip, All friends through Vrienden's door", () => {
   const home = readFileSync(new URL("../src/planner/flow/PlanHome.jsx", import.meta.url), "utf8");
-  assert.match(home, /planGroupTrip\(topGroup\.group, topGroup\.place\)/);
-  assert.match(home, /groupsInPlay\.length > 1 \?/);
-  const door = readFileSync(new URL("../src/planner/flow/PlanDoor.jsx", import.meta.url), "utf8");
-  assert.match(door, /t\('pf\.door\.group', \{ name: group\.title \}\)/);
+  assert.match(home, /onGroup=\{\(g\) => planGroupTrip\(g\.group, g\.place\)\}/);
+  assert.match(home, /onAllFriends=\{\(\) => openVrienden\('home'\)\}/);
+  const quick = readFileSync(new URL("../src/planner/flow/QuickStarts.jsx", import.meta.url), "utf8");
+  assert.match(quick, /groups\.map\(\(g\) => \(/);
+  assert.match(quick, /onClick=\{\(\) => \{ setOpen\(false\); onGroup\(g\); \}\}/);
+  assert.match(quick, /groups\.length \? setOpen\(true\) : onAllFriends\(\)/, "no group in play: Friends itself");
   for (const lang of ["en", "nl", "de", "fr", "es", "it"]) {
     const src = readFileSync(new URL(`../src/i18n/${lang}.js`, import.meta.url), "utf8");
-    assert.match(src, /"pf\.door\.group": ".*\{name\}"/, lang);
-    assert.match(src, /"pf\.door\.groups": "/, lang);
+    assert.match(src, /"pf\.quick\.friends": "/, lang);
+    assert.match(src, /"pf\.quick\.groups": "/, lang);
+    assert.match(src, /"pf\.quick\.allFriends": "/, lang);
   }
 });

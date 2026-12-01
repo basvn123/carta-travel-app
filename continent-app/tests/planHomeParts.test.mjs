@@ -86,3 +86,31 @@ test('the start picker offers here and home, and asks the device only once', () 
   assert.match(src, /if \(away && where\.point\) \{\s*setLocNote\(''\);\s*if \(start\.setHere\(where\.point\)\) onChange\(\);/);
   assert.match(src, /t\('settings\.sheet\.yourStart', \{ name: startName \}\)/);
 });
+
+test('Plan home: one layout, every way to start, haptics on the taps', () => {
+  const src = read('src/planner/flow/PlanHome.jsx');
+  assert.equal((src.match(/^  return \(/gm) || []).length >= 1, true);
+  assert.equal((src.match(/<div className=\{`pfx pfh/g) || []).length, 1, 'one page root, with or without trips');
+  assert.match(src, /onClick=\{\(\) => onStart\(\{\}\)\}/, 'Plan with Viantra starts the questions');
+  assert.match(src, /onSurprise=\{\(\) => onStart\(\{ fast: true \}\)\}/, 'Surprise me is the fast path');
+  assert.match(src, /<Title className="pf-title sr-only" tabIndex=\{-1\}>\{t\('pf\.home\.planTitle'\)\}<\/Title>/);
+  assert.match(src, /openSettings\(\{ step: 'start' \}\)/, 'the plate opens the start picker');
+  assert.match(src, /sub: countText\(byState\[k\]\.length\)/, 'every segment is drawn with its count, 0 too');
+  assert.doesNotMatch(src, /disabled: /, 'an empty segment is not disabled');
+  assert.match(src, /onOpenKind=\{\(slug\) => onOpenTrips\(slug\)\}/);
+  assert.match(src, /haptic="confirm" onClick=\{\(\) => \{ close\(false\); onDelete\(\); \}\}/, 'Delete is a commit');
+  assert.doesNotMatch(src, /PlanDoor|ReadyRail|SeasonHero/);
+  const flow = read('src/planner/flow/PlanFlow.jsx');
+  assert.match(flow, /if \(fastNext\.current\) \{ fastNext\.current = false; quickCreate\(s, 'trips'\); return; \}/);
+  assert.match(flow, /setCartaStart\(slug \? \{ style: slug, cc: null, n: Date\.now\(\) \} : null\); go\('carta'\);/);
+});
+
+test('Plan home CSS: the tab above the question, cream not white, reduced motion still', () => {
+  const css = read('src/styles/planners/90-plan-home.css');
+  const page = css.slice(css.indexOf('Plan home, reel tabs v2: the page'));
+  assert.match(page, /--style-tab-top: calc\(var\(--space-3\) \+ var\(--tap\) \+ var\(--space-2\)\);/);
+  assert.match(page, /margin: var\(--plan-q-top\) 0 var\(--space-5\);/);
+  assert.doesNotMatch(page, /#fff\b|#ffffff|var\(--surface\)[;,) ]/i, 'no plain white on Plan home');
+  assert.doesNotMatch(page, /\.pf-door|\.pfx-hero|\.pfx-wash|\.bottom-nav|\.top-bar/);
+  assert.match(page, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.pfx\.is-arriving \.pfa \{/);
+});

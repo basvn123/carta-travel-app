@@ -70,10 +70,10 @@ async function runOnce(rate, key) {
     }, set.styles || null);
     const cdp = await ctx.newCDPSession(page);
     await page.goto(`${BASE}/?tab=plan`);
-    await page.waitForSelector('.pf-door', { timeout: 120000 });
+    await page.waitForSelector('.pfx-go', { timeout: 120000 });
     await page.waitForTimeout(1500);
-    if (set.line) { await page.locator('.pf-door').getByText('A place').first().click(); await page.locator('#pf-door-field').fill(set.line); }
-    await page.locator('.pf-door .btn-primary').first().click();
+    if (set.line) { await page.locator('.pfx-line').first().click(); await page.locator('#pf-type-field').fill(set.line); }
+    await page.locator(set.line ? '.tsh-go' : '.pfx-go').first().click();
     let last = '';
     for (let i = 0; i < 200; i++) {
       await page.waitForTimeout(300);

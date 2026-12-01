@@ -103,7 +103,7 @@ await page.screenshot({ path: 'shots/bottom-nav-bar.png' });
 // 8. Navigation by [data-nav].
 await page.locator('.bottom-nav [data-nav="plan"]').click({ timeout: 60000 });
 await page.waitForTimeout(2000);
-check('the + opens the Plan screen', (await page.locator('.pf, .pf-open-start, .pfx, #main').filter({ visible: true }).count()) > 0);
+check('the + opens the Plan screen', (await page.locator('.pf, .pfx, #main').filter({ visible: true }).count()) > 0);
 check('the address names Plan', /[?&]tab=plan/.test(page.url()), page.url());
 check('on Plan the + is marked and no capsule shows',
   (await page.locator('.bottom-nav-plus[aria-current="page"]').count()) === 1

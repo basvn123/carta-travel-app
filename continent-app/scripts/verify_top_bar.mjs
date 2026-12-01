@@ -222,7 +222,7 @@ const rightEdge = async (page, sel) => {
   // Clicking a tab really moves: Plan is a different surface (T502).
   await page.locator('.app-header .header-plan').click();
   await page.waitForTimeout(1800);
-  check('"Plan a trip" changes the surface', await page.locator('.pf-open-start, .pfx').first().isVisible() && /[?&]tab=plan/.test(page.url()));
+  check('"Plan a trip" changes the surface', await page.locator('.pfx-go').first().isVisible() && /[?&]tab=plan/.test(page.url()));
   await page.screenshot({ path: `${SHOTS}/top-bar-desktop.png` });
   await page.close();
 }
