@@ -1,0 +1,37 @@
+// Every read and bulk delete on the big tables (fares, misses), in one place
+// (D10, 2026-12-01). D1 bills rows read: the November 2026 invoice charged
+// $28.27 for 28 billion rows over the 25 billion included, because publish read
+// each airport's inbound fares with no index on dest (a full table scan, up to
+// 60 times every 10 minutes) and deleted past days with no index on date.
+//
+// tests/flightSweepQueries.test.mjs loads schema.sql into SQLite and fails when
+// a query here plans a full scan of fares or misses, unless it is listed in
+// FULL_SCAN_OK with how often it runs. index.mjs must not write its own
+// SQL against fares or misses; the same test checks that too.
+
+export const Q = {
+  // publish, every 10 minutes
+  deletePastFares: 'DELETE FROM fares WHERE date < ?',
+  changedAirports:
+    'SELECT origin AS code FROM fares WHERE checked > ?1 UNION SELECT dest AS code FROM fares WHERE checked > ?1',
+  faresFrom: `SELECT dest, date, price, airline, dep, arr, stops, checked FROM fares
+       WHERE origin = ? AND date >= ? ORDER BY dest, date`,
+  faresTo: `SELECT origin, date, price, airline, dep, arr, stops, checked FROM fares
+       WHERE dest = ? AND date >= ? ORDER BY origin, date`,
+  // publish, once per finished queue (about hourly)
+  pricedPerOrigin: 'SELECT origin, COUNT(*) AS n FROM fares WHERE price IS NOT NULL GROUP BY origin',
+  // sweep, every minute; /extra
+  dormantKeys: 'SELECT origin || dest AS k FROM misses WHERE n >= ?',
+  dormantPairs: 'SELECT origin, dest FROM misses WHERE n >= ?',
+  dormantCount: 'SELECT COUNT(*) AS n FROM misses WHERE n >= ?',
+  // GET /status (by hand) and GET /have (the box, once per late-sweep pass)
+  fareCount: 'SELECT COUNT(*) AS n FROM fares',
+  faresFromDay: 'SELECT COUNT(*) AS n FROM fares WHERE date >= ?',
+  routesBetween: 'SELECT DISTINCT origin || dest AS k FROM fares WHERE date >= ? AND date <= ?',
+};
+
+// Full scans accepted, with why they stay cheap.
+export const FULL_SCAN_OK = {
+  pricedPerOrigin: 'counts every priced fare for _index.json; runs once per finished publish queue',
+  fareCount: 'GET /status only, called by hand',
+};

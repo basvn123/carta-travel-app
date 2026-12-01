@@ -25,6 +25,7 @@ import { denseRoutes, flattenRoutes, jobsForMinute, nextPause, DORMANT_AFTER, FA
 import { ingestFound, ingestRows, tokenOk } from './ingest.mjs';
 import { buildFile, buildIndex, logoSource, nextBatch, routeMoves, ROUTE_MOVE } from './publish.mjs';
 import { ladderOn } from '../../shared/ladder.mjs';
+import { Q } from './queries.mjs';
 
 const ROUTES_KEY = 'data/flights/_routes.json';
 const FILE_PREFIX = 'data/flights/';
@@ -79,7 +80,7 @@ export async function sweepMinute(env, now = Date.now()) {
   const data = await loadRoutes(env);
   // T915: in a fixed order, so the box (GET /extra) builds the same route list.
   const found = (await env.DB.prepare(FOUND_SQL).all()).results.map((r) => [r.origin, r.dest]);
-  const dormant = new Set((await env.DB.prepare('SELECT origin || dest AS k FROM misses WHERE n >= ?')
+  const dormant = new Set((await env.DB.prepare(Q.dormantKeys)
     .bind(DORMANT_AFTER).all()).results.map((r) => r.k));
   const list = flattenRoutes(data.routes, found);
   // D10: every day of the next 90 for the busiest routes (_routes.json rank).
@@ -166,30 +167,22 @@ export async function publish(env, now = Date.now()) {
   const today = new Date(now).toISOString().slice(0, 10);
   const checkedIso = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
   const since = Number(await state(env, 'published_at')) || 0;
-  await env.DB.prepare('DELETE FROM fares WHERE date < ?').bind(today).run();
+  await env.DB.prepare(Q.deletePastFares).bind(today).run();
   await env.DB.prepare('DELETE FROM runs WHERE minute < ?').bind(Math.floor(now / 60000) - 10080).run();
 
   // An airport's file changes when a flight from it or to it was checked.
   // T739: worked through a queue, PUBLISH_BATCH airports per run.
   const pendingRaw = await state(env, 'publish_queue');
   const pending = pendingRaw ? JSON.parse(pendingRaw) : null;
-  const changedNow = pending && pending.queue && pending.queue.length ? [] : (await env.DB.prepare(
-    'SELECT origin AS code FROM fares WHERE checked > ?1 UNION SELECT dest AS code FROM fares WHERE checked > ?1',
-  ).bind(Math.floor(since / 1000)).all()).results.map((r) => r.code);
+  const changedNow = pending && pending.queue && pending.queue.length ? [] : (await env.DB.prepare(Q.changedAirports).bind(Math.floor(since / 1000)).all()).results.map((r) => r.code);
   const { batch: changed, rest, started } = nextBatch(pending, changedNow, now);
   // T645: the airports' coordinates set each route's price ceiling.
   const routes = await env.DATA.get(ROUTES_KEY);
   const airports = routes ? (await routes.json()).airports || null : null;
   const gate = { rejected: 0, moved: 0 };
   for (const origin of changed) {
-    const out = (await env.DB.prepare(
-      `SELECT dest, date, price, airline, dep, arr, stops, checked FROM fares
-       WHERE origin = ? AND date >= ? ORDER BY dest, date`,
-    ).bind(origin, today).all()).results;
-    const back = (await env.DB.prepare(
-      `SELECT origin, date, price, airline, dep, arr, stops, checked FROM fares
-       WHERE dest = ? AND date >= ? ORDER BY origin, date`,
-    ).bind(origin, today).all()).results;
+    const out = (await env.DB.prepare(Q.faresFrom).bind(origin, today).all()).results;
+    const back = (await env.DB.prepare(Q.faresTo).bind(origin, today).all()).results;
     const file = buildFile(origin, out, checkedIso, back, airports, gate);
     const prev = await env.DATA.get(`${FILE_PREFIX}${origin}.json`);
     const moves = prev ? routeMoves(await prev.json(), file) : [];
@@ -211,9 +204,7 @@ export async function publish(env, now = Date.now()) {
     console.log(`flight-sweep: published ${changed.length} airports, ${rest.length} queued`);
     return { files: changed.length, queued: rest.length, rejected: gate.rejected, moved: gate.moved };
   }
-  const counts = Object.fromEntries((await env.DB.prepare(
-    'SELECT origin, COUNT(*) AS n FROM fares WHERE price IS NOT NULL GROUP BY origin',
-  ).all()).results.map((r) => [r.origin, r.n]));
+  const counts = Object.fromEntries((await env.DB.prepare(Q.pricedPerOrigin).all()).results.map((r) => [r.origin, r.n]));
   await copyLogos(env);
   const airlines = (await env.DB.prepare('SELECT code, name, logo FROM airlines').all()).results;
   await env.DATA.put(`${FILE_PREFIX}_index.json`, JSON.stringify(buildIndex(counts, airlines, checkedIso)), {
@@ -266,11 +257,11 @@ export default {
       pauseLevel: Number(await state(env, 'pause_level')) || 0,
       publishedAt: Number(await state(env, 'published_at')) || null,
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
-      fares: await env.DB.prepare('SELECT COUNT(*) AS n FROM fares').first('n'),
+      fares: await env.DB.prepare(Q.fareCount).first('n'),
       found: await env.DB.prepare('SELECT COUNT(*) AS n FROM found').first('n'),
-      dormant: await env.DB.prepare('SELECT COUNT(*) AS n FROM misses WHERE n >= ?').bind(DORMANT_AFTER).first('n'),
+      dormant: await env.DB.prepare(Q.dormantCount).bind(DORMANT_AFTER).first('n'),
       // T798: the late tier's dates (past the far tier's last week), filled from the box.
-      lateFares: await env.DB.prepare('SELECT COUNT(*) AS n FROM fares WHERE date >= ?')
+      lateFares: await env.DB.prepare(Q.faresFromDay)
         .bind(new Date(Date.now() + (14 + 7 * FAR_WEEKS) * 86400000).toISOString().slice(0, 10)).first('n'),
     }, { headers: { 'cache-control': 'no-store' } });
   },
@@ -327,7 +318,7 @@ async function boxRead(request, url, env) {
   const json = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });
   if (url.pathname === '/extra') {
     const found = (await env.DB.prepare(FOUND_SQL).all()).results.map((r) => [r.origin, r.dest]);
-    const dormant = (await env.DB.prepare('SELECT origin, dest FROM misses WHERE n >= ?')
+    const dormant = (await env.DB.prepare(Q.dormantPairs)
       .bind(DORMANT_AFTER).all()).results.map((r) => [r.origin, r.dest]);
     return json({ found, dormant });
   }
@@ -336,8 +327,6 @@ async function boxRead(request, url, env) {
   if (!DAY_ISO.test(from || '') || !DAY_ISO.test(to || '')) {
     return Response.json({ error: 'from and to must be YYYY-MM-DD' }, { status: 400 });
   }
-  const routes = (await env.DB.prepare(
-    'SELECT DISTINCT origin || dest AS k FROM fares WHERE date >= ? AND date <= ?',
-  ).bind(from, to).all()).results.map((r) => r.k);
+  const routes = (await env.DB.prepare(Q.routesBetween).bind(from, to).all()).results.map((r) => r.k);
   return json({ routes });
 }

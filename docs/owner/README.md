@@ -28,6 +28,7 @@ How to use it:
 | `docs/owner/stays-box.md` | the monthly stay-price rebuild on the box | 1 |
 | `docs/owner/maps-refresh.md` | the basemap the box refreshes monthly; check its log (G12) | procedure, 2 steps |
 | `docs/owner/flights-dense-deploy.md` | deploy the denser flight sweep: route rank, Worker, app, box restart; watch refusals; roll back (D10, T855) | open, 5 steps |
+| `docs/owner/flights-d1-indexes.md` | stop the $28 a month D1 read bill: apply three indexes, usage alert (D10, 2026-12-01) | open, 4 steps |
 | `docs/owner/explore-data-runs.md` | what the Monday explore data run does (no steps left) | procedure |
 | `docs/owner/uploads.md` | switching on the upload path | procedure |
 | `docs/owner/pass-subscription.md` | switching on the 12-month pass and the Trip Pass | procedure |
