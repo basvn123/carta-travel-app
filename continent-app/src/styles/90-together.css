@@ -1,5 +1,5 @@
-/* Together (T928 to T932, owner-approved spec v2): the friends page behind
-   the header's people door, its sub-screens, and the one-line friend
+/* Together (T928 to T932, owner-approved spec v2): the Friends page, its
+   sub-screens, and the one-line friend
    signals across Viantra. Class prefix .tg-. Loaded by src/together/parts.jsx.
 
    House style (account lane, 2026-11): no dark slab outside the plates and
@@ -13,32 +13,10 @@
    - the "You and Sam" map: both ink, you paper with an ink edge, them the
      control grey, each carried by a legend word and a count. */
 
-/* ── The header door ─────────────────────────────────────────────────── */
+/* ── The header's pills ──────────────────────────────────────────────── */
 
-.tg-door { position: relative; }
-.tg-door svg, .tg-door.on svg { color: var(--action-text); }
-.tg-door-n {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
-  border: 2px solid var(--surface);
-  font-size: var(--text-micro);
-  font-weight: 700;
-  line-height: 14px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* G12 (decision.md step 10): the header's two pills, 44 px tall. Together
-   wears the people glyph and its word on a phone and from 1100 px, the
-   glyph alone (with its tooltip) from 769 to 1099 px, where the places
-   need the room. Signed out, Sign in is the second pill. */
+/* G12 (decision.md step 10): a header pill is 44 px tall. Signed out, Sign
+   in is one (Friends is a place in the row and in the dock now, K1). */
 .app-header .hdr-pill {
   display: inline-flex;
   flex: none;
@@ -65,12 +43,6 @@
   .hdr-pill:hover { border-color: var(--edge); }
 }
 .hdr-pill.on { background: var(--select-bg); border-color: var(--select-border); color: var(--select-ink); }
-/* The header doors are solid terracotta (owner, 2026-11-28). Kept at the
-   base pill's weight (0,2,0, :where() for the states) and placed after it,
-   so they win by order without outranking the route sheets (css-routes). */
-.app-header .tg-door { background: var(--action); border-color: var(--action); color: var(--action-text); }
-.app-header :where(.tg-door).on { background: var(--action-press); border-color: var(--action-press); color: var(--action-text); }
-@media (hover: hover) { .app-header :where(.tg-door):hover { background: var(--action-hover); border-color: var(--action-hover); } }
 /* The kit Button draws Sign in; this keeps it the pill's size and shape. */
 .btn.hdr-pill.signin-pill {
   min-height: var(--tap);
@@ -125,21 +97,6 @@
   background: var(--action);
   color: var(--action-text);
   font-weight: 700;
-}
-/* G16 (decision 0017): the glyph and the badge on every width, the word
-   "Vrienden" from 1100 px. */
-@media (max-width: 1099px) {
-  .tg-door.hdr-pill { width: var(--tap); padding: 0; justify-content: center; }
-  .tg-door-word { display: none; }
-}
-/* Signed out the row is Together, Sign in and the 44 px account icon (a
-   guest's way to Account, fixes round 1). Measured 2026-11-18: at 390 the
-   widest set, fr "Ensemble" and "Se connecter" plus the icon, no longer
-   fits beside the logo with the word, so under 400 px Together is its
-   glyph alone (its name and tooltip stay). */
-@media (max-width: 399px) {
-  .app-header-account:has(.signin-pill) .tg-door.hdr-pill { width: var(--tap); padding: 0; justify-content: center; }
-  .app-header-account:has(.signin-pill) .tg-door-word { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hdr-pill, .app-header .acct-split { transition: none; }

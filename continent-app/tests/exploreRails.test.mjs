@@ -133,7 +133,7 @@ test('no row of rail chips under the tabs: the shortcuts live in the search (G12
 
 test('signed out, Account and Sign in share one split pill', () => {
   const src = read('src/components/AppHeader.jsx');
-  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('function TogetherDoor'));
+  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('// The header: the logo'));
   assert.match(acc, /<span className="acct-split">\s*\{door\}\s*<Button[^>]*signin-pill/);
   const css = read('src/styles/90-together.css');
   // Solid terracotta since the owner's choice of 2026-11-28 (K1 step C).

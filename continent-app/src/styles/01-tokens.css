@@ -410,17 +410,16 @@
   --page-gutter:  var(--gutter);
   --page-inset:   max(var(--page-gutter), calc((100vw - var(--w-browse)) / 2));
   --header-h:     64px;
-  /* The floating dock (K1 step D): its height, the gap around it, and the
-     strip it reserves (dock, the gap under it and the home indicator). */
-  --dock-h:       66px;
-  --dock-inset:   14px;
-  --bottom-nav-h: calc(var(--dock-h) + var(--dock-inset) + env(safe-area-inset-bottom, 0px));
   /* The device insets as tokens (K1, reel tabs v2): rules read these, never
      env() itself, so a check can set an inset a headless browser cannot. */
   --safe-bottom:  env(safe-area-inset-bottom, 0px);
   --safe-top:     env(safe-area-inset-top, 0px);
-  /* The dock that rises around the + (K1, reel tabs v2, checkpoint B shape A):
-     the + stands --dock-rise above the bar, inside the middle --dock-mid-w. */
+  /* The dock (K1, reel tabs v2, checkpoint B shape A): a bar flush on the
+     bottom edge that rises around the +. --bottom-nav-h is the strip every
+     layout keeps free: the bar and the home indicator, without the rise.
+     The + stands --dock-rise above it, inside the middle --dock-mid-w only. */
+  --dock-h:       64px;
+  --bottom-nav-h: calc(var(--dock-h) + var(--safe-bottom));
   --dock-rise:    34px;
   --dock-mid-w:   88px;
   --dock-plus:    64px;

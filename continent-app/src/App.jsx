@@ -1585,11 +1585,10 @@ function TravelApp() {
       // Who step (T432), so the shell's line would only repeat it.
       : null;
 
-  // The two nav badges (carta-design, count chip): the shortlist's size after
-  // My trips, and a dot on the planner door while an unsaved trip plan with
-  // stops is on this device. Re-read when the traveller moves between
-  // sections, which is when the planner has just written its draft.
-  const savedCount = favorites.size;
+  // The Plan door's state: an unsaved trip plan with stops is on this device
+  // (the dot on the dock's + and on the header's "Plan a trip"). Re-read
+  // when the traveller moves between sections, which is when the planner has
+  // just written its draft.
   // The place on screen, which the header and the bottom nav mark.
   const place = accountOpen ? 'account' : savedTripsOpen ? 'trips' : togetherOpen ? 'together' : placeOf(activeTab);
   const planInProgress = useMemo(() => {
@@ -2063,7 +2062,7 @@ function TravelApp() {
         openPlan={openPlan} planChoice={planChoice} resolvePlanChoice={resolvePlanChoice}
         pastAtOpen={pastAtOpen} pendingFriend={pendingFriend} pendingGuide={pendingGuide}
         pendingRegion={pendingRegion} place={place} placeRows={placeRows}
-        planInProgress={planInProgress} savedCount={savedCount} savedTripsOpen={savedTripsOpen}
+        planInProgress={planInProgress} savedTripsOpen={savedTripsOpen}
         selectedDest={selectedDest} selectedId={selectedId} setAdminOpen={setAdminOpen}
         requestAuth={requestAuth} setAuthModalOpen={setAuthModalOpen}
         setCountryPage={setCountryPage} setGuidesOpen={setGuidesOpen}
@@ -2073,7 +2072,6 @@ function TravelApp() {
         setSavedTripsOpen={setSavedTripsOpen} setSelectedId={setSelectedId}
         setTogetherCode={setTogetherCode} togetherCode={togetherCode}
         togetherOpen={togetherOpen} togetherView={togetherView} toggleFav={toggleFav}
-        user={user}
       />
 
       {/* One bottom slot for every transient message (T381, carta-design

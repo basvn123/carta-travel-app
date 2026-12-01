@@ -187,7 +187,6 @@ export const de = {
   'nav.home': 'Startseite',
   'nav.explore': 'Entdecken',
   'nav.myTrips': 'Meine Reisen',
-  'nav.planNew': 'Etwas Neues planen',
   // Shell V3 (T381): landmarks, the settings line, nav badges
   'nav.sectionsLabel': 'Bereiche',
   'nav.planInProgress': 'Eine Reiseplanung ist in Arbeit',
@@ -202,7 +201,6 @@ export const de = {
   'plan.startDay': 'Ein Tag',
   'plan.startDaySub': 'Ein Ort, Stunde für Stunde',
   'plan.openSaved': 'Gespeicherte Reise öffnen',
-  'nav.myTripsCount': '{n} gemerkt',
   'a11y.close': 'Schließen',
   'a11y.skipToContent': 'Zum Inhalt springen',
   'state.loading': 'Wird geladen',
@@ -2074,7 +2072,6 @@ export const de = {
   "vr.figSaved1": "Ort, den ihr beide gespeichert habt",
   "vr.figTogether": "{place}, zusammen",
   "vr.figNext": "{place}, nächste Reise",
-  'tg.doorAria': "Freunde",
   "tg.doorWaiting": "Freunde, {n} warten auf dich",
   "tg.signInLine": "Melde dich an, um die Menschen hinzuzufügen, mit denen du reist.",
   "tg.aDay": "{price} pro Tag",

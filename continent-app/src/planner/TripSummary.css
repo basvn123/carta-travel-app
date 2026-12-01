@@ -344,7 +344,7 @@
   border-top: 0;
   box-shadow: none;
 }
-body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: none; }
+body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-dock .btn { box-shadow: var(--elev-2); }
 .tpg-dock-change.btn { flex: none; }
 /* On a phone the two share one line; a long label (fr "Planifiez vos

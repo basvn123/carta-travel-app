@@ -1,6 +1,7 @@
-// G12 (decision.md step 10): the header's Together pill wears the people
-// glyph and its word; signed out, a Sign in pill opens the dialog through
-// App's one requestAuth; signed in, the avatar stays.
+// G12 (decision.md step 10): signed out, a Sign in pill opens the dialog
+// through App's one requestAuth; signed in, the avatar stays. K1 (reel tabs
+// v2): Friends is a place in the header row and in the dock, with the count
+// of what waits on you; the separate Together door is gone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -8,19 +9,21 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it'];
 
-test('Together: the people glyph, the visible word and a named door', () => {
+test('Friends: a place with its glyph, its visible word and a name that says what waits', () => {
   const src = read('src/components/AppHeader.jsx');
-  const door = src.slice(src.indexOf('function TogetherDoor'), src.indexOf('export function AppHeader'));
-  assert.match(door, /<HouseIcon\.people size=\{20\} \/>/);
-  assert.doesNotMatch(door, /TogetherIcon|rings/);
-  assert.match(door, /className="tg-door-word"[^>]*>\{t\('tg\.title'\)\}/);
-  assert.match(door, /title=\{t\('tg\.doorAria'\)\}/);
-  assert.match(door, /hdr-pill tg-door/);
+  assert.match(src, /key: 'together', labelKey: 'tg\.title', dockLabelKey: 'tg\.title', Icon: HouseIcon\.dockFriends, side: 'r'/);
+  assert.doesNotMatch(src, /TogetherDoor|tg-door|NavCount|TogetherIcon|rings/);
+  for (const f of ['src/components/AppHeader.jsx', 'src/components/BottomNav.jsx']) {
+    const s = read(f);
+    assert.match(s, /const n = key === 'together' \? waiting : 0;/, f);
+    assert.match(s, /aria-label=\{n \? t\('tg\.doorWaiting', \{ n \}\) : undefined\}/, f);
+    assert.match(s, /aria-hidden="true">\{n > 9 \? '9\+' : n\}/, f);
+  }
 });
 
 test('signed out: a Sign in pill that calls requestAuth; signed in: the avatar', () => {
   const src = read('src/components/AppHeader.jsx');
-  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('function TogetherDoor'));
+  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('// The header: the logo'));
   assert.match(acc, /if \(user \|\| !onSignIn\) return door;/);
   // Signed out the account icon stays beside Sign in: a guest's way to Account
   // (Explore rails, 2026-11-18: the two share one split pill, the face first).
@@ -58,19 +61,18 @@ test('Home is a place again; a first visit still opens on Explore', () => {
   assert.match(app, /if \(!FIRST_VISIT_OPENS_HOME\) return false;/);
 });
 
-// G16 (decision 0017): the door is the glyph and the badge on every width,
-// with the word "Vrienden" from 1100 px.
-test('44 px pills; the word shows from 1100 px and, signed out, hides under 400 px', () => {
+test('44 px pills; no rule is left for the old Together door', () => {
   const css = read('src/styles/90-together.css');
   assert.match(css, /\.hdr-pill \{[^}]*min-height: var\(--tap\);/);
-  assert.match(css, /@media \(max-width: 1099px\) \{[^@]*\.tg-door-word \{ display: none; \}/);
-  assert.match(css, /@media \(max-width: 399px\) \{[^@]*\.tg-door-word \{ display: none; \}/);
+  assert.doesNotMatch(css, /tg-door/);
 });
 
 test('the door strings in six languages', () => {
   for (const l of LANGS) {
     const src = read(`src/i18n/${l}.js`);
-    assert.match(src, /['"]tg\.doorAria['"]: /, l);
+    assert.match(src, /['"]tg\.doorWaiting['"]: /, l);
+    assert.match(src, /['"]tg\.title['"]: /, l);
+    assert.doesNotMatch(src, /['"]tg\.doorAria['"]: /, l);
     assert.match(src, /['"]auth\.signIn['"]: /, l);
   }
 });

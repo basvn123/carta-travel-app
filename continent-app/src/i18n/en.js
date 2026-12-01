@@ -204,7 +204,6 @@ export const en = {
   // Trip planner / Day planner chooser.
   'nav.explore': 'Explore',
   'nav.myTrips': 'My trips',
-  'nav.planNew': 'Plan something new',
   // Shell V3 (T381): landmarks, the settings line, nav badges
   'nav.sectionsLabel': 'Sections',
   'nav.planInProgress': 'A trip plan is in progress',
@@ -219,7 +218,6 @@ export const en = {
   'plan.startDay': 'One day',
   'plan.startDaySub': 'One place, hour by hour',
   'plan.openSaved': 'Open a saved trip',
-  'nav.myTripsCount': '{n} saved',
   'a11y.close': 'Close',
   'a11y.skipToContent': 'Skip to content',
   'state.loading': 'Loading',
@@ -2386,7 +2384,6 @@ export const en = {
   "vr.figSaved1": "place you both saved",
   "vr.figTogether": "{place}, together",
   "vr.figNext": "{place}, next trip",
-  'tg.doorAria': "Friends",
   "tg.doorWaiting": "Friends, {n} waiting on you",
   "tg.signInLine": "Sign in to add the people you travel with.",
   "tg.aDay": "{price} a day",

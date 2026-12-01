@@ -47,7 +47,7 @@
 @supports (text-box: trim-both cap alphabetic) {
   .btn:has(> .btn-icon) > .btn-label, .xap-clear > .btn-label, .hs-see-all-word,
   .band-chip-text, .band-filters-word, .band-ask-word, .band-settings-word, .xquick-word, .xap-text,
-  .seg-icon + .seg-word, .tg-door-word {
+  .seg-icon + .seg-word {
     text-box: trim-both cap alphabetic;
     padding-block: calc((1lh - 1cap) / 2);
   }

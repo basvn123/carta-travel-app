@@ -25,34 +25,12 @@
    phone chrome in 24-destination-workspace.css). */
 .app-header-brand,
 .header-nav-item,
+.header-plan,
 .bottom-nav-item { text-decoration: none; }
 .app-header-brand { color: var(--text); min-height: var(--tap); }
 
-/* The count chip (carta-design "Count chip"): the shortlist's size after
-   My trips, a figure on --surface-sunken at the 12 px figure floor, never teal. */
-.nav-count {
-  display: inline-block;
-  min-width: 18px;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.bottom-nav-item .nav-count {
-  position: absolute;
-  top: 0;
-  left: calc(50% + var(--space-2));
-}
-
-/* The state dot: a plan in progress, 6 px of --text. On the plus it sits on
-   the ring's edge with a white border so it reads on the ring. On the active
-   (tinted) desktop item it takes the selected ink. */
+/* The state dot: a plan in progress, 6 px. The header's "Plan a trip"
+   carries it (the dock's + has its own, .bottom-nav-draft). */
 .nav-dot {
   display: inline-block;
   flex: none;
@@ -61,17 +39,6 @@
   border-radius: var(--radius-pill);
   background: var(--text);
 }
-.header-nav-item.active .nav-dot { background: var(--select-ink); }
-/* On the phone's Plan icon the dot sits on the glyph's corner with a white
-   ring so it reads over the selected pill too. */
-.bottom-nav-icon .nav-dot {
-  position: absolute;
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
-  box-sizing: content-box;
-  border: 2px solid var(--surface);
-}
-.bottom-nav-item.active .bottom-nav-icon .nav-dot { background: var(--select-ink); }
 
 /* The settings line (carta-design "Settings line"): one band under the
    header on Explore, Destinations and the Trip planner. A timetable row:
@@ -326,11 +293,11 @@
 }
 .lifestyle-btn:active { background: var(--surface-sunken); }
 
-/* The active section (rules R4 and R5): one --select-bg pill per navigation
-   row, placed and slid by useNavMarker() (src/lib/motion.js). The pill is
-   what moves; the active desktop tab takes the same fill, and its words or
-   the phone icon turn --select-ink, only as the pill arrives (the fill and
-   the colour wait out most of the slide). */
+/* The active section (rules R4 and R5): one pill behind the place showing
+   in the header, placed and slid by useNavMarker() (src/lib/motion.js). The
+   pill is what moves; the place's words change colour only as it arrives
+   (the colour waits out most of the slide). The dock has its own capsule
+   (10-shell.css). */
 .header-nav { position: relative; }
 .nav-marker {
   position: absolute;
@@ -344,22 +311,9 @@
 }
 .nav-marker[data-on="true"] { opacity: 1; }
 .nav-marker[data-slide="true"] { transition: transform var(--dur-2) var(--ease-in-out); }
-.header-nav-item,
-.bottom-nav-item { z-index: 1; }
-.header-nav-item.active,
-.bottom-nav-item.active .bottom-nav-icon { transition-delay: calc(var(--dur-2) - var(--dur-1)); }
+.header-nav-item { z-index: 1; }
+.header-nav-item.active { transition-delay: calc(var(--dur-2) - var(--dur-1)); }
 .header-nav-item.active { background: var(--select-bg); color: var(--select-ink); }
-.bottom-nav-item.active .bottom-nav-label { font-weight: 600; color: var(--select-ink); }
-/* 24-destination-workspace.css still marks the phone tab in the accent (and
-   turns a hovered one accent); the pill is the mark now, the words are ink. */
-.bottom-nav-item.active { color: var(--select-ink); }
-/* Not wrapped, for the same reason: they cancel the unguarded accent hover. */
-@media (hover: hover) {
-  .bottom-nav-item:hover { color: var(--text-2); }
-}
-@media (hover: hover) {
-  .bottom-nav-item.active:hover { color: var(--text); }
-}
 @media (min-width: 769px) {
   /* The accent underline goes; the pill is the active state on both widths. */
   .header-nav-item.active::after { display: none; }
@@ -372,8 +326,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-marker[data-slide="true"] { transition: none; }
-  .header-nav-item.active,
-  .bottom-nav-item.active .bottom-nav-icon { transition-delay: 0s; }
+  .header-nav-item.active { transition-delay: 0s; }
 }
 
 /* A section change (rule R5): the View Transition crossTab() starts
@@ -540,33 +493,13 @@ html [data-focus-quiet]:focus-visible { outline-color: transparent; }
   .account-signin-btn { min-height: var(--tap); }
 }
 
-/* Safe areas (brief V5-4). The header takes the top and side insets, the bar
-   the side insets (the home-bar inset is in 10-shell.css), so a notch or a
-   rounded landscape corner never clips a tab. */
+/* Safe areas (brief V5-4). The header takes the top and side insets (the
+   dock takes its own in 10-shell.css), so a notch or a rounded landscape
+   corner never clips a tab. */
 .top-bar {
   padding-top: env(safe-area-inset-top, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: max(var(--sbw, 0px), env(safe-area-inset-right, 0px));
-}
-.bottom-nav {
-  padding-left: max(10px, env(safe-area-inset-left, 0px));
-  padding-right: max(10px, env(safe-area-inset-right, 0px));
-}
-@media (max-width: 360px) {
-  .bottom-nav {
-    padding-left: max(2px, env(safe-area-inset-left, 0px));
-    padding-right: max(2px, env(safe-area-inset-right, 0px));
-  }
-}
-
-/* The bar keeps its names while a list scrolls (G12 round 2, owner O2: the
-   ROADMAP I7 fold to icons is gone), so its height and --bottom-nav-h never
-   change under the reader; only the selected item's colour eases. */
-@media (max-width: 768px) {
-  .bottom-nav-item { transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
-}
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .bottom-nav-item { transition: none; }
 }
 
 /* The on-screen keyboard (row T390-d, DIRECTION.md part 7): while a text
@@ -738,7 +671,6 @@ html.kbd-open .bottom-nav { display: none; }
   .header-nav-item.active { color: var(--select-ink); background: var(--select-bg); }
   .header-nav-icon { display: inline-block; }
   .header-nav-label { display: inline; }
-  .header-nav-item .nav-count { margin-left: var(--space-1); }
 }
 @media (min-width: 769px) and (hover: hover) {
   .header-nav-item:not(.active):hover { color: var(--text); background: var(--surface-sunken); }
@@ -805,15 +737,6 @@ html.kbd-open .bottom-nav { display: none; }
    T999 (owner): at every width, a bar with no settings band under it has no
    rule; it stands on the page's own colour. */
 .top-bar:not(:has(.settings-line)) { border-bottom: 0; }
-
-/* The bottom nav's slots: the icon in a box the selected pill fits, the
-   initial in a 24 px disc when signed in. */
-.bottom-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.bottom-nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 /* The settings line on a phone (T622, owner 2026-10-23): four equal
    buttons, an icon over one short word (When, From, Stay, Transport), so
@@ -1038,46 +961,10 @@ html.kbd-open .settings-done { display: none; }
 .header-plan:active { background: var(--primary-press); scale: var(--press-scale); }
 .header-plan:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .header-plan .nav-dot { background: var(--primary-text); }
-/* Until the dock carries Friends and the + (the next two steps of K1, reel
-   tabs v2): the phone's slim header keeps its Friends door and has no room
-   for "Plan a trip"; from 769 px Friends is a place in the row. */
+/* The phone's slim header has no room for it, and the dock's + is there. */
 @media (max-width: 768px) {
   .app-header .header-plan { display: none; }
 }
-@media (min-width: 769px) {
-  .app-header .tg-door { display: none; }
-}
-/* The bottom nav: the marker is a blaze over the chosen icon. */
-.bottom-nav { background: var(--surface); border-top: var(--stroke-hair) solid var(--border); }
-.bottom-nav .nav-marker { background: none; border-radius: 0; }
-.bottom-nav .nav-marker::after {
-  content: '';
-  position: absolute;
-  right: 6px;
-  top: -4px;
-  width: 16px;
-  height: 10px;
-  border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
-  outline: 1px solid var(--blaze-edge);
-  outline-offset: -1px;
-}
-.bottom-nav .nav-marker::before {
-  content: '';
-  position: absolute;
-  right: 8px;
-  top: -2px;
-  width: 12px;
-  height: 4px;
-  z-index: 1;
-  background: var(--action);
-}
-.bottom-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-3) var(--ease-settle); }
-.bottom-nav-item { color: var(--text-2); }
-.bottom-nav-item.active,
-.bottom-nav-item.active .bottom-nav-icon { color: var(--text); }
-.bottom-nav-item.active .bottom-nav-label { color: var(--text); font-weight: 800; }
-.bottom-nav-label { font-size: var(--text-caption); }
 /* Account and Together doors: plain ink icons; the chosen one takes the wash. */
 .account-door.on { background: var(--select-bg); color: var(--select-ink); }
 
@@ -1111,5 +998,5 @@ html.kbd-open .settings-done { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .header-plan { transition: none; }
-  .header-nav .nav-marker[data-slide="true"], .bottom-nav .nav-marker[data-slide="true"] { transition: none; }
+  .header-nav .nav-marker[data-slide="true"] { transition: none; }
 }

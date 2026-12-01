@@ -67,22 +67,10 @@ export function SectionLink({ tab, onNavigate, className, current, title, childr
 }
 
 /**
- * The count chip and the state dot (carta-design, count chip). The chip is
- * the shortlist's size, stars only (owner T488-f); the dot says a plan is in
- * progress and not saved. Both are drawn for the eye only: the words ride
- * along for screen readers, so the item's name stays its label followed by
- * one plain sentence.
+ * The state dot: a trip plan is in progress and not saved. Drawn for the eye
+ * only; the words ride along for screen readers, so the item's name stays
+ * its label followed by one plain sentence.
  */
-export function NavCount({ n }) {
-  const { t } = useI18n();
-  if (!n) return null;
-  return (
-    <>
-      <span className="nav-count" aria-hidden="true">{n}</span>
-      <span className="sr-only">{`, ${t('nav.myTripsCount', { n })}`}</span>
-    </>
-  );
-}
 export function NavDot({ on }) {
   const { t } = useI18n();
   if (!on) return null;
@@ -141,35 +129,6 @@ export function AccountLink({ user, current, onNavigate, onSignIn = null }) {
         {t('auth.signIn')}
       </Button>
     </span>
-  );
-}
-
-/**
- * The Together door (T928, owner-approved spec v2): a people icon beside the
- * account on every device, a link to the Together page. Its badge counts
- * only what is waiting on you (friend requests, co-plan and group
- * invitations, votes you owe), never anything a friend merely did.
- */
-function TogetherDoor({ current, onNavigate }) {
-  const { t } = useI18n();
-  const s = useTogether();
-  const n = s.signedIn ? waitingCount(s) : 0;
-  const label = n ? t('tg.doorWaiting', { n }) : t('tg.title');
-  return (
-    <SectionLink
-      tab="together"
-      className={`hdr-pill tg-door${current ? ' on' : ''}`}
-      current={current}
-      onNavigate={onNavigate}
-      title={t('tg.doorAria')}
-      aria-label={n ? label : t('tg.doorAria')}
-    >
-      {/* G12: the people glyph and the word, so the door says what it is;
-          from 769 to 1099 px CSS leaves the glyph alone, with the title. */}
-      <HouseIcon.people size={20} />
-      <span className="tg-door-word" aria-hidden="true">{t('tg.title')}</span>
-      {n > 0 && <span className="tg-door-n" aria-hidden="true">{n > 9 ? '9+' : n}</span>}
-    </SectionLink>
   );
 }
 
@@ -246,7 +205,6 @@ export function AppHeader({
           <span className="header-plan-label">{t(planInProgress ? 'nav.continue' : PLAN_ITEM.labelKey)}</span>
           <NavDot on={planInProgress} />
         </SectionLink>
-        <TogetherDoor current={place === 'together'} onNavigate={onNavigate} />
         <AccountLink user={user} current={place === 'account'} onNavigate={onNavigate} onSignIn={onSignIn} />
       </div>
     </div>

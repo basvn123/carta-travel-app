@@ -156,7 +156,8 @@ test('the corners are two fixed slots that nothing measures or moves', () => {
   assert.throws(() => src('components/dock/discClear.js'), /ENOENT/, 'discClear.js is deleted');
   const map = src('components/dock/MapCorner.jsx');
   assert.match(map, /className="corner-slot corner-slot--right corner-map"/);
-  assert.match(map, /aria-label=\{label\}/);
+  // K1 (reel tabs v2): the corner carries the word Map, which is its name.
+  assert.match(map, /<span className="corner-map-word">\{t\('nav\.map'\)\}<\/span>/);
   assert.match(map, /onFocus=\{onPrefetch\}/);
   // A desktop chooses the view in the tab row, so the Map corner is a phone's.
   assert.match(css, /@media \(min-width: 769px\) \{\s+\.corner-map \{ display: none; \}/);

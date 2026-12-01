@@ -76,8 +76,8 @@
 .corner-slot--right { right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
 
 /* Style: a 48 px disc in the active style's tone, the chevron on a badge
-   pointing up at the studio it opens. Map: the same disc on paper with the
-   map glyph. The whole disc is the target; the badge is never a button of
+   pointing up at the studio it opens. Map: a paper pill of the same height
+   with the map glyph and its word. The whole disc is the target; the badge is never a button of
    its own. Both float, so both cast the one shadow and draw no edge. */
 .btn.corner-btn {
   position: relative;
@@ -93,7 +93,17 @@
   transition: background-color var(--dur-1) var(--ease-out), scale var(--dur-tick) var(--ease-tick);
 }
 .btn.corner-btn:active:not(:disabled) { scale: var(--press-scale-sm); }
-.btn.corner-btn--map { background: var(--surface); color: var(--text); }
+.btn.corner-btn--map {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: auto;
+  padding: 0 var(--space-4) 0 var(--space-3);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
 .btn.corner-btn--map .btn-label { display: contents; }
 @media (hover: hover) {
   .btn.corner-btn--map:hover { background: var(--select-row); color: var(--text); }
