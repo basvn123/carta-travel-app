@@ -641,3 +641,43 @@
 .ui-crow-label { font-size: var(--text-lead); font-weight: 500; line-height: var(--leading-ui); }
 .ui-crow-sub { font-size: var(--text-label); color: var(--text-2); line-height: var(--leading-ui); }
 .ui-crow.is-on .ui-crow-sub { color: var(--select-ink); }
+
+/* K1 (reel tabs v2): an answer row's ripple and the loud pill of a step.
+   The ripple is drawn only where a page styles it (the Plan questions). */
+.ui-crow-ripple { display: none; }
+
+/* Button `go`: the one loud pill, its arrow in a cream disc at the end.
+   `state`: the tick after a real result, or the failed edge. */
+.btn.btn-go {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  height: auto;
+  min-height: var(--plan-go-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-plus);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+}
+.btn.btn-go .btn-label { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.btn.btn-go .btn-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--plan-go-disc);
+  height: var(--plan-go-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--primary);
+}
+.btn.btn-go:disabled { background: var(--plan-disc-bg); color: var(--text-2); box-shadow: none; opacity: 1; }
+.btn.btn-go:disabled .btn-icon { color: var(--text-2); }
+.btn.btn-go.is-loading { width: var(--plan-go-h); padding: 0; justify-content: center; margin-inline: auto; }
+.btn.btn-go.is-loading .btn-label,
+.btn.btn-go.is-loading .btn-icon { display: none; }
+.btn.btn-go.is-failed { background: var(--danger); }

@@ -640,6 +640,18 @@
   --cf-h-1:           160px;
   --cf-h-2:           132px;
   --radius-flow:      26px;      /* the open sliver and the next trip's card */
+  /* The Plan question flow (K1, reel tabs v2, checkpoint D1). */
+  --plan-disc-bg:     #ecdfcd;   /* an answer's icon disc on the sand ground */
+  --plan-hair:        rgb(30 36 33 / 0.1);   /* the hairline between answer rows, the dash track */
+  --plan-mark:        #7b8379;   /* an unchosen answer's mark: 3:1 on sand and cream */
+  --plan-row-h:       64px;      /* an answer row */
+  --plan-row-disc:    48px;      /* its icon disc */
+  --radius-row:       20px;
+  --plan-hero-w:      132px;     /* the picture of the chosen answer */
+  --plan-hero-h:      116px;
+  --plan-dash-h:      5px;       /* the progress dashes */
+  --dur-answer:       400ms;     /* the ripple from the tap point of an answer */
+  --dur-step:         500ms;     /* a step change: title, picture, body at 0, 60, 120 ms */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

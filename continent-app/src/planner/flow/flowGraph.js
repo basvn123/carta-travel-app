@@ -153,6 +153,88 @@ export function nextAfterAnswer(list, id, s, resume = null) {
   return nextAsked(list, id, s, 'create') || 'create';
 }
 
+/**
+ * K1 (reel tabs v2, checkpoint D1): the questions come in two groups. The
+ * basics are what a price hangs on (what is booked, who, the children's
+ * ages, when, from where); after the last of them the trips can be shown.
+ * Everything else fine-tunes them: the rest of the setup, then the
+ * help-me-choose questions, which TripFlow walks once the trip is made.
+ */
+export const BASICS = ['booked', 'who', 'ages', 'when', 'from'];
+
+/** Ages keep their place in the count once given, so "3 of 5" does not turn into "3 of 4". */
+function counted(s, id) {
+  if (id === 'ages') return s.party.kids > 0 && (kidAgesMissing(s) || s.answered.includes('ages'));
+  return askOpen(s, id);
+}
+
+/** The basics this trip is asked, in the walk's order. Tell leads them when a line was typed (`tell`). */
+export function basicsOf(s, { tell = false } = {}) {
+  if (s.kind === 'now') return [];
+  const list = askedSetup(s).filter((id) => BASICS.includes(id) && counted(s, id));
+  return tell ? ['tell', ...list] : list;
+}
+
+/** The fine-tune questions: the open setup ones past the basics, then the open help-me-choose ones. */
+export function fineOf(s) {
+  if (s.kind === 'now') return [];
+  return [...askedSetup(s).filter((id) => !BASICS.includes(id) && askOpen(s, id)), ...openGuideQuestions(s)];
+}
+
+/** A trip under way has one run and no fork: its open questions, Tell first when typed. */
+function nowRun(s, tell) {
+  const list = askedSetup(s).filter((id) => askOpen(s, id));
+  return tell ? ['tell', ...list] : list;
+}
+
+/**
+ * Where question `id` stands: { group: 'basics' | 'fine' | 'now', x, n }, or
+ * null for a question outside the count (one the style holds, reopened).
+ * PlanFlow and TripFlow both call it, so the count is one count.
+ */
+export function stepCount(s, id, { tell = false } = {}) {
+  const groups = s.kind === 'now'
+    ? [['now', nowRun(s, tell)]]
+    : [['basics', basicsOf(s, { tell })], ['fine', fineOf(s)]];
+  for (const [group, list] of groups) {
+    const i = list.indexOf(id);
+    if (i >= 0) return { group, x: i + 1, n: list.length };
+  }
+  return null;
+}
+
+/**
+ * What the foot of question `id` offers:
+ *   main    'next' (to nextId), 'show' (the trips), 'flights' (flights first) or 'create'
+ *   quiet   'fine' (on the last basic: walk the fine-tune questions first),
+ *           'show' (on a fine-tune question: the trips now) or null
+ *   group   as stepCount
+ * opts: tell; resume (a quickStop interrupted "show": the answer returns to
+ * the trips); returnTo (a question reopened from the trips); pickedHow (the
+ * answer chosen on g:how, 'flight' opens the flights).
+ */
+export function footOf(s, id, { tell = false, resume = null, returnTo = null, pickedHow = '' } = {}) {
+  const at = stepCount(s, id, { tell });
+  const group = at ? at.group : null;
+  if (resume || returnTo) return { main: 'show', nextId: null, quiet: null, group };
+  const after = (list) => list.slice(list.indexOf(id) + 1).find((k) => k === 'tell' || k.startsWith('g:') || askOpen(s, k)) || null;
+  if (group === 'now') {
+    const nextId = after(nowRun(s, tell));
+    return { main: nextId ? 'next' : 'create', nextId, quiet: null, group };
+  }
+  if (group === 'basics') {
+    const nextId = after(basicsOf(s, { tell }));
+    if (nextId) return { main: 'next', nextId, quiet: null, group };
+    return { main: 'show', nextId: null, quiet: fineOf(s).length ? 'fine' : null, group };
+  }
+  if (group === 'fine') {
+    const nextId = after(fineOf(s));
+    if (nextId) return { main: 'next', nextId, quiet: 'show', group };
+    return { main: id === 'g:how' && pickedHow === 'flight' ? 'flights' : 'show', nextId: null, quiet: null, group };
+  }
+  return { main: 'next', nextId: null, quiet: null, group };
+}
+
 /** The first question of the setup still to ask, or null when the style, Explore pins and words hold them all. */
 export function firstAsked(s) {
   return askedSetup(s).find((id) => askOpen(s, id)) || null;

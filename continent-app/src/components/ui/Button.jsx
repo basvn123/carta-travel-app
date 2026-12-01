@@ -33,6 +33,7 @@
  */
 import React from 'react';
 import { haptic as buzz } from '../../lib/haptics.js';
+import { HouseIcon } from '../HouseIcons.jsx';
 
 const VARIANTS = ['primary', 'secondary', 'quiet', 'danger'];
 const SIZES = ['md', 'sm'];
@@ -41,7 +42,7 @@ export const Button = React.forwardRef(function Button(
   {
     variant = 'secondary', size = 'md', type = 'button', loading = false, block = false,
     iconStart = null, iconEnd = null, className = '', disabled, onClick, children,
-    href = null, external = false, rel, iconAfter = null, haptic = null, ...rest
+    href = null, external = false, rel, iconAfter = null, haptic = null, go = false, state = null, ...rest
   },
   ref
 ) {
@@ -50,7 +51,12 @@ export const Button = React.forwardRef(function Button(
   // A commit button (save, add, submit) passes haptic="confirm" (or "tick",
   // "warn"): one haptic after its handler, on a touch only (lib/haptics.js).
   const press = haptic && onClick ? (e) => { onClick(e); buzz(haptic); } : onClick;
-  const cls = ['btn', `btn-${v}`, s === 'sm' && 'btn-sm', block && 'btn-block', loading && 'is-loading', className]
+  // K1 (reel tabs v2): `go` is the one loud pill of a step, its arrow in a
+  // disc at the end; `state` ('done' | 'failed') shows what the tap came to,
+  // only ever after a real result (no faked wait).
+  const st = state === 'done' || state === 'failed' ? state : null;
+  if (go && !iconEnd) iconEnd = st === 'done' ? <HouseIcon.check size={20} /> : <HouseIcon.arrow size={22} />;
+  const cls = ['btn', `btn-${v}`, s === 'sm' && 'btn-sm', block && 'btn-block', loading && 'is-loading', go && 'btn-go', st && `is-${st}`, className]
     .filter(Boolean).join(' ');
   if (href != null) {
     return (

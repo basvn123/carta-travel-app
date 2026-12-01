@@ -132,6 +132,8 @@ const MARKS = [
   ['--focus', '--surface', 'focus ring on a card'],
   ['--focus', '--surface-page', 'focus ring on the page'],
   ['--focus', '--plan-sand', 'focus ring on the sand ground (K1, reel tabs v2)'],
+  ['--plan-mark', '--plan-sand', 'an unchosen answer mark on the sand ground (K1, plan flow)'],
+  ['--plan-mark', '--plan-cream', 'an unchosen answer mark on cream (K1, plan flow)'],
   ['--focus', '--select-bg', 'focus ring on a selected item'],
   ['--select-border', '--surface', 'selected edge on a card'],
   ['--rate', '--surface', 'rating star on a card'],

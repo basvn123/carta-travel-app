@@ -57,5 +57,19 @@ export function recallPlace(where, tripId, allowed, storage = sessionStore()) {
   return v;
 }
 
+/**
+ * K1 (reel tabs v2): the cross on a question keeps the place with
+ * `paused: true`, so Plan home can offer "Continue". The paused run of this
+ * trip, { where: 'opening' | 'trip', at }, or null. Another trip's slot
+ * reads as nothing paused (starting a new trip drops the old run).
+ */
+export function pausedRun(tripId, storage = sessionStore()) {
+  for (const where of ['opening', 'trip']) {
+    const v = recallPlace(where, tripId, null, storage);
+    if (v?.paused) return { where, at: v.screen || v.phase };
+  }
+  return null;
+}
+
 /** Tests only: forget the memory fallback. */
 export function resetFlowMemory() { memory = {}; }

@@ -7,6 +7,7 @@ import { ArrowRightIcon, CopyIcon, TrashIcon } from '../../components/Icons.jsx'
 import { MAX_STYLES } from '../../lib/travelStyles.js';
 import { StyleCards } from './StyleCards.jsx';
 import { styleName } from './styleBits.jsx';
+import { subscribeTripStyleDoor, tripStyleDoor } from '../../planner/flow/tripStyleDoor.js';
 
 /** Whether the explainer is folded on a phone, kept per device. */
 const FOLD_KEY = 'carta.studio.explainer';
@@ -33,6 +34,9 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
   const { t } = useI18n();
   const [menuFor, setMenuFor] = React.useState('');
   const [confirmFor, setConfirmFor] = React.useState('');
+  // K1 (reel tabs v2): opened from a Plan question, a pick is for that trip
+  // (held, with Keep and Undo), not a switch of the app's style.
+  const door = React.useSyncExternalStore(subscribeTripStyleDoor, tripStyleDoor);
   const list = ts.list;
   const full = list.length >= MAX_STYLES;
   const changed = Boolean(ts.active && (ts.changed || ts.held));
@@ -172,8 +176,8 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
           <>
             <StyleCards
               list={list}
-              activeId={ts.activeId}
-              onPick={(id) => { setMenuFor(''); ts.switchTo(id); }}
+              activeId={door ? door.styleId || '' : ts.activeId}
+              onPick={(id) => { setMenuFor(''); if (door) door.pick(id); else ts.switchTo(id); }}
               label={t('studio.title')}
               figures={figures}
               aside={more}
