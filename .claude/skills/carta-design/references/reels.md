@@ -204,6 +204,8 @@ The price card passed without a note. Two notes:
 2. Costs and balances: "use green for in the plus and red for in the minus"; "everything with these costs must be as simple as possible, UI must be clear, professional, modern and easy to quickly grasp an overview"; "enhance the colours, make it more professional"; "every functionality must be clear".
 Rule loosened for note 2 (in `SKILL.md` section 2): in money balances only, green means you get money back and red means you owe, always with a plus or minus sign and a word; terracotta stays the one accent everywhere else.
 
+- Round 5 (2026-12-02): "perfect, start". The trips, the trip page and the days are approved in full: compare as plain sentences under two postcards with the figures one tap behind each sentence; Costs with green for "gets back" and red for "owes", one chip, one row a person, "Add a cost" with "Say it" and "Scan" beside it.
+
 ## The level check (run on every comp before the owner sees it)
 Hold the comp next to the matching frames above at the same size. Each "no" is fixed first.
 1. Does one photo carry the screen, in the shared grade?
