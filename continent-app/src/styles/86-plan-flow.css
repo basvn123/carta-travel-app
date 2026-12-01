@@ -1744,3 +1744,140 @@ html:has(.pf-q),
   .pf-kept-text.is-phone { display: none; }
   .pf-kept-text.is-wide { display: inline; }
 }
+
+/* ---- K1, checkpoint D1, the bodies: the picture of the chosen answer, When
+   as four tiles over one range calendar, the booking row, the loud budget
+   field, profile tiles and the two rows under them, the ring on a photo
+   tile. Cream and tint only. ---- */
+
+/* The picture: the chosen answer's own glyph on a tint shape. It gives way
+   first when the screen is short, and is gone where answers are tiles. */
+.pf-q > .pf-pic {
+  flex: 0 1 var(--plan-hero-h);
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: var(--plan-hero-w);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 46% 54% 52% 48% / 55% 48% 52% 45%;
+  background: var(--dock-tint);
+  color: var(--action-hover);
+  --icon-cut: var(--dock-tint);
+}
+.pf-q > .pf-pic.is-empty { color: var(--plan-mark); }
+@media (min-width: 1024px) { .pf-q > .pf-pic { display: none; } }
+
+/* When: four tiles in one row, a short word each. */
+.pf-q .ui-crows.pf-when-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.pf-q .pf-when-tiles .ui-crow {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-1);
+  border: 0;
+  background: var(--plan-cream);
+  text-align: center;
+}
+.pf-q .pf-when-tiles .ui-crow-mark,
+.pf-q .pf-when-tiles .ui-crow-sub { display: none; }
+.pf-q .pf-when-tiles .ui-crow-text { flex: none; width: 100%; align-items: center; }
+.pf-q .pf-when-tiles .ui-crow-label {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.pf-q .pf-when-tiles .ui-crow.is-on .ui-crow-label { font-weight: 800; color: var(--action-hover); }
+.pf-when-full { margin: var(--space-3) 0 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); text-align: center; }
+.pf-q .pf-group.pf-when-cal { padding: var(--space-3); }
+.pf-when-range { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 800; text-align: center; }
+.pf-all-note { margin: var(--space-3) 0 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+
+/* Add a booking: a dashed row until a confirmation is read, then a kept one. */
+.pf-book-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--plan-row-h);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: var(--stroke-hair) dashed var(--plan-mark);
+  border-radius: var(--radius-row);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pf-book-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.pf-book-disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-book-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pf-book-label { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.pf-book-sub { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); overflow-wrap: anywhere; }
+.pf-book-chev { flex: none; color: var(--text-2); }
+.pf-book-row.is-done { border-style: solid; border-color: var(--primary); background: var(--plan-cream); }
+.pf-book-row.is-done .pf-book-disc { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-book-row.is-error { border-style: solid; }
+.pf-book-state { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* Tell: what was understood is an outlined chip with an arrow, what is open a dashed one with a plus. */
+.pf-q .pf-read-chip.ui-chip { border: var(--stroke-hair) solid var(--primary); background: var(--plan-cream); color: var(--text); }
+.pf-q .pf-read-chip.is-missing.ui-chip { border: var(--stroke-hair) dashed var(--plan-mark); background: none; }
+.pf-read-arrow { flex: none; margin-left: var(--space-1); }
+
+/* Budget: the amount is the loudest thing on the screen. */
+.pf-q .pf-budget-field {
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.pf-q .pf-budget-cur { font-size: var(--text-headline); font-weight: 800; color: var(--text-2); }
+.pf-step.pf-q .pf-budget .pf-budget-input { min-height: var(--tap); font-size: var(--text-display); font-weight: 800; line-height: var(--leading-tight); }
+.pf-step.pf-q .pf-budget .pf-budget-input::placeholder { font-weight: 800; }
+.pf-q .pf-budget-per { margin: 0; }
+
+/* Eat and sleep: six profile tiles, then two rows that open sheets. */
+.pf-q .pf-ls-tiles .ui-tile:not(.is-selected),
+.pf-q .pf-stay-tiles .ui-tile:not(.is-selected),
+.pf-ls-sheet .pf-stay-tiles .ui-tile:not(.is-selected) { background: var(--plan-cream); }
+.pf-ls-rows { display: flex; flex-direction: column; margin-top: var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); }
+.pf-ls-rows > .btn.pf-style-row { min-height: var(--plan-row-h); background: none; box-shadow: none; }
+.pf-ls-rows > .btn.pf-style-row + .btn.pf-style-row { border-top: var(--stroke-hair) solid var(--plan-hair); border-radius: 0 0 var(--radius-row) var(--radius-row); }
+
+/* Likes: a ring on every photo, filled with the tick when chosen (the name
+   already lies on --photo-fade, measured against --photo-fade-worst). */
+.pf-q .pf-like-media::before { content: none; }
+.pf-like-tick.is-ring,
+.pf-q .pf-like-tick.is-ring { border: 2px solid var(--action-text); background: var(--scrim); box-shadow: none; }
+
+/* Create trip: the flow's loud pill. */
+.pf-create > .pf-foot.is-step { display: flex; flex-direction: column; align-items: stretch; }
+.pf-create > .pf-foot.is-step > .btn.btn-go {
+  width: 100%;
+  min-height: var(--plan-go-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-title);
+}

@@ -14,6 +14,8 @@ import { airportsNear, originsWithin, DEFAULT_REACH } from '../../lib/airportRea
 import { nearestOrigin } from '../../lib/origins.js';
 import { noFlying } from './flowGraph.js';
 import { DateField } from '../../components/DateField.jsx';
+import { RangeCalendar } from '../../browse/settings/RangeCalendar.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { FriendsInWindow } from '../../together/signals.jsx';
 import { Stepper } from '../../components/FilterControls.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
@@ -185,22 +187,32 @@ export function WhenScreen({ settings, commit, doneLabel }) {
   const months = useMonths();
   const bcp47 = useBcp47();
   const [w, setW] = useState(settings.when);
-  const [pickEnd, setPickEnd] = useState('start');
+  // After the first tap of a range the calendar waits for the day back.
+  const [half, setHalf] = useState(false);
   const set = (patch) => setW((cur) => ({ ...cur, ...patch }));
   const min = app?.dateBounds?.min || todayISO();
   const max = app?.dateBounds?.max;
-  const short = (iso) => (iso ? new Intl.DateTimeFormat(bcp47, { day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`)) : t('pf.when.set'));
+  const short = (iso) => new Intl.DateTimeFormat(bcp47, { day: 'numeric', month: 'short' }).format(new Date(`${iso}T12:00:00`));
 
-  const pickDate = (iso) => {
-    if (pickEnd === 'start') {
-      // The end keeps the trip's length and stays inside the last day that
-      // may be planned (T815: a start near the end of the window gave an end
-      // past it).
-      set(windowFromStart(iso, nightsBetween(w.start, w.end) || w.nights || 7, max));
-      setPickEnd('end');
-    } else if (w.start && iso > w.start) {
-      set({ end: iso, nights: nightsBetween(w.start, iso) });
+  // K1 (checkpoint D1): one range calendar in place of Start, End and a
+  // date field. The rules are the old pickDate's: the first tap is the day
+  // out and the end keeps the trip's length inside the last day that may be
+  // planned (T815), so the button never goes grey on a half range; the
+  // second tap, a later day, is the day back.
+  const pickRange = (r) => {
+    if (r.complete && r.start && r.end) {
+      set({ start: r.start, end: r.end, nights: nightsBetween(r.start, r.end) });
+      setHalf(false);
+      return;
     }
+    if (!r.start) return;
+    set(windowFromStart(r.start, nightsBetween(w.start, w.end) || w.nights || 7, max));
+    setHalf(true);
+  };
+  const tile = (mode, icon) => {
+    const brief = t(`pf.when.${mode}Short`);
+    const full = t(`pf.when.${mode}`);
+    return { value: mode, icon, label: brief, aria: full === brief ? undefined : `${brief}, ${full}` };
   };
   const ready = w.mode !== 'exact' || (w.start && w.end);
   const go = () => {
@@ -212,41 +224,24 @@ export function WhenScreen({ settings, commit, doneLabel }) {
 
   return (
     <>
+      {/* Four tiles in one row: a short word each, the full answer as the
+          tile's name and as one line under the row. */}
       <ChoiceRows
+        className="pf-when-tiles"
         label={t('pf.q.when')}
-        options={[
-          { value: 'exact', icon: 'CalendarIcon', label: t('pf.when.exact') },
-          { value: 'months', icon: 'SunIcon', label: t('pf.when.months') },
-          { value: 'any', icon: 'PiggyIcon', label: t('pf.when.any'), sub: t('pf.when.anySub') },
-          { value: 'unsure', icon: 'QuestionIcon', label: t('pf.when.unsure') },
-        ]}
+        options={[tile('exact', 'whenDates'), tile('months', 'whenMonths'), tile('any', 'whenAny'), tile('unsure', 'whenUnsure')]}
         value={[w.mode]}
         onPick={(mode) => set({ mode })}
       />
+      <p className="pf-when-full">{t(`pf.when.${w.mode}`)}{w.mode === 'any' ? `. ${t('pf.when.anySub')}` : ''}</p>
       {w.mode === 'exact' && (
-        <div className="pf-group">
-          <Segmented
-            block
-            size="sm"
-            label={t('pf.when.exact')}
-            value={pickEnd}
-            onChange={setPickEnd}
-            options={[
-              // House style: the word over its value ("Start" / "12 May" or
-              // "Set a date"), so the two never run together as one label.
-              { value: 'start', label: <span className="pf-when-seg"><span>{t('pf.when.startOn', { date: '' }).trim()}</span>{' '}<b>{short(w.start)}</b></span> },
-              { value: 'end', label: <span className="pf-when-seg"><span>{t('pf.when.endOn', { date: '' }).trim()}</span>{' '}<b>{short(w.end)}</b></span> },
-            ]}
-          />
-          <DateField
-            inline
-            value={pickEnd === 'start' ? w.start : w.end}
-            rangeStart={w.start || null}
-            rangeEnd={w.end || null}
-            min={pickEnd === 'end' && w.start ? addDaysISO(w.start, 1) : min}
-            max={max}
-            onChange={pickDate}
-          />
+        <div className="pf-group pf-when-cal">
+          <RangeCalendar start={w.start || ''} end={half ? '' : w.end || ''} min={min} max={max || ''} onPick={pickRange} />
+          {w.start && w.end && (
+            <p className="pf-when-range" role="status">
+              {t('pf.when.range', { a: short(w.start), b: short(w.end), n: nightsBetween(w.start, w.end) })}
+            </p>
+          )}
           {/* T929: a friend's shown plan in these days, one line. */}
           <FriendsInWindow start={w.start || null} end={w.end || null} />
         </div>
@@ -397,6 +392,8 @@ export function AirportsScreen({ settings, commit, doneLabel }) {
         codes={codes}
         onChange={(c, h) => { setCodes(c); setHours(h); }}
       />
+      {/* Decision 7: airports are the app's own, so no switch: a plain line. */}
+      <p className="pf-all-note">{t('pf.airports.allNote')}</p>
       <Foot onContinue={go} label={doneLabel} />
     </>
   );
@@ -494,7 +491,7 @@ export function LikeTiles({ picked, onToggle }) {
             >
               <span className="pf-like-media">
                 <HeroImage url={ph?.url} city={ph?.city || t(o.labelKey)} iso2={ph?.iso2} className="pf-like-img" ratio={[1, 1]} maxWidth={320} />
-                {on && <span className="pf-like-tick" aria-hidden="true"><CheckIcon size={14} /></span>}
+                <span className={`pf-like-tick${on ? '' : ' is-ring'}`} aria-hidden="true">{on && <CheckIcon size={14} />}</span>
               </span>
               <span className="pf-like-name">{t(o.labelKey)}</span>
             </Button>
@@ -597,19 +594,6 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
   return (
     <>
       <div className="pf-budget">
-        {people > 1 && (
-          <Segmented
-            block
-            label={t('pf.budget.trip')}
-            className="pf-fill-seg pf-budget-per"
-            value={per}
-            onChange={switchPer}
-            options={[
-              { value: 'person', label: t('pf.budget.perPerson') },
-              { value: 'group', label: t('pf.budget.perGroup', { n: people }) },
-            ]}
-          />
-        )}
         <label className="pf-budget-label" htmlFor="pf-budget-eur">{t('pf.budget.trip')}</label>
         <div className="pf-budget-field">
           <span className="pf-budget-cur" aria-hidden="true">{sign}</span>
@@ -626,6 +610,19 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
           />
         </div>
         <p className="pf-budget-other" id="pf-budget-other" aria-live="polite">{other}</p>
+        {people > 1 && (
+          <Segmented
+            block
+            label={t('pf.budget.trip')}
+            className="pf-fill-seg pf-budget-per"
+            value={per}
+            onChange={switchPer}
+            options={[
+              { value: 'person', label: t('pf.budget.perPerson') },
+              { value: 'group', label: t('pf.budget.perGroup', { n: people }) },
+            ]}
+          />
+        )}
         <ChipGroup label={t('pf.budget.quick')} className="pf-budget-steps">
           {/* "No set budget" leads the quick amounts (the comp); the same save(0) as the old quiet button. */}
           {!doneLabel && <Chip kind="choice" selected={false} onClick={() => save(0)}>{t('pf.budget.none')}</Chip>}
@@ -647,11 +644,11 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
 /** A row the traveller cannot change: where to go (always Viantra's) or a
  *  price line that is not measured yet. Drawn as a ChoiceRows row. */
 function FixedPickRow({ icon, label, sub, tag, on }) {
-  const Glyph = icon ? AllIcons[icon] : null;
+  const Glyph = icon ? HouseIcon[icon] || AllIcons[icon] : null;
   return (
     <div className={`ui-crow pf-pick-fixed${on ? ' is-on' : ''}${sub ? ' has-sub' : ''}`} role="checkbox" aria-checked={on} aria-disabled="true">
       <span className="ui-crow-mark is-box" aria-hidden="true" />
-      {Glyph && <span className="ui-crow-icon" aria-hidden="true"><Glyph size={20} /></span>}
+      {Glyph && <span className="ui-crow-icon" aria-hidden="true"><Glyph size={22} /></span>}
       <span className="ui-crow-text">
         <span className="ui-crow-label">{label}</span>
         {sub && <span className="ui-crow-sub">{sub}</span>}
@@ -667,6 +664,10 @@ function FixedPickRow({ icon, label, sub, tag, on }) {
  * rows are config/slots.json's pickable slots; a slot not measured yet shows
  * "Not yet" and cannot be ticked, and where to go is always Viantra's.
  */
+// The house glyph of each price line, by slot id (config/slots.json keeps
+// its stock names for the screens that still draw them).
+const PICK_ICONS = { where: 'pin', flight: 'wayFly', stay: 'bed', food: 'food', local: 'aroundTransit', activities: 'pickActivities' };
+
 export function PickScreen({ settings, commit, doneLabel }) {
   const { t } = useI18n();
   // No flying (the train or the car): the flight row is not offered.
@@ -679,18 +680,18 @@ export function PickScreen({ settings, commit, doneLabel }) {
   return (
     <>
       <div className="pf-pick">
-        <FixedPickRow icon="MapPinIcon" label={t('tf.slot.where')} sub={t('tf.slot.whereSub')} tag={t('tf.pick.always')} on />
+        <FixedPickRow icon={PICK_ICONS.where} label={t('tf.slot.where')} sub={t('tf.slot.whereSub')} tag={t('tf.pick.always')} on />
         <ChoiceRows
           label={t('pf.q.pick')}
           multi
           // Owner, plan flow walk: the price lines stand on their names
           // alone; only Where to go keeps its line.
-          options={live.map((r) => ({ value: r.id, icon: r.icon, label: t(r.labelKey) }))}
+          options={live.map((r) => ({ value: r.id, icon: PICK_ICONS[r.id] || r.icon, label: t(r.labelKey) }))}
           value={pick}
           onPick={toggle}
         />
         {rows.filter((r) => r.status === 'notYet').map((r) => (
-          <FixedPickRow key={r.id} icon={r.icon} label={t(r.labelKey)} tag={t('tf.pick.notYet')} on={false} />
+          <FixedPickRow key={r.id} icon={PICK_ICONS[r.id] || r.icon} label={t(r.labelKey)} tag={t('tf.pick.notYet')} on={false} />
         ))}
       </div>
       <Foot onContinue={save} label={doneLabel} />
@@ -871,9 +872,8 @@ export function CreateScreen({ settings, save, onBack, onDone, onEditWhen }) {
         <VisibilityChoice value={visibility} onChange={setVisibility} />
       </div>
 
-      <div className="pf-foot">
-        <Button variant="primary" block onClick={create}>{t('pf.create.go')}</Button>
-      </div>
+      {/* The flow's own foot (StepFoot): the loud pill, "Create trip". */}
+      <StepFoot onGo={create} label={t('pf.create.go')} />
     </div>
   );
 }

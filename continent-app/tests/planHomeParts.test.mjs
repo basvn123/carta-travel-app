@@ -50,7 +50,7 @@ test('every new string stands in six languages, with its slots', () => {
     'pf.type.kind.place': [], 'pf.type.kind.town': [], 'pf.type.kind.region': [], 'pf.type.kind.country': [],
     'pf.type.unsure': [], 'pf.type.warm': [], 'pf.type.city': [], 'pf.type.sea': [], 'pf.type.when': [], 'pf.type.anyMonth': [],
     'pf.type.budget': [], 'pf.type.noBudget': [], 'pf.type.remove': ['{name}'], 'pf.type.go': [], 'pf.type.goTo': ['{place}'],
-    'pf.type.booked': [], 'pf.quick.label': [], 'pf.quick.surprise': [], 'pf.quick.friends': [], 'pf.quick.groups': [],
+    'pf.quick.label': [], 'pf.quick.surprise': [], 'pf.quick.friends': [], 'pf.quick.groups': [],
     'pf.quick.saved': [], 'pf.quick.cheaper': ['{n}'], 'pf.quick.like': ['{name}'], 'pf.quick.allFriends': [],
     'pf.custom.title': [], 'pf.custom.sub': ['{n}'], 'pf.custom.all': [], 'pf.custom.open': ['{name}'],
     'pf.home.q': [], 'pf.home.qWord': [], 'pf.home.count1': [], 'pf.home.countN': ['{n}'], 'pf.home.planning1': [],

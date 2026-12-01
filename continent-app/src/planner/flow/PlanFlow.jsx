@@ -346,13 +346,15 @@ export function PlanFlow({
     );
   } else if (screen === 'create') {
     body = (
-      <CreateScreen
-        settings={settings}
-        save={save}
-        onBack={back}
-        onEditWhen={() => go('when')}
-        onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
-      />
+      <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
+        <CreateScreen
+          settings={settings}
+          save={save}
+          onBack={back}
+          onEditWhen={() => go('when')}
+          onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
+        />
+      </StepNextContext.Provider>
     );
   } else {
     const q = QUESTIONS[screen];
@@ -436,6 +438,7 @@ export function PlanFlow({
           <QuestionBody
             id={screen}
             settings={settings}
+            store={save}
             commit={(s) => {
               save(s);
               // The last basic's main button shows the trips; its quiet one walks on.

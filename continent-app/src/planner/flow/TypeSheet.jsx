@@ -216,9 +216,6 @@ export function TypeSheet({ onClose, onStart, anchorRef }) {
         <Button variant="primary" className="pfx-go tsh-go" haptic="confirm" iconEnd={<HouseIcon.arrow size={22} />} onClick={() => go(false)}>
           {placeName ? t('pf.type.goTo', { place: placeName }) : t('pf.type.go')}
         </Button>
-        {/* Interim (K1): the booking upload lives on Tell; the question-flow
-            stage gives it its own button on "What have you booked already?". */}
-        <Button variant="quiet" className="tsh-booked" haptic="tick" onClick={() => go(true)}>{t('pf.type.booked')}</Button>
       </div>
     </SheetShell>
   );

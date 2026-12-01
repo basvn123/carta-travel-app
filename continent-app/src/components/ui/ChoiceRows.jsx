@@ -15,7 +15,8 @@ import { haptic } from '../../lib/haptics.js';
  * a ripple from where the finger landed (.ui-crow-ripple, drawn only where
  * the page styles it; reduced motion draws none).
  *
- *   options   [{ value, icon (a HouseIcons.jsx name, else an Icons.jsx name) | null, label, sub?, disabled? }]
+ *   options   [{ value, icon (a HouseIcons.jsx name, else an Icons.jsx name) | null, label, sub?, disabled?,
+ *                aria? (the full name when the label shown is a short one; it holds the label) }]
  *             (T860: a disabled row stays in the list, read but not picked)
  *   value     the selected values (an array, one item for a single pick)
  *   multi     several may be on (checkbox semantics) or one (radio)
@@ -70,6 +71,7 @@ export function ChoiceRows({ label, options, value = [], multi = false, onPick, 
             type="button"
             role={role}
             aria-checked={on}
+            aria-label={o.aria || undefined}
             tabIndex={tabIndex}
             disabled={o.disabled || undefined}
             className={`ui-crow${on ? ' is-on' : ''}${o.sub ? ' has-sub' : ''}`}

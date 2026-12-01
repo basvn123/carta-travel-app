@@ -10,6 +10,8 @@ import { useFirstRun } from '../../lib/firstRunContext.js';
 import { tripVocab } from '../../lib/plan/parseTrip.js';
 import { loadSearchIndex } from '../../lib/searchIndex.js';
 import { loadAskLexicon } from '../../lib/ask/data.js';
+import { usePaywall } from '../../hooks/usePaywall.jsx';
+import { filesToPayload, requestBookingImport } from '../bookingImport.js';
 
 /**
  * The trip settings, read from the planner draft and written back to it on
@@ -81,4 +83,39 @@ export function whenText(t, w, months, bcp47) {
   }
   if (w.mode === 'any') return { start: t('pf.when.any'), end: t('pf.nightsN', { n: w.nights }) };
   return { start: '', end: '' };
+}
+
+/**
+ * Reading a booking confirmation (K1, reel tabs v2: lifted from Tell's
+ * upload unchanged, so Tell and "What have you booked already?" share it).
+ * The pass is asked the moment a file lands, before a byte is read
+ * (MagicImportZone's rule, T488-h); parse-booking reads the files.
+ *
+ *   onRead(bookings)   the bookings read (may be none)
+ *   -> { state: { phase: 'idle' | 'busy' | 'done' | 'error', n }, onFiles(fileList), error }
+ */
+export function useBookingRead(onRead) {
+  const { t, lang } = useI18n();
+  const paywall = usePaywall();
+  const [state, setState] = useState({ phase: 'idle' });
+  const onFiles = async (fileList) => {
+    if (!fileList?.length || state.phase === 'busy') return;
+    if (!paywall.require('import')) return;
+    setState({ phase: 'busy' });
+    const payload = await filesToPayload(fileList);
+    if (payload.error) { setState({ phase: 'error', code: `file_${payload.error}`, name: payload.name || '' }); return; }
+    const res = await requestBookingImport({ files: payload.files, text: '', context: {}, lang });
+    if (!res.ok) { setState({ phase: 'error', code: res.code }); return; }
+    const bookings = res.result?.bookings || [];
+    onRead(bookings);
+    setState({ phase: 'done', n: bookings.length });
+  };
+  const errorText = (code, name) => {
+    if (code === 'file_type') return t('extras.importBadType', { name });
+    if (code === 'file_size' || code === 'file_total') return t('extras.importTooBig', { name: name || '' });
+    if (code === 'auth') return t('extras.importSignIn');
+    if (code === 'nothing_found' || code === 'nothing_to_parse') return t('extras.importNothing');
+    return t('extras.importError');
+  };
+  return { state, onFiles, error: state.phase === 'error' ? errorText(state.code, state.name) : '' };
 }

@@ -4,10 +4,11 @@ import { useFirstRun } from '../../lib/firstRunContext.js';
 import { offeredStayTiers } from '../../lib/runtime_pricing.js';
 import { HOTEL_GRADES, offeredStayTypes, stayTypeOf, tierForType } from '../../lib/sleepGroups.js';
 import { Segmented, Tile, TileGroup } from '../../components/ui/index.js';
-import { BunkIcon, HomeIcon, HotelIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useSettings } from '../../components/SettingsLine.jsx';
 
-const TYPE_ICONS = { apartment: HomeIcon, hotel: HotelIcon, hostel: BunkIcon };
+// K1 (checkpoint D1): the house's own bed glyphs.
+const TYPE_ICONS = { apartment: HouseIcon.bedApartment, hotel: HouseIcon.bedHotel, hostel: HouseIcon.bedHostel };
 
 // The planner asks three types (owner, plan flow walk 2026-10-30): a room in
 // a home stays a travel style choice (the Style Studio's spend step), and no price shows here because a
@@ -45,7 +46,7 @@ export function StayTypes() {
           const Icon = TYPE_ICONS[ty.key];
           return (
             <Tile key={ty.key} kind="choice" selected={active === ty.key}
-              icon={Icon ? <Icon size={20} /> : null} onClick={() => pick(ty)}>
+              icon={Icon ? <Icon size={24} /> : null} onClick={() => pick(ty)}>
               <span className="pf-stay-name">{t(ty.labelKey)}</span>
             </Tile>
           );

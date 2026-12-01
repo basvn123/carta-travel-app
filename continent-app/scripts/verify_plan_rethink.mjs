@@ -324,7 +324,8 @@ const walkTo = async (answer = async () => {}) => {
 };
 const inSheet = (re) => page.locator('.pf-sheet').getByText(re).first();
 const pickMonth = async (name) => {
-  await inSheet(/In a month or two/).click();
+  // K1 (checkpoint D1): When is four tiles; the short word shows, the full answer is in the name.
+  await page.locator('.pf-sheet').getByRole('radio', { name: /month or two/i }).first().click();
   await page.waitForTimeout(250);
   await page.locator('.pf-sheet').getByRole('button', { name, exact: true }).first().click();
 };
@@ -449,7 +450,9 @@ await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('.pfx-go', { timeout: 90000 });
 await page.locator('.pfx-line').first().click();
 await page.locator('#pf-type-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
-await page.locator('.tsh-booked').first().click();
+// K1 (checkpoint D1): the interim "I've booked something" row is gone; a typed
+// line goes to Tell through the sheet's own button, as it always did.
+await page.locator('.tsh-go').first().click();
 for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) {
   await page.waitForTimeout(400);
   const btn = page.locator('.pf-foot .btn-primary').first();
