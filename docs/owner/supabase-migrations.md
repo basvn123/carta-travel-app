@@ -69,3 +69,38 @@ The trip reminder, price drop, price alert and waitlist mails and their result p
 | ID | Step |
 |---|---|
 | K1-c-mail | The three functions were deployed on 2026-11-28. Left for you: send yourself one waitlist confirmation and check the arch shows; it loads from `https://carta-europetravel.com/icon-192.png`, so after the domain move (K1-a) change `MAIL.logo` in `supabase/functions/_shared/mailFrame.mjs` and deploy again. |
+
+## K1, G15 phase 2: migration 079, costs shared by link (written 2026-12-02, NOT applied)
+
+**State: `supabase/migrations/079_cost_ledgers.sql` is written and has NOT been applied to the live project.** It was run once, on 2026-12-02, on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test below ended with `T079 all passed` (079 twice in a row, the full scenario, the down file with nothing left behind, 079 again, down again). That run used stand-ins for `auth` and the older tables, not Supabase itself, so step K1-079-a is still worth doing; it is a second run, no longer the first. What the run found and what it does not prove: `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md`, sections 5 and 6. Link sharing stays hidden in the app until 079 is live: the link back end (`continent-app/src/costs/backends/link.js`) is switched off and no screen offers "Share by link".
+
+What 079 does, in plain words:
+
+- It adds a costs ledger that is shared by a link, like Tricount. Whoever has the link can read the trip's costs and add one under a name they pick. They need no account. The owner of the ledger needs one.
+- Seven new tables: `cost_ledgers`, `cost_ledger_people`, `cost_ledger_entries`, `cost_ledger_settlements`, `cost_ledger_links`, `cost_ledger_attempts`, `cost_ledger_salt`. All are closed: row level security is on, there is no policy and no grant, so nobody reads or writes them directly. Everything goes through checked functions.
+- The link's secret (the token) is stored only as a hash, so a copy of the database opens no ledger. The token is shown once, when the link is made.
+- A person in a ledger is a display name and nothing else: no email, no account. A network address is kept only as a salted hash, for 24 hours, for the rate limits.
+- The owner can lock a ledger, withdraw or replace a link, reset or remove a person, and delete the ledger.
+- It adds one nullable column, `about`, to `group_trip_expenses` (which plan line a group cost pays for). Nothing else that exists changes.
+
+The detail is in the header of the migration and in `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md` (function list, security decisions, what was not verified).
+
+| ID | Step |
+|---|---|
+| K1-079-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t079`. From the repo root: `psql -h 127.0.0.1 -p 55433 -U postgres -d postgres -f supabase/diagnostics/079_cost_ledgers_test.sql`. It must end with `T079 all passed`, after `cost ledgers self-check passed`, `T079 scenario passed`, `cost ledgers removed` and `down ok, group costs kept: 2`. If it stops with an error, do not apply 079 and give the error to a session. It passed on PostgreSQL 18.1 on 2026-12-02; the live project may run an older version, which is the main reason to repeat it. |
+| K1-079-b | **Apply it.** Paste the whole of `supabase/migrations/079_cost_ledgers.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `cost ledgers self-check passed`. Pasting twice is safe. |
+| K1-079-c | **Check it live.** From `continent-app/`: `node scripts/verify_live_policies.mjs`. Then in the SQL editor: `select public.costs_open(repeat('0', 64));` must answer `{"error": "gone"}`. The script does not probe the seven new tables yet; the migration's own self-check does (it fails the paste if a client role holds any grant on them). |
+| K1-079-d | **Tell a session "079 is live".** It then switches link sharing on in the app (the `LINK_LEDGERS` flag and the guest page) and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set: 079 uses no Edge Function. |
+| K1-079-e | **Before real use, add one line to the privacy register** (`docs/legal/`): a link ledger holds display names typed by guests, and a salted hash of a network address for 24 hours. |
+
+How to undo it:
+
+1. `git revert` the app commits that switched link sharing on, and ship. The app then hides link sharing again.
+2. If guests have written costs, export first: the down file deletes them and they exist nowhere else. In the SQL editor run `select * from public.cost_ledger_entries;`, then the same for `cost_ledger_people` and `cost_ledger_settlements`, and save each as CSV.
+3. Paste `supabase/migrations/079_cost_ledgers_down.sql`. Look for `cost ledgers removed`. It is one-way for the data of link ledgers. The owner's phone keeps the copy it made a ledger from, and group costs (058, 077) keep everything except the `about` value.
+
+Known limits, so they do not surprise you:
+
+- A link is a bearer secret (whoever holds it gets in). Anyone it is forwarded to can read and add. Lock and revoke are the answers.
+- The rate limits in SQL slow abuse and do not stop a determined sender. A hard limit per address belongs in Cloudflare.
+- A guest who loses their phone asks you to reset their name.
