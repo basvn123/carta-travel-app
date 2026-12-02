@@ -4,7 +4,7 @@
 // behind it only when the traveller gave that answer.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cardView, reasonAnswer, reasonHead, reasonSub } from "../src/planner/finder/cardModel.js";
+import { cardView, dateSpan, reasonAnswer, reasonHead, reasonSub } from "../src/planner/finder/cardModel.js";
 
 const t = (k, v = {}) => `${k}${Object.keys(v).length ? JSON.stringify(v) : ""}`;
 const slot = (id, eur) => ({ id, labelKey: `tf.slot.${id}`, owner: "carta", eur, eurGroup: eur == null ? null : eur * 2 });
@@ -65,4 +65,10 @@ test("reasonAnswer ties each reason key to its question", () => {
   assert.equal(reasonAnswer("tf.reason.near"), "g:likes");
   assert.equal(reasonAnswer("tf.reason.closeAirport"), "g:reach");
   assert.equal(reasonAnswer("tf.reason.persona"), null);
+});
+
+test("dateSpan: one month says it once, two months both, no year", () => {
+  assert.equal(dateSpan(t, "2027-05-12", "2027-05-19", "en"), 'plan.dateRange{"a":"12","b":"19 May"}');
+  assert.equal(dateSpan(t, "2027-04-30", "2027-05-06", "en"), 'plan.dateRange{"a":"30 Apr","b":"6 May"}');
+  assert.equal(dateSpan(t, "", "2027-05-06", "en"), "");
 });

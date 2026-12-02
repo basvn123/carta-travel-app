@@ -83,6 +83,22 @@ export function cardView(trip, destinations = {}, settings = null) {
 }
 
 /**
+ * A short date range for a card, the way the comp writes it: "12 to 19 May"
+ * inside one month, "30 Apr to 6 May" across two; no year (a trip is priced
+ * at most a year ahead). Through `t('plan.dateRange')` so each language keeps
+ * its own word for "to".
+ */
+export function dateSpan(t, out, back, lang = 'en') {
+  if (!out || !back) return '';
+  const d = (iso) => new Date(`${iso}T12:00:00Z`);
+  // English cards read day first ("19 May"), as every English date in the app.
+  const dm = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const sameMonth = out.slice(0, 7) === back.slice(0, 7);
+  const a = sameMonth ? String(d(out).getUTCDate()) : dm.format(d(out));
+  return t('plan.dateRange', { a, b: dm.format(d(back)) });
+}
+
+/**
  * A fit reason's short head for its tile: "24° in May", "2 h 40, direct",
  * the like's own label; else the reason's full sentence.
  */

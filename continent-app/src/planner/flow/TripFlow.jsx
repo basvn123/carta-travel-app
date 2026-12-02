@@ -173,8 +173,10 @@ export function TripFlow({ onLand = null, onExit = null }) {
   const fit = usePersonaFit(personaOf(settings.guide));
   const sideRows = [...tripSteps, ...stepItems(questions)];
   const side = studio ? <FlowSide rows={sideRows} fit={fit} onSettings={() => setSettingsOpen(true)} settingsSub={t('pf.side.settingsSub')} /> : null;
-  // While a question shows, a Studio pick is for this trip.
-  useTripStyleDoor(Boolean(QUESTIONS[phase]), settings, save);
+  // While a question, the wait or the trips show, a Studio pick is for this
+  // trip (K1, reel tabs v2, checkpoint D2+D3: the Style tab carries the
+  // trip's style there, in place of the answers bar's own switch).
+  useTripStyleDoor(Boolean(QUESTIONS[phase]) || phase === TRIPS_SCREEN, settings, save);
   /** The cross: out to Plan home; the trip keeps its place, marked paused so the + says "Continue". */
   const exit = () => {
     rememberPlace('trip', tripsStore.getActiveId(), { phase, walked, quick: quick.current, paused: true });
@@ -261,7 +263,7 @@ export function TripFlow({ onLand = null, onExit = null }) {
         <PlaceLander
           ui={FINDER_UI}
           settings={settings}
-          bar={<AssumptionBar settings={settings} save={save} summary onMore={() => setSettingsOpen(true)} />}
+          bar={<AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />}
           onBack={() => setPhase(walked && questions.length ? questions[questions.length - 1] : 'home')}
           onList={() => setPhase(TRIPS_SCREEN)}
           onLand={(plan) => { setMarkedId(plan.tripId); landPlan(plan, 'know'); }}
@@ -269,26 +271,32 @@ export function TripFlow({ onLand = null, onExit = null }) {
       </Suspense>
     );
   } else if (phase === TRIPS_SCREEN) {
+    // T1103: straight from the short setup there is no question behind the
+    // trips yet; back is the trip's own page.
+    const tripsBack = () => setPhase(walked ? questions[questions.length - 1] : 'home');
     body = (
-      <Suspense fallback={<div className="pf-step" aria-busy="true"><span className="sr-only">{t('state.loading')}</span></div>}>
+      // K1 (checkpoint D2+D3): while the finder's chunk loads, the wait's own
+      // frame (head, title, Style tab), so the screen never starts blank.
+      <Suspense fallback={<WaitFrame settings={settings} onBack={tripsBack} onClose={onExit ? exit : null} />}>
         <TripFinderScreen
           ui={FINDER_UI}
           settings={settings}
           guide={questions}
-          // T1103: straight from the short setup there is no question
-          // behind the trips yet; back is the trip's own page.
-          onBack={() => setPhase(walked ? questions[questions.length - 1] : 'home')}
+          onBack={tripsBack}
+          onClose={onExit ? exit : null}
+          onSettings={() => setSettingsOpen(true)}
+          settingsRef={gearRef}
           // G12 §12: with no travel style, Save as travel style after the first result.
           // G12 §3.3: the shared assumption bar on the list and the found trip.
-          bar={<AssumptionBar settings={settings} save={save} summary onMore={() => setSettingsOpen(true)} />}
-          // K1 step D, stage 3: the answers as one summary card (the list's
-          // gear is the settings door, so the card has no More), and one help
-          // card with Save as travel style as its follow-up line.
-          answersBar={(extra) => <AssumptionBar settings={settings} save={save} summary {...extra} />}
+          bar={<AssumptionBar settings={settings} save={save} onMore={() => setSettingsOpen(true)} />}
+          // K1 (checkpoint D2+D3): the answers as one bar of three facts (the
+          // list's "Trip settings" is the settings door, so the bar has no
+          // More), and one help card with Save as travel style as its follow-up line.
+          answersBar={(extra) => <AssumptionBar settings={settings} save={save} {...extra} />}
           refine={walked
             ? <SaveStyleOffer settings={settings} />
             : <RefineCard count={openGuideQuestions(settings).length || questions.length} onFit={start} onSleep={() => reopen('sleep')}><SaveStyleOffer settings={settings} line /></RefineCard>}
-          headEnd={bar}
+          heldStrip={<StyleHeld settings={settings} save={save} />}
           onWiden={reopen}
           edits={finderEdits}
           setEdits={setFinderEdits}
@@ -347,6 +355,26 @@ export function TripFlow({ onLand = null, onExit = null }) {
         {body}
       </PlanStage>
       {settingsOpen && <TripSettingsSheet anchorRef={gearRef} onClose={() => setSettingsOpen(false)} />}
+    </div>
+  );
+}
+
+const WAIT_KINDS = ['solo', 'couple', 'friends', 'family', 'group'];
+
+/**
+ * The wait's frame while the finder's chunk loads (K1, reel tabs v2,
+ * checkpoint D2+D3): the same head, title and Style tab the wait opens with
+ * (FindingTrips), so nothing blinks when the chunk lands.
+ */
+function WaitFrame({ settings, onBack, onClose }) {
+  const { t } = useI18n();
+  const kind = WAIT_KINDS.includes(settings.party?.kind) ? settings.party.kind : 'solo';
+  return (
+    <div className="pf-step tff-load tff-wait" aria-busy="true">
+      <SheetHead onBack={onBack} backLabel={t('pf.back')} onClose={onClose} closeLabel={t('pf.exit')} />
+      <StyleTab styleId={settings.style || ''} />
+      <StepTitle text={t(`tf.load.title.${kind}`)} />
+      <span className="sr-only">{t('state.loading')}</span>
     </div>
   );
 }

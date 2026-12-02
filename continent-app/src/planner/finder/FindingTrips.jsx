@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button } from '../../components/ui/index.js';
-import { CheckIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
+import { StyleTab } from '../../components/StyleTab.jsx';
+import { StateScreen } from '../../components/StatePicture.jsx';
 import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
 import { useKeepTrip, useTripFinder } from './finderHooks.js';
-import { countryLabel, dayPrice, groupHead, stageLines, totalLeavesOut, tripName, tripPhotos, widenQuestion } from './finderText.js';
+import { answerChips, groupHead, stageLines, totalLeavesOut, tripName, tripPhotos, widenQuestion } from './finderText.js';
 import { durationMs, prefersReducedMotion } from '../../lib/motion.js';
 import { TripsForYou } from './TripsForYou.jsx';
 import { FoundTripPage } from './FoundTripPage.jsx';
@@ -43,10 +44,9 @@ const FOUND_BEAT_MS = 700;
 // never cut short (it was: the list could leave while the brief still landed).
 const STEPS_FROM_MS = 640;
 const STEP_EVERY_MS = 160;
-// The slivers: the places priced before the one on the wide card, and two
-// that shimmer while the pricing goes on.
-const SLIVERS = 4;
-const WAITING = 2;
+// The trips priced so far that the wait keeps: the middle card's two (the
+// one sliding in over the last) and the two side cards.
+const KEEP_SEEN = 4;
 // K1 open points: the moment stands until it has shown something: the
 // first priced trip's photo on screen for SHOWN_BEAT_MS, so a run that
 // prices every trip at once still shows a place before the list. A slow
@@ -55,24 +55,27 @@ const WAITING = 2;
 // same timing (only the slide goes), and durationMs() is 0 there.
 const SHOWN_BEAT_MS = 900;
 const HOLD_CAP_MS = 2500;
+// The answers a "nothing found" state names as chips: where from, when, the budget.
+const SEARCHED = { from: HouseIcon.pinSolid, when: HouseIcon.whenDates, budget: HouseIcon.coin };
 
 /**
- * The ranking moment (T797, T867; K1 step D, page 5, from the approved flow
- * comp of 2026-11-29, owner rounds 1 to 4): on the stone and the warm wash
- * (no dark ground, no glow), the trip Viantra priced last fills a wide photo
- * card, each new one sliding in over the one before (never a blend); the
- * places priced before it close into named slivers beside it, and slivers
- * still to come shimmer. Under it the count of trips priced, set huge in the
- * plate face, of how many, on a plain ink bar; then the three steps of real
- * work (flights, beds, your likes), each a numbered disc that ticks when its
- * stage is done, the one in hand ringed in terracotta. The best trip so far
- * waits as a card at the foot. Every figure is the engine's own
- * (useTripFinder: priced, total, last, early, stages). Under reduced
- * motion nothing slides or spins; the ticks and the count still come.
+ * The wait (T797, T867; K1, reel tabs v2, checkpoint D2+D3, approved
+ * 2026-12-02): on the sand ground, the title, the count of trips priced
+ * running up, three large photo cards in a rhythm, small, large, small (the
+ * trips priced so far, each photo on its subject; the middle one slides in
+ * over the last, never fades), then the three lines of real work, each a
+ * numbered disc that ticks when its stage is done, the one in hand ringed.
+ * The best trip so far settles at the foot. Every figure is the engine's own
+ * (useTripFinder: priced, total, last, early, stages). Under reduced motion
+ * nothing slides or spins; the ticks and the count still come.
+ *
+ * The two ways it can end empty are designed states (owner note 2): a
+ * picture, one line, the searched answers as chips, the one button and
+ * Trip settings as the quiet way.
  *
  *   onLanded()   the steps have landed: the list may rise
  */
-export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd = null, onLanded = null }) {
+export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden, onSettings = null, guide, onLanded = null }) {
   const { t, lang } = useI18n();
   const months = useMonths();
   const bcp47 = useBcp47();
@@ -88,22 +91,22 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
   const mountAt = useRef(Date.now());
   const landAt = reduced ? 0 : STEPS_FROM_MS + lines.length * STEP_EVERY_MS + durationMs('--dur-3');
 
-  // The trips priced so far, in the order they were priced (the last one on
-  // the wide card): every new `last` joins the end.
+  // The trips priced so far, in the order they were priced: every new
+  // `last` joins the end.
   const [seen, setSeen] = useState([]);
   const last = finder.last || null;
   useEffect(() => {
     if (!last) return;
-    setSeen((cur) => (cur.some((x) => x.id === last.id) ? cur : [...cur, last].slice(-(SLIVERS + 2))));
+    setSeen((cur) => (cur.some((x) => x.id === last.id) ? cur : [...cur, last].slice(-KEEP_SEEN)));
   }, [last?.id]); // eslint-disable-line react-hooks/exhaustive-deps -- one entry per trip priced
 
-  // K1 step D review: a photo shows (with its fade and name) only once it has
-  // loaded; until then its card or sliver is the shimmer. Load events do not
-  // bubble, so the slivers listen in the capture phase.
-  const sliversRef = useRef(null);
+  // A photo shows (with its fade and name) only once it has loaded; until
+  // then its card is the soft empty frame. Load events do not bubble, so
+  // the cards listen in the capture phase.
+  const cardsRef = useRef(null);
   const [loaded, setLoaded] = useState(() => new Set());
   useEffect(() => {
-    const el = sliversRef.current;
+    const el = cardsRef.current;
     if (!el) return undefined;
     const mark = (img) => {
       const id = img?.closest?.('[data-trip]')?.getAttribute('data-trip');
@@ -146,18 +149,45 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
   useEffect(() => { if (placed) onLanded?.(); }, [placed, onLanded]);
   useEffect(() => { titleRef.current?.focus({ preventScroll: true }); }, []);
 
+  const head = (
+    <>
+      <SheetHead onBack={onBack} backLabel={t('pf.back')} onClose={onClose} closeLabel={t('pf.exit')} />
+      <StyleTab styleId={settings.style || ''} />
+    </>
+  );
+
   if (failed) {
     const q = widenQuestion(settings, guide);
-    return (
-      <div className="pf-step tff-load">
-        <SheetHead onBack={onBack} backLabel={t('pf.back')} end={headEnd} />
-        <h2 className="pf-title" tabIndex={-1} ref={titleRef}>{t('tf.load.failedTitle')}</h2>
-        <p className="tff-fail" role="status">{t(finder.error ? 'tf.load.error' : 'tf.load.none')}</p>
-        <div className="pf-foot">
-          <Button variant="primary" block onClick={() => onWiden(q)}>
-            {t(q === 'g:budget' ? 'tf.load.widenBudget' : q === 'g:reach' ? 'tf.load.widenReach' : 'tf.load.widenAny')}
-          </Button>
+    const widen = t(q === 'g:budget' ? 'tf.load.widenBudget' : q === 'g:reach' ? 'tf.load.widenReach' : 'tf.load.widenAny');
+    const quiet = onSettings ? { label: t('pf.settings'), onClick: onSettings } : null;
+    const action = { label: widen, onClick: () => onWiden(q), haptic: 'tick' };
+    if (finder.error) {
+      return (
+        <div className="pf-step tff-load tff-wait is-failed">
+          {head}
+          <StepTitle text={t('tf.fail.title')} ref={titleRef} />
+          <StateScreen role="alert" picture={{ main: HouseIcon.retry, small: HouseIcon.check }}
+            line={t('tf.fail.kept')} sub={t('tf.fail.keptSub')} action={action} quiet={quiet} />
         </div>
+      );
+    }
+    const originName = settings.from?.name || finder.origin?.name || '';
+    const chips = answerChips(settings, { t, lang, originName, when, locale: lang }).filter((c) => SEARCHED[c.id]);
+    return (
+      <div className="pf-step tff-load tff-wait is-failed">
+        {head}
+        <StepTitle text={t('tf.load.failedTitle')} ref={titleRef} />
+        <StateScreen picture={{ main: HouseIcon.whenMonths, small: HouseIcon.wayFly }}
+          line={t(q === 'g:budget' ? 'tf.fail.noneBudget' : 'tf.fail.none')} action={action} quiet={quiet}>
+          {chips.length > 0 && (
+            <ul className="tff-fchips" aria-label={t('tf.fail.searched')}>
+              {chips.map((c) => {
+                const Icon = SEARCHED[c.id];
+                return <li key={c.id} className="tff-fchip"><Icon size={16} />{c.label}</li>;
+              })}
+            </ul>
+          )}
+        </StateScreen>
       </div>
     );
   }
@@ -169,113 +199,92 @@ export function FindingTrips({ settings, finder, onBack, onWiden, guide, headEnd
     ? t(found === 1 ? 'tf.load.foundOne' : 'tf.load.foundN', { n: found })
     : (lines[working] || lines[lines.length - 1])?.text || '';
   const nameOf = (trip) => tripName(trip, destinations, lang);
-  const before = seen.slice(0, -1).slice(-SLIVERS).reverse();
-  const waits = finder.trips ? 0 : WAITING;
+  // The side cards: the two trips priced before the one in the middle.
+  const before = seen.filter((x) => x !== top).slice(-2);
   const total = finder.total || 0;
   const priced = Math.min(finder.priced || 0, total || Infinity);
   const best = finder.shown?.[0] || finder.early?.[0] || null;
+  const dates = when.start ? (settings.when.mode === 'exact' && when.end ? t('plan.dateRange', { a: when.start, b: when.end }) : when.start) : '';
   const stepDelay = (i) => `${Math.max(0, (reduced ? 0 : STEPS_FROM_MS + i * STEP_EVERY_MS) - (Date.now() - mountAt.current))}ms`;
+  const side = (trip, at) => {
+    if (!trip) return <span key={`w${at}`} className="tff-wait-card is-side is-wait" />;
+    const ph = photoOf(trip);
+    return (
+      <span key={trip.id} data-trip={trip.id} className={`tff-wait-card is-side${ready(trip) ? ' is-ready' : ' is-wait'}`}>
+        {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-wait-img" maxWidth={320} eager />}
+        {ready(trip) && <em className="tff-wait-name">{nameOf(trip)}</em>}
+      </span>
+    );
+  };
   return (
-    <div className="pf-step tff-load tff-rank">
-      <SheetHead onBack={onBack} backLabel={t('pf.back')} end={headEnd} />
+    <div className="pf-step tff-load tff-wait">
+      {head}
       <StepTitle text={t(`tf.load.title.${kind}`)} ref={titleRef} />
-      <div className="tff-rank-grid">
-        <div className="tff-slivers" aria-hidden="true" ref={sliversRef}>
-          <div className={`tff-sl-now${top ? '' : ' is-wait'}`}>
-            {now.map((trip) => {
-              const ph = photoOf(trip);
-              return (
-                <span key={trip.id} data-trip={trip.id} className={`tff-sl-photo${ready(trip) ? ' is-ready' : ''}${trip === top ? ' is-top' : ''}`}>
-                  {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={640} eager />}
-                </span>
-              );
-            })}
-            {top && (
-              <span className="tff-sl-cap">
-                <span className="tff-sl-pill"><i />{t('tf.load.justPriced')}</span>
-                <span key={top.id} className="tff-sl-name">{nameOf(top)}</span>
-              </span>
-            )}
-          </div>
-          {before.map((trip) => {
+      {total > 0 && (
+        <p className="tff-wait-count" role="progressbar" aria-label={`${t('tf.load.priced')}, ${t('tf.load.ofN', { n: nf.format(total) })}`}
+          aria-valuemin={0} aria-valuemax={total} aria-valuenow={priced}>
+          <b>{nf.format(priced)}</b>
+          <span>{t('tf.load.priced')}{dates && <><br />{t('tf.wait.for', { dates })}</>}</span>
+        </p>
+      )}
+      <div className="tff-wait-cards" aria-hidden="true" ref={cardsRef}>
+        {side(before[0], 0)}
+        <span className={`tff-wait-card is-mid${top ? '' : ' is-wait'}`}>
+          {now.map((trip) => {
             const ph = photoOf(trip);
             return (
-              <span key={trip.id} data-trip={trip.id} className={`tff-sl${ready(trip) ? '' : ' is-wait'}`}>
-                {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-sl-img" maxWidth={160} eager />}
-                {ready(trip) && <span className="tff-sl-vn">{nameOf(trip)}</span>}
+              <span key={trip.id} data-trip={trip.id} className={`tff-wait-photo${ready(trip) ? ' is-ready' : ''}${trip === top ? ' is-top' : ''}`}>
+                {ph && <HeroImage url={ph.url} city={ph.city || trip.country} iso2={ph.iso2 || trip.iso2} className="tff-wait-img" maxWidth={640} eager />}
               </span>
             );
           })}
-          {Array.from({ length: waits }, (_, i) => <span key={`w${i}`} className="tff-sl is-wait" />)}
-        </div>
-        <div className="tff-rank-fig">
-          {total > 0 && (
-            <p className="tff-rank-count">
-              <b>{nf.format(priced)}</b>
-              <span><em>{t('tf.load.ofN', { n: nf.format(total) })}</em>{t('tf.load.priced')}</span>
-            </p>
-          )}
-          <div className="tff-rank-bar" role="progressbar" aria-label={t('tf.load.priced')} aria-valuemin={0} aria-valuemax={total || 1} aria-valuenow={total ? priced : 0}>
-            <i style={{ width: `${total ? Math.round((priced / total) * 100) : 0}%` }} />
-          </div>
-        </div>
-        <ol className="tff-rank-steps" aria-label={t('tf.load.brief')}>
-          {lines.map((l, i) => {
-            const done = Boolean(finder.stages[l.key]);
-            return (
-              <li key={l.key} className={`tff-rank-step${done ? ' is-done' : i === working ? ' is-work' : ''}`} style={{ animationDelay: stepDelay(i) }} title={l.full || undefined}>
-                <span className="tff-rank-mark" aria-hidden="true">{done ? <CheckIcon size={18} /> : i + 1}</span>
-                {/* The short line on screen, every airport for a screen reader (K1 open points). */}
-                <span className="tff-rank-text" aria-hidden={l.full ? 'true' : undefined}>{l.text}</span>
-                {l.full && <span className="sr-only">{l.full}</span>}
-                {done && <span className="sr-only">{t('tf.load.done')}</span>}
-              </li>
-            );
-          })}
-        </ol>
-        {best && (
-          <div className="tff-rank-best">
-            <span className="tff-rank-best-ph">
-              {photoOf(best) && <HeroImage url={photoOf(best).url} city={photoOf(best).city || best.country} iso2={photoOf(best).iso2 || best.iso2} className="tff-sl-img" maxWidth={160} ratio={[1, 1]} />}
-            </span>
-            <span className="tff-rank-best-k"><CheckIcon size={13} />{t('tf.load.best')}</span>
-            <span className="tff-rank-best-t">
-              <b>{nameOf(best)}</b>
-              <small>{countryLabel(best, lang)}</small>
-            </span>
-            <BestFigure trip={best} />
-          </div>
-        )}
+          {top && <em key={top.id} className="tff-wait-name">{nameOf(top)}</em>}
+        </span>
+        {side(before[1], 1)}
       </div>
+      <ol className="tff-wait-lines" aria-label={t('tf.load.brief')}>
+        {lines.map((l, i) => {
+          const done = Boolean(finder.stages[l.key]);
+          return (
+            <li key={l.key} className={`tff-wait-line${done ? ' is-done' : i === working ? ' is-work' : ''}`} style={{ animationDelay: stepDelay(i) }} title={l.full || undefined}>
+              <span className="tff-wait-mark" aria-hidden="true">{done ? <HouseIcon.check size={14} /> : i === working ? '' : i + 1}</span>
+              {/* The short line on screen, every airport for a screen reader (K1 open points). */}
+              <span className="tff-wait-text" aria-hidden={l.full ? 'true' : undefined}>{l.text}</span>
+              {l.full && <span className="sr-only">{l.full}</span>}
+              {done && <span className="sr-only">{t('tf.load.done')}</span>}
+            </li>
+          );
+        })}
+      </ol>
+      {best && (
+        <div className="tff-wait-best">
+          <span className="tff-wait-best-ph">
+            {photoOf(best) && <HeroImage url={photoOf(best).url} city={photoOf(best).city || best.country} iso2={photoOf(best).iso2 || best.iso2} className="tff-wait-img" maxWidth={160} ratio={[1, 1]} />}
+          </span>
+          <span className="tff-wait-best-t">
+            <small>{t('tf.load.best')}</small>
+            <b>{nameOf(best)}</b>
+          </span>
+          <BestFigure trip={best} />
+        </div>
+      )}
       <p className="sr-only" aria-live="polite">{live}</p>
     </div>
   );
 }
 
-/** The best trip's figure, as its card in the list prints it (TripCard):
- *  a day a person when the engine has it (dayPrice), else the trip's
- *  total and a person's share under it; "Not yet" when unpriced. */
+/** The best trip's figure as its card in the list prints it (cardModel):
+ *  the whole trip for the group, loud, and for whom; "Not yet" when unpriced. */
 function BestFigure({ trip }) {
   const { t, lang } = useI18n();
   const partial = totalLeavesOut(trip);
   const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
-  if (!Number.isFinite(group)) return <span className="tff-rank-best-f is-none"><b>{t('pf.side.notYet')}</b></span>;
-  const day = dayPrice(trip);
-  if (day != null) {
-    return (
-      <span className="tff-rank-best-f">
-        <b>{formatMoney(day, { locale: lang })}</b>
-        <small>{t('mt.figDayShort')}</small>
-      </span>
-    );
-  }
-  const pp = Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
-  const unit = groupHead(trip) > 1 && pp
-    ? t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })
-    : t(`tf.card.forYou${partial ? 'Partial' : ''}`);
+  if (!Number.isFinite(group)) return <span className="tff-wait-best-f is-none"><b>{t('pf.side.notYet')}</b></span>;
+  const head = groupHead(trip);
+  const unit = t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head });
   return (
-    <span className="tff-rank-best-f">
-      <b>{formatMoney(group, { locale: lang })}</b>
+    <span className="tff-wait-best-f">
+      <b className="money">{formatMoney(group, { locale: lang })}</b>
       <small>{unit}</small>
     </span>
   );
@@ -309,6 +318,10 @@ function scrollerOf(el) {
  *                   each into a chunk of its own, two more preloads on
  *                   every page (T801 end check).
  *   onBack()        back to question 7
+ *   onClose()       the cross: out to Plan home, the trip kept
+ *   onSettings()    the trip settings (K1: "Trip settings" in place of the gear)
+ *   settingsRef     the element the settings sheet returns focus to
+ *   heldStrip       the Style held strip (a style picked for this trip), above the list
  *   onWiden(id)     reopen one question (the answers line, an empty result)
  *   edits, setEdits the trip page's swaps by trip id (kept by TripFlow)
  *   markedId        the trip planned last, marked on the way back
@@ -324,7 +337,7 @@ function scrollerOf(el) {
  * The list shows the moment the trips are ranked: back from the planner
  * the run is memoised, so it is there at once (T867: no minimum stand).
  */
-export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onWiden, onPlan, headEnd = null, refine = null, answersBar = null, bar = null }) {
+export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onClose = null, onSettings = null, settingsRef = null, heldStrip = null, onWiden, onPlan, refine = null, answersBar = null, bar = null }) {
   const { lang } = useI18n();
   const finder = useTripFinder(settings);
   const [openId, setOpenId] = useState(arriveId);
@@ -436,7 +449,9 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
             markedId={markedId}
             ui={ui}
             onBack={onBack}
-            headEnd={headEnd}
+            onSettings={onSettings}
+            settingsRef={settingsRef}
+            heldStrip={heldStrip}
             onReopen={onWiden}
             refine={refine}
             answersBar={answersBar}
@@ -451,7 +466,8 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
             finder={finder}
             guide={guide}
             onBack={onBack}
-            headEnd={headEnd}
+            onClose={onClose}
+            onSettings={onSettings}
             onWiden={onWiden}
             onLanded={onLanded}
           />

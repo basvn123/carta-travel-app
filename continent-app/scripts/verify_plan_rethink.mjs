@@ -181,11 +181,13 @@ await shot('3-trips');
 
 // ---- The list ----
 const listChecks = async (where) => {
-  check(`${where}: the style control`, (await page.locator('.pf-stylebar').count()) >= 1);
+  // K1 (checkpoint D2+D3): the style is the Style tab's below 1024 px (the
+  // bar's switch went); a guessed fact cell says so and dashes its value.
+  if (W < 1024) check(`${where}: the Style tab`, (await page.locator('.tff-trips > .style-tab').count()) === 1);
   check(`${where}: the assumption bar`, (await page.locator('.pf-abar').count()) >= 1);
-  const chips = await page.locator('.pf-abar-chip').evaluateAll((els) => els.map((el) => ({ assumed: el.classList.contains('is-assumed'), style: getComputedStyle(el).borderTopStyle })));
-  const bad = chips.filter((c) => (c.assumed ? c.style !== 'dashed' : c.style === 'dashed'));
-  check(`${where}: assumed chips dashed, given chips solid`, chips.length > 0 && bad.length === 0, `${chips.filter((c) => c.assumed).length} dashed of ${chips.length}${bad.length ? `, wrong: ${bad.map((b) => b.style).join(',')}` : ''}`);
+  const chips = await page.locator('.pf-abar-chip').evaluateAll((els) => els.map((el) => ({ assumed: el.classList.contains('is-assumed'), style: getComputedStyle(el.querySelector('.tff-fact-v') || el).textDecorationStyle, line: getComputedStyle(el.querySelector('.tff-fact-v') || el).textDecorationLine })));
+  const bad = chips.filter((c) => (c.assumed ? !(c.line.includes('underline') && c.style === 'dashed') : c.line.includes('underline')));
+  check(`${where}: guessed cells dashed, given cells plain`, chips.length > 0 && bad.length === 0, `${chips.filter((c) => c.assumed).length} guessed of ${chips.length}${bad.length ? `, wrong: ${bad.length}` : ''}`);
   check(`${where}: no sideways scroll`, (await overflow()) <= 1, `${await overflow()}px`);
 };
 await listChecks('list');
@@ -432,8 +434,9 @@ check('styled: When still asked', asked.some((x) => /^When/.test(x)));
 check('styled: From still asked', asked.some((x) => /^Where do you leave from/.test(x)));
 check('styled: no question asked twice', new Set(asked).size === asked.length, asked.join(' > '));
 check('styled: a priced list is reached', styledSeen.includes('LIST'));
-const barStyle = await page.locator('.pf-stylebar').first().innerText().catch(() => '');
-check('styled: the switch holds for the trip (the list names it)', /City sprint/.test(barStyle), barStyle.replace(/\s+/g, ' ').slice(0, 60));
+// K1 (checkpoint D2+D3): the list's Style tab names the trip's style (the bar's switch went).
+const barStyle = await page.locator('.style-tab').first().getAttribute('aria-label').catch(() => '') || '';
+if (W < 1024) check('styled: the style holds for the trip (the Style tab names it)', /City sprint/.test(barStyle), barStyle.slice(0, 60));
 const active = await page.evaluate(() => JSON.parse(localStorage.getItem('carta.travelStyles.v1') || '{}').active);
 check('styled: the app-wide style is unchanged until Keep', active === 'v1', active);
 check('styled: no sideways scroll on the list', (await overflow()) <= 1, `${await overflow()}px`);

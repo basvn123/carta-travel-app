@@ -190,27 +190,6 @@
 .tff-viewtabs { margin-block: var(--space-2) var(--space-3); }
 
 /* The phone's map switch (T880): one paper pill floating above the nav (house style: no dark slab). */
-.tff-fab-slot {
-  position: sticky;
-  bottom: var(--space-3);
-  z-index: var(--z-sticky);
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
-}
-.tff-fab.btn {
-  pointer-events: auto;
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  min-height: var(--tap);
-  border: var(--stroke-edge) solid var(--text);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 700;
-  box-shadow: var(--elev-2);
-}
-@media (hover: hover) { .tff-fab.btn:hover { background: var(--surface-hover); } }
 
 /* From 1024 px (T880): the gallery and the map side by side, the map
    following the scroll, the picked trip floating on its lower left. */
@@ -284,14 +263,10 @@
 .tff-card-heart.is-kept svg, .tff-pv-heart.is-kept svg { fill: currentColor; }
 
 /* The name, then the match, then the place. */
-.tff-card-id { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-2); row-gap: 2px; }
 .tff-card-name { margin: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; overflow-wrap: anywhere; }
 .tff-card.is-feat .tff-card-name { font-size: var(--text-title); }
 .tff-card-open { color: inherit; text-decoration: none; }
 .tff-card-open:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-.tff-card-where { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
-.tff-card-where span { min-width: 0; overflow-wrap: anywhere; }
-.tff-card-toplbl { grid-column: 1 / -1; justify-self: start; margin-top: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--select-bg); color: var(--select-ink); font-size: var(--text-caption); font-weight: 700; }
 .tff-card-why { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; margin: var(--space-1) 0 0; padding: 0; list-style: none; }
 .tff-card-why li { position: relative; padding-left: var(--space-4); color: var(--text-2); font-size: var(--text-label); }
 .tff-card-why li::before { content: ""; position: absolute; left: 2px; top: 0.45em; width: 8px; height: 4px; border-left: var(--stroke-edge) solid var(--text-2); border-bottom: var(--stroke-edge) solid var(--text-2); transform: rotate(-45deg); }
@@ -313,57 +288,10 @@
 .tff-card-facts svg { flex: none; color: var(--text-3); }
 .tff-card-facts svg.is-sun { color: var(--text-2); }
 .tff-card-facts li.is-warn { color: var(--danger); }
-.tff-meter { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.tff-meter i { width: 3px; border-radius: var(--radius-pill); background: var(--border); }
-.tff-meter i:nth-child(1) { height: 5px; } .tff-meter i:nth-child(2) { height: 7px; }
-.tff-meter i:nth-child(3) { height: 9px; } .tff-meter i:nth-child(4) { height: 12px; }
-.tff-meter i.is-on { background: var(--text-2); }
-.tff-meter.is-high i.is-on { background: var(--danger); }
 .tff-card-tags { margin: 0; }
-.tff-card-best { display: inline-flex; padding: 2px var(--space-2); border-radius: var(--radius-pill); background: transparent; outline: var(--stroke-edge) solid var(--best); outline-offset: calc(-1 * var(--stroke-edge)); color: var(--best-ink); font-size: var(--text-caption); font-weight: 700; }
-.tff-card-price { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-1); margin-top: auto; padding-top: var(--space-1); }
-.tff-card-total { display: grid; margin: 0; }
-.tff-total-eur { font-size: var(--text-figure); font-weight: 800; line-height: var(--leading-tight); letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
-.tff-card.is-feat .tff-total-eur { font-size: var(--text-title); }
-.tff-total-unit { font-size: var(--text-caption); color: var(--text-2); }
-.tff-card-budget { display: grid; gap: 4px; }
-.tff-card-bar { display: block; height: 4px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
-.tff-card-bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--text-2); }
 .tff-card-budl { font-size: var(--text-caption); color: var(--text-2); }
-.tff-card-budget.is-over .tff-card-bar i { background: var(--danger); }
-.tff-card-budget.is-over .tff-card-budl { color: var(--danger); font-weight: 600; }
-.tff-card-more { position: relative; margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0; }
-.tff-card-more .icon-btn { color: var(--text-2); }
-.tff-card-pop {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: var(--z-popover);
-  display: flex;
-  flex-direction: column;
-  min-width: 220px;
-  padding: var(--space-1);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  box-shadow: var(--elev-2);
-  cursor: default;
-}
-.tff-card-pop .tff-card-item.btn {
-  justify-content: flex-start;
-  width: 100%;
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  font-size: var(--text-body);
-  font-weight: 500;
-}
-.tff-card-pop .tff-card-item .btn-icon { color: var(--text-2); }
-.tff-card-pop .tff-card-item[aria-checked="true"] { background: var(--select-bg); color: var(--select-ink); }
-.tff-card-pop .tff-card-item[aria-checked="true"] .btn-icon { color: var(--select-ink); }
-.tff-card-pop .tff-card-item .btn-label { flex: 1; text-align: left; }
 .tff-card-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-@media (hover: hover) { .tff-card-pop .tff-card-item.btn:hover { background: var(--surface-hover); } }
+
 .tff-card-full { margin: 0; padding: var(--space-1) var(--space-3) var(--space-2); font-size: var(--text-caption); color: var(--text-2); }
 
 .tff-pv-meta {
@@ -379,15 +307,6 @@
 /* T855: the flight looked up live on the trip's own days: estimate, failure or the change. */
 .tff-tp-flightday { margin: 0 0 var(--space-2); font-size: var(--text-label); color: var(--text-2); }
 .tff-meta-item svg { flex: none; color: var(--text-3); }
-.tff-card-marks { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; }
-.tff-card-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  color: var(--select-ink);
-}
 /* TogetherSheet's Skip keeps the quiet ink label. */
 .tff-skip-one.btn { color: var(--text-2); font-weight: 500; }
 
@@ -565,8 +484,6 @@
 .tff-sight-img { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; border-radius: var(--radius-card); overflow: hidden; object-fit: cover; }
 .tff-sight-name { font-size: var(--text-label); font-weight: 600; color: var(--text); line-height: var(--leading-tight); }
 .tff-sight-desc { font-size: var(--text-caption); color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-
 
 /* ---- The line pickers (T800): a view inside the trip page (T870) ---- */
 .tff-pick { display: flex; flex-direction: column; min-height: 100%; }
@@ -1056,9 +973,6 @@
 
 /* Polish round 1: the card's price is the house formation (the stay and
    food wagons, then the trip total, the loudest); the kit sizes it. */
-.tff-card .tff-total-eur:has(> .hs-formation) { font-size: var(--text-body); }
-.tff-card .tff-total-eur .hs-formation { flex-wrap: wrap; row-gap: var(--space-1); }
-.tff-card.is-feat .tff-total-eur .hs-formation-day { font-size: var(--text-title); }
 
 /* G12 lane R2: themed rows under the best pick and the diverse top five,
    each a sideways strip of cards with "All n" (the row's sort on the full
@@ -1108,281 +1022,38 @@
 /* G12 L12: own past spend, a quiet reference line under the title (decision 0013). */
 .tff-spendref { margin: 0 0 var(--space-2); font-size: var(--text-caption); color: var(--text-2); }
 
-/* ---- K1 step D, page 5: the ranking moment (decision 0019; the approved
-   flow comp of 2026-11-29, stage 2; owner round 3: no dark ground, no
-   glow, photos slide over one another and never blend) ----
-   On the stone and the warm wash: the trip priced last on a wide photo
-   card, the ones before it as named slivers, two shimmering ones still to
-   come; the count huge in the plate face over a plain ink bar; three
-   numbered steps; the best so far as a paper card (pinned at the foot on a
-   phone). From 1024 px the words stand left of a tall stack of slivers. */
-.pf:has(.tff-rank) {
-  background-color: var(--plan-ground);
-  background-image: var(--wash-ground);
-  background-repeat: no-repeat;
-  background-size: 100% 460px;
-  background-attachment: local;
-}
-.tff-rank > .pf-head .icon-btn {
-  width: var(--tap);
-  height: var(--tap);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-}
-.pf-stage .pf-step.tff-rank > .pf-title {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-hero-name);
-  font-weight: 900;
-  line-height: var(--leading-hero-q);
-  letter-spacing: var(--tracking-hero-q);
-  color: var(--text);
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.tff-rank .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
-.tff-rank .pf-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
-.tff-rank .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-
-.tff-rank-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "slivers" "fig" "steps" "best";
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-
-/* The slivers. */
-/* On a phone the slivers give way to the steps, so the pinned best card
-   never covers them: about 200 px on an 844 px screen. */
-.tff-slivers { grid-area: slivers; display: flex; gap: 6px; height: clamp(96px, calc(100dvh - 700px), 270px); }
-.tff-sl-now,
-.tff-sl {
-  position: relative;
-  overflow: hidden;
-  background: var(--surface-sunken);
-}
-.tff-sl-now { flex: 1 1 auto; min-width: 0; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
-.tff-sl { flex: 0 0 30px; border-radius: var(--radius-card); box-shadow: var(--elev-soft); }
-.tff-sl-photo { position: absolute; inset: 0; z-index: 1; }
-.tff-sl-photo.is-top { z-index: 2; }
-/* A photo still loading stays out of sight: its card shimmers instead. */
-.tff-sl-photo:not(.is-ready),
-.tff-sl.is-wait > * { visibility: hidden; }
-.tff-sl-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
-.tff-sl-now::after,
-.tff-sl::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--photo-fade); pointer-events: none; }
-.tff-sl-now::after { inset: 45% 0 0; }
-.tff-sl::after { inset: 40% 0 0; }
-.tff-sl-now.is-wait::after,
-.tff-sl.is-wait::after { display: none; }
-.tff-sl-now.is-wait,
-.tff-sl.is-wait {
-  box-shadow: none;
-  background: linear-gradient(180deg, var(--surface-sunken) 0%, var(--surface) 50%, var(--surface-sunken) 100%);
-  background-size: 100% 200%;
-}
-.tff-sl-cap { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 4; display: grid; justify-items: start; gap: var(--space-2); }
-.tff-sl-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--text);
-  font-size: var(--text-label);
-  font-weight: 800;
-}
-.tff-sl-pill i { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--action); }
-.tff-sl-name {
-  max-width: 100%;
-  color: var(--action-text);
-  font-size: var(--text-headline);
-  font-weight: 900;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.03em;
-  overflow-wrap: anywhere;
-  text-shadow: var(--text-on-photo-shadow);
-}
-.tff-sl-vn {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 4;
-  max-height: calc(100% - 28px);
-  transform: translateX(-50%) rotate(180deg);
-  writing-mode: vertical-rl;
-  color: var(--action-text);
-  font-size: var(--text-caption);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-  overflow-wrap: anywhere;
-  text-shadow: var(--text-on-photo-shadow);
-}
-
-/* The count and its bar. */
-.tff-rank-fig { grid-area: fig; display: grid; gap: var(--space-3); }
-.tff-rank-count { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin: 0; }
-.tff-rank-count b {
-  font-family: var(--plate-face);
-  font-size: var(--text-count-hero);
-  font-weight: 800;
-  line-height: 0.8;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.tff-rank-count span { display: grid; gap: 4px; padding-bottom: 4px; font-size: var(--text-lead); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); }
-.tff-rank-count em { font-family: var(--plate-face); font-size: var(--text-figure-lg); font-style: normal; font-weight: 800; line-height: 1; color: var(--text); }
-.tff-rank-bar { height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-sunken); }
-.tff-rank-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text); transition: width var(--dur-3) var(--ease-out); }
-
-/* The three steps: done is an ink disc with a tick, in hand a terracotta
-   ring, still to come a paper disc with its number. */
-.tff-rank-steps { grid-area: steps; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.tff-rank-step { display: grid; justify-items: center; align-content: start; gap: var(--space-2); text-align: center; font-size: var(--text-label); font-weight: 700; line-height: var(--leading-tight); color: var(--text-3); }
-.tff-rank-text { max-width: 100%; overflow-wrap: anywhere; }
-.tff-rank-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-  color: var(--text-3);
-  font-size: var(--text-lead);
-  font-weight: 900;
-}
-.tff-rank-step.is-done,
-.tff-rank-step.is-work { color: var(--text); }
-.tff-rank-step.is-done .tff-rank-mark { background: var(--text); color: var(--surface); box-shadow: none; }
-.tff-rank-step.is-work .tff-rank-mark { color: var(--select-ink); }
-.tff-rank-step.is-work .tff-rank-mark::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border: 3px solid transparent;
-  border-top-color: var(--action);
-  border-right-color: var(--action);
-  border-radius: var(--radius-pill);
-}
-
-/* The best so far: photo, name, the figure as its card prints it. */
-.tff-rank-best {
-  grid-area: best;
-  position: sticky;
-  bottom: var(--space-3);
-  z-index: var(--z-sticky);
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
-  grid-template-areas: "ph k k" "ph t f";
-  align-items: center;
-  gap: 4px var(--space-3);
-  padding: 10px var(--space-3) 10px 10px;
-  border-radius: var(--radius-hero);
-  background: var(--surface);
-  box-shadow: var(--elev-lift);
-}
-.tff-rank-best-ph { grid-area: ph; width: 52px; height: 52px; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-sunken); }
-.tff-rank-best-t { grid-area: t; display: grid; gap: 4px; min-width: 0; }
-.tff-rank-best-k { grid-area: k; align-self: end; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--action-hover); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.tff-rank-best-t b { font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.tff-rank-best-t small { font-size: var(--text-label); color: var(--text-2); }
-.tff-rank-best-f { grid-area: f; display: grid; gap: 3px; max-width: 9rem; text-align: end; }
-.tff-rank-best-f b { font-size: var(--text-title); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.tff-rank-best-f small { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
-.tff-rank-best-f.is-none b { font-size: var(--text-body); color: var(--text-3); }
-
-@media (min-width: 769px) {
-  .tff-slivers { height: 340px; }
-  .tff-rank-best { grid-template-columns: 76px minmax(0, 1fr) auto; }
-  .tff-rank-best-ph { width: 76px; height: 76px; }
-  .tff-rank-best-f b { font-size: var(--text-figure-lg); }
-}
-@media (min-width: 1024px) {
-  /* The comp's desktop frame: the title, the count, the steps and the best
-     card fill the left column top to bottom; the slivers take about 60 %. */
-  .pf-step.tff-rank {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: auto auto auto auto 1fr;
-    grid-template-areas: "head head" "title slivers" "fig slivers" "steps slivers" "best slivers";
-    column-gap: var(--space-8);
-    row-gap: var(--space-6);
-    align-items: start;
-  }
-  .pf-step.tff-rank > .pf-head { grid-area: head; }
-  .pf-stage .pf-step.tff-rank > .pf-title { grid-area: title; margin: 0; font-size: var(--text-step-q); }
-  .tff-rank-grid { display: contents; }
-  .tff-slivers { align-self: stretch; height: auto; min-height: 560px; }
-  .tff-rank-best { position: static; align-self: end; }
-}
-
-/* It moves while it works: the photo just priced slides in over the one
-   before, its name rises, the pill's dot breathes, the ring turns, the
-   waiting slivers shimmer, the steps land one by one and a tick springs.
-   The list then rises from below. Reduced motion: all of it stands. */
-@keyframes tff-slide-in { from { transform: translateX(100%); } }
-@keyframes tff-name-in { from { opacity: 0; transform: translateY(8px); } }
-@keyframes tff-shim { from { background-position: 0 200%; } to { background-position: 0 -200%; } }
-@keyframes tff-turn { to { transform: rotate(360deg); } }
-@keyframes tff-blink { from { opacity: 0.35; } }
-@keyframes tff-step-land { from { opacity: 0; transform: translateY(10px); } }
-@keyframes tff-tick-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
-@keyframes tff-list-rise { from { opacity: 0; transform: translateY(40px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .tff-sl-photo.is-top { animation: tff-slide-in var(--dur-arrival) var(--ease-out) both; }
-  .tff-sl-name { animation: tff-name-in var(--dur-3) var(--ease-settle) both; }
-  .tff-sl-now.is-wait,
-  .tff-sl.is-wait { animation: tff-shim var(--dur-breathe) linear infinite; }
-  .tff-sl-pill i { animation: tff-blink var(--dur-blink) var(--ease-in-out) infinite alternate; }
-  .tff-rank-step { animation: tff-step-land var(--dur-3) var(--ease-settle) both; }
-  .tff-rank-step.is-work .tff-rank-mark::before { animation: tff-turn var(--dur-spin) linear infinite; }
-  .tff-rank-step.is-done .tff-rank-mark svg { animation: tff-tick-pop var(--dur-tick) var(--ease-tick) both; }
-  .tff-under.is-rising > .tff-trips { animation: tff-list-rise var(--dur-arrival) var(--ease-settle) both; }
-}
-
-
-/* ---- K1 step D, page 5: Trips for you at reel level (decision 0019; the
-   approved flow comp of 2026-11-29, stage 3) ----
-   On the stone and the warm wash: the title big with its stroke, one
-   answers card (what was said as solid chips, Viantra's guesses on a
-   dashed line with Check, an edit button for every answer), the sort as
-   one segmented control beside Filters with its count, the best pick as a
-   photo with a paper foot (icon facts, the figure), then whole tiles in
-   grids and rails. List and Map are one floating pill below 1024 px; from
-   1024 px the list and the map stand side by side, Hide map on the map. */
+/* ---- K1, reel tabs v2, checkpoint D2+D3 (approved 2026-12-02): the wait
+   and the trips list. On the sand ground with the melt, cream discs and
+   cards, never plain white; terracotta only on the main action, the chosen
+   things and the stroke. Replaces the step D ranking moment and list. ---- */
+.pf:has(.tff-wait),
 .pf:has(.tff-trips) {
-  background-color: var(--plan-ground);
-  background-image: var(--wash-ground);
-  background-repeat: no-repeat;
-  background-size: 100% 420px;
-  background-attachment: local;
+  background-color: var(--plan-sand);
+  background-image: var(--plan-ground-melt);
+  background-size: 100% 100%;
 }
+.pf-step.tff-wait,
+.pf-step.tff-trips {
+  position: relative;
+  --pf-edge: var(--page-gutter);
+  --pf-tab-room: calc(var(--style-tab-w) - var(--pf-edge) + var(--space-2));
+}
+.tff-wait > .pf-head .icon-btn,
 .tff-trips > .pf-head .icon-btn {
   width: var(--tap);
   height: var(--tap);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--plan-cream);
   box-shadow: var(--elev-soft);
   color: var(--text);
 }
-.tff-trips .tff-head { margin-top: var(--space-2); }
+.tff-wait > .style-tab,
+.tff-trips > .style-tab { top: calc(var(--tap) + var(--space-3)); right: calc(-1 * var(--pf-edge)); }
+.pf-stage .pf-step.tff-wait > .pf-title,
 .pf-stage .tff-trips .pf-title.tff-title {
-  margin: 0;
-  font-size: var(--text-step-q);
+  margin: var(--space-3) var(--pf-tab-room) 0 0;
+  font-size: var(--text-hero-name);
   font-weight: 900;
   line-height: var(--leading-hero-q);
   letter-spacing: var(--tracking-hero-q);
@@ -1390,327 +1061,466 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
+.tff-wait .pf-stroke,
 .tff-trips .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.tff-wait .pf-stroke svg,
 .tff-trips .pf-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
-.tff-trips .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; }
+.tff-wait .pf-stroke path,
+.tff-trips .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 6; stroke-linecap: round; }
 
-/* The answers card. */
-.tff-asum {
-  margin: var(--space-4) 0 0;
+/* The wait: the count, three photo cards (small, large, small), three lines, the best so far. */
+.tff-wait { display: flex; flex-direction: column; min-height: calc(100dvh - var(--space-8)); }
+.tff-wait-count { display: flex; align-items: baseline; gap: var(--space-3); margin: var(--space-3) var(--pf-tab-room) 0 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; line-height: var(--leading-tight); }
+.tff-wait-count b { color: var(--text); font-size: var(--text-display); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.tff-wait-cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--wait-card-h-1);
+  margin: var(--space-4) calc(-1 * var(--pf-edge)) 0;
+}
+.tff-wait-card {
+  position: relative;
+  flex: none;
+  width: var(--wait-card-w-0);
+  height: var(--wait-card-h-0);
   overflow: hidden;
-  border-radius: var(--radius-field);
-  background: var(--surface);
+  border-radius: var(--radius-trip-card);
+  background: var(--plan-disc-bg);
   box-shadow: var(--elev-soft);
 }
-.tff-asum-a1 { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); }
-.tff-asum-tx { flex: 1 1 auto; min-width: 0; }
-.tff-asum-k { margin: 0 0 var(--space-2); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.tff-asum .pf-abar { gap: 6px; margin: 0; }
-.tff-asum .pf-abar-chip.btn,
-.tff-asum .pf-stylebar-btn.btn {
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border: var(--stroke-hair) solid var(--border);
+.tff-wait-card.is-mid { width: var(--wait-card-w-1); height: var(--wait-card-h-1); box-shadow: var(--elev-lift); }
+.tff-wait-card.is-wait { box-shadow: none; }
+.tff-wait-photo { position: absolute; inset: 0; z-index: 1; }
+.tff-wait-photo.is-top { z-index: 2; }
+.tff-wait-photo:not(.is-ready),
+.tff-wait-card.is-side.is-wait > * { visibility: hidden; }
+.tff-wait-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.tff-wait-card:not(.is-wait)::after { content: ""; position: absolute; inset: 50% 0 0; z-index: 3; background: var(--photo-fade); pointer-events: none; }
+.tff-wait-name {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-2);
+  bottom: var(--space-3);
+  z-index: 4;
+  color: var(--action-text);
+  font-size: var(--text-label);
+  font-style: normal;
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.tff-wait-card.is-mid .tff-wait-name { left: var(--space-4); font-size: var(--text-lead); }
+.tff-wait-lines { margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.tff-wait-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 50px;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  color: var(--text-3);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+.tff-wait-text { min-width: 0; overflow-wrap: anywhere; }
+.tff-wait-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--plan-mark);
   border-radius: var(--radius-pill);
-  background: var(--surface);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+.tff-wait-line.is-done,
+.tff-wait-line.is-work { color: var(--text); }
+.tff-wait-line.is-work { font-weight: 800; }
+.tff-wait-line.is-done .tff-wait-mark { border-color: var(--primary); background: var(--primary); color: var(--action-text); }
+.tff-wait-line.is-work .tff-wait-mark { border-color: var(--plan-disc-bg); }
+.tff-wait-line.is-work .tff-wait-mark::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid transparent;
+  border-top-color: var(--primary);
+  border-right-color: var(--primary);
+  border-radius: var(--radius-pill);
+}
+.tff-wait-best {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border-radius: var(--radius-hero);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tff-wait > .tff-wait-lines + .tff-wait-best,
+.tff-wait > .tff-wait-cards + .tff-wait-best { margin-top: var(--space-5); }
+.tff-wait-best-ph { flex: none; width: 56px; height: 56px; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-disc-bg); }
+.tff-wait-best-t { display: grid; gap: 2px; min-width: 0; }
+.tff-wait-best-t small { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.tff-wait-best-t b { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.tff-wait-best-f { display: grid; justify-items: end; gap: 2px; margin-left: auto; text-align: end; }
+.tff-wait-best-f b { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tff-wait-best-f small { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.tff-wait-best-f.is-none b { color: var(--text-3); font-size: var(--text-body); }
+/* The two designed failures fill the step down to the button. */
+.tff-wait.is-failed .state-screen { flex: 1 0 auto; }
+.tff-fchips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tff-fchip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 34px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
   color: var(--text);
   font-size: var(--text-label);
-  font-weight: 700;
+  font-weight: 800;
+  white-space: nowrap;
+  --icon-cut: var(--plan-cream);
 }
-.tff-asum .pf-stylebar-btn.is-none.btn { border-style: dashed; color: var(--text-2); }
-.tff-asum-words { font-size: var(--text-body); font-weight: 700; line-height: var(--leading-tight); color: var(--text); overflow-wrap: anywhere; }
-.tff-asum-ed.icon-btn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--select-bg); color: var(--select-ink); }
-.tff-asum-a2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px var(--space-2);
-  padding: 10px var(--space-3) 10px var(--space-4);
-  border-top: var(--stroke-hair) dashed var(--edge);
-  background: var(--surface-page);
+.tff-fchip.is-x.btn { min-height: var(--tap); padding: 0 var(--space-2) 0 var(--space-4); border: 0; }
+.tff-fchip.is-x .btn-icon { color: var(--text-3); }
+@media (min-width: 769px) {
+  .tff-wait-cards { margin-inline: 0; }
 }
-.tff-asum-gk { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
-.tff-asum .pf-abar.is-guess { flex: 0 1 auto; min-width: 0; }
-.tff-asum .pf-abar-chip.is-assumed.btn { border: var(--stroke-hair) dashed var(--edge); background: transparent; color: var(--text); }
-.tff-asum .pf-abar-check.btn { margin-left: auto; padding-inline: var(--space-2); color: var(--action-hover); font-weight: 800; text-decoration: none; white-space: nowrap; }
-.tff-asum .pf-abar-delta { margin: 0; padding: var(--space-2) var(--space-4); border-top: var(--stroke-hair) solid var(--border-soft); }
-@media (pointer: coarse) {
-  .tff-asum .pf-abar-chip.btn,
-  .tff-asum .pf-stylebar-btn.btn,
-  .tff-asum .pf-abar-check.btn { min-height: var(--tap); }
+@media (min-width: 1024px) {
+  /* The words on the left, the three cards large on the right. */
+  .pf-step.tff-wait:not(.is-failed) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: "head head" "title cards" "count cards" "lines cards" "best cards";
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+  .tff-wait:not(.is-failed) > .pf-head { grid-area: head; }
+  .tff-wait:not(.is-failed) > .pf-title { grid-area: title; }
+  .tff-wait-count { grid-area: count; }
+  .tff-wait-lines { grid-area: lines; }
+  .tff-wait-best { grid-area: best; position: static; align-self: start; margin-top: var(--space-5); }
+  .tff-wait-cards { grid-area: cards; align-self: center; height: calc(var(--wait-card-h-1) * 1.8); --wait-card-w-0: 160px; --wait-card-h-0: 300px; --wait-card-w-1: 280px; --wait-card-h-1: 400px; }
+  .tff-wait > .style-tab { display: none; }
+  .tff-wait.is-failed { max-width: 560px; margin-inline: auto; }
 }
-@media (hover: hover) {
-  .tff-asum .pf-abar-chip.btn:hover { background: var(--surface-hover); }
-  .tff-asum .pf-abar-check.btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+@keyframes tff-slide-in { from { transform: translateX(100%); } }
+@keyframes tff-name-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tff-turn { to { transform: rotate(360deg); } }
+@keyframes tff-step-land { from { opacity: 0; transform: translateY(10px); } }
+@keyframes tff-tick-pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes tff-list-rise { from { opacity: 0; transform: translateY(40px); } }
+@media (prefers-reduced-motion: no-preference) {
+  /* The middle card slides, never fades (owner note 1). */
+  .tff-wait-photo.is-top { animation: tff-slide-in var(--dur-arrival) var(--ease-out) both; }
+  .tff-wait-name { animation: tff-name-in var(--dur-3) var(--ease-settle) both; }
+  .tff-wait-line { animation: tff-step-land var(--dur-3) var(--ease-settle) both; }
+  .tff-wait-line.is-work .tff-wait-mark::before { animation: tff-turn var(--dur-spin) linear infinite; }
+  .tff-wait-line.is-done .tff-wait-mark svg { animation: tff-tick-pop var(--dur-tick) var(--ease-tick) both; }
+  .tff-under.is-rising > .tff-trips { animation: tff-list-rise var(--dur-arrival) var(--ease-settle) both; }
 }
-/* Every answer in the edit sheet: one per row, its question one tap away. */
-.tff-asum-sheet .tff-answers { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; overflow: visible; mask-image: none; }
-.tff-asum-sheet .tff-answer.btn { justify-content: space-between; width: 100%; min-height: var(--tap); border-radius: var(--radius-field); text-align: start; white-space: normal; }
 
-/* The sort as one segmented control, then Filters with its count. */
+/* The list: the head, the answers as three facts, the quiet row. */
+.tff-trips .tff-head { margin-top: 0; }
+.tff-trips > .pf-head .tff-viewtabs.seg { margin: 0; padding: 3px; border: 0; background: var(--plan-hair); }
+.tff-trips > .pf-head .tff-viewtabs .seg-item { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--space-3); color: var(--text-2); }
+.tff-trips > .pf-head .tff-viewtabs .seg-item .seg-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tff-trips > .pf-head .tff-viewtabs .seg-item.is-selected { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-soft); }
+.tff-asum { margin: var(--space-3) 0 0; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
+.tff-asum-row { display: flex; align-items: center; gap: var(--space-2); margin-right: var(--pf-tab-room); }
+.tff-asum .pf-abar.tff-facts {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  list-style: none;
+}
+.tff-facts > li { position: relative; min-width: 0; }
+.tff-facts > li + li::before { content: ""; position: absolute; left: 0; top: var(--space-3); bottom: var(--space-3); border-left: var(--stroke-hair) solid var(--plan-hair); }
+.tff-asum .pf-abar-chip.tff-fact.btn {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 3px;
+  min-height: 54px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: none;
+  color: var(--text);
+  text-align: start;
+}
+.tff-fact .btn-label { display: grid; gap: 3px; }
+.tff-fact-k { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; --icon-cut: var(--plan-cream); }
+.tff-fact-v { max-width: 9rem; font-size: var(--text-label); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.tff-fact.is-assumed .tff-fact-k { color: var(--primary-press); font-weight: 800; }
+.tff-fact.is-assumed .tff-fact-v { text-decoration: underline dashed var(--primary); text-underline-offset: 3px; }
+.tff-asum-ed.icon-btn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.tff-asum .pf-abar-check.btn { margin-top: var(--space-2); padding-inline: 0; color: var(--action-hover); font-weight: 800; }
+.tff-asum .pf-abar-delta { margin: var(--space-2) 0 0; }
+.tff-asum-sheet .tff-answers { display: grid; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; overflow: visible; mask-image: none; }
+.tff-asum-sheet .tff-answer.btn { justify-content: space-between; width: 100%; min-height: var(--tap); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); text-align: start; white-space: normal; }
+
 .tff-trips .tff-toolbar {
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0;
+  margin: var(--space-2) calc(-1 * var(--space-2)) 0;
   padding: 0;
   overflow: visible;
   mask-image: none;
 }
-.tff-trips .tff-toolbar > .tff-sortseg { flex: 1 1 auto; }
-.tff-sortseg.seg {
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  padding: 4px;
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--surface-sunken);
+.tff-toolbar-sp { flex: 1 1 auto; }
+.tff-trips .tff-toolbar .btn.btn-quiet { min-height: var(--tap); padding-inline: var(--space-2); border-radius: var(--radius-pill); color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tff-trips .tff-toolbar .tff-tset.btn { color: var(--action-hover); }
+.tff-trips .tff-toolbar .tff-filters.is-on.btn { color: var(--text); }
+.tff-sort-rows { margin: 0; padding: 0; list-style: none; }
+.tff-sort-row.btn {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--space-2);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 700;
 }
-.tff-sortseg .seg-item {
-  flex: 1 0 auto;
-  min-height: var(--tap);
-  padding: 4px 10px;
-  border-radius: var(--radius-card);
-  color: var(--text-2);
+.tff-sort-row .btn-label { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.tff-sort-row.is-on { font-weight: 900; }
+.tff-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--plan-mark);
+  border-radius: var(--radius-control);
+  color: var(--action-text);
+}
+.tff-tick.is-round { border-radius: var(--radius-pill); }
+.is-on > .btn-label > .tff-tick,
+.tff-card-cmp.is-on .tff-tick { border-color: var(--primary); background: var(--primary); }
+.tff-filters-sheet .tff-quicks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5); }
+.tff-filters-sheet .tff-quick.btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.tff-filters-sheet .tff-quick.is-on.btn { background: var(--primary); color: var(--action-text); box-shadow: none; }
+
+/* The list: one card a row on a phone, two from 769 px; the best fit spans. */
+.tff-trips .tff-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-2); }
+@media (min-width: 769px) { .tff-trips .tff-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); } }
+@media (min-width: 1440px) { .tff-split .tff-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* A trip card: the photo full width with the name on its fade, the facts on cream. */
+.tff-card {
+  gap: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-trip-card);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tff-card .tff-card-media { position: relative; height: var(--trip-card-photo-h); overflow: hidden; border-radius: 0; }
+.tff-card.is-feat .tff-card-media { height: var(--trip-best-photo-h); }
+.tff-card .tff-card-media .tff-photos { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.tff-card .tff-photo { filter: var(--photo-grade); }
+.tff-card .tff-card-media::after { content: ""; position: absolute; inset: 40% 0 0; z-index: 1; background: var(--photo-fade); pointer-events: none; }
+.tff-card.is-marked .tff-card-media,
+.tff-card.is-ticked .tff-card-media { outline-color: transparent; }
+.tff-card.is-ticked { outline: var(--stroke-focus) solid var(--primary); outline-offset: 0; }
+.tff-card-onph { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 3; display: flex; gap: var(--space-1); }
+.tff-card-onph .icon-btn,
+.tff-card.is-compact .tff-card-heart.icon-btn {
+  position: static;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.tff-card-heart.is-kept { color: var(--primary); }
+.tff-card-nm { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-3); z-index: 2; display: grid; gap: 4px; color: var(--action-text); text-shadow: var(--text-on-photo-shadow); }
+.tff-card .tff-card-nm .tff-card-name { margin: 0; color: inherit; font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.tff-card.is-feat .tff-card-nm .tff-card-name { font-size: var(--text-figure-lg); }
+.tff-card-nmrow { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-1) var(--space-2); }
+.tff-card-nm small { min-width: 0; font-size: var(--text-label); font-weight: 700; }
+.tff-card .tff-card-nm .tff-card-name { overflow-wrap: break-word; hyphens: auto; }
+.tff-card-open { color: inherit; text-decoration: none; }
+.tff-card-dp {
+  flex: none;
+  margin-left: auto;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-caption);
   font-weight: 800;
   line-height: var(--leading-tight);
   text-align: center;
-  /* Stage 3 review: a segment never wraps; the row lets Filters drop under
-     the sort when both do not fit (German at 360 px). */
-  white-space: nowrap;
+  text-shadow: none;
 }
-.tff-sortseg .seg-item.is-selected { background: var(--surface); color: var(--text); box-shadow: var(--elev-soft); }
-.tff-trips .tff-filters.btn {
-  position: relative;
-  flex: none;
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-  font-weight: 800;
-}
-.tff-filters-n {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  display: grid;
-  place-items: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
-  font-size: var(--text-micro);
-  font-weight: 800;
-  outline: var(--stroke-edge) solid var(--plan-ground);
-}
-.tff-trips .tff-toolbar .tff-cmp-open.btn,
-.tff-trips .tff-toolbar .tff-view.btn { flex: none; min-height: var(--tap); border-radius: var(--radius-field); }
-@media (min-width: 769px) {
-  .tff-trips .tff-toolbar > .tff-sortseg { flex: 0 1 30rem; }
-  .tff-asum { max-width: 46rem; }
-}
-.tff-filters-body { display: grid; gap: var(--space-3); }
-.tff-quicks { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tff-quicks .tff-quick.btn { min-height: var(--tap); border-radius: var(--radius-pill); }
-.tff-filters-h { margin: var(--space-2) 0 0; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.tff-card-tab { position: absolute; top: 0; left: 0; z-index: 2; padding: var(--space-2) var(--space-4); border-radius: 0 0 var(--radius-hero) 0; background: var(--primary); color: var(--action-text); font-size: var(--text-label); font-weight: 800; }
+.tff-card-media > .tff-card-tags { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 2; }
+.tff-card-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; }
+.tff-card-tag { padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-caption); font-weight: 800; }
+.tff-card .tff-card-body { gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-2); }
+.tff-card .tff-card-facts { gap: var(--space-1) var(--space-4); color: var(--text); font-size: var(--text-label); font-weight: 700; }
+.tff-card .tff-card-facts svg { color: var(--primary); --icon-cut: var(--plan-cream); }
+.tff-fit { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--text); font-size: var(--text-label); font-weight: 800; }
+.tff-fit-ring { flex: none; width: 18px; height: 18px; transform: rotate(-90deg); }
+.tff-fit-ring circle { fill: none; stroke-width: 3; }
+.tff-fit-ring .is-track { stroke: var(--plan-hair); }
+.tff-fit-ring .is-arc { stroke: var(--primary); stroke-linecap: round; }
+.tff-card-two { display: flex; align-items: flex-start; gap: var(--space-3); }
+.tff-card-good { display: grid; gap: var(--space-1); min-width: 0; }
+.tff-card-good small { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.tff-card-good ul { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.tff-card-good li { padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--plan-disc-bg); font-size: var(--text-label); font-weight: 700; }
+.tff-card-fig { display: grid; justify-items: end; gap: 3px; margin: 0 0 0 auto; text-align: end; }
+.tff-card-fig b { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tff-card.is-feat .tff-card-fig b { font-size: var(--text-mt-title); }
+.tff-card-fig b.is-none { color: var(--text-3); font-size: var(--text-title); }
+.tff-card-fig small { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.tff-card-span { display: grid; gap: 4px; margin: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.tff-card-span small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tff-card-warn { margin: 0; color: var(--text); font-size: var(--text-label); font-weight: 700; }
+.tff-card .tff-card-budl { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.tff-card .tff-card-budl.is-over { color: var(--text); font-weight: 800; }
+.tff-card-whyh { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tff-card-reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.tff-card-reasons li { display: grid; align-content: start; justify-items: start; gap: 3px; padding: var(--space-2); border-radius: var(--radius-card); background: var(--plan-sand); font-size: var(--text-label); line-height: var(--leading-tight); }
+.tff-card-reasons b { font-weight: 800; overflow-wrap: anywhere; }
+.tff-card-reasons small { color: var(--text-3); font-size: var(--text-caption); }
+.tff-card-rdisc { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--primary); --icon-cut: var(--plan-disc-bg); }
+.tff-card-act { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding-top: var(--space-1); border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tff-card.is-feat .tff-card-act { border-top: 0; }
+.tff-card-cmp.btn { flex: none; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tff-card-cmp .btn-label { display: inline-flex; align-items: center; gap: var(--space-2); }
+.tff-card-see { margin-left: auto; }
+.tff-card-see.btn-go { flex: 1 1 auto; min-height: 56px; font-size: var(--text-lead); }
+.tff-card-see.is-quiet { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-label); font-weight: 800; }
+.tff-card-see-disc { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-pill); background: var(--text); color: var(--plan-cream); }
+.tff-card .tff-card-why { margin: 0; color: var(--text-2); font-size: var(--text-label); }
+.tff-card .tff-card-full { padding: 0; }
+@media (hover: hover) { .tff-card:hover .tff-photo { transform: scale(1.03); } }
 
-/* Tiles: the photo 4:5 with the figure on a paper pill, the name under it. */
-.tff-trips .tff-card:not(.is-feat) {
+/* The compact row: the map's picked trip and the themed rows. */
+.tff-card.is-compact {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 6px;
-}
-.tff-trips .tff-card:not(.is-feat) > .tff-card-body,
-.tff-trips .tff-card:not(.is-feat) .tff-card-price { display: contents; }
-.tff-trips .tff-card:not(.is-feat) > .tff-card-media { grid-row: 1; grid-column: 1; border-radius: var(--radius-tile); box-shadow: var(--elev-soft); }
-.tff-trips .tff-card:not(.is-feat) .tff-photos { aspect-ratio: 4 / 5; }
-.tff-trips .tff-card .tff-photo { filter: var(--photo-grade); }
-.tff-trips .tff-card:not(.is-feat) .tff-card-total {
-  z-index: 1;
-  grid-row: 1;
-  grid-column: 1;
-  align-self: end;
-  justify-self: start;
-  display: grid;
-  gap: 1px;
-  max-width: calc(100% - var(--tap) - 3 * var(--space-2));
-  margin: var(--space-2);
-  padding: 6px var(--space-3) 5px;
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.tff-trips .tff-card:not(.is-feat) .tff-total-eur { font-size: var(--text-lead); font-weight: 900; letter-spacing: -0.02em; }
-.tff-trips .tff-card:not(.is-feat) .tff-total-unit { font-size: var(--text-micro); font-weight: 600; line-height: var(--leading-tight); }
-.tff-trips .tff-card:not(.is-feat) .tff-card-more {
-  z-index: 1;
-  grid-row: 1;
-  grid-column: 1;
-  align-self: end;
-  justify-self: end;
-  margin: var(--space-2);
-}
-.tff-trips .tff-card .tff-card-more .icon-btn { border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); }
-.tff-trips .tff-card:not(.is-feat) .tff-card-tags { z-index: 1; grid-row: 1; grid-column: 1; align-self: start; justify-self: start; margin: var(--space-2); }
-.tff-trips .tff-card-best { background: var(--surface); }
-.tff-trips .tff-card:not(.is-feat) .tff-card-name { font-size: var(--text-body); font-weight: 800; letter-spacing: -0.01em; }
-.tff-trips .tff-card-heart.icon-btn { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); color: var(--text); }
-
-/* The best pick: the photo with Best pick and the match on glass, the name
-   on the fade; a paper foot with the facts as icons and the figure. */
-.tff-trips .tff-card.is-feat {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0;
-  overflow: hidden;
+  grid-template-columns: 88px minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding: var(--space-2);
   border-radius: var(--radius-hero);
-  background: var(--surface);
-  box-shadow: var(--elev-lift);
 }
-.tff-trips .tff-card.is-feat > .tff-card-body,
-.tff-trips .tff-card.is-feat .tff-card-total { display: contents; }
-.tff-trips .tff-card.is-feat > .tff-card-media { grid-row: 1; grid-column: 1 / -1; min-height: clamp(210px, 32vw, 300px); border-radius: 0; }
-.tff-trips .tff-card.is-feat .tff-photos { position: absolute; inset: 0; aspect-ratio: auto; }
-.tff-trips .tff-card.is-feat .tff-photo { width: 100%; height: 100%; object-fit: cover; }
-.tff-trips .tff-card.is-feat > .tff-card-media::after { content: ""; position: absolute; inset: auto 0 0; height: 70%; background: var(--photo-fade); pointer-events: none; }
-.tff-trips .tff-card.is-feat .tff-card-heart.icon-btn { z-index: 3; top: var(--space-3); right: var(--space-3); }
-.tff-trips .tff-card.is-feat .tff-card-id {
-  z-index: 2;
-  grid-row: 1;
-  grid-column: 1 / -1;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  grid-template-rows: auto minmax(var(--space-6), 1fr) auto auto auto;
-  align-items: center;
-  column-gap: 6px;
-  row-gap: 4px;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  color: var(--action-text);
-  pointer-events: none;
-}
-.tff-trips .tff-card.is-feat .tff-card-id a,
-.tff-trips .tff-card.is-feat .tff-card-id button { pointer-events: auto; }
-.tff-trips .tff-card.is-feat .tff-card-toplbl {
-  grid-row: 1;
-  grid-column: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  margin: 0;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+.tff-card.is-compact .tff-card-media { width: 88px; height: 88px; border-radius: var(--radius-card); }
+.tff-card.is-compact .tff-card-media::after { display: none; }
+.tff-card.is-compact .tff-card-heart.icon-btn { position: absolute; top: 0; left: 0; z-index: 2; width: var(--tap); height: var(--tap); background: none; box-shadow: none; }
+.tff-card.is-compact .tff-card-heart svg { padding: 6px; border-radius: var(--radius-pill); background: var(--plan-cream); width: 30px; height: 30px; }
+.tff-card.is-compact .tff-card-body { gap: 3px; padding: var(--space-1) 0; }
+.tff-card.is-compact .tff-card-name { margin: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.tff-card-line { margin: 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tff-card-end { display: grid; justify-items: end; align-content: space-between; }
+.tff-card.is-compact .tff-card-fig b { font-size: var(--text-title); }
+.tff-card-acts { display: flex; margin-right: calc(-1 * var(--space-2)); }
+.tff-card-acts .icon-btn { width: var(--tap); height: var(--tap); background: none; box-shadow: none; color: var(--text-2); }
+.tff-card.is-compact .tff-card-cmp.btn { padding: 0; min-width: var(--tap); justify-content: center; }
+.tff-card.is-compact .tff-card-full { grid-column: 1 / -1; }
+
+/* The trips' own sheets are warm cream, never plain white (owner, checkpoint D1). */
+.fsheet.tff-card-sheet,
+.fsheet.tff-sort-sheet,
+.fsheet.tff-filters-sheet,
+.fsheet.tff-asum-sheet { background: var(--plan-cream); }
+.fsheet.tff-card-sheet .fsheet-head,
+.fsheet.tff-sort-sheet .fsheet-head,
+.fsheet.tff-filters-sheet .fsheet-head,
+.fsheet.tff-asum-sheet .fsheet-head { border-bottom-color: var(--plan-hair); }
+
+/* The card's menu: rows on the sheet's ground, a disc each. */
+.tff-menu-rows { margin: 0; padding: 0; list-style: none; }
+.tff-menu-rows .tff-card-item.btn {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
   color: var(--text);
-  font-size: var(--text-label);
-  font-weight: 800;
+  text-align: start;
 }
-.tff-trips .tff-card.is-feat .tff-card-toplbl svg { color: var(--action); }
-.tff-trips .tff-card.is-feat .tff-ring {
-  grid-row: 1;
-  grid-column: 2;
-  justify-self: start;
-  min-height: 32px;
-  margin: 0;
-  padding: 0 var(--space-3) 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+.tff-menu-rows .tff-card-item .btn-label { display: flex; align-items: center; gap: var(--space-3); }
+.tff-menu-disc { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
+.tff-menu-t { display: grid; gap: 2px; font-size: var(--text-lead); font-weight: 800; }
+.tff-menu-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+
+/* The dark lines above the dock: "Lagos hidden, Undo", "2 trips ticked, Compare". */
+.tff-lines {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-h) + var(--space-3));
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
 }
-.tff-trips .tff-card.is-feat .tff-ring-arc { width: 22px; height: 22px; }
-.tff-trips .tff-card.is-feat .tff-ring-arc .is-arc { stroke: var(--action); }
-.tff-trips .tff-card.is-feat .tff-ring-txt { font-size: var(--text-label); font-weight: 800; color: var(--text); }
-.tff-trips .tff-card.is-feat .tff-card-name {
-  grid-row: 3;
-  grid-column: 1 / -1;
-  margin-right: var(--space-7);
-  color: var(--action-text);
-  font-size: var(--text-hero-name);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: var(--tracking-hero-name);
-  text-shadow: var(--text-on-photo-shadow);
-}
-.tff-trips .tff-card.is-feat .tff-card-where { grid-row: 4; grid-column: 1 / -1; color: var(--action-text); font-size: var(--text-body); text-shadow: var(--text-on-photo-shadow); }
-.tff-trips .tff-card.is-feat .tff-card-why { grid-row: 5; grid-column: 1 / -1; margin: 2px 0 0; }
-.tff-trips .tff-card.is-feat .tff-card-why li { color: var(--action-text); text-shadow: var(--text-on-photo-shadow); }
-.tff-trips .tff-card.is-feat .tff-card-why li::before { border-color: var(--action-text); }
-.tff-trips .tff-card.is-feat .tff-card-facts {
-  grid-row: 2;
-  grid-column: 1;
-  align-self: center;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-4) 0 var(--space-4) var(--space-4);
-  color: var(--text);
-  font-size: var(--text-label);
-  font-weight: 700;
-}
-.tff-trips .tff-card.is-feat .tff-card-facts li { white-space: normal; }
-.tff-trips .tff-card.is-feat .tff-card-facts svg { width: 16px; height: 16px; color: var(--action); }
-.tff-trips .tff-card.is-feat .tff-card-facts li.is-warn,
-.tff-trips .tff-card.is-feat .tff-card-facts li.is-warn svg { color: var(--danger); }
-.tff-trips .tff-card.is-feat .tff-card-price {
-  grid-row: 2;
-  grid-column: 2;
+.tff-dline {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
   margin: 0;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-2);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--line-dark);
+  box-shadow: var(--elev-lift);
+  color: var(--action-text);
+  font-size: var(--text-lead);
+  font-weight: 800;
 }
-.tff-trips .tff-card.is-feat .tff-total-eur,
-.tff-trips .tff-card.is-feat .tff-total-unit { display: block; max-width: 11rem; text-align: end; }
-.tff-trips .tff-card.is-feat .tff-card-price { flex-wrap: wrap; justify-content: flex-end; }
-.tff-trips .tff-card.is-feat .tff-total-eur { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
-.tff-trips .tff-card.is-feat .tff-total-unit { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); }
-.tff-trips .tff-card.is-feat .tff-card-more { order: 3; margin: 0; }
-.tff-trips .tff-card.is-feat .tff-card-tags,
-.tff-trips .tff-card.is-feat .tff-card-budget,
-.tff-trips .tff-card.is-feat .tff-card-marks { grid-column: 1 / -1; padding: 0 var(--space-4) var(--space-3); }
-@media (max-width: 599px) {
-  /* A phone stacks the foot: the facts, then the figure on its own line. */
-  .tff-trips .tff-card.is-feat { grid-template-columns: minmax(0, 1fr); }
-  .tff-trips .tff-card.is-feat .tff-card-facts { padding: var(--space-4) var(--space-4) var(--space-2); }
-  .tff-trips .tff-card.is-feat .tff-card-price { grid-row: 3; grid-column: 1; justify-content: space-between; padding: 0 var(--space-3) var(--space-3) var(--space-4); }
-  .tff-trips .tff-card.is-feat .tff-total-eur,
-  .tff-trips .tff-card.is-feat .tff-total-unit { text-align: start; }
-  .tff-trips .tff-card.is-feat .tff-card-tags,
-  .tff-trips .tff-card.is-feat .tff-card-budget,
-  .tff-trips .tff-card.is-feat .tff-card-marks { grid-row: auto; }
-}
+.tff-dline > span { flex: 1 1 auto; min-width: 0; }
+.tff-dline .tff-dline-act.btn { flex: none; min-height: 52px; padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--line-dark-pill); color: var(--action-text); font-size: var(--text-lead); font-weight: 800; }
 
-/* The grid and the rails rest on whole tiles. */
-.tff-trips .tff-list { gap: var(--space-5) var(--space-3); }
-.tff-trips .tff-row-title { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.03em; }
+/* The foot rows: hidden trips, Search more and what it found. */
+.tff-more-found { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-label); font-weight: 800; }
+.tff-search-more .tff-more-btn.btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); font-weight: 800; }
+.tff-trips .tff-none { padding: 0; background: none; }
+
+/* The rows and the help card. */
+.tff-trips .tff-row-title,
 .tff-trips .tff-rows-h { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.03em; }
 .tff-trips .tff-row-head .btn { color: var(--action-hover); font-weight: 800; }
 .tff-trips .tff-row-cards {
-  grid-auto-columns: calc((100% - var(--space-3)) / 2);
+  grid-auto-columns: min(88%, 360px);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 .tff-trips .tff-row-cards::-webkit-scrollbar { display: none; }
-@media (min-width: 600px) { .tff-trips .tff-row-cards { grid-auto-columns: calc((100% - 2 * var(--space-3)) / 3); } }
-@media (min-width: 1180px) { .tff-trips .tff-row-cards { grid-auto-columns: calc((100% - 3 * var(--space-3)) / 4); } }
-
-/* One help card on glass, Save as travel style its follow-up line. */
 .tff-trips .pf-refine {
   margin: var(--space-5) 0;
   padding: var(--space-4) var(--space-5);
   border: 0;
   border-radius: var(--radius-hero);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--plan-cream);
   box-shadow: var(--elev-soft);
 }
 .pf-refine-follow {
@@ -1721,26 +1531,11 @@
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   padding-top: var(--space-3);
-  border-top: var(--stroke-hair) solid var(--border-soft);
+  border-top: var(--stroke-hair) solid var(--plan-hair);
 }
 .pf-refine-follow-t { flex: 1 1 14rem; margin: 0; font-size: var(--text-label); line-height: var(--leading-body); color: var(--text-2); }
 .pf-refine-follow-t b { color: var(--text); font-weight: 800; }
 .pf-refine-follow .btn { color: var(--action-hover); font-weight: 800; }
-
-/* List and Map: one floating glass pill above the dock, below 1024 px. */
-.tff-trips .tff-fab-slot { justify-content: flex-end; }
-.tff-viewtabs.seg {
-  pointer-events: auto;
-  margin: 0;
-  padding: 4px;
-  border: 0;
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-lift);
-}
-.tff-viewtabs .seg-item { padding: 0 var(--space-4); color: var(--text); font-weight: 800; }
-.tff-viewtabs .seg-item.is-selected { background: var(--text); color: var(--surface); }
 
 /* From 1024 px: the list and the map side by side, Hide map on the map. */
 .tff-trips .tff-split-map .tff-map { border-radius: var(--radius-hero); box-shadow: var(--elev-soft); }
@@ -1752,17 +1547,56 @@
   min-height: var(--tap);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--plan-cream);
   box-shadow: var(--elev-soft);
   color: var(--text);
   font-weight: 800;
 }
-.tff-trips .tff-mapcard .tff-card .tff-photos { aspect-ratio: 16 / 9; }
+.tff-mapcard.is-float { width: min(400px, calc(100% - 2 * var(--space-3))); padding: 0; background: none; box-shadow: none; }
+@media (min-width: 769px) {
+  .tff-card:not(.is-compact) { --trip-card-photo-h: 190px; }
+  .tff-card:not(.is-feat) .tff-card-nm .tff-card-name { font-size: var(--text-plate); }
+}
+@media (min-width: 1024px) {
+  .pf-stage .tff-trips .pf-title.tff-title { margin-right: 0; font-size: var(--text-step-q); }
+  .tff-asum-row { margin-right: 0; }
+}
 
-/* The arrival: the head, the card and the controls lift in turn; the
-   cards after them. Reduced motion: the end state. */
+/* The map's stamps: the photo square on cream, the total on a pill under it; the picked one larger. */
+.tff-map .tff-pin {
+  display: grid;
+  justify-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-lift);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.tff-map .tff-pin-photo { width: 100%; height: 100%; border-radius: var(--radius-control); }
+.tff-map .tff-pin:not(:has(.tff-pin-photo)) { padding: 4px; }
+.tff-map .tff-pin-eur {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  padding: 4px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.tff-map .tff-pin-eur.is-none { color: var(--text-3); }
+.tff-map .tff-pin.is-picked { width: 84px; height: 84px; background: var(--plan-cream); color: var(--text); outline: var(--stroke-focus) solid var(--primary); outline-offset: 0; transform: none; }
+.tff-map .tff-pin.is-picked .tff-pin-eur { background: var(--primary); color: var(--action-text); }
+.tff-map .tff-pin.is-cheapest { background: var(--plan-cream); }
+
+/* The arrival: the head, the facts and the row lift in turn. Reduced motion: the end state. */
 @keyframes tff-lift { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: no-preference) {
   .tff-trips .tff-head,
@@ -1771,43 +1605,6 @@
   .tff-trips .tff-asum { animation-delay: var(--dur-1); }
   .tff-trips .tff-toolbar { animation-delay: var(--dur-2); }
 }
-
-/* ---- K1 step D, page 5: the stage 3 review (2026-11-29) ----
-   The day figure with the trip's total as its smaller line; on a phone the
-   best pick's figure stays left and its menu joins the heart on the photo,
-   so the floating List and Map pill never rests on a price; from 1024 px
-   the map is a sticky column from the top of the page. */
-.tff-card-trip { margin: 0; font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); }
-.tff-card-trip .money { font-weight: 800; color: var(--text); }
-.tff-card-price > .tff-card-trip { grid-column: 1; }
-.tff-trips .tff-card:not(.is-feat) .tff-card-trip { grid-column: 1; }
-.tff-trips .tff-card.is-feat .tff-card-price {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas: "tot more" "trip more";
-  align-items: center;
-  justify-content: end;
-  column-gap: var(--space-2);
-  row-gap: 4px;
-}
-.tff-trips .tff-card.is-feat .tff-card-total { grid-area: tot; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 6px; margin: 0; }
-.tff-trips .tff-card.is-feat .tff-card-trip { grid-area: trip; text-align: end; }
-.tff-trips .tff-card.is-feat .tff-card-more { grid-area: more; }
-@media (max-width: 599px) {
-  .tff-trips .tff-card.is-feat { position: relative; }
-  .tff-trips .tff-card.is-feat .tff-card-price { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tot" "trip"; justify-content: stretch; }
-  .tff-trips .tff-card.is-feat .tff-card-total { display: grid; justify-content: start; justify-items: start; gap: 2px; }
-  .tff-trips .tff-card.is-feat .tff-card-trip { text-align: start; }
-  .tff-trips .tff-card.is-feat .tff-card-more {
-    position: absolute;
-    z-index: 3;
-    grid-area: auto;
-    top: calc(var(--space-3) + var(--tap) + var(--space-2));
-    right: var(--space-3);
-  }
-}
-/* The list ends clear of the floating pill. */
-@media (max-width: 1023px) { .tff-trips .tff-fab-slot { margin-top: var(--space-5); } }
 .tff-split-main { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 
 /* ---- K1 step D, page 5: a trip you open (decision 0019; the approved flow

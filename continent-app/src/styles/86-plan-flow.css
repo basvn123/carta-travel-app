@@ -1058,14 +1058,9 @@
    now", and the shared assumption bar (Who, From, When, Style, More).
    Solid = the traveller gave it; dashed = Viantra assumed it. Plain house
    parts; the owner polishes the look later. */
-.pf-stylebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
-.pf-stylebar-btn.is-none { border-style: dashed; }
-.pf-stylebar-held { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--text-label); }
-.pf-stylebar-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
 
 .pf-abar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); padding: 0; list-style: none; }
 .pf-abar-chip.is-assumed { border-style: dashed; color: var(--text-2); }
-.pf-abar .pf-stylebar { margin: 0; }
 /* G12 browser pass: on the trip page the bar sits above .tpg, outside its
    gutter, so it ran flush to the screen edge; it takes the page's box. */
 .is-trip-page > .pf-abar-wrap { width: 100%; max-width: calc(var(--w-detail) + 2 * var(--page-gutter)); margin: 0 auto; padding: var(--space-2) var(--page-gutter) 0; }

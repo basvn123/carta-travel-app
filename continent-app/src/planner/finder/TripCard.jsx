@@ -1,14 +1,16 @@
-import React, { forwardRef, useEffect, useId, useRef, useState } from 'react';
+import React, { forwardRef, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
-import { CountryFlag } from '../../components/CountryFlag.jsx';
-import { CarIcon, CheckIcon, HeartIcon, MoreIcon, PlaneIcon, ScaleIcon, SunIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { CROWD_KEYS } from '../../lib/recommend/compare.js';
 import { fmtDate, monthName } from '../../lib/dates.js';
 import { flightOffDays } from '../../lib/recommend/adapters/flight.js';
-import { budgetBadge, cardFacts, countryLabel, dayPrice, factText, groupHead, shortDuration, stopsText, totalLeavesOut, tripName, tripPhotos } from './finderText.js';
+import { budgetBadge, countryLabel, factText, likeLabel, shortDuration, stopsText, tripName, tripPhotos } from './finderText.js';
+import { cardView, dateSpan, reasonHead, reasonSub } from './cardModel.js';
+import { haptic } from '../../lib/haptics.js';
 
 /**
  * The trip's photo on a card (T810, one photo since T869): the first
@@ -26,91 +28,53 @@ export function TripPhotos({ trip, destinations, className = '', sizes = '(max-w
 }
 
 /**
- * The card's small menu (T869): Compare (a tick, up to four) and Skip for
- * these answers. Escape, a tap outside or tabbing out closes it; Escape
- * gives focus back to the button. The arrow keys move between the items.
+ * The card's menu (K1, reel tabs v2, checkpoint D2+D3, P20): a sheet with two
+ * rows, "More like this" and "Not for me". "Not for me" hides the trip and
+ * moves trips like it down, in one step with one Undo (the list's own
+ * lessLike); Compare is the visible tick on the card now.
  */
-function CardMenu({ name, compare, onSkip, onMore = null, onLess = null }) {
+function CardMenu({ name, onMore = null, onNot = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const boxRef = useRef(null);
   const btnRef = useRef(null);
-  const menuId = useId();
-  const close = (refocus = true) => {
-    setOpen(false);
-    if (refocus) btnRef.current?.focus();
-  };
-  useEffect(() => {
-    if (!open) return undefined;
-    boxRef.current?.querySelector('[role^="menuitem"]')?.focus();
-    const onDown = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) close(false); };
-    // Capture phase, and the key stops here: App keeps its own Escape stack.
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      close();
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
-  const onMenuKey = (e) => {
-    const items = [...boxRef.current.querySelectorAll('[role^="menuitem"]')];
-    const i = items.indexOf(document.activeElement);
-    let next = null;
-    if (e.key === 'ArrowDown') next = items[(i + 1) % items.length];
-    else if (e.key === 'ArrowUp') next = items[(i - 1 + items.length) % items.length];
-    if (next) { e.preventDefault(); next.focus(); }
-  };
   const label = t('tf.card.more', { name });
-  const full = compare && compare.refused;
+  const pick = (fn) => { setOpen(false); fn(); };
   return (
-    <div className="tff-card-more" ref={boxRef}
-      onBlur={(e) => { if (open && !boxRef.current?.contains(e.relatedTarget)) close(false); }}>
-      <IconButton ref={btnRef} label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
-        onClick={() => (open ? close() : setOpen(true))}>
-        <MoreIcon size={18} />
+    <>
+      <IconButton ref={btnRef} tone="photo" className="tff-card-dots" label={label} aria-haspopup="dialog" aria-expanded={open} haptic="tick"
+        onClick={() => setOpen(true)}>
+        <HouseIcon.moreSolid size={18} />
       </IconButton>
       {open && (
-        <div className="tff-card-pop" role="menu" id={menuId} aria-label={label} onKeyDown={onMenuKey}>
-          {compare && (
-            <Button variant="quiet" role="menuitemcheckbox" aria-checked={compare.ticked} className="tff-card-item"
-              iconStart={<ScaleIcon size={16} />} iconEnd={compare.ticked ? <CheckIcon size={16} /> : null}
-              onClick={() => { const was = compare.ticked; compare.onToggle(); if (was || !compare.full) close(); }}>
-              {t('tf.cmp.tick')}
-            </Button>
-          )}
-          {onSkip && (
-            <Button variant="quiet" role="menuitem" className="tff-card-item"
-              onClick={() => { close(false); onSkip(); }}>
-              {t('tf.keep.skipFor')}
-            </Button>
-          )}
-          {/* G12 R4: for this trip's list only; never an edit of the style. */}
-          {onMore && (
-            <Button variant="quiet" role="menuitem" className="tff-card-item" onClick={() => { close(false); onMore(); }}>
-              {t('tf.ml.more')}
-            </Button>
-          )}
-          {onLess && (
-            <Button variant="quiet" role="menuitem" className="tff-card-item" onClick={() => { close(false); onLess(); }}>
-              {t('tf.ml.less')}
-            </Button>
-          )}
-          {full && <p className="tff-card-full" role="status">{t('tf.cmp.full', { n: 4 })}</p>}
-        </div>
+        <SheetShell title={name} onClose={() => setOpen(false)} anchorRef={btnRef} width={400} className="tff-card-sheet">
+          <ul className="tff-menu-rows" aria-label={label}>
+            {onMore && (
+              <li>
+                <Button variant="quiet" className="tff-card-item" haptic="tick" onClick={() => pick(onMore)}>
+                  <span className="tff-menu-disc" aria-hidden="true"><HouseIcon.dockPlus size={20} /></span>
+                  <span className="tff-menu-t">{t('tf.ml.more')}<small>{t('tf.menu.moreSub')}</small></span>
+                </Button>
+              </li>
+            )}
+            {onNot && (
+              <li>
+                <Button variant="quiet" className="tff-card-item" haptic="confirm" onClick={() => pick(onNot)}>
+                  <span className="tff-menu-disc" aria-hidden="true"><HouseIcon.hide size={20} /></span>
+                  <span className="tff-menu-t">{t('tf.menu.notForMe')}<small>{t('tf.menu.notForMeSub')}</small></span>
+                </Button>
+              </li>
+            )}
+          </ul>
+        </SheetShell>
       )}
-    </div>
+    </>
   );
 }
 
 /**
  * The match as a ring (T879): an umber arc to the score on a white disc,
  * deep from 85, lighter below 70; the figure inside, the whole read as
- * "89% match" by a screen reader. Shared by the card and the trip page.
+ * "89% match" by a screen reader. The found trip's head (FoundTripPage).
  */
 export function MatchRing({ pct, label, className = '' }) {
   const band = pct >= 85 ? 'hi' : pct >= 70 ? 'mid' : 'lo';
@@ -125,70 +89,69 @@ export function MatchRing({ pct, label, className = '' }) {
   );
 }
 
-/** The crowd level as four rising bars, the level's own filled (T879); the word beside it carries the meaning. */
-function CrowdMeter({ tier }) {
+/** The fit as a small gauge and its words, "92% match" (K1, checkpoint D2+D3). */
+export function FitGauge({ pct }) {
+  const { t } = useI18n();
   return (
-    <span className={`tff-meter${tier >= 3 ? ' is-high' : ''}`} aria-hidden="true">
-      {[0, 1, 2, 3].map((i) => <i key={i} className={i <= tier ? 'is-on' : ''} />)}
+    <span className="tff-fit">
+      <svg className="tff-fit-ring" viewBox="0 0 18 18" aria-hidden="true">
+        <circle className="is-track" cx="9" cy="9" r="6.5" />
+        <circle className="is-arc" cx="9" cy="9" r="6.5" pathLength="100" strokeDasharray={`${pct} 100`} />
+      </svg>
+      {t('tf.card.match', { pct })}
     </span>
   );
 }
 
 /**
- * The priced trip card (T879, the free direction the owner chose on
- * 2026-10-30, over T869's layout A): the photo carries the name and the
- * country over a dark fade, the match as a ring and the heart; under it
- * the four facts that echo the answers (the month's highs, the time there
- * and its stops, the crowds), then the total for the group with the price
- * a person, and the budget as a thin bar. The top pick (`feat`) takes a
- * whole row and names up to two reasons on its photo; `best` marks the
- * cheapest whole total in the list. The reasons and the catch in full are
- * the trip's page.
+ * A trip card in the list (T879; K1, reel tabs v2, checkpoint D2+D3,
+ * approved 2026-12-02, owner notes 4 and 5: "bigger photos, the full width,
+ * the facts people use to choose"). A full-width photo carries the place
+ * and its country, the heart and the dots; under it the way there, the
+ * month's highs and the fit, what the trip is good for, and the whole
+ * trip's total, loud, for the group, with the day figure under it
+ * (decision 1, PRODUCT.md). The compare tick and "See trip" are its foot.
+ * The best fit (`feat`) says why it fits in three reasons tied to the
+ * answers and has the one loud pill, "See this trip".
+ *
+ * `compact` is the small row for the map's picked trip and the themed rows:
+ * a thumb, the name, one line on why, the figure.
  *
  * The whole card opens the trip: a click anywhere that is not one of its
  * own controls, and the name's link for a keyboard and a screen reader
- * (one accessible name). The heart and the small menu (Compare, Skip) do
- * their own thing and never open it.
+ * (one accessible name). The heart, the tick and the menu do their own thing.
  *
  *   onOpen(trip, el)   the trip; `el` (the name's link) gets focus back
  *   compare            { ticked, refused, full, onToggle(id) }: the Compare tick (T802)
- *   keep               { kept, onKeep(trip), onSkip(trip), onMore(trip), onLess(trip) }:
- *                      the heart and Skip (T806), More and Less like this (G12 R4)
- *   feat               the top pick: a whole row and its reasons on the photo
+ *   keep               { kept, onKeep(trip), onMore(trip), onLess(trip) }: the heart (T806)
+ *                      and the menu (G12 R4; "Not for me" is onLess)
+ *   settings           the answers, so a reason names the one it answers
+ *   feat               the best fit
  *   best               the cheapest whole total in the list
  *   why                G12 R2: a row's own reason, said instead of the trip's first
  */
-export const TripCard = forwardRef(function TripCard({ trip, destinations, marked = false, onOpen, compare = null, keep = null, feat = false, best = false, why = '' }, ref) {
+export const TripCard = forwardRef(function TripCard({ trip, destinations, settings = null, marked = false, onOpen, compare = null, keep = null, feat = false, best = false, why = '', compact = false }, ref) {
   const { t, lang } = useI18n();
   const openRef = useRef(null);
   const name = tripName(trip, destinations, lang);
-  const partial = totalLeavesOut(trip);
-  const head = groupHead(trip);
-  const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
-  const total = Number.isFinite(group) ? formatMoney(group, { locale: lang }) : null;
-  const pp = Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
-  const unit = head > 1 && pp
-    ? t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })
-    : t(`tf.card.forYou${partial ? 'Partial' : ''}`);
-  // K1 step D, stage 3 review (the flow comp): the figure is what a day costs
-  // a person (the engine's day basis, finderText dayPrice) when the bed and
-  // the days are priced; the trip's total is then the smaller line.
-  const dayEur = dayPrice(trip);
-  const day = dayEur != null ? formatMoney(dayEur, { locale: lang }) : null;
-  const tripFor = t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head });
-  const pct = trip.match?.pct;
+  const v = cardView(trip, destinations, settings);
+  const total = v.total != null ? formatMoney(v.total, { locale: lang }) : null;
+  const unit = t(`tf.card.${v.head === 1 ? 'forYou' : 'forN'}${v.partial ? 'Partial' : ''}`, { n: v.head });
+  const day = v.day != null ? `${formatMoney(v.day, { locale: lang })} ${t('mt.figDayShort')}` : '';
   const bases = trip.places.length;
   const country = countryLabel(trip, lang);
-  const month = monthName(trip.month, lang);
-  const f = cardFacts(trip, destinations);
-  const time = shortDuration(t, f.minutes);
+  const where = bases > 1 ? `${country}, ${t('tf.card.bases', { n: bases })}` : country;
+  const month = monthName(v.month, lang);
+  const time = shortDuration(t, v.minutes);
+  const nights = v.nights ? t('tf.keep.nights', { n: v.nights }) : '';
+  const span = v.dates
+    ? [dateSpan(t, v.dates.out, v.dates.back, lang), nights].filter(Boolean).join(', ')
+    : v.nights && month ? t('tf.chip.nightsIn', { n: v.nights, month }) : nights;
   // T855: dates the traveller fixed keep a flight on a nearby day; the card says which day it flies.
   const off = flightOffDays(trip);
   const offDays = [off.out, off.back].filter(Boolean).map((d) => fmtDate(d, true)).join(', ');
   const badge = budgetBadge(trip, { locale: lang });
-  const used = trip.budget?.eur ? (trip.budget.eur + trip.budget.delta) / trip.budget.eur : null;
-  // G12 R1: every card says why it is here: two facts on the best pick, one on the rest.
-  const reasons = why ? [why] : (trip.reasons || []).slice(0, feat ? 2 : 1).map((r) => factText(r, { t, lang })).filter(Boolean);
+  const reason = why || (compact ? factText((trip.reasons || [])[0], { t, lang }) : '');
 
   const setRefs = (el) => {
     openRef.current = el;
@@ -204,131 +167,181 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, marke
   // A click on the card opens it, unless it landed on a control (the
   // name's own link opens it through its onClick).
   const onCardClick = (e) => {
-    if (e.target.closest('button, a, input, label, [role="menu"]')) return;
+    if (e.target.closest('button, a, input, label, [role="menu"], [role="dialog"]')) return;
+    haptic('tick');
     open();
   };
   const ticked = Boolean(compare?.ticked);
+  const heart = keep && (
+    <IconButton
+      tone="photo"
+      className={`tff-card-heart${keep.kept ? ' is-kept' : ''}`}
+      pressed={keep.kept}
+      label={t('tf.keep.one', { name })}
+      haptic="confirm"
+      onClick={(e) => {
+        // House style: the save pops (the kit's .hs-pop) at the traveller's own tap, never at first paint.
+        const el = e.currentTarget;
+        el.classList.remove('hs-pop'); void el.offsetWidth; el.classList.add('hs-pop');
+        keep.onKeep(trip);
+      }}
+    >
+      <HouseIcon.heartSolid size={18} />
+    </IconButton>
+  );
+  const menu = keep && (keep.onMore || keep.onLess) && (
+    <CardMenu name={name} onMore={keep.onMore ? () => keep.onMore(trip) : null} onNot={keep.onLess ? () => keep.onLess(trip) : null} />
+  );
+  const tick = compare && (
+    <Button variant="quiet" className={`tff-card-cmp${ticked ? ' is-on' : ''}`} role="checkbox" aria-checked={ticked} haptic="tick"
+      aria-label={t('tf.card.compareOne', { name })} onClick={() => compare.onToggle(trip.id)}>
+      <span className="tff-tick" aria-hidden="true">{ticked && <HouseIcon.check size={14} />}</span>
+      {!compact && t('tf.card.compare')}
+    </Button>
+  );
+  const link = (
+    // T870: the trip's page has its own address, so the name is a link to it
+    // (a new tab opens the page from the address).
+    <a
+      className="tff-card-open"
+      href={`#tf=${encodeURIComponent(trip.id)}`}
+      ref={setRefs}
+      aria-label={t('tf.card.openTrip', { name, price: total || t('money.onRequest'), unit })}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+        e.preventDefault();
+        open();
+      }}
+    >
+      {name}
+    </a>
+  );
+  const figure = (
+    <p className="tff-card-fig">
+      {total ? <b className="money">{total}</b> : <b className="is-none">{t('price.notMeasured')}</b>}
+      {total && <small>{unit}</small>}
+      {total && day && !compact && !feat && <small className="tff-card-day">{day}</small>}
+    </p>
+  );
+  const marks = (best || marked || ticked) && (
+    <span className="tff-card-tags">
+      {best && <span className="tff-card-tag">{t('tf.card.best')}</span>}
+      {marked && <span className="tff-card-tag">{t('tf.card.planned')}</span>}
+      {ticked && !compact && <span className="tff-card-tag">{t('tf.card.comparing')}</span>}
+    </span>
+  );
+  const full = compare && compare.refused && <p className="tff-card-full" role="status">{t('tf.cmp.full', { n: 4 })}</p>;
+
+  if (compact) {
+    return (
+      <article className={`tff-card is-compact${marked ? ' is-marked' : ''}${ticked ? ' is-ticked' : ''}`} onClick={onCardClick}>
+        <div className="tff-card-media">
+          <TripPhotos trip={trip} destinations={destinations} sizes="96px" />
+          {heart}
+        </div>
+        <div className="tff-card-body">
+          <h3 className="tff-card-name">{link}</h3>
+          {span && <p className="tff-card-line">{span}</p>}
+          {reason && <p className="tff-card-why">{reason}</p>}
+          {marks}
+        </div>
+        <div className="tff-card-end">
+          {figure}
+          <span className="tff-card-acts">{tick}{menu}</span>
+        </div>
+        {full}
+      </article>
+    );
+  }
+
+  const facts = [
+    time && { key: 'way', Icon: v.way === 'car' ? HouseIcon.wayCar : HouseIcon.wayFly, text: v.stops != null && v.way !== 'car' ? `${time}, ${stopsText(t, v.stops).toLocaleLowerCase(lang)}` : time, aria: t('tf.card.way', { time }) },
+    v.high != null && month && { key: 'high', Icon: HouseIcon.weatherWarm, text: t('tf.fit.weather', { c: v.high, month }), aria: t('tf.card.highs', { c: v.high, month }) },
+    v.crowd != null && CROWD_KEYS[v.crowd] && month && { key: 'crowd', Icon: HouseIcon.avoidCrowds, text: t(CROWD_KEYS[v.crowd]), aria: t('tf.card.crowd', { month, level: t(CROWD_KEYS[v.crowd]) }) },
+  ].filter(Boolean);
 
   return (
     // The click is the pointer's way in; the name's link is the keyboard's
     // and the screen reader's, so the article is no control.
     <article className={`tff-card${feat ? ' is-feat' : ''}${marked ? ' is-marked' : ''}${ticked ? ' is-ticked' : ''}`} onClick={onCardClick}>
       <div className="tff-card-media">
-        <TripPhotos trip={trip} destinations={destinations} sizes={feat ? '(max-width: 599px) 92vw, (max-width: 1023px) 92vw, 640px' : '(max-width: 599px) 46vw, (max-width: 1023px) 31vw, 320px'} />
-        {keep && (
-          <IconButton
-            tone="photo"
-            className={`tff-card-heart${keep.kept ? ' is-kept' : ''}`}
-            pressed={keep.kept}
-            label={t('tf.keep.one', { name })}
-            onClick={(e) => {
-              // House style: the save pops (the kit's .hs-pop) at the traveller's own tap, never at first paint.
-              const el = e.currentTarget;
-              el.classList.remove('hs-pop'); void el.offsetWidth; el.classList.add('hs-pop');
-              keep.onKeep(trip);
-            }}
-          >
-            <HeartIcon size={18} />
-          </IconButton>
-        )}
+        <TripPhotos trip={trip} destinations={destinations} sizes="(max-width: 768px) 92vw, (max-width: 1023px) 46vw, 560px" />
+        {feat && <span className="tff-card-tab">{t('tf.card.bestFit')}</span>}
+        {!feat && marks}
+        <span className="tff-card-onph">{heart}{menu}</span>
+        <span className="tff-card-nm">
+          <h3 className="tff-card-name">{link}</h3>
+          <span className="tff-card-nmrow">
+            <small>{where}</small>
+            {!feat && span && <span className="tff-card-dp">{span}</span>}
+          </span>
+        </span>
       </div>
-
       <div className="tff-card-body">
-        <div className="tff-card-id">
-          <h3 className="tff-card-name">
-            {/* T870: the trip's page has its own address, so the name is a
-                link to it (a new tab opens the page from the address). */}
-            <a
-              className="tff-card-open"
-              href={`#tf=${encodeURIComponent(trip.id)}`}
-              ref={setRefs}
-              aria-label={t('tf.card.openTrip', { name, price: total || t('money.onRequest'), unit })}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
-                e.preventDefault();
-                open();
-              }}
-            >
-              {name}
-            </a>
-          </h3>
-          {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} />}
-          <p className="tff-card-where">
-            {trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}
-            <span>{bases > 1 ? `${country}, ${t('tf.card.bases', { n: bases })}` : country}</span>
-          </p>
-          {feat && <span className="tff-card-toplbl"><CheckIcon size={14} />{t('tf.card.top')}</span>}
-          {reasons.length > 0 && (
-            <ul className="tff-card-why">
-              {reasons.map((r) => <li key={r}>{r}</li>)}
-            </ul>
-          )}
-        </div>
-        <ul className="tff-card-facts" aria-label={t('tf.card.facts')}>
-          {f.high != null && month && (
-            <li aria-label={t('tf.card.highs', { c: f.high, month })}><SunIcon size={14} className="is-sun" /><span aria-hidden="true">{f.high}°</span></li>
-          )}
-          {time && (
-            <li aria-label={[t('tf.card.way', { time }), f.stops > 0 ? stopsText(t, f.stops) : ''].filter(Boolean).join(', ')}>
-              {f.way === 'car' ? <CarIcon size={14} /> : <PlaneIcon size={14} />}
-              <span aria-hidden="true">{time}{f.stops > 0 ? `, ${stopsText(t, f.stops)}` : ''}</span>
-            </li>
-          )}
-          {offDays && (
-            <li className="is-warn"><PlaneIcon size={14} /><span>{t('tf.card.flightOn', { date: offDays })}</span></li>
-          )}
-          {f.crowd != null && CROWD_KEYS[f.crowd] && month && (
-            <li className={f.crowd >= 3 ? 'is-warn' : ''} aria-label={t('tf.card.crowd', { month, level: t(CROWD_KEYS[f.crowd]) })}>
-              <CrowdMeter tier={f.crowd} /><span aria-hidden="true">{t(CROWD_KEYS[f.crowd])}</span>
-            </li>
-          )}
-        </ul>
-        {best && <p className="tff-card-tags"><span className="tff-card-best">{t('tf.card.best')}</span></p>}
-        <div className="tff-card-price">
-          <p className="tff-card-total">
-            {/* K1 step D, stage 3 (the flow comp; owner round 1: the price
-                clear, no icon-only wagons): one figure, a day a person when the
-                engine has it, else the trip's total; what it covers in words
-                under it. The parts are the trip's page. */}
-            {day ? (
-              <>
-                <span className="tff-total-eur money">{day}</span>
-                <span className="tff-total-unit">{t('mt.figDayShort')}</span>
-              </>
-            ) : (
-              <>
-                {total
-                  ? <span className="tff-total-eur money">{total}</span>
-                  : <span className="tff-total-eur">{t('money.onRequest')}</span>}
-                <span className="tff-total-unit">{unit}</span>
-              </>
+        {feat ? (
+          <>
+            <div className="tff-card-two">
+              <p className="tff-card-span">{span}{day && <small>{day}</small>}</p>
+              {figure}
+            </div>
+            {offDays && <p className="tff-card-warn">{t('tf.card.flightOn', { date: offDays })}</p>}
+            {badge && <p className={`tff-card-budl${badge.over ? ' is-over' : ''}`}>{t(badge.key, badge.vars)}</p>}
+            {marks}
+            {(v.fitReasons.length > 0 || v.pct != null) && (
+              <p className="tff-card-whyh">
+                {v.fitReasons.length > 0 && <span>{t('tf.card.whyFits')}</span>}
+                {v.pct != null && <FitGauge pct={v.pct} />}
+              </p>
             )}
-          </p>
-          {day && total && <p className="tff-card-trip"><span className="money">{total}</span> {tripFor}</p>}
-          {(compare || keep?.onSkip) && (
-            <CardMenu
-              name={name}
-              compare={compare ? { ...compare, onToggle: () => compare.onToggle(trip.id) } : null}
-              onSkip={keep?.onSkip ? () => keep.onSkip(trip) : null}
-              onMore={keep?.onMore ? () => keep.onMore(trip) : null}
-              onLess={keep?.onLess ? () => keep.onLess(trip) : null}
-            />
-          )}
-        </div>
-        {badge && Number.isFinite(used) && (
-          <div className={`tff-card-budget${badge.over ? ' is-over' : ''}`}>
-            <span className="tff-card-bar" role="img" aria-label={t('tf.card.budget', { pct: Math.round(used * 100) })}>
-              <i style={{ width: `${Math.min(100, Math.max(2, used * 100))}%` }} />
-            </span>
-            <span className="tff-card-budl">{t(badge.key, badge.vars)}</span>
-          </div>
+            {v.fitReasons.length > 0 && (
+              <ul className="tff-card-reasons">
+                {v.fitReasons.map((r) => {
+                  const Icon = HouseIcon[r.icon] || HouseIcon.like;
+                  const sub = reasonSub(r, settings, { t, lang });
+                  return (
+                    <li key={r.item.key + (r.item.facts?.like || '')}>
+                      <span className="tff-card-rdisc" aria-hidden="true"><Icon size={20} /></span>
+                      <b>{reasonHead(r.item, { t, lang })}</b>
+                      {sub && <small>{sub}</small>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className="tff-card-act">
+              {tick}
+              <span className="btn btn-primary btn-go tff-card-see" aria-hidden="true"><span className="btn-label">{t('tf.card.seeBest')}</span><span className="btn-icon"><HouseIcon.arrow size={22} /></span></span>
+            </div>
+          </>
+        ) : (
+          <>
+            {(facts.length > 0 || v.pct != null) && (
+              <ul className="tff-card-facts" aria-label={t('tf.card.facts')}>
+                {facts.map((f) => (
+                  <li key={f.key} aria-label={f.aria}><f.Icon size={16} /><span aria-hidden="true">{f.text}</span></li>
+                ))}
+                {v.pct != null && <li><FitGauge pct={v.pct} /></li>}
+              </ul>
+            )}
+            {offDays && <p className="tff-card-warn">{t('tf.card.flightOn', { date: offDays })}</p>}
+            <div className="tff-card-two">
+              {v.goodFor.length > 0 ? (
+                <div className="tff-card-good">
+                  <small>{t('tf.card.goodFor')}</small>
+                  <ul>{v.goodFor.map((k) => <li key={k}>{likeLabel(t, k)}</li>)}</ul>
+                </div>
+              ) : <span />}
+              {figure}
+            </div>
+            {why && <p className="tff-card-why">{why}</p>}
+            {badge && <p className={`tff-card-budl${badge.over ? ' is-over' : ''}`}>{t(badge.key, badge.vars)}</p>}
+            <div className="tff-card-act">
+              {tick}
+              <span className="tff-card-see is-quiet" aria-hidden="true">{t('tf.card.see')}<span className="tff-card-see-disc"><HouseIcon.arrow size={18} /></span></span>
+            </div>
+          </>
         )}
-        {(marked || ticked) && (
-          <p className="tff-card-marks">
-            {marked && <span className="tff-card-mark"><CheckIcon size={14} />{t('tf.card.planned')}</span>}
-            {ticked && <span className="tff-card-mark"><CheckIcon size={14} />{t('tf.card.comparing')}</span>}
-          </p>
-        )}
+        {full}
       </div>
     </article>
   );
