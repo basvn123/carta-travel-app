@@ -494,3 +494,68 @@
 .day-ws .btn.dayws-costs-row { background: var(--plan-cream); box-shadow: var(--elev-chip); }
 /* The speech mark stands bare on the door, as the picture draws it. */
 .day-ask .btn.day-ask-go > .btn-icon:first-child { width: auto; height: auto; background: none; box-shadow: none; color: var(--action-text); }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: the Ask Viantra sheet
+   matches its approved picture. On a phone a stone sheet rises over the
+   day (the day's name stays in view above it): the speech mark and the
+   name, a round close, one line, the conversation as bubbles, "Or try"
+   chips and the field with a round send. Signed out the same sheet, with
+   the account line under the field. ---- */
+.dbot.is-sheet { justify-content: flex-end; background: var(--scrim); }
+.dbot.is-sheet > * { background: var(--surface-page); }
+.dbot.is-sheet .dbot-head { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+.dbot.is-sheet .dbot-msgs { flex: 0 1 auto; min-height: 96px; }
+.dbot.is-docked { background: var(--surface-page); }
+.dbot .dbot-head { position: relative; gap: var(--space-2); padding: 30px var(--gutter) var(--space-2); border-bottom: 0; }
+.dbot-grab { position: absolute; top: var(--space-3); left: calc(50% - 22px); width: 44px; height: 5px; border-radius: var(--radius-pill); background: var(--plan-line); }
+.dbot.is-docked .dbot-grab { display: none; }
+.dbot.is-docked .dbot-head { padding-top: var(--space-4); }
+.dbot .dbot-mark { width: auto; height: auto; border-radius: 0; background: none; color: var(--text); }
+.dbot .dbot-head .dbot-name b { font-size: var(--text-headline); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.dbot .dbot-head .icon-btn { background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dbot-intro { margin: 0; padding: 0 var(--gutter) var(--space-2); color: var(--text-2); font-size: var(--text-body); line-height: 1.4; }
+.dbot .dbot-msgs { gap: 10px; padding: var(--space-1) var(--gutter) var(--space-2); }
+/* What Viantra says is a cream bubble, what you said a tinted one. */
+.dbot .dbot-hello-p,
+.dbot .dbot-bot > p { align-self: flex-start; max-width: 84%; margin: 0; padding: 10px 14px; border-radius: var(--radius-row) var(--radius-row) var(--radius-row) var(--radius-sm); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); line-height: 1.35; }
+.dbot .dbot-user { max-width: 84%; padding: 10px 14px; border-radius: var(--radius-row) var(--radius-row) var(--radius-sm) var(--radius-row); background: var(--dock-tint); color: var(--text); font-size: var(--text-body); line-height: 1.35; }
+.dbot .dbot-comp { display: grid; gap: var(--space-2); padding: var(--space-1) var(--gutter) calc(var(--space-5) + var(--safe-bottom)); border-top: 0; }
+.dbot-try { display: grid; gap: var(--space-2); }
+.dbot-try-h { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--text-label); font-weight: 800; line-height: 1; }
+.dbot .dbot-asks { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); }
+.dbot .dbot-asks .btn.dbot-ask, .dbot .dbot-nudge.btn { justify-content: center; width: auto; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; text-align: start; }
+.dbot .dbot-asks .btn.dbot-ask .btn-label { white-space: normal; }
+.dbot .dbot-form { align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding: 0; border: 0; border-radius: 0; background: none; }
+.dbot .dbot-form:focus-within { border: 0; outline-color: transparent; }
+.dbot .dbot-input { min-height: 54px; padding: 15px var(--space-4); border: 1.5px solid var(--plan-mark); border-radius: var(--radius-pill); background: var(--plan-cream); font-size: var(--text-lead); line-height: 1.3; }
+.dbot .dbot-input:focus-visible { border-color: var(--primary); outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.dbot .icon-btn.dbot-send { width: 54px; height: 54px; }
+.dbot .icon-btn.dbot-send:disabled { background: var(--action); color: var(--action-text); opacity: 1; }
+/* Signed out: what it needs and the two ways on, one quiet line at the field. */
+.dbot .dbot-out { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--text-2); }
+.dbot .dbot-out p { color: var(--text-2); }
+.dbot .dbot-out.is-asked p { color: var(--text); font-weight: 700; }
+.dbot .dbot-out .dbot-acts { gap: 0 var(--space-3); }
+.dbot .dbot-out .btn { min-height: var(--tap); padding: 0; color: var(--action-hover); font-weight: 800; }
+/* The plan's second button sits on the cream, not on white. */
+.dbot .dbot-card-f .btn.btn-secondary { border: 0; background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: "Plan your days" matches
+   its approved picture: a stone sheet with the round cream close, the
+   chosen way on a cream plate with the terracotta edge, the pace as cream
+   pills, the chosen one terracotta. The best order's ask sits on the same
+   stone. ---- */
+.fsheet.pdh, .fsheet.dayp-ask-sheet.tff-card-sheet { background: var(--surface-page); }
+.fsheet.pdh .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
+.fsheet.pdh .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
+.fsheet.pdh .fsheet-title { font-size: var(--text-headline); }
+.fsheet.pdh .fsheet-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.pdh.is-how .pdh-body { padding-top: var(--space-3); }
+.pdh.is-how .pdh-ways { gap: 0; }
+.pdh.is-how .btn.pdh-way { padding: var(--space-3) 14px; }
+.pdh.is-how .pdh-way .btn-label { grid-template-columns: var(--plan-disc) minmax(0, 1fr) 24px; gap: var(--space-3); }
+.pdh.is-how .pdh-way-ic { width: var(--plan-disc); height: var(--plan-disc); border-radius: var(--radius-pill); }
+.pdh.is-how .pdh-way-sub { color: var(--text-2); }
+.pdh .pdh-q { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.pdh .pdh-chips .chip:not(.is-selected):not([aria-pressed="true"]):not([aria-checked="true"]) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+@media (min-width: 769px) { .pdh.is-how .pdh-ways { gap: var(--space-2); } .pdh.is-how .pdh-way .btn-label { grid-template-columns: minmax(0, 1fr) 24px; } }

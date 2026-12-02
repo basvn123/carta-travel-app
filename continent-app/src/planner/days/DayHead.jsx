@@ -104,11 +104,11 @@ function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
   const { t } = useI18n();
   const gm = share.gmaps || [];
   const rows = [
-    { key: 'link', label: t('dayws.shareLink'), sub: share.note || '', Icon: HouseIcon.share, onClick: share.onLink, keep: true },
+    { key: 'link', label: t('dayws.shareLink'), sub: share.note || '', Icon: HouseIcon.sharePlane, onClick: share.onLink, keep: true },
     share.onText && { key: 'text', label: t('dayws.shareText'), Icon: HouseIcon.list, onClick: share.onText },
-    share.onPdf && { key: 'pdf', label: t('export.downloadPdf'), Icon: HouseIcon.download, onClick: share.onPdf },
-    share.onIcs && { key: 'ics', label: t('export.calendar'), Icon: HouseIcon.calendar, onClick: share.onIcs },
-    share.onKml && { key: 'kml', label: t('export.myMaps'), Icon: HouseIcon.map, onClick: share.onKml },
+    share.onPdf && { key: 'pdf', label: t('tp.sh.rowPdf'), Icon: HouseIcon.download, onClick: share.onPdf },
+    share.onIcs && { key: 'ics', label: t('tp.sh.rowCal'), Icon: HouseIcon.calendar, onClick: share.onIcs },
+    share.onKml && { key: 'kml', label: t('tp.sh.rowMaps'), Icon: HouseIcon.map, onClick: share.onKml },
     ...gm.map((g, i) => ({
       key: `gm-${i}`, href: g.url, Icon: HouseIcon.pin,
       label: gm.length === 1 ? t('day.gmapsOpen', { n: dayNumber }) : t('day.gmapsPart', { i: i + 1, from: g.from?.city || '', to: g.to?.city || '' }),
@@ -116,7 +116,7 @@ function DayShareSheet({ share, dayNumber, anchorRef, onClose }) {
     share.onKeep && { key: 'keep', label: t('tp.sh.keepDay'), Icon: HouseIcon.bookmark, onClick: share.onKeep },
   ].filter(Boolean);
   return (
-    <SheetShell title={t('export.exportAndShare')} onClose={onClose} anchorRef={anchorRef} width={420} className="tff-card-sheet trip-more-sheet dayh-share-sheet" labelId="dayh-share-title">
+    <SheetShell title={t('dayws.shareAria')} onClose={onClose} anchorRef={anchorRef} width={420} className="tff-card-sheet trip-more-sheet dayh-share-sheet" labelId="dayh-share-title">
       <ul className="tff-menu-rows trip-more-menu">
         {rows.map((r) => (
           <li key={r.key}>

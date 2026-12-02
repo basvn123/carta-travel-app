@@ -2063,7 +2063,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       dateISO={days[dayIdx] || prefs?.aiDate || ''}
       stopsCount={assignedItems.length}
       groupSize={prefs?.aiGroupSize || aiGroupSize()}
-      signedIn={!!user && authConfigured}
+      // With the planner mocked (the verify seam, compiled out of a real build) the chat runs signed out, as the auto plan does.
+      signedIn={(!!user && authConfigured) || AI_PLAN_MOCK != null}
       onSignIn={onRequestAuth}
       preset={botPreset}
       onRun={runAi}

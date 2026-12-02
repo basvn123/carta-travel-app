@@ -1068,6 +1068,32 @@ if (await daysBtn.count()) {
     const bt = await page.locator('.dbot').innerText().catch(() => '');
     check('Ask Viantra: the sheet opens with its name, no AI tag', /Ask Viantra/.test(bt) && (await page.locator('.dbot .ai-tag').count()) === 0
       && !(await page.evaluate(() => [...document.querySelectorAll('.dbot *')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'AI'))));
+    // Judgement plan B: signed out the sheet is the picture's, not an empty one:
+    // one line, the day's example asks as "Or try" chips, the field with its
+    // round send, and the account line with its two ways on at the field.
+    const ask = await page.evaluate(() => {
+      const r = (q) => document.querySelector(q)?.getBoundingClientRect();
+      const head = r('.dbot .dbot-head'); const intro = r('.dbot .dbot-intro'); const tryH = r('.dbot .dbot-try-h'); const form = r('.dbot .dbot-form'); const out = r('.dbot .dbot-out'); const send = r('.dbot .dbot-send');
+      const white = [...document.querySelectorAll('.dbot, .dbot > *, .dbot .btn, .dbot .dbot-input')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length;
+      return {
+        intro: Boolean(intro && intro.height), chips: document.querySelectorAll('.dbot .dbot-asks .dbot-ask').length,
+        field: document.querySelectorAll('.dbot textarea.dbot-input').length, send: send ? Math.round(send.width) : 0,
+        outBtns: document.querySelectorAll('.dbot .dbot-out .btn').length,
+        order: Boolean(head && intro && tryH && form && out) && head.bottom <= intro.top + 1 && intro.bottom <= tryH.top + 1 && tryH.bottom <= form.top + 1 && form.bottom <= out.top + 1,
+        headTop: head ? Math.round(head.top) : -1, white,
+        gap: tryH && intro ? Math.round(tryH.top - intro.bottom) : -1,
+      };
+    });
+    check('Ask Viantra (signed out): one line, "Or try" chips, the field and its round send, the account line, in that order', ask.intro && ask.chips === 3 && ask.field === 1 && ask.send >= 44 && ask.outBtns === 2 && ask.order, JSON.stringify(ask));
+    // Beside the day (from 1024 px) the chat is a column with its field at the foot; as a sheet it hugs its content.
+    check('Ask Viantra: no white surface, and as a sheet no empty stretch over 160 px', ask.white === 0 && ask.gap >= 0 && (W >= 1024 || ask.gap <= 160), JSON.stringify(ask));
+    if (W < 769) check('Ask Viantra (phone): a sheet over the day, the day\'s head still in view', ask.headTop > 100, String(ask.headTop));
+    await page.locator('.dbot .dbot-ask').first().click();
+    await page.waitForTimeout(400);
+    check('Ask Viantra (signed out): a chip keeps its words in the field, sends nothing and points at the account line', await page.evaluate(() => {
+      const v = document.querySelector('.dbot textarea.dbot-input')?.value || '';
+      return v.length > 3 && document.querySelectorAll('.dbot .dbot-user').length === 0 && Boolean(document.querySelector('.dbot .dbot-out.is-asked'));
+    }));
     await page.locator('.dbot-head .icon-btn').first().click().catch(() => {});
     await page.waitForTimeout(400);
     // Judgement trips 4: with the walk router unreachable, one more stop

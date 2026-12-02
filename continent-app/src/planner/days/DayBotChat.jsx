@@ -50,6 +50,9 @@ export function DayBotChat({
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState(null);
   const [applied, setApplied] = useState(null);
+  // Signed out, a tap on send points at the line that says what is needed.
+  const [needAccount, setNeedAccount] = useState(false);
+  const signInRef = useRef(null);
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const panelRef = useRef(null);
@@ -71,6 +74,9 @@ export function DayBotChat({
   const send = async (ask) => {
     const said = ask.trim();
     if (!said || busy) return;
+    // Nothing is sent without an account: the words stay in the field and
+    // the line under it says why, with the two ways on.
+    if (!signedIn) { setText(said); setNeedAccount(true); signInRef.current?.focus(); return; }
     setText('');
     setMsgs((m) => [...m, { role: 'user', text: said }]);
     setBusy(true);
@@ -116,14 +122,20 @@ export function DayBotChat({
       role={docked ? 'complementary' : 'dialog'}
       aria-modal={docked ? undefined : 'true'}
     >
+      {/* Judgement plan B (the approved "Ask Viantra"): a sheet over the
+          day with the speech mark and the name, one line that says what it
+          does and that it can be wrong, the conversation, "Or try" and the
+          field. The day it plans is read out; the day shows behind the sheet. */}
       <div className="dbot-head">
-        <span className="dbot-mark" aria-hidden="true"><HouseIcon.ask size={17} /></span>
+        <span className="dbot-grab" aria-hidden="true" />
+        <span className="dbot-mark" aria-hidden="true"><HouseIcon.ask size={26} /></span>
         <span className="dbot-name">
           <b>{t('bot.title')}</b>
-          <small>{t('bot.sub', { n: dayNumber, city })}</small>
+          <small className="sr-only">{t('bot.sub', { n: dayNumber, city })}</small>
         </span>
-        <IconButton label={t('bot.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>
+        <IconButton label={t('bot.close')} haptic="tick" onClick={onClose}><CloseIcon size={18} /></IconButton>
       </div>
+      <p className="dbot-intro">{t('bot.intro')}</p>
       {/* K1 commit 5c: while Viantra fills several days, the sheet says
           which day it is on, with Stop and Resume (the same AutoPlanBar). */}
       {autoBar}
@@ -131,19 +143,10 @@ export function DayBotChat({
       <div className="dbot-msgs" ref={listRef} aria-live="polite">
         {!msgs.length && (
           <div className="dbot-hello">
-            <h2 className="dbot-hello-h">{t('bot.hello', { n: dayNumber, city })}</h2>
+            <h2 className="dbot-hello-h sr-only">{t('bot.hello', { n: dayNumber, city })}</h2>
             <p className="dbot-hello-p">
               {[dateLabel, stopsCount ? t('bot.factsPlanned', { n: stopsCount }) : t('bot.factsEmpty')].filter(Boolean).join('. ')}
             </p>
-            {signedIn && (
-              <div className="dbot-asks">
-                {asks.map((k) => (
-                  <Button key={k} variant="secondary" className="dbot-ask" iconEnd={<ArrowRightIcon size={15} />} onClick={() => send(t(k))}>
-                    {t(k)}
-                  </Button>
-                ))}
-              </div>
-            )}
           </div>
         )}
         {msgs.map((m, i) => {
@@ -220,9 +223,22 @@ export function DayBotChat({
       </div>
 
       <div className="dbot-comp">
-        {signedIn ? (
-          <>
-            <form className="dbot-form" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        {/* The day's example asks, as "Or try" chips over the field; they
+            leave once anything is written, as before. Signed out they put
+            their words in the field. */}
+        {!msgs.length && (
+          <div className="dbot-try">
+            <p className="dbot-try-h" id="dbot-try-h">{t('bot.orTry')}</p>
+            <div className="dbot-asks" role="group" aria-labelledby="dbot-try-h">
+              {asks.map((k) => (
+                <Button key={k} variant="secondary" className="dbot-ask" haptic="tick" onClick={() => send(t(k))}>
+                  {t(k)}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+        <form className="dbot-form" onSubmit={(e) => { e.preventDefault(); send(text); }}>
               <label className="sr-only" htmlFor="dbot-input">{t('bot.placeholder', { n: dayNumber })}</label>
               <textarea
                 id="dbot-input"
@@ -235,18 +251,16 @@ export function DayBotChat({
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}
               />
-              <IconButton type="submit" tone="surface" className="dbot-send" label={t('bot.send')} disabled={!text.trim() || busy}>
-                <ArrowRightIcon size={16} />
-              </IconButton>
-            </form>
-            <p className="dbot-foot">{t('bot.foot')}</p>
-          </>
-        ) : (
-          <div className="dbot-out">
+          <IconButton type="submit" tone="surface" className="dbot-send" label={t('bot.send')} haptic="confirm" disabled={!text.trim() || busy}>
+            <ArrowRightIcon size={22} />
+          </IconButton>
+        </form>
+        {!signedIn && (
+          <div className={`dbot-out${needAccount ? ' is-asked' : ''}`} role="status">
             <p>{t('bot.signedOut')}</p>
             <div className="dbot-acts">
-              {onSignIn && <Button size="sm" variant="primary" onClick={onSignIn}>{t('bot.signIn')}</Button>}
-              <Button size="sm" variant="secondary" onClick={() => onFallback({ ...base, freeText: preset?.freeText || '' })}>{t('ai.fallback')}</Button>
+              {onSignIn && <Button ref={signInRef} size="sm" variant="quiet" className="dbot-signin" onClick={onSignIn}>{t('bot.signIn')}</Button>}
+              <Button size="sm" variant="quiet" className="dbot-builtin" onClick={() => onFallback({ ...base, freeText: preset?.freeText || '' })}>{t('ai.fallback')}</Button>
             </div>
           </div>
         )}

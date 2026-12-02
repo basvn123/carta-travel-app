@@ -34,7 +34,6 @@
 .dbot-dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dbot-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 .dbot-comp { padding: var(--space-2) var(--space-4) var(--space-3); border-top: 1px solid var(--border-soft); }
-.dbot-foot { margin: var(--space-1) 0 0; font-size: var(--text-caption); color: var(--text-3); text-align: center; }
 
 /* T898: one day. The days as chips, Start your day on top, the town's
    guide folded at the end. */
