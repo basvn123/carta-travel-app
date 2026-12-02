@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Figure, IconButton, NotYet } from '../../components/ui/index.js';
+import { Button, Figure, IconButton, NotYet, Segmented } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
@@ -22,9 +22,10 @@ import { useTotalDelta } from '../planHooks.js';
 import { LinePicker } from './LinePicker.jsx';
 import { TripCard } from './TripCard.jsx';
 import { dateSpan } from './cardModel.js';
+import { hasDay, priceCardView } from './priceCard.js';
 import { whoFor } from './whoFor.js';
 import {
-  budgetBadge, cardFacts, countryLabel, factText, groupHead, lessMore, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, wholeParts, withSlot,
+  budgetBadge, cardFacts, countryLabel, factText, groupHead, lessMore, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, withSlot,
 } from './finderText.js';
 
 // The route map rides in the map's own chunk (TripsMap.jsx), so maplibre
@@ -290,93 +291,139 @@ function totalUnit(trip) {
   return trip.slots.some((s) => GROUP_OF[s.id] && unpriced(s)) ? 'SoFar' : '';
 }
 
+/** The traveller's chosen price view on a found trip, kept on the device:
+ *  whole trip for the group until they pick otherwise (the figure the list
+ *  shows). Display only; the trip and its sums do not change. */
+const PRICE_VIEW_KEY = 'viantra.foundPrice.v1';
+function usePriceView() {
+  const [view, setView] = useState(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(PRICE_VIEW_KEY) || 'null');
+      return { span: raw?.span === 'day' ? 'day' : 'trip', group: raw?.group !== false };
+    } catch { return { span: 'trip', group: true }; }
+  });
+  const change = (next) => setView((prev) => {
+    const out = { ...prev, ...next };
+    try { window.localStorage.setItem(PRICE_VIEW_KEY, JSON.stringify(out)); } catch { /* storage off */ }
+    return out;
+  });
+  return [view, change];
+}
+
 /**
- * The price card (T882, the owner's "Wat het kost" review 2026-10-30):
- * compact by default, the total for the group, the price a person, the
- * cost bar in the four cost colours and the budget line; one Breakdown
- * button at its top opens the four lines, each with its icon on its cost
- * colour, a line with choices opening its picker. Public transport that
- * finds no fare shows NotYet, never a zero (the opened price rule). Then
- * save and Plan this trip, the page's one primary, which on a phone lives
- * in the bar pinned above the nav (PlanDock) instead. Sticky beside the
- * page from 1024 px.
+ * The price on a found trip (T882; K1 reel tabs v2, plan commit 8, the
+ * comp's round 4 and 5): no card ground; two small controls choose a day or
+ * the whole trip, a person or the group (the same engine figures two ways,
+ * priceCard.js); then one figure under a label that says what it belongs
+ * to, the parts it is made of on one bracket ("=" then "+"), what is paid
+ * once and what is not priced yet apart. Each part with choices opens its
+ * picker. The flight's line carries the airline's own mark. No Rounding
+ * line, no price source line (the flight sheet keeps its live check).
  */
 function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
   const airlines = ui.useAirlines();
   const airline = (code) => ui.airlineName(airlines, code);
+  const { AirlineMark } = ui;
+  const [pv, setPv] = usePriceView();
   const head = groupHead(trip);
-  const partial = totalLeavesOut(trip);
-  const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
-  const lines = trip.slots.filter((s) => GROUP_OF[s.id]);
-  // The parts print in whole euros like the total and add up to it exactly
-  // (wholeParts: the leftover on the largest line; no Rounding line, owner
-  // 2026-12-02). Display only.
+  const dayOk = hasDay(trip);
+  const v = priceCardView(trip, { span: dayOk ? pv.span : 'trip', group: head > 1 ? pv.group : true });
+  const day = v.span === 'day';
   const money = (eur) => formatMoney(eur, { locale: lang });
-  const flight = trip.slots.find((s) => s.id === 'flight');
+  const slotOf = (id) => trip.slots.find((s) => s.id === id);
+  const flight = slotOf('flight');
   const driving = flight?.pick?.id === 'drive';
+  const code = !driving ? (flight?.pick?.facts?.out?.airline || null) : null;
   const codes = !driving && trip.origin && trip.gateway?.iata ? t('tf.tp.codes', { from: trip.origin, to: trip.gateway.iata }) : '';
-  const pp = head > 1 && Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
   const badge = budgetBadge(trip, { locale: lang });
-  const whole = wholeParts(lines.map((s) => (unpriced(s) ? null : s.eurGroup)), partial ? null : group);
-  const shown = new Map(lines.map((s, i) => [s.id, whole[i]]));
-  const unit = totalUnit(trip);
+  const who = head === 1 ? t('tf.pc.forYou') : v.group ? t('tf.pc.forN', { n: head }) : t('tf.pc.aPerson');
+  const unit = v.apart.includes('flight') ? t('tf.pc.partial') : v.apart.length ? t('tf.pc.soFar') : '';
+  const label = day
+    ? t('tf.pc.labelDay', { who, what: t(v.fares ? 'tf.pc.whatFares' : 'tf.pc.whatFood') })
+    : [t('tf.pc.labelTrip', { who }), unit].filter(Boolean).join(', ');
+  const rolls = !day && v.group;
+
+  const row = (id, eur, part, i) => {
+    const slot = slotOf(id === 'days' ? 'food' : id);
+    const g = id === 'days' ? 'food' : GROUP_OF[id];
+    const Icon = g === 'travel' && driving ? CarIcon : GROUP_ICON[g];
+    const name = g === 'travel' && driving ? t('tp.tile.driving')
+      : id === 'days' && v.fares ? t('tf.pc.daysFares') : t(GROUP_LABEL[g]);
+    const none = part === 'apart';
+    let sub = '';
+    if (!none && day) {
+      sub = { stay: t('tf.pc.aNight'), days: t('tf.pc.aDay'), flight: t('tf.pc.thereBack'), local: t('tf.pc.aroundOnce') }[id] || '';
+    } else if (!none && slot?.eur != null) {
+      sub = id === 'flight' && codes ? [codes, pickLine(slot, { t, airline })].filter(Boolean).join(', ') : pickLine(slot, { t, airline });
+    }
+    const opens = !none && slot && (slot.options?.length || slot.id === 'flight');
+    const body = (
+      <>
+        {g === 'travel' && code
+          ? <span className="tff-cost-ic is-travel is-mark" aria-hidden="true"><AirlineMark code={code} size="sm" /></span>
+          : <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={18} /></span>}
+        <span className="tff-cost-name"><b>{name}</b>{sub && <small>{sub}</small>}</span>
+        <span className="tff-tp-line-fig">{none ? <NotYet className="tff-tp-notyet" /> : <span className="money" data-eur={eur}>{money(eur)}</span>}</span>
+      </>
+    );
+    return (
+      <li key={id} className={`tff-tp-line is-${g}`}>
+        {part === 'sum' && <span className={`tff-tp-op${i ? '' : ' is-eq'}`} aria-hidden="true">{i ? '+' : '='}</span>}
+        {opens ? (
+          <Button variant="quiet" className="tff-tp-line-btn" iconEnd={<ChevronRightIcon size={16} />}
+            aria-label={t('tf.rc.openLine', { line: name, price: money(eur) })} onClick={() => onLine(slot.id)}>
+            {body}
+          </Button>
+        ) : <div className="tff-tp-line-btn is-static">{body}</div>}
+      </li>
+    );
+  };
+
   return (
     <section className="tff-tp-price" aria-labelledby="tff-tp-price-h">
-      {/* K1 step D, stage 4 (owner round 2: the figure first): a small ink
-          label with who the total is for, the total set huge (it rolls once
-          only after the traveller's own swap, useTotalDelta), one line on
-          what it covers, then every part with its icon, its words and its
-          amount. The cost bar and the Breakdown fold are gone: the list is
-          always open, each line with choices still opens its picker. */}
       <h2 className="sr-only" id="tff-tp-price-h">{t('tf.tp.price')}</h2>
-      <p className="tff-tp-plbl">{t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${unit}`, { n: head })}</p>
+      {(dayOk || head > 1) && (
+        <div className="tff-tp-pctl">
+          {dayOk && (
+            <Segmented size="sm" className="tff-tp-seg is-span" label={t('tf.pc.spanLabel')} value={v.span}
+              onChange={(span) => setPv({ span })}
+              options={[{ value: 'day', label: t('tf.pc.aDayOpt') }, { value: 'trip', label: t('tf.pc.wholeOpt') }]} />
+          )}
+          {head > 1 && (
+            <Segmented size="sm" className="tff-tp-seg is-who" label={t('tf.pc.whoLabel')} value={v.group ? 'group' : 'person'}
+              onChange={(x) => setPv({ group: x === 'group' })}
+              options={[{ value: 'person', label: t('tf.pc.personOpt') }, { value: 'group', label: t('tf.pc.groupOpt', { n: head }) }]} />
+          )}
+        </div>
+      )}
+      <p className="tff-tp-plbl">{label}</p>
       <p className="tff-tp-total">
-        <span className="tff-tp-eur money">
-          {Number.isFinite(group)
-            ? <Figure value={group} mine={delta != null} still={delta == null} />
+        <span className="tff-tp-eur money" data-eur={v.total ?? undefined}>
+          {v.total != null
+            ? (rolls ? <Figure value={v.total} mine={delta != null} still={delta == null} /> : money(v.total))
             : t('money.onRequest')}
         </span>
-        {/* What the last swap did to the total, for three seconds (useTotalDelta). */}
-        {delta != null && Math.abs(delta) >= 1 && <span className="tff-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
+        {/* What the last swap did to the group's total, for three seconds (useTotalDelta). */}
+        {rolls && delta != null && Math.abs(delta) >= 1 && <span className="tff-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
       </p>
-      {pp && <p className="tff-cost-pp">{t(`tf.card.pp${unit || 'All'}`, { eur: pp })}</p>}
-      {/* K1 judge (trips 1): the priced parts hang from the figure on one
-          bracket, "=" then "+"; what is not priced yet stands apart under
-          its own label, so nothing under the figure reads as part of it. */}
       <div className="tff-cost-body is-open">
-        {[['sum', lines.filter((s) => !unpriced(s))], ['apart', lines.filter(unpriced)]].map(([part, list]) => list.length > 0 && (
-        <React.Fragment key={part}>
-        {part === 'apart' && <p className="tff-tp-np">{t('budget.notPriced')}</p>}
-        <ul className={`tff-tp-lines is-${part}`} aria-label={part === 'sum' ? t('tf.cost.lines') : t('budget.notPriced')}>
-          {list.map((s, i) => {
-            const g = GROUP_OF[s.id];
-            const Icon = g === 'travel' && driving ? CarIcon : GROUP_ICON[g];
-            const label = g === 'travel' && driving ? t('tp.tile.driving') : t(GROUP_LABEL[g]);
-            const none = unpriced(s);
-            const opens = !none && (s.options?.length || s.id === 'flight');
-            const sub = s.id === 'flight' && codes ? [codes, s.eur != null ? pickLine(s, { t, airline }) : ''].filter(Boolean).join(', ') : (s.eur != null ? pickLine(s, { t, airline }) : '');
-            const body = (
-              <>
-                <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={18} /></span>
-                <span className="tff-cost-name"><b>{label}</b>{sub && <small>{sub}</small>}</span>
-                <span className="tff-tp-line-fig">{none ? <NotYet className="tff-tp-notyet" /> : <span className="money">{money(shown.get(s.id))}</span>}</span>
-              </>
-            );
-            return (
-              <li key={s.id} className={`tff-tp-line is-${g}`}>
-                {part === 'sum' && <span className={`tff-tp-op${i ? '' : ' is-eq'}`} aria-hidden="true">{i ? '+' : '='}</span>}
-                {opens ? (
-                  <Button variant="quiet" className="tff-tp-line-btn" iconEnd={<ChevronRightIcon size={16} />}
-                    aria-label={t('tf.rc.openLine', { line: label, price: money(s.eurGroup ?? s.eur) })} onClick={() => onLine(s.id)}>
-                    {body}
-                  </Button>
-                ) : <div className="tff-tp-line-btn is-static">{body}</div>}
-              </li>
-            );
-          })}
-        </ul>
-        </React.Fragment>
-        ))}
+        {v.sum.length > 0 && (
+          <ul className="tff-tp-lines is-sum" aria-label={t('tf.cost.lines')}>
+            {v.sum.map((l, i) => row(l.id, l.eur, 'sum', i))}
+          </ul>
+        )}
+        {v.once.length > 0 && (
+          <>
+            <p className="tff-tp-np">{t('tf.pc.once')}</p>
+            <ul className="tff-tp-lines is-once" aria-label={t('tf.pc.once')}>{v.once.map((l) => row(l.id, l.eur, 'once'))}</ul>
+          </>
+        )}
+        {v.apart.length > 0 && (
+          <>
+            <p className="tff-tp-np">{t('budget.notPriced')}</p>
+            <ul className="tff-tp-lines is-apart" aria-label={t('budget.notPriced')}>{v.apart.map((id) => row(id, null, 'apart'))}</ul>
+          </>
+        )}
       </div>
       {badge && (
         <p className={`tff-cost-fit${badge.over ? ' is-over' : ''}`}>

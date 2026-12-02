@@ -233,6 +233,45 @@ if (await page.locator('.tff-tp').count()) {
     return { lines, total: num(document.querySelector('.tff-tp-dock .money')?.textContent || '') };
   });
   check('found trip: the printed lines add up to the total', sums.lines.reduce((a, b) => a + b, 0) === sums.total, JSON.stringify(sums));
+  // Commit 8: the price a day or the whole trip, a person or the group. Each
+  // view's parts add up to its figure; the switch changes the figure; no
+  // Rounding or source line; the airline's mark on a priced flight; no card ground.
+  const pview = () => page.evaluate(() => {
+    const num = (x) => Number(String(x).replace(/[^\d]/g, ''));
+    const p = document.querySelector('.tff-tp-price');
+    return {
+      label: p?.querySelector('.tff-tp-plbl')?.textContent || '',
+      total: num(p?.querySelector('.tff-tp-eur')?.textContent || ''),
+      lines: [...(p?.querySelectorAll('.tff-tp-lines.is-sum .tff-tp-line-fig .money') || [])].map((e) => num(e.textContent)),
+      text: p?.innerText || '',
+    };
+  });
+  const nSeg = await page.locator('.tff-tp-price .tff-tp-seg').count();
+  check('price: the day or whole trip and person or group controls', nSeg >= 1, String(nSeg));
+  const ground = await page.evaluate(() => getComputedStyle(document.querySelector('.tff-tp-price')).backgroundColor);
+  check('price: no card ground', /rgba\(0, 0, 0, 0\)|transparent/.test(ground), ground);
+  const flightPriced = await page.evaluate(() => document.querySelectorAll('.tff-tp-lines.is-sum .tff-tp-line.is-travel').length > 0);
+  if (flightPriced) check('price: the airline mark on the priced flight', (await page.locator('.tff-tp-price .flt-mark').count()) >= 1);
+  await page.locator('.tff-tp-price .tff-tp-lines').first().scrollIntoViewIfNeeded().catch(() => {});
+  await shot('found-price');
+  const seen = [];
+  const span = page.locator('.tff-tp-price .tff-tp-seg.is-span [role="radio"]');
+  const whoSeg = page.locator('.tff-tp-price .tff-tp-seg.is-who [role="radio"]');
+  for (const [s, w] of [[1, 1], [0, 1], [0, 0], [1, 0]]) {
+    if (await span.count()) await span.nth(s).click();
+    if (await whoSeg.count()) await whoSeg.nth(w).click();
+    await page.waitForTimeout(250);
+    const v = await pview();
+    seen.push(v.total);
+    const name = `${s ? 'trip' : 'day'} ${w ? 'group' : 'person'}`;
+    check(`price view ${name}: the parts add up to the figure`, v.lines.reduce((a, b) => a + b, 0) === v.total, `${v.lines.join('+')}=${v.total} ${v.label}`);
+    check(`price view ${name}: no Rounding or source line`, !SOURCE.test(v.text));
+    if (s === 0 && w === 0 && (await span.count())) await shot('found-day');
+  }
+  check('price: the switch changes the figure', new Set(seen).size > 1, seen.join(','));
+  if (await span.count()) await span.nth(1).click();
+  if (await whoSeg.count()) await whoSeg.nth(1).click();
+  await page.waitForTimeout(250);
   // Judgement trips 2, fix 2: the flight's minutes are never "door to door";
   // the way fact names direct, the stops, or the car.
   const way = await page.evaluate(() => {

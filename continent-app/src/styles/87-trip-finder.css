@@ -884,7 +884,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-cost-tog[aria-expanded="true"].btn { background: var(--select-bg); border-color: var(--select-border); color: var(--select-ink); }
 .tff-cost-tog[aria-expanded="true"] .btn-icon { transform: rotate(180deg); }
 .tff-tp-eur { font-weight: 800; letter-spacing: -0.02em; }
-.tff-cost-pp { margin: calc(-1 * var(--space-1)) 0 0; font-size: var(--text-label); color: var(--text-2); }
 .tff-tp-price .tff-tp-costbar { gap: 2px; height: 10px; margin: var(--space-1) 0; background: none; }
 .tff-tp-price .tff-tp-costbar > span { border-radius: var(--radius-pill); }
 /* The lines fold open: the row grows from nothing, the content fades in. */
@@ -1723,7 +1722,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-tp .tff-tp-total { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; }
 .tff-tp .tff-tp-eur { font-size: var(--text-total); font-weight: 900; line-height: 0.95; letter-spacing: -0.05em; color: var(--text); }
 .tff-tp .tff-tp-total .tff-delta { border-color: var(--border); background: var(--surface); color: var(--text); }
-.tff-tp .tff-cost-pp { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
 .tff-tp .tff-cost-body { display: block; margin-top: var(--space-4); border-top: var(--stroke-hair) solid var(--border-soft); }
 .tff-tp .tff-cost-body > .tff-tp-lines { overflow: visible; opacity: 1; }
 .tff-tp .tff-tp-price .tff-tp-line { border-bottom: var(--stroke-hair) solid var(--border-soft); }
@@ -2091,3 +2089,13 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 
 /* The flight sheet's foot on the sand, never white. */
 .tff-tp.is-picking .tff-pick-foot { border-top: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-sand); }
+
+/* Plan commit 8: the price a day or the whole trip, a person or the group.
+   Two small two-way controls on the sand, the chosen side raised in cream;
+   "Once" apart like "Not priced yet"; the airline's own mark on the flight. */
+.tff-tp .tff-tp-pctl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-3); }
+.tff-tp .tff-tp-seg.seg { background: var(--plan-disc-bg); }
+.tff-tp .tff-tp-seg .seg-item.is-selected { background: var(--plan-cream); color: var(--text); }
+.tff-tp .tff-tp-lines.is-once .tff-tp-line-btn { border-bottom: 0; }
+.tff-tp .tff-tp-price .tff-cost-ic.is-mark { background: var(--plan-cream); overflow: hidden; }
+.tff-tp .tff-cost-ic.is-mark .flt-mark { width: 100%; height: 100%; border-radius: inherit; }
