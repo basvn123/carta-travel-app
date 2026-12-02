@@ -4,8 +4,9 @@
  * a group, then "Who is who": each person on this phone beside the group
  * member they are, confirmed with one tap; nobody is matched without it.
  * Then "Share with <group>" sends the costs (useTripCosts.share). What stays
- * on this phone is said with its count. Sharing by link is not offered
- * while its back end is not there (migration 079 not applied).
+ * on this phone is said with its count. Sharing by link (ShareLinkSheet) is
+ * the second choice, drawn only once migration 079 answered (`costs.links`);
+ * before that this sheet is the group part alone, as it was.
  *
  *   costs     useTripCosts()'s result (groups, movePlan, share, moving)
  *   people    the phone's people (kasPeople), faces
@@ -20,11 +21,40 @@ import { ME } from '../../../lib/spend/model.js';
 import { suggestMember } from '../../../lib/costs/move.js';
 import { openVrienden } from '../../../together/openVrienden.js';
 import { Face, personName } from '../../../auth/mytrips/spend/parts.jsx';
-import { CheckGlyph, PlusGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { CheckGlyph, PlusGlyph, ChevGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { HouseIcon } from '../../../components/HouseIcons.jsx';
+import { LinkIcon } from '../../../components/Icons.jsx';
+import { ShareLinkSheet } from './ShareLinkSheet.jsx';
 
 const joined = (g) => (g?.members || []).filter((m) => m.status === 'joined' || m.userId === g?.ownerId);
 
-export function ShareCostsSheet({ costs, people, faces = {}, onDone, onFailed }) {
+export function ShareCostsSheet({ costs, people, faces = {}, onDone, onFailed, onToast, title = '', tripStart = null, tripEnd = null }) {
+  const { t } = useI18n();
+  // Shared by link already: its links. Link sharing there: the two choices first. Else the group.
+  const [way, setWay] = useState(() => (costs.kind === 'link' ? 'link' : costs.links ? null : 'group'));
+  if (way === 'link') {
+    return <ShareLinkSheet costs={costs} people={people} title={title} tripStart={tripStart} tripEnd={tripEnd} onToast={onToast} onFailed={onFailed} />;
+  }
+  if (!way) {
+    const pick = (w) => { haptic('tick'); setWay(w); };
+    return (
+      <div className="cst-share" data-testid="cst-share-ways">
+        <h2 className="cst-ps-h">{t('cst.share')}</h2>
+        <Pressable type="button" className="cst-mrow is-big" onClick={() => pick('group')} data-testid="cst-way-group">
+          <i aria-hidden="true"><HouseIcon.whoFriends size={24} /></i>
+          <span>{t('cst.withGroup')}<small>{t('cst.withGroupSub')}</small></span><ChevGlyph size={16} />
+        </Pressable>
+        <Pressable type="button" className="cst-mrow is-big" onClick={() => pick('link')} data-testid="cst-way-link">
+          <i aria-hidden="true"><LinkIcon size={24} /></i>
+          <span>{t('cst.withLink')}<small>{t('cst.withLinkSub')}</small></span><ChevGlyph size={16} />
+        </Pressable>
+      </div>
+    );
+  }
+  return <GroupShare costs={costs} people={people} faces={faces} onDone={onDone} onFailed={onFailed} />;
+}
+
+function GroupShare({ costs, people, faces = {}, onDone, onFailed }) {
   const { t } = useI18n();
   const { groups, movePlan, share, moving, me } = costs;
   const [gid, setGid] = useState(() => groups[0]?.id || null);

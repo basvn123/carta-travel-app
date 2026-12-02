@@ -89,6 +89,8 @@ export function CostsTab({
 }) {
   const { t, lang } = useI18n();
   const { ledger, kind, rows, people, psf, extras, save, me, loading } = costs;
+  // A locked link ledger (or a person its owner paused) reads and never writes (079).
+  const readOnly = Boolean(ledger.state?.locked || ledger.state?.inactive);
   const todayIso = today || isoToday();
   const yesterdayIso = shiftIso(todayIso, -1);
   const onTrip = underWay(tripStart, tripEnd, todayIso);
@@ -565,7 +567,7 @@ export function CostsTab({
           <h3 className="cst-pays-h" id="cst-pays-h">{t('cst.paymentsMade')}</h3>
           {settled.map((s) => {
             const words = t('cst.payRow', { from: nameOf(s.from), to: nameOf(s.to) });
-            const canUndo = kind === 'phone' || s.from === ME || s.to === ME;
+            const canUndo = !readOnly && (kind === 'phone' || s.from === ME || s.to === ME);
             return (
               <div key={s.id} className="cst-pay-row" data-settled={s.id}>
                 <span>{words}</span>
@@ -591,7 +593,7 @@ export function CostsTab({
     const mine = x.from === ME || x.to === ME;
     const line = x.from === ME ? t('cst.youPayName', { name: nameOf(x.to) }) : isIn ? t('cst.paysYou', { name: nameOf(x.from) }) : t('cst.aPaysB', { from: nameOf(x.from), to: nameOf(x.to) });
     const link = x.from === ME ? payLinkOf(x.to) : '';
-    const canMark = kind === 'phone' || mine;
+    const canMark = !readOnly && (kind === 'phone' || mine);
     return (
       <div key={`${x.from}-${x.to}`} className="cst-mom" data-transfer={`${x.from}>${x.to}`}>
         <div className="cst-mom-r">
@@ -633,8 +635,8 @@ export function CostsTab({
     body = <ConfirmSheet draft={draft} people={people} faces={faces} photoUrl={photoUrl} onEdit={() => setSheet({ kind: 'add' })} onSave={saveDraft} />;
   } else if (sheet?.kind === 'detail') {
     sheetLabel = detailRow ? (detailRow.desc || t(`sp.cat_${detailRow.cat}`)) : '';
-    const canEdit = detailRow && (ledger.canEdit ? ledger.canEdit(detailRow) : true);
-    const canDel = detailRow && ledger.caps.del(detailRow);
+    const canEdit = !readOnly && detailRow && (ledger.canEdit ? ledger.canEdit(detailRow) : true);
+    const canDel = !readOnly && detailRow && ledger.caps.del(detailRow);
     body = <DetailSheet row={detailRow} people={people} faces={faces} photoUrl={photoUrl} dayLabel={detailRow ? dayLabel(detailRow.day) : ''}
       onDelete={canDel ? () => deleteRow(detailRow) : null}
       onEdit={canEdit ? () => { setDraft(draftOf(detailRow, people, lang)); setSheet({ kind: 'add' }); } : null} />;
@@ -690,8 +692,9 @@ export function CostsTab({
       </div>
     );
   } else if (sheet?.kind === 'share') {
-    sheetLabel = t('cst.withGroup');
-    body = <ShareCostsSheet costs={costs} people={people} faces={faces} onDone={shareDone} onFailed={failed} />;
+    sheetLabel = t('cst.share');
+    body = <ShareCostsSheet costs={costs} people={people} faces={faces} onDone={shareDone} onFailed={failed}
+      onToast={(text) => showToast(text)} title={title} tripStart={tripStart} tripEnd={tripEnd} />;
   } else if (sheet?.kind === 'done') {
     sheetLabel = t('sp.allSquare');
     const tr = sheet.tr;
@@ -708,6 +711,11 @@ export function CostsTab({
   return (
     <div className={`cst${kind !== 'phone' ? ` is-${kind}` : ''}`} data-testid="cst" data-ledger={kind} data-start={tripStart || undefined}>
       {head2}
+      {kind === 'link' && ledger.info?.id && (
+        <p className="cst-shared" data-testid="cst-shared-link">
+          <span>{t(ledger.state?.locked ? 'cst.sharedLinkLocked' : 'cst.sharedLink')}</span>
+        </p>
+      )}
       {kind === 'group' && costs.group && (
         <p className="cst-shared" data-testid="cst-shared">
           <span>{t('cst.sharedWith', { group: costs.group.title })}</span>
@@ -721,7 +729,7 @@ export function CostsTab({
       <div id="cst-panel" role="tabpanel" className="cst-panel" data-pane={tab} aria-busy={loading || undefined}>
         {tab === 'costs' ? costsBody : balancesBody}
       </div>
-      <div className="cst-bar-pin" data-testid="cst-pin">
+      {!readOnly && <div className="cst-bar-pin" data-testid="cst-pin">
         <Button variant="primary" className="cst-add" iconEnd={<PlusGlyph size={20} />} haptic="tick" onClick={openAdd}>{t('cst.add')}</Button>
         {hasMic && (
           <Pressable type="button" className="cst-rb" haptic="tick" onClick={openMic}>
@@ -731,7 +739,7 @@ export function CostsTab({
         <Pressable type="button" className="cst-rb" haptic="tick" onClick={openCam}>
           <CamGlyph size={22} /><small>{t('cst.scan')}</small>
         </Pressable>
-      </div>
+      </div>}
       <input ref={faceInput} type="file" accept="image/*" hidden onChange={faceChosen} />
       {sheet && body && createPortal(
         <div className="cst-layer">

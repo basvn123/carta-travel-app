@@ -22,26 +22,28 @@ export { pickBackend };
  *   groupId, me, isOwner, members the trip's group, your uid, the group's joined members
  * -> { ledger, kind, version, loading }
  */
-export function useLedger({ extras, people, toEur, save, groupId = null, me = null, isOwner = false, members = [], api = groupApi }) {
+export function useLedger({ extras, people, toEur, save, groupId = null, me = null, isOwner = false, members = [], api = groupApi, links = false, linkApi = null }) {
   const moved = extras?.kas?.moved || null;
-  const kind = pickBackend({ moved, groupId, me });
+  const kind = pickBackend({ moved, groupId, me, links: links && Boolean(linkApi) });
+  const lid = kind === 'link' && moved?.backend === 'link' ? moved.id : null;
   const gid = kind === 'group' ? (moved?.backend === 'group' ? moved.id : groupId) : null;
   const [version, setVersion] = useState(0);
-  const [loading, setLoading] = useState(kind === 'group');
+  const [loading, setLoading] = useState(kind !== 'phone');
 
   const ledger = useMemo(() => {
     if (kind === 'group') return groupLedger({ groupId: gid, me, isOwner, people: members, api });
-    if (kind === 'link') return linkLedger();
+    // A link ledger you made (the move wrote its id): read as its member.
+    if (kind === 'link') return linkLedger({ ledgerId: lid, api: linkApi });
     return phoneLedger({ extras, people, toEur, save });
-  }, [kind, gid, me, isOwner, members, api, extras, people, toEur, save]);
+  }, [kind, gid, lid, linkApi, me, isOwner, members, api, extras, people, toEur, save]);
 
   useEffect(() => {
     const off = ledger.subscribe(() => setVersion((v) => v + 1));
-    if (ledger.kind !== 'group') return off;
+    if (ledger.kind === 'phone' || ledger.available === false) return off;
     let live = true;
     setLoading(true);
-    ledger.load().finally(() => { if (live) setLoading(false); });
-    const onFocus = () => { ledger.load(); };
+    ledger.load().catch(() => {}).finally(() => { if (live) setLoading(false); });
+    const onFocus = () => { ledger.load().catch(() => {}); };
     window.addEventListener('focus', onFocus);
     return () => { live = false; off(); window.removeEventListener('focus', onFocus); };
   }, [ledger]);

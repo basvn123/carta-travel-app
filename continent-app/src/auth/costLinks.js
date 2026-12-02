@@ -138,5 +138,55 @@ export function makeCostLinks(rpc = defaultRpc) {
       need(token);
       return call('costs_delete_settlement', { p_token: token, p_key: key, p_client_id: clientId });
     },
+
+    /* ── For an account (notes 1.2): the import and the member forms ── */
+    /** The phone's costs as a new ledger (idempotent on clientRef); withLink makes its first link. */
+    createLedger({ clientRef, title = '', people = [], entries = [], settlements = [], startsOn = null, endsOn = null, withLink = false }) {
+      return call('costs_create_ledger', {
+        p_client_ref: clientRef, p_title: title, p_plan: null, p_people: people, p_entries: entries,
+        p_settlements: settlements, p_starts_on: startsOn, p_ends_on: endsOn, p_with_link: withLink,
+      });
+    },
+    memberOpen: (ledger, sinceRev = null) => call('costs_member_open', { p_ledger: ledger, p_since_rev: sinceRev }),
+    memberPutEntry: (ledger, entry) => call('costs_member_put_entry', { p_ledger: ledger, p_entry: entry }),
+    memberDeleteEntry: (ledger, clientId) => call('costs_member_delete_entry', { p_ledger: ledger, p_client_id: clientId }),
+    memberPutSettlement: (ledger, settlement) => call('costs_member_put_settlement', { p_ledger: ledger, p_settlement: settlement }),
+    memberDeleteSettlement: (ledger, clientId) => call('costs_member_delete_settlement', { p_ledger: ledger, p_client_id: clientId }),
+
+    /* ── For the ledger's owner (notes 1.3); anyone else gets `denied` ── */
+    createLink: (ledger, expiresAt = null) => call('costs_create_link', { p_ledger: ledger, p_expires_at: expiresAt }),
+    listLinks: (ledger) => call('costs_list_links', { p_ledger: ledger }),
+    /** One link, or every live link when `link` is null. */
+    revokeLink: (ledger, link = null) => call('costs_revoke_link', { p_ledger: ledger, p_link: link }),
+    rotateLink: (ledger, link) => call('costs_rotate_link', { p_ledger: ledger, p_link: link }),
+    setLocked: (ledger, locked) => call('costs_set_locked', { p_ledger: ledger, p_locked: Boolean(locked) }),
+    renameLedger: (ledger, title) => call('costs_rename_ledger', { p_ledger: ledger, p_title: String(title || '').trim().slice(0, 80) }),
   };
+}
+
+/* ── The guest's token in this tab, and the guest key in this browser ── */
+
+const HELD = 'viantra.costsGuest.v1';
+/** Keeps a link's token for this tab only (sessionStorage), so a reload stays on the guest page. */
+export function holdGuestToken(token, store = globalThis.sessionStorage) {
+  if (!isToken(token)) return false;
+  try { store?.setItem(HELD, token); } catch { /* storage blocked: memory only */ }
+  return true;
+}
+export function heldGuestToken(store = globalThis.sessionStorage) {
+  try { const v = store?.getItem(HELD); return isToken(v) ? v : null; } catch { return null; }
+}
+export function dropGuestToken(store = globalThis.sessionStorage) {
+  try { store?.removeItem(HELD); } catch { /* nothing held */ }
+}
+
+/**
+ * The guest key's place in localStorage: named by a short hash of the token,
+ * so the token itself is never written there (plan A: the key stays in that
+ * browser, the token only in the tab).
+ */
+export async function guestKeySlot(token) {
+  const bytes = new TextEncoder().encode(`viantra-costs:${token}`);
+  const sum = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return `viantra.costsKey.${[...new Uint8Array(sum)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('')}`;
 }

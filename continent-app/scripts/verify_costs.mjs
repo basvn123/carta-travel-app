@@ -8,6 +8,13 @@
 // red each with a sign and a word; one vibrate on a save; 44 px targets
 // below 769; no sideways scroll; no page error.
 //
+// Sharing by link (commit 6), against the ?costsmock stand-in for migration
+// 079 (costs/backends/linkMemory.js; NOT the real 079, which is not applied):
+// the owner makes a link, a guest page opens it, joins by name, adds a cost,
+// the balances move on both sides, the owner revokes, the guest sees gone.
+// Without ?costsmock a guest link answers gone after one probe (PGRST202,
+// intercepted here, so no database is reached) and no link entry is drawn.
+//
 // Build (fast build), serve it with the data, then from continent-app/:
 //   node scripts/serve_static.mjs ../.fastbuild public 5873
 //   node scripts/verify_costs.mjs <width> <base> [lang] [shotdir]
@@ -16,6 +23,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
 
 const W = Number(process.argv[2] || 390);
 const BASE = process.argv[3] || 'http://localhost:5873';
@@ -244,7 +252,7 @@ await page.waitForTimeout(400);
 const openMore = async () => { await page.locator('.trip-more-btn').first().click(); await page.waitForSelector('.trip-more-menu', { timeout: 5000 }).catch(() => {}); };
 await openMore();
 check('move: Share these costs in More', (await page.locator('.trip-share-costs-item').count()) === 1,
-  page.url());
+  `${await page.locator('[data-testid="cst"]').getAttribute('data-ledger').catch(() => '')}, ${await page.locator('.cst .sp-row').count()} rows (a build with VITE_E2E_SEAMS=1 is needed)`);
 await page.locator('.trip-share-costs-item').click();
 await page.waitForSelector('[data-testid="cst-share"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(500);
@@ -322,6 +330,143 @@ if (W < 769) {
     .filter((r) => r.w < 44 || r.h < 44));
   check('costs: 44 px targets', small.length === 0, JSON.stringify(small.slice(0, 4)));
 }
+// ── Sharing by link, against the ?costsmock stand-in (not the real 079) ──
+const axeOn = async (p, sel) => {
+  let b = new AxeBuilder({ page: p }).include(sel);
+  if (await p.locator('.cst-layer').count()) b = b.include('.cst-layer');
+  const r = await b.withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => `${x.id}: ${x.nodes[0]?.target?.join(' ')}`);
+};
+// Without the stand-in: 079 missing (every rpc answers PGRST202), the guest page says gone after one probe.
+{
+  const ctx0 = await browser.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block' });
+  let rpcs = 0;
+  await ctx0.route('**/rest/v1/rpc/**', (r) => { rpcs += 1; return r.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST202', message: 'missing' }) }); });
+  const p0 = await ctx0.newPage();
+  await p0.goto(`${BASE}/#costs=${'ab'.repeat(32)}`, { waitUntil: 'domcontentloaded' });
+  await p0.waitForSelector('[data-testid="gc"][data-screen="gone"]', { timeout: 30000 }).catch(() => {});
+  check('link hidden: a guest link without 079 reads gone', (await p0.locator('[data-testid="gc-gone"]').count()) === 1);
+  check('link hidden: at most one probe call', rpcs <= 1, String(rpcs));
+  check('link hidden: the token left the address bar', !p0.url().includes('costs='), p0.url());
+  await ctx0.close();
+}
+const lctx = await browser.newContext({ viewport: { width: W, height: W < 769 ? 844 : 900 }, serviceWorkers: 'block', hasTouch: true });
+await lctx.route('https://data.carta-europetravel.com/**', async (route) => {
+  try { const r = await route.fetch(); await route.fulfill({ response: r, headers: { ...r.headers(), 'access-control-allow-origin': '*' } }); } catch { route.abort(); }
+});
+let realRpc = 0;
+await lctx.route('**/rest/v1/**', (r) => { realRpc += 1; return r.abort(); });
+await lctx.addInitScript((lang) => {
+  try { localStorage.setItem('continent.lang.v1', lang); localStorage.setItem('continent.homeSeen.v1', '1'); localStorage.setItem('continent.mapGuideDismissed.v1', '1'); localStorage.setItem('carta.fareNoticeSeen', '1'); } catch { /* none */ }
+}, LANG);
+await lctx.addInitScript(() => { window.__vib = 0; navigator.vibrate = () => { window.__vib += 1; return true; }; });
+const op = await lctx.newPage();
+op.on('pageerror', (e) => errors.push(`owner: ${e.message}`));
+await op.goto(`${BASE}/?tab=plan&costsmock=1`, { waitUntil: 'domcontentloaded' });
+await op.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
+await op.locator('[data-quick="surprise"]').click();
+await op.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
+await op.waitForFunction(() => !document.querySelector('.tff-trips .tff-pricing'), null, { timeout: 120000 }).catch(() => {});
+await op.waitForTimeout(800);
+await op.locator('.tff-list .tff-card').first().click({ position: { x: 30, y: 200 } });
+await op.waitForSelector('.tff-tp', { timeout: 30000 }).catch(() => {});
+await op.waitForTimeout(1000);
+await op.locator('.tff-tp [data-foot="main"]:visible').first().click();
+await op.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
+await op.waitForTimeout(1000);
+await op.locator('.tpg-seg [role="radio"]').nth(1).click();
+await op.waitForSelector('[data-testid="cst"]', { timeout: 10000 }).catch(() => {});
+await op.locator('.cst-add').click();
+await op.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
+for (const d of ['4', '0']) await op.locator(`.sp-keys button[aria-label="${d}"]`).dispatchEvent('pointerdown');
+await op.locator('.sp-sheet .sp-go').tap();
+await op.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
+await op.waitForTimeout(400);
+await op.locator('.trip-more-btn').first().click();
+await op.waitForSelector('.trip-more-menu', { timeout: 5000 }).catch(() => {});
+check('link: Share these costs in More (stand-in answers)', (await op.locator('.trip-share-costs-item').count()) === 1);
+await op.locator('.trip-share-costs-item').click();
+await op.waitForSelector('[data-testid="cst-share-ways"]', { timeout: 5000 }).catch(() => {});
+check('link: two ways, group and link', (await op.locator('[data-testid="cst-way-group"]').count()) === 1 && (await op.locator('[data-testid="cst-way-link"]').count()) === 1);
+await op.screenshot({ path: `${OUT}/${W}-${LANG}-link-ways.png` }).catch(() => {});
+await op.locator('[data-testid="cst-way-link"]').click();
+await op.waitForSelector('[data-testid="cst-link-make"]', { timeout: 5000 }).catch(() => {});
+check('link: no link before a name', await op.locator('[data-testid="cst-link-make"]').isDisabled());
+await op.locator('[data-testid="cst-link-me"]').fill('Bas');
+const vibL = await op.evaluate(() => window.__vib);
+await op.locator('[data-testid="cst-link-make"]').tap();
+await op.waitForSelector('[data-testid="cst-link-url"]', { timeout: 8000 }).catch(() => {});
+await op.waitForTimeout(400);
+const url = await op.locator('[data-testid="cst-link-url"]').inputValue().catch(() => '');
+check('link: made, the token in the fragment only', /\/#costs=[0-9a-f]{64}$/.test(url) && !/\?/.test(url), url.replace(/[0-9a-f]{64}/, '<token>'));
+check('link: one firm haptic for the link', (await op.evaluate(() => window.__vib)) - vibL === 1);
+check('link: the tab reads the link ledger', (await op.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'link');
+check('link: Lock and Remove link drawn', (await op.locator('[data-testid="cst-link-lock"]').count()) === 1 && (await op.locator('[data-testid="cst-link-remove"]').count()) === 1);
+const axOwner = await axeOn(op, '.cst-layer');
+check('link: axe on the link sheet', axOwner.length === 0, axOwner.join(' | '));
+await op.screenshot({ path: `${OUT}/${W}-${LANG}-link-sheet.png` }).catch(() => {});
+await op.keyboard.press('Escape');
+await op.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
+
+const gp = await lctx.newPage();
+gp.on('pageerror', (e) => errors.push(`guest: ${e.message}`));
+await gp.goto(`${BASE}/?costsmock=1${url.slice(url.indexOf('#'))}`, { waitUntil: 'domcontentloaded' });
+await gp.waitForSelector('[data-testid="gc-who"]', { timeout: 30000 }).catch(() => {});
+check('guest: Who are you?', (await gp.locator('[data-testid="gc-who"]').count()) === 1);
+check('guest: the token left the address bar', !gp.url().includes('costs='), gp.url());
+check('guest: no-referrer', (await gp.locator('meta[name="referrer"][content="no-referrer"]').count()) === 1);
+check('guest: nothing else of the app', (await gp.locator('.tpg-reel, .app-dock, [data-testid="tpg-dock"], .maplibregl-map, header.app-header').count()) === 0);
+check('guest: the token is not in the page', !(await gp.content()).includes(url.slice(-64)));
+const axWho = await axeOn(gp, '[data-testid="gc"]');
+check('guest: axe on Who are you?', axWho.length === 0, axWho.join(' | '));
+await gp.screenshot({ path: `${OUT}/${W}-${LANG}-guest-who.png` }).catch(() => {});
+await gp.locator('[data-testid="gc-name"]').fill('Sam');
+await gp.locator('[data-testid="gc-join"]').click();
+await gp.waitForSelector('[data-testid="cst"]', { timeout: 8000 }).catch(() => {});
+check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][data-ledger="link"]').count()) === 1 && (await gp.locator('.cst .sp-row').count()) === 1);
+check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-estimate').count()) === 0);
+await gp.locator('.cst-add').click();
+await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
+for (const d of ['6', '0']) await gp.locator(`.sp-keys button[aria-label="${d}"]`).dispatchEvent('pointerdown');
+await gp.locator('.sp-sheet .sp-go').tap();
+await gp.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
+await gp.waitForTimeout(600);
+check('guest: the cost added', (await gp.locator('.cst .sp-row').count()) === 2);
+await gp.locator('.cst-tabs [role="tab"]').nth(1).click();
+await gp.waitForTimeout(300);
+const gn = await gp.evaluate(() => [...document.querySelectorAll('.cst-bw')].map((b) => ({ id: b.dataset.person, net: Number(b.dataset.net), side: b.querySelector('.cst-sg')?.dataset.side, text: b.querySelector('.cst-sg')?.textContent || '' })));
+const gme = gn.find((x) => x.id === 'me');
+check('guest: balances sum to zero', gn.length >= 2 && gn.reduce((a, b) => a + b.net, 0) === 0, JSON.stringify(gn.map((x) => x.net)));
+check('guest: you get back, green with a plus and a word', gme && gme.net > 0 && gme.side === 'plus' && /^\+/.test(gme.text) && /\D{3,}/.test(gme.text.replace(/[+\d€.,\s]/g, ' ')), JSON.stringify(gme));
+const axCosts = await axeOn(gp, '[data-testid="gc"]');
+check('guest: axe on the costs', axCosts.length === 0, axCosts.join(' | '));
+check('guest: no sideways scroll', (await gp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)) <= 1);
+await gp.screenshot({ path: `${OUT}/${W}-${LANG}-guest-balances.png` }).catch(() => {});
+await gp.locator('.cst-tabs [role="tab"]').nth(0).click();
+await gp.screenshot({ path: `${OUT}/${W}-${LANG}-guest-costs.png` }).catch(() => {});
+
+await op.bringToFront();
+await op.evaluate(() => window.dispatchEvent(new Event('focus')));
+await op.waitForTimeout(600);
+check('link: the owner sees the guest\'s cost', (await op.locator('.cst .sp-row').count()) === 2);
+await op.locator('.trip-more-btn').first().click();
+await op.waitForSelector('.trip-more-menu', { timeout: 5000 }).catch(() => {});
+await op.locator('.trip-share-costs-item').click();
+await op.waitForSelector('[data-testid="cst-link-remove"]', { timeout: 5000 }).catch(() => {});
+await op.locator('[data-testid="cst-link-remove"]').click();
+await op.waitForSelector('[data-testid="cst-link-none"]', { timeout: 5000 }).catch(() => {});
+check('link: removed, no live link', (await op.locator('[data-testid="cst-link-none"]').count()) === 1);
+await gp.bringToFront();
+await gp.evaluate(() => window.dispatchEvent(new Event('focus')));
+await gp.waitForSelector('[data-testid="gc-gone"]', { timeout: 5000 }).catch(() => {});
+check('guest: after revoke, gone', (await gp.locator('[data-testid="gc-gone"]').count()) === 1);
+await gp.reload({ waitUntil: 'domcontentloaded' });
+await gp.waitForSelector('[data-testid="gc"]', { timeout: 30000 }).catch(() => {});
+await gp.waitForTimeout(800);
+check('guest: a reload stays gone', (await gp.locator('[data-testid="gc-gone"]').count()) === 1);
+check('link: no real database call under the stand-in', realRpc === 0, String(realRpc));
+await lctx.close();
+
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;

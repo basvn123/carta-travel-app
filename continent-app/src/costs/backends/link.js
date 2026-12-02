@@ -54,10 +54,36 @@ function unavailableLedger() {
 // The refusals that change the whole screen; the rest belong to one write.
 const SCREEN = { gone: 'gone', locked: 'locked', too_many: 'tooMany', join_first: 'joinFirst', inactive: 'inactive', missing: 'missing' };
 
-export function linkLedger({ token = null, key = null, api = null, onKey = null, now = () => Date.now() } = {}) {
-  if (!token || !api) return unavailableLedger();
+/**
+ * The six calls a link ledger makes, through the link (a guest: token and
+ * key) or as a member (an account: the ledger id, notes 1.2). Same answers.
+ */
+function opsOf({ token, ledgerId, api, key }) {
+  if (ledgerId) {
+    return {
+      open: (rev) => api.memberOpen(ledgerId, rev),
+      join: () => { throw new CostLinkError('already_member'); },
+      put: (e) => api.memberPutEntry(ledgerId, e),
+      del: (cid) => api.memberDeleteEntry(ledgerId, cid),
+      mark: (s) => api.memberPutSettlement(ledgerId, s),
+      unmark: (cid) => api.memberDeleteSettlement(ledgerId, cid),
+    };
+  }
+  return {
+    open: (rev) => api.open(token, key(), rev),
+    join: (who) => api.join(token, who),
+    put: (e) => api.putEntry(token, key(), e),
+    del: (cid) => api.deleteEntry(token, key(), cid),
+    mark: (s) => api.putSettlement(token, key(), s),
+    unmark: (cid) => api.deleteSettlement(token, key(), cid),
+  };
+}
+
+export function linkLedger({ token = null, ledgerId = null, key = null, api = null, onKey = null, now = () => Date.now() } = {}) {
+  if ((!token && !ledgerId) || !api) return unavailableLedger();
   let snap = null; // 079's snapshot
   let guestKey = key;
+  const ops = opsOf({ token, ledgerId, api, key: () => guestKey });
   let state = {};
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn());
@@ -69,7 +95,7 @@ export function linkLedger({ token = null, key = null, api = null, onKey = null,
     id: String(s.id), clientId: s.client_id, from: pid(s.from_person), to: pid(s.to_person),
     cents: s.amount_cents, at: s.created_at, by: pid(s.created_by_person),
   }));
-  const people = () => (snap?.people || []).map((p) => ({ id: pid(p.id), name: p.name || '', me: p.id === me(), active: p.active !== false }));
+  const people = () => (snap?.people || []).map((p) => ({ id: pid(p.id), name: p.name || '', me: p.id === me(), active: p.active !== false, claimed: Boolean(p.claimed) }));
 
   // A refusal: kept in `state` when it changes the screen, then thrown on.
   const fail = (e) => {
@@ -80,30 +106,34 @@ export function linkLedger({ token = null, key = null, api = null, onKey = null,
   const run = async (fn) => { try { return await fn(); } catch (e) { return fail(e); } };
 
   const reload = () => run(async () => {
-    const out = await api.open(token, guestKey, snap?.rev ?? null);
+    const out = await ops.open(snap?.rev ?? null);
     if (!out?.unchanged) snap = out;
-    state = { locked: Boolean(snap?.ledger?.locked), joinFirst: !me() };
+    state = { locked: Boolean(snap?.ledger?.locked), joinFirst: !me(), inactive: Boolean(me()) && snap?.me?.active === false };
     emit();
     return { rev: snap?.rev ?? null };
   });
   const mineOnly = (row) => Boolean(row) && row.by === ME;
+  // 079: the owner may delete any entry (notes 3.8), a guest only their own.
+  const canDel = (row) => Boolean(row) && !state.locked && (row.by === ME || Boolean(snap?.me?.owner));
   const needMe = () => { if (!me()) throw new CostLinkError('join_first'); };
 
   return {
     kind: 'link',
     available: true,
-    caps: { edit: true, del: mineOnly, payLinks: false, lock: false, nudge: false, about: true, guests: true },
+    caps: { edit: true, del: canDel, payLinks: false, lock: Boolean(ledgerId), nudge: false, about: true, guests: true },
     get people() { return people(); },
     get rows() { return rows(); },
     get settled() { return settled(); },
     get state() { return state; },
     get title() { return snap?.ledger?.title || ''; },
+    /** The ledger's dates and lock, and whether you own it (079's snapshot). */
+    get info() { return { startsOn: snap?.ledger?.starts_on || null, endsOn: snap?.ledger?.ends_on || null, locked: Boolean(snap?.ledger?.locked), owner: Boolean(snap?.me?.owner), id: ledgerId }; },
     balances() { return kasBalances(rows(), settled(), people()); },
     transfers() { return kasTransfers(this.balances()); },
     load: reload,
     /** "Who are you?": an unclaimed person's id, or a typed name. */
     join: ({ name = null, person = null } = {}) => run(async () => {
-      const out = await api.join(token, { name, person });
+      const out = await ops.join({ name, person });
       if (out?.key) { guestKey = out.key; onKey?.(out.key); }
       await reload();
       return { person: out?.person || null };
@@ -112,18 +142,18 @@ export function linkLedger({ token = null, key = null, api = null, onKey = null,
     putRow: (row) => run(async () => {
       needMe();
       const clientId = row.clientId || `l${now()}`;
-      const out = await api.putEntry(token, guestKey, toLink(row, { clientId, meId: me() }));
+      const out = await ops.put(toLink(row, { clientId, meId: me() }));
       await reload();
       return { id: out?.entry?.id ? String(out.entry.id) : null, clientId };
     }),
-    canEdit: (row) => mineOnly(row) && Boolean(row?.clientId),
+    canEdit: (row) => !state.locked && mineOnly(row) && Boolean(row?.clientId),
     updateRow(row) { return this.putRow(row); },
     deleteRow: (id) => run(async () => {
       needMe();
       const row = rows().find((r) => r.id === String(id));
       if (!row) return { already: true };
-      if (!mineOnly(row)) throw new CostLinkError('not_yours');
-      await api.deleteEntry(token, guestKey, row.clientId);
+      if (!canDel(row)) throw new CostLinkError('not_yours');
+      await ops.del(row.clientId);
       await reload();
       return {};
     }),
@@ -131,7 +161,7 @@ export function linkLedger({ token = null, key = null, api = null, onKey = null,
     markPaid: (tr) => run(async () => {
       needMe();
       if (tr.from !== ME && tr.to !== ME) return { notYours: true };
-      const out = await api.putSettlement(token, guestKey, {
+      const out = await ops.mark({
         client_id: `s${now()}`, from_person: uid(tr.from), to_person: uid(tr.to), amount_cents: tr.cents,
       });
       await reload();
@@ -141,7 +171,7 @@ export function linkLedger({ token = null, key = null, api = null, onKey = null,
       needMe();
       const s = settled().find((x) => x.id === String(id));
       if (!s) return { already: true };
-      await api.deleteSettlement(token, guestKey, s.clientId);
+      await ops.unmark(s.clientId);
       await reload();
       return {};
     }),

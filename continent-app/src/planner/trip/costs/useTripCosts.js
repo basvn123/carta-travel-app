@@ -12,6 +12,12 @@
  * are there. Under ?friendsmock the group ledger is kept in memory
  * (costs/backends/groupMemory.js) and no database is called.
  *
+ * Sharing by link (migration 079, applied only by the owner): `shareLink()`
+ * imports the phone's costs into a link ledger with its first link and marks
+ * the move (`kas.moved.backend 'link'`); the tab then reads that ledger as
+ * its member. All of it waits for `links`, the one probe's yes
+ * (costs/linkApi.js); under ?costsmock the stand-in answers instead.
+ *
  *   planKey    the trip's plan id, or the draft's
  *   head       the party size
  *   priced     quoteTrip()'s result
@@ -27,7 +33,8 @@ import { kasPeople, ME } from '../../../lib/spend/model.js';
 import { toEur } from '../../../lib/currency.js';
 import { expenseDay } from '../../../lib/myTrips.js';
 import { paidSoFar } from '../../../lib/costs/paidSoFar.js';
-import { toGroup } from '../../../lib/costs/ledger.js';
+import { toGroup, toLink, planTag, clientIdOf } from '../../../lib/costs/ledger.js';
+import { costLinksApi, useLinksAvailable, IS_COSTS_MOCK, COSTS_MOCK_OWNER } from '../../../costs/linkApi.js';
 import { planMove, runMove, movedMarker, canUndoMove } from '../../../lib/costs/move.js';
 import { useOptionalAuth } from '../../../auth/AuthContext.jsx';
 import { useTogether } from '../../../together/useTogether.js';
@@ -42,6 +49,10 @@ export function useTripCosts({ planKey, head = 1, priced = null, per = 'group' }
   const auth = useOptionalAuth();
   const together = useTogether();
   const me = auth?.user?.id || (IS_FRIENDS_MOCK ? together.userId : null) || null;
+  // Link sharing needs an account (its owner); under ?costsmock a stand-in one.
+  const linkUid = auth?.user?.id || (IS_COSTS_MOCK ? COSTS_MOCK_OWNER : null);
+  const links = useLinksAvailable(Boolean(linkUid), linkUid);
+  const linkApi = useMemo(() => (links && linkUid ? costLinksApi(linkUid) : null), [links, linkUid]);
   const groups = useMemo(() => (together.groups || []).filter((g) => g.myStatus === 'joined'), [together.groups]);
   const phonePeople = useMemo(() => kasPeople(extras, { groupSize: head }), [extras, head]);
   // The latest extras, so a patch written after an earlier one keeps it.
@@ -65,7 +76,7 @@ export function useTripCosts({ planKey, head = 1, priced = null, per = 'group' }
   const members = useMemo(() => joinedOf(group), [group]);
   const api = useMemo(() => (IS_FRIENDS_MOCK && groupId ? seamGroupApi(groupId) : groupApi), [groupId]);
   const { ledger, kind, version, loading } = useLedger({
-    extras, people: phonePeople, toEur, save, me, groupId, members, api, isOwner: Boolean(group && group.ownerId === me),
+    extras, people: phonePeople, toEur, save, me, groupId, members, api, isOwner: Boolean(group && group.ownerId === me), links, linkApi,
   });
   const people = ledger.people || phonePeople;
   const rows = useMemo(
@@ -126,8 +137,37 @@ export function useTripCosts({ planKey, head = 1, priced = null, per = 'group' }
     return { ok: true };
   }, [undoable, ledger, save]);
 
+  /**
+   * Shares the phone's costs by link: one import (079's costs_create_ledger,
+   * idempotent on the plan's ref, so a second tap adds nothing) that also
+   * makes the first link. `nameOf(person)` names each person for the
+   * guests' "Who are you?"; `meName` is yours.
+   * -> { ok, ledger, link: { id, token } | null } or { failed, code }
+   */
+  const shareLink = useCallback(async ({ meName, nameOf, title = '', startsOn = null, endsOn = null }) => {
+    if (!linkApi || !linkUid) return { failed: true, code: 'missing' };
+    const kas = extrasRef.current?.kas || { settled: [], nudged: {}, remind: {} };
+    const ppl = phonePeople.slice(0, 30).map((p) => ({ ref: p.id, name: String(p.me ? meName : nameOf(p)).trim().slice(0, 40), ...(p.me ? { me: true } : {}) }));
+    const safe = (v) => String(v).replace(/[^A-Za-z0-9_.:-]/g, '');
+    try {
+      const out = await linkApi.createLedger({
+        clientRef: `trip-${planTag(planKey)}`, title, startsOn, endsOn, withLink: true, people: ppl,
+        entries: movePlan.send.map(({ row, clientId }) => toLink(row, { clientId, meId: ME })),
+        settlements: (kas.settled || []).map((x, i) => ({
+          client_id: clientIdOf(planKey, `s${safe(x.id ?? i)}`), from_person: x.from, to_person: x.to, amount_cents: x.cents,
+        })),
+      });
+      const ids = movePlan.send.map(({ row }) => String(row.id));
+      save({ kas: { ...kas, moved: { backend: 'link', id: out.ledger, at: Date.now(), done: true, ids, cids: movePlan.send.map((x) => x.clientId), map: {} } } });
+      return { ok: true, ledger: out.ledger, link: out.link ? { id: out.link.id, token: out.link.token, created_at: out.link.created_at } : null };
+    } catch (e) {
+      return { failed: true, code: e?.code || 'failed' };
+    }
+  }, [linkApi, linkUid, phonePeople, movePlan, planKey, save]);
+
   return {
     extras, save, store, ledger, kind, loading, version, people, rows, psf, me,
     groups, group, moved, movePlan, share, unshare, undoable, moving, signedIn: Boolean(me),
+    links: Boolean(linkApi), linkApi, linkUid, shareLink,
   };
 }

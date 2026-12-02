@@ -178,3 +178,45 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 .cst-cf:disabled { opacity: .5; cursor: default; }
 .cst-share-note { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
 .cst-share-go { margin-top: var(--space-2); }
+
+/* Share these costs: the two ways, and With a link (K1, G15 phase 2, comp "With a link"). */
+.cst-mrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); width: 100%; min-height: 64px; padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cst-mrow > i { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--action-tint); color: var(--text); font-style: normal; }
+.cst-mrow small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-mrow > svg:last-child { color: var(--action); }
+.cst-mrow:disabled { opacity: .5; cursor: default; }
+.cst-mrow.is-big { min-height: 72px; }
+.cst-lk-one { display: grid; gap: var(--space-1); }
+.cst-lk-url { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); min-height: 64px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-field); background: var(--surface); }
+.cst-lk-url input { min-width: 0; width: 100%; min-height: var(--tap); border: 0; background: none; color: var(--text); font: inherit; font-weight: 800; text-overflow: ellipsis; }
+.cst-lk-copy { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--surface); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-lk-sh { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text); cursor: pointer; }
+.cst-lk-plain { margin: 0; color: var(--text); font-weight: 700; }
+.cst-lk-else { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-lk-f { display: grid; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-lk-f input { min-width: 0; min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 700; }
+.cst-lk-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+
+/* The guest page: the costs and nothing else of the app (comp "The guest page"). */
+.gc { min-height: 100vh; min-height: 100dvh; background: var(--plan-sand); color: var(--text); }
+.gc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); max-width: 640px; margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-2); }
+.gc-t { min-width: 0; font-size: var(--text-lead); font-weight: 800; overflow-wrap: anywhere; }
+.gc-t small { display: block; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-main { max-width: 640px; margin: 0 auto; padding: 0 var(--gutter) calc(var(--tap-main) + var(--space-8)); }
+.gc-q { margin: var(--space-3) 0 var(--space-4); font-size: var(--text-headline); font-weight: 900; line-height: 1.1; }
+.gc-names { display: grid; gap: var(--space-2); }
+.gc-name { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-3); border: 2px solid transparent; border-radius: var(--radius-row); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.gc-name.is-on { border-color: var(--action); }
+.gc-mk { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--text-3); border-radius: var(--radius-pill); color: transparent; font-style: normal; }
+.gc-name.is-on .gc-mk { border-color: var(--action); background: var(--action); color: var(--action-text); }
+.gc-type { display: grid; gap: var(--space-1); margin-top: var(--space-4); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-type input { min-height: var(--tap-main); padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 600; }
+.gc-line, .gc-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-field); background: var(--surface); }
+.gc-foot { position: fixed; left: 0; right: 0; bottom: 0; padding: var(--space-3) var(--gutter) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+.gc-foot .btn { max-width: 640px; margin: 0 auto; }
+.gc-calm { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-8) 0; }
+.gc-calm p { margin: 0; font-size: var(--text-lead); font-weight: 700; }
+@media (min-width: 1024px) {
+  .gc .cst-bar-pin { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--space-3) max(var(--gutter), calc((100vw - 640px) / 2)); }
+}

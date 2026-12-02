@@ -388,8 +388,10 @@ export function TripSummary({
     // On a phone the strip's map disc gave its room to the days: the map is a row here.
     phone && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
     // K1 (G15 phase 2): once a trip, so in the menu, not on the bar (the comp).
-    tab === 'costs' && costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0 && {
-      key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t('cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
+    // Sharing by link (079) adds the link ledger's own sheet and needs no costs yet; it is absent until 079 answers.
+    tab === 'costs' && ((costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0)
+      || (costs.links && (costs.kind === 'phone' || (costs.kind === 'link' && costs.ledger.info?.owner)))) && {
+      key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t(costs.links ? 'cst.shareSub' : 'cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
     },
     ...moreItems.map((it) => (it.key === 'over' ? { ...it, onClick: () => setOver(true) } : it)),
   ].filter(Boolean);
