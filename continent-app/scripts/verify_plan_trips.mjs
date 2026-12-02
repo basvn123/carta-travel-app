@@ -129,6 +129,58 @@ if ((await ticks.count()) >= 2) {
   await page.waitForTimeout(400);
   check('two ticks: the dark line with Compare', (await page.locator('.tff-dline .tff-cmp-open').count()) === 1);
   await shot('ticked');
+  // Commit 7: Compare in sentences under two postcards, no table.
+  await page.locator('.tff-dline .tff-cmp-open').first().click();
+  await page.waitForSelector('.tff-cmp-sheet', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  await shot('compare');
+  const cmp = await page.evaluate(() => {
+    const sh = document.querySelector('.tff-cmp-sheet');
+    if (!sh) return null;
+    return {
+      cards: sh.querySelectorAll('.tff-cmp-pc').length,
+      says: [...sh.querySelectorAll('.tff-cmp-says > li')].map((l) => l.textContent.trim()).filter(Boolean),
+      same: sh.querySelector('.tff-cmp-same')?.textContent.trim() || '',
+      tables: sh.querySelectorAll('table').length,
+      main: [...sh.querySelectorAll('[data-foot="main"]')].map((b) => b.textContent.trim()),
+      names: [...sh.querySelectorAll('.tff-cmp-name')].map((b) => b.textContent.trim()),
+      dash: /[–—·]/.test(sh.textContent),
+      nan: /NaN|undefined|\{[a-z]+\}/.test(sh.textContent),
+      overflow: sh.scrollWidth - sh.clientWidth,
+    };
+  });
+  check('compare: the sheet opens', cmp != null);
+  if (cmp) {
+    check('compare: two postcards', cmp.cards === 2, String(cmp.cards));
+    check('compare: sentences present', cmp.says.length > 0 || cmp.same.length > 0, cmp.says.slice(0, 2).join(' | '));
+    check('compare: no table', cmp.tables === 0, String(cmp.tables));
+    check('compare: one main button, named after the trip leaned to', cmp.main.length === 1 && cmp.names.some((n) => cmp.main[0].includes(n)), `${cmp.main.join(',')} / ${cmp.names.join(',')}`);
+    check('compare: no dash, middot, NaN or bare key', !cmp.dash && !cmp.nan);
+    check('compare: no sideways scroll', cmp.overflow <= 1, `${cmp.overflow}px`);
+    const vb = await page.evaluate(() => window.__vib);
+    await page.locator('.tff-cmp-photo').nth(1).tap();
+    await page.waitForTimeout(300);
+    const leaned = await page.evaluate(() => ({
+      pressed: [...document.querySelectorAll('.tff-cmp-photo')].map((b) => b.getAttribute('aria-pressed')),
+      main: document.querySelector('.tff-cmp-sheet [data-foot="main"]')?.textContent.trim() || '',
+      name: document.querySelectorAll('.tff-cmp-name')[1]?.textContent.trim() || '',
+    }));
+    check('compare: a tap on a photo leans to it and the pill takes its name', leaned.pressed[1] === 'true' && leaned.pressed[0] === 'false' && leaned.main.includes(leaned.name), JSON.stringify(leaned));
+    check('compare: one vibrate for the lean', (await page.evaluate(() => window.__vib)) - vb === 1);
+    const fold = page.locator('.tff-cmp-says button.tff-cmp-row').first();
+    if (await fold.count()) {
+      await fold.click();
+      await page.waitForTimeout(300);
+      check('compare: a sentence opens its figures', (await page.locator('.tff-cmp-says .tff-cmp-figs .tff-cmp-fig').count()) > 1);
+      await shot('compare-open');
+    }
+    await page.locator('.tff-cmp-all .tff-cmp-row').click();
+    await page.waitForTimeout(300);
+    const allRows = await page.locator('.tff-cmp-all .tff-cmp-fig:not(.is-head)').count();
+    check('compare: All the figures holds every figure row', allRows >= 7, String(allRows));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+  }
   await ticks.nth(0).click();
   await ticks.nth(1).click();
 }

@@ -549,39 +549,59 @@
 /* The kit Button wraps its children in .btn-label; these rows lay out the children themselves. */
 .tff-opt .btn-label { display: contents; }
 
-/* ---- Compare (T802): the table (the tick is in the card's menu since T869) ---- */
+/* ---- Compare (T802; K1 reel tabs v2, round 5): said the way a friend would.
+   A line under the summary, two to four postcards, one sentence a row on the
+   cream with a hairline, the figures one tap behind a sentence, the same
+   things said once, one pinned pill. No table, no green or red. ---- */
+.fsheet.tff-cmp-sheet { background: var(--plan-sand); }
+.fsheet.tff-cmp-sheet .fsheet-head { border-bottom-color: var(--plan-hair); }
+.fsheet.tff-cmp-sheet .fsheet-title { font-size: var(--text-title); font-weight: 900; line-height: var(--leading-tight); letter-spacing: -0.01em; }
 @media (max-width: 768px) {
   .fsheet.tff-cmp-sheet { height: 100dvh; max-height: 100dvh; max-width: none; border-radius: 0; }
 }
-@media (min-width: 1024px) {
-  .fsheet.tff-cmp-sheet { max-width: 880px; }
-}
-.tff-cmp-scroll { overscroll-behavior-x: contain; background: var(--surface); }
-.tff-cmp-table th, .tff-cmp-table td { padding: var(--space-2); }
-.tff-cmp-table thead th:not(.cmp-rowhead), .tff-cmp-table td { min-width: 128px; }
-@media (min-width: 600px) {
-  .tff-cmp-table thead th:not(.cmp-rowhead), .tff-cmp-table td { min-width: 168px; }
-}
-/* The row labels stay put while three or four trips scroll sideways. */
-.tff-cmp-table .cmp-rowhead {
-  position: sticky;
-  left: 0;
-  z-index: calc(var(--z-base) + 1);
-  min-width: 72px;
-  max-width: 96px;
-  white-space: normal;
-  background: var(--surface);
-}
-.tff-cmp-table thead .cmp-rowhead { z-index: calc(var(--z-sticky) + 1); }
-.tff-cmp-img { width: 96px; margin-bottom: var(--space-2); border-radius: var(--radius-sm); overflow: hidden; }
-.tff-cmp-name { display: block; font-size: var(--text-label); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
-.tff-cmp-table td.is-best { background: var(--best-bg); }
-.tff-cmp-table .money, .tff-cmp-table .cmp-fig { font-variant-numeric: tabular-nums; }
-.tff-cmp-over { color: var(--danger); }
-.tff-cmp-table tfoot th, .tff-cmp-table tfoot td { border-top: 1px solid var(--border-soft); border-bottom: 0; }
-.tff-cmp-foot { vertical-align: bottom; }
-.tff-cmp-foot .btn { display: flex; width: 100%; }
-.tff-cmp-foot .btn + .btn { margin-top: var(--space-1); }
+.tff-cmp-line { margin: 0 0 var(--space-3); font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
+.tff-cmp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+.tff-cmp-cards.is-3, .tff-cmp-cards.is-4 { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: var(--space-2); }
+.tff-cmp-pc { display: grid; gap: var(--space-2); padding: var(--space-2); border: var(--stroke-edge) solid transparent; border-radius: var(--radius-trip-card); background: var(--plan-cream); box-shadow: var(--elev-soft); transform: rotate(calc(-1 * var(--stub-tilt))); }
+.tff-cmp-pc:nth-child(even) { transform: rotate(var(--stub-tilt)); }
+.tff-cmp-pc.is-on { border-color: var(--action); }
+.tff-cmp-photo { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius-panel); background: none; overflow: hidden; cursor: pointer; }
+.tff-cmp-photo { aspect-ratio: 4 / 3; }
+.tff-cmp-photo .tff-cmp-img, .tff-cmp-photo picture, .tff-cmp-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tff-cmp-tick { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; place-items: center; width: 28px; height: 28px; border: var(--stroke-edge) solid var(--surface); border-radius: var(--radius-pill); background: var(--action); color: var(--surface); }
+.tff-cmp-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1); min-width: 0; }
+.tff-cmp-name { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; text-align: start; cursor: pointer; }
+.tff-cmp-name svg { flex: none; color: var(--text-3); }
+.tff-cmp-total { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.tff-cmp-total .not-yet { font-size: var(--text-label); font-weight: 600; color: var(--text-3); }
+.tff-cmp-remove.btn { justify-self: start; }
+.tff-cmp-says { margin: 0; padding: 0; list-style: none; }
+.tff-cmp-says > li, .tff-cmp-all { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tff-cmp-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 62px; padding: var(--space-2) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.tff-cmp-row.is-static { cursor: default; }
+.tff-cmp-disc { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
+.tff-cmp-say { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: var(--text-body); line-height: var(--leading-ui); }
+.tff-cmp-say small { font-size: var(--text-label); color: var(--text-2); }
+.tff-cmp-wf { flex: none; width: 32px; height: 32px; border-radius: var(--radius-pill); overflow: hidden; }
+.tff-cmp-wf img { width: 100%; height: 100%; object-fit: cover; }
+.tff-cmp-chev { flex: none; color: var(--text-3); transition: transform var(--dur-2) var(--ease-out); }
+li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { transform: rotate(180deg); }
+.tff-cmp-row.is-all .tff-cmp-say { font-weight: 700; }
+.tff-cmp-figs { display: grid; gap: 0; padding: 0 0 var(--space-3) calc(40px + var(--space-3)); font-size: var(--text-label); }
+.tff-cmp-fig { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(var(--cmp-n, 2), minmax(0, 1fr)); gap: var(--space-2); padding: var(--space-1) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); font-size: var(--text-label); font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.tff-cmp-figs.is-3 .tff-cmp-fig { --cmp-n: 3; }
+.tff-cmp-figs.is-4 .tff-cmp-fig { --cmp-n: 4; }
+.tff-cmp-fig:last-child { border-bottom: 0; }
+.tff-cmp-fig > span:first-child { color: var(--text-2); }
+.tff-cmp-fig > .is-best { font-weight: 800; }
+.tff-cmp-fig small { display: block; color: var(--text-3); }
+.tff-cmp-fig.is-head b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tff-cmp-same { margin: var(--space-3) 0 0; font-size: var(--text-body); line-height: var(--leading-ui); color: var(--text-2); }
+.tff-cmp-same b { color: var(--text); }
+.fsheet.tff-cmp-sheet .fsheet-body { padding-bottom: 0; }
+.tff-cmp-foot { position: sticky; bottom: 0; padding: var(--space-3) 0 var(--space-4); background: linear-gradient(to bottom, transparent, var(--plan-sand) var(--space-3)); }
+.tff-cmp-foot .tff-cmp-plan { width: 100%; }
+@media (prefers-reduced-motion: reduce) { .tff-cmp-chev { transition: none; } }
 
 /* ---- Decide together (T808) ---- */
 .tff-tog { display: grid; gap: var(--space-3); }
