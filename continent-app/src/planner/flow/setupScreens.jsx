@@ -435,7 +435,8 @@ export function NowUntilScreen({ settings, commit, doneLabel }) {
   };
   return (
     <>
-      <div className="pf-group">
+      {/* The When step's calendar look (pf-when-cal); one day, so DateField stays. */}
+      <div className="pf-group pf-when-cal pf-until">
         <DateField
           inline
           value={end}

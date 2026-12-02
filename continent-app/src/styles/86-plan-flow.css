@@ -1746,3 +1746,47 @@ html:has(.pf-q),
 .pf-side-set { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .pf-side-set-t { font-size: var(--text-body); font-weight: 800; }
 .pf-side-set-s { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
+
+/* ---- K1, checkpoint D1, fix round B: From, where you are now and the
+   on-trip day home in the other bodies' look. The search field is a cream
+   field with a mark edge; the places are rows on the ground with a hairline,
+   the chosen one cream with the terracotta edge; the day home sits in the
+   When step's cream calendar card. Look only. ---- */
+.pf-q .pf-from { min-height: 0; }
+.pf-q .from-input {
+  min-height: var(--plan-row-h);
+  border: var(--stroke-edge) solid var(--plan-mark);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  font-weight: 600;
+}
+.pf-q .from-input:focus { border-color: var(--primary); background: var(--plan-cream); }
+.pf-q .from-input:focus-visible { outline: var(--stroke-focus) solid var(--focus); }
+.pf-q .from-field-icon { left: var(--space-4); color: var(--text-2); }
+.pf-q .btn.from-locate { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+.pf-q .from-list { max-height: none; overflow: visible; margin: 0; padding: 0; }
+.pf-q .from-ul + .from-ul { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q .from-row {
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-row);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-q .from-row.is-on {
+  border-bottom-color: transparent;
+  background: var(--plan-cream);
+  color: var(--text);
+  outline: var(--plan-edge) solid var(--primary);
+  outline-offset: calc(-1 * var(--plan-edge));
+}
+.pf-q .from-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+.pf-q .from-row-flag { width: var(--space-6); }
+.pf-q .from-row-icon,
+.pf-q .from-row-chev { color: var(--text-2); }
+.pf-q .from-row.is-on .from-row-icon,
+.pf-q .from-row-tick { color: var(--primary); }
+.pf-q .from-row-sub { font-weight: 600; color: var(--text-2); }
+.pf-q .from-h { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-caption); font-weight: 800; color: var(--text-2); }
+.pf-q .pf-until { margin-top: 0; }
