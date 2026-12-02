@@ -73,7 +73,6 @@
   background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-page) 40%, var(--surface-sunken) 80%);
   background-size: 200% 100%;
 }
-.tdo .tdo-fill.btn { justify-self: start; min-height: var(--tap); margin-left: 54px; color: var(--action-hover); font-weight: 700; }
 .tdo .tpi { margin-top: var(--space-6); }
 .tdo.is-running { padding-bottom: 140px; }
 

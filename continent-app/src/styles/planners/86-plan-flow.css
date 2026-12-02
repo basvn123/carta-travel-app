@@ -26,7 +26,6 @@
 
 .tdo-day-n.is-empty { color: var(--text-3); }
 
-.tdo-fill.btn { align-self: flex-start; }
 
 .tdo-kept { padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 
