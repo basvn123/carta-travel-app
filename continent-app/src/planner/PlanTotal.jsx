@@ -262,7 +262,8 @@ export function PlanTotal({
                       type="button"
                       className="plan-total-group-btn"
                       aria-expanded={isOpen}
-                      aria-controls={`${uid}-gl-${tile.key}`}
+                      // Only while the list is drawn: an id that names nothing is an axe error.
+                      aria-controls={mine.length > 0 && isOpen ? `${uid}-gl-${tile.key}` : undefined}
                       onClick={() => setFolded((f) => ({ ...f, [tile.key]: isOpen }))}
                     >
                       <span className="plan-total-dot" aria-hidden="true" />

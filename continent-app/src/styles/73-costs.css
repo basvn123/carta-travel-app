@@ -84,6 +84,10 @@ button.cst-line { cursor: pointer; }
 .cst-nobody p { margin: 0; color: var(--text-2); font-weight: 700; }
 .cst-crew { margin-top: var(--space-4); }
 
+/* 44 px targets at every width, the estimate's receipt included: a laptop can
+   have a touch screen, and the kit's sm controls are 32 px on a fine pointer. */
+.cst .btn-sm, .cst .seg-sm .seg-item, .cst-layer .btn-sm { min-height: var(--tap); }
+
 /* Pinned: Add a cost, Say it, Scan. */
 .cst-bar-pin { display: flex; align-items: center; gap: var(--space-2); }
 .cst-add.btn { flex: 1 1 auto; min-width: 0; min-height: var(--tap-main); }

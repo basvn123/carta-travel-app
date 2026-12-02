@@ -1273,9 +1273,10 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg.is-costs .plan-total-group .plan-total-dot { width: 10px; height: 10px; }
 .tpg.is-costs .plan-total-group-name { font-size: var(--text-lead); font-weight: 700; }
 .tpg.is-costs .plan-total-group-n { color: var(--umber-800); }
+/* 44 px at every width (verify_spend): a laptop can have a touch screen. */
 .tpg.is-costs .plan-line-edit.btn {
-  min-height: 32px;
-  height: 32px;
+  min-height: var(--tap);
+  height: var(--tap);
   padding: 0 var(--space-3);
   border: 1px solid var(--umber-200);
   border-radius: var(--radius-pill);

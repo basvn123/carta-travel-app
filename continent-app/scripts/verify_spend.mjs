@@ -109,8 +109,8 @@ const layout = (page) => page.evaluate(() => {
   const d = document.documentElement;
   const tab = document.querySelector('.cst');
   if (!tab) return ['no page'];
-  // The tab and its sheet layer; the estimate's receipt keeps its own checks (verify_costs, the trip scripts).
-  const panel = { querySelectorAll: (sel) => [...document.querySelectorAll('.cst, .cst-layer')].flatMap((r) => [...r.querySelectorAll(sel)]).filter((el) => !el.closest('.cst-estimate')) };
+  // The whole tab, the estimate's receipt included, and its sheet layer.
+  const panel = { querySelectorAll: (sel) => [...document.querySelectorAll('.cst, .cst-layer')].flatMap((r) => [...r.querySelectorAll(sel)]) };
   if (d.scrollWidth > d.clientWidth + 1) out.push(`document overflows by ${d.scrollWidth - d.clientWidth}px`);
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]'); };
   for (const el of panel.querySelectorAll('.sp-scroll, .sp-sheet, .sp-chips')) {
@@ -118,10 +118,9 @@ const layout = (page) => page.evaluate(() => {
     const allowed = el.classList.contains('sp-chips');
     if (!allowed && el.scrollWidth > el.clientWidth + 1) out.push(`${el.className} overflows by ${el.scrollWidth - el.clientWidth}px`);
   }
-  // 44 px on touch; the kit's controls are 32 px on a fine pointer (Chip, Segmented, Button sm).
-  const touch = matchMedia('(pointer: coarse)').matches || window.innerWidth < 700;
+  // 44 px at every width: a laptop can have a touch screen too.
   for (const el of panel.querySelectorAll('button, a[href], input:not([type=file]), textarea, label.sp-upl, label.sp-auto')) {
-    if (!visible(el) || !touch) continue;
+    if (!visible(el)) continue;
     if (el.matches('.sp-upl input, .sp-auto input')) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5) out.push(`target ${Math.round(r.width)}x${Math.round(r.height)}: ${(el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 40)}`);
@@ -138,8 +137,7 @@ const layout = (page) => page.evaluate(() => {
 });
 
 async function axe(page) {
-  // The estimate's receipt under the list is the trip page's (verify_axe and the trip scripts check it).
-  let b = new AxeBuilder({ page }).include('.cst').exclude('.cst-estimate');
+  let b = new AxeBuilder({ page }).include('.cst');
   if (await page.locator('.cst-layer').count()) b = b.include('.cst-layer');
   const r = await b
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
