@@ -5,9 +5,11 @@ import { plannerStore } from '../plannerStore.js';
 import { PARTIAL_DOORS } from '../../lib/plan/doors.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { staysFromImports } from '../flow/importStays.js';
-import { IconButton } from '../../components/ui/index.js';
-import { BookmarkIcon } from '../../components/Icons.jsx';
-import { MoreMenu } from './MoreMenu.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { changeText } from './undoText.js';
+
+// Redo: the undo hand turned round.
+const RedoGlyph = (p) => <span className="tpg-flip"><HouseIcon.undoSolid {...p} /></span>;
 import { openJawPatch } from '../../lib/plan/openJaw.js';
 import { cityLabel } from '../../lib/placeName.js';
 
@@ -16,8 +18,10 @@ export function TripPageSummary({
   onPlanDay, onPlanHome, renameTrip, renderItinerary, saveChip, saveStatus, saveTripSet, saved,
   setAskDays, setChipOpen, setFlightSheet, setSettingsOpen, setShareOpen, setToast,
   setTravelPaid, setTripTab, settingsGearRef, t, tp, trace, tripName, tripOrigin, tripSet,
-  tripTab, wideTrip, assume = null, guesses = [], onCheck = null,
+  tripTab, assume = null, guesses = [], onCheck = null, toast = null, cityOf = null,
 }) {
+  // More's Undo row says what it will undo while the change is fresh.
+  const undoWhat = toast?.change && cityOf ? changeText(t, toast.change, cityOf) : '';
   return (
     <TripSummary
       assume={assume}
@@ -109,7 +113,8 @@ export function TripPageSummary({
       onTab={setTripTab}
       history={tp.planned ? { canUndo: hist.canUndo, canRedo: hist.canRedo, undo: () => { hist.undo(); setToast(null); }, redo: () => { hist.redo(); setToast(null); } } : null}
       panels={{
-        itinerary: renderItinerary(['route', 'tools', 'export', 'before']),
+        // K1, reel tabs v2: the export block left the Itinerary for the Share sheet.
+        itinerary: renderItinerary(['route', 'tools', 'before']),
         costs: renderItinerary(['receipt'], true),
         // T889: the Notes tab, the trip extras inline.
         notes: renderItinerary(['extras']),
@@ -121,30 +126,22 @@ export function TripPageSummary({
       onSettings={() => setSettingsOpen(true)}
       settingsRef={settingsGearRef}
       onExport={(ref) => setShareOpen({ ref: ref || null })}
-      bar={(
-        <>
-          <IconButton tone="surface" className="ts-save" pressed={saved}
-            label={tp.saveState === 'saving' ? t('trip.saving') : saved ? t('trip.savedTick') : tp.planId ? t('trip.updateTrip') : t('trip.saveTrip')}
-            disabled={tp.saveState === 'saving'} onClick={handleSave}>
-            <BookmarkIcon size={20} />
-          </IconButton>
-          {/* T832: what the old workspace's More held (Replan route,
-              Start over) lives on the trip page's top row now. */}
-          <MoreMenu
-            round
-            items={[
-              // T835: on a phone and a tablet Undo and Redo live here;
-              // from 1024 px they sit at the end of the tab row.
-              !wideTrip && hist.canUndo && { key: 'undo', className: 'trip-undo-item', label: t('saved.undo'), onClick: () => { hist.undo(); setToast(null); } },
-              !wideTrip && hist.canRedo && { key: 'redo', className: 'trip-redo-item', label: t('tp.undo.redo'), onClick: () => { hist.redo(); setToast(null); } },
-              // T885: Trip settings left the top row's gear for here.
-              { key: 'settings', className: 'trip-settings-item', label: t('pf.settings'), onClick: () => setSettingsOpen(true) },
-              tp.stopDetails.length >= 3 && { key: 'replan', className: 'trip-plan-again-btn', label: t('trip.replanRoute'), title: t('trip.replanTitle'), onClick: () => tp.optimizeRoute() },
-              { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), title: t('trip.startOverTitle'), danger: true, onClick: handleStartOver },
-            ]}
-          />
-        </>
-      )}
+      // K1, reel tabs v2: the heart on the photo saves (its word shows for
+      // two seconds); More is a sheet of rows with a line under each, Undo
+      // and Redo at every width, Start over asked in a sheet of ours.
+      save={{
+        saved,
+        saving: tp.saveState === 'saving',
+        label: tp.saveState === 'saving' ? t('trip.saving') : saved ? t('tp.save.saved') : tp.planId ? t('trip.updateTrip') : t('trip.saveTrip'),
+        onClick: handleSave,
+      }}
+      moreItems={[
+        tp.planned && { key: 'undo', className: 'trip-undo-item', label: t('saved.undo'), sub: hist.canUndo ? (undoWhat || '') : t('tp.more.undoNone'), Icon: HouseIcon.undoSolid, disabled: !hist.canUndo, onClick: () => { hist.undo(); setToast(null); } },
+        tp.planned && { key: 'redo', className: 'trip-redo-item', label: t('tp.undo.redo'), sub: hist.canRedo ? '' : t('tp.more.redoNone'), Icon: RedoGlyph, disabled: !hist.canRedo, onClick: () => { hist.redo(); setToast(null); } },
+        { key: 'settings', className: 'trip-settings-item', label: t('pf.settings'), sub: t('tf.tp.settingsSub'), Icon: HouseIcon.style, onClick: () => setSettingsOpen(true) },
+        tp.stopDetails.length >= 3 && { key: 'replan', className: 'trip-plan-again-btn', label: t('trip.replanRoute'), sub: t('tp.more.replanSub'), Icon: HouseIcon.route, onClick: () => tp.optimizeRoute() },
+        { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.hide, danger: true, onClick: handleStartOver },
+      ].filter(Boolean)}
       footer={(
         <>
           {saveStatus}

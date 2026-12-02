@@ -2772,25 +2772,6 @@ color: var(--ink-soft);
 .wstays { display: flex; flex-direction: column; gap: var(--space-4); }
 .wstay-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .itin-airport-hop { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-3); padding: var(--space-2) 0 var(--space-2) var(--space-6); }
-.trip-more { position: relative; flex: none; }
-.trip-more-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--space-2));
-  z-index: var(--z-popover);
-  min-width: 200px;
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-1) 0;
-  background: var(--bg-card);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-2);
-  animation: wiz-more-in var(--dur-2) var(--ease-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .trip-more-menu { animation: none; }
-}
 .mcard-check {
   position: static;
   display: inline-flex;
@@ -4476,24 +4457,6 @@ color: var(--ink-soft);
 @media (hover: hover) {
   .wtrip-choose:hover { border-color: var(--ink-soft); }
 }
-.trip-more-item {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--ui);
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-}
-.trip-more-item.is-danger { color: var(--danger); }
-.trip-more-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media (hover: hover) {
-  .trip-more-item:hover { background: var(--paper-dim); }
-}
 @media (max-width: 768px) {
   .trip-wizard-modal .guide-foot-inner { flex-wrap: nowrap; gap: var(--space-2); }
   .trip-wizard-modal .guide-head { padding: var(--space-2) var(--space-4) var(--space-2); }
@@ -4921,7 +4884,6 @@ color: var(--ink-soft);
   background: var(--select-bg);
   color: var(--select-ink);
 }
-.trip-more.is-down .trip-more-menu { top: calc(100% + var(--space-2)); bottom: auto; }
 @media (max-width: 768px) {
   .trip-wizard-modal .guide-foot-summary {
     flex: 1 1 0;

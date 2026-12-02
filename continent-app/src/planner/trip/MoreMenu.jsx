@@ -1,93 +1,60 @@
 import { useI18n } from '../../i18n/index.jsx';
-import { useState, useRef, useEffect } from 'react';
-import { IconButton } from '../../components/ui/index.js';
-import { MoreIcon } from '../../components/Icons.jsx';
-import { Button } from '../../components/Button.jsx';
+import { useState, useRef } from 'react';
+import { Button, IconButton } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
 
 /**
- * The planned view's "More" menu (carta-design "More" menu rule, T388): the
- * footer keeps Plan your days and Save trip, and every further action sits
- * behind one secondary button with menu semantics. Escape and a click outside
- * close it and focus returns to the button; the arrow keys move between the
- * items. A destructive item is drawn in --danger text and keeps its confirm.
+ * The trip page's More (K1, reel tabs v2, checkpoint D2+D3): the dots on the
+ * photo open a sheet of rows, each with a disc, its name and a line under it
+ * that says what it will do ("Undo", "Pinhão removed"; "Start over", "Asks
+ * first, and says what you lose"). Undo and Redo are here at every width
+ * (the wide buttons at the tab row went); an item that cannot run now stays
+ * in the list, dimmed, with the line saying why. A destructive item keeps
+ * its own confirm (the Start over sheet).
+ *
+ *   items   [{ key, label, sub, Icon, onClick, disabled, danger, className }]
+ *   label   the button's accessible name
  */
-// T832: `round` draws the button as the trip page's round icon button and
-// opens the menu downward (it sits on the page's top row now, not a footer).
-export function MoreMenu({ items, round = false }) {
+export function MoreMenu({ items, label = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
   const btnRef = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const first = wrapRef.current?.querySelector('[role="menuitem"]');
-    first?.focus();
-    const onDown = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false); };
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setOpen(false);
-        btnRef.current?.focus();
-        return;
-      }
-      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      const list = [...(wrapRef.current?.querySelectorAll('[role="menuitem"]') || [])];
-      if (!list.length) return;
-      e.preventDefault();
-      const i = list.indexOf(document.activeElement);
-      const next = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
-      list[next].focus();
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey, true);
-    };
-  }, [open]);
   const shown = items.filter(Boolean);
   if (!shown.length) return null;
+  const pick = (it) => { setOpen(false); it.onClick(); };
   return (
-    <div className={`trip-more${round ? ' is-down' : ''}`} ref={wrapRef}>
-      {round ? (
-        <IconButton
-          ref={btnRef}
-          tone="surface"
-          className="trip-more-btn"
-          label={t('trip.moreActionsAria')}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          <MoreIcon size={20} />
-        </IconButton>
-      ) : (
-        <Button
-          ref={btnRef}
-          className="trip-more-btn"
-          aria-haspopup="menu"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {t('trip.moreActions')}
-        </Button>
-      )}
+    <>
+      <IconButton
+        ref={btnRef}
+        tone="surface"
+        className="trip-more-btn tpg-disc"
+        label={label || t('trip.moreActionsAria')}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        haptic="tick"
+        onClick={() => setOpen(true)}
+      >
+        <HouseIcon.moreSolid size={18} />
+      </IconButton>
       {open && (
-        <div className="trip-more-menu" role="menu" aria-label={t('trip.moreActionsAria')}>
-          {shown.map((it) => (
-            <button
-              key={it.key}
-              type="button"
-              role="menuitem"
-              className={`trip-more-item ${it.danger ? 'is-danger' : ''} ${it.className || ''}`}
-              title={it.title}
-              onClick={() => { setOpen(false); it.onClick(); }}
-            >
-              {it.label}
-            </button>
-          ))}
-        </div>
+        <SheetShell title={t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={btnRef} width={420} className="tff-card-sheet trip-more-sheet" labelId="trip-more-title">
+          <ul className="tff-menu-rows trip-more-menu">
+            {shown.map((it) => {
+              const Icon = it.Icon || HouseIcon.moreSolid;
+              return (
+                <li key={it.key}>
+                  <Button variant="quiet" className={`tff-card-item trip-more-item${it.danger ? ' is-danger' : ''} ${it.className || ''}`}
+                    haptic="tick" disabled={it.disabled} title={it.title} onClick={() => pick(it)}>
+                    <span className="tff-menu-disc" aria-hidden="true"><Icon size={20} /></span>
+                    <span className="tff-menu-t">{it.label}{it.sub && <small>{it.sub}</small>}</span>
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </SheetShell>
       )}
-    </div>
+    </>
   );
 }

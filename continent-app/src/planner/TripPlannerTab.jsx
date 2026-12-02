@@ -15,7 +15,6 @@ import { fromDraft } from './flow/tripSettings.js';
 import { useTripSettings } from './flow/flowHooks.js';
 import { syncParty, syncWhen } from './flow/appSync.js';
 import { useSettings } from '../components/SettingsLine.jsx';
-import { useMedia } from '../browse/home/useHome.js';
 import { offeredStayTiers } from '../lib/runtime_pricing.js';
 import { offeredSleepGroups, optionsFor } from '../lib/sleepGroups.js';
 import { PlanStage } from './flow/PlanStage.jsx';
@@ -63,7 +62,8 @@ const FULL_MAP_PAD = { top: 110, left: 80, right: 200, bottom: 80 };
 // The trip page's tabs, in order (T819); the address carries one (T828).
 // T1015: 'notes' was missing, so every tap on the Notes tab fell back to
 // the Overview (the tab never opened).
-const TRIP_TABS = ['overview', 'itinerary', 'costs', 'notes'];
+// K1, reel tabs v2: three tabs; a stored or linked 'overview' opens the Itinerary.
+const TRIP_TABS = ['itinerary', 'costs', 'notes'];
 
 
 
@@ -133,15 +133,15 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const [tripTab, setTripTabState] = useState(() => {
     try {
       const v = new URLSearchParams(window.location.search).get('tt');
-      return TRIP_TABS.includes(v) ? v : 'overview';
-    } catch { return 'overview'; }
+      return TRIP_TABS.includes(v) ? v : 'itinerary';
+    } catch { return 'itinerary'; }
   });
   const setTripTab = useCallback((v) => {
-    const next = TRIP_TABS.includes(v) ? v : 'overview';
+    const next = TRIP_TABS.includes(v) ? v : 'itinerary';
     setTripTabState(next);
     try {
       const url = new URL(window.location.href);
-      if (next === 'overview') url.searchParams.delete('tt'); else url.searchParams.set('tt', next);
+      if (next === 'itinerary') url.searchParams.delete('tt'); else url.searchParams.set('tt', next);
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
     } catch { /* sandboxed: the tab still works, the address just does not follow */ }
   }, []);
@@ -158,7 +158,6 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   // name), so a chip, a stepper or a typed price all go back the same way.
   const app = useSettings();
   const [tripSettings, saveTripSet] = useTripSettings();
-  const wideTrip = useMedia('(min-width: 1024px)');
   const { hist, toast, setToast, noteRef, headCount, carTip, carDelta } = useTripHistory({ app, countryInsights, lang, saveTripSet, t, tp, tripSet });
 
   // T845: a Costs line's "Change" goes where that line is set: a flight to
@@ -629,6 +628,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       setShareOpen={setShareOpen} setSwapAt={setSwapAt} setToast={setToast}
       setTripTab={setTripTab} settingsGearRef={settingsGearRef} settingsOpen={settingsOpen}
       shareOpen={shareOpen} sharePayload={sharePayload} swapAt={swapAt} t={t} toast={toast}
+      shareExports={tp.planned ? renderItinerary(['export']) : null}
       tp={tp} tripName={tripName} tripSet={tripSet}
     />
   );
@@ -682,7 +682,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
             setSettingsOpen={setSettingsOpen} setShareOpen={setShareOpen} setToast={setToast}
             setTravelPaid={setTravelPaid} setTripTab={setTripTab}
             settingsGearRef={settingsGearRef} t={t} tp={tp} trace={trace} tripName={tripName}
-            tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} wideTrip={wideTrip}
+            tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} toast={toast} cityOf={cityOf}
           />
         </div>
         {overlays}

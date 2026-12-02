@@ -18,7 +18,7 @@ export function TripOverlays({
   saveNotice, saveTripSet, setAskDays, setChipOpen, setDayTripAt, setFlightSheet, setKeepChoice,
   setSelectedStop, setSettingsOpen, setShareOpen, setSwapAt, setToast, setTripTab,
   settingsGearRef, settingsOpen, shareOpen, sharePayload, swapAt, t, toast, tp, tripName,
-  tripSet,
+  tripSet, shareExports = null,
 }) {
   return (
     <>
@@ -51,12 +51,7 @@ export function TripOverlays({
           }}
           sharePayload={sharePayload}
           onPdf={downloadPdf}
-          onMore={() => {
-            setTripTab('itinerary');
-            window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-              document.getElementById('itin-export-h')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-            }));
-          }}
+          exports={shareExports}
           onClose={() => { const el = shareOpen.ref?.current; setShareOpen(null); el?.focus?.(); }}
         />
       )}

@@ -1,0 +1,72 @@
+import { useI18n } from '../../i18n/index.jsx';
+import { Button, IconButton } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { cityLabel } from '../../lib/placeName.js';
+import { dayStrip } from './dayStrip.js';
+
+/**
+ * The strip of days with the towns bracketed under them (K1, reel tabs v2,
+ * checkpoint D2+D3, owner note 10: a town's name is tied to the days it
+ * covers). One grid: a column a day, the discs on the first row and each
+ * town's bracket on the second, spanning exactly its own days; the way home
+ * is the last day's small plane. The chosen day (today on the trip, else
+ * the first) and its town are terracotta. A map disc ends the strip when
+ * there is a map to open.
+ *
+ *   stopDetails, tripStart   the trip (dayStrip)
+ *   chosen                    the day number to mark, 1-based
+ *   onMap()                   opens the trip's map; absent hides the disc
+ */
+export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onDay = null }) {
+  const { t, lang } = useI18n();
+  const { days, brackets } = dayStrip(stopDetails, tripStart);
+  if (!days.length) return null;
+  const fmt = (iso, opts) => {
+    try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
+  };
+  const on = brackets.find((b) => chosen >= b.from && chosen <= b.to);
+  const last = days[days.length - 1];
+  return (
+    <div className="daystrip-wrap">
+      <div className="daystrip" style={{ '--days': days.length }} role="group" aria-label={t('tp.strip.label')}>
+        {days.map((d) => {
+          const week = d.iso ? fmt(d.iso, { weekday: 'short' }) : '';
+          const num = d.iso ? fmt(d.iso, { day: 'numeric' }) : String(d.n);
+          const full = d.iso ? fmt(d.iso, { weekday: 'long', day: 'numeric', month: 'long' }) : t('itin.dayN', { n: d.n });
+          const cls = `daystrip-day${d.n === chosen ? ' is-on' : ''}`;
+          const inner = (
+            <>
+              <span className="daystrip-week" aria-hidden="true">{week}</span>
+              <b className="daystrip-num" aria-hidden="true">{num}</b>
+              <span className="sr-only">{full}</span>
+            </>
+          );
+          return onDay ? (
+            <Button key={d.n} variant="quiet" haptic="tick" className={cls} style={{ gridColumn: d.n }} aria-current={d.n === chosen ? 'date' : undefined} onClick={() => onDay(d)}>{inner}</Button>
+          ) : (
+            <span key={d.n} className={cls} style={{ gridColumn: d.n }} aria-current={d.n === chosen ? 'date' : undefined}>{inner}</span>
+          );
+        })}
+        {brackets.map((b) => (
+          <span key={`${b.stop}-${b.from}`} className={`daystrip-bracket${on === b ? ' is-on' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
+            data-from={b.from} data-to={b.to} data-nights={b.nights}>
+            <HouseIcon.pinSolid size={14} aria-hidden="true" />
+            <b>{cityLabel(b.city)}</b>
+            <span>{t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })}</span>
+          </span>
+        ))}
+        <span className="daystrip-bracket is-home" style={{ gridColumn: last.n }} title={t('itin.secGetHome')}>
+          <HouseIcon.flight size={14} aria-hidden="true" />
+          <span className="sr-only">{t('itin.secGetHome')}</span>
+        </span>
+        {onMap && (
+          <span className="daystrip-map" style={{ gridColumn: days.length + 1 }}>
+            <IconButton tone="surface" className="tpg-disc daystrip-mapbtn" label={t('saved.mapExpand')} haptic="tick" onClick={onMap}>
+              <HouseIcon.dockExplore size={18} />
+            </IconButton>
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

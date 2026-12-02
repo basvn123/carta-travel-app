@@ -667,6 +667,11 @@
   --line-dark:        var(--neutral-900);  /* the dark line: "2 trips ticked, Compare", "Lagos hidden, Undo" */
   --line-dark-pill:   #434845;   /* the action inside the dark line */
   --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */
+  --day-disc:         46px;      /* a day in the trip page's strip and the day head */
+  --day-disc-h:       62px;      /* its height: weekday over the date */
+  --stub-w:           70px;      /* the countdown stub on the trip photo */
+  --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
+  --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

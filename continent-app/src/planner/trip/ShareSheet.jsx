@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
-import { ChevronRightIcon, DownloadIcon, LinkIcon, CalendarIcon } from '../../components/Icons.jsx';
+import { ChevronRightIcon, DownloadIcon, LinkIcon } from '../../components/Icons.jsx';
 import { usePaywall } from '../../hooks/usePaywall.jsx';
 import { buildTripShareUrl } from '../../lib/shareLink.js';
 import { trackFunnel } from '../../lib/funnelCounts.js';
@@ -18,9 +18,10 @@ import { VisibilityChoice } from '../flow/VisibilityChoice.jsx';
  *
  *   visibility, onVisibility(v)
  *   sharePayload   the trip as a share link carries it
- *   onPdf()        the trip's PDF;  onMore()   the route's export block
+ *   onPdf()        the trip's PDF when there is no `exports` list
+ *   exports        the trip's ways out as rows (TripItinerary's 'export' part)
  */
-export function ShareSheet({ anchorRef = null, title, visibility, onVisibility, sharePayload, onPdf, onMore, onClose }) {
+export function ShareSheet({ anchorRef = null, title, visibility, onVisibility, sharePayload, onPdf, exports = null, onClose }) {
   const { t } = useI18n();
   const paywall = usePaywall();
   const [note, setNote] = useState('');
@@ -45,24 +46,26 @@ export function ShareSheet({ anchorRef = null, title, visibility, onVisibility, 
           <h3 className="tpsh-h" id="tpsh-who">{t('pf.create.visibility')}</h3>
           <VisibilityChoice value={visibility} onChange={onVisibility} />
         </section>
-        <Button variant="secondary" block iconStart={<LinkIcon size={18} />} onClick={copy} disabled={!sharePayload}>
-          {t('tp.sh.copy')}
-        </Button>
-        {note && <p className="tpsh-note" role="status">{note}</p>}
+        {/* K1, reel tabs v2 (P52, P62): one list of the ways out, Copy link
+            first with its answer on its own row, then the trip's files and
+            Google Maps (the Itinerary's old export block, `exports`). */}
         <ul className="tpsh-rows">
           <li>
-            <Button variant="quiet" className="tpsh-row" iconStart={<DownloadIcon size={18} />} iconEnd={<ChevronRightIcon size={16} />}
-              onClick={() => { if (paywall.require('export')) onPdf?.(); }}>
-              {t('tp.sh.pdf')}
+            <Button variant="quiet" className="tpsh-row tpsh-copy" iconStart={<LinkIcon size={18} />} haptic="tick" onClick={copy} disabled={!sharePayload}>
+              {t('tp.sh.copy')}
             </Button>
+            {note && <p className="tpsh-note" role="status">{note}</p>}
           </li>
-          <li>
-            <Button variant="quiet" className="tpsh-row" iconStart={<CalendarIcon size={18} />} iconEnd={<ChevronRightIcon size={16} />}
-              onClick={() => { onClose(); onMore?.(); }}>
-              {t('tp.sh.more')}
-            </Button>
-          </li>
+          {!exports && (
+            <li>
+              <Button variant="quiet" className="tpsh-row" iconStart={<DownloadIcon size={18} />} iconEnd={<ChevronRightIcon size={16} />}
+                onClick={() => { if (paywall.require('export')) onPdf?.(); }}>
+                {t('tp.sh.pdf')}
+              </Button>
+            </li>
+          )}
         </ul>
+        {exports}
       </div>
     </SheetShell>
   );

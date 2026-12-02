@@ -23,8 +23,9 @@ export function useTripPlannerEffects({
     return () => window.removeEventListener('keydown', onKey);
   }, [tp.planned, histUndo, histRedo, setToast]);
 
+  // K1 (reel tabs v2): asked first in the trip page's Start over sheet
+  // (StartOverSheet), so this clears at once.
   const handleStartOver = () => {
-    if (!window.confirm(t('trip.confirmStartOver'))) return;
     tp.clearPlan();
     setSelectedStop(null);
     setSaveError('');

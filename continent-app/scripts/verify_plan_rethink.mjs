@@ -370,19 +370,18 @@ if (landed) {
   await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(3000);
   await shot('7-lander-trip');
+  // K1, reel tabs v2: the cost card (with the open-jaw choice) is the Costs
+  // tab's below 1024 px; the settings card left for the line on the photo.
+  if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
+  await page.waitForTimeout(600);
   check('lander trip page: the open-jaw toggle (two towns)', (await page.locator('[data-open-jaw]').count()) === 1);
-  // The bar takes the page's gutter (it ran flush to the screen edge before).
-  // K1 step D, stage 5: the bar is the foot of the "What the price depends
-  // on" card, so the card is what lines up with the page (the tabs' edge);
-  // the name now lies on the cover photo with its own inset.
+  // The tabs and the tab's body share the page's edge.
   const gap = await page.evaluate(() => {
-    const card = document.querySelector('.is-trip-page .tpg-setc');
-    const bar = card?.querySelector('.pf-abar-wrap');
-    const tabs = document.querySelector('.is-trip-page .tpg-tabs')?.getBoundingClientRect();
-    const c = card?.getBoundingClientRect();
-    return bar && c && tabs ? Math.round(c.x - tabs.x) : null;
+    const tabs = document.querySelector('.is-trip-page .tpg-seg')?.getBoundingClientRect();
+    const main = document.querySelector('.is-trip-page .tpg-main')?.getBoundingClientRect();
+    return tabs && main ? Math.round(tabs.x - main.x) : null;
   });
-  check('lander trip page: the assumption bar lines up with the page', gap === 0, `${gap}px`);
+  check('lander trip page: the tabs line up with the page', gap === 0, `${gap}px`);
   check('lander trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
 }
 
@@ -463,6 +462,11 @@ for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) 
   const opt = page.locator('.pf-sheet [role=radio]').first();
   if (await opt.count()) await opt.click();
 }
+// K1, reel tabs v2: the trip page opens on the Itinerary; the cost card
+// (the split, the budget) is the Costs tab's below 1024 px.
+await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
+const listBooked = await page.locator('.tbp-n').first().innerText().catch(() => '');
+if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
 await page.waitForSelector('[data-booked-split]', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
 await shot('10-booked-trip');
@@ -471,9 +475,8 @@ check('booked: the sentence lands on its trip page', (await page.locator('.is-tr
 const split = await said('[data-booked-split]');
 // K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
 check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180 paid €\s?[\d,]+ still to plan/.test(split), split);
-const head = (await page.locator('.tpg-pill').allInnerTexts()).map((s) => s.trim()).find((s) => /booked/.test(s)) || '';
-const list = await said('.tbp-n');
-check('booked: the head and Still to book count alike', Boolean(head) && head === list, `${head} | ${list}`);
+// The head's booked pill went (K1, reel tabs v2); Still to book keeps the count.
+check('booked: Still to book counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
 check('booked: no typed price became a budget', !/over your budget|€\s?280 a person|€\s?140/.test(await page.locator('.is-trip-page').innerText()));
 const leftLine = await said('[data-testid=tp-budget-left]');
 check('booked: the budget it fits shows the money left', /^€\s?[\d,]+ left for the group$/.test(leftLine), leftLine);

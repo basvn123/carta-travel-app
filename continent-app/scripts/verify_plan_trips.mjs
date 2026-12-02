@@ -217,6 +217,82 @@ if (await page.locator('.tff-tp').count()) {
   await shot('found-end');
   if (strip != null) check('found trip: no strip under the pinned row', Math.abs(strip) <= 1, `${strip}px`);
 }
+// The trip page (plan section 4, checks 3, 5, 9, 11, 13 and the More sheet):
+// Plan this trip lands on it.
+const planBtn = page.locator('.tff-tp [data-foot="main"]:visible').first();
+if (await planBtn.count()) {
+  await planBtn.click();
+  await page.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await shot('trip');
+  const on = await page.locator('.tpg-reel').count();
+  check('trip page: shows', on > 0);
+  if (on) {
+    const tt = await page.locator('.tpg-reel').innerText();
+    check('trip page: no source, checked time or Rounding line', !SOURCE.test(tt), (tt.match(SOURCE) || [''])[0]);
+    check('trip page: three tabs, each with a count or a word under it', await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.tpg-seg [role="radio"]')];
+      return r.length >= 2 && r.length <= 3 && r.slice(0, 2).every((b) => b.querySelector('.seg-sub')?.textContent.trim());
+    }));
+    check('trip page: back is the left-most control', await page.evaluate(() => document.querySelector('.tpg-top button')?.classList.contains('ts-back')));
+    if (W < 1024) {
+      check('trip page: one main button', (await page.locator('.tpg-reel [data-foot="main"]:visible').count()) === 1);
+      check('trip page: no dock', !(await page.locator('.bottom-nav').first().isVisible().catch(() => false)));
+    }
+    check('trip page: no export block in the Itinerary', (await page.locator('.tpg-main .itin-export').count()) === 0);
+    const br = await page.evaluate(() => {
+      const days = [...document.querySelectorAll('.daystrip-day')].map((e) => e.getBoundingClientRect());
+      const out = { n: days.length, bad: 0, nights: 0 };
+      document.querySelectorAll('.daystrip-bracket[data-from]').forEach((b) => {
+        const r = b.getBoundingClientRect();
+        const a = days[Number(b.dataset.from) - 1];
+        const z = days[Number(b.dataset.to) - 1];
+        if (!a || !z || Math.abs(r.left - a.left) > 2 || Math.abs(r.right - z.right) > 2) out.bad += 1;
+        out.nights += Number(b.dataset.nights);
+      });
+      return out;
+    });
+    check('trip page: each town bracket spans its own days, nights add up', br.n > 1 && br.bad === 0 && br.nights === br.n - 1, JSON.stringify(br));
+    const pass = await page.evaluate(() => [...document.querySelectorAll('.itin-pass-foot')].map((f) => ({
+      total: f.querySelector('.itin-pass-fig .money')?.textContent || '', makeup: f.querySelector('.itin-pass-makeup')?.textContent || '',
+    })));
+    // English figures only ("€1,234.50"); other languages skip the sum.
+    const cents = (x) => Math.round(Number(String(x).replace(/[^\d.]/g, '')) * 100);
+    const passOk = LANG !== 'en' || pass.every((p) => {
+      const m = p.makeup.match(/(\d+) × (\S+)/);
+      if (!m) return !p.makeup;
+      const bags = (p.makeup.match(/plus (\S+)/) || [])[1];
+      return Number(m[1]) * cents(m[2]) + (bags ? cents(bags) : 0) === cents(p.total);
+    });
+    check('trip page: a pass figure is its seats times the fare plus the bags', passOk, pass.length ? JSON.stringify(pass[0]) : 'no pass (no flight priced)');
+    check('trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForTimeout(400);
+    await shot('trip-scrolled');
+    // More: a sheet of rows; Start over asks in a sheet of ours, Keep closes it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.tpg-top .trip-more-btn').click();
+    await page.waitForTimeout(500);
+    await shot('trip-more');
+    check('trip page: More holds Undo, Trip settings and Start over', (await page.locator('.trip-more-sheet .trip-undo-item, .trip-more-sheet .trip-settings-item, .trip-more-sheet .trip-startover-btn').count()) === 3);
+    await page.locator('.trip-more-sheet .trip-startover-btn').click();
+    await page.waitForTimeout(500);
+    check('trip page: Start over asks in a sheet', (await page.locator('.tpg-over').count()) === 1);
+    await shot('trip-over');
+    await page.locator('.tpg-over .tpg-over-keep').click();
+    await page.waitForTimeout(500);
+    check('trip page: Keep my trip keeps it', (await page.locator('.tpg-over').count()) === 0 && (await page.locator('.tpg-reel').count()) === 1);
+    // Share: one control; the sheet holds the link, the PDF, calendar, My Maps.
+    check('trip page: one Share control', (await page.locator('[data-testid="tpg-share"]').count()) === 1);
+    await page.locator('[data-testid="tpg-share"]').click();
+    await page.waitForTimeout(800);
+    await shot('trip-share');
+    check('trip page: Share holds link, PDF, calendar and My Maps', (await page.locator('.tpsh-sheet .tpsh-copy, .tpsh-sheet .itin-export-pdf, .tpsh-sheet .itin-export-ics, .tpsh-sheet .itin-export-kml').count()) === 4);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+  }
+}
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 // 15: under reduced motion the wait's cards stand still and the lines still come.
 const ctxR = await browser.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });

@@ -12,8 +12,6 @@ import { cityCoords } from '../lib/runtime_pricing.js';
 import { shareTrip, downloadTripPdf } from '../lib/tripExport.js';
 import { tripKml, downloadKml } from '../lib/kmlExport.js';
 import { tripIcs, downloadIcs } from '../lib/icsExport.js';
-import { buildTripShareUrl } from '../lib/shareLink.js';
-import { trackFunnel } from '../lib/funnelCounts.js';
 import { groundLinkFor } from '../lib/groundLinks.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Button, Money, CostRow, Field, IconButton } from '../components/ui/index.js';
@@ -93,7 +91,7 @@ function useFlightWaiting(queries) {
 /** "Direct", "1 stop", "2 stops". */
 const stopsText = (t, n) => ((Number(n) || 0) === 0 ? t('flight.direct') : n === 1 ? t('flight.stop1') : t('flight.stops', { n }));
 
-function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareField }) {
+function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareField, onChange = null }) {
   const { t } = useI18n();
   // T733: a day nobody has answered for (not in the sweep, and the live
   // search gave up) is 'unknown', never "no flight that day": only a known
@@ -107,22 +105,25 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
   // are the flight sheet's preferences (Change flight).
   if (leg) {
     const href = leg.from && leg.to ? googleFlightsLink({ fromIata: leg.from, toIata: leg.to, date: leg.date, lang }) : null;
-    const bag = leg.cost?.bags > 0 ? leg.cost.perSeat - leg.price : 0;
-    const each = leg.cost?.perSeat || leg.price;
+    // K1, reel tabs v2: the figure shows how it is made, from the leg's own
+    // cost (legCost): the fare a person times the seats that pay, plus the
+    // bags, adds up to the printed total exactly.
+    const c = leg.cost || null;
+    const seats = c && leg.price > 0 ? Math.round(c.fare / leg.price) : 0;
+    const cents = (v) => formatMoney(v, { precision: 'cents', locale: lang });
+    const makeup = c && seats > 0 && Number.isFinite(c.total)
+      ? [t('tp.pass.seats', { n: seats, each: cents(leg.price) }), c.bags > 0 ? t('tp.pass.plusBags', { bags: cents(c.bags) }) : ''].filter(Boolean).join(', ')
+      : '';
     return (
       <div className="itin-flight is-pass">
         <PassEnds leg={leg} />
-        {/* T1008: one foot; the figure for the trip with what a seat is
-            under it, then the traveller's own fare and Book side by side. */}
         <div className="itin-pass-foot">
           <span className="itin-pass-fig">
-            {Number.isFinite(leg.cost?.total) && <Money value={leg.cost.total} precision="cents" />}
-            <small>
-              {t('tp.pass.each', { price: formatMoney(each, { precision: 'cents', locale: lang }) })}
-              {bag > 0 ? `, ${t(bagTier(baggage) === 'checked' ? 'tp.pass.withBag' : 'tp.pass.withCabin')}` : ''}
-            </small>
+            {Number.isFinite(c?.total) && <Money value={c.total} precision="cents" />}
+            {makeup && <small className="itin-pass-makeup">{makeup}{c.bags > 0 ? ` (${t(bagTier(baggage) === 'checked' ? 'tp.pass.withBag' : 'tp.pass.withCabin')})` : ''}</small>}
           </span>
           <span className="itin-pass-acts">
+            {onChange && <Button variant="quiet" size="sm" className="itin-change-flight" haptic="tick" onClick={onChange}>{t('tp.fl.change')}</Button>}
             {fareField}
             {href && (
               <Button href={href} external size="sm" className="jr-book" aria-label={t('plan.findOn', { provider: 'Google Flights' })}
@@ -543,7 +544,7 @@ export function TripItinerary({
   tripHasCar = false,
   setTransferMode = null,
   activeStopIndex, onSelectStop, onPlanDay, isDayPlanned = null,
-  sharePayload = null, extrasPlanId = null,
+  extrasPlanId = null,
   // T432: the one priced trip (lib/tripTotal.js) and the traveller's own
   // figures, each typed where the thing it paid for is shown.
   priced = null, ownFlight = null, onTravelPaid = null, onOwnLeg = null, onOwnStay = null,
@@ -679,28 +680,7 @@ export function TripItinerary({
     exportNote(t('export.calendarHint'), 6000);
   };
 
-  // Same escalation as shareTrip: the native share sheet on phones (a URL
-  // shares fine there), the clipboard on desktop.
-  const handleCopyLink = async () => {
-    const url = await buildTripShareUrl(sharePayload);
-    if (!url) return;
-    trackFunnel('shared');
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share({ title: label || t('itin.myTrip'), url });
-        return;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return; // user closed the sheet
-        // fall through to clipboard
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(url);
-      exportNote(t('export.linkCopied'), 4000);
-    } catch {
-      exportNote(t('export.linkFailed'), 4000);
-    }
-  };
+
 
   // Anchor-city connections ("fly into Bergamo, then on to Como"): shown as
   // route rows around the stops and as receipt rows around the flights.
@@ -859,7 +839,8 @@ export function TripItinerary({
                       <PassHead airline={cartaFlight.out.airline} airlines={airlines}
                         meta={[fmtDate(cartaFlight.out.date, true), stopsText(t, cartaFlight.out.stops)].filter(Boolean).join(', ')} />
                     ) : <b>{outCodes ? <RouteCodes from={outCodes[0]} to={outCodes[1]} icon={false} /> : t('itin.secGetThere')}</b>}
-                    {onChangeFlight && showFlight('out') && (
+                    {showFlight('out') && cartaFlight.out && <span className="itin-pass-one">{t('tp.pass.one')}</span>}
+                    {onChangeFlight && showFlight('out') && !cartaFlight.out && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('out')}>{t('tp.fl.change')}</Button>
                     )}
                   </span>
@@ -874,6 +855,7 @@ export function TripItinerary({
                       hours={flightHours?.out}
                       onHours={onFlightHours}
                       fareField={onTravelPaid ? outFare : null}
+                      onChange={onChangeFlight ? () => onChangeFlight('out') : null}
                     />
                   )}
                   {showFlight('out') && <AirportLine cartaFlight={cartaFlight} origins={airportOrigins || {}} onSwap={onSwapAirport} />}
@@ -1142,7 +1124,8 @@ export function TripItinerary({
                       <PassHead airline={cartaFlight.back.airline} airlines={airlines}
                         meta={[fmtDate(cartaFlight.back.date, true), stopsText(t, cartaFlight.back.stops)].filter(Boolean).join(', ')} />
                     ) : <b>{backCodes ? <RouteCodes from={backCodes[0]} to={backCodes[1]} icon={false} /> : t('itin.secGetHome')}</b>}
-                    {onChangeFlight && showFlight('back') && (
+                    {showFlight('back') && cartaFlight.back && <span className="itin-pass-one">{t('tp.pass.one')}</span>}
+                    {onChangeFlight && showFlight('back') && !cartaFlight.back && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('back')}>{t('tp.fl.change')}</Button>
                     )}
                   </span>
@@ -1157,6 +1140,7 @@ export function TripItinerary({
                       hours={flightHours?.back}
                       onHours={onFlightHours}
                       fareField={onTravelPaid ? backFare : null}
+                      onChange={onChangeFlight ? () => onChangeFlight('back') : null}
                     />
                   )}
                 </div>
@@ -1269,63 +1253,51 @@ export function TripItinerary({
 
           {/* Take the trip with you: the PDF first, then the rest, all in
               view as one grid of equal buttons (T432). */}
-          {show('export') && <section className="itin-export" aria-labelledby="itin-export-h">
-            <div className="itin-export-card">
-            {/* T1013 (owner: "align better, more structured, Share trip
-                smaller"): the title with a compact Share trip on one row,
-                then every other way out as an even grid of tiles. */}
-            <div className="itin-export-top">
-              <h2 className="itin-export-h" id="itin-export-h">{t('export.exportAndShare')}</h2>
-              <Button
-                variant="primary"
-                size="sm"
-                className="itin-export-share"
-                iconStart={<ShareIcon size={16} />}
+          {/* K1, reel tabs v2 (P52, P62): the ways out live in the Share
+              sheet as rows (TripOverlays renders this part there): the trip
+              as text, the PDF, the calendar file, the My Maps file and Google
+              Maps. Copy link is the sheet's own row. */}
+          {show('export') && <ul className="itin-export tpsh-rows" aria-label={t('export.exportAndShare')}>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-share" iconStart={<ShareIcon size={18} />} title={t('export.shareTripTitle')} haptic="tick"
                 onClick={async () => {
                   const r = await shareTrip(exportPayload);
                   setShareState(r === 'copied' ? t('export.copied') : '');
                   if (r === 'copied') window.setTimeout(() => setShareState(''), 2500);
-                }}
-                title={t('export.shareTripTitle')}
-              >
+                }}>
                 {t('export.shareTrip')}
               </Button>
-            </div>
-            <div className="itin-export-chips">
-              <button
-                type="button"
-                className="itin-export-chip is-umber"
+            </li>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-pdf" iconStart={<DownloadIcon size={18} />} title={t('export.downloadPdfTitle')} haptic="tick"
                 onClick={() => {
                   if (!paywall.require('export')) return;
                   if (onPdf) onPdf(exportPayload); else downloadTripPdf(exportPayload);
-                }}
-                title={t('export.downloadPdfTitle')}
-              >
-                <span className="itin-export-chip-ic" aria-hidden="true"><DownloadIcon size={14} /></span>{t('export.downloadPdf')}
-              </button>
-              {sharePayload && (
-                <button type="button" className="itin-export-chip is-lagoon" onClick={handleCopyLink} title={t('export.copyLinkTitle')}>
-                  <span className="itin-export-chip-ic" aria-hidden="true"><LinkIcon size={14} /></span>{t('export.copyLink')}
-                </button>
-              )}
-              <button type="button" className="itin-export-chip is-sun" onClick={handleIcs} title={t('export.calendarTitle')}>
-                <span className="itin-export-chip-ic" aria-hidden="true"><CalendarIcon size={14} /></span>{t('export.calendar')}
-              </button>
-              <button type="button" className="itin-export-chip is-terra" onClick={handleKml} title={t('export.myMapsTitle')}>
-                <span className="itin-export-chip-ic" aria-hidden="true"><RouteIcon size={14} /></span>{t('export.myMaps')}
-              </button>
-              {gmapsParts.map((p, k) => (
-                <a key={k} className="itin-export-chip is-sand" href={p.url} target="_blank" rel="noreferrer" title={t('export.openRoute')}>
-                  <span className="itin-export-chip-ic" aria-hidden="true"><MapPinIcon size={14} /></span>
+                }}>
+                {t('export.downloadPdf')}
+              </Button>
+            </li>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-ics" iconStart={<CalendarIcon size={18} />} title={t('export.calendarTitle')} haptic="tick" onClick={handleIcs}>
+                {t('export.calendar')}
+              </Button>
+            </li>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-kml" iconStart={<RouteIcon size={18} />} title={t('export.myMapsTitle')} haptic="tick" onClick={handleKml}>
+                {t('export.myMaps')}
+              </Button>
+            </li>
+            {gmapsParts.map((p, k) => (
+              <li key={k}>
+                <Button variant="quiet" href={p.url} external className="tpsh-row itin-export-gmaps" iconStart={<MapPinIcon size={18} />} title={t('export.openRoute')}>
                   {gmapsParts.length === 1
                     ? t('export.openInGmaps')
                     : t('day.gmapsPart', { i: k + 1, from: p.from.city || '', to: p.to.city || '' })}
-                </a>
-              ))}
-            </div>
-            </div>
-            {shareState && <p className="itin-export-note" role="status">{shareState}</p>}
-          </section>}
+                </Button>
+              </li>
+            ))}
+            {shareState && <li><p className="itin-export-note tpsh-note" role="status">{shareState}</p></li>}
+          </ul>}
 
           {show('before') && beforeSlot}
 

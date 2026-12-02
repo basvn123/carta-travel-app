@@ -2125,3 +2125,268 @@ span.tbp-seg { cursor: default; }
 .tpg-setc-k { flex: 1 1 auto; }
 .tpg-setc .tpg-setc-check.btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; white-space: nowrap; text-decoration: none; }
 .tpg-setc .tpg-asum .tff-asum-a2 { border-top-style: solid; }
+
+/* ---- K1, reel tabs v2, checkpoint D2+D3 (approved 2026-12-02): the trip
+   page. The sand ground; the photo across the top with cream discs (back,
+   heart, Share, dots), the name and one line with its pencil on a scrim at
+   the foot, the countdown as a ticket stub; the tabs as one cream control
+   with counts on a sheet that rises over the photo's foot; the day strip
+   with the towns bracketed under their days; the flight as a pass; Plan
+   your days pinned on the sand with the total beside it. No dock below
+   1024 px (its room given back). ---- */
+.pf:has(.tpg-reel) { background-color: var(--plan-sand); background-image: var(--plan-ground-melt); background-size: 100% 100%; }
+.tpg-reel { gap: var(--space-4); padding-top: 0; }
+.tpg-reel .tpg-hero { position: relative; display: block; margin: 0 calc(-1 * var(--page-gutter)); min-height: var(--trip-head-photo-h); }
+.tpg-reel .tpg-hero .tpg-photo { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.tpg-reel .tpg-hero .tpg-photo-img { filter: var(--photo-grade); }
+.tpg-reel .tpg-hero.is-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(16 20 18 / 0.22) 0%, rgb(16 20 18 / 0) 22%, rgb(16 20 18 / 0.5) 42%, var(--photo-scrim) 62%);
+  pointer-events: none;
+}
+.tpg-reel .tpg-top { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--page-gutter) 0; }
+.tpg-top-sp { flex: 1 1 auto; }
+.tpg-reel .tpg-disc.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.tpg-reel .ts-save.is-saved { color: var(--primary); }
+.tpg-save { display: inline-flex; align-items: center; gap: var(--space-2); }
+.tpg-save-word {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  animation: tpg-word-in var(--dur-2) var(--ease-settle) both;
+}
+@keyframes tpg-word-in { from { opacity: 0; translate: 6px 0; } to { opacity: 1; translate: 0 0; } }
+.tpg-reel .tpg-ov {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: calc(var(--stub-w) + var(--page-gutter) + var(--space-3));
+  bottom: calc(var(--radius-hero) + var(--space-3));
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 0 var(--page-gutter);
+}
+.tpg-reel .tpg-name { margin: 0; color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
+.tpg-reel .tpg-hero.is-photo .tpg-name { color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.tpg-reel .tpg-line.btn {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-align: start;
+  white-space: normal;
+}
+.tpg-reel .tpg-hero.is-photo .tpg-line.btn { color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.tpg-stub {
+  position: absolute;
+  z-index: 2;
+  right: var(--page-gutter);
+  bottom: calc(var(--radius-hero) + var(--space-2));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: var(--stub-w);
+  min-height: var(--stub-w);
+  margin: 0;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  border-left: 6px dotted var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-lift);
+  rotate: var(--stub-tilt);
+  color: var(--text);
+  text-align: center;
+  line-height: 1.05;
+}
+.tpg-stub b { font-size: var(--text-headline); font-weight: 900; font-variant-numeric: tabular-nums; }
+.tpg-stub span { font-size: var(--text-caption); font-weight: 800; }
+.tpg-stub-on { font-size: var(--text-label); }
+/* Without a photo the head is the plain name on the sand. */
+.tpg-reel .tpg-hero:not(.has-photo) { min-height: 0; padding-bottom: var(--space-3); }
+.tpg-reel .tpg-hero:not(.has-photo) .tpg-ov { position: static; padding: var(--space-4) var(--page-gutter) 0; }
+.tpg-reel .tpg-hero:not(.has-photo) .tpg-stub { position: static; margin: var(--space-3) var(--page-gutter) 0; }
+
+/* The sheet that rises over the photo's foot: the tabs. */
+.tpg-reel .tpg-tabs {
+  position: relative;
+  z-index: 3;
+  margin: calc(-1 * var(--radius-hero) - var(--space-4)) calc(-1 * var(--page-gutter)) 0;
+  padding: var(--space-4) var(--page-gutter) 0;
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  background: var(--plan-sand);
+}
+.tpg-reel .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; }
+.tpg-seg.seg { padding: var(--space-1); border: 0; background: var(--plan-disc-bg); }
+.tpg-seg .seg-item { flex-direction: column; gap: 0; min-height: calc(var(--tap) + var(--space-3)); color: var(--text-2); }
+.tpg-seg .seg-item .seg-word { color: var(--text); font-weight: 800; }
+.tpg-seg .seg-sub { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tpg-seg .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.tpg-reel .tpg-check.btn { justify-self: start; min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action-hover); font-weight: 800; text-decoration: none; }
+.tpg-reel .tpg-main > .tpg-asum:not(:has(.pf-abar-delta)) { display: none; }
+.tpg-reel .tpg-main > .tpg-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* The day strip: a column a day; the brackets under the days they cover. */
+.daystrip-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; }
+.daystrip {
+  display: grid;
+  grid-template-columns: repeat(var(--days), var(--day-disc)) auto;
+  grid-auto-rows: auto;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  width: max-content;
+  min-width: 100%;
+}
+.daystrip-day {
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: var(--day-disc);
+  height: var(--day-disc-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font: inherit;
+}
+.daystrip-day.btn { min-height: 0; }
+.daystrip-week { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.daystrip-num { font-size: var(--text-lead); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.daystrip-day.is-on { background: var(--primary); color: var(--action-text); box-shadow: var(--elev-soft); }
+.daystrip-day.is-on .daystrip-week { color: var(--action-text); }
+.daystrip-bracket {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 var(--space-2);
+  border: var(--stroke-hair) solid var(--plan-mark);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.daystrip-bracket b { color: var(--text); font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+.daystrip-bracket.is-on { border: var(--plan-edge) solid var(--primary); border-top: 0; color: var(--action-hover); }
+.daystrip-bracket.is-on b,
+.daystrip-bracket.is-on svg { color: var(--primary); }
+.daystrip-bracket.is-home { padding: 0; }
+.daystrip-map { grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; padding-left: var(--space-1); }
+
+/* What sat on the Overview, on the Itinerary now: one row each on the sand. */
+.tpg-reel .tpg-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tpg-row-disc { display: grid; flex: none; place-items: center; width: var(--plan-row-disc); height: var(--plan-row-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tpg-row-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.tpg-row-t b { font-weight: 800; }
+.tpg-row-t small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-itin { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* The flight as a pass: cream, a head band, the tear line with its notches. */
+.tpg-reel .itin-flight.is-pass {
+  position: relative;
+  border-radius: var(--radius-trip-card);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpg-reel .itin-pass-foot { border-top: 2px dashed var(--plan-hair); position: relative; }
+.tpg-reel .itin-pass-foot::before,
+.tpg-reel .itin-pass-foot::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--pass-notch) / 2 - 1px);
+  width: var(--pass-notch);
+  height: var(--pass-notch);
+  border-radius: var(--radius-pill);
+  background: var(--plan-sand);
+}
+.tpg-reel .itin-pass-foot::before { left: calc(-1 * var(--pass-notch) / 2); }
+.tpg-reel .itin-pass-foot::after { right: calc(-1 * var(--pass-notch) / 2); }
+.tpg-reel .itin-pass-fig .money { font-size: var(--text-headline); font-weight: 900; line-height: 1; }
+.itin-pass-makeup { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.itin-pass-one { margin-left: auto; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .itin-pass-acts .itin-change-flight.btn { color: var(--action-hover); font-weight: 800; }
+.tpg-reel .itin-pass-acts .jr-book.btn { border-radius: var(--radius-pill); }
+
+/* The way from the airport on the timeline's own line, no card. */
+.tpg-reel .itin-airport-hop { background: none; border: 0; box-shadow: none; }
+.tpg-reel .itin-airport-hop-icon { border-radius: var(--radius-pill); background: var(--plan-cream); }
+
+/* What to book: cream passes with soft depth, not white cards. */
+.tpg-reel .tbp-pass { border: 0; background: var(--plan-cream); box-shadow: var(--elev-soft); }
+
+/* Share and More: rows on the sheet's cream with a hairline. */
+.tpsh .tpsh-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.tpsh .itin-export.tpsh-rows { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpsh .tpsh-rows > li { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tpsh .tpsh-row.btn { justify-content: flex-start; width: 100%; min-height: var(--plan-row-h); padding: 0; background: none; color: var(--text); font-weight: 800; text-align: start; text-decoration: none; }
+.tpsh .tpsh-row .btn-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.trip-more-sheet .trip-more-menu { display: grid; margin: 0; padding: 0; list-style: none; }
+.trip-more-item.is-danger .tff-menu-t { color: var(--text); }
+.trip-more-item:disabled { opacity: 0.55; }
+.tpg-flip { display: inline-grid; scale: -1 1; }
+.tpg-over-lost { margin: 0 0 var(--space-4); color: var(--text-2); }
+.tpg-over-acts { display: grid; gap: var(--space-3); }
+
+/* The undo line: dark, what changed and Undo. */
+.undo-toast.tpg-undo { border: 0; border-radius: var(--radius-pill); background: var(--line-dark); color: var(--action-text); box-shadow: var(--elev-lift); }
+.undo-toast.tpg-undo .btn { border: 0; border-radius: var(--radius-pill); background: var(--line-dark-pill); color: var(--action-text); }
+.undo-toast.tpg-undo .icon-btn { color: var(--action-text); }
+
+/* Plan your days pinned on the sand, the total beside it. */
+.tpg-reel .tpg-dock {
+  bottom: 0;
+  padding-bottom: calc(var(--space-3) + var(--safe-bottom));
+  padding-top: var(--space-3);
+  background: var(--plan-sand);
+}
+.tpg-dock-fig { display: grid; flex: none; gap: 2px; margin: 0; max-width: 40%; }
+.tpg-dock-fig .money { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.tpg-dock-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .tpg-dock-go.btn-go { flex: 1 1 auto; min-width: 0; }
+.tpg-reel .tpg-dock .btn { box-shadow: var(--elev-soft); }
+@media (max-width: 1023px) {
+  body:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) .bottom-nav { display: none; }
+  html:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) { --bottom-nav-h: 0px; }
+}
+@media (min-width: 769px) {
+  .tpg-reel .tpg-hero { margin: 0; min-height: calc(var(--trip-head-photo-h) + var(--space-8)); border-radius: var(--radius-hero); overflow: hidden; }
+  .tpg-reel .tpg-top { padding-inline: var(--space-4); }
+  .tpg-reel .tpg-ov { padding-left: var(--space-5); bottom: var(--space-5); }
+  .tpg-reel .tpg-stub { right: var(--space-5); bottom: var(--space-5); }
+  .tpg-reel .tpg-tabs { margin: 0; padding: 0; border-radius: 0; background: none; }
+  .tpg-reel .tpg-seg { max-width: 560px; }
+}
+@media (min-width: 1024px) {
+  .tpg-reel .tpg-name { font-size: var(--text-display); }
+}
+@media (prefers-reduced-motion: reduce) { .tpg-save-word { animation: none; } }
