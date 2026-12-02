@@ -6,6 +6,7 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
 import { fmtKm } from '../dayFormat.js';
 import { formatSteps, kmToSteps } from '../../lib/steps.js';
+import { formatMoney } from '../../lib/money.js';
 
 /**
  * Start your day (T898; K1, judgement trips 3): one row of sand pills under
@@ -57,9 +58,15 @@ export function DayStart({
       text: endMin != null ? t('dayws.timeSpan', { from: fmtClockLoose(leaveMin), to: fmtClockLoose(endMin) }) : t('dst.leave', { time: fmtClockLoose(leaveMin) }),
     },
     highC != null && { k: 'high', Icon: SunIcon, sr: t('dst.high'), text: t('dst.highC', { n: Math.round(highC) }) },
-    tickets?.known > 0 && {
+    // Judgement trips 4: with some tickets "Not yet" the known sum is not
+    // the day's tickets; it says "so far" and how many are not priced.
+    (tickets?.known > 0 || tickets?.unknown > 0) && {
       k: 'tickets', Icon: TicketIcon, sr: t('dst.tickets'),
-      text: tickets.perPerson > 0 ? <Money value={tickets.perPerson} precision="whole" /> : t('dst.ticketsN', { n: tickets.known }),
+      text: tickets.unknown > 0
+        ? (tickets.perPerson > 0
+          ? t('dst.ticketsSoFar', { price: formatMoney(tickets.perPerson, { locale: lang }), n: tickets.unknown })
+          : t('dst.ticketsNotYet', { n: tickets.unknown }))
+        : tickets.perPerson > 0 ? <Money value={tickets.perPerson} precision="whole" /> : t('dst.ticketsN', { n: tickets.known }),
     },
     stayLabel && { k: 'bed', Icon: BedIcon, sr: t('dst.bed'), text: stayLabel },
     flagged > 0 && { k: 'flag', Icon: HouseIcon.walk, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },

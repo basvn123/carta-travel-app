@@ -9,7 +9,7 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { monthName } from '../../lib/dates.js';
 import { CROWD_KEYS } from '../../lib/recommend/compare.js';
-import { compareSays } from './compareWords.js';
+import { compareSays, joinedName, pluralKey } from './compareWords.js';
 import { dateSpan } from './cardModel.js';
 import { firstPlace, joinList, likeLabel, shortDuration, tripName } from './finderText.js';
 
@@ -82,7 +82,9 @@ const likeWord = (t, key, lang) => (lang === 'de' ? likeLabel(t, key) : likeLabe
  * One sentence of Compare in the reader's words; the others' figures in
  * small type when three or four trips are set side by side.
  */
-function sentence(s, { t, lang, names }) {
+function sentence(s, { t, lang, names, many = [] }) {
+  // Judgement trips 4: a joined name takes the plural forms (compareWords.js pluralKey).
+  const pk = (key, i) => pluralKey(key, many[i]);
   const name = s.win != null ? names[s.win] : '';
   const money = (v) => formatMoney(v, { locale: lang, precision: 'whole' });
   const month = monthName(s.month, lang);
@@ -92,35 +94,35 @@ function sentence(s, { t, lang, names }) {
   switch (s.key) {
     case 'price': {
       const head = s.head || 1;
-      if (two) return { text: t(head > 1 ? 'tf.cmp.s.cheaperN' : 'tf.cmp.s.cheaper', { name, eur: money(s.diffs[other]), n: head }) };
-      return { text: t(head > 1 ? 'tf.cmp.s.cheapestN' : 'tf.cmp.s.cheapest', { name, n: head }), small: rest((n, i) => t('tf.cmp.o.more', { name: n, eur: money(s.diffs[i]) })) };
+      if (two) return { text: t(pk(head > 1 ? 'tf.cmp.s.cheaperN' : 'tf.cmp.s.cheaper', s.win), { name, eur: money(s.diffs[other]), n: head }) };
+      return { text: t(pk(head > 1 ? 'tf.cmp.s.cheapestN' : 'tf.cmp.s.cheapest', s.win), { name, n: head }), small: rest((n, i) => t('tf.cmp.o.more', { name: n, eur: money(s.diffs[i]) })) };
     }
     case 'there':
-      if (two) return { text: t('tf.cmp.s.there', { name, time: shortDuration(t, s.diffs[other]) }) };
-      return { text: t('tf.cmp.s.thereMost', { name }), small: rest((n, i) => t('tf.cmp.o.longer', { name: n, time: shortDuration(t, s.diffs[i]) })) };
+      if (two) return { text: t(pk('tf.cmp.s.there', s.win), { name, time: shortDuration(t, s.diffs[other]) }) };
+      return { text: t(pk('tf.cmp.s.thereMost', s.win), { name }), small: rest((n, i) => t('tf.cmp.o.longer', { name: n, time: shortDuration(t, s.diffs[i]) })) };
     case 'warmer':
-      if (two) return { text: t('tf.cmp.s.warmer', { name, month, a: s.each[s.win], b: s.each[other] }) };
-      return { text: t('tf.cmp.s.warmest', { name, month, a: s.each[s.win] }), small: rest((n, i) => t('tf.cmp.o.deg', { name: n, c: s.each[i] })) };
+      if (two) return { text: t(pk('tf.cmp.s.warmer', s.win), { name, month, a: s.each[s.win], b: s.each[other] }) };
+      return { text: t(pk('tf.cmp.s.warmest', s.win), { name, month, a: s.each[s.win] }), small: rest((n, i) => t('tf.cmp.o.deg', { name: n, c: s.each[i] })) };
     case 'weatherAsked':
-      if (two) return { text: t('tf.cmp.s.asked', { name, month, a: s.each[s.win], b: s.each[other] }) };
-      return { text: t('tf.cmp.s.askedMost', { name, month, a: s.each[s.win] }), small: rest((n, i) => t('tf.cmp.o.deg', { name: n, c: s.each[i] })) };
+      if (two) return { text: t(pk('tf.cmp.s.asked', s.win), { name, month, a: s.each[s.win], b: s.each[other] }) };
+      return { text: t(pk('tf.cmp.s.askedMost', s.win), { name, month, a: s.each[s.win] }), small: rest((n, i) => t('tf.cmp.o.deg', { name: n, c: s.each[i] })) };
     case 'crowds':
-      return { text: t(two ? 'tf.cmp.s.quieter' : 'tf.cmp.s.quietest', { name, month }) };
+      return { text: t(pk(two ? 'tf.cmp.s.quieter' : 'tf.cmp.s.quietest', s.win), { name, month }) };
     case 'likes':
-      return { text: s.each.map((l, i) => (l.length ? t('tf.cmp.s.for', { name: names[i], likes: joinList(l.map((k) => likeWord(t, k, lang)), lang) }) : '')).filter(Boolean).join(' ') };
+      return { text: s.each.map((l, i) => (l.length ? t(pk('tf.cmp.s.for', i), { name: names[i], likes: joinList(l.map((k) => likeWord(t, k, lang)), lang) }) : '')).filter(Boolean).join(' ') };
     case 'match':
-      if (two) return { text: t('tf.cmp.s.fit', { name, a: s.each[s.win], b: s.each[other] }) };
-      return { text: t('tf.cmp.s.fitMost', { name, a: s.each[s.win] }), small: rest((n, i) => (s.each[i] != null ? t('tf.cmp.o.pct', { name: n, pct: s.each[i] }) : null)) };
+      if (two) return { text: t(pk('tf.cmp.s.fit', s.win), { name, a: s.each[s.win], b: s.each[other] }) };
+      return { text: t(pk('tf.cmp.s.fitMost', s.win), { name, a: s.each[s.win] }), small: rest((n, i) => (s.each[i] != null ? t('tf.cmp.o.pct', { name: n, pct: s.each[i] }) : null)) };
     case 'budget':
       return {
         text: s.each.map((d, i) => {
           if (d == null) return '';
-          if (d === 0) return t('tf.cmp.s.onBudget', { name: names[i] });
-          return t(d < 0 ? 'tf.cmp.s.under' : 'tf.cmp.s.over', { name: names[i], eur: money(Math.abs(d)) });
+          if (d === 0) return t(pk('tf.cmp.s.onBudget', i), { name: names[i] });
+          return t(pk(d < 0 ? 'tf.cmp.s.under' : 'tf.cmp.s.over', i), { name: names[i], eur: money(Math.abs(d)) });
         }).filter(Boolean).join(' '),
       };
     case 'nights':
-      return { text: s.each.map((n, i) => t(n === 1 ? 'tf.cmp.s.night' : 'tf.cmp.s.nights', { name: names[i], n })).join(' ') };
+      return { text: s.each.map((n, i) => t(pk(n === 1 ? 'tf.cmp.s.night' : 'tf.cmp.s.nights', i), { name: names[i], n })).join(' ') };
     default:
       return { text: '' };
   }
@@ -163,13 +165,14 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
   const [open, setOpen] = useState(null);
   const said = useMemo(() => compareSays(trips, { settings, destinations }), [trips, settings, destinations]);
   const names = trips.map((trip) => tripName(trip, destinations, lang));
+  const many = trips.map(joinedName);
   const at = Math.min(lean, trips.length - 1);
   const { views } = said;
   const money = (v) => formatMoney(v, { locale: lang, precision: 'whole' });
 
   const sumText = said.sum.map(({ i, words }) => {
-    const w = words.map((k) => t(`tf.cmp.w.${k}`));
-    return t(w.length > 1 ? 'tf.cmp.sumTwo' : 'tf.cmp.sumOne', { name: names[i], a: w[0], b: w[1] });
+    const w = words.map((k) => t(pluralKey(`tf.cmp.w.${k}`, many[i])));
+    return t(pluralKey(w.length > 1 ? 'tf.cmp.sumTwo' : 'tf.cmp.sumOne', many[i]), { name: names[i], a: w[0], b: w[1] });
   }).join(' ');
   const v0 = views[0];
   const sameDates = v0?.dates && views.every((v) => v.dates?.out === v0.dates.out && v.dates?.back === v0.dates.back && v.nights === v0.nights);
@@ -214,7 +217,7 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
       </div>
       <ul className="tff-cmp-says" aria-label={t('tf.cmp.saysLabel')}>
         {said.says.map((s) => {
-          const { text, small } = sentence(s, { t, lang, names });
+          const { text, small } = sentence(s, { t, lang, names, many });
           if (!text) return null;
           const Icon = HouseIcon[ICON[s.key]] || HouseIcon.like;
           const folds = s.rows.length > 0 && said.rows.some((r) => s.rows.includes(r.key));

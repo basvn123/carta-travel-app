@@ -134,10 +134,10 @@
    only a little before the name, so the name sits tight on the stops. */
 .day-ws .dayws-titlebar { margin: var(--space-1) 0 var(--space-2); }
 .day-ws .dayws-titlebar h1.dayws-title { margin: 0; font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
-/* The drawer used to hide the name (the dark strip said it); now the name
-   leads the sheet and the strip is a quiet line. */
-.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
-.day-ws.is-drawer .dayws-titlebar h1.dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+/* Judgement trips 4: under 1024 px the drawer's handle says the name, so
+   the half sheet opens on the name, the pills and the first stop; the h1
+   stays for screen readers (DayHouse.css). */
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; margin: 0; }
 .day-ws .dayws-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
 .day-ws .dayws-title .pf-stroke svg { position: absolute; left: 50%; bottom: -10px; width: max(calc(100% + 5px), 28px); transform: translateX(-50%); height: 12px; overflow: visible; pointer-events: none; }
 .day-ws .dayws-title .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
@@ -190,10 +190,9 @@
 
 /* The phone strip on a day: a quiet line, never the dark plate. */
 .day-ws .day-strip-lite { display: grid; gap: 2px; min-width: 0; }
-.day-ws .day-strip-lite .day-strip-title,
-.day-ws .day-strip-lite .day-strip-sub { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
-.day-ws .day-strip-lite .day-strip-title { font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
-.day-ws .map-drawer:not(.is-strip) .day-strip-lite .day-strip-title { display: none; }
+.day-ws .day-strip-lite .day-strip-title { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
+/* A day's handle is its name, big and tight as the comp's day head. */
+.day-ws .day-strip-lite.is-day .day-strip-title { font-size: var(--text-headline); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
 
 /* ---- A day: its receipt, a quiet row at the end of the day ---- */
 .day-ws .btn.dayws-costs-row { display: flex; width: 100%; min-height: var(--tap); margin: var(--space-3) 0 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 700; }
@@ -242,6 +241,8 @@
 /* The day's More: "This day", the detail and the pace as choices over the rows. */
 .dayh-this { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--stroke-hair) solid var(--plan-hair); }
 .dayh-this-h { margin: 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.dayh-choice { display: grid; gap: var(--space-1); justify-items: start; }
+.dayh-cap { color: var(--text); font-size: var(--text-caption); font-weight: 700; }
 .dayh-this .seg { justify-self: start; border: 0; background: var(--plan-disc-bg); }
 .day-ask .day-ask-go { width: 100%; }
 .day-ask-t { display: grid; gap: 2px; text-align: start; line-height: 1.15; }

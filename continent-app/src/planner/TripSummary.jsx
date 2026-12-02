@@ -22,7 +22,6 @@ import { useSettings } from '../components/SettingsLine.jsx';
 import { useLifestyleParts } from './planHooks.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { countdownParts, shownTripName } from './trip/tripHead.js';
-import { dayStrip } from './trip/dayStrip.js';
 import { DayStrip } from './trip/DayStrip.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
@@ -266,7 +265,10 @@ export function TripSummary({
   };
 
   const total = Number.isFinite(priced?.grandTotal) && priced.grandTotal > 0 ? priced.grandTotal : null;
-  const nDays = dayStrip(stopDetails, tripStart).days.length;
+  // Judgement trips 4: the days the planner plans, one a night (DayPlannerTab
+  // planDays), so the tab, "Day 1 of n" and All days say one number; the
+  // strip's last disc is the way home, not a day to plan.
+  const nDays = stopDetails.reduce((n, s) => n + (s.nights || 0), 0);
   const tabs = [
     { value: 'itinerary', label: t('tp.tab.itinerary'), sub: nDays ? t(nDays === 1 ? 'tp.tab.day1' : 'tp.tab.daysN', { n: nDays }) : '' },
     { value: 'costs', label: t('tp.tab.costs'), sub: total != null ? formatMoney(total, { precision: 'whole', locale: lang }) : t('money.onRequest') },

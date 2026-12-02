@@ -120,7 +120,18 @@
   .day-ws .dayws-aside .itin-export-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .day-ws .dayws-aside .itin-tool.btn,
   .day-ws .dayws-aside .itin-export-grid .btn { justify-content: flex-start; width: 100%; height: auto; min-height: var(--tap-main); text-align: left; }
+  /* Judgement trips 4: the side column stays whole in view while the day
+     scrolls under the sheet's top edge. */
+  .day-ws.is-drawer .dayws-drawer-body > .dayws-aside { position: sticky; top: 0; }
 }
+/* Judgement trips 4: the kit and the town guide beside or under the day sit
+   on the sand as rows with a hairline, as the trip page's kit does; no white
+   outlined tiles. */
+.day-ws .dayws-aside .itin-tool-grid { gap: 0; }
+.day-ws .dayws-aside .itin-tool.btn { border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+.day-ws .dayws-aside .dtg-fold { border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; }
+.day-ws .dayws-aside .dtg-fold > summary { padding-inline: 0; }
+@media (hover: hover) { .day-ws .dayws-aside .itin-tool.btn:hover { box-shadow: none; background: var(--plan-disc-bg); } }
 /* The kit's tiles: paper on a hairline, the icon in umber. */
 .day-ws .dayk .itin-tool.btn { border-radius: var(--radius-panel); }
 .day-ws .dayk .itin-tool-icon { color: var(--umber-700); }

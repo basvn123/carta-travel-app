@@ -33,7 +33,7 @@ import { AI_PLAN_MOCK, buildAiCandidates, requestAiDayPlan, decorateAiStops } fr
 import { useAiStyle } from '../hooks/useAiStyle.js';
 import { estimateWalkMinutes, fmtDur } from './dayFormat.js';
 import {
-  buildDaySchedule, fmtClockLoose, GAP_SUGGEST_MIN, DAY_START_MIN,
+  buildDaySchedule, GAP_SUGGEST_MIN, DAY_START_MIN,
   rowBands, moveStopInDay, canMoveStop, insertStopInBand, optimizeWithinBands, prunePins,
 } from './daySchedule.js';
 import { loadDayDetail, saveDayDetail } from './dayDetail.js';
@@ -1335,9 +1335,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       : routeOk && !dayRoute.checked ? 'offline'
         : flaggedLegs ? 'flagged' : 'checked';
   const offPath = routeChecked && allPlaced ? dayRoute.offPath : [];
-  const walkKmDay = routeChecked
-    ? dayRoute.walkKm
-    : Math.round(assignedItems.reduce((s, _, i) => s + (walkLeg(i)?.km || 0), stayLeg && !stayLeg.ride ? (stayLeg.km || 0) : 0) * 10) / 10;
+  // Judgement trips 4: the day's km on foot is the sum of the walk rows as
+  // they print (each to one decimal), so "7.1 km on foot" over 0.8 and 6.3.
+  const walkKmDay = Math.round([stayLeg, ...assignedItems.map((_, i) => walkLeg(i))]
+    .filter((l) => l && !l.ride && !l.ferry && isWalkable(l.status) && Number.isFinite(Number(l.km)))
+    .reduce((s, l) => s + Math.round(Number(l.km) * 10) / 10, 0) * 10) / 10;
 
   // T487: a phone's browser opens Google Maps with 3 stops a link, so on a
   // phone (narrow or touch) the day comes in parts; nothing is dropped.
@@ -1943,15 +1945,6 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayWeekday = days[dayIdx] ? new Date(`${days[dayIdx]}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
   const dayTitleRaw = dayWeekday ? t('day.title', { weekday: dayWeekday, city: dayCity }) : t('dayws.stripTitle', { city: dayCity, n: dayNumber });
   const dayTitle = dayTitleRaw.charAt(0).toLocaleUpperCase(lang) + dayTitleRaw.slice(1);
-  const daySpan = schedule && assignedItems.length
-    ? t('dayws.timeSpan', { from: fmtClockLoose(Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN), to: fmtClockLoose(schedule.endMin) })
-    : '';
-  const daySub = assignedItems.length
-    ? t('dayws.stripSub', {
-      stops: t(assignedItems.length === 1 ? 'day.statStop' : 'day.statStops', { n: assignedItems.length }),
-      span: daySpan,
-    })
-    : t('dayws.dayEmptyShort');
   const tripName = !plan.standalone ? (plan.label || t('ready.yourTrip')) : '';
   const backToTrip = !plan.standalone && (onOpenTrip || onPlanTrip)
     ? () => (plan.tripDraft || !onOpenTrip ? onPlanTrip?.() : onOpenTrip(plan.id))
@@ -2251,6 +2244,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       dayHighC={dayHighC}
+      pillsFirst={!isDesk}
       walkLeg={walkLeg}
       onDayCosts={dayCost ? openReceipt : null}
     />
@@ -2318,10 +2312,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               // plate; the big day name in the sheet carries the title.
               // Judgement trips 3: All days too (the dark plate went); the
               // handle and the drawer's Map button still open the map.
+              // Judgement trips 4: the handle says the day's name (the line
+              // of stops and hours repeated the pills, which now lead the
+              // sheet's body right under it).
               strip={(
-                <div className="day-strip-lite">
+                <div className={`day-strip-lite${overviewOn ? '' : ' is-day'}`}>
                   <b className="day-strip-title">{overviewOn ? t('days.allDays') : dayTitle}</b>
-                  {!overviewOn && daySub && <span className="day-strip-sub">{daySub}</span>}
                 </div>
               )}
               footer={askDoor}

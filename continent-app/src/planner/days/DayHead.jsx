@@ -68,13 +68,21 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
         {!overview && thisDay && (
           <section className="dayh-this" aria-labelledby="dayh-this-h">
             <h3 className="dayh-this-h" id="dayh-this-h">{t('day.more.thisDay')}</h3>
+            {/* Judgement trips 4: each choice says what it sets in a small
+                visible caption (the group's name stays its aria-label). */}
             {thisDay.onDetail && (
-              <Segmented size="sm" className="dayh-detail" label={t('dayws.detail')} value={thisDay.detail} onChange={thisDay.onDetail}
-                options={DETAIL_LEVELS.map((v) => ({ value: v, label: t(DETAIL_LABEL_KEYS[v]) }))} />
+              <div className="dayh-choice">
+                <span className="dayh-cap" aria-hidden="true">{t('dayws.detail')}</span>
+                <Segmented size="sm" className="dayh-detail" label={t('dayws.detail')} value={thisDay.detail} onChange={thisDay.onDetail}
+                  options={DETAIL_LEVELS.map((v) => ({ value: v, label: t(DETAIL_LABEL_KEYS[v]) }))} />
+              </div>
             )}
             {thisDay.onPace && (
-              <Segmented size="sm" className="dayh-pace" label={t('tp.pace.label', { n: dayNumber })} value={thisDay.pace} onChange={thisDay.onPace}
-                options={['relaxed', 'balanced', 'packed'].map((v) => ({ value: v, label: t(`tp.pace.${v}`) }))} />
+              <div className="dayh-choice">
+                <span className="dayh-cap" aria-hidden="true">{t('tp.pace.label', { n: dayNumber })}</span>
+                <Segmented size="sm" className="dayh-pace" label={t('tp.pace.label', { n: dayNumber })} value={thisDay.pace} onChange={thisDay.onPace}
+                  options={['relaxed', 'balanced', 'packed'].map((v) => ({ value: v, label: t(`tp.pace.${v}`) }))} />
+              </div>
             )}
           </section>
         )}

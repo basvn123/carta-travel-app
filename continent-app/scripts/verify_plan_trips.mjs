@@ -55,6 +55,7 @@ const scrollerOf = (sel) => page.evaluate((s) => {
 const scrollStep = (y) => page.evaluate((top) => { const sc = document.querySelector('[data-vpt-scroller]') || document.scrollingElement; sc.scrollTop = top; window.scrollTo(0, top); }, y);
 const shot = (n, full = false) => page.screenshot({ path: `${OUT}/${W}-${LANG}-${n}.png`, fullPage: full }).catch(() => {});
 const results = [];
+let tabDays = NaN;
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`[${W} ${LANG}] ${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? `  (${extra})` : ''}`); };
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
@@ -354,6 +355,8 @@ if (await planBtn.count()) {
       const r = [...document.querySelectorAll('.tpg-seg [role="radio"]')];
       return r.length >= 2 && r.length <= 3 && r.slice(0, 2).every((b) => b.querySelector('.seg-sub')?.textContent.trim());
     }));
+    // Judgement trips 4: the Itinerary tab's day count, held against "Day 1 of n" on the day.
+    tabDays = Number((await page.locator('.tpg-seg [role="radio"]').first().locator('.seg-sub').innerText().catch(() => '')).match(/\d+/)?.[0] || NaN);
     check('trip page: back is the left-most control', await page.evaluate(() => document.querySelector('.tpg-top button')?.classList.contains('ts-back')));
     if (W < 1024) {
       check('trip page: one main button', (await page.locator('.tpg-reel [data-foot="main"]:visible').count()) === 1);
@@ -545,6 +548,10 @@ if (await daysBtn.count()) {
     await shot('day');
     const dt = await page.locator('.day-ws').innerText().catch(() => '');
     check('day: the head reads "Day x of n, all days"', (await page.locator('.dayh .dayh-of').count()) === 1);
+    {
+      const of = (await page.locator('.dayh .dayh-of').innerText().catch(() => '')).match(/(\d+)\D+(\d+)/);
+      check('day: the Itinerary tab and "Day x of n" say one day count', Boolean(of) && Number(of[2]) === tabDays, `tab ${tabDays}, head ${of?.[0]}`);
+    }
     check('day: back is the left-most control of the head', await page.evaluate(() => document.querySelector('.dayh button')?.classList.contains('dayh-back')));
     check('day: one door to Ask Viantra, named in words', (await page.locator('.day-ask-go').count()) === 1 && /Ask Viantra/.test(await page.locator('.day-ask-go').innerText()));
     check('day: no "AI" text, no bot name', !/\bAI\b/.test(dt) && !/Viantra[ -]bot/i.test(dt));
@@ -634,8 +641,11 @@ if (await daysBtn.count()) {
     check('day: no empty block taller than 40 px under the sheet', foot && foot.lifted === 0 && foot.stageTop >= 0 && foot.under <= 40, foot && `lifted ${foot.lifted}, stage ${foot.stageTop}`);
     // Fix 4: the start is the comp's pill row under the name, no white card.
     const start = await page.evaluate(() => {
+      // Judgement trips 4: below 1024 px the handle says the name; the sheet opens at its top.
+      const body = document.querySelector('.day-ws.is-drawer .map-drawer-scroll');
+      if (body) body.scrollTop = 0;
       const chips = document.querySelector('.day-ws .dst-chips');
-      const title = document.querySelector('.day-ws .dayws-title');
+      const title = document.querySelector('.day-ws.is-drawer .day-strip-title') || document.querySelector('.day-ws .dayws-title');
       const first = document.querySelector('.dayt.is-grid > li.dayt-stop');
       const white = [...document.querySelectorAll('.day-ws .dst-chips, .day-ws .dst-chip, .day-ws .dst')]
         .filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length;
@@ -649,6 +659,45 @@ if (await daysBtn.count()) {
     });
     check('day: the start is a row of pills under the name, before the stops', start.chips >= 1 && start.order, JSON.stringify(start));
     check('day: no white card on the start, no Leave row, no "est." under a time', start.white === 0 && start.card === 0 && start.leaveRow === 0 && !start.est, JSON.stringify(start));
+    // Judgement trips 4: the handle is the day's name, not a line repeating the pills;
+    // the pills lead the sheet and sit inside the half sheet's view.
+    if (W < 1024) {
+      const head = await page.evaluate(() => {
+        const t = document.querySelector('.day-ws .day-strip-title')?.textContent.trim() || '';
+        const body = document.querySelector('.day-ws .dayws-drawer-body');
+        const chips = document.querySelector('.day-ws .dst-chips');
+        return {
+          t, sub: document.querySelectorAll('.day-ws .day-strip-sub').length,
+          first: Boolean(body && chips && body.firstElementChild === chips),
+          inView: chips ? Math.round(chips.getBoundingClientRect().bottom) <= window.innerHeight : false,
+        };
+      });
+      if (LANG === 'en') check('day (phone): the handle says the day\'s name', /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) in /.test(head.t) && head.sub === 0, JSON.stringify(head));
+      check('day (phone): the pills come first in the sheet and show at half', head.first && head.inView, JSON.stringify(head));
+    }
+    // Fix 8: the km pill is the sum of the walk rows as they print.
+    const km = await page.evaluate(() => {
+      const num = (x) => Number(String(x).replace(',', '.'));
+      const pill = document.querySelector('.day-ws .dst-chips [data-k="walk"]')?.textContent || '';
+      const rows = [...document.querySelectorAll('.dayt.is-grid .dayt-leg-btn')].map((b) => (b.textContent.match(/([\d.,]+) km/) || [])[1]).filter(Boolean);
+      return { pill: num((pill.match(/([\d.,]+) km/) || [])[1]), rows: rows.map(num) };
+    });
+    const kmSum = Math.round(km.rows.reduce((a, b) => a + b, 0) * 10) / 10;
+    check('day: the km on foot is the sum of the walk rows', !km.rows.length || Math.abs(km.pill - kmSum) < 0.05, `${km.pill} vs ${km.rows.join(' + ')}`);
+    // Fix 6: the side column (the kit, About the town) on the sand, not white tiles, and whole in view.
+    const side = await page.evaluate(() => {
+      const els = [...document.querySelectorAll('.day-ws .dayws-aside .itin-tool, .day-ws .dayws-aside .dtg-fold')];
+      const white = els.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length;
+      const aside = document.querySelector('.day-ws.is-drawer .dayws-aside');
+      const body = document.querySelector('.day-ws.is-drawer .map-drawer-scroll');
+      if (body) body.scrollTop = 400;
+      const cut = aside && body && getComputedStyle(aside).gridColumnStart === '2'
+        ? Math.round(aside.getBoundingClientRect().top - body.getBoundingClientRect().top) : 0;
+      if (body) body.scrollTop = 0;
+      return { n: els.length, white, cut };
+    });
+    check('day: the kit and the town guide sit on the sand, no white tiles', side.white === 0, JSON.stringify(side));
+    if (W >= 769 && W < 1024) check('day (tablet): the side column stays whole in view as the day scrolls', side.cut >= -1, JSON.stringify(side));
     // Judgement trips 4: what the old card and summary said is back on the pills.
     const back = await page.evaluate(() => {
       const k = (n) => document.querySelector(`.day-ws .dst-chips [data-k="${n}"]`);
@@ -671,6 +720,7 @@ if (await daysBtn.count()) {
     await page.locator('.dayh .trip-more-btn').click();
     await page.waitForTimeout(500);
     await shot('day-more');
+    check('day More: Detail and pace each carry a visible caption', (await page.locator('.trip-more-sheet .dayh-choice .dayh-cap:visible').count()) === 2);
     check('day More: holds Detail, pace and Best order', (await page.locator('.trip-more-sheet .dayh-detail').count()) === 1
       && (await page.locator('.trip-more-sheet .dayh-pace').count()) === 1 && (await page.locator('.trip-more-sheet .dayh-best').count()) === 1);
     check('day: no Detail, Fill or Best order left under the stops', (await page.locator('.dayp .dayp-head, .dayp .dayp-detail, .dayp .dayp-links').count()) === 0

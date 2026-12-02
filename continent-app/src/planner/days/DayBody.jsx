@@ -29,7 +29,7 @@ export function DayBody({
   setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setHoverRow,
   setStayQuery, setStayResults, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
-  stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null,
+  stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, pillsFirst = false,
   onDayCosts = null, shareInHead = false, askDay, bestAsk = null, onBestAsk = null,
 }) {
   // Judgement trips 3 (the comp): the day's facts as one row of pills under
@@ -51,6 +51,9 @@ export function DayBody({
   ) : null;
   return (
     <>
+      {/* Judgement trips 4: in the drawer the handle says the name, so the
+          pills come first and the half sheet opens on them and the first stop. */}
+      {pillsFirst && glance}
       {/* K1, reel tabs v2 (checkpoint D2+D3): inside a trip the day strip
           of the trip page, the towns bracketed under their days and an empty
           day ringed; a tap opens that day. "All days" is the head's line. */}
@@ -81,7 +84,7 @@ export function DayBody({
         />
       )}
 
-      {glance}
+      {!pillsFirst && glance}
 
       {adding ? addBody : (
         <>

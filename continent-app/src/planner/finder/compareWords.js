@@ -133,3 +133,13 @@ export function compareSays(trips, { destinations = {}, settings = null } = {}) 
     : [];
   return { views, rows, says, same, notPriced, sum };
 }
+
+/**
+ * Judgement trips 4: a trip of more than one place is named by its places
+ * joined ("Salzburg and Hallstatt"), so its sentence takes the plural verb
+ * and, where the language agrees them, plural adjectives: the catalogs
+ * carry each Compare sentence and summary word twice, the plural under
+ * the same key with "Pl" on the end.
+ */
+export const joinedName = (trip) => (trip?.places?.length || 0) > 1;
+export const pluralKey = (key, many) => (many ? `${key}Pl` : key);
