@@ -71,7 +71,8 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true,
       ) : (
         <>
           {Pic && (
-            <div className={`pf-pic${picked.length ? '' : ' is-empty'}`} aria-hidden="true"><Pic size={64} /></div>
+            // Keyed by the answer it draws, so a new choice pops it in (CSS pf-pop).
+            <div key={picOf.value} className={`pf-pic${picked.length ? '' : ' is-empty'}`} aria-hidden="true"><Pic size={64} /></div>
           )}
           <ChoiceRows
             label={t(q.titleKey)}
@@ -129,8 +130,14 @@ export function BookingRow({ reader }) {
   const busy = state.phase === 'busy';
   const done = state.phase === 'done';
   const failed = state.phase === 'error';
-  // A finished read closes the sheet: the row says what was read.
-  useEffect(() => { if (done) setOpen(false); }, [done]);
+  // A finished read shows the pill's tick for --dur-save, then closes the
+  // sheet: the row says what was read.
+  useEffect(() => {
+    if (!done) return undefined;
+    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-save')) || 240;
+    const id = setTimeout(() => setOpen(false), ms);
+    return () => clearTimeout(id);
+  }, [done]);
   const label = failed ? t('pf.book.failed') : done && state.n ? t('pf.book.read', { n: state.n }) : t('pf.tell.attach');
   const sub = busy ? t('pf.tell.reading')
     : failed ? error || t('pf.book.failedSub')
@@ -166,7 +173,10 @@ export function BookingRow({ reader }) {
               </p>
             )}
             <div className="pf-foot">
-              <Button variant="primary" block loading={busy} iconStart={<HouseIcon.upload size={18} />} onClick={() => fileRef.current?.click()}>
+              {/* The loud pill's real states: a circle while the file is read,
+                  the tick when it was, ink "Try again" when it could not be. */}
+              <Button variant="primary" go block loading={busy} state={failed ? 'failed' : done ? 'done' : null} haptic="tick"
+                iconEnd={failed || done ? null : <HouseIcon.upload size={22} />} onClick={() => fileRef.current?.click()}>
                 {failed ? t('pf.go.retry') : t('pf.book.choose')}
               </Button>
             </div>

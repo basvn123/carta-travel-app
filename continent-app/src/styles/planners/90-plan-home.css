@@ -446,39 +446,7 @@
 .pfx-loc-name { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
 .pfx-loc-chev { display: inline-block; margin-inline-start: var(--space-1); vertical-align: middle; rotate: 90deg; }
 
-/* The one loud thing: a terracotta pill, its arrow on a cream disc. Shared
-   by the page's main action and the typed sheet's button. */
-.pfx-go.btn {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-  height: auto;
-  min-height: var(--plan-go-h);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--primary-text);
-  box-shadow: var(--elev-plus);
-  font-size: var(--text-title);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-  text-align: start;
-}
-.pfx-go.btn .btn-label { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-.pfx-go.btn .btn-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--plan-go-disc);
-  height: var(--plan-go-disc);
-  border-radius: 50%;
-  background: var(--plan-cream);
-  color: var(--primary);
-}
-.pfx-go.btn:active { background: var(--primary-press); }
-@media (hover: hover) { .pfx-go.btn:hover { background: var(--primary-hover); } }
+/* The one loud thing is the kit's pill (Button `go`, 04-ui.css). */
 
 /* Quick starts: cream discs with a solid icon, a word under each, all on
    one drawn line, in even columns. */

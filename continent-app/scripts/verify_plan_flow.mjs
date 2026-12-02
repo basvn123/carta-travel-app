@@ -17,8 +17,13 @@
 //      the count reads "Basics" then "Fine-tune" and restarts at 1
 //   8  the cross lands on Plan home with the toast; "Continue" returns to the
 //      same question; below 1024 px so does the + after a reload
-// Not here yet (see the run's build-flow-progress.md): 9 the held style,
-// 10 the booking row, 11 reduced motion, 12 haptics, 14 axe.
+//   3b the chosen row has one edge (no shadow ring under its outline), the
+//      foot no hairline above it
+//   10 the booking sheet's loud pill: rest, busy circle, ink "Try again"
+//   11 reduced motion: nothing on a question animates
+//   12 one haptic for one tap on an answer and on the step button (phone)
+// Elsewhere: 9 the held style (verify_plan_rethink.mjs), 14 axe
+// (verify_axe.mjs --only plan-home,plan-q-booked,...).
 //
 // Build (fast build) and serve it with the data, then
 //   node scripts/serve_static.mjs ../.fastbuild public 5872
@@ -45,6 +50,9 @@ const ctx = await browser.newContext({ viewport: { width: W, height: PHONE ? 844
 const page = await ctx.newPage();
 page.on('pageerror', (e) => errors.push(e.message));
 await page.addInitScript((lg) => {
+  // 12: count what reaches the vibration motor (lib/haptics.js on a touch).
+  window.__vib = 0;
+  try { navigator.vibrate = () => { window.__vib += 1; return true; }; } catch { /* none */ }
   try {
     if (!sessionStorage.getItem('vpf.seeded')) {
       localStorage.setItem('continent.lang.v1', lg);
@@ -91,6 +99,10 @@ const measure = () => page.evaluate(({ phone, dock }) => {
   const old = ['.pf-show-now', '.pf-bar', '.pf-stylebar.is-pill', '.pf-marks', '.pf-fold'].filter((s) => document.querySelector(s));
   const nav = document.querySelector('.bottom-nav');
   const label = main[0]?.querySelector('.btn-label');
+  // 3b: a chosen row has one edge (its outline), no ring of shadow under it;
+  // the foot stands on the ground with no hairline above it.
+  const on = q.querySelector('.ui-crows:not(.pf-who-discs):not(.pf-when-tiles) > .ui-crow.is-on');
+  const foot = q.querySelector(':scope > .pf-foot');
   return {
     step: q.getAttribute('data-step'),
     group: q.getAttribute('data-group'),
@@ -110,6 +122,8 @@ const measure = () => page.evaluate(({ phone, dock }) => {
     dockShown: dock && nav ? seen(nav) : false,
     sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
     cut: label ? label.scrollWidth > label.clientWidth + 1 : false,
+    onShadow: on ? getComputedStyle(on).boxShadow : 'none',
+    footEdge: foot ? parseFloat(getComputedStyle(foot).borderTopWidth) || 0 : 0,
   };
 }, { phone: PHONE, dock: DOCK });
 
@@ -178,6 +192,7 @@ for (let i = 0; i < 30; i += 1) {
 
   if (!(await answer(m))) { check(`${m.step}: an answer wakes the button`, false, 'stuck'); break; }
   const after = await measure();
+  check(`${m.step}: the chosen row has one edge, the foot no hairline`, after ? after.onShadow === 'none' && after.footEdge === 0 : true, after ? `${after.onShadow} / ${after.footEdge}px` : '');
   // 6: at the fork take "Fine-tune first"; everywhere else the main button.
   const fork = after && after.group === 'basics' && after.quiets === 1;
   if (fork) seen.push({ ...after, fork: true });
@@ -187,6 +202,95 @@ for (let i = 0; i < 30; i += 1) {
     return !q || q.getAttribute('data-step') !== prev;
   }, m.step, { timeout: 60000 }).then(() => true).catch(() => false);
   if (!moved) { check(`${m.step}: the button moves on`, false); break; }
+}
+
+// 10 and the pill's states: the booking sheet's loud pill is the one that
+// waits on a real promise (the file read). A file of the wrong type fails at
+// once (ink "Try again", no red); a picture goes busy (the circle) before
+// the read ends. "Done" needs the parse-booking function: not checked here.
+{
+  // A fresh visitor: the walk above made a trip, so its Plan opens on that.
+  // Reduced motion, so a box is measured at its end and not mid-transition;
+  // haptics switched on by hand, since reduced motion turns the default off.
+  const bctx = await browser.newContext({ viewport: { width: W, height: PHONE ? 844 : 900 }, serviceWorkers: 'block', hasTouch: PHONE, isMobile: PHONE, reducedMotion: 'reduce' });
+  const page = await bctx.newPage();
+  await page.addInitScript((lg) => {
+    window.__vib = 0;
+    try { navigator.vibrate = () => { window.__vib += 1; return true; }; } catch { /* none */ }
+    localStorage.setItem('continent.lang.v1', lg); localStorage.setItem('continent.homeSeen.v1', '1'); localStorage.setItem('continent.mapGuideDismissed.v1', '1'); localStorage.setItem('carta.fareNoticeSeen', '1');
+    localStorage.setItem('carta.haptics.v1', 'on');
+  }, LANG);
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.pfx-go', { timeout: 120000 });
+  await page.locator('.pfx-go').first().click();
+  await page.waitForSelector(`${Q}[data-step="booked"], ${Q}`, { timeout: 60000 });
+  // 12: one haptic for one tap, on an answer and on the step's button (a touch screen).
+  if (PHONE) {
+    const vib = () => page.evaluate(() => window.__vib);
+    const v0 = await vib();
+    await page.locator(`${Q} .ui-crows:not(.pf-who-discs) > .ui-crow`).nth(1).tap();
+    await page.waitForTimeout(200);
+    check('one haptic for one tap on an answer', (await vib()) - v0 === 1, `${(await vib()) - v0}`);
+    const v1 = await vib();
+    await page.locator(`${Q} [data-foot="main"]`).first().tap();
+    await page.waitForTimeout(400);
+    check('one haptic for one tap on the step button', (await vib()) - v1 === 1, `${(await vib()) - v1}`);
+    await page.locator(`${Q} .pf-head-back`).first().tap().catch(() => {});
+    await page.waitForSelector(`${Q}[data-step="booked"]`, { timeout: 10000 }).catch(() => {});
+  }
+  const row = page.locator(`${Q} .pf-book-row`).first();
+  if (!(await row.count())) check('the booking row on the first question', false, await page.locator(Q).first().getAttribute('data-step'));
+  else {
+    await row.click();
+    await page.waitForSelector('.pf-book-sheet .btn-go', { timeout: 10000 });
+    const pill = () => page.evaluate(() => {
+      const b = document.querySelector('.pf-book-sheet .btn-go');
+      const r = b.getBoundingClientRect();
+      const ic = b.querySelector('.btn-icon');
+      return { cls: b.className, w: Math.round(r.width), h: Math.round(r.height), bg: getComputedStyle(b).backgroundColor, ink: getComputedStyle(document.body).color, disc: ic ? getComputedStyle(ic).backgroundColor : '', text: b.textContent.trim(), name: b.querySelector('.btn-label')?.textContent || '' };
+    });
+    const rest = await pill();
+    check('the pill at rest: terracotta, a disc at its end', /btn-go/.test(rest.cls) && !/is-/.test(rest.cls) && rest.disc !== '' && rest.w > rest.h * 2, `${rest.w}x${rest.h} ${rest.bg}`);
+    // Record every class the pill wears from here, so a short busy is not missed.
+    await page.evaluate(() => {
+      window.__pill = [];
+      const b = document.querySelector('.pf-book-sheet .btn-go');
+      new MutationObserver(() => { const r = b.getBoundingClientRect(); window.__pill.push({ cls: b.className, w: Math.round(r.width), h: Math.round(r.height), busy: b.getAttribute('aria-busy') }); }).observe(b, { attributes: true });
+    });
+    const input = page.locator(`${Q} input[type="file"]`).first();
+    await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('not a booking') });
+    await page.waitForSelector('.pf-book-sheet .btn-go.is-failed', { timeout: 10000 }).catch(() => {});
+    const failed = await pill();
+    check('a failed read: the pill is ink and says so', /is-failed/.test(failed.cls) && failed.bg === failed.ink && failed.disc !== failed.bg && (LANG !== 'en' || failed.text === 'Try again'), `${failed.text} ${failed.bg}`);
+    // A real picture: the pill goes busy (a circle with a spinner and its name kept) while it is read.
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await input.setInputFiles({ name: 'booking.png', mimeType: 'image/png', buffer: png });
+    await page.waitForFunction(() => window.__pill.some((x) => /is-loading/.test(x.cls)), null, { timeout: 15000 }).catch(() => {});
+    const busy = (await page.evaluate(() => window.__pill)).find((x) => /is-loading/.test(x.cls));
+    check('while the file is read the pill is a busy circle', Boolean(busy) && busy.busy === 'true' && Math.abs(busy.w - busy.h) <= 1, busy ? `${busy.w}x${busy.h}` : 'never busy');
+    await page.waitForFunction(() => !/is-loading/.test(document.querySelector('.pf-book-sheet .btn-go')?.className || ''), null, { timeout: 30000 }).catch(() => {});
+    const end = await pill();
+    check('after the read the pill shows how it ended', /is-failed|is-done/.test(end.cls) || !(await page.locator('.pf-book-sheet').count()), end.cls);
+  }
+  await bctx.close();
+}
+
+// 11: reduced motion shows the end state at once.
+{
+  const rctx = await browser.newContext({ viewport: { width: W, height: PHONE ? 844 : 900 }, serviceWorkers: 'block', hasTouch: PHONE, isMobile: PHONE, reducedMotion: 'reduce' });
+  const rp = await rctx.newPage();
+  await rp.addInitScript((lg) => { localStorage.setItem('continent.lang.v1', lg); localStorage.setItem('continent.homeSeen.v1', '1'); localStorage.setItem('continent.mapGuideDismissed.v1', '1'); localStorage.setItem('carta.fareNoticeSeen', '1'); }, LANG);
+  await rp.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
+  await rp.waitForSelector('.pfx-go', { timeout: 120000 });
+  await rp.locator('.pfx-go').first().click();
+  await rp.waitForSelector(Q, { timeout: 60000 });
+  const moving = await rp.evaluate((q) => [...document.querySelectorAll(`${q} *`)].filter((el) => {
+    const cs = getComputedStyle(el);
+    return cs.animationName !== 'none' && parseFloat(cs.animationDuration) > 0.01;
+  }).map((el) => String(el.className).split(' ')[0]), Q);
+  check('reduced motion: nothing on the question animates', moving.length === 0, moving.slice(0, 4).join(' '));
+  await rctx.close();
 }
 
 const steps = seen.filter((m) => !m.fork);

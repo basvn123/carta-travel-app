@@ -626,6 +626,7 @@
   --plan-q-top:       150px;     /* the question starts under the Style tab */
   --plan-go-h:        62px;      /* the one loud pill */
   --plan-go-disc:     46px;      /* its arrow disc */
+  --plan-edge:        2px;       /* a chosen row's edge, a mark's ring, the drawn line */
   --plan-disc:        56px;      /* a quick start disc */
   --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */
   --plan-stroke:      #d9825a;   /* the brush under one word of the question: a mark */
@@ -652,6 +653,7 @@
   --plan-dash-h:      5px;       /* the progress dashes */
   --dur-answer:       400ms;     /* the ripple from the tap point of an answer */
   --dur-step:         500ms;     /* a step change: title, picture, body at 0, 60, 120 ms */
+  --dur-step-gap:     60ms;      /* the picture starts this long after the title */
   /* The trips, a found trip and the trip page (K1, reel tabs v2, checkpoint
      D2+D3, approved 2026-12-02). The day tokens come with the days' commit. */
   --trip-card-photo-h: 150px;    /* a trip card's photo in the list */

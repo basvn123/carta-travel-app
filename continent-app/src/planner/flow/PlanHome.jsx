@@ -427,8 +427,8 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
         <PlaceTop where={where} photo={photo} onOpenStart={() => openSettings({ step: 'start' })} />
         <div className="pfx-words">
           <Question text={t('pf.home.q')} word={t('pf.home.qWord')} />
-          <Button variant="primary" className="pfx-go pfa" style={{ '--t': 260 }} haptic="tick"
-            iconEnd={<HouseIcon.arrow size={22} />} onClick={() => onStart({})}>
+          <Button variant="primary" go className="pfx-go pfa" style={{ '--t': 260 }} haptic="tick"
+            onClick={() => onStart({})}>
             {t('pf.go')}
           </Button>
           <Pressable ref={lineRef} className="pfx-line pfa" style={{ '--t': 260 }} haptic="tick" aria-haspopup="dialog" onClick={() => setTyping(true)}>

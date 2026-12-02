@@ -91,7 +91,41 @@ const SCREENS = {
   account: async (p) => { await go(p, '?tab=account&accountmock', '.account-panel, main'); },
   'account-guest': async (p) => { await go(p, '?tab=account&accountmock=guest', '.account-panel, main'); },
   pricing: async (p) => { await go(p, '?tab=pricing', 'main'); },
+  // K1 (reel tabs v2): Plan home and the question flow (checkpoint D1).
+  'plan-home': async (p) => { await go(p, '?tab=plan', '.pfx-go'); },
+  'plan-q-booked': (p) => planQuestion(p, 0),
+  'plan-q-who': (p) => planQuestion(p, 1),
+  'plan-q-when': (p) => planQuestion(p, 2),
+  'plan-q-from': (p) => planQuestion(p, 3),
+  'plan-book-sheet': async (p) => {
+    await planQuestion(p, 0);
+    await p.locator('.pf-step.pf-q .pf-book-row').first().click().catch(() => {});
+    await p.waitForSelector('.pf-book-sheet', { timeout: 10000 }).catch(() => {});
+    await sleep(600);
+  },
 };
+
+// Plan home's pill, then `n` questions answered with their first open answer
+// (a couple on Who, so no Ages step): 0 booked, 1 who, 2 when, 3 from.
+async function planQuestion(p, n) {
+  const Q = '.pf-step.pf-q';
+  await go(p, '?tab=plan', '.pfx-go');
+  await p.locator('.pfx-go').first().click();
+  await p.waitForSelector(Q, { timeout: 60000 }).catch(() => {});
+  for (let i = 0; i < n; i++) {
+    await sleep(700);
+    const step = await p.locator(Q).first().getAttribute('data-step').catch(() => '');
+    if (step === 'who') await p.locator(`${Q} .pf-who-discs .ui-crow`).nth(1).click().catch(() => {});
+    const main = p.locator(`${Q} [data-foot="main"]`).first();
+    for (const sel of ['.ui-crow:not([aria-checked="true"])', '.ui-tile', '.ui-chip']) {
+      if (!(await main.isDisabled().catch(() => false))) break;
+      await p.locator(`${Q} ${sel}`).first().click().catch(() => {});
+    }
+    await main.click().catch(() => {});
+    await p.waitForFunction((prev) => document.querySelector('.pf-step.pf-q')?.getAttribute('data-step') !== prev, step, { timeout: 20000 }).catch(() => {});
+  }
+  await sleep(900);
+}
 
 // Seed Italy, take the first ready-made route and press Next to the review
 // step; `build` then presses "Plan my trip" for the trip page itself.

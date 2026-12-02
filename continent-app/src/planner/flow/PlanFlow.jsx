@@ -114,7 +114,9 @@ export function PlanFlow({
   // The toast after the cross stays for --dur-note, shown once.
   useEffect(() => {
     if (!toast) return undefined;
-    const id = setTimeout(() => setToast(false), 4000);
+    // Read from the token, not durationMs(): a note stays to be read under reduced motion too.
+    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-note')) || 4000;
+    const id = setTimeout(() => setToast(false), ms);
     return () => clearTimeout(id);
   }, [toast]);
 

@@ -213,7 +213,7 @@ export function TypeSheet({ onClose, onStart, anchorRef }) {
       </section>
 
       <div className="tsh-foot">
-        <Button variant="primary" className="pfx-go tsh-go" haptic="confirm" iconEnd={<HouseIcon.arrow size={22} />} onClick={() => go(false)}>
+        <Button variant="primary" go className="pfx-go tsh-go" haptic="confirm" onClick={() => go(false)}>
           {placeName ? t('pf.type.goTo', { place: placeName }) : t('pf.type.go')}
         </Button>
       </div>

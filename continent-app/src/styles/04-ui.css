@@ -675,9 +675,21 @@
   background: var(--plan-cream);
   color: var(--primary);
 }
+.btn.btn-go:active:not(:disabled) { scale: var(--press-scale); background: var(--primary-press); }
 .btn.btn-go:disabled { background: var(--plan-disc-bg); color: var(--text-2); box-shadow: none; opacity: 1; }
 .btn.btn-go:disabled .btn-icon { color: var(--text-2); }
-.btn.btn-go.is-loading { width: var(--plan-go-h); padding: 0; justify-content: center; margin-inline: auto; }
+/* Working and done: the pill draws in to a circle, a spinner, then the tick.
+   The label stays for a screen reader (clipped, not removed). */
+.btn.btn-go.is-loading,
+.btn.btn-go.is-done { width: var(--plan-go-h); padding: 0; justify-content: center; margin-inline: auto; }
 .btn.btn-go.is-loading .btn-label,
+.btn.btn-go.is-done .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .btn.btn-go.is-loading .btn-icon { display: none; }
-.btn.btn-go.is-failed { background: var(--danger); }
+.btn.btn-go.is-loading .btn-spinner { width: var(--space-5); height: var(--space-5); border-width: var(--stroke-route); }
+.btn.btn-go.is-done .btn-icon { background: none; color: var(--plan-cream); }
+/* It did not work: ink, no glow, the cream disc keeps an ink arrow. */
+.btn.btn-go.is-failed { background: var(--text); box-shadow: none; }
+.btn.btn-go.is-failed .btn-icon { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn.btn-go { transition: scale var(--dur-1) var(--ease-tick), background-color var(--dur-1) var(--ease-out), width var(--dur-2) var(--ease-settle); }
+}

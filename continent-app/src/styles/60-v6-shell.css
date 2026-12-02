@@ -736,10 +736,8 @@ html.kbd-open .bottom-nav { display: none; }
     z-index: 4;
   }
   .page-face.is-photo { top: calc(var(--safe-top) + var(--space-3)); }
-  /* Plan home: the face stands beside the greeting, which takes the face's
-     height so the question under it starts clear of it. */
+  /* Plan home: the face stands in the top's corner. */
   .pfx-top:has(> .page-face) { position: relative; }
-  .pfx-top:has(> .page-face) .pf-door-hello { display: flex; align-items: center; min-height: var(--tap); }
   /* Friends, signed out: the headline alone pushes nothing, so the face
      takes the far end itself. */
   .vr-out .vr-head > .page-face { margin-left: auto; }
