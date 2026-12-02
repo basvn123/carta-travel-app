@@ -744,10 +744,40 @@ if (await daysBtn.count()) {
     }));
     // Judgement trips 3: no dark plate over All days; filling wears the calendar mark.
     check('all days: no dark map plate above the days', (await page.locator('.day-ws .day-strip-plate, .day-ws .hs-plate').count()) === 0);
-    check('all days: Fill this day and Fill all empty days wear the calendar mark, not the speech mark', await page.evaluate(() => {
-      const fills = [...document.querySelectorAll('.tdo-fill, .tdo-fill-all')];
+    check('all days: Fill all empty days wears the calendar mark, not the speech mark', await page.evaluate(() => {
+      const fills = [...document.querySelectorAll('.tdo-fill-all')];
       return fills.length > 0 && fills.every((b) => b.querySelector('.hs-icon-fillDays') && !b.querySelector('.hs-icon-ask'));
     }));
+    // Judgement plan B: All days in the day's family: the trip's strip leads,
+    // one row a day on one line, no link under a row, no Map pill, no handle.
+    const allDays = await page.evaluate(() => {
+      const r = (q) => document.querySelector(q)?.getBoundingClientRect();
+      const strip = r('.tdo .daystrip'); const title = r('.tdo .tdo-title'); const first = r('.tdo .tdo-day');
+      const rows = [...document.querySelectorAll('.tdo .tdo-dayrow')];
+      const lefts = new Set(rows.map((li) => Math.round(li.querySelector('.tdo-dn').getBoundingClientRect().left)));
+      const handle = r('.day-ws .map-drawer-strip');
+      return {
+        order: Boolean(strip && title && first) && strip.bottom <= title.top + 1 && title.bottom <= first.top + 1,
+        stripDays: document.querySelectorAll('.tdo .daystrip-day').length, rows: rows.length,
+        links: document.querySelectorAll('.tdo .tdo-fill').length, oneLine: lefts.size === 1,
+        kids: rows.every((li) => li.children.length === 1),
+        mapPill: [...document.querySelectorAll('.day-ws .map-drawer-map')].filter((e) => e.getBoundingClientRect().height > 0).length,
+        handle: handle ? Math.round(handle.height) : 0,
+        white: [...document.querySelectorAll('.tdo .tdo-day, .tdo .tdo-dn')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length,
+      };
+    });
+    check('all days: the strip, the name, then one row a day on one line, nothing under a row', allDays.order && allDays.stripDays === allDays.rows && allDays.rows > 1 && allDays.links === 0 && allDays.oneLine && allDays.kids && allDays.white === 0, JSON.stringify(allDays));
+    if (W < 1024) check('all days (under 1024): no Map pill and no handle; the map is a row of More', allDays.mapPill === 0 && allDays.handle === 0, JSON.stringify(allDays));
+    {
+      const stripDay = page.locator('.tdo .daystrip-day').nth(1);
+      await stripDay.click();
+      await page.waitForSelector('.day-ask-go', { timeout: 15000 }).catch(() => {});
+      const of2 = (await page.locator('.dayh .dayh-of').innerText().catch(() => '')).match(/(\d+)/);
+      check('all days: a day of the strip opens that day', Boolean(of2) && Number(of2[1]) === 2, of2?.[0] || '');
+      await page.locator('.dayh .dayh-of').click();
+      await page.waitForSelector('.tdo-day', { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(600);
+    }
     await page.locator('.tdo-day').first().click().catch(() => {});
     await page.waitForSelector('.day-ask-go', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1500);

@@ -2194,11 +2194,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       tripPriced={tripPriced}
       onChange={applyOverviewChange}
       onOpenDay={(k) => { goToPlanDay(k); setOverview(false); setAdding(null); }}
-      // T897: fill one empty day with the bot, or every empty day in turn.
-      onFillDay={(k) => {
-        goToPlanDay(k); setOverview(false); setAdding(null);
-        setBotPreset({ ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true);
-      }}
+      // T897: every empty day in turn. Filling one day is that day's own
+      // "Fill this day" (its More), the same call the row's link ran.
       // K1 step D, stage 6: the days fill in on this overview, row by row.
       onFillEmpty={() => {
         const tripSettings = fromDraft(plannerStore.getState());

@@ -16,6 +16,7 @@ import { useStopIdeas } from './useStopIdeas.js';
 import { StrokeText } from '../flow/PlanStage.jsx';
 import { useTripDayStore } from '../trip/useTripDayStore.js';
 import { OwnIdeas } from '../trip/OwnIdeas.jsx';
+import { DayStrip } from '../trip/DayStrip.jsx';
 import { ideasOnDay } from '../trip/ownIdeas.js';
 import '../TripSummary.css';
 import './DayFlow.css';
@@ -53,7 +54,7 @@ const NAMED = 2;
  */
 export function TripDaysOverview({
   tripName, stops, planDays, assignments, prefs, itemsForStop, ensurePois, destinations,
-  onChange, onOpenDay, onFillDay = null, onFillEmpty = null, autoQueue = null, planKey = '',
+  onChange, onOpenDay, onFillEmpty = null, autoQueue = null, planKey = '',
 }) {
   const { t } = useI18n();
   const draft = usePlannerStore();
@@ -198,11 +199,20 @@ export function TripDaysOverview({
 
   return (
     <div className={`tdo${running ? ' is-running' : ''}`}>
+      {/* Judgement plan B (All days in the day's family): the trip's strip
+          with its towns leads, a day disc opens that day; then the name and
+          one quiet line. The trip's name is the head's. */}
+      <DayStrip
+        stopDetails={stops}
+        tripStart={stops[0]?.arrive_date || ''}
+        chosen={0}
+        home={false}
+        onDay={(d) => onOpenDay(d.n - 1)}
+      />
       <header className="tdo-head">
         <div className="tdo-head-txt">
           <h1 className="tdo-title"><StrokeText text={t('days.title')} /></h1>
-          <p className="tdo-sub">{[tripName, range].filter(Boolean).join(', ')}</p>
-          <p className="tdo-sub is-count">{t('days.headSub', { n: planDays.length, planned: plannedN })}</p>
+          <p className="tdo-sub"><span className="sr-only">{tripName ? `${tripName}, ` : ''}</span>{[range, t('days.headSub', { n: planDays.length, planned: plannedN })].filter(Boolean).join(', ')}</p>
         </div>
       </header>
 
@@ -228,11 +238,6 @@ export function TripDaysOverview({
                   </span>
                 )}
               </Button>
-              {!d.n && !d.state && onFillDay && !running && (
-                <Button variant="quiet" size="sm" className="tdo-fill" haptic="tick" iconStart={<HouseIcon.fillDays size={14} />} onClick={() => onFillDay(d.k)}>
-                  {t('days.fill')}
-                </Button>
-              )}
             </li>
           ))}
         </ol>
