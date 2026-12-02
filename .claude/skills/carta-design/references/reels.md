@@ -225,3 +225,44 @@ Hold the comp next to the matching frames above at the same size. Each "no" is f
 - **A detail page:** the photo fills the top 40 %, paper discs on it; a sheet rises with the name, the Score plate, the figure huge with its unit, then highlights as icons, then one main action pinned at the foot.
 - **A flow step:** one question, big; answers as rows or tiles with photos where the answer is a place or a style; the route of steps as waymarks; Continue pinned.
 - **A confirmation:** one drawn mark arriving (the blaze painting in), one line, one action.
+
+
+## Owner notes on checkpoint E, round 1 (My trips and Friends, 2026-12-02)
+
+On version 1 of https://claude.ai/artifact/3C9s5m3GK3jDRp41njFQLR, twelve notes with screenshots. Everything not named was not objected to.
+
+1. My trips top bar: "must be more professional, look how I did this with the plan tab". The counts under the tabs ("4", "42", "17") go.
+2. The step circles under the next-trip ticket (Dates, Travel, Beds, Days): remove the white (cream card) background behind them.
+3. Coming up list: "I want the image to have the total width of the screen". Full-width photos, not thumbnails in rows.
+4. Followed prices ("Hostel Celica, a bed in Ljubljana, 44"): "check if this is possible, because do I have specific hotel/hostel data??" Only show what the data really holds. "also make this UI better, tie this really to reels!! quality must be more nice".
+5. Saved grid: "the white tabs on the image, I'm not convinced" (the cream price plate on the photo). Look at the reels for a much nicer way.
+6. Saved by country rows (Porto, Lagos): "the images need to be better, feel more custom".
+7. Your Europe: "here I need a map, I don't like the tiles at all!" A real map of Europe, no tile grid.
+8. Your Europe first section (17 of 43, the ring, the region counts): "can be more enhanced, look at the reels, maybe some different ones, level up, more visually top".
+9. Country sheet: show the country's flag (Portugal). Remove the line "Trips stay on this device until you sign in."
+10. Empty state: title and picture formatted as in the Plan tab's empty state.
+11. The circle's vote: "make sure this is really connected with everything my app has to offer!! also now I see flights, but what if they wanna go by car, ensure every possible choice can be covered here". The third tab must cover every way of getting there the app has, not only flights.
+12. "You both saved" and a friend's next trip: images wider.
+
+Rules that follow, for every later screen: photos run the full width of the screen wherever a list is about places or trips; no count numbers under tab names; no cream card behind a row of icons; no plate on a photo unless a reel frame shows a better way; a country is shown with its flag; a map of Europe is a map.
+
+13. On the whole of checkpoint E (owner, 2026-12-02, right after the twelve notes): "in general UI must be enhanced, I really want that wow feeling". Fixing the twelve points is not enough: every screen of My trips and Friends must reach the level of the strongest reel frames (imagery that carries the screen, depth, one hand-made element, one staged arrival, confident type), not a tidy list.
+
+
+## Owner notes on checkpoint E, round 2 (My trips and Friends, 2026-12-02)
+
+On version 2 of the same page, seven notes with screenshots, and a general one that outranks the rest.
+
+General: "I know I said images to be full width but, I want you in depth to go over all these things, and maybe also the previous things I mentioned, try to tie them to reels, you can look up reels again, and really make it visually top notch, wow feeling, UI must really better. for the user everything must be clear and professional". And: "I really like graphical enhancements, visual things, animations, you can try out with gemini to find inspiration". So full width is not a rule to apply mechanically: each screen is designed from a reel frame, in depth.
+
+1. Coming up trips (photo, then a line of dates and a price under it): "enhance UI, the text below and price, must have better UI, maybe on the image".
+2. Saved list (photo, then the price under it): the same; "investigate my reels and really level this up".
+3. Prices you follow: "do something different with this, this doesn't work, show it mostly visually, not too much text, but the visual should be clear".
+4. A circle's vote: "more interactive, look at reels and enhance this. here you need to provide all the information that is needed to be able to make a nice vote". The line under a place ("4 for") is "just ugly", "not graphically top".
+5. More space between "Dubrovnik leads" and "4 of 5 voted. Lea has not yet." "this entire tab must be more complete. every functionality need to be clear, more that wow feeling, if you feel things need different do this."
+6. Who is free when: "you have some idea, but not necessarily all the details. for every functionality think about which details users need, want and include this cleanly."
+7. What happens next: "try to make this as simple as possible". "go over these aspects again, and try to really get structure, logic, and a more nicer app. I feel that the together with a group planning should be thought about in depth, to ensure you cover everything smoothly, also this UI must be clear. research what each group discusses about".
+
+Rules that follow: for each function, first list what a person needs to know to use it, then draw it; information is shown as a picture before it is shown as words (a trend, a tally, an overlap); the group planning flow is designed from research into what a group really has to settle, in the order they settle it.
+
+Owner, 2026-12-02, on the gaps in the saved reels (no group vote, no who-is-free overlap, no price history card): "you can search my instagram with some terms" and "full flexibility". A read-only Instagram search fills those gaps (frames E3-*, notes in the run folder refs-e-instagram.md), and a structure may change where a better one serves the function.
