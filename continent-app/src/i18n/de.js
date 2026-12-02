@@ -11212,4 +11212,6 @@ export const de = {
   "day.ask": "Frag Viantra",
   "day.askSub": "Sag, was sich an diesem Tag ändern soll",
   "day.askEmpty": "Es plant diesen Tag mit dir",
+  "day.addStop": "Halt hinzufügen",
+  "day.costNotYet": "Noch nicht",
 };

@@ -212,6 +212,10 @@ export const HouseIcon = {
   share: glyph('share', <><path d="M12 3v12" /><path d="M7 7.5L12 2.5l5 5" /><path d="M4.5 11.5v9h15v-9" /></>),
   download: glyph('download', <><path d="M12 3v12" /><path d="M7 10.5l5 5 5-5" /><path d="M4.5 20.5h15" /></>),
   more: glyph('more', <><path d="M5 12h.5M12 12h.5M19 12h.5" strokeWidth="3.2" /></>),
+  // K1, reel tabs v2: a stop's drag handle (two columns of three dots) and
+  // the bin on Remove in a stop's menu.
+  grip: glyph('grip', <><path d="M9 6h.5M15 6h.5M9 12h.5M15 12h.5M9 18h.5M15 18h.5" strokeWidth="3" /></>),
+  bin: glyph('bin', <><path d="M4 6.5h16" /><path d="M9.5 6.5V4h5v2.5" /><path d="M6 6.5l1 14h10l1-14" /><path d="M10 10.5v6M14 10.5v6" /></>),
   undo: glyph('undo', <><path d="M8.5 5L4 9.5 8.5 14" /><path d="M4 9.5h10a6 6 0 0 1 0 12h-3" /></>),
   redo: glyph('redo', <><path d="M15.5 5L20 9.5 15.5 14" /><path d="M20 9.5H10a6 6 0 0 0 0 12h3" /></>),
   clock: glyph('clock', <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5.5l3.5 2" /></>),

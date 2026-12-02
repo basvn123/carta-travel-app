@@ -13,10 +13,14 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
  * in the list, dimmed, with the line saying why. A destructive item keeps
  * its own confirm (the Start over sheet).
  *
- *   items   [{ key, label, sub, Icon, onClick, disabled, danger, className }]
+ *   items   [{ key, label, sub, Icon, onClick, disabled, danger, className, href }]
+ *           an item with `href` is an outside link (Check hours) with the
+ *           outside mark, opening in a new tab
  *   label   the button's accessible name
+ *   title   the sheet's heading (default "More"); a stop's menu names the stop
+ *   btnClass  the dots button's classes (a stop's menu sits in its row)
  */
-export function MoreMenu({ items, label = '' }) {
+export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
@@ -28,7 +32,7 @@ export function MoreMenu({ items, label = '' }) {
       <IconButton
         ref={btnRef}
         tone="surface"
-        className="trip-more-btn tpg-disc"
+        className={btnClass}
         label={label || t('trip.moreActionsAria')}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -38,10 +42,21 @@ export function MoreMenu({ items, label = '' }) {
         <HouseIcon.moreSolid size={18} />
       </IconButton>
       {open && (
-        <SheetShell title={t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={btnRef} width={420} className="tff-card-sheet trip-more-sheet" labelId="trip-more-title">
+        <SheetShell title={title || t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={btnRef} width={420} className="tff-card-sheet trip-more-sheet" labelId="trip-more-title">
           <ul className="tff-menu-rows trip-more-menu">
             {shown.map((it) => {
               const Icon = it.Icon || HouseIcon.moreSolid;
+              if (it.href) {
+                return (
+                  <li key={it.key}>
+                    <Button variant="quiet" href={it.href} external className={`tff-card-item trip-more-item is-out ${it.className || ''}`}
+                      onClick={() => setOpen(false)} iconAfter={<HouseIcon.outLink size={16} className="trip-more-out" aria-hidden="true" />}>
+                      <span className="tff-menu-disc" aria-hidden="true"><Icon size={20} /></span>
+                      <span className="tff-menu-t">{it.label}{it.sub && <small>{it.sub}</small>}</span>
+                    </Button>
+                  </li>
+                );
+              }
               return (
                 <li key={it.key}>
                   <Button variant="quiet" className={`tff-card-item trip-more-item${it.danger ? ' is-danger' : ''} ${it.className || ''}`}

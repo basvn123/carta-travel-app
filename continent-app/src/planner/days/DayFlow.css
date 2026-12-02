@@ -256,3 +256,72 @@
   body:has(.day-ws:not(.tab-keep-hidden .day-ws)) .bottom-nav { display: none; }
   html:has(.day-ws:not(.tab-keep-hidden .day-ws)) { --bottom-nav-h: 0px; }
 }
+
+/* ---- K1, reel tabs v2, commit 5b: a day with stops on a strict grid (the
+   comp's "One day"; owner note 14, "super clean"). Rows on the sand, no
+   cards: the time, one line with one mark a stop, the name and one line,
+   the cost in its own right-hand column, one menu. The walks are small
+   marks on the line that touch nothing; the tapped stop sits on a cream
+   plate with the terracotta edge; one "Add a stop" ends the line. ---- */
+.day-ws .dayp .dayt.is-grid > li { column-gap: var(--space-2); }
+/* Every row on the same three columns: time, the line, the rest. */
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) { grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: var(--tap); }
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-body { grid-column: 3 / -1; padding: 0; }
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-time { padding: 0 0 0 var(--space-1); color: var(--text-2); font-size: var(--text-label); }
+.day-ws .dayp .dayt.is-grid .dayt-time { display: block; }
+.day-ws .dayp .dayt.is-grid .dayt-rail > svg { border: 0; background: var(--plan-sand); outline-color: var(--plan-sand); color: var(--text-2); }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop {
+  grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr) var(--day-cost-col) var(--tap);
+  grid-template-areas: "time mark body cost tools";
+  align-items: center;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-row);
+  background: none;
+  box-shadow: none;
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.flash { background: none; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on { background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { grid-area: time; align-self: center; padding: 0 0 0 var(--space-1); text-align: start; color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time .dayt-est { display: block; color: var(--text-2); font-size: var(--text-micro); font-weight: 600; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark { position: relative; grid-area: mark; display: grid; place-items: center; align-self: stretch; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark::before { content: ""; position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); left: calc(50% - var(--stroke-hair)); border-left: calc(2 * var(--stroke-hair)) solid var(--plan-hair); }
+.day-ws .dayp .dayt.is-grid .dayt-stop:first-child .dayt-mark::before { top: 50%; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark .day-thumb { position: relative; width: 32px; height: 32px; border-radius: var(--radius-pill); outline: 3px solid var(--plan-sand); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-mark .day-thumb { outline-color: var(--plan-cream); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-no { position: absolute; top: auto; left: auto; right: 0; bottom: 2px; z-index: 1; min-width: 18px; height: 18px; padding: 0 3px; outline: var(--stroke-focus) solid var(--plan-sand); font-size: var(--text-micro); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-no { outline-color: var(--plan-cream); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-body { grid-area: body; display: grid; gap: 2px; min-width: 0; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick { display: flex; justify-content: flex-start; width: 100%; min-height: var(--tap); height: auto; padding: var(--space-1) 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); text-align: start; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick .btn-label { display: grid; justify-items: start; width: 100%; gap: 2px; min-width: 0; white-space: normal; text-align: start; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-name { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-meta { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.day-ws .dayp .dayt.is-grid .dayt-cost { grid-area: cost; justify-self: end; color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.day-ws .dayp .dayt.is-grid .dayt-cost.is-none { color: var(--text-2); font-weight: 600; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { grid-area: tools; display: grid; place-items: center; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-tools .icon-btn.dayt-more { width: var(--tap); height: var(--tap); border: 0; background: none; box-shadow: none; color: var(--text-2); }
+
+/* A walk: a small mark on the line and its minutes, a tap opens its sheet. */
+.day-ws .dayp .dayt.is-grid > li.dayt-leg { grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: 0; margin: 0; padding: 0; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail { align-self: stretch; display: grid; place-items: center; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail > svg { position: relative; z-index: 1; width: 22px; height: 22px; padding: 3px; border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); outline-color: var(--plan-sand); color: var(--text-2); }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-leg-text { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-width: 0; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn { justify-content: flex-start; min-height: var(--tap); height: auto; padding: 0; border: 0; background: none; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; text-align: start; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn .btn-label { white-space: normal; }
+.day-ws .dayp .dayt.is-grid .dayt-leg .dayt-flag { font-size: var(--text-caption); }
+
+/* "Add a stop" ends the line, its dashed disc on the line's column. */
+.day-ws .dayp .dayp-tools { display: grid; grid-template-columns: var(--day-time-col) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding: 0; border: 0; background: none; }
+.day-ws .dayp .dayp-tools .btn.dayt-add,
+.day-ws .dayp .dayp-empty-line .btn.dayt-add { grid-column: 2; justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; box-shadow: none; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
+.dayt-add-disc { display: grid; place-items: center; width: 32px; height: 32px; margin-inline: 4px var(--space-1); border: calc(2 * var(--stroke-hair)) dashed var(--primary); border-radius: var(--radius-pill); color: var(--primary); }
+
+/* The walk's sheet and a stop's menu: the trip page's More rows. */
+.dayt-walk-why { margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); }
+.trip-more-item.is-out .trip-more-out { margin-inline-start: auto; color: var(--text-2); }
+.trip-more-item.is-out, .trip-more-item.is-out:hover { text-decoration: none; }
+.trip-more-menu .dayt-menu-up .tff-menu-disc svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .day-ws .dayp .dayt.is-grid > li.dayt-stop { transition: background var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle); }
+}

@@ -139,7 +139,6 @@ export function DayBody({
             offPath={offPath}
             start={startInfo}
             stepFree={dayStepFree}
-            compact={isNarrow}
             dwellOf={dwellOf}
             onMove={moveAssigned}
             canMove={canMoveRow}

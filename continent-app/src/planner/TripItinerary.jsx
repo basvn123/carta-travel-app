@@ -19,7 +19,7 @@ import { cityLabel } from '../lib/placeName.js';
 import { PlanTotal, PaidField } from './PlanTotal.jsx';
 import { scrollBehavior } from '../lib/motion.js';
 import { usePaywall } from '../hooks/usePaywall.jsx';
-import { TrainIcon, BusIcon, CarIcon, FerryIcon, BedIcon, ReceiptIcon, ShareIcon, DownloadIcon, MapPinIcon, RouteIcon, CalendarIcon, LinkIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, TicketIcon, LuggageIcon, PencilIcon, ExternalIcon, PlusIcon, GripIcon, SwapIcon, MedalIcon } from '../components/Icons.jsx';
+import { TrainIcon, BusIcon, CarIcon, FerryIcon, BedIcon, ReceiptIcon, ShareIcon, DownloadIcon, MapPinIcon, RouteIcon, CalendarIcon, LinkIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, TicketIcon, LuggageIcon, PencilIcon, ExternalIcon, PlusIcon, SwapIcon, MedalIcon } from '../components/Icons.jsx';
 import { PlaneIcon } from '../components/TransportIcons.jsx';
 import { TRAVEL_MODE_LABEL, googleFlightsLink, legLinks, stayBookLinks } from '../lib/transportLinks.js';
 import { AirportLine } from './trip/AirportLine.jsx';
@@ -32,6 +32,10 @@ import { Stepper as KitStepper } from '../components/FilterControls.jsx';
 import { nightsOptions, applyNights } from '../lib/tripBalance.js';
 import { Balance } from './trip/Balance.jsx';
 import { RouteCodes } from './trip/RouteCodes.jsx';
+import { MoreMenu } from './trip/MoreMenu.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
+
+const UpChevron = ({ size }) => <ChevronDownIcon size={size} className="itin-up" />;
 
 // How the traveller told us they get there and home. Viantra prices none of it,
 // so these two helpers exist to say what THEY said rather than assume a plane:
@@ -904,7 +908,7 @@ export function TripItinerary({
                             title={t('trip.dragReorder')}
                             onDragStart={(e) => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; }}
                             onDragEnd={() => setDragFrom(null)}
-                          ><GripIcon size={16} /></span>
+                          ><HouseIcon.grip size={20} /></span>
                         )}
                         <Button variant="quiet" className="itin-stop" onClick={() => onSelectStop?.(i)}>
                           <span className="itin-stop-idx">{i + 1}</span>
@@ -924,6 +928,21 @@ export function TripItinerary({
                             ) : null}
                           </span>
                         </Button>
+                        {/* K1, reel tabs v2 (P51): one menu a stop at every width; it holds
+                            what the row of four icon buttons did, each the same call. */}
+                        {stopEdit && (
+                          <MoreMenu
+                            label={t('tp.stop.tools', { city: cityLabel(s.dest?.city || '') })}
+                            title={cityLabel(s.dest?.city || '')}
+                            btnClass="itin-stop-more tpg-disc"
+                            items={[
+                              { key: 'up', label: t('trip.moveUp'), Icon: UpChevron, disabled: i === 0, onClick: () => stopEdit.move(i, -1), className: 'itin-move is-up' },
+                              { key: 'down', label: t('trip.moveDown'), Icon: ChevronDownIcon, disabled: i === stopDetails.length - 1, onClick: () => stopEdit.move(i, 1), className: 'itin-move' },
+                              stopEdit.swap && { key: 'swap', label: t('tp.sw.button'), Icon: SwapIcon, onClick: () => stopEdit.swap(i), className: 'itin-swap' },
+                              stopDetails.length > 1 && { key: 'remove', label: t('tp.stop.remove'), Icon: HouseIcon.bin, danger: true, onClick: () => stopEdit.remove(i), className: 'itin-remove' },
+                            ]}
+                          />
+                        )}
                       </div>
                       {/* T1009 (owner: "crystal clear what everything means", after
                           Apple Wallet's labelled fields and Airbnb's check-in
@@ -1025,27 +1044,6 @@ export function TripItinerary({
                       )}
                       {stopEdit && stopEdit.addDayTrip && (
                         <StopDayTrips i={i} s={s} edit={stopEdit} trips={(priced?.dayTrips || []).filter((d) => d.stopIndex === i)} />
-                      )}
-                      {stopEdit && (
-                        <div className="itin-stop-acts" role="group" aria-label={t('tp.stop.tools', { city: cityLabel(s.dest?.city || '') })}>
-                          <IconButton tone="plain" className="itin-move is-up" label={t('trip.moveUp')} disabled={i === 0} onClick={() => stopEdit.move(i, -1)}>
-                            <ChevronDownIcon size={18} />
-                          </IconButton>
-                          <IconButton tone="plain" className="itin-move" label={t('trip.moveDown')} disabled={i === stopDetails.length - 1} onClick={() => stopEdit.move(i, 1)}>
-                            <ChevronDownIcon size={18} />
-                          </IconButton>
-                          {stopEdit.swap && (
-                            <IconButton tone="plain" className="itin-swap" label={t('tp.sw.button')} onClick={() => stopEdit.swap(i)}>
-                              <SwapIcon size={18} />
-                            </IconButton>
-                          )}
-                          <span className="itin-stop-acts-gap" />
-                          {stopDetails.length > 1 && (
-                            <IconButton tone="plain" className="itin-stop-remove" label={`${t('tp.stop.remove')} ${cityLabel(s.dest?.city || '')}`} onClick={() => stopEdit.remove(i)}>
-                              <CloseIcon size={16} />
-                            </IconButton>
-                          )}
-                        </div>
                       )}
                     </li>
                     {leg && (

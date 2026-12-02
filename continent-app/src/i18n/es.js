@@ -11212,4 +11212,6 @@ export const es = {
   "day.ask": "Pregunta a Viantra",
   "day.askSub": "Di qué cambiar en este día",
   "day.askEmpty": "Planea este día contigo",
+  "day.addStop": "Añadir una parada",
+  "day.costNotYet": "Aún no",
 };

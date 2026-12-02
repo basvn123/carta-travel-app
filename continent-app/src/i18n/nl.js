@@ -11212,4 +11212,6 @@ export const nl = {
   "day.ask": "Vraag Viantra",
   "day.askSub": "Zeg wat je aan deze dag wilt wijzigen",
   "day.askEmpty": "Het plant deze dag met je",
+  "day.addStop": "Voeg een stop toe",
+  "day.costNotYet": "Nog niet",
 };

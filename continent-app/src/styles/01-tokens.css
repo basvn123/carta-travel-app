@@ -669,6 +669,9 @@
   --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */
   --day-disc:         46px;      /* a day in the trip page's strip and the day head */
   --day-disc-h:       62px;      /* its height: weekday over the date */
+  --day-time-col:     52px;      /* a day grid's time column */
+  --day-mark-col:     40px;      /* its line, with one mark a stop */
+  --day-cost-col:     76px;      /* its cost column, right-aligned */
   --stub-w:           70px;      /* the countdown stub on the trip photo */
   --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
   --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */

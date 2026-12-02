@@ -3,11 +3,11 @@ import { PoiThumb } from './DayActivityRows.jsx';
 import { isMustSee, poiKind, poiMapCat } from './dayDraft.js';
 import { useI18n } from '../i18n/index.jsx';
 import {
-  RouteIcon, StarIcon, ChevronDownIcon, CloseIcon, ShoeIcon, BusIcon, CarIcon,
-  DiningIcon, HomeIcon, ClockIcon, PlusIcon, MoreIcon, TicketIcon, CheckIcon,
+  RouteIcon, StarIcon, ChevronDownIcon, ShoeIcon, BusIcon, CarIcon,
+  DiningIcon, HomeIcon, ClockIcon, PlusIcon, CheckIcon,
 } from '../components/Icons.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
-import { Button, IconButton, WarnLine } from '../components/ui/index.js';
+import { Button, WarnLine } from '../components/ui/index.js';
 import { DAY_BANDS, dayPhase, fmtClock, fmtClockLoose } from './daySchedule.js';
 import { DETAIL_LEVELS } from './dayDetail.js';
 import { formatMoney } from '../lib/money.js';
@@ -17,6 +17,8 @@ import { durationMs } from '../lib/motion.js';
 import { useSettledFigure } from '../lib/figureChange.js';
 import { isWalkable } from '../lib/dayRoute.js';
 import { AiMark } from '../components/AiMark.jsx';
+import { SheetShell } from '../browse/SheetShell.jsx';
+import { MoreMenu } from './trip/MoreMenu.jsx';
 
 /**
  * Close a popover on outside click and on Escape.
@@ -117,56 +119,86 @@ function useRowSlide(listRef, keys) {
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps -- value key: the order of the stops is the only change that should slide
 }
 
-/** A leg between two rows of the timeline: a checked walk, or the ride a
- *  traveller should take instead, with the directions one tap away. */
-function LegRow({ leg, from, to, t, lang, stepFree }) {
-  if (!leg) return null;
+/** What a leg is, in words, and the links that used to sit on its row. */
+function legView(leg, from, to, t, lang) {
   const walk = isWalkable(leg.status) && !leg.ride;
   const transitUrl = from && to ? googleMapsDirUrl([from, to], leg.ride && leg.mode === 'car' ? 'driving' : 'transit') : null;
   const walkUrl = from && to ? googleMapsDirUrl([from, to], 'walking') : null;
-  if (walk) {
-    return (
-      <li className={`dayt-leg${leg.status === 'long' ? ' is-long' : ''}`}>
-        <span className="dayt-time" aria-hidden="true" />
-        <span className="dayt-rail" aria-hidden="true"><ShoeIcon size={14} /></span>
-        <span className="dayt-leg-text">
-          {leg.ferry
-            ? t('dayws.legFerry', { min: leg.min ?? '?' })
-            : t('dayws.legWalk', { min: leg.min ?? '?', km: fmtKm(leg.km, lang) })}
-          {leg.status === 'long' && (
-            <>
-              {' '}<WarnLine className="dayt-flag">{t(stepFree ? 'dayws.legLongStepFree' : 'dayws.legLong')}</WarnLine>
-              {/* T435 (T463-c): a space between the flag's sentence and the link. */}
-              {transitUrl && <>{' '}<a className="dayt-link" href={transitUrl} target="_blank" rel="noreferrer">{t('dayws.legTransit')}</a></>}
-            </>
-          )}
-          {!leg.checked && <span className="dayt-est"> {t('money.est')}</span>}
-        </span>
-        {walkUrl && leg.status !== 'long' && (
-          <a className="dayt-link dayt-link-quiet" href={walkUrl} target="_blank" rel="noreferrer">{t('dayws.legDirections')}</a>
-        )}
-      </li>
-    );
-  }
-  const Icon = leg.mode === 'car' ? CarIcon : BusIcon;
-  const why = leg.ride ? null
+  const words = walk
+    ? (leg.ferry ? t('dayws.legFerry', { min: leg.min ?? '?' }) : t('dayws.legWalk', { min: leg.min ?? '?', km: fmtKm(leg.km, lang) }))
+    : t(leg.mode === 'car' ? 'dayws.legDrive' : 'dayws.legRide', { min: leg.min ?? '?' });
+  const why = walk || leg.ride ? null
     : leg.status === 'detour' ? t('dayws.legWhyDetour')
       : leg.status === 'far' ? t('dayws.legWhyFar')
         : leg.status === 'unreachable' ? t('dayws.legWhyOffPath')
           : t('dayws.legWhyNoPath');
+  return { walk, transitUrl, walkUrl, words, why, est: !walk || !leg.checked };
+}
+
+/** A leg between two rows of the timeline (K1, reel tabs v2, owner note 14:
+ *  the walks, the pluses and the chosen stop overlapped): a small mark on
+ *  the line with its minutes, touching nothing. A tap opens the walk's
+ *  sheet, which holds what the row used to: the directions, the bus or tram
+ *  on a long walk, and adding a stop to that part of the day. A long walk
+ *  and a ride's reason stay on the line as words. */
+function LegRow({ leg, from, to, t, lang, stepFree, onOpen }) {
+  if (!leg) return null;
+  const v = legView(leg, from, to, t, lang);
+  const Icon = v.walk ? ShoeIcon : leg.mode === 'car' ? CarIcon : BusIcon;
   return (
-    <li className="dayt-leg is-ride">
+    <li className={`dayt-leg${v.walk ? '' : ' is-ride'}${leg.status === 'long' ? ' is-long' : ''}`}>
       <span className="dayt-time" aria-hidden="true" />
       <span className="dayt-rail" aria-hidden="true"><Icon size={14} /></span>
       <span className="dayt-leg-text">
-        {why && <span className="dayt-flag">{why}</span>}{' '}
-        {t(leg.mode === 'car' ? 'dayws.legDrive' : 'dayws.legRide', { min: leg.min ?? '?' })}
-        <span className="dayt-est"> {t('money.est')}</span>
+        <Button variant="quiet" size="sm" className="dayt-leg-btn" aria-haspopup="dialog" haptic="tick" onClick={onOpen}>
+          {v.words}{v.est && <span className="dayt-est"> {t('money.est')}</span>}
+        </Button>
+        {v.why && <span className="dayt-flag">{v.why}</span>}
+        {v.walk && leg.status === 'long' && (
+          <WarnLine className="dayt-flag">{t(stepFree ? 'dayws.legLongStepFree' : 'dayws.legLong')}</WarnLine>
+        )}
       </span>
-      {(leg.dirUrl || transitUrl) && (
-        <a className="dayt-link" href={leg.dirUrl || transitUrl} target="_blank" rel="noreferrer">{t('dayws.legDirections')}</a>
-      )}
     </li>
+  );
+}
+
+const BAND_ADD_KEYS = { morning: 'dayws.addToMorning', afternoon: 'dayws.addToAfternoon', evening: 'dayws.addToEvening' };
+
+/** The walk's sheet: adding a stop to the part of the day the walk is in
+ *  (it lands at the end of that part, as the part's own Add does; an exact
+ *  place between two stops would need new logic), the directions on foot,
+ *  the bus or tram on a long walk, a ride's directions. */
+function WalkSheet({ open, onClose, onAdd, t, lang }) {
+  const { leg, from, to, band } = open;
+  const v = legView(leg, from, to, t, lang);
+  const rows = [
+    onAdd && BAND_ADD_KEYS[band] && { key: 'add', label: t(BAND_ADD_KEYS[band]), Icon: PlusIcon, onClick: () => { onClose(); onAdd(band); } },
+    v.walk && v.walkUrl && { key: 'walk', label: t('dayws.legDirections'), Icon: ShoeIcon, href: v.walkUrl },
+    v.walk && leg.status === 'long' && v.transitUrl && { key: 'transit', label: t('dayws.legTransit'), Icon: BusIcon, href: v.transitUrl },
+    !v.walk && (leg.dirUrl || v.transitUrl) && { key: 'ride', label: t('dayws.legDirections'), Icon: leg.mode === 'car' ? CarIcon : BusIcon, href: leg.dirUrl || v.transitUrl },
+  ].filter(Boolean);
+  return (
+    <SheetShell title={v.words} onClose={onClose} width={420} className="tff-card-sheet trip-more-sheet dayt-walk-sheet" labelId="dayt-walk-title">
+      {v.why && <p className="dayt-walk-why">{v.why}</p>}
+      <ul className="tff-menu-rows trip-more-menu">
+        {rows.map((r) => (
+          <li key={r.key}>
+            {r.href ? (
+              <Button variant="quiet" href={r.href} external className="tff-card-item trip-more-item is-out" onClick={onClose}
+                iconAfter={<HouseIcon.outLink size={16} className="trip-more-out" aria-hidden="true" />}>
+                <span className="tff-menu-disc" aria-hidden="true"><r.Icon size={20} /></span>
+                <span className="tff-menu-t">{r.label}</span>
+              </Button>
+            ) : (
+              <Button variant="quiet" className={`tff-card-item trip-more-item dayt-walk-${r.key}`} haptic="tick" onClick={r.onClick}>
+                <span className="tff-menu-disc" aria-hidden="true"><r.Icon size={20} /></span>
+                <span className="tff-menu-t">{r.label}</span>
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </SheetShell>
   );
 }
 
@@ -179,59 +211,43 @@ function hoursUrl(item, city) {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 }
 
-/** A phone's stop tools: one button, the three actions in a menu, so a row
- *  is one line of controls wide rather than three stacked 44 px buttons.
- *  Moving crosses the parts of the day (T501): the menu says what it does. */
-function StopMenu({ canEarlier, canLater, onMoveUp, onMoveDown, onRemove, name, t }) {
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss(open, () => setOpen(false));
-  const pick = (fn) => () => { setOpen(false); fn(); };
-  return (
-    <span className="dayt-menu" ref={ref}>
-      <IconButton
-        className="dayt-tool"
-        label={t('dayws.stopActions', { name })}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-      ><MoreIcon size={18} /></IconButton>
-      {open && (
-        <span className="dayp-menu dayt-menu-pop" role="menu">
-          <Button variant="quiet" role="menuitem" className="dayp-menu-item" disabled={!canEarlier} onClick={pick(onMoveUp)}
-            iconStart={<ChevronDownIcon size={16} className="dayt-tool-up" />}>{t('dayws.moveUp')}</Button>
-          <Button variant="quiet" role="menuitem" className="dayp-menu-item" disabled={!canLater} onClick={pick(onMoveDown)}
-            iconStart={<ChevronDownIcon size={16} />}>{t('dayws.moveDown')}</Button>
-          <Button variant="quiet" role="menuitem" className="dayp-menu-item" onClick={pick(onRemove)}
-            iconStart={<CloseIcon size={16} />}>{t('dayws.removeStop')}</Button>
-        </span>
-      )}
-    </span>
-  );
-}
+const UpIcon = ({ size }) => <ChevronDownIcon size={size} className="dayt-tool-up" />;
 
-/** The ticket line on a stop (T501, owner T492-d): a price Viantra knows, or
- *  the plain fact that there is one without a price. Nothing for no fee. */
-function TicketLine({ ticket, t, lang }) {
-  if (!ticket || (ticket.kind !== 'known' && ticket.kind !== 'unknown')) return null;
+/** A stop's cost column (K1, reel tabs v2): the ticket price Viantra knows,
+ *  "Not yet" for a ticket without a known price, empty for no fee. The
+ *  full sentence ("Ticket €12") is what a screen reader hears. */
+function CostCell({ ticket, t, lang }) {
+  if (!ticket || (ticket.kind !== 'known' && ticket.kind !== 'unknown')) return <span className="dayt-cost" />;
   if (ticket.kind === 'unknown') {
-    return <span className="dayt-ticket"><TicketIcon size={14} /> {t('dayws.ticketUnknown')}</span>;
+    return (
+      <span className="dayt-cost is-none">
+        <span className="sr-only">{t('dayws.ticketUnknown')}</span>
+        <span aria-hidden="true">{t('day.costNotYet')}</span>
+      </span>
+    );
   }
-  const precision = Math.round(ticket.eur) === ticket.eur ? 'whole' : 'cents';
+  const price = formatMoney(ticket.eur, { precision: Math.round(ticket.eur) === ticket.eur ? 'whole' : 'cents', locale: lang });
   return (
-    <span className="dayt-ticket">
-      <TicketIcon size={14} /> {t('dayws.ticket', { price: formatMoney(ticket.eur, { precision, locale: lang }) })}
+    <span className="dayt-cost">
+      <span className="sr-only">{t('dayws.ticket', { price })}</span>
+      <span aria-hidden="true">{price}</span>
     </span>
   );
 }
 
+/** A stop on the day's grid (K1, reel tabs v2, checkpoint D2+D3): the time,
+ *  one mark on the line, the name and one line, the cost in its own column
+ *  and one menu at every width (it holds what the wide icon trio and the
+ *  phone's menu held, plus Check hours as an outside link). A tap on the
+ *  stop lifts it onto a soft outlined plate and shows it on the map. */
 function StopRow({
-  item, n, canEarlier, canLater, time, dwell, flash, onMoveUp, onMoveDown, onRemove, rowRef, rowKey,
-  onHoverChange, offPathM, city, compact, ticket, t, lang,
+  item, n, canEarlier, canLater, time, dwell, flash, on, onPick, onMoveUp, onMoveDown, onRemove, rowRef, rowKey,
+  onHoverChange, offPathM, city, ticket, t, lang,
 }) {
   const url = hoursUrl(item, city);
   return (
     <li
-      className={`dayt-stop${flash ? ' flash' : ''}`}
+      className={`dayt-stop${flash ? ' flash' : ''}${on ? ' is-on' : ''}`}
       ref={rowRef}
       data-key={rowKey}
       onMouseEnter={onHoverChange ? () => onHoverChange(true) : undefined}
@@ -243,45 +259,39 @@ function StopRow({
         <span className="dayt-no">{n}</span>
       </span>
       <span className="dayt-body">
-        <span className="dayt-name">
-          {item.name}
-          {isMustSee(item) && <span className="dayt-must" title={t('dayws.mustTitle')} role="img" aria-label={t('dayws.mustTitle')}><StarIcon size={12} /></span>}
-        </span>
-        <span className="dayt-meta">
-          {[poiKind(item), dwell ? fmtDur(dwell) : null].filter(Boolean).join(', ')}
-          {item.custom && (
-            <span className="dayt-flag">{item.unmapped ? t('dayws.customApprox') : t('dayws.custom')}</span>
-          )}
-        </span>
-        <TicketLine ticket={ticket} t={t} lang={lang} />
-        <span className="dayt-links">
-          {url && <a className="dayt-link" href={url} target="_blank" rel="noreferrer">{t('dayws.checkHours')}</a>}
-          {offPathM != null && <WarnLine className="dayt-flag">{t('dayws.offPath', { m: offPathM })}</WarnLine>}
-        </span>
+        <Button variant="quiet" className="dayt-pick" aria-pressed={on} haptic="tick" onClick={onPick}>
+          <span className="dayt-name">
+            {item.name}
+            {isMustSee(item) && <span className="dayt-must" title={t('dayws.mustTitle')} role="img" aria-label={t('dayws.mustTitle')}><StarIcon size={12} /></span>}
+          </span>
+          <span className="dayt-meta">
+            {[poiKind(item), dwell ? fmtDur(dwell) : null].filter(Boolean).join(', ')}
+            {item.custom && (
+              <span className="dayt-flag">{item.unmapped ? t('dayws.customApprox') : t('dayws.custom')}</span>
+            )}
+          </span>
+        </Button>
+        {offPathM != null && <WarnLine className="dayt-flag">{t('dayws.offPath', { m: offPathM })}</WarnLine>}
       </span>
-      {compact ? (
-        <span className="dayt-tools">
-          <StopMenu canEarlier={canEarlier} canLater={canLater} onMoveUp={onMoveUp} onMoveDown={onMoveDown} onRemove={onRemove} name={item.name} t={t} />
-        </span>
-      ) : (
+      <CostCell ticket={ticket} t={t} lang={lang} />
       <span className="dayt-tools">
-        <IconButton className="dayt-tool" onClick={onMoveUp} disabled={!canEarlier} label={t('dayws.moveUpName', { name: item.name })}>
-          <ChevronDownIcon size={18} className="dayt-tool-up" />
-        </IconButton>
-        <IconButton className="dayt-tool" onClick={onMoveDown} disabled={!canLater} label={t('dayws.moveDownName', { name: item.name })}>
-          <ChevronDownIcon size={18} />
-        </IconButton>
-        <IconButton className="dayt-tool" onClick={onRemove} label={t('dayws.removeStopName', { name: item.name })}>
-          <CloseIcon size={16} />
-        </IconButton>
+        <MoreMenu
+          label={t('dayws.stopActions', { name: item.name })}
+          title={item.name}
+          btnClass="dayt-tool dayt-more"
+          items={[
+            { key: 'up', label: t('dayws.moveUp'), Icon: UpIcon, disabled: !canEarlier, onClick: onMoveUp, className: 'dayt-menu-up' },
+            { key: 'down', label: t('dayws.moveDown'), Icon: ChevronDownIcon, disabled: !canLater, onClick: onMoveDown, className: 'dayt-menu-down' },
+            url && { key: 'hours', label: t('dayws.checkHours'), Icon: HouseIcon.clock, href: url, className: 'dayt-menu-hours' },
+            { key: 'remove', label: t('dayws.removeStop'), Icon: HouseIcon.bin, onClick: onRemove, danger: true, className: 'dayt-menu-remove' },
+          ]}
+        />
       </span>
-      )}
     </li>
   );
 }
 
 const DETAIL_KEYS = { list: 'dayws.detailList', parts: 'dayws.detailParts', hour: 'dayws.detailHour' };
-const BAND_ADD_KEYS = { morning: 'dayws.addToMorning', afternoon: 'dayws.addToAfternoon', evening: 'dayws.addToEvening' };
 
 /**
  * The quiet "Detail" control (T501, owner T492-c): how much structure the
@@ -388,7 +398,7 @@ function bandRange(band, startMin, t) {
 export function DayPlanPanel({
   items, dayNumber, city, schedule, bands = [], legs = [], stayLeg = null, offPath = [], start = null,
   onMove, canMove, onRemove, rowRefs, flashIdx, onHoverRow, focusIdx = null,
-  onAdd, onAskCarta, onBestRoute, canBestRoute = false, aiSummary = '', dwellOf, stepFree = false, compact = false,
+  onAdd, onAskCarta, onBestRoute, canBestRoute = false, aiSummary = '', dwellOf, stepFree = false,
   walksBlock = null, tickets = [], detail = 'list', onDetail, headAfter = false,
 }) {
   const { t, lang } = useI18n();
@@ -396,9 +406,13 @@ export function DayPlanPanel({
   const keys = stopKeys(items);
   useRowSlide(listRef, keys);
   const [asking, setAsking] = useState(false);
+  // The stop on its plate (by key, so a move keeps it) and the walk whose
+  // sheet is open.
+  const [picked, setPicked] = useState(null);
+  const [walkOpen, setWalkOpen] = useState(null);
   const keepRef = useRef(null);
   useEffect(() => { if (asking) keepRef.current?.focus(); }, [asking]);
-  useEffect(() => { setAsking(false); }, [dayNumber]);
+  useEffect(() => { setAsking(false); setPicked(null); setWalkOpen(null); }, [dayNumber]);
 
   // T673: Wanderlog's day head, the two moves on a whole day as links beside
   // the title: fill it (Viantra plans it from the trip's rhythm) and put it in
@@ -431,7 +445,7 @@ export function DayPlanPanel({
         ) : (
           <div className="dayp-empty-line">
             <p>{t('dayws.dayEmptyShort')}</p>
-            <Button variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onAdd(null)}>{t('dayws.addPlaces')}</Button>
+            <Button variant="quiet" size="sm" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
           </div>
         )}
         <Button variant="primary" className="dayp-carta" iconStart={<HouseIcon.ask size={20} />} onClick={onAskCarta}>
@@ -447,6 +461,11 @@ export function DayPlanPanel({
   const pos = (it) => (Number.isFinite(it?.lat) ? { lat: it.lat, lon: it.lon } : null);
   const clock = (min) => (timed && Number.isFinite(min) ? fmtClockLoose(min) : '');
   const bandAt = (min) => dayPhase(min).key;
+  const bandOf = (i) => bands[i] || bandAt(rows[i]?.arriveMin);
+  const openWalk = (leg, from, to, band) => () => setWalkOpen({ leg, from, to, band });
+  const legRow = (key, leg, from, to, band) => (
+    <LegRow key={key} leg={leg} from={from} to={to} t={t} lang={lang} stepFree={stepFree} onOpen={openWalk(leg, from, to, band)} />
+  );
 
   // Every row of the day, in clock order, each with the part it belongs to.
   // A walk belongs to the part of the stop it walks to, so a part's head
@@ -484,6 +503,12 @@ export function DayPlanPanel({
           time={rows[i] && Number.isFinite(rows[i].arriveMin) ? fmtClockLoose(rows[i].arriveMin) : ''}
           dwell={dwellOf ? dwellOf(it) : null}
           flash={flashIdx === i || focusIdx === i}
+          on={picked === keys[i] || focusIdx === i}
+          onPick={() => {
+            const on = picked !== keys[i];
+            setPicked(on ? keys[i] : null);
+            onHoverRow?.(on ? i : null);
+          }}
           onMoveUp={() => onMove(i, -1)}
           onMoveDown={() => onMove(i, 1)}
           onRemove={() => onRemove(i)}
@@ -491,7 +516,6 @@ export function DayPlanPanel({
           onHoverChange={(on) => onHoverRow?.(on ? i : null)}
           offPathM={offPath[i] ?? null}
           city={city}
-          compact={compact}
           ticket={tickets[i] || null}
           t={t}
           lang={lang}
@@ -499,7 +523,7 @@ export function DayPlanPanel({
       );
     }
     if (e.kind === 'leg') {
-      return <LegRow key={`leg-${keys[e.i]}`} leg={legs[e.i]} from={pos(items[e.i])} to={pos(items[e.i + 1])} t={t} lang={lang} stepFree={stepFree} />;
+      return legRow(`leg-${keys[e.i]}`, legs[e.i], pos(items[e.i]), pos(items[e.i + 1]), bandOf(e.i + 1));
     }
     if (e.kind === 'lunch') {
       return <MealRow key={`m-l-${k}`} kind="lunch" time={clock(schedule.lunch.startMin)} label={timed ? t('dayws.lunchFor', { min: schedule.lunch.endMin - schedule.lunch.startMin }) : t('dayws.lunch')} />;
@@ -529,7 +553,7 @@ export function DayPlanPanel({
 
   let body;
   if (!banded) {
-    body = [startRow, stayLeg && <LegRow key="stay-leg" leg={stayLeg} from={pos(start)} to={pos(items[0])} t={t} lang={lang} stepFree={stepFree} />, ...seq.map(renderEntry)];
+    body = [startRow, stayLeg && legRow('stay-leg', stayLeg, pos(start), pos(items[0]), bandOf(0)), ...seq.map(renderEntry)];
   } else {
     // The parts, always all three: an empty part is its head and "Add".
     body = [startRow];
@@ -540,13 +564,13 @@ export function DayPlanPanel({
       if (!timed && b.key === 'afternoon') body.push(<MealRow key="m-lunch" kind="lunch" time="" label={t('dayws.lunch')} />);
       if (!timed && b.key === 'evening') body.push(<MealRow key="m-dinner" kind="dinner" time="" label={t('dayws.dinner')} />);
       if (b.key === 'morning' && stayLeg && bands[0] === 'morning') {
-        body.push(<LegRow key="stay-leg" leg={stayLeg} from={pos(start)} to={pos(items[0])} t={t} lang={lang} stepFree={stepFree} />);
+        body.push(legRow('stay-leg', stayLeg, pos(start), pos(items[0]), bandOf(0)));
       }
       const bi = DAY_BANDS.indexOf(b);
       while (s < seq.length && (seq[s].band == null || DAY_BANDS.findIndex((x) => x.key === seq[s].band) <= bi)) {
         // The walk from the door belongs to the first stop's part.
         if (seq[s].kind === 'stop' && seq[s].i === 0 && stayLeg && bands[0] !== 'morning') {
-          body.push(<LegRow key="stay-leg" leg={stayLeg} from={pos(start)} to={pos(items[0])} t={t} lang={lang} stepFree={stepFree} />);
+          body.push(legRow('stay-leg', stayLeg, pos(start), pos(items[0]), bandOf(0)));
         }
         body.push(renderEntry(seq[s], s));
         s += 1;
@@ -568,16 +592,19 @@ export function DayPlanPanel({
           and Viantra's summary follow them. */}
       {!headAfter && top}
 
-      <ol className={`dayt${timed ? '' : ' is-untimed'}${banded ? ' is-bands' : ''}`} ref={listRef}>
+      <ol className={`dayt is-grid${timed ? '' : ' is-untimed'}${banded ? ' is-bands' : ''}`} ref={listRef}>
         {body}
       </ol>
+      {/* K1, reel tabs v2 (P56): one "Add a stop" ends the line, on the
+          line's own column; it opens the places as "Add more places" did. */}
+      <div className="dayp-tools" role="toolbar" aria-label={t('dayws.toolbarAria', { n: dayNumber })}>
+        <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
+      </div>
       {headAfter && top}
 
       {walksBlock}
 
-      <div className="dayp-tools" role="toolbar" aria-label={t('dayws.toolbarAria', { n: dayNumber })}>
-        <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onAdd(null)}>{t('dayws.addPlaces')}</Button>
-      </div>
+      {walkOpen && <WalkSheet open={walkOpen} onClose={() => setWalkOpen(null)} onAdd={onAdd} t={t} lang={lang} />}
       {asking && (
         <div
           className="dayp-ask"

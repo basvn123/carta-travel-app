@@ -267,6 +267,9 @@ if (await planBtn.count()) {
     });
     check('trip page: a pass figure is its seats times the fare plus the bags', passOk, pass.length ? JSON.stringify(pass[0]) : 'no pass (no flight priced)');
     check('trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    // Commit 5b (P51): a town has one menu, no row of icon buttons.
+    check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
+      && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
     await page.evaluate(() => window.scrollTo(0, 700));
     await page.waitForTimeout(400);
     await shot('trip-scrolled');
@@ -325,6 +328,70 @@ if (await daysBtn.count()) {
     const times = await page.evaluate(() => [...document.querySelectorAll('.dayt-stop')].map((r) => Boolean(r.querySelector('.dayt-time, time')?.textContent.trim())));
     check('day: every stop has its time', times.every(Boolean), `${times.filter(Boolean).length} of ${times.length}`);
     check('day: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    // Commit 5b: a day with stops. Add three through "Add a stop", then the grid.
+    await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
+    await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
+    const adds = page.locator('.daya .daya-add:not(.on)');
+    for (let k = 0; k < 3 && (await adds.count()); k++) { await adds.first().click().catch(() => {}); await page.waitForTimeout(500); }
+    await page.locator('.dayws-add-done').first().click().catch(() => {});
+    await page.waitForSelector('.dayt.is-grid .dayt-stop', { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await page.locator('.dayt.is-grid').first().scrollIntoViewIfNeeded().catch(() => {});
+    await shot('day-stops');
+    const grid = await page.evaluate(() => {
+      const stops = [...document.querySelectorAll('.dayt.is-grid > li.dayt-stop')];
+      const r = (e) => e && e.getBoundingClientRect();
+      const lefts = stops.map((s) => Math.round(r(s.querySelector('.dayt-time')).left));
+      const rights = stops.map((s) => Math.round(r(s.querySelector('.dayt-cost')).right));
+      const names = stops.map((s) => Math.round(r(s.querySelector('.dayt-name')).left));
+      const marks = stops.map((s) => Math.round(r(s.querySelector('.dayt-mark')).width));
+      const parts = [...document.querySelectorAll('.dayt.is-grid > li.dayt-stop, .dayt.is-grid .dayt-leg-btn, .dayp .dayt-add')].map(r).filter((b) => b.width && b.height);
+      let hits = 0;
+      for (let a = 0; a < parts.length; a++) for (let b = a + 1; b < parts.length; b++) {
+        const p = parts[a]; const q = parts[b];
+        if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hits += 1;
+      }
+      const costs = stops.map((s) => s.querySelector('.dayt-cost [aria-hidden="true"]')?.textContent.trim() || '');
+      return {
+        n: stops.length,
+        oneLeft: new Set(lefts).size <= 1,
+        oneRight: new Set(rights).size <= 1,
+        oneName: new Set(names).size <= 1,
+        names: names.join(',') + ' marks ' + marks.join(','),
+        hits,
+        menus: stops.every((s) => s.querySelectorAll('button').length === 2 && s.querySelectorAll('.dayt-more').length === 1),
+        costs,
+        oldTools: document.querySelectorAll('.dayt-menu-pop, .dayt-ticket, .dayt-links').length,
+      };
+    });
+    check('day grid: stops added through Add a stop', grid.n >= 2, String(grid.n));
+    check('day grid: every time, name and cost in its own column', grid.oneLeft && grid.oneRight && grid.oneName, grid.names);
+    check('day grid: stops, walks and Add a stop do not overlap', grid.hits === 0, String(grid.hits));
+    check('day grid: one menu a stop, nothing else but the stop itself', grid.menus && grid.oldTools === 0, String(grid.oldTools));
+    check('day grid: a cost is money, "Not yet" or empty', grid.costs.every((c) => !c || /€|Not yet/.test(c)), grid.costs.join('|'));
+    if (grid.n >= 2) {
+      await page.locator('.dayt.is-grid .dayt-stop .dayt-more').first().click();
+      await page.waitForTimeout(500);
+      await shot('day-stop-menu');
+      check('stop menu: Move earlier, Move later and Remove in one sheet', (await page.locator('.trip-more-sheet .dayt-menu-up, .trip-more-sheet .dayt-menu-down, .trip-more-sheet .dayt-menu-remove').count()) === 3);
+      const before = await page.locator('.dayt.is-grid .dayt-stop .dayt-pick .dayt-name').first().innerText();
+      await page.locator('.trip-more-sheet .dayt-menu-down').click();
+      await page.waitForTimeout(900);
+      check('stop menu: Move later moves the stop', (await page.locator('.dayt.is-grid .dayt-stop .dayt-pick .dayt-name').nth(1).innerText()) === before);
+      await page.locator('.dayt.is-grid .dayt-stop .dayt-pick').nth(1).click();
+      await page.waitForTimeout(500);
+      check('day grid: the tapped stop sits on its plate', (await page.locator('.dayt.is-grid .dayt-stop.is-on').count()) === 1);
+      await shot('day-plate');
+      const leg = page.locator('.dayt.is-grid .dayt-leg-btn');
+      if (await leg.count()) {
+        await leg.first().click();
+        await page.waitForTimeout(500);
+        await shot('day-walk');
+        check('walk: a tap opens its sheet with its rows', (await page.locator('.dayt-walk-sheet .trip-more-item').count()) >= 1);
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(400);
+      }
+    }
   }
 }
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));

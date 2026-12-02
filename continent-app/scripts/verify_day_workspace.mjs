@@ -14,7 +14,7 @@
 //      or distances beside their name.
 //   4. The kit offers Notes and files, and Export & share offers the PDF and
 //      a share link.
-//   5. Add more places opens the place browser (.daya).
+//   5. Add a stop (was Add more places) opens the place browser (.daya).
 //   6. A 412px phone has no sideways scroll.
 //
 // T1089 needs: real data for the stop names (the seeded stops are indexes
@@ -143,7 +143,7 @@ try {
   await page.screenshot({ path: `${SHOTS}/day-ws-desktop.png`, fullPage: false });
 
   console.log('\n5. Add more places');
-  await page.getByRole('button', { name: 'Add more places' }).click();
+  await page.getByRole('button', { name: 'Add a stop' }).click();
   await page.locator('.daya').waitFor({ timeout: 20000 }).then(
     () => pass('Add more places opens the place browser'),
     () => fail('Add more places opened no place browser'),

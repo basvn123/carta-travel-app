@@ -431,17 +431,7 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
   background: var(--surface-sunken);
 }
 .itin-balance-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.itin-stop-acts {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-soft);
-}
-.itin-stop-acts-gap { flex: 1; }
 .itin-move.is-up svg { transform: rotate(180deg); }
-.itin-stop-remove.btn { color: var(--danger); }
 .itin-add { display: flex; flex-direction: column; gap: var(--space-3); }
 .itin-add-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .itin-add-body > .btn { align-self: flex-start; }
@@ -449,9 +439,6 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 /* The route named by its airports (owner board panel 8). */
 .rcodes { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; letter-spacing: 0; }
 .rcodes svg { color: var(--text-2); }
-@media (max-width: 480px) {
-  .itin-stop-acts .btn { padding-inline: var(--space-2); }
-}
 
 /* ---- T840: Change flight ----
    The flight row's head carries the route and one secondary Change flight.
@@ -1144,9 +1131,6 @@ span.tbp-seg { cursor: default; }
 .tpg .itin-bed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border-soft); }
 .tpg .itin-bed-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .tpg .itin-bed-acts .itin-find.btn { min-height: 32px; border: 1px solid var(--border); border-radius: var(--radius-control); }
-.tpg .itin-stop-acts { gap: 0; padding: var(--space-1) var(--space-2); }
-.tpg .itin-stop-acts .icon-btn { width: 36px; height: 36px; color: var(--text-2); }
-.tpg .itin-stop-acts .itin-stop-remove { color: var(--danger); }
 /* T1008, second pass: the head is the photo, the town and its dates; Where
    you sleep and the nights share the row under it; the price row carries
    the providers by name; a hop is a slim row. */
@@ -1162,14 +1146,12 @@ span.tbp-seg { cursor: default; }
 .tpg .itin-find.btn { gap: 5px; min-height: 32px; padding-inline: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-size: var(--text-label); }
 .tpg .itin-find.btn svg { opacity: 0.6; }
 .tpg .itin-stopcard .itin-daytrips { padding-block: var(--space-1); }
-.tpg .itin-stop-acts { border-top: 0; }
 .tpg .itin-hop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-4) var(--space-1) var(--space-6); }
 .tpg .itin-hop > .itin-leg { flex: 1 1 100%; }
 .tpg .itin-hop-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .tpg .itin-hop-acts .plan-paid-add.btn { min-height: 32px; padding-inline: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); font-size: var(--text-label); }
 /* The day trips and the stop's tools close the card in one tight band. */
 .tpg .itin-stopcard .itin-daytrips { gap: var(--space-1); padding: var(--space-1) var(--space-4) 0; }
-.tpg .itin-stopcard .itin-stop-acts { padding: 0 var(--space-2) var(--space-1); }
 
 /* T1009: Own fare is as big as Book, and every small action on the
    Itinerary is one size: 40 px, the touch target on a phone. */
@@ -2390,3 +2372,12 @@ span.tbp-seg { cursor: default; }
   .tpg-reel .tpg-name { font-size: var(--text-display); }
 }
 @media (prefers-reduced-motion: reduce) { .tpg-save-word { animation: none; } }
+
+/* K1, reel tabs v2, commit 5b (P51): a town on the itinerary has one menu
+   (Move up, Move down, Swap city, Remove) and the drag handle as six dots
+   on a fine pointer; Move up and Move down in the menu are the keyboard path. */
+.tpg .itin-stop-top .icon-btn.itin-stop-more { flex: none; width: var(--tap); height: var(--tap); margin-inline-start: auto; border: 0; background: none; box-shadow: none; color: var(--text-2); }
+@media (hover: hover) and (pointer: fine) {
+  .tpg .itin-grip { width: var(--space-6); height: var(--tap); margin-inline-start: calc(-1 * var(--space-2)); border-radius: var(--radius-control); color: var(--plan-mark); }
+  .tpg .itin-grip:hover { background: var(--plan-disc-bg); color: var(--text); }
+}
