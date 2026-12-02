@@ -20,6 +20,7 @@ import { useSettings } from '../../components/SettingsLine.jsx';
 import { markQuickStart } from './quickStart.js';
 import { onResumeAsked, recallPlace, rememberPlace, takeResume } from './flowMemory.js';
 import { todayISO } from '../../lib/dates.js';
+import { tokenMs } from '../../lib/motion.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
 import { FlowRail } from './FlowRail.jsx';
@@ -115,7 +116,7 @@ export function PlanFlow({
   useEffect(() => {
     if (!toast) return undefined;
     // Read from the token, not durationMs(): a note stays to be read under reduced motion too.
-    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-note')) || 4000;
+    const ms = tokenMs('--dur-note', 4000);
     const id = setTimeout(() => setToast(false), ms);
     return () => clearTimeout(id);
   }, [toast]);

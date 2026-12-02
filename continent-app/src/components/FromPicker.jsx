@@ -10,7 +10,8 @@ import { ArrowLeftIcon, CheckIcon, ChevronRightIcon, CrosshairIcon, MapPinIcon, 
  * Viantra prices a plane, a train, a bus and a car from here, so the picker
  * speaks of places only: no airport codes and no "airport" in a label.
  *
- *   - one search field (no placeholder; it is named for screen readers)
+ *   - one search field, named for screen readers; in the Plan flow's panel
+ *     a placeholder says what to type (K1 comp; still no "airport")
  *   - "Use my location", the device's own position
  *   - with nothing typed, the countries; a country opens its towns
  *   - typed, the countries and towns that match, then one row that looks
@@ -314,7 +315,10 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
       <div className="from-panel">
         <div className="from-field">
           <SearchIcon size={18} className="from-field-icon" />
+          {/* K1: the comp's field says what to type; it filters countries,
+              so it says that (no "airport", T577), in the aria key's words. */}
           <input className="from-input" type="search" value={filter} onChange={(e) => setFilter(e.target.value)}
+            placeholder={t('from.searchCountryAria')}
             aria-label={t('from.searchCountryAria')} autoComplete="off" enterKeyHint="search" />
         </div>
         {locate}
@@ -359,7 +363,7 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
         <input id="from-exact" className="from-input" type="search" value={query}
           onChange={(e) => { setQuery(e.target.value); setHits(null); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }}
-          autoComplete="off" enterKeyHint="search" />
+          placeholder={t('from.exactPh')} autoComplete="off" enterKeyHint="search" />
       </div>
       {locate}
       <div className="from-list">

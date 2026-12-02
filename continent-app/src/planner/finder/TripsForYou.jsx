@@ -27,6 +27,7 @@ import { haversineKm } from '../../lib/nearby.js';
 import { lessHint, lessOrder, likeThis, markOf } from '../../lib/recommend/moreLess.js';
 import { useHoldApp } from '../flow/StyleBar.jsx';
 import { haptic } from '../../lib/haptics.js';
+import { tokenMs } from '../../lib/motion.js';
 
 /** The cheapest whole total in the list (the best-value pin), when two or more have one. */
 // The planner's own words for a trip shape (questions.js g:shape).
@@ -75,7 +76,7 @@ let TIMING = null;
 const motionTiming = () => {
   if (!TIMING) {
     const css = getComputedStyle(document.documentElement);
-    TIMING = { duration: parseFloat(css.getPropertyValue('--dur-2')) || 200, easing: css.getPropertyValue('--ease-out').trim() || 'ease-out' };
+    TIMING = { duration: tokenMs('--dur-2', 200), easing: css.getPropertyValue('--ease-out').trim() || 'ease-out' };
   }
   return TIMING;
 };

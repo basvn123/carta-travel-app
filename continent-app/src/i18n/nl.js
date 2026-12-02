@@ -11182,4 +11182,5 @@ export const nl = {
   "tf.fl.returnOne": "Retour, 1 persoon",
   "tf.fl.estimate": "schatting",
   "tp.pass.book": "Boek",
+  "from.exactPh": "Plaats of adres",
 };

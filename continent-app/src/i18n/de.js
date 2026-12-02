@@ -11182,4 +11182,5 @@ export const de = {
   "tf.fl.returnOne": "Hin und zurück, 1 Person",
   "tf.fl.estimate": "Schätzung",
   "tp.pass.book": "Buchen",
+  "from.exactPh": "Ort oder Adresse",
 };

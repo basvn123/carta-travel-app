@@ -56,7 +56,8 @@ const SEED = () => {
 
 async function go(p, q, wait) {
   await p.goto(`${BASE}/${q}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
-  await p.waitForSelector('#root nav, #root header', { timeout: 60000 });
+  // :visible on each: a phone's bare top bar is 0 px high and would be the first match (K1).
+  await p.waitForSelector('#root nav:visible, #root header:visible', { timeout: 60000 });
   // The screen's own mark: missing is reported, not fatal, so a screen that
   // renders differently still gets audited and the note says so.
   if (wait) await p.waitForSelector(wait, { timeout: 20000 }).catch(() => console.log(`       (no ${wait} on ${p.url()})`));

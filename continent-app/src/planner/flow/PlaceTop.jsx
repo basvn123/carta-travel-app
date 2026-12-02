@@ -40,6 +40,8 @@ export function PlaceTop({ where, photo = null, onOpenStart }) {
           <span className="pfx-loc-pin" aria-hidden="true"><HouseIcon.pinSolid size={20} /></span>
           <span className="pfx-loc-txt">
             <span className="pfx-loc-lab">{label}</span>
+            {/* A space, so the visible words read apart and match the name (axe label-content-name-mismatch). */}
+            {' '}
             <span className="pfx-loc-name">
               {name}
               <HouseIcon.next size={14} className="pfx-loc-chev" />

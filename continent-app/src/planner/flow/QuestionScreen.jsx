@@ -10,6 +10,7 @@ import { QUESTIONS, toggleValue } from './questions.js';
 import { answer, markAnswered, normalizeSettings, fromImports } from './tripSettings.js';
 import { parseTrip, placeCountries } from '../../lib/plan/parseTrip.js';
 import { formatMoney } from '../../lib/money.js';
+import { tokenMs } from '../../lib/motion.js';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { tellChips, tellSettings } from './tellChips.js';
 import { useBcp47, useBookingRead, useMonths, useTripVocab } from './flowHooks.js';
@@ -134,7 +135,7 @@ export function BookingRow({ reader }) {
   // sheet: the row says what was read.
   useEffect(() => {
     if (!done) return undefined;
-    const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-save')) || 240;
+    const ms = tokenMs('--dur-save', 240);
     const id = setTimeout(() => setOpen(false), ms);
     return () => clearTimeout(id);
   }, [done]);

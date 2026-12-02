@@ -1276,7 +1276,10 @@ html:has(.pf-q),
   background-image: var(--plan-ground-melt);
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  background-attachment: local;
+  /* The melt spans the screen, not the scrolled content (the comp: sand at
+     the top, stone at the foot), so the sticky foot always sits on the stone
+     its fade ends in, with no lighter band over the sand. */
+  background-attachment: scroll;
 }
 .pf-step.pf-q {
   position: relative;

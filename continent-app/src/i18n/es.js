@@ -11182,4 +11182,5 @@ export const es = {
   "tf.fl.returnOne": "Ida y vuelta, 1 persona",
   "tf.fl.estimate": "estimación",
   "tp.pass.book": "Reservar",
+  "from.exactPh": "Ciudad o dirección",
 };

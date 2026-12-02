@@ -1,6 +1,6 @@
 import React from 'react';
 import { LoadingBlock } from '../../components/StateBlocks.jsx';
-import { prefersReducedMotion } from '../../lib/motion.js';
+import { prefersReducedMotion, tokenMs } from '../../lib/motion.js';
 import { ExploreMap, DRAWER_MAX } from './exploreMapLazy.js';
 import { MapPlacePanel } from '../MapPlacePanel.jsx';
 import { MapSheet } from './MapSheet.jsx';
@@ -58,8 +58,8 @@ function useReflowGlide(ref, ids) {
     const seen = rows.filter((el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; });
     if (!seen.length || seen.length > GLIDE_MAX) return;
     const css = getComputedStyle(document.documentElement);
-    const settle = { duration: parseFloat(css.getPropertyValue('--dur-settle')) || 400, easing: css.getPropertyValue('--ease-settle').trim() || 'ease-out' };
-    const fade = { duration: parseFloat(css.getPropertyValue('--dur-2')) || 200, easing: 'ease-out' };
+    const settle = { duration: tokenMs('--dur-settle', 400), easing: css.getPropertyValue('--ease-settle').trim() || 'ease-out' };
+    const fade = { duration: tokenMs('--dur-2', 200), easing: 'ease-out' };
     for (const el of seen) {
       const was = before.get(el.dataset.id);
       if (was == null) { el.animate([{ opacity: 0 }, { opacity: 1 }], fade); continue; }
