@@ -11427,4 +11427,7 @@ export const nl = {
   "cst.reopen": "Van slot",
   "cst.reopenSub": "Iedereen met de link kan weer toevoegen",
   "cst.reopened": "Van slot",
+  "tf.wait.bedFoodYou": "Een bed en eten voor jou",
+  "tf.wait.bedFoodN": "Een bed en eten voor {n}",
+  "tf.wait.oneTotal": "Eén totaal voor elke reis",
 };

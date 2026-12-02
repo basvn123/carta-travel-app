@@ -63,16 +63,44 @@ await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
 await page.locator('[data-quick="surprise"]').click();
 // The wait.
+// Judgement plan A (the wait against its picture): no dock under it, the
+// three lines from the first frame, no trip or photo on two cards at once.
 let sawWait = false;
-for (let i = 0; i < 60; i++) {
-  await page.waitForTimeout(250);
-  if (await page.locator('.tff-wait').count()) {
+const waitSeen = { dock: 0, lines: [], twice: [], names: 0, frames: 0 };
+for (let i = 0; i < 120; i++) {
+  await page.waitForTimeout(120);
+  const w = await page.evaluate(() => {
+    const el = document.querySelector('.tff-wait');
+    if (!el) return null;
+    const nav = document.querySelector('.bottom-nav');
+    const cards = [...el.querySelectorAll('.tff-wait-card:not(.is-wait)')];
+    const ids = cards.map((c) => c.getAttribute('data-trip') || c.querySelector('.tff-wait-photo.is-top')?.getAttribute('data-trip')).filter(Boolean);
+    const srcs = cards.map((c) => (c.querySelector('.tff-wait-photo.is-top img') || c.querySelector('img') || {}).currentSrc || '').filter(Boolean);
+    return {
+      dock: Boolean(nav && nav.getBoundingClientRect().height > 0 && getComputedStyle(nav).display !== 'none' && getComputedStyle(nav).visibility !== 'hidden'),
+      lines: el.querySelectorAll('.tff-wait-line').length,
+      full: el.querySelectorAll('.tff-wait-cards').length > 0,
+      twice: ids.length !== new Set(ids).size || srcs.length !== new Set(srcs).size,
+      names: el.querySelectorAll('.tff-wait-card:not(.is-wait) .tff-wait-name').length,
+      shown: cards.length,
+    };
+  });
+  if (w) {
     sawWait = true;
-    if (i % 3 === 0) await shot(`wait-${i}`);
+    waitSeen.frames += 1;
+    if (w.dock) waitSeen.dock += 1;
+    if (w.full) waitSeen.lines.push(w.lines);
+    if (w.twice) waitSeen.twice.push(i);
+    if (w.shown && w.names >= w.shown) waitSeen.names += 1;
+    if (i % 6 === 0) await shot(`wait-${i}`);
   }
   if (await page.locator('.tff-trips').count()) break;
 }
 check('the wait showed', sawWait);
+if (W < 1024) check('wait: no dock under it', waitSeen.dock === 0, `${waitSeen.dock} of ${waitSeen.frames} frames`);
+check('wait: the lines stand from the first frame of the search', waitSeen.lines.length > 0 && waitSeen.lines.every((n) => n >= 2), waitSeen.lines.join(','));
+check('wait: no trip or photo on two cards at once', waitSeen.twice.length === 0, waitSeen.twice.join(','));
+check('wait: a photo card carries its name', waitSeen.names > 0, String(waitSeen.names));
 await page.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
 await page.waitForFunction(() => !document.querySelector('.tff-trips .tff-pricing'), null, { timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(800);

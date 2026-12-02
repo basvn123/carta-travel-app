@@ -1077,7 +1077,7 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 /* The wait: the count, three photo cards (small, large, small), three lines, the best so far. */
 .tff-wait { display: flex; flex-direction: column; min-height: calc(100dvh - var(--space-8)); }
 .tff-wait-count { display: flex; align-items: baseline; gap: var(--space-3); margin: var(--space-3) var(--pf-tab-room) 0 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; line-height: var(--leading-tight); }
-.tff-wait-count b { color: var(--text); font-size: var(--text-display); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.tff-wait-count b { color: var(--text); font-size: var(--text-wait-count); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .tff-wait-cards {
   display: flex;
   align-items: center;
@@ -1223,6 +1223,16 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
   .tff-wait-cards { grid-area: cards; align-self: center; height: calc(var(--wait-card-h-1) * 1.8); --wait-card-w-0: 160px; --wait-card-h-0: 300px; --wait-card-w-1: 280px; --wait-card-h-1: 400px; }
   .tff-wait > .style-tab { display: none; }
   .tff-wait.is-failed { max-width: 560px; margin-inline: auto; }
+}
+/* Judgement plan A: the wait has no dock (back, the cross and Style only), as a found trip. */
+@media (max-width: 1023px) {
+  body:has(.pf:not(.tab-keep-hidden .pf) .tff-wait) .bottom-nav { display: none; }
+  html:has(.pf:not(.tab-keep-hidden .pf) .tff-wait) { --bottom-nav-h: 0px; }
+  .tff-wait-best { bottom: calc(var(--space-4) + var(--safe-bottom)); }
+  /* The best so far rests at the foot, as the picture; the lines keep their air. */
+  .tff-wait > .tff-wait-lines + .tff-wait-best,
+  .tff-wait > .tff-wait-cards + .tff-wait-best { margin-top: auto; }
+  .tff-wait > .tff-wait-lines { margin-bottom: var(--space-5); }
 }
 @keyframes tff-slide-in { from { transform: translateX(100%); } }
 @keyframes tff-name-in { from { opacity: 0; transform: translateY(8px); } }

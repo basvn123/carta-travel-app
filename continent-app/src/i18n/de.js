@@ -11427,4 +11427,7 @@ export const de = {
   "cst.reopen": "Entsperren",
   "cst.reopenSub": "Alle mit dem Link können wieder hinzufügen",
   "cst.reopened": "Entsperrt",
+  "tf.wait.bedFoodYou": "Ein Bett und Essen für dich",
+  "tf.wait.bedFoodN": "Ein Bett und Essen für {n}",
+  "tf.wait.oneTotal": "Eine Summe für jede Reise",
 };

@@ -11514,4 +11514,7 @@ export const en = {
   "cst.reopen": "Open it again",
   "cst.reopenSub": "Everyone with the link can add again",
   "cst.reopened": "Open again",
+  "tf.wait.bedFoodYou": "A bed and food for you",
+  "tf.wait.bedFoodN": "A bed and food for {n}",
+  "tf.wait.oneTotal": "One total for each trip",
 };

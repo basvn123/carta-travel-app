@@ -11427,4 +11427,7 @@ export const es = {
   "cst.reopen": "Desbloquear",
   "cst.reopenSub": "Cualquiera con el enlace puede volver a añadir",
   "cst.reopened": "Desbloqueado",
+  "tf.wait.bedFoodYou": "Cama y comida para ti",
+  "tf.wait.bedFoodN": "Cama y comida para {n}",
+  "tf.wait.oneTotal": "Un total para cada viaje",
 };

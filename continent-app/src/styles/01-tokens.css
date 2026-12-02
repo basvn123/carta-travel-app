@@ -664,6 +664,7 @@
   --wait-card-h-0:    180px;
   --wait-card-w-1:    162px;     /* its middle card, the one that slides */
   --wait-card-h-1:    224px;
+  --text-wait-count:  52px;      /* the wait's count of trips priced, beside its two short lines */
   --line-dark:        var(--neutral-900);  /* the dark line: "2 trips ticked, Compare", "Lagos hidden, Undo" */
   --line-dark-pill:   #434845;   /* the action inside the dark line */
   --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */

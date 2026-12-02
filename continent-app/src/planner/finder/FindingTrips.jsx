@@ -8,7 +8,7 @@ import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
 import { useKeepTrip, useTripFinder } from './finderHooks.js';
-import { answerChips, groupHead, stageLines, tripName, tripPhotos, widenQuestion } from './finderText.js';
+import { answerChips, countWord, groupHead, stageLines, tripName, tripPhotos, widenQuestion } from './finderText.js';
 import { totalUnit } from './priceCard.js';
 import { durationMs, prefersReducedMotion } from '../../lib/motion.js';
 import { TripsForYou } from './TripsForYou.jsx';
@@ -133,8 +133,15 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
   const photoOf = (trip) => tripPhotos(trip, destinations).find((p) => p?.url) || null;
   // A trip with no photo at all draws the world tile at once: it counts as shown.
   const ready = (trip) => loaded.has(trip.id) || !photoOf(trip);
-  const now = seen.slice(-2);
-  const top = [...now].reverse().find(ready) || null;
+  // The middle card holds the newest priced trip whose photo is in; the two
+  // priced last ride under it, so the next one slides in once it has loaded.
+  // A run that prices every trip in one go names no "last": then the best
+  // trips stand in, so the middle card is never left empty sand.
+  const cand = [...[...seen].reverse(), ...(finder.shown || []), ...(finder.trips || []), ...(finder.early || [])]
+    .filter((x, i, a) => x && a.findIndex((y) => y?.id === x.id) === i);
+  const top = cand.find((x) => loaded.has(x.id)) || cand.find(ready) || null;
+  const latest = seen.slice(-2);
+  const now = [...latest.filter((x) => x.id !== top?.id), top].filter(Boolean);
 
   // The list may rise once the steps have landed and a photo has stood its
   // beat, or at the cap (K1 open points).
@@ -203,15 +210,33 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
   // The side cards: the two trips priced before the one in the middle.
   // K1 judge (trips 1): once one trip has a photo no side card stays empty
   // sand; a missing one takes another landed trip that has a photo.
-  const before = seen.filter((x) => x !== top).slice(-2);
-  const spare = [...(finder.trips || []), ...now]
-    .filter((x, i, a) => x && x !== top && !before.includes(x) && a.indexOf(x) === i && photoOf(x));
-  while (before.length < 2 && spare.length) before.push(spare.shift());
+  // Judgement plan A: a trip is one card, told by its id (the ranked list
+  // hands the same trip as another object), and no two cards show one photo
+  // (Rome, and Rome with a second town, share theirs).
+  const before = [];
+  const used = new Set([top && photoOf(top)?.url].filter(Boolean));
+  for (const x of cand) {
+    const url = photoOf(x)?.url;
+    if (before.length >= 2) break;
+    if (!url || now.some((n) => n.id === x.id) || used.has(url)) continue;
+    used.add(url);
+    before.push(x);
+  }
+  // The lines as the approved wait says them; the engine's own sentence
+  // (the bed type, the likes) stays each line's full name.
+  const heads = (settings.party?.adults || 1) + (settings.party?.kids || 0);
+  const said = (l) => {
+    if (l.key === 'stays') return { ...l, text: heads === 1 ? t('tf.wait.bedFoodYou') : t('tf.wait.bedFoodN', { n: countWord(t, heads) }), full: l.text };
+    if (l.key === 'likes') return { ...l, text: t('tf.wait.oneTotal'), full: l.text };
+    return l;
+  };
   const total = finder.total || 0;
   const priced = Math.min(finder.priced || 0, total || Infinity);
   const best = finder.shown?.[0] || finder.early?.[0] || null;
   const dates = when.start ? (settings.when.mode === 'exact' && when.end ? t('plan.dateRange', { a: when.start, b: when.end }) : when.start) : '';
-  const stepDelay = (i) => `${Math.max(0, (reduced ? 0 : STEPS_FROM_MS + i * STEP_EVERY_MS) - (Date.now() - mountAt.current))}ms`;
+  // Judgement plan A: the three lines stand from the first frame, one landing
+  // after the other; the list still waits for landAt.
+  const stepDelay = (i) => `${Math.max(0, (reduced ? 0 : i * STEP_EVERY_MS) - (Date.now() - mountAt.current))}ms`;
   const side = (trip, at) => {
     if (!trip) return <span key={`w${at}`} className="tff-wait-card is-side is-wait" />;
     const ph = photoOf(trip);
@@ -249,7 +274,7 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
         {side(before[1], 1)}
       </div>
       <ol className="tff-wait-lines" aria-label={t('tf.load.brief')}>
-        {lines.map((l, i) => {
+        {lines.map(said).map((l, i) => {
           const done = Boolean(finder.stages[l.key]);
           return (
             <li key={l.key} className={`tff-wait-line${done ? ' is-done' : i === working ? ' is-work' : ''}`} style={{ animationDelay: stepDelay(i) }} title={l.full || undefined}>
