@@ -109,6 +109,13 @@ button.cst-line { cursor: pointer; }
 /* The sheets ride over the pinned bar, on the viewport, not the page. */
 .cst-layer { position: fixed; inset: 0; z-index: calc(var(--z-shell) + 1); }
 .cst-layer .sp-scrim { position: absolute; inset: 0; }
+/* The comp's sheets sit on stone, never white (owner: no white background). */
+.cst-layer .sp-sheet:not(.is-dark) { background: var(--surface-page); }
+/* Payments made, each with its own Undo. */
+.cst-pays { margin-top: var(--space-4); }
+.cst-pays-h { margin: 0 0 var(--space-1); font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.cst-pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--border-soft); font-weight: 700; }
+.cst-pay-row b { font-variant-numeric: tabular-nums; }
 .cst-ps, .cst-st { display: grid; gap: 0; }
 .cst-ps-h { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--text-title); font-weight: 900; }
 .cst-sumr { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--border-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -136,6 +143,11 @@ button.cst-line { cursor: pointer; }
 .cst-toast { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--tap-main) + var(--space-6) + var(--safe-bottom)); }
 /* Over an open sheet the line moves to the top, clear of the sheet's buttons. */
 body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* On a phone the Balances pane ends in Settle up right above the pinned bar:
+   the line moves to the top there too, so Settle up stays tappable. */
+@media (max-width: 1023px) {
+  body:has(.cst-panel[data-pane="balances"]) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
 @media (min-width: 1024px) { .cst-toast { left: auto; right: var(--space-6); width: min(420px, 40vw); bottom: var(--space-6); } }
 
 /* The add sheet's heard line (Say it again). */

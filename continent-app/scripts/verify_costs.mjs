@@ -45,6 +45,15 @@ const shot = (n) => page.screenshot({ path: `${OUT}/${W}-${LANG}-${n}.png` }).ca
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 const cents = (s) => Number(String(s || '').replace(/[^\d]/g, ''));
 const paidHead = () => page.locator('.cst-paid').getAttribute('data-paid-cents').then(Number);
+// From 1024 the side card prints the same Paid so far (one ledger instance, judgement costs 1).
+const cardSame = async (step, mustShow) => {
+  if (W < 1024) return;
+  const head = await paidHead();
+  const chip = await page.locator('.tpg-side [data-paid-cents]').getAttribute('data-paid-cents', { timeout: 2000 }).catch(() => null);
+  const ok = chip == null ? (!mustShow && head === 0) : Number(chip) === head;
+  check(`${step}: the cost card shows the same Paid so far`, ok, `${chip} vs ${head}`);
+};
+const amountText = (s) => (String(s || '').match(/[\d.,]+\d/g) || []).pop() || '';
 const nets = () => page.evaluate(() => [...document.querySelectorAll('.cst-bw')].map((b) => ({
   id: b.dataset.person, net: Number(b.dataset.net), text: b.querySelector('.cst-sg')?.textContent || '',
   side: b.querySelector('.cst-sg')?.dataset.side, color: getComputedStyle(b.querySelector('.cst-sg')).color,
@@ -71,6 +80,8 @@ await page.locator('.tff-tp [data-foot="main"]:visible').first().click();
 await page.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1200);
 check('trip page: shows', (await page.locator('.tpg-reel').count()) > 0);
+// The card's Stay row on the Itinerary tab, to read against the Costs tab's line.
+const cardStay = W >= 1024 ? await page.locator('.tpg-side [data-tile="stay"]').innerText().catch(() => '') : '';
 
 // The Costs tab.
 await page.locator('.tpg-seg [role="radio"]').nth(1).click();
@@ -94,9 +105,13 @@ const estSum = est.lines.reduce((a, b) => a + b, 0);
 check('costs: the estimate lines add up to the estimate', !est.head || Math.abs(Math.round(estSum / 100) - estHead) <= 1, JSON.stringify({ estSum, head: est.head }));
 const head0 = await paidHead();
 check('costs: Paid so far is a figure', Number.isFinite(head0), String(head0));
+await cardSame('costs', false);
 if (W >= 1024) {
-  const chip = await page.locator('.tpg-side [data-paid-cents]').getAttribute('data-paid-cents').catch(() => null);
-  check('costs: the cost card shows the same Paid so far', chip == null ? head0 === 0 : Number(chip) === head0, `${chip} vs ${head0}`);
+  // Each once: beside the tab the card drops its rows and its Group / Per person switch.
+  check('costs: the card does not repeat the lines beside the tab', (await page.locator('.tpg-side .ccard-rows').count()) === 0);
+  check('costs: one Group / Per person switch on the page', (await page.locator('.tpg-side .ccard-per').count()) === 0 && (await page.locator('.cst-per').count()) <= 1);
+  const tabStay = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  check('costs: Stay reads the same on the card and in the tab', !cardStay || !tabStay || cents(amountText(cardStay)) === Number(tabStay), `${amountText(cardStay)} vs ${tabStay}`);
 }
 
 // Nobody to share with: add a person through the crew.
@@ -129,8 +144,17 @@ check('add: one vibrate on save', (await page.evaluate(() => window.__vib)) - vi
 check('add: Paid so far rose by the cost', (await paidHead()) === head0 + 6400, String(await paidHead()));
 check('add: the cost is in the list', (await page.locator('.cst .sp-row').count()) === 1);
 check('add: Undo offered', (await page.locator('.cst-toast button').count()) === 1);
+await cardSame('add', true);
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
+// The Undo line never lies over Settle up (judgement costs 1, at 390).
+const cover = await page.evaluate(() => {
+  const a = document.querySelector('.cst-toast')?.getBoundingClientRect();
+  const b = document.querySelector('.cst-settle')?.getBoundingClientRect();
+  if (!a || !b) return 'none';
+  return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right ? 'clear' : 'covers';
+});
+check('balances: the Undo line leaves Settle up clear', cover !== 'covers', cover);
 let n = await nets();
 await shot('balances');
 check('balances: change and sum to zero', n.length === 2 && n.reduce((a, b) => a + b.net, 0) === 0 && n.some((x) => x.net === 3200), JSON.stringify(n.map((x) => x.net)));
@@ -146,6 +170,7 @@ await page.locator('.cst .sp-row').first().click();
 await page.waitForSelector('.sp-sheet[data-kind="detail"]', { timeout: 5000 }).catch(() => {});
 const shares = await page.evaluate(() => [...document.querySelectorAll('.sp-sheet .sp-cl .sp-cline b')].map((b) => b.textContent));
 check('detail: the shares add up to the cost', shares.length === 2 && shares.reduce((a, s) => a + cents(s), 0) === 6400, JSON.stringify(shares));
+check('detail: the sheet is on stone, not white', await page.evaluate(() => !/rgb\(255, 255, 255\)/.test(getComputedStyle(document.querySelector('.sp-sheet')).backgroundColor)));
 
 // Edit: 64 to 90.
 await page.locator('.sp-sheet .sp-go').click();
@@ -161,12 +186,14 @@ await sheetGone();
 await page.waitForTimeout(300);
 check('edit: Paid so far follows the change', (await paidHead()) === head0 + 9000, String(await paidHead()));
 check('edit: still one cost', (await page.locator('.cst .sp-row').count()) === 1);
+await cardSame('edit', true);
 
 // Settle: the stand opens Settle up; Mark as paid ends in All settled.
 await page.locator('.cst-stand').click();
 await page.waitForSelector('.sp-sheet[data-kind="settle"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(600);
 await shot('settle');
+if (LANG === 'en') check('settle: the count takes its plural', /^0 of 1 payment made$/.test((await page.locator('.cst-prog').innerText().catch(() => '')).trim()), await page.locator('.cst-prog').innerText().catch(() => ''));
 check('settle: one payment of 45.00', (await page.locator('.cst-mom').count()) === 1 && cents(await page.locator('.cst-mom .cst-mid b').innerText()) === 4500);
 await page.locator('.cst-mark').click();
 await page.waitForSelector('[data-testid="cst-done"]', { timeout: 5000 }).catch(() => {});
@@ -192,6 +219,19 @@ await page.waitForTimeout(300);
 check('delete: one vibrate', (await page.evaluate(() => window.__vib)) - vib1 === 1, String((await page.evaluate(() => window.__vib)) - vib1));
 check('delete: Paid so far back where it was', (await paidHead()) === head0, String(await paidHead()));
 check('delete: the list is empty', (await page.locator('.cst .sp-row').count()) === 0);
+await cardSame('delete', false);
+// The payment marked before the delete: no debt on a tab with no costs; it
+// shows as a payment made, with its own Undo.
+await page.locator('.cst-tabs [role="tab"]').nth(1).click();
+await page.waitForTimeout(300);
+n = await nets();
+check('delete: no You owe left by the earlier payment', (await page.locator('.cst-stand').count()) === 0 && n.every((x) => x.net === 0), JSON.stringify(n.map((x) => x.net)));
+check('delete: the payment shows as made, with Undo', (await page.locator('[data-testid="cst-pays"] .cst-pay-row').count()) === 1 && (await page.locator('[data-testid="cst-pays"] .cst-takeback').count()) === 1);
+await page.locator('[data-testid="cst-pays"] .cst-takeback').click();
+await page.waitForTimeout(300);
+check('delete: Undo removes the payment', (await page.locator('[data-testid="cst-pays"]').count()) === 0);
+await page.locator('.cst-tabs [role="tab"]').nth(0).click();
+await page.waitForTimeout(200);
 
 // The move to a group (commit 4), against the ?friendsmock seam: the group
 // ledger is kept in memory (costs/backends/groupMemory.js), no database.

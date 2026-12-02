@@ -294,7 +294,7 @@ export function TripSummary({
   const canMap = Boolean(map || mapFull || trace?.stops?.length);
 
   const costCard = (
-    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine} paidCents={costs.psf.paidCents}
+    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
       aroundNote={carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : ''}
       onOpen={(k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); }}
       onAll={() => go('costs')} onAddPaid={onAddPaid}

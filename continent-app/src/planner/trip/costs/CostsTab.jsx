@@ -34,7 +34,7 @@ import { haptic } from '../../../lib/haptics.js';
 import { JourneyLine } from '../../../auth/mytrips/atlas/JourneyLine.jsx';
 import { daysUntil } from '../../../lib/myTrips.js';
 import { parseSpeech, parseReceipt } from '../../../lib/spend/parse.js';
-import { ME, kasTransfers, kasExtremes, mineOnDay } from '../../../lib/spend/model.js';
+import { ME, kasBalances, kasTransfers, kasExtremes, mineOnDay } from '../../../lib/spend/model.js';
 import { clientIdOf } from '../../../lib/costs/ledger.js';
 import { costLines, personSums, balanceSide, underWay } from '../../../lib/costs/costsView.js';
 import { readCrew, writeCrew, namedCrew, MAX_CREW } from '../../../auth/tripCrew.js';
@@ -149,13 +149,17 @@ export function CostsTab({
 
   /* ── The figures ── */
   const lines = useMemo(() => costLines(priced, psf, { div }), [priced, psf, div]);
-  const net = useMemo(() => ledger.balances(), [ledger, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- rows change on every write
-  const transfers = useMemo(() => kasTransfers(net), [net]);
   const settled = ledger.settled || [];
+  const sharedRows = rows.filter((r) => !r.priv && !r.legacy && !r.mirror);
+  // A payment marked for costs that were deleted since is not a debt: with
+  // no shared cost left, balances come from the costs alone and the payment
+  // shows under Payments made with its own Undo (no "You owe" on an empty tab).
+  const orphanPays = sharedRows.length === 0 && settled.length > 0;
+  const net = useMemo(() => (orphanPays ? kasBalances(rows, [], people) : ledger.balances()), [ledger, rows, orphanPays, people]);
+  const transfers = useMemo(() => kasTransfers(net), [net]);
   const byId = (id) => people.find((p) => p.id === id);
   const nameOf = (id) => personName(t, byId(id), people);
   const myNet = net[ME] || 0;
-  const sharedRows = rows.filter((r) => !r.priv && !r.legacy && !r.mirror);
   const { top, low } = kasExtremes(net);
   const nudgedRecently = (id) => Date.now() - (kas.nudged?.[id] || 0) < NUDGE_COOLDOWN_MS;
   const remindDue = (id) => (kas.remind?.[id] || Infinity) <= Date.now();
@@ -247,6 +251,14 @@ export function CostsTab({
     const left = transfers.filter((x) => !(x.from === tr.from && x.to === tr.to)).length;
     if (left === 0) setSheet({ kind: 'done', tr });
     showToast(t('sp.paidToast'), entry?.id ? () => ledger.unmarkPaid(entry.id) : null);
+  };
+  // Undo of a payment made earlier (Payments made): the phone puts it back on
+  // Undo; a group removal is final, as the group's own Undo after Mark as paid.
+  const unmark = async (s) => {
+    const write = ledger.unmarkPaid(s.id);
+    haptic('confirm');
+    try { await write; } catch { failed(); return; }
+    showToast(t('cst.payUndone'), kind === 'phone' ? () => ledger.markPaid({ from: s.from, to: s.to, cents: s.cents }) : null);
   };
   const nudgeDone = (list) => ({ way, remind }) => {
     const before = extras.kas || kas;
@@ -548,6 +560,25 @@ export function CostsTab({
           <span>{t('sp.settle')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
         </Pressable>
       ) : sharedRows.length > 0 ? <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p> : null}
+      {settled.length > 0 && (
+        <section className="cst-pays" data-testid="cst-pays" aria-labelledby="cst-pays-h">
+          <h3 className="cst-pays-h" id="cst-pays-h">{t('cst.paymentsMade')}</h3>
+          {settled.map((s) => {
+            const words = t('cst.payRow', { from: nameOf(s.from), to: nameOf(s.to) });
+            const canUndo = kind === 'phone' || s.from === ME || s.to === ME;
+            return (
+              <div key={s.id} className="cst-pay-row" data-settled={s.id}>
+                <span>{words}</span>
+                <b>{eur(s.cents)}</b>
+                {canUndo && (
+                  <Pressable type="button" className="cst-takeback" onClick={() => unmark(s)}
+                    aria-label={`${t('saved.undo')}: ${words} ${eur(s.cents)}`}>{t('saved.undo')}</Pressable>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
       {crewBar && <div className="cst-crew">{crewBar}</div>}
     </>
   );
@@ -651,7 +682,7 @@ export function CostsTab({
     body = (
       <div className="cst-st">
         <h2 className="cst-ps-h">{sheetLabel}</h2>
-        {totalCount > 0 && <p className="cst-prog">{t('sp.progressOf', { done: doneCount, n: totalCount })} {t('sp.progressRest')}</p>}
+        {totalCount > 0 && <p className="cst-prog">{t(totalCount === 1 ? 'cst.progress1' : 'cst.progressN', { done: doneCount, n: totalCount })}</p>}
         {transfers.map(trow)}
         {transfers.length > 0 && <p className="cst-one"><CheckGlyph size={14} />{t(transfers.length === 1 ? 'cst.settles1' : 'cst.settlesN', { n: transfers.length })}</p>}
         {canNudgeAll && <Pressable type="button" className="sp-link" haptic="tick" onClick={() => setSheet({ kind: 'nudge', all: true })}>{t('sp.nudgeAll')}</Pressable>}
@@ -687,7 +718,7 @@ export function CostsTab({
       )}
       <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
         tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
-      <div id="cst-panel" role="tabpanel" className="cst-panel" aria-busy={loading || undefined}>
+      <div id="cst-panel" role="tabpanel" className="cst-panel" data-pane={tab} aria-busy={loading || undefined}>
         {tab === 'costs' ? costsBody : balancesBody}
       </div>
       <div className="cst-bar-pin" data-testid="cst-pin">
