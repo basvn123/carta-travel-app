@@ -32,6 +32,8 @@ import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
 import { Pressable } from '../components/ui/Pressable.jsx';
 import { PlusGlyph } from '../auth/mytrips/spend/icons.jsx';
+import { creditFor, creditLine } from '../lib/imageCredit.js';
+import { countWord } from './finder/finderText.js';
 
 
 /**
@@ -214,12 +216,16 @@ export function TripSummary({
   const dayFmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)); } catch { return ''; }
   };
+  // "12 to 19 May" within one month (the approved picture), "28 Apr to 5 May" across two.
+  const oneMonth = Boolean(tripStart && tripEnd && tripStart.slice(0, 7) === tripEnd.slice(0, 7));
   const datesShort = tripStart && tripEnd
-    ? t('plan.dateRange', { a: dayFmt(tripStart, { day: 'numeric', month: 'short' }), b: dayFmt(tripEnd, { day: 'numeric', month: 'short' }) })
+    ? t('plan.dateRange', { a: dayFmt(tripStart, oneMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' }), b: dayFmt(tripEnd, { day: 'numeric', month: 'short' }) })
     : '';
   const dates = datesShort || (tripStart && tripEnd ? t('plan.dateRange', { a: fmtDate(tripStart, true), b: fmtDate(tripEnd, true) }) : '');
   // The one line on the photo (comp): the dates, the people, where from.
-  const headLine = [dates || t('pf.when.unsure'), people, origin ? t('tp.head.from', { from: origin }) : ''].filter(Boolean).join(', ');
+  // The airport's code is on the pass; the line names the town.
+  const fromTown = origin.replace(/\s*\([A-Z]{3}\)\s*$/, '') || origin;
+  const headLine = [dates || t('pf.when.unsure'), people, origin ? t('tp.head.from', { from: fromTown }) : ''].filter(Boolean).join(', ');
   // The name in place (T836), opened from More's Rename.
   const [naming, setNaming] = useState(null);
   const commitName = () => {
@@ -246,6 +252,16 @@ export function TripSummary({
     return () => el.removeEventListener('load', onLoad, true);
   }, [coverUrl]);
   const coverOn = Boolean(coverUrl) && photoOn === coverUrl;
+  // More's Photo credits: the cover's author and licence, a link to its file
+  // page; the row is absent until the credit is known.
+  const [credit, setCredit] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setCredit(null);
+    if (!coverUrl) return undefined;
+    creditFor(coverUrl).then((c) => { if (live) setCredit(c || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [coverUrl]);
 
   // The heart's word (comp "Saving and the countdown"): "Saved" for two
   // seconds after a save lands, then the filled heart alone.
@@ -383,7 +399,13 @@ export function TripSummary({
   // (K1, G15 phase 2: the costs within reach while you travel).
   const onTrip = stub?.state === 'on';
   const dock = !wide && tab !== 'costs' && Boolean(onPlanDays || onTrip);
+  const lastRow = moreItems.find((it) => it?.key === 'over');
   const moreRows = [
+    // The approved order: Undo, Redo, Trip settings, Replan the route, Photo credits; Start over closes the list.
+    ...moreItems.filter((it) => it && it.key !== 'over'),
+    credit?.page && { key: 'credits', className: 'trip-credits-item', label: t('tp.more.credits'), sub: creditLine(credit) || t('tf.tp.commons'), Icon: HouseIcon.search, href: credit.page },
+    // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
+    guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
     // On a phone the strip's map disc gave its room to the days: the map is a row here.
     phone && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
@@ -393,7 +415,7 @@ export function TripSummary({
       || (costs.links && (costs.kind === 'phone' || (costs.kind === 'link' && costs.ledger.info?.owner)))) && {
       key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t(costs.links ? 'cst.shareSub' : 'cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
     },
-    ...moreItems.map((it) => (it.key === 'over' ? { ...it, onClick: () => setOver(true) } : it)),
+    lastRow && { ...lastRow, onClick: () => setOver(true) },
   ].filter(Boolean);
   const overItem = moreItems.find((it) => it?.key === 'over');
   return (
@@ -422,7 +444,7 @@ export function TripSummary({
           )}
           {onExport && (
             <IconButton ref={shareRef} tone="surface" className="tpg-disc" label={t('tp.sh.title')} haptic="tick" onClick={() => onExport(shareRef)} data-testid="tpg-share">
-              <HouseIcon.share size={18} />
+              <HouseIcon.sharePlane size={20} />
             </IconButton>
           )}
           <MoreMenu items={moreRows} />
@@ -460,12 +482,6 @@ export function TripSummary({
               );
             })()}
           </Button>
-          {/* The guessed answers, one tap to check them (the trip settings). */}
-          {guesses.length > 0 && onCheck && (
-            <Button variant="quiet" size="sm" className="tpg-check pf-abar-check" aria-label={t('pf.abar.check')} haptic="tick" onClick={onCheck}>
-              {t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length })}
-            </Button>
-          )}
         </div>
         {stub && stub.state !== 'past' && (
           <p className={`tpg-stub is-${stub.state}`}>
@@ -557,7 +573,7 @@ export function TripSummary({
           {total != null && (
             <p className="tpg-dock-fig">
               <Money value={total} />
-              <small>{t(n === 1 ? 'tp.dock.forOne' : 'tp.dock.for', { n })}</small>
+              <small>{t(n === 1 ? 'tp.dock.forOne' : 'tp.dock.for', { n: countWord(t, n) })}</small>
             </p>
           )}
           <Button variant="primary" go className="tpg-dock-go" data-foot="main" haptic="confirm" onClick={onPlanDays}>

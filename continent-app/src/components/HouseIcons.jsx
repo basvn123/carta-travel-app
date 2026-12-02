@@ -152,6 +152,8 @@ export const HouseIcon = {
   hide: solid('hide', <><path {...fill} fillRule="evenodd" d="M12 5.2c4.6 0 8 3.4 9.4 5.7a2 2 0 0 1 0 2.2c-1.4 2.3-4.8 5.7-9.4 5.7s-8-3.4-9.4-5.7a2 2 0 0 1 0-2.2C4 8.6 7.4 5.2 12 5.2zm0 3.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" /><path {...cut} strokeWidth="3.4" d="M4.6 3.6l15 16.8" /><path {...line} d="M4.6 3.6l15 16.8" /></>),
   outLink: solid('outLink', <><path {...fill2} d="M5.4 5.4h6.2v2.6H6.6v9.4H16v-5h2.6v6.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V6.8a1.4 1.4 0 0 1 1.4-1.4z" /><path {...line} d="M11 13l8.2-8.2" /><path {...fill} d="M13.6 3.2h6.4a.8.8 0 0 1 .8.8v6.4a.6.6 0 0 1-1.02.42l-6.6-6.6a.6.6 0 0 1 .42-1.02z" /></>),
   coin: solid('coin', <><circle {...fill} cx="12" cy="12" r="9.2" /><path {...cut} d="M14.8 8.6a3.8 3.8 0 1 0 0 6.8M7.6 10.9h4.8M7.6 13.2h4.2" /></>),
+  // Share on the trip page's photo: a paper plane (the approved picture).
+  sharePlane: solid('sharePlane', <><path {...fill} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" d="M20.5 3.5L3.5 10.3l6.3 3 3 6.9z" /><path {...cut} d="M10.2 13L16 7.6" /></>),
   undoSolid: solid('undoSolid', <><path {...line} d="M5.6 9.6h8.6a5 5 0 0 1 0 10h-3.4" /><path {...fill} d="M8.4 4.6v10a.6.6 0 0 1-1 .44L2.6 10.2a.8.8 0 0 1 0-1.2l4.8-4.84a.6.6 0 0 1 1 .44z" /></>),
   signpost: glyph('signpost', <><path d="M11 21.5V2.5" /><path d="M4 4.5h12.5l3 3-3 3H4z" /><path d="M18 13H7.5l-3 2.75 3 2.75H18z" /></>),
   route: glyph('route', <><path d="M6 18.5V10a3 3 0 0 1 3-3h6a3 3 0 0 0 3-3" /><path d="M3 18.5h6v3H3z" /><path d="M15 2.5h6v3h-6z" /></>),
@@ -159,6 +161,7 @@ export const HouseIcon = {
   // your hand. The perforation draws butt caps: square caps would grow each
   // dash by the stroke width and close the gaps.
   ticket: glyph('ticket', <><path d="M3.5 6.5h17v3a2.5 2.5 0 0 0 0 5v3h-17v-3a2.5 2.5 0 0 0 0-5z" /><path d="M15 6.5v11" strokeDasharray="1.6 2.2" strokeLinecap="butt" /><path d="M7 10.5h4.5M7 13.5h3" /></>),
+  copy: glyph('copy', <><path d="M9 9h10v10H9z" /><path d="M5 15V5h10" /></>),
   search: glyph('search', <><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5l5.5 5.5" /></>),
   people: glyph('people', <><circle cx="9" cy="7.5" r="3.5" /><path d="M2.5 20.5v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2" /><path d="M16 4.5a3.5 3.5 0 0 1 0 6.5" /><path d="M19 13.8a5 5 0 0 1 2.5 4.4v2.3" /></>),
   // Vrienden (G16, decision 0017): one person and a plus, only on the

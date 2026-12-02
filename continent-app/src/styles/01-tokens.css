@@ -658,7 +658,7 @@
      D2+D3, approved 2026-12-02). The day tokens come with the days' commit. */
   --trip-card-photo-h: 150px;    /* a trip card's photo in the list */
   --trip-best-photo-h: 132px;    /* the best fit's photo, shorter: its reasons sit under it */
-  --trip-head-photo-h: 260px;    /* the trip page's photo head on a phone */
+  --trip-head-photo-h: 206px;    /* the trip page's photo head on a phone; its pane rises 24 px over it */
   --found-photo-h:    238px;     /* a found trip's photo on a phone; its sheet rises 40 px over it */
   --text-found-name:  30px;      /* a found trip's name on its sheet (phone) */
   --text-found-total: 46px;      /* its figure, the loudest thing on the first screen */
@@ -672,7 +672,7 @@
   --line-dark-pill:   #434845;   /* the action inside the dark line */
   --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */
   --day-disc:         46px;      /* a day in the trip page's strip and the day head */
-  --day-disc-h:       62px;      /* its height: weekday over the date */
+  --day-disc-h:       58px;      /* its height: weekday over the date */
   --day-disc-min:     36px;      /* the narrowest day on a phone; past it the strip scrolls */
   --day-time-col:     52px;      /* a day grid's time column */
   --day-mark-col:     40px;      /* its line, with one mark a stop */
@@ -680,6 +680,13 @@
   --stub-w:           70px;      /* the countdown stub on the trip photo */
   --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
   --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */
+  --radius-pane:      30px;      /* the pane that rises over the trip photo, and a sheet's top on a phone */
+  --radius-pass:      24px;      /* a boarding pass */
+  --elev-chip:        0 3px 8px rgb(30 36 33 / 0.06);   /* a day pill, a chosen segment: barely lifted */
+  --radius-pane:      30px;      /* the pane that rises over the trip photo, and a sheet's top on a phone */
+  --radius-pass:      24px;      /* a boarding pass */
+  --text-trip-fig:    24px;      /* the trip name on its photo, a pass figure, the pinned total: one size at every width */
+  --elev-chip:        0 3px 8px rgb(30 36 33 / 0.06);   /* a day pill, a chosen segment: barely lifted */
   /* Money between people, the Costs tab's balances only (owner 2026-12-02):
      green gets money back, red owes, always with a sign and a word. */
   --money-plus:       #2f6b4f;

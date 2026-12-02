@@ -11438,4 +11438,10 @@ export const de = {
   "tf.fact.deg": "{lo}°",
   "tf.fact.degs": "{lo} bis {hi}°",
   "tf.fl.otherSub": "Früher, später, andere Airline",
+  "tp.sh.copied": "Kopiert",
+  "tp.sh.rowPdf": "PDF",
+  "tp.sh.rowCal": "Kalenderdatei",
+  "tp.sh.rowMaps": "My Maps-Datei",
+  "tp.more.replan": "Route neu planen",
+  "tp.more.replanNone": "Geht ab drei Stopps",
 };

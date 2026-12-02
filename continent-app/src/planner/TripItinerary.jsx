@@ -24,7 +24,8 @@ import { PlaneIcon } from '../components/TransportIcons.jsx';
 import { TRAVEL_MODE_LABEL, googleFlightsLink, legLinks, stayBookLinks } from '../lib/transportLinks.js';
 import { AirportLine } from './trip/AirportLine.jsx';
 import { SheetShell } from '../browse/SheetShell.jsx';
-import { AirlineMark, FlightRow, HoursFilter, PassHead, PassEnds } from '../components/flights/Flights.jsx';
+import { AirlineMark, FlightRow, HoursFilter } from '../components/flights/Flights.jsx';
+import { countWord } from './finder/finderText.js';
 import { bagTier } from '../lib/flights/bagFees.js';
 import { useAirlines, airlineName } from '../lib/flights/useAirlines.js';
 import { useLiveFlights, liveKey } from '../lib/flights/useLiveFlights.js';
@@ -95,7 +96,7 @@ function useFlightWaiting(queries) {
 /** "Direct", "1 stop", "2 stops". */
 const stopsText = (t, n) => ((Number(n) || 0) === 0 ? t('flight.direct') : n === 1 ? t('flight.stop1') : t('flight.stops', { n }));
 
-function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareField, onChange = null }) {
+function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareField, onChange = null, airlines = null, cityOf = null, group = 1 }) {
   const { t } = useI18n();
   // T733: a day nobody has answered for (not in the sweep, and the live
   // search gave up) is 'unknown', never "no flight that day": only a known
@@ -123,13 +124,54 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
     const makeup = c && seats > 0 && Number.isFinite(c.total)
       ? [t('tp.pass.seats', { n: seats, each: fmt(leg.price) }), c.bags > 0 ? t('tp.pass.plusBags', { bags: fmt(c.bags) }) : ''].filter(Boolean).join(', ')
       : '';
+    // The approved pass (K1, reel tabs v2, checkpoint D2+D3): the airline's
+    // mark and name on a sand band, the day and the flight number, the two
+    // codes large with the time and the town under each, the plane on the
+    // dotted line with the stops, a tear, then the figure with for whom on
+    // one line, "Change" as words and one "Book". A flight number, a town or
+    // a time the leg does not carry is left out, never filled in.
+    const tier = bagTier(baggage);
+    const bagIn = tier === 'checked' ? t('tp.pass.withBag') : tier === 'cabin' ? t('tp.pass.withCabin') : '';
+    const forWho = [group === 1 ? t('tf.pc.forYou') : t('tf.pc.forN', { n: countWord(t, group) }), bagIn].filter(Boolean).join(', ');
+    const end = (code, time, to = false) => (
+      <span className={`tpass-end${to ? ' is-to' : ''}`}>
+        <b>{code}</b>
+        {time && <span>{time}</span>}
+        {cityOf?.[code] && <small>{cityOf[code]}</small>}
+      </span>
+    );
+    // The traveller's own fare: its own quiet row on the route's line, beside the pass.
+    const own = fareField ? (
+      <div className="itin-pass-own">
+        <span className="itin-pass-own-dot" aria-hidden="true"><PencilIcon size={12} /></span>
+        {fareField}
+      </div>
+    ) : null;
     return (
+      <>
+      {dir === 'back' && own}
       <div className="itin-flight is-pass">
-        <PassEnds leg={leg} />
+        <div className="tpass-head">
+          <AirlineMark code={leg.airline} size="sm" />
+          <b>{airlineName(airlines || {}, leg.airline) || leg.airline}</b>
+          <span className="itin-pass-one">{t('tp.pass.one')}</span>
+        </div>
+        <div className="tpass-leg">
+          <span className="tpass-day">{fmtDate(leg.date, true)}</span>
+          {leg.flightNo && <span className="tpass-no">{leg.flightNo}</span>}
+          {end(leg.from, leg.dep)}
+          <span className="tpass-mid">
+            <i aria-hidden="true"><HouseIcon.wayFly size={18} /></i>
+            <small>{(Number(leg.stops) || 0) === 0 ? t('tf.fact.direct') : stopsText(t, leg.stops)}</small>
+          </span>
+          {end(leg.to, leg.arr ? `${leg.arr}${leg.dep && leg.arr < leg.dep ? ' +1' : ''}` : '', true)}
+        </div>
         <div className="itin-pass-foot">
           <span className="itin-pass-fig">
             {Number.isFinite(c?.total) && <Money value={c.total} precision={precision} />}
-            {makeup && <small className="itin-pass-makeup">{makeup}{c.bags > 0 ? ` (${t(bagTier(baggage) === 'checked' ? 'tp.pass.withBag' : 'tp.pass.withCabin')})` : ''}</small>}
+            {Number.isFinite(c?.total) && <small className="itin-pass-for">{forWho}</small>}
+            {/* How the figure is made stays for a screen reader; the pass prints for whom, on one line. */}
+            {makeup && <small className="itin-pass-makeup sr-only">{makeup}{c.bags > 0 ? ` (${t(bagTier(baggage) === 'checked' ? 'tp.pass.withBag' : 'tp.pass.withCabin')})` : ''}</small>}
           </span>
           {/* The comp's pass: "Change" as words, one terracotta "Book". */}
           <span className="itin-pass-acts">
@@ -142,9 +184,9 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
             )}
           </span>
         </div>
-        {/* Own fare left the pass's buttons: the same field, a quiet line under it. */}
-        {fareField && <div className="itin-pass-own">{fareField}</div>}
       </div>
+      {dir !== 'back' && own}
+      </>
     );
   }
   return (
@@ -755,6 +797,19 @@ export function TripItinerary({
     if (!flight?.driving && flight?.combinable) return dir === 'out' ? [flight.origin, flight.into_anchor] : [flight.out_anchor, flight.origin];
     return null;
   };
+  // A way with Viantra's own flight is drawn as a whole pass (the approved picture).
+  const pass = { out: Boolean(showFlight('out') && cartaFlight?.out), back: Boolean(showFlight('back') && cartaFlight?.back) };
+  // The town under an airport's code, only where it is known: the home
+  // airports by their own row, a stop when the flight uses its own airport.
+  const cityOf = Object.fromEntries(Object.entries(airportOrigins || {}).map(([k, v]) => [k, v?.city || '']).filter(([, v]) => v));
+  for (const st of [stopDetails[0], stopDetails[stopDetails.length - 1]]) {
+    const iata = st?.dest?.anchor_airport;
+    if (iata && st.dest.city && !cityOf[iata]) cityOf[iata] = cityLabel(st.dest.city);
+  }
+  // "12 Jan": the day a stay starts, in the timeline's first column.
+  const shortDay = (iso) => {
+    try { return new Intl.DateTimeFormat(i18nLang === 'en' ? 'en-GB' : i18nLang, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
+  };
   const outCodes = codes('out');
   const backCodes = codes('back');
   // Judgement trips 2: Still to book left the Itinerary's top. A way there
@@ -863,23 +918,19 @@ export function TripItinerary({
               every hop, the way home. Each part carries its figure, and the
               place to put what was paid sits on the part it paid for. */}
           {show('route') && <section className="itin-route" aria-labelledby="itin-route-h">
-            <h2 className="itin-h" id="itin-route-h">{t('plan.yourRoute')}</h2>
+            <h2 className="itin-h sr-only" id="itin-route-h">{t('plan.yourRoute')}</h2>
             <ol className="itin-steps">
-              <li className="itin-end" id="itin-fare-out">
-                <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>
+              <li className={`itin-end${pass.out ? ' is-pass' : ''}`} id="itin-fare-out">
+                {!pass.out && <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>}
                 <div className="itin-end-main">
-                  <span className="itin-end-head">
-                    {showFlight('out') && cartaFlight.out ? (
-                      <PassHead airline={cartaFlight.out.airline} airlines={airlines}
-                        meta={[fmtDate(cartaFlight.out.date, true), stopsText(t, cartaFlight.out.stops)].filter(Boolean).join(', ')} />
-                    ) : <b>{outCodes ? <RouteCodes from={outCodes[0]} to={outCodes[1]} icon={false} /> : t('itin.secGetThere')}</b>}
-                    {showFlight('out') && cartaFlight.out && <span className="itin-pass-one">{t('tp.pass.one')}</span>}
+                  {!pass.out && <span className="itin-end-head">
+                    <b>{outCodes ? <RouteCodes from={outCodes[0]} to={outCodes[1]} icon={false} /> : t('itin.secGetThere')}</b>
                     {onChangeFlight && showFlight('out') && !cartaFlight.out && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('out')}>{t('tp.fl.change')}</Button>
                     )}
                     {endBook('out')}
-                  </span>
-                  {!(showFlight('out') && cartaFlight.out) && <small>{thereText}</small>}
+                  </span>}
+                  {!pass.out && <small>{thereText}</small>}
                   {showFlight('out') && (
                     <ItinFlight
                       dir="out"
@@ -891,6 +942,9 @@ export function TripItinerary({
                       onHours={onFlightHours}
                       fareField={onTravelPaid ? outFare : null}
                       onChange={onChangeFlight ? () => onChangeFlight('out') : null}
+                      airlines={airlines}
+                      cityOf={cityOf}
+                      group={groupSize}
                     />
                   )}
                   {showFlight('out') && <AirportLine cartaFlight={cartaFlight} origins={airportOrigins || {}} onSwap={onSwapAirport} />}
@@ -918,63 +972,12 @@ export function TripItinerary({
                 const sc = stayCosts[i];
                 const leg = i < stopDetails.length - 1 ? legs[i] : null;
                 const legOwn = leg?.modes?.[leg?.mode]?.own;
-                return (
-                  <React.Fragment key={`stop-${i}`}>
-                    <li
-                      className={`itin-stopcard ${activeStopIndex === i ? 'active' : ''}${stopEdit ? ' is-editable' : ''}${dragFrom === i ? ' is-dragging' : ''}`}
-                      onDragOver={stopEdit ? (e) => { if (dragFrom != null) e.preventDefault(); } : undefined}
-                      onDrop={stopEdit ? (e) => {
-                        e.preventDefault();
-                        if (dragFrom != null && dragFrom !== i) stopEdit.reorder(dragFrom, i);
-                        setDragFrom(null);
-                      } : undefined}
-                    >
-                      <div className="itin-stop-top">
-                        {stopEdit && stopDetails.length > 1 && (
-                          // A pointer shortcut only: Move up and Move down do the same (T837).
-                          <span
-                            className="itin-grip"
-                            draggable
-                            aria-hidden="true"
-                            title={t('trip.dragReorder')}
-                            onDragStart={(e) => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; }}
-                            onDragEnd={() => setDragFrom(null)}
-                          ><HouseIcon.grip size={20} /></span>
-                        )}
-                        <Button variant="quiet" className="itin-stop" onClick={() => onSelectStop?.(i)}>
-                          <span className="itin-stop-idx">{i + 1}</span>
-                          <span
-                            className="itin-stop-thumb"
-                            style={s.dest?.image?.url ? { backgroundImage: `url(${s.dest.image.url})` } : undefined}
-                          >
-                            {!s.dest?.image?.url && <span className="itin-stop-thumb-fallback">{s.dest?.city?.slice(0, 1) || '?'}</span>}
-                          </span>
-                          <span className="itin-stop-main">
-                            <span className="itin-stop-city">{s.dest?.city || t('itin.unknown')}</span>
-                            {!stopEdit ? (
-                              <span className="itin-stop-sub">
-                                {t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights })}
-                                {s.arriveDate ? `, ${fmtLong(s.arriveDate)}` : ''}
-                              </span>
-                            ) : null}
-                          </span>
-                        </Button>
-                        {/* K1, reel tabs v2 (P51): one menu a stop at every width; it holds
-                            what the row of four icon buttons did, each the same call. */}
-                        {stopEdit && (
-                          <MoreMenu
-                            label={t('tp.stop.tools', { city: cityLabel(s.dest?.city || '') })}
-                            title={cityLabel(s.dest?.city || '')}
-                            btnClass="itin-stop-more tpg-disc"
-                            items={[
-                              { key: 'up', label: t('trip.moveUp'), Icon: UpChevron, disabled: i === 0, onClick: () => stopEdit.move(i, -1), className: 'itin-move is-up' },
-                              { key: 'down', label: t('trip.moveDown'), Icon: ChevronDownIcon, disabled: i === stopDetails.length - 1, onClick: () => stopEdit.move(i, 1), className: 'itin-move' },
-                              stopEdit.swap && { key: 'swap', label: t('tp.sw.button'), Icon: SwapIcon, onClick: () => stopEdit.swap(i), className: 'itin-swap' },
-                              stopDetails.length > 1 && { key: 'remove', label: t('tp.stop.remove'), Icon: HouseIcon.bin, danger: true, onClick: () => stopEdit.remove(i), className: 'itin-remove' },
-                            ]}
-                          />
-                        )}
-                      </div>
+                const canDrag = Boolean(stopEdit && stopDetails.length > 1);
+                const stayOpts = stopEdit?.stayOptions || [];
+                const stayKind = !sc ? '' : sc.ownAccom ? t('trip.sum.ownStay')
+                  : (s.stayTier && stayOpts.find((o) => o.tier === s.stayTier)?.label) || stopEdit?.tripStayLabel || t(`stay.${s.stayTier || tripStayTier || 'home'}`);
+                const details = (
+                  <>
                       {/* T1009 (owner: "crystal clear what everything means", after
                           Apple Wallet's labelled fields and Airbnb's check-in
                           event): check-in and check-out as the two ends, the
@@ -1029,11 +1032,6 @@ export function TripItinerary({
                               </span>
                             );
                           })()}
-                          <span className="itin-lodging-fig">
-                            {sc.ownAccom
-                              ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
-                              : <Money value={sc.accomTotal} est precision="cents" />}
-                          </span>
                         </div>
                         <div className="itin-bed">
                           <span className="itin-bed-acts">
@@ -1076,6 +1074,67 @@ export function TripItinerary({
                       {stopEdit && stopEdit.addDayTrip && (
                         <StopDayTrips i={i} s={s} edit={stopEdit} trips={(priced?.dayTrips || []).filter((d) => d.stopIndex === i)} />
                       )}
+                  </>
+                );
+                return (
+                  <React.Fragment key={`stop-${i}`}>
+                    <li
+                      className={`itin-stopcard ${activeStopIndex === i ? 'active' : ''}${stopEdit ? ' is-editable' : ''}${dragFrom === i ? ' is-dragging' : ''}`}
+                      onDragOver={stopEdit ? (e) => { if (dragFrom != null) e.preventDefault(); } : undefined}
+                      onDrop={stopEdit ? (e) => {
+                        e.preventDefault();
+                        if (dragFrom != null && dragFrom !== i) stopEdit.reorder(dragFrom, i);
+                        setDragFrom(null);
+                      } : undefined}
+                    >
+                      <div className="itin-stop-top">
+                        <time className="itin-stop-when" dateTime={s.arriveDate || undefined}>{s.arriveDate ? shortDay(s.arriveDate) : ''}</time>
+                        {/* The stay's mark on the route's line; with more than one stop it is
+                            also the grip, a pointer shortcut only: Move up and Move down do the same (T837). */}
+                        <span
+                          className={`itin-stop-disc${canDrag ? ' itin-grip' : ''}`}
+                          draggable={canDrag || undefined}
+                          aria-hidden="true"
+                          title={canDrag ? t('trip.dragReorder') : undefined}
+                          onDragStart={canDrag ? (e) => { setDragFrom(i); e.dataTransfer.effectAllowed = 'move'; } : undefined}
+                          onDragEnd={canDrag ? () => setDragFrom(null) : undefined}
+                        ><HouseIcon.bookedSleep size={18} /></span>
+                        <Button variant="quiet" className="itin-stop" onClick={() => onSelectStop?.(i)}>
+                          <span className="itin-stop-main">
+                            <span className="itin-stop-city">{stayKind || s.dest?.city || t('itin.unknown')}</span>
+                            <span className="itin-stop-sub">
+                              {stayKind ? `${cityLabel(s.dest?.city || '') || t('itin.unknown')}, ` : ''}
+                              {t(s.nights === 1 ? 'plan.nightsOne' : 'plan.nightsMany', { n: s.nights })}
+                            </span>
+                          </span>
+                        </Button>
+                        {sc && (
+                          <span className="itin-lodging-fig">
+                            {sc.ownAccom
+                              ? <span className="plan-line-yours"><Money value={sc.accomTotal} precision="cents" /><small>{t('plan.yours')}</small></span>
+                              : <Money value={sc.accomTotal} est precision="cents" />}
+                          </span>
+                        )}
+                        {/* K1, reel tabs v2 (P51): one menu a stop at every width. It holds the
+                            stay's own controls (the nights, the bed, where to book it, a day
+                            trip), then the four moves, each the same call as before. */}
+                        {stopEdit && (
+                          <MoreMenu
+                            label={t('tp.stop.tools', { city: cityLabel(s.dest?.city || '') })}
+                            title={cityLabel(s.dest?.city || '')}
+                            btnClass="itin-stop-more tpg-disc"
+                            items={[
+                              { key: 'up', label: t('trip.moveUp'), Icon: UpChevron, disabled: i === 0, onClick: () => stopEdit.move(i, -1), className: 'itin-move is-up' },
+                              { key: 'down', label: t('trip.moveDown'), Icon: ChevronDownIcon, disabled: i === stopDetails.length - 1, onClick: () => stopEdit.move(i, 1), className: 'itin-move' },
+                              stopEdit.swap && { key: 'swap', label: t('tp.sw.button'), Icon: SwapIcon, onClick: () => stopEdit.swap(i), className: 'itin-swap' },
+                              stopDetails.length > 1 && { key: 'remove', label: t('tp.stop.remove'), Icon: HouseIcon.bin, danger: true, onClick: () => stopEdit.remove(i), className: 'itin-remove' },
+                            ]}
+                          >
+                            <div className="itin-stay">{details}</div>
+                          </MoreMenu>
+                        )}
+                      </div>
+                      {!stopEdit && details}
                     </li>
                     {leg && (
                       <li className="itin-hop">
@@ -1124,7 +1183,7 @@ export function TripItinerary({
                       <Button variant="quiet" size="sm" onClick={() => setAdding(false)}>{t('tp.stop.addDone')}</Button>
                     </div>
                   ) : (
-                    <Button variant="secondary" iconStart={<PlusIcon size={18} />} onClick={() => setAdding(true)}>{t('tp.stop.add')}</Button>
+                    <Button variant="quiet" className="itin-add-btn" haptic="tick" iconStart={<PlusIcon size={16} />} onClick={() => setAdding(true)}>{t('tp.stop.add')}</Button>
                   )}
                 </li>
               )}
@@ -1145,21 +1204,17 @@ export function TripItinerary({
                   eur={flightTransfer.out_total}
                 />
               )}
-              <li className="itin-end">
-                <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>
+              <li className={`itin-end${pass.back ? ' is-pass' : ''}`}>
+                {!pass.back && <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>}
                 <div className="itin-end-main">
-                  <span className="itin-end-head">
-                    {showFlight('back') && cartaFlight.back ? (
-                      <PassHead airline={cartaFlight.back.airline} airlines={airlines}
-                        meta={[fmtDate(cartaFlight.back.date, true), stopsText(t, cartaFlight.back.stops)].filter(Boolean).join(', ')} />
-                    ) : <b>{backCodes ? <RouteCodes from={backCodes[0]} to={backCodes[1]} icon={false} /> : t('itin.secGetHome')}</b>}
-                    {showFlight('back') && cartaFlight.back && <span className="itin-pass-one">{t('tp.pass.one')}</span>}
+                  {!pass.back && <span className="itin-end-head">
+                    <b>{backCodes ? <RouteCodes from={backCodes[0]} to={backCodes[1]} icon={false} /> : t('itin.secGetHome')}</b>
                     {onChangeFlight && showFlight('back') && !cartaFlight.back && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('back')}>{t('tp.fl.change')}</Button>
                     )}
                     {endBook('back')}
-                  </span>
-                  {!(showFlight('back') && cartaFlight.back) && <small>{homeText}</small>}
+                  </span>}
+                  {!pass.back && <small>{homeText}</small>}
                   {showFlight('back') && (
                     <ItinFlight
                       dir="back"
@@ -1171,6 +1226,9 @@ export function TripItinerary({
                       onHours={onFlightHours}
                       fareField={onTravelPaid ? backFare : null}
                       onChange={onChangeFlight ? () => onChangeFlight('back') : null}
+                      airlines={airlines}
+                      cityOf={cityOf}
+                      group={groupSize}
                     />
                   )}
                 </div>
@@ -1289,7 +1347,35 @@ export function TripItinerary({
               Maps. Copy link is the sheet's own row. */}
           {show('export') && <ul className="itin-export tpsh-rows" aria-label={t('export.exportAndShare')}>
             <li>
-              <Button variant="quiet" className="tpsh-row itin-export-share" iconStart={<ShareIcon size={18} />} title={t('export.shareTripTitle')} haptic="tick"
+              <Button variant="quiet" className="tpsh-row itin-export-pdf" iconStart={<HouseIcon.upload size={20} />} iconEnd={<ChevronRightIcon size={14} />} title={t('export.downloadPdfTitle')} haptic="tick"
+                onClick={() => {
+                  if (!paywall.require('export')) return;
+                  if (onPdf) onPdf(exportPayload); else downloadTripPdf(exportPayload);
+                }}>
+                {t('tp.sh.rowPdf')}
+              </Button>
+            </li>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-ics" iconStart={<HouseIcon.whenDates size={20} />} iconEnd={<ChevronRightIcon size={14} />} title={t('export.calendarTitle')} haptic="tick" onClick={handleIcs}>
+                {t('tp.sh.rowCal')}
+              </Button>
+            </li>
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-kml" iconStart={<HouseIcon.pinSolid size={20} />} iconEnd={<ChevronRightIcon size={14} />} title={t('export.myMapsTitle')} haptic="tick" onClick={handleKml}>
+                {t('tp.sh.rowMaps')}
+              </Button>
+            </li>
+            {gmapsParts.map((p, k) => (
+              <li key={k}>
+                <Button variant="quiet" href={p.url} external className="tpsh-row itin-export-gmaps" iconStart={<HouseIcon.outLink size={20} />} iconAfter={<HouseIcon.outLink size={16} className="tpsh-out" />} title={t('export.openRoute')}>
+                  {gmapsParts.length === 1
+                    ? t('export.openInGmaps')
+                    : t('day.gmapsPart', { i: k + 1, from: p.from.city || '', to: p.to.city || '' })}
+                </Button>
+              </li>
+            ))}
+            <li>
+              <Button variant="quiet" className="tpsh-row itin-export-share" iconStart={<HouseIcon.sharePlane size={20} />} iconEnd={<ChevronRightIcon size={14} />} title={t('export.shareTripTitle')} haptic="tick"
                 onClick={async () => {
                   const r = await shareTrip(exportPayload);
                   setShareState(r === 'copied' ? t('export.copied') : '');
@@ -1298,34 +1384,6 @@ export function TripItinerary({
                 {t('export.shareTrip')}
               </Button>
             </li>
-            <li>
-              <Button variant="quiet" className="tpsh-row itin-export-pdf" iconStart={<DownloadIcon size={18} />} title={t('export.downloadPdfTitle')} haptic="tick"
-                onClick={() => {
-                  if (!paywall.require('export')) return;
-                  if (onPdf) onPdf(exportPayload); else downloadTripPdf(exportPayload);
-                }}>
-                {t('export.downloadPdf')}
-              </Button>
-            </li>
-            <li>
-              <Button variant="quiet" className="tpsh-row itin-export-ics" iconStart={<CalendarIcon size={18} />} title={t('export.calendarTitle')} haptic="tick" onClick={handleIcs}>
-                {t('export.calendar')}
-              </Button>
-            </li>
-            <li>
-              <Button variant="quiet" className="tpsh-row itin-export-kml" iconStart={<RouteIcon size={18} />} title={t('export.myMapsTitle')} haptic="tick" onClick={handleKml}>
-                {t('export.myMaps')}
-              </Button>
-            </li>
-            {gmapsParts.map((p, k) => (
-              <li key={k}>
-                <Button variant="quiet" href={p.url} external className="tpsh-row itin-export-gmaps" iconStart={<MapPinIcon size={18} />} title={t('export.openRoute')}>
-                  {gmapsParts.length === 1
-                    ? t('export.openInGmaps')
-                    : t('day.gmapsPart', { i: k + 1, from: p.from.city || '', to: p.to.city || '' })}
-                </Button>
-              </li>
-            ))}
             {shareState && <li><p className="itin-export-note tpsh-note" role="status">{shareState}</p></li>}
           </ul>}
 

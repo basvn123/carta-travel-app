@@ -11525,4 +11525,10 @@ export const en = {
   "tf.fact.deg": "{lo}°",
   "tf.fact.degs": "{lo} to {hi}°",
   "tf.fl.otherSub": "Earlier, later, another airline",
+  "tp.sh.copied": "Copied",
+  "tp.sh.rowPdf": "PDF",
+  "tp.sh.rowCal": "Calendar file",
+  "tp.sh.rowMaps": "My Maps file",
+  "tp.more.replan": "Replan the route",
+  "tp.more.replanNone": "Needs three stops or more",
 };

@@ -11438,4 +11438,10 @@ export const nl = {
   "tf.fact.deg": "{lo}°",
   "tf.fact.degs": "{lo} tot {hi}°",
   "tf.fl.otherSub": "Vroeger, later, een andere maatschappij",
+  "tp.sh.copied": "Gekopieerd",
+  "tp.sh.rowPdf": "Pdf",
+  "tp.sh.rowCal": "Agendabestand",
+  "tp.sh.rowMaps": "My Maps-bestand",
+  "tp.more.replan": "Route opnieuw plannen",
+  "tp.more.replanNone": "Kan vanaf drie stops",
 };

@@ -141,8 +141,9 @@ export function TripPageSummary({
         tp.planned && { key: 'undo', className: 'trip-undo-item', label: t('saved.undo'), sub: hist.canUndo ? (undoWhat || '') : t('tp.more.undoNone'), Icon: HouseIcon.undoSolid, disabled: !hist.canUndo, onClick: () => { hist.undo(); setToast(null); } },
         tp.planned && { key: 'redo', className: 'trip-redo-item', label: t('tp.undo.redo'), sub: hist.canRedo ? '' : t('tp.more.redoNone'), Icon: RedoGlyph, disabled: !hist.canRedo, onClick: () => { hist.redo(); setToast(null); } },
         { key: 'settings', className: 'trip-settings-item', label: t('pf.settings'), sub: t('tf.tp.settingsSub'), Icon: HouseIcon.style, onClick: () => setSettingsOpen(true) },
-        tp.stopDetails.length >= 3 && { key: 'replan', className: 'trip-plan-again-btn', label: t('trip.replanRoute'), sub: t('tp.more.replanSub'), Icon: HouseIcon.route, onClick: () => tp.optimizeRoute() },
-        { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.retry, danger: true, onClick: handleStartOver },
+        // With fewer than three stops there is no order to better: the row stays, dimmed, and says why.
+        tp.planned && { key: 'replan', className: 'trip-plan-again-btn', label: t('tp.more.replan'), sub: t(tp.stopDetails.length >= 3 ? 'tp.more.replanSub' : 'tp.more.replanNone'), Icon: HouseIcon.shapeRoad, disabled: tp.stopDetails.length < 3, onClick: () => tp.optimizeRoute() },
+        { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.bin, danger: true, onClick: handleStartOver },
       ].filter(Boolean)}
       footer={(
         <>

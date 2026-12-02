@@ -11438,4 +11438,10 @@ export const it = {
   "tf.fact.deg": "{lo}°",
   "tf.fact.degs": "{lo} a {hi}°",
   "tf.fl.otherSub": "Prima, dopo, un'altra compagnia",
+  "tp.sh.copied": "Copiato",
+  "tp.sh.rowPdf": "PDF",
+  "tp.sh.rowCal": "File di calendario",
+  "tp.sh.rowMaps": "File di My Maps",
+  "tp.more.replan": "Ripianifica il percorso",
+  "tp.more.replanNone": "Possibile da tre tappe",
 };
