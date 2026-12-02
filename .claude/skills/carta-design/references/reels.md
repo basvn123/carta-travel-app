@@ -266,3 +266,18 @@ General: "I know I said images to be full width but, I want you in depth to go o
 Rules that follow: for each function, first list what a person needs to know to use it, then draw it; information is shown as a picture before it is shown as words (a trend, a tally, an overlap); the group planning flow is designed from research into what a group really has to settle, in the order they settle it.
 
 Owner, 2026-12-02, on the gaps in the saved reels (no group vote, no who-is-free overlap, no price history card): "you can search my instagram with some terms" and "full flexibility". A read-only Instagram search fills those gaps (frames E3-*, notes in the run folder refs-e-instagram.md), and a structure may change where a better one serves the function.
+
+
+## Owner notes on checkpoint E, round 3 (My trips and Friends, 2026-12-02 evening)
+
+On version 3 of the same page, seven notes with screenshots. Goal in his words: "really go to reel level with the design". Everything not named was not objected to.
+
+1. The travelling screen's money block ("811.40 paid of 1,240 estimate", the "You owe" pill, the bar): "make this better, UI needs to be enhanced".
+2. Prices you follow (the strip of three small line pictures): "more professional, more simple but effective, maybe a carrousel where you can swipe! enhance".
+3. The followed price sheet ("A bed in Hallstatt, Down 28", the line, the explaining paragraph): "completely redesign! limit text, let the visual speak".
+4. Your Europe's "17 of 43 countries": "enhance please the UI of this, make it more appealing".
+5. The circle's When step: remove "Darker: more of you are free. The small number says how many." and "3 nights, all five. Free of your own trips." "keep the text to a minimum, let the visual speak".
+6. The circle's Where step, the block under each photo ("All in, for you, 3 nights", "Your flight, return", "A day there, a person", weather, flight time): "try to really enhance this more! completely redesign this, think about what users value here. only this where screen, put a lot of effort into making this clean, more simple, more natural, and more clear what it does".
+7. The Travel step: remove "Each from their own town, their own way."
+
+Rules that follow: no explaining sentence under a picture: if a picture needs a sentence to be read, redraw the picture; helper lines and legends are cut unless a person cannot act without them; a set of like things that does not fit is a swipe carousel, not a shrunken row.
