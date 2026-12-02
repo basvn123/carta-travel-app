@@ -244,6 +244,9 @@ export function loadTripExtras(planId) {
         settled: Array.isArray(raw.kas.settled) ? raw.kas.settled : [],
         nudged: raw.kas.nudged && typeof raw.kas.nudged === 'object' ? raw.kas.nudged : {},
         remind: raw.kas.remind && typeof raw.kas.remind === 'object' ? raw.kas.remind : {},
+        // G15 phase 2: where the costs went when they were shared ({ backend, id, at, ids, map });
+        // dropped here, the next read would show the phone's rows and the shared rows twice.
+        ...(raw.kas.moved && typeof raw.kas.moved === 'object' ? { moved: raw.kas.moved } : {}),
       } : { settled: [], nudged: {}, remind: {} },
     };
   } catch {
