@@ -379,6 +379,12 @@ export function AuthProvider({ children }) {
 }
 
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
+/** The auth context or null outside a provider (the trip page renders in tests without one). */
+export function useOptionalAuth() {
+  return useContext(AuthContext);
+}
+
+// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');

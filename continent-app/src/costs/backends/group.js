@@ -55,6 +55,15 @@ export function groupLedger({ groupId, me, isOwner = false, people = [], api }) 
       await reload();
       return r;
     },
+    /** A row written with a client id, changed in place (077's column grant: the payer stays). */
+    canEdit(row) { return Boolean(row?.clientId) && (isOwner || row.by === ME); },
+    async updateRow(row) {
+      const out = toGroup(row, { clientId: row.clientId, uidOf });
+      if (out.unmapped) return { unmapped: out.unmapped };
+      await api.updateGroupExpense(groupId, row.clientId, out.payload);
+      await reload();
+      return {};
+    },
     async deleteRow(id) { await api.deleteGroupExpense(id); await reload(); },
     /** 058's rule: only one of the transfer's two people may mark it. */
     async markPaid(tr) {

@@ -14,6 +14,7 @@ import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { OpenJawToggle } from './OpenJawToggle.jsx';
 import { CostRow } from '../../components/CostCardKit.jsx';
 import { barSegments, costCardVariant, SHARE_MIN } from './costCardVariant.js';
+import { fitCents } from '../../lib/costs/costsView.js';
 
 const LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
 
@@ -88,6 +89,7 @@ export function CostBar({ tiles, lang = 'en' }) {
  *   onStyleSpend    opens the Lifestyle panel
  *   onChangeFlight(dir)  opens the flight sheet
  *   cta            K1 step D, stage 5: the page's primary at the card's foot
+ *   paidCents      the trip's one Paid so far in the card's unit (useTripCosts), for the paid chip
  *                  (Plan your days from 1024 px), or null
  *   mine           the traveller changed something a moment ago (house
  *                  style): the total rolls with its delta note; otherwise
@@ -95,7 +97,7 @@ export function CostBar({ tiles, lang = 'en' }) {
  */
 export function CostCard({
   priced, people = 1, per = 'group', onPer, budget = null, onOpen = null, onAll = null, onAddPaid = null, aroundNote = '',
-  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null, cta = null,
+  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null, cta = null, paidCents = null,
 }) {
   const { t, lang } = useI18n();
   const [variant] = useState(readVariant);
@@ -107,6 +109,10 @@ export function CostCard({
   const div = per === 'person' ? Math.max(1, people) : 1;
   const tiles = costTiles(priced);
   const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
+  // Whole-euro rows that add up to the total: the euro rounding leaves goes
+  // to the largest row, so no Rounding line (owner, 2026-12-02).
+  const fitted = fitCents(tiles.map((x) => (tileNotYet(x) || x.empty ? null : x.eur / div)), Number.isFinite(shown) ? Math.round(shown) : null);
+  const fitOf = (k) => fitted[tiles.findIndex((x) => x.key === k)];
 
   // G12 B2 (lane L4): a trip with booked parts says what is paid and what
   // is still to plan; a part with no price yet is named, never counted.
@@ -116,7 +122,8 @@ export function CostCard({
   const splitLine = split ? (
     <div className="ccard-booked" data-booked-split="">
       <p className="ccard-chips">
-        {split.paid > 0 && <span className="ccard-chip is-paid"><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: money(split.paid / div) })}</span>}
+        {/* The one Paid so far (paidSoFar), the same figure as the Costs tab. */}
+        {(paidCents != null ? paidCents > 0 : split.paid > 0) && <span className="ccard-chip is-paid" data-paid-cents={paidCents ?? ''}><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: paidCents != null ? formatMoney(paidCents / 100, { precision: 'cents', locale: lang }) : money(split.paid / div) })}</span>}
         <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>
       </p>
       {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
@@ -164,8 +171,8 @@ export function CostCard({
     const notYet = !note && tileNotYet(tile);
     const fig = notYet ? <>{' '}<NotYet /></> : tile.empty
       ? <span className="ccard-none">{` ${note || t('tp.tile.notNeeded')}`}</span>
-      : <>{' '}<Money value={tile.eur / div} est precision="whole" /></>;
-    const figText = notYet ? t('price.notMeasured') : tile.empty ? '' : money(tile.eur / div);
+      : <>{' '}<Money value={fitOf(k) ?? tile.eur / div} est precision="whole" /></>;
+    const figText = notYet ? t('price.notMeasured') : tile.empty ? '' : money(fitOf(k) ?? tile.eur / div);
     const edits = act && (k === 'stay' || k === 'food' || (k === 'travel' && onChangeFlight && carriers.length));
     return (
       <CostRow key={k} k={k} className={tile.empty ? ' is-empty' : ''} data-tile={k} data-eur={tile.eur}
@@ -236,14 +243,12 @@ export function CostCard({
   // the total is for, the total huge in whole euros (it rolls only after the
   // traveller's own act), a person's share, the paid and still to plan
   // chips, then every part as a row with its icon, its words and its amount
-  // (Paid on the traveller's own parts, Not yet outside every sum, a
-  // Rounding line when the rounded rows do not add up), the budget as a
+  // (Paid on the traveller's own parts, Not yet outside every sum; the
+  // rounded rows add up to the total, no Rounding line), the budget as a
   // ring and one line, and the page's primary when the card carries it. The
   // icon-only train is gone: the rows carry the same parts in words.
   const perLine = per === 'group' && people > 1 && Number.isFinite(priced?.perPerson)
     ? t('plan.aPerson', { price: money(priced.perPerson) }) : '';
-  const printed = tiles.filter((x) => !x.missing && !x.empty).reduce((n, x) => n + Math.round(x.eur / div), 0);
-  const rounding = Number.isFinite(shown) && printed > 0 ? Math.round(shown) - printed : 0;
   return (
     <section className="ccard" aria-labelledby={headId} data-testid="ts-total">
       <h2 className="sr-only" id={headId}>{t('tf.tp.price')}</h2>
@@ -266,10 +271,6 @@ export function CostCard({
 
       <ul className="ccard-rows">
         {tiles.map(rowOf)}
-        {rounding !== 0 && (
-          <CostRow k="rounding" className=" is-rounding" lead={<span className="ccard-ico" aria-hidden="true" />} label={t('place.rounding')}
-            fig={<>{' '}<span className="money">{`${rounding > 0 ? '+' : '−'}${money(Math.abs(rounding))}`}</span></>} />
-        )}
       </ul>
       {budget && <div className="ccard-budget">{budget}</div>}
       {jawLine}

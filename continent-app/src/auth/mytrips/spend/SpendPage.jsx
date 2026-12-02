@@ -40,58 +40,13 @@ import {
 } from './SpendSheets.jsx';
 import { BackGlyph, CamGlyph, CheckGlyph, ChevGlyph, MicGlyph, PlusGlyph, ArrowGlyph } from './icons.jsx';
 import { fetchMyPayLink } from '../../groupExpenses.js';
-import { putReceipt, getReceipt, deleteReceipt, reencode } from './receiptStore.js';
+import { putReceipt, deleteReceipt, reencode } from './receiptStore.js';
+import { shiftIso, newDraft, draftOf, useReceiptUrl } from './drafts.js';
 import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen } from './device.js';
 import '../../../styles/72-spend.css';
 
 const NUDGE_COOLDOWN_MS = 48 * 3600 * 1000;
 const PAGE_MS = 380;
-
-const shiftIso = (iso, days) => {
-  const d = new Date(`${iso}T12:00:00`);
-  d.setDate(d.getDate() + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-const newDraft = (o = {}) => ({
-  amount: '', currency: 'EUR', cat: 'food', payer: ME, mode: 'all', shares: {}, desc: '', noteOpen: false,
-  src: 'hand', photoId: null, editId: null, ...o,
-});
-
-/** A row as a draft, for Aanpassen. */
-function draftOf(row, people, lang) {
-  const rate = row.amount > 0 ? row.cents / 100 / row.amount : 1;
-  const equal = !row.legacy && people.every((p) => row.split[p.id] > 0)
-    && Math.max(...Object.values(row.split)) - Math.min(...Object.values(row.split)) <= 1;
-  const mode = row.priv ? 'me' : equal || row.legacy ? 'all' : 'each';
-  const shares = {};
-  if (mode === 'each') people.forEach((p) => { shares[p.id] = asText((row.split[p.id] || 0) / 100 / rate, lang); });
-  return newDraft({
-    amount: String(row.amount), currency: row.currency, cat: row.cat, payer: row.payer || ME, mode, shares,
-    // Aanpassen keeps the rate the spend was logged at while its currency stays.
-    rate, rateCur: row.currency,
-    desc: row.desc, noteOpen: !!row.desc, src: row.src, photoId: row.photoId, editId: row.id, date: row.date,
-  });
-}
-
-/** An object URL for a stored receipt, revoked when it changes. */
-function useReceiptUrl(id) {
-  const [url, setUrl] = useState(null);
-  useEffect(() => {
-    let live = true;
-    let made = null;
-    setUrl(null);
-    if (id) {
-      getReceipt(id).then((b) => {
-        if (!live || !b) return;
-        made = URL.createObjectURL(b);
-        setUrl(made);
-      });
-    }
-    return () => { live = false; if (made) URL.revokeObjectURL(made); };
-  }, [id]);
-  return url;
-}
 
 export function SpendPage({
   planId, extras, saveExtras, todayIso, startIso, title, img, groupSize = 1, plannedFood = null, stops = [], dayNum = 0,

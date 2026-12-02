@@ -127,7 +127,13 @@ export function draftRow(d, people, { id, date }) {
 /** Per persoon amounts as typed text in the reader's notation. */
 export const asText = (n, lang) => (Number.isFinite(n) && n > 0 ? String(Math.round(n * 100) / 100).replace('.', decimalSep(lang)) : '');
 
-export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext }) {
+/**
+ * goLabel   the main button once ready (the Costs tab saves from here: "Add this cost")
+ * heard     { text, onAgain }: what was said, shown above the form with Say it again
+ * photoUrl  the scanned receipt, shown above the form
+ * busy      a save is on its way (a shared ledger)
+ */
+export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext, goLabel = null, heard = null, photoUrl = null, busy = false }) {
   const { t, lang } = useI18n();
   const [curOpen, setCurOpen] = useState(false);
   const amount = draftAmount(draft);
@@ -177,6 +183,12 @@ export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext
 
   return (
     <>
+      {heard?.text && (
+        <Pressable type="button" className="sp-heard" onClick={heard.onAgain}>
+          <MicGlyph size={18} /><span>{heard.text}</span><b>{t('cst.sayAgain')}</b>
+        </Pressable>
+      )}
+      <ReceiptThumb url={photoUrl} label={t('sp.receiptWith')} />
       <div className="sp-amt">
         <output className={`sp-amt-fig${amount ? '' : ' is-zero'}`} aria-live="polite" aria-label={t('sp.amount')}>
           {shown}<span className="sp-caret" aria-hidden="true" />
@@ -266,8 +278,8 @@ export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext
           {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
         </Pressable>
       )}
-      <Pressable type="button" className="sp-go" disabled={!ready} onClick={onNext}>
-        {!amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : t('sp.next')}
+      <Pressable type="button" className="sp-go" disabled={!ready || busy} aria-busy={busy || undefined} onClick={onNext}>
+        {!amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : (goLabel || t('sp.next'))}
       </Pressable>
     </>
   );
@@ -373,8 +385,8 @@ export function DetailSheet({ row, people, faces, photoUrl, dayLabel, onDelete, 
         </>
       )}
       <div className="sp-two">
-        <Pressable type="button" className="sp-pill is-big" onClick={onDelete}>{t('sp.delete')}</Pressable>
-        <Pressable type="button" className="sp-go" onClick={onEdit}>{t('sp.edit')}</Pressable>
+        {onDelete && <Pressable type="button" className="sp-pill is-big" onClick={onDelete}>{t('sp.delete')}</Pressable>}
+        {onEdit && <Pressable type="button" className="sp-go" onClick={onEdit}>{t('sp.edit')}</Pressable>}
       </div>
     </>
   );

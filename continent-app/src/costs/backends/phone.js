@@ -43,6 +43,8 @@ export function phoneLedger({ extras, people, toEur, save, now = () => Date.now(
       const at = list.findIndex((x) => String(x.id) === String(stored.id));
       write({ expenses: at < 0 ? [...list, stored] : list.map((x, i) => (i === at ? stored : x)) });
     },
+    canEdit() { return true; },
+    async updateRow(stored) { return this.putRow(stored); },
     async deleteRow(id) {
       write({ expenses: (current.expenses || []).filter((x) => String(x.id) !== String(id)) });
     },

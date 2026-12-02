@@ -15,6 +15,11 @@ import { formatMoney } from '../lib/money.js';
 import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
 import { CostCard } from './trip/CostCard.jsx';
+import { CostsTab } from './trip/costs/CostsTab.jsx';
+import { useTripCosts } from './trip/costs/useTripCosts.js';
+import { OpenJawToggle } from './trip/OpenJawToggle.jsx';
+import { PriceNotes } from '../components/PriceNotes.jsx';
+import { PencilIcon as PaidPencil } from '../components/Icons.jsx';
 import { ChangeTripSheet } from './trip/ChangeTripSheet.jsx';
 import { PassMoment } from '../pass/PassMoment.jsx';
 import { TripTrace } from './trip/TripTrace.jsx';
@@ -150,7 +155,8 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  * A stored 'overview' tab opens the Itinerary (TripPlannerTab).
  *
  *   tab, onTab           'itinerary' | 'costs' | 'notes'
- *   panels               { itinerary, costs, notes }: the tabs' bodies
+ *   panels               { itinerary, costs, notes }: the tabs' bodies (costs: the receipt, under the Costs tab's estimate)
+ *   planKey              the trip's plan key: the Costs tab's ledger, faces and receipts
  *   map, mapFull         the map for the side card, and for full size
  *   onPlanHome()         All trips (the back disc)
  *   onPlanDays()         the day questions; absent hides Plan your days
@@ -184,7 +190,7 @@ export function TripSummary({
   onCar = null, carDelta = null,
   openJaw = null,
   assume = null, guesses = [], onCheck = null,
-  save = null, moreItems = [],
+  save = null, moreItems = [], planKey = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -275,11 +281,14 @@ export function TripSummary({
     panels.notes && { value: 'notes', label: t('tp.tab.notes') },
   ].filter(Boolean);
 
+  // The trip's costs: one ledger and the one Paid so far for the tab and the card (K1, G15 phase 2).
+  const costs = useTripCosts({ planKey, head: n, priced, per });
+
   const mapCard = <MapCard map={map} mapFull={mapFull} title={title} trace={trace} headId={`${uid}-map`} />;
   const canMap = Boolean(map || mapFull || trace?.stops?.length);
 
   const costCard = (
-    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine}
+    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine} paidCents={costs.psf.paidCents}
       aroundNote={carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : ''}
       onOpen={(k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); }}
       onAll={() => go('costs')} onAddPaid={onAddPaid}
@@ -329,14 +338,41 @@ export function TripSummary({
     </div>
   );
 
-  // On a phone the Costs tab opens on the cost card (from 1024 px it is in
-  // the side column already); the receipt under it is the detail.
+  // The Costs tab (K1, G15 phase 2): Paid so far against the estimate, the
+  // lines and the costs added on the trip, Balances and Settle up. A plan
+  // line opens what the cost card's row opened; the estimate's own
+  // controls and the receipt line by line sit under the list.
+  const toReceipt = (k) => window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
+  const onCostLine = (k) => {
+    const cf = priced?.cartaFlight || {};
+    if (k === 'travel' && onChangeFlight && !flight?.driving && (cf.out?.airline || cf.back?.airline)) { onChangeFlight('out'); return; }
+    if ((k === 'stay' || k === 'food') && onStyleSpend) { onStyleSpend(); return; }
+    toReceipt(k);
+  };
+  const estimate = (
+    <div className="tpg-costs">
+      {budgetCard && <div className="ccard-budget">{budgetCard}</div>}
+      {openJaw && <OpenJawToggle jaw={openJaw} names={openJaw.names} div={per === 'person' ? n : 1} onPick={openJaw.onPick} />}
+      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+      {onAddPaid && (
+        <Button variant="quiet" size="sm" className="ccard-paid cst-addpaid" iconStart={<PaidPencil size={16} />} onClick={onAddPaid}>
+          {t('tp.addPaid')}
+        </Button>
+      )}
+      {panels.costs || null}
+    </div>
+  );
+  const costsTab = (
+    <CostsTab costs={costs} priced={priced} head={n} per={per} onPer={setPer} planKey={planKey} title={title}
+      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate} />
+  );
   const body = tab === 'costs'
-    ? (!wide ? <div className="tpg-costs">{costCard}{panels.costs || null}</div> : (panels.costs || null))
+    ? costsTab
     : tab === 'notes' ? (panels.notes || null)
       : itinerary;
 
-  const dock = !wide && onPlanDays;
+  // On Costs the tab pins its own Add a cost; Plan your days waits on the Itinerary.
+  const dock = !wide && onPlanDays && tab !== 'costs';
   const moreRows = [
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
     // On a phone the strip's map disc gave its room to the days: the map is a row here.

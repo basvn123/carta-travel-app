@@ -676,6 +676,12 @@
   --stub-w:           70px;      /* the countdown stub on the trip photo */
   --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
   --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */
+  /* Money between people, the Costs tab's balances only (owner 2026-12-02):
+     green gets money back, red owes, always with a sign and a word. */
+  --money-plus:       #2f6b4f;
+  --money-plus-wash:  #e2efe6;
+  --money-minus:      #b02a37;
+  --money-minus-wash: #f7dfe0;
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

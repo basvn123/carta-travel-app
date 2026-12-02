@@ -7,6 +7,7 @@ import { scrollBehavior } from '../../lib/motion.js';
 import { staysFromImports } from '../flow/importStays.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { changeText } from './undoText.js';
+import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
 
 // Redo: the undo hand turned round.
 const RedoGlyph = (p) => <span className="tpg-flip"><HouseIcon.undoSolid {...p} /></span>;
@@ -110,6 +111,7 @@ export function TripPageSummary({
       driveLegs={tp.driveLegs}
       origin={tripOrigin}
       tab={tripTab}
+      planKey={tp.planId || TRIP_DRAFT_PLAN_ID}
       onTab={setTripTab}
       history={tp.planned ? { canUndo: hist.canUndo, canRedo: hist.canRedo, undo: () => { hist.undo(); setToast(null); }, redo: () => { hist.redo(); setToast(null); } } : null}
       panels={{

@@ -1,0 +1,668 @@
+/*
+ * The trip's Costs tab (K1 reel tabs v2, G15 phase 2, build-plan-costs.md
+ * commit 3; the approved comp checkpoint-d23 round 5). One place for the
+ * estimate and what was really paid, and for sharing costs between people,
+ * reachable on every day of the trip and offline for the phone ledger.
+ *
+ *   head      Paid so far (the one figure, lib/costs/paidSoFar.js), for the
+ *             group or a person, against the estimate; your own balance
+ *             with Settle up when you owe or get money back
+ *   Costs     a line for each part of the plan with what is paid on it, then
+ *             the costs added on the trip (Today and Yesterday under way),
+ *             All spending; the estimate's own controls and line by line
+ *             receipt under them
+ *   Balances  a row a person: a signed figure and a word, green gets back,
+ *             red owes (the one place those colours are used); a tap shows
+ *             who paid what; Settle up opens the fewest payments
+ *   pinned    Add a cost, Say it, Scan (both read on this phone, no server)
+ *
+ * The rows live in one of three ledgers behind one interface
+ * (costs/useLedger.js): the phone's own, or a Friends group's when the
+ * costs were moved there. Every add, save, delete, payment and nudge offers
+ * Undo where the ledger can take it back.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useI18n } from '../../../i18n/index.jsx';
+import { Button, Segmented, Tabs } from '../../../components/ui/index.js';
+import { Pressable } from '../../../components/ui/Pressable.jsx';
+import { NotYet } from '../../../components/ui/StateBlock.jsx';
+import { BedIcon, CarIcon, DiningIcon, RouteIcon, ChevronRightIcon } from '../../../components/Icons.jsx';
+import { PlaneIcon } from '../../../components/TransportIcons.jsx';
+import { formatMoney } from '../../../lib/money.js';
+import { haptic } from '../../../lib/haptics.js';
+import { JourneyLine } from '../../../auth/mytrips/atlas/JourneyLine.jsx';
+import { daysUntil } from '../../../lib/myTrips.js';
+import { parseSpeech, parseReceipt } from '../../../lib/spend/parse.js';
+import { ME, kasTransfers, kasExtremes, mineOnDay } from '../../../lib/spend/model.js';
+import { clientIdOf } from '../../../lib/costs/ledger.js';
+import { costLines, personSums, balanceSide, underWay } from '../../../lib/costs/costsView.js';
+import { readCrew, writeCrew, namedCrew, MAX_CREW } from '../../../auth/tripCrew.js';
+import { CrewBar, UNDO_MS } from '../../../auth/mytrips/parts.jsx';
+import { Face, SpendRow, eur, personName } from '../../../auth/mytrips/spend/parts.jsx';
+import {
+  Sheet, AddSheet, ConfirmSheet, DetailSheet, AllSheet, NudgeSheet, ListenSheet, WhichSheet, ScanSheet, ReceiptSheet,
+  draftRow, asText,
+} from '../../../auth/mytrips/spend/SpendSheets.jsx';
+import { CAT_GLYPH, CamGlyph, CheckGlyph, ChevGlyph, MicGlyph, PlusGlyph, ArrowGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { shiftIso, newDraft, draftOf, useReceiptUrl } from '../../../auth/mytrips/spend/drafts.js';
+import { fetchMyPayLink, payHost } from '../../../auth/groupExpenses.js';
+import { putReceipt, deleteReceipt, reencode } from '../../../auth/mytrips/spend/receiptStore.js';
+import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen } from '../../../auth/mytrips/spend/device.js';
+import '../../../styles/72-spend.css';
+import '../../../styles/73-costs.css';
+
+const NUDGE_COOLDOWN_MS = 48 * 3600 * 1000;
+const LINE_LABEL = {
+  travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food',
+  activities: 'sp.cat_activities', other: 'sp.cat_other',
+};
+const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/** A signed figure with its word: green gets back, red owes, never colour alone. */
+export function Signed({ cents, word, className = '' }) {
+  const side = balanceSide(cents);
+  const sign = side === 'plus' ? '+' : side === 'minus' ? '−' : '';
+  return (
+    <b className={`cst-sg is-${side} ${className}`.trim()} data-side={side}>
+      <span className="cst-sg-n">{`${sign}${eur(Math.abs(cents))}`}</span>
+      {word && <small>{word}</small>}
+    </b>
+  );
+}
+
+/**
+ *   costs        useTripCosts()'s result
+ *   priced       quoteTrip()'s result
+ *   head         the party size; per, onPer the page's unit choice
+ *   planKey      the trip's plan key (faces, receipts and client ids)
+ *   title, tripStart, tripEnd, stopDetails   the trip
+ *   onLine(k)    a plan line's own door (the flight sheet, the spending, the receipt line)
+ *   estimate     the estimate's own controls (budget, open jaw, notes, Add what you paid) and the receipt
+ *   today        an ISO date to read as today (tests); else the device's
+ */
+export function CostsTab({
+  costs, priced = null, head = 1, per = 'group', onPer, planKey, title = '', tripStart = null, tripEnd = null,
+  stopDetails = [], onLine = null, estimate = null, today = null,
+}) {
+  const { t, lang } = useI18n();
+  const { ledger, kind, rows, people, psf, extras, save, me, loading } = costs;
+  const todayIso = today || isoToday();
+  const yesterdayIso = shiftIso(todayIso, -1);
+  const onTrip = underWay(tripStart, tripEnd, todayIso);
+  const others = people.filter((p) => !p.me);
+  const div = per === 'person' ? Math.max(1, head) : 1;
+  const kas = extras.kas || { settled: [], nudged: {}, remind: {} };
+  const [tab, setTab] = useState('costs');
+  const [sheet, setSheet] = useState(null);
+  const [draft, setDraft] = useState(newDraft);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [fresh, setFresh] = useState(null);
+  const [heard, setHeard] = useState({ text: '', state: 'idle', which: null, currency: 'EUR' });
+  const [scan, setScan] = useState(null);
+  const [faces, setFaces] = useState(() => readFaces(planKey));
+  const faceInput = useRef(null);
+  const faceFor = useRef(null);
+  const speech = useRef(null);
+  const toastTimer = useRef(0);
+  const toastRef = useRef(null);
+  const hasMic = !!speechRecognition();
+  const [payLink, setPayLink] = useState('');
+  useEffect(() => {
+    if (!me) return undefined;
+    let live = true;
+    fetchMyPayLink(me).then((r) => { if (live) setPayLink(r.url || ''); }).catch(() => {});
+    return () => { live = false; };
+  }, [me]);
+  useEffect(() => { setFaces(readFaces(planKey)); }, [planKey]);
+
+  /* ── Toast: one at a time, Undo; its expiry (a receipt deleted for good) runs once. ── */
+  const endToast = useCallback((runExpire) => {
+    clearTimeout(toastTimer.current);
+    const cur = toastRef.current;
+    toastRef.current = null;
+    if (runExpire && cur?.expire) cur.expire();
+    return cur;
+  }, []);
+  const showToast = useCallback((text, undo = null, expire = null) => {
+    endToast(true);
+    const next = { id: Date.now(), text, undo, expire };
+    toastRef.current = next;
+    setToast(next);
+    toastTimer.current = setTimeout(() => { endToast(true); setToast(null); }, UNDO_MS);
+  }, [endToast]);
+  useEffect(() => () => endToast(true), [endToast]);
+  const undoToast = () => {
+    const cur = endToast(false);
+    setToast(null);
+    haptic('tick');
+    cur?.undo?.();
+  };
+  const closeSheet = useCallback(() => {
+    setSheet(null);
+    if (speech.current) { speech.current.stop(); speech.current = null; }
+  }, []);
+  const failed = () => showToast(t('cst.failed'));
+
+  /* ── The figures ── */
+  const lines = useMemo(() => costLines(priced, psf, { div }), [priced, psf, div]);
+  const net = useMemo(() => ledger.balances(), [ledger, rows]); // eslint-disable-line react-hooks/exhaustive-deps -- rows change on every write
+  const transfers = useMemo(() => kasTransfers(net), [net]);
+  const settled = ledger.settled || [];
+  const byId = (id) => people.find((p) => p.id === id);
+  const nameOf = (id) => personName(t, byId(id), people);
+  const myNet = net[ME] || 0;
+  const sharedRows = rows.filter((r) => !r.priv && !r.legacy && !r.mirror);
+  const { top, low } = kasExtremes(net);
+  const nudgedRecently = (id) => Date.now() - (kas.nudged?.[id] || 0) < NUDGE_COOLDOWN_MS;
+  const remindDue = (id) => (kas.remind?.[id] || Infinity) <= Date.now();
+  const inbound = transfers.filter((x) => x.to === ME);
+  const doneCount = settled.length;
+  const totalCount = doneCount + transfers.length;
+  const payLinkOf = (id) => (kind === 'group' ? ledger.payLinks?.get?.(id) : byId(id)?.payLink) || '';
+
+  /* ── Days (under way: Today and Yesterday first, as Spending had them) ── */
+  const dayLabel = useCallback((iso) => {
+    if (iso === todayIso) return t('sp.tabToday');
+    if (iso === yesterdayIso) return t('sp.yesterday');
+    if (tripStart && iso) return t('sp.dayN', { n: daysUntil(iso, tripStart) + 1 });
+    return iso || '';
+  }, [t, todayIso, yesterdayIso, tripStart]);
+  const todayRows = rows.filter((r) => r.day === todayIso);
+  const yRows = rows.filter((r) => r.day === yesterdayIso);
+  const restRows = onTrip ? [] : rows;
+  const nights = stopDetails.reduce((n, s) => n + (s.nights || 0), 0);
+  const dayNum = onTrip && tripStart ? daysUntil(todayIso, tripStart) + 1 : 0;
+  const dayTotals = useMemo(() => {
+    if (!onTrip || !tripStart || !nights) return [];
+    return Array.from({ length: nights }, (_, i) => {
+      const iso = shiftIso(tripStart, i);
+      return { iso, eur: i + 1 <= dayNum ? mineOnDay(rows, iso).cents / 100 : null };
+    });
+  }, [onTrip, rows, tripStart, nights, dayNum]);
+  const plannedFood = Number.isFinite(priced?.parts?.days) && priced.parts.days > 0 && nights > 0
+    ? priced.parts.days / nights / Math.max(1, head) : null;
+  const foodToday = (mineOnDay(rows, todayIso).byCat.food || 0) / 100;
+
+  /* ── Writing ── */
+  const lastRow = useMemo(() => rows.filter((r) => !r.legacy).sort((a, b) => Number(b.id) - Number(a.id))[0] || null, [rows]);
+  const saveDraft = async () => {
+    const d = draft;
+    const editing = d.editId;
+    const id = editing || `${Date.now()}`;
+    const stored = draftRow(d, people, { id, date: editing ? (d.date || todayIso) : todayIso });
+    if (!stored || busy) return;
+    if (d.about) stored.about = d.about;
+    const shared = kind === 'phone' ? stored : { ...stored, clientId: editing ? d.clientId : clientIdOf(planKey, id) };
+    const before = editing ? (extras.expenses || []).find((x) => String(x.id) === String(editing)) : null;
+    setBusy(true);
+    // The phone writes at once, so its haptic stays inside the tap; a shared
+    // ledger answers later, and only a save that landed is felt.
+    const write = editing ? ledger.updateRow(shared) : ledger.putRow(shared);
+    if (kind === 'phone') haptic('confirm');
+    try {
+      const r = await write;
+      if (r?.unmapped) { setBusy(false); failed(); return; }
+    } catch { setBusy(false); failed(); return; }
+    setBusy(false);
+    if (kind !== 'phone') haptic('confirm');
+    setFresh(kind === 'phone' ? id : null);
+    closeSheet();
+    setDraft(newDraft());
+    let undo = null;
+    if (kind === 'phone') {
+      undo = editing && before ? () => ledger.updateRow(before) : !editing ? () => {
+        ledger.deleteRow(id);
+        if (stored.photoId) deleteReceipt(stored.photoId);
+      } : null;
+    } else if (!editing) {
+      undo = () => {
+        const mine = ledger.rows.find((x) => x.clientId === shared.clientId);
+        if (mine) ledger.deleteRow(mine.id).catch(failed);
+      };
+    }
+    showToast(t(editing ? 'sp.saved' : 'sp.added', { amount: eur(stored.cents) }), undo);
+  };
+  const deleteRow = async (row) => {
+    const gone = kind === 'phone' ? (extras.expenses || []).find((x) => String(x.id) === String(row.id)) : null;
+    const write = ledger.deleteRow(row.id);
+    if (kind === 'phone') haptic('confirm');
+    try { await write; } catch { failed(); return; }
+    if (kind !== 'phone') haptic('confirm');
+    closeSheet();
+    const undo = kind === 'phone' && gone ? () => ledger.putRow(gone)
+      : kind === 'group' && row.clientId ? () => ledger.putRow(row).catch(failed) : null;
+    showToast(t('sp.deleted'), undo, () => { if (gone?.photoId) deleteReceipt(gone.photoId); });
+  };
+  const markPaid = async (tr) => {
+    let entry = null;
+    const write = ledger.markPaid(tr);
+    if (kind === 'phone') haptic('confirm');
+    try { entry = await write; } catch { failed(); return; }
+    if (entry?.notYours) return;
+    if (kind !== 'phone') haptic('confirm');
+    const left = transfers.filter((x) => !(x.from === tr.from && x.to === tr.to)).length;
+    if (left === 0) setSheet({ kind: 'done', tr });
+    showToast(t('sp.paidToast'), entry?.id ? () => ledger.unmarkPaid(entry.id) : null);
+  };
+  const nudgeDone = (list) => ({ way, remind }) => {
+    const before = extras.kas || kas;
+    const at = Date.now();
+    const nudged = { ...(before.nudged || {}) };
+    const rem = { ...(before.remind || {}) };
+    list.forEach((x) => { nudged[x.from] = at; if (remind) rem[x.from] = at + NUDGE_COOLDOWN_MS; else delete rem[x.from]; });
+    save({ kas: { ...before, nudged, remind: rem } });
+    haptic('tick');
+    closeSheet();
+    showToast(way === 'copy' ? t('sp.copied') : way === 'share' ? t('sp.nudged') : t('sp.nudgedVia', { way }), () => save({ kas: before }));
+  };
+
+  /* ── The crew (who shares), the same list My trips edits ── */
+  const crew = readCrew(extras, { memory: extras.memory });
+  const crewBar = kind === 'phone' ? (
+    <CrewBar crew={crew} friends={[]}
+      onAdd={(member) => { if (namedCrew(crew).length < MAX_CREW) save(writeCrew(extras, [...crew, member])); }}
+      onRemove={(i) => {
+        const before = crew;
+        save(writeCrew(extras, crew.filter((_, j) => j !== i)));
+        showToast(t('sp.deleted'), () => save(writeCrew(extras, before)));
+      }} />
+  ) : null;
+
+  /* ── Opening the add ways ── */
+  const openAdd = () => { setDraft(newDraft({ payer: ME })); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'add' }); };
+  const openRow = (id) => setSheet({ kind: 'detail', id });
+  const startListening = () => {
+    setHeard({ text: '', state: 'listening', which: null, currency: 'EUR' });
+    speech.current = listen(lang, {
+      onText: (text) => setHeard((h) => ({ ...h, text })),
+      onEnd: (text) => {
+        speech.current = null;
+        const p = parseSpeech(text, lang, people);
+        if (!text || p.amount == null) { setHeard((h) => ({ ...h, text, state: 'empty' })); return; }
+        const shares = {};
+        if (p.mode === 'each') {
+          const ids = p.sharers.filter((id) => byId(id));
+          const cents = Math.round(p.amount * 100);
+          const base = Math.floor(cents / ids.length);
+          ids.forEach((id, i) => { shares[id] = asText((base + (i === 0 ? cents - base * ids.length : 0)) / 100, lang); });
+        }
+        // Voice fills what it heard; payer and split it did not hear stay the form's usual choice.
+        const d = newDraft({
+          amount: String(p.amount), currency: p.currency || 'EUR', cat: p.cat || 'other', payer: p.payer || ME,
+          mode: others.length ? (p.mode || 'all') : 'me', shares, desc: p.desc, noteOpen: !!p.desc, src: 'mic',
+        });
+        setDraft(d);
+        if (p.which) { setHeard({ text, state: 'done', which: p.which, currency: d.currency }); setSheet({ kind: 'which' }); } else {
+          setHeard({ text, state: 'done', which: null, currency: d.currency });
+          setSheet({ kind: 'add' });
+        }
+      },
+    });
+  };
+  const openMic = () => {
+    if (!speechNoticeSeen()) { setSheet({ kind: 'listen', notice: true }); return; }
+    // Speech starts inside the tap (Safari needs the gesture).
+    setSheet({ kind: 'listen' });
+    startListening();
+  };
+  const acceptNotice = () => { markSpeechNoticeSeen(); setSheet({ kind: 'listen' }); startListening(); };
+  const pickWhich = (a) => setDraft((d) => {
+    const next = { ...d, amount: String(a) };
+    if (d.mode === 'each') {
+      const ids = Object.keys(d.shares).filter((k) => d.shares[k]);
+      const cents = Math.round(a * 100);
+      const base = Math.floor(cents / Math.max(1, ids.length));
+      const shares = {};
+      ids.forEach((id, i) => { shares[id] = asText((base + (i === 0 ? cents - base * ids.length : 0)) / 100, lang); });
+      next.shares = shares;
+    }
+    return next;
+  });
+  const openCam = () => { setDraft(newDraft({ src: 'scan', cat: 'food' })); setScan(null); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'scan' }); };
+  const gotPhoto = async (fileOrBlob) => {
+    setScan({ state: 'reading', progress: 0 });
+    setSheet({ kind: 'receipt' });
+    let blob = fileOrBlob;
+    try { blob = await reencode(fileOrBlob); } catch { /* keep the original for reading */ }
+    const photoId = await putReceipt(blob);
+    setDraft((d) => ({ ...d, photoId }));
+    try {
+      const { readReceiptText } = await import('../../../auth/mytrips/spend/ocr.js');
+      const text = await readReceiptText(blob, (status, progress) => setScan((s) => (s?.state === 'reading' ? { ...s, progress } : s)));
+      const r = parseReceipt(text);
+      const dateLabel = r.date === todayIso ? t('sp.today') : r.date ? dayLabel(r.date) : '';
+      setScan({ state: r.lines.length ? 'done' : 'failed', ...r, pick: r.total, dateLabel });
+    } catch {
+      setScan({ state: 'failed', lines: [] });
+    }
+  };
+  const receiptNext = (line) => {
+    setDraft((d) => {
+      const place = scan?.place || '';
+      const cat = parseSpeech(place, lang, []).cat || d.cat;
+      return { ...d, amount: line ? String(line.cents / 100) : '', currency: scan?.currency || d.currency, desc: place || d.desc, noteOpen: !!place, cat };
+    });
+    setSheet({ kind: 'add' });
+  };
+  const pickFace = (id) => { faceFor.current = id; faceInput.current?.click(); };
+  const faceChosen = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f || !faceFor.current) return;
+    try {
+      const url = await saveFace(planKey, faceFor.current, f);
+      setFaces((m) => ({ ...m, [faceFor.current]: url }));
+    } catch { /* a photo that does not decode is left out */ }
+  };
+
+  const detailRow = sheet?.kind === 'detail' ? rows.find((r) => r.id === sheet.id) : null;
+  const photoId = sheet?.kind === 'detail' ? detailRow?.photoId : draft.photoId;
+  const photoUrl = useReceiptUrl(sheet ? photoId : null);
+
+  /* ── The head ── */
+  const estCents = psf.estimateCents;
+  const pct = estCents > 0 ? Math.min(100, Math.round((psf.paidCents / estCents) * 1000) / 10) : 0;
+  const estText = estCents != null ? formatMoney(estCents / 100, { precision: 'whole', locale: lang }) : '';
+  const settleWord = transfers.length === 1
+    ? t('cst.onePay', { line: transfers[0].from === ME ? t('cst.youPayLine', { to: nameOf(transfers[0].to), eur: eur(transfers[0].cents) })
+      : transfers[0].to === ME ? t('cst.paysYouLine', { from: nameOf(transfers[0].from), eur: eur(transfers[0].cents) })
+        : t('cst.paysLine', { from: nameOf(transfers[0].from), to: nameOf(transfers[0].to), eur: eur(transfers[0].cents) }) })
+    : t('cst.nPay', { n: transfers.length });
+  const head2 = (
+    <div className="cst-head" data-testid="cst-head">
+      <div className="cst-head-r">
+        <span className="cst-lbl">{t('cst.paidSoFar')}</span>
+        {head > 1 && onPer && (
+          <Segmented size="sm" className="cst-per" label={t('tp.showFor')} value={per} onChange={onPer}
+            options={[{ value: 'group', label: t('tp.forGroup') }, { value: 'person', label: t('tp.forPerson') }]} />
+        )}
+      </div>
+      <p className="cst-fig">
+        <b className="cst-paid" data-paid-cents={psf.paidCents}>{eur(psf.paidCents)}</b>
+        {estText && <span>{t('cst.ofEstimate', { eur: estText })}</span>}
+      </p>
+      {estCents > 0 && (
+        <span className="cst-bar" role="img" aria-label={t('cst.barAria', { paid: eur(psf.paidCents), est: estText })}>
+          <i style={{ width: `${pct}%` }} />
+        </span>
+      )}
+      {others.length > 0 && myNet !== 0 && (
+        <Pressable type="button" className={`cst-stand is-${balanceSide(myNet)}`} haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
+          <span>{t(myNet > 0 ? 'cst.youGetBack' : 'cst.youOwe')}</span>
+          <Signed cents={myNet} />
+          <em>{t('sp.settle')}<ChevronRightIcon size={14} /></em>
+        </Pressable>
+      )}
+    </div>
+  );
+
+  /* ── Costs ── */
+  const lineIcon = (l) => {
+    if (l.key === 'travel') return l.driving ? <CarIcon size={20} /> : <PlaneIcon size={20} />;
+    if (l.key === 'stay') return <BedIcon size={20} />;
+    if (l.key === 'food') return <DiningIcon size={20} />;
+    if (l.key === 'around') return <RouteIcon size={20} />;
+    const G = CAT_GLYPH[l.key] || CAT_GLYPH.other;
+    return <G size={20} />;
+  };
+  const whoPaid = (l) => {
+    if (l.payers.length === 1) return l.payers[0] === ME ? t('cst.youPaid') : t('cst.namePaid', { name: nameOf(l.payers[0]) });
+    return t('cst.paid');
+  };
+  const lineRow = (l) => {
+    const name = l.key === 'travel' && l.driving ? t('tp.tile.driving') : t(LINE_LABEL[l.key]);
+    const paid = l.paidCents > 0;
+    const estW = l.estCents != null ? eur(l.estCents) : '';
+    const sub = paid ? (estW && l.source === 'ledger' && l.key !== 'travel' && l.key !== 'stay' ? t('cst.paidOfEst', { who: whoPaid(l), eur: estW }) : whoPaid(l))
+      : l.notYet ? t('cst.outside') : t('cst.notPaid');
+    const payer = l.payers.length === 1 ? byId(l.payers[0]) : null;
+    const act = onLine && ['travel', 'stay', 'food', 'around'].includes(l.key) ? () => onLine(l.key) : l.rowIds.length ? () => setSheet({ kind: 'all' }) : null;
+    const Tag = act ? Pressable : 'div';
+    return (
+      <Tag key={l.key} {...(act ? { type: 'button', onClick: act, haptic: 'tick' } : {})} className={`cst-line${paid ? ' is-paid' : l.notYet ? ' is-ny' : ' is-est'}`} data-line={l.key}>
+        <i className="cst-ico" aria-hidden="true">{lineIcon(l)}</i>
+        <span className="cst-nm">{name}<small>{sub}</small></span>
+        <span className="cst-wh">{payer && <Face person={payer} people={people} faces={faces} size="xs" />}</span>
+        <b className="cst-amt" data-cents={paid ? l.paidCents : (l.estCents ?? '')}>
+          {paid ? eur(l.paidCents) : l.notYet ? <NotYet /> : <>{estW}<small>{t('cst.estimate')}</small></>}
+        </b>
+      </Tag>
+    );
+  };
+  const listOf = (list) => (
+    <div className="sp-list cst-rows">
+      {list.map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={fresh === r.id} />)}
+    </div>
+  );
+  const costsBody = (
+    <>
+      {dayTotals.length > 0 && (
+        <div className="cst-spendline"><JourneyLine variant="spend" stops={stopDetails.map((s) => ({ ...s, nights: s.nights || 0 }))} dayNum={dayNum} dayTotals={dayTotals}
+          dayLabels={dayTotals.map((d, i) => (i + 1 > dayNum ? t('sp.dayN', { n: i + 1 }) : formatMoney(d.eur || 0)))}
+          label={`${t('sp.perDayLabel')}: ${dayTotals.slice(0, dayNum).map((d, i) => `${t('sp.dayN', { n: i + 1 })} ${formatMoney(d.eur || 0)}`).join(', ')}`} /></div>
+      )}
+      <div className="cst-lines">{lines.map(lineRow)}</div>
+      {onTrip && (
+        <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.tabToday'), amount: eur(mineOnDay(rows, todayIso).cents) })}>
+          <div className="cst-sech"><h3>{t('sp.tabToday')}</h3><span>{eur(mineOnDay(rows, todayIso).cents)}</span></div>
+          {plannedFood > 0 && (
+            <p className="cst-food">{t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}</p>
+          )}
+          {todayRows.length ? listOf(todayRows) : <p className="cst-empty">{t('sp.empty')}</p>}
+        </section>
+      )}
+      {onTrip && yRows.length > 0 && (
+        <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.yesterday'), amount: eur(mineOnDay(rows, yesterdayIso).cents) })}>
+          <div className="cst-sech"><h3>{t('sp.yesterday')}</h3><span>{eur(mineOnDay(rows, yesterdayIso).cents)}</span></div>
+          {listOf(yRows)}
+        </section>
+      )}
+      {restRows.length > 0 && (
+        <section className="cst-sec">
+          <div className="cst-sech"><h3>{t('cst.added')}</h3></div>
+          {listOf(restRows.slice(0, 6))}
+        </section>
+      )}
+      {(onTrip ? rows.length > todayRows.length + yRows.length : rows.length > 6) && (
+        <Pressable type="button" className="cst-all" haptic="tick" onClick={() => setSheet({ kind: 'all' })}>
+          <span>{t('sp.allSpends')}</span><span className="cst-cnt">{rows.filter((r) => !r.priv).length}</span><ChevGlyph size={18} />
+        </Pressable>
+      )}
+      {estimate && <div className="cst-estimate">{estimate}</div>}
+    </>
+  );
+
+  /* ── Balances ── */
+  const balWord = (p, v) => (v === 0 ? t('cst.even') : p.me ? t(v > 0 ? 'cst.getBack' : 'cst.owe') : t(v > 0 ? 'cst.getsBack' : 'cst.owes'));
+  const balancesBody = others.length === 0 ? (
+    <div className="cst-nobody">
+      <p>{t('sp.nobody')}</p>
+      {crewBar}
+    </div>
+  ) : (
+    <>
+      <div className="cst-bws">
+        {people.map((p) => {
+          const v = net[p.id] || 0;
+          const name = personName(t, p, people);
+          const tag = v === 0 ? '' : p.id === low ? t(p.me ? 'sp.winkLowYou' : 'sp.winkLow') : p.id === top ? t('sp.winkTop') : '';
+          return (
+            <Pressable key={p.id} type="button" className="cst-bw" haptic="tick" data-person={p.id} data-net={v} onClick={() => setSheet({ kind: 'person', id: p.id })}
+              aria-label={`${t(v === 0 ? 'sp.even0' : v > 0 ? 'sp.gets' : 'sp.owes', { name, amount: eur(Math.abs(v)) })}. ${t('cst.whoPaidWhat', { name })}`}>
+              <Face person={p} people={people} faces={faces} size="md" />
+              <span className="cst-bn">{name}{tag && <small>{tag}</small>}</span>
+              <Signed cents={v} word={balWord(p, v)} />
+              <ChevGlyph size={16} />
+            </Pressable>
+          );
+        })}
+      </div>
+      <p className="cst-tap">{t('cst.tapPerson')}</p>
+      {transfers.length > 0 ? (
+        <Pressable type="button" className="cst-settle" haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
+          <span>{t('sp.settle')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
+        </Pressable>
+      ) : sharedRows.length > 0 ? <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p> : null}
+      {crewBar && <div className="cst-crew">{crewBar}</div>}
+    </>
+  );
+
+  /* ── Sheets ── */
+  const trow = (x) => {
+    const from = byId(x.from);
+    const to = byId(x.to);
+    const isIn = x.to === ME;
+    const mine = x.from === ME || x.to === ME;
+    const line = x.from === ME ? t('cst.youPayName', { name: nameOf(x.to) }) : isIn ? t('cst.paysYou', { name: nameOf(x.from) }) : t('cst.aPaysB', { from: nameOf(x.from), to: nameOf(x.to) });
+    const link = x.from === ME ? payLinkOf(x.to) : '';
+    const canMark = kind === 'phone' || mine;
+    return (
+      <div key={`${x.from}-${x.to}`} className="cst-mom" data-transfer={`${x.from}>${x.to}`}>
+        <div className="cst-mom-r">
+          <span className="cst-who"><Face person={from} people={people} faces={faces} size="md" />{nameOf(x.from)}</span>
+          <span className="cst-mid"><small>{line}</small><b>{eur(x.cents)}</b><ArrowGlyph size={18} /></span>
+          <span className="cst-who"><Face person={to} people={people} faces={faces} size="md" />{nameOf(x.to)}</span>
+        </div>
+        <div className="cst-mom-a">
+          {canMark && (
+            <Button variant="primary" size="sm" className="cst-mark" iconEnd={<CheckGlyph size={16} />} onClick={() => markPaid(x)}
+              aria-label={t('sp.markPaid', { from: nameOf(x.from), to: nameOf(x.to), amount: eur(x.cents) })}>{t('cst.markPaid')}</Button>
+          )}
+          {link && (
+            <a className="cst-pay" href={link} target="_blank" rel="noopener noreferrer" aria-label={t('sp.payAria', { name: nameOf(x.to), amount: eur(x.cents) })}>
+              {t('cst.payWith', { site: payHost(link) || t('sp.pay') })}
+            </a>
+          )}
+          {isIn && ledger.caps.nudge && (nudgedRecently(x.from) ? (
+            <span className="cst-nudged"><CheckGlyph size={14} />{t('sp.nudged')}</span>
+          ) : (
+            <Pressable type="button" className={`cst-nudge${remindDue(x.from) ? ' is-due' : ''}`} haptic="tick" onClick={() => setSheet({ kind: 'nudge', from: x.from })}
+              aria-label={remindDue(x.from) ? t('sp.remindDue', { name: nameOf(x.from) }) : t('sp.nudgeAria', { name: nameOf(x.from) })}>{t('sp.nudge')}</Pressable>
+          ))}
+        </div>
+      </div>
+    );
+  };
+  let body = null;
+  let sheetLabel = '';
+  if (sheet?.kind === 'add') {
+    sheetLabel = t('cst.add');
+    body = <AddSheet draft={draft} setDraft={setDraft} people={people} faces={faces} last={draft.editId ? null : lastRow} busy={busy}
+      goLabel={t(draft.editId ? 'cst.saveThis' : 'cst.addThis')} photoUrl={draft.src === 'scan' ? photoUrl : null}
+      heard={draft.src === 'mic' && heard.text ? { text: heard.text, onAgain: openMic } : null}
+      onAgain={() => { setDraft({ ...draftOf(lastRow, people, lang), editId: null, photoId: null, src: 'hand', clientId: null }); setSheet({ kind: 'confirm' }); }}
+      onNext={saveDraft} />;
+  } else if (sheet?.kind === 'confirm') {
+    sheetLabel = t('sp.check');
+    body = <ConfirmSheet draft={draft} people={people} faces={faces} photoUrl={photoUrl} onEdit={() => setSheet({ kind: 'add' })} onSave={saveDraft} />;
+  } else if (sheet?.kind === 'detail') {
+    sheetLabel = detailRow ? (detailRow.desc || t(`sp.cat_${detailRow.cat}`)) : '';
+    const canEdit = detailRow && (ledger.canEdit ? ledger.canEdit(detailRow) : true);
+    const canDel = detailRow && ledger.caps.del(detailRow);
+    body = <DetailSheet row={detailRow} people={people} faces={faces} photoUrl={photoUrl} dayLabel={detailRow ? dayLabel(detailRow.day) : ''}
+      onDelete={canDel ? () => deleteRow(detailRow) : null}
+      onEdit={canEdit ? () => { setDraft(draftOf(detailRow, people, lang)); setSheet({ kind: 'add' }); } : null} />;
+  } else if (sheet?.kind === 'all') {
+    sheetLabel = t('sp.allSpends');
+    body = <AllSheet rows={rows} people={people} faces={faces} dayLabel={dayLabel} onOpen={openRow} />;
+  } else if (sheet?.kind === 'nudge') {
+    const list = sheet.all ? inbound.filter((x) => !nudgedRecently(x.from)) : inbound.filter((x) => x.from === sheet.from);
+    sheetLabel = t('sp.nudge');
+    body = <NudgeSheet list={list} people={people} faces={faces} trip={title} payLink={payLink} onDone={nudgeDone(list)} />;
+  } else if (sheet?.kind === 'listen') {
+    sheetLabel = t('sp.sayIt');
+    body = <ListenSheet notice={!!sheet.notice} heard={heard.text} state={heard.state} exampleName={others.find((p) => p.name)?.name || ''}
+      onStart={acceptNotice} onStop={() => speech.current?.stop()} onRetry={startListening}
+      onType={() => { setDraft(newDraft()); setSheet({ kind: 'add' }); }} />;
+  } else if (sheet?.kind === 'which') {
+    sheetLabel = t('sp.which');
+    body = <WhichSheet heard={heard.text} which={heard.which || []} currency={heard.currency} onPick={(a) => { pickWhich(a); setSheet({ kind: 'add' }); }}
+      onType={() => { setDraft((d) => ({ ...d, amount: '' })); setSheet({ kind: 'add' }); }} />;
+  } else if (sheet?.kind === 'scan') {
+    sheetLabel = t('sp.cam');
+    body = <ScanSheet onShot={gotPhoto} onFile={gotPhoto} />;
+  } else if (sheet?.kind === 'receipt' && scan) {
+    sheetLabel = t('sp.onReceipt');
+    body = <ReceiptSheet scan={scan} photoUrl={photoUrl} onPick={(i) => setScan((s) => ({ ...s, pick: i }))} onNext={receiptNext} />;
+  } else if (sheet?.kind === 'person') {
+    const p = byId(sheet.id);
+    const s = personSums(rows, settled, sheet.id);
+    const name = personName(t, p, people);
+    sheetLabel = t('cst.whoPaidWhat', { name });
+    body = p ? (
+      <div className="cst-ps">
+        <h2 className="cst-ps-h"><Face person={p} people={people} faces={faces} size="md" />{sheetLabel}</h2>
+        <div className="cst-sumr"><span>{t('cst.paid')}</span><b>{eur(s.paidCents)}</b></div>
+        <div className="cst-sumr"><span>{t('cst.part')}</span><b>{`−${eur(s.partCents)}`}</b></div>
+        {s.sentCents > 0 && <div className="cst-sumr"><span>{t('cst.sent')}</span><b>{eur(s.sentCents)}</b></div>}
+        {s.gotCents > 0 && <div className="cst-sumr"><span>{t('cst.got')}</span><b>{`−${eur(s.gotCents)}`}</b></div>}
+        <div className="cst-sumr is-fin"><span>{balWord(p, s.net)}</span><Signed cents={s.net} /></div>
+        <Pressable type="button" className="cst-facebtn" onClick={() => pickFace(p.id)}>{t('sp.facePhoto', { name })}</Pressable>
+      </div>
+    ) : null;
+  } else if (sheet?.kind === 'settle') {
+    sheetLabel = t('sp.settle');
+    const canNudgeAll = ledger.caps.nudge && inbound.filter((x) => !nudgedRecently(x.from)).length > 1;
+    body = (
+      <div className="cst-st">
+        <h2 className="cst-ps-h">{sheetLabel}</h2>
+        {totalCount > 0 && <p className="cst-prog">{t('sp.progressOf', { done: doneCount, n: totalCount })} {t('sp.progressRest')}</p>}
+        {transfers.map(trow)}
+        {transfers.length > 0 && <p className="cst-one"><CheckGlyph size={14} />{t(transfers.length === 1 ? 'cst.settles1' : 'cst.settlesN', { n: transfers.length })}</p>}
+        {canNudgeAll && <Pressable type="button" className="sp-link" haptic="tick" onClick={() => setSheet({ kind: 'nudge', all: true })}>{t('sp.nudgeAll')}</Pressable>}
+        {transfers.length === 0 && <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p>}
+      </div>
+    );
+  } else if (sheet?.kind === 'done') {
+    sheetLabel = t('sp.allSquare');
+    const tr = sheet.tr;
+    body = (
+      <div className="cst-done" data-testid="cst-done">
+        <span className="cst-done-mark" aria-hidden="true"><CheckGlyph size={40} /></span>
+        <h2>{sheetLabel}</h2>
+        <p>{t('cst.gotFrom', { to: nameOf(tr.to), eur: eur(tr.cents), from: nameOf(tr.from) })} {t('cst.nobodyOwes')}</p>
+        <Button variant="primary" block onClick={closeSheet}>{t('mt.done')}</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`cst${kind !== 'phone' ? ` is-${kind}` : ''}`} data-testid="cst" data-ledger={kind}>
+      {head2}
+      <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
+        tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
+      <div id="cst-panel" role="tabpanel" className="cst-panel" aria-busy={loading || undefined}>
+        {tab === 'costs' ? costsBody : balancesBody}
+      </div>
+      <div className="cst-bar-pin" data-testid="cst-pin">
+        <Button variant="primary" className="cst-add" iconEnd={<PlusGlyph size={20} />} haptic="tick" onClick={openAdd}>{t('cst.add')}</Button>
+        {hasMic && (
+          <Pressable type="button" className="cst-rb" haptic="tick" onClick={openMic} aria-label={t('sp.mic')}>
+            <MicGlyph size={22} /><small>{t('cst.sayIt')}</small>
+          </Pressable>
+        )}
+        <Pressable type="button" className="cst-rb" haptic="tick" onClick={openCam} aria-label={t('sp.cam')}>
+          <CamGlyph size={22} /><small>{t('cst.scan')}</small>
+        </Pressable>
+      </div>
+      <input ref={faceInput} type="file" accept="image/*" hidden onChange={faceChosen} />
+      {sheet && body && createPortal(
+        <div className="cst-layer">
+          <Sheet kind={sheet.kind} dark={sheet.kind === 'scan'} label={sheetLabel} onClose={closeSheet}>{body}</Sheet>
+        </div>,
+        document.body,
+      )}
+      {toast && createPortal(
+        <div className="sp-toast cst-toast" role="status" key={toast.id}>
+          <span>{toast.text}</span>
+          {toast.undo && <Pressable type="button" onClick={undoToast}>{t('saved.undo')}</Pressable>}
+        </div>,
+        document.body,
+      )}
+    </div>
+  );
+}
+
+export default CostsTab;

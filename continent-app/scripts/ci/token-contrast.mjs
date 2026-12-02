@@ -103,6 +103,18 @@ const PAIRS = [
   ['--action-text', '--danger', 4.5, 'label on a destructive fill'],
   // Account at reel level (K1): the Plan view in umber.
   ['--on-umber', '--umber-950', 4.5, 'text on the umber Plan view'],
+  // The Costs tab (K1, G15 phase 2): money between people, green gets back, red owes.
+  ['--money-plus', '--surface', 4.5, 'gets back on paper'],
+  ['--money-plus', '--surface-page', 4.5, 'gets back on stone'],
+  ['--money-plus', '--plan-sand', 4.5, 'gets back on the trip page sand'],
+  ['--money-plus', '--money-plus-wash', 4.5, 'gets back on its own wash'],
+  ['--money-minus', '--surface', 4.5, 'owes on paper'],
+  ['--money-minus', '--surface-page', 4.5, 'owes on stone'],
+  ['--money-minus', '--plan-sand', 4.5, 'owes on the trip page sand'],
+  ['--money-minus', '--money-minus-wash', 4.5, 'owes on its own wash'],
+  ['--text', '--money-minus-wash', 4.5, 'Settle up on the owes wash'],
+  ['--text', '--money-plus-wash', 4.5, 'Settle up on the gets back wash'],
+  ['--action-text', '--money-plus', 4.5, 'the All settled tick'],
   ['--on-umber', '--umber-900', 4.5, 'text at the top of the umber glow'],
   ['--on-umber-2', '--umber-950', 4.5, 'second line on the umber Plan view'],
   ['--text', '--map-been-soft', 4.5, 'a country code over a visited country'],

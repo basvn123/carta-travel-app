@@ -1671,13 +1671,10 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg .ccard:not(.is-umber) .ccard-hit { min-height: 64px; padding: var(--space-3) 0; gap: var(--space-3); }
 .tpg .ccard:not(.is-umber) .ccard-ico { width: 40px; height: 40px; border-radius: var(--radius-panel); background: var(--select-bg); color: var(--action); }
 .tpg .ccard:not(.is-umber) .ccard-ico.is-marks { width: auto; padding: 0 4px; }
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-ico { background: none; }
 .tpg .ccard:not(.is-umber) .ccard-what { gap: 3px; }
 .tpg .ccard:not(.is-umber) .ccard-label { font-weight: 800; }
 .tpg .ccard:not(.is-umber) .ccard-sub { white-space: normal; overflow-wrap: anywhere; }
 .tpg .ccard:not(.is-umber) .ccard-fig { font-size: var(--text-lead); font-weight: 900; }
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-label,
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-fig { font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
 .tpg .ccard-mark {
   justify-self: start;
   display: inline-flex;

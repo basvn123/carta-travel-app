@@ -1,0 +1,136 @@
+/* The trip's Costs tab (K1 reel tabs v2, G15 phase 2; comp checkpoint-d23
+   round 5, comp/r5/r5.css). On the page's own ground: no card, hairline
+   rows. Green and red only in money between people, each with a sign and a
+   word (--money-plus, --money-minus); terracotta stays the action. */
+
+.cst { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+
+/* Paid so far */
+.cst-head { display: grid; gap: var(--space-2); }
+.cst-head-r { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); }
+.cst-lbl { color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.cst-fig { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 0; }
+.cst-paid { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--text); }
+.cst-fig > span { color: var(--text-2); font-size: var(--text-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cst-bar { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--border-soft); overflow: hidden; }
+.cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
+
+/* Your own balance, the one tinted line: its wash, its sign and its word. */
+.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-2); padding: 0 var(--space-3) 0 var(--space-4); border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; text-align: left; cursor: pointer; }
+.cst-stand.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
+.cst-stand.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
+.cst-stand em { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; color: var(--text); font-style: normal; font-size: var(--text-label); font-weight: 800; }
+.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-rb:focus-visible, .cst-all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* A signed figure: sign, amount, word; the colour only says it twice. */
+.cst-sg { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-sg small { font-size: var(--text-caption); font-weight: 800; color: inherit; }
+.cst-sg.is-plus { color: var(--money-plus); }
+.cst-sg.is-minus { color: var(--money-minus); }
+.cst-sg.is-even { color: var(--text-2); }
+.cst-stand .cst-sg { font-size: var(--text-lead); }
+
+.cst-tabs { margin-top: var(--space-2); }
+.cst-tabs [role="tab"] { min-width: var(--tap); }
+
+/* The lines: icon, name over its line, the payer's face, the figure. */
+.cst-lines, .cst-bws { display: grid; }
+.cst-line { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 0 var(--space-3); width: 100%; min-height: 58px; padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; text-align: left; }
+button.cst-line { cursor: pointer; }
+.cst-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); color: var(--text-2); }
+.cst-line.is-ny .cst-ico, .cst-line.is-est .cst-ico { border: 1.5px solid var(--border); }
+.cst-line.is-paid .cst-ico { background: var(--select-bg); color: var(--action); }
+.cst-nm { display: grid; gap: 2px; min-width: 0; font-size: var(--text-body); font-weight: 800; }
+.cst-nm small { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; overflow-wrap: anywhere; }
+.cst-wh { display: inline-flex; }
+.cst-amt { display: grid; justify-items: end; font-size: var(--text-lead); font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-line.is-est .cst-amt { color: var(--text-2); font-weight: 700; }
+.cst-amt small { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+
+.cst-spendline { margin: 0 calc(-1 * var(--space-1)); }
+.cst-sec { display: grid; gap: var(--space-1); margin-top: var(--space-3); }
+.cst-sech { display: flex; align-items: baseline; justify-content: space-between; }
+.cst-sech h3 { margin: 0; font-size: var(--text-body); font-weight: 900; }
+.cst-sech span { font-weight: 800; font-variant-numeric: tabular-nums; }
+.cst-food, .cst-empty, .cst-tap { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst .sp-row { background: none; }
+.cst-all { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cst-all > span:first-child { flex: 1; }
+.cst-cnt { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cst-estimate { margin-top: var(--space-5); }
+.cst-estimate .ccard-budget { margin: 0; }
+/* No white card on the tab (owner): the budget sits on the ground with a hairline. */
+.cst-estimate .ccard-budget, .cst-estimate .tpbud { background: none; box-shadow: none; }
+
+/* Balances: one row a person, one signed figure. */
+.cst-bw { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 16px; align-items: center; gap: 0 var(--space-3); width: 100%; min-height: 68px; border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-bw > svg { color: var(--text-3); }
+.cst-bn { display: grid; gap: 2px; min-width: 0; font-size: var(--text-lead); font-weight: 800; }
+.cst-bn small { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-tap { margin-top: var(--space-2); }
+.cst-settle { display: flex; align-items: center; width: 100%; min-height: 62px; margin-top: var(--space-3); padding: 0 var(--space-4); border: 2px solid var(--action); border-radius: var(--radius-card); background: none; color: var(--action); font: inherit; font-size: var(--text-lead); font-weight: 800; text-align: left; cursor: pointer; }
+.cst-settle > span { display: grid; flex: 1; gap: 4px; }
+.cst-settle small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.cst-square { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-weight: 800; }
+.cst-nobody { display: grid; gap: var(--space-3); padding: var(--space-4) 0; }
+.cst-nobody p { margin: 0; color: var(--text-2); font-weight: 700; }
+.cst-crew { margin-top: var(--space-4); }
+
+/* Pinned: Add a cost, Say it, Scan. */
+.cst-bar-pin { display: flex; align-items: center; gap: var(--space-2); }
+.cst-add.btn { flex: 1 1 auto; min-width: 0; min-height: var(--tap-main); }
+.cst-rb { display: grid; place-items: center; align-content: center; gap: 2px; flex: none; width: 64px; height: var(--tap-main); border: 0; border-radius: var(--radius-pill); background: var(--surface-page); color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--elev-soft); }
+.cst-rb small { font-size: var(--text-caption); font-weight: 800; }
+@media (max-width: 1023px) {
+  .cst-bar-pin {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-shell) - 1);
+    padding: var(--space-3) max(var(--gutter), env(safe-area-inset-right, 0px)) calc(var(--space-3) + var(--safe-bottom)) max(var(--gutter), env(safe-area-inset-left, 0px));
+    background: var(--plan-sand);
+  }
+  .tpg-reel.is-costs .tpg-main { padding-bottom: calc(var(--tap-main) + var(--space-8)); }
+}
+@media (min-width: 1024px) {
+  .cst-bar-pin { position: sticky; bottom: var(--space-3); z-index: var(--z-sticky); margin-top: var(--space-4); padding: var(--space-2) 0; background: var(--plan-sand); }
+}
+
+/* The sheets: who paid what, Settle up, All settled. */
+/* The sheets ride over the pinned bar, on the viewport, not the page. */
+.cst-layer { position: fixed; inset: 0; z-index: calc(var(--z-shell) + 1); }
+.cst-layer .sp-scrim { position: absolute; inset: 0; }
+.cst-ps, .cst-st { display: grid; gap: 0; }
+.cst-ps-h { display: flex; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-3); font-size: var(--text-title); font-weight: 900; }
+.cst-sumr { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--border-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cst-sumr b { font-size: var(--text-lead); font-weight: 800; }
+.cst-sumr.is-fin { border-top: 2px solid var(--text); border-bottom: 0; font-weight: 900; }
+.cst-sumr.is-fin .cst-sg { font-size: var(--text-title); }
+.cst-facebtn { min-height: var(--tap); margin-top: var(--space-3); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-prog { margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.cst-mom { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--border-soft); }
+.cst-mom-r { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); }
+.cst-who { display: grid; justify-items: center; gap: 4px; font-size: var(--text-caption); font-weight: 800; }
+.cst-mid { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.cst-mid small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.cst-mid b { font-size: var(--text-figure); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.cst-mid svg { color: var(--text-2); }
+.cst-mom-a { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cst-pay, .cst-nudge { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-3); border: 1.5px solid var(--border); border-radius: var(--radius-pill); background: none; color: var(--text); font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.cst-nudge.is-due { border-color: var(--action); color: var(--action); }
+.cst-nudged { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); font-weight: 700; }
+.cst-one { display: flex; align-items: center; gap: 6px; margin: var(--space-3) 0 0; color: var(--text-2); font-weight: 700; }
+.cst-done { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-4) 0; text-align: center; }
+.cst-done h2 { margin: 0; font-size: var(--text-title); font-weight: 900; }
+.cst-done p { margin: 0; color: var(--text-2); }
+.cst-done-mark { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--radius-pill); background: var(--money-plus); color: var(--action-text); }
+.cst-toast { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--tap-main) + var(--space-6) + var(--safe-bottom)); }
+/* Over an open sheet the line moves to the top, clear of the sheet's buttons. */
+body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
+@media (min-width: 1024px) { .cst-toast { left: auto; right: var(--space-6); width: min(420px, 40vw); bottom: var(--space-6); } }
+
+/* The add sheet's heard line (Say it again). */
+.sp-heard { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); border: 1.5px solid var(--border); border-radius: var(--radius-card); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sp-heard span { font-style: italic; }
+.sp-heard b { color: var(--action); font-size: var(--text-caption); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cst-bar i { transition: none; }
+}
