@@ -142,27 +142,15 @@
 .day-ws .dayws-title .pf-stroke svg { position: absolute; left: 50%; bottom: -10px; width: max(calc(100% + 5px), 28px); transform: translateX(-50%); height: 12px; overflow: visible; pointer-events: none; }
 .day-ws .dayws-title .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
 
-/* Start your day and the hours: one compact row. */
-.day-ws .dayws-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); }
-.day-ws .dayws-glance .dst { display: flex; flex-wrap: wrap; align-items: center; flex: 1 1 18rem; min-width: 0; gap: var(--space-2) var(--space-4); padding: 0; border: 0; background: none; box-shadow: none; }
-.day-ws .dayws-glance .dst { flex-direction: row; justify-content: flex-start; margin: 0; }
-.day-ws .dayws-glance .dst.is-empty { flex-basis: 100%; }
-.day-ws .dayws-glance .dst-top { justify-content: flex-start; }
-.day-ws .dayws-glance .dst-h { font-size: var(--text-body); }
-.day-ws .dayws-glance .dst-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.day-ws .dayws-glance .dst-fact dd { font-size: var(--text-label); }
-.day-ws .dayws-glance .days-card,
-.day-ws.is-page .dayws-glance .days-card { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.day-ws .dayws-glance .days-time > b,
-.day-ws.is-page .dayws-glance .days-time > b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
-.day-ws .dayws-glance .days-route { margin: 0; font-size: var(--text-label); }
+/* Judgement trips 3 (the comp's "4 stops, 6.4 km on foot"): the day's
+   facts as one row of pills under its name, on the sand, no white card. */
+.dst-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.dst-chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dst-chip svg { flex: none; color: var(--text-2); }
+.dst-chip.is-warn { background: none; outline: var(--stroke-hair) dashed var(--plan-mark); outline-offset: -1px; }
 
-/* The panel's own heading repeats the day's name: kept for screen readers,
-   its tools on one line, so the stops follow the head. */
 .day-ws .dayp { padding-top: 0; gap: var(--space-2); }
-.day-ws .dayp.is-head-after .dayp-head { margin-top: var(--space-3); }
-@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } .day-ws .dayp.is-head-after { padding-top: 0; } }
-.day-ws .dayp-head .dayp-h { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } }
 
 /* A stop: the comp's card. */
 .day-ws .dayp .dayt > li.dayt-stop {
@@ -233,7 +221,26 @@
 .daystrip-day.btn { min-width: 0; padding: 0; border-radius: var(--radius-pill); }
 .daystrip-day.btn .btn-label { display: grid; justify-items: center; gap: 0; }
 
-.day-ask { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+/* Judgement trips 3: the door is the pane's foot (the drawer's footer on a
+   phone and a tablet, under the scrolling column from 1024 px), so the
+   list ends above it and nothing scrolls beneath it. */
+.day-ask { flex: none; margin: 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); border-top: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-sand); }
+.day-ws.is-drawer .map-drawer-foot .day-ask { padding-inline: var(--gutter); }
+
+/* The blank white under the sheet (judgement trips 3): a row's
+   scrollIntoView after a stop was added also scrolled the screen, which
+   was overflow: hidden and so a scroll container, lifting the stage and
+   showing the drawer's off-screen part. Clipped boxes never scroll. */
+.day-ws.is-drawer, .day-ws.is-drawer .dayws-stage { overflow: hidden; overflow: clip; }
+/* The sheet is the sand, as the day is in the comp; the strip a hairline. */
+.day-ws .map-drawer { background: var(--plan-sand); }
+.day-ws .map-drawer-strip { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.day-ws .map-drawer-map.btn { border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+
+/* The day's More: "This day", the detail and the pace as choices over the rows. */
+.dayh-this { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dayh-this-h { margin: 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.dayh-this .seg { justify-self: start; border: 0; background: var(--plan-disc-bg); }
 .day-ask .day-ask-go { width: 100%; }
 .day-ask-t { display: grid; gap: 2px; text-align: start; line-height: 1.15; }
 .day-ask-t small { font-size: var(--text-caption); font-weight: 700; opacity: 0.9; }
@@ -268,7 +275,6 @@
 .day-ws .dayp .dayt.is-grid > li.dayt-stop.flash { background: none; }
 .day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on { background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
 .day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { grid-area: time; align-self: center; padding: 0 0 0 var(--space-1); text-align: start; color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
-.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time .dayt-est { display: block; color: var(--text-2); font-size: var(--text-micro); font-weight: 600; }
 .day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark { position: relative; grid-area: mark; display: grid; place-items: center; align-self: stretch; padding: 0; }
 .day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark::before { content: ""; position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); left: calc(50% - var(--stroke-hair)); border-left: calc(2 * var(--stroke-hair)) solid var(--plan-hair); }
 .day-ws .dayp .dayt.is-grid .dayt-stop:first-child .dayt-mark::before { top: 50%; }

@@ -63,40 +63,11 @@
 .day-ws .day-sw-more { margin-left: auto; }
 /* The day pills inside a trip: the day in hand painted. */
 
-/* ---- Start your day and the day in numbers: two flat panels ---- */
-.day-ws .dst {
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-}
+/* ---- An empty day's Plan and Add: on the sand, no card (judgement trips 3) ---- */
+.day-ws .dst { gap: var(--space-3); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .day-ws .dst-h { font-size: var(--text-body); font-weight: 800; color: var(--text); }
-.day-ws .dst-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--space-3); }
-.day-ws .dst-fact { grid-template-columns: 20px minmax(0, 1fr); column-gap: var(--space-2); row-gap: 2px; }
-.day-ws .dst-fact dt { display: contents; font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
-.day-ws .dst-fact dd { grid-column: 2; margin: 0; font-size: var(--text-body); font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
-.day-ws .dst-ic { grid-row: 1 / span 2; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 0; background: none; color: var(--umber-700); }
-/* What the day costs is the strip's figure (and the cost bar's): it is not
-   said a third time in the card. */
-.day-ws .dst-fact[data-k="cost"] { display: none; }
-.day-ws .dst.is-empty { padding: var(--space-4); }
-.day-ws .days-card {
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-panel);
-  box-shadow: var(--elev-1);
-  animation: none;
-}
-.day-ws .days-time > b,
-.day-ws.is-page .days-time > b { font-size: var(--text-headline); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 /* ---- Your day: the head on its own line, its three tools under it ---- */
-.day-ws .dayp-head { flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-.day-ws .dayp-h { flex: 1 0 100%; font-size: var(--text-title); font-weight: 800; letter-spacing: -0.01em; }
-.day-ws .dayp-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 
 /* ---- The day on the path ---- */
 /* The list arrives with the day, not as an entrance of its own. */
@@ -123,23 +94,6 @@
 
 /* ---- The drawer's strip: the day's signpost plate ---- */
 .day-ws .map-drawer-strip-slot { padding-left: var(--space-3); }
-.day-ws .day-strip-plate.hs-plate { display: grid; gap: 0 var(--space-3); width: 100%; min-height: 52px; padding: 4px calc(var(--plate-tip) + var(--space-2)) 4px var(--space-3); }
-.day-ws .day-strip-plate .day-strip-title { display: block; overflow: hidden; font-weight: 700; color: var(--on-plate); text-overflow: ellipsis; white-space: nowrap; }
-.day-ws .day-strip-plate .day-strip-sub { display: block; overflow: hidden; color: var(--on-plate-2); text-overflow: ellipsis; white-space: nowrap; }
-.day-ws .day-strip-plate .hs-plate-fig { align-self: stretch; display: flex; align-items: center; }
-.day-ws .day-strip-cost.btn {
-  height: auto;
-  min-height: var(--tap);
-  margin-right: calc(-1 * var(--space-2));
-  padding: 0 var(--space-2);
-  background: none;
-  color: var(--on-plate);
-}
-.day-ws .day-strip-cost .dcb-fig { align-items: flex-end; text-align: right; }
-.day-ws .day-strip-cost .dcb-n { font-size: var(--text-figure); font-weight: 800; color: var(--on-plate); }
-.day-ws .day-strip-cost .dcb-unit { font-size: var(--text-micro); font-weight: 600; color: var(--on-plate-2); }
-.day-ws .day-strip-cost.btn:focus-visible { outline: var(--stroke-focus) solid var(--focus-on-dark); outline-offset: -3px; }
-@media (hover: hover) { .day-ws .day-strip-cost.btn:hover { background: none; color: var(--on-plate); text-decoration: underline; text-underline-offset: 3px; } }
 
 /* ---- The cost bar at the foot of the day (from 1024 px) ---- */
 .day-ws .day-cost-bar { border-top: var(--stroke-hair) solid var(--border-soft); box-shadow: var(--elev-2); }

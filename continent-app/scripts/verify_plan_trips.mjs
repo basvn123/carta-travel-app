@@ -418,6 +418,12 @@ if (await daysBtn.count()) {
       const b = document.querySelector('.tdo-day');
       return Boolean(b) && getComputedStyle(b).boxShadow === 'none' && getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)';
     }));
+    // Judgement trips 3: no dark plate over All days; filling wears the calendar mark.
+    check('all days: no dark map plate above the days', (await page.locator('.day-ws .day-strip-plate, .day-ws .hs-plate').count()) === 0);
+    check('all days: Fill this day and Fill all empty days wear the calendar mark, not the speech mark', await page.evaluate(() => {
+      const fills = [...document.querySelectorAll('.tdo-fill, .tdo-fill-all')];
+      return fills.length > 0 && fills.every((b) => b.querySelector('.hs-icon-fillDays') && !b.querySelector('.hs-icon-ask'));
+    }));
     await page.locator('.tdo-day').first().click().catch(() => {});
     await page.waitForSelector('.day-ask-go', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -432,6 +438,12 @@ if (await daysBtn.count()) {
     const times = await page.evaluate(() => [...document.querySelectorAll('.dayt-stop')].map((r) => Boolean(r.querySelector('.dayt-time, time')?.textContent.trim())));
     check('day: every stop has its time', times.every(Boolean), `${times.filter(Boolean).length} of ${times.length}`);
     check('day: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    // Judgement trips 3, fix 5: the speech mark is Ask Viantra's alone; the fill doors wear the calendar.
+    check('day: the speech mark only on Ask Viantra, the fill doors wear the calendar', await page.evaluate(() => {
+      const asks = [...document.querySelectorAll('.day-ws .hs-icon-ask')];
+      const fills = [...document.querySelectorAll('.day-ws .dst-acts .btn-primary, .day-ws .dayp-carta')];
+      return asks.length === 1 && Boolean(asks[0].closest('.day-ask-go')) && fills.every((b) => b.querySelector('.hs-icon-fillDays'));
+    }));
     // Commit 5b: a day with stops. Add three through "Add a stop", then the grid.
     await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
@@ -473,6 +485,81 @@ if (await daysBtn.count()) {
     check('day grid: stops, walks and Add a stop do not overlap', grid.hits === 0, String(grid.hits));
     check('day grid: one menu a stop, nothing else but the stop itself', grid.menus && grid.oldTools === 0, String(grid.oldTools));
     check('day grid: a cost is money, "Not yet" or empty', grid.costs.every((c) => !c || /€|Not yet/.test(c)), grid.costs.join('|'));
+    // Judgement trips 3, fixes 1 and 2: the door is the pane's foot, the list
+    // ends above it, and no empty block lies under the sheet.
+    await page.locator('.dayp .dayt-add').first().evaluate((e) => e.scrollIntoView({ block: 'end' })).catch(() => {});
+    await page.waitForTimeout(500);
+    await shot('day-stops-end');
+    const foot = await page.evaluate(() => {
+      const door = document.querySelector('.day-ask');
+      const add = document.querySelector('.dayp .dayt-add');
+      if (!door || !add) return null;
+      const d = door.getBoundingClientRect();
+      const a = add.getBoundingClientRect();
+      let sc = add.parentElement;
+      while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const scBottom = sc ? sc.getBoundingClientRect().bottom : window.innerHeight;
+      const hits = [...document.querySelectorAll('.dayp button, .dayp a')].filter((b) => {
+        const r = b.getBoundingClientRect();
+        // Only what shows: a control scrolled out of its column is clipped.
+        const top = Math.max(r.top, sc ? sc.getBoundingClientRect().top : 0);
+        const bottom = Math.min(r.bottom, scBottom);
+        return r.width && bottom > top && bottom > d.top + 1 && top < d.bottom - 1;
+      }).length;
+      const ws = document.querySelector('.day-ws');
+      return {
+        doorBottom: Math.round(d.bottom), vh: window.innerHeight, under: Math.round(window.innerHeight - d.bottom),
+        addBottom: Math.round(a.bottom), doorTop: Math.round(d.top), scBottom: Math.round(scBottom), hits,
+        lifted: ws ? ws.scrollTop : 0,
+        stageTop: Math.round(document.querySelector('.dayws-stage')?.getBoundingClientRect().top ?? 0),
+      };
+    });
+    check('day: the Ask Viantra door is the foot of the pane', foot && foot.under <= 1 && foot.under >= -1, JSON.stringify(foot));
+    check('day: the door covers no control; Add a stop ends above it', foot && foot.hits === 0 && foot.addBottom <= foot.doorTop + 1 && foot.scBottom <= foot.doorTop + 1, foot && `${foot.addBottom}/${foot.doorTop}, hits ${foot.hits}`);
+    check('day: no empty block taller than 40 px under the sheet', foot && foot.lifted === 0 && foot.stageTop >= 0 && foot.under <= 40, foot && `lifted ${foot.lifted}, stage ${foot.stageTop}`);
+    // Fix 4: the start is the comp's pill row under the name, no white card.
+    const start = await page.evaluate(() => {
+      const chips = document.querySelector('.day-ws .dst-chips');
+      const title = document.querySelector('.day-ws .dayws-title');
+      const first = document.querySelector('.dayt.is-grid > li.dayt-stop');
+      const white = [...document.querySelectorAll('.day-ws .dst-chips, .day-ws .dst-chip, .day-ws .dst')]
+        .filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length;
+      return {
+        chips: chips ? chips.querySelectorAll('.dst-chip').length : 0,
+        order: Boolean(chips && title && first) && title.getBoundingClientRect().bottom <= chips.getBoundingClientRect().top + 1 && chips.getBoundingClientRect().bottom <= first.getBoundingClientRect().top + 1,
+        white, card: document.querySelectorAll('.day-ws .dayws-glance, .day-ws .days-card, .day-ws .dst-facts').length,
+        leaveRow: document.querySelectorAll('.dayt.is-grid > li.dayt-start').length,
+        est: [...document.querySelectorAll('.dayt.is-grid .dayt-stop .dayt-time')].some((e) => e.querySelector('.dayt-est')),
+      };
+    });
+    check('day: the start is a row of pills under the name, before the stops', start.chips >= 1 && start.order, JSON.stringify(start));
+    check('day: no white card on the start, no Leave row, no "est." under a time', start.white === 0 && start.card === 0 && start.leaveRow === 0 && !start.est, JSON.stringify(start));
+    if (LANG === 'en') check('day: the title names the weekday and the town', /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) in /.test(await page.locator('.day-ws .dayws-title').innerText()));
+    // Fix 3: Detail, Best order and pace are in the head's More, and each works.
+    await page.locator('.dayh .trip-more-btn').click();
+    await page.waitForTimeout(500);
+    await shot('day-more');
+    check('day More: holds Detail, pace and Best order', (await page.locator('.trip-more-sheet .dayh-detail').count()) === 1
+      && (await page.locator('.trip-more-sheet .dayh-pace').count()) === 1 && (await page.locator('.trip-more-sheet .dayh-best').count()) === 1);
+    check('day: no Detail, Fill or Best order left under the stops', (await page.locator('.dayp .dayp-head, .dayp .dayp-detail, .dayp .dayp-links').count()) === 0
+      && (await page.locator('.day-ws .dayws-own .seg, .day-ws .dayws-quiet [role="radiogroup"]').count()) === 0);
+    await page.locator('.trip-more-sheet .dayh-detail [role="radio"]').nth(1).click();
+    await page.waitForTimeout(600);
+    check('day More: Detail "parts" groups the day into its parts', (await page.locator('.dayt.is-bands').count()) === 1);
+    await page.locator('.trip-more-sheet .dayh-detail [role="radio"]').nth(0).click();
+    await page.waitForTimeout(400);
+    await page.locator('.trip-more-sheet .dayh-pace [role="radio"]').nth(2).click();
+    await page.waitForTimeout(400);
+    check('day More: the pace takes the choice', (await page.locator('.trip-more-sheet .dayh-pace [role="radio"]').nth(2).getAttribute('aria-checked')) === 'true');
+    await page.locator('.trip-more-sheet .dayh-pace [role="radio"]').nth(1).click();
+    await page.waitForTimeout(300);
+    await page.locator('.trip-more-sheet .dayh-best').click();
+    await page.waitForTimeout(500);
+    await shot('day-best');
+    check('day More: Best order asks first in a short sheet', (await page.locator('.dayp-ask-sheet .dayp-ask-acts .btn').count()) === 2);
+    await page.locator('.dayp-ask-sheet .dayp-ask-acts .btn').first().click();
+    await page.waitForTimeout(400);
+    check('day More: Keep closes the ask and changes nothing', (await page.locator('.dayp-ask-sheet').count()) === 0);
     if (grid.n >= 2) {
       await page.locator('.dayt.is-grid .dayt-stop .dayt-more').first().click();
       await page.waitForTimeout(500);

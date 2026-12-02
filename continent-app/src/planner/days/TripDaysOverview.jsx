@@ -229,7 +229,7 @@ export function TripDaysOverview({
                 )}
               </Button>
               {!d.n && !d.state && onFillDay && !running && (
-                <Button variant="quiet" size="sm" className="tdo-fill" haptic="tick" iconStart={<HouseIcon.ask size={14} />} onClick={() => onFillDay(d.k)}>
+                <Button variant="quiet" size="sm" className="tdo-fill" haptic="tick" iconStart={<HouseIcon.fillDays size={14} />} onClick={() => onFillDay(d.k)}>
                   {t('days.fill')}
                 </Button>
               )}
@@ -288,7 +288,7 @@ export function TripDaysOverview({
           pinned at the foot, the same onFillEmpty the head's button ran. */}
       {onFillEmpty && emptyN > 0 && !running && (
         <div className="tdo-foot">
-          <Button variant="primary" go data-foot="main" haptic="confirm" className="tdo-fill-all" iconStart={<HouseIcon.ask size={22} />} onClick={onFillEmpty}>
+          <Button variant="primary" go data-foot="main" haptic="confirm" className="tdo-fill-all" iconStart={<HouseIcon.fillDays size={22} />} onClick={onFillEmpty}>
             {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
           </Button>
         </div>

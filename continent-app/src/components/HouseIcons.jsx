@@ -166,6 +166,10 @@ export const HouseIcon = {
   voteUp: glyph('voteUp', <><path d="M12 19.5V5" /><path d="M5.5 11.5L12 5l6.5 6.5" /></>),
   voteDown: glyph('voteDown', <><path d="M12 4.5V19" /><path d="M5.5 12.5L12 19l6.5-6.5" /></>),
   calendar: glyph('calendar', <><path d="M3.5 5.5h17v15h-17z" /><path d="M3.5 10h17" /><path d="M8 3v4.5M16 3v4.5" /></>),
+  // "Viantra fills" (K1, judgement trips 3, owner note 13): the calendar with
+  // a tick of the Plan your days sheet, so filling a day never wears the
+  // speech mark, which is Ask Viantra's alone.
+  fillDays: glyph('fillDays', <><path d="M3.5 5.5h17v15h-17z" /><path d="M3.5 10h17" /><path d="M8 3v4.5M16 3v4.5" /><path d="M8.5 15l2.2 2.2 4.3-4.3" /></>),
   from: glyph('from', <><path d="M6 21.5V3" /><path d="M6 4h12l-2.5 3.5L18 11H6" /></>),
   lifestyle: glyph('lifestyle', <><path d="M4 6.5h10M18 6.5h2M4 12h3M11 12h9M4 17.5h11M19 17.5h1" /><path d="M14 4.5h4v4h-4zM7 10h4v4H7zM15 15.5h4v4h-4z" /></>),
   pack: glyph('pack', <><path d="M6 8.5a6 6 0 0 1 12 0v12H6z" /><path d="M9 5V3h6v2" /><path d="M6 13h12" /><path d="M10 13v2.5h4V13" /></>),

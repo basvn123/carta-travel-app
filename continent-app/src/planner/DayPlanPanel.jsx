@@ -3,13 +3,12 @@ import { PoiThumb } from './DayActivityRows.jsx';
 import { isMustSee, poiKind, poiMapCat } from './dayDraft.js';
 import { useI18n } from '../i18n/index.jsx';
 import {
-  RouteIcon, StarIcon, ChevronDownIcon, ShoeIcon, BusIcon, CarIcon,
-  DiningIcon, HomeIcon, ClockIcon, PlusIcon, CheckIcon,
+  StarIcon, ChevronDownIcon, ShoeIcon, BusIcon, CarIcon,
+  DiningIcon, ClockIcon, PlusIcon,
 } from '../components/Icons.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { Button, WarnLine } from '../components/ui/index.js';
 import { DAY_BANDS, dayPhase, fmtClock, fmtClockLoose } from './daySchedule.js';
-import { DETAIL_LEVELS } from './dayDetail.js';
 import { formatMoney } from '../lib/money.js';
 import { fmtDur, fmtKm } from './dayFormat.js';
 import { googleMapsDirUrl } from '../lib/routing.js';
@@ -253,7 +252,7 @@ function StopRow({
       onMouseEnter={onHoverChange ? () => onHoverChange(true) : undefined}
       onMouseLeave={onHoverChange ? () => onHoverChange(false) : undefined}
     >
-      <span className="dayt-time">{time}{n === 1 && time && <small className="dayt-est"> {t('money.est')}</small>}</span>
+      <span className="dayt-time">{time}{n === 1 && time && <span className="sr-only"> {t('money.est')}</span>}</span>
       <span className="dayt-mark">
         <PoiThumb img={item.img} cat={poiMapCat(item)} name={item.name} />
         <span className="dayt-no">{n}</span>
@@ -288,50 +287,6 @@ function StopRow({
         />
       </span>
     </li>
-  );
-}
-
-const DETAIL_KEYS = { list: 'dayws.detailList', parts: 'dayws.detailParts', hour: 'dayws.detailHour' };
-
-/**
- * The quiet "Detail" control (T501, owner T492-c): how much structure the
- * traveller wants on their day. A small quiet button naming the level now,
- * opening a menu of the three; never a primary, never in the way.
- */
-export function DetailMenu({ value, onChange }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const ref = useDismiss(open, () => setOpen(false));
-  return (
-    <span className="dayt-menu dayp-detail" ref={ref}>
-      <Button
-        variant="quiet"
-        size="sm"
-        className="dayp-detail-btn"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={t('dayws.detailAria', { level: t(DETAIL_KEYS[value]) })}
-        onClick={() => setOpen((v) => !v)}
-        iconEnd={<ChevronDownIcon size={16} className={open ? 'plan-chev is-open' : 'plan-chev'} />}
-      >
-        <span className="dayp-detail-lbl">{t('dayws.detail')}</span> {t(DETAIL_KEYS[value])}
-      </Button>
-      {open && (
-        <span className="dayp-menu dayt-menu-pop dayp-detail-pop" role="menu" aria-label={t('dayws.detail')}>
-          {DETAIL_LEVELS.map((lv) => (
-            <Button
-              key={lv}
-              variant="quiet"
-              role="menuitemradio"
-              aria-checked={lv === value}
-              className={`dayp-menu-item${lv === value ? ' is-on' : ''}`}
-              onClick={() => { setOpen(false); onChange(lv); }}
-              iconStart={lv === value ? <CheckIcon size={16} /> : <span className="dayp-menu-gap" aria-hidden="true" />}
-            >{t(DETAIL_KEYS[lv])}</Button>
-          ))}
-        </span>
-      )}
-    </span>
   );
 }
 
@@ -398,44 +353,31 @@ function bandRange(band, startMin, t) {
 export function DayPlanPanel({
   items, dayNumber, city, schedule, bands = [], legs = [], stayLeg = null, offPath = [], start = null,
   onMove, canMove, onRemove, rowRefs, flashIdx, onHoverRow, focusIdx = null,
-  onAdd, onAskCarta, onBestRoute, canBestRoute = false, aiSummary = '', dwellOf, stepFree = false,
-  walksBlock = null, tickets = [], detail = 'list', onDetail, headAfter = false,
+  onAdd, onAskCarta, onBestRoute, aiSummary = '', dwellOf, stepFree = false,
+  walksBlock = null, tickets = [], detail = 'list', bestAsk = null, onBestAsk = null,
 }) {
   const { t, lang } = useI18n();
   const listRef = useRef(null);
   const keys = stopKeys(items);
   useRowSlide(listRef, keys);
-  const [asking, setAsking] = useState(false);
+  // Best order asks first (owner T492-e). The ask opens from the day's More
+  // sheet (judgement trips 3), so the day page may hold its state.
+  const [askingOwn, setAskingOwn] = useState(false);
+  const asking = bestAsk ?? askingOwn;
+  const setAsking = onBestAsk || setAskingOwn;
   // The stop on its plate (by key, so a move keeps it) and the walk whose
   // sheet is open.
   const [picked, setPicked] = useState(null);
   const [walkOpen, setWalkOpen] = useState(null);
   const keepRef = useRef(null);
-  useEffect(() => { if (asking) keepRef.current?.focus(); }, [asking]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new day closes what the last one had open
   useEffect(() => { setAsking(false); setPicked(null); setWalkOpen(null); }, [dayNumber]);
-
-  // T673: Wanderlog's day head, the two moves on a whole day as links beside
-  // the title: fill it (Viantra plans it from the trip's rhythm) and put it in
-  // the best order (asked first, as before).
-  const head = (
-    <div className="dayp-head">
-      <h2 className="dayp-h">{t('dayws.tabYourDay')}</h2>
-      {onDetail && <DetailMenu value={detail} onChange={onDetail} />}
-      <div className="dayp-links">
-        <Button variant="quiet" size="sm" iconStart={<HouseIcon.ask size={16} />} onClick={onAskCarta}>{t('days.fill')}</Button>
-        {canBestRoute && items.length > 1 && (
-          <Button variant="quiet" size="sm" iconStart={<RouteIcon size={16} />} aria-expanded={asking} onClick={() => setAsking(true)}>{t('days.bestOrder')}</Button>
-        )}
-      </div>
-    </div>
-  );
 
   const startMin = Number.isFinite(schedule?.startMin) ? schedule.startMin : schedule?.rows?.[0]?.arriveMin;
 
   if (items.length === 0) {
     return (
       <div className="dayp is-empty">
-        {head}
         {detail === 'parts' ? (
           <ol className="dayt is-untimed is-bands">
             {DAY_BANDS.map((b) => (
@@ -448,7 +390,7 @@ export function DayPlanPanel({
             <Button variant="quiet" size="sm" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
           </div>
         )}
-        <Button variant="primary" className="dayp-carta" iconStart={<HouseIcon.ask size={20} />} onClick={onAskCarta}>
+        <Button variant="primary" className="dayp-carta" iconStart={<HouseIcon.fillDays size={20} />} onClick={onAskCarta}>
           {t('dayws.emptyCarta', { n: dayNumber })}
         </Button>
       </div>
@@ -543,20 +485,12 @@ export function DayPlanPanel({
     );
   };
 
-  const startRow = (
-    <li className="dayt-start" key="start">
-      <span className="dayt-time">{clock(startMin)}</span>
-      <span className="dayt-rail is-end" aria-hidden="true"><HomeIcon size={14} /></span>
-      <span className="dayt-body"><span className="dayt-name">{start?.label ? t('dayws.leaveFrom', { place: start.label }) : t('dayws.leave')}</span></span>
-    </li>
-  );
-
   let body;
   if (!banded) {
-    body = [startRow, stayLeg && legRow('stay-leg', stayLeg, pos(start), pos(items[0]), bandOf(0)), ...seq.map(renderEntry)];
+    body = [stayLeg && legRow('stay-leg', stayLeg, pos(start), pos(items[0]), bandOf(0)), ...seq.map(renderEntry)];
   } else {
     // The parts, always all three: an empty part is its head and "Add".
-    body = [startRow];
+    body = [];
     let s = 0;
     DAY_BANDS.forEach((b) => {
       body.push(<BandHead key={`band-${b.key}`} band={b} range={bandRange(b, startMin, t)} onAdd={onAdd} t={t} />);
@@ -578,19 +512,8 @@ export function DayPlanPanel({
     });
   }
 
-  const top = (
-    <>
-      {head}
-      {aiSummary && <p className="dayp-summary"><HouseIcon.ask size={14} /> {aiSummary}</p>}
-      {/* T1215: the summary is the model's words. */}
-      {aiSummary && <AiMark className="dayp-ai-mark" plain />}
-    </>
-  );
   return (
-    <div className={`dayp${headAfter ? ' is-head-after' : ''}`}>
-      {/* K1 stage 7: with headAfter the stops lead the day; the panel's tools
-          and Viantra's summary follow them. */}
-      {!headAfter && top}
+    <div className="dayp">
 
       <ol className={`dayt is-grid${timed ? '' : ' is-untimed'}${banded ? ' is-bands' : ''}`} ref={listRef}>
         {body}
@@ -600,24 +523,27 @@ export function DayPlanPanel({
       <div className="dayp-tools" role="toolbar" aria-label={t('dayws.toolbarAria', { n: dayNumber })}>
         <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
       </div>
-      {headAfter && top}
+      {/* Viantra's summary follows the stops. T1215: the summary is the
+          model's words. */}
+      {aiSummary && <p className="dayp-summary"><HouseIcon.fillDays size={14} /> {aiSummary}</p>}
+      {aiSummary && <AiMark className="dayp-ai-mark" plain />}
 
       {walksBlock}
 
       {walkOpen && <WalkSheet open={walkOpen} onClose={() => setWalkOpen(null)} onAdd={onAdd} t={t} lang={lang} />}
-      {asking && (
-        <div
-          className="dayp-ask"
-          role="group"
-          aria-label={t('dayws.bestRoute')}
-          onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setAsking(false); } }}
-        >
-          <p>{t(banded ? 'dayws.bestRouteAskParts' : 'dayws.bestRouteAsk', { n: dayNumber })}</p>
-          <div className="dayp-ask-acts">
-            <Button variant="secondary" size="sm" ref={keepRef} onClick={() => setAsking(false)}>{t('dayws.bestRouteKeep')}</Button>
-            <Button variant="primary" size="sm" onClick={() => { setAsking(false); onBestRoute(); }}>{t('dayws.bestRouteGo')}</Button>
+      {/* Best order asks in a short sheet (the comp): the same question and
+          the same two answers as the inline ask had. */}
+      {asking && items.length > 1 && (
+        <SheetShell title={t('days.bestOrder')} onClose={() => setAsking(false)} width={420}
+          className="tff-card-sheet dayp-ask-sheet" labelId="dayp-ask-title" initialFocusRef={keepRef}>
+          <div className="dayp-ask" role="group" aria-label={t('dayws.bestRoute')}>
+            <p>{t(banded ? 'dayws.bestRouteAskParts' : 'dayws.bestRouteAsk', { n: dayNumber })}</p>
+            <div className="dayp-ask-acts">
+              <Button variant="secondary" size="sm" ref={keepRef} onClick={() => setAsking(false)}>{t('dayws.bestRouteKeep')}</Button>
+              <Button variant="primary" size="sm" haptic="confirm" onClick={() => { setAsking(false); onBestRoute(); }}>{t('dayws.bestRouteGo')}</Button>
+            </div>
           </div>
-        </div>
+        </SheetShell>
       )}
     </div>
   );

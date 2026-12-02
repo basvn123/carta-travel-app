@@ -1453,11 +1453,6 @@
   border-radius: var(--radius-card);
   background: var(--surface);
 }
-.day-ws.is-page .days-head { flex-direction: column; gap: var(--space-2); }
-.days-facts { display: flex; flex-wrap: wrap; column-gap: var(--space-3); row-gap: 2px; font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.days-route { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-label); color: var(--text-2); }
-.days-route.is-checked { color: var(--text); }
-.days-route.is-flagged { color: var(--amber-ink); font-weight: 600; }
 .dayb-seg {
   position: absolute;
   top: 0;
@@ -1722,8 +1717,6 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border-soft);
 }
-.day-strip-cost.btn { flex: none; height: auto; min-height: var(--tap-main); padding: var(--space-1) var(--space-2); color: var(--text); }
-.day-strip-cost .btn-label { display: flex; }
 .day-cost-bar .dcb-part.btn {
   flex: 1 1 0;
   min-width: 0;
@@ -1736,7 +1729,6 @@
 }
 .day-cost-bar .dcb-part .btn-label { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; text-align: left; }
 .dcb-n .money-est { font-size: var(--text-caption); font-weight: 500; color: var(--text-2); }
-.dayp-detail-pop { right: 0; left: auto; }
 .dayp-menu-item.is-on { color: var(--select-ink); }
 .dayt-band-add.btn { flex: none; }
 @media (pointer: coarse) {
@@ -1945,10 +1937,8 @@
 .itin-days-list .itin-day-row-meta b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .party-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .trip-transport-chips .ui-chip svg { color: currentColor; }
-.day-ws.is-page .days-time > b { font-size: var(--text-title); }
 .day-wizard .day-ideas-row-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-wizard .day-ideas-chip-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.days-route.is-checked svg { color: var(--status-success); }
 .dayt-rail.is-end > svg { color: var(--text); }
 .dayw-manual .dayex-card-name b { font-size: var(--text-body); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
 .trip-planner-screen .pf { top: 0; bottom: 0; }
@@ -2943,15 +2933,6 @@ color: var(--ink-soft);
 .daychat-fail { display: flex; flex-direction: column; gap: var(--space-4); }
 .daychat-fail-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayws-cities { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.days-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
 .dayp { display: flex; flex-direction: column; gap: var(--space-4); }
 .dayt { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .dayt-menu { position: relative; display: inline-flex; }
@@ -3104,7 +3085,6 @@ color: var(--ink-soft);
   font: inherit;
   font-size: var(--text-label);
 }
-.days-time { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .dayt-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-block: var(--space-2); }
 .dayr-carta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border-top: 1px solid var(--border-soft); padding-top: var(--space-4); }
 .dayx-gmaps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0; }
@@ -3129,7 +3109,6 @@ color: var(--ink-soft);
 .dcb-fig { display: flex; flex-direction: column; min-width: 0; }
 .day-receipt { display: flex; flex-direction: column; gap: var(--space-4); }
 .day-receipt-trip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dayp-detail { position: relative; flex: none; }
 .dayp-ask { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .dayp-ask-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayws-add { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -3391,7 +3370,6 @@ color: var(--ink-soft);
 }
 .dayex-row.is-picked { border-color: var(--select-border); background: var(--select-bg); }
 .dayp-summary { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface-sunken); font-size: var(--text-body); color: var(--text-2); }
-.dayt-time .dayt-est { display: block; font-weight: 400; }
 .dayt-time { padding-top: 14px; font-size: var(--text-label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .dayt-start { min-height: 48px; }
 .dayt-end { min-height: 48px; }
@@ -3468,10 +3446,6 @@ color: var(--ink-soft);
 }
 .dayt-leg > .dayt-link { grid-column: 4 / 5; align-self: center; padding-right: var(--space-2); }
 .dayt-link { min-width: var(--tap); justify-content: center; }
-.dayp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.dayp-h { margin: 0; font-size: var(--text-title); font-weight: 600; color: var(--text); }
-.dayp-detail-lbl { color: var(--text-2); font-weight: 400; }
-.dayp-menu-gap { display: inline-block; width: 16px; }
 .dayt-band-h { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 .dayt-band-range { font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .dayt.is-bands .dayt-meal .dayt-name { font-size: var(--text-label); color: var(--text-2); }
@@ -3481,7 +3455,6 @@ color: var(--ink-soft);
 .dayt.is-untimed .dayt-end .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-lunch .dayt-body { padding-top: var(--space-3); }
 .dayp-empty-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
-.dayp-head .dayp-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); width: 100%; }
 .pdh-way-sub { font-size: var(--text-label); font-weight: 400; line-height: var(--leading-ui); color: var(--text-2); white-space: normal; }
 @media (min-width: 600px) { .btn.pdh-way { min-height: 0; padding-block: var(--space-4); } }
 

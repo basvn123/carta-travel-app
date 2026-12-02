@@ -19,13 +19,15 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
  *   label   the button's accessible name
  *   title   the sheet's heading (default "More"); a stop's menu names the stop
  *   btnClass  the dots button's classes (a stop's menu sits in its row)
+ *   children  choices that stay open while they change (a day's "This day":
+ *             the detail and the pace), above the rows
  */
-export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc' }) {
+export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc', children = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
   const shown = items.filter(Boolean);
-  if (!shown.length) return null;
+  if (!shown.length && !children) return null;
   const pick = (it) => { setOpen(false); it.onClick(); };
   return (
     <>
@@ -43,6 +45,7 @@ export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-
       </IconButton>
       {open && (
         <SheetShell title={title || t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={btnRef} width={420} className="tff-card-sheet trip-more-sheet" labelId="trip-more-title">
+          {children}
           <ul className="tff-menu-rows trip-more-menu">
             {shown.map((it) => {
               const Icon = it.Icon || HouseIcon.moreSolid;

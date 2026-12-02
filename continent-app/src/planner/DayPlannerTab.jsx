@@ -7,6 +7,7 @@ import './days/DayHouse.css';
 import { TripMap } from '../map/TripMap.jsx';
 import { DayExploreMap } from '../map/DayExploreMap.jsx';
 import { Button, IconButton } from '../components/ui/index.js';
+import { HouseIcon } from '../components/HouseIcons.jsx';
 import { gatewayCity, isGateway } from '../lib/rating.js';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { tripDaysBetween, haversineKm, cityCoords } from '../lib/runtime_pricing.js';
@@ -37,7 +38,7 @@ import {
 } from './daySchedule.js';
 import { loadDayDetail, saveDayDetail } from './dayDetail.js';
 import { ticketOf, dayTicketTotals } from '../lib/dayTickets.js';
-import { DayCostBar, DayStrip, DayReceiptSheet } from './DayCost.jsx';
+import { DayCostBar, DayReceiptSheet } from './DayCost.jsx';
 import { MapDrawer } from '../components/MapDrawer.jsx';
 import { drawerVisiblePx } from '../lib/mapDrawerState.js';
 import { PageBar } from '../browse/PageBar.jsx';
@@ -232,6 +233,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // How much structure the traveller wants on a day (owner T492-c), kept
   // per traveller on this device.
   const [detail, setDetailState] = useState(loadDayDetail);
+  // Best order's ask opens from the day's More sheet (judgement trips 3).
+  const [bestAsk, setBestAsk] = useState(false);
   const setDetail = (lv) => { setDetailState(lv); saveDayDetail(lv); };
   // The places to add, open with a part of the day chosen ('morning',
   // 'afternoon', 'evening') or the day's end ('end'); null shows the day.
@@ -1930,7 +1933,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayTicketRows = assignedItems.map(ticketOf);
   const dayCity = cityLabel(stop?.dest?.city || '') || t('day.thisCity');
   const dayMonth = days[dayIdx] ? Number(days[dayIdx].slice(5, 7)) : null;
-  const dayTitle = t('dayws.stripTitle', { city: dayCity, n: dayNumber });
+  // The comp's "Wednesday in Porto": the weekday in the app's language; a
+  // day without a date keeps "Rome, Day 1".
+  const dayWeekday = days[dayIdx] ? new Date(`${days[dayIdx]}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
+  const dayTitleRaw = dayWeekday ? t('day.title', { weekday: dayWeekday, city: dayCity }) : t('dayws.stripTitle', { city: dayCity, n: dayNumber });
+  const dayTitle = dayTitleRaw.charAt(0).toLocaleUpperCase(lang) + dayTitleRaw.slice(1);
   const daySpan = schedule && assignedItems.length
     ? t('dayws.timeSpan', { from: fmtClockLoose(Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN), to: fmtClockLoose(schedule.endMin) })
     : '';
@@ -2095,6 +2102,16 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       copied={shareState === 'linked'}
       // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
       // plan move into the head's Share sheet, the same calls.
+      // Judgement trips 3: the comp's "This day" rows in More, the same
+      // calls the panel head (detail, Best order) and the quiet row (pace) ran.
+      thisDay={overviewOn || !stop ? null : {
+        detail, onDetail: setDetail,
+        pace: dayPace, onPace: plan?.standalone || !planDays.length ? null : (v) => {
+          const next = { ...prefs, dayPace: { ...(prefs?.dayPace || {}), [`${stopIdx}-${dayIdx}`]: v } };
+          setPrefs(next); persistPrefs(plan?.id, next);
+        },
+        onBestOrder: assignedItems.length >= 2 ? () => setBestAsk(true) : null,
+      }}
       share={overviewOn ? null : {
         onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile,
         gmaps: gmapsParts, onKeep: daySaveState === 'saved' ? null : saveToSavedTrips,
@@ -2188,26 +2205,40 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // The day itself: the same column on a desktop and in the drawer on a
   // phone. The day's figure is not in here: it is fixed in the cost bar (a
   // desktop) or the drawer's strip (a phone), always in sight.
+  const askDay = () => { setBotPreset(plan.standalone ? null : dayAiPreset(fromDraft(plannerStore.getState()))); setAiOpen(true); };
+  // K1, reel tabs v2 (P54): one door to Ask Viantra, named in words with its
+  // speech mark. Judgement trips 3: it is the pane's foot (the drawer's
+  // footer on a phone, under the scrolling column from 1024), so nothing
+  // scrolls beneath it and it covers no stop.
+  const askDoor = stop && !overviewOn && !adding ? (
+    <div className="day-ask">
+      <Button variant="primary" go className="day-ask-go" data-foot="main" haptic="tick" onClick={askDay}
+        iconStart={<HouseIcon.ask size={22} />}>
+        <span className="day-ask-t">{t('day.ask')}<small>{t(assignedItems.length ? 'day.askSub' : 'day.askEmpty')}</small></span>
+      </Button>
+    </div>
+  ) : null;
   const dayBody = (
     <DayBody
       addBody={addBody} addCityId={addCityId} addStandaloneCity={addStandaloneCity}
       adding={adding} aiPlan={aiPlan} allCityOptions={allCityOptions}
+      askDay={askDay} bestAsk={bestAsk} onBestAsk={setBestAsk}
       assignedItems={assignedItems} assignments={assignments} canMoveRow={canMoveRow}
-      cityAddOpen={cityAddOpen} data={data} dayBands={dayBands} dayCost={dayCost}
+      cityAddOpen={cityAddOpen} dayBands={dayBands} dayCost={dayCost}
       dayIdx={dayIdx} dayMonth={dayMonth} dayMoreItems={dayMoreItems} dayNumber={dayNumber}
       daySaveState={daySaveState} dayStepFree={dayStepFree} dayTicketRows={dayTicketRows}
       dayTickets={dayTickets} dayTitle={dayTitle} dayTripFrom={dayTripFrom}
       dayTripView={dayTripView} days={days} detail={detail} downloadIcsFile={downloadIcsFile}
       downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf}
       flaggedLegs={flaggedLegs} flashRow={flashRow} focusRow={focusRow} gmapsParts={gmapsParts}
-      goToPlanDay={goToPlanDay} isNarrow={isNarrow} kitTools={kitTools}
+      goToPlanDay={goToPlanDay} kitTools={kitTools}
       moveAssigned={moveAssigned} offPath={offPath} openAdd={openAdd} optimizeNow={optimizeNow}
       patchStandalone={patchStandalone} pinnedWalksBlock={pinnedWalksBlock} plan={plan}
       planDays={planDays} removeStopWithUndo={removeStopWithUndo} routeState={routeState}
       rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown}
       searchStay={searchStay} setAddCityId={setAddCityId} setAiOpen={setAiOpen}
       setBotPreset={setBotPreset} setCityAddOpen={setCityAddOpen} setDayIdx={setDayIdx}
-      setDetail={setDetail} setHoverRow={setHoverRow} setOverview={setOverview}
+      setHoverRow={setHoverRow} setOverview={setOverview}
       setStayQuery={setStayQuery} setStayResults={setStayResults} setStopIdx={setStopIdx}
       shareInHead={Boolean(tripName && onPlanHome)}
       setTripMode={setTripMode} shareDay={shareDay} shareDayLink={shareDayLink}
@@ -2215,12 +2246,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       walkLeg={walkLeg}
-      dayPace={dayPace}
       onDayCosts={dayCost ? openReceipt : null}
-      onDayPace={(v) => {
-        const next = { ...prefs, dayPace: { ...(prefs?.dayPace || {}), [`${stopIdx}-${dayIdx}`]: v } };
-        setPrefs(next); persistPrefs(plan?.id, next);
-      }}
     />
   );
 
@@ -2249,6 +2275,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           <div className="dayws-panel">
             {pageBar}
             <div className="dayws-scroll">{overviewBody || dayBody}</div>
+            {askDoor}
             {/* K1 step D, stage 7 (owner: no day price on a day page): the
                 cost bar shows on All days only, and there without a day
                 figure (the trip's total); a day's receipt opens from the
@@ -2283,12 +2310,15 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
               labels={{ strip: t('drawer.dayStrip'), half: t('drawer.dayHalf'), full: t('drawer.dayFull') }}
               // K1 stage 7: on a day the strip is a quiet line, not the dark
               // plate; the big day name in the sheet carries the title.
-              strip={overviewOn ? <DayStrip title={dayTitle} sub={daySub} dayCost={null} onOpen={openReceipt} dayNumber={dayNumber} /> : (
+              // Judgement trips 3: All days too (the dark plate went); the
+              // handle and the drawer's Map button still open the map.
+              strip={(
                 <div className="day-strip-lite">
-                  <b className="day-strip-title">{dayTitle}</b>
-                  {daySub && <span className="day-strip-sub">{daySub}</span>}
+                  <b className="day-strip-title">{overviewOn ? t('days.allDays') : dayTitle}</b>
+                  {!overviewOn && daySub && <span className="day-strip-sub">{daySub}</span>}
                 </div>
               )}
+              footer={askDoor}
             >
               <div className="dayws-drawer-body">{overviewBody || dayBody}</div>
             </MapDrawer>

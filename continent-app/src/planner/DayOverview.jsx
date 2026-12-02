@@ -1,60 +1,10 @@
 import React, { useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, WarnLine } from '../components/ui/index.js';
+import { Button } from '../components/ui/index.js';
 import { SheetShell } from '../browse/SheetShell.jsx';
 import {
-  DownloadIcon, ShareIcon, LinkIcon, MapPinIcon, RouteIcon, CalendarIcon, ChevronDownIcon, PencilIcon, TicketIcon, BulbIcon, CheckIcon,
+  DownloadIcon, ShareIcon, LinkIcon, MapPinIcon, RouteIcon, CalendarIcon, ChevronDownIcon, PencilIcon, TicketIcon, BulbIcon,
 } from '../components/Icons.jsx';
-import { fmtClockLoose } from './daySchedule.js';
-import { fmtKm } from './dayFormat.js';
-import { formatSteps, kmToSteps } from '../lib/steps.js';
-import { SettledLine } from './DayPlanPanel.jsx';
-
-/**
- * The planned day's head card (T433, T501): the day in one look. When it
- * starts and ends, how many stops, how far on foot, and whether the walks
- * were checked. The day's figure left this card (roadmap 1.3d): it lives
- * in the cost bar at the foot of the day on a desktop and in the drawer's
- * strip on a phone, where a tap opens the compact receipt (T492-k). The day
- * bar went too: the parts of the day show the day's shape now.
- *
- *   route    { state: 'checking' | 'checked' | 'flagged' | 'offline', flagged }
- */
-export function DaySummary({
-  schedule, stops, walkKm, route, title = null,
-}) {
-  const { t, lang } = useI18n();
-  const startMin = schedule?.startMin;
-  const value = `${stops}|${walkKm}|${schedule?.endMin ?? ''}`;
-  return (
-    <section className="days-card" aria-label={t('dayws.summaryAria')}>
-      {title}
-      <div className="days-head">
-        <div className="days-time">
-          {schedule && stops > 0 ? (
-            <b>{t('dayws.timeSpan', { from: fmtClockLoose(startMin), to: fmtClockLoose(schedule.endMin) })}</b>
-          ) : (
-            <b>{t('dayws.dayEmptyShort')}</b>
-          )}
-          <SettledLine className="days-facts" value={value}>
-            {stops > 0 && <span>{t(stops === 1 ? 'day.statStop' : 'day.statStops', { n: stops })}</span>}
-            {walkKm > 0 && <span>{t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) })}</span>}
-            {walkKm > 0 && <span>{t('dayws.aboutSteps', { n: formatSteps(kmToSteps(walkKm), lang) })}</span>}
-          </SettledLine>
-        </div>
-      </div>
-      {stops > 1 && route && (
-        <p className={`days-route is-${route.state}`} role="status">
-          {route.state === 'checked' && <CheckIcon size={14} />}
-          {route.state === 'checked' && t('dayws.routeChecked')}
-          {route.state === 'flagged' && <WarnLine>{t(route.flagged === 1 ? 'dayws.routeFlaggedOne' : 'dayws.routeFlagged', { n: route.flagged })}</WarnLine>}
-          {route.state === 'checking' && t('dayws.routeChecking')}
-          {route.state === 'offline' && t('dayws.routeOffline')}
-        </p>
-      )}
-    </section>
-  );
-}
 
 /**
  * The day kit (T433), the trip planner's "Your trip kit" for a day: local

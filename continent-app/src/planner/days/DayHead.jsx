@@ -1,9 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, IconButton } from '../../components/ui/index.js';
+import { Button, IconButton, Segmented } from '../../components/ui/index.js';
+import { ChevronDownIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { MoreMenu } from '../trip/MoreMenu.jsx';
+import { DETAIL_LEVELS, DETAIL_LABEL_KEYS } from '../dayDetail.js';
 
 /**
  * A day's head inside a trip (K1, reel tabs v2, checkpoint D2+D3; replaces
@@ -22,8 +24,13 @@ import { MoreMenu } from '../trip/MoreMenu.jsx';
  *           { onLink, onText, onPdf, onIcs, onKml, gmaps, onKeep, note };
  *           each row runs the same call the block's button ran. Without it
  *           the disc copies the link, as before.
+ *   thisDay judgement trips 3 (the comp's "This day" in More): the day's
+ *           detail and pace as choices, and Best order as a row; the same
+ *           calls the panel head and the quiet row ran:
+ *           { detail, onDetail, pace, onPace, onBestOrder }; onBestOrder is
+ *           null under two stops, as the panel's button was hidden then.
  */
-export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null }) {
+export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null }) {
   const { t } = useI18n();
   const [sharing, setSharing] = useState(false);
   const shareRef = useRef(null);
@@ -37,7 +44,7 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
         {overview ? (
           <p className="dayh-of">{t('days.allDays')}</p>
         ) : (
-          <Button variant="quiet" size="sm" className="dayh-of" haptic="tick" onClick={onAll}>
+          <Button variant="quiet" size="sm" className="dayh-of" haptic="tick" onClick={onAll} iconEnd={<ChevronDownIcon size={14} />}>
             {t('day.head.of', { x: dayNumber, n: dayCount })}
           </Button>
         )}
@@ -52,11 +59,26 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
       <MoreMenu
         label={t('dayws.crumbsAria')}
         items={[
+          !overview && thisDay?.onBestOrder && { key: 'best', label: t('days.bestOrder'), sub: t('day.more.bestSub'), Icon: HouseIcon.route, className: 'dayh-best', onClick: thisDay.onBestOrder },
           !overview && { key: 'prev', label: t('dayws.dayPrev'), Icon: HouseIcon.back, disabled: !onPrev, onClick: () => onPrev?.() },
           !overview && { key: 'next', label: t('dayws.dayNext'), Icon: HouseIcon.arrow, disabled: !onNext, onClick: () => onNext?.() },
           { key: 'plan', label: t('trip.sum.allTrips'), Icon: HouseIcon.dockPlus, onClick: onPlan },
         ]}
-      />
+      >
+        {!overview && thisDay && (
+          <section className="dayh-this" aria-labelledby="dayh-this-h">
+            <h3 className="dayh-this-h" id="dayh-this-h">{t('day.more.thisDay')}</h3>
+            {thisDay.onDetail && (
+              <Segmented size="sm" className="dayh-detail" label={t('dayws.detail')} value={thisDay.detail} onChange={thisDay.onDetail}
+                options={DETAIL_LEVELS.map((v) => ({ value: v, label: t(DETAIL_LABEL_KEYS[v]) }))} />
+            )}
+            {thisDay.onPace && (
+              <Segmented size="sm" className="dayh-pace" label={t('tp.pace.label', { n: dayNumber })} value={thisDay.pace} onChange={thisDay.onPace}
+                options={['relaxed', 'balanced', 'packed'].map((v) => ({ value: v, label: t(`tp.pace.${v}`) }))} />
+            )}
+          </section>
+        )}
+      </MoreMenu>
     </div>
   );
 }

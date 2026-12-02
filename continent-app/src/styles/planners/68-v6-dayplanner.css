@@ -592,17 +592,13 @@
 .day-ws .day-sw { margin: 0; }
 .day-ws .dayws-daybar { padding: 0; border: none; background: none; }
 .day-ws .dayws-city-add { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
-.day-ws.is-page .days-card { padding: var(--space-4); }
-.days-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .day-ws.is-page .days-cost.btn { margin: 0; padding-inline: 0; }
 .day-ws.is-page .days-cost .btn-label { flex-direction: row; align-items: baseline; gap: var(--space-2); }
 .day-ws.is-page .dayt > li { grid-template-columns: 44px 44px minmax(0, 1fr) auto; column-gap: var(--space-2); }
 .day-ws.is-page .dayt-mark .day-thumb { width: 44px; height: 44px; }
 .day-ws .dayws-stay-btn { box-shadow: none; border: 1px solid var(--border-soft); background: var(--surface); min-height: var(--tap); }
 .dayk-sheet .dayws-tips-body { max-height: none; padding: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .days-card { animation: dayt-in var(--dur-3) var(--ease-out) both; }
-}
+
 .day-wizard .dayw-step,
 .day-wizard .daychat,
 .dayw-manual .dayex { display: flex; flex-direction: column; gap: var(--space-6); }
