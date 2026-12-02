@@ -11215,4 +11215,9 @@ export const nl = {
   "day.addStop": "Voeg een stop toe",
   "day.costNotYet": "Nog niet",
   "tp.sh.keepDay": "Bewaar een kopie als dagplan",
+  "tf.card.forNSoFar": "voor {n}, tot nu toe",
+  "tf.card.forYouSoFar": "voor jou, tot nu toe",
+  "tf.card.ppSoFar": "{eur} p.p., tot nu toe",
+  "tp.unitSoFar": "{unit}, tot nu toe",
+  "tf.lever.forLines": "Voor {lines}",
 };

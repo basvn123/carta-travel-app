@@ -11215,4 +11215,9 @@ export const de = {
   "day.addStop": "Halt hinzufügen",
   "day.costNotYet": "Noch nicht",
   "tp.sh.keepDay": "Eine Kopie als Tagesplan behalten",
+  "tf.card.forNSoFar": "für {n}, bisher",
+  "tf.card.forYouSoFar": "für dich, bisher",
+  "tf.card.ppSoFar": "{eur} pro Person, bisher",
+  "tp.unitSoFar": "{unit}, bisher",
+  "tf.lever.forLines": "Für {lines}",
 };

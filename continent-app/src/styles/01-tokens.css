@@ -669,6 +669,7 @@
   --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */
   --day-disc:         46px;      /* a day in the trip page's strip and the day head */
   --day-disc-h:       62px;      /* its height: weekday over the date */
+  --day-disc-min:     36px;      /* the narrowest day on a phone; past it the strip scrolls */
   --day-time-col:     52px;      /* a day grid's time column */
   --day-mark-col:     40px;      /* its line, with one mark a stop */
   --day-cost-col:     76px;      /* its cost column, right-aligned */

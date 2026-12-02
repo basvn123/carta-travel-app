@@ -4,7 +4,7 @@
 // Run: npm test (continent-app/). Pure: no app data needed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { costTiles, tileOfLine } from "../src/lib/price/tiles.js";
+import { costTiles, tileNotYet, tileOfLine } from "../src/lib/price/tiles.js";
 
 const base = (over = {}) => ({
   parts: { travel: 0, flights: 0, transfers: 0, drive: 0, between: 0, car: 0, daytrips: 0, beds: 0, days: 0, ...over.parts },
@@ -70,4 +70,18 @@ test("every receipt line has a tile", () => {
   }
   assert.equal(tileOfLine("drive", true), "travel");
   assert.equal(tileOfLine("drive", false), "around");
+});
+
+// K1, judgement trips 2: empty Getting around on a trip that flies is "Not
+// yet" (no fare found), the same answer the found trip gives; driving, it is
+// not needed (the car is in the way there).
+test("tileNotYet: empty getting around reads Not yet unless the trip drives", () => {
+  const fly = costTiles(withTotal(base({ parts: { flights: 200, beds: 500, days: 200 } })));
+  assert.equal(tileNotYet(fly.find((x) => x.key === "around")), true);
+  assert.equal(tileNotYet(fly.find((x) => x.key === "stay")), false);
+  const drive = costTiles(withTotal(base({ flight: { driving: true }, cartaFlight: {}, parts: { drive: 150, beds: 500, days: 200 } })));
+  assert.equal(tileNotYet(drive.find((x) => x.key === "around")), false);
+  const priced = costTiles(withTotal(base({ parts: { flights: 200, transfers: 30, beds: 500, days: 200 } })));
+  assert.equal(tileNotYet(priced.find((x) => x.key === "around")), false);
+  assert.equal(tileNotYet(null), false);
 });

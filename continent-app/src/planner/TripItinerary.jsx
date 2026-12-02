@@ -114,29 +114,36 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
     // bags, adds up to the printed total exactly.
     const c = leg.cost || null;
     const seats = c && leg.price > 0 ? Math.round(c.fare / leg.price) : 0;
-    const cents = (v) => formatMoney(v, { precision: 'cents', locale: lang });
+    // Judgement trips 2: whole euros where the engine's figure is whole; a
+    // part with cents keeps cents everywhere on the pass, so the makeup
+    // still adds up to the figure to the cent (never rounded apart).
+    const hasCents = (v) => Number.isFinite(v) && Math.round(v * 100) % 100 !== 0;
+    const precision = c && [c.total, leg.price, c.bags].some(hasCents) ? 'cents' : 'whole';
+    const fmt = (v) => formatMoney(v, { precision, locale: lang });
     const makeup = c && seats > 0 && Number.isFinite(c.total)
-      ? [t('tp.pass.seats', { n: seats, each: cents(leg.price) }), c.bags > 0 ? t('tp.pass.plusBags', { bags: cents(c.bags) }) : ''].filter(Boolean).join(', ')
+      ? [t('tp.pass.seats', { n: seats, each: fmt(leg.price) }), c.bags > 0 ? t('tp.pass.plusBags', { bags: fmt(c.bags) }) : ''].filter(Boolean).join(', ')
       : '';
     return (
       <div className="itin-flight is-pass">
         <PassEnds leg={leg} />
         <div className="itin-pass-foot">
           <span className="itin-pass-fig">
-            {Number.isFinite(c?.total) && <Money value={c.total} precision="cents" />}
+            {Number.isFinite(c?.total) && <Money value={c.total} precision={precision} />}
             {makeup && <small className="itin-pass-makeup">{makeup}{c.bags > 0 ? ` (${t(bagTier(baggage) === 'checked' ? 'tp.pass.withBag' : 'tp.pass.withCabin')})` : ''}</small>}
           </span>
+          {/* The comp's pass: "Change" as words, one terracotta "Book". */}
           <span className="itin-pass-acts">
-            {onChange && <Button variant="quiet" size="sm" className="itin-change-flight" haptic="tick" onClick={onChange}>{t('tp.fl.change')}</Button>}
-            {fareField}
+            {onChange && <Button variant="quiet" size="sm" className="itin-change-flight" haptic="tick" aria-label={t('tp.fl.change')} onClick={onChange}>{t('tp.cost.change')}</Button>}
             {href && (
-              <Button href={href} external size="sm" className="jr-book" aria-label={t('plan.findOn', { provider: 'Google Flights' })}
+              <Button href={href} external variant="primary" size="sm" className="jr-book" aria-label={t('plan.findOn', { provider: 'Google Flights' })}
                 iconAfter={<ExternalIcon size={13} />}>
                 {t('tp.book')}
               </Button>
             )}
           </span>
         </div>
+        {/* Own fare left the pass's buttons: the same field, a quiet line under it. */}
+        {fareField && <div className="itin-pass-own">{fareField}</div>}
       </div>
     );
   }
@@ -577,13 +584,14 @@ export function TripItinerary({
   // T838: how the trip gets between its stops and a cheaper order, from the
   // old editor, under the route.
   routeExtra = null,
+  bookedOf = null,
 }) {
   const [adding, setAdding] = useState(false);
   const [dragFrom, setDragFrom] = useState(null);
   const show = (k) => !sections || sections.includes(k);
   // Whether a day already has Day-planner picks (drives "Plan" vs "Modify").
   const dayPlanned = (d) => Boolean(isDayPlanned && isDayPlanned(d.stopIndex, d.dayOfStay));
-  const { t } = useI18n();
+  const { t, lang: i18nLang } = useI18n();
   const [toolOpen, setToolOpen] = useState('');
   const [shareState, setShareState] = useState('');
 
@@ -653,8 +661,12 @@ export function TripItinerary({
     // T1011 (owner): the kit is what is carried out: the bookings and the
     // packing list, each with how far along it is. Notes have their own tab;
     // group expenses left the trip page (T1012, owner: a section of their own
-    // comes later).
-    { key: 'bookings', Icon: TicketIcon, tone: 'lagoon', title: t('plan.toolBookings'), state: t('plan.toolBookedOf', { n: doneBookings, of: bookingRows.length }), of: bookingRows.length, n: doneBookings },
+    // comes later). K1 (judgement trips 2): on the trip page the count is
+    // what is booked of the bookable parts (bookedCount), the one Still to
+    // book carried before it left the Itinerary's top.
+    { key: 'bookings', Icon: TicketIcon, tone: 'lagoon', title: t('plan.toolBookings'), ...(bookedOf?.of > 0
+      ? { state: t('plan.toolBookedOf', { n: bookedOf.n, of: bookedOf.of }), of: bookedOf.of, n: bookedOf.n }
+      : { state: t('plan.toolBookedOf', { n: doneBookings, of: bookingRows.length }), of: bookingRows.length, n: doneBookings }) },
     { key: 'packing', Icon: LuggageIcon, tone: 'sun', title: t('plan.toolPacking'), state: (extras.checklist || []).length ? t('plan.toolPackedOf', { n: packed, of: extras.checklist.length }) : t('plan.toolEmpty'), of: (extras.checklist || []).length, n: packed },
   ];
   const openTool = tools.find((x) => x.key === toolOpen) || null;
@@ -745,6 +757,24 @@ export function TripItinerary({
   };
   const outCodes = codes('out');
   const backCodes = codes('back');
+  // Judgement trips 2: Still to book left the Itinerary's top. A way there
+  // or home with no pass (a typed fare, or a flight still to find) keeps the
+  // Google Flights door it had there (bookRows: same airports, same day).
+  const endBook = (dir) => {
+    if ((showFlight(dir) && cartaFlight?.[dir]) || flight?.driving || ownFlight?.booked) return null;
+    const leg = cartaFlight?.[dir] || null;
+    const ends = leg?.from && leg?.to ? [leg.from, leg.to]
+      : flight?.combinable ? (dir === 'out' ? [flight.origin, flight.into_anchor] : [flight.out_anchor, flight.origin]) : null;
+    if (!ends?.[0] || !ends?.[1]) return null;
+    const date = leg?.date || (dir === 'out' ? stopDetails[0]?.arriveDate : stopDetails[stopDetails.length - 1]?.departDate);
+    const href = googleFlightsLink({ fromIata: ends[0], toIata: ends[1], date, lang: i18nLang });
+    return (
+      <Button href={href} external variant="quiet" size="sm" className="itin-end-book" aria-label={`${t('tp.book')}: ${t('plan.findOn', { provider: 'Google Flights' })}`}
+        iconAfter={<ExternalIcon size={12} />}>
+        {t('tp.book')}
+      </Button>
+    );
+  };
   const thereText = showFlight('out') && cartaFlight.out
     ? legText(cartaFlight.out)
     : flight?.driving
@@ -847,6 +877,7 @@ export function TripItinerary({
                     {onChangeFlight && showFlight('out') && !cartaFlight.out && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('out')}>{t('tp.fl.change')}</Button>
                     )}
+                    {endBook('out')}
                   </span>
                   {!(showFlight('out') && cartaFlight.out) && <small>{thereText}</small>}
                   {showFlight('out') && (
@@ -1126,6 +1157,7 @@ export function TripItinerary({
                     {onChangeFlight && showFlight('back') && !cartaFlight.back && (
                       <Button variant="secondary" size="sm" className="itin-change-flight" onClick={() => onChangeFlight('back')}>{t('tp.fl.change')}</Button>
                     )}
+                    {endBook('back')}
                   </span>
                   {!(showFlight('back') && cartaFlight.back) && <small>{homeText}</small>}
                   {showFlight('back') && (
@@ -1235,7 +1267,7 @@ export function TripItinerary({
             <h2 className="itin-h" id="itin-tools-h">{t('plan.toolsTitle')}</h2>
             <div className="itin-tool-grid">
               {tools.map((tool) => (
-                <Button key={tool.key} variant="secondary" className={`itin-tool is-${tool.tone}`} onClick={() => setToolOpen(tool.key)}
+                <Button key={tool.key} variant="secondary" className={`itin-tool is-${tool.tone}`} data-tool={tool.key} haptic="tick" onClick={() => setToolOpen(tool.key)}
                   aria-haspopup="dialog">
                   <span className="itin-tool-icon" aria-hidden="true"><tool.Icon size={20} /></span>
                   <span className="itin-tool-name">{tool.title}</span>

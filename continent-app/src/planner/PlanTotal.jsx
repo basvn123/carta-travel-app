@@ -8,7 +8,7 @@ import { partyText } from '../lib/party.js';
 import { useSettledFigure } from '../lib/figureChange.js';
 import { formatMoney, formatEst } from '../lib/money.js';
 import { tripLines } from '../lib/tripTotal.js';
-import { costTiles, tileOfLine } from '../lib/price/tiles.js';
+import { costTiles, tileNotYet, tileOfLine } from '../lib/price/tiles.js';
 import { useLifestyleLabel, useTotalDelta } from './planHooks.js';
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '../components/Icons.jsx';
 import { AirlineMark } from '../components/flights/Flights.jsx';
@@ -268,7 +268,7 @@ export function PlanTotal({
                       <span className="plan-total-dot" aria-hidden="true" />
                       <span className="plan-total-group-name">{t(head)}</span>
                       {/* A group the engine has no figure for says Not yet, never "0.00" (house style, honest numbers; the same flag the cost post reads). */}
-                      <span className="plan-total-group-n">{tile.empty ? t('tp.tile.notNeeded') : tile.missing ? <NotYet /> : <Money value={tile.eur} est precision="cents" />}</span>
+                      <span className="plan-total-group-n">{tileNotYet(tile) ? <NotYet /> : tile.empty ? t('tp.tile.notNeeded') : <Money value={tile.eur} est precision="cents" />}</span>
                       <ChevronDownIcon size={16} className={isOpen ? 'plan-chev is-open' : 'plan-chev'} />
                     </button>
                   </h3>

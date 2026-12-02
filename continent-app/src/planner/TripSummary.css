@@ -2284,6 +2284,22 @@ span.tbp-seg { cursor: default; }
 .daystrip-bracket.is-on svg { color: var(--primary); }
 .daystrip-bracket.is-home { padding: 0; }
 .daystrip-map { grid-row: 1 / span 2; align-self: center; display: grid; place-items: center; padding-left: var(--space-1); }
+/* K1, judgement trips 2: on a phone the whole trip fits one row, the way
+   home and both bracket ends inside the screen (the comp's 8 days in 358 px).
+   A column a day shares the width up to a disc; the map moves to More. */
+@media (max-width: 768px) {
+  .daystrip:not(.is-long) {
+    grid-template-columns: repeat(var(--days), minmax(0, var(--day-disc)));
+    justify-content: space-between;
+    column-gap: var(--space-1);
+    width: 100%;
+  }
+  .daystrip:not(.is-long) .daystrip-day { width: 100%; }
+  .daystrip.is-long { grid-template-columns: repeat(var(--days), var(--day-disc-min)) auto; column-gap: var(--space-1); }
+  .daystrip.is-long .daystrip-day { width: var(--day-disc-min); }
+  .daystrip-bracket { padding: 0 var(--space-1); }
+  .daystrip-map { display: none; }
+}
 
 /* What sat on the Overview, on the Itinerary now: one row each on the sand. */
 .tpg-reel .tpg-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
@@ -2293,14 +2309,37 @@ span.tbp-seg { cursor: default; }
 .tpg-row-t small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
 .tpg-itin { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 
-/* The flight as a pass: cream, a head band, the tear line with its notches. */
-.tpg-reel .itin-flight.is-pass {
-  position: relative;
+/* The flight as one cream pass (judgement trips 2): the route's item is the
+   pass, no white card around a box; the head, the ends, then the tear line
+   across the whole pass with its notches, the figure, "Change" and "Book". */
+.tpg-reel .itin-steps > li.itin-end:has(.itin-flight.is-pass) {
+  border: 0;
   border-radius: var(--radius-trip-card);
   background: var(--plan-cream);
   box-shadow: var(--elev-soft);
 }
-.tpg-reel .itin-pass-foot { border-top: 2px dashed var(--plan-hair); position: relative; }
+.tpg-reel .itin-flight.is-pass { position: static; margin-top: var(--space-1); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg-reel .itin-flight.is-pass .jr-ends { padding-block: var(--space-2); }
+.tpg-reel .itin-pass-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) 0;
+  border-top: 2px dashed var(--plan-hair);
+}
+.tpg-reel .itin-pass-fig { display: grid; flex: 1 1 8rem; gap: 2px; }
+.tpg-reel .itin-pass-acts { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.tpg-reel .itin-pass-acts > .btn { width: auto; }
+.tpg-reel .itin-pass-acts .btn.itin-change-flight { min-height: var(--tap); padding-inline: var(--space-2); border: 0; background: none; color: var(--action-hover); font-weight: 800; }
+.tpg-reel .itin-pass-acts .btn.jr-book { min-height: var(--tap); padding-inline: var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); font-weight: 800; }
+.tpg-reel .itin-pass-own { display: flex; justify-content: flex-end; padding-top: var(--space-1); }
+.tpg-reel .itin-pass-own .plan-paid-add.btn { min-height: var(--tap); padding-inline: var(--space-2); border: 0; background: none; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .itin-pass-own .plan-paid-add .btn-icon { display: none; }
+.tpg-reel .itin-pass-own .plan-paid { flex: 1 1 100%; }
 .tpg-reel .itin-pass-foot::before,
 .tpg-reel .itin-pass-foot::after {
   content: "";
@@ -2316,8 +2355,23 @@ span.tbp-seg { cursor: default; }
 .tpg-reel .itin-pass-fig .money { font-size: var(--text-headline); font-weight: 900; line-height: 1; }
 .itin-pass-makeup { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
 .itin-pass-one { margin-left: auto; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
-.tpg-reel .itin-pass-acts .itin-change-flight.btn { color: var(--action-hover); font-weight: 800; }
-.tpg-reel .itin-pass-acts .jr-book.btn { border-radius: var(--radius-pill); }
+.tpg-reel .itin-end-book.btn { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+
+/* The trip kit and Before you go as rows on the sand, a hairline under
+   each, no white tiles (judgement trips 2, plan M). */
+.tpg-reel .itin-tool-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.tpg-reel .itin-tool.btn { border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+.tpg-reel .itin-tool-icon { border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tpg-reel .itin-tool-bar { background: var(--plan-hair); }
+@media (hover: hover) { .tpg-reel .itin-tool.btn:hover { box-shadow: none; background: var(--plan-disc-bg); } }
+.tpg-reel .bgo-card { border: 0; background: var(--plan-cream); box-shadow: none; }
+
+/* The pencil glued to the line's last word. */
+.tpg-line-end { white-space: nowrap; }
+.tpg-line-end svg { margin-inline-start: var(--space-1); vertical-align: -1px; }
+
+/* Share: the export rows continue Copy link's list, no band between. */
+.tpsh > .tpsh-rows + .tpsh-rows { margin-top: calc(-1 * var(--space-4)); border-top: 0; }
 
 /* The way from the airport on the timeline's own line, no card. */
 .tpg-reel .itin-airport-hop { background: none; border: 0; box-shadow: none; }

@@ -465,7 +465,8 @@ for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) 
 // K1, reel tabs v2: the trip page opens on the Itinerary; the cost card
 // (the split, the budget) is the Costs tab's below 1024 px.
 await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
-const listBooked = await page.locator('.tbp-n').first().innerText().catch(() => '');
+// Judgement trips 2: Still to book left the Itinerary; its count is the Bookings row's.
+const listBooked = await page.locator('.itin-tool[data-tool="bookings"] .itin-tool-state').first().innerText().catch(() => '');
 if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
 await page.waitForSelector('[data-booked-split]', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
@@ -475,8 +476,8 @@ check('booked: the sentence lands on its trip page', (await page.locator('.is-tr
 const split = await said('[data-booked-split]');
 // K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
 check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180 paid €\s?[\d,]+ still to plan/.test(split), split);
-// The head's booked pill went (K1, reel tabs v2); Still to book keeps the count.
-check('booked: Still to book counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
+// The head's booked pill went (K1, reel tabs v2); the Bookings row keeps the count.
+check('booked: the Bookings row counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
 check('booked: no typed price became a budget', !/over your budget|€\s?280 a person|€\s?140/.test(await page.locator('.is-trip-page').innerText()));
 const leftLine = await said('[data-testid=tp-budget-left]');
 check('booked: the budget it fits shows the money left', /^€\s?[\d,]+ left for the group$/.test(leftLine), leftLine);

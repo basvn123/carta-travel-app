@@ -1984,9 +1984,11 @@
 .tff-tp .tff-levers > li { min-width: 0; border: 0; background: none; box-shadow: none; }
 .tff-tp .tff-lever-diff * { text-align: start; }
 .tff-tp .tff-lever-diff { text-align: start; }
-.tff-tp .tff-lever .btn-label { flex-wrap: wrap; min-width: 0; white-space: normal; }
-.tff-lever-t { flex: 1 1 10rem; min-width: 0; font-size: var(--text-lead); font-weight: 800; }
-.tff-tp .tff-lever-diff { flex: 1 1 100%; padding-left: calc(44px + var(--space-3)); color: var(--action-hover); font-size: var(--text-label); font-weight: 800; white-space: normal; }
+.tff-tp .tff-lever .btn-label { min-width: 0; white-space: normal; }
+.tff-lever-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; font-size: var(--text-lead); font-weight: 800; }
+.tff-lever-sub { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+/* The figure alone on the right, one line (judgement trips 2). */
+.tff-tp .tff-lever-diff { flex: none; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
 .tff-tp .tff-list.tff-tp-alts { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 @media (min-width: 769px) { .tff-tp .tff-list.tff-tp-alts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The photo credits in the dots' sheet. */

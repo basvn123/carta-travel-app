@@ -8,7 +8,7 @@ import { BedIcon, CarIcon, CheckIcon, ChevronRightIcon, DiningIcon, PencilIcon, 
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
-import { costTiles } from '../../lib/price/tiles.js';
+import { costTiles, tileNotYet } from '../../lib/price/tiles.js';
 import { formatMoney } from '../../lib/money.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { OpenJawToggle } from './OpenJawToggle.jsx';
@@ -158,10 +158,14 @@ export function CostCard({
     if (!act && onOpen) { act = () => onOpen(k); actLabel = t('tp.breakdown'); }
     // A leading space inside the figure's own box, so the row's visible
     // words read "Flights Not yet", not "FlightsNot yet" (WCAG 2.5.3).
-    const fig = tile.missing ? <>{' '}<NotYet /></> : tile.empty
-      ? <span className="ccard-none">{` ${k === 'around' && aroundNote ? aroundNote : t('tp.tile.notNeeded')}`}</span>
+    // The car advice still names an empty Getting around (T887); else an
+    // empty one on a flying trip is Not yet, as on the found trip.
+    const note = k === 'around' && tile.empty && aroundNote;
+    const notYet = !note && tileNotYet(tile);
+    const fig = notYet ? <>{' '}<NotYet /></> : tile.empty
+      ? <span className="ccard-none">{` ${note || t('tp.tile.notNeeded')}`}</span>
       : <>{' '}<Money value={tile.eur / div} est precision="whole" /></>;
-    const figText = tile.missing ? t('price.notMeasured') : tile.empty ? '' : money(tile.eur / div);
+    const figText = notYet ? t('price.notMeasured') : tile.empty ? '' : money(tile.eur / div);
     const edits = act && (k === 'stay' || k === 'food' || (k === 'travel' && onChangeFlight && carriers.length));
     return (
       <CostRow key={k} k={k} className={tile.empty ? ' is-empty' : ''} data-tile={k} data-eur={tile.eur}
@@ -170,7 +174,9 @@ export function CostCard({
     );
   };
 
-  const unit = per === 'person' ? t('tp.totalAPerson') : t('receipt.total', { people: people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people }) });
+  const unitAll = per === 'person' ? t('tp.totalAPerson') : t('receipt.total', { people: people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people }) });
+  // While a line is Not yet the total is what is known so far, never "all in".
+  const unit = tiles.some(tileNotYet) ? t('tp.unitSoFar', { unit: unitAll }) : unitAll;
 
   if (umber) {
     // The direction's bands: the total and its per person line, the bar,

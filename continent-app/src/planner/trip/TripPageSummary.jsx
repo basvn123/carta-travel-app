@@ -140,7 +140,7 @@ export function TripPageSummary({
         tp.planned && { key: 'redo', className: 'trip-redo-item', label: t('tp.undo.redo'), sub: hist.canRedo ? '' : t('tp.more.redoNone'), Icon: RedoGlyph, disabled: !hist.canRedo, onClick: () => { hist.redo(); setToast(null); } },
         { key: 'settings', className: 'trip-settings-item', label: t('pf.settings'), sub: t('tf.tp.settingsSub'), Icon: HouseIcon.style, onClick: () => setSettingsOpen(true) },
         tp.stopDetails.length >= 3 && { key: 'replan', className: 'trip-plan-again-btn', label: t('trip.replanRoute'), sub: t('tp.more.replanSub'), Icon: HouseIcon.route, onClick: () => tp.optimizeRoute() },
-        { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.hide, danger: true, onClick: handleStartOver },
+        { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.retry, danger: true, onClick: handleStartOver },
       ].filter(Boolean)}
       footer={(
         <>

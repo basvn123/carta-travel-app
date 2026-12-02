@@ -6,10 +6,11 @@ import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
 export function TripItineraryView({
   addStopBlock, beforeYouGo, betweenBlock, cheaperBlock, data, downloadPdf, grouped,
   isDayPlanned, onPlanDay, onReceiptLine, receiptKey, sections, selectedStop, setFlightSheet,
-  setSelectedStop, setTravelPaid, sharePayload, stopEdit, tp,
+  setSelectedStop, setTravelPaid, sharePayload, stopEdit, tp, bookedOf = null,
 }) {
   return (
     <TripItinerary
+      bookedOf={bookedOf}
               stopEdit={tp.planned && sections?.includes('route') ? stopEdit : null}
               onChangeFlight={tp.planned && sections?.includes('route') ? setFlightSheet : null}
               onSwapAirport={tp.planned && sections?.includes('route') ? tp.setAnchorOrigin : null}

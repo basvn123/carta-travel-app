@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useId, useRef } from 'react';
+import React, { cloneElement, isValidElement, useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
@@ -18,7 +18,6 @@ import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
 import { CostCard } from './trip/CostCard.jsx';
 import { ChangeTripSheet } from './trip/ChangeTripSheet.jsx';
 import { bookRows } from './trip/ReadyToBook.jsx';
-import { BookPasses } from './trip/BookPasses.jsx';
 import { PassMoment } from '../pass/PassMoment.jsx';
 import { TripTrace } from './trip/TripTrace.jsx';
 import { useSettings } from '../components/SettingsLine.jsx';
@@ -201,6 +200,7 @@ export function TripSummary({
   const onStyleSpend = settings?.openStyleSpend || null;
   const uid = useId();
   const wide = useMedia('(min-width: 1024px)');
+  const phone = useMedia('(max-width: 768px)');
   const [per, setPer] = useState('group');
   // House style (G1, DESIGN.md "Numbers that move honestly"): the total rolls
   // only within a moment of the traveller's own act on this page.
@@ -322,9 +322,11 @@ export function TripSummary({
           {t('pf.doors.rest')}
         </Button>
       )}
-      {bookedNow.of > 0 && <BookPasses rows={rows} headId={`${uid}-next`} />}
+      {/* Judgement trips 2: the flights and the beds show once, in the
+          route (the pass and each stay keep their Book doors); what is
+          booked of what can be is the Bookings row's count. */}
       {carRow}
-      {panels.itinerary || null}
+      {isValidElement(panels.itinerary) ? cloneElement(panels.itinerary, { bookedOf: bookedNow }) : (panels.itinerary || null)}
       {/* T1171 (I14): the Pass moment, behind its flag; renders nothing when off. */}
       <PassMoment priced={priced?.grandTotal > 0} />
     </div>
@@ -340,6 +342,8 @@ export function TripSummary({
   const dock = !wide && onPlanDays;
   const moreRows = [
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
+    // On a phone the strip's map disc gave its room to the days: the map is a row here.
+    phone && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
     ...moreItems.map((it) => (it.key === 'over' ? { ...it, onClick: () => setOver(true) } : it)),
   ].filter(Boolean);
   const overItem = moreItems.find((it) => it?.key === 'over');
@@ -396,8 +400,16 @@ export function TripSummary({
             <h1 className="pf-title tpg-name" tabIndex={-1}>{title}</h1>
           )}
           <Button variant="quiet" className="tpg-line" aria-haspopup="dialog" aria-label={`${headLine}. ${t('tp.change')}`} haptic="tick" onClick={() => setChanging(true)}>
-            <span>{headLine}</span>
-            <PencilIcon size={14} aria-hidden="true" />
+            {/* The pencil stays glued to the last word, never alone on a row (judgement trips 2). */}
+            {(() => {
+              const cut = headLine.lastIndexOf(' ');
+              return (
+                <span>
+                  {cut > 0 ? `${headLine.slice(0, cut)} ` : ''}
+                  <span className="tpg-line-end">{cut > 0 ? headLine.slice(cut + 1) : headLine}<PencilIcon size={14} aria-hidden="true" /></span>
+                </span>
+              );
+            })()}
           </Button>
           {/* The guessed answers, one tap to check them (the trip settings). */}
           {guesses.length > 0 && onCheck && (

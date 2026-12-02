@@ -34,7 +34,9 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   const last = days[days.length - 1];
   return (
     <div className="daystrip-wrap">
-      <div className="daystrip" style={{ '--days': days.length }} role="group" aria-label={t('tp.strip.label')}>
+      {/* On a phone the days share the width (judgement trips 2); past nine
+          a day would be under 36 px, so a long trip scrolls instead. */}
+      <div className={`daystrip${days.length > 9 ? ' is-long' : ''}`} style={{ '--days': days.length }} role="group" aria-label={t('tp.strip.label')}>
         {days.map((d) => {
           const week = d.iso ? fmt(d.iso, { weekday: 'short' }) : '';
           const num = d.iso ? fmt(d.iso, { day: 'numeric' }) : String(d.n);

@@ -38,6 +38,21 @@ await page.addInitScript((lang) => {
   } catch { /* none */ }
 }, LANG);
 await page.addInitScript(() => { window.__vib = 0; navigator.vibrate = () => { window.__vib += 1; return true; }; });
+// The R2 data (the flight index) answers a local server without CORS; pass it
+// through so a flight is priced and the trip page's pass shows (judgement trips 2).
+await ctx.route('https://data.carta-europetravel.com/**', async (route) => {
+  try { const r = await route.fetch(); await route.fulfill({ response: r, headers: { ...r.headers(), 'access-control-allow-origin': '*' } }); } catch { route.abort(); }
+});
+// The element that scrolls a page: the nearest scrolling ancestor, else the document.
+const scrollerOf = (sel) => page.evaluate((s) => {
+  let el = document.querySelector(s);
+  while (el && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+  const sc = el || document.scrollingElement;
+  document.querySelectorAll('[data-vpt-scroller]').forEach((x) => x.removeAttribute('data-vpt-scroller'));
+  sc.setAttribute('data-vpt-scroller', '');
+  return { h: sc.scrollHeight, view: sc.clientHeight };
+}, sel);
+const scrollStep = (y) => page.evaluate((top) => { const sc = document.querySelector('[data-vpt-scroller]') || document.scrollingElement; sc.scrollTop = top; window.scrollTo(0, top); }, y);
 const shot = (n, full = false) => page.screenshot({ path: `${OUT}/${W}-${LANG}-${n}.png`, fullPage: full }).catch(() => {});
 const results = [];
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`[${W} ${LANG}] ${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? `  (${extra})` : ''}`); };
@@ -152,6 +167,7 @@ await page.locator('.tff-list .tff-card').first().click({ position: { x: 30, y: 
 await page.waitForSelector('.tff-tp', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1200);
 await shot('found');
+let foundNotYet = [];
 if (await page.locator('.tff-tp').count()) {
   const ft = await page.locator('.tff-tp').innerText();
   check('found trip: no source, checked time or Rounding line', !SOURCE.test(ft), (ft.match(SOURCE) || [''])[0]);
@@ -165,6 +181,18 @@ if (await page.locator('.tff-tp').count()) {
     return { lines, total: num(document.querySelector('.tff-tp-dock .money')?.textContent || '') };
   });
   check('found trip: the printed lines add up to the total', sums.lines.reduce((a, b) => a + b, 0) === sums.total, JSON.stringify(sums));
+  // Judgement trips 2, fix 2: the flight's minutes are never "door to door";
+  // the way fact names direct, the stops, or the car.
+  const way = await page.evaluate(() => {
+    const f = document.querySelector('.tff-tp-fact[data-fact="way"]');
+    return { door: document.querySelectorAll('.tff-tp-fact[data-fact="door"]').length, label: f?.querySelector('dt')?.textContent || '' };
+  });
+  check('found trip: no "door to door" fact; the way says direct, stops or driving', way.door === 0 && !/door to door/i.test(ft)
+    && (LANG !== 'en' || !way.label || /^(Direct|\d+ stops?|1 stop|Driving|There)$/.test(way.label)), JSON.stringify(way));
+  // Fix 3: a Not yet line means the total is "so far", never "all in".
+  foundNotYet = await page.evaluate(() => [...document.querySelectorAll('.tff-tp-lines.is-apart .tff-tp-line')].map((l) => [...l.classList].find((c) => c.startsWith('is-') && c !== 'is-apart')));
+  const allIn = await page.evaluate(() => [document.querySelector('.tff-tp-plbl'), document.querySelector('.tff-dock-total span:last-child'), document.querySelector('.tff-cost-pp')].filter(Boolean).map((e) => e.textContent).join(' | '));
+  check('found trip: "all in" is not printed over a Not yet line', LANG !== 'en' || !foundNotYet.length || !/all in/.test(allIn), `${foundNotYet.join(',')}: ${allIn}`);
   check('found trip: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
   // The judge's fixes (judgement-trips-1.md): the order, the discs, the band, the line, the cards, the strip.
   const lay = await page.evaluate(() => {
@@ -270,9 +298,70 @@ if (await planBtn.count()) {
     // Commit 5b (P51): a town has one menu, no row of icon buttons.
     check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
       && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
-    await page.evaluate(() => window.scrollTo(0, 700));
-    await page.waitForTimeout(400);
-    await shot('trip-scrolled');
+    // Judgement trips 2, fix 1: on a phone the strip fits every day and both
+    // bracket ends inside the screen; no day under 36 px.
+    if (W < 769) {
+      const fit = await page.evaluate(() => {
+        const days = [...document.querySelectorAll('.tpg-reel .daystrip-day')].map((e) => e.getBoundingClientRect());
+        const br = [...document.querySelectorAll('.tpg-reel .daystrip-bracket')].map((e) => e.getBoundingClientRect());
+        return { n: days.length, lastRight: Math.round(days[days.length - 1]?.right || 0), narrow: days.filter((r) => r.width < 35.5).length,
+          brOut: br.filter((r) => r.left < 0 || r.right > window.innerWidth).length, long: Boolean(document.querySelector('.tpg-reel .daystrip.is-long')) };
+      });
+      check('trip page: the strip fits all days and the brackets at this width', fit.long || (fit.n > 1 && fit.lastRight <= W - 16 && fit.brOut === 0 && fit.narrow === 0), JSON.stringify(fit));
+    }
+    // Fix 5: the flights show once: no Still to book list before the route;
+    // the strip's next part is not a booking card; the count is on Bookings.
+    const once = await page.evaluate(() => ({
+      tbp: document.querySelectorAll('.tpg-reel .tbp-track, .tpg-reel .tbp-pass').length,
+      bookings: document.querySelector('.tpg-reel .itin-tool[data-tool="bookings"] .itin-tool-state')?.textContent || '',
+    }));
+    check('trip page: no Still to book cards repeating the route', once.tbp === 0, String(once.tbp));
+    check('trip page: the booked count is on the Bookings row', LANG !== 'en' || /^\d+ of \d+ booked$/.test(once.bookings.trim()), once.bookings);
+    // Fix 4: one cream pass a flight, "Change" as words, one terracotta Book;
+    // a whole figure prints no cents; Own fare is not one of the pass's buttons.
+    const passes = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-flight.is-pass')].map((p) => {
+      const li = p.closest('li');
+      const acts = p.querySelector('.itin-pass-acts');
+      const bg = (el) => getComputedStyle(el).backgroundColor;
+      return {
+        li: li ? bg(li) : '', inner: bg(p),
+        books: acts ? acts.querySelectorAll('.jr-book.btn-primary').length : 0,
+        change: acts?.querySelector('.itin-change-flight')?.textContent.trim() || '',
+        ownInActs: acts ? acts.querySelectorAll('.plan-paid-add, .plan-paid').length : 0,
+        fig: p.querySelector('.itin-pass-fig .money')?.textContent || '',
+        makeup: p.querySelector('.itin-pass-makeup')?.textContent || '',
+      };
+    }));
+    const cream = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--plan-cream)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+    check('trip page: each pass is one cream pass (no white card, no inner box)', passes.every((p) => p.li === cream && /rgba\(0, 0, 0, 0\)|transparent/.test(p.inner)), passes.length ? `${passes[0].li} / ${passes[0].inner}` : 'no pass');
+    check('trip page: each pass has "Change" as words and one terracotta Book, Own fare outside', passes.every((p) => p.books === 1 && p.ownInActs === 0 && (LANG !== 'en' || p.change === 'Change')), passes.length ? JSON.stringify(passes[0]) : 'no pass');
+    check('trip page: a whole figure prints no cents', passes.every((p) => !/[.,]00\b/.test(`${p.fig} ${p.makeup}`)), passes.map((p) => p.fig).join(','));
+    // The whole page, top to end: the trip page scrolls in its own scroller.
+    const sc = await scrollerOf('.tpg-reel .tpg-itin');
+    const stepH = Math.round(sc.view * 0.8);
+    for (let y = stepH, k = 1; y < sc.h + stepH && k <= 8; y += stepH, k += 1) {
+      await scrollStep(y);
+      await page.waitForTimeout(350);
+      await shot(k === 1 ? 'trip-scrolled' : `trip-scrolled-${k}`);
+    }
+    const moved = await page.evaluate(() => (document.querySelector('[data-vpt-scroller]') || document.scrollingElement).scrollTop);
+    check('trip page: the scroll walk moves past the strip', moved > 200, `${moved}px of ${sc.h}`);
+    await scrollStep(0);
+    // Fix 3: getting around says the same as on the found trip; "Not needed"
+    // never stands where the found trip said Not yet; no "all in" over Not yet.
+    if (W < 1024) {
+      await page.locator('.tpg-seg [role="radio"]').nth(1).click();
+      await page.waitForTimeout(800);
+      await shot('trip-costs');
+    }
+    const costs = await page.locator('.tpg-reel').innerText();
+    const aroundNotYet = foundNotYet.includes('is-around');
+    check('trip page: getting around says Not yet as on the found trip', LANG !== 'en' || !aroundNotYet || !/Getting around\s*Not needed/i.test(costs), aroundNotYet ? 'found trip: Not yet' : 'found trip priced it');
+    check('trip page: no "all in" while a line is Not yet', LANG !== 'en' || !/Not yet/.test(costs) || !/all in/i.test(costs));
+    if (W < 1024) {
+      await page.locator('.tpg-seg [role="radio"]').nth(0).click();
+      await page.waitForTimeout(600);
+    }
     // More: a sheet of rows; Start over asks in a sheet of ours, Keep closes it.
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.locator('.tpg-top .trip-more-btn').click();
