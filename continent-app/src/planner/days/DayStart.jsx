@@ -1,6 +1,6 @@
 import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Money } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
 import { BedIcon, CheckIcon, ClockIcon, PlusIcon, ShoeIcon, SunIcon, TicketIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
@@ -26,17 +26,25 @@ import { formatMoney } from '../../lib/money.js';
  */
 export function DayStart({
   stops = 0, walkKm = 0, flagged = 0, route = null, leaveMin = null, endMin = null, highC = null,
-  tickets = null, stayLabel = '', onPlan = null, onAdd = null,
+  tickets = null, stayLabel = '', onPlan = null, weekday = '',
 }) {
   const { t, lang } = useI18n();
   if (!stops) {
+    // Judgement plan B (the approved "An empty day"): the picture and one
+    // line; "Add a stop" ends the dashed stops under it (DayPlanPanel) and
+    // Ask Viantra is the pinned door.
     return (
       <section className="dst is-empty" aria-labelledby="dst-h">
-        <h2 className="dst-h" id="dst-h">{t('dst.empty')}</h2>
-        <div className="dst-acts">
-          {onPlan && <Button variant="primary" size="sm" iconStart={<HouseIcon.fillDays size={16} />} onClick={onPlan}>{t('dst.plan')}</Button>}
-          {onAdd && <Button variant="secondary" size="sm" iconStart={<PlusIcon size={16} />} onClick={onAdd}>{t('dst.add')}</Button>}
-        </div>
+        <span className="dst-scene" aria-hidden="true">
+          <HouseIcon.places size={56} />
+          <i><PlusIcon size={18} /></i>
+        </span>
+        <h2 className="dst-h" id="dst-h">{weekday ? t('day.emptyFor', { weekday }) : t('dst.empty')}</h2>
+        {onPlan && (
+          <div className="dst-acts">
+            <Button variant="quiet" size="sm" iconStart={<HouseIcon.fillDays size={16} />} haptic="tick" onClick={onPlan}>{t('dst.plan')}</Button>
+          </div>
+        )}
       </section>
     );
   }
@@ -47,7 +55,9 @@ export function DayStart({
   const chips = [
     { k: 'stops', Icon: HouseIcon.pin, text: t(stops === 1 ? 'day.statStop' : 'day.statStops', { n: stops }) },
     walkKm > 0 && {
-      k: 'walk', Icon: walkState === 'checked' ? CheckIcon : HouseIcon.walk, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
+      // The walker leads, as the picture draws it; a checked walk keeps its small tick after the words.
+      k: 'walk', Icon: HouseIcon.walk, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
+      tick: walkState === 'checked',
       srAfter: walkState === 'checked' ? t('dayws.routeChecked') : '',
     },
     steps > 0 && { k: 'steps', Icon: ShoeIcon, text: t('dayws.aboutSteps', { n: formatSteps(steps, lang) }) },
@@ -62,29 +72,39 @@ export function DayStart({
     // the day's tickets; it says "so far" and how many are not priced.
     (tickets?.known > 0 || tickets?.unknown > 0) && {
       k: 'tickets', Icon: TicketIcon, sr: t('dst.tickets'),
+      // The bar's third cell only when every ticket is priced (the comp's
+      // "planned"); with one "Not yet" the longer honest line sits below.
+      bar: !(tickets.unknown > 0) && tickets.perPerson > 0,
       text: tickets.unknown > 0
         ? (tickets.perPerson > 0
           ? t('dst.ticketsSoFar', { price: formatMoney(tickets.perPerson, { locale: lang }), n: tickets.unknown })
           : t('dst.ticketsNotYet', { n: tickets.unknown }))
-        : tickets.perPerson > 0 ? <Money value={tickets.perPerson} precision="whole" /> : t('dst.ticketsN', { n: tickets.known }),
+        : tickets.perPerson > 0 ? t('dst.planned', { price: formatMoney(tickets.perPerson, { locale: lang }) }) : t('dst.ticketsN', { n: tickets.known }),
     },
     stayLabel && { k: 'bed', Icon: BedIcon, sr: t('dst.bed'), text: stayLabel },
     flagged > 0 && { k: 'flag', Icon: HouseIcon.walk, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },
   ].filter(Boolean);
   const note = walkState === 'offline' ? t('dayws.routeOffline') : walkState === 'checking' ? t('dayws.routeChecking') : '';
+  // Judgement plan B (the comp's facts row): one cream bar of three cells
+  // (the stops, the walking, then the priced tickets or the day's hours);
+  // every other fact the day holds follows as one quiet line under it.
+  const third = chips.find((c) => c.bar) || chips.find((c) => c.k === 'leave');
+  const bar = chips.filter((c) => c.k === 'stops' || c.k === 'walk' || c === third);
+  const rest = chips.filter((c) => !bar.includes(c));
+  const cell = ({ k, Icon, text, sr, srAfter, warn, tick }) => (
+    <li key={k} className={`dst-chip${warn ? ' is-warn' : ''}`} data-k={k}>
+      <Icon size={16} aria-hidden="true" />
+      {sr && <span className="sr-only">{sr} </span>}
+      <span className="dst-chip-t">{text}</span>
+      {tick && <CheckIcon size={12} className="dst-chip-tick" aria-hidden="true" />}
+      {srAfter && <span className="sr-only">, {srAfter}</span>}
+    </li>
+  );
   return (
-    <>
-      <ul className="dst-chips" aria-label={t('dayws.summaryAria')}>
-        {chips.map(({ k, Icon, text, sr, srAfter, warn }) => (
-          <li key={k} className={`dst-chip${warn ? ' is-warn' : ''}`} data-k={k}>
-            <Icon size={16} aria-hidden="true" />
-            {sr && <span className="sr-only">{sr} </span>}
-            <span className="dst-chip-t">{text}</span>
-            {srAfter && <span className="sr-only">, {srAfter}</span>}
-          </li>
-        ))}
-      </ul>
+    <div className="dst-facts-row">
+      <ul className="dst-chips is-bar" aria-label={t('dayws.summaryAria')}>{bar.map(cell)}</ul>
+      {rest.length > 0 && <ul className="dst-chips is-rest">{rest.map(cell)}</ul>}
       {note && <p className={`dst-note is-${walkState}`} role="status">{note}</p>}
-    </>
+    </div>
   );
 }

@@ -1735,8 +1735,6 @@
   .dayt-band-add.btn { min-height: var(--tap-main); }
 }
 .dayt.is-untimed .dayt-leg-text { grid-column: 2 / 3; }
-.dayp-empty-line p { margin: 0; font-size: var(--text-body); color: var(--text-2); }
-.dayp-carta.btn { align-self: stretch; min-height: var(--tap-main); }
 .dayp-ask p { margin: 0; font-size: var(--text-body); color: var(--text); max-width: var(--measure); }
 .day-ws .daya-add {
   height: auto;
@@ -3454,7 +3452,6 @@ color: var(--ink-soft);
 .dayt.is-untimed .dayt-start .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-end .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-lunch .dayt-body { padding-top: var(--space-3); }
-.dayp-empty-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
 .pdh-way-sub { font-size: var(--text-label); font-weight: 400; line-height: var(--leading-ui); color: var(--text-2); white-space: normal; }
 @media (min-width: 600px) { .btn.pdh-way { min-height: 0; padding-block: var(--space-4); } }
 

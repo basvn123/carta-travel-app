@@ -11531,4 +11531,11 @@ export const en = {
   "tp.sh.rowMaps": "My Maps file",
   "tp.more.replan": "Replan the route",
   "tp.more.replanNone": "Needs three stops or more",
+  "day.emptyFor": "Nothing planned for {weekday} yet.",
+  "dst.planned": "{price} planned",
+  "day.addHere": "Add a stop here",
+  "day.addHereMorning": "It goes at the end of the morning",
+  "day.addHereAfternoon": "It goes at the end of the afternoon",
+  "day.addHereEvening": "It goes at the end of the evening",
+  "day.more.fillSub": "Ask Viantra plans this day in one go",
 };

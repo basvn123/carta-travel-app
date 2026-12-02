@@ -11444,4 +11444,11 @@ export const fr = {
   "tp.sh.rowMaps": "Fichier My Maps",
   "tp.more.replan": "Replanifier l'itinéraire",
   "tp.more.replanNone": "Possible à partir de trois étapes",
+  "day.emptyFor": "Rien de prévu pour {weekday} pour l'instant.",
+  "dst.planned": "{price} prévus",
+  "day.addHere": "Ajouter une étape ici",
+  "day.addHereMorning": "Elle se place à la fin de la matinée",
+  "day.addHereAfternoon": "Elle se place à la fin de l'après-midi",
+  "day.addHereEvening": "Elle se place à la fin de la soirée",
+  "day.more.fillSub": "Demandez à Viantra planifie cette journée en une fois",
 };

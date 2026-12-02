@@ -13,6 +13,7 @@ import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { tripDaysBetween, haversineKm, cityCoords } from '../lib/runtime_pricing.js';
 import { priceDay, atDates } from '../lib/price/index.js';
 import { cityLabel } from '../lib/placeName.js';
+import { shownTripName } from './trip/tripHead.js';
 import { fetchDestPoiMap } from '../lib/appData.js';
 import { fetchTripPlans, fetchTripPlanWithStops } from '../auth/tripPlanStorage.js';
 import {
@@ -225,11 +226,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);
-  const [drawer, setDrawer] = useState('half');
+  const [drawer, setDrawer] = useState('full');
   // K1 step D, stage 6: on a phone the day overview is a page of its own
   // (the comp's Your days), so the drawer opens full over the map.
-  // A day opens with the map on top and the sheet at half (stage 7).
-  useEffect(() => { setDrawer(overview ? 'full' : 'half'); }, [overview]);
+  // Judgement plan B (the approved "One day"): a day is a page too, the
+  // head, the strip and the facts leading straight into the stops; the map
+  // stays under it and opens from More ("Open the map").
+  useEffect(() => { setDrawer('full'); }, [overview]);
   // How much structure the traveller wants on a day (owner T492-c), kept
   // per traveller on this device.
   const [detail, setDetailState] = useState(loadDayDetail);
@@ -335,7 +338,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     setDaySaveState('idle');
     setAdding(null);
     setReceiptOpen(false);
-    setDrawer('half');
+    setDrawer('full');
     const a = loadAssignments(planId);
     setAssignments(a);
     const p = loadPrefs(planId);
@@ -459,7 +462,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           if (wantBot) { setBotPreset({ ...dayAiPreset(tripSettings), autoRun: false }); setAiOpen(true); }
           // An empty day opens on its places, unless Viantra is about to fill it.
           setAdding(onDay.length || wantOverview || autoFill || wantBot ? null : 'end');
-          setDrawer('half');
+          setDrawer('full');
         }
       } else {
         const sp = standalonePlans.find((x) => x.id === openPlanId);
@@ -1945,7 +1948,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayWeekday = days[dayIdx] ? new Date(`${days[dayIdx]}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
   const dayTitleRaw = dayWeekday ? t('day.title', { weekday: dayWeekday, city: dayCity }) : t('dayws.stripTitle', { city: dayCity, n: dayNumber });
   const dayTitle = dayTitleRaw.charAt(0).toLocaleUpperCase(lang) + dayTitleRaw.slice(1);
-  const tripName = !plan.standalone ? (plan.label || t('ready.yourTrip')) : '';
+  // Judgement plan B: the head says the trip's name as the trip page shows
+  // it (its places when it has no name of its own), not "Your trip".
+  const tripName = !plan.standalone ? (shownTripName(plan.label === t('ready.yourTrip') ? '' : plan.label, stops, lang) || plan.label || t('ready.yourTrip')) : '';
   const backToTrip = !plan.standalone && (onOpenTrip || onPlanTrip)
     ? () => (plan.tripDraft || !onOpenTrip ? onPlanTrip?.() : onOpenTrip(plan.id))
     : null;
@@ -2081,6 +2086,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     if (!isDesk && drawer === 'strip') setDrawer('half');
   };
 
+  // "Fill this day": Ask Viantra opens and plans the day at once.
+  const fillDay = () => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); };
+
   // The one page bar (carta-design "Navigation", PageBar, T474): inside a
   // trip it names the trip it returns to (T501, roadmap 1.3d state 5).
   // T895: inside a trip the bar is the breadcrumb (Plan, the trip, the
@@ -2098,6 +2106,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       onNext={!overviewOn && dayNumber < planDays.length ? () => goToPlanDay(dayNumber) : null}
       onShare={shareDayLink}
       copied={shareState === 'linked'}
+      // Judgement plan B: below 1024 px the map opens from More (the strip
+      // is the drawer's own handle once the map shows), and an empty day's
+      // "Fill this day" is a row there, the same call its button ran.
+      onMap={!isDesk ? () => setDrawer('strip') : null}
+      onFill={!overviewOn && stop && !adding && !assignedItems.length ? fillDay : null}
       // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
       // plan move into the head's Share sheet, the same calls.
       // Judgement trips 3: the comp's "This day" rows in More, the same
@@ -2220,7 +2233,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     <DayBody
       addBody={addBody} addCityId={addCityId} addStandaloneCity={addStandaloneCity}
       adding={adding} aiPlan={aiPlan} allCityOptions={allCityOptions}
-      askDay={askDay} bestAsk={bestAsk} onBestAsk={setBestAsk}
+      bestAsk={bestAsk} onBestAsk={setBestAsk}
       assignedItems={assignedItems} assignments={assignments} canMoveRow={canMoveRow}
       cityAddOpen={cityAddOpen} dayBands={dayBands} dayCost={dayCost}
       dayIdx={dayIdx} dayMonth={dayMonth} dayMoreItems={dayMoreItems} dayNumber={dayNumber}
@@ -2244,7 +2257,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
       dayHighC={dayHighC}
-      pillsFirst={!isDesk}
+      weekday={dayWeekday}
+      onFillDay={plan.standalone ? fillDay : null}
       walkLeg={walkLeg}
       onDayCosts={dayCost ? openReceipt : null}
     />

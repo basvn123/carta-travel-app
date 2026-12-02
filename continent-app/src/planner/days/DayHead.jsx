@@ -30,7 +30,7 @@ import { DETAIL_LEVELS, DETAIL_LABEL_KEYS } from '../dayDetail.js';
  *           { detail, onDetail, pace, onPace, onBestOrder }; onBestOrder is
  *           null under two stops, as the panel's button was hidden then.
  */
-export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null }) {
+export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null, onMap = null, onFill = null }) {
   const { t } = useI18n();
   const [sharing, setSharing] = useState(false);
   const shareRef = useRef(null);
@@ -52,17 +52,23 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
       {onShare && (
         <IconButton ref={shareRef} tone="surface" className="tpg-disc tpage-bar-act dayh-share" haptic="tick" onClick={share ? () => setSharing(true) : onShare}
           aria-haspopup={share ? 'dialog' : undefined} label={t(share ? 'dayws.shareLink' : copied ? 'dayws.linkCopied' : 'dayws.shareLink')}>
-          {copied ? <HouseIcon.check size={18} /> : <HouseIcon.share size={18} />}
+          {copied ? <HouseIcon.check size={18} /> : <HouseIcon.sharePlane size={18} />}
         </IconButton>
       )}
       {share && sharing && <DayShareSheet share={share} dayNumber={dayNumber} anchorRef={shareRef} onClose={() => { setSharing(false); shareRef.current?.focus(); }} />}
       <MoreMenu
         label={t('dayws.crumbsAria')}
         items={[
+          // Judgement plan B: an empty day's "Fill this day" (Ask Viantra
+          // plans it at once) and, below 1024 px, the map, which no longer
+          // fills the top of the day.
+          onFill && { key: 'fill', label: t('dst.plan'), sub: t('day.more.fillSub'), Icon: HouseIcon.fillDays, className: 'dayh-fill', onClick: onFill },
           !overview && thisDay?.onBestOrder && { key: 'best', label: t('days.bestOrder'), sub: t('day.more.bestSub'), Icon: HouseIcon.route, className: 'dayh-best', onClick: thisDay.onBestOrder },
-          !overview && { key: 'prev', label: t('dayws.dayPrev'), Icon: HouseIcon.back, disabled: !onPrev, onClick: () => onPrev?.() },
-          !overview && { key: 'next', label: t('dayws.dayNext'), Icon: HouseIcon.arrow, disabled: !onNext, onClick: () => onNext?.() },
-          { key: 'plan', label: t('trip.sum.allTrips'), Icon: HouseIcon.dockPlus, onClick: onPlan },
+          onMap && { key: 'map', label: t('saved.mapExpand'), Icon: HouseIcon.map, className: 'dayh-map', onClick: onMap },
+          // A day at the trip's end has no row for the day that is not there.
+          !overview && onPrev && { key: 'prev', label: t('dayws.dayPrev'), Icon: HouseIcon.back, onClick: onPrev },
+          !overview && onNext && { key: 'next', label: t('dayws.dayNext'), Icon: HouseIcon.arrow, onClick: onNext },
+          { key: 'plan', label: t('trip.sum.allTrips'), Icon: HouseIcon.dockTrips, onClick: onPlan },
         ]}
       >
         {!overview && thisDay && (

@@ -5,8 +5,6 @@ import { DayStrip } from '../trip/DayStrip.jsx';
 import { DaySwitcher, DayStayBar } from '../DayWorkspaceChrome.jsx';
 import { fmtDate as fmtDateFull } from '../../lib/dates.js';
 import { StrokeText } from '../flow/PlanStage.jsx';
-import { dayAiPreset, fromDraft } from '../flow/tripSettings.js';
-import { plannerStore } from '../plannerStore.js';
 import { Dropdown } from '../../components/Dropdown.jsx';
 import { DayGmaps, DayKit, DayExports } from '../DayOverview.jsx';
 import { DayTripTransport } from '../DayTripTransport.jsx';
@@ -26,11 +24,11 @@ export function DayBody({
   flaggedLegs, flashRow, focusRow, gmapsParts, goToPlanDay, kitTools, moveAssigned,
   offPath, openAdd, optimizeNow, patchStandalone, pinnedWalksBlock, plan, planDays,
   removeStopWithUndo, routeState, rowRefs, saveToSavedTrips, scheduleShown, searchStay,
-  setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setHoverRow,
+  setAddCityId, setCityAddOpen, setHoverRow,
   setStayQuery, setStayResults, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
-  stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, pillsFirst = false,
-  onDayCosts = null, shareInHead = false, askDay, bestAsk = null, onBestAsk = null,
+  stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, weekday = '', onFillDay = null,
+  onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
 }) {
   // Judgement trips 3 (the comp): the day's facts as one row of pills under
   // its name at every width; an empty day keeps its Plan and Add there.
@@ -45,15 +43,14 @@ export function DayBody({
       highC={dayHighC}
       tickets={dayTickets}
       stayLabel={stayLabel}
-      onPlan={() => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); }}
-      onAdd={() => openAdd('end')}
+      weekday={weekday}
+      // In a trip "Fill this day" is a row of the head's More; a day plan
+      // of its own has no More, so it keeps the button here.
+      onPlan={onFillDay}
     />
   ) : null;
   return (
     <>
-      {/* Judgement trips 4: in the drawer the handle says the name, so the
-          pills come first and the half sheet opens on them and the first stop. */}
-      {pillsFirst && glance}
       {/* K1, reel tabs v2 (checkpoint D2+D3): inside a trip the day strip
           of the trip page, the towns bracketed under their days and an empty
           day ringed; a tap opens that day. "All days" is the head's line. */}
@@ -84,7 +81,9 @@ export function DayBody({
         />
       )}
 
-      {!pillsFirst && glance}
+      {/* Judgement plan B (the approved "One day"): the strip, the day's
+          name, its facts, then the stops, at every width. */}
+      {glance}
 
       {adding ? addBody : (
         <>
@@ -140,7 +139,6 @@ export function DayBody({
             focusIdx={focusRow}
             onAdd={openAdd}
             onBestRoute={optimizeNow}
-            onAskCarta={askDay}
             bestAsk={bestAsk}
             onBestAsk={onBestAsk}
             aiSummary={aiPlan?.summary || ''}

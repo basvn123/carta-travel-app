@@ -306,8 +306,7 @@
 
 /* "Add a stop" ends the line, its dashed disc on the line's column. */
 .day-ws .dayp .dayp-tools { display: grid; grid-template-columns: var(--day-time-col) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding: 0; border: 0; background: none; }
-.day-ws .dayp .dayp-tools .btn.dayt-add,
-.day-ws .dayp .dayp-empty-line .btn.dayt-add { grid-column: 2; justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; box-shadow: none; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
+.day-ws .dayp .dayp-tools .btn.dayt-add { grid-column: 2; justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; box-shadow: none; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
 .dayt-add-disc { display: grid; place-items: center; width: 32px; height: 32px; margin-inline: 4px var(--space-1); border: calc(2 * var(--stroke-hair)) dashed var(--primary); border-radius: var(--radius-pill); color: var(--primary); }
 
 /* The walk's sheet and a stop's menu: the trip page's More rows. */
@@ -350,3 +349,148 @@
 .tdo .tdo-day-photos img { border-color: var(--plan-sand); }
 .tdo-foot { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
 .tdo-foot .btn.tdo-fill-all { width: 100%; }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: a day matches its approved
+   picture ("One day", "An empty day"). Below 1024 px the day is a page: the
+   head, the day strip, the name with its stroke, one cream bar of facts and
+   the stops on one line; the map lies under it and opens from More. The
+   stops carry one mark each (no photo), the cost in its own column, the
+   tapped stop on a cream plate that starts after the line. ---- */
+.day-ws.is-drawer .map-drawer.is-full { background: var(--plan-ground-melt); box-shadow: none; }
+.day-ws.is-drawer .map-drawer.is-full .map-drawer-strip { display: none; }
+.day-ws.is-drawer .map-drawer.is-full .map-drawer-body { height: var(--md-visible, 100%); }
+.day-ws.is-drawer .dayws-drawer-body { gap: 0; padding: 0 var(--gutter) var(--space-5); }
+.day-ws.is-drawer .map-drawer:not(.is-full) .dayws-drawer-body { padding-top: var(--space-3); }
+.day-ws.is-drawer .map-drawer.is-full .dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+.day-ws.is-drawer .map-drawer:not(.is-full) .dayws-titlebar { margin: 0; }
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
+
+/* The head: the trip's name over "Day 2 of 8, all days", three cream discs. */
+.dayh { min-height: calc(var(--tap) + var(--space-3)); padding-block: var(--space-2) var(--space-1); }
+.dayh .tpg-disc.icon-btn { box-shadow: var(--elev-chip); }
+.dayh-mid { position: relative; }
+.dayh-trip { font-size: var(--text-lead); line-height: 1.15; }
+.dayh .btn.dayh-of { position: static; min-height: 0; height: auto; padding: 0 var(--space-1); color: var(--text-3); line-height: 1.3; }
+/* The whole middle is the button's target, as the picture's one button. */
+.dayh .btn.dayh-of::after { content: ""; position: absolute; inset: calc(-1 * var(--space-1)) 0; }
+.dayh p.dayh-of { min-height: 0; color: var(--text-3); line-height: 1.3; }
+
+/* The day strip: the trip page's cream pills and close brackets; an empty
+   day is a pill like the others (the approved picture rings none). */
+.day-ws .daystrip-wrap { margin: 0; padding: var(--space-2) 0 0; overflow: visible; }
+.day-ws .daystrip { row-gap: 3px; }
+.day-ws .daystrip-day { box-shadow: var(--elev-chip); }
+.day-ws .daystrip-day.is-empty:not(.is-on) { outline-color: transparent; background: var(--plan-cream); }
+.day-ws .daystrip-week { color: var(--text-3); line-height: 1; }
+.day-ws .daystrip-num { margin-top: var(--space-1); font-weight: 800; line-height: 1; }
+.day-ws .daystrip-day.is-on { box-shadow: var(--elev-style-tab); }
+.day-ws .daystrip-day.is-on .daystrip-week { color: var(--action-text); }
+.day-ws .daystrip-bracket { min-height: 27px; margin: 0 2px; padding: 0 var(--space-1) 3px; border: var(--plan-edge) solid var(--plan-line); border-top: 0; border-radius: 0 0 var(--radius-action) var(--radius-action); font-weight: 700; }
+.day-ws .daystrip-bracket b { color: var(--text-2); }
+.day-ws .daystrip-bracket.is-on { border-color: var(--primary); background: linear-gradient(180deg, transparent, var(--dock-tint)); }
+.day-ws .daystrip-bracket.is-on b { color: var(--action-hover); }
+@media (max-width: 768px) { .day-ws .daystrip:not(.is-long) { column-gap: var(--space-2); } }
+
+/* The name: 28 px, tight, the stroke under its last word. */
+.day-ws .dayws-titlebar { margin: 14px 0 0; }
+.day-ws .dayws-titlebar h1.dayws-title { font-size: var(--text-day-title); line-height: 1.06; letter-spacing: -0.03em; }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 14px 0 0; } }
+
+/* The facts: one cream bar of three cells with a hairline between, then
+   every other fact as one quiet line. */
+.dst-facts-row { display: grid; gap: var(--space-2); margin: 14px 0 0; }
+.dst-chips.is-bar { flex-wrap: nowrap; gap: 0; min-height: 40px; border-radius: var(--radius-action); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.dst-chips.is-bar .dst-chip { position: relative; flex: 1 1 auto; justify-content: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 var(--space-2); border-radius: 0; background: none; }
+.dst-chips.is-bar .dst-chip + .dst-chip::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; border-left: var(--stroke-hair) solid var(--plan-line); }
+.dst-chips.is-bar .dst-chip-t { overflow: hidden; text-overflow: ellipsis; }
+.dst-chips.is-rest { gap: var(--space-1) var(--space-3); padding: 0 var(--space-1); }
+.dst-chips.is-rest .dst-chip { min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.dst-chips.is-rest .dst-chip svg { width: 14px; height: 14px; color: var(--text-3); }
+.dst-chips.is-rest .dst-chip.is-warn { outline-color: transparent; color: var(--text); }
+.dst-facts-row .dst-note { margin: 0; padding: 0 var(--space-1); font-size: var(--text-caption); }
+
+/* The grid: time, one mark on one line, the name and one line, the cost,
+   one menu. No gap between the columns: the text keeps its own 14 px. */
+.day-ws .dayp { gap: 0; margin-top: var(--space-2); }
+.day-ws .dayp .dayt.is-grid > li { column-gap: 0; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop {
+  grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr) var(--day-cost-col) 30px;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 0;
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on { background: none; outline-color: transparent; box-shadow: none; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--day-time-col) + var(--day-mark-col) + 6px);
+  right: calc(-1 * var(--space-3));
+  top: 3px;
+  bottom: 3px;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  outline: var(--plan-edge) solid var(--primary);
+  box-shadow: var(--elev-chip);
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop > * { position: relative; z-index: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { padding: 0; color: var(--text-2); line-height: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-time { color: var(--action-hover); }
+/* The line: two px of quiet ink through every mark, from the first stop to "Add a stop". */
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark::before { top: 0; bottom: 0; left: calc(50% - var(--stroke-hair)); border-left: var(--plan-edge) solid var(--plan-line); }
+.day-ws .dayp .dayt.is-grid .dayt-stop:first-child .dayt-mark::before { top: 50%; }
+.day-ws .dayp .dayt.is-grid .dayt-rail::before,
+.day-ws .dayp .dayt.is-grid .dayt-leg:not(.is-ride) .dayt-rail::before,
+.day-ws .dayp .dayt.is-grid .dayt-leg.is-ride .dayt-rail::before { left: calc(50% - var(--stroke-hair)); border-left: var(--plan-edge) solid var(--plan-line); }
+.dayt-disc { position: relative; display: grid; place-items: center; width: var(--day-mark-col); height: var(--day-mark-col); border-radius: var(--radius-pill); background: var(--plan-disc-bg); outline: var(--space-1) solid var(--plan-sand-mid); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.dayt-stop.is-on .dayt-disc { background: var(--primary); color: var(--action-text); --icon-cut: var(--primary); }
+/* A stop's number is its pin on the map: shown where the map sits beside
+   the day (from 1024 px), read out everywhere. */
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-no { right: -5px; bottom: 8px; min-width: 16px; height: 16px; padding: 0 3px; outline: var(--plan-edge) solid var(--plan-sand-mid); }
+.day-ws.is-drawer .dayp .dayt.is-grid .dayt-stop .dayt-no { width: 1px; min-width: 0; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); outline-color: transparent; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-body { padding: 0 0 0 14px; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick { min-height: 56px; padding: var(--space-2) 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-name { font-size: var(--text-lead); line-height: 1.2; letter-spacing: 0; overflow-wrap: break-word; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-must { margin-left: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-meta { color: var(--text-3); font-weight: 400; line-height: 1.25; }
+.day-ws .dayp .dayt.is-grid .dayt-cost { font-size: var(--text-body); line-height: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-cost.is-none { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { justify-items: start; }
+
+/* A walk: 30 px of the line, a small mark, its minutes; the tap target is 44 px. */
+.day-ws .dayp .dayt.is-grid > li.dayt-leg { min-height: 30px; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail > svg { background: var(--plan-sand-mid); outline-color: transparent; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-leg-text { padding-left: 14px; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn { position: relative; min-height: 30px; color: var(--text-3); line-height: 1.2; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn::after { content: ""; position: absolute; inset: -7px 0; }
+
+/* "Add a stop" ends the line: a dashed terracotta disc on the line's column. */
+.day-ws .dayp .dayp-tools { grid-template-columns: var(--day-time-col) minmax(0, 1fr); column-gap: 0; min-height: 52px; align-items: center; }
+.day-ws .dayp .dayp-tools .btn.dayt-add { gap: 14px; font-size: var(--text-body); }
+.dayt-add-disc { width: var(--day-mark-col); height: var(--day-mark-col); margin: 0; background: var(--plan-sand-mid); }
+/* The cost column keeps its width when a stop has no ticket to print. */
+.day-ws .dayp .dayt.is-grid .dayt-cost { justify-self: stretch; }
+
+/* An empty day: the picture, one line, two stops to come as dashed outlines. */
+.day-ws .dst.is-empty { display: grid; justify-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; text-align: center; }
+.dst-scene { position: relative; display: grid; place-items: center; width: 92px; height: 88px; border-radius: 44% 56% 52% 48% / 54% 46% 54% 46%; background: var(--dock-tint); color: var(--primary); --icon-cut: var(--dock-tint); }
+.dst-scene i { position: absolute; right: -10px; bottom: 2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.day-ws .dst.is-empty .dst-h { margin: 0; font-size: var(--text-lead); font-weight: 800; }
+.dayt-ghosts { position: relative; display: grid; margin-top: var(--space-4); }
+.dayt-ghosts::before { content: ""; position: absolute; left: calc(var(--day-time-col) + var(--day-mark-col) / 2 - var(--stroke-hair)); top: 26px; bottom: -22px; border-left: var(--plan-edge) solid var(--plan-line); }
+.dayt-ghost { display: grid; grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: 52px; }
+.dayt-ghost i { position: relative; grid-column: 2; justify-self: center; width: 24px; height: 24px; border: var(--plan-edge) dashed var(--plan-mark); border-radius: var(--radius-pill); background: var(--plan-sand-mid); }
+.dayt-ghost b { grid-column: 3; height: 44px; margin-left: 14px; border: var(--plan-edge) dashed var(--plan-mark); border-radius: var(--radius-card); }
+
+/* The pinned door: no rule over it, the ground runs on under it. */
+.day-ask { padding: var(--space-3) var(--gutter) calc(var(--space-5) + var(--safe-bottom)); border-top: 0; background: var(--surface-page); }
+.day-ask .btn.day-ask-go { min-height: 62px; border-radius: var(--radius-pill); box-shadow: var(--elev-style-tab); }
+.day-ask-t { font-size: var(--text-title); font-weight: 800; }
+.day-ask-t small { font-size: var(--text-caption); }
+.trip-more-item .tff-menu-t small { font-weight: 600; }
+/* second pass */
+.day-ws.is-drawer .map-drawer.is-full div.dayws-titlebar { margin: 14px 0 0; }
+.dst-chip-tick { flex: none; }
+.dayt-ghost i, .dayt-ghost b { border-color: var(--plan-line); }
+.day-ws .btn.dayws-costs-row { background: var(--plan-cream); box-shadow: var(--elev-chip); }
+/* The speech mark stands bare on the door, as the picture draws it. */
+.day-ask .btn.day-ask-go > .btn-icon:first-child { width: auto; height: auto; background: none; box-shadow: none; color: var(--action-text); }

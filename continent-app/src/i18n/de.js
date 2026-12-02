@@ -11444,4 +11444,11 @@ export const de = {
   "tp.sh.rowMaps": "My Maps-Datei",
   "tp.more.replan": "Route neu planen",
   "tp.more.replanNone": "Geht ab drei Stopps",
+  "day.emptyFor": "Für {weekday} ist noch nichts geplant.",
+  "dst.planned": "{price} geplant",
+  "day.addHere": "Hier einen Stopp hinzufügen",
+  "day.addHereMorning": "Er kommt ans Ende des Vormittags",
+  "day.addHereAfternoon": "Er kommt ans Ende des Nachmittags",
+  "day.addHereEvening": "Er kommt ans Ende des Abends",
+  "day.more.fillSub": "Frag Viantra plant diesen Tag in einem Zug",
 };

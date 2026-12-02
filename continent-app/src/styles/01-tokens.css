@@ -674,9 +674,10 @@
   --day-disc:         46px;      /* a day in the trip page's strip and the day head */
   --day-disc-h:       58px;      /* its height: weekday over the date */
   --day-disc-min:     36px;      /* the narrowest day on a phone; past it the strip scrolls */
-  --day-time-col:     52px;      /* a day grid's time column */
-  --day-mark-col:     40px;      /* its line, with one mark a stop */
-  --day-cost-col:     76px;      /* its cost column, right-aligned */
+  --day-time-col:     44px;      /* a day grid's time column */
+  --day-mark-col:     30px;      /* its line, with one mark a stop: the mark's disc */
+  --day-cost-col:     68px;      /* its cost column, right-aligned */
+  --text-day-title:   28px;      /* a day's name over its stops ("Wednesday in Porto") */
   --stub-w:           70px;      /* the countdown stub on the trip photo */
   --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
   --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */

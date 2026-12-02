@@ -11444,4 +11444,11 @@ export const nl = {
   "tp.sh.rowMaps": "My Maps-bestand",
   "tp.more.replan": "Route opnieuw plannen",
   "tp.more.replanNone": "Kan vanaf drie stops",
+  "day.emptyFor": "Nog niets gepland voor {weekday}.",
+  "dst.planned": "{price} gepland",
+  "day.addHere": "Voeg hier een stop toe",
+  "day.addHereMorning": "Die komt aan het eind van de ochtend",
+  "day.addHereAfternoon": "Die komt aan het eind van de middag",
+  "day.addHereEvening": "Die komt aan het eind van de avond",
+  "day.more.fillSub": "Vraag Viantra plant deze dag in één keer",
 };
