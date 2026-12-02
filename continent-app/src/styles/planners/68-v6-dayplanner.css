@@ -942,10 +942,8 @@
 
 /* The drawer's strip: the day and its figure, a tap from the receipt; since
    the house style a signpost plate (planner/days/DayHouse.css). */
-.day-strip-title,
-.day-strip-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-strip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-strip-title { font-size: var(--text-lead); font-weight: 600; color: var(--text); }
-.day-strip-sub { font-size: var(--text-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* The cost bar at the foot of the day (desktop): the trip first inside a
    trip (owner T492-f), then the day; each part opens what it holds. */
