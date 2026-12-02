@@ -11341,4 +11341,9 @@ export const en = {
   "tf.pc.thereBack": "There and back",
   "tf.pc.aroundOnce": "Transfers, hops and any hire car",
   "tf.pc.daysFares": "Food and local fares",
+  "dst.high": "Usual high",
+  "dst.highC": "{n}°",
+  "dayws.aboutSteps": "about {n} steps",
+  "dayws.routeChecked": "Every walk checked",
+  "dayws.routeChecking": "Checking the walks",
 };

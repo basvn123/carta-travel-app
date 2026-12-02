@@ -11254,4 +11254,9 @@ export const es = {
   "tf.pc.thereBack": "Ida y vuelta",
   "tf.pc.aroundOnce": "Traslados, trayectos y coche de alquiler si lo hay",
   "tf.pc.daysFares": "Comida y transporte local",
+  "dst.high": "Máxima habitual",
+  "dst.highC": "{n}°",
+  "dayws.aboutSteps": "unos {n} pasos",
+  "dayws.routeChecked": "Cada paseo comprobado",
+  "dayws.routeChecking": "Comprobando los paseos",
 };

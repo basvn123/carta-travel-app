@@ -1,23 +1,32 @@
 import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Money } from '../../components/ui/index.js';
-import { BedIcon, ClockIcon, PlusIcon, TicketIcon } from '../../components/Icons.jsx';
+import { BedIcon, CheckIcon, ClockIcon, PlusIcon, ShoeIcon, SunIcon, TicketIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
 import { fmtKm } from '../dayFormat.js';
+import { formatSteps, kmToSteps } from '../../lib/steps.js';
 
 /**
  * Start your day (T898; K1, judgement trips 3): one row of sand pills under
- * the day's name, as the comp's "4 stops, 6.4 km on foot": the stops, the
- * walking, when to leave, the tickets the day holds and the bed it ends at.
- * Only facts Viantra has; no white card and no day price (owner, stage 7).
- * A walk too long to walk shows as a pill only while one is flagged. An
+ * the day's name, as the comp's "22° sunny, 6.4 km on foot": the stops, the
+ * walking and its steps, the hours, the town's usual high that month, the
+ * tickets the day holds and the bed it ends at. Only facts Viantra has; no
+ * white card and no day price (owner, stage 7). Judgement trips 4: the
+ * usual high, "about n steps", the day's end and the walk check's state
+ * came back from the old card and summary. A checked walk carries a tick; a
+ * walk too long shows as a pill while flagged; checking and offline say so
+ * on a quiet line, so an unchecked day never looks like a checked one. An
  * empty day says so and offers the two ways to fill it.
  *
- *   stops, walkKm, flagged, leaveMin, tickets { known, perPerson },
+ *   stops, walkKm, flagged, route ('checking' | 'checked' | 'flagged' |
+ *   'offline'), leaveMin, endMin, highC, tickets { known, unknown, perPerson },
  *   stayLabel, onPlan, onAdd
  */
-export function DayStart({ stops = 0, walkKm = 0, flagged = 0, leaveMin = null, tickets = null, stayLabel = '', onPlan = null, onAdd = null }) {
+export function DayStart({
+  stops = 0, walkKm = 0, flagged = 0, route = null, leaveMin = null, endMin = null, highC = null,
+  tickets = null, stayLabel = '', onPlan = null, onAdd = null,
+}) {
   const { t, lang } = useI18n();
   if (!stops) {
     return (
@@ -30,10 +39,24 @@ export function DayStart({ stops = 0, walkKm = 0, flagged = 0, leaveMin = null, 
       </section>
     );
   }
+  // The walk check only speaks for a day with a walk between two stops (as
+  // the old summary did).
+  const walkState = stops > 1 ? route : null;
+  const steps = walkKm > 0 ? kmToSteps(walkKm) : 0;
   const chips = [
     { k: 'stops', Icon: HouseIcon.pin, text: t(stops === 1 ? 'day.statStop' : 'day.statStops', { n: stops }) },
-    walkKm > 0 && { k: 'walk', Icon: HouseIcon.walk, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }) },
-    leaveMin != null && { k: 'leave', Icon: ClockIcon, text: t('dst.leave', { time: fmtClockLoose(leaveMin) }) },
+    walkKm > 0 && {
+      k: 'walk', Icon: walkState === 'checked' ? CheckIcon : HouseIcon.walk, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
+      srAfter: walkState === 'checked' ? t('dayws.routeChecked') : '',
+    },
+    steps > 0 && { k: 'steps', Icon: ShoeIcon, text: t('dayws.aboutSteps', { n: formatSteps(steps, lang) }) },
+    leaveMin != null && {
+      k: 'leave', Icon: ClockIcon,
+      // The span says when the day starts and when it ends, as the old
+      // summary's "09:30 to 17:00"; "Leave" alone lost the end.
+      text: endMin != null ? t('dayws.timeSpan', { from: fmtClockLoose(leaveMin), to: fmtClockLoose(endMin) }) : t('dst.leave', { time: fmtClockLoose(leaveMin) }),
+    },
+    highC != null && { k: 'high', Icon: SunIcon, sr: t('dst.high'), text: t('dst.highC', { n: Math.round(highC) }) },
     tickets?.known > 0 && {
       k: 'tickets', Icon: TicketIcon, sr: t('dst.tickets'),
       text: tickets.perPerson > 0 ? <Money value={tickets.perPerson} precision="whole" /> : t('dst.ticketsN', { n: tickets.known }),
@@ -41,15 +64,20 @@ export function DayStart({ stops = 0, walkKm = 0, flagged = 0, leaveMin = null, 
     stayLabel && { k: 'bed', Icon: BedIcon, sr: t('dst.bed'), text: stayLabel },
     flagged > 0 && { k: 'flag', Icon: HouseIcon.walk, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },
   ].filter(Boolean);
+  const note = walkState === 'offline' ? t('dayws.routeOffline') : walkState === 'checking' ? t('dayws.routeChecking') : '';
   return (
-    <ul className="dst-chips" aria-label={t('dayws.summaryAria')}>
-      {chips.map(({ k, Icon, text, sr, warn }) => (
-        <li key={k} className={`dst-chip${warn ? ' is-warn' : ''}`} data-k={k}>
-          <Icon size={16} aria-hidden="true" />
-          {sr && <span className="sr-only">{sr} </span>}
-          <span className="dst-chip-t">{text}</span>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="dst-chips" aria-label={t('dayws.summaryAria')}>
+        {chips.map(({ k, Icon, text, sr, srAfter, warn }) => (
+          <li key={k} className={`dst-chip${warn ? ' is-warn' : ''}`} data-k={k}>
+            <Icon size={16} aria-hidden="true" />
+            {sr && <span className="sr-only">{sr} </span>}
+            <span className="dst-chip-t">{text}</span>
+            {srAfter && <span className="sr-only">, {srAfter}</span>}
+          </li>
+        ))}
+      </ul>
+      {note && <p className={`dst-note is-${walkState}`} role="status">{note}</p>}
+    </>
   );
 }

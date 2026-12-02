@@ -29,7 +29,7 @@ export function DayBody({
   setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setHoverRow,
   setStayQuery, setStayResults, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
-  stops, t, tripMode, walkKmDay, walkLeg,
+  stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null,
   onDayCosts = null, shareInHead = false, askDay, bestAsk = null, onBestAsk = null,
 }) {
   // Judgement trips 3 (the comp): the day's facts as one row of pills under
@@ -39,7 +39,10 @@ export function DayBody({
       stops={assignedItems.length}
       walkKm={walkKmDay || 0}
       flagged={routeState === 'flagged' ? flaggedLegs : 0}
+      route={routeState}
       leaveMin={scheduleShown && assignedItems.length ? scheduleShown.startMin : null}
+      endMin={scheduleShown && assignedItems.length && Number.isFinite(scheduleShown.endMin) ? scheduleShown.endMin : null}
+      highC={dayHighC}
       tickets={dayTickets}
       stayLabel={stayLabel}
       onPlan={() => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); }}

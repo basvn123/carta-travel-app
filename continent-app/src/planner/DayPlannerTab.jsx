@@ -1933,6 +1933,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayTicketRows = assignedItems.map(ticketOf);
   const dayCity = cityLabel(stop?.dest?.city || '') || t('day.thisCity');
   const dayMonth = days[dayIdx] ? Number(days[dayIdx].slice(5, 7)) : null;
+  // The town's usual high that month: the old Start your day card showed it
+  // (judgement trips 4); the day's pills carry it now.
+  const dayHighC = dayMonth && stop
+    ? (data?.destinations?.[stop.destination_id]?.taste?.tmax_by_month?.[dayMonth - 1] ?? stop.dest?.taste?.tmax_by_month?.[dayMonth - 1] ?? null)
+    : null;
   // The comp's "Wednesday in Porto": the weekday in the app's language; a
   // day without a date keeps "Rome, Day 1".
   const dayWeekday = days[dayIdx] ? new Date(`${days[dayIdx]}T12:00:00Z`).toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' }) : '';
@@ -2245,6 +2250,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       shareState={shareState} startInfo={startInfo} stayLabel={stayLabel} stayLeg={stayLeg}
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
       stopIdx={stopIdx} stops={stops} t={t} tripMode={tripMode} walkKmDay={walkKmDay}
+      dayHighC={dayHighC}
       walkLeg={walkLeg}
       onDayCosts={dayCost ? openReceipt : null}
     />

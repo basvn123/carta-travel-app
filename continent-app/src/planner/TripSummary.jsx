@@ -1,4 +1,4 @@
-import React, { cloneElement, isValidElement, useEffect, useState, useId, useRef } from 'react';
+import React, { useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
@@ -8,7 +8,6 @@ import {
 } from '../components/Icons.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
-import { useAirlines } from '../lib/flights/useAirlines.js';
 import { fmtDate } from '../lib/dates.js';
 import { partyText } from '../lib/party.js';
 import { cityLabel } from '../lib/placeName.js';
@@ -17,13 +16,12 @@ import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
 import { CostCard } from './trip/CostCard.jsx';
 import { ChangeTripSheet } from './trip/ChangeTripSheet.jsx';
-import { bookRows } from './trip/ReadyToBook.jsx';
 import { PassMoment } from '../pass/PassMoment.jsx';
 import { TripTrace } from './trip/TripTrace.jsx';
 import { useSettings } from '../components/SettingsLine.jsx';
 import { useLifestyleParts } from './planHooks.js';
 import { scrollBehavior } from '../lib/motion.js';
-import { bookedCount, countdownParts, shownTripName } from './trip/tripHead.js';
+import { countdownParts, shownTripName } from './trip/tripHead.js';
 import { dayStrip } from './trip/dayStrip.js';
 import { DayStrip } from './trip/DayStrip.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
@@ -164,7 +162,7 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  *   history              { canUndo, canRedo, undo, redo }: More's first rows
  *   onAddPaid()          put in what was paid (the route's own fields)
  *   onPlanRest()         a flight-first or booked trip's "Plan the rest"
- *   booked, book         what is booked; Ready to book's handlers (BookPasses)
+ *   booked               what is booked (the flights' Booked state)
  *   carTip, onCar, carDelta   the hire car advice, its button and its delta
  *   budgetCard           the total against the budget, inside the cost card
  *   onChangeFlight(dir)  the flight sheet, from the cost card's Flights row
@@ -176,12 +174,12 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  *   guesses, onCheck     the guessed answers and the way to check them
  */
 export function TripSummary({
-  name, tripStart, tripEnd, party, stopDetails, stayCosts = [], stayTier = 'home',
-  priced, flight = null, ownFlight = null, origin = '',
+  name, tripStart, tripEnd, party, stopDetails,
+  priced, flight = null, origin = '',
   tab = 'itinerary', onTab, panels = {}, map = null, mapFull = null,
   onPlanDays = null, onPlanHome = null, onSettings = null,
   onExport = null, footer = null, history = null, onChip = null, onAddPaid = null, budgetCard = null, onChangeFlight = null, trace = null,
-  onPlanRest = null, booked = null, book = null, carTip = null,
+  onPlanRest = null, booked = null, carTip = null,
   onRename = null,
   quoteDelta = null, onDates = null, onFlights = null,
   onCar = null, carDelta = null,
@@ -192,9 +190,6 @@ export function TripSummary({
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
   const stub = countdownParts(tripStart, tripEnd);
-  const airlinesAll = useAirlines();
-  const rows = bookRows({ tripStart, tripEnd, stopDetails, stayCosts, stayTier, priced, flight, ownFlight, party, booked, book }, { t, lang, airlines: airlinesAll });
-  const bookedNow = bookedCount(rows);
   const settings = useSettings();
   const lifestyle = useLifestyleParts();
   const onStyleSpend = settings?.openStyleSpend || null;
@@ -323,10 +318,10 @@ export function TripSummary({
         </Button>
       )}
       {/* Judgement trips 2: the flights and the beds show once, in the
-          route (the pass and each stay keep their Book doors); what is
-          booked of what can be is the Bookings row's count. */}
+          route (the pass and each stay keep their Book doors); the
+          Bookings row counts the rows of its own sheet. */}
       {carRow}
-      {isValidElement(panels.itinerary) ? cloneElement(panels.itinerary, { bookedOf: bookedNow }) : (panels.itinerary || null)}
+      {panels.itinerary || null}
       {/* T1171 (I14): the Pass moment, behind its flag; renders nothing when off. */}
       <PassMoment priced={priced?.grandTotal > 0} />
     </div>

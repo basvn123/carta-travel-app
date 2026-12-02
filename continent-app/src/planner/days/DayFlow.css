@@ -148,6 +148,8 @@
 .dst-chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dst-chip svg { flex: none; color: var(--text-2); }
 .dst-chip.is-warn { background: none; outline: var(--stroke-hair) dashed var(--plan-mark); outline-offset: -1px; }
+/* Judgement trips 4: the walk check's checking and offline states, a quiet line under the pills. */
+.dst-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 
 .day-ws .dayp { padding-top: 0; gap: var(--space-2); }
 @media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } }

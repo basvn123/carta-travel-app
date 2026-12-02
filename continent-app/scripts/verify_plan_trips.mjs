@@ -408,6 +408,30 @@ if (await planBtn.count()) {
     }));
     check('trip page: no Still to book cards repeating the route', once.tbp === 0, String(once.tbp));
     check('trip page: the booked count is on the Bookings row', LANG !== 'en' || /^\d+ of \d+ booked$/.test(once.bookings.trim()), once.bookings);
+    // Judgement trips 4: the row counts the rows of the sheet it opens, and a
+    // tick in that sheet moves the count.
+    const bkRow = page.locator('.tpg-reel .itin-tool[data-tool="bookings"]').first();
+    const bkNums = (s) => (s.match(/\d+/g) || []).map(Number);
+    if (await bkRow.count()) {
+      const before = bkNums(once.bookings);
+      await bkRow.scrollIntoViewIfNeeded().catch(() => {});
+      await bkRow.click();
+      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
+      const sheetRows = await page.locator('.itin-tool-sheet .extras-row').count();
+      check('trip page: the Bookings row counts the rows of its sheet', before.length === 2 && before[1] === sheetRows, `${once.bookings} / ${sheetRows} rows`);
+      const box = page.locator('.itin-tool-sheet .extras-row-head input[type="checkbox"]').first();
+      const was = await box.isChecked().catch(() => false);
+      await box.click().catch(() => {});
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      const after = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
+      check('trip page: a tick in the Bookings sheet moves the row\'s count', after.length === 2 && after[0] === before[0] + (was ? -1 : 1), `${before} to ${after}`);
+      await bkRow.click();
+      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
+      await page.locator('.itin-tool-sheet .extras-row-head input[type="checkbox"]').first().click().catch(() => {});
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+    }
     // Fix 4: one cream pass a flight, "Change" as words, one terracotta Book;
     // a whole figure prints no cents; Own fare is not one of the pass's buttons.
     const passes = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-flight.is-pass')].map((p) => {
@@ -625,6 +649,23 @@ if (await daysBtn.count()) {
     });
     check('day: the start is a row of pills under the name, before the stops', start.chips >= 1 && start.order, JSON.stringify(start));
     check('day: no white card on the start, no Leave row, no "est." under a time', start.white === 0 && start.card === 0 && start.leaveRow === 0 && !start.est, JSON.stringify(start));
+    // Judgement trips 4: what the old card and summary said is back on the pills.
+    const back = await page.evaluate(() => {
+      const k = (n) => document.querySelector(`.day-ws .dst-chips [data-k="${n}"]`);
+      const txt = (n) => k(n)?.textContent.trim() || '';
+      const walk = k('walk');
+      return {
+        walk: Boolean(walk), steps: txt('steps'), high: txt('high'), leave: txt('leave'),
+        dated: Boolean(document.querySelector('.day-ws .dayws-title')?.textContent.match(/day in /)),
+        checked: Boolean(walk && /checked/i.test(walk.textContent)),
+        note: document.querySelector('.day-ws .dst-note')?.className || '',
+        flag: Boolean(k('flag')),
+      };
+    });
+    check('day: "about n steps" sits beside the km on foot', !back.walk || /^about [\d,.]+ steps$/.test(back.steps) || LANG !== 'en', JSON.stringify(back));
+    check('day: the town\'s usual high is a pill on a dated day', !back.dated || /^Usual high ?-?\d+°$/.test(back.high) || LANG !== 'en', back.high);
+    check('day: the hours pill says when the day starts and ends', LANG !== 'en' || /^\d{1,2}:\d{2} to \d{1,2}:\d{2}$/.test(back.leave), back.leave);
+    check('day: the walk check says its state (checked tick, flagged pill, or a checking or offline line)', !back.walk || back.checked || back.flag || /is-(checking|offline)/.test(back.note), JSON.stringify(back));
     if (LANG === 'en') check('day: the title names the weekday and the town', /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) in /.test(await page.locator('.day-ws .dayws-title').innerText()));
     // Fix 3: Detail, Best order and pace are in the head's More, and each works.
     await page.locator('.dayh .trip-more-btn').click();
@@ -698,6 +739,21 @@ if (await daysBtn.count()) {
       && !(await page.evaluate(() => [...document.querySelectorAll('.dbot *')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'AI'))));
     await page.locator('.dbot-head .icon-btn').first().click().catch(() => {});
     await page.waitForTimeout(400);
+    // Judgement trips 4: with the walk router unreachable, one more stop
+    // leaves the walks unchecked, and the day says so instead of looking checked.
+    await ctx.route('https://routing.openstreetmap.de/**', (route) => route.abort());
+    await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
+    await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
+    await page.locator('.daya .daya-add:not(.on)').first().click().catch(() => {});
+    await page.waitForTimeout(500);
+    await page.locator('.dayws-add-done').first().click().catch(() => {});
+    await page.waitForSelector('.day-ws .dst-note.is-offline', { timeout: 30000 }).catch(() => {});
+    const off = await page.evaluate(() => ({
+      note: document.querySelector('.day-ws .dst-note.is-offline')?.textContent.trim() || '',
+      tick: /checked/i.test(document.querySelector('.day-ws .dst-chips [data-k="walk"]')?.textContent || ''),
+    }));
+    check('day offline: the walks say they were not checked, and no tick', Boolean(off.note) && !off.tick, JSON.stringify(off));
+    await ctx.unroute('https://routing.openstreetmap.de/**');
   }
 }
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));

@@ -584,7 +584,6 @@ export function TripItinerary({
   // T838: how the trip gets between its stops and a cheaper order, from the
   // old editor, under the route.
   routeExtra = null,
-  bookedOf = null,
 }) {
   const [adding, setAdding] = useState(false);
   const [dragFrom, setDragFrom] = useState(null);
@@ -655,18 +654,19 @@ export function TripItinerary({
   };
 
   // The four tools and what each holds now, for its tile.
-  const doneBookings = bookingRows.filter((r) => extras.bookings?.[r.key]?.done).length;
+  // The sheet lists the trip's rows and the ones the traveller added
+  // (TripExtras customRows); the Bookings row counts both, as the sheet shows them.
+  const sheetKeys = [...bookingRows.map((r) => r.key), ...Object.keys(extras.bookings || {}).filter((k) => k.startsWith('custom:'))];
+  const doneBookings = sheetKeys.filter((k) => extras.bookings?.[k]?.done).length;
   const packed = (extras.checklist || []).filter((c) => c.done).length;
   const tools = [
     // T1011 (owner): the kit is what is carried out: the bookings and the
     // packing list, each with how far along it is. Notes have their own tab;
     // group expenses left the trip page (T1012, owner: a section of their own
-    // comes later). K1 (judgement trips 2): on the trip page the count is
-    // what is booked of the bookable parts (bookedCount), the one Still to
-    // book carried before it left the Itinerary's top.
-    { key: 'bookings', Icon: TicketIcon, tone: 'lagoon', title: t('plan.toolBookings'), ...(bookedOf?.of > 0
-      ? { state: t('plan.toolBookedOf', { n: bookedOf.n, of: bookedOf.of }), of: bookedOf.of, n: bookedOf.n }
-      : { state: t('plan.toolBookedOf', { n: doneBookings, of: bookingRows.length }), of: bookingRows.length, n: doneBookings }) },
+    // comes later). K1 (judgement trips 4): the count is over the rows of
+    // the Bookings sheet this row opens, so ticking one there moves it; the
+    // trip page's own bookable parts (bookRows) were another list.
+    { key: 'bookings', Icon: TicketIcon, tone: 'lagoon', title: t('plan.toolBookings'), state: t('plan.toolBookedOf', { n: doneBookings, of: sheetKeys.length }), of: sheetKeys.length, n: doneBookings },
     { key: 'packing', Icon: LuggageIcon, tone: 'sun', title: t('plan.toolPacking'), state: (extras.checklist || []).length ? t('plan.toolPackedOf', { n: packed, of: extras.checklist.length }) : t('plan.toolEmpty'), of: (extras.checklist || []).length, n: packed },
   ];
   const openTool = tools.find((x) => x.key === toolOpen) || null;

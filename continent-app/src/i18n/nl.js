@@ -11254,4 +11254,9 @@ export const nl = {
   "tf.pc.thereBack": "Heen en terug",
   "tf.pc.aroundOnce": "Transfers, overstappen en een eventuele huurauto",
   "tf.pc.daysFares": "Eten en lokaal vervoer",
+  "dst.high": "Gewoonlijk tot",
+  "dst.highC": "{n}°",
+  "dayws.aboutSteps": "ongeveer {n} stappen",
+  "dayws.routeChecked": "Elke wandeling gecontroleerd",
+  "dayws.routeChecking": "Wandelingen worden gecontroleerd",
 };
