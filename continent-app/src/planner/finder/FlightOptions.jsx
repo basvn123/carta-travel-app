@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Tabs } from '../../components/ui/index.js';
-import { ExternalIcon } from '../../components/Icons.jsx';
+import { Button, Tabs } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { formatMoney } from '../../lib/money.js';
 import { bagTier } from '../../lib/flights/bagFees.js';
 import { rule } from '../../lib/price/config.js';
 import { chooseFlight, optionsFor } from '../../lib/recommend/adapters/flight.js';
 import { OptionRow } from './LinePicker.jsx';
-import { checkedText, stopsText, withSlot } from './finderText.js';
+import { groupHead, stopsText, withSlot } from './finderText.js';
 import { useBcp47 } from '../flow/flowHooks.js';
 import { slotTotals } from '../../lib/recommend/slots.js';
 
@@ -24,10 +25,17 @@ const dayText = (iso, lang) => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateS
  * them as three tabs, cheapest, quickest and best times, each with an "Out"
  * and a "Back" group. A row: the airline's own mark, the times, the
  * airline, direct or its stops with the change airport, the duration, that
- * flight's own price a person and the difference to the trip. The price is
- * Google Flights', with when it was checked and the link out. A fare the
- * traveller typed is theirs, with no Google Flights line. When the live day
- * fails or is empty the swept pick stays and one line says so.
+ * flight's own price a person and the difference to the trip. A fare the
+ * traveller typed is theirs. When the live day fails or is empty the swept
+ * pick stays and one line says so.
+ *
+ * K1 (reel tabs v2, checkpoint D2+D3): the chosen flights lead as one
+ * boarding pass (the airline's own mark, the codes, the times and length
+ * where the leg has them, the price for the group, "Book" as the door to the
+ * live price); an estimated flight shows its codes and price with
+ * "estimate". No source, checked time or "prices may have changed" on any
+ * screen (carta-design 1, owner 2026-12-01 and 2026-12-02). The other
+ * flights follow under "Other flights".
  *
  *   onPending(slot | null)   the flight slot as the picked flights would make it
  */
@@ -66,7 +74,48 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
   const empty = opts === null || (opts && !opts.out && !opts.back)
     || (opts && GROUPS.every((g) => !(opts.out?.groups[g]?.length || opts.back?.groups[g]?.length)));
   const bag = bagTier(trip.state?.baggage || trip.base?.state?.baggage || rule('request.default_bag'));
-  const checked = Math.max(0, ...[opts?.out?.checked, opts?.back?.checked, facts.checked].filter(Number.isFinite));
+  const head = groupHead(trip);
+  const airline = facts.out?.airline || facts.back?.airline || '';
+  const ends = [['out', trip.origin, trip.gateway?.iata, trip.dates?.out], ['back', trip.gateway?.iata, trip.origin, trip.dates?.back]]
+    .filter(([, from, to]) => from && to);
+  const estimate = ends.every(([dir]) => !(facts[dir]?.dep && facts[dir]?.arr));
+  const pass = ends.length > 0 && (
+    <section className="tff-pass" aria-label={t('tf.pick.title.flight')}>
+      <div className="tff-pass-head">
+        {airline && <AirlineMark code={airline} />}
+        <b>{airline ? airlineName(airlines, airline) || airline : t('tf.pick.title.flight')}</b>
+        <span>{t(head === 1 ? 'tf.fl.returnOne' : 'tf.fl.return', { n: head })}</span>
+      </div>
+      {ends.map(([dir, from, to, date]) => {
+        const leg = facts[dir] || {};
+        const timed = leg.dep && leg.arr;
+        return (
+          <div className="tff-pass-leg" key={dir}>
+            <span className="tff-pass-day">{dayText(date, bcp47)}</span>
+            {leg.flightNo && <span className="tff-pass-no">{leg.flightNo}</span>}
+            <span className="tff-pass-end"><b>{from}</b>{timed && <span>{leg.dep}</span>}</span>
+            <span className="tff-pass-mid" aria-hidden="true">
+              {Number.isFinite(leg.minutes) && <small>{duration(t, leg.minutes)}</small>}
+              <i><HouseIcon.wayFly size={16} /></i>
+              {leg.stops != null && <small>{stopsText(t, leg.stops)}</small>}
+            </span>
+            <span className="tff-pass-end is-to"><b>{to}</b>{timed && <span>{leg.arr}</span>}</span>
+          </div>
+        );
+      })}
+      <div className="tff-pass-foot">
+        <p className="tff-pass-fig">
+          {slot.eurGroup != null ? <b className="money">{formatMoney(slot.eurGroup, { locale: lang })}</b> : <b className="is-none">{t('price.notMeasured')}</b>}
+          <small>{[t(`tf.pick.bag.${bag}`), estimate && slot.eurGroup != null ? t('tf.fl.estimate') : ''].filter(Boolean).join(', ')}</small>
+        </p>
+        {facts.link && (
+          <Button variant="primary" className="tff-pass-book" href={facts.link} external haptic="tick" iconEnd={<HouseIcon.outLink size={18} />}>
+            {t('tp.pass.book')}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
 
   const currentRow = (dir) => {
     const leg = facts[dir];
@@ -132,6 +181,8 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
 
   return (
     <div className="tff-flights">
+      {pass}
+      <h4 className="tff-fl-other">{t('tf.fl.other')}</h4>
       {!empty && opts && (
         <Tabs
           label={t('tf.pick.title.flight')}
@@ -145,15 +196,6 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
       {empty && <p className="tff-flights-note" role="status">{t('tf.pick.noFlights')}</p>}
       {group('out')}
       {group('back')}
-      <p className="tff-gf">
-        {t(`tf.pick.bag.${bag}`)}{' '}
-        {checked > 0 && <>{checkedText(t, checked, lang)}. </>}
-        {facts.link && (
-          <a href={facts.link} target="_blank" rel="noopener noreferrer">
-            {t('tf.pick.mayChange')}<ExternalIcon size={12} />
-          </a>
-        )}
-      </p>
     </div>
   );
 }

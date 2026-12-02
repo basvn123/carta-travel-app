@@ -140,6 +140,29 @@ if (W < 1024) {
   }
 }
 if (W < 1024) check('dock: the bottom nav shows on the list', await page.locator('.bottom-nav').first().isVisible().catch(() => false));
+// A found trip (plan section 4, checks 3, 5, 8, 9): one main button, no
+// flight source line or Rounding line, the lines add up, no dock below 1024,
+// back left-most.
+const SOURCE = /Google Flights|checked \d|may have changed|Rounding/i;
+await page.locator('.tff-list .tff-card').first().click({ position: { x: 30, y: 200 } });
+await page.waitForSelector('.tff-tp', { timeout: 30000 }).catch(() => {});
+await page.waitForTimeout(1200);
+await shot('found');
+if (await page.locator('.tff-tp').count()) {
+  const ft = await page.locator('.tff-tp').innerText();
+  check('found trip: no source, checked time or Rounding line', !SOURCE.test(ft), (ft.match(SOURCE) || [''])[0]);
+  check('found trip: one main button', (await page.locator('.tff-tp [data-foot="main"]:visible').count()) === 1);
+  check('found trip: no button in the price block', (await page.locator('.tff-tp-price .btn-primary, .tff-tp-acts').count()) === 0);
+  if (W < 1024) check('found trip: no dock', !(await page.locator('.bottom-nav').first().isVisible().catch(() => false)));
+  check('found trip: back is the left-most control', await page.evaluate(() => document.querySelector('.tff-tp-bar button')?.classList.contains('tff-tp-back')));
+  const sums = await page.evaluate(() => {
+    const num = (x) => Number(String(x).replace(/[^\d]/g, ''));
+    const lines = [...document.querySelectorAll('.tff-tp-price .tff-tp-line-fig .money')].map((e) => num(e.textContent));
+    return { lines, total: num(document.querySelector('.tff-tp-dock .money')?.textContent || '') };
+  });
+  check('found trip: the printed lines add up to the total', sums.lines.reduce((a, b) => a + b, 0) === sums.total, JSON.stringify(sums));
+  check('found trip: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+}
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 // 15: under reduced motion the wait's cards stand still and the lines still come.
 const ctxR = await browser.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });

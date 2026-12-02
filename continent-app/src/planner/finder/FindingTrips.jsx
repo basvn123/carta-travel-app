@@ -337,7 +337,7 @@ function scrollerOf(el) {
  * The list shows the moment the trips are ranked: back from the planner
  * the run is memoised, so it is there at once (T867: no minimum stand).
  */
-export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onClose = null, onSettings = null, settingsRef = null, heldStrip = null, onWiden, onPlan, refine = null, answersBar = null, bar = null }) {
+export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onClose = null, onSettings = null, settingsRef = null, heldStrip = null, onWiden, onPlan, refine = null, answersBar = null }) {
   const { lang } = useI18n();
   const finder = useTripFinder(settings);
   const [openId, setOpenId] = useState(arriveId);
@@ -480,7 +480,7 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
           destinations={finder.data?.destinations}
           ui={ui}
           keepWith={keepWith}
-          bar={bar}
+          onSettings={onSettings}
           others={finder.trips ? all : []}
           input={finder.input}
           onBack={closeTrip}
