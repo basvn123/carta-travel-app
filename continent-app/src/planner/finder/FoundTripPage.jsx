@@ -5,8 +5,10 @@ import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import {
-  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BedIcon, BikeIcon, BootIcon, BusIcon, CarIcon, CheckIcon, ChevronRightIcon, CityIcon, DiamondIcon, DiningIcon, FriendsIcon, HeartIcon, LakeIcon, LotusIcon, MapPinIcon, MoonIcon, MuseumIcon, MusicIcon, PalmIcon, PlaneIcon, SnowIcon, SunIcon, SwimIcon,
+  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BikeIcon, BootIcon, CheckIcon, ChevronRightIcon, CityIcon, DiamondIcon, DiningIcon, HeartIcon, LakeIcon, LotusIcon, MoonIcon, MuseumIcon, MusicIcon, PalmIcon, SnowIcon, SwimIcon,
 } from '../../components/Icons.jsx';
+import { StrokeText } from '../flow/PlanStage.jsx';
+import { destAnchor } from '../../lib/origins.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { fetchDestPoiMap } from '../../lib/appData.js';
 import { creditFor, creditLine } from '../../lib/imageCredit.js';
@@ -240,28 +242,30 @@ function FactBand({ trip, destinations, t, lang }) {
   const month = monthName(trip.month, lang);
   const facts = [];
   const highs = dayHighs(trip, destinations);
-  if (highs && month) facts.push({ key: 'weather', Icon: SunIcon, label: t('tf.tp.weather', { month }), value: t(highs.lo === highs.hi ? 'tf.cmp.high' : 'tf.cmp.highs', { lo: highs.lo, hi: highs.hi }) });
+  if (highs && month) facts.push({ key: 'weather', Icon: HouseIcon.weatherWarm, label: t('tf.fact.inMonth', { month }), value: t(highs.lo === highs.hi ? 'tf.fact.deg' : 'tf.fact.degs', { lo: highs.lo, hi: highs.hi }) });
   // The way there as the card has it (cardFacts): its minutes under a plane
   // with direct or the stops, or under a car; never "door to door", which
   // would claim the home leg (plan section 3, judgement trips 2).
   const way = cardFacts(trip, destinations);
-  const wayMin = durationText(t, way.minutes);
+  // Judgement plan A: the time as the picture writes it ("2 h 40"), the way in small letters under it.
+  const wayH = Number.isFinite(way.minutes) && way.minutes >= 60;
+  const wayMin = wayH ? t('tf.pick.duration', { h: Math.floor(way.minutes / 60), m: String(Math.round(way.minutes % 60)).padStart(2, '0') }) : durationText(t, way.minutes);
   if (wayMin) {
     const label = way.way === 'car' ? t('tp.tile.driving')
-      : way.stops == null ? t('flight.out') : way.stops === 0 ? t('flight.direct') : way.stops === 1 ? t('flight.stop1') : t('flight.stops', { n: way.stops });
-    facts.push({ key: 'way', Icon: way.way === 'car' ? CarIcon : PlaneIcon, label, value: wayMin });
+      : way.stops == null ? t('flight.out') : way.stops === 0 ? t('tf.fact.direct') : way.stops === 1 ? t('flight.stop1') : t('flight.stops', { n: way.stops });
+    facts.push({ key: 'way', Icon: way.way === 'car' ? HouseIcon.wayCar : HouseIcon.wayFly, label, value: wayMin });
   }
   // K1 (checkpoint D2+D3): the places and the fit join the discs (they were the head's).
   const bases = trip.places.length;
-  facts.push({ key: 'places', Icon: MapPinIcon, label: trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')).filter(Boolean).join(', '), value: t(bases === 1 ? 'tf.card.base1' : 'tf.card.bases', { n: bases }) });
-  if (Number.isFinite(trip.match?.pct)) facts.push({ key: 'match', Icon: HeartIcon, label: t('tf.tp.fit'), value: `${trip.match.pct}%` });
+  facts.push({ key: 'places', Icon: HouseIcon.pinSolid, label: trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')).filter(Boolean).join(', '), value: t(bases === 1 ? 'tf.fact.place1' : 'tf.fact.places', { n: bases }) });
+  if (Number.isFinite(trip.match?.pct)) facts.push({ key: 'match', Icon: HouseIcon.prioBalance, label: t('tf.tp.fit'), value: `${trip.match.pct}%` });
   const crowd = crowdTier(trip, destinations);
-  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: FriendsIcon, label: t('tf.pv.crowds', { month }), value: t(CROWD_KEYS[crowd]) });
+  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: HouseIcon.whoGroup, label: t('tf.fact.crowds'), value: t(CROWD_KEYS[crowd]) });
   // The sea that month (climate.water_c, NASA MUR SST) where the wire carries
   // it; read here rather than through lib/waterFacts.js, whose import split a
   // preloaded chunk (37 preloads).
   const sea = trip.places.map((p) => destinations?.[p.id]?.climate?.water_c?.[trip.month - 1]).find(Number.isFinite);
-  if (Number.isFinite(sea) && month) facts.push({ key: 'sea', Icon: SwimIcon, label: t('tf.tp.sea', { month }), value: t('tf.cmp.high', { lo: Math.round(sea) }) });
+  if (Number.isFinite(sea) && month) facts.push({ key: 'sea', Icon: SwimIcon, label: t('tf.fact.sea', { month }), value: t('tf.fact.deg', { lo: Math.round(sea) }) });
   if (!facts.length) return null;
   return (
     <dl className="tff-tp-facts" aria-label={t('tf.tp.factsLabel')}>
@@ -270,7 +274,7 @@ function FactBand({ trip, destinations, t, lang }) {
           {/* K1 step D, stage 4 (owner round 2): a round paper disc with the
               icon, the value, a plain line; the label stays the dt for a
               screen reader and reads under the value. */}
-          <span className="tff-tp-fact-ic" aria-hidden="true"><Icon size={22} /></span>
+          <span className="tff-tp-fact-ic" aria-hidden="true"><Icon size={24} /></span>
           <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
@@ -280,7 +284,9 @@ function FactBand({ trip, destinations, t, lang }) {
 }
 
 /** The icon of each cost group's line (T882). */
-const GROUP_ICON = { travel: PlaneIcon, around: BusIcon, stay: BedIcon, food: DiningIcon };
+const GROUP_ICON = { travel: HouseIcon.wayFly, around: HouseIcon.aroundTransit, stay: HouseIcon.bookedSleep, food: HouseIcon.goalFood };
+/** The parts' names as the approved picture says them (judgement plan A): "Getting there", "The bed", "Food". */
+const PART_LABEL = { travel: 'tf.pc.getThere', stay: 'tf.pc.theBed' };
 
 /** A price line with no figure yet: none at all, or public transport that found no fare. */
 const unpriced = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
@@ -323,7 +329,6 @@ function usePriceView() {
 function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
   const airlines = ui.useAirlines();
   const airline = (code) => ui.airlineName(airlines, code);
-  const { AirlineMark } = ui;
   const [pv, setPv] = usePriceView();
   const head = groupHead(trip);
   const dayOk = hasDay(trip);
@@ -333,7 +338,6 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
   const slotOf = (id) => trip.slots.find((s) => s.id === id);
   const flight = slotOf('flight');
   const driving = flight?.pick?.id === 'drive';
-  const code = !driving ? (flight?.pick?.facts?.out?.airline || null) : null;
   const codes = !driving && trip.origin && trip.gateway?.iata ? t('tf.tp.codes', { from: trip.origin, to: trip.gateway.iata }) : '';
   const badge = budgetBadge(trip, { locale: lang });
   const who = head === 1 ? t('tf.pc.forYou') : v.group ? t('tf.pc.forN', { n: countWord(t, head) }) : t('tf.pc.aPerson');
@@ -346,22 +350,28 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
   const row = (id, eur, part, i) => {
     const slot = slotOf(id === 'days' ? 'food' : id);
     const g = id === 'days' ? 'food' : GROUP_OF[id];
-    const Icon = g === 'travel' && driving ? CarIcon : GROUP_ICON[g];
+    const Icon = g === 'travel' && driving ? HouseIcon.wayCar : GROUP_ICON[g];
     const name = g === 'travel' && driving ? t('tp.tile.driving')
-      : id === 'days' && v.fares ? t('tf.pc.daysFares') : t(GROUP_LABEL[g]);
+      : id === 'days' && v.fares ? t('tf.pc.daysFares') : t(PART_LABEL[g] || GROUP_LABEL[g]);
     const none = part === 'apart';
+    // The short line as the picture draws it: there and back, the nights, the
+    // days the food is priced for (one a night, the engine's own count). The
+    // pick itself (the airline and times, the bed type, how you eat) is one
+    // tap away in the row's sheet and stays in the row's spoken name.
     let sub = '';
+    let pick = '';
     if (!none && day) {
       sub = { stay: t('tf.pc.aNight'), days: t('tf.pc.aDay'), flight: t('tf.pc.thereBack'), local: t('tf.pc.aroundOnce') }[id] || '';
     } else if (!none && slot?.eur != null) {
-      sub = id === 'flight' && codes ? [codes, pickLine(slot, { t, airline })].filter(Boolean).join(', ') : pickLine(slot, { t, airline });
+      pick = id === 'flight' && codes ? [codes, pickLine(slot, { t, airline })].filter(Boolean).join(', ') : pickLine(slot, { t, airline });
+      sub = id === 'flight' ? (driving ? pick : t('tf.pc.thereBack'))
+        : id === 'stay' ? t('tf.keep.nights', { n: trip.nights })
+          : id === 'food' ? t('tf.pc.days', { n: trip.nights }) : pick;
     }
     const opens = !none && slot && (slot.options?.length || slot.id === 'flight');
     const body = (
       <>
-        {g === 'travel' && code
-          ? <span className="tff-cost-ic is-travel is-mark" aria-hidden="true"><AirlineMark code={code} size="sm" /></span>
-          : <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={18} /></span>}
+        <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={20} /></span>
         <span className="tff-cost-name"><b>{name}</b>{sub && <small>{sub}</small>}</span>
         <span className="tff-tp-line-fig">{none ? <NotYet className="tff-tp-notyet" /> : <span className="money" data-eur={eur}>{money(eur)}</span>}</span>
       </>
@@ -370,8 +380,8 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
       <li key={id} className={`tff-tp-line is-${g}`}>
         {part === 'sum' && <span className={`tff-tp-op${i ? '' : ' is-eq'}`} aria-hidden="true">{i ? '+' : '='}</span>}
         {opens ? (
-          <Button variant="quiet" className="tff-tp-line-btn" iconEnd={<ChevronRightIcon size={16} />}
-            aria-label={t('tf.rc.openLine', { line: name, price: money(eur) })} onClick={() => onLine(slot.id)}>
+          <Button variant="quiet" className="tff-tp-line-btn" haptic="tick" iconEnd={<ChevronRightIcon size={16} />}
+            aria-label={t('tf.rc.openLine', { line: [name, pick && pick !== sub ? pick : sub].filter(Boolean).join(', '), price: money(eur) })} onClick={() => onLine(slot.id)}>
             {body}
           </Button>
         ) : <div className="tff-tp-line-btn is-static">{body}</div>}
@@ -573,7 +583,7 @@ function WhenStrip({ trip, destinations, t, lang }) {
  *   onSearchMore()  G12 B7a: with no list behind the page (the place lander),
  *                   prices other trips for the alternatives on request
  */
-export function FoundTripPage({ trip, settings, destinations, ui, others = [], keepWith = null, onBack, onPlan, onEdit, onOpen, onSettings = null, menuExtra = [], input = null, onSearchMore = null }) {
+export function FoundTripPage({ trip, settings, destinations, ui, others = [], keepWith = null, onBack, onPlan, onEdit, onOpen, onSettings = null, menuExtra = [], input = null, onSearchMore = null, airportNames = null }) {
   const { t, lang } = useI18n();
   const months = useMonths();
   const bcp47 = useBcp47();
@@ -638,28 +648,26 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
   // Arriving on the page (or on another trip from Not quite right?) puts
   // the page at its top and focus on its heading.
   useEffect(() => {
-    if (line) return;
     titleRef.current?.focus({ preventScroll: true });
-  }, [trip.id, line]);
+  }, [trip.id]);
   const pageRef = useRef(null);
   useEffect(() => { pageRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); }, [trip.id]);
 
+  // Judgement plan A: a price row opens its choices as a sheet over the page
+  // (the picture's "Getting there" with its cross), not a page of its own.
   const openSlot = line ? trip.slots.find((s) => s.id === line) : null;
-  const back = () => { rowFocus.current = line; setLine(null); };
-  if (openSlot) {
-    return (
-      <div className="tff-tp is-picking">
-        <LinePicker
-          trip={trip}
-          slot={openSlot}
-          ui={ui}
-          note={openSlot.id === 'flight' && exactNote ? t(exactNote.key, exactNote.vars) : ''}
-          onBack={back}
-          onApply={(next) => { onEdit(withSlot(trip, next, slotTotals)); back(); }}
-        />
-      </div>
-    );
-  }
+  const back = () => setLine(null);
+  const openLine = (id) => { rowFocus.current = document.activeElement; setLine(id); };
+  // The town under each airport code, only where it is known: the home
+  // airports by their own row, the gateway when it is its place's own airport.
+  const gatewayPlace = destinations?.[trip.gateway?.placeId];
+  const cityOf = {
+    ...(airportNames || {}),
+    ...(trip.gateway?.iata && gatewayPlace && destAnchor(gatewayPlace) === trip.gateway.iata ? { [trip.gateway.iata]: cityLabel(gatewayPlace.city || '') } : {}),
+  };
+  const sheetTitle = !openSlot ? ''
+    : openSlot.id === 'flight' ? t(openSlot.pick?.id === 'drive' ? 'tp.tile.driving' : 'tf.pc.getThere')
+      : ['stay', 'food', 'local'].includes(openSlot.id) ? t(`tf.pick.title.${openSlot.id}`) : t('tf.pick.titleAny', { line: t(openSlot.labelKey) });
 
   return (
     <article className="tff-tp" aria-labelledby="tff-tp-title" ref={pageRef}>
@@ -690,7 +698,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
           const head = (
             <header className="tff-tp-head">
               <div className="tff-tp-titlerow">
-                <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
+                <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}><StrokeText text={name} /></h1>
               </div>
               <p className="tff-pv-meta">{[countryLabel(trip, lang), t('tf.keep.nights', { n: trip.nights }), dates].filter(Boolean).join(', ')}</p>
             </header>
@@ -720,7 +728,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
         </div>
 
         <aside className="tff-tp-side">
-          <PriceCard trip={trip} t={t} lang={lang} ui={ui} onLine={setLine} delta={sameTrip ? delta : null} />
+          <PriceCard trip={trip} t={t} lang={lang} ui={ui} onLine={openLine} delta={sameTrip ? delta : null} />
         </aside>
 
         <div className="tff-tp-main">
@@ -830,6 +838,18 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
         </div>
       </div>
       <PlanDock trip={trip} t={t} lang={lang} onPlan={onPlan} />
+      {openSlot && (
+        <SheetShell title={sheetTitle} onClose={back} anchorRef={rowFocus} width={440} className="tff-card-sheet tff-pick-sheet" labelId="tff-pick-title">
+          <LinePicker
+            trip={trip}
+            slot={openSlot}
+            ui={ui}
+            cityOf={cityOf}
+            note={openSlot.id === 'flight' && exactNote ? t(exactNote.key, exactNote.vars) : ''}
+            onApply={(next) => { onEdit(withSlot(trip, next, slotTotals)); back(); }}
+          />
+        </SheetShell>
+      )}
     </article>
   );
 }

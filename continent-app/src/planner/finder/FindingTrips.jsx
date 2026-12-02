@@ -378,6 +378,13 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
   const listAt = useRef(null); // { el, top }: where the list stood when a trip opened
   const keepWith = { origin: finder.origin?.iata || null, file: finder.input?.flights || null };
   const keeper = useKeepTrip({ destinations: finder.data?.destinations, lang, keepWith });
+  // The town of each home airport, for the codes on the flight pass.
+  const airportNames = useMemo(() => {
+    const out = {};
+    for (const a of finder.data?.meta?.home_airports || []) if (a?.iata && a.city) out[a.iata] = a.city;
+    if (finder.origin?.iata && finder.origin.name && !out[finder.origin.iata]) out[finder.origin.iata] = finder.origin.name;
+    return out;
+  }, [finder.data, finder.origin]);
   // G12 early results: the settled top cards while the rest is priced.
   const early = !finder.trips && finder.shown?.length ? finder.shown : null;
   const all = (finder.trips || early || finder.early || []).map((x) => edits[x.id] || x);
@@ -511,6 +518,7 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
           destinations={finder.data?.destinations}
           ui={ui}
           keepWith={keepWith}
+          airportNames={airportNames}
           onSettings={onSettings}
           others={finder.trips ? all : []}
           input={finder.input}

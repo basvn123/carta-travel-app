@@ -658,7 +658,10 @@
      D2+D3, approved 2026-12-02). The day tokens come with the days' commit. */
   --trip-card-photo-h: 150px;    /* a trip card's photo in the list */
   --trip-best-photo-h: 132px;    /* the best fit's photo, shorter: its reasons sit under it */
-  --trip-head-photo-h: 260px;    /* a found trip's photo head on a phone */
+  --trip-head-photo-h: 260px;    /* the trip page's photo head on a phone */
+  --found-photo-h:    238px;     /* a found trip's photo on a phone; its sheet rises 40 px over it */
+  --text-found-name:  30px;      /* a found trip's name on its sheet (phone) */
+  --text-found-total: 46px;      /* its figure, the loudest thing on the first screen */
   --radius-trip-card:  26px;
   --wait-card-w-0:    98px;      /* the wait's side cards */
   --wait-card-h-0:    180px;

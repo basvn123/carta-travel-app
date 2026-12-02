@@ -473,15 +473,6 @@
 
 /* ---- The line pickers (T800): a view inside the trip page (T870) ---- */
 .tff-pick { display: flex; flex-direction: column; min-height: 100%; }
-.tff-pick-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border-soft);
-}
-.tff-pick-title { margin: 0; font-size: var(--text-lead); font-weight: 600; color: var(--text); }
-.tff-pick-title:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tff-pick-body { display: grid; gap: var(--space-4); padding: var(--space-4); }
 
 .tff-opts { display: grid; gap: var(--space-2); }
@@ -774,7 +765,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-rpin { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2) 2px 2px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-size: var(--text-caption); font-weight: 600; white-space: nowrap; }
 .tff-tp .tff-see-row { grid-auto-columns: minmax(160px, 200px); }
 .tff-tp-alts.tff-list { margin: 0; padding: 0; list-style: none; }
-.tff-tp.is-picking { max-width: 720px; }
 .tff-delta {
   display: inline-flex;
   align-items: center;
@@ -1798,7 +1788,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
   .tff-tp-back-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .tff-tp-hero { margin: 0 calc(-1 * var(--gutter)); }
   .tff-tp .tff-tp-gal .tff-gal-track { border-radius: 0; }
-  .tff-tp .tff-tp-gal .tff-gal-slide { height: 340px; }
   .tff-tp .tff-tp-gal .tff-gal-img { filter: var(--photo-grade); }
   .tff-tp .tff-tp-gal .tff-gal-cap {
     position: absolute;
@@ -2039,7 +2028,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-pass-fig b.is-none { color: var(--text-3); font-size: var(--text-title); }
 .tff-pass-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
 .tff-pass-book.btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); margin-left: auto; padding: 0 var(--space-5); border-radius: var(--radius-pill); text-decoration: none; }
-.tff-fl-other { margin: var(--space-2) 0; font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
 
 /* ---- K1, reel tabs v2: the judge's fixes on the trips (judgement-trips-1).
    The alternatives keep their label clear; no sheet padding under the pinned
@@ -2102,7 +2090,6 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-tp .tff-lever-diff { flex: none; max-width: 40%; margin-left: auto; padding-left: 0; text-align: end; }
 
 /* The flight sheet's foot on the sand, never white. */
-.tff-tp.is-picking .tff-pick-foot { border-top: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-sand); }
 
 /* Plan commit 8: the price a day or the whole trip, a person or the group.
    Two small two-way controls on the sand, the chosen side raised in cream;
@@ -2111,5 +2098,227 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-tp .tff-tp-seg.seg { background: var(--plan-disc-bg); }
 .tff-tp .tff-tp-seg .seg-item.is-selected { background: var(--plan-cream); color: var(--text); }
 .tff-tp .tff-tp-lines.is-once .tff-tp-line-btn { border-bottom: 0; }
-.tff-tp .tff-tp-price .tff-cost-ic.is-mark { background: var(--plan-cream); overflow: hidden; }
-.tff-tp .tff-cost-ic.is-mark .flt-mark { width: 100%; height: 100%; border-radius: inherit; }
+
+/* ---- K1, reel tabs v2: judgement plan A, part 4 (2026-12-02). A found trip,
+   its price and the flight sheet drawn as the approved picture (comp
+   checkpoint-d23, round 5): a short photo so the price lines are on the first
+   screen; the stroke under the name; the facts as solid cut-paper marks in
+   sand discs with short labels; two small switches with no outline, at the
+   row's two edges on a phone; the parts hanging from the figure on one
+   bracket; the total and the one pill over a melt at the foot; a price row
+   opens a sheet ("Getting there") with the pass and plain rows. ---- */
+.tff-tp .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.tff-tp .pf-stroke svg { position: absolute; left: -2px; bottom: -7px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
+.tff-tp .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 5; stroke-linecap: round; }
+@media (max-width: 768px) {
+  .tff-tp .tff-tp-gal .tff-gal-slide { height: var(--found-photo-h); }
+  .tff-tp .tff-tp-gal .tff-gal-cap { bottom: calc(var(--space-7) + var(--space-3)); }
+  .tff-tp .tff-tp-head {
+    gap: var(--space-2);
+    margin-top: calc(-1 * var(--space-7));
+    padding: var(--space-5) var(--gutter) 0;
+    border-radius: var(--radius-trip-card) var(--radius-trip-card) 0 0;
+  }
+  .tff-tp .tff-tp-title.pf-title { font-size: var(--text-found-name); line-height: 1.04; letter-spacing: -0.03em; }
+  /* No gap above the facts or the price; the words keep their air under them. */
+  .tff-tp .tff-tp-grid { gap: var(--space-3); }
+  .tff-tp .tff-tp-main { margin-top: var(--space-5); }
+}
+
+/* The facts: a solid mark in a sand disc, the value, one short line. */
+.tff-tp .tff-tp-lead .tff-tp-facts { gap: var(--space-2); }
+.tff-tp .tff-tp-facts > .tff-tp-fact { gap: 2px; }
+.tff-tp .tff-tp-fact .tff-tp-fact-ic {
+  width: 42px;
+  height: 42px;
+  margin: 0 0 3px;
+  background: var(--plan-disc-bg);
+  box-shadow: none;
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.tff-tp .tff-tp-fact dd { font-size: var(--text-body); font-weight: 800; line-height: 1.15; letter-spacing: 0; }
+.tff-tp .tff-tp-fact dt { font-size: var(--text-caption); font-weight: 400; color: var(--text-3); }
+
+/* The two switches: a soft track, the chosen side a cream thumb. The radio
+   keeps its 44 px; the thumb is drawn 3 px inside it. */
+.tff-tp .tff-tp-pctl { margin: 0; }
+.tff-tp .tff-tp-seg.seg { padding: 0; border: 0; background: var(--plan-hair); }
+.tff-tp .tff-tp-seg .seg-item {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--tap);
+  padding: 0 calc(var(--space-3) + 3px);
+  background: none;
+  font-size: var(--text-label);
+}
+.tff-tp .tff-tp-seg .seg-item.is-selected { background: none; color: var(--text); font-weight: 800; }
+.tff-tp .tff-tp-seg .seg-item.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+@media (max-width: 768px) {
+  .tff-tp .tff-tp-pctl { justify-content: space-between; }
+}
+
+/* The figure under its label, then its parts on one bracket. */
+.tff-tp .tff-tp-plbl { margin-top: var(--space-3); }
+.tff-tp .tff-tp-total { margin: var(--space-1) 0 0; }
+@media (max-width: 1023px) {
+  .tff-tp .tff-tp-eur { font-size: var(--text-found-total); line-height: 1; letter-spacing: -0.04em; }
+}
+.tff-tp .tff-cost-body { margin-top: var(--space-2); border-top: 0; }
+.tff-tp .tff-tp-lines.is-sum {
+  margin-left: 10px;
+  padding-left: 20px;
+  border-left: var(--plan-edge) solid var(--plan-line);
+  border-bottom: var(--plan-edge) solid var(--plan-line);
+  border-bottom-left-radius: var(--radius-card);
+}
+.tff-tp .tff-tp-lines.is-sum::before { content: none; }
+.tff-tp .tff-tp-price .tff-tp-line,
+.tff-tp .tff-tp-price .tff-tp-line:first-child { border: 0; }
+.tff-tp .tff-tp-price .tff-tp-line-btn { border-bottom: 0; }
+.tff-tp .tff-tp-price .tff-tp-lines.is-sum .tff-tp-line + .tff-tp-line .tff-tp-line-btn { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tff-tp .tff-tp-price .tff-tp-line-btn.btn,
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: var(--space-3); min-height: 46px; padding: var(--space-1) 0; }
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.tff-tp .tff-tp-price .tff-cost-ic { width: 36px; height: 36px; border: 0; background: var(--plan-disc-bg); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.tff-tp .tff-cost-name { gap: 0; line-height: var(--leading-tight); }
+.tff-tp .tff-cost-name b { font-size: var(--text-lead); font-weight: 800; }
+.tff-tp .tff-cost-name small { color: var(--text-3); font-size: var(--text-caption); font-weight: 400; }
+.tff-tp .tff-tp-line-fig { font-size: var(--text-lead); font-weight: 800; letter-spacing: 0; }
+.tff-tp .tff-tp-line-btn .btn-icon { color: var(--text-3); }
+/* "=" where the bracket starts, "+" on the line between two parts. */
+.tff-tp .tff-tp-op {
+  top: 0;
+  left: -32px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  box-shadow: var(--elev-soft);
+  font-size: var(--text-body);
+}
+.tff-tp .tff-tp-op.is-eq { box-shadow: none; transform: translateY(-2px); }
+.tff-tp .tff-tp-np { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--text-caption); font-weight: 800; }
+.tff-tp .tff-tp-price .tff-tp-lines.is-apart .tff-tp-line-btn,
+.tff-tp .tff-tp-price .tff-tp-lines.is-once .tff-tp-line-btn { min-height: var(--tap); }
+.tff-tp .tff-tp-price .tff-tp-lines.is-apart .tff-cost-ic { width: 32px; height: 32px; margin-left: 2px; border: var(--plan-edge) dashed var(--plan-mark); background: none; color: var(--text-2); }
+.tff-tp .tff-tp-lines.is-apart .tff-cost-name b { color: var(--text-2); }
+.tff-tp .tff-tp-notyet { font-weight: 800; color: var(--text-3); }
+
+/* The foot: the total and the one pill over the ground's own melt. */
+@media (max-width: 1023px) {
+  .tff-tp .tff-tp-dock {
+    padding: var(--space-5) var(--gutter) calc(var(--space-5) + var(--safe-bottom));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--surface-page) 0%, transparent) 0%, var(--surface-page) 30%);
+  }
+}
+.tff-tp .tff-dock-total span:last-child { color: var(--text-3); }
+
+/* A price row's sheet: the sand ground, a cream cross, no rule under the head. */
+.fsheet.tff-pick-sheet { background: var(--plan-sand-mid); }
+.fsheet.tff-pick-sheet .fsheet-head { border-bottom: 0; }
+.fsheet.tff-pick-sheet .fsheet-title { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; }
+.fsheet.tff-pick-sheet .fsheet-close { border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.fsheet.tff-pick-sheet .fsheet-body { padding: var(--space-1) var(--gutter) var(--space-5); }
+.tff-pick-sheet .tff-pick { min-height: 0; }
+.tff-pick-sheet .tff-pick-body { gap: var(--space-2); padding: 0; }
+.tff-pick-sheet .tff-flights { gap: var(--space-2); }
+
+/* The pass: the airline on a sand band, the legs, a tear, the price and Book. */
+.tff-pick-sheet .tff-pass { margin-bottom: 0; }
+.tff-pick-sheet .tff-pass-head { min-height: 46px; padding: 0 var(--space-4) 0 var(--space-3); font-size: var(--text-label); }
+.tff-pick-sheet .tff-pass-head .flt-mark { margin-left: 0; }
+.tff-pick-sheet .tff-pass-leg { align-items: start; padding: 10px 0; }
+.tff-pick-sheet .tff-pass-leg:has(+ .tff-pass-foot) { border-bottom: 0; }
+.tff-pick-sheet .tff-pass-day,
+.tff-pick-sheet .tff-pass-no { color: var(--text-3); font-size: var(--text-caption); }
+.tff-pass-end small { color: var(--text-3); font-size: var(--text-caption); font-weight: 400; }
+.tff-pick-sheet .tff-pass-mid { align-self: start; gap: 4px; padding-top: 2px; color: var(--text); font-weight: 800; }
+.tff-pick-sheet .tff-pass-mid i { position: relative; min-height: 18px; margin-top: 8px; border-top-color: var(--plan-line); }
+.tff-pick-sheet .tff-pass-mid i::before,
+.tff-pick-sheet .tff-pass-mid i::after { content: ""; position: absolute; top: -4px; width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--text); }
+.tff-pick-sheet .tff-pass-mid i::before { left: 0; }
+.tff-pick-sheet .tff-pass-mid i::after { right: 0; }
+.tff-pick-sheet .tff-pass-mid i svg { padding: 0 var(--space-1); box-sizing: content-box; }
+.tff-pick-sheet .tff-pass-mid i ~ small { margin-top: -6px; color: var(--text-3); font-weight: 700; }
+.tff-pick-sheet .tff-pass-foot { position: relative; margin-top: var(--space-1); padding: var(--space-4); border-top: var(--plan-edge) dashed var(--plan-line); }
+.tff-pick-sheet .tff-pass-foot::before,
+.tff-pick-sheet .tff-pass-foot::after { content: ""; position: absolute; top: -10px; width: 18px; height: 18px; border-radius: var(--radius-pill); background: var(--plan-sand-mid); }
+.tff-pick-sheet .tff-pass-foot::before { left: -9px; }
+.tff-pick-sheet .tff-pass-foot::after { right: -9px; }
+.tff-pick-sheet .tff-pass-fig small { color: var(--text-3); }
+.tff-pick-sheet .tff-pass-book.btn { padding: 0 var(--space-4); font-size: var(--text-body); font-weight: 800; }
+
+/* "Other flights": one plain row that opens the same choices. */
+.tff-fl-row.btn {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 56px;
+  padding: var(--space-1) 0;
+  border: 0;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  text-align: start;
+}
+.tff-fl-row .btn-label { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-3); min-width: 0; }
+.tff-fl-row .tff-menu-disc { width: 40px; height: 40px; }
+.tff-fl-row-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; font-size: var(--text-lead); font-weight: 800; white-space: normal; }
+.tff-fl-row-t small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
+.tff-fl-row-end { flex: none; margin-left: auto; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.tff-fl-row .btn-icon { color: var(--action-hover); transition: transform var(--dur-2) var(--ease-out); }
+.tff-fl-row[aria-expanded="true"] .btn-icon { transform: rotate(90deg); }
+.tff-fl-more { display: grid; gap: var(--space-3); padding-top: var(--space-2); }
+.tff-fl-more .tff-tp-flightday,
+.tff-fl-more .tff-flights-note { margin: 0; color: var(--text-3); font-size: var(--text-label); }
+
+/* The choices as plain rows on a hairline, the chosen one ticked. */
+.tff-pick-sheet .tff-opts { gap: 0; }
+.tff-pick-sheet .tff-opt.btn {
+  min-height: 56px;
+  padding: var(--space-2) var(--space-6) var(--space-2) 0;
+  border: 0;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+}
+.tff-pick-sheet .tff-opt-label { font-size: var(--text-lead); font-weight: 800; }
+.tff-pick-sheet .tff-opt-sub,
+.tff-pick-sheet .tff-opt.is-selected .tff-opt-sub { color: var(--text-3); font-size: var(--text-label); }
+.tff-pick-sheet .tff-opt-fig .money { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tff-pick-sheet .tff-opt-delta,
+.tff-pick-sheet .tff-opt.is-selected .tff-opt-delta { color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
+.tff-pick-sheet .tff-opt-tick {
+  top: 50%;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: var(--primary);
+  color: var(--action-text);
+  transform: translateY(-50%);
+}
+@media (hover: hover) { .tff-pick-sheet .tff-opt.btn:hover { background: var(--plan-hair); } }
+.tff-pick-sheet .tff-fgroup-head { color: var(--text-3); font-size: var(--text-caption); font-weight: 800; }
+
+/* "Use this flight" comes with a new choice, pinned at the sheet's foot. */
+.tff-pick-sheet .tff-pick-foot {
+  position: sticky;
+  bottom: calc(-1 * var(--space-5));
+  margin: var(--space-3) calc(-1 * var(--gutter)) calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--gutter) calc(var(--space-4) + var(--safe-bottom));
+  border-top: var(--stroke-hair) solid var(--plan-hair);
+  background: var(--plan-sand-mid);
+}
+.tff-pick-sheet .tff-pick-foot .btn { border-radius: var(--radius-pill); }
+@media (prefers-reduced-motion: reduce) { .tff-fl-row .btn-icon { transition: none; } }
