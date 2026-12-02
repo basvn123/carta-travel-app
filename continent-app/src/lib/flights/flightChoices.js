@@ -2,7 +2,8 @@
  * The flights Getting there offers for one way, and the pick that prices the
  * trip on one of them (T812). Pure, so the node tests hold it.
  * G12 L14: moved out of planner/wizard/ when the wizard was folded; the trip
- * page's Getting there (TravelLegsSection) and the draft store read it.
+ * page's Getting there and the draft store read it (TravelLegsSection, its
+ * first reader, went in K1 commit 6 with no importer left).
  */
 import { legCost } from './flights.js';
 import { liveKey } from './useLiveFlights.js';

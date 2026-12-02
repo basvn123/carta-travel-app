@@ -1,12 +1,8 @@
 import React from 'react';
-import { partnerButtonProps } from '../../lib/partnerLink.js';
-import { PartnerMark } from '../../components/PartnerMark.jsx';
-import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip, Money } from '../../components/ui/index.js';
 import { BedIcon, BusIcon, FerryIcon, TrainIcon } from '../../components/Icons.jsx';
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
-import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
+import { airlineName } from '../../lib/flights/useAirlines.js';
 import { googleFlightsLink, legLinks, stayBookLinks } from '../../lib/transportLinks.js';
 import { fmtDate } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
@@ -36,7 +32,6 @@ const LEG_MODES = Object.keys(LEG_ICON);
  * link { href, label } and the paid field. Pure but for the PaidField
  * elements it builds.
  */
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export function bookRows({
   tripStart, tripEnd, stopDetails, stayCosts = [], stayTier = 'home', priced, flight = null, ownFlight = null,
   party, booked = null, book = null,
@@ -144,46 +139,4 @@ export function bookRows({
   });
   flightRow('back');
   return rows;
-}
-
-export function ReadyToBook(props) {
-  const { t, lang } = useI18n();
-  const airlines = useAirlines();
-  const bookedMark = <Chip kind="status" tone="positive" className="ts-booked">{t('pf.doors.bookedMark')}</Chip>;
-  const rows = bookRows(props, { t, lang, airlines });
-
-  if (!rows.length) return null;
-  return (
-    <section className="tpg-book" aria-labelledby="tpg-book-h" data-testid="tpg-book">
-      <h2 className="tpg-h" id="tpg-book-h">{t('tp.rb.title')}</h2>
-      <ol className="tpg-book-list">
-        {rows.map((r) => (
-          <li key={r.key} className="tpg-book-row" data-row={r.key}>
-            <span className="ts-mark" aria-hidden="true">{r.icon}</span>
-            <div className="tpg-book-main">
-              <span className="ts-node-title">{r.title}</span>
-              {r.sub && <span className="ts-node-sub">{r.sub}</span>}
-              {r.booked && bookedMark}
-              <span className="tpg-book-acts">
-                {r.link && (
-                  <Button {...partnerButtonProps(r.link.href)} variant="quiet" size="sm" className="tpg-book-link">
-                    {r.link.label}
-                    <PartnerMark href={r.link.href} />
-                  </Button>
-                )}
-                {r.paid}
-              </span>
-            </div>
-            <span className="ts-node-fig">
-              {Number.isFinite(r.eur) && r.eur > 0 ? (
-                r.yours
-                  ? <span className="plan-line-yours"><Money value={r.eur} precision="cents" /><small>{t('plan.yours')}</small></span>
-                  : <Money value={r.eur} est precision="cents" />
-              ) : null}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
 }

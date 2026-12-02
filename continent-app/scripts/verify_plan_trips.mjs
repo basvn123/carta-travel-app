@@ -346,6 +346,14 @@ if (await planBtn.count()) {
     }
     const moved = await page.evaluate(() => (document.querySelector('[data-vpt-scroller]') || document.scrollingElement).scrollTop);
     check('trip page: the scroll walk moves past the strip', moved > 200, `${moved}px of ${sc.h}`);
+    // Commit 6: from 1024 px the price column stays beside the route, Plan your days in view at the page's end.
+    if (W >= 1024) {
+      const pin = await page.evaluate(() => {
+        const b = document.querySelector('.tpg-reel .tpg-side .tpg-plan')?.getBoundingClientRect();
+        return b ? { top: Math.round(b.top), bottom: Math.round(b.bottom), h: window.innerHeight } : null;
+      });
+      check('trip page: two panes, Plan your days in view after scrolling', Boolean(pin && pin.top >= 0 && pin.bottom <= pin.h), JSON.stringify(pin));
+    }
     await scrollStep(0);
     // Fix 3: getting around says the same as on the found trip; "Not needed"
     // never stands where the found trip said Not yet; no "all in" over Not yet.

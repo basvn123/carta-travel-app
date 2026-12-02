@@ -62,7 +62,6 @@
 .day-ws .day-sw-morebtn { min-height: var(--tap); border-radius: var(--radius-pill); border-color: var(--edge); font-family: var(--font); color: var(--text); }
 .day-ws .day-sw-more { margin-left: auto; }
 /* The day pills inside a trip: the day in hand painted. */
-.day-ws .dpl-pill.is-now.btn { background: var(--action); border-color: var(--action); color: var(--action-text); }
 
 /* ---- Start your day and the day in numbers: two flat panels ---- */
 .day-ws .dst {
@@ -120,7 +119,6 @@
 .day-ws .dayt-name { font-weight: 700; }
 .day-ws .dayt-stop { border-radius: var(--radius-panel); }
 .day-ws .dayt-stop.flash { background: var(--select-row); }
-.day-ws .dayt-ticket { color: var(--text); font-weight: 600; }
 .day-ws .dayt-band-h { font-size: var(--text-label); font-weight: 800; color: var(--text); }
 
 /* ---- The drawer's strip: the day's signpost plate ---- */

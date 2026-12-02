@@ -2954,7 +2954,6 @@ color: var(--ink-soft);
 }
 .dayp { display: flex; flex-direction: column; gap: var(--space-4); }
 .dayt { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.dayt-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); }
 .dayt-menu { position: relative; display: inline-flex; }
 .dayp-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayk-import { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -3254,11 +3253,6 @@ color: var(--ink-soft);
 .icon-btn.dbot-send:disabled { background: var(--surface-sunken); color: var(--text-3); }
 .dbot-out { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-label); }
 .dbot-out p { margin: 0; color: var(--text-2); }
-.dpl-row li { flex: none; }
-.btn.dpl-pill { min-height: 40px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); }
-.dpl-pill .btn-label { display: inline-flex; align-items: center; gap: var(--space-1); }
-.btn.dpl-pill.is-now { border-color: var(--text); background: var(--text); color: var(--surface); }
-.btn.dpl-pill.is-all { color: var(--action); }
 .dst { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .dst-txt dt { font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
 .dst-txt dd { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
@@ -3429,7 +3423,6 @@ color: var(--ink-soft);
 }
 @media (pointer: coarse) { .dayt-link { min-height: var(--tap); } }
 @media (hover: hover) { .dayt-link:hover { text-decoration: underline; } }
-.dayt-link-quiet { color: var(--text-2); font-weight: 400; }
 .dayt-flag { font-size: var(--text-label); font-weight: 600; color: var(--amber-ink); }
 .dayt-est { font-size: var(--text-caption); color: var(--text-3); }
 .dayt-mark { position: relative; padding-top: var(--space-2); }
@@ -3487,7 +3480,6 @@ color: var(--ink-soft);
 .dayt.is-untimed .dayt-start .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-end .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-lunch .dayt-body { padding-top: var(--space-3); }
-.dayt-ticket { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .dayp-empty-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
 .dayp-head .dayp-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); width: 100%; }
 .pdh-way-sub { font-size: var(--text-label); font-weight: 400; line-height: var(--leading-ui); color: var(--text-2); white-space: normal; }
