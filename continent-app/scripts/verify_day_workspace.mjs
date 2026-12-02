@@ -135,11 +135,14 @@ try {
   else pass('the day kit offers Notes and files');
   if (!/local tips/i.test(kit)) fail('no "Local tips" door in the day kit');
   else pass('the day kit offers Local tips');
+  // K1 commit 5c: inside a trip the exports are rows of the head's Share sheet.
+  if (await page.locator('.dayh-share').count()) { await page.locator('.dayh-share').click(); await page.waitForTimeout(500); }
   const out = ['Download as PDF', 'Share link'];
   for (const name of out) {
     if (await page.getByRole('button', { name }).count() < 1) fail(`Export & share has no "${name}" button`);
   }
   if (!failed) pass('Export & share offers the PDF and a share link');
+  if (await page.locator('.dayh-share-sheet').count()) { await page.keyboard.press('Escape'); await page.waitForTimeout(400); }
   await page.screenshot({ path: `${SHOTS}/day-ws-desktop.png`, fullPage: false });
 
   console.log('\n5. Add more places');

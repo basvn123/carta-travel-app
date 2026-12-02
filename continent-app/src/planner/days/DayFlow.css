@@ -325,3 +325,34 @@
 @media (prefers-reduced-motion: no-preference) {
   .day-ws .dayp .dayt.is-grid > li.dayt-stop { transition: background var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle); }
 }
+
+/* ---- K1, reel tabs v2, commit 5c: the Ask Viantra sheet on the cream with
+   the head's round close, the asks and the plan as rows with a hairline (no
+   white cards), the field as a cream pill with the round send; the auto plan
+   line inside the sheet. All days as rows on the sand with "Fill all empty
+   days" pinned. ---- */
+.dbot { background: var(--plan-cream); }
+.dbot .dbot-head { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-head .dbot-name b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+.dbot .dbot-mark { border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.dbot .dbot-head .icon-btn { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.dbot .dbot-user { background: var(--select-bg); color: var(--text); }
+.dbot .dbot-card { border: 0; border-radius: 0; background: none; }
+.dbot .dbot-card-h { padding-inline: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-row { padding-inline: 0; border-top: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-card-f { padding-inline: 0; border-top: 0; }
+.dbot .dbot-card-f .btn { min-height: var(--tap); border-radius: var(--radius-pill); }
+.dbot .dbot-asks .btn, .dbot .dbot-nudge.btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.dbot .dbot-comp { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-form { border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); }
+.dbot .icon-btn.dbot-send { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.dbot .autoplan { position: static; transform: none; width: auto; margin: var(--space-3) var(--space-4) 0; box-shadow: none; background: var(--plan-sand); }
+
+.tdo .tdo-daylist { gap: 0; }
+.tdo .tdo-dayrow .tdo-day.btn { min-height: calc(var(--tap) + var(--space-4)); padding: var(--space-2) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; }
+@media (hover: hover) { .tdo .tdo-dayrow .tdo-day.btn:hover { background: var(--plan-cream); box-shadow: none; } }
+.tdo .tdo-dn { border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.tdo .is-work .tdo-dn { background: var(--plan-cream); }
+.tdo .tdo-day-photos img { border-color: var(--plan-sand); }
+.tdo-foot { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+.tdo-foot .btn.tdo-fill-all { width: 100%; }

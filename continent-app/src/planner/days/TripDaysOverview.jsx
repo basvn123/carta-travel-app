@@ -204,11 +204,6 @@ export function TripDaysOverview({
           <p className="tdo-sub">{[tripName, range].filter(Boolean).join(', ')}</p>
           <p className="tdo-sub is-count">{t('days.headSub', { n: planDays.length, planned: plannedN })}</p>
         </div>
-        {onFillEmpty && emptyN > 0 && !running && (
-          <Button variant="primary" iconStart={<HouseIcon.ask size={16} />} className="tdo-fill-all" onClick={onFillEmpty}>
-            {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
-          </Button>
-        )}
       </header>
 
       <section className="tdo-days" aria-labelledby="tdo-days-h">
@@ -216,7 +211,7 @@ export function TripDaysOverview({
         <ol className="tdo-daylist">
           {dayCards.map((d) => (
             <li key={d.k} className={`tdo-dayrow${d.state ? ` is-${d.state}` : ''}`} style={{ '--i': d.k }}>
-              <Button variant="quiet" className="tdo-day" onClick={() => onOpenDay(d.k)} iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}>
+              <Button variant="quiet" className="tdo-day" haptic="tick" onClick={() => onOpenDay(d.k)} iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}>
                 <span className="tdo-dn" aria-hidden="true">{d.k + 1}</span>
                 <span className="tdo-day-text">
                   <span className="tdo-day-when">
@@ -234,7 +229,7 @@ export function TripDaysOverview({
                 )}
               </Button>
               {!d.n && !d.state && onFillDay && !running && (
-                <Button variant="quiet" size="sm" className="tdo-fill" iconStart={<HouseIcon.ask size={14} />} onClick={() => onFillDay(d.k)}>
+                <Button variant="quiet" size="sm" className="tdo-fill" haptic="tick" iconStart={<HouseIcon.ask size={14} />} onClick={() => onFillDay(d.k)}>
                   {t('days.fill')}
                 </Button>
               )}
@@ -288,6 +283,16 @@ export function TripDaysOverview({
           </div>
         ))}
       </section>
+
+      {/* K1, reel tabs v2 (checkpoint D2+D3, All days): "Fill all empty days"
+          pinned at the foot, the same onFillEmpty the head's button ran. */}
+      {onFillEmpty && emptyN > 0 && !running && (
+        <div className="tdo-foot">
+          <Button variant="primary" go data-foot="main" haptic="confirm" className="tdo-fill-all" iconStart={<HouseIcon.ask size={22} />} onClick={onFillEmpty}>
+            {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
+          </Button>
+        </div>
+      )}
 
       {picking && (
         <DayPickSheet

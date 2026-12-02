@@ -30,6 +30,7 @@ import { PASSES_ON } from '../../lib/pricing.js';
  *   onFallback(answers)         Viantra's built-in planner
  *   onClose, onOpenPass, entitlement
  *   docked                      beside the day (no focus trap) or a sheet
+ *   autoBar                     the auto plan line, shown inside the sheet
  */
 const RETRYABLE = new Set(['ai_busy', 'ai_timeout', 'ai_error', 'network', 'ai_bad_output']);
 const FAIL_KEY = {
@@ -41,7 +42,7 @@ const NUDGES = ['ai.nudgeMore', 'ai.nudgeFewerSteps', 'ai.nudgeFood', 'ai.nudgeI
 export function DayBotChat({
   city, dayNumber, dateLabel = '', dateISO = '', stopsCount = 0, groupSize = 2,
   signedIn, onSignIn = null, preset = null, onRun, onApply, onFallback, onClose,
-  onOpenPass = null, entitlement = null, docked = false,
+  onOpenPass = null, entitlement = null, docked = false, autoBar = null,
 }) {
   const { t } = useI18n();
   const [msgs, setMsgs] = useState([]);
@@ -123,6 +124,9 @@ export function DayBotChat({
         </span>
         <IconButton label={t('bot.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>
       </div>
+      {/* K1 commit 5c: while Viantra fills several days, the sheet says
+          which day it is on, with Stop and Resume (the same AutoPlanBar). */}
+      {autoBar}
 
       <div className="dbot-msgs" ref={listRef} aria-live="polite">
         {!msgs.length && (

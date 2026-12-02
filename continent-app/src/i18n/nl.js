@@ -11214,4 +11214,5 @@ export const nl = {
   "day.askEmpty": "Het plant deze dag met je",
   "day.addStop": "Voeg een stop toe",
   "day.costNotYet": "Nog niet",
+  "tp.sh.keepDay": "Bewaar een kopie als dagplan",
 };

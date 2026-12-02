@@ -2030,6 +2030,19 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
   // T899: the Viantra bot, a chat beside the day (DayBotChat), in place of
   // the AiDayPlanModal form.
+  // K1 commit 5c: the auto plan line sits inside the Ask Viantra sheet when
+  // it is open, else over the day as before.
+  const autoBarNode = autoQueue && autoQueue.phase !== 'init' ? (
+    <AutoPlanBar
+        queue={autoQueue}
+        // K1 open points: the town ("Rome"), not the airport's name ("Rome (Fiumicino)").
+        city={cityLabel(stop?.dest?.city || '')}
+        onStop={() => setAutoQueue((q) => (q ? { ...q, phase: 'stopped' } : q))}
+        onResume={() => setAutoQueue((q) => (q ? { ...q, phase: 'run', code: '' } : q))}
+        onPass={() => paywall.require('plans')}
+        onClose={() => setAutoQueue(null)}
+      />
+  ) : null;
   const botOn = aiOpen && Boolean(stop);
   const botChat = botOn ? (
     <DayBotChat
@@ -2050,6 +2063,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       entitlement={entitlement}
       onOpenPass={(reason) => paywall.require(reason || 'browse')}
       docked={isDesk}
+      autoBar={autoBarNode}
     />
   ) : null;
 
@@ -2079,6 +2093,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       onNext={!overviewOn && dayNumber < planDays.length ? () => goToPlanDay(dayNumber) : null}
       onShare={shareDayLink}
       copied={shareState === 'linked'}
+      // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
+      // plan move into the head's Share sheet, the same calls.
+      share={overviewOn ? null : {
+        onLink: shareDayLink, onText: shareDay, onPdf: downloadPdf, onIcs: downloadIcsFile, onKml: downloadKmlFile,
+        gmaps: gmapsParts, onKeep: daySaveState === 'saved' ? null : saveToSavedTrips,
+        note: shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : '',
+      }}
     />
   ) : (
     <PageBar
@@ -2188,6 +2209,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       setBotPreset={setBotPreset} setCityAddOpen={setCityAddOpen} setDayIdx={setDayIdx}
       setDetail={setDetail} setHoverRow={setHoverRow} setOverview={setOverview}
       setStayQuery={setStayQuery} setStayResults={setStayResults} setStopIdx={setStopIdx}
+      shareInHead={Boolean(tripName && onPlanHome)}
       setTripMode={setTripMode} shareDay={shareDay} shareDayLink={shareDayLink}
       shareState={shareState} startInfo={startInfo} stayLabel={stayLabel} stayLeg={stayLeg}
       stayQuery={stayQuery} stayResults={stayResults} staySearching={staySearching} stop={stop}
@@ -2206,17 +2228,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     <div className={`trip-planner-screen day-ws ${isDesk ? 'is-desk' : 'is-drawer'}${isNarrow ? ' is-page' : ''}${botOn && isDesk ? ' has-bot' : ''}`}>
       {saveToast && <div className="trip-save-toast" role="status">{saveToast}</div>}
       <UndoToast pending={undoPending} onUndo={doUndo} />
-      {autoQueue && autoQueue.phase !== 'init' && (
-        <AutoPlanBar
-          queue={autoQueue}
-          // K1 open points: the town ("Rome"), not the airport's name ("Rome (Fiumicino)").
-          city={cityLabel(stop?.dest?.city || '')}
-          onStop={() => setAutoQueue((q) => (q ? { ...q, phase: 'stopped' } : q))}
-          onResume={() => setAutoQueue((q) => (q ? { ...q, phase: 'run', code: '' } : q))}
-          onPass={() => paywall.require('plans')}
-          onClose={() => setAutoQueue(null)}
-        />
-      )}
+      {!botOn && autoBarNode}
       {receiptOpen && (
         <DayReceiptSheet
           id={receiptId}

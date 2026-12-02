@@ -11214,4 +11214,5 @@ export const fr = {
   "day.askEmpty": "Il planifie ce jour avec vous",
   "day.addStop": "Ajouter une étape",
   "day.costNotYet": "Pas encore",
+  "tp.sh.keepDay": "Garder une copie comme plan du jour",
 };

@@ -314,6 +314,13 @@ if (await daysBtn.count()) {
     await page.waitForSelector('.tdo-day', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1200);
     await shot('days-all');
+    // Commit 5c: All days as rows, "Fill all empty days" pinned at the foot.
+    check('all days: Fill all empty days pinned at the foot, none in the head', (await page.locator('.tdo-head .tdo-fill-all').count()) === 0
+      && (await page.locator('.tdo-foot [data-foot="main"]').count()) === 1);
+    check('all days: the days are rows, not white cards', await page.evaluate(() => {
+      const b = document.querySelector('.tdo-day');
+      return Boolean(b) && getComputedStyle(b).boxShadow === 'none' && getComputedStyle(b).backgroundColor === 'rgba(0, 0, 0, 0)';
+    }));
     await page.locator('.tdo-day').first().click().catch(() => {});
     await page.waitForSelector('.day-ask-go', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -392,6 +399,30 @@ if (await daysBtn.count()) {
         await page.waitForTimeout(400);
       }
     }
+    // Commit 5c: the day's Share sheet holds the exports; none under the day.
+    await page.locator('.dayh .dayh-share').click();
+    await page.waitForTimeout(600);
+    await shot('day-share');
+    check('day share: link, list, PDF, calendar, My Maps in one sheet', (await page.locator('.dayh-share-sheet .dayh-share-link, .dayh-share-sheet .dayh-share-text, .dayh-share-sheet .dayh-share-pdf, .dayh-share-sheet .dayh-share-ics, .dayh-share-sheet .dayh-share-kml').count()) === 5);
+    check('day share: Google Maps as an outside row', (await page.locator('.dayh-share-sheet .dayh-share-gmaps').count()) >= 1);
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin }).catch(() => {});
+    await page.evaluate(() => { try { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); } catch { /* none */ } });
+    await page.locator('.dayh-share-sheet .dayh-share-link').click();
+    await page.waitForTimeout(500);
+    check('day share: Copy link answers on its own row', (await page.locator('.dayh-share-sheet .dayh-share-link small').count()) === 1);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    check('day: no export block and no Google Maps buttons under the day', (await page.locator('.day-ws .dayx, .day-ws .dayws-acts').count()) === 0);
+    // Ask Viantra: the sheet, its name, no "AI" tag.
+    await page.locator('.day-ask-go').click();
+    await page.waitForSelector('.dbot', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await shot('day-ask');
+    const bt = await page.locator('.dbot').innerText().catch(() => '');
+    check('Ask Viantra: the sheet opens with its name, no AI tag', /Ask Viantra/.test(bt) && (await page.locator('.dbot .ai-tag').count()) === 0
+      && !(await page.evaluate(() => [...document.querySelectorAll('.dbot *')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'AI'))));
+    await page.locator('.dbot-head .icon-btn').first().click().catch(() => {});
+    await page.waitForTimeout(400);
   }
 }
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));

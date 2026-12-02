@@ -11301,4 +11301,5 @@ export const en = {
   "day.askEmpty": "It plans this day with you",
   "day.addStop": "Add a stop",
   "day.costNotYet": "Not yet",
+  "tp.sh.keepDay": "Keep a copy as a day plan",
 };

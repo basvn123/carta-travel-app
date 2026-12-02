@@ -31,7 +31,7 @@ export function DayBody({
   setStayQuery, setStayResults, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
   stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
-  onDayCosts = null,
+  onDayCosts = null, shareInHead = false,
 }) {
   const askDay = () => { setBotPreset(plan.standalone ? null : dayAiPreset(fromDraft(plannerStore.getState()))); setAiOpen(true); };
   // Start your day and the time summary as one compact row: under the head
@@ -165,7 +165,7 @@ export function DayBody({
           {/* K1 stage 7 (the comp): the day ends in two buttons, the day in
               Google Maps and Change this day, which opens the same day
               planner as the panel's Ask. */}
-          {stop && (
+          {stop && !shareInHead && (
             <div className="dayws-acts">
               <DayGmaps parts={gmapsParts} dayNumber={stop && planDays.length > 0 ? dayNumber : null} />
 
@@ -187,7 +187,8 @@ export function DayBody({
           {/* K1 stage 7: saving, the pace and the day's note in one quiet
               row after the stops, so the stops lead the sheet. */}
           <div className="dayws-quiet">
-            {plan.standalone || daySaveState === 'saved' ? (
+            {/* In a trip, "Keep a copy as a day plan" is a row of the head's Share sheet (P58). */}
+            {shareInHead && daySaveState !== 'saved' ? null : plan.standalone || daySaveState === 'saved' ? (
               <span className="day-save-status" title={t('dayws.autoSavedTitle')}><CheckIcon size={14} /> {t('dayws.saved')}</span>
             ) : (
               <Button size="sm" variant="quiet" className="dayws-save" iconStart={<BookmarkIcon size={16} />} onClick={saveToSavedTrips}>{t('dayws.saveDay')}</Button>
@@ -242,14 +243,14 @@ export function DayBody({
               />
             )}
 
-            <DayExports
+            {!shareInHead && <DayExports
               onPdf={downloadPdf}
               onShareLink={shareDayLink}
               onShareText={shareDay}
               onIcs={downloadIcsFile}
               onKml={downloadKmlFile}
               note={shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : ''}
-            />
+            />}
           </div>
         </>
       )}
