@@ -32,6 +32,14 @@ export function joinList(items, lang = 'en') {
   }
 }
 
+/**
+ * A small party as a person says it: "two", "three", "four" (judgement
+ * trips 5: "for the two of you", "For two"); larger parties as figures.
+ */
+export function countWord(t, n) {
+  return Number.isInteger(n) && n >= 2 && n <= 4 ? t(`tf.n.${n}`) : String(n);
+}
+
 /** The trip's name: its places, joined the way the app joins place names. */
 export function tripName(trip, destinations, lang = 'en') {
   return joinList(trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')), lang);

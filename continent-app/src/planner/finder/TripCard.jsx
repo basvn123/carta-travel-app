@@ -9,6 +9,7 @@ import { CROWD_KEYS } from '../../lib/recommend/compare.js';
 import { fmtDate, monthName } from '../../lib/dates.js';
 import { flightOffDays } from '../../lib/recommend/adapters/flight.js';
 import { budgetBadge, countryLabel, factText, likeLabel, shortDuration, stopsText, tripName, tripPhotos } from './finderText.js';
+import { totalUnit } from './priceCard.js';
 import { cardView, dateSpan, reasonHead, reasonSub } from './cardModel.js';
 import { haptic } from '../../lib/haptics.js';
 
@@ -136,7 +137,8 @@ export const TripCard = forwardRef(function TripCard({ trip, destinations, setti
   const name = tripName(trip, destinations, lang);
   const v = cardView(trip, destinations, settings);
   const total = v.total != null ? formatMoney(v.total, { locale: lang }) : null;
-  const unit = t(`tf.card.${v.head === 1 ? 'forYou' : 'forN'}${v.partial ? 'Partial' : ''}`, { n: v.head });
+  // Judgement trips 5: "so far" when a line is Not yet, as the trip's own page says; never "all in".
+  const unit = t(`tf.card.${v.head === 1 ? 'forYou' : 'forN'}${totalUnit(trip)}`, { n: v.head });
   const day = v.day != null ? `${formatMoney(v.day, { locale: lang })} ${t('mt.figDayShort')}` : '';
   const bases = trip.places.length;
   const country = countryLabel(trip, lang);

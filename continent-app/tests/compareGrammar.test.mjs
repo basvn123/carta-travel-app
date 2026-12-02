@@ -34,24 +34,24 @@ test("English: joined names are cheaper, have nights, fit best", () => {
   assert.equal(fill(en[pluralKey("tf.cmp.sumOne", true)], { name, a: en["tf.cmp.w.cheaperPl"] }), "Salzburg and Hallstatt are cheaper.");
   for (const k of singular.filter((x) => !x.startsWith("tf.cmp.w."))) {
     const s = en[`${k}Pl`];
-    assert.doesNotMatch(s, /\{name\} (is|has|gets|fits)\b/, k);
-    assert.match(s, /\{name\} (are|have|get|fit)\b/, k);
+    assert.doesNotMatch(s, /\{name\} (is|has|gets|fits|costs|gives)\b/, k);
+    assert.match(s, /\{name\} (are|have|get|fit|cost|give)\b/, k);
   }
 });
 
 test("the other five languages put a plural verb after a joined name", () => {
   const verbs = {
-    nl: /\{name\} (zijn|zitten|passen|blijven|gaan|hebben)\b/,
-    de: /\{name\} (sind|liegen|passen|treffen|haben)\b/,
-    fr: /\{name\} (sont|coûtent|correspondent|restent|dépassent|tombent|comptent)\b/,
-    es: /\{name\} (son|salen|se acercan|encajan|quedan|se pasan|se ajustan|tienen)\b/,
-    it: /\{name\} (sono|costano|si adattano|restano|superano|hanno)\b/,
+    nl: /\{name\} (zijn|zitten|passen|blijven|gaan|hebben|kosten|geven)\b/,
+    de: /\{name\} (sind|liegen|passen|treffen|haben|kosten)\b/,
+    fr: /\{name\} (sont|coûtent|correspondent|restent|dépassent|tombent|comptent|vous donnent)\b/,
+    es: /\{name\} (son|salen|se acercan|encajan|quedan|se pasan|se ajustan|tienen|te dan)\b/,
+    it: /\{name\} (sono|costano|si adattano|restano|superano|hanno|ti danno)\b/,
   };
   for (const [l, re] of Object.entries(verbs)) {
     for (const k of singular.filter((x) => !x.startsWith("tf.cmp.w."))) {
       const s = cats[l][`${k}Pl`];
-      // "With Salzburg and Hallstatt you get there sooner": no verb on the name.
-      if (/^(Met|Mit|Avec|Con) \{name\}/.test(s)) continue;
+      // "With Salzburg and Hallstatt you get there sooner", "Bei {name} sind es": no verb on the name.
+      if (/^(Met|Mit|Avec|Con|Bei) \{name\}/.test(s)) continue;
       assert.match(s, re, `${l} ${k}: ${s}`);
     }
   }

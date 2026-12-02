@@ -11,7 +11,7 @@ import { monthName } from '../../lib/dates.js';
 import { CROWD_KEYS } from '../../lib/recommend/compare.js';
 import { compareSays, joinedName, pluralKey } from './compareWords.js';
 import { dateSpan } from './cardModel.js';
-import { firstPlace, joinList, likeLabel, shortDuration, tripName } from './finderText.js';
+import { countWord, firstPlace, joinList, likeLabel, shortDuration, tripName } from './finderText.js';
 
 const LABEL = {
   total: 'tf.cmp.total',
@@ -94,8 +94,14 @@ function sentence(s, { t, lang, names, many = [] }) {
   switch (s.key) {
     case 'price': {
       const head = s.head || 1;
-      if (two) return { text: t(pk(head > 1 ? 'tf.cmp.s.cheaperN' : 'tf.cmp.s.cheaper', s.win), { name, eur: money(s.diffs[other]), n: head }) };
-      return { text: t(pk(head > 1 ? 'tf.cmp.s.cheapestN' : 'tf.cmp.s.cheapest', s.win), { name, n: head }), small: rest((n, i) => t('tf.cmp.o.more', { name: n, eur: money(s.diffs[i]) })) };
+      const n = countWord(t, head);
+      // Judgement trips 5: trips of different lengths, the nights in the same breath.
+      if (two && s.nights) {
+        const who = head > 1 ? t('tf.cmp.whoN', { n }) : t('tf.cmp.who1');
+        return { text: t(pk('tf.cmp.s.cheaperNights', s.win), { name, eur: money(s.diffs[other]), who, a: s.nights[s.win], b: s.nights[other] }) };
+      }
+      if (two) return { text: t(pk(head > 1 ? 'tf.cmp.s.cheaperN' : 'tf.cmp.s.cheaper', s.win), { name, eur: money(s.diffs[other]), n }) };
+      return { text: t(pk(head > 1 ? 'tf.cmp.s.cheapestN' : 'tf.cmp.s.cheapest', s.win), { name, n }), small: rest((nm, i) => t('tf.cmp.o.more', { name: nm, eur: money(s.diffs[i]) })) };
     }
     case 'there':
       if (two) return { text: t(pk('tf.cmp.s.there', s.win), { name, time: shortDuration(t, s.diffs[other]) }) };
@@ -122,6 +128,8 @@ function sentence(s, { t, lang, names, many = [] }) {
         }).filter(Boolean).join(' '),
       };
     case 'nights':
+      // Two trips: one sentence for the longer one; three or four: each its own.
+      if (two && s.win != null) return { text: t(pk(s.more === 1 ? 'tf.cmp.s.longerOne' : 'tf.cmp.s.longer', s.win), { name, d: s.more, a: s.each[s.win], b: s.each[other] }) };
       return { text: s.each.map((n, i) => t(pk(n === 1 ? 'tf.cmp.s.night' : 'tf.cmp.s.nights', i), { name: names[i], n })).join(' ') };
     default:
       return { text: '' };
@@ -132,7 +140,7 @@ function sentence(s, { t, lang, names, many = [] }) {
 function sameItems(same, { t, lang }) {
   return same.map((x) => {
     switch (x.key) {
-      case 'price': return t('tf.cmp.same.price');
+      case 'price': return t(x.about ? 'tf.cmp.same.aboutPrice' : 'tf.cmp.same.price');
       case 'direct': return t('tf.cmp.same.direct');
       case 'high': return t('tf.cmp.same.high', { c: x.c, month: monthName(x.month, lang) });
       case 'crowd': return t('tf.cmp.same.crowd', { word: t(CROWD_KEYS[x.tier]).toLocaleLowerCase(lang) });
@@ -179,9 +187,12 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
   const line = sameDates ? [
     dateSpan(t, v0.dates.out, v0.dates.back, lang),
     Number.isFinite(v0.nights) ? t(v0.nights === 1 ? 'tf.cmp.same.night' : 'tf.cmp.same.nights', { n: v0.nights }) : '',
-    t(v0.head > 1 ? 'tf.cmp.forN' : 'tf.cmp.forYou', { n: v0.head }),
+    t(v0.head > 1 ? 'tf.cmp.forN' : 'tf.cmp.forYou', { n: countWord(t, v0.head) }),
   ].filter(Boolean).join(', ') : '';
+  const nightsText = (n) => (Number.isFinite(n) ? t(n === 1 ? 'tf.cmp.same.night' : 'tf.cmp.same.nights', { n }) : '');
+  const when = (v) => [v.dates ? dateSpan(t, v.dates.out, v.dates.back, lang) : '', nightsText(v.nights)].filter(Boolean).join(', ');
   const same = sameItems(said.same, { t, lang });
+  const npNames = (list) => joinList(list.map((i) => names[i]), lang);
   const toggle = (k) => () => setOpen((o) => (o === k ? null : k));
 
   return (
@@ -200,10 +211,15 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
                 {i === at && <span className="tff-cmp-tick" aria-hidden="true"><CheckIcon size={14} /></span>}
               </Pressable>
               <span className="tff-cmp-cap">
-                <Pressable className="tff-cmp-name" haptic="tick" aria-label={t('tf.cmp.openOne', { name: names[i] })} onClick={(e) => onOpen(trip, e.currentTarget)}>
-                  <span>{names[i]}</span><ChevronRightIcon size={14} />
-                </Pressable>
-                <b className="tff-cmp-total money">{Number.isFinite(v.total) && !v.partial ? money(v.total) : <ui.NotYet />}</b>
+                <span className="tff-cmp-id">
+                  <Pressable className="tff-cmp-name" haptic="tick" aria-label={t('tf.cmp.openOne', { name: names[i] })} onClick={(e) => onOpen(trip, e.currentTarget)}>
+                    <span>{names[i]}</span><ChevronRightIcon size={14} />
+                  </Pressable>
+                  {/* Judgement trips 5: trips of different dates carry their own nights and dates. */}
+                  {!sameDates && <small className="tff-cmp-when">{when(v)}</small>}
+                </span>
+                {/* The same word the trip's own page puts beside this total. */}
+                <b className="tff-cmp-total money">{Number.isFinite(v.total) ? <>{money(v.total)}{said.units[i] && <small>{t(said.units[i] === 'partial' ? 'tf.pc.partial' : 'tf.pc.soFar')}</small>}</> : <ui.NotYet />}</b>
               </span>
               {trips.length > 2 && (
                 <Button variant="quiet" size="sm" className="tff-cmp-remove" haptic="tick"
@@ -231,7 +247,7 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
             </>
           );
           return (
-            <li key={s.key} className={open === s.key ? 'is-open' : undefined}>
+            <li key={s.key} data-say={s.key} className={open === s.key ? 'is-open' : undefined}>
               {folds
                 ? <Pressable className="tff-cmp-row" haptic="tick" aria-expanded={open === s.key} onClick={toggle(s.key)}>{body}</Pressable>
                 : <div className="tff-cmp-row is-static">{body}</div>}
@@ -240,11 +256,14 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
           );
         })}
       </ul>
-      {(same.length > 0 || said.notPriced.flight.length > 0 || said.notPriced.around.length > 0) && (
+      {(same.length > 0 || said.heldBack) && (
         <p className="tff-cmp-same">
           {same.length > 0 && <><b>{t(trips.length === 2 ? 'tf.cmp.sameBoth' : 'tf.cmp.sameAll')}</b> {joinList(same, lang)}. </>}
-          {said.notPriced.flight.length > 0 && <>{t('tf.cmp.np.flight', { names: joinList(said.notPriced.flight.map((i) => names[i]), lang) })} </>}
-          {said.notPriced.around.length > 0 && t('tf.cmp.np.around', { names: joinList(said.notPriced.around.map((i) => names[i]), lang) })}
+          {said.notPriced.flight.length > 0 && <>{t('tf.cmp.np.flight', { names: npNames(said.notPriced.flight) })} </>}
+          {said.notPriced.around.length > 0 && <>{t('tf.cmp.np.around', { names: npNames(said.notPriced.around) })} </>}
+          {said.notPriced.other.length > 0 && <>{t('tf.cmp.np.other', { names: npNames(said.notPriced.other) })} </>}
+          {/* Judgement trips 5: a "so far" total is never set against another; say why in words. */}
+          {said.heldBack && !said.notPriced.flight.length && t('tf.cmp.np.price')}
         </p>
       )}
       <div className={`tff-cmp-all${open === 'all' ? ' is-open' : ''}`}>

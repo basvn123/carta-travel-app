@@ -24,6 +24,19 @@ export const PRICE_SLOTS = Object.freeze(['flight', 'local', 'stay', 'food']);
 /** A line with no figure yet: none at all, or public transport that found no fare. */
 export const unpricedSlot = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
 
+/**
+ * The word beside a whole trip total, one rule for the list card, the best
+ * trip, Compare's postcard and the found trip (judgement trips 5): 'Partial'
+ * (without the flight), 'SoFar' (another line Not yet) or '' (all in).
+ */
+export function totalUnit(trip) {
+  if (totalLeavesOut(trip)) return 'Partial';
+  return PRICE_SLOTS.some((id) => {
+    const s = trip.slots?.find((x) => x.id === id);
+    return s ? unpricedSlot(s) : false;
+  }) ? 'SoFar' : '';
+}
+
 /** Can the trip be shown a day? Only with the engine's day figure and its parts. */
 export function hasDay(trip) {
   const parts = trip?.quote?.parts;
@@ -73,9 +86,9 @@ export function priceCardView(trip, { span = 'trip', group = true } = {}) {
     };
   }
 
-  const engineTotal = group
-    ? (Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson)
-    : trip.total?.perPerson;
+  // Judgement trips 5: no group total is no figure for the group, never the
+  // per person total printed under "for two".
+  const engineTotal = group ? trip.total?.group : trip.total?.perPerson;
   const whole = wholeParts(priced.map((s) => (group ? s.eurGroup : s.eur)), engineTotal);
   return {
     span: 'trip', group, head,

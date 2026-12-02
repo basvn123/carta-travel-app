@@ -8,14 +8,15 @@
  *
  * Honest numbers: every figure is the trip's own (cardView, compareRows);
  * a sentence whose figure is missing on any trip is left out, never
- * guessed. A total that leaves the flight out is never set against a whole
- * one. Rain days are not in the finder's catalogue, so no sentence names
+ * guessed. A total with any line not priced yet (the flight, getting
+ * around, the bed or food) is never set against another. Rain days are not in the finder's catalogue, so no sentence names
  * them. The weather sentence speaks of "the weather you asked for" only
  * when the traveller answered the weather question.
  */
 import RECOMMEND from '../../../config/recommend.json' with { type: 'json' };
 import { compareRows } from '../../lib/recommend/compare.js';
 import { cardView } from './cardModel.js';
+import { totalUnit, unpricedSlot as unpricedLine } from './priceCard.js';
 
 /** The one index whose value leads, 'tie' when two share it, null when any value is missing. */
 function lead(vals, { high = false } = {}) {
@@ -27,12 +28,18 @@ function lead(vals, { high = false } = {}) {
 
 const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
 
-/** A slot the trip has no figure for (public transport with no fare reads as none, as on the found trip). */
+/** A slot the trip has no figure for (public transport with no fare reads as none), the found trip's own test. */
 const unpricedSlot = (trip, id) => {
   const s = trip.slots?.find((x) => x.id === id);
-  if (!s) return false;
-  return s.eurGroup == null || (id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
+  return s ? unpricedLine(s) : false;
 };
+
+/**
+ * Two totals closer than this share of the lower one read "about the same
+ * price" (judgement trips 5: €11 on €1,950 is not a win). 2 % until the
+ * owner sets the gap (docs/owner).
+ */
+export const SAME_PRICE_SHARE = 0.02;
 
 /** The short word a won sentence gives the summary line (two trips only). */
 const SUM_WORD = { price: 'cheaper', there: 'quicker', warmer: 'warmer', weatherAsked: 'weather', crowds: 'quieter', match: 'fit' };
@@ -44,9 +51,11 @@ const SUM_WORD = { price: 'cheaper', there: 'quicker', warmer: 'warmer', weather
  * -> {
  *   views     cardView of each trip
  *   rows      compareRows (the figures behind the sentences)
- *   says      [{ key, win?, diffs?, each?, month?, rows: [row keys] }]
- *   same      [{ key, ... }] what every trip shares
- *   notPriced { flight: [i], around: [i] } trips with that line not priced yet
+ *   says      [{ key, win?, diffs?, each?, month?, nights?, more?, rows: [row keys] }]
+ *   same      [{ key, ... }] what every trip shares ({ key: 'price', about } when the gap is under SAME_PRICE_SHARE)
+ *   notPriced { flight: [i], around: [i], other: [i] } trips with that line not priced yet
+ *   heldBack  true when the totals are not set side by side (a line Not yet)
+ *   units     ['partial' | 'soFar' | ''] each postcard total's word, as its trip page
  *   sum       [{ i, words: [word] }] the summary line, two trips only
  * }
  */
@@ -59,14 +68,31 @@ export function compareSays(trips, { destinations = {}, settings = null } = {}) 
   const notPriced = {
     flight: views.map((v, i) => (v.partial ? i : -1)).filter((i) => i >= 0),
     around: trips.map((trip, i) => (unpricedSlot(trip, 'local') ? i : -1)).filter((i) => i >= 0),
+    other: trips.map((trip, i) => (['stay', 'food'].some((id) => unpricedSlot(trip, id)) ? i : -1)).filter((i) => i >= 0),
   };
+  // Each postcard's total says what its found trip page says (priceCard.js):
+  // "without the flight", "so far" when another line is Not yet, else nothing.
+  const units = trips.map((trip) => ({ Partial: 'partial', SoFar: 'soFar' })[totalUnit(trip)] || '');
+  const nights = views.map((v) => v.nights);
+  const nightsDiffer = nights.every(Number.isFinite) && nights.some((n) => n !== nights[0]);
 
-  // The price, for the group: only when every total is whole (no flight left out).
-  if (!notPriced.flight.length) {
+  // The price, for the group: only when every total is whole. A total that
+  // is "so far" (any line Not yet, the flight or any other) is never set
+  // against another (judgement trips 5); the sheet says why in words.
+  const whole = units.every((u) => !u);
+  const heldBack = !whole;
+  if (whole) {
     const vals = views.map((v) => (Number.isFinite(v.total) ? Math.round(v.total) : null));
     const win = lead(vals);
-    if (win === 'tie') same.push({ key: 'price' });
-    else if (win != null) says.push({ key: 'price', win, diffs: vals.map((v) => v - vals[win]), head: views[win].head, rows: ['total', 'flight', 'stay', 'days'] });
+    const diffs = win == null || win === 'tie' ? null : vals.map((v) => v - vals[win]);
+    const near = win === 'tie' || (diffs && diffs.every((d) => d <= SAME_PRICE_SHARE * vals[win]));
+    if (win != null && near) same.push({ key: 'price', about: win !== 'tie' });
+    else if (win != null) {
+      // Two trips of different lengths: the sentence names the nights in
+      // the same breath, and the summary does not call it cheaper.
+      const withNights = trips.length === 2 && nightsDiffer;
+      says.push({ key: 'price', win, diffs, head: views[win].head, ...(withNights ? { nights } : {}), rows: ['total', 'flight', 'stay', 'days'] });
+    }
   }
 
   // Getting there: the minutes the card shows (flight and transfer where known).
@@ -121,17 +147,22 @@ export function compareSays(trips, { destinations = {}, settings = null } = {}) 
     if (each.some((v) => v != null)) says.push({ key: 'budget', each, rows: ['budget'] });
   }
 
-  // The nights.
-  {
-    const vals = views.map((v) => v.nights);
-    if (vals.every(Number.isFinite) && vals.every((v) => v === vals[0])) same.push({ key: 'nights', n: vals[0] });
-    else if (vals.every(Number.isFinite)) says.push({ key: 'nights', each: vals, rows: [] });
+  // The nights: with two trips one sentence for the longer one ("gives you
+  // 2 more nights: 7 against 5"), left out when the price sentence already
+  // names them; with three or four, each trip's own.
+  if (nights.every(Number.isFinite) && !nightsDiffer) same.push({ key: 'nights', n: nights[0] });
+  else if (nightsDiffer && !says.some((s) => s.key === 'price' && s.nights)) {
+    if (trips.length === 2) {
+      const win = nights[0] > nights[1] ? 0 : 1;
+      says.push({ key: 'nights', win, more: nights[win] - nights[1 - win], each: nights, rows: [] });
+    } else says.push({ key: 'nights', each: nights, rows: [] });
   }
 
+  const sumWord = (s) => (s.key === 'price' && s.nights ? null : SUM_WORD[s.key]);
   const sum = trips.length === 2
-    ? [0, 1].map((i) => ({ i, words: says.filter((s) => s.win === i && SUM_WORD[s.key]).map((s) => SUM_WORD[s.key]).slice(0, 2) })).filter((x) => x.words.length)
+    ? [0, 1].map((i) => ({ i, words: says.filter((s) => s.win === i && sumWord(s)).map(sumWord).slice(0, 2) })).filter((x) => x.words.length)
     : [];
-  return { views, rows, says, same, notPriced, sum };
+  return { views, rows, says, same, notPriced, heldBack, units, sum };
 }
 
 /**

@@ -5,7 +5,7 @@
 // own day basis.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasDay, priceCardView } from "../src/planner/finder/priceCard.js";
+import { hasDay, priceCardView, totalUnit } from "../src/planner/finder/priceCard.js";
 
 const slot = (id, eur, extra = {}) => ({ id, labelKey: `tf.slot.${id}`, owner: "carta", eur, eurGroup: eur == null ? null : eur * 2, ...extra });
 const trip = (over = {}) => {
@@ -55,4 +55,16 @@ test("no day figure: the day view falls back to the whole trip", () => {
   const t = trip({ slots: [slot("flight", 155), slot("stay", null), slot("food", 206), slot("local", 0)] });
   assert.equal(hasDay(t), false);
   assert.equal(priceCardView(t, { span: "day", group: true }).span, "trip");
+});
+
+test("no group total: no figure for the group, never the per person one (judgement trips 5)", () => {
+  const v = priceCardView(trip({ total: { perPerson: 620.7 } }), { span: "trip", group: true });
+  assert.equal(v.total, null);
+  assert.equal(priceCardView(trip({ total: { perPerson: 620.7 } }), { span: "trip", group: false }).total, 621);
+});
+
+test("one word beside a total for every screen: without the flight, so far, or all in (judgement trips 5)", () => {
+  assert.equal(totalUnit(trip()), "SoFar", "public transport with no fare is Not yet");
+  assert.equal(totalUnit(trip({ slots: [slot("flight", null), slot("stay", 259), slot("food", 206), slot("local", 40)] })), "Partial");
+  assert.equal(totalUnit(trip({ slots: [slot("flight", 155), slot("stay", 259), slot("food", 206), slot("local", 40), { id: "activities", eur: null, eurGroup: null }] })), "");
 });

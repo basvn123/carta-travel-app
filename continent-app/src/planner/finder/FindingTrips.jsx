@@ -8,7 +8,8 @@ import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
 import { useKeepTrip, useTripFinder } from './finderHooks.js';
-import { answerChips, groupHead, stageLines, totalLeavesOut, tripName, tripPhotos, widenQuestion } from './finderText.js';
+import { answerChips, groupHead, stageLines, tripName, tripPhotos, widenQuestion } from './finderText.js';
+import { totalUnit } from './priceCard.js';
 import { durationMs, prefersReducedMotion } from '../../lib/motion.js';
 import { TripsForYou } from './TripsForYou.jsx';
 import { FoundTripPage } from './FoundTripPage.jsx';
@@ -282,11 +283,11 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
  *  the whole trip for the group, loud, and for whom; "Not yet" when unpriced. */
 function BestFigure({ trip }) {
   const { t, lang } = useI18n();
-  const partial = totalLeavesOut(trip);
   const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
   if (!Number.isFinite(group)) return <span className="tff-wait-best-f is-none"><b>{t('pf.side.notYet')}</b></span>;
   const head = groupHead(trip);
-  const unit = t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head });
+  // Judgement trips 5: "so far" when a line is Not yet, as the trip's own page says.
+  const unit = t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${totalUnit(trip)}`, { n: head });
   return (
     <span className="tff-wait-best-f">
       <b className="money">{formatMoney(group, { locale: lang })}</b>

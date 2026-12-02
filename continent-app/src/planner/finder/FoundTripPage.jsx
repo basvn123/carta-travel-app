@@ -25,7 +25,7 @@ import { dateSpan } from './cardModel.js';
 import { hasDay, priceCardView } from './priceCard.js';
 import { whoFor } from './whoFor.js';
 import {
-  budgetBadge, cardFacts, countryLabel, factText, groupHead, lessMore, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, withSlot,
+  budgetBadge, cardFacts, countryLabel, countWord, factText, groupHead, lessMore, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, withSlot,
 } from './finderText.js';
 
 // The route map rides in the map's own chunk (TripsMap.jsx), so maplibre
@@ -336,7 +336,7 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
   const code = !driving ? (flight?.pick?.facts?.out?.airline || null) : null;
   const codes = !driving && trip.origin && trip.gateway?.iata ? t('tf.tp.codes', { from: trip.origin, to: trip.gateway.iata }) : '';
   const badge = budgetBadge(trip, { locale: lang });
-  const who = head === 1 ? t('tf.pc.forYou') : v.group ? t('tf.pc.forN', { n: head }) : t('tf.pc.aPerson');
+  const who = head === 1 ? t('tf.pc.forYou') : v.group ? t('tf.pc.forN', { n: countWord(t, head) }) : t('tf.pc.aPerson');
   const unit = v.apart.includes('flight') ? t('tf.pc.partial') : v.apart.length ? t('tf.pc.soFar') : '';
   const label = day
     ? t('tf.pc.labelDay', { who, what: t(v.fares ? 'tf.pc.whatFares' : 'tf.pc.whatFood') })
@@ -392,7 +392,7 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
           {head > 1 && (
             <Segmented size="sm" className="tff-tp-seg is-who" label={t('tf.pc.whoLabel')} value={v.group ? 'group' : 'person'}
               onChange={(x) => setPv({ group: x === 'group' })}
-              options={[{ value: 'person', label: t('tf.pc.personOpt') }, { value: 'group', label: t('tf.pc.groupOpt', { n: head }) }]} />
+              options={[{ value: 'person', label: t('tf.pc.personOpt') }, { value: 'group', label: t('tf.pc.groupOpt', { n: countWord(t, head) }) }]} />
           )}
         </div>
       )}

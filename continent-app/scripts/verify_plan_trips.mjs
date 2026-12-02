@@ -158,6 +158,30 @@ if ((await ticks.count()) >= 2) {
     check('compare: one main button, named after the trip leaned to', cmp.main.length === 1 && cmp.names.some((n) => cmp.main[0].includes(n)), `${cmp.main.join(',')} / ${cmp.names.join(',')}`);
     check('compare: no dash, middot, NaN or bare key', !cmp.dash && !cmp.nan);
     check('compare: no sideways scroll', cmp.overflow <= 1, `${cmp.overflow}px`);
+    // Judgement trips 5: honest totals, the trips' lengths, no empty band, words for small numbers.
+    const j5 = await page.evaluate(() => {
+      const sh = document.querySelector('.tff-cmp-sheet');
+      const pcs = [...sh.querySelectorAll('.tff-cmp-pc')];
+      return {
+        units: pcs.map((pc) => pc.querySelector('.tff-cmp-total small')?.textContent.trim() || ''),
+        priceSay: sh.querySelector('.tff-cmp-says [data-say="price"]')?.textContent.trim() || '',
+        nightsSay: sh.querySelector('.tff-cmp-says [data-say="nights"]')?.textContent.trim() || '',
+        title: sh.querySelector('.fsheet-title')?.textContent.trim() || '',
+        same: sh.querySelector('.tff-cmp-same')?.textContent.trim() || '',
+        band: pcs.map((pc) => Math.round(pc.querySelector('.tff-cmp-cap').getBoundingClientRect().top - pc.querySelector('.tff-cmp-photo').getBoundingClientRect().bottom)),
+        line: Boolean(sh.querySelector('.tff-cmp-line')),
+        whens: pcs.map((pc) => pc.querySelector('.tff-cmp-when')?.textContent.trim() || ''),
+        text: sh.textContent,
+      };
+    });
+    const soFar = j5.units.some(Boolean);
+    check('compare: a postcard total that is not whole says so (so far / without the flight)', !soFar || j5.units.filter(Boolean).every((u) => u.length > 1), JSON.stringify(j5.units));
+    check('compare: no price sentence and no cheaper in the title while a total is not whole', !soFar || (!j5.priceSay && (LANG !== 'en' || !/cheaper/i.test(j5.title))), `${j5.priceSay} / ${j5.title}`);
+    check('compare: a total held back is said in words', !soFar || j5.same.length > 0, j5.same);
+    check('compare: no empty band between photo and name', j5.band.every((b) => b <= 12), JSON.stringify(j5.band));
+    check('compare: the dates and nights shown, once for both or on each postcard', j5.line || j5.whens.every(Boolean), JSON.stringify(j5.whens));
+    check('compare: the nights in one sentence, not one a trip', !j5.nightsSay || LANG !== 'en' || (j5.nightsSay.match(/night/g) || []).length === 1, j5.nightsSay);
+    check('compare: a small party in words, never "the 2 of you"', LANG !== 'en' || !/the \d of you|\bfor \d\b/i.test(j5.text), j5.text.match(/the \d of you|\bfor \d\b/i)?.[0] || '');
     const vb = await page.evaluate(() => window.__vib);
     await page.locator('.tff-cmp-photo').nth(1).tap();
     await page.waitForTimeout(300);
@@ -249,6 +273,14 @@ if (await page.locator('.tff-tp').count()) {
   });
   const nSeg = await page.locator('.tff-tp-price .tff-tp-seg').count();
   check('price: the day or whole trip and person or group controls', nSeg >= 1, String(nSeg));
+  // Judgement trips 5: the two controls read as one pair (no hole between them), and "For two", not "For 2".
+  const pair = await page.evaluate(() => {
+    const segs = [...document.querySelectorAll('.tff-tp-price .tff-tp-seg')].map((e) => e.getBoundingClientRect());
+    const txt = document.querySelector('.tff-tp-price')?.textContent || '';
+    return { gap: segs.length === 2 && Math.abs(segs[0].top - segs[1].top) < 4 ? Math.round(segs[1].left - segs[0].right) : 0, digit: /\bfor \d\b/i.test(txt) };
+  });
+  check('price: the two controls sit together', pair.gap <= 24, `${pair.gap}px`);
+  if (LANG === 'en') check('price: a small party in words ("For two")', !pair.digit);
   const ground = await page.evaluate(() => getComputedStyle(document.querySelector('.tff-tp-price')).backgroundColor);
   check('price: no card ground', /rgba\(0, 0, 0, 0\)|transparent/.test(ground), ground);
   const flightPriced = await page.evaluate(() => document.querySelectorAll('.tff-tp-lines.is-sum .tff-tp-line.is-travel').length > 0);
