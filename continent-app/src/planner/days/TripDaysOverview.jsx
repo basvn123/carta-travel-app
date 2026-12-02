@@ -5,7 +5,8 @@ import { HeroImage } from '../../components/HeroImage.jsx';
 import { ScoreChip } from '../../components/RatingBadge.jsx';
 import NotYet from '../../components/NotYet.jsx';
 import { Button, Card, Chip, ChipGroup, ChoiceRows, IconButton } from '../../components/ui/index.js';
-import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon, SparkIcon } from '../../components/Icons.jsx';
+import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { addDays, fmtDate } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { usePlannerStore } from '../plannerStore.js';
@@ -204,7 +205,7 @@ export function TripDaysOverview({
           <p className="tdo-sub is-count">{t('days.headSub', { n: planDays.length, planned: plannedN })}</p>
         </div>
         {onFillEmpty && emptyN > 0 && !running && (
-          <Button variant="primary" iconStart={<SparkIcon size={16} />} className="tdo-fill-all" onClick={onFillEmpty}>
+          <Button variant="primary" iconStart={<HouseIcon.ask size={16} />} className="tdo-fill-all" onClick={onFillEmpty}>
             {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
           </Button>
         )}
@@ -233,7 +234,7 @@ export function TripDaysOverview({
                 )}
               </Button>
               {!d.n && !d.state && onFillDay && !running && (
-                <Button variant="quiet" size="sm" className="tdo-fill" iconStart={<SparkIcon size={14} />} onClick={() => onFillDay(d.k)}>
+                <Button variant="quiet" size="sm" className="tdo-fill" iconStart={<HouseIcon.ask size={14} />} onClick={() => onFillDay(d.k)}>
                   {t('days.fill')}
                 </Button>
               )}

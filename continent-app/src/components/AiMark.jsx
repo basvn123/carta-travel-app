@@ -18,12 +18,14 @@ import '../styles/95-ai-mark.css';
  *   report   optional { feature, question, answer, model }: adds the
  *            "Report" button (AiReport below) on the same line.
  */
-export function AiMark({ report = null, className = '' }) {
+// K1, reel tabs v2 (decision 2): `plain` keeps the words and the links
+// without the boxed tag, under a day's summary and in the Ask Viantra sheet.
+export function AiMark({ report = null, className = '', plain = false }) {
   const { t } = useI18n();
   return (
     <div className={`ai-mark${className ? ` ${className}` : ''}`}>
       <p className="ai-mark-line">
-        <AiTag className="ai-mark-icon" />
+        {!plain && <AiTag className="ai-mark-icon" />}
         <span>{t('aiMark.label')}</span>
         <a className="ai-mark-link" href="?legal=ai" target="_blank" rel="noopener noreferrer">
           {t('aiMark.how')}

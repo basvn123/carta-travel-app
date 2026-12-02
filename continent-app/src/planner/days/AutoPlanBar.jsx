@@ -2,7 +2,8 @@ import React from 'react';
 import { PASSES_ON } from '../../lib/pricing.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
-import { SparkIcon, CheckIcon, CloseIcon } from '../../components/Icons.jsx';
+import { CheckIcon, CloseIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import './AutoPlanBar.css';
 
 // The bot's failure codes, said the way its own form says them.
@@ -43,7 +44,7 @@ export function AutoPlanBar({ queue, city, onStop, onResume, onPass, onClose }) 
   return (
     <div className={`autoplan is-${tone}`} role="status" aria-live="polite" data-testid="autoplan">
       <span className="autoplan-icon" aria-hidden="true">
-        {tone === 'done' ? <CheckIcon size={18} /> : <SparkIcon size={18} />}
+        {tone === 'done' ? <CheckIcon size={18} /> : <HouseIcon.ask size={18} />}
       </span>
       <span className="autoplan-text">{text}</span>
       {queue.phase === 'run' && of > 0 && (

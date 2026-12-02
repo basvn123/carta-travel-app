@@ -3196,21 +3196,6 @@ color: var(--ink-soft);
 .dtg-q-icon { display: flex; color: var(--text-2); flex: none; }
 .dtg-q-text { flex: 1; min-width: 0; }
 .dtg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.dayc { display: flex; align-items: center; min-height: 52px; }
-.dayc-path { flex: 1; min-width: 0; }
-.dayc-path ol { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0 var(--space-2); list-style: none; }
-.dayc-path li { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
-.btn.dayc-link {
-  min-width: 0;
-  max-width: 100%;
-  min-height: 36px;
-  padding: 0 var(--space-1);
-  color: var(--action);
-  font-size: var(--text-label);
-  font-weight: 600;
-}
-.dayc-link .btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dayc-acts { display: flex; align-items: center; gap: var(--space-1); }
 .pdh-body { display: flex; flex-direction: column; gap: var(--space-5); }
 .btn.pdh-way {
   position: relative;

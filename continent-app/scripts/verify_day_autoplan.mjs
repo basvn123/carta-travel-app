@@ -52,7 +52,9 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
   try {
     await page.goto(`${BASE}/?o=CRL&aiplanmock=1#${hash}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
     await page.locator('.pf-open, button').filter({ hasText: /Open trip/ }).first().click({ timeout: 120000 });
-    await page.locator('[data-testid="ts-total"]').waitFor({ timeout: 120000 });
+    // K1, reel tabs v2: the trip page opens on the Itinerary; the cost card's
+    // total is the Costs tab's below 1024 px, so wait for the page itself.
+    await page.locator('.tpg-reel').waitFor({ timeout: 120000 });
     await page.locator('.tpg-plan, .tpg-dock-go').filter({ visible: true }).first().click();
     await page.locator('.pdh').waitFor();
     // Plan them for me is the default choice: Continue, then Plan my days.
@@ -72,8 +74,8 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     // The run ended on Venice; Lake Como days must bring the map to Lake Como.
     for (const [label, open] of [
       ['day 2 from All days', () => page.locator('.tdo-day').nth(1).click()],
-      ['day 5 from the pills', () => page.locator('.dpl-pill').filter({ hasText: /^Day 5/ }).first().click()],
-      ['day 1 from the pills', () => page.locator('.dpl-pill').filter({ hasText: /^Day 1/ }).first().click()],
+      ['day 5 from the strip', () => page.locator('.daystrip-day').nth(4).click()],
+      ['day 1 from the strip', () => page.locator('.daystrip-day').nth(0).click()],
     ]) {
       await open();
       // The sheet and the map settle in their own time: poll up to 8 s.
@@ -86,16 +88,16 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
       if (p.all > 0 && p.inView === p.all) pass(`${label}: all ${p.all} numbered pins in view`);
       else { fail(`${label}: ${p.inView} of ${p.all} numbered pins in view`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/autoplan-fail-${reducedMotion}.png` }); }
     }
-    // K1 stage 7 at the comp's level: pills, then the name, then the stops,
-    // then Google Maps and Change this day; a dated pill reads its weekday.
+    // K1, reel tabs v2: the day strip, then the name, then the stops, then
+    // Google Maps; the Ask Viantra door; a dated day reads its weekday.
     const order = await page.evaluate(() => {
       const y = (s) => document.querySelector(s)?.getBoundingClientRect().top ?? null;
-      return { pills: y('.dpl'), name: y('.dayws-title'), stop: y('.dayt-stop'), acts: y('.dayws-acts'), wd: document.querySelector('.dpl-pill.is-now .dpl-wd')?.textContent || '' };
+      return { pills: y('.daystrip'), name: y('.dayws-title'), stop: y('.dayt-stop'), acts: y('.dayws-acts'), ask: Boolean(document.querySelector('.day-ask-go')), wd: document.querySelector('.daystrip-day.is-on .daystrip-week')?.textContent || '' };
     });
-    if (order.pills < order.name && order.name < order.stop && order.stop < order.acts) pass('the day reads pills, name, stops, then the two buttons');
+    if (order.pills < order.name && order.name < order.stop && order.stop < order.acts && order.ask) pass('the day reads the strip, name, stops, Google Maps, and has the Ask Viantra door');
     else fail(`day order wrong: ${JSON.stringify(order)}`);
-    if (order.wd === 'Sat') pass('the day 1 pill reads its weekday (Sat, 2027-05-08)');
-    else fail(`the day 1 pill reads "${order.wd}", not Sat`);
+    if (order.wd === 'Sat') pass('day 1 in the strip reads its weekday (Sat, 2027-05-08)');
+    else fail(`day 1 in the strip reads "${order.wd}", not Sat`);
   } catch (e) {
     fail(e.message.split('\n')[0]);
   }

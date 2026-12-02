@@ -2249,7 +2249,7 @@ span.tbp-seg { cursor: default; }
 .tpg-reel .tpg-main > .tpg-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* The day strip: a column a day; the brackets under the days they cover. */
-.daystrip-wrap { overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; }
+.daystrip-wrap { flex: none; overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; }
 .daystrip {
   display: grid;
   grid-template-columns: repeat(var(--days), var(--day-disc)) auto;

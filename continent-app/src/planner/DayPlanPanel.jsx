@@ -4,8 +4,9 @@ import { isMustSee, poiKind, poiMapCat } from './dayDraft.js';
 import { useI18n } from '../i18n/index.jsx';
 import {
   RouteIcon, StarIcon, ChevronDownIcon, CloseIcon, ShoeIcon, BusIcon, CarIcon,
-  DiningIcon, HomeIcon, ClockIcon, SparkIcon, PlusIcon, MoreIcon, TicketIcon, CheckIcon,
+  DiningIcon, HomeIcon, ClockIcon, PlusIcon, MoreIcon, TicketIcon, CheckIcon,
 } from '../components/Icons.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
 import { Button, IconButton, WarnLine } from '../components/ui/index.js';
 import { DAY_BANDS, dayPhase, fmtClock, fmtClockLoose } from './daySchedule.js';
 import { DETAIL_LEVELS } from './dayDetail.js';
@@ -407,7 +408,7 @@ export function DayPlanPanel({
       <h2 className="dayp-h">{t('dayws.tabYourDay')}</h2>
       {onDetail && <DetailMenu value={detail} onChange={onDetail} />}
       <div className="dayp-links">
-        <Button variant="quiet" size="sm" iconStart={<SparkIcon size={16} />} onClick={onAskCarta}>{t('days.fill')}</Button>
+        <Button variant="quiet" size="sm" iconStart={<HouseIcon.ask size={16} />} onClick={onAskCarta}>{t('days.fill')}</Button>
         {canBestRoute && items.length > 1 && (
           <Button variant="quiet" size="sm" iconStart={<RouteIcon size={16} />} aria-expanded={asking} onClick={() => setAsking(true)}>{t('days.bestOrder')}</Button>
         )}
@@ -433,7 +434,7 @@ export function DayPlanPanel({
             <Button variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onAdd(null)}>{t('dayws.addPlaces')}</Button>
           </div>
         )}
-        <Button variant="primary" className="dayp-carta" iconStart={<SparkIcon size={20} />} onClick={onAskCarta}>
+        <Button variant="primary" className="dayp-carta" iconStart={<HouseIcon.ask size={20} />} onClick={onAskCarta}>
           {t('dayws.emptyCarta', { n: dayNumber })}
         </Button>
       </div>
@@ -478,7 +479,9 @@ export function DayPlanPanel({
           n={i + 1}
           canEarlier={canMove ? canMove(i, -1) : i > 0}
           canLater={canMove ? canMove(i, 1) : i < items.length - 1}
-          time={timed && rows[i] ? fmtClockLoose(rows[i].arriveMin) : ''}
+          // Decision 4 (K1, reel tabs v2): a stop's time shows in every detail
+          // mode; the modes only change the grouping.
+          time={rows[i] && Number.isFinite(rows[i].arriveMin) ? fmtClockLoose(rows[i].arriveMin) : ''}
           dwell={dwellOf ? dwellOf(it) : null}
           flash={flashIdx === i || focusIdx === i}
           onMoveUp={() => onMove(i, -1)}
@@ -554,9 +557,9 @@ export function DayPlanPanel({
   const top = (
     <>
       {head}
-      {aiSummary && <p className="dayp-summary"><SparkIcon size={14} /> {aiSummary}</p>}
+      {aiSummary && <p className="dayp-summary"><HouseIcon.ask size={14} /> {aiSummary}</p>}
       {/* T1215: the summary is the model's words. */}
-      {aiSummary && <AiMark className="dayp-ai-mark" />}
+      {aiSummary && <AiMark className="dayp-ai-mark" plain />}
     </>
   );
   return (

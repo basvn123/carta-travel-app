@@ -41,7 +41,7 @@ import { DayCostBar, DayStrip, DayReceiptSheet } from './DayCost.jsx';
 import { MapDrawer } from '../components/MapDrawer.jsx';
 import { drawerVisiblePx } from '../lib/mapDrawerState.js';
 import { PageBar } from '../browse/PageBar.jsx';
-import { DayCrumbs } from './days/DayCrumbs.jsx';
+import { DayHead } from './days/DayHead.jsx';
 import { quoteTrip } from '../lib/tripTotal.js';
 import { draftQuoteState } from '../lib/price/draftState.js';
 import { useLiveFlights } from '../lib/flights/useLiveFlights.js';
@@ -2067,11 +2067,14 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // T895: inside a trip the bar is the breadcrumb (Plan, the trip, the
   // day) with the previous and next day.
   const pageBar = tripName && onPlanHome ? (
-    <DayCrumbs
+    <DayHead
       tripName={tripName}
       onPlan={onPlanHome}
       onTrip={backToTrip || (() => setOverview(true))}
-      dayLabel={overviewOn ? t('days.allDays') : t('dayws.crumbDay', { n: dayNumber })}
+      onAll={() => setOverview(true)}
+      overview={overviewOn}
+      dayNumber={dayNumber}
+      dayCount={planDays.length}
       onPrev={!overviewOn && dayNumber > 1 ? () => goToPlanDay(dayNumber - 2) : null}
       onNext={!overviewOn && dayNumber < planDays.length ? () => goToPlanDay(dayNumber) : null}
       onShare={shareDayLink}

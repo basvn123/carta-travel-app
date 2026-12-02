@@ -1,12 +1,13 @@
-import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon, SparkIcon } from '../../components/Icons.jsx';
+import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon } from '../../components/Icons.jsx';
 import { Button, Chip, IconButton, Segmented } from '../../components/ui/index.js';
-import { DayPills, DayStart } from './DayStart.jsx';
+import { DayStart } from './DayStart.jsx';
+import { DayStrip } from '../trip/DayStrip.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { DaySwitcher, DayStayBar } from '../DayWorkspaceChrome.jsx';
-import { addDays, fmtDate as fmtDateFull } from '../../lib/dates.js';
+import { fmtDate as fmtDateFull } from '../../lib/dates.js';
 import { StrokeText } from '../flow/PlanStage.jsx';
 import { dayAiPreset, fromDraft } from '../flow/tripSettings.js';
 import { plannerStore } from '../plannerStore.js';
-import { cityLabel } from '../../lib/placeName.js';
 import { Dropdown } from '../../components/Dropdown.jsx';
 import { DaySummary, DayGmaps, DayKit, DayExports } from '../DayOverview.jsx';
 import { DayTripTransport } from '../DayTripTransport.jsx';
@@ -26,10 +27,10 @@ export function DayBody({
   flaggedLegs, flashRow, focusRow, gmapsParts, goToPlanDay, isNarrow, kitTools, moveAssigned,
   offPath, openAdd, optimizeNow, patchStandalone, pinnedWalksBlock, plan, planDays,
   removeStopWithUndo, routeState, rowRefs, saveToSavedTrips, scheduleShown, searchStay,
-  setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setDayIdx, setDetail, setHoverRow,
-  setOverview, setStayQuery, setStayResults, setStopIdx, setTripMode, shareDay, shareDayLink,
+  setAddCityId, setAiOpen, setBotPreset, setCityAddOpen, setDetail, setHoverRow,
+  setStayQuery, setStayResults, setTripMode, shareDay, shareDayLink,
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
-  stopIdx, stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
+  stops, t, tripMode, walkKmDay, walkLeg, dayPace = 'balanced', onDayPace = null,
   onDayCosts = null,
 }) {
   const askDay = () => { setBotPreset(plan.standalone ? null : dayAiPreset(fromDraft(plannerStore.getState()))); setAiOpen(true); };
@@ -62,20 +63,17 @@ export function DayBody({
   ) : null;
   return (
     <>
-      {/* T898: the days as chips, All days first inside a trip; a lone
-          standalone plan keeps the switcher with its menu. K1 stage 7 (the
-          comp): the pills lead the sheet, weekday over date when known. */}
+      {/* K1, reel tabs v2 (checkpoint D2+D3): inside a trip the day strip
+          of the trip page, the towns bracketed under their days and an empty
+          day ringed; a tap opens that day. "All days" is the head's line. */}
       {stop && !plan.standalone && planDays.length > 0 && (
-        <DayPills
-          days={planDays.map((d, k) => ({
-            k,
-            label: t('dayws.crumbDay', { n: k + 1 }),
-            iso: stops[d.si]?.arrive_date ? addDays(stops[d.si].arrive_date, d.di) : null,
-            empty: !(assignments?.[d.si]?.[d.di] || []).length,
-          }))}
-          current={dayNumber - 1}
-          onPick={goToPlanDay}
-          onAll={() => setOverview(true)}
+        <DayStrip
+          stopDetails={stops}
+          tripStart={stops[0]?.arrive_date || ''}
+          chosen={dayNumber}
+          home={false}
+          empty={new Set(planDays.map((d, k) => (!(assignments?.[d.si]?.[d.di] || []).length ? k + 1 : 0)).filter(Boolean))}
+          onDay={(d) => goToPlanDay(d.n - 1)}
         />
       )}
 
@@ -171,9 +169,19 @@ export function DayBody({
           {stop && (
             <div className="dayws-acts">
               <DayGmaps parts={gmapsParts} dayNumber={stop && planDays.length > 0 ? dayNumber : null} />
-              {assignedItems.length > 0 && (
-                <Button variant="primary" className="dayws-change" iconStart={<SparkIcon size={16} />} onClick={askDay}>{t('tp.days.change')}</Button>
-              )}
+
+            </div>
+          )}
+
+          {/* K1, reel tabs v2 (P54): one pinned door to Ask Viantra, named in
+              words with its drawn speech mark; it opens the same day planner
+              the panel's Ask and "Change this day" opened. */}
+          {stop && (
+            <div className="day-ask">
+              <Button variant="primary" go className="day-ask-go" data-foot="main" haptic="tick" onClick={askDay}
+                iconStart={<HouseIcon.ask size={22} />}>
+                <span className="day-ask-t">{t('day.ask')}<small>{t(assignedItems.length ? 'day.askSub' : 'day.askEmpty')}</small></span>
+              </Button>
             </div>
           )}
 
@@ -192,19 +200,9 @@ export function DayBody({
             )}
           </div>
 
-          {stop && (stops.length > 1 || cityAddOpen) && (
+          {stop && cityAddOpen && (
             <div className="dayws-daybar">
-              {stops.length > 1 && (
-                <div className="dayws-cities" role="group" aria-label={t('dayws.citiesAria')}>
-                  {stops.map((s, i) => (
-                    <Chip
-                      key={i}
-                      selected={i === stopIdx}
-                      onClick={() => { setStopIdx(i); setDayIdx(0); }}
-                    >{cityLabel(s.dest?.city || t('day.unknown'))}</Chip>
-                  ))}
-                </div>
-              )}
+              {/* K1, reel tabs v2 (P57): the towns are the day strip's brackets. */}
               {cityAddOpen && plan.standalone && (
                 <div className="dayws-city-add">
                   <Dropdown

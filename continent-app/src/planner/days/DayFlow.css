@@ -224,3 +224,35 @@
 .day-ws .btn.dayws-costs-row { display: flex; width: 100%; min-height: var(--tap); margin: var(--space-3) 0 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 700; }
 .day-ws .btn.dayws-costs-row .btn-label { flex: 1; text-align: left; white-space: normal; }
 .day-ws .btn.dayws-costs-row .btn-icon { color: var(--text-3); }
+
+/* ---- K1, reel tabs v2, checkpoint D2+D3 (approved 2026-12-02): Plan your
+   days and one day. The three ways as rows on the sheet's cream, the chosen
+   one lifted with the terracotta edge, each with a "Next:" line; the day's
+   head (back, the trip, "Day 2 of 8, all days", Share, dots), the day strip
+   with its brackets, an empty day ringed, and one pinned door to Ask
+   Viantra. No dock under a day below 1024 px. ---- */
+.pdh.is-how .btn.pdh-way { border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-row); background: none; box-shadow: none; }
+.pdh.is-how .btn.pdh-way.is-on { border-bottom-color: transparent; background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
+.pdh.is-how .pdh-way-ic { background: var(--plan-disc-bg); }
+.pdh-way-next { margin-top: 2px; color: var(--text); font-size: var(--text-caption); font-weight: 800; }
+.pdh.is-how .pdh-way.is-on .pdh-way-next { color: var(--action-hover); }
+.pdh-foot .btn-go { width: 100%; }
+
+.dayh { display: flex; align-items: center; gap: var(--space-2); min-height: calc(var(--tap) + var(--space-4)); padding: var(--space-2) var(--gutter); background: var(--plan-sand); }
+.dayh .tpg-disc.icon-btn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.dayh-mid { display: grid; flex: 1 1 auto; justify-items: center; min-width: 0; text-align: center; }
+.dayh-trip { margin: 0; overflow: hidden; max-width: 100%; color: var(--text); font-size: var(--text-body); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.dayh .dayh-of { margin: 0; min-height: var(--tap); padding: 0 var(--space-2); color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.day-ws .daystrip-wrap { flex: none; margin: 0; padding: var(--space-2) 0 var(--space-1); }
+.daystrip-day.is-empty:not(.is-on) { outline: var(--stroke-hair) dashed var(--plan-mark); outline-offset: -2px; background: none; }
+.daystrip-day.btn { min-width: 0; padding: 0; border-radius: var(--radius-pill); }
+.daystrip-day.btn .btn-label { display: grid; justify-items: center; gap: 0; }
+
+.day-ask { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+.day-ask .day-ask-go { width: 100%; }
+.day-ask-t { display: grid; gap: 2px; text-align: start; line-height: 1.15; }
+.day-ask-t small { font-size: var(--text-caption); font-weight: 700; opacity: 0.9; }
+@media (max-width: 1023px) {
+  body:has(.day-ws:not(.tab-keep-hidden .day-ws)) .bottom-nav { display: none; }
+  html:has(.day-ws:not(.tab-keep-hidden .day-ws)) { --bottom-nav-h: 0px; }
+}

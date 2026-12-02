@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Money } from '../../components/ui/index.js';
-import { BedIcon, ClockIcon, MapPinIcon, PlusIcon, SparkIcon, SunIcon, TicketIcon, PiggyIcon } from '../../components/Icons.jsx';
+import { BedIcon, ClockIcon, MapPinIcon, PlusIcon, SunIcon, TicketIcon, PiggyIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
 
 /**
@@ -23,7 +24,7 @@ export function DayStart({ leaveMin = null, first = null, highC = null, tickets 
       <section className="dst is-empty" aria-labelledby="dst-h">
         <h2 className="dst-h" id="dst-h">{t('dst.empty')}</h2>
         <div className="dst-acts">
-          {onPlan && <Button variant="primary" size="sm" iconStart={<SparkIcon size={16} />} onClick={onPlan}>{t('dst.plan')}</Button>}
+          {onPlan && <Button variant="primary" size="sm" iconStart={<HouseIcon.ask size={16} />} onClick={onPlan}>{t('dst.plan')}</Button>}
           {onAdd && <Button variant="secondary" size="sm" iconStart={<PlusIcon size={16} />} onClick={onAdd}>{t('dst.add')}</Button>}
         </div>
       </section>

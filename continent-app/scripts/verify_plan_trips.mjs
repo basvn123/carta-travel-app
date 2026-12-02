@@ -293,6 +293,40 @@ if (await planBtn.count()) {
     await page.waitForTimeout(400);
   }
 }
+// The days (plan section 4, checks 3, 6, 7, 9, 11): Plan your days, then a day.
+const daysBtn = page.locator('.tpg-reel [data-foot="main"]:visible, .tpg-reel .tpg-plan:visible').first();
+if (await daysBtn.count()) {
+  await daysBtn.click();
+  await page.waitForSelector('.pdh', { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  await shot('days-sheet');
+  if (await page.locator('.pdh').count()) {
+    const st = await page.locator('.pdh').innerText();
+    check('days sheet: three ways, each with its Next line', (await page.locator('.pdh-way').count()) === 3 && (await page.locator('.pdh-way-next').count()) === 3);
+    check('days sheet: one main button', (await page.locator('.pdh [data-foot="main"]:visible').count()) === 1);
+    check('days sheet: the name is Ask Viantra, no "AI" and no bot', /Ask Viantra/.test(st) && !/\bAI\b/.test(st) && !/Viantra[ -]bot/i.test(st));
+    // I plan them myself: the days overview, then day 1.
+    await page.locator('.pdh-way').nth(2).click();
+    await page.locator('.pdh [data-foot="main"]').click();
+    await page.waitForSelector('.tdo-day', { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    await shot('days-all');
+    await page.locator('.tdo-day').first().click().catch(() => {});
+    await page.waitForSelector('.day-ask-go', { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    await shot('day');
+    const dt = await page.locator('.day-ws').innerText().catch(() => '');
+    check('day: the head reads "Day x of n, all days"', (await page.locator('.dayh .dayh-of').count()) === 1);
+    check('day: back is the left-most control of the head', await page.evaluate(() => document.querySelector('.dayh button')?.classList.contains('dayh-back')));
+    check('day: one door to Ask Viantra, named in words', (await page.locator('.day-ask-go').count()) === 1 && /Ask Viantra/.test(await page.locator('.day-ask-go').innerText()));
+    check('day: no "AI" text, no bot name', !/\bAI\b/.test(dt) && !/Viantra[ -]bot/i.test(dt));
+    check('day: the strip shows the trip\'s days', (await page.locator('.day-ws .daystrip-day').count()) > 1);
+    if (W < 1024) check('day: no dock', !(await page.locator('.bottom-nav').first().isVisible().catch(() => false)));
+    const times = await page.evaluate(() => [...document.querySelectorAll('.dayt-stop')].map((r) => Boolean(r.querySelector('.dayt-time, time')?.textContent.trim())));
+    check('day: every stop has its time', times.every(Boolean), `${times.filter(Boolean).length} of ${times.length}`);
+    check('day: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+  }
+}
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 // 15: under reduced motion the wait's cards stand still and the lines still come.
 const ctxR = await browser.newContext({ viewport: { width: W, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });

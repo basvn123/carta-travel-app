@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, IconButton } from '../../components/ui/index.js';
-import { ArrowRightIcon, CheckIcon, CloseIcon, CopyIcon, PlusIcon, RedoIcon, SparkIcon } from '../../components/Icons.jsx';
+import { ArrowRightIcon, CheckIcon, CloseIcon, CopyIcon, PlusIcon, RedoIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { AiMark } from '../../components/AiMark.jsx';
 import { planAnswerText } from '../../lib/aiReport.js';
@@ -115,7 +116,7 @@ export function DayBotChat({
       aria-modal={docked ? undefined : 'true'}
     >
       <div className="dbot-head">
-        <span className="dbot-mark" aria-hidden="true"><SparkIcon size={17} /></span>
+        <span className="dbot-mark" aria-hidden="true"><HouseIcon.ask size={17} /></span>
         <span className="dbot-name">
           <b>{t('bot.title')}</b>
           <small>{t('bot.sub', { n: dayNumber, city })}</small>
@@ -193,7 +194,7 @@ export function DayBotChat({
                 question: [city, msgs[i - 1]?.text].filter(Boolean).join(': '),
                 answer: planAnswerText(p),
                 model: p.meta?.model || null,
-              }} />
+              }} plain />
               <div className="dbot-tools">
                 <IconButton label={t('bot.copy')} onClick={() => copy(p)}><CopyIcon size={15} /></IconButton>
                 {i === last && <IconButton label={t('ai.retry')} onClick={() => send(msgs[i - 1]?.text || t('bot.s.plan'))}><RedoIcon size={15} /></IconButton>}

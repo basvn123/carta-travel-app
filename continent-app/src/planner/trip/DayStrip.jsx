@@ -16,10 +16,16 @@ import { dayStrip } from './dayStrip.js';
  *   stopDetails, tripStart   the trip (dayStrip)
  *   chosen                    the day number to mark, 1-based
  *   onMap()                   opens the trip's map; absent hides the disc
+ *   onDay(day)                a day disc is a button that opens that day
+ *   home                      false: no way-home day (the day planner's strip)
+ *   empty                     a Set of day numbers with nothing planned (a dashed ring)
  */
-export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onDay = null }) {
+export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onDay = null, home = true, empty = null }) {
   const { t, lang } = useI18n();
-  const { days, brackets } = dayStrip(stopDetails, tripStart);
+  const strip = dayStrip(stopDetails, tripStart);
+  // The day planner plans nights, not the way home: `home` false drops that day.
+  const days = home ? strip.days : strip.days.slice(0, -1);
+  const { brackets } = strip;
   if (!days.length) return null;
   const fmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
@@ -33,7 +39,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
           const week = d.iso ? fmt(d.iso, { weekday: 'short' }) : '';
           const num = d.iso ? fmt(d.iso, { day: 'numeric' }) : String(d.n);
           const full = d.iso ? fmt(d.iso, { weekday: 'long', day: 'numeric', month: 'long' }) : t('itin.dayN', { n: d.n });
-          const cls = `daystrip-day${d.n === chosen ? ' is-on' : ''}`;
+          const cls = `daystrip-day${d.n === chosen ? ' is-on' : ''}${empty?.has(d.n) ? ' is-empty' : ''}`;
           const inner = (
             <>
               <span className="daystrip-week" aria-hidden="true">{week}</span>
@@ -55,10 +61,10 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
             <span>{t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })}</span>
           </span>
         ))}
-        <span className="daystrip-bracket is-home" style={{ gridColumn: last.n }} title={t('itin.secGetHome')}>
+        {home && <span className="daystrip-bracket is-home" style={{ gridColumn: last.n }} title={t('itin.secGetHome')}>
           <HouseIcon.flight size={14} aria-hidden="true" />
           <span className="sr-only">{t('itin.secGetHome')}</span>
-        </span>
+        </span>}
         {onMap && (
           <span className="daystrip-map" style={{ gridColumn: days.length + 1 }}>
             <IconButton tone="surface" className="tpg-disc daystrip-mapbtn" label={t('saved.mapExpand')} haptic="tick" onClick={onMap}>

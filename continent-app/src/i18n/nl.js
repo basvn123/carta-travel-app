@@ -11204,4 +11204,12 @@ export const nl = {
   "tp.pass.one": "Een van twee vluchten",
   "tp.pass.seats": "{n} × {each} per persoon",
   "tp.pass.plusBags": "plus {bags} voor bagage",
+  "pf.dh.goFill": "Vul mijn dagen",
+  "pf.dh.nextForMe": "Daarna: elke lege dag gevuld",
+  "pf.dh.nextBot": "Daarna: het vraagt naar dag 1",
+  "pf.dh.nextSelf": "Daarna: je lege dagen, met ideeën",
+  "day.head.of": "Dag {x} van {n}, alle dagen",
+  "day.ask": "Vraag Viantra",
+  "day.askSub": "Zeg wat je aan deze dag wilt wijzigen",
+  "day.askEmpty": "Het plant deze dag met je",
 };

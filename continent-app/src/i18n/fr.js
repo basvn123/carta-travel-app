@@ -11204,4 +11204,12 @@ export const fr = {
   "tp.pass.one": "Un vol sur deux",
   "tp.pass.seats": "{n} × {each} par personne",
   "tp.pass.plusBags": "plus {bags} de bagages",
+  "pf.dh.goFill": "Remplir mes jours",
+  "pf.dh.nextForMe": "Ensuite : chaque jour vide rempli",
+  "pf.dh.nextBot": "Ensuite : il demande pour le jour 1",
+  "pf.dh.nextSelf": "Ensuite : vos jours vides, avec des idées",
+  "day.head.of": "Jour {x} sur {n}, tous les jours",
+  "day.ask": "Demandez à Viantra",
+  "day.askSub": "Dites ce qu'il faut changer dans ce jour",
+  "day.askEmpty": "Il planifie ce jour avec vous",
 };
