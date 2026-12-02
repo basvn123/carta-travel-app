@@ -1,4 +1,5 @@
 import { getSupabase } from '../lib/supabaseClient.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
 
 /**
  * Every trip this account can open: its own, and any it has accepted an
@@ -85,6 +86,14 @@ export async function fetchTripPlans(userId) {
 }
 
 export async function fetchTripPlanWithStops(tripPlanId) {
+  // The ?savedmock seam (dev and verify builds only): the fixture trip My
+  // trips shows opens on the trip page too, so Today's door to the Costs tab
+  // can be walked without an account (K1, G15 phase 2, verify_spend.mjs).
+  if (E2E_SEAMS && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('savedmock')) {
+    const { SPEND_PLANS } = await import('./mytrips/savedMocks.js');
+    const p = SPEND_PLANS.find((x) => x.id === tripPlanId);
+    if (p) return { ...p, stops: p.stops.map((s, i) => ({ ...s, position: i, choices: {} })) };
+  }
   const supabase = await getSupabase();
   const [{ data: plan, error: planError }, { data: stops, error: stopsError }] = await Promise.all([
     supabase.from('trip_plans').select('*').eq('id', tripPlanId).single(),

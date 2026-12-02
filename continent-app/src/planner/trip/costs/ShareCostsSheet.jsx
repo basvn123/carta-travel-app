@@ -1,0 +1,119 @@
+/*
+ * "Share these costs" with a Friends group (K1 reel tabs v2, G15 phase 2,
+ * build-plan-costs.md section B; the approved comp's "With my group"). Pick
+ * a group, then "Who is who": each person on this phone beside the group
+ * member they are, confirmed with one tap; nobody is matched without it.
+ * Then "Share with <group>" sends the costs (useTripCosts.share). What stays
+ * on this phone is said with its count. Sharing by link is not offered
+ * while its back end is not there (migration 079 not applied).
+ *
+ *   costs     useTripCosts()'s result (groups, movePlan, share, moving)
+ *   people    the phone's people (kasPeople), faces
+ *   onDone(g) the move finished; onFailed() it stopped half way
+ */
+import React, { useMemo, useState } from 'react';
+import { useI18n } from '../../../i18n/index.jsx';
+import { Button, Chip, ChipGroup } from '../../../components/ui/index.js';
+import { Pressable } from '../../../components/ui/Pressable.jsx';
+import { haptic } from '../../../lib/haptics.js';
+import { ME } from '../../../lib/spend/model.js';
+import { suggestMember } from '../../../lib/costs/move.js';
+import { openVrienden } from '../../../together/openVrienden.js';
+import { Face, personName } from '../../../auth/mytrips/spend/parts.jsx';
+import { CheckGlyph, PlusGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+
+const joined = (g) => (g?.members || []).filter((m) => m.status === 'joined' || m.userId === g?.ownerId);
+
+export function ShareCostsSheet({ costs, people, faces = {}, onDone, onFailed }) {
+  const { t } = useI18n();
+  const { groups, movePlan, share, moving, me } = costs;
+  const [gid, setGid] = useState(() => groups[0]?.id || null);
+  const g = groups.find((x) => x.id === gid) || null;
+  const members = useMemo(() => joined(g).filter((m) => m.userId !== me), [g, me]);
+  const needs = movePlan.needs.map((id) => people.find((p) => p.id === id)).filter(Boolean);
+  // { personId: uid } picked, and the ones confirmed by a tap; a new group starts over.
+  const [pick, setPick] = useState({});
+  const [ok, setOk] = useState({});
+  const [failed, setFailed] = useState(false);
+  const choose = (id) => { setGid(id); setPick({}); setOk({}); setFailed(false); };
+  const picked = (p) => (p.id in pick ? pick[p.id] : suggestMember(p.name, members)?.userId || '');
+  const allOk = needs.every((p) => ok[p.id] && picked(p));
+  const meMember = joined(g).find((m) => m.userId === me);
+  const kept = movePlan.kept.priv + movePlan.kept.legacy;
+
+  const go = async () => {
+    if (!g || !allOk || moving) return;
+    const map = Object.fromEntries(needs.map((p) => [p.id, picked(p)]));
+    const r = await share(g, map);
+    if (r.ok) { haptic('confirm'); onDone?.(g); } else { setFailed(true); onFailed?.(); }
+  };
+
+  return (
+    <div className="cst-share" data-testid="cst-share">
+      <h2 className="cst-ps-h">{t('cst.withGroup')}</h2>
+      <p className="cst-share-lab">{t('cst.group')}</p>
+      <ChipGroup label={t('cst.group')} className="cst-share-groups">
+        {groups.map((x) => (
+          <Chip key={x.id} kind="choice" selected={x.id === gid} onClick={() => choose(x.id)}>{x.title}</Chip>
+        ))}
+      </ChipGroup>
+      <Pressable type="button" className="cst-share-new" haptic="tick" onClick={() => openVrienden('newgroup')}>
+        <PlusGlyph size={16} />{t('cst.newGroup')}
+      </Pressable>
+      {g && (
+        <>
+          <p className="cst-share-lab">{t('cst.whoIsWho')}</p>
+          <div className="cst-mp" data-person={ME}>
+            <Face person={people.find((p) => p.id === ME)} people={people} faces={faces} size="md" />
+            <span>{personName(t, people.find((p) => p.id === ME), people)}<small>{t('cst.onPhone')}</small></span>
+            <i className="cst-eq">{t('cst.is')}</i>
+            <span>{meMember?.name || ''}<small>{t('cst.inGroup')}</small></span>
+            <span className="cst-cf is-ok" role="img" aria-label={t('cst.confirmed')}><CheckGlyph size={16} /></span>
+          </div>
+          {needs.map((p) => {
+            const name = personName(t, p, people);
+            const uid = picked(p);
+            return (
+              <div key={p.id} className="cst-mp" data-person={p.id}>
+                <Face person={p} people={people} faces={faces} size="md" />
+                <span>{name}<small>{t('cst.onPhone')}</small></span>
+                <i className="cst-eq">{t('cst.is')}</i>
+                {members.length ? (
+                  <label className="cst-mp-pick">
+                    <span className="sr-only">{t('cst.pickWho', { name })}</span>
+                    <select value={uid} onChange={(e) => { setPick((m) => ({ ...m, [p.id]: e.target.value })); setOk((m) => ({ ...m, [p.id]: false })); haptic('tick'); }}>
+                      <option value="">{t('cst.pickOne')}</option>
+                      {members.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
+                    </select>
+                    <small>{t('cst.inGroup')}</small>
+                  </label>
+                ) : (
+                  <span className="cst-mp-none">{t('cst.notMember', { name })}</span>
+                )}
+                {members.length ? (
+                  <Pressable type="button" className={`cst-cf${ok[p.id] ? ' is-ok' : ''}`} haptic="tick" disabled={!uid}
+                    aria-pressed={Boolean(ok[p.id])} aria-label={ok[p.id] ? t('cst.confirmed') : `${t('cst.confirm')}: ${name}`}
+                    onClick={() => setOk((m) => ({ ...m, [p.id]: !m[p.id] }))}>
+                    {ok[p.id] ? <CheckGlyph size={16} /> : t('cst.confirm')}
+                  </Pressable>
+                ) : (
+                  <Pressable type="button" className="cst-cf" haptic="tick" onClick={() => openVrienden('group', g.id)}>{t('cst.invite')}</Pressable>
+                )}
+              </div>
+            );
+          })}
+          {kept > 0 && <p className="cst-share-note">{t(kept === 1 ? 'cst.keptOne' : 'cst.keptN', { n: kept })}</p>}
+          {movePlan.settledKept > 0 && <p className="cst-share-note">{t('cst.paidStay')}</p>}
+          {failed && <p className="cst-share-note" role="alert">{t('cst.moveFailed')}</p>}
+          <Button variant="primary" block go className="cst-share-go" disabled={!allOk || Boolean(moving) || !movePlan.send.length}
+            onClick={go} data-testid="cst-share-go">
+            {moving ? t('cst.moving', { done: moving.done, n: moving.n }) : failed ? t('cst.tryAgain') : t('cst.shareWith', { group: g.title })}
+          </Button>
+        </>
+      )}
+      {!groups.length && <p className="cst-share-note">{t('cst.noGroup')}</p>}
+    </div>
+  );
+}
+
+export default ShareCostsSheet;

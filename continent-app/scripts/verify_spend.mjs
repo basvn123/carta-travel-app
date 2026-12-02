@@ -1,9 +1,12 @@
 /**
- * Uitgaven and Reiskas proof (G15). Opens My trips with ?savedmock=spend
- * (a trip in Portugal on day 4 of 7 with Sam, Jo and Lien), taps the quiet
- * "Uitgaven" row on Today and walks every state of the page at each width:
+ * Uitgaven and Reiskas proof (G15; K1 reel tabs v2, G15 phase 2: the door
+ * moved). Opens My trips with ?savedmock=spend (a trip in Portugal on day 4
+ * of 7 with Sam, Jo and Lien), taps the quiet "Uitgaven" row on Today, which
+ * now opens the trip page on its Costs tab, and walks every state there at
+ * each width:
  *
- *   page-today, page-kas, add, add-each, confirm, detail, all, nudge,
+ *   page-today (with the food plan's ten tiles), page-balances, add,
+ *   add-each, save toast, detail, all, settle, nudge,
  *   listen (a scripted recogniser: "vijftien euro lunch met Sam"), which,
  *   scan (a fake camera), receipt (Tesseract on the device, at 390: first
  *   with the model missing, a 404 as in production until the owner uploads
@@ -91,14 +94,23 @@ async function open(browser, w, opts = {}) {
   return { ctx, page, errors, model };
 }
 
+/** Today's door: the trip page on its Costs tab. */
+async function door(page) {
+  await page.locator('.mt-spend-door').click();
+  await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(600);
+}
+
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
 
 /** Overflow, small targets and clipped labels inside the page. */
 const layout = (page) => page.evaluate(() => {
   const out = [];
   const d = document.documentElement;
-  const panel = document.querySelector('.sp-panel');
-  if (!panel) return ['no page'];
+  const tab = document.querySelector('.cst');
+  if (!tab) return ['no page'];
+  // The tab and its sheet layer; the estimate's receipt keeps its own checks (verify_costs, the trip scripts).
+  const panel = { querySelectorAll: (sel) => [...document.querySelectorAll('.cst, .cst-layer')].flatMap((r) => [...r.querySelectorAll(sel)]).filter((el) => !el.closest('.cst-estimate')) };
   if (d.scrollWidth > d.clientWidth + 1) out.push(`document overflows by ${d.scrollWidth - d.clientWidth}px`);
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && !el.closest('[inert]'); };
   for (const el of panel.querySelectorAll('.sp-scroll, .sp-sheet, .sp-chips')) {
@@ -106,8 +118,10 @@ const layout = (page) => page.evaluate(() => {
     const allowed = el.classList.contains('sp-chips');
     if (!allowed && el.scrollWidth > el.clientWidth + 1) out.push(`${el.className} overflows by ${el.scrollWidth - el.clientWidth}px`);
   }
+  // 44 px on touch; the kit's controls are 32 px on a fine pointer (Chip, Segmented, Button sm).
+  const touch = matchMedia('(pointer: coarse)').matches || window.innerWidth < 700;
   for (const el of panel.querySelectorAll('button, a[href], input:not([type=file]), textarea, label.sp-upl, label.sp-auto')) {
-    if (!visible(el)) continue;
+    if (!visible(el) || !touch) continue;
     if (el.matches('.sp-upl input, .sp-auto input')) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 43.5 || r.height < 43.5) out.push(`target ${Math.round(r.width)}x${Math.round(r.height)}: ${(el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 40)}`);
@@ -124,7 +138,10 @@ const layout = (page) => page.evaluate(() => {
 });
 
 async function axe(page) {
-  const r = await new AxeBuilder({ page }).include('.sp-panel')
+  // The estimate's receipt under the list is the trip page's (verify_axe and the trip scripts check it).
+  let b = new AxeBuilder({ page }).include('.cst').exclude('.cst-estimate');
+  if (await page.locator('.cst-layer').count()) b = b.include('.cst-layer');
+  const r = await b
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')
     .map((x) => `${x.id}(${x.nodes.length}): ${x.nodes[0]?.target?.join(' ')}`);
@@ -133,7 +150,7 @@ async function axe(page) {
 /** The payer dot's centre against its text's glyph box centre. */
 const alignment = (page) => page.evaluate(() => {
   const out = [];
-  for (const by of document.querySelectorAll('.sp-scroll .sp-row-by')) {
+  for (const by of document.querySelectorAll('.cst .sp-row-by')) {
     const dot = by.querySelector('.sp-face.is-dot');
     const span = by.querySelector(':scope > span:last-child');
     if (!dot || !span) continue;
@@ -172,22 +189,23 @@ async function runWidth(browser, w) {
   const { ctx, page, errors, model } = await open(browser, w, {
     permissions: ['camera'],
   });
-  await page.locator('.mt-spend-door').click();
-  await page.locator('.sp-page').waitFor();
+  await door(page);
   await check(page, 'page-today', w, rows, errors);
+  const tiles = await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count();
+  rows.push({ w, state: 'food-plan-tiles', ok: tiles === 10, fail: tiles === 10 ? [] : [`${tiles} food tiles`] });
   const align = await alignment(page);
   rows.push({ w, state: 'payer-dot-alignment', ok: !align.length, fail: align });
 
-  // No re-mount, no replayed slide-in, no shift when a sheet opens.
-  await page.evaluate(() => { document.querySelector('.sp-page').__mark = 1; window.__cls = 0; });
-  await page.locator('.sp-addbtn').click();
+  // No re-mount, no replayed arrival, no shift when a sheet opens.
+  await page.evaluate(() => { document.querySelector('.cst').__mark = 1; window.__cls = 0; });
+  await page.locator('.cst-add').click();
   await settle(page);
   await page.evaluate(() => { document.querySelector('.sp-sheet').__mark = 1; });
   const remount = await page.evaluate(() => {
     const out = [];
-    if (document.querySelector('.sp-page').__mark !== 1) out.push('page re-mounted on sheet open');
-    const running = document.querySelector('.sp-panel').getAnimations().filter((a) => a.playState === 'running');
-    if (running.length) out.push('page slide-in replayed');
+    if (document.querySelector('.cst').__mark !== 1) out.push('tab re-mounted on sheet open');
+    const running = document.querySelector('.cst-panel').getAnimations().filter((a) => a.playState === 'running');
+    if (running.length) out.push('tab arrival replayed');
     if (window.__cls > 0.001) out.push(`CLS ${window.__cls.toFixed(3)} on sheet open`);
     return out;
   });
@@ -199,33 +217,36 @@ async function runWidth(browser, w) {
   await page.locator('.sp-voor button').nth(1).click();
   await check(page, 'add-each', w, rows, errors);
   await page.locator('.sp-voor button').nth(0).click();
-  await page.locator('.sp-go').click();
-  await settle(page);
-  remount.push(...await page.evaluate(() => (document.querySelector('.sp-sheet')?.__mark === 1 ? [] : ['sheet re-mounted from add to confirm'])));
+  remount.push(...await page.evaluate(() => (document.querySelector('.sp-sheet')?.__mark === 1 ? [] : ['sheet re-mounted inside the add'])));
   rows.push({ w, state: 'no-remount', ok: !remount.length, fail: remount });
-  await check(page, 'confirm', w, rows, errors);
+  // The tab's add sheet saves in one step (Confirm stays for Same as last time).
   await page.locator('.sp-sheet .sp-go').click();
   await settle(page);
-  const saved = await page.locator('.sp-toast').count();
+  const saved = await page.locator('.cst-toast').count();
   rows.push({ w, state: 'save-toast', ok: saved === 1, fail: saved === 1 ? [] : ['no undo toast after save'] });
 
-  await page.locator('.sp-scroll .sp-row').nth(2).click();
+  await page.locator('.cst .sp-row').nth(2).click();
   await check(page, 'detail', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.sp-tabs button').nth(1).click();
-  await check(page, 'page-kas', w, rows, errors);
-  await page.locator('.sp-seeall').click();
+  await page.locator('.cst-all').click();
   await check(page, 'all', w, rows, errors);
   await closeSheet(page);
-  const por = page.locator('.sp-tr .sp-act').first();
-  if (await por.count()) {
-    await por.click();
-    await check(page, 'nudge', w, rows, errors);
+  await page.locator('.cst-tabs [role="tab"]').nth(1).click();
+  await check(page, 'page-balances', w, rows, errors);
+  if (await page.locator('.cst-settle').count()) {
+    await page.locator('.cst-settle').click();
+    await check(page, 'settle', w, rows, errors);
+    const por = page.locator('.cst-nudge').first();
+    if (await por.count()) {
+      await por.click();
+      await check(page, 'nudge', w, rows, errors);
+    }
     await closeSheet(page);
   }
+  await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 
-  await page.locator('.sp-side').first().click();
+  await page.locator('.cst-rb').first().click();
   await page.waitForTimeout(150);
   // The one-time notice (a new device): read, then Start inside the tap.
   if (await page.locator('.sp-notice').count()) {
@@ -238,7 +259,7 @@ async function runWidth(browser, w) {
   await check(page, 'which', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.sp-side').last().click();
+  await page.locator('.cst-rb').last().click();
   await check(page, 'scan', w, rows, errors);
   // The receipt read finishes, one way or the other: no sheet may stay on
   // "reading" (judge round 1 found it hanging on a missing model).
@@ -270,7 +291,7 @@ async function runWidth(browser, w) {
     // 2. The model present (--ocr): the lines and the total 9,60.
     if (OCR) {
       model.on = true;
-      await page.locator('.sp-side').last().click();
+      await page.locator('.cst-rb').last().click();
       await settle(page);
       const hit = await readReceipt(120000);
       const hitOk = hit.done && hit.read.paper && /9[,.]60/.test(hit.read.picked);
@@ -285,11 +306,11 @@ async function runWidth(browser, w) {
 
   // Reduced motion: nothing runs once the page and a sheet are open.
   const rm = await open(browser, w, { reducedMotion: 'reduce' });
-  await rm.page.locator('.mt-spend-door').click();
-  await rm.page.locator('.sp-addbtn').click();
+  await door(rm.page);
+  await rm.page.locator('.cst-add').click();
   await rm.page.waitForTimeout(100);
   const anim = await rm.page.evaluate(() => document.getAnimations()
-    .filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.sp-root') && !a.effect.target.closest('.sp-caret'))
+    .filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.cst, .cst-layer') && !a.effect.target.closest('.sp-caret'))
     .map((a) => a.effect.target.className));
   rows.push({ w, state: 'reduced-motion', ok: !anim.length, fail: anim.map((c) => `animation on ${c}`) });
   await rm.ctx.close();

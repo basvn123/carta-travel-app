@@ -7,10 +7,17 @@
  */
 import { linkAvailable } from './backends/link.js';
 
+/** The Friends group whose trip is this plan (group_trips.booked_plan_id), joined by you, or null. */
+export function groupOfPlan(planId, groups) {
+  if (!planId) return null;
+  return (groups || []).find((g) => g.bookedPlanId === planId && g.myStatus === 'joined') || null;
+}
+
 /** -> 'phone' | 'group' | 'link' */
 export function pickBackend({ moved = null, groupId = null, me = null, linkId = null, links = linkAvailable() } = {}) {
   if (moved?.backend === 'link' && links) return 'link';
-  if (moved?.backend === 'group' && moved.id && me) return 'group';
+  // A move that stopped half way (done: false) keeps the phone ledger live.
+  if (moved?.backend === 'group' && moved.id && moved.done !== false && me) return 'group';
   if (linkId && links) return 'link';
   if (groupId && me) return 'group';
   return 'phone';

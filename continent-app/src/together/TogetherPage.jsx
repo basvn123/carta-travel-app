@@ -88,6 +88,15 @@ export function TogetherPage({
   // An invite link opens on the Add screen with the handle looked up.
   useEffect(() => { if (pendingHandle && s.signedIn) onView('add'); }, [pendingHandle, s.signedIn]); // eslint-disable-line react-hooks/exhaustive-deps -- once per link
 
+  // K1 (G15 phase 2): Settle up of a group that has its trip opens that
+  // trip's Costs tab, where the group's costs live with the trip's own;
+  // a group with no trip keeps its Settle up page.
+  const toView = (next, id) => {
+    const g = next === 'settle' ? s.groups.find((x) => x.id === id) : null;
+    if (g?.bookedPlanId && onOpenTripPlan) { onOpenTripPlan({ id: g.bookedPlanId, tab: 'costs' }); return; }
+    onView(next, id);
+  };
+
   const back = (
     <Button variant="quiet" size="sm" className="tg-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => onView('home')}>
       {t('tg.title')}
@@ -131,7 +140,7 @@ export function TogetherPage({
   } else if (v === 'group') {
     body = (
       <GroupView back={back} headRef={headRef} groupId={viewId} destinations={destinations} choices={choices}
-        onOpenTripPlan={onOpenTripPlan} onSettle={() => onView('settle', viewId)} />
+        onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
   } else if (v === 'newgroup') {
     body = <NewGroup back={back} headRef={headRef} onCreated={(id) => onView('group', id)} />;
@@ -144,7 +153,7 @@ export function TogetherPage({
     );
   } else {
     body = (
-      <VriendenHome s={s} meets={meets} destinations={destinations} onView={onView} onPlanDay={onPlanDay}
+      <VriendenHome s={s} meets={meets} destinations={destinations} onView={toView} onPlanDay={onPlanDay}
         onOpenSaved={onOpenSaved} onOpenTripPlan={onOpenTripPlan} headRef={headRef}
         inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }}
         error={error} setError={setError} />

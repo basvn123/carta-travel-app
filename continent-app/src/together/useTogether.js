@@ -16,7 +16,7 @@
  * friend merely did is counted.
  */
 import { useEffect, useSyncExternalStore } from 'react';
-import { useAuth } from '../auth/AuthContext.jsx';
+import { useOptionalAuth } from '../auth/AuthContext.jsx';
 import {
   fetchFriendLinks, sendFriendRequest, acceptFriendRequest, removeFriendLink, listFriendTrips,
 } from '../auth/friends.js';
@@ -450,7 +450,9 @@ export const togetherActions = {
  * on first use per account; signed out it is EMPTY with loaded true.
  */
 export function useTogether() {
-  const { user } = useAuth();
+  // Optional (K1, G15 phase 2): the trip's Costs read the groups too, and the
+  // trip page also renders where no account provider is mounted (signed out).
+  const user = useOptionalAuth()?.user || null;
   // ?friendsmock=guest is a signed-out visitor (the guest invite card).
   const userId = IS_FRIENDS_MOCK ? (FRIENDS_MOCK === 'guest' ? null : MOCK_ME) : (user?.id || null);
   const s = useSyncExternalStore(subscribe, snapshot, snapshot);

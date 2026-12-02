@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton, Money } from '../../components/ui/index.js';
 import {
@@ -19,9 +19,6 @@ import { WalletGlyph } from './spend/icons.jsx';
 import { JourneyLine } from './atlas/JourneyLine.jsx';
 import { nightsLeft } from './atlas/journeyLine.js';
 
-// G15: the Uitgaven page loads with its own chunk, when it is opened.
-const SpendPage = lazy(() => import('./spend/SpendPage.jsx'));
-
 const SKY = {
   sun: SunIcon, partsun: PartSunIcon, cloud: CloudIcon, fog: FogIcon,
   rain: RainIcon, drizzle: DrizzleIcon, snow: SnowIcon, storm: StormIcon,
@@ -36,26 +33,26 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  * timeline from the day plans (places picked in the day planner, the
  * traveller's own ideas for the day, and booked things put on the day, which
  * carry a ticket mark), each marked done by the traveller, the first not done
- * being next; the quiet "Uitgaven" row (G15), which opens the spending page
- * with today's spends, the food plan tick, adding by keypad, speech or a
- * receipt, and the Reiskas; then quick tiles for the bookings, tomorrow,
- * photos and the crew.
+ * being next; the quiet spending row (G15), which opens the trip on its
+ * Costs tab (K1 reel tabs v2: today's spends, the food plan tiles, adding by
+ * keypad, speech or a receipt, and the balances live there now); then quick
+ * tiles for the bookings, tomorrow, photos and the crew.
  * A part with no data is not drawn.
  *
  *   plan, today          the trip row and lib/myTrips.tripToday()
- *   figure               lib/myTrips.tripFigure() (party, foodDayPP)
  *   crewNames            the crew as one line, '' when nobody is named
+ *   onOpenCosts()        the trip page on its Costs tab
  */
 export function TodayCard({
-  plan, today, destinations = {}, figure = null, todayIso, crewNames = '', spendLabels = {},
-  title = '', img = null, userId = null, openSpend = false, draw = false,
-  onPlanDay, onOpenTrip, onCrew, onPhotoAdded,
+  plan, today, destinations = {}, todayIso, crewNames = '', spendLabels = {},
+  draw = false,
+  onPlanDay, onOpenTrip, onOpenCosts = null, onCrew, onPhotoAdded,
 }) {
   const { t } = useI18n();
   const stops = useMemo(() => tripStops(plan), [plan]);
   const dests = useMemo(() => stops.map((s) => destinations[s.id]).filter(Boolean), [stops, destinations]);
   const store = useTripDayStore(plan.id, dests);
-  const { extras, assignments, prefs, fetched, saveExtras } = store;
+  const { extras, assignments, prefs, fetched } = store;
   const dest = destinations[today.stop?.id] || null;
   const city = dest?.city || (plan.cities || [])[today.stopIndex] || '';
   const lat = dest?.city_lat ?? dest?.lat;
@@ -87,9 +84,6 @@ export function TodayCard({
     setDone(next);
   };
   const dayWords = String(extras.dayNotes?.[today.dayNum] || '').trim();
-
-  // Uitgaven (G15): the page holds the spends, the food plan and the kas.
-  const [spendOpen, setSpendOpen] = useState(openSpend);
 
   // Photos go to the trip's memory, marked with the day they were taken.
   const fileRef = useRef(null);
@@ -232,30 +226,14 @@ export function TodayCard({
       </div>
 
       <div className="mt-today-side">
-        <Pressable type="button" className="mt-spend-door" onClick={() => setSpendOpen(true)} aria-haspopup="dialog">
-          <span className="mt-spend-door-ico"><WalletGlyph size={20} /></span>
-          <span className="mt-spend-door-t">{t('sp.title')}</span>
-          <ChevronRightIcon size={18} />
-        </Pressable>
-        {spendOpen && (
-          <Suspense fallback={null}>
-            <SpendPage
-              planId={plan.id}
-              extras={extras}
-              saveExtras={saveExtras}
-              todayIso={todayIso}
-              startIso={plan.start_date || null}
-              title={title || city}
-              img={img}
-              groupSize={Math.max(1, figure?.party || plan.choices?.groupSize || 1)}
-              plannedFood={figure?.foodDayPP || null}
-              stops={lineStops}
-              dayNum={today.dayNum}
-              userId={userId}
-              onClose={() => setSpendOpen(false)}
-              onCrew={onCrew}
-            />
-          </Suspense>
+        {/* K1 reel tabs v2 (G15 phase 2): the spending row is the door to the
+            trip's Costs tab, which holds everything the spending page held. */}
+        {onOpenCosts && (
+          <Pressable type="button" className="mt-spend-door" haptic="tick" onClick={onOpenCosts} data-testid="mt-costs-door">
+            <span className="mt-spend-door-ico"><WalletGlyph size={20} /></span>
+            <span className="mt-spend-door-t">{t('sp.title')}</span>
+            <ChevronRightIcon size={18} />
+          </Pressable>
         )}
 
         <div className="mt-quick">

@@ -910,16 +910,13 @@ export function SavedTripsPanel({
         plan={happening}
         today={todayAt}
         destinations={destinations}
-        figure={figures[happening.id] || null}
         todayIso={todayIso}
         draw={tabDraw}
         crewNames={planLocal[happening.id]?.crewLine || ''}
         spendLabels={spendLabels}
-        title={journeyParts(happening).title}
-        img={resolveImage({ ids: happening.destination_ids || [], cities: planCities(happening), countries: journeyParts(happening).countries })}
-        userId={user?.id || null}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
+        onOpenCosts={onLoadTripPlan ? () => onLoadTripPlan({ id: happening.id, tab: 'costs' }) : null}
         onCrew={() => toggleShare(happening.id)}
         onPhotoAdded={() => setMemTick((n) => n + 1)}
       />

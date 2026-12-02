@@ -55,6 +55,8 @@ export function useTripPlannerEffects({
       // T838: one page, no edit mode; My trips' Edit opens the route.
       tp.setPlanned(true);
       if (editMode) setTripTab('itinerary');
+      // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
+      else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
       setSelectedStop(null);
       setView('summary');
     }).catch(() => {

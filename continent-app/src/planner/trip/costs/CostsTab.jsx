@@ -49,6 +49,7 @@ import { shiftIso, newDraft, draftOf, useReceiptUrl } from '../../../auth/mytrip
 import { fetchMyPayLink, payHost } from '../../../auth/groupExpenses.js';
 import { putReceipt, deleteReceipt, reencode } from '../../../auth/mytrips/spend/receiptStore.js';
 import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen } from '../../../auth/mytrips/spend/device.js';
+import { ShareCostsSheet } from './ShareCostsSheet.jsx';
 import '../../../styles/72-spend.css';
 import '../../../styles/73-costs.css';
 
@@ -83,7 +84,8 @@ export function Signed({ cents, word, className = '' }) {
  */
 export function CostsTab({
   costs, priced = null, head = 1, per = 'group', onPer, planKey, title = '', tripStart = null, tripEnd = null,
-  stopDetails = [], onLine = null, estimate = null, today = null,
+  stopDetails = [], onLine = null, estimate = null, today = null, addReq = 0, onAddOpened = null,
+  shareReq = 0, onShareOpened = null,
 }) {
   const { t, lang } = useI18n();
   const { ledger, kind, rows, people, psf, extras, save, me, loading } = costs;
@@ -272,6 +274,32 @@ export function CostsTab({
 
   /* ── Opening the add ways ── */
   const openAdd = () => { setDraft(newDraft({ payer: ME })); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'add' }); };
+  // The trip page's pinned Add a cost (trip days, another tab) lands here with the add sheet open.
+  useEffect(() => {
+    if (!addReq) return;
+    openAdd();
+    onAddOpened?.();
+  }, [addReq]); // eslint-disable-line react-hooks/exhaustive-deps -- one request, one sheet
+  // More's "Share these costs" (the trip page's menu, as the comp has it).
+  useEffect(() => {
+    if (!shareReq) return;
+    setSheet({ kind: 'share' });
+    onShareOpened?.();
+  }, [shareReq]); // eslint-disable-line react-hooks/exhaustive-deps -- one request, one sheet
+  const shareDone = (g) => {
+    closeSheet();
+    showToast(t('cst.sharedWith', { group: g.title }), () => {
+      costs.unshare().then((r) => { if (r?.refused) failed(); }).catch(failed);
+    });
+  };
+  const takeBack = async () => {
+    try {
+      const r = await costs.unshare();
+      if (r?.refused) { failed(); return; }
+    } catch { failed(); return; }
+    haptic('confirm');
+    showToast(t('cst.backOnPhone'));
+  };
   const openRow = (id) => setSheet({ kind: 'detail', id });
   const startListening = () => {
     setHeard({ text: '', state: 'listening', which: null, currency: 'EUR' });
@@ -447,8 +475,22 @@ export function CostsTab({
       {onTrip && (
         <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.tabToday'), amount: eur(mineOnDay(rows, todayIso).cents) })}>
           <div className="cst-sech"><h3>{t('sp.tabToday')}</h3><span>{eur(mineOnDay(rows, todayIso).cents)}</span></div>
+          {/* Food against the plan (decision 0016): ten connected tiles, each a
+              tenth of the day's food plan, filled to today's food with a part
+              fill on the last; the figure printed above. */}
           {plannedFood > 0 && (
-            <p className="cst-food">{t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}</p>
+            <div className="sp-plan10 cst-plan10" data-testid="cst-food" role="img" aria-label={t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}>
+              <span className="sp-plan10-h">
+                <span>{t('sp.cat_food')}</span>
+                <b>{t('sp.progressOf', { done: formatMoney(foodToday), n: formatMoney(plannedFood) })}</b>
+              </span>
+              <span className="sp-plan10-t">
+                {Array.from({ length: 10 }, (_, i) => {
+                  const f = Math.max(0, Math.min(1, (foodToday / plannedFood) * 10 - i));
+                  return <i key={i} className={f >= 1 ? 'is-on' : undefined}>{f > 0 && f < 1 && <b style={{ width: `${Math.round(f * 100)}%` }} />}</i>;
+                })}
+              </span>
+            </div>
           )}
           {todayRows.length ? listOf(todayRows) : <p className="cst-empty">{t('sp.empty')}</p>}
         </section>
@@ -489,11 +531,12 @@ export function CostsTab({
           const name = personName(t, p, people);
           const tag = v === 0 ? '' : p.id === low ? t(p.me ? 'sp.winkLowYou' : 'sp.winkLow') : p.id === top ? t('sp.winkTop') : '';
           return (
-            <Pressable key={p.id} type="button" className="cst-bw" haptic="tick" data-person={p.id} data-net={v} onClick={() => setSheet({ kind: 'person', id: p.id })}
-              aria-label={`${t(v === 0 ? 'sp.even0' : v > 0 ? 'sp.gets' : 'sp.owes', { name, amount: eur(Math.abs(v)) })}. ${t('cst.whoPaidWhat', { name })}`}>
+            <Pressable key={p.id} type="button" className="cst-bw" haptic="tick" data-person={p.id} data-net={v} onClick={() => setSheet({ kind: 'person', id: p.id })}>
+              {/* The name is the content (the label starts with what is seen, axe label-content-name-mismatch). */}
               <Face person={p} people={people} faces={faces} size="md" />
               <span className="cst-bn">{name}{tag && <small>{tag}</small>}</span>
               <Signed cents={v} word={balWord(p, v)} />
+              <span className="sr-only">{`. ${t('cst.whoPaidWhat', { name })}`}</span>
               <ChevGlyph size={16} />
             </Pressable>
           );
@@ -615,6 +658,9 @@ export function CostsTab({
         {transfers.length === 0 && <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p>}
       </div>
     );
+  } else if (sheet?.kind === 'share') {
+    sheetLabel = t('cst.withGroup');
+    body = <ShareCostsSheet costs={costs} people={people} faces={faces} onDone={shareDone} onFailed={failed} />;
   } else if (sheet?.kind === 'done') {
     sheetLabel = t('sp.allSquare');
     const tr = sheet.tr;
@@ -629,8 +675,16 @@ export function CostsTab({
   }
 
   return (
-    <div className={`cst${kind !== 'phone' ? ` is-${kind}` : ''}`} data-testid="cst" data-ledger={kind}>
+    <div className={`cst${kind !== 'phone' ? ` is-${kind}` : ''}`} data-testid="cst" data-ledger={kind} data-start={tripStart || undefined}>
       {head2}
+      {kind === 'group' && costs.group && (
+        <p className="cst-shared" data-testid="cst-shared">
+          <span>{t('cst.sharedWith', { group: costs.group.title })}</span>
+          {costs.undoable && (
+            <Pressable type="button" className="cst-takeback" haptic="tick" onClick={takeBack}>{t('cst.takeBack')}</Pressable>
+          )}
+        </p>
+      )}
       <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
         tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
       <div id="cst-panel" role="tabpanel" className="cst-panel" aria-busy={loading || undefined}>
@@ -639,11 +693,11 @@ export function CostsTab({
       <div className="cst-bar-pin" data-testid="cst-pin">
         <Button variant="primary" className="cst-add" iconEnd={<PlusGlyph size={20} />} haptic="tick" onClick={openAdd}>{t('cst.add')}</Button>
         {hasMic && (
-          <Pressable type="button" className="cst-rb" haptic="tick" onClick={openMic} aria-label={t('sp.mic')}>
+          <Pressable type="button" className="cst-rb" haptic="tick" onClick={openMic}>
             <MicGlyph size={22} /><small>{t('cst.sayIt')}</small>
           </Pressable>
         )}
-        <Pressable type="button" className="cst-rb" haptic="tick" onClick={openCam} aria-label={t('sp.cam')}>
+        <Pressable type="button" className="cst-rb" haptic="tick" onClick={openCam}>
           <CamGlyph size={22} /><small>{t('cst.scan')}</small>
         </Pressable>
       </div>

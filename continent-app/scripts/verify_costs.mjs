@@ -55,7 +55,10 @@ const tapKeys = async (digits) => {
 const sheetGone = () => page.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
 
 // Plan a trip and land on its page.
-await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
+// The device clock is Playwright's, so the trip-day pass can move it into the trip.
+await page.clock.install();
+// ?friendsmock: a signed-in account with groups, in memory (the move runs against a mock).
+await page.goto(`${BASE}/?tab=plan&friendsmock=1`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
 await page.locator('[data-quick="surprise"]').click();
 await page.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
@@ -189,6 +192,85 @@ await page.waitForTimeout(300);
 check('delete: one vibrate', (await page.evaluate(() => window.__vib)) - vib1 === 1, String((await page.evaluate(() => window.__vib)) - vib1));
 check('delete: Paid so far back where it was', (await paidHead()) === head0, String(await paidHead()));
 check('delete: the list is empty', (await page.locator('.cst .sp-row').count()) === 0);
+
+// The move to a group (commit 4), against the ?friendsmock seam: the group
+// ledger is kept in memory (costs/backends/groupMemory.js), no database.
+await page.locator('.cst-add').click();
+await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
+await tapKeys(['4', '0']);
+await page.locator('.sp-sheet .sp-go').tap();
+await sheetGone();
+await page.waitForTimeout(400);
+const openMore = async () => { await page.locator('.trip-more-btn').first().click(); await page.waitForSelector('.trip-more-menu', { timeout: 5000 }).catch(() => {}); };
+await openMore();
+check('move: Share these costs in More', (await page.locator('.trip-share-costs-item').count()) === 1,
+  page.url());
+await page.locator('.trip-share-costs-item').click();
+await page.waitForSelector('[data-testid="cst-share"]', { timeout: 5000 }).catch(() => {});
+await page.waitForTimeout(500);
+await shot('share');
+check('move: the group sheet, no link entry', (await page.locator('[data-testid="cst-share"]').count()) === 1 && !/link/i.test(await page.locator('[data-testid="cst-share"]').innerText()));
+check('move: not without a confirmed match', await page.locator('[data-testid="cst-share-go"]').isDisabled());
+const other = page.locator('.cst-mp:not([data-person="me"])').first();
+await other.locator('select').selectOption('u-sam');
+await other.locator('.cst-cf').click();
+check('move: Share once every match is confirmed', !(await page.locator('[data-testid="cst-share-go"]').isDisabled()));
+const vibM = await page.evaluate(() => window.__vib);
+await page.locator('[data-testid="cst-share-go"]').tap();
+await sheetGone();
+await page.waitForTimeout(800);
+check('move: one firm haptic for the share', (await page.evaluate(() => window.__vib)) - vibM === 1, String((await page.evaluate(() => window.__vib)) - vibM));
+check('move: the tab reads the group', (await page.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'group');
+check('move: Shared with the group, Take back offered', (await page.locator('[data-testid="cst-shared"] .cst-takeback').count()) === 1);
+check('move: the cost moved once, Paid so far kept', (await page.locator('.cst .sp-row').count()) === 1 && (await paidHead()) === head0 + 4000, String(await paidHead()));
+const moved = await page.evaluate(() => Object.entries(localStorage).map(([, v]) => v).find((v) => v.includes('"moved"')) || '');
+check('move: the phone copy kept and marked moved', /"moved":\{"backend":"group"/.test(moved) && /"done":true/.test(moved));
+await openMore();
+check('move: no second Share once moved', (await page.locator('.trip-share-costs-item').count()) === 0);
+await page.keyboard.press('Escape');
+await page.waitForTimeout(300);
+await page.locator('.cst-tabs [role="tab"]').nth(1).click();
+await page.waitForTimeout(300);
+n = await nets();
+check('move: group balances sum to zero', n.length >= 2 && n.reduce((a, b) => a + b.net, 0) === 0, JSON.stringify(n.map((x) => x.net)));
+await shot('group-balances');
+await page.locator('.cst-tabs [role="tab"]').nth(0).click();
+await page.locator('[data-testid="cst-shared"] .cst-takeback').click();
+await page.waitForTimeout(800);
+check('move: Take back makes the phone live again', (await page.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'phone' && (await page.locator('.cst .sp-row').count()) === 1);
+await page.locator('.cst .sp-row').first().click();
+await page.waitForSelector('.sp-sheet[data-kind="detail"]', { timeout: 5000 }).catch(() => {});
+await page.waitForTimeout(400);
+await page.locator('.sp-sheet .sp-pill.is-big').tap();
+await sheetGone();
+await page.waitForTimeout(300);
+
+// A trip day (the device clock moved into the trip): the pinned bar on the
+// Itinerary shows Paid so far and Add a cost (below 1024), and the Costs tab
+// draws the food plan's ten tiles.
+const start = await page.locator('[data-testid="cst"]').getAttribute('data-start');
+if (start) {
+  await page.clock.setSystemTime(new Date(`${start}T12:00:00`).getTime() + 86400000);
+  await page.locator('.tpg-seg [role="radio"]').nth(0).click();
+  await page.waitForTimeout(600);
+  if (W < 1024) {
+    check('trip day: the bar shows Paid so far and Add a cost', (await page.locator('.tpg-dock.is-trip .tpg-dock-paid').count()) === 1 && (await page.locator('.tpg-dock.is-trip .tpg-dock-add').count()) === 1);
+    check('trip day: Plan your days stays on the bar', (await page.locator('.tpg-dock.is-trip .tpg-dock-days').count()) === 1);
+    await shot('tripday-bar');
+    await page.locator('.tpg-dock-add').click();
+    await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
+    check('trip day: Add a cost opens Costs with the add sheet', (await page.locator('.sp-sheet[data-kind="add"]').count()) === 1 && (await page.locator('[data-testid="cst"]').count()) === 1);
+    await page.keyboard.press('Escape');
+    await sheetGone();
+  } else {
+    await page.locator('.tpg-seg [role="radio"]').nth(1).click();
+    await page.waitForTimeout(400);
+  }
+  check('trip day: the food plan tiles', (await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count()) === 10);
+  await shot('tripday-costs');
+} else {
+  check('trip day: the trip has dates', false);
+}
 
 // Every width. (The receipt under the estimate keeps its own controls,
 // checked by the trip page scripts, so it is left out of the 44 px check.)

@@ -52,7 +52,15 @@ button.cst-line { cursor: pointer; }
 .cst-sech { display: flex; align-items: baseline; justify-content: space-between; }
 .cst-sech h3 { margin: 0; font-size: var(--text-body); font-weight: 900; }
 .cst-sech span { font-weight: 800; font-variant-numeric: tabular-nums; }
-.cst-food, .cst-empty, .cst-tap { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-empty, .cst-tap { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-plan10 { margin: 0 0 var(--space-1); }
+
+/* The trip page's pinned bar on the trip's own days: Paid so far opens Costs,
+   Plan your days as a disc, Add a cost the one main button (K1, G15 phase 2). */
+.tpg-dock.is-trip { gap: var(--space-2); }
+.tpg-dock-paid { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tpg-dock-paid b { font-variant-numeric: tabular-nums; }
+.tpg-dock-days { flex: none; }
 .cst .sp-row { background: none; }
 .cst-all { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
 .cst-all > span:first-child { flex: 1; }
@@ -134,3 +142,23 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 @media (prefers-reduced-motion: reduce) {
   .cst-bar i { transition: none; }
 }
+
+/* Share these costs with a group (K1, G15 phase 2; the comp's "With my group"). */
+.cst-shared { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-takeback { min-height: var(--tap); padding: 0 var(--space-2); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-share { display: grid; gap: var(--space-2); }
+.cst-share .cst-ps-h { margin-bottom: 0; }
+.cst-share-lab { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-share-groups { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cst-share-new { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-2); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-mp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-2); min-height: 64px; border-bottom: 1px solid var(--border-soft); font-weight: 800; }
+.cst-mp small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-mp > span, .cst-mp-pick { min-width: 0; overflow-wrap: anywhere; }
+.cst-mp-pick select { width: 100%; min-height: var(--tap); padding: 0 var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; }
+.cst-mp-none { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-eq { color: var(--text-2); font-style: normal; font-weight: 900; }
+.cst-cf { display: grid; place-items: center; min-width: var(--tap); min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); font: inherit; font-size: var(--text-label); font-weight: 800; cursor: pointer; }
+.cst-cf.is-ok { padding: 0; border-color: var(--text); background: var(--text); color: var(--surface); }
+.cst-cf:disabled { opacity: .5; cursor: default; }
+.cst-share-note { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-share-go { margin-top: var(--space-2); }

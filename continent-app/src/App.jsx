@@ -594,6 +594,9 @@ function TravelApp() {
     if (planId && typeof planId === 'object' && planId.device) {
       const key = loadDeviceTrip()?.key;
       tripsStore.openOrStart((m) => Boolean(key) && m.deviceKey === key);
+    } else if (planId && typeof planId === 'object' && planId.tab) {
+      // K1 (G15 phase 2): a door to one tab of the trip, Costs from Today.
+      tripsStore.openOrStart((m) => m.planId === planId.id);
     } else if (planId) {
       tripsStore.openOrStart((m) => m.planId === planId);
     }

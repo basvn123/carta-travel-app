@@ -30,6 +30,8 @@ import { countdownParts, shownTripName } from './trip/tripHead.js';
 import { DayStrip } from './trip/DayStrip.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
+import { PlusGlyph } from '../auth/mytrips/spend/icons.jsx';
 
 
 /**
@@ -262,6 +264,10 @@ export function TripSummary({
   const [changing, setChanging] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [over, setOver] = useState(null);
+  // The pinned bar's Add a cost on a trip day: the Costs tab opens with its add sheet.
+  const [addReq, setAddReq] = useState(0);
+  // More's Share these costs (on the Costs tab, signed in, the costs still on this phone).
+  const [shareReq, setShareReq] = useState(0);
 
   const go = (id) => {
     onTab?.(id);
@@ -364,7 +370,8 @@ export function TripSummary({
   );
   const costsTab = (
     <CostsTab costs={costs} priced={priced} head={n} per={per} onPer={setPer} planKey={planKey} title={title}
-      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate} />
+      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate}
+      addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)} />
   );
   const body = tab === 'costs'
     ? costsTab
@@ -372,11 +379,18 @@ export function TripSummary({
       : itinerary;
 
   // On Costs the tab pins its own Add a cost; Plan your days waits on the Itinerary.
-  const dock = !wide && onPlanDays && tab !== 'costs';
+  // On the trip's own days the bar leads with Paid so far and Add a cost
+  // (K1, G15 phase 2: the costs within reach while you travel).
+  const onTrip = stub?.state === 'on';
+  const dock = !wide && tab !== 'costs' && Boolean(onPlanDays || onTrip);
   const moreRows = [
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
     // On a phone the strip's map disc gave its room to the days: the map is a row here.
     phone && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
+    // K1 (G15 phase 2): once a trip, so in the menu, not on the bar (the comp).
+    tab === 'costs' && costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0 && {
+      key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t('cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
+    },
     ...moreItems.map((it) => (it.key === 'over' ? { ...it, onClick: () => setOver(true) } : it)),
   ].filter(Boolean);
   const overItem = moreItems.find((it) => it?.key === 'over');
@@ -518,7 +532,25 @@ export function TripSummary({
 
       {/* Plan your days pinned below 1024 px, the trip's total beside it
           (the comp); the total is the engine's own, or nothing. */}
-      {dock && (
+      {dock && onTrip && (
+        <div className="tpg-dock is-trip" data-testid="tpg-dock">
+          <Pressable type="button" className="tpg-dock-fig tpg-dock-paid" haptic="tick" onClick={() => go('costs')} data-paid-cents={costs.psf.paidCents}
+            aria-label={`${t('cst.paidSoFar')} ${formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}`}>
+            <b>{formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}</b>
+            <small>{t('cst.paidSoFar')}</small>
+          </Pressable>
+          {onPlanDays && (
+            <IconButton tone="surface" className="tpg-dock-days" label={t('trip.planYourDays')} haptic="tick" onClick={onPlanDays}>
+              <CalendarIcon size={20} />
+            </IconButton>
+          )}
+          <Button variant="primary" className="tpg-dock-go tpg-dock-add" data-foot="main" iconEnd={<PlusGlyph size={20} />} haptic="tick"
+            onClick={() => { onTab?.('costs'); setAddReq((x) => x + 1); }}>
+            {t('cst.add')}
+          </Button>
+        </div>
+      )}
+      {dock && !onTrip && (
         <div className="tpg-dock" data-testid="tpg-dock">
           {total != null && (
             <p className="tpg-dock-fig">
