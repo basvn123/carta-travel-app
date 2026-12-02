@@ -200,7 +200,12 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
     : (lines[working] || lines[lines.length - 1])?.text || '';
   const nameOf = (trip) => tripName(trip, destinations, lang);
   // The side cards: the two trips priced before the one in the middle.
+  // K1 judge (trips 1): once one trip has a photo no side card stays empty
+  // sand; a missing one takes another landed trip that has a photo.
   const before = seen.filter((x) => x !== top).slice(-2);
+  const spare = [...(finder.trips || []), ...now]
+    .filter((x, i, a) => x && x !== top && !before.includes(x) && a.indexOf(x) === i && photoOf(x));
+  while (before.length < 2 && spare.length) before.push(spare.shift());
   const total = finder.total || 0;
   const priced = Math.min(finder.priced || 0, total || Infinity);
   const best = finder.shown?.[0] || finder.early?.[0] || null;

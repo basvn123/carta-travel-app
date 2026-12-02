@@ -184,6 +184,12 @@ export function signedMoney(delta, { precision = 'whole', locale } = {}) {
   return `${delta < 0 ? '-' : '+'}${abs}`;
 }
 
+/** A difference in words, as the comp writes it: "€90 less", "€40 more" (K1 judge, trips 1). */
+export function lessMore(t, delta, { locale } = {}) {
+  if (!Number.isFinite(delta) || Math.round(delta) === 0) return '';
+  return t(delta < 0 ? 'tp.cx.less' : 'tp.cx.more', { eur: formatMoney(Math.abs(delta), { precision: 'whole', locale }) });
+}
+
 /** A like's own label, the one question 2 shows. */
 export const likeLabel = (t, key) => t(`pf.like.${key}`);
 

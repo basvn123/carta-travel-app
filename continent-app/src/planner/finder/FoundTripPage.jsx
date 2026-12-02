@@ -24,7 +24,7 @@ import { TripCard } from './TripCard.jsx';
 import { dateSpan } from './cardModel.js';
 import { whoFor } from './whoFor.js';
 import {
-  budgetBadge, countryLabel, factText, groupHead, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, wholeParts, withSlot,
+  budgetBadge, countryLabel, factText, groupHead, lessMore, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, wholeParts, withSlot,
 } from './finderText.js';
 
 // The route map rides in the map's own chunk (TripsMap.jsx), so maplibre
@@ -228,10 +228,12 @@ function durationText(t, min) {
 }
 
 /**
- * The fact band: door to door, the weather that month, the sea, the
- * crowds, getting around and the airport, as tiles (T881): an icon on a
- * light umber ground, the label over the value. A fact the data does not hold is left out (carta-design,
- * detail page grammar), never "Not recorded".
+ * The fact band: four discs in one row, as the comp (K1 judge, trips 1):
+ * the weather that month, door to door, the places and the match; the
+ * crowds stand in when the match is missing, then the sea. Getting around
+ * is a price line and the airport sits in the flight line, so neither is a
+ * disc. A fact the data does not hold is left out (carta-design, detail
+ * page grammar), never "Not recorded".
  */
 function FactBand({ trip, destinations, t, lang }) {
   const month = monthName(trip.month, lang);
@@ -244,24 +246,17 @@ function FactBand({ trip, destinations, t, lang }) {
   const bases = trip.places.length;
   facts.push({ key: 'places', Icon: MapPinIcon, label: trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')).filter(Boolean).join(', '), value: t(bases === 1 ? 'tf.card.base1' : 'tf.card.bases', { n: bases }) });
   if (Number.isFinite(trip.match?.pct)) facts.push({ key: 'match', Icon: HeartIcon, label: t('tf.tp.fit'), value: `${trip.match.pct}%` });
+  const crowd = crowdTier(trip, destinations);
+  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: FriendsIcon, label: t('tf.pv.crowds', { month }), value: t(CROWD_KEYS[crowd]) });
   // The sea that month (climate.water_c, NASA MUR SST) where the wire carries
   // it; read here rather than through lib/waterFacts.js, whose import split a
   // preloaded chunk (37 preloads).
   const sea = trip.places.map((p) => destinations?.[p.id]?.climate?.water_c?.[trip.month - 1]).find(Number.isFinite);
   if (Number.isFinite(sea) && month) facts.push({ key: 'sea', Icon: SwimIcon, label: t('tf.tp.sea', { month }), value: t('tf.cmp.high', { lo: Math.round(sea) }) });
-  const crowd = crowdTier(trip, destinations);
-  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: FriendsIcon, label: t('tf.pv.crowds', { month }), value: t(CROWD_KEYS[crowd]) });
-  const local = trip.slots.find((s) => s.id === 'local');
-  if (local?.pick?.labelKey) facts.push({ key: 'around', Icon: BusIcon, label: t('tp.tile.around'), value: t(local.pick.labelKey) });
-  const gw = trip.gateway;
-  const airportCity = gw?.iata ? cityLabel(destinations?.[gw.iata]?.city || destinations?.[gw.placeId]?.city || '') : '';
-  if (gw?.iata && trip.slots.find((s) => s.id === 'flight')?.pick?.id !== 'drive') {
-    facts.push({ key: 'airport', Icon: PlaneIcon, label: t('tf.tp.airport'), value: airportCity ? t('tf.tp.airportVal', { city: airportCity, iata: gw.iata }) : gw.iata });
-  }
   if (!facts.length) return null;
   return (
     <dl className="tff-tp-facts" aria-label={t('tf.tp.factsLabel')}>
-      {facts.map(({ key, Icon, label, value }) => (
+      {facts.slice(0, 4).map(({ key, Icon, label, value }) => (
         <div key={key} className="tff-tp-fact" data-fact={key}>
           {/* K1 step D, stage 4 (owner round 2): a round paper disc with the
               icon, the value, a plain line; the label stays the dt for a
@@ -328,9 +323,15 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
         {delta != null && Math.abs(delta) >= 1 && <span className="tff-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
       </p>
       {pp && <p className="tff-cost-pp">{t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })}</p>}
+      {/* K1 judge (trips 1): the priced parts hang from the figure on one
+          bracket, "=" then "+"; what is not priced yet stands apart under
+          its own label, so nothing under the figure reads as part of it. */}
       <div className="tff-cost-body is-open">
-        <ul className="tff-tp-lines" aria-label={t('tf.cost.lines')}>
-          {lines.map((s) => {
+        {[['sum', lines.filter((s) => !unpriced(s))], ['apart', lines.filter(unpriced)]].map(([part, list]) => list.length > 0 && (
+        <React.Fragment key={part}>
+        {part === 'apart' && <p className="tff-tp-np">{t('budget.notPriced')}</p>}
+        <ul className={`tff-tp-lines is-${part}`} aria-label={part === 'sum' ? t('tf.cost.lines') : t('budget.notPriced')}>
+          {list.map((s, i) => {
             const g = GROUP_OF[s.id];
             const Icon = g === 'travel' && driving ? CarIcon : GROUP_ICON[g];
             const label = g === 'travel' && driving ? t('tp.tile.driving') : t(GROUP_LABEL[g]);
@@ -346,6 +347,7 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
             );
             return (
               <li key={s.id} className={`tff-tp-line is-${g}`}>
+                {part === 'sum' && <span className={`tff-tp-op${i ? '' : ' is-eq'}`} aria-hidden="true">{i ? '+' : '='}</span>}
                 {opens ? (
                   <Button variant="quiet" className="tff-tp-line-btn" iconEnd={<ChevronRightIcon size={16} />}
                     aria-label={t('tf.rc.openLine', { line: label, price: money(s.eurGroup ?? s.eur) })} onClick={() => onLine(s.id)}>
@@ -356,6 +358,8 @@ function PriceCard({ trip, t, lang, onLine, ui, delta = null }) {
             );
           })}
         </ul>
+        </React.Fragment>
+        ))}
       </div>
       {badge && (
         <p className={`tff-cost-fit${badge.over ? ' is-over' : ''}`}>
@@ -586,6 +590,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
           trip={trip}
           slot={openSlot}
           ui={ui}
+          note={openSlot.id === 'flight' && exactNote ? t(exactNote.key, exactNote.vars) : ''}
           onBack={back}
           onApply={(next) => { onEdit(withSlot(trip, next, slotTotals)); back(); }}
         />
@@ -644,19 +649,23 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
           );
         })()}
 
+        {/* K1 judge (trips 1), the comp's order: the head, the four discs,
+            the price, then the words, the fit and the month. The live check
+            of the flight's day reads in the flight sheet, never here. */}
         <div className="tff-tp-lead">
-          {who && <p className="tff-tp-prose tff-tp-lede">{who}</p>}
           <FactBand trip={trip} destinations={destinations} t={t} lang={lang} />
-          <FitAndCatch trip={trip} t={t} lang={lang} />
-          <WhenStrip trip={trip} destinations={destinations} t={t} lang={lang} />
         </div>
 
         <aside className="tff-tp-side">
-          {exactNote && <p className="tff-tp-flightday" role="status">{t(exactNote.key, exactNote.vars)}</p>}
           <PriceCard trip={trip} t={t} lang={lang} ui={ui} onLine={setLine} delta={sameTrip ? delta : null} />
         </aside>
 
         <div className="tff-tp-main">
+          <div className="tff-tp-intro">
+            {who && <p className="tff-tp-prose tff-tp-lede">{who}</p>}
+            <FitAndCatch trip={trip} t={t} lang={lang} />
+            <WhenStrip trip={trip} destinations={destinations} t={t} lang={lang} />
+          </div>
           <section className="tff-sec" aria-labelledby="tff-tp-route">
             <h2 className="tff-tp-h" id="tff-tp-route">{t('tf.tp.outline', { n: trip.nights + 1 })}</h2>
             <Suspense fallback={<div className="tff-tp-map is-loading" aria-busy="true" />}>
@@ -714,7 +723,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
                       {/* G12 B5 owner rule: with the flight Not yet, the saving is on the lines that moved, never the whole trip. */}
                       <span className="tff-lever-diff money">{l.partial
                         ? t('tf.lever.saveOn', { eur: formatMoney(Math.abs(l.diff), { locale: lang }), lines: l.lines.map((id) => t(`pf.delta.l.${id}`)).join(', ') })
-                        : money(l.diff)}</span>
+                        : lessMore(t, l.diff, { locale: lang })}</span>
                     </Button>
                   </li>
                 ))}
@@ -730,7 +739,7 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
                   <li key={x.id} data-alt={key}>
                     <p className="tff-alt-rel">
                       <span>{t(`tf.alt.${key}`)}</span>
-                      {Number.isFinite(diff) && diff !== 0 && <span className="tff-alt-diff money">{money(diff)}</span>}
+                      {Number.isFinite(diff) && Math.round(diff) !== 0 && <span className="tff-alt-diff money">{lessMore(t, diff, { locale: lang })}</span>}
                     </p>
                     <TripCard
                       trip={x}

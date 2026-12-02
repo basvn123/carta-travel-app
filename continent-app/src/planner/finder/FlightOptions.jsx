@@ -39,7 +39,7 @@ const dayText = (iso, lang) => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateS
  *
  *   onPending(slot | null)   the flight slot as the picked flights would make it
  */
-export function FlightOptions({ trip, slot, onPending, ui }) {
+export function FlightOptions({ trip, slot, onPending, ui, note = '' }) {
   const { t, lang } = useI18n();
   const bcp47 = useBcp47();
   const airlines = ui.useAirlines();
@@ -129,6 +129,7 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
         label={t('flight.times', { dep: leg.dep, arr: leg.arr })}
         sub={[airlineName(airlines, leg.airline), stopsText(t, leg.stops), duration(t, leg.minutes)].filter(Boolean).join(', ')}
         eur={leg.price ?? leg.perSeat}
+        each
         chosen
         selected={!choice[dir]}
         onPick={() => setChoice((c) => ({ ...c, [dir]: null }))}
@@ -161,7 +162,8 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
                 duration(t, o.facts.minutes),
               ].filter(Boolean).join(', ')}
               eur={o.facts.price ?? o.facts.perSeat}
-              delta={o.eur != null && slot.eur != null ? o.eur - slot.eur : null}
+              each
+              delta={o.eurGroup != null && slot.eurGroup != null ? o.eurGroup - slot.eurGroup : null}
               selected={choice[dir]?.id === o.id}
               onPick={() => setChoice((c) => ({ ...c, [dir]: o.legGroup == null ? null : o }))}
             />
@@ -182,6 +184,8 @@ export function FlightOptions({ trip, slot, onPending, ui }) {
   return (
     <div className="tff-flights">
       {pass}
+      {/* The live check of the trip's own day, said here, by the flight (K1 judge, trips 1). */}
+      {note && <p className="tff-tp-flightday" role="status">{note}</p>}
       <h4 className="tff-fl-other">{t('tf.fl.other')}</h4>
       {!empty && opts && (
         <Tabs

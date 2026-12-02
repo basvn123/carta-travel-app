@@ -5,10 +5,10 @@ import { ArrowLeftIcon, CheckIcon } from '../../components/Icons.jsx';
 import { chooseOption, slotTotals } from '../../lib/recommend/slots.js';
 import { formatMoney } from '../../lib/money.js';
 import { FlightOptions } from './FlightOptions.jsx';
-import { signedMoney, withSlot } from './finderText.js';
+import { lessMore, withSlot } from './finderText.js';
 
 /** One choice in a picker: a radio row with its figure and its difference. */
-export function OptionRow({ chosen, selected, onPick, label, sub = '', eur, delta, lead = null, t, lang }) {
+export function OptionRow({ chosen, selected, onPick, label, sub = '', eur, delta, lead = null, each = false, t, lang }) {
   return (
     <Button
       variant="quiet"
@@ -23,9 +23,11 @@ export function OptionRow({ chosen, selected, onPick, label, sub = '', eur, delt
         {sub && <span className="tff-opt-sub">{sub}</span>}
       </span>
       <span className="tff-opt-fig">
-        <span className="money">{eur == null ? '' : formatMoney(eur, { locale: lang })}</span>
+        {/* `each`: the figure is a person's (a flight leg's own fare); the
+            difference is for the whole trip, in words (K1 judge, trips 1). */}
+        <span className="money">{eur == null ? '' : each ? t('receipt.each', { eur: formatMoney(eur, { locale: lang }) }) : formatMoney(eur, { locale: lang })}</span>
         <span className="tff-opt-delta">
-          {chosen ? t('tf.pick.chosen') : delta ? signedMoney(delta, { locale: lang }) : ''}
+          {chosen ? t('tf.pick.chosen') : delta ? lessMore(t, delta, { locale: lang }) : ''}
         </span>
       </span>
       {selected && <span className="tff-opt-tick" aria-hidden="true"><CheckIcon size={12} /></span>}
@@ -47,7 +49,7 @@ export function OptionRow({ chosen, selected, onPick, label, sub = '', eur, delt
  *   onApply(slot)   the slot as chosen; the preview's trip takes it
  *   onBack()        back to the Cost tab, focus on this row
  */
-export function LinePicker({ trip, slot, onApply, onBack, ui }) {
+export function LinePicker({ trip, slot, onApply, onBack, ui, note = '' }) {
   const { t, lang } = useI18n();
   const headRef = useRef(null);
   const [pending, setPending] = useState(null); // { id, slot }: the slot as it would be
@@ -83,7 +85,7 @@ export function LinePicker({ trip, slot, onApply, onBack, ui }) {
 
       <div className="tff-pick-body">
         {slot.id === 'flight' ? (
-          <FlightOptions trip={trip} slot={slot} ui={ui} onPending={(s) => setPending(s ? { id: 'flight', slot: s } : null)} />
+          <FlightOptions trip={trip} slot={slot} ui={ui} note={note} onPending={(s) => setPending(s ? { id: 'flight', slot: s } : null)} />
         ) : (
           <div className="tff-opts" role="radiogroup" aria-label={lineLabel}>
             {(slot.options || []).map((o) => {

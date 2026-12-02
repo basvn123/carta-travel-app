@@ -5,6 +5,10 @@
 // card menu (two items, Not for me hides, Undo restores, two ticks raise the
 // Compare line), 15 reduced motion on the wait, 16 one vibrate a tap, 17 no
 // sideways scroll. Prices: every card figure is money or "Not yet".
+// The judge's fixes (judgement-trips-1.md): at most four facts in one row,
+// the price before the intro, no empty band under the head (phone), no live
+// check line on the page, no alternative card over its label, no strip under
+// the pinned row at the scroll end.
 //
 // Build (fast build), serve it with the data, then from continent-app/:
 //   node scripts/serve_static.mjs ../.fastbuild public 5873
@@ -143,7 +147,7 @@ if (W < 1024) check('dock: the bottom nav shows on the list', await page.locator
 // A found trip (plan section 4, checks 3, 5, 8, 9): one main button, no
 // flight source line or Rounding line, the lines add up, no dock below 1024,
 // back left-most.
-const SOURCE = /Google Flights|checked \d|may have changed|Rounding/i;
+const SOURCE = /Google Flights|checked \d|may have changed|Rounding|Live check/i;
 await page.locator('.tff-list .tff-card').first().click({ position: { x: 30, y: 200 } });
 await page.waitForSelector('.tff-tp', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1200);
@@ -162,6 +166,56 @@ if (await page.locator('.tff-tp').count()) {
   });
   check('found trip: the printed lines add up to the total', sums.lines.reduce((a, b) => a + b, 0) === sums.total, JSON.stringify(sums));
   check('found trip: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+  // The judge's fixes (judgement-trips-1.md): the order, the discs, the band, the line, the cards, the strip.
+  const lay = await page.evaluate(() => {
+    const r = (s) => document.querySelector(s)?.getBoundingClientRect() || null;
+    const facts = [...document.querySelectorAll('.tff-tp .tff-tp-fact')].map((e) => Math.round(e.getBoundingClientRect().top));
+    const price = r('.tff-tp-price');
+    const intro = r('.tff-tp-intro > *');
+    const hero = r('.tff-tp-hero');
+    const band = r('.tff-tp-facts');
+    return {
+      facts,
+      priceTop: price ? Math.round(price.top) : null,
+      introTop: intro ? Math.round(intro.top) : null,
+      gap: hero && band ? Math.round(band.top - hero.bottom) : null,
+      liveLine: document.querySelectorAll('.tff-tp:not(.is-picking) .tff-tp-flightday').length,
+    };
+  });
+  check('found trip: at most four facts, in one row', lay.facts.length > 0 && lay.facts.length <= 4 && new Set(lay.facts).size === 1, lay.facts.join(','));
+  check('found trip: the price comes before the intro', lay.introTop == null || (lay.priceTop != null && lay.priceTop <= lay.introTop), `${lay.priceTop} / ${lay.introTop}`);
+  if (W < 769) check('found trip: no empty band under the head', lay.gap != null && lay.gap <= 40, `${lay.gap}px`);
+  check('found trip: no live check line on the page', lay.liveLine === 0 && !/Live check/i.test(ft), String(lay.liveLine));
+  // The alternatives: no label under its own card.
+  const alts = page.locator('.tff-tp-alts');
+  if (await alts.count()) {
+    await alts.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await shot('found-alts');
+    const hits = await page.evaluate(() => {
+      const rects = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect());
+      const cards = rects('.tff-tp-alts .tff-card');
+      const labels = rects('.tff-tp-alts .tff-alt-rel');
+      const meet = (a, b) => !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
+      return labels.filter((l) => cards.some((c) => meet(l, c))).length;
+    });
+    check('found trip: no alternative card over a label', hits === 0, String(hits));
+  }
+  // The page's end: the pinned row sits on the scroller's bottom, no strip under it.
+  const strip = await page.evaluate(async () => {
+    const dock = document.querySelector('.tff-tp-dock');
+    if (!dock || getComputedStyle(dock).display === 'none') return null;
+    let el = dock.parentElement;
+    while (el && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    const sc = el || document.scrollingElement;
+    sc.scrollTop = sc.scrollHeight;
+    window.scrollTo(0, document.scrollingElement.scrollHeight);
+    await new Promise((res) => setTimeout(res, 400));
+    const end = el ? Math.min(el.getBoundingClientRect().bottom, window.innerHeight) : window.innerHeight;
+    return Math.round(end - dock.getBoundingClientRect().bottom);
+  });
+  await shot('found-end');
+  if (strip != null) check('found trip: no strip under the pinned row', Math.abs(strip) <= 1, `${strip}px`);
 }
 check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 // 15: under reduced motion the wait's cards stand still and the lines still come.

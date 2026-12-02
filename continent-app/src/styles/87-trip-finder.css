@@ -1666,7 +1666,8 @@
 .tff-tp .tff-tp-lede { color: var(--text-2); }
 
 /* The highlights: a round paper disc, the value, a plain line. */
-.tff-tp .tff-tp-lead .tff-tp-facts { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: var(--space-4) var(--space-2); }
+/* At most four (FactBand), always one row: as many equal columns as facts. */
+.tff-tp .tff-tp-lead .tff-tp-facts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-4) var(--space-2); }
 .tff-tp .tff-tp-facts > .tff-tp-fact {
   grid-column: auto;
   display: grid;
@@ -1862,15 +1863,15 @@
    and the white name only paint once the first photo is there. The answers
    card is the list's own; a part without a price reads Not yet; a Rounding
    line closes the parts on the total. */
-.tff-tp .tff-tp-grid { grid-template-areas: "hero" "abar" "lead" "side" "main"; }
+.tff-tp .tff-tp-grid { grid-template-areas: "hero" "lead" "side" "main"; }
 .tff-tp .tff-tp-hero { grid-area: hero; min-width: 0; }
 .tff-tp .tff-tp-abar { grid-area: abar; min-width: 0; }
 .tff-tp .tff-tp-abar .tff-asum { margin: 0; }
 @media (min-width: 769px) {
-  .tff-tp .tff-tp-grid { grid-template-areas: "hero hero" "abar abar" "lead side" "main side"; }
+  .tff-tp .tff-tp-grid { grid-template-areas: "hero hero" "lead side" "main side"; }
 }
 @media (min-width: 1024px) {
-  .tff-tp .tff-tp-grid { grid-template-areas: "hero side" "abar side" "lead side" "main side"; }
+  .tff-tp .tff-tp-grid { grid-template-areas: "hero side" "lead side" "main side"; }
   .tff-tp .tff-tp-side { top: var(--space-4); }
   .tff-tp .tff-tp-gal .tff-gal-track { grid-auto-columns: calc((100% - 4px) / 1.45); }
   .tff-tp .tff-tp-hero.has-gal .tff-tp-head { width: calc((100% - 4px) / 1.45); }
@@ -2024,3 +2025,66 @@
 .tff-pass-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
 .tff-pass-book.btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); margin-left: auto; padding: 0 var(--space-5); border-radius: var(--radius-pill); text-decoration: none; }
 .tff-fl-other { margin: var(--space-2) 0; font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+
+/* ---- K1, reel tabs v2: the judge's fixes on the trips (judgement-trips-1).
+   The alternatives keep their label clear; no sheet padding under the pinned
+   row; the words after the price; the parts on one "=" and "+" bracket with
+   what is not priced yet apart; the cheaper ways' figure on the right; the
+   flight sheet's foot on the sand. ---- */
+.tff-tp-alts .tff-card { height: auto; }
+.pf-sheet:has(> .tff-tp) { padding-bottom: 0; }
+@media (min-width: 769px) {
+  /* The wide stage's own bottom room (line 84) went under the pinned row too. */
+  .pf-stage.is-wide:has(.tff-tp) { padding-bottom: 0; }
+  .pf-stage.is-wide .pf-sheet:has(> .tff-tp) { padding-bottom: 0; }
+}
+.tff-tp .tff-tp-intro { display: grid; gap: var(--space-5); min-width: 0; }
+.tff-tp .tff-tp-intro:empty { display: none; }
+
+/* The bracket: "=" on the first priced part, "+" on each one after, on one line. */
+.tff-tp .tff-tp-lines.is-sum { position: relative; padding-left: calc(var(--space-6) + var(--space-1)); }
+.tff-tp .tff-tp-lines.is-sum::before {
+  content: '';
+  position: absolute;
+  top: var(--space-5);
+  bottom: var(--space-5);
+  left: calc(var(--space-3) - 1px);
+  border-left: var(--stroke-edge) solid var(--plan-hair);
+}
+.tff-tp .tff-tp-lines.is-sum > .tff-tp-line { position: relative; }
+.tff-tp-op {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--space-6) + var(--space-1)));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 900;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.tff-tp-op.is-eq { border-color: var(--primary); background: var(--primary); color: var(--plan-cream); }
+.tff-tp .tff-tp-np { margin: var(--space-4) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tff-tp .tff-tp-lines.is-apart .tff-tp-line-btn { border-bottom: 0; }
+
+/* The part icons as discs, like the cheaper ways' coin. */
+.tff-tp .tff-tp-price .tff-tp-line-btn.btn,
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 44px minmax(0, 1fr) auto auto; }
+.tff-tp .tff-tp-price .tff-tp-line-btn.is-static { grid-template-columns: 44px minmax(0, 1fr) auto; }
+.tff-tp .tff-tp-price .tff-cost-ic { width: 44px; height: 44px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--primary); --icon-cut: var(--plan-disc-bg); }
+.tff-tp .tff-tp-lines.is-apart .tff-cost-ic { border: var(--stroke-edge) dashed var(--plan-hair); background: none; color: var(--text-2); }
+
+/* The cheaper ways: the figure on the right, before the chevron; no card. */
+.tff-tp .tff-lever.btn { box-shadow: none; }
+.tff-tp .tff-lever .btn-label { flex-wrap: nowrap; }
+.tff-tp .tff-lever-diff { flex: none; max-width: 40%; margin-left: auto; padding-left: 0; text-align: end; }
+
+/* The flight sheet's foot on the sand, never white. */
+.tff-tp.is-picking .tff-pick-foot { border-top: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-sand); }
