@@ -231,7 +231,6 @@
 .mt-step-mark { position: relative; overflow: hidden; }
 .mt-step-mark.is-part { border-color: var(--action); }
 .mt-step-mark.is-part::after { content: ''; position: absolute; inset: 0 50% 0 0; background: var(--action); }
-.mt-ready .btn-quiet { align-self: flex-start; }
 
 .mt-next-money { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin: 0; }
 .mt-next-money .mt-next-fig .money { font-size: var(--text-figure); font-weight: 800; color: var(--text); }
