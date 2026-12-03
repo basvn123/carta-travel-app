@@ -738,7 +738,6 @@
 .mt-wait-u svg { position: absolute; left: -3px; bottom: -10px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
 .mt-wait-u path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.02 0.09; }
 
-.mytrips .mt-first,
 .mytrips .mt-europe.atlas-eu.is-empty {
   display: grid;
   gap: var(--space-2);
@@ -747,24 +746,7 @@
   background: none;
   box-shadow: none;
 }
-.mytrips .mt-first .mt-wait-h,
 .mytrips .atlas-eu.is-empty .mt-wait-h { margin-bottom: var(--space-4); }
-
-.mytrips .mt-first-acts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-.mytrips .mt-first-acts .btn {
-  width: 100%;
-  min-height: 52px;
-  border-radius: var(--radius-action);
-  font-size: var(--text-lead);
-  font-weight: 800;
-}
-.mytrips .mt-first-acts .btn-primary { box-shadow: var(--elev-action); }
-.mytrips .mt-first-acts .btn-secondary { min-height: 46px; }
-.mytrips .mt-first .mt-device-says { justify-content: center; text-align: center; font-size: var(--text-label); color: var(--text-2); }
 
 .mt-ghost-card {
   display: grid;

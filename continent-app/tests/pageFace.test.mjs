@@ -40,7 +40,6 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
     'src/auth/mytrips/MtHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*<PageFace \/>\s*<\/div>/,
     // K1 (checkpoint E): Friends' home wears My trips' head through FriendsHead.
     'src/together/ui/FriendsHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*<PageFace \/>\s*<\/div>/,
-    'src/together/TogetherPage.jsx': /<div className="vr-head"><FriendsHeadline headRef=\{headRef\} \/><PageFace \/><\/div>/g,
     'src/browse/home/HomeHero.jsx': /<div className="hv-hero-stage">\s*<HomeFilm onShot=\{setShot\} \/>\s*<PageFace variant="photo" \/>/,
   };
   for (const [file, re] of Object.entries(mounts)) {
@@ -52,6 +51,8 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
   // waiting states, each with the face.
   assert.equal(read('src/planner/flow/PlanHome.jsx').match(/<PlaceTop /g).length, 1);
   assert.doesNotMatch(read('src/planner/flow/PlanHome.jsx'), /PageFace/);
-  assert.equal(read('src/together/TogetherPage.jsx').match(mounts['src/together/TogetherPage.jsx']).length, 2);
+  // K1 (Friends C5): signed out and loading wear the same FriendsHead, so the face stands in both.
+  assert.equal(read('src/together/TogetherPage.jsx').match(/<FriendsHead headRef=\{headRef\} \/>/g).length, 2);
+  assert.match(read('src/together/TogetherPage.jsx'), /import \{ FriendsHead \} from '\.\/ui\/FriendsHead\.jsx';/);
   assert.doesNotMatch(read('src/auth/AccountPanel.jsx'), /PageFace/);
 });

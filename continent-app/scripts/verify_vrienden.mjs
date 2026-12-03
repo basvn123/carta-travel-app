@@ -44,6 +44,8 @@ const VARIANTS = {
   many: '?tab=together&friendsmock=many',
   invite: '?tab=together&friendsmock&tv=invite',
   guest: '?tab=together&friendsmock=guest#friend=sam_m',
+  signedout: '?tab=together&friendsmock=guest',
+  loading: '?tab=together&friendsmock=loading',
   me: '?tab=together&friendsmock&tv=me&badgemock=some',
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
@@ -107,7 +109,7 @@ async function open(browser, v, w, lang) {
       const u = r.url();
       if (r.method() !== 'GET' || /supabase|\/functions\/|\/api\//.test(u)) sent.push(`${r.method()} ${u.slice(0, 80)}`);
     });
-    await page.locator('.vr-first .btn.mt-soft').first().click();
+    await page.locator('.fr-first [data-foot="quiet"]').first().click();
     await page.locator('.mt-exbar').waitFor({ timeout: 5000 });
     await page.waitForTimeout(1500);
     // Judge v3-1 fix 9: the example moves on this page only. Aanvaard ticks,
@@ -293,7 +295,7 @@ async function inspect(page) {
     const out = { overflow: 0, clipped: [], small: [], blurry: [], saffron: 0, h1: 0 };
     const d = document.documentElement;
     out.overflow = Math.max(d.scrollWidth - d.clientWidth, root ? root.scrollWidth - root.clientWidth : 0);
-    const scope = [root, document.querySelector('.vr-sheet-wrap')].filter(Boolean);
+    const scope = [root, document.querySelector('.fr-inv')].filter(Boolean);
     const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const all = scope.flatMap((r) => [r, ...r.querySelectorAll('*')]);
     out.h1 = all.filter((el) => el.tagName === 'H1' && vis(el)).length;
@@ -305,7 +307,7 @@ async function inspect(page) {
       // Clipped text: an element that cuts its own text (ellipsis or hidden).
       if (el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
         && (s.overflow === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1
-        && !el.closest('.vr-linkbox-t, .sr-only, .vr-live')) {
+        && !el.closest('.sr-only, .vr-live')) {
         out.clipped.push(`${el.className || el.tagName}: ${el.textContent.trim().slice(0, 30)}`);
       }
       const tag = el.tagName;
@@ -409,6 +411,35 @@ async function photoRows(page) {
   });
 }
 
+/* K1 (checkpoint E, Friends C5): each state holds what its picture draws. */
+async function stateRules(page, v) {
+  return page.evaluate((variant) => {
+    const out = [];
+    const q = (sel) => document.querySelector(sel);
+    const n = (sel) => document.querySelectorAll(sel).length;
+    if (variant === 'empty') {
+      if (!q('.fr-first .state-screen-line')) out.push('no friends: no state line');
+      if (!q('.fr-first [data-foot="main"]') || !q('.fr-first [data-foot="quiet"]')) out.push('no friends: Invite or See an example missing');
+      if (!q('.fr-head .vr-invite-btn')) out.push('no friends: no Invite plate in the head');
+      if (!q('.fr-sface.is-me')) out.push('no friends: no You face (What friends see)');
+    }
+    if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
+    if (variant === 'one' && n('.fr-quiet .fr-new-row') !== 2) out.push(`nothing shared: ${n('.fr-quiet .fr-new-row')} new rows, not 2`);
+    if (variant === 'signedout' || variant === 'guest') {
+      if (!q('.vr-out-go.btn-go')) out.push('signed out: no Sign in pill');
+      if (!q('.fr-looks .fr-m-img')) out.push('signed out: no photo in What it looks like');
+      if (variant === 'guest' && n('.fr-guest-steps li') !== 3) out.push('held link: not three steps');
+      if (variant === 'signedout' && q('.fr-guest')) out.push('signed out with no link shows the invitation');
+    }
+    if (variant === 'loading' && !q('.fr-skel[role="status"] .fr-skel-photo')) out.push('loading: no shapes');
+    if (variant === 'invite') {
+      if (!q('.fr-inv .fr-inv-qr svg, .fr-inv .fr-inv-qr img, .fr-inv .fr-inv-qr canvas')) out.push('invite: no QR code at once');
+      if (!q('.fr-inv .btn-go') || n('.fr-inv .fr-inv-pill') !== 2) out.push('invite: Share my link, Copy link or Find by username missing');
+    }
+    return out;
+  }, v);
+}
+
 async function axe(page) {
   const r = await new AxeBuilder({ page }).include('.tg-panel')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -430,6 +461,10 @@ async function runOne(browser, v, w, lang) {
       if (sent.length) fails.push(`example sent: ${sent.slice(0, 2).join(' | ')}`);
     }
     const r = await inspect(page);
+    // The QR's drawing loads its own chunk: give it the time a person would.
+    if (v === 'invite') await page.locator('.fr-inv .tg-qr svg').first().waitFor({ timeout: 5000 }).catch(() => {});
+    const st = await stateRules(page, v);
+    if (st.length) fails.push(`state: ${st.join(' | ')}`);
     if (errors.length) fails.push(`page error: ${errors[0]}`);
     if (r.overflow > 1) fails.push(`overflow ${r.overflow}px`);
     if (r.clipped.length) fails.push(`clipped: ${r.clipped.slice(0, 3).join(' | ')}`);

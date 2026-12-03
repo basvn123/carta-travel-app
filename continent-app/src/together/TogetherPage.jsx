@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
 import { ArrowLeftIcon } from '../components/Icons.jsx';
-import { LoadingBlock } from '../components/StateBlocks.jsx';
+import { Skeleton } from '../components/ui/index.js';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
 import { FriendView } from './FriendView.jsx';
@@ -12,8 +12,8 @@ import { GroupView, NewGroup } from './GroupTrips.jsx';
 import { useOverlaps } from './signals.jsx';
 import { MeView } from './MeView.jsx';
 import { GuestInvite } from './Invite.jsx';
-import { VriendenHome, FriendsHeadline, LooksLike } from './home/VriendenHome.jsx';
-import { PageFace } from '../components/PageFace.jsx';
+import { VriendenHome, LooksLike } from './home/VriendenHome.jsx';
+import { FriendsHead } from './ui/FriendsHead.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
 import { drawAllowed } from './vrienden.js';
@@ -104,25 +104,39 @@ export function TogetherPage({
 
   let body;
   if (!s.signedIn && s.loaded) {
-    // Signed out (K1 comp eOut): the page's own frame, its wash and headline,
-    // the one line, "What it looks like" and Sign in; a held friend link adds
-    // "@bas invites you" with the three steps under it.
+    // Signed out (friends-signed-out.png): My trips' head with only Sign in
+    // where the face goes, the one line, "What it looks like" as the days
+    // together's photo and Sign in as the go pill; a held friend link adds
+    // "@bas invites you" with the three steps over the pill.
     body = (
-      <div className="tg-page vr-page vr-out">
+      <div className="tg-page vr-page fr-page fr-out">
         <div className="vr-wash" aria-hidden="true" />
-        <div className="vr-head"><FriendsHeadline headRef={headRef} /><PageFace /></div>
-        <p className="vr-purpose">{t('tg.signInLine')}</p>
+        <FriendsHead headRef={headRef} />
+        <p className="fr-out-line">{t('tg.signInLine')}</p>
         <LooksLike destinations={destinations} />
-        <Button variant="primary" block className="vr-out-go" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
         {pendingHandle && <GuestInvite handle={pendingHandle} />}
+        <div className="fr-out-foot">
+          <Button variant="primary" go block className="vr-out-go" haptic="tick" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
+        </div>
       </div>
     );
   } else if (!s.loaded) {
+    // Loading: the home in grey shapes (the strip, two waiting rows, a photo).
     body = (
-      <div className="tg-page vr-page vr-out">
+      <div className="tg-page vr-page fr-page fr-load">
         <div className="vr-wash" aria-hidden="true" />
-        <div className="vr-head"><FriendsHeadline headRef={headRef} /><PageFace /></div>
-        <LoadingBlock label={t('saved.loading')} rows={3} />
+        <FriendsHead headRef={headRef} />
+        <div className="fr-skel" role="status">
+          <span className="sr-only">{t('saved.loading')}</span>
+          <span className="fr-skel-strip">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="fr-skel-face" />)}</span>
+          {[0, 1].map((i) => (
+            <span key={i} className="fr-skel-row">
+              <Skeleton className="fr-skel-pic" />
+              <span className="fr-skel-lines"><Skeleton h={16} w="80%" /><Skeleton className="fr-skel-mini" /></span>
+            </span>
+          ))}
+          <Skeleton className="fr-skel-photo" />
+        </div>
       </div>
     );
   } else if (v === 'add') {

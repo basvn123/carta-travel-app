@@ -731,7 +731,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 
   .fr-page.vr-v3 .vr-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
   .fr-page.vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; }
-  .fr-page.vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 1; }
+  .fr-page.vr-v3.is-zero > .fr-first { grid-column: 2; grid-row: 1; }
   .fr-page.vr-v3.is-zero > .vr-main { grid-row: 2; }
   /* The pane is narrow: the faces wrap, so no name is cut at its edge. */
   .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
@@ -766,4 +766,138 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
   .fr-mini.fr-mini-ok svg { animation: none; }
   .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
+  .fr-new-row, .fr-inv-pill { transition: none; }
+}
+
+/* ==== The states (friends-empty.png, friends-signed-out.png, friends-invite.png) ==== */
+
+/* No friends yet, or nothing shared: the house state screen, its pill at the
+   foot above the dock; from 1024 px it follows the picture. */
+.fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--space-6)); padding-bottom: var(--space-2); }
+.fr-state .state-screen-body { padding-top: 0; margin-block: auto; }
+.fr-state.fr-quiet.state-screen { min-height: 0; padding-top: var(--space-6); }
+/* The state screen says it in words, so the status line stays for readers. */
+.vr-v3.is-quiet .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* With no friends You stand in the strip under the head: the room is that much shorter. */
+.fr-page.is-zero .fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--fr-face-m) - var(--space-9)); }
+
+.fr-new-rows { display: grid; flex: 1 1 100%; gap: var(--space-2); max-width: var(--w-form); margin-top: var(--space-2); }
+
+.fr-new-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--plan-go-h);
+  padding: 0 var(--space-5) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-new-row:active { scale: var(--press-scale-sm); }
+.fr-new-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-new-row span { flex: 1; }
+.fr-new-row i { display: grid; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: 50%; background: var(--plan-disc-bg); color: var(--action); }
+
+/* Signed out: the line under the title, the photo card, the pill. */
+.fr-out-line { margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-2); font-size: var(--text-body); line-height: var(--leading-ui); }
+.fr-looks { margin: 0; }
+.fr-looks .fr-m-go { cursor: default; }
+.fr-out-foot { padding-top: var(--space-3); }
+
+.fr-guest { display: grid; gap: var(--space-3); }
+.fr-guest-h { margin: 0; font-size: var(--text-fr-label); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-guest-steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-guest-steps li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-size: var(--text-mt-ui); font-weight: 800; }
+
+.fr-guest-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-step-dot);
+  height: var(--fr-step-dot);
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 900;
+}
+
+.fr-guest-steps li.is-done .fr-guest-n { background: var(--action); box-shadow: none; color: var(--action-text); }
+
+/* Loading: the home in grey shapes. */
+.fr-skel { display: grid; gap: var(--space-4); }
+/* Still shapes: a deep link onto Friends starts with nothing moving. */
+.fr-skel .hs-skeleton { animation: none; }
+.fr-skel-strip { display: flex; gap: var(--space-3); overflow: hidden; }
+.fr-skel .fr-skel-face { flex: none; width: var(--fr-face-m); height: var(--fr-face-m); border-radius: 50%; }
+.fr-skel-row { display: flex; align-items: center; gap: var(--space-4); }
+.fr-skel .fr-skel-pic { flex: none; width: var(--fr-req-pic); height: var(--fr-req-pic); border-radius: 50%; }
+.fr-skel-lines { display: grid; flex: 1; gap: var(--space-3); }
+.fr-skel .fr-skel-mini { width: calc(var(--fr-req-pic) * 1.2); height: var(--fr-mini-h); border-radius: var(--radius-pill); }
+.fr-skel .fr-skel-photo { height: var(--fr-meet-photo-h); border-radius: var(--radius-meet); }
+
+/* The Invite sheet: the QR code at once on a cream tile, your face in its
+   middle; Share my link; Copy link and Find by username as two cream pills. */
+.fr-inv .fsheet-body { display: grid; gap: var(--space-4); }
+
+.fr-inv-qr {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(var(--fr-qr) + var(--space-6));
+  aspect-ratio: 1;
+  border-radius: var(--radius-pane);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-card);
+}
+
+.fr-inv-qr :is(.tg-qr, .tg-qr-wait) { width: var(--fr-qr); height: var(--fr-qr); padding: 0; background: none; }
+.fr-inv-qr .fr-inv-face { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; box-shadow: var(--fr-cut-cream); }
+.fr-inv-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+
+.fr-inv-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-inv-pill:active { scale: var(--press-scale-sm); }
+.fr-inv-pill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-inv-pill svg { flex: none; }
+.fr-inv-fail { margin: 0; color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; text-align: center; }
+
+@media (min-width: 1024px) {
+  .fr-state.state-screen { min-height: 0; max-width: var(--w-form); }
+  .fr-state .state-screen-body { padding-top: var(--space-7); }
+}
+
+/* Signed out and loading are one column, no wider than the photo draws sharp. */
+@media (min-width: 768px) {
+  .vr-panel .tg-page.fr-page:is(.fr-out, .fr-load) { max-width: var(--fr-tab-col); }
 }

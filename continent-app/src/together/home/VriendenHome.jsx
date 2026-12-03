@@ -2,8 +2,8 @@ import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { Button } from '../../components/ui/index.js';
-import { ChevronDownIcon, EyeIcon, EyeOffIcon } from '../../components/Icons.jsx';
+import { StateScreen } from '../../components/StatePicture.jsx';
+import { ChevronDownIcon, EyeOffIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { FriendTripPanel } from '../../auth/FriendTripPanel.jsx';
@@ -16,7 +16,7 @@ import { togetherActions } from '../useTogether.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { IS_FRIENDS_MOCK } from '../friendsMock.js';
 import { InviteButton } from '../Invite.jsx';
-import { ToneFace, firstName, nameOf } from '../parts.jsx';
+import { firstName, nameOf } from '../parts.jsx';
 import { fmtWhere } from '../../auth/friendFacts.js';
 import { placeOf, daysUntil, drawAllowed } from '../vrienden.js';
 import { usePlaceNames, joinNames } from '../PlaceName.jsx';
@@ -86,26 +86,9 @@ const LOOKS_PLACES = ['LIS', 'OPO', 'NAP', 'FLR', 'PRG', 'BCN'];
 /* ---------------------------------------------------------- shared parts */
 
 /**
- * The page's headline with the painted stroke under it (K1): the same
- * stroke as Plan's question, the page's one hand-made element.
- */
-export function FriendsHeadline({ headRef }) {
-  const { t } = useI18n();
-  return (
-    <h1 className="vr-h1 vr-big" ref={headRef} tabIndex={-1} data-focus-quiet="">
-      <span className="vr-stroke">
-        {t('tg.title')}
-        <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path pathLength="1" d="M3 10 C 30 4, 70 3, 117 8" />
-        </svg>
-      </span>
-    </h1>
-  );
-}
-
-/**
- * "What it looks like" (K1, the empty and signed-out states): one catalogue
- * photo with an overlap's look, you and a "?" face. An illustration, not
+ * "What it looks like" (K1, `friends-signed-out.png`): the days together's
+ * photo card with its cream pill, "Your dates meet here" over "You and a
+ * friend in Porto", your face and a "?" over its foot. An illustration, not
  * data, so it reads as one picture and holds no control.
  */
 export function LooksLike({ destinations, me = '', meName = '' }) {
@@ -115,16 +98,16 @@ export function LooksLike({ destinations, me = '', meName = '' }) {
   const dest = id ? destinations[id] : null;
   const title = t('vr.looksTitle', { place: id ? name(id, dest.city) : '' });
   return (
-    <figure className="vr-looks" role="img" aria-label={`${t('vr.looksLike')}: ${title}. ${t('vr.looksLine')}`}>
-      <span className="vr-looks-ph" aria-hidden="true">
-        {dest && <HeroImage url={dest.image.url} image={dest.image} className="vr-looks-img" maxWidth={1280} ratio={[3, 2]}
-          sizes="(min-width: 768px) 640px, calc(100vw - 24px)" />}
-        <span className="vr-looks-tag"><EyeIcon size={14} />{t('vr.looksLike')}</span>
-        <span className="vr-looks-tx"><b>{title}</b><span>{t('vr.looksLine')}</span></span>
-        <span className="vr-looks-faces">
-          {me ? <ToneFace id={me} me={me} name={meName} size="sm" /> : <span className="vr-gface-d is-you" />}
-          <span className="vr-gface-d">?</span>
-        </span>
+    <figure className="fr-meet fr-looks" role="img" aria-label={`${t('vr.looksLike')}: ${title}. ${t('vr.looksLine')}`}>
+      <div className="fr-meet-ph fr-m-ph" aria-hidden="true">
+        {dest && <HeroImage url={dest.image.url} image={dest.image} className="fr-m-img" maxWidth={1280} ratio={[3, 2]}
+          sizes="(min-width: 768px) 640px, 100vw" />}
+        <div className="fr-meet-top"><span className="fr-pill">{t('vr.looksLike')}</span></div>
+        <div className="fr-m-t"><span className="fr-m-go"><span className="fr-m-cap">{t('vr.looksLine')}</span><span className="fr-m-tt">{title}</span></span></div>
+      </div>
+      <span className="fr-duo" aria-hidden="true">
+        {me ? <Face id={me} me={me} name={meName} size="l" /> : <span className="fr-face fr-face-l fr-tone-you" />}
+        <span className="fr-face fr-face-l fr-tone-1"><span className="fr-face-i">?</span></span>
       </span>
     </figure>
   );
@@ -593,15 +576,17 @@ export function VriendenHome({
         <div className="vr-left">
           <div className="vr-a" style={{ '--t': 60 }}>
             {/* With no friends the invite is the body's pill, never two. */}
-            <FriendsHead headRef={headRef} plate={zero ? null : (
-              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind} variant="plate" />
+            <FriendsHead headRef={headRef} plate={(
+              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind} />
             )} />
           </div>
           {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
           <ExCtx.Provider value={Boolean(ex)}>
           <MeetCtx.Provider value={meetCtx}>
-            {(strip.length > 0 || ex) && <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
-              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden} />}
+            <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
+              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden} />
+            {/* The status line is the role=status; with no friends the state
+                screen's line says it, so the line stays for readers only. */}
             {tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
             {pendingOpen && !ex && (
               <MenuSheet title={t('fr.sentTo', { name: pendingOpen.name })} labelId="fr-sent-h" onClose={() => setPendingOpen(null)}>
@@ -624,24 +609,14 @@ export function VriendenHome({
             what comes, the primary, then "See an example" with the eye
             (judge v3-1 fix 6; K1 comp fZero). */}
         {zero && (
-          <div className="mt-first vr-first">
-            <p className="vr-purpose vr-a" style={{ '--t': 160 }}>{t('vr.purpose')}</p>
-            <div className="vr-ghosts" aria-hidden="true">
-              <span className="vr-gface is-you"><ToneFace id={me} me={me} name={meName} emoji={s.me?.avatarEmoji} /><span>{t('vr.you')}</span></span>
-              <span className="vr-gface is-1"><span className="vr-gface-d">?</span><span>{t('vr.aFriend')}</span></span>
-              <span className="vr-gface is-2"><span className="vr-gface-d">?</span></span>
-              <span className="vr-gface is-3"><span className="vr-gface-d">?</span></span>
-            </div>
-            <div className="vr-a" style={{ '--t': 300 }}><LooksLike destinations={destinations} me={me} meName={meName} /></div>
-            <div className="mt-first-acts vr-a is-lift" style={{ '--t': 420 }}>
-              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
-                variant="primary" block />
-              <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={() => setExample(true)}>{t('mt.seeExample')}</Button>
-            </div>
-            {/* You (your handle, what friends see, milestones) one tap away on
-                a phone too, where there is no strip yet (judge v3-3). */}
-            <Button variant="quiet" size="sm" className="vr-lnk vr-first-me" onClick={() => onView('me')}>{t('vr.whatFriendsSee')}</Button>
-          </div>
+          // K1 (friends-empty.png): the drawn scene, one line and its second,
+          // "Invite a friend" as the go pill (the plate's sheet, or Add with
+          // no handle yet) and "See an example" quiet.
+          <StateScreen className="fr-state fr-first"
+            picture={{ main: HouseIcon.people, small: HouseIcon.plus }}
+            line={t('fr.emptyLine')} sub={t('vr.purpose')}
+            action={{ label: t('fr.inviteFriend'), onClick: () => (s.me?.handle ? setInviteOpen(true) : onFind()), haptic: 'tick' }}
+            quiet={{ label: t('mt.seeExample'), onClick: () => setExample(true) }} />
         )}
         <ExCtx.Provider value={Boolean(ex)}>
         <MeetCtx.Provider value={meetCtx}>
@@ -683,30 +658,22 @@ export function VriendenHome({
               </div>
             </div>
             {quiet && (
-              <div className="vr-quiet">
-                <div className="vr-ghost vr-a" style={{ '--t': 400 }} aria-hidden="true">
-                  <span className="vr-ghost-ph"><HouseIcon.people size={30} /></span>
-                  <span className="vr-ghost-l" />
-                </div>
-                <p className="vr-ghost-cap">{t('vr.quietCap')}</p>
+              <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')}>
                 {(canCircle || canGroup) && (
-                  <section className="vr-band vr-newtiles-sec" aria-labelledby="vr-new-h2">
-                    <div className="vr-band-head"><h2 className="vr-band-h" id="vr-new-h2">{t('vr.new')}</h2></div>
-                    <div className="vr-newtiles">
-                      {canCircle && (
-                        <Pressable className="vr-newtile vr-a is-lift" style={{ '--t': 500 }} onClick={() => onView('newcircle')}>
-                          <i aria-hidden="true"><HouseIcon.people size={20} /></i><b>{t('vr.newCircle')}</b>
-                        </Pressable>
-                      )}
-                      {canGroup && (
-                        <Pressable className="vr-newtile vr-a is-lift" style={{ '--t': 560 }} onClick={() => onView('newgroup')}>
-                          <i aria-hidden="true"><HouseIcon.euro size={20} /></i><b>{t('tg.newGroup')}</b>
-                        </Pressable>
-                      )}
-                    </div>
-                  </section>
+                  <div className="fr-new-rows">
+                    {canCircle && (
+                      <Pressable className="fr-new-row" haptic="tick" onClick={() => onView('newcircle')}>
+                        <i aria-hidden="true"><HouseIcon.people size={20} /></i><span>{t('vr.newCircle')}</span><HouseIcon.arrow size={18} />
+                      </Pressable>
+                    )}
+                    {canGroup && (
+                      <Pressable className="fr-new-row" haptic="tick" onClick={() => onView('newgroup')}>
+                        <i aria-hidden="true"><HouseIcon.euro size={20} /></i><span>{t('tg.newGroup')}</span><HouseIcon.arrow size={18} />
+                      </Pressable>
+                    )}
+                  </div>
                 )}
-              </div>
+              </StateScreen>
             )}
           </div>
           {newOpen && (

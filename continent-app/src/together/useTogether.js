@@ -89,6 +89,8 @@ const settle = (p, fallback) => Promise.resolve().then(() => p).catch(() => fall
 
 async function load(userId) {
   if (IS_FRIENDS_MOCK) {
+    // ?friendsmock=loading never answers, so the loading shapes can be seen.
+    if (FRIENDS_MOCK === 'loading') return;
     const base = mockState();
     const none = !base.links.some((l) => l.kind === 'friend') || base.links.length < 2;
     emit({ ...EMPTY, ...base, circles: none ? [] : mockCircles(), circlesMissing: false, userId: MOCK_ME, loaded: true, hidden: readHidden() });

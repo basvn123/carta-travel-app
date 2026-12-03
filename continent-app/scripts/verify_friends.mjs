@@ -265,7 +265,8 @@ try {
   /* ---- 11. The empty page ---- */
   {
     const { ctx, page } = await open('?tab=together&friendsmock=empty');
-    const go = page.locator('.tg-panel .btn-primary', { hasText: /^Invite$/ }).first();
+    // K1 (Friends C5, friends-empty.png): the state screen's go pill "Invite a friend".
+    const go = page.locator('.tg-panel .fr-first .btn-primary', { hasText: /^Invite a friend$/ }).first();
     await go.waitFor({ timeout: 25000 }).catch(() => {});
     if (!(await go.count())) fail('the empty page explains and offers nothing to press');
     else {

@@ -749,7 +749,6 @@ html.kbd-open .bottom-nav { display: none; }
   .pfx-top:has(> .page-face) { position: relative; }
   /* Friends, signed out: the headline alone pushes nothing, so the face
      takes the far end itself. */
-  .vr-out .vr-head > .page-face { margin-left: auto; }
 }
 /* Explore on a narrow phone, signed out: the split pill is 106 px, so Ask
    keeps its glyph and its name and drops its word; the search field keeps
