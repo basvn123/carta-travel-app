@@ -361,10 +361,13 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 
 /* The wash: Plan's warm ground behind the top, fading into stone. It is
    painted on the scrolling panel, edge to edge at every width, wherever a
-   Friends view carries the .vr-wash marker; it scrolls with the page. */
+   Friends view carries the .vr-wash marker; it scrolls with the page.
+   Under it Plan's melt holds the screen (sand at the top of every screenful,
+   stone only at its foot), so the lower page stays warm as the pictures
+   draw it (judge friends 1, fix 6). */
 .vr-panel:has(.vr-wash) {
-  background-color: var(--surface-page); background-image: var(--wash-ground);
-  background-repeat: no-repeat; background-size: 100% 560px; background-attachment: local;
+  background-color: var(--surface-page); background-image: var(--wash-ground), var(--plan-ground-melt);
+  background-repeat: no-repeat; background-size: 100% 560px, 100% 100%; background-attachment: local, scroll;
 }
 .vr-wash { display: none; }
 

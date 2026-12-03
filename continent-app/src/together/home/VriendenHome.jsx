@@ -32,6 +32,7 @@ import { RequestCard } from './RequestCard.jsx';
 import { NamesCtx, ExCtx, MeetCtx, useName, reduced, domId } from './homeCtx.js';
 import { MeetHero, LaterCard, useWho } from './Moments.jsx';
 import { GroupCards } from './GroupCards.jsx';
+import { useMedia } from '../../browse/settings/settingsBits.jsx';
 
 /**
  * The Friends home (G16, decision 0017; K1 reel tabs v2, checkpoint E,
@@ -439,6 +440,8 @@ export function VriendenHome({
   const [openId, setOpenId] = useState('');
   // Months whose "n more" the traveller opened.
   const [opened, setOpened] = useState([]);
+  const [laterAll, setLaterAll] = useState(false);
+  const wide = useMedia('(min-width: 1024px)');
   const [newOpen, setNewOpen] = useState(false);
   const [pendingOpen, setPendingOpen] = useState(null);
   // The days together's "..." ({ m, el, title }) and the line after Hide.
@@ -575,6 +578,13 @@ export function VriendenHome({
     }
     return out;
   };
+  // From 1024 px Later shows its first card and "n more" in place, so Groups
+  // stands on the first screen beside the days together (friends-desktop.png).
+  const firstItems = first ? monthItems(first) : null;
+  const laterAllItems = [...later.flatMap(monthItems), ...undatedRest.map(item)];
+  const laterCards = laterAllItems.filter((el) => !String(el.key).endsWith(':more'));
+  const laterRest = wide && !laterAll && first ? laterCards.length - 1 : 0;
+  const laterShown = laterRest > 0 ? laterCards.slice(0, 1) : laterAllItems;
 
   return (
     <NamesCtx.Provider value={name}>
@@ -641,7 +651,7 @@ export function VriendenHome({
               {first && (
                 <section className="fr-col fr-month" aria-labelledby="fr-month-h">
                   <div className="fr-label"><h2 className="fr-label-h" id="fr-month-h" tabIndex={-1}>{labels[first.key]}</h2></div>
-                  <ul className="fr-mo-l">{monthItems(first)}</ul>
+                  <ul className="fr-mo-l">{firstItems}</ul>
                 </section>
               )}
               <div className="fr-col">
@@ -649,9 +659,13 @@ export function VriendenHome({
                   <section className="fr-later-sec" aria-labelledby="fr-later-h">
                     <div className="fr-label"><h2 className="fr-label-h" id="fr-later-h" tabIndex={-1}>{t('fr.later')}</h2></div>
                     <ul className="fr-mo-l">
-                      {later.flatMap(monthItems)}
-                      {undatedRest.map(item)}
+                      {laterShown}
                     </ul>
+                    {laterRest > 0 && (
+                      <Pressable className="fr-more" haptic="tick" aria-expanded={false} onClick={() => setLaterAll(true)}>
+                        <HouseIcon.plus size={16} />{t('fr.nMore', { n: laterRest })}
+                      </Pressable>
+                    )}
                   </section>
                 )}
                 {(groups.length > 0 || (newBtn && !quiet)) && (

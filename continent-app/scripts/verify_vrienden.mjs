@@ -181,7 +181,28 @@ async function timelineRules(page, v) {
         const items = [...c.querySelectorAll('.fr-mo, .fr-groups-sec')].filter(vis).map((el) => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
         for (let i = 1; i < items.length; i += 1) if (items[i].top - items[i - 1].bottom > 200) out.push(`void ${Math.round(items[i].top - items[i - 1].bottom)} px in a column`);
       }
+      // Judge friends 1, fixes 1 to 3: Groups starts on the first screen
+      // beside the days together, the month chips float with no box, and no
+      // face in the strip runs past its pane.
+      const gs = root.querySelector('.fr-cols.has-now .fr-groups-sec');
+      if (gs && vis(gs) && gs.getBoundingClientRect().top > window.innerHeight) out.push(`Groups below the first screen (${Math.round(gs.getBoundingClientRect().top)})`);
+      const chips = root.querySelector('.fr-chips');
+      if (chips && vis(chips) && getComputedStyle(chips).backgroundColor !== 'rgba(0, 0, 0, 0)') out.push('month chips on a box');
+      const strip = root.querySelector('.fr-strip');
+      if (strip && vis(strip)) {
+        const s = strip.getBoundingClientRect();
+        for (const li of strip.querySelectorAll('li')) if (li.getBoundingClientRect().right > s.right + 1) out.push('a face cut at the strip\'s edge');
+      }
     }
+    // Judge friends 1, fixes 4 and 5: a lone group is not half a row; the
+    // ribbon bars carry no outline.
+    const lone = root.querySelector('.fr-groups > li:only-child');
+    if (lone && vis(lone)) {
+      const g = lone.parentElement.getBoundingClientRect();
+      const r = lone.getBoundingClientRect();
+      if (Math.abs((r.left + r.right) / 2 - (g.left + g.right) / 2) > 2) out.push('a lone group off the row\'s middle');
+    }
+    for (const bar of root.querySelectorAll('.fr-rib-bar')) if (getComputedStyle(bar).boxShadow !== 'none') { out.push('a ribbon bar with an outline'); break; }
     if (grid) {
       for (const grid of [root.querySelector('.fr-mo-l')]) {
         if (!grid || getComputedStyle(grid).display !== 'grid' || getComputedStyle(grid).gridTemplateColumns.split(' ').length < 2) continue;

@@ -11507,4 +11507,5 @@ export const it = {
   "fr.newGroup": "Nuovo gruppo",
   "fr.hideOverlap": "Nascondi questa sovrapposizione",
   "fr.hiddenWith": "Giorni con {name} nascosti",
+  "fr.nMore": "Altri {n}",
 };

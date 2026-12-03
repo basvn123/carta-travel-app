@@ -585,10 +585,8 @@ span.fr-m-go { cursor: default; }
   z-index: 1;
   height: var(--fr-rib-h);
   border-radius: var(--radius-pill);
-  box-shadow: var(--fr-cut);
 }
 
-.fr-rib-bar.is-them { box-shadow: var(--fr-cut-action); }
 .fr-meet-acts { margin-top: var(--space-5); }
 
 /* A later moment: the photo card, its face on the corner. */
@@ -636,6 +634,9 @@ span.fr-m-go { cursor: default; }
   padding: 0;
   list-style: none;
 }
+
+/* One group stands in the middle of the row, never half a row empty. */
+.fr-groups:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
 
 .fr-gc {
   display: grid;
@@ -732,11 +733,13 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-page.vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; }
   .fr-page.vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 1; }
   .fr-page.vr-v3.is-zero > .vr-main { grid-row: 2; }
-  .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; }
+  /* The pane is narrow: the faces wrap, so no name is cut at its edge. */
+  .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
+  .fr-page .fr-strip ul { flex-wrap: wrap; }
   /* The title at the left, Invite a friend beside it (the face is in the top bar). */
   .fr-page .fr-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .fr-page .fr-head .mte-title { margin-top: 0; }
-  .fr-chips { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1) var(--space-2); background: var(--surface-page); }
+  .fr-chips { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1) var(--space-2); }
   .fr-cols.has-now { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }
   .fr-meet { --fr-ph: var(--fr-meet-photo-h-wide); }
   .fr-meet-ph { margin-inline: 0; }

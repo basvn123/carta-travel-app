@@ -11507,4 +11507,5 @@ export const nl = {
   "fr.newGroup": "Nieuwe groep",
   "fr.hideOverlap": "Deze overlap verbergen",
   "fr.hiddenWith": "Dagen met {name} verborgen",
+  "fr.nMore": "Nog {n}",
 };

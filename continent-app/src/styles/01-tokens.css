@@ -734,7 +734,6 @@
   --text-fr-meet:     28px;      /* "You and Sam in Porto" on its photo */
   --text-fr-later:    26px;      /* a later moment's title on its photo */
   --text-fr-group:    17px;      /* a group's name under its ring */
-  --fr-cut-action:    0 0 0 2px var(--action);   /* a friend's ribbon cut out of the shared column */
   --fr-tab-col:       640px;     /* the moments' column on a tablet: a 1280 px photo at 2x */
   --fr-duo-cut:       0 0 0 4px var(--surface-page), 0 10px 20px rgb(30 36 33 / 0.18);   /* the large faces over a photo's foot */
   --fr-rib-h:         14px;

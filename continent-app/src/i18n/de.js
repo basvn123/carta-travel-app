@@ -11507,4 +11507,5 @@ export const de = {
   "fr.newGroup": "Neue Gruppe",
   "fr.hideOverlap": "Diese Überschneidung ausblenden",
   "fr.hiddenWith": "Tage mit {name} ausgeblendet",
+  "fr.nMore": "{n} weitere",
 };

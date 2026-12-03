@@ -11507,4 +11507,5 @@ export const es = {
   "fr.newGroup": "Nuevo grupo",
   "fr.hideOverlap": "Ocultar esta coincidencia",
   "fr.hiddenWith": "Días con {name} ocultos",
+  "fr.nMore": "{n} más",
 };

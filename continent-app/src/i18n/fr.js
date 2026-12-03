@@ -11507,4 +11507,5 @@ export const fr = {
   "fr.newGroup": "Nouveau groupe",
   "fr.hideOverlap": "Masquer ces jours communs",
   "fr.hiddenWith": "Jours avec {name} masqués",
+  "fr.nMore": "{n} de plus",
 };
