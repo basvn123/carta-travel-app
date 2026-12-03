@@ -104,3 +104,35 @@ Known limits, so they do not surprise you:
 - A link is a bearer secret (whoever holds it gets in). Anyone it is forwarded to can read and add. Lock and revoke are the answers.
 - The rate limits in SQL slow abuse and do not stop a determined sender. A hard limit per address belongs in Cloudflare.
 - A guest who loses their phone asks you to reset their name.
+
+## K1, Friends: migration 080, kring plans (written 2026-12-03, NOT applied)
+
+**State: `supabase/migrations/080_circle_plans.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-03 on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test ended with `T080 all passed` (080 twice in a row, the full scenario, the down file with nothing left behind, 080 again, down again). The run used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, and the real 055, 058, 077 and 078 on top of them, not Supabase itself, so step K1-080-a is still worth doing. Details and what the run does not prove: `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`.
+
+The app hides all five features until 080 is live. Once a session it calls `circle_budget_fit`; "function not found" means 080 is not there, and no face shows in, maybe or out, no date, no My limit, no way or town, and no "Costs, shared". Nothing is faked meanwhile.
+
+What 080 does, in plain words (the five things you said yes to on 2026-12-03):
+
+- **In, maybe, out.** Each member of a kring answers for themselves. Everyone in the kring sees the answers on the faces. Saying "in" to an invitation also joins the kring. An invited person may say "maybe" without joining.
+- **Reply by and Vote by.** Two dates on a kring. Only its owner sets them; everyone in it reads them.
+- **My limit, private.** Each member may set the most they want to spend on the whole trip. Nobody else can read that number: not the other members, not the owner of the kring. The kring only learns a count, such as "3 of 4 fit" for a price, and only once at least three members set a limit. With two, the answer would give away the other person's number.
+- **A way and a town per person.** Each member picks their way (any, plane, train or car, as in Plan) and their start town. The town's point is kept to about a kilometre. The kring reads them; only the member writes them.
+- **Costs, shared.** After "Make the trip", the kring's owner can open shared costs. This makes a Friends group trip tied to that trip, with the kring's people in it (not the ones who said "out"). It uses the group costs ledger that is already live (058, 077), so the trip's Costs tab and Settle up work as for any group. No third ledger, and it does not need 079.
+- It adds one table (`circle_budgets`), nine nullable columns on `circle_members` and `circles`, one nullable column on `group_trips` (`circle_id`), two guard triggers and three functions. Nothing that exists changes meaning.
+
+| ID | Step |
+|---|---|
+| K1-080-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t080`. From the repo root: `psql -h 127.0.0.1 -p 55434 -U postgres -d postgres -f supabase/diagnostics/080_circle_plans_test.sql`. It must end with `T080 all passed`, after `circle plans self-check passed` (twice), `T080 scenario passed`, `circle plans removed` and `down ok, kept: 1 kring, 2 group trips, 1 cost`. If it stops with an error, do not apply 080 and give the error to a session. |
+| K1-080-b | **Apply it.** 055, 058 and 078 must be live (they are). Paste the whole of `supabase/migrations/080_circle_plans.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `circle plans self-check passed`. Pasting twice is safe. |
+| K1-080-c | **Check it live.** In the SQL editor: `select * from public.circle_budget_fit('00000000-0000-0000-0000-000000000000', 100);` must answer no rows (you are no member of that kring). Then from `continent-app/`: `node scripts/verify_live_policies.mjs`. |
+| K1-080-d | **Tell a session "080 is live".** It then switches the five features on in the app and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set. |
+
+How to undo it:
+
+1. `git revert` the app commits that use 080, and ship. An app that probes first also hides the features by itself.
+2. Paste `supabase/migrations/080_circle_plans_down.sql`. Look for `circle plans removed`. It is one-way for this data: every in, maybe or out answer, both dates, every private limit, every way and town are deleted. Every kring, member, proposal, vote and date range stays. Group trips a kring made stay too, with their members and costs; they only lose their tie to the kring and show as ordinary group trips.
+
+Known limits, so they do not surprise you:
+
+- The limit count can be worked back a little: a member who asks for many prices learns the set of limits to 10 euros, without names, and one who compares the count before and after a change can tell whether that change fit. 055's group budget has the same edges. The floor of three limits is the defence.
+- A member removed from a kring stays in a group trip the kring already made, because costs may name them. The group's owner removes them there if needed.
