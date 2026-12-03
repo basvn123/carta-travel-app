@@ -586,3 +586,44 @@
 .tdo .tdo-day-photos img { border-color: var(--plan-sand-mid); border-radius: var(--radius-pill); }
 .tdo-foot { padding: var(--space-3) 0 calc(var(--space-5) + var(--safe-bottom)); margin-inline: 0; background: linear-gradient(180deg, transparent, var(--surface-page) 60%); }
 .tdo-foot .btn.tdo-fill-all { min-height: 62px; box-shadow: var(--elev-style-tab); }
+
+/* ---- K1 reel tabs v2, the leftover of the days: the "Add a stop" list
+   matches its approved picture (match/day-add-comp.png): the title with the
+   round cream close, a cream search pill, cream pills for the picks (the
+   chosen one terracotta), one row a place on a hairline (photo, name, what
+   it is, a round plus that turns into a filled tick). No white card, no
+   outlined chip. Same actions: show on the map, What is this?, add, remove. ---- */
+.dayws-add { margin-top: var(--space-4); }
+.dayws-add .dayws-add-head { align-items: center; }
+.dayws-add .dayws-add-h { font-size: var(--text-headline); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.dayws-add .dayws-add-done.btn { flex: none; width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dayws-add .daya { padding-top: var(--space-3); }
+.dayws-add .daya-search { height: 54px; gap: 10px; margin-bottom: var(--space-3); padding: 0 var(--space-2) 0 var(--space-4); border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-field); background: var(--plan-cream); color: var(--text-2); }
+.dayws-add .daya-search input { font-size: var(--text-lead); }
+.dayws-add .daya-search:focus-within { border-color: var(--action); }
+.dayws-add .daya-picks { gap: var(--space-2); margin-bottom: var(--space-2); padding: 0 2px 6px; }
+.dayws-add .daya-picks .ui-chip { flex: none; min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
+.dayws-add .daya-picks .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.dayws-add .daya-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); margin: 0; border: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; overflow: visible; }
+.dayws-add .daya-card.added { background: none; }
+.dayws-add .daya-card.focused { outline-color: transparent; border-radius: var(--radius-card); background: var(--plan-cream); }
+.dayws-add .daya-card-main { align-items: center; gap: var(--space-3); min-width: 0; padding: 10px 0; border: 0; background: none; color: var(--text); }
+.dayws-add .daya-shot { flex: none; width: 52px; height: 52px; border-radius: var(--radius-card); overflow: hidden; }
+.dayws-add .daya-shot > * { width: 100%; height: 100%; object-fit: cover; }
+.dayws-add .daya-text { display: grid; gap: 2px; min-width: 0; }
+.dayws-add .daya-name { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.dayws-add .daya-kind { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+.dayws-add .daya-blurb { display: block; overflow: hidden; color: var(--text-3); font-size: var(--text-label); text-overflow: ellipsis; white-space: nowrap; }
+.dayws-add .daya-note { color: var(--text-2); font-size: var(--text-label); }
+.dayws-add .daya-card-foot { gap: var(--space-1); padding: 0; }
+.dayws-add .daya-more { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0; color: var(--text-3); }
+.dayws-add .daya-add { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); }
+.dayws-add .daya-add.on { background: var(--action); color: var(--action-text); }
+.dayws-add .daya-sugg, .dayws-add .daya-far { margin: var(--space-4) 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.dayws-add .daya-sugg-title, .dayws-add .daya-far-title { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.dayws-add .daya-sugg-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--text); text-align: left; }
+.dayws-add .daya-sugg-text { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: var(--text-lead); }
+.dayws-add .daya-sugg-text small { color: var(--text-2); font-size: var(--text-label); }
+.dayws-add .daya-sugg-add { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); }
+.dayws-add .daya-more-btn, .dayws-add .daya-custom-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--tap); margin-top: var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--action); font-size: var(--text-body); font-weight: 800; }
+.dayws-add .daya-tip, .dayws-add .daya-thin, .dayws-add .daya-empty { color: var(--text-3); font-size: var(--text-label); }

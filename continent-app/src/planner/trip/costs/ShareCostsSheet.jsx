@@ -39,7 +39,7 @@ export function ShareCostsSheet({ costs, people, faces = {}, onDone, onFailed, o
     const pick = (w) => { haptic('tick'); setWay(w); };
     return (
       <div className="cst-share" data-testid="cst-share-ways">
-        <h2 className="cst-ps-h">{t('cst.share')}</h2>
+        <h2 className="sp-ctitle">{t('cst.share')}</h2>
         <Pressable type="button" className="cst-mrow is-big" onClick={() => pick('group')} data-testid="cst-way-group">
           <i aria-hidden="true"><HouseIcon.whoFriends size={24} /></i>
           <span>{t('cst.withGroup')}<small>{t('cst.withGroupSub')}</small></span><ChevGlyph size={16} />
@@ -80,16 +80,16 @@ function GroupShare({ costs, people, faces = {}, onDone, onFailed }) {
 
   return (
     <div className="cst-share" data-testid="cst-share">
-      <h2 className="cst-ps-h">{t('cst.withGroup')}</h2>
+      <h2 className="sp-ctitle">{t('cst.withGroup')}</h2>
       <p className="cst-share-lab">{t('cst.group')}</p>
       <ChipGroup label={t('cst.group')} className="cst-share-groups">
         {groups.map((x) => (
           <Chip key={x.id} kind="choice" selected={x.id === gid} onClick={() => choose(x.id)}>{x.title}</Chip>
         ))}
+        <Pressable type="button" className="cst-share-new" haptic="tick" onClick={() => openVrienden('newgroup')}>
+          <PlusGlyph size={14} />{t('cst.newGroup')}
+        </Pressable>
       </ChipGroup>
-      <Pressable type="button" className="cst-share-new" haptic="tick" onClick={() => openVrienden('newgroup')}>
-        <PlusGlyph size={16} />{t('cst.newGroup')}
-      </Pressable>
       {g && (
         <>
           <p className="cst-share-lab">{t('cst.whoIsWho')}</p>

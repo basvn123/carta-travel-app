@@ -134,7 +134,21 @@ export default function GuestCosts() {
     const free = people.filter((p) => !p.claimed && p.active !== false);
     body = (
       <div className="gc-who" data-testid="gc-who">
-        <h1 className="gc-q">{t('gc.who')}</h1>
+        <h1 className="gc-q">
+          {(() => {
+            const q = t('gc.who');
+            const cut = q.lastIndexOf(' ');
+            return (
+              <>
+                {cut > 0 ? q.slice(0, cut + 1) : ''}
+                <span className="gc-stroke">
+                  {cut > 0 ? q.slice(cut + 1) : q}
+                  <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M3 10 C 30 4, 70 3, 117 8" /></svg>
+                </span>
+              </>
+            );
+          })()}
+        </h1>
         {free.length > 0 && (
           <div className="gc-names" role="radiogroup" aria-label={t('gc.who')}>
             {free.map((p) => (

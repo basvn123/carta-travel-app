@@ -108,7 +108,7 @@ export function ShareLinkSheet({ costs, people, title = '', tripStart = null, tr
   if (!lid) {
     return (
       <div className="cst-share cst-lk" data-testid="cst-link">
-        <h2 className="cst-ps-h">{t('cst.withLink')}</h2>
+        <h2 className="sp-ctitle">{t('cst.withLink')}</h2>
         <p className="cst-lk-plain">{t('cst.linkPlain')}</p>
         <label className="cst-lk-f">
           <span>{t('cst.yourName')}</span>
@@ -124,7 +124,7 @@ export function ShareLinkSheet({ costs, people, title = '', tripStart = null, tr
   const live = links || [];
   return (
     <div className="cst-share cst-lk" data-testid="cst-link" aria-busy={links === null || busy || undefined}>
-      <h2 className="cst-ps-h">{t('cst.withLink')}</h2>
+      <h2 className="sp-ctitle">{t('cst.withLink')}</h2>
       {live.map((l) => (
         <div key={l.id} className="cst-lk-one" data-link={l.id}>
           {toks[l.id] ? (

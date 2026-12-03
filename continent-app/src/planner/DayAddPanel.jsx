@@ -91,7 +91,7 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
       <div className="daya-card-foot">
         {wiki && (
           <a className="daya-more" href={wiki} target="_blank" rel="noreferrer">
-            <InfoIcon size={11} /> {t('dayws.readMore')}
+            <InfoIcon size={18} /><span className="sr-only">{t('dayws.readMore')}</span>
           </a>
         )}
         <button
@@ -100,7 +100,8 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
           aria-pressed={added}
           title={added ? t('dayws.removeFromDay') : t('dayws.addToDay')}
         >
-          {added ? <><CheckIcon size={12} /> {t('dayws.added')}</> : <><PlusIcon size={12} /> {t('dayws.add')}</>}
+          {added ? <CheckIcon size={20} /> : <PlusIcon size={20} />}
+          <span className="sr-only">{added ? t('dayws.added') : t('dayws.add')}</span>
         </button>
       </div>
     </div>
@@ -156,7 +157,7 @@ export function DayAddPanel({
           {limited && <p className="daya-thin">{t('day.limitedData')}</p>}
 
           <div className="daya-search">
-            <SearchIcon size={14} />
+            <SearchIcon size={18} />
             <input
               type="text"
               value={query}
@@ -241,7 +242,7 @@ export function DayAddPanel({
                         <b>{item.name}</b>
                         <small>{note}</small>
                       </span>
-                      <span className="daya-sugg-add"><PlusIcon size={12} /></span>
+                      <span className="daya-sugg-add"><PlusIcon size={20} /></span>
                     </button>
                   ))}
                 </div>

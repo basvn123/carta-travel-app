@@ -253,3 +253,55 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 @media (min-width: 1024px) {
   .gc .cst-bar-pin { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--space-3) max(var(--gutter), calc((100vw - 640px) / 2)); }
 }
+
+/* ---- K1 reel tabs v2: share sheets and guest page built to their approved
+   pictures (comp "Share these costs", "With my group", "With a link", "The
+   guest page"): rows with a sand disc on a hairline, cream pills and fields,
+   the dark Copy pill, the question with its stroke. Never white. ---- */
+.cst-share { gap: 0; }
+.cst-share-lab { margin: 14px 0 var(--space-2); color: var(--text-3); font-size: var(--text-label); font-weight: 800; line-height: 1; }
+.cst-share-groups { gap: var(--space-2); }
+.cst-share-groups .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
+.cst-share-groups .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.cst-share-new { min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; }
+.cst-mp { grid-template-columns: 40px minmax(0, 1fr) auto minmax(0, 1fr) auto; border-bottom-color: var(--plan-hair); font-size: var(--text-body); line-height: var(--leading-tight); }
+.cst-mp small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
+.cst-eq { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.cst-mp-pick select { padding: 0 var(--space-2); font-size: var(--text-label); text-overflow: ellipsis; border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-card); background: var(--plan-cream); }
+.cst-cf { height: var(--tap); padding: 0 14px; border-width: var(--plan-edge); }
+.cst-cf.is-ok { width: var(--tap); padding: 0; justify-self: end; }
+.cst-share-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
+.cst-share-go.btn { margin-top: var(--space-4); }
+
+.cst-mrow { min-height: 56px; padding: 6px 0; border-bottom-color: var(--plan-hair); font-size: var(--text-lead); line-height: var(--leading-tight); }
+.cst-mrow > i { width: 40px; height: 40px; background: var(--plan-disc-bg); }
+.cst-mrow small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
+.cst-mrow.is-big { min-height: 64px; }
+.cst-mrow.is-big > i { width: 48px; height: 48px; }
+.cst-lk-url { min-height: 58px; padding: 0 7px 0 14px; border-radius: var(--radius-field); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.cst-lk-url > svg { color: var(--text-2); }
+.cst-lk-url input { font-size: var(--text-body); font-weight: 700; }
+.cst-lk-copy { padding: 0 14px; font-size: var(--text-label); }
+.cst-lk-plain { margin: var(--space-3) 0 6px; font-size: var(--text-body); line-height: 1.35; }
+.cst-lk-else { margin: var(--space-2) 0; }
+.cst-lk-f { margin-top: var(--space-3); color: var(--text-3); font-weight: 800; }
+.cst-lk-f input { min-height: 54px; padding: 0 var(--space-4); border: var(--stroke-edge) solid var(--plan-mark); background: var(--plan-cream); }
+
+/* the guest page */
+.gc { background: var(--plan-ground-melt); }
+.gc-head { padding: var(--space-5) 20px 0; min-height: var(--tap); }
+.gc-main { padding-inline: 20px; }
+.gc-t { line-height: 1.15; }
+.gc-t small { margin-top: 2px; color: var(--text-3); font-size: var(--text-caption); }
+.gc-q { margin: var(--space-3) 0 14px; font-size: var(--text-signpost); line-height: 1.06; letter-spacing: -0.03em; }
+.gc-stroke { position: relative; display: inline-block; }
+.gc-stroke svg { position: absolute; right: 0; bottom: -7px; left: 0; width: 100%; height: 9px; fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
+.gc-names { gap: 6px; }
+.gc-name { gap: var(--space-3); padding: 6px 14px 6px 8px; border: var(--plan-edge) solid transparent; border-bottom-color: var(--plan-hair); border-radius: 0; background: none; font-size: var(--text-lead); }
+.gc-name.is-on { border-color: var(--action); border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.gc-mk { width: 24px; height: 24px; border-color: var(--plan-mark); }
+.gc-type { margin-top: var(--space-4); color: var(--text-3); font-weight: 800; }
+.gc-type input { min-height: 54px; border: var(--stroke-edge) solid var(--plan-mark); background: var(--plan-cream); font-size: var(--text-lead); font-weight: 400; }
+.gc-note { background: var(--plan-cream); }
+.gc-foot { padding: 26px 20px calc(26px + var(--safe-bottom)); background: linear-gradient(180deg, transparent, var(--surface-page) 30%); }
+.gc .cst { margin-top: var(--space-3); }

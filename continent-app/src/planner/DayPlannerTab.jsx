@@ -2153,8 +2153,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         <h2 className="dayws-add-h" id="dayws-add-h">
           {ADD_TITLE_KEYS[adding] ? t(ADD_TITLE_KEYS[adding]) : t('dayws.addTitleDay', { n: dayNumber })}
         </h2>
-        <Button variant="secondary" size="sm" className="dayws-add-done" onClick={() => setAdding(null)}>
-          {t('dayws.addDone')}
+        <Button variant="secondary" size="sm" className="dayws-add-done" haptic="tick" onClick={() => setAdding(null)}>
+          <HouseIcon.close size={20} aria-hidden="true" /><span className="sr-only">{t('dayws.addDone')}</span>
         </Button>
       </div>
       <DayAddPanel
