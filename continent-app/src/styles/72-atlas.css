@@ -1158,7 +1158,7 @@
   .atlas-slot.is-saved .atlas-map,
   .atlas-slot.is-saved.is-empty .atlas-map { height: 420px; }
 }
-.atlas-empty { display: grid; gap: var(--space-4); padding: var(--space-4) 0 var(--space-6); }
+
 .atlas-empty-h { margin: 0; font-size: var(--text-headline); line-height: 1.2; }
 .atlas-empty-acts { display: grid; gap: var(--space-2); }
 .atlas-sect { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
@@ -1166,41 +1166,7 @@
 .atlas-sect-h h3, .atlas-sect-title { margin: 0; font-size: var(--text-title); }
 .atlas-sect-title { margin-bottom: var(--space-3); }
 .atlas-sect-n { font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
-.atlas-rail {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--space-3);
-  overflow-x: auto;
-  scrollbar-width: none;
-  scroll-snap-type: x mandatory;
-  padding-bottom: var(--space-1);
-}
-.atlas-rail > * { flex: none; scroll-snap-align: start; }
-.mt-saved .mt-lists.atlas-rail { margin-bottom: var(--space-5); }
-.atlas-watch {
-  width: 250px;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-card);
-  background: var(--surface-sunken);
-  text-align: start;
-}
-.atlas-watch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.atlas-watch-k { display: flex; align-items: center; gap: 6px; font-size: var(--text-caption); font-weight: 800; color: var(--umber-800); }
-.atlas-watch-bell { margin-inline-start: auto; color: var(--text-2); display: inline-flex; }
-.atlas-watch-n { font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.atlas-watch-p { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.atlas-watch-p b { font-size: var(--text-headline); font-weight: 800; }
-.atlas-watch-wait { display: grid; place-items: center; height: 54px; padding: 0 var(--space-2); border: 1px dashed var(--border); border-radius: var(--radius-sm); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); text-align: center; }
-.atlas-chart { display: block; max-width: 100%; height: auto; overflow: visible; }
-.atlas-chart-line { fill: none; stroke: var(--umber-600); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.atlas-chart circle { fill: var(--surface); stroke: var(--umber-600); stroke-width: 1.6; }
-.atlas-chart circle.is-now { fill: var(--umber-800); }
-.atlas-chart-axis { stroke: var(--border); }
-.atlas-chart text { font-size: var(--text-caption); font-weight: 700; fill: var(--text-2); }
-.atlas-chart text.is-v { fill: var(--text); font-weight: 800; }
-.atlas-watch-src { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font-size: var(--text-caption); color: var(--text-2); }
+
 .atlas-kv { display: grid; margin: var(--space-4) 0; }
 .atlas-kv > div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--border); }
 .atlas-kv > div:last-child { border-bottom: 1px solid var(--border); }
@@ -1208,9 +1174,7 @@
 .atlas-kv dd { margin: 0; font-weight: 800; text-align: end; }
 .atlas-kv dd span { font-weight: 600; color: var(--text-2); }
 .atlas-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-4); }
-.atlas-chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-top: var(--space-2); }
-.atlas-chips-scroll .mt-chips { flex-wrap: nowrap; }
-.atlas-chips-scroll > *, .atlas-chips-scroll .chip { flex: none; }
+
 .mt-saved .mt-item {
   grid-template-columns: auto 64px minmax(0, 1fr) auto auto;
   align-items: center;
@@ -1238,23 +1202,12 @@
 .mt-saved .mt-item-fig.mt-muted { max-width: 9ch; font-size: var(--text-caption); font-weight: 600; white-space: normal; text-align: end; }
 
 /* The kind chips, Price fell, the country and the Map pill on one scrolling line. */
-.mt-saved .mt-saved-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 
 /* The selection bar: a dark ink bar floating over the list (p06). */
-.mt-saved .mt-selbar {
-  position: sticky;
-  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
-  background: var(--plate);
-  color: var(--on-plate);
-  border-radius: var(--radius-panel);
-  box-shadow: var(--elev-3);
-}
-.mt-saved .mt-selbar-text { color: var(--on-plate); font-weight: 700; }
+
 .mt-saved .mt-selbar-note { color: var(--on-plate-2); }
-.mt-saved .mt-selbar .btn-quiet { color: var(--on-plate-2); }
+
 .watch-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-
-
 
 /* ==== G12 Phase E: Your Europe (the reference's .under .legend .chart .cost
    .extremes .log .badges .yc-wrap and the country sheet), tokens only ==== */
@@ -1294,13 +1247,7 @@
 
 /* charts: drawn at the column's measured width, 12 px text */
 .atlas-chartbox { width: 100%; min-width: 0; }
-.atlas-chart text { font-family: var(--ui); }
-.atlas-chart rect.is-on { fill: var(--umber-600); }
-.atlas-chart rect.is-r0 { fill: var(--umber-300); }
-.atlas-chart rect.is-r1 { fill: var(--umber-500); }
-.atlas-chart rect.is-r2 { fill: var(--umber-600); }
-.atlas-chart rect.is-r3 { fill: var(--umber-700); }
-.atlas-chart rect.is-r4 { fill: var(--umber-800); }
+
 .atlas-bars .atlas-bar { cursor: pointer; }
 .atlas-bars .atlas-bar-hit { fill: transparent; }
 .atlas-bars .atlas-bar.is-on .atlas-bar-y { fill: var(--text); font-weight: 800; }
@@ -1455,10 +1402,6 @@
 }
 
 /* The lists rail: the mosaic sits on the ground, no white panel (p06); the chosen list is marked by its cover ring. */
-.mt-saved .btn.mt-lcard,
-.mt-saved .btn.mt-lcard:not([aria-pressed="true"]),
-.mt-saved .btn.mt-lcard[aria-pressed="true"] { padding: 0; border: 0; background: transparent; box-shadow: none; }
-.mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-mosaic { outline: var(--stroke-focus) solid var(--select-border); outline-offset: 2px; }
 
 /* The live Saved map's controls fade in as MapLibre mounts; with reduced motion they just appear. */
 @media (prefers-reduced-motion: reduce) {
@@ -1535,34 +1478,11 @@
   cursor: pointer;
 }
 .mt-who-step button:disabled { color: var(--text-3); cursor: default; }
-.mt-whobtn:focus-visible, .mt-who-menu button:focus-visible, .mt-kies:focus-visible, .mt-vote:focus-visible, .mt-scard-note:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mt-whobtn:focus-visible, .mt-who-menu button:focus-visible, .mt-vote:focus-visible, .mt-scard-note:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
 /* The lists rail: 16 px between covers, 3 px between photos, starting on the gutter; the ring sits 3 px out. */
-.mt-saved .mt-lists.atlas-rail {
-  gap: var(--space-4);
-  margin-inline: calc(-1 * var(--gutter));
-  padding: 6px var(--gutter) 10px;
-  scroll-padding-inline: var(--gutter);
-}
-.mt-saved .btn.mt-lcard { width: 150px; }
-.mt-saved .mt-mosaic { gap: 3px; border-radius: var(--radius-card); }
-.mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-mosaic { outline: 2.5px solid var(--umber-600); outline-offset: 3px; }
-.mt-saved .mt-lcard-name { font-weight: 800; }
-.mt-saved .mt-mosaic.is-new { border: 1.5px solid var(--border); color: var(--text-2); }
 
 /* The list head: the count and Kiezen / Klaar. */
-.mt-kies {
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--umber-800);
-  font: 700 var(--text-label) / 1 var(--ui);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 
 /* Saved rows: the shared media row, a 96 px photo (120 x 90 from 1100); no select box until Kiezen. */
 .mt-saved .mt-item:not(.is-shared) { grid-template-columns: 96px minmax(0, 1fr) auto auto; gap: 14px; }
@@ -1746,37 +1666,8 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
    and List / Map at the end of the same row; 36 px pills with 13 px text. Each pill's hit area reaches
    44 px through an invisible ::after above and below, inside the 8 px row gap. The People menu now
    anchors to this row (the price control's own box is display: contents here). */
-.mt-saved-tools { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.mt-saved-tools > .atlas-pricectl { display: contents; }
-.mt-saved-tools + .mt-saved-filters { margin-top: calc(var(--space-3) - var(--space-4)); }
-.mt-saved-tools .atlas-seg2 { padding: 2px; }
-.mt-saved-tools .atlas-seg2 button { position: relative; min-height: 32px; padding: 0 10px; font-size: var(--text-label); }
-.mt-saved-tools .mt-whobtn,
-.mt-saved-tools .mt-view-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 10px 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  color: var(--text);
-  font: 700 var(--text-label) / 1 var(--ui);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mt-saved-tools .mt-view-toggle { margin-inline-start: auto; padding: 0 var(--space-3) 0 10px; color: var(--umber-800); }
-.mt-saved-tools .atlas-nights { min-height: 36px; padding: 0 2px 0 var(--space-3); }
-.mt-saved-tools .atlas-nights button { position: relative; width: 32px; height: 32px; }
-.mt-saved-tools .atlas-seg2 button::after,
-.mt-saved-tools .atlas-nights button::after { content: ''; position: absolute; inset: -6px 0; }
-.mt-saved-tools .mt-whobtn::after,
-.mt-saved-tools .mt-view-toggle::after { content: ''; position: absolute; inset: -4px 0; }
-.mt-view-toggle:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
 /* From 1024 the list and the map show side by side, so the switch stays hidden (70-mytrips.css). */
-@media (min-width: 1024px) { .mt-saved-tools .mt-view-toggle { display: none; } }
 
 /* ==== G12 owner fixes round 4 ==== */
 
@@ -2020,8 +1911,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .mt-saved .mt-item:not(.is-shared) { column-gap: var(--space-4); }
 
   /* Saved lists: four covers a row that fill the column, no ragged gap at the right. */
-  .mt-saved .mt-lists.atlas-rail { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); margin-inline: 0; padding-inline: 3px; }
-  .mt-saved .btn.mt-lcard { width: auto; min-width: 0; }
 
   /* Your Europe starts on the map's top line too. */
   .atlas-eu { padding-top: 0; }
@@ -2305,20 +2194,10 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 }
 
 /* The cover fan: at rest the 2 x 2 mosaic; pointed at, its first three photos fan out. */
-.mt-saved .mt-lists .btn.mt-lcard .mt-mosaic > * { transition: transform var(--dur-3) var(--ease-out); }
-@media (hover: hover) {
-  .btn.mt-lcard:hover .mt-mosaic { overflow: visible; }
-  .btn.mt-lcard:hover .mt-mosaic > :nth-child(1) { transform: rotate(-6deg) translate(-4px, 2px); }
-  .btn.mt-lcard:hover .mt-mosaic > :nth-child(2) { transform: rotate(5deg) translate(5px, -3px); }
-  .btn.mt-lcard:hover .mt-mosaic > :nth-child(3) { transform: rotate(-3deg) translate(-3px, 4px); }
-}
-.btn.mt-lcard:focus-visible .mt-mosaic { overflow: visible; }
-.btn.mt-lcard:focus-visible .mt-mosaic > :nth-child(1) { transform: rotate(-6deg) translate(-4px, 2px); }
-.btn.mt-lcard:focus-visible .mt-mosaic > :nth-child(2) { transform: rotate(5deg) translate(5px, -3px); }
-.btn.mt-lcard:focus-visible .mt-mosaic > :nth-child(3) { transform: rotate(-3deg) translate(-3px, 4px); }
+
 @media (prefers-reduced-motion: reduce) {
   .atlas-pinplate { animation: none; }
-  .mt-saved .mt-lists .btn.mt-lcard .mt-mosaic > * { transition: none; }
+
 }
 
 /* ==== G12 wow, phase D: Jouw Europa. Europe fills year by year on the tab
@@ -2400,12 +2279,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
    from 1100 px; the hatch sweeps in on a list switch; a past row's grade is
    an ink stamp (a 10 filled); a past trip without a photo shows its route on
    a small piece of the plate. ==== */
-.mt-kies.is-tools { display: none; }
-@media (min-width: 1100px) {
-  .mt-saved-tools .mt-kies.is-tools { display: inline-flex; align-items: center; min-height: var(--tap); margin-inline-start: auto; }
-  .mt-saved-tools .mt-kies.is-tools ~ .mt-view-toggle, .mt-saved-tools .mt-view-toggle + .mt-kies.is-tools { margin-inline-start: var(--space-2); }
-  .mt-listhead .mt-kies.is-head { display: none; }
-}
+
 .atlas-zoom.is-sweep-0 .mt-eumap-land.is-wish { animation: atlas-sweep-a var(--dur-3) var(--ease-out) both; }
 .atlas-zoom.is-sweep-1 .mt-eumap-land.is-wish { animation: atlas-sweep-b var(--dur-3) var(--ease-out) both; }
 @keyframes atlas-sweep-a { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
@@ -2500,7 +2374,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .mt-invite-row > .btn { flex: none; }
 }
 
-
 /* ==== G12 flow (owner review 2026-11-22: "everything stands left, use the
    whole width; one clean whole"). Each tab marks a hero and the rest:
    Reizen's focal card, Your Europe's charts and extremes, Saved's lead
@@ -2581,7 +2454,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .atlas-body.is-saved .mt-saved-watch { display: block; grid-column: 1; min-width: 0; }
   .atlas-body.is-saved .mt-saved-lists { display: block; grid-column: 2; min-width: 0; }
   .atlas-body.is-saved .atlas-lead:not(:has(.mt-saved-watch)) .mt-saved-lists { grid-column: 1 / -1; }
-  .atlas-body.is-saved .mt-saved .mt-lists.atlas-rail { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); margin-bottom: 0; }
+
   .atlas-body.is-saved:has(.atlas-lead) .mt-saved > .atlas-main { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
   /* Sticky for real: the base .atlas-slot { position: relative } came later and won, so top only nudged it down. */
   .atlas-body.is-saved:has(.atlas-lead) > .atlas-slot { grid-column: 2; grid-row: 2; position: sticky; top: var(--space-4); align-self: start; }

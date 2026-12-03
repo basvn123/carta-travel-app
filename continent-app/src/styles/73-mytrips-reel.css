@@ -739,7 +739,6 @@
 .mt-wait-u path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.02 0.09; }
 
 .mytrips .mt-first,
-.mytrips .atlas-empty,
 .mytrips .mt-europe.atlas-eu.is-empty {
   display: grid;
   gap: var(--space-2);
@@ -749,11 +748,9 @@
   box-shadow: none;
 }
 .mytrips .mt-first .mt-wait-h,
-.mytrips .atlas-empty .mt-wait-h,
 .mytrips .atlas-eu.is-empty .mt-wait-h { margin-bottom: var(--space-4); }
 
 .mytrips .mt-first-acts,
-.mytrips .atlas-empty .atlas-empty-acts,
 .mytrips .atlas-eu.is-empty .atlas-empty-acts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1279,72 +1276,23 @@
 }
 
 /* Following: paper cards on the rail, no frame. */
-.mytrips .mt-saved .atlas-watch {
-  border: 0;
-  border-radius: var(--radius-tile);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .mt-saved .atlas-watch-k { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--text-micro); }
-.mytrips .mt-saved .atlas-watch-n { font-size: var(--text-body); font-weight: 800; }
-.mytrips .mt-saved .atlas-watch-p b { font-size: var(--text-mt-fig); font-weight: 900; letter-spacing: -0.03em; }
-@media (hover: hover) { .mytrips .mt-saved .atlas-watch:hover { box-shadow: var(--elev-lift); } }
 
 /* Your lists: square 2x2 mosaics, lifted; the chosen list ringed in terracotta. */
-.mytrips .mt-panel .mt-saved .mt-mosaic { border-radius: var(--radius-tile); box-shadow: var(--elev-soft); }
-.mytrips .mt-panel .mt-saved .mt-mosaic.is-new { box-shadow: none; }
-.mytrips .mt-panel .mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-mosaic { outline: 0; box-shadow: var(--mt-ring), var(--elev-soft); }
-.mytrips .mt-panel .mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-lcard-name { color: var(--text); }
 
 /* The kind chips: the chosen one solid terracotta. */
 .mytrips .mt-saved .mt-chips .ui-chip { min-height: var(--tap); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--elev-soft); border-color: transparent; }
 .mytrips .mt-saved .mt-chips .ui-chip.is-selected { background: var(--action); border-color: var(--action); color: var(--action-text); box-shadow: none; }
-.mytrips .mt-saved .mt-chips .ui-chip.is-selected .ink-chip-n { color: var(--action-text); }
+
 .mytrips .mt-saved .mt-chips .ui-chip.is-selected .ui-chip-tick { display: none; }
-.mytrips .mt-saved .mt-saved-filters > .ui-chip { min-height: var(--tap); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--elev-soft); border-color: transparent; }
-.mytrips .mt-saved .mt-saved-filters > .ui-chip[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--action-text); box-shadow: none; }
 
 /* The grid: 4:3 photo cards, the Score plate top left and the figure on a
    paper pill bottom left, both laid over the photo (the figure block takes
    the photo's own box, so the reading order stays name first in the DOM). */
 .mytrips .mt-saved .mt-pcard-img { border-radius: var(--radius-tile); box-shadow: var(--elev-soft); }
 .mytrips .mt-saved .mt-pcard-imgel { filter: var(--photo-grade); }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  aspect-ratio: 4 / 3;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 10px;
-  pointer-events: none;
-}
-.mytrips .mt-saved .mt-pcard.is-choosing .mt-pcard-fig { padding-top: 48px; }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig > :only-child { margin-top: auto; }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum,
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig > :last-child:not(.hs-score) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum > b { font-size: var(--text-figure); font-weight: 900; }
+
 /* The unit stays for a screen reader; the unit pill above the grid says it once. */
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum > small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig .hs-score { box-shadow: var(--elev-soft); }
+
 .mytrips .mt-saved .mt-pcard-ph > .mt-menu > .icon-btn::before { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mytrips .mt-saved .mt-pcard-ph > .mt-menu > .icon-btn::before { background: var(--surface); }

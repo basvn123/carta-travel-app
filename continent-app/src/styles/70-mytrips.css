@@ -70,7 +70,6 @@
 .mt-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 @media (hover: hover) { .mt-link:hover { text-decoration: underline; } }
 
-
 /* ── The panel body ── */
 .mt-panel {
   display: flex;
@@ -246,7 +245,7 @@
 .mytrips .frn-stack .frn-face + .frn-face { margin-left: -2px; }
 /* Saved's list tiles: a hairline edge like every other panel here, the
    chosen one the select edge and wash. */
-.btn.mt-lcard:not([aria-pressed='true']) { border: 1px solid var(--border); }
+
 /* A row without a price says so quietly; only a figure is loud. */
 .mt-row .card-price .mt-muted { font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
 .mt-next-money.is-none { font-size: var(--text-body); color: var(--text-3); }
@@ -553,56 +552,11 @@
 .mt-saved { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 /* The lists as cards: a 2 x 2 photo cover, the name, the count. They scroll
    sideways on a phone and wrap from 769 px. */
-.mt-lists {
-  display: grid;
-  grid-auto-flow: column;
-  /* Two whole cards on a phone (owner rule, T903), the rest a swipe away. */
-  grid-auto-columns: calc((100% - var(--space-3)) / 2);
-  gap: var(--space-3);
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 2px var(--gutter) var(--space-1);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.mt-lists::-webkit-scrollbar { display: none; }
-.btn.mt-lcard {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  height: auto;
-  min-height: 0;
-  padding: var(--space-2);
-  border-radius: var(--radius-card);
-  white-space: normal;
-  text-align: left;
-}
-.btn.mt-lcard .btn-label { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; }
-.btn.mt-lcard[aria-pressed='true'] { background: transparent; border-color: var(--select-border); }
-.btn.mt-lcard[aria-pressed='true'] .mt-lcard-name { color: var(--select-ink); }
-.mt-lcard-name { margin-top: var(--space-2); overflow: hidden; font-size: var(--text-body); font-weight: 600; color: var(--text); white-space: nowrap; text-overflow: ellipsis; }
-.mt-lcard-n { font-size: var(--text-caption); font-weight: 400; color: var(--text-2); }
-.mt-mosaic {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: var(--radius-control);
-  background: var(--surface-sunken);
-}
-.mt-mosaic .mt-mosaic-img, .mt-mosaic .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; }
-.mt-mosaic.is-1 > * { grid-column: 1 / -1; grid-row: 1 / -1; }
-.mt-mosaic.is-2 > * { grid-row: 1 / -1; }
-.mt-mosaic.is-3 > :first-child { grid-row: 1 / -1; }
-.mt-mosaic-none, .mt-mosaic.is-new { display: flex; align-items: center; justify-content: center; grid-column: 1 / -1; grid-row: 1 / -1; color: var(--text-2); }
-.mt-mosaic.is-new { border: 1.5px dashed var(--border); background: transparent; }
+
 .mt-name-form, .mt-note-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); }
 .mt-name-form .field, .mt-note-form .field { flex: 1 1 200px; }
 .mt-list-bar { display: flex; align-items: center; gap: var(--space-2); }
 .mt-list-title { flex: 1; margin: 0; font-size: var(--text-title); font-weight: 700; color: var(--text); }
-.mt-saved-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
 /* The saved things: rows with a select box, the photo, the facts, a menu. */
 .mt-items { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
@@ -645,8 +599,8 @@
    people of a list as rows, and the friends who can join as chips. */
 .mt-shared-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); }
 .mt-shared-by { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--text-2); }
-.mt-shared-by .mt-face, .mt-lcard-shared .mt-face { width: 22px; height: 22px; }
-.mt-lcard-shared { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mt-shared-by .mt-face { width: 22px; height: 22px; }
+
 .btn.mt-people-btn { padding-inline: var(--space-2); }
 .mt-people {
   display: flex;
@@ -669,30 +623,13 @@
 .mt-split { display: grid; gap: var(--space-4); }
 .mt-split.is-list .mt-split-map, .mt-split.is-map .mt-split-list { display: none; }
 .mt-map.is-saved { height: min(62vh, 520px); }
-.mt-selbar {
-  position: sticky;
-  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
-  z-index: 4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-2);
-}
-.mt-selbar-text { flex: 1 1 160px; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-body); font-weight: 600; color: var(--text); }
+
 .mt-selbar-note { flex: 1 1 100%; order: 1; font-size: var(--text-caption); color: var(--text-2); }
-@media (min-width: 769px) {
-  .mt-lists { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); margin: 0; padding: 2px 0; overflow: visible; }
-}
+
 /* Tablet: five list tiles fit one row at 820 (no "New list" orphan). */
-@media (min-width: 769px) and (max-width: 1023px) {
-  .mt-lists { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); }
-}
+
 @media (min-width: 1024px) {
-  .mt-view-toggle { display: none; }
+
   .mt-split, .mt-split.is-map { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; }
   .mt-split.is-list .mt-split-map, .mt-split.is-map .mt-split-list { display: block; }
   .mt-split-map { position: sticky; top: calc(var(--tap) + var(--space-4)); }
@@ -1080,8 +1017,7 @@
 .mt-recap-toggles,
 .mt-kept-row,
 .mt-atlas,
-.mt-row.card,
-.btn.mt-lcard:not([aria-pressed="true"]) { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
+.mt-row.card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
 .mt-mile.is-next { border-style: dashed; }
 
 /* ── Motion from the interaction kit (design pass 1) ─────────────────────
@@ -1091,12 +1027,12 @@
    moves at first paint; reduced motion shows the end state. */
 .mt-menu-pop, .mt-name-form, .mt-note-form, .mt-pick-lists, .mt-today-note, .mt-recap-note,
 .mt-sheet-note, .mt-read, .ac-out-ask { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
-.mt-selbar { animation: hs-sheet-in var(--dur-sheet) var(--ease-sheet) both; }
+
 .mt-tl-item, .mt-step { transition: color var(--dur-1) var(--ease-out); }
 .mt-step-mark, .mt-tl-item .icon-btn { transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale var(--dur-tick) var(--ease-tick); }
 @media (prefers-reduced-motion: reduce) {
   .mt-menu-pop, .mt-name-form, .mt-note-form, .mt-pick-lists, .mt-today-note, .mt-recap-note,
-  .mt-sheet-note, .mt-read, .ac-out-ask, .mt-selbar { animation: none; }
+  .mt-sheet-note, .mt-read, .ac-out-ask { animation: none; }
 }
 /* The trip's day on the signpost plate: the plate's own inks (on-plate for
    the figure, beige for the party's total). */
