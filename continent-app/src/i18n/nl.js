@@ -11509,4 +11509,5 @@ export const nl = {
   "mte.graphOne": "{price} sinds {date}",
   "mte.sinceDate": "sinds {date}",
   "mte.scaleFrom": "Schaal vanaf {price}",
+  "mte.chosenOnMap": "Gekozen op de kaart",
 };

@@ -11509,4 +11509,5 @@ export const it = {
   "mte.graphOne": "{price} dal {date}",
   "mte.sinceDate": "dal {date}",
   "mte.scaleFrom": "Scala da {price}",
+  "mte.chosenOnMap": "Scelto sulla mappa",
 };

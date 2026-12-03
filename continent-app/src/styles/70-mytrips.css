@@ -618,10 +618,9 @@
 .mt-people .mt-pick-lists { margin-top: 0; }
 .mt-people-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
-/* List and map: the map beside the list from 1024 px; below it one of the
-   two, by the List or Map pill. */
+/* List and map: the map beside the list from 1024 px; below it the map
+   above the list when Map is chosen (K1 commit 8). */
 .mt-split { display: grid; gap: var(--space-4); }
-.mt-split.is-list .mt-split-map, .mt-split.is-map .mt-split-list { display: none; }
 .mt-map.is-saved { height: min(62vh, 520px); }
 
 .mt-selbar-note { flex: 1 1 100%; order: 1; font-size: var(--text-caption); color: var(--text-2); }
@@ -630,8 +629,7 @@
 
 @media (min-width: 1024px) {
 
-  .mt-split, .mt-split.is-map { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; }
-  .mt-split.is-list .mt-split-map, .mt-split.is-map .mt-split-list { display: block; }
+  .mt-split.is-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); align-items: start; }
   .mt-split-map { position: sticky; top: calc(var(--tap) + var(--space-4)); }
 }
 @media (max-width: 480px) {

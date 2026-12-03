@@ -15,6 +15,9 @@ const MAX_Z = 8;
 const PHOTO_Z = 2;
 const BIG_Z = 3.4;
 const NAME_Z = 2.6;
+// K1 commit 8 (`mytrips-saved-map.png`): a few places show as photo stamps
+// with their names from the start; more than this many start as dots.
+const FEW = 10;
 const pct = (vb, x, y) => ({ left: `${(((x - vb.x) / vb.w) * 100).toFixed(2)}%`, top: `${(((y - vb.y) / vb.h) * 100).toFixed(2)}%` });
 const NO_TRIPS = { routes: [], stops: [], corners: [], labels: [], here: null };
 
@@ -174,11 +177,15 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
   const centre = useMemo(() => Object.fromEntries((geo?.countries || []).map((c) => [c.cc, c])), [geo]);
   const pick = cc.toUpperCase();
   const name = (c) => countryName(c, NAME_OF[c] || c);
-  const layer = useMemo(() => ({ ...europe, ...NO_TRIPS, whole: true }), [europe]);
+  // K1 commit 8 (`mytrips-saved-map.png`): the plate frames the places shown, so a country filter brings them close.
+  const layer = useMemo(() => ({
+    ...europe, ...NO_TRIPS, whole: !pins.length, focus: pins.map((p) => [p.x, p.y]), pad: 0.35, minW: 320,
+  }), [europe, pins]);
 
   const overlay = (vb, k) => {
     vbRef.current = vb;
-    const photos = mz.z >= PHOTO_Z;
+    const few = pins.length <= FEW;
+    const photos = few || mz.z >= PHOTO_Z;
     const r = box.current?.getBoundingClientRect();
     const wpx = r?.width || vb.w / k;
     const hpx = r?.height || vb.h / k;
@@ -205,7 +212,7 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
                 <span className={`atlas-pin-photo${mz.z >= BIG_Z ? ' is-big' : ''}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true">
                   <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pin-img" maxWidth={120} ratio={[1, 1]} sizes="54px" />
                 </span>
-                {mz.z >= NAME_Z && <span className="atlas-pin-cap" style={at} aria-hidden="true">{p.name}</span>}
+                {(few || mz.z >= NAME_Z) && <span className="atlas-pin-cap" style={at} aria-hidden="true">{p.name}</span>}
               </React.Fragment>
             );
           }
@@ -261,8 +268,6 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
         overlay={overlay}
         wish={wish}
       >
-        {/* G12 atlas: the count is counted from the list, places and their countries. */}
-        <span className="atlas-floatchip is-wish"><b>{t('mt.wishCount', { p: pins.length, c: nCountries })}</b></span>
       </AtlasPlate>
       <div className="atlas-zoomctl">
         <Pressable haptic="tick" aria-label={t('mt.zoomIn')} disabled={mz.z >= MAX_Z} onClick={() => zoomBy(1.7)}><PlusIcon size={20} /></Pressable>

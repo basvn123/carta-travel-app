@@ -380,7 +380,6 @@ export function SavedTripsPanel({
   // and the route a hovered or focused row lifts on the map.
   const [unitOpen, setUnitOpen] = useState(false);
   // G12 Phase D: the slot's host for Saved's live map.
-  const [savedMapEl, setSavedMapEl] = useState(null);
   const [euLift, setEuLift] = useState('');
   const [example, setExample] = useState(false);
   const [friends, setFriends] = useState([]);
@@ -1567,9 +1566,9 @@ export function SavedTripsPanel({
               keys keep both mounted when they swap. */}
           {[
             // K1 (reel tabs v2, checkpoint E): Trips has no map stage; the
-            // next trip's photo opens the tab. Saved and Your Europe keep
-            // theirs until their maps move into the tab.
-            tab === 'trips' ? null : <React.Fragment key="slot">
+            // next trip's photo opens the tab. Saved draws its own plate in
+            // the tab (commit 8); Your Europe keeps the stage until commit 9.
+            tab !== 'europe' ? null : <React.Fragment key="slot">
           <AtlasSlot
             tab={tab}
             geo={atlasGeo}
@@ -1584,8 +1583,6 @@ export function SavedTripsPanel({
             onToggleCountry={toggleIso}
             onList={() => setCountriesOpen(true)}
             listRef={countriesRef}
-            savedEmpty={!shortRows.length && !example}
-            savedHost={setSavedMapEl}
           />
             </React.Fragment>,
             <React.Fragment key="content">
@@ -1652,7 +1649,6 @@ export function SavedTripsPanel({
               initialCc={savedCc}
               onCcUsed={() => setSavedCc('')}
               onSignIn={onOpenAuth}
-              mapHost={savedMapEl}
               top={(
                 <>
                   {/* Kept trips from the trip finder (T806): planning one hands

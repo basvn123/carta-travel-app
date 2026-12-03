@@ -12,7 +12,7 @@ import { UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
 import { useWatched } from './Watch.jsx';
 import { FollowCarousel } from './FollowCarousel.jsx';
 import { FollowSheet } from './FollowSheet.jsx';
-import { NAME_OF } from './atlas/plateData.js';
+import { NAME_OF, plateColours } from './atlas/plateData.js';
 import { countryName } from '../../lib/countryName.js';
 import { inUnit, moveInUnit, basisOf, sameBasis } from '../../lib/price/priceView.js';
 import {
@@ -36,7 +36,6 @@ import { PhotoCard } from './PhotoCard.jsx';
 import { SavedMore, rowKinds } from './SavedMore.jsx';
 
 import { SavedPlate } from './atlas/SavedPlate.jsx';
-// The top holds the folded credit button (24 px) clear of the northern pins.
 const WIDE = '(min-width: 1024px)';
 
 /** Whether the map stands beside the list (1024 px and up). */
@@ -107,7 +106,7 @@ function ListTile({ rows, name, count, on, onClick, faces = null, people = '', i
  *  note and Remove sit in "..."; a list or the note opens its own sheet. */
 function SavedCard({
   row, meta, cost, choices, basis, dest, lists, shared = [], me = null, onShared = null, choosing = false, selected, onSelect, onOpen, onRemove, active, itemRef,
-  onHot = null, size = 'half',
+  onHot = null, size = 'half', chosen = false,
 }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
@@ -128,7 +127,9 @@ function SavedCard({
   // The line over the name: a place's country; another kind says its word.
   const country = row.cc ? countryName(row.cc, NAME_OF[row.cc] || row.cc) : '';
   // The flag left the card (owner: no plate on the photo), so the country is always in words.
-  const cap = row.kind === 'dest' ? country : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
+  const place = row.kind === 'dest' ? country : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
+  // The card a pin picked says so over its name (N11); the country is then the list's head.
+  const cap = chosen ? t('mte.chosenOnMap') : place;
   const open = row.missing ? undefined : () => onOpen(row);
   const hot = onHot ? {
     // G12 atlas: pointing at a card raises its pin on the map as a small plate.
@@ -230,7 +231,7 @@ function SavedCard({
 export function SavedTab({
   rows: ownRows, saved, costs, destinations = {}, loading, onOpen, onRemove, onPlan, onBrowse, onUndo, top = null, geo = null, europe = null,
   shared = null, friends = [], sharedRows = null, heldKey = '',
-  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], mapHost = null, initialCc = '', onCcUsed = null, onSignIn = null,
+  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], initialCc = '', onCcUsed = null, onSignIn = null,
 }) {
   const { t } = useI18n();
   // The rows' figures follow the traveller's price view, so their unit must too.
@@ -251,6 +252,8 @@ export function SavedTab({
   const [naming, setNaming] = useState(null); // null, 'new' or a list id
   const [name, setName] = useState('');
   const [active, setActive] = useState('');
+  // The card a pin picked (rings it, "Chosen on the map"); a filter change lets it go.
+  const [chosen, setChosen] = useState('');
   const [people, setPeople] = useState(null); // null, or the list id whose people are open
   const [shareFailed, setShareFailed] = useState(false);
   // How prices show (P33) and the other filters live in More.
@@ -371,14 +374,17 @@ export function SavedTab({
   }).filter(Boolean), [shown, destinations, costs, choices]); // eslint-disable-line react-hooks/exhaustive-deps -- costOf reads costs
   const [hot, setHot] = useState('');
   const ccName = cc ? countryName(cc, NAME_OF[cc] || cc) : '';
-  // A pin opens its row: the list filters to the pin's country (a removable
-  // chip) and scrolls the row into view.
+  // A pin rings its card: the list filters to the pin's country (a removable
+  // chip) and scrolls the card into view under the map (K1 commit 8: the
+  // list stays under the map, so the view no longer switches to List).
   const pickPin = (pin) => {
     setActive(pin.key);
+    setChosen(pin.key);
     if (pin.cc) setCc(pin.cc);
-    setView('list');
     requestAnimationFrame(() => itemRefs.current.get(pin.key)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }));
   };
+  // One country filter for the plate, the chips under it, More and the head's chip.
+  const pickCc = (c) => { setCc(c); setChosen(''); };
   const toggleChoosing = () => { if (choosing) setSel([]); setChoosing((v) => !v); };
 
   if (!rows.length && !loading) {
@@ -398,7 +404,27 @@ export function SavedTab({
   }
   // G12 round 4: the Your Europe plate with the saved places, not a street map.
   const liveMap = points.length > 0 && geo ? (
-    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot} sweepKey={list} onCountry={setCc} onPin={pickPin} />
+    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot || chosen} sweepKey={list} onCountry={pickCc} onPin={pickPin} />
+  ) : null;
+  // K1 commit 8 (`mytrips-saved-map.png`, decision 6b): the light plate in
+  // the tab, the countries as chips under it; the cards follow below. Beside
+  // the list from 1024 px, else by the List or Map track.
+  const mapOn = wide || view === 'map';
+  const mapBlock = mapOn ? (
+    <div className="mte-smap-wrap" data-mte="saved-map">
+      <div className="atlas-map mte-smap" style={plateColours()}>
+        {liveMap || <p className="mt-muted mte-smap-none">{t('mt.noMapPoints')}</p>}
+      </div>
+      {countries.length > 1 && (
+        <div className="mte-smap-cc" role="group" aria-label={t('mte.country')}>
+          {countries.map(([c, nm, k]) => (
+            <Chip key={c} kind="filter" selected={cc === c} onClick={() => pickCc(cc === c ? '' : c)}>
+              {nm} <span className="mte-smap-n">{k}</span>
+            </Chip>
+          ))}
+        </div>
+      )}
+    </div>
   ) : null;
   const title = cc ? ccName : (current?.name || currentShared?.name || t('mt.allSaved'));
   const n = (k) => t(k === 1 ? 'mt.saves1' : 'mt.savesN', { n: k });
@@ -425,7 +451,6 @@ export function SavedTab({
   return (
     <div className="mt-saved mte-saved">
       {example && <ExampleBar onClose={onExampleClose} />}
-      {mapHost && liveMap && createPortal(liveMap, mapHost)}
       {/* The lead (the lists, then the followed prices) spans the width above
           the rows and the map from 1100 px (72-atlas.css "flow"). */}
       <div className="atlas-lead mt-saved-lead">
@@ -479,7 +504,7 @@ export function SavedTab({
             </ChipGroup>
           )}
           {moreKind && <Chip kind="filter" selected onClick={() => setKind('all')}>{t(FAV_KIND_LABEL[moreKind])}</Chip>}
-          {cc && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => setCc('')}>{ccName}</Chip>}
+          {cc && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => pickCc('')}>{ccName}</Chip>}
           {fell && <Chip kind="filter" selected onClick={() => setFell(false)}>{t('mt.priceFell')}</Chip>}
           <Pressable className="mte-chip-more" data-mte="more" haptic="tick" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
             {t('mte.more')}<ChevronDownIcon size={14} />
@@ -488,7 +513,7 @@ export function SavedTab({
         {moreOpen && (
           <SavedMore kinds={moreKinds} kind={kindNow} countries={countries} cc={cc}
             fell={{ on: fell, n: fellN, show: fellN > 0 || fell }} unit={unitShort(t, choices)}
-            onKind={setKind} onCc={setCc} onFell={() => setFell((v) => !v)} onUnit={() => setUnitOpen(true)}
+            onKind={setKind} onCc={pickCc} onFell={() => setFell((v) => !v)} onUnit={() => setUnitOpen(true)}
             onClose={() => setMoreOpen(false)} />
         )}
         {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
@@ -500,7 +525,7 @@ export function SavedTab({
             {cc && <small>{n(shown.length)}</small>}
           </h2>
           <span className="mte-sp" />
-          {cc && <Pressable className="mte-mini is-quiet" haptic="tick" onClick={() => setCc('')}>{t('mt.showAll')}</Pressable>}
+          {cc && <Pressable className="mte-mini is-quiet" data-mte="show-all" haptic="tick" onClick={() => pickCc('')}>{t('mt.showAll')}</Pressable>}
           {!wide && (
             <Segmented className="mte-lview" size="sm" label={t('mte.view')} value={view} onChange={setView}
               options={[
@@ -575,7 +600,8 @@ export function SavedTab({
           />
         )}
         {shareFailed && <p className="mt-muted" role="alert">{t('mt2.shareFailed')}</p>}
-        <div className={`mt-split is-${view}${mapHost ? ' is-hosted' : ''}`}>
+        {!wide && mapBlock}
+        <div className={`mt-split${wide ? ' is-wide' : ''}`}>
           <div className="mt-split-list">
             {shown.length ? (currentShared ? (
               <ul className="mt-items is-shared-grid">
@@ -621,6 +647,7 @@ export function SavedTab({
                         choosing={choosing}
                         selected={sel.includes(k)}
                         active={active === k}
+                        chosen={chosen === k}
                         onHot={setHot}
                         onSelect={toggleSel}
                         onOpen={onOpen}
@@ -635,11 +662,7 @@ export function SavedTab({
               <p className="mt-muted">{t((current && !current.keys.length) || (currentShared && !currentShared.items.length) ? 'mt.listEmpty' : 'mt.nothingMatches')}</p>
             )}
           </div>
-          <div className="mt-split-map">
-            {mapHost || !(wide || view === 'map') ? null : liveMap || (
-              <p className="mt-muted">{t('mt.noMapPoints')}</p>
-            )}
-          </div>
+          {wide && <div className="mt-split-map">{mapBlock}</div>}
         </div>
         {/* With picks, one dark line over the dock: what they cost from, and Plan with these. Done clears them. */}
         {selLine && (slot ? createPortal(selLine, slot) : selLine)}

@@ -648,6 +648,7 @@
   --radius-mt-tile:   22px;
   --mt-tile-w:        78px;
   --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
+  --mt-map-h:         290px;     /* Saved on the map, on a phone */
   --mt-follow-w:      262px;     /* a followed price's card; the next one peeks */
   --mt-follow-ground: #efe3d2;   /* its sand */
   --text-mt-follow:   44px;      /* the change on a card */

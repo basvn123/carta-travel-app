@@ -184,6 +184,13 @@ async function flowPlacement(browser, v, tab, height) {
     // K1 (reel tabs v2, checkpoint E): Trips has no map stage; its hero is the
     // photo. The function the slot had there (decoration) has no new home.
     if (document.querySelector('.mt-panel.is-trips')) return { hero: !!hero, beside: !document.querySelector('.atlas-slot'), under: true, pastInSlot: false, log: !!document.getElementById('mt-log-h') };
+    // K1 commit 8: Saved draws its plate in the tab; from 1024 px it stands
+    // beside the cards, top-aligned, and the old stage is gone.
+    if (document.querySelector('.mt-panel.is-saved')) {
+      const list = box('.mt-split-list');
+      const map = box('.mt-split-map [data-mte="saved-map"]');
+      return { hero: !!list, beside: !!(list && map && map.l >= list.r - 1 && Math.abs(map.t - list.t) < 2), under: true, pastInSlot: !!document.querySelector('.atlas-slot'), log: false };
+    }
     const slot = box('.atlas-slot');
     const rest = box('.atlas-rest') || box('.atlas-main');
     return {
@@ -652,6 +659,86 @@ async function savedChecks(browser, w) {
   return { w: `${w} saved`, fails };
 }
 
+// K1 commit 8 (decision 6b, `mytrips-saved-map.png`): Saved's map in the
+// tab. List and Map below 1024 px (the map above the cards), always on from
+// 1024; the old stage never mounts; the plate draws the countries; zoom in
+// and out change and restore the frame; a country on the plate, a chip under
+// it and Show all drive the one filter the head's chip shows; a pin rings its
+// card, says "Chosen on the map" and brings it into view; axe on the map view.
+async function savedMapChecks(browser, w) {
+  const { ctx, page } = await open(browser, 'lots', w);
+  const fails = [];
+  const bad = (m) => fails.push(m);
+  const P = '.saved-trips-panel';
+  const M = `${P} [data-mte="saved-map"]`;
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const ccChip = () => page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+  try {
+    await showTab(page, 1);
+    await page.waitForTimeout(1500);
+    if (await page.locator(`${P} .atlas-slot`).count()) bad('Saved still mounts the map stage');
+    // Scoped to the panel: other screens of the app keep their own List and Map.
+    const mapRadio = page.locator(P).getByRole('radio', { name: /^Map$/ });
+    if (w < 1024) {
+      if (!(await mapRadio.count()) || !(await page.locator(P).getByRole('radio', { name: /^List$/ }).count())) bad('no List and Map');
+      if (await page.locator(M).count()) bad('the map shows in List');
+      await mapRadio.first().click();
+      await page.waitForTimeout(1200);
+    } else if (await mapRadio.count()) bad('List and Map show from 1024 px');
+    if (!(await page.locator(M).count())) { bad('no map'); return { w: `${w} saved map`, fails }; }
+    const n0 = await cards();
+    if (n0 < 3) bad(`only ${n0} cards under the map`);
+    const lands = await page.locator(`${M} .atlas-plate path.mt-eumap-land`).count();
+    if (lands < 40) bad(`${lands} countries on the plate`);
+    const ax = await axe(page);
+    if (ax.length) bad(`axe on the map view: ${ax.join('; ')}`);
+    // Zoom.
+    const vb = () => page.locator(`${M} .atlas-plate svg.mt-eumap`).getAttribute('viewBox');
+    const vb0 = await vb();
+    await page.locator(`${M} button[aria-label="Zoom in"]`).click();
+    await page.waitForTimeout(400);
+    const vb1 = await vb();
+    const wOf = (s) => Number(String(s).split(' ')[2]);
+    if (!(wOf(vb1) < wOf(vb0) * 0.8)) bad(`zoom in: ${vb0} to ${vb1}`);
+    await page.locator(`${M} button[aria-label="Zoom out"]`).click();
+    await page.waitForTimeout(400);
+    if (Math.abs(wOf(await vb()) - wOf(vb0)) > 1) bad('zoom out does not restore the frame');
+    // A country on the plate (its count pill), a chip under it, Show all: one filter.
+    const pill = page.locator(`${M} .atlas-pill`).first();
+    const pname = ((await pill.innerText().catch(() => '')).replace(/\s*\d+\s*$/, '')).trim();
+    if (!pname) bad('no country on the plate');
+    else {
+      await pill.click();
+      await page.waitForTimeout(600);
+      if (!(await ccChip()).includes(pname)) bad(`plate ${pname}: chip "${await ccChip()}"`);
+      const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+      if (!caps.length || caps.some((c) => !c.includes(pname))) bad(`plate ${pname}: cards ${JSON.stringify(caps)}`);
+      const pressed = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
+      if (pressed.length !== 1 || !pressed[0].includes(pname)) bad(`plate ${pname}: chips under the map ${JSON.stringify(pressed)}`);
+    }
+    const other = page.locator(`${M} .mte-smap-cc button[aria-pressed="false"]`).first();
+    const oname = ((await other.innerText()).replace(/\s*\d+\s*$/, '')).trim();
+    await other.click();
+    await page.waitForTimeout(600);
+    if (!(await ccChip()).includes(oname)) bad(`chip ${oname}: head chip "${await ccChip()}"`);
+    if ((await page.locator(`${M} .atlas-pill[aria-pressed="true"]`).count()) > 1) bad('two countries chosen on the plate');
+    await page.locator(`${P} [data-mte="show-all"]`).click();
+    await page.waitForTimeout(600);
+    if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) bad('Show all keeps the country');
+    if ((await cards()) !== n0) bad(`Show all: ${await cards()} of ${n0} cards`);
+    // A pin rings its card.
+    await page.locator(`${M} .atlas-pin-dot, ${M} .atlas-pin-photo`).first().click({ force: true });
+    await page.waitForTimeout(900);
+    const ring = await page.evaluate(() => {
+      const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-card.is-on')];
+      const r = on[0]?.getBoundingClientRect();
+      return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0 };
+    });
+    if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
+  } finally { await ctx.close(); }
+  return { w: `${w} saved map`, fails };
+}
+
 for (const v of VARIANTS) for (const w of WIDTHS) jobs.push(() => runOne(browser, v, w));
 const results = [];
 let next = 0;
@@ -705,6 +792,7 @@ if (VARIANTS.includes('next')) {
 if (VARIANTS.includes('lots')) {
   for (const w of WIDTHS) {
     try { tickets.push(await savedChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved`, fails: [e.message.split('\n')[0]] }); }
+    try { tickets.push(await savedMapChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved map`, fails: [e.message.split('\n')[0]] }); }
     tickets.push(await followChecks(browser, w, { open, showTab, AxeBuilder }));
   }
 }

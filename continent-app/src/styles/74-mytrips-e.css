@@ -1644,3 +1644,45 @@
 .mte-follow-mail { margin-top: var(--space-2); border-bottom: 1px solid var(--plan-hair); }
 .mte-follow-body > .btn-go, .mte-follow-body > .btn-primary { margin-top: var(--space-4); }
 
+/* ==== Saved on the map (K1 commit 8, `mytrips-saved-map.png`, decision 6b) ====
+   The light plate in the tab: 290 high and bleeding to the screen's edges on
+   a phone, a rounded plate from 768; the zoom as two paper discs top right;
+   a few places as photo stamps with their names; the countries as chips under it. */
+.mte-smap-wrap { display: grid; gap: var(--space-4); min-width: 0; }
+.mte-smap { position: relative; height: var(--mt-map-h); overflow: hidden; margin-inline: calc(-1 * var(--space-4)); background: var(--atlas-sea); }
+.mte-smap-none { position: absolute; inset: auto var(--space-4) var(--space-4); margin: 0; }
+.mte-smap .atlas-zoomctl { top: var(--space-3); right: var(--space-3); display: grid; gap: var(--space-2); overflow: visible; background: none; box-shadow: none; border: 0; }
+.mte-smap .atlas-zoomctl button { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-1); color: var(--text); }
+.mte-smap .atlas-zoomctl button + button { border-top: 0; }
+.mte-smap .atlas-zoomctl button:focus-visible { outline-offset: 2px; }
+.mte-smap .mt-eumap-wish-bg { fill: var(--mt-map-land); }
+.mte-smap .mt-eumap-wish { fill: var(--mt-map-been); }
+.mte-smap .mt-eumap-land.is-wish { stroke: var(--mt-map-border); }
+.mte-smap .mt-eumap-wishover { stroke: none; }
+.mte-smap .mt-eumap .is-been,
+.mte-smap .mt-eumap .is-hand,
+.mte-smap .mt-eumap [class*="is-r"] { fill: var(--mt-map-been); }
+/* A photo pin as the picture's stamp: a paper frame, a slight turn, the name under it. */
+.mte-smap .atlas-pin-photo { width: 52px; height: 52px; border-radius: var(--radius-card); border: 3px solid var(--plan-cream); box-shadow: var(--elev-2); transform: translate(-50%, -60%) rotate(-3deg); }
+.mte-smap .atlas-pin-photo.is-big { width: 58px; height: 58px; }
+.mte-smap .atlas-pin-cap { transform: translate(-50%, 14px); border-radius: var(--radius-sm); background: var(--plan-cream); font-weight: 800; }
+.mte-smap .atlas-pin-photo.is-big + .atlas-pin-cap { transform: translate(-50%, 18px); }
+.mte-smap .atlas-pin-cap { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+.mte-smap .atlas-pinplate { z-index: 3; max-width: 70%; }
+.mte-smap .atlas-pinplate b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mte-smap .atlas-pill { min-height: 30px; padding: 0 var(--space-3); background: var(--plan-cream); box-shadow: var(--elev-1); font-weight: 800; }
+.mte-smap .atlas-pill b { color: var(--text-2); }
+.mte-smap .atlas-pill[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+.mte-smap .atlas-pill[aria-pressed="true"] b { color: var(--action-text); }
+/* A set that does not fit is a swipe row, not a wall of chips. */
+.mte-smap-cc { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-4)); padding: 2px var(--space-4); }
+.mte-smap-cc::-webkit-scrollbar { display: none; }
+.mte-smap-cc > * { flex: none; }
+.mte-smap-n { margin-left: var(--space-1); font-weight: 700; color: var(--text-2); }
+.mte-smap-cc .is-selected .mte-smap-n { color: inherit; }
+@media (min-width: 768px) {
+  .mte-smap { margin-inline: 0; border-radius: var(--radius-mt-card); height: 380px; }
+}
+@media (min-width: 1024px) {
+  .mt-split-map .mte-smap { height: max(420px, calc(100dvh - var(--header-h) - 220px)); }
+}

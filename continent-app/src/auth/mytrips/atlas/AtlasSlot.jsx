@@ -17,8 +17,7 @@ const FILL_KEY = 'mt-eu-filled';
  * page. It mounts once; the plate inside changes with the tab, and the
  * routes draw in only when the tab changes, never at first paint.
  *
- * Saved (Phase D): the whole plate when nothing is saved, else a host the
- * Saved tab portals its own plate into (savedHost, atlas/SavedPlate.jsx).
+ * Saved draws its own plate in the tab (K1 commit 8, atlas/SavedPlate.jsx).
  *
  *   trips    tripsLayer() output
  *   europe   europeLayer() output plus { been, next, viaTrip, total }
@@ -26,7 +25,7 @@ const FILL_KEY = 'mt-eu-filled';
  *   onToggleCountry(iso)  a hand mark (T972, useVisitedCountries)
  *   onList, listRef       "Countries as a list" (VisitedCountriesSheet)
  */
-export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHost = null, year = null, onYear, onToggleCountry, onCountry, onList, listRef, children }) {
+export function AtlasSlot({ tab, geo, trips, europe, year = null, onYear, onToggleCountry, onCountry, onList, listRef, children }) {
   const { t } = useI18n();
   const [picked, setPicked] = useState('');
   const first = useRef(tab);
@@ -44,19 +43,6 @@ export function AtlasSlot({ tab, geo, trips, europe, savedEmpty = false, savedHo
     }
     setFill(play);
   }, [tab]);
-  if (tab === 'saved') {
-    if (savedEmpty) {
-      const L = { whole: true, state: 'empty', summary: { key: 'mt.mapTripsEmpty' } };
-      return (
-        <div className="atlas-slot is-saved is-empty">
-          <div className="atlas-map" style={plateColours()}>
-            <AtlasPlate geo={geo} layer={L} label={t('mt.mapSavedEmpty')} drawKey={drawKey} cornerT={{ n: 'N', s: t('mt.compassS'), e: t('mt.compassE'), w: t('mt.compassW') }} />
-          </div>
-        </div>
-      );
-    }
-    return <div className="atlas-slot is-saved"><div className="atlas-map atlas-saved-host" style={plateColours()} ref={savedHost} /></div>;
-  }
   if (tab !== 'trips' && tab !== 'europe') return null;
 
   const cornerT = { n: 'N', s: t('mt.compassS'), e: t('mt.compassE'), w: t('mt.compassW') };

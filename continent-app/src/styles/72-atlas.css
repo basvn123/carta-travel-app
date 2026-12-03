@@ -1144,21 +1144,6 @@
   color: var(--text-2);
 }
 
-/* ---- Phase D: Bewaard ---- */
-.atlas-slot.is-saved .atlas-map { height: 300px; }
-.atlas-slot.is-saved.is-empty .atlas-map { height: 340px; }
-/* The Saved plate keeps its pins: on a phone only the last 24 px fade into the ground. */
-@media (max-width: 767px) {
-  .atlas-slot.is-saved .atlas-map.atlas-saved-host {
-    -webkit-mask-image: linear-gradient(var(--mask-solid) calc(100% - 24px), transparent);
-    mask-image: linear-gradient(var(--mask-solid) calc(100% - 24px), transparent);
-  }
-}
-@media (min-width: 768px) {
-  .atlas-slot.is-saved .atlas-map,
-  .atlas-slot.is-saved.is-empty .atlas-map { height: 420px; }
-}
-
 .atlas-empty-h { margin: 0; font-size: var(--text-headline); line-height: 1.2; }
 .atlas-empty-acts { display: grid; gap: var(--space-2); }
 .atlas-sect { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
@@ -1581,9 +1566,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .mt-vote svg { transition: none; }
 }
 
-/* With the live map in the atlas pane, the rows take the whole column (no empty second column). */
-.mt-saved .mt-split.is-hosted { grid-template-columns: minmax(0, 1fr); }
-.mt-saved .mt-split.is-hosted .mt-split-map { display: none; }
 .mt-scard-acts { flex-wrap: wrap; row-gap: var(--space-1); }
 
 /* Names are never cut short of two lines (owner review): past trips put the name on its own line,
@@ -1824,8 +1806,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 @media (min-width: 1100px) {
   .atlas-body { grid-template-columns: minmax(0, clamp(540px, 42vw, 620px)) minmax(0, 1fr); gap: var(--space-7); }
   .mt-panel .atlas-content { padding-top: var(--space-4); }
-  .atlas-slot.is-saved .atlas-map,
-  .atlas-slot.is-saved.is-empty .atlas-map { height: max(480px, calc(100dvh - var(--header-h) - 176px)); }
 
   /* Today: the day on top, full width; its title and flag share the first line. */
   .mt-panel.is-trips .mt-today { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); padding: 0; }
@@ -2443,7 +2423,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .atlas-body:has(.atlas-hero) .atlas-rest:has(> .mt-rate) > .mt-friends-line { grid-column: 2; grid-row: 1; align-self: end; max-width: none; }
 
   /* Saved: the lead spans the width (followed prices left, the lists right,
-     on the body's own columns), then the rows beside the sticky map. */
+     on the body's own columns), then the rows and the tab's own map (K1 commit 8). */
   .atlas-body.is-saved:has(.atlas-lead) { row-gap: var(--space-6); }
   .atlas-body.is-saved:has(.atlas-lead) > .atlas-content,
   .atlas-body.is-saved:has(.atlas-lead) > .atlas-content > .atlas-col,
@@ -2455,12 +2435,9 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .atlas-body.is-saved .mt-saved-lists { display: block; grid-column: 2; min-width: 0; }
   .atlas-body.is-saved .atlas-lead:not(:has(.mt-saved-watch)) .mt-saved-lists { grid-column: 1 / -1; }
 
-  .atlas-body.is-saved:has(.atlas-lead) .mt-saved > .atlas-main { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-  /* Sticky for real: the base .atlas-slot { position: relative } came later and won, so top only nudged it down. */
-  .atlas-body.is-saved:has(.atlas-lead) > .atlas-slot { grid-column: 2; grid-row: 2; position: sticky; top: var(--space-4); align-self: start; }
+  .atlas-body.is-saved:has(.atlas-lead) .mt-saved > .atlas-main { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
   .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) { grid-template-rows: 56px; }
   .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) .mt-saved > .mt-exbar { grid-row: 1 / span 3; align-self: start; }
   .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) .mt-saved > .atlas-lead { grid-row: 2; }
-  .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) .mt-saved > .atlas-main,
-  .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) > .atlas-slot { grid-row: 3; }
+  .atlas-body.is-saved:has(.atlas-lead):has(.mt-exbar) .mt-saved > .atlas-main { grid-row: 3; }
 }
