@@ -608,3 +608,79 @@
   cursor: pointer;
 }
 .mte-exbar-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+
+/* The head of My trips and Friends (K1, reel tabs v2, checkpoint E): the
+   cream plate, the face at the right, the title with its drawn stroke.
+   Moved here from 74-mytrips-e.css so Friends imports it (FriendsHead). */
+
+.mte-tp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--mt-plate-h);
+}
+
+.mte-sp { flex: 1; }
+
+.mte-plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--mt-plate-h);
+  padding: 0 var(--mte-g, calc(var(--space-4) + var(--space-1))) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.mte-plate:active { scale: var(--press-scale); }
+.mte-plate:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.mte-tp .page-face .account-door,
+.mte-tp .page-face .account-door-disc.has-initial {
+  width: var(--mt-plate-h);
+  height: var(--mt-plate-h);
+}
+
+:is(.mytrips.mte, .fr-page) .mte-title {
+  margin: var(--space-4) 0 0;
+  color: var(--text);
+  font-size: var(--text-mt-title);
+  font-weight: 900;
+  line-height: var(--leading-flow-q);
+  letter-spacing: var(--tracking-flow-q);
+  overflow-wrap: anywhere;
+}
+
+.mte-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+
+.mte-title .pf-stroke svg {
+  position: absolute;
+  left: -4px;
+  bottom: -8px;
+  width: calc(100% + 6px);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mte-title .pf-stroke path {
+  fill: none;
+  stroke: var(--plan-stroke);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+@media (min-width: 1024px) {
+  :is(.mytrips.mte, .fr-page) .mte-title { font-size: var(--text-mt-title-wide); }
+}

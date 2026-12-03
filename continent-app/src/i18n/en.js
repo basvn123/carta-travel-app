@@ -11586,4 +11586,6 @@ export const en = {
   "mte.yearCardN": "Your {year} card",
   "mte.adjust": "Adjust",
   "mte.outOf10": "{n} out of 10",
+  "fr.tryAgain": "Try again",
+  "fr.failLine": "That did not send. Nothing was lost.",
 };

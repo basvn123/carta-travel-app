@@ -1,0 +1,246 @@
+/* Friends as approved (K1, reel tabs v2, checkpoint E round 4; the pictures
+   in .work/2026-11-29-reel-tabs-v2/shots-e-final/friends-*.png). Prefix fr-.
+   Tokens only (01-tokens.css, "Friends as approved"); cream and sand, never
+   the white paper. The head, the dark line, the go pill and the menu sheet
+   are My trips' and the kit's; this file only places them. Each commit moves
+   its screen here from 90-together.css and 91-vrienden.css. */
+
+/* ==== A face ==== */
+
+.fr-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-f);
+  height: var(--fr-f);
+  border-radius: 50%;
+  background: var(--fr-tone-0);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fr-fs);
+  font-weight: 800;
+  line-height: 1;
+  font-style: normal;
+}
+
+.fr-face-xs { --fr-f: var(--fr-face-xs); --fr-fs: var(--text-caption); }
+.fr-face-s { --fr-f: var(--fr-face-s); --fr-fs: var(--text-fr-small); }
+.fr-face-tally { --fr-f: var(--fr-face-tally); --fr-fs: var(--text-fr-face-tally); }
+.fr-face-m { --fr-f: var(--fr-face-m); --fr-fs: var(--text-fr-face-m); }
+.fr-face-l { --fr-f: var(--fr-face-l); --fr-fs: var(--text-fr-face-l); }
+.fr-face-xl { --fr-f: var(--fr-face-xl); --fr-fs: var(--text-fr-face-xl); }
+
+.fr-face.fr-tone-you { background: var(--fr-tone-you); color: var(--action-text); }
+.fr-face.fr-tone-0 { background: var(--fr-tone-0); }
+.fr-face.fr-tone-1 { background: var(--fr-tone-1); }
+.fr-face.fr-tone-2 { background: var(--fr-tone-2); }
+.fr-face.fr-tone-3 { background: var(--fr-tone-3); }
+
+/* Asked, not yet a friend: dashed, empty. */
+.fr-face.is-open {
+  background: transparent;
+  color: var(--text-2);
+  outline: 2px dashed var(--mt-step-wait);
+  outline-offset: -2px;
+}
+
+.fr-face.is-wait { box-shadow: var(--fr-wait-ring); }
+
+.fr-face-n {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: var(--fr-badge);
+  height: var(--fr-badge);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--fr-cut);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: var(--fr-badge);
+  text-align: center;
+}
+
+/* A circle's face: four members in one sand disc. */
+.fr-cluster {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--fr-face-m);
+  height: var(--fr-face-m);
+  border-radius: 50%;
+  background: var(--plan-disc-bg);
+}
+
+.fr-cluster.is-wait { box-shadow: var(--fr-wait-ring); }
+.fr-cluster .fr-face { position: absolute; box-shadow: var(--fr-cut-disc); }
+.fr-cluster .fr-cl-0 { left: 2px; top: 2px; }
+.fr-cluster .fr-cl-1 { right: 2px; top: 2px; }
+.fr-cluster .fr-cl-2 { left: 2px; bottom: 2px; }
+.fr-cluster .fr-cl-3 { right: 2px; bottom: 2px; }
+
+/* Faces round a ring (a group card; step 1 of a circle later). */
+.fr-ring {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--ring);
+  height: var(--ring);
+}
+
+.fr-ring-line {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--plan-hair);
+  border-radius: 50%;
+}
+
+.fr-ring-f.fr-face {
+  position: absolute;
+  translate: -50% -50%;
+  box-shadow: var(--fr-cut-ring);
+}
+
+.fr-ring-c {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* ==== The small button (friends-button-states.png) ==== */
+
+.fr-mini {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--fr-mini-h);
+  min-width: var(--fr-mini-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-fr-mini);
+  color: var(--action-text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out), width var(--dur-2) var(--ease-out), padding var(--dur-2) var(--ease-out);
+}
+
+.fr-mini:active { scale: var(--press-scale); }
+.fr-mini:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.fr-mini.is-quiet {
+  background: var(--plan-cream);
+  box-shadow: var(--fr-mini-quiet);
+  color: var(--text);
+}
+
+.fr-mini.is-working {
+  width: var(--fr-mini-h);
+  padding: 0;
+  cursor: progress;
+}
+
+.fr-mini-spin {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgb(255 255 255 / 0.4);
+  border-top-color: var(--action-text);
+  border-radius: 50%;
+  animation: btn-spin var(--dur-spin) linear infinite;
+}
+
+.fr-mini.is-done {
+  padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--plan-cream);
+  box-shadow: none;
+  color: var(--text);
+  cursor: default;
+}
+
+.fr-mini.is-done svg { animation: fr-tick-in var(--dur-tick) var(--ease-tick) backwards; }
+@keyframes fr-tick-in { from { scale: 0.4; opacity: 0; } }
+
+/* The one line under a failed button. */
+.fr-fail {
+  margin: var(--space-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-fr-small);
+  font-weight: 700;
+}
+
+/* ==== Discs and the sub-screen head ==== */
+
+.fr-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-mini-h);
+  height: var(--fr-mini-h);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-disc.is-quiet { background: transparent; box-shadow: var(--fr-mini-quiet); }
+.fr-disc:active { scale: var(--press-scale-sm); }
+.fr-disc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.fr-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fr-sub-tx { display: grid; flex: 1; min-width: 0; }
+
+.fr-sub-h {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-label);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.fr-sub-l { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+
+/* ==== The confirm sheet (Block) ==== */
+
+.fr-confirm-l {
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-fr-req);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.fr-confirm .btn.btn-go.fr-confirm-go { background: var(--line-dark); }
+.fr-confirm-no { margin-top: var(--space-2); }
+
+/* ==== The dark line on Friends ==== */
+
+.dark-line.fr-dline { width: min(calc(100vw - 2 * var(--space-4)), var(--w-form)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-mini, .fr-disc { transition: none; }
+  .fr-mini.is-done svg { animation: none; }
+  .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
+}

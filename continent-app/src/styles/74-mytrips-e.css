@@ -21,74 +21,6 @@
   padding: calc(var(--safe-top) + var(--space-3)) var(--mte-g) 0;
 }
 
-.mte-tp {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--mt-plate-h);
-}
-
-.mte-sp { flex: 1; }
-
-.mte-plate {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--mt-plate-h);
-  padding: 0 var(--mte-g) 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-mt-plate);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: var(--text-mt-ui);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
-}
-
-.mte-plate:active { scale: var(--press-scale); }
-.mte-plate:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-
-.mte-tp .page-face .account-door,
-.mte-tp .page-face .account-door-disc.has-initial {
-  width: var(--mt-plate-h);
-  height: var(--mt-plate-h);
-}
-
-.mytrips.mte .mte-title {
-  margin: var(--space-4) 0 0;
-  color: var(--text);
-  font-size: var(--text-mt-title);
-  font-weight: 900;
-  line-height: var(--leading-flow-q);
-  letter-spacing: var(--tracking-flow-q);
-  overflow-wrap: anywhere;
-}
-
-.mte-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
-
-.mte-title .pf-stroke svg {
-  position: absolute;
-  left: -4px;
-  bottom: -8px;
-  width: calc(100% + 6px);
-  height: 12px;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.mte-title .pf-stroke path {
-  fill: none;
-  stroke: var(--plan-stroke);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-
 /* The tabs: words on one sunken track, the chosen one lifted on cream. */
 .mte-seg { margin-top: var(--mte-g); }
 
@@ -138,10 +70,6 @@
 
   .mytrips.mte .mt-panel .atlas-slot::before { display: none; }
   .mytrips.mte .mt-panel { padding-top: var(--space-4); }
-}
-
-@media (min-width: 1024px) {
-  .mytrips.mte .mte-title { font-size: var(--text-mt-title-wide); }
 }
 
 @media (min-width: 1100px) {

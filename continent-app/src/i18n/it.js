@@ -11499,4 +11499,6 @@ export const it = {
   "mte.yearCardN": "La tua cartolina {year}",
   "mte.adjust": "Modifica",
   "mte.outOf10": "{n} su 10",
+  "fr.tryAgain": "Riprova",
+  "fr.failLine": "Non è stato inviato. Non si è perso nulla.",
 };

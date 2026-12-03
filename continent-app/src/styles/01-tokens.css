@@ -689,6 +689,76 @@
   --mt-pill-side:     250px;     /* the pinned pill beside the steps from 1024 px */
   --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
 
+  /* Friends as approved (K1, reel tabs v2, checkpoint E round 4,
+     shots-e-final/friends-*.png): the comp's sizes, measured on it. The
+     head, the dark line, the go pill and the menu sheet are My trips'. */
+  --fr-face-xl:       124px;     /* a friend's own page */
+  --fr-face-l:        62px;      /* the duo on a photo, settle up */
+  --fr-face-m:        58px;      /* the strip; 60 in the ring */
+  --fr-face-tally:    44px;
+  --fr-face-s:        34px;      /* on a request's photo, a tally */
+  --fr-face-xs:       28px;      /* a ribbon's row, a fact */
+  --fr-face-ring:     3px;       /* the ground cut round a face */
+  --fr-tone-you:      #6e4b36;   /* you: white on it 8.0 */
+  --fr-tone-0:        #dcc59a;   /* ink on the tones below: 9.6, 5.4, 6.3, 8.4 */
+  --fr-tone-1:        #8c9484;
+  --fr-tone-2:        #b99878;
+  --fr-tone-3:        #c9b7a3;
+  --fr-wait-ring:     0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a face with something waiting */
+  --fr-badge:         20px;      /* the count on a face */
+  --text-fr-face-tally: 15px;    /* the initial on a face, by its size */
+  --text-fr-face-m:   18px;
+  --text-fr-face-l:   20px;
+  --text-fr-face-xl:  40px;
+  --fr-cut:           0 0 0 2px var(--surface-page);      /* a badge or a small face cut out of the ground */
+  --fr-cut-disc:      0 0 0 2px var(--plan-disc-bg);      /* a face in a circle's sand disc */
+  --fr-cut-ring:      0 0 0 var(--fr-face-ring) var(--surface-page);
+  --fr-req-pic:       92px;      /* a waiting card's picture */
+  --fr-req-face:      68px;      /* the face in its tinted shape */
+  --fr-req-blob:      #f4e1d6;   /* the tinted shape behind a person */
+  --radius-fr-req:    26px;      /* a waiting card's photo */
+  --text-fr-req:      15.5px;    /* a waiting card's sentence */
+  --text-fr-label:    19px;      /* a section's name: "Waiting for you", "May" */
+  --text-fr-small:    13px;      /* a section's count, a quiet line */
+  --fr-mini-h:        44px;      /* the small button; closes to a 44 circle */
+  --fr-mini-quiet:    inset 0 0 0 1.5px rgb(30 36 33 / 0.18);   /* Later, Try again, the "..." disc */
+  --elev-fr-mini:     0 8px 16px rgb(165 74 38 / 0.22);
+  --fr-meet-photo-h:  290px;     /* days together; 250 from 1024 px */
+  --fr-meet-photo-h-wide: 250px;
+  --radius-meet:      34px;
+  --fr-card-radius:   28px;
+  --fr-later-photo-h: 180px;
+  --fr-rib-h:         14px;
+  --fr-rib-col-radius: 14px;
+  --fr-group-ring:    164px;     /* 144 from 1024 px */
+  --fr-group-ring-wide: 144px;
+  --fr-step-dot:      28px;
+  --fr-step-ring:     5px;
+  --fr-ring-d:        290px;
+  --fr-ring-ctr:      93px;
+  --text-fr-count:    54px;
+  --fr-fact-disc:     44px;
+  --text-fr-answer:   38px;
+  --fr-cal-cell-h:    46px;
+  --fr-win-h:         60px;
+  --text-fr-q:        36px;
+  --fr-vote-photo-h:  236px;
+  --text-fr-figure:   34px;
+  --fr-for-h:         52px;
+  --fr-place-gap:     26px;
+  --fr-fan-h:         190px;
+  --fr-way-row-h:     58px;
+  --fr-fan-mark:      30px;
+  --text-fr-decided:  40px;
+  --dur-flood:        550ms;     /* Make the trip floods the screen */
+  --fr-receipt-radius: 18px;
+  --text-fr-owe:      26px;
+  --fr-qr:            190px;
+  --fr-found-ring:    136px;
+  --fr-toast-h:       60px;
+  --fr-desk-left:     400px;     /* from 1024 px: the left pane of Friends */
+  --fr-desk-gap:      36px;
+
   /* Account at reel level (K1, the approved comp of 2026-11-28): the Plan
      view as the one dark screen, umber with one warm glow (zeepalm's
      paywall, in our brown); the visited countries on the figure tile. */

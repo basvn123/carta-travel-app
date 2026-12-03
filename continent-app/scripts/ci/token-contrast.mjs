@@ -87,6 +87,14 @@ const PAIRS = [
   ['--action-text', '--photo-fade-worst', 4.5, 'white words on the photo fade'],
   ['--text', '--glass-worst', 4.5, 'ink on glass over a photo'],
   ['--action-text', '--mt-photo-fade-worst', 4.5, 'white words on a My trips photo card (K1 checkpoint E)'],
+  // Friends as approved (K1 checkpoint E): the initial on each face tone.
+  ['--action-text', '--fr-tone-you', 4.5, 'your initial on your face (Friends)'],
+  ['--text', '--fr-tone-0', 4.5, 'an initial on a friend face, tone 0'],
+  ['--text', '--fr-tone-1', 4.5, 'an initial on a friend face, tone 1'],
+  ['--text', '--fr-tone-2', 4.5, 'an initial on a friend face, tone 2'],
+  ['--text', '--fr-tone-3', 4.5, 'an initial on a friend face, tone 3'],
+  ['--text', '--fr-req-blob', 4.5, 'words beside the tinted shape of a waiting card'],
+  ['--text-2', '--plan-cream', 4.5, 'a quiet line on a cream sheet (Friends)'],
   // The house style (G1, 2026-11): plates, the formation, selected rows, the relief band, the map.
   ['--on-plate', '--plate', 4.5, 'text on a plate and the Score'],
   ['--on-plate-2', '--plate', 4.5, 'second line on a plate'],

@@ -11499,4 +11499,6 @@ export const nl = {
   "mte.yearCardN": "Jouw jaarkaart {year}",
   "mte.adjust": "Aanpassen",
   "mte.outOf10": "{n} uit 10",
+  "fr.tryAgain": "Opnieuw proberen",
+  "fr.failLine": "Dat is niet verstuurd. Er is niets verloren.",
 };

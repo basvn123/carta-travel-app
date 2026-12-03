@@ -11499,4 +11499,6 @@ export const fr = {
   "mte.yearCardN": "Ta carte {year}",
   "mte.adjust": "Ajuster",
   "mte.outOf10": "{n} sur 10",
+  "fr.tryAgain": "Réessayer",
+  "fr.failLine": "Cela n'est pas parti. Rien n'est perdu.",
 };
