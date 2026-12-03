@@ -281,3 +281,11 @@ On version 3 of the same page, seven notes with screenshots. Goal in his words: 
 7. The Travel step: remove "Each from their own town, their own way."
 
 Rules that follow: no explaining sentence under a picture: if a picture needs a sentence to be read, redraw the picture; helper lines and legends are cut unless a person cannot act without them; a set of like things that does not fit is a swipe carousel, not a shrunken row.
+
+Owner on checkpoint E round 4 (2026-12-02, late evening): "3 A" and "go on". Read as: round 4 of My trips and Friends is approved for building, and the circle Where step is variant A (photo cards with a For button), not B (the photos as the tally). Not answered: which of the 16 new-logic items may be built; they stay unbuilt until he says.
+
+Owner's answers on the new logic in a circle (2026-12-03, pasted from the decision page https://claude.ai/artifact/4DVypMHYLEqJfYeojzdNzx):
+NO: "A tie: Bas decides"; the best days ranked with who cannot; "Free of your own trips" and "None of these work for me".
+YES: "About 447 all in, for you"; weather that month on a place; "See them side by side"; flight time on a place and in Travel (where the data has it); "Cheapest days to fly"; Plan opening with the circle's answers filled in; in, maybe, out on each face; "Reply by" and "Vote by" dates; "My limit", private; "Nudge"; a way and a town per person (plane, train, car); "Costs, shared" from a circle.
+LATER: train and car with time and price, and "2 seats free".
+The yes rows that need a database change (in/maybe/out, the dates, the private limit, a way and town per person, costs shared from a circle) are written as a migration with a down file and a test, as files only; applying is the owner's step. Not asked yet: the three small extras the build plan found (storing that a circle is decided, a money nudge in a group, leaving a circle).
