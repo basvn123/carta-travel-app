@@ -627,3 +627,24 @@
 .dayws-add .daya-sugg-add { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); }
 .dayws-add .daya-more-btn, .dayws-add .daya-custom-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--tap); margin-top: var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--action); font-size: var(--text-body); font-weight: 800; }
 .dayws-add .daya-tip, .dayws-add .daya-thin, .dayws-add .daya-empty { color: var(--text-3); font-size: var(--text-label); }
+
+/* fix2:day K1, reel tabs v2, judgement plan B2: a stop's must-see star shows
+   on its plate only (it is read out everywhere); one facts bar, the day's
+   other facts behind a tap on it; Add a stop as a sheet with one row shape:
+   the photo or the kind's mark, the name, one line, the round plus. */
+.day-ws .dayp .dayt.is-grid .dayt-stop:not(.is-on) .dayt-must { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dst-bar-wrap { position: relative; }
+.dst-bar-more { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: var(--radius-action); background: none; cursor: pointer; }
+.dst-bar-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.dst-chips.is-rest[hidden] { display: none; }
+.dayws-add.is-sheet { margin-top: 0; }
+.dayws-add.is-sheet .daya { padding-top: var(--space-1); }
+.dayws-add .daya-picks { flex-wrap: wrap; overflow: visible; }
+.dayws-add .daya-must,
+.dayws-add .daya-blurb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dayws-add .daya-card-main { position: relative; }
+.dayws-add .daya-sugg-row .daya-shot { display: block; }
+.dayws-add .daya-sugg-text b { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+/* An empty day: the quiet row has nothing left in it, so no rule under Add a stop. */
+.day-ws .dayws-quiet:not(:has(.btn, .day-save-status, .tpd-note, .tpd-note-form)) { display: none; }
+/* fix2:day end */

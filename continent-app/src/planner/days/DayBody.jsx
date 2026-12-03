@@ -29,10 +29,17 @@ export function DayBody({
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
   stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, weekday = '', onFillDay = null,
   onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
+  addAsSheet = false, emptyExtras = false, noteReq = 0,
 }) {
+  // Below 1024 px the places to add are a sheet over the day, so the day stays drawn under it.
+  const addingPage = adding && !addAsSheet;
+  // Judgement plan B2 (the approved "An empty day"): a trip's empty day ends
+  // at "Add a stop". The note's offer, the costs row and the kit are rows of
+  // the day's More, which shows them here; a note already written stays.
+  const hideExtras = Boolean(stop && !plan.standalone && planDays.length > 0 && !assignedItems.length && !emptyExtras);
   // Judgement trips 3 (the comp): the day's facts as one row of pills under
   // its name at every width; an empty day keeps its Plan and Add there.
-  const glance = stop && !adding ? (
+  const glance = stop && !addingPage ? (
     <DayStart
       stops={assignedItems.length}
       walkKm={walkKmDay || 0}
@@ -85,7 +92,8 @@ export function DayBody({
           name, its facts, then the stops, at every width. */}
       {glance}
 
-      {adding ? addBody : (
+      {adding && addAsSheet && addBody}
+      {addingPage ? addBody : (
         <>
           {plan.standalone && stop && (
             <DayStayBar
@@ -170,7 +178,7 @@ export function DayBody({
             {/* K1 step D, stage 6: the day's note moved here from the trip
                 page's Days tab, which folded into the one day overview. */}
             {stop && !plan.standalone && planDays.length > 0 && (
-              <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} />
+              <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} door={!hideExtras} openReq={noteReq} />
             )}
           </div>
 
@@ -196,14 +204,14 @@ export function DayBody({
           {/* K1 stage 7: the day's receipt, a quiet row at the end of the
               day. No figure on it: the owner took the "a day" price off the
               day page, not the receipt behind it. */}
-          {onDayCosts && (
+          {onDayCosts && !hideExtras && (
             <Button variant="quiet" className="dayws-costs-row" onClick={onDayCosts} aria-haspopup="dialog"
               iconEnd={<ChevronRightIcon size={18} />}>{t('dayws.dayCostsRow')}</Button>
           )}
 
           {/* House style (G1): the day's kit, its town and its exports;
               a column of their own beside the list on a tablet. */}
-          <div className="dayws-aside">
+          {!hideExtras && <div className="dayws-aside">
             <DayKit tools={kitTools} />
 
             {/* T898: the town's guide is about the town, not the day: one
@@ -225,7 +233,7 @@ export function DayBody({
               onKml={downloadKmlFile}
               note={shareState === 'copied' ? t('day.copied') : shareState === 'linked' ? t('dayws.linkCopied') : ''}
             />}
-          </div>
+          </div>}
         </>
       )}
     </>
@@ -233,11 +241,11 @@ export function DayBody({
 }
 
 /** A day's own note (T851), read and written where the Days tab kept it. */
-function DayOwn({ planKey, dayNum }) {
+function DayOwn({ planKey, dayNum, door = true, openReq = 0 }) {
   const store = useTripDayStore(planKey);
   return (
     <div className="dayws-own">
-      <DayNote day={dayNum} store={store} />
+      <DayNote day={dayNum} store={store} door={door} openReq={openReq} />
     </div>
   );
 }

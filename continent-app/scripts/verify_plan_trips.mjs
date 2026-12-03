@@ -917,6 +917,12 @@ if (await daysBtn.count()) {
       return Boolean(f) && Boolean(f.querySelector('.hs-icon-fillDays')) && !f.querySelector('.hs-icon-ask');
     }));
     if (W < 1024) check('day More (under 1024): Open the map is a row', (await page.locator('.trip-more-sheet .dayh-map').count()) === 1);
+    // Judgement plan B2: an empty day ends at Add a stop; its note, costs and kit are rows of More.
+    const emptyFoot = await page.evaluate(() => ({
+      under: document.querySelectorAll('.day-ws .tpd-note-add, .day-ws .dayws-aside, .day-ws .dayws-costs-row').length,
+      rows: ['.dayh-note', '.dayh-kit'].map((q) => document.querySelectorAll('.trip-more-sheet ' + q).length).join(''),
+    }));
+    check('empty day: nothing under Add a stop; Add a note and the day kit are rows of More', emptyFoot.under === 0 && emptyFoot.rows === '11', JSON.stringify(emptyFoot));
     await page.locator('.trip-more-sheet .dayh-fill').click();
     await page.waitForSelector('.dbot', { timeout: 10000 }).catch(() => {});
     check('empty day More: Fill this day opens Ask Viantra, as its button did', (await page.locator('.dbot').count()) === 1);
@@ -927,7 +933,10 @@ if (await daysBtn.count()) {
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
     const adds = page.locator('.daya .daya-add:not(.on)');
     for (let k = 0; k < 3 && (await adds.count()); k++) { await adds.first().click().catch(() => {}); await page.waitForTimeout(500); }
-    await page.locator('.dayws-add-done').first().click().catch(() => {});
+    // Judgement plan B2: below 1024 px Add a stop is a sheet, a photo or the kind's mark leading every row.
+    const addRows = await page.evaluate(() => [...document.querySelectorAll('.daya .daya-sugg-row, .daya .daya-card')].map((r) => Boolean(r.querySelector('.daya-shot img, .daya-shot svg'))));
+    check('Add a stop: a sheet under 1024 px, every row led by its photo or mark', (W >= 1024 || (await page.locator('.daya-sheet .daya').count()) === 1) && addRows.length > 0 && addRows.every(Boolean), JSON.stringify(addRows.slice(0, 8)));
+    await page.locator('.dayws-add-done, .daya-sheet .fsheet-close').first().click().catch(() => {});
     await page.waitForSelector('.dayt.is-grid .dayt-stop', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
     await page.locator('.dayt.is-grid').first().scrollIntoViewIfNeeded().catch(() => {});
@@ -963,6 +972,17 @@ if (await daysBtn.count()) {
     check('day grid: stops, walks and Add a stop do not overlap', grid.hits === 0, String(grid.hits));
     check('day grid: one menu a stop, nothing else but the stop itself', grid.menus && grid.oldTools === 0, String(grid.oldTools));
     check('day grid: a cost is money, "Not yet" or empty', grid.costs.every((c) => !c || /€|Not yet/.test(c)), grid.costs.join('|'));
+    // Judgement plan B2: one facts row; the day's other facts (steps, the usual high) behind a tap on it; no star on a stop's line.
+    const restBtn = page.locator('.day-ws .dst-bar-more').first();
+    if (await restBtn.count()) {
+      const before = await page.locator('.day-ws .dst-chips.is-rest').first().isVisible().catch(() => false);
+      await restBtn.click();
+      await page.waitForTimeout(300);
+      const after = await page.locator('.day-ws .dst-chips.is-rest').first().isVisible().catch(() => false);
+      check('day: one facts row, the other facts one tap away on it', !before && after, JSON.stringify({ before, after }));
+      await restBtn.click();
+    }
+    check('day grid: no star after a stop name on the line', await page.evaluate(() => [...document.querySelectorAll('.dayt.is-grid .dayt-stop:not(.is-on) .dayt-must')].every((m) => m.getBoundingClientRect().width <= 1)));
     // Judgement plan B: one mark a stop on the line, no photo and no white card; the star never wraps alone.
     const marks = await page.evaluate(() => {
       const stops = [...document.querySelectorAll('.dayt.is-grid > li.dayt-stop')];
@@ -1222,7 +1242,7 @@ if (await daysBtn.count()) {
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
     await page.locator('.daya .daya-add:not(.on)').first().click().catch(() => {});
     await page.waitForTimeout(500);
-    await page.locator('.dayws-add-done').first().click().catch(() => {});
+    await page.locator('.dayws-add-done, .daya-sheet .fsheet-close').first().click().catch(() => {});
     await page.waitForSelector('.day-ws .dst-note.is-offline', { timeout: 30000 }).catch(() => {});
     const off = await page.evaluate(() => ({
       note: document.querySelector('.day-ws .dst-note.is-offline')?.textContent.trim() || '',

@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useId, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { BedIcon, CheckIcon, ClockIcon, PlusIcon, ShoeIcon, SunIcon, TicketIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
@@ -29,6 +30,8 @@ export function DayStart({
   tickets = null, stayLabel = '', onPlan = null, weekday = '',
 }) {
   const { t, lang } = useI18n();
+  const [more, setMore] = useState(false);
+  const restId = useId();
   if (!stops) {
     // Judgement plan B (the approved "An empty day"): the picture and one
     // line; "Add a stop" ends the dashed stops under it (DayPlanPanel) and
@@ -102,8 +105,17 @@ export function DayStart({
   );
   return (
     <div className="dst-facts-row">
-      <ul className="dst-chips is-bar" aria-label={t('dayws.summaryAria')}>{bar.map(cell)}</ul>
-      {rest.length > 0 && <ul className="dst-chips is-rest">{rest.map(cell)}</ul>}
+      {/* Judgement plan B2: one facts row as the picture. A tap on it shows
+          the day's other facts (the steps, the usual high, the tickets, the
+          bed, a long walk) on the quiet line under it. */}
+      <div className="dst-bar-wrap">
+        <ul className="dst-chips is-bar" aria-label={t('dayws.summaryAria')}>{bar.map(cell)}</ul>
+        {rest.length > 0 && (
+          <Pressable type="button" className="dst-bar-more" haptic="tick" aria-expanded={more} aria-controls={restId}
+            aria-label={`${t('dayws.summaryAria')}, ${t(more ? 'detail.showLess' : 'budget.showMore')}`} onClick={() => setMore((v) => !v)} />
+        )}
+      </div>
+      {rest.length > 0 && <ul className="dst-chips is-rest" id={restId} hidden={!more}>{rest.map(cell)}</ul>}
       {note && <p className={`dst-note is-${walkState}`} role="status">{note}</p>}
     </div>
   );

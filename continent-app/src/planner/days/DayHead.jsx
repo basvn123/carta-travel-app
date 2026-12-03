@@ -30,7 +30,7 @@ import { DETAIL_LEVELS, DETAIL_LABEL_KEYS } from '../dayDetail.js';
  *           { detail, onDetail, pace, onPace, onBestOrder }; onBestOrder is
  *           null under two stops, as the panel's button was hidden then.
  */
-export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null, onMap = null, onFill = null }) {
+export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null, onMap = null, onFill = null, emptyRows = null }) {
   const { t } = useI18n();
   const [sharing, setSharing] = useState(false);
   const shareRef = useRef(null);
@@ -63,6 +63,7 @@ export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, 
           // plans it at once) and, below 1024 px, the map, which no longer
           // fills the top of the day.
           onFill && { key: 'fill', label: t('dst.plan'), sub: t('day.more.fillSub'), Icon: HouseIcon.fillDays, className: 'dayh-fill', onClick: onFill },
+          ...(emptyRows || []),
           !overview && thisDay?.onBestOrder && { key: 'best', label: t('days.bestOrder'), sub: t('day.more.bestSub'), Icon: HouseIcon.route, className: 'dayh-best', onClick: thisDay.onBestOrder },
           onMap && { key: 'map', label: t('saved.mapExpand'), Icon: HouseIcon.map, className: 'dayh-map', onClick: onMap },
           // A day at the trip's end has no row for the day that is not there.

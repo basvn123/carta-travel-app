@@ -238,6 +238,7 @@ export function DayAddPanel({
                   <div className="daya-sugg-title"><ClockIcon size={11} /> {t('dayws.suggTitle')}</div>
                   {suggestions.map(({ item, idx, note }) => (
                     <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
+                      <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} name="" /></span>
                       <span className="daya-sugg-text">
                         <b>{item.name}</b>
                         <small>{note}</small>

@@ -57,6 +57,7 @@ import { DayAddPanel } from './DayAddPanel.jsx';
 import { DayFilesPanel } from './DayFilesPanel.jsx';
 import { DayTipsBody, tipsCount } from './DayWorkspaceChrome.jsx';
 import { KIT_ICONS } from './DayOverview.jsx';
+import { SheetShell } from '../browse/SheetShell.jsx';
 import { decodeDayShare } from '../lib/shareLink.js';
 import {
   loadStandalonePlans, persistStandalonePlans, deleteStandalonePlan,
@@ -242,6 +243,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // The places to add, open with a part of the day chosen ('morning',
   // 'afternoon', 'evening') or the day's end ('end'); null shows the day.
   const [adding, setAdding] = useState(null);
+  // Judgement plan B2: an empty day ends at "Add a stop". Its note, its
+  // costs row and its kit open from the day's More; `emptyExtras` shows
+  // them under the day once asked for, `noteReq` opens the note's field.
+  const [emptyExtras, setEmptyExtras] = useState(false);
+  const [noteReq, setNoteReq] = useState(0);
+  useEffect(() => { setEmptyExtras(false); setNoteReq(0); }, [stopIdx, dayIdx]);
   const [receiptOpen, setReceiptOpen] = useState(false);
 
 
@@ -2112,6 +2119,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       // "Fill this day" is a row there, the same call its button ran.
       onMap={!isDesk ? () => setDrawer('strip') : null}
       onFill={!overviewOn && stop && !adding && !assignedItems.length ? fillDay : null}
+      // Judgement plan B2: what stood under an empty day's "Add a stop", the same calls.
+      emptyRows={!overviewOn && stop && !plan.standalone && planDays.length > 0 && !assignedItems.length && !emptyExtras ? [
+        { key: 'note', className: 'dayh-note', label: t('mt.addNote'), Icon: KIT_ICONS.notes, onClick: () => { setEmptyExtras(true); setNoteReq((x) => x + 1); } },
+        dayCost && { key: 'costs', className: 'dayh-costs', label: t('dayws.dayCostsRow'), Icon: KIT_ICONS.files, onClick: openReceipt },
+        { key: 'kit', className: 'dayh-kit', label: t('dayws.kitTitle'), Icon: KIT_ICONS.tips, onClick: () => setEmptyExtras(true) },
+      ].filter(Boolean) : null}
       // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
       // plan move into the head's Share sheet, the same calls.
       // Judgement trips 3: the comp's "This day" rows in More, the same
@@ -2147,16 +2160,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // The places to add, in the day's own column (desktop) or the drawer
   // (phone), with the map showing them: "Add" on a part of the day chose
   // where they go (T501). The day is one tap back.
-  const addBody = stop ? (
-    <section className="dayws-add" aria-labelledby="dayws-add-h">
-      <div className="dayws-add-head">
-        <h2 className="dayws-add-h" id="dayws-add-h">
-          {ADD_TITLE_KEYS[adding] ? t(ADD_TITLE_KEYS[adding]) : t('dayws.addTitleDay', { n: dayNumber })}
-        </h2>
-        <Button variant="secondary" size="sm" className="dayws-add-done" haptic="tick" onClick={() => setAdding(null)}>
-          <HouseIcon.close size={20} aria-hidden="true" /><span className="sr-only">{t('dayws.addDone')}</span>
-        </Button>
-      </div>
+  // Judgement plan B2: below 1024 px the places are a sheet over the day
+  // (the approved picture), its cross the Done button's call; from 1024 px
+  // they keep the day's column beside the map that shows them.
+  const addTitle = ADD_TITLE_KEYS[adding] ? t(ADD_TITLE_KEYS[adding]) : t('dayws.addTitleDay', { n: dayNumber });
+  const addAsSheet = !isDesk;
+  const addPanel = stop ? (
       <DayAddPanel
         city={stop.dest?.city || ''}
         deck={browseDeck}
@@ -2176,8 +2185,22 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         onPick={setAddPick}
         shortlist={shortlistDeck}
       />
-    </section>
   ) : null;
+  const addBody = !stop ? null : addAsSheet ? (
+    <SheetShell title={addTitle} onClose={() => setAdding(null)} closeLabel={t('dayws.addDone')} width={520} className="tpsh-sheet daya-sheet" labelId="dayws-add-h">
+      <section className="dayws-add is-sheet" aria-labelledby="dayws-add-h">{addPanel}</section>
+    </SheetShell>
+  ) : (
+    <section className="dayws-add" aria-labelledby="dayws-add-h">
+      <div className="dayws-add-head">
+        <h2 className="dayws-add-h" id="dayws-add-h">{addTitle}</h2>
+        <Button variant="secondary" size="sm" className="dayws-add-done" haptic="tick" onClick={() => setAdding(null)}>
+          <HouseIcon.close size={20} aria-hidden="true" /><span className="sr-only">{t('dayws.addDone')}</span>
+        </Button>
+      </div>
+      {addPanel}
+    </section>
+  );
 
   const scheduleShown = schedule ? { ...schedule, startMin: Number.isFinite(prefs?.dayStartMin) ? prefs.dayStartMin : DAY_START_MIN } : null;
 
@@ -2229,7 +2252,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   ) : null;
   const dayBody = (
     <DayBody
-      addBody={addBody} addCityId={addCityId} addStandaloneCity={addStandaloneCity}
+      addBody={addBody} addAsSheet={addAsSheet} emptyExtras={emptyExtras} noteReq={noteReq}
+      addCityId={addCityId} addStandaloneCity={addStandaloneCity}
       adding={adding} aiPlan={aiPlan} allCityOptions={allCityOptions}
       bestAsk={bestAsk} onBestAsk={setBestAsk}
       assignedItems={assignedItems} assignments={assignments} canMoveRow={canMoveRow}
