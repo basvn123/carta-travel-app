@@ -4,6 +4,11 @@ import { geocodeAddress, reverseGeocode } from '../lib/geocode.js';
 import { CountryFlag } from './CountryFlag.jsx';
 import { Button } from './ui/index.js';
 import { ArrowLeftIcon, CheckIcon, ChevronRightIcon, CrosshairIcon, MapPinIcon, SearchIcon } from './Icons.jsx';
+import { HouseIcon } from './HouseIcons.jsx';
+import { Pressable } from './ui/Pressable.jsx';
+
+/** How many countries lead the Plan question's chips before "More". */
+const NEAR_COUNTRIES = 4;
 
 /**
  * Where the trip starts (T577, the owner 2026-10-22): a town, not an airport.
@@ -250,6 +255,8 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
   // own From is a guess, ticked in the list but not picked for them.
   const [country, setCountry] = useState(resume ? startCountry : null);
   const [filter, setFilter] = useState('');
+  // Every country shown, after "More".
+  const [all, setAll] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -298,11 +305,24 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
 
   const exact = current && open && current.name !== open.country ? current : null;
   const f = norm(filter.trim());
-  const shown = f ? countries.filter((c) => norm(c.country).includes(f)) : countries;
+  // K1 (checkpoint D1, the approved picture): the countries are chips, the
+  // four nearest the start first; "More" (or a search) shows every country.
+  const startAt = current && Number.isFinite(current.lat) && Number.isFinite(current.lon) ? current : null;
+  const nearFirst = useMemo(() => {
+    if (!startAt) return countries;
+    const far = (c) => {
+      const at = countryAnchor(c);
+      return at ? (at.lat - startAt.lat) ** 2 + ((at.lon - startAt.lon) * Math.cos((startAt.lat * Math.PI) / 180)) ** 2 : Infinity;
+    };
+    return [...countries].sort((a, b) => far(a) - far(b));
+  }, [countries, startAt?.lat, startAt?.lon]); // eslint-disable-line react-hooks/exhaustive-deps -- the start's point, not its object
+  const brief = !f && !all && countries.length > NEAR_COUNTRIES;
+  const shown = f ? countries.filter((c) => norm(c.country).includes(f)) : (brief ? nearFirst.slice(0, NEAR_COUNTRIES) : countries);
+  const startGroup = startCountry ? groups.get(startCountry) : null;
 
   const locate = (
     <>
-      <Button variant="quiet" size="sm" className="from-locate" iconStart={<CrosshairIcon size={16} />}
+      <Button variant="quiet" size="sm" className="from-locate" iconStart={<span className="from-locate-disc"><MapPinIcon size={20} /></span>}
         onClick={useLocation} loading={locating}>
         {locating ? t('from.locating') : t('from.useLocation')}
       </Button>
@@ -321,9 +341,21 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
             placeholder={t('from.searchCountryAria')}
             aria-label={t('from.searchCountryAria')} autoComplete="off" enterKeyHint="search" />
         </div>
+        {/* The start the app holds, as the chosen row: the same tap as its country below. */}
+        {!f && startGroup && current && (
+          <Pressable className="from-row from-start is-on" haptic="tick" aria-current="true" onClick={() => pickCountry(startGroup)}>
+            <span className="from-start-disc" aria-hidden="true"><HouseIcon.home size={22} /></span>
+            <span className="from-row-main">
+              <span className="from-row-name">{current.name}</span>
+              <span className="from-row-sub">{t('pf.loc.start')}</span>
+            </span>
+            <CheckIcon size={16} className="from-row-tick" />
+          </Pressable>
+        )}
         {locate}
         <div className="from-list">
-          <ul className="from-ul">
+          <h3 className="from-h from-or">{t('from.orCountry')}</h3>
+          <ul className="from-ul is-chips">
             {shown.map((c) => {
               const on = c.country === startCountry;
               return (
@@ -336,6 +368,13 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
                 </li>
               );
             })}
+            {brief && (
+              <li>
+                <Pressable className="from-row from-more" haptic="tick" aria-expanded="false" onClick={() => setAll(true)}>
+                  <span className="from-row-main"><span className="from-row-name">{t('pf.abar.more')}</span></span>
+                </Pressable>
+              </li>
+            )}
           </ul>
         </div>
       </div>

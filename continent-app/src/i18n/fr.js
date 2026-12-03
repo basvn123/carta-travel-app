@@ -11452,4 +11452,11 @@ export const fr = {
   "cst.when": "Quand",
   "cst.takePhoto": "Prendre la photo",
   "cst.estLines": "L'estimation, ligne par ligne",
+  "pf.reach.byTime": "Par temps de trajet",
+  "pf.reach.pickAirports": "Choisir les aéroports",
+  "pf.reach.upTo": "Jusqu'à",
+  "pf.reach.within": "{n} aéroports à moins de {time}",
+  "pf.reach.within1": "1 aéroport à moins de {time}",
+  "pf.budget.capHint": "Les voyages plus chers sont écartés",
+  "from.orCountry": "Ou choisissez un pays",
 };

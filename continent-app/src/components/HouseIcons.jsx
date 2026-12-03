@@ -129,7 +129,8 @@ export const HouseIcon = {
   upload: solid('upload', <><path {...fill} d="M7 2.4h6.6c.42 0 .83.17 1.13.47l4 4c.3.3.47.7.47 1.13V19.4a2.2 2.2 0 0 1-2.2 2.2H7a2.2 2.2 0 0 1-2.2-2.2V4.6A2.2 2.2 0 0 1 7 2.4z" /><path {...cut} strokeLinejoin="round" d="M12 17.6v-6.8M9.2 13.4L12 10.6l2.8 2.8" /></>),
   // Drawn for the flow, not on the comp sheets: the eat-and-sleep profiles,
   // the bed types, the pick list and two redraws (Nothing yet, A month or two).
-  bookedNothing: solid('bookedNothing', <><path {...fill} fillRule="evenodd" d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 3.4a5.6 5.6 0 1 0 0 11.2 5.6 5.6 0 0 0 0-11.2z" /></>),
+  // An empty slot: a dashed square with a plus (the approved picture, checkpoint D1).
+  bookedNothing: solid('bookedNothing', <><rect {...line} fill="none" strokeWidth="1.8" strokeDasharray="2.6 3" x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6" /><path {...line} fill="none" d="M12 8.6v6.8M8.6 12h6.8" /></>),
   whenMonths: solid('whenMonths', <><rect {...fill2} x="7.5" y="3" width="13.5" height="14" rx="2.6" /><rect {...fill} x="3" y="7" width="13.5" height="14" rx="2.6" /><path {...cut} d="M6.4 11.8h6.7" /></>),
   profileBackpacker: solid('profileBackpacker', <><rect {...fill2} x="3.4" y="10" width="2.6" height="8.4" rx="1.3" /><rect {...fill2} x="18" y="10" width="2.6" height="8.4" rx="1.3" /><path {...fill} d="M7 8.2a5 5 0 0 1 10 0V19a2.2 2.2 0 0 1-2.2 2.2H9.2A2.2 2.2 0 0 1 7 19z" /><path {...cut} d="M9.8 9.2h4.4M9.8 14.6h4.4" /></>),
   profileEasygoing: solid('profileEasygoing', <><circle {...fill} cx="12" cy="8.4" r="4.6" /><rect {...fill2} x="3" y="15.2" width="18" height="2.4" rx="1.2" /><rect {...fill} x="6" y="19" width="12" height="2.4" rx="1.2" /></>),

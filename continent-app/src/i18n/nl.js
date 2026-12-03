@@ -11452,4 +11452,11 @@ export const nl = {
   "cst.when": "Wanneer",
   "cst.takePhoto": "Maak de foto",
   "cst.estLines": "De schatting, regel voor regel",
+  "pf.reach.byTime": "Op reistijd",
+  "pf.reach.pickAirports": "Kies luchthavens",
+  "pf.reach.upTo": "Tot",
+  "pf.reach.within": "{n} luchthavens binnen {time}",
+  "pf.reach.within1": "1 luchthaven binnen {time}",
+  "pf.budget.capHint": "Reizen daarboven vallen af",
+  "from.orCountry": "Of kies een land",
 };

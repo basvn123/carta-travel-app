@@ -553,6 +553,9 @@
   --text-hero-name:   34px;      /* the name on the hero card: 34, 40, 44 */
   --tracking-hero-name: -0.035em;
   --text-step-q:      40px;      /* a Plan flow question beside its stroke: 40, 48, 56; Overpass 900 (K1, the flow comp) */
+  --text-flow-q:      32px;      /* a question of the Plan flow as approved (checkpoint D1): 32, 40, 46; Overpass 900 */
+  --leading-flow-q:   1.06;
+  --tracking-flow-q:  -0.03em;
   --text-count-hero:  96px;      /* the ranking moment's count of trips priced, in the plate face: 96, 128 (K1, the flow comp) */
   --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
   --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
@@ -630,8 +633,8 @@
   --plan-disc:        56px;      /* a quick start disc */
   --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */
   --plan-stroke:      #d9825a;   /* the brush under one word of the question: a mark */
-  --style-tab-w:      52px;
-  --style-tab-h:      104px;
+  --style-tab-w:      54px;
+  --style-tab-h:      108px;
   --style-tab-tint:   #f0d9c6;   /* the tab with no style chosen */
   --elev-style-tab:   0 10px 22px rgb(165 74 38 / 0.34);
   --cf-w-0:           132px;     /* the cover-flow: the open sliver, its neighbours, the rest */
@@ -651,6 +654,9 @@
   --plan-hero-w:      132px;     /* the picture of the chosen answer */
   --plan-hero-h:      116px;
   --plan-dash-h:      5px;       /* the progress dashes */
+  --plan-like-h:      104px;     /* a photo tile of What are you up for: six on one phone screen */
+  --plan-money-h:     76px;      /* the budget's amount field */
+  --plan-line-h:      56px;      /* a line inside a cream card (a counter, a switch) */
   --dur-answer:       400ms;     /* the ripple from the tap point of an answer */
   --dur-step:         500ms;     /* a step change: title, picture, body at 0, 60, 120 ms */
   --dur-step-gap:     60ms;      /* the picture starts this long after the title */
@@ -702,6 +708,6 @@
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */
-@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-rail-head: 26px; } }
-@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-count-hero: 128px; --text-rail-head: 30px; } }
+@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-flow-q: 40px; --text-rail-head: 26px; } }
+@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-flow-q: 46px; --text-count-hero: 128px; --text-rail-head: 30px; } }
 @media (min-width: 1440px) { :root { --page-gutter: 48px; } }

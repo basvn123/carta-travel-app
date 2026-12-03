@@ -128,6 +128,7 @@ export function AgesScreen({ settings, commit, doneLabel }) {
   const ready = ages.every((a) => a !== '');
   return (
     <>
+      {!doneLabel && <div className="pf-pic" aria-hidden="true"><HouseIcon.whoFamily size={64} /></div>}
       <div className="pf-ages-row">
         {ages.map((a, i) => (
           <Field
@@ -233,21 +234,25 @@ export function WhenScreen({ settings, commit, doneLabel }) {
         value={[w.mode]}
         onPick={(mode) => set({ mode })}
       />
-      <p className="pf-when-full">{t(`pf.when.${w.mode}`)}{w.mode === 'any' ? `. ${t('pf.when.anySub')}` : ''}</p>
+      {/* The chosen tile already says "Set dates" and the months carry their
+          own label: the line under the row is for the two answers that say
+          more than their tile. */}
+      {w.mode !== 'exact' && w.mode !== 'months' && <p className="pf-when-full">{t(`pf.when.${w.mode}`)}{w.mode === 'any' ? `. ${t('pf.when.anySub')}` : ''}</p>}
       {w.mode === 'exact' && (
         <div className="pf-group pf-when-cal">
-          <RangeCalendar start={w.start || ''} end={half ? '' : w.end || ''} min={min} max={max || ''} onPick={pickRange} />
+          {/* The chosen days head the calendar (the approved picture). */}
           {w.start && w.end && (
             <p className="pf-when-range" role="status">
               {t('pf.when.range', { a: short(w.start), b: short(w.end), n: nightsBetween(w.start, w.end) })}
             </p>
           )}
+          <RangeCalendar start={w.start || ''} end={half ? '' : w.end || ''} min={min} max={max || ''} onPick={pickRange} />
           {/* T929: a friend's shown plan in these days, one line. */}
           <FriendsInWindow start={w.start || null} end={w.end || null} />
         </div>
       )}
       {w.mode === 'months' && (
-        <div className="pf-group">
+        <div className="pf-group pf-months">
           <p className="pf-label" id="pf-months-label">{t('pf.when.monthsLabel')}</p>
           <div className="pf-chips" role="group" aria-labelledby="pf-months-label">
             {months.map(({ m, label }) => (
@@ -278,7 +283,7 @@ export function WhenScreen({ settings, commit, doneLabel }) {
         </div>
       )}
       {/* T1123 (G4, row T1103-h): a grey Continue says why it waits. */}
-      {!ready && <p className="pf-note" role="status">{t('pf.when.needDates')}</p>}
+      {!ready && <p className="sr-only" role="status">{t('pf.when.needDates')}</p>}
       <Foot onContinue={go} disabled={!ready} label={doneLabel} />
     </>
   );
@@ -312,7 +317,7 @@ export function FromScreen({ settings, commit, doneLabel }) {
 
 // ---- How they get there, and the airports in reach (T860) ----
 
-const WAY_ROW_ICONS = { any: 'MapPinIcon', plane: 'PlaneIcon', train: 'TrainIcon', car: 'CarIcon' };
+const WAY_ROW_ICONS = { any: 'wayAny', plane: 'wayFly', train: 'wayTrain', car: 'wayCar' };
 
 /** The way there the app holds, as one of the question's four answers (a coach is the train's row). */
 function wayOfMode(mode) {
@@ -334,8 +339,10 @@ export function WayScreen({ settings, commit, doneLabel }) {
     if (!keep) { app?.travelStyles?.hold?.(); app?.setTransportMode?.(picked); }
     commit(answer(settings, 'way', { way: picked }));
   };
+  const WayPic = HouseIcon[WAY_ROW_ICONS[picked]];
   return (
     <>
+      {!doneLabel && WayPic && <div key={picked} className="pf-pic" aria-hidden="true"><WayPic size={64} /></div>}
       <ChoiceRows
         label={t('pf.q.way')}
         options={WAYS.map((w) => ({ value: w, icon: WAY_ROW_ICONS[w], label: t(`pf.way.${w}`) }))}
@@ -391,9 +398,10 @@ export function AirportsScreen({ settings, commit, doneLabel }) {
         hours={hours}
         codes={codes}
         onChange={(c, h) => { setCodes(c); setHours(h); }}
+        split
+        // Decision 7: airports are the app's own, so no switch: a plain line.
+        note={t('pf.airports.allNote')}
       />
-      {/* Decision 7: airports are the app's own, so no switch: a plain line. */}
-      <p className="pf-all-note">{t('pf.airports.allNote')}</p>
       <Foot onContinue={go} label={doneLabel} />
     </>
   );
@@ -595,7 +603,7 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
   return (
     <>
       <div className="pf-budget">
-        <label className="pf-budget-label" htmlFor="pf-budget-eur">{t('pf.budget.trip')}</label>
+        <label className="sr-only" htmlFor="pf-budget-eur">{t('pf.budget.trip')}</label>
         <div className="pf-budget-field">
           <span className="pf-budget-cur" aria-hidden="true">{sign}</span>
           <input
@@ -624,6 +632,7 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
             ]}
           />
         )}
+        <p className="pf-label pf-budget-quick" aria-hidden="true">{t('pf.budget.quick')}</p>
         <ChipGroup label={t('pf.budget.quick')} className="pf-budget-steps">
           {/* "No set budget" leads the quick amounts (the comp); the same save(0) as the old quiet button. */}
           {!doneLabel && <Chip kind="choice" selected={false} onClick={() => save(0)}>{t('pf.budget.none')}</Chip>}
@@ -633,7 +642,9 @@ export function BudgetScreen({ settings, commit, doneLabel }) {
             </Chip>
           ))}
         </ChipGroup>
-        <Switch className="pf-budget-cap" label={t('pf.budget.cap')} checked={cap} onChange={setCap} />
+        <div className="pf-group pf-budget-capbox">
+          <Switch className="pf-budget-cap" label={t('pf.budget.cap')} hint={t('pf.budget.capHint')} checked={cap} onChange={setCap} />
+        </div>
       </div>
       <StepFoot onGo={() => save(eur)} disabled={!eur} label={doneLabel} />
     </>

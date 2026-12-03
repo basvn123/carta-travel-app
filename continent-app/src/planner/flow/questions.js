@@ -15,7 +15,7 @@ const opt = (value, icon, extra = {}) => ({ value, icon, labelKey: null, ...extr
 export const QUESTIONS = {
   tell: { titleKey: 'pf.q.tell', custom: true, skippable: true },
   booked: {
-    titleKey: 'pf.q.booked', multi: true, none: 'nothing',
+    titleKey: 'pf.q.booked', helpKey: 'pf.q.bookedHelp', multi: true, none: 'nothing',
     options: [
       opt('nothing', 'bookedNothing', { labelKey: 'pf.o.nothing' }),
       opt('flights', 'bookedTravel', { labelKey: 'pf.o.flights' }),
@@ -35,7 +35,7 @@ export const QUESTIONS = {
   who: { titleKey: 'pf.q.who', custom: true },
   // G12 §12: the children's ages, asked whenever children come (a style holds the count only).
   ages: { titleKey: 'pf.q.ages', custom: true },
-  sleep: { titleKey: 'pf.q.sleep', custom: true },
+  sleep: { titleKey: 'pf.q.sleep', helpKey: 'pf.q.sleepHelp', custom: true },
   // T862: where to sleep alone (Tell Viantra's stay chip); it answers sleep.
   stay: { titleKey: 'pf.q.stay', custom: true },
   priority: {
@@ -61,7 +61,7 @@ export const QUESTIONS = {
   // answers (tripSettings tripPersonas), and pf.persona.* only names them.
   // T753: as many shapes as fit, or no preference.
   'g:shape': {
-    titleKey: 'pf.q.shape', multi: true, none: 'any',
+    titleKey: 'pf.q.shape', helpKey: 'pf.q.bookedHelp', multi: true, none: 'any',
     options: [
       opt('one', 'shapeOne', { labelKey: 'pf.o.shapeOne' }),
       opt('towns', 'shapeTowns', { labelKey: 'pf.o.shapeTowns' }),
@@ -79,7 +79,7 @@ export const QUESTIONS = {
     },
   },
   'g:likes': {
-    titleKey: 'pf.q.likes', multi: true, max: 3, photos: true,
+    titleKey: 'pf.q.likes', helpKey: 'pf.q.likesHelp', multi: true, max: 3, photos: true,
     options: LIKES.map((k) => opt(k, null, { labelKey: `pf.like.${k}`, photo: k })),
     read: (s) => s.guide.likes,
     write: (s, values) => ({ guide: { ...s.guide, likes: values.slice(0, 3) } }),
@@ -122,7 +122,7 @@ export const QUESTIONS = {
     write: (s, [v]) => ({ guide: { ...s.guide, around: v } }),
   },
   'g:avoid': {
-    titleKey: 'pf.q.avoid', multi: true, none: 'none', skippable: true,
+    titleKey: 'pf.q.avoid', helpKey: 'pf.q.bookedHelp', multi: true, none: 'none', skippable: true,
     // "A car" is answered by How you get around now; an older answer still counts.
     offered: (s, v) => v !== 'car',
     options: [
@@ -137,7 +137,7 @@ export const QUESTIONS = {
   },
   'g:budget': { titleKey: 'pf.q.budget', custom: true, skippable: true },
   // T796: what Viantra picks for the traveller; the rows come from config/slots.json.
-  'g:pick': { titleKey: 'pf.q.pick', custom: true },
+  'g:pick': { titleKey: 'pf.q.pick', helpKey: 'pf.q.pickHelp', custom: true },
   // The last help-me-choose question (owner, plan flow walk 2026-10-30, in
   // place of the four doors): the whole trip at once (the trips for you) or
   // the flights decided first (the flight-first screen). It is the trip's door.

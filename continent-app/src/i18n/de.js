@@ -11452,4 +11452,11 @@ export const de = {
   "cst.when": "Wann",
   "cst.takePhoto": "Foto aufnehmen",
   "cst.estLines": "Die Schätzung, Zeile für Zeile",
+  "pf.reach.byTime": "Nach Fahrzeit",
+  "pf.reach.pickAirports": "Flughäfen wählen",
+  "pf.reach.upTo": "Bis zu",
+  "pf.reach.within": "{n} Flughäfen in {time}",
+  "pf.reach.within1": "1 Flughafen in {time}",
+  "pf.budget.capHint": "Reisen darüber fallen weg",
+  "from.orCountry": "Oder wähle ein Land",
 };

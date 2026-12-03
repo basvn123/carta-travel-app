@@ -11539,4 +11539,11 @@ export const en = {
   "cst.when": "When",
   "cst.takePhoto": "Take the photo",
   "cst.estLines": "The estimate, line by line",
+  "pf.reach.byTime": "By travel time",
+  "pf.reach.pickAirports": "Pick airports",
+  "pf.reach.upTo": "Up to",
+  "pf.reach.within": "{n} airports within {time}",
+  "pf.reach.within1": "1 airport within {time}",
+  "pf.budget.capHint": "Trips over it are left out",
+  "from.orCountry": "Or pick a country",
 };

@@ -63,9 +63,9 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true,
   const Pic = picOf?.icon ? HouseIcon[picOf.icon] || null : null;
   const body = (
     <>
-      {/* T900 (owner, plan days board 2026-10-30): no help line under a
-          question; the question and its answers say it. A question may still
-          carry helpKey for a screen that wants one. */}
+      {/* K1 (checkpoint D1, approved 2026-12-01): a question that takes
+          several answers, sets every price or needs a word says so in one
+          line under its title (helpKey); the others carry none (T900). */}
       {showHelp && q.helpKey && <p className="pf-help">{t(q.helpKey)}</p>}
       {Custom ? (
         <Custom id={id} settings={settings} commit={commit} doneLabel={doneLabel} />
