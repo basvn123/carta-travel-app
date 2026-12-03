@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip, Blaze } from '../../components/ui/index.js';
+import { Button, Chip } from '../../components/ui/index.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -39,28 +39,6 @@ export function Section({ title, count, action, children, id, className = '' }) 
       <SectHead id={id} title={title} count={count > 0 ? count : null} action={action} />
       {children}
     </section>
-  );
-}
-
-/**
- * An empty tab: the space named, one way forward, no apology. House style
- * (2026-11): the waiting path, a dashed blaze with the space's icon beside
- * it, then the title and the action (DESIGN.md "States"; `icon` and `tone`
- * are kept for callers; the tone no longer paints a band).
- */
-export function Empty({ title, line, action, icon = null, tone = 'umber' }) {
-  return (
-    <div className={`mt-empty is-${tone}`}>
-      <div className="mt-empty-art" aria-hidden="true">
-        <Blaze size="lg" state="blank" />
-        {icon && <span className="mt-empty-icon">{icon}</span>}
-      </div>
-      <div className="mt-empty-body">
-        <p className="mt-empty-title">{title}</p>
-        {line && <p className="mt-empty-line">{line}</p>}
-        {action && <div className="mt-empty-actions">{action}</div>}
-      </div>
-    </div>
   );
 }
 

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { stampTilt } from './atlas/pastBeside.js';
 import { MiniRoute } from './atlas/MiniRoute.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -231,28 +230,6 @@ export function Extremes({ ex }) {
   );
 }
 
-/** The traveller's own grade (owner review): "8" and a small "/10" on one
- *  baseline, a blaze-style meter under it painted to the grade; the best
- *  trip's number in umber 700 and its meter in umber 800. No pill, so it
- *  reads as Viantra's mark and not a stock badge. */
-export function GradeBadge({ n, top = false, stamp = '' }) {
-  const { t } = useI18n();
-  // In a past row the grade is an ink stamp (G12 atlas): a stable tilt from the trip's id, a 10 filled.
-  if (stamp) {
-    return (
-      <span className={`atlas-gstamp${n >= 10 ? ' is-ten' : ''}`} role="img" aria-label={t('mt.gradeAria', { n })}
-        style={{ '--tilt': `${stampTilt(stamp)}deg` }}>
-        <b aria-hidden="true">{n}</b>
-      </span>
-    );
-  }
-  return (
-    <span className={`atlas-grade${top ? ' is-top' : ''}`} role="img" aria-label={t('mt.gradeAria', { n })}>
-      <span className="atlas-grade-n" aria-hidden="true"><b>{n}</b><small>/10</small></span>
-      <span className="atlas-grade-m" aria-hidden="true"><i style={{ width: top ? '100%' : `${Math.max(0, Math.min(10, n)) * 10}%` }} /></span>
-    </span>
-  );
-}
 
 /**
  * The badges as one door row (K1, reel tabs v2, checkpoint E, P37): the

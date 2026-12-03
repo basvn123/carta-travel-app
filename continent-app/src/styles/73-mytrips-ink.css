@@ -137,10 +137,6 @@
 .mt-panel .mt-saved-lists > .ink-sh { margin-bottom: var(--space-1); }
 /* Past trips: the switch and Add share the head's end; on a phone they take
    their own line under it, so the title stays on one line. */
-@media (max-width: 599px) {
-  .ink-sh-act:has(> .atlas-past-acts) { flex: 1 0 100%; }
-  .ink-sh-act > .atlas-past-acts { flex: 1; justify-content: space-between; }
-}
 
 /* ==== Bewaard (block 2): the photo card grid, Gevolgd, the lists, the tools ==== */
 
@@ -464,16 +460,6 @@
 
 /* The year head: the year and its nights on an umber rule. */
 .mt-panel .atlas-pyear { gap: var(--space-3); }
-.mt-panel .atlas-pyear-h {
-  align-items: baseline;
-  margin: 0;
-  padding: var(--space-4) 0 var(--space-1);
-  border-bottom: var(--stroke-edge) solid var(--umber-800);
-  color: var(--text);
-  font-size: var(--text-lead);
-  font-weight: 800;
-}
-.mt-panel .atlas-pyear-h span { font-size: var(--text-label); font-weight: 700; color: var(--text-3); }
 
 /* Nights per year and the months: solid bars on one baseline, no off bars. */
 
@@ -521,8 +507,6 @@
 /* Milestones: the locked stamp is dashed, no beige; the year card keeps its art. */
 .mt-panel .atlas-badge.is-locked { border: 0; }
 .mt-panel .atlas-badge.is-locked i { border: 2px dashed var(--edge); }
-.mt-panel .atlas-eu-hero { align-items: start; }
-.mt-panel .atlas-btn.is-soft { border: var(--stroke-edge) solid var(--umber-800); background: transparent; color: var(--umber-800); }
 
 /* Jouw Europa stays within its old length on a phone (spec: it must not grow):
    the cost rows are one tight ledger, the year heads and the sections sit
@@ -532,7 +516,7 @@
 .mt-pcard.is-past { gap: 5px; }
 .mt-pcard.is-past .ink-grade { min-height: 20px; }
 .mt-panel .atlas-prows.mt-pgrid { row-gap: 18px; }
-.mt-panel .atlas-pyear-h { padding-top: var(--space-2); }
+
 .mt-panel .atlas-pyear { gap: 10px; }
 .mt-panel .atlas-eu .atlas-sect { margin-bottom: var(--space-2); }
 .mt-past-est { margin-bottom: var(--space-2); }

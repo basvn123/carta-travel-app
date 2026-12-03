@@ -235,21 +235,6 @@
 .atlas-minus { display: block; width: 12px; height: 2px; border-radius: var(--radius-pill); background: currentColor; }
 
 /* ---- badges: milestones and the trip log grade ---- */
-.atlas-badges {
-  display: flex;
-  gap: var(--space-4);
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 calc(var(--space-4) * -1);
-  padding: 0 var(--space-4) 2px;
-}
-
-@media (min-width: 768px) {
-  .atlas-badges {
-    margin: 0;
-    padding: 0;
-  }
-}
 
 .atlas-badge {
   flex: none;
@@ -290,34 +275,6 @@
    under it a blaze-style meter (a white halo, a hairline, umber 600 paint to
    the grade). No pill. The best trip: the number in umber 700, the meter
    fully painted in umber 800. Right-aligned, centred, 44 px tall. */
-.atlas-grade {
-  display: inline-grid;
-  justify-items: end;
-  align-content: center;
-  gap: 5px;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  color: var(--text);
-  line-height: 1;
-}
-.atlas-grade-n { display: inline-flex; align-items: baseline; gap: 1px; font-variant-numeric: tabular-nums; }
-.atlas-grade-n b { font-size: var(--text-plate); font-weight: 800; letter-spacing: -0.02em; }
-.atlas-grade-n small { font-size: var(--text-caption); font-weight: 700; color: var(--text-3); }
-.atlas-grade-m {
-  position: relative;
-  display: block;
-  box-sizing: content-box;
-  width: 44px;
-  height: 6px;
-  padding: 2px;
-  border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
-  outline: var(--stroke-hair) solid var(--blaze-edge);
-  outline-offset: -1px;
-}
-.atlas-grade-m i { display: block; height: 100%; background: var(--umber-600); }
-.atlas-grade.is-top .atlas-grade-n b { color: var(--umber-700); }
-.atlas-grade.is-top .atlas-grade-m i { background: var(--umber-800); }
 
 /* Nothing moves at first paint; reduced motion shows the end state. */
 @media (prefers-reduced-motion: reduce) {
@@ -1144,8 +1101,6 @@
   color: var(--text-2);
 }
 
-.atlas-empty-h { margin: 0; font-size: var(--text-headline); line-height: 1.2; }
-.atlas-empty-acts { display: grid; gap: var(--space-2); }
 .atlas-sect { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
 .atlas-sect-h { display: flex; align-items: baseline; justify-content: space-between; }
 .atlas-sect-h h3, .atlas-sect-title { margin: 0; font-size: var(--text-title); }
@@ -1209,23 +1164,8 @@
   outline: 1px solid var(--atlas-border);
   outline-offset: -1px;
 }
-.atlas-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text);
-  font: 700 var(--text-body) / 1 var(--ui);
-  cursor: pointer;
-}
-.atlas-btn.is-soft { border-color: transparent; background: var(--umber-100); color: var(--umber-800); }
-.atlas-btn.is-primary { border-color: transparent; background: var(--primary); color: var(--primary-text); }
-.atlas-btn:focus-visible, .atlas-ycbtn:focus-visible, .atlas-bar:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.atlas-bar:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .atlas-softbtn { justify-self: start; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--umber-100); color: var(--umber-800); font: 700 var(--text-body) / 1 var(--ui); cursor: pointer; }
 .atlas-lnk.is-start { justify-self: start; text-align: start; }
 .atlas-sect-h .atlas-lnk { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -1267,13 +1207,12 @@
 .atlas-rk { font-size: var(--text-label); font-weight: 800; color: var(--text-3); text-align: end; font-variant-numeric: tabular-nums; }
 .atlas-lt { display: grid; gap: 5px; min-width: 0; }
 .atlas-lt b { overflow: hidden; font-size: var(--text-body); white-space: nowrap; text-overflow: ellipsis; }
-.atlas-badge-sub { margin: 0; font-size: var(--text-label); color: var(--text-2); }
+
 .atlas-badge { min-height: var(--tap); }
 .atlas-badge[aria-pressed="true"] { color: var(--text); }
 
 /* the year card preview: umber, the year's countries in sand */
-.atlas-yc-wrap { display: grid; justify-items: center; gap: var(--space-3); }
-.atlas-ycbtn { padding: 0; border: 0; border-radius: var(--radius-card); background: none; cursor: pointer; }
+
 .atlas-yc {
   display: flex;
   flex-direction: column;
@@ -1300,11 +1239,10 @@
 .atlas-yc-mo { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
 .atlas-yc-mo i { flex: 1; border-radius: var(--radius-sm); background: var(--umber-600); }
 .atlas-yc-mo i.is-on { background: var(--umber-100); }
-.atlas-yc-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); width: 100%; max-width: 300px; }
 
 /* past trips: rows on the ground */
 .atlas-pyear { display: grid; }
-.atlas-pyear-h { margin: 0; padding: 6px 0 2px; font-size: var(--text-label); font-weight: 800; color: var(--text-3); }
+
 /* The name keeps one line and gives way first: the flags, the figure and the menu never squeeze it into a wrap. */
 .atlas-prow-open { display: grid; gap: var(--space-2); padding-bottom: var(--space-3); }
 
@@ -1557,8 +1495,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 }
 
 /* Past trips: the same media row, a 56 px grade badge or "Geef een cijfer", and quiet year heads. */
-.atlas-pyear-h { display: flex; justify-content: space-between; gap: var(--space-3); padding: 18px 0 2px; }
-.atlas-pyear-h span { font-weight: 600; }
+
 .atlas-ratebox { grid-column: 1 / -1; margin-bottom: var(--space-3); }
 .atlas-ratebox .mt-rate-scale { grid-template-columns: repeat(5, minmax(var(--tap), 1fr)); }
 @media (prefers-reduced-motion: reduce) {
@@ -1642,7 +1579,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 }
 
 /* The grade in a past row and the reislog sits right and centred. */
-.atlas-lrow > .atlas-grade { align-self: center; justify-self: end; }
 
 /* The Saved toolbar (owner review): Per dag | Hele reis, Voor N personen, the nights only with Hele reis,
    and List / Map at the end of the same row; 36 px pills with 13 px text. Each pill's hit area reaches
@@ -1802,7 +1738,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
    map's top line; Today stacks (the day, then one aligned list of what the trip holds); Saved names
    keep their flag on the first line and "Nog geen prijs" on one; Your Europe's extremes take the
    column; an empty Your Europe shows the shape of its three charts. The phone is unchanged. ==== */
-.atlas-ghost, .mt-disc-row-ico { display: none; }
+.mt-disc-row-ico { display: none; }
 @media (min-width: 1100px) {
   .atlas-body { grid-template-columns: minmax(0, clamp(540px, 42vw, 620px)) minmax(0, 1fr); gap: var(--space-7); }
   .mt-panel .atlas-content { padding-top: var(--space-4); }
@@ -1901,21 +1837,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 
   /* An empty Your Europe: the two ways in side by side, then the shape of the three charts. */
   .mt-europe.atlas-eu.is-empty { grid-template-columns: minmax(0, 1fr); gap: var(--space-7); }
-  .atlas-eu.is-empty .atlas-empty-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .atlas-ghost { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-6); }
-  .atlas-ghost-b { display: grid; gap: var(--space-4); align-content: start; }
-  .atlas-ghost-b.is-full { grid-column: 1 / -1; }
-  .atlas-ghost-h { margin: 0; font-size: var(--text-title); font-weight: 700; color: var(--text-3); }
-  .atlas-ghost-years, .atlas-ghost-months { display: flex; align-items: flex-end; height: 104px; border-bottom: 1px solid var(--border); }
-  .atlas-ghost-years { justify-content: space-around; }
-  .atlas-ghost-years i { width: 44px; border: 1.5px dashed var(--edge); border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: none; }
-  .atlas-ghost-months { gap: 5px; }
-  .atlas-ghost-months i { flex: 1; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: none; }
-  .atlas-ghost-months i.is-on { border: 1.5px dashed var(--edge); border-bottom: 0; }
-  .atlas-ghost-cost { display: grid; gap: var(--space-4); }
-  .atlas-ghost-cost span { display: grid; gap: var(--space-2); }
-  .atlas-ghost-cost b { width: 34%; height: 10px; border-radius: var(--radius-pill); background: var(--border-soft); }
-  .atlas-ghost-cost i { height: 8px; border: 1.5px dashed var(--edge); border-radius: 0; background: none; }
+
 }
 
 /* ==== G12 wow, phase A (owner approved 2026-11-22): the journey line and the
@@ -2222,7 +2144,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 
 /* Milestones as ink stamps: earned, a double umber ring at a fixed tilt;
    not yet, one plain light ring, no progress. */
-.atlas-badges { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+
 .atlas-badge {
   display: grid;
   place-items: center;
@@ -2265,24 +2187,6 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
 @keyframes atlas-sweep-a { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes atlas-sweep-b { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
-.atlas-gstamp {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--umber-700);
-  border-radius: var(--radius-pill);
-  outline: 1.5px solid var(--umber-700);
-  outline-offset: -6px;
-  color: var(--umber-800);
-  font-size: var(--text-figure);
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  rotate: var(--tilt, 0deg);
-}
-.atlas-gstamp.is-ten { background: var(--umber-800); border-color: var(--umber-800); outline-color: var(--on-plate); color: var(--on-plate); }
-
 .atlas-mini { display: block; width: 100%; height: 100%; }
 .atlas-mini path { fill: var(--atlas-land, var(--map-land)); stroke: var(--atlas-border, var(--map-border)); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
 .atlas-mini path.is-own { fill: var(--umber-500); }
@@ -2308,7 +2212,7 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .atlas-ext.is-e { grid-column: 2; grid-row: 1; }
   .atlas-ext.is-w { grid-column: 1; grid-row: 2; }
   .atlas-ext.is-s { grid-column: 2; grid-row: 2; justify-self: stretch; }
-  .atlas-badges { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--space-1)); padding: var(--space-1); scrollbar-width: none; }
+
   .mt-invite-row { grid-template-columns: 40px minmax(16px, 1fr) auto auto; gap: var(--space-2); }
   .mt-invite-open { grid-column: auto; }
   .mt-invite-row .btn.mt-invite-open { padding-inline: var(--space-2); border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
@@ -2363,30 +2267,22 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
    saved wrappers fold away (display: contents), so phone and tablet keep
    their column. The wrappers' parents fold away from 1100 px instead, so the
    parts land in the body's own grid. */
-.atlas-hero.atlas-eu-hero, .atlas-eu-rest, .atlas-eu-list, .atlas-eu-side { display: grid; gap: var(--space-2); min-width: 0; align-content: start; }
-.atlas-hero:not(.atlas-eu-hero), .atlas-rest:not(.atlas-eu-rest), .atlas-lead, .atlas-main, .mt-saved-lists, .mt-saved-watch { display: contents; }
+
+.atlas-lead, .atlas-main, .mt-saved-lists, .mt-saved-watch { display: contents; }
 
 /* Past trips: the sort switch and Add share the heading's end. */
-.atlas-past-acts { display: inline-flex; align-items: center; gap: var(--space-3); }
+
 /* On a phone the switch and Add take their own line under the heading, so the title stays on one line. */
-@media (max-width: 599px) {
-  .atlas-sect-h:has(> .atlas-past-acts) { flex-wrap: wrap; row-gap: var(--space-2); }
-  .atlas-sect-h > .atlas-past-acts { flex: 1 0 100%; justify-content: space-between; }
-}
+
 .atlas-prows.is-ranked { display: grid; }
 
 /* Your Europe: one column of parts; the hero's two charts pair up from a tablet. */
 .mt-europe.atlas-eu:not(.is-empty) { grid-template-columns: minmax(0, 1fr); }
 .mt-europe.atlas-eu > .mt-exbar { grid-column: 1 / -1; }
-@media (min-width: 768px) {
-  .atlas-eu-hero:not(.is-first) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }
-  .atlas-eu-hero > .atlas-sect:has(.atlas-extremes) { grid-column: 1 / -1; }
-}
+
 @media (min-width: 1024px) {
   /* The rest: the past trips on the left, cost, milestones and year card beside. */
-  .atlas-eu-rest:not(.is-first) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--space-8); }
-  .atlas-eu-rest.is-first { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
-  .atlas-eu-rest.is-first > .atlas-sect:has(.atlas-badges) { grid-column: 2; }
+
 }
 
 @media (min-width: 1100px) {
@@ -2398,11 +2294,9 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   .atlas-body:has(.atlas-hero) .atlas-col > *,
   .atlas-body:has(.atlas-hero) .atlas-eu > * { grid-column: 1 / -1; }
   .atlas-body:has(.atlas-hero) .atlas-hero { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: var(--space-6); }
-  .atlas-body:has(.atlas-hero) .atlas-hero.atlas-eu-hero { display: grid; gap: var(--space-2) var(--space-6); }
+
   .atlas-body:has(.atlas-hero) > .atlas-slot { grid-column: 2; grid-row: 1; position: relative; top: auto; align-self: start; }
-  .atlas-body:has(.atlas-hero) .atlas-rest:not(.atlas-eu-rest) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); align-items: start; }
-  .atlas-body:has(.atlas-hero) .atlas-rest:not(.atlas-eu-rest) > :not(.mt-two) { grid-column: 1 / -1; }
-  .atlas-body:has(.atlas-hero) .atlas-rest:not(.atlas-eu-rest) > .mt-two { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); }
+
   .atlas-body:has(.atlas-hero) .atlas-rest .mt-rate, .atlas-body:has(.atlas-hero) .atlas-rest > .mt-friends-line { max-width: clamp(540px, 42vw, 620px); }
 
   /* With the Example bar it takes the first row and stays in view on scroll. */
@@ -2414,10 +2308,8 @@ form.mt-scard-note { background: none; border: 0; padding: 0; cursor: auto; }
   /* The map is as tall as its hero, no longer the window. */
   /* The map stands as tall as its hero (its height follows the hero's
      layout, not the plate, so nothing shifts when the plate loads). */
-  .atlas-body:has(.atlas-hero) > .atlas-slot.is-trips,
-  .atlas-body:has(.atlas-eu-hero:not(.is-first)) > .atlas-slot.is-europe { align-self: stretch; display: flex; flex-direction: column; }
-  .atlas-body:has(.atlas-hero) > .atlas-slot.is-trips .atlas-map,
-  .atlas-body:has(.atlas-eu-hero:not(.is-first)) > .atlas-slot.is-europe .atlas-map { flex: 1 1 auto; height: auto; min-height: 420px; max-height: 680px; }
+  .atlas-body:has(.atlas-hero) > .atlas-slot.is-trips { align-self: stretch; display: flex; flex-direction: column; }
+  .atlas-body:has(.atlas-hero) > .atlas-slot.is-trips .atlas-map { flex: 1 1 auto; height: auto; min-height: 420px; max-height: 680px; }
   /* The grade and the friends line share a row. */
   .atlas-body:has(.atlas-hero) .atlas-rest:has(> .mt-rate) > .mt-rate { grid-column: 1; }
   .atlas-body:has(.atlas-hero) .atlas-rest:has(> .mt-rate) > .mt-friends-line { grid-column: 2; grid-row: 1; align-self: end; max-width: none; }
