@@ -11,7 +11,7 @@ import { monthName } from '../../lib/dates.js';
 import { CROWD_KEYS } from '../../lib/recommend/compare.js';
 import { compareSays, joinedName, pluralKey } from './compareWords.js';
 import { dateSpan } from './cardModel.js';
-import { countWord, firstPlace, joinList, likeLabel, shortDuration, tripName } from './finderText.js';
+import { countWord, firstPlace, joinList, likeLabel, shortDuration, stopsText, tripName } from './finderText.js';
 
 const LABEL = {
   total: 'tf.cmp.total',
@@ -55,12 +55,16 @@ function CellText({ row, c, t, lang, ui }) {
 }
 
 /** The figures behind a sentence: a label, then a column a trip (no table: rows on the cream, a hairline under each). */
-function Figures({ keys, rows, names, t, lang, ui }) {
-  const shown = rows.filter((r) => keys.includes(r.key));
-  if (!shown.length) return null;
+const hasFigure = (r) => r.cells.some((c) => c.value != null);
+
+// every: "All the figures" keeps each row of the old table, a missing one as Not yet.
+function Figures({ keys, rows, names, t, lang, ui, head = null, lead = null, every = false }) {
+  const shown = rows.filter((r) => keys.includes(r.key) && (every || hasFigure(r)));
+  if (!shown.length && !lead) return null;
   return (
     <div className={`tff-cmp-figs is-${names.length}`}>
-      <div className="tff-cmp-fig is-head" aria-hidden="true"><span />{names.map((n) => <b key={n}>{n}</b>)}</div>
+      <div className="tff-cmp-fig is-head" aria-hidden="true"><span />{head || names.map((n) => <b key={n}>{n}</b>)}</div>
+      {lead}
       {shown.map((r) => (
         <div className="tff-cmp-fig" key={r.key}>
           <span>{t(LABEL[r.key])}</span>
@@ -73,6 +77,67 @@ function Figures({ keys, rows, names, t, lang, ui }) {
       ))}
     </div>
   );
+}
+
+/** The flight a found trip is priced with: its airline and the way out, or null. */
+function flightOf(trip) {
+  const pick = trip.slots?.find((s) => s.id === 'flight')?.pick;
+  if (!pick || pick.id === 'drive') return null;
+  const facts = pick.facts || {};
+  const out = facts.out || {};
+  const airline = out.airline || facts.airline || '';
+  const minutes = Number.isFinite(out.minutes) ? out.minutes : null;
+  const stops = Number.isFinite(out.stops) ? out.stops : (Number.isFinite(facts.stops) ? facts.stops : null);
+  const times = out.dep && out.arr ? { dep: out.dep, arr: out.arr } : null;
+  return airline || times || minutes != null ? { airline, minutes, stops, times } : null;
+}
+
+/**
+ * The flights behind "gets you there sooner": each trip's airline with its
+ * own mark as the column head, the times of the way out and the time in the
+ * air. Only what the priced flight carries; a trip without one says Not yet.
+ */
+function flightFigures(trips, names, { t, ui, airlines }) {
+  const flights = trips.map(flightOf);
+  if (!flights.some(Boolean)) return {};
+  const { AirlineMark, NotYet, airlineName } = ui;
+  const head = flights.some((f) => f?.airline) ? flights.map((f, i) => (
+    <b key={names[i]} className="tff-cmp-air">
+      {f?.airline ? <><AirlineMark code={f.airline} size="sm" /><span>{airlineName(airlines, f.airline) || f.airline}</span></> : <span>{names[i]}</span>}
+    </b>
+  )) : null;
+  const row = (key, label, cell) => (flights.some((f) => f && cell(f)) ? (
+    <div className="tff-cmp-fig" key={key}>
+      <span>{label}</span>
+      {flights.map((f, i) => <span key={names[i]}><span className="sr-only">{names[i]}: </span>{(f && cell(f)) || <NotYet />}</span>)}
+    </div>
+  ) : null);
+  const lead = [
+    row('out', t('tf.cmp.fl.out'), (f) => (f.times ? t('flight.times', f.times) : '')),
+    row('air', t('tf.cmp.fl.air'), (f) => [f.minutes != null ? shortDuration(t, f.minutes) : '', stopsText(t, f.stops).toLocaleLowerCase()].filter(Boolean).join(', ')),
+  ].filter(Boolean);
+  return { head, lead: lead.length ? lead : null };
+}
+
+/** A sentence with the trips' names in bold, as the picture writes them. */
+function Named({ text, names }) {
+  const found = names.filter((n) => n && text.includes(n)).sort((a, b) => b.length - a.length);
+  if (!found.length) return text;
+  const parts = [];
+  let rest = text;
+  while (rest) {
+    let at = -1;
+    let hit = '';
+    for (const n of found) {
+      const i = rest.indexOf(n);
+      if (i >= 0 && (at < 0 || i < at)) { at = i; hit = n; }
+    }
+    if (at < 0) { parts.push(rest); break; }
+    if (at > 0) parts.push(rest.slice(0, at));
+    parts.push(<b key={parts.length}>{hit}</b>);
+    rest = rest.slice(at + hit.length);
+  }
+  return <>{parts}</>;
 }
 
 /** A like's label inside a sentence: lower case where the language writes it so (German keeps its nouns). */
@@ -171,6 +236,7 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
   const titleId = useId();
   const [lean, setLean] = useState(0);
   const [open, setOpen] = useState(null);
+  const airlines = ui.useAirlines();
   const said = useMemo(() => compareSays(trips, { settings, destinations }), [trips, settings, destinations]);
   const names = trips.map((trip) => tripName(trip, destinations, lang));
   const many = trips.map(joinedName);
@@ -188,16 +254,18 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
     dateSpan(t, v0.dates.out, v0.dates.back, lang),
     Number.isFinite(v0.nights) ? t(v0.nights === 1 ? 'tf.cmp.same.night' : 'tf.cmp.same.nights', { n: v0.nights }) : '',
     t(v0.head > 1 ? 'tf.cmp.forN' : 'tf.cmp.forYou', { n: countWord(t, v0.head) }),
-  ].filter(Boolean).join(', ') : '';
+  ].filter(Boolean).join(', ') : null;
   const nightsText = (n) => (Number.isFinite(n) ? t(n === 1 ? 'tf.cmp.same.night' : 'tf.cmp.same.nights', { n }) : '');
   const when = (v) => [v.dates ? dateSpan(t, v.dates.out, v.dates.back, lang) : '', nightsText(v.nights)].filter(Boolean).join(', ');
+  const whenLine = line ?? views.map((v, i) => (when(v) ? `${names[i]}: ${when(v)}` : '')).filter(Boolean).join('. ');
+  const flightFigs = useMemo(() => flightFigures(trips, names, { t, ui, airlines }), [trips, names.join('|'), t, ui, airlines]); // eslint-disable-line react-hooks/exhaustive-deps -- names by value
   const same = sameItems(said.same, { t, lang });
   const npNames = (list) => joinList(list.map((i) => names[i]), lang);
   const toggle = (k) => () => setOpen((o) => (o === k ? null : k));
 
   return (
     <SheetShell title={sumText || t('tf.cmp.title')} onClose={onClose} className="tff-cmp-sheet" labelId={titleId} width={560} closeLabel={t('tf.cmp.close')}>
-      {line && <p className="tff-cmp-line">{line}</p>}
+      {whenLine && <p className="tff-cmp-line">{whenLine}</p>}
       <div className={`tff-cmp-cards is-${trips.length}`}>
         {trips.map((trip, i) => {
           const place = firstPlace(trip, destinations);
@@ -215,8 +283,6 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
                   <Pressable className="tff-cmp-name" haptic="tick" aria-label={t('tf.cmp.openOne', { name: names[i] })} onClick={(e) => onOpen(trip, e.currentTarget)}>
                     <span>{names[i]}</span><ChevronRightIcon size={14} />
                   </Pressable>
-                  {/* Judgement trips 5: trips of different dates carry their own nights and dates. */}
-                  {!sameDates && <small className="tff-cmp-when">{when(v)}</small>}
                 </span>
                 {/* The same word the trip's own page puts beside this total. */}
                 <b className="tff-cmp-total money">{Number.isFinite(v.total) ? <>{money(v.total)}{said.units[i] && <small>{t(said.units[i] === 'partial' ? 'tf.pc.partial' : 'tf.pc.soFar')}</small>}</> : <ui.NotYet />}</b>
@@ -236,12 +302,13 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
           const { text, small } = sentence(s, { t, lang, names, many });
           if (!text) return null;
           const Icon = HouseIcon[ICON[s.key]] || HouseIcon.like;
-          const folds = s.rows.length > 0 && said.rows.some((r) => s.rows.includes(r.key));
+          const extra = s.key === 'there' ? flightFigs : {};
+          const folds = Boolean(extra.lead) || (s.rows.length > 0 && said.rows.some((r) => s.rows.includes(r.key) && hasFigure(r)));
           const win = s.win != null ? firstPlace(trips[s.win], destinations) : null;
           const body = (
             <>
               <span className="tff-cmp-disc" aria-hidden="true"><Icon size={20} /></span>
-              <span className="tff-cmp-say">{text}{small && <small>{small}</small>}</span>
+              <span className="tff-cmp-say"><span><Named text={text} names={names} /></span>{small && <small>{small}</small>}</span>
               {win && <HeroImage url={win.image?.url} city={win.city || trips[s.win].country} iso2={win.iso2 || trips[s.win].iso2} className="tff-cmp-wf" maxWidth={96} sizes="40px" ratio={[1, 1]} />}
               {folds && <ChevronDownIcon size={16} className="tff-cmp-chev" />}
             </>
@@ -251,7 +318,7 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
               {folds
                 ? <Pressable className="tff-cmp-row" haptic="tick" aria-expanded={open === s.key} onClick={toggle(s.key)}>{body}</Pressable>
                 : <div className="tff-cmp-row is-static">{body}</div>}
-              {folds && open === s.key && <Figures keys={s.rows} rows={said.rows} names={names} t={t} lang={lang} ui={ui} />}
+              {folds && open === s.key && <Figures keys={s.rows} rows={said.rows} names={names} t={t} lang={lang} ui={ui} head={extra.head} lead={extra.lead} />}
             </li>
           );
         })}
@@ -270,7 +337,7 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
         <Pressable className="tff-cmp-row is-all" haptic="tick" aria-expanded={open === 'all'} onClick={toggle('all')}>
           <span className="tff-cmp-say">{t('tf.cmp.allFigures')}</span><ChevronDownIcon size={16} className="tff-cmp-chev" />
         </Pressable>
-        {open === 'all' && <Figures keys={said.rows.map((r) => r.key)} rows={said.rows} names={names} t={t} lang={lang} ui={ui} />}
+        {open === 'all' && <Figures every keys={said.rows.map((r) => r.key)} rows={said.rows} names={names} t={t} lang={lang} ui={ui} />}
       </div>
       <div className="tff-cmp-foot">
         <Button variant="primary" go data-foot="main" haptic="confirm" className="tff-cmp-plan"

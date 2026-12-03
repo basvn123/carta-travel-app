@@ -11459,4 +11459,6 @@ export const nl = {
   "pf.reach.within1": "1 luchthaven binnen {time}",
   "pf.budget.capHint": "Reizen daarboven vallen af",
   "from.orCountry": "Of kies een land",
+  "tf.cmp.fl.out": "Heenvlucht",
+  "tf.cmp.fl.air": "In de lucht",
 };

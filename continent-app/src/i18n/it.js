@@ -11459,4 +11459,6 @@ export const it = {
   "pf.reach.within1": "1 aeroporto entro {time}",
   "pf.budget.capHint": "I viaggi che lo superano sono esclusi",
   "from.orCountry": "Oppure scegli un paese",
+  "tf.cmp.fl.out": "Volo di andata",
+  "tf.cmp.fl.air": "In volo",
 };

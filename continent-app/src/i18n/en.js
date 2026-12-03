@@ -11546,4 +11546,6 @@ export const en = {
   "pf.reach.within1": "1 airport within {time}",
   "pf.budget.capHint": "Trips over it are left out",
   "from.orCountry": "Or pick a country",
+  "tf.cmp.fl.out": "Flight out",
+  "tf.cmp.fl.air": "In the air",
 };

@@ -2322,3 +2322,65 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 }
 .tff-pick-sheet .tff-pick-foot .btn { border-radius: var(--radius-pill); }
 @media (prefers-reduced-motion: reduce) { .tff-fl-row .btn-icon { transition: none; } }
+
+/* ---- K1, reel tabs v2, build to match (2026-12-03): Compare next to its
+   approved picture (checkpoint D2+D3, round 5). Two short postcards (the
+   photo 84 px, the name and the total on one row), tilted against each
+   other; the dates in the one line under the title; a sentence row of 58 px
+   with a 36 px disc and the names in bold; the figures behind a sentence on
+   a tinted panel, the airlines with their marks; a round cream cross; "All
+   the figures" as a quiet line after what is the same. Look only. ---- */
+.fsheet.tff-cmp-sheet .fsheet-head { padding-bottom: 0; border-bottom: 0; }
+.fsheet.tff-cmp-sheet .fsheet-title { text-wrap: balance; }
+.fsheet.tff-cmp-sheet .fsheet-close { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.tff-cmp-line { margin: 0; font-size: var(--text-label); line-height: var(--leading-tight); }
+.tff-cmp-cards.is-2 { display: flex; justify-content: center; gap: 0; margin: 0; padding: var(--space-3) 0 var(--space-4); }
+.tff-cmp-cards.is-2 .tff-cmp-pc {
+  display: block;
+  flex: 1 1 0;
+  max-width: 230px;
+  min-width: 0;
+  padding: 6px 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-field);
+  box-shadow: var(--elev-soft);
+  transform: rotate(-2.5deg);
+}
+.tff-cmp-cards.is-2 .tff-cmp-pc:nth-child(even) { margin: var(--space-2) 0 0 var(--space-2); transform: rotate(2.5deg); }
+.tff-cmp-cards.is-2 .tff-cmp-pc.is-on { z-index: 1; outline: var(--plan-edge) solid var(--action); }
+.tff-cmp-cards.is-2 .tff-cmp-photo { height: var(--cmp-photo-h); aspect-ratio: auto; border-radius: var(--radius-panel); }
+.tff-cmp-cards.is-2 .tff-cmp-tick { width: 26px; height: 26px; }
+.tff-cmp-cards.is-2 .tff-cmp-cap { flex-wrap: nowrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-1); }
+.tff-cmp-cards.is-2 .tff-cmp-id { flex: 1 1 auto; }
+.tff-cmp-cards.is-2 .tff-cmp-name { line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.tff-cmp-cards.is-2 .tff-cmp-total { flex: none; font-size: var(--text-figure); letter-spacing: -0.02em; text-align: right; }
+.tff-cmp-cards.is-2 .tff-cmp-total small { font-size: var(--text-caption); }
+
+.tff-cmp-row { gap: var(--space-3); min-height: 58px; }
+.tff-cmp-disc { width: 36px; height: 36px; }
+.tff-cmp-say { font-weight: 600; }
+.tff-cmp-say b { font-weight: 900; }
+.tff-cmp-wf { width: 28px; height: 28px; }
+li.is-open > .tff-cmp-row .tff-cmp-chev { color: var(--action); }
+.tff-cmp-figs {
+  margin: 0 calc(-1 * var(--space-3)) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-radius: var(--radius-panel);
+  background: var(--dock-tint);
+}
+.tff-cmp-fig { border-bottom: 0; }
+.tff-cmp-fig.is-head b { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; line-height: var(--leading-tight); font-weight: 900; }
+.tff-cmp-air { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.tff-cmp-air > span { min-width: 0; }
+.tff-cmp-fig:last-child:not(.is-head) { font-weight: 800; }
+.tff-cmp-same { font-size: var(--text-label); }
+.tff-cmp-all { border-bottom: 0; }
+.tff-cmp-row.is-all { justify-content: flex-start; gap: var(--space-1); width: auto; min-height: var(--tap); padding: 0; }
+.tff-cmp-row.is-all .tff-cmp-say { flex: none; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.tff-cmp-all .tff-cmp-figs { margin-top: var(--space-1); }
+/* A sentence that opens nothing keeps the chevron's column, so the small photos stand in one line. */
+.tff-cmp-row.is-static { padding-right: calc(16px + var(--space-3)); }
+/* On the stone, as the other sheets; the pill rests at the sheet's foot when the sentences are few. */
+.fsheet.tff-cmp-sheet { background: var(--surface-page); }
+.fsheet.tff-cmp-sheet .fsheet-body { display: flex; flex: 1 1 auto; flex-direction: column; }
+.tff-cmp-foot { margin-top: auto; background: linear-gradient(to bottom, transparent, var(--surface-page) var(--space-3)); }

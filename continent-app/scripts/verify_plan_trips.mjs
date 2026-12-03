@@ -207,6 +207,14 @@ if ((await ticks.count()) >= 2) {
     check('compare: no price sentence and no cheaper in the title while a total is not whole', !soFar || (!j5.priceSay && (LANG !== 'en' || !/cheaper/i.test(j5.title))), `${j5.priceSay} / ${j5.title}`);
     check('compare: a total held back is said in words', !soFar || j5.same.length > 0, j5.same);
     check('compare: no empty band between photo and name', j5.band.every((b) => b <= 12), JSON.stringify(j5.band));
+    // Build to match: two short postcards, the name and the total on one row (the picture's 84 px photo).
+    const pcs = await page.evaluate(() => [...document.querySelectorAll('.tff-cmp-cards.is-2 .tff-cmp-pc')].map((pc) => {
+      const ph = pc.querySelector('.tff-cmp-photo').getBoundingClientRect();
+      const nm = pc.querySelector('.tff-cmp-name').getBoundingClientRect();
+      const tot = pc.querySelector('.tff-cmp-total').getBoundingClientRect();
+      return { photo: Math.round(ph.height), oneRow: tot.top < nm.bottom && nm.top < tot.bottom, when: Boolean(pc.querySelector('.tff-cmp-when')) };
+    }));
+    check('compare: short postcards, name and total on one row, no dates line on them', pcs.every((p) => p.photo <= 96 && p.oneRow && !p.when), JSON.stringify(pcs));
     check('compare: the dates and nights shown, once for both or on each postcard', j5.line || j5.whens.every(Boolean), JSON.stringify(j5.whens));
     check('compare: the nights in one sentence, not one a trip', !j5.nightsSay || LANG !== 'en' || (j5.nightsSay.match(/night/g) || []).length === 1, j5.nightsSay);
     check('compare: a small party in words, never "the 2 of you"', LANG !== 'en' || !/the \d of you|\bfor \d\b/i.test(j5.text), j5.text.match(/the \d of you|\bfor \d\b/i)?.[0] || '');
@@ -225,6 +233,17 @@ if ((await ticks.count()) >= 2) {
       await fold.click();
       await page.waitForTimeout(300);
       check('compare: a sentence opens its figures', (await page.locator('.tff-cmp-says .tff-cmp-figs .tff-cmp-fig').count()) > 1);
+      // Build to match (2026-12-03): a row no trip has a figure for is left out of
+      // a sentence's fold (it read "Not available yet" twice), and a priced
+      // flight's airline carries its own mark.
+      const folded = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll('.tff-cmp-says .tff-cmp-figs .tff-cmp-fig:not(.is-head)')];
+        const empty = rows.filter((r) => { const cells = [...r.children].slice(1); return cells.length > 0 && cells.every((c) => c.querySelector('.not-yet')); }).length;
+        const air = [...document.querySelectorAll('.tff-cmp-says .tff-cmp-air')];
+        return { empty, air: air.length, marks: air.filter((a) => a.querySelector('img, svg')).length, named: air.filter((a) => a.textContent.trim()).length };
+      });
+      check('compare: an opened sentence shows no row without a figure', folded.empty === 0, String(folded.empty));
+      check('compare: an airline in the fold carries its mark and its name', folded.air === 0 || (folded.named === folded.air && folded.marks > 0), JSON.stringify(folded));
       await shot('compare-open');
     }
     await page.locator('.tff-cmp-all .tff-cmp-row').click();

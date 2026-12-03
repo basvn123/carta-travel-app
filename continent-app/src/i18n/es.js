@@ -11459,4 +11459,6 @@ export const es = {
   "pf.reach.within1": "1 aeropuerto a menos de {time}",
   "pf.budget.capHint": "Los viajes que lo superan se descartan",
   "from.orCountry": "O elige un país",
+  "tf.cmp.fl.out": "Vuelo de ida",
+  "tf.cmp.fl.air": "En el aire",
 };

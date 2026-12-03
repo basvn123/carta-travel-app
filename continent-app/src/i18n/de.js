@@ -11459,4 +11459,6 @@ export const de = {
   "pf.reach.within1": "1 Flughafen in {time}",
   "pf.budget.capHint": "Reisen darüber fallen weg",
   "from.orCountry": "Oder wähle ein Land",
+  "tf.cmp.fl.out": "Hinflug",
+  "tf.cmp.fl.air": "In der Luft",
 };

@@ -655,6 +655,7 @@
   --plan-hero-h:      116px;
   --plan-dash-h:      5px;       /* the progress dashes */
   --plan-like-h:      104px;     /* a photo tile of What are you up for: six on one phone screen */
+  --cmp-photo-h:      84px;      /* a Compare postcard's photo: two short postcards over the sentences */
   --plan-money-h:     76px;      /* the budget's amount field */
   --plan-line-h:      56px;      /* a line inside a cream card (a counter, a switch) */
   --dur-answer:       400ms;     /* the ripple from the tap point of an answer */
