@@ -2505,3 +2505,34 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
   .tpg-reel.is-itinerary .daystrip { grid-template-columns: repeat(var(--days), minmax(0, 1fr)); column-gap: var(--space-1); width: 100%; }
   .tpg-reel.is-itinerary .daystrip-day { width: 100%; }
 }
+
+/* ---- K1 reel tabs v2, judgement plan B part 4: on the Costs tab below
+   1024 px the head is slim, as its approved picture: back, the trip's name
+   over its dates and party, More. The photo, the heart, the paper plane and
+   the stub belong to the other tabs (Save and Share are rows of More here).
+   The line stays the door to "Change your trip": its target is the whole
+   middle of the head. ---- */
+.tpg-line-short { display: none; }
+@media (max-width: 1023px) {
+  .tpg-reel.is-costs .tpg-hero,
+  .tpg-reel.is-costs .tpg-hero.has-photo { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: 10px; min-height: 0; margin: 0; padding: var(--space-3) 0 0; }
+  .tpg-reel.is-costs .tpg-photo,
+  .tpg-reel.is-costs .tpg-hero::after,
+  .tpg-reel.is-costs .tpg-save,
+  .tpg-reel.is-costs [data-testid="tpg-share"],
+  .tpg-reel.is-costs .tpg-stub,
+  .tpg-reel.is-costs .tpg-top-sp,
+  .tpg-reel.is-costs .tpg-line-full { display: none; }
+  .tpg-reel.is-costs .tpg-line-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tpg-reel.is-costs .tpg-top { display: contents; }
+  .tpg-reel.is-costs .tpg-top .ts-back { grid-column: 1; grid-row: 1; }
+  .tpg-reel.is-costs .tpg-top .trip-more-btn { grid-column: 3; grid-row: 1; }
+  .tpg-reel.is-costs .tpg-ov { position: relative; inset: auto; grid-column: 2; grid-row: 1; display: grid; justify-items: center; align-content: start; gap: 0; min-height: var(--tap); padding: 4px 0 0; text-align: center; }
+  .tpg-reel.is-costs .tpg-hero .tpg-name,
+  .tpg-reel.is-costs .tpg-hero.is-photo .tpg-name { position: relative; z-index: 1; max-width: 100%; overflow: hidden; color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: 1.15; letter-spacing: 0; text-overflow: ellipsis; text-shadow: none; white-space: nowrap; pointer-events: none; }
+  .tpg-reel.is-costs .tpg-hero .tpg-name-input { width: 100%; pointer-events: auto; text-align: center; }
+  .tpg-reel.is-costs .tpg-hero .tpg-line.btn,
+  .tpg-reel.is-costs .tpg-hero.is-photo .tpg-line.btn { position: absolute; inset: 0; align-items: flex-end; justify-content: center; min-height: var(--tap); padding: 0 0 5px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1.2; text-align: center; text-shadow: none; }
+  .tpg-reel.is-costs .tpg-tabs,
+  .tpg-reel.is-costs .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; padding-top: 10px; border-radius: 0; background: none; }
+}

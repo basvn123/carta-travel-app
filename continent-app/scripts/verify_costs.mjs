@@ -66,9 +66,8 @@ const nets = () => page.evaluate(() => [...document.querySelectorAll('.cst-bw')]
   id: b.dataset.person, net: Number(b.dataset.net), text: b.querySelector('.cst-sg')?.textContent || '',
   side: b.querySelector('.cst-sg')?.dataset.side, color: getComputedStyle(b.querySelector('.cst-sg')).color,
 })));
-const tapKeys = async (digits) => {
-  for (const d of digits) await page.locator(`.sp-keys button[aria-label="${d}"]`).dispatchEvent('pointerdown');
-};
+// The amount is typed in its own field (the device's keyboard), as the picture's sheet.
+const typeAmount = (v, p = page) => p.locator('.sp-sheet .sp-amt-in').fill(v);
 const sheetGone = () => page.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
 
 // Plan a trip and land on its page.
@@ -102,6 +101,24 @@ check('costs: the phone ledger', (await page.locator('[data-testid="cst"]').getA
 check('costs: no Rounding line on the page', !/Rounding/i.test(await page.locator('.tpg-reel').innerText()));
 check('costs: no white card under the tab', await page.evaluate(() => [...document.querySelectorAll('.cst, .cst-head, .cst-line, .cst-lines, .cst-panel')]
   .every((e) => !/rgb\(255, 255, 255\)/.test(getComputedStyle(e).backgroundColor))));
+check('costs: the slim head below 1024 (no photo, no guesses pill, no stub), the hero from 1024', await page.evaluate((w) => {
+  const vis = (sel) => [...document.querySelectorAll(sel)].some((e) => e.getClientRects().length > 0);
+  const top = document.querySelector('[data-testid="cst-head"]').getBoundingClientRect().top;
+  return w < 1024 ? !vis('.tpg-photo') && !vis('.tpg-stub') && !vis('.tpg-check') && vis('.tpg-name') && vis('.ts-back') && vis('.trip-more-btn') && top < 200 : vis('.tpg-name');
+}, W));
+check('costs: the unit is one small control and still switches', await (async () => {
+  const sel = page.locator('.cst-unit select');
+  if (!(await sel.count())) return (await page.locator('.cst-per').count()) === 0;
+  const h = await page.evaluate(() => document.querySelector('.cst-unit').getBoundingClientRect().width);
+  const lines0 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  await sel.selectOption('person');
+  await page.waitForTimeout(300);
+  const lines1 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  await sel.selectOption('group');
+  await page.waitForTimeout(300);
+  const lines2 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  return h < 140 && lines0 === lines2 && (lines0 == null || Number(lines1) < Number(lines0));
+})());
 check('costs: Add a cost pinned, one main button', (await page.locator('.cst-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
 const est = await page.evaluate(() => {
   const lines = [...document.querySelectorAll('.cst-line:not(.is-ny):not(.is-paid) .cst-amt')].map((e) => Number(e.dataset.cents || 0));
@@ -141,9 +158,16 @@ check('balances: two people', (await page.locator('.cst-bw').count()) === 2);
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 await page.locator('.cst-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-await tapKeys(['6', '4']);
+await typeAmount('64');
 await page.waitForTimeout(600);
 await shot('add');
+check('add: the picture\'s sheet: a title, the three ways, What for, kinds as pills, no keypad', await page.evaluate(() => {
+  const sh = document.querySelector('.sp-sheet[data-kind="add"]');
+  const cat = sh?.querySelector('.sp-cats button');
+  return !!sh?.querySelector('.sp-ctitle') && sh.querySelectorAll('.sp-waysw button').length >= 2 && !!sh.querySelector('.sp-what')
+    && !sh.querySelector('.sp-keys') && !!cat && parseFloat(getComputedStyle(cat).borderRadius) > 100;
+}));
+check('add: the amount is the loudest thing in the sheet', await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.sp-amt-in')).fontSize) >= 40));
 const vib0 = await page.evaluate(() => window.__vib);
 await page.locator('.sp-sheet .sp-go').tap();
 await sheetGone();
@@ -181,14 +205,9 @@ check('detail: the shares add up to the cost', shares.length === 2 && shares.red
 check('detail: the sheet is on stone, not white', await page.evaluate(() => !/rgb\(255, 255, 255\)/.test(getComputedStyle(document.querySelector('.sp-sheet')).backgroundColor)));
 
 // Edit: 64 to 90.
-await page.locator('.sp-sheet .sp-go').click();
+await page.locator('.sp-sheet [data-testid="cst-edit"]').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-await page.locator('.sp-keys button[aria-label]').last().dispatchEvent('pointerdown');
-await page.locator('.sp-keys button[aria-label]').last().dispatchEvent('pointerdown');
-await page.locator('.sp-keys button[aria-label]').last().dispatchEvent('pointerdown');
-await page.locator('.sp-keys button[aria-label]').last().dispatchEvent('pointerdown');
-await page.locator('.sp-keys button[aria-label]').last().dispatchEvent('pointerdown');
-await tapKeys(['9', '0']);
+await typeAmount('90');
 await page.locator('.sp-sheet .sp-go').click();
 await sheetGone();
 await page.waitForTimeout(300);
@@ -201,12 +220,24 @@ await page.locator('.cst-stand').click();
 await page.waitForSelector('.sp-sheet[data-kind="settle"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(600);
 await shot('settle');
-if (LANG === 'en') check('settle: the count takes its plural', /^0 of 1 payment made$/.test((await page.locator('.cst-prog').innerText().catch(() => '')).trim()), await page.locator('.cst-prog').innerText().catch(() => ''));
+// One payment: the picture's one line says it ("1 payment settles the trip"); the n of m count shows from two payments.
+if (LANG === 'en') check('settle: the line takes its plural', /^1 payment settles the trip$/.test((await page.locator('.cst-one').innerText().catch(() => '')).trim()) && (await page.locator('.cst-prog').count()) === 0, await page.locator('.cst-one').innerText().catch(() => ''));
+check('settle: red and green under the faces, each with its sign and word', await page.evaluate(() => {
+  const sg = [...document.querySelectorAll('.cst-mom .cst-who .cst-sg')].map((e) => ({ side: e.dataset.side, text: e.textContent, color: getComputedStyle(e).color }));
+  return sg.length === 2 && sg[0].side === 'minus' && /^−/.test(sg[0].text) && sg[0].color === 'rgb(176, 42, 55)' && sg[1].side === 'plus' && /^\+/.test(sg[1].text) && sg[1].color === 'rgb(47, 107, 79)'
+    && sg.every((x) => /[a-z]{3,}/i.test(x.text.replace(/[€\d.,+−]/g, '')));
+}));
 check('settle: one payment of 45.00', (await page.locator('.cst-mom').count()) === 1 && cents(await page.locator('.cst-mom .cst-mid b').innerText()) === 4500);
 await page.locator('.cst-mark').click();
 await page.waitForSelector('[data-testid="cst-done"]', { timeout: 5000 }).catch(() => {});
 await shot('settled');
 check('settle: All settled', (await page.locator('[data-testid="cst-done"]').count()) === 1);
+check('settle: All settled is the picture\'s moment (rays, the two faces, Done, Undo), not greyed', await page.evaluate(() => {
+  const d = document.querySelector('[data-testid="cst-done"]');
+  const h = d?.querySelector('h2');
+  return !!d && d.querySelectorAll('.cst-burst > svg path').length === 28 && d.querySelectorAll('.cst-dfaces .sp-face').length === 2
+    && !!d.querySelector('.sp-go') && !!d.querySelector('.sp-quiet') && getComputedStyle(h).color === 'rgb(30, 36, 33)';
+}));
 await page.locator('[data-testid="cst-done"] .btn').click();
 await sheetGone();
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
@@ -221,7 +252,7 @@ await page.locator('.cst .sp-row').first().click();
 await page.waitForSelector('.sp-sheet[data-kind="detail"]', { timeout: 5000 }).catch(() => {});
 const vib1 = await page.evaluate(() => window.__vib);
 await page.waitForTimeout(400);
-await page.locator('.sp-sheet .sp-pill.is-big').tap();
+await page.locator('.sp-sheet [data-testid="cst-delete"]').tap();
 await sheetGone();
 await page.waitForTimeout(300);
 check('delete: one vibrate', (await page.evaluate(() => window.__vib)) - vib1 === 1, String((await page.evaluate(() => window.__vib)) - vib1));
@@ -245,7 +276,7 @@ await page.waitForTimeout(200);
 // ledger is kept in memory (costs/backends/groupMemory.js), no database.
 await page.locator('.cst-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-await tapKeys(['4', '0']);
+await typeAmount('40');
 await page.locator('.sp-sheet .sp-go').tap();
 await sheetGone();
 await page.waitForTimeout(400);
@@ -289,7 +320,7 @@ check('move: Take back makes the phone live again', (await page.locator('[data-t
 await page.locator('.cst .sp-row').first().click();
 await page.waitForSelector('.sp-sheet[data-kind="detail"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(400);
-await page.locator('.sp-sheet .sp-pill.is-big').tap();
+await page.locator('.sp-sheet [data-testid="cst-delete"]').tap();
 await sheetGone();
 await page.waitForTimeout(300);
 
@@ -378,7 +409,7 @@ await op.locator('.tpg-seg [role="radio"]').nth(1).click();
 await op.waitForSelector('[data-testid="cst"]', { timeout: 10000 }).catch(() => {});
 await op.locator('.cst-add').click();
 await op.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-for (const d of ['4', '0']) await op.locator(`.sp-keys button[aria-label="${d}"]`).dispatchEvent('pointerdown');
+await typeAmount('40', op);
 await op.locator('.sp-sheet .sp-go').tap();
 await op.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
 await op.waitForTimeout(400);
@@ -427,7 +458,7 @@ check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][da
 check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-estimate').count()) === 0);
 await gp.locator('.cst-add').click();
 await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-for (const d of ['6', '0']) await gp.locator(`.sp-keys button[aria-label="${d}"]`).dispatchEvent('pointerdown');
+await typeAmount('60', gp);
 await gp.locator('.sp-sheet .sp-go').tap();
 await gp.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
 await gp.waitForTimeout(600);

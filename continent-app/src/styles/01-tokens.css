@@ -694,6 +694,11 @@
   --money-plus-wash:  #e2efe6;
   --money-minus:      #b02a37;
   --money-minus-wash: #f7dfe0;
+  /* A person's face without a photo, by their place in the list: an initial on
+     umber (white letter), wheat or sage (ink letter). The approved Costs comp. */
+  --face-a:           #6e4b36;
+  --face-b:           #dcc59a;
+  --face-c:           #8c9484;
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */

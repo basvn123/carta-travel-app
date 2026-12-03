@@ -9,7 +9,10 @@ import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { useI18n } from '../../../i18n/index.jsx';
 import { formatMoney } from '../../../lib/money.js';
 import { activeLocale } from '../../../lib/localeState.js';
-import { CAT_GLYPH, LockGlyph, MeGlyph } from './icons.jsx';
+import { LockGlyph } from './icons.jsx';
+import { HouseIcon } from '../../../components/HouseIcons.jsx';
+
+const CAT_MARK = { food: HouseIcon.goalFood, transport: HouseIcon.aroundTransit, activities: HouseIcon.bookedTickets, other: HouseIcon.coin };
 
 /** Cents as a euro figure with cents. */
 export const eur = (cents) => formatMoney((Number(cents) || 0) / 100, { precision: 'cents' });
@@ -35,63 +38,49 @@ export function personName(t, p, people) {
 
 function initials(t, p, people) {
   if (!p) return '?';
-  if (p.me) return t('sp.you').slice(0, 1).toUpperCase();
+  if (p.me) return (p.name || t('sp.you')).slice(0, 1).toUpperCase();
   if (!p.name) return String((people || []).filter((x) => !x.me).indexOf(p) + 2);
   const w = p.name.trim().split(/\s+/);
   return `${w[0][0] || ''}${w.length > 1 ? w[w.length - 1][0] : ''}`.toUpperCase();
 }
 
-const ME_GLYPH = { dot: 11, xs: 12, md: 18, lg: 24 };
-
-/** A face: the photo kept on this device, else the initials (you: a mark). Decorative:
- *  the name always stands next to it or in the control's label. */
+/** A face: the photo kept on this device, else the initial on one of three
+ *  house colours by the person's place in the list (the approved comp's discs).
+ *  Decorative: the name always stands next to it or in the control's label. */
 export function Face({ person, people, faces = {}, size = 'md', className = '' }) {
   const { t } = useI18n();
   const src = person ? faces[person.id] : null;
-  const cls = `sp-face is-${size}${person?.me ? ' is-me' : ''}${src ? ' has-photo' : ''} ${className}`.trim();
+  const at = Math.max(0, (people || []).indexOf(person)) % 3;
+  const cls = `sp-face is-${size} is-f${at}${person?.me ? ' is-me' : ''}${src ? ' has-photo' : ''} ${className}`.trim();
   return (
     <span className={cls} aria-hidden="true">
-      {src ? <img src={src} alt="" /> : person?.me ? <MeGlyph size={ME_GLYPH[size] || 12} /> : initials(t, person, people)}
+      {src ? <img src={src} alt="" /> : initials(t, person, people).slice(0, size === 'xs' || size === 'dot' ? 1 : 2)}
     </span>
   );
 }
 
 /**
- * One spend: the category glyph over two lines; the name and your share on
- * the first, who paid and the sharers' faces on the second. A private
- * spend shows the lock and "only you"; an old row its total together.
+ * One cost, as a line of the Costs list (the comp's row): the category on
+ * its disc, the name over who paid, the payer's face, the cost's total. A
+ * private cost shows the lock and "only you"; an old row its total together.
  */
 export function SpendRow({ row, people, faces, onOpen, fresh = false }) {
   const { t } = useI18n();
-  const Cat = CAT_GLYPH[row.cat] || CAT_GLYPH.other;
-  const byId = (id) => people.find((p) => p.id === id);
-  const payer = byId(row.payer);
+  const Cat = CAT_MARK[row.cat] || CAT_MARK.other;
+  const payer = people.find((p) => p.id === row.payer);
   const name = row.desc || t(`sp.cat_${row.cat}`);
-  const total = formatIn(row.amount, row.currency);
   const line = row.priv ? t('sp.onlyYou')
-    : row.legacy ? t('sp.together', { amount: total })
-      : `${personName(t, payer, people)} ${t(payer?.me ? 'sp.paidYou' : 'sp.paidOther', { amount: total })}`;
-  const sharers = Object.keys(row.split).map(byId).filter(Boolean);
+    : row.legacy ? t('sp.together', { amount: formatIn(row.amount, row.currency) })
+      : payer?.me ? t('cst.youPaid') : t('cst.namePaid', { name: personName(t, payer, people) });
   return (
-    <Pressable type="button" className={`sp-row${fresh ? ' is-fresh' : ''}`} onClick={() => onOpen(row.id)}>
-      <span className="sp-row-cat"><Cat size={22} /></span>
-      <span className="sp-row-nm">{name}</span>
-      <span className="sp-row-am">{eur(row.mine)}</span>
-      {row.priv ? (
-        <span className="sp-row-by"><LockGlyph size={13} /><span>{line}</span></span>
-      ) : row.legacy ? (
-        <span className="sp-row-by"><span>{line}</span></span>
-      ) : (
-        <span className="sp-row-by">
-          <Face person={payer} people={people} faces={faces} size="dot" />
-          <span><b>{personName(t, payer, people)}</b> {t(payer?.me ? 'sp.paidYou' : 'sp.paidOther', { amount: total })}</span>
-        </span>
-      )}
-      {!row.priv && (
-        <span className="sp-row-sh">
-          {sharers.map((p) => <Face key={p.id} person={p} people={people} faces={faces} size="xs" />)}
-        </span>
-      )}
+    <Pressable type="button" className={`sp-row cst-line is-paid${fresh ? ' is-fresh' : ''}`} haptic="tick" onClick={() => onOpen(row.id)}>
+      <i className="cst-ico" aria-hidden="true"><Cat size={20} /></i>
+      <span className="cst-nm">
+        <span className="sp-row-nm">{name}</span>
+        <small className="sp-row-by">{row.priv && <LockGlyph size={13} />}{line}</small>
+      </span>
+      <span className="cst-wh">{!row.priv && !row.legacy && payer && <Face person={payer} people={people} faces={faces} size="xs" />}</span>
+      <b className="cst-amt sp-row-am">{eur(row.cents)}</b>
     </Pressable>
   );
 }

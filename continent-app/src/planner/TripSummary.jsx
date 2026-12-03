@@ -403,6 +403,9 @@ export function TripSummary({
   const moreRows = [
     // The approved order: Undo, Redo, Trip settings, Replan the route, Photo credits; Start over closes the list.
     ...moreItems.filter((it) => it && it.key !== 'over'),
+    // The Costs tab's slim head has no room for the heart and the paper plane: the same two actions, as rows.
+    tab === 'costs' && !wide && save && { key: 'save', className: 'trip-save-item', label: save.label, Icon: HouseIcon.heartSolid, disabled: save.saving, onClick: save.onClick },
+    tab === 'costs' && !wide && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
     credit?.page && { key: 'credits', className: 'trip-credits-item', label: t('tp.more.credits'), sub: creditLine(credit) || t('tf.tp.commons'), Icon: HouseIcon.search, href: credit.page },
     // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
     guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
@@ -475,12 +478,14 @@ export function TripSummary({
             {(() => {
               const cut = headLine.lastIndexOf(' ');
               return (
-                <span>
+                <span className="tpg-line-full">
                   {cut > 0 ? `${headLine.slice(0, cut)} ` : ''}
                   <span className="tpg-line-end">{cut > 0 ? headLine.slice(cut + 1) : headLine}<PencilIcon size={14} aria-hidden="true" /></span>
                 </span>
               );
             })()}
+            {/* The Costs tab's slim head: the dates and the party; where from is on the other tabs' photo. */}
+            <span className="tpg-line-short" aria-hidden="true">{[dates || t('pf.when.unsure'), people].filter(Boolean).join(', ')}</span>
           </Button>
         </div>
         {stub && stub.state !== 'past' && (

@@ -99,6 +99,9 @@ async function door(page) {
   await page.locator('.mt-spend-door').click();
   await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 });
   await page.waitForTimeout(600);
+  // The estimate's controls and receipt sit behind one row: opened, so they stay in every check.
+  const fold = page.locator('[data-testid="cst-est-door"]');
+  if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
@@ -145,26 +148,18 @@ async function axe(page) {
     .map((x) => `${x.id}(${x.nodes.length}): ${x.nodes[0]?.target?.join(' ')}`);
 }
 
-/** The payer dot's centre against its text's glyph box centre. */
+/** A cost's line: the payer's face, the mark's disc and the figure share the row's centre line. */
 const alignment = (page) => page.evaluate(() => {
   const out = [];
-  for (const by of document.querySelectorAll('.cst .sp-row-by')) {
-    const dot = by.querySelector('.sp-face.is-dot');
-    const span = by.querySelector(':scope > span:last-child');
-    if (!dot || !span) continue;
-    const text = [...span.childNodes].find((n) => n.nodeType === 1 && n.tagName === 'B')?.firstChild;
-    if (!text) continue;
-    const range = document.createRange();
-    range.selectNodeContents(text);
-    const t = range.getBoundingClientRect();
-    const d = dot.getBoundingClientRect();
-    // The glyph box of Overpass runs from the ascent to the descent; the
-    // x-height centre of capitals and lower case sits about 0.06 em above
-    // the box centre, which the house style aligns to.
-    const fs = parseFloat(getComputedStyle(span).fontSize);
-    const textMid = (t.top + t.bottom) / 2 - 0.06 * fs;
-    const diff = Math.abs((d.top + d.bottom) / 2 - textMid);
-    if (diff > 1.5) out.push(`payer dot off by ${diff.toFixed(1)}px`);
+  for (const row of document.querySelectorAll('.cst .sp-row')) {
+    const mid = (e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+    const at = mid(row);
+    for (const sel of ['.cst-ico', '.cst-wh .sp-face', '.sp-row-am']) {
+      const e = row.querySelector(sel);
+      if (!e) continue;
+      const diff = Math.abs(mid(e) - at);
+      if (diff > 1.5) out.push(`${sel} off the row's centre by ${diff.toFixed(1)}px`);
+    }
   }
   return out;
 });
@@ -208,13 +203,12 @@ async function runWidth(browser, w) {
     return out;
   });
   await check(page, 'add', w, rows, errors);
-  for (const k of ['1', '2', 'dec', '5']) {
-    const sel = k === 'dec' ? '.sp-keys button:nth-child(10)' : `.sp-keys button:text-is("${k}")`;
-    await page.locator(sel).dispatchEvent('pointerdown');
-  }
+  await page.locator('.sp-sheet .sp-amt-in').fill('12.5');
+  await page.locator('[data-testid="cst-split-open"]').click();
   await page.locator('.sp-voor button').nth(1).click();
   await check(page, 'add-each', w, rows, errors);
   await page.locator('.sp-voor button').nth(0).click();
+  await page.locator('.sp-split .sp-go').click();
   remount.push(...await page.evaluate(() => (document.querySelector('.sp-sheet')?.__mark === 1 ? [] : ['sheet re-mounted inside the add'])));
   rows.push({ w, state: 'no-remount', ok: !remount.length, fail: remount });
   // The tab's add sheet saves in one step (Confirm stays for Same as last time).
