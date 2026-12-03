@@ -7689,7 +7689,7 @@ export const nl = {
   "watch.kind.day": "Dag",
   "watch.lower": "{price} lager",
   "watch.higher": "{price} hoger",
-  "watch.mail10": "Mail me bij een daling van 10%",
+  "watch.mail10": "Mail me als de prijs 10% daalt",
   "watch.stop": "Stop met volgen",
   "watch.unit.night": "per nacht",
   "watch.unit.return": "retour",

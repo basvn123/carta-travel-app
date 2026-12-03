@@ -7678,7 +7678,7 @@ export const de = {
   "watch.kind.day": "Tag",
   "watch.lower": "{price} günstiger",
   "watch.higher": "{price} teurer",
-  "watch.mail10": "Mail bei 10% weniger",
+  "watch.mail10": "Mail mir, wenn der Preis um 10% fällt",
   "watch.stop": "Nicht mehr folgen",
   "watch.unit.night": "pro Nacht",
   "watch.unit.return": "hin und zurück",

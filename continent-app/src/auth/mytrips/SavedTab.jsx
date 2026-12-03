@@ -4,7 +4,6 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, ChipGroup, Field, Segmented } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
-import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
@@ -404,7 +403,7 @@ export function SavedTab({
   }
   // G12 round 4: the Your Europe plate with the saved places, not a street map.
   const liveMap = points.length > 0 && geo ? (
-    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot || chosen} sweepKey={list} onCountry={pickCc} onPin={pickPin} />
+    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot} chosen={chosen} sweepKey={list} onCountry={pickCc} onPin={pickPin} />
   ) : null;
   // K1 commit 8 (`mytrips-saved-map.png`, decision 6b): the light plate in
   // the tab, the countries as chips under it; the cards follow below. Beside
@@ -426,7 +425,9 @@ export function SavedTab({
       )}
     </div>
   ) : null;
-  const title = cc ? ccName : (current?.name || currentShared?.name || t('mt.allSaved'));
+  // The head keeps the list's name; a chosen country is its own line over the
+  // cards, with Show all as underlined text (K1, `mytrips-saved-map.png`).
+  const title = current?.name || currentShared?.name || t('mt.allSaved');
   const n = (k) => t(k === 1 ? 'mt.saves1' : 'mt.savesN', { n: k });
   const moreKind = kindNow !== 'all' && !inRow.includes(kindNow) ? kindNow : '';
   // The first card leads the full width; then two a row, a last one alone runs full.
@@ -519,13 +520,9 @@ export function SavedTab({
         {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
 
         {/* One head for the list (P36): its name, Show all for a country, List or Map below 1024 px, one Select, the list's own controls. */}
-        <div className={`mte-lhead${cc ? ' is-country' : ''}`}>
-          <h2 id="mt-saved-h" className="mte-lhead-t">
-            {cc && <CountryFlag country={cc} size={18} />}{title}
-            {cc && <small>{n(shown.length)}</small>}
-          </h2>
+        <div className="mte-lhead">
+          <h2 id="mt-saved-h" className="mte-lhead-t">{title}</h2>
           <span className="mte-sp" />
-          {cc && <Pressable className="mte-mini is-quiet" data-mte="show-all" haptic="tick" onClick={() => pickCc('')}>{t('mt.showAll')}</Pressable>}
           {!wide && (
             <Segmented className="mte-lview" size="sm" label={t('mte.view')} value={view} onChange={setView}
               options={[
@@ -603,6 +600,12 @@ export function SavedTab({
         {!wide && mapBlock}
         <div className={`mt-split${wide ? ' is-wide' : ''}`}>
           <div className="mt-split-list">
+            {cc && (
+              <div className="mte-cchead" data-mte="cc-head">
+                <h3 id="mte-cc-h" className="mte-cchead-t">{ccName}<small>{n(shown.length)}</small></h3>
+                <Pressable className="mte-link" data-mte="show-all" haptic="tick" onClick={() => pickCc('')}>{t('mt.showAll')}</Pressable>
+              </div>
+            )}
             {shown.length ? (currentShared ? (
               <ul className="mt-items is-shared-grid">
                 {shown.map((r) => {
@@ -627,7 +630,7 @@ export function SavedTab({
                 })}
               </ul>
             ) : (
-              <div className="mte-cards mte-saved-cards" aria-labelledby="mt-saved-h" role="list">
+              <div className="mte-cards mte-saved-cards" aria-labelledby={cc ? 'mt-saved-h mte-cc-h' : 'mt-saved-h'} role="list">
                 {shown.map((r, i) => {
                   const k = metaKey(r);
                   return (

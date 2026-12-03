@@ -1273,11 +1273,13 @@
 /* The empty, signed out and failed Trips: the house state screen, its pill
    at the foot above the dock (comp .stsc, the gap, the go pill). */
 .mte-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--space-6)); padding-bottom: var(--space-2); }
-.mte-state .state-screen-body { padding-top: var(--space-7); }
+/* The picture and its line sit a third down the room above the pill (judge mytrips 2). */
+.mte-state .state-screen-body { padding-top: 0; margin-block: auto; }
 .mte-state .state-screen-line { font-size: var(--text-lead); }
 /* From 1024 there is no dock to sit on: the pill follows the picture. */
 @media (min-width: 1024px) {
   .mte-state.state-screen { min-height: 0; max-width: var(--w-form); }
+  .mte-state .state-screen-body { padding-top: var(--space-7); }
 }
 
 /* ==== Saved (mytrips-saved.png, mytrips-saved-states.png) ==== */
@@ -1782,3 +1784,26 @@
 .mte-cty-disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); }
 .fsheet.mte-cty .mte-cty-plan { margin-top: var(--space-5); }
 .mte-cty .mte-quiet { display: block; min-height: var(--tap); margin: var(--space-1) auto 0; padding: 0 var(--space-3); border: 0; background: none; color: var(--text-2); font-weight: 800; cursor: pointer; }
+
+/* ==== The second judge's fixes (K1, judgement mytrips 2) ==== */
+/* The country and followed-price sheets: no hairline under the head, the close as a raised cream disc. */
+.fsheet.mte-cty .fsheet-head,
+.fsheet.mte-follow-sheet .fsheet-head { border-bottom: 0; }
+.fsheet.mte-cty .fsheet-close,
+.fsheet.mte-follow-sheet .fsheet-close { width: var(--mt-close-disc); height: var(--mt-close-disc); margin-right: 0; background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.fsheet.mte-cty .fsheet-close { align-self: flex-start; }
+/* Stop following in the quiet ink of the picture, not the accent. */
+.fsheet.mte-follow-sheet .mte-follow-stop { color: var(--text-2); }
+/* The chips under Saved's map: cream pills, the chosen one filled, as the row above. */
+.mytrips.mte .mte-smap-cc .ui-chip { min-height: var(--tap); padding: 0 15px; border: 0; background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; }
+.mytrips.mte .mte-smap-cc .ui-chip.is-selected { background: var(--action); color: var(--action-text); font-weight: 800; }
+.mytrips.mte .mte-smap-cc .ui-chip-tick { display: none; }
+/* The chosen stamp is rung in the accent with a soft halo; no plate over it. */
+.mte-smap .atlas-pin-photo.is-on { z-index: 2; border-color: var(--action); box-shadow: var(--mt-pin-halo), var(--elev-2); }
+.mte-smap .atlas-pin-dot.is-on { z-index: 2; background: var(--action); box-shadow: var(--mt-pin-halo); }
+/* A chosen country over the cards: its name over the count, Show all as underlined text. */
+.mte-cchead { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); }
+.mte-cchead-t { display: grid; gap: 2px; min-width: 0; margin: 0; color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); }
+.mte-cchead-t small { color: var(--text-2); font-size: var(--text-mt-note); font-weight: 700; letter-spacing: 0; }
+.mte-link { flex: none; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--font); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.mte-link:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }

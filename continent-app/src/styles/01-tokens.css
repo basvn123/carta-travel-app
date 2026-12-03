@@ -666,6 +666,8 @@
   --text-mt-follow:   44px;      /* the change on a card */
   --text-mt-follow-lg: 46px;     /* was and is, in the sheet */
   --mt-follow-halo:   rgb(165 74 38 / 0.22);   /* round the price now */
+  --mt-close-disc:    46px;      /* a sheet's close as a raised cream disc (country, followed price) */
+  --mt-pin-halo:      0 0 0 10px var(--mt-follow-halo);   /* the chosen stamp on Saved's map */
   --mt-way:           84px;     /* a way in Add a booking: a tinted square, one word under it */
   --radius-mt-way:    30px;
   --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */

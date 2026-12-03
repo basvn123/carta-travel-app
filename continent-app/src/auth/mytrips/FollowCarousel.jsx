@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -6,7 +6,7 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { ArrowDownIcon, ArrowUpIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { hapticDrag } from '../../lib/haptics.js';
-import { deltaSinceStart, latest } from '../../lib/watchStore.js';
+import { deltaSinceStart, followOrder, latest } from '../../lib/watchStore.js';
 
 /* Prices you follow (K1, reel tabs v2, checkpoint E, commit 7,
    `mytrips-saved.png`, `mytrips-saved-swiped.png`): one card a followed
@@ -113,10 +113,12 @@ function FollowCard({ item, img, onOpen }) {
  *   imgOf    item -> { url, city, cc } or null: the place's photo
  *   onOpen   opens a card's sheet
  */
-export function FollowCarousel({ items, imgOf = () => null, onOpen }) {
+export function FollowCarousel({ items: given, imgOf = () => null, onOpen }) {
   const { t } = useI18n();
   const box = useRef(null);
   const [at, setAt] = useState(0);
+  // The picture leads with a price that moved and has a line: order only.
+  const items = useMemo(() => followOrder(given), [given]);
   const onScroll = () => {
     const el = box.current;
     const card = el?.firstElementChild;

@@ -93,6 +93,20 @@ export function listWatched(storage = browserStorage()) {
   return Object.values(items).sort((a, b) => toMs(b.pts?.[0]?.at) - toMs(a.pts?.[0]?.at));
 }
 
+/** The carousel's order (K1, judge mytrips 2): a price with a line leads, the
+ *  biggest move first; the one-point prices last. Ties keep the given order
+ *  (newest first from listWatched). Order only: no item changes. */
+export function followOrder(items) {
+  const moved = (it) => Math.abs(deltaSinceStart(it) || 0);
+  return (items || []).map((it, i) => ({ it, i })).sort((a, b) => {
+    const la = (a.it.pts?.length || 0) >= 2 ? 0 : 1;
+    const lb = (b.it.pts?.length || 0) >= 2 ? 0 : 1;
+    if (la !== lb) return la - lb;
+    if (!la && moved(b.it) !== moved(a.it)) return moved(b.it) - moved(a.it);
+    return a.i - b.i;
+  }).map((x) => x.it);
+}
+
 export const isWatched = (id, storage = browserStorage()) => !!readWatchState(storage).items[id];
 
 /** Start following: the first point is today's price when there is one. */

@@ -47,8 +47,11 @@ function MinusIcon({ size = 20 }) {
  *   cc       the country filter (ISO2) or ''
  *   onCountry(iso or '')   a country or pill tap
  *   onPin(point)           a pin tap
+ *   hot      the hovered card's key: its pin shows the name and price plate
+ *   chosen   the picked pin's key: rung, no plate (K1, `mytrips-saved-map.png`:
+ *            the ringed card under the map already names it and its price)
  */
-export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = '', onCountry, onPin }) {
+export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = '', sweepKey = '', onCountry, onPin }) {
   const { t } = useI18n();
   const box = useRef(null);
   const vbRef = useRef(null);
@@ -206,19 +209,20 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
           const [jx, jy] = off(p);
           const dim = pick && p.cc !== pick ? ' is-dim' : '';
           const at = pct(vb, p.x + jx, p.y + jy);
+          const on = p.key === chosen ? ' is-on' : '';
           if (photos && p.img && !dim) {
             return (
               <React.Fragment key={p.key}>
-                <span className={`atlas-pin-photo${mz.z >= BIG_Z ? ' is-big' : ''}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true">
+                <span className={`atlas-pin-photo${mz.z >= BIG_Z ? ' is-big' : ''}${on}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true">
                   <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pin-img" maxWidth={120} ratio={[1, 1]} sizes="54px" />
                 </span>
                 {(few || mz.z >= NAME_Z) && <span className="atlas-pin-cap" style={at} aria-hidden="true">{p.name}</span>}
               </React.Fragment>
             );
           }
-          return <span key={p.key} className={`atlas-pin-dot${dim}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true" />;
+          return <span key={p.key} className={`atlas-pin-dot${dim}${on}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true" />;
         })}
-        {pins.filter((p) => p.key === hot).map((p) => (
+        {pins.filter((p) => p.key === hot && p.key !== chosen).map((p) => (
           <span key={`hot-${p.key}`} className="atlas-pinplate" style={pct(vb, p.x, p.y)} aria-hidden="true">
             {p.img && <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pinplate-img" maxWidth={120} ratio={[1, 1]} sizes="28px" />}
             <b>{p.name}</b>

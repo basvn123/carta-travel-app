@@ -747,6 +747,19 @@ async function savedMapChecks(browser, w) {
       return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0 };
     });
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
+    // As drawn: the chosen pin is rung, with no dark name plate over it; the
+    // country stands over the cards with Show all as underlined text.
+    const pinNow = await page.evaluate((m) => ({
+      on: document.querySelectorAll(`${m} .atlas-pin-photo.is-on, ${m} .atlas-pin-dot.is-on`).length,
+      plate: document.querySelectorAll(`${m} .atlas-pinplate`).length,
+      head: document.querySelector('.saved-trips-panel [data-mte="cc-head"]')?.innerText || '',
+      deco: getComputedStyle(document.querySelector('.saved-trips-panel [data-mte="show-all"]') || document.body).textDecorationLine,
+    }), M);
+    if (pinNow.on !== 1 || pinNow.plate) bad(`chosen pin: ${JSON.stringify(pinNow)}`);
+    if (!/\d/.test(pinNow.head) || pinNow.deco !== 'underline') bad(`country head: ${JSON.stringify(pinNow)}`);
+    const chipBg = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).evaluate((el) => getComputedStyle(el).backgroundColor).catch(() => '');
+    const goBg = await page.evaluate(() => { const d = document.createElement('i'); d.style.color = 'var(--action)'; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+    if (chipBg !== goBg) bad(`the chosen chip under the map is not filled: ${chipBg} vs ${goBg}`);
   } finally { await ctx.close(); }
   return { w: `${w} saved map`, fails };
 }

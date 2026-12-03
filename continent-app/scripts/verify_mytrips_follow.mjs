@@ -48,6 +48,10 @@ export async function followChecks(browser, w, { open, showTab, AxeBuilder }) {
       if (/A bed in/.test(c.text) && !/a night/.test(c.text)) bad(`a bed without "a night": ${c.text}`);
     }
     for (const n of [1, 2, 4]) if (!cards.some((c) => c.pts === n)) bad(`no ${n}-point price in the mock`);
+    // The picture leads with a price that moved and has a line (judge mytrips 2): one-point cards last.
+    const firstOne = cards.findIndex((c) => c.pts < 2);
+    if (firstOne >= 0 && cards.slice(firstOne).some((c) => c.pts >= 2)) bad(`a one-point card before a line: ${cards.map((c) => c.pts).join(',')}`);
+    if (cards.some((c) => c.arrow) && !(cards[0]?.line && cards[0]?.arrow)) bad(`the first card has no line and change: ${cards[0]?.text}`);
     // One swipe: a card snaps to where the first stood and the second dot is on.
     const car = page.locator(`${P} [data-mte="fcar"]`);
     const left0 = await car.evaluate((el) => el.firstElementChild.getBoundingClientRect().left);
