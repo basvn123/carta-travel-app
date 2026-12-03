@@ -139,11 +139,12 @@ try {
       await page.locator('.tg-back').first().click();
       await page.locator('.fr-count').first().waitFor({ timeout: 25000 }).catch(() => fail('back from Add did not reach the home'));
       await page.waitForTimeout(600);
-      // From 1024 px the home lists people as a roster: the asked person
-      // stands there with "Request sent", never as a friend.
-      const home = await panelText(page);
-      if (!/Mia Kovač\s*\n\s*Request sent/.test(home)) fail(`the asked person is not shown as waiting: "${(home.match(/Mia Kovač[^]{0,40}/) || [''])[0].replace(/\n/g, ' | ')}"`);
-      else ok('the asked person is shown as waiting (Request sent), not as a friend');
+      // K1 (checkpoint E): the strip shows people at every width (the roster
+      // went): the asked person stands there dashed with "Asked", never as a friend.
+      const asked = await page.locator('.fr-sface.is-pending').filter({ hasText: 'Mia' }).allInnerTexts();
+      const asFriend = await page.locator('.fr-sface.is-friend').filter({ hasText: 'Mia' }).count();
+      if (!asked.some((x) => /Asked/.test(x)) || asFriend) fail(`the asked person is not shown as waiting: ${JSON.stringify(asked)}, as a friend ${asFriend}`);
+      else ok('the asked person is shown as waiting (Asked), not as a friend');
     }
 
     // Back to Add in the same page (the seam keeps its state in memory).
@@ -176,7 +177,9 @@ try {
     ok('no presence, no current location, no invented score');
 
     // The answers are the cards' small buttons (K1, checkpoint E).
-    const filled = await page.locator('.tg-panel .btn-primary:visible, .tg-panel .fr-mini:not(.fr-mini-q):not(.fr-mini-ok):visible').allInnerTexts();
+    // The days together's own pill, "Plan a day together", is the picture's
+    // one go pill (friends-home.png) and is not an answer.
+    const filled = await page.locator('.tg-panel .btn-primary:visible:not(.fr-meet-acts .btn-go), .tg-panel .fr-mini:not(.fr-mini-q):not(.fr-mini-ok):visible').allInnerTexts();
     const stray = filled.map((x) => x.trim()).filter((x) => !/^(Accept|Join|Vote|Settle up)$/.test(x));
     if (!filled.length) fail('nothing waits on the rich home, so the accent rule is not tested');
     else if (stray.length) fail(`a filled control that answers nothing waiting: ${JSON.stringify(stray)}`);

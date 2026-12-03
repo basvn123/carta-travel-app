@@ -10,9 +10,9 @@
  *
  * Version 3 (one timeline) adds, on the home variants: one sticky element at
  * most below 1100 px, the status line exists, no .vr-me-door and no "Vraag
- * om mee te gaan" on the home, every card photo at 3:2 (the soonest overlap
- * at 2:1 from 1100), every date plate on its card's top (above it from
- * 1100). The example variant opens ?friendsmock=empty, presses "Bekijk een
+ * om mee te gaan" on the home, every moment's photo at its token height
+ * (K1, checkpoint E), the large faces over their photo's foot, and from
+ * 1024 px no empty column and no void in the right pane. The example variant opens ?friendsmock=empty, presses "Bekijk een
  * voorbeeld", checks the example bar shows, and that nothing is written to
  * storage and no request but a GET for a file goes out from then on.
  *
@@ -121,12 +121,15 @@ async function open(browser, v, w, lang) {
     await page.waitForTimeout(1400);
     const c1 = await count();
     if (c1 !== c0 - 1) sent.push(`example Aanvaard: count ${c0} then ${c1}`);
-    await page.locator('.vr-m.is-saffron .vr-m-acts > .vr-lnk').first().click();
+    // K1 (checkpoint E): Hide is in the photo's "..." menu; the friend's
+    // trip offers the days back.
+    await page.locator('.fr-meet .fr-meet-more').first().click();
+    await page.locator('[role="menuitem"]').first().click();
     await page.waitForTimeout(400);
-    if (await page.locator('.vr-m.is-saffron').count()) sent.push('example Verbergen: the overlap stayed');
-    await page.locator('.vr-m .vr-m-acts > .vr-lnk').first().click();
+    if (await page.locator('.fr-meet').count()) sent.push('example Hide: the overlap stayed');
+    await page.locator('[data-fr="show"]').first().click();
     await page.waitForTimeout(400);
-    if (!(await page.locator('.vr-m.is-saffron').count())) sent.push('example Toon dagen: the overlap did not come back');
+    if (!(await page.locator('.fr-meet').count())) sent.push('example Show the days: the overlap did not come back');
     await page.evaluate(() => { document.scrollingElement.scrollTop = 0; document.querySelector('.tg-panel').scrollTop = 0; });
     await page.waitForTimeout(400);
   }
@@ -151,34 +154,43 @@ async function timelineRules(page, v) {
     if (!root.querySelector('[data-fr="status"][role="status"]')) out.push('no status line');
     if (root.querySelector('.vr-me-door')) out.push('.vr-me-door present');
     if (/Vraag om mee te gaan/.test(root.innerText) || root.querySelector('.vr-go-ask')) out.push('Vraag om mee te gaan on the home');
-    const cards = [...root.querySelectorAll('.vr-m-ph:not(.is-face)')].filter(vis);
-    for (const ph of cards) {
-      const r = ph.getBoundingClientRect();
-      const isWide = wide && ph.closest('.vr-mo.is-wide');
-      const want = isWide ? 2 : 1.5;
-      if (Math.abs(r.width / r.height - want) > 0.03) out.push(`photo ${Math.round(r.width)}x${Math.round(r.height)} not ${isWide ? '2:1' : '3:2'}`);
+    // K1 (checkpoint E): every moment's photo at its token height (the days
+    // together 290, 250 from 1024 px; a later moment 180, 130 from 1024 px).
+    const tok = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n));
+    const desk = window.innerWidth >= 1024;
+    for (const ph of [...root.querySelectorAll('.fr-m-ph')].filter(vis)) {
+      const want = ph.closest('.fr-meet') ? tok(desk ? '--fr-meet-photo-h-wide' : '--fr-meet-photo-h') : tok(desk ? '--fr-later-photo-h-wide' : '--fr-later-photo-h');
+      const h = ph.getBoundingClientRect().height;
+      if (Math.abs(h - want) > 1) out.push(`photo ${Math.round(h)} px high, not ${want}`);
     }
-    for (const li of root.querySelectorAll('.vr-mo')) {
-      const plate = li.querySelector(':scope > .vr-gut .vr-plate');
-      const card = li.querySelector(':scope > .vr-m');
-      if (!plate || !card || !vis(plate)) continue;
-      const p = plate.getBoundingClientRect();
-      const c = card.getBoundingClientRect();
-      if (grid ? p.bottom > c.top + 1 : Math.abs(p.top - c.top) > 1) out.push(`plate ${Math.round(p.top)} vs card ${Math.round(c.top)}`);
+    // The large faces sit over their photo's foot (they took the date plates' place).
+    for (const card of root.querySelectorAll('.fr-meet, .fr-later.has-face')) {
+      const ph = card.querySelector('.fr-m-ph');
+      const duo = card.querySelector('.fr-duo');
+      if (!ph || !duo || !vis(duo)) continue;
+      const p = ph.getBoundingClientRect();
+      const d = duo.getBoundingClientRect();
+      if (!(d.top < p.bottom && d.bottom > p.bottom)) out.push(`faces ${Math.round(d.top)} to ${Math.round(d.bottom)} off the photo's foot ${Math.round(p.bottom)}`);
     }
-    // Judge v3-1 fix 2: from 1100 px no hole in a grid of moments before its
-    // last row (each column is covered at the top of every row), and no
-    // void over 200 px between two cards in one column.
+    // Judge v3-1 fix 2: from 1024 px no column of the right pane stands
+    // empty, and no void over 200 px between two cards in one column.
+    if (desk) {
+      const cols = [...root.querySelectorAll('.fr-cols > .fr-col')].filter(vis);
+      for (const c of cols) if (!c.querySelector('.fr-mo, .fr-gc')) out.push('an empty column in the right pane');
+      for (const c of cols) {
+        const items = [...c.querySelectorAll('.fr-mo, .fr-groups-sec')].filter(vis).map((el) => el.getBoundingClientRect()).sort((a, b) => a.top - b.top);
+        for (let i = 1; i < items.length; i += 1) if (items[i].top - items[i - 1].bottom > 200) out.push(`void ${Math.round(items[i].top - items[i - 1].bottom)} px in a column`);
+      }
+    }
     if (grid) {
-      for (const grid of [root.querySelector('.vr-main'), root.querySelector('.vr-band.is-undated')]) {
-        if (!grid || getComputedStyle(grid).display !== 'grid') continue;
+      for (const grid of [root.querySelector('.fr-mo-l')]) {
+        if (!grid || getComputedStyle(grid).display !== 'grid' || getComputedStyle(grid).gridTemplateColumns.split(' ').length < 2) continue;
         const g = grid.getBoundingClientRect();
         const widths = getComputedStyle(grid).gridTemplateColumns.split(' ').map(parseFloat);
         const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
         const xs = [];
         widths.reduce((x, w) => { xs.push(x + w / 2); return x + w + gap; }, g.left);
-        const items = [...grid.querySelectorAll('.vr-mo')]
-          .filter((li) => vis(li) && (grid.matches('.is-undated') || !li.closest('.is-undated'))).map((li) => li.getBoundingClientRect());
+        const items = [...grid.querySelectorAll(':scope > .fr-mo')].filter(vis).map((li) => li.getBoundingClientRect());
         const tops = [...new Set(items.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
         const rowTops = tops.filter((t, i) => i === 0 || t - tops[i - 1] > 4);
         // Every row, the last one too (judge v3-2 fix 1): a short last row's
@@ -197,17 +209,16 @@ async function timelineRules(page, v) {
     // Judge v3-2 fix 5: in a grid row the card titles share one top.
     if (grid) {
       const rows = new Map();
-      for (const li of root.querySelectorAll('.vr-main .vr-mo:not(.is-more)')) {
-        if (!vis(li) || /vr-fill/.test(li.className)) continue;
-        if (window.innerWidth >= 1100 ? /vr-fill3/.test(li.className) : /vr-fill2/.test(li.className)) continue;
-        const tt = li.querySelector('.vr-m-t');
+      for (const li of root.querySelectorAll('.fr-mo-l > .fr-mo:not(.is-more)')) {
+        if (!vis(li)) continue;
+        const tt = li.querySelector('.fr-m-tt');
         if (!tt) continue;
         const k = Math.round(li.getBoundingClientRect().top);
         if (!rows.has(k)) rows.set(k, []);
         rows.get(k).push(Math.round(tt.getBoundingClientRect().top));
       }
-      // The wide overlap card's 2:1 photo is taller by design: its row is skipped.
-      const wideTop = [...root.querySelectorAll('.vr-main .vr-mo.is-wide')].filter(vis).map((li) => Math.round(li.getBoundingClientRect().top));
+      // The days together's taller photo is by design: its row is skipped.
+      const wideTop = [...root.querySelectorAll('.fr-mo:has(.fr-meet)')].filter(vis).map((li) => Math.round(li.getBoundingClientRect().top));
       for (const [k, tops] of rows) if (!wideTop.includes(k) && Math.max(...tops) - Math.min(...tops) > 1) out.push(`titles in a row at ${tops.join(',')}`);
     }
     // Judge v3-2 fix 3: every waiting card's picture holds a photo or one
@@ -227,7 +238,7 @@ async function timelineRules(page, v) {
     const nu = root.querySelector('.fr-wait');
     if (nu && vis(nu)) {
       const n = nu.getBoundingClientRect();
-      for (const mh of root.querySelectorAll('.vr-mo-month')) {
+      for (const mh of root.querySelectorAll('.fr-main .fr-label-h')) {
         if (!vis(mh)) continue;
         const r = mh.getBoundingClientRect();
         if (r.left < n.right && r.right > n.left && r.top < n.bottom + 16 && r.bottom > n.top - 16) out.push(`month head ${Math.round(r.top - n.bottom)} px from the Nu band`);
@@ -313,12 +324,12 @@ async function sharpness(page) {
   });
   // Photos come from remote hosts: wait for each one (up to 12 s) rather
   // than a fixed pause, so a busy machine does not read as a missing photo.
-  await page.waitForFunction(() => [...document.querySelectorAll('.tg-panel .vr-m-ph img')]
+  await page.waitForFunction(() => [...document.querySelectorAll('.tg-panel .fr-m-ph img')]
     .every((el) => !el.getBoundingClientRect().width || (el.complete && el.naturalWidth)), null, { timeout: 12000 }).catch(() => {});
   return page.evaluate(async () => {
     const root = document.querySelector('.tg-panel');
     const out = [];
-    for (const el of root?.querySelectorAll('.vr-m-ph img') || []) {
+    for (const el of root?.querySelectorAll('.fr-m-ph img') || []) {
       if (el.getBoundingClientRect().width > 0 && !(el.complete && el.naturalWidth)) out.push(`not loaded ${(el.currentSrc || el.src).split('/').pop().slice(0, 30)}`);
     }
     const imgs = [...(root?.querySelectorAll('img') || [])].filter((el) => el.complete && el.currentSrc && el.getBoundingClientRect().width > 0);
@@ -343,8 +354,8 @@ async function sharpness(page) {
 async function photoRows(page) {
   return page.evaluate(() => {
     const out = [];
-    // v3: the desktop grid of moments (the soonest overlap at 2:1 is left out).
-    const groups = [['.vr-main', '.vr-mo:not(.is-wide)', '.vr-m-ph']];
+    // K1: a list of moments set as a grid (the days together are left out).
+    const groups = [['.fr-mo-l', '.fr-mo:not(:has(.fr-meet))', '.fr-m-ph']];
     for (const [wrap, card, ph] of groups) {
       for (const w of document.querySelectorAll(`.tg-panel ${wrap}`)) {
         if (getComputedStyle(w).display !== 'grid' || getComputedStyle(w).gridTemplateColumns.split(' ').length < 2) continue;

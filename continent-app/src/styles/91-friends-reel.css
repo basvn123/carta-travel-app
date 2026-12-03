@@ -32,10 +32,11 @@
 .fr-face-xl { --fr-f: var(--fr-face-xl); --fr-fs: var(--text-fr-face-xl); }
 
 .fr-face.fr-tone-you { background: var(--fr-tone-you); color: var(--action-text); }
-.fr-face.fr-tone-0 { background: var(--fr-tone-0); }
-.fr-face.fr-tone-1 { background: var(--fr-tone-1); }
-.fr-face.fr-tone-2 { background: var(--fr-tone-2); }
-.fr-face.fr-tone-3 { background: var(--fr-tone-3); }
+.fr-rib-bar.fr-tone-you { background: var(--fr-tone-you); }
+.fr-face.fr-tone-0, .fr-rib-bar.fr-tone-0 { background: var(--fr-tone-0); }
+.fr-face.fr-tone-1, .fr-rib-bar.fr-tone-1 { background: var(--fr-tone-1); }
+.fr-face.fr-tone-2, .fr-rib-bar.fr-tone-2 { background: var(--fr-tone-2); }
+.fr-face.fr-tone-3, .fr-rib-bar.fr-tone-3 { background: var(--fr-tone-3); }
 
 /* Asked, not yet a friend: dashed, empty. */
 .fr-face.is-open {
@@ -439,7 +440,326 @@
 .fr-status-r { margin-left: auto; color: var(--text-2); font-weight: 700; white-space: nowrap; }
 .fr-status-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
+/* ==== Home, the moments (friends-home.png lower half, friends-home-end.png) ==== */
+
+.fr-main { display: grid; min-width: 0; }
+.fr-cols, .fr-col { display: grid; align-content: start; min-width: 0; }
+.fr-mo-l { display: grid; gap: var(--fr-place-gap); margin: 0; padding: 0; list-style: none; }
+.fr-mo { min-width: 0; scroll-margin-top: var(--space-8); }
+.fr-mo-panel { margin-top: var(--space-3); min-width: 0; }
+
+/* A moment's photo fills its box; with no photo, sand and the face. */
+.fr-m-ph { position: relative; overflow: hidden; height: var(--fr-ph); background: var(--plan-sand); }
+.fr-m-ph::after { content: ""; position: absolute; inset: 15% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
+.fr-m-ph .fr-m-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.fr-m-none { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* The dates over the title, on the photo's foot; the title is the card's
+   one link and covers the photo, under the pill and the "..." disc. */
+.fr-m-t { position: absolute; inset: 0; z-index: 1; margin: 0; }
+
+.fr-m-go {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4) calc(var(--fr-face-l) + var(--space-6)) var(--space-4) var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--on-plate);
+  font: inherit;
+  text-align: start;
+  text-shadow: var(--text-on-photo-shadow);
+  cursor: pointer;
+}
+
+span.fr-m-go { cursor: default; }
+.fr-m-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+.fr-m-cap { font-size: var(--text-mt-cap); font-weight: 800; line-height: var(--leading-tight); }
+
+.fr-m-tt {
+  font-size: var(--text-fr-later);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The large faces over a photo's foot. */
+.fr-duo {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fr-ph) - var(--fr-face-l) + var(--space-5));
+  right: var(--space-5);
+  display: flex;
+  pointer-events: none;
+}
+
+.fr-duo .fr-face { box-shadow: var(--fr-duo-cut); }
+.fr-duo .fr-face + .fr-face { margin-left: calc(-1 * var(--space-3)); }
+
+/* The days together: the photo edge to edge, its pill and "...", the two
+   faces, the ribbons, Plan a day together. */
+.fr-meet { --fr-ph: var(--fr-meet-photo-h); position: relative; }
+
+.fr-meet-ph {
+  margin-inline: calc(var(--space-2) - var(--page-gutter));
+  border-radius: var(--radius-meet);
+  box-shadow: var(--elev-mt-card);
+}
+
+.fr-meet .fr-m-go { padding: var(--space-4) calc(2 * var(--fr-face-l) + var(--space-5)) var(--space-5) var(--space-5); }
+.fr-meet .fr-m-tt { font-size: var(--text-fr-meet); }
+
+.fr-meet-top {
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-4) var(--space-4) auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.fr-meet-top > * { pointer-events: auto; }
+.fr-meet-more { margin-left: auto; }
+
+.fr-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--fr-mini-h) - var(--space-3));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The ribbons: the days across, a row per person, one terracotta column
+   through both where the days are shared. */
+.fr-rib {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--fr-face-xs) + var(--space-2)) repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: auto var(--fr-face-xs) var(--fr-face-xs);
+  row-gap: var(--space-3);
+  align-items: center;
+  margin-top: calc(var(--space-6) + var(--space-2));
+}
+
+.fr-rib-col {
+  grid-row: 1 / 4;
+  align-self: stretch;
+  margin: calc(-1 * var(--space-2)) 0;
+  border-radius: var(--fr-rib-col-radius);
+  background: var(--action);
+}
+
+.fr-rib-d {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.fr-rib-d b { color: var(--text); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-rib-d.is-on, .fr-rib-d.is-on b { color: var(--action-text); }
+.fr-rib-f.fr-face { position: relative; z-index: 1; grid-column: 1; }
+.fr-rib-f.is-you, .fr-rib-bar.is-you { grid-row: 2; }
+.fr-rib-f.is-them, .fr-rib-bar.is-them { grid-row: 3; }
+
+.fr-rib-bar {
+  position: relative;
+  z-index: 1;
+  height: var(--fr-rib-h);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--fr-cut);
+}
+
+.fr-rib-bar.is-them { box-shadow: var(--fr-cut-action); }
+.fr-meet-acts { margin-top: var(--space-5); }
+
+/* A later moment: the photo card, its face on the corner. */
+.fr-later { --fr-ph: var(--fr-later-photo-h); position: relative; }
+.fr-later-ph { border-radius: var(--fr-card-radius); box-shadow: var(--elev-mt-card); }
+.fr-later.has-face { padding-bottom: var(--space-4); }
+.fr-later .fr-duo { right: var(--space-4); }
+.fr-later-acts { display: flex; margin-top: var(--space-3); }
+
+.fr-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fr-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* Groups: each circle and group trip as its ring of faces round a photo. */
+.fr-groups-sec { margin-top: var(--space-2); }
+@media (max-width: 1023.98px) { .fr-month + .fr-col > .fr-later-sec { margin-top: var(--space-5); } }
+
+/* A tablet is the phone's column, no wider than the largest photo file
+   draws sharp at 2x. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .fr-cols { max-width: var(--fr-tab-col); }
+  .fr-meet-ph { margin-inline: 0; }
+}
+.fr-later-sec + .fr-groups-sec { margin-top: var(--space-4); }
+
+.fr-groups {
+  --fr-ring-size: var(--fr-group-ring);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fr-gc {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+button.fr-gc:active { scale: var(--press-scale-lg); }
+.fr-gc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-gc-n { margin-top: var(--space-1); font-size: var(--text-fr-group); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-gc-s { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; line-height: var(--leading-tight); }
+.fr-ring .fr-ring-line { inset: 12%; border: 2px dashed var(--mt-step-wait); }
+.fr-ring .fr-ring-c { inset: 31%; background: var(--plan-sand); box-shadow: var(--fr-cut-cream), var(--elev-mt-card); }
+.fr-ring-c .fr-ring-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.fr-ring-none { width: 100%; height: 100%; }
+
+.fr-ring-tick {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--fr-badge);
+  height: var(--fr-badge);
+  translate: calc(-50% + var(--ring-f) * 0.36) calc(-50% + var(--ring-f) * 0.36);
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: var(--fr-cut);
+  color: var(--action-text);
+}
+
+/* The month chips: from 1024 px, over the right pane. */
+.fr-chips { display: none; }
+
+.fr-chip {
+  min-height: var(--fr-mini-h);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-chip:active { scale: var(--press-scale-sm); }
+.fr-chip.is-on { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-chip:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* From 1024 px (friends-desktop.png): the left pane holds the head, the
+   faces and what waits, sticky; the right pane the month chips, the days
+   together, and Later and Groups beside it. */
+@media (min-width: 1024px) {
+  .vr-panel .tg-page.fr-page.vr-v3 {
+    max-width: none;
+    grid-template-columns: var(--fr-desk-left) minmax(0, 1fr);
+    column-gap: var(--fr-desk-gap);
+    row-gap: var(--space-4);
+    align-items: start;
+  }
+
+  .fr-page.vr-v3 > .vr-left {
+    position: sticky;
+    top: var(--space-4);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    min-width: 0;
+    /* 25 friends outgrow the screen: the pane scrolls on its own; the
+       inline padding keeps the cards' shadows inside its clip. */
+    max-height: calc(100dvh - var(--space-9) * 2);
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-1) var(--space-4) var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .fr-page.vr-v3 .vr-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+  .fr-page.vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; }
+  .fr-page.vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 1; }
+  .fr-page.vr-v3.is-zero > .vr-main { grid-row: 2; }
+  .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; }
+  /* The title at the left, Invite a friend beside it (the face is in the top bar). */
+  .fr-page .fr-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .fr-page .fr-head .mte-title { margin-top: 0; }
+  .fr-chips { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1) var(--space-2); background: var(--surface-page); }
+  .fr-cols.has-now { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }
+  .fr-meet { --fr-ph: var(--fr-meet-photo-h-wide); }
+  .fr-meet-ph { margin-inline: 0; }
+  .fr-later { --fr-ph: var(--fr-later-photo-h-wide); }
+  .fr-groups { --fr-ring-size: var(--fr-group-ring-wide); }
+}
+
+/* The arrival (once, through the door): the two large faces slide
+   together, the column drops through both ribbons; a tap on the photo
+   drops it again. */
+@keyframes fr-drop { from { clip-path: inset(0 0 100% 0); } }
+@keyframes fr-duo-a { from { translate: calc(-1 * var(--space-4)) 0; } }
+@keyframes fr-duo-b { from { translate: var(--space-4) 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vr-home.is-arriving .fr-rib-col { animation: fr-drop var(--dur-settle) var(--ease-settle) both; animation-delay: var(--dur-arrival); }
+  .fr-rib.is-draw .fr-rib-col { animation: fr-drop var(--dur-4) var(--ease-settle) both; }
+  .vr-home.is-arriving .fr-duo .fr-face:first-child { animation: fr-duo-a var(--dur-4) var(--ease-settle) both; animation-delay: var(--dur-4); }
+  .vr-home.is-arriving .fr-duo .fr-face + .fr-face { animation: fr-duo-b var(--dur-4) var(--ease-settle) both; animation-delay: var(--dur-4); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fr-gc, .fr-chip { transition: none; }
   .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
   .fr-mini.fr-mini-ok svg { animation: none; }
   .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
