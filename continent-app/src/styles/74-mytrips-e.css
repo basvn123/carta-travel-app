@@ -471,51 +471,6 @@
   cursor: pointer;
 }
 
-/* ==== A menu as a sheet ==== */
-
-.fsheet.mte-menu-sheet { background: var(--plan-sand); }
-.fsheet.mte-menu-sheet .fsheet-title { font-size: var(--text-plate); font-weight: 900; letter-spacing: var(--tracking-title); }
-.fsheet.mte-menu-sheet .fsheet-close { background: var(--plan-cream); color: var(--text); }
-
-@media (max-width: 768px) {
-  .fsheet.mte-menu-sheet { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
-}
-
-.mte-menu { display: grid; padding-bottom: var(--space-3); }
-
-.mte-mrow {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--mt-menu-row);
-  padding: 0;
-  border: 0;
-  border-top: 1px solid var(--plan-hair);
-  background: none;
-  color: var(--text);
-  font-family: var(--font);
-  font-size: var(--text-lead);
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-}
-
-.mte-mrow:first-child { border-top: 0; }
-
-.mte-mrow i {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--mt-menu-disc);
-  height: var(--mt-menu-disc);
-  border-radius: var(--radius-pill);
-  background: var(--plan-disc-bg);
-  --icon-cut: var(--plan-disc-bg);
-}
-
-.mte-mrow:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-control); }
-.mte-mrow:active i { scale: var(--press-scale-sm); }
 .mte-share-panel { padding-top: var(--space-3); border-top: 1px solid var(--plan-hair); }
 
 /* Arrival, once per opening: the photo settles, the stub drops with its
@@ -1395,9 +1350,6 @@
 .mte-menu-sheet .mt-pick-lists { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
 /* More's rows: what each holds now, small under its name; a tick on the chosen one. */
-.mte-mrow > span { display: flex; flex: 1; flex-wrap: wrap; align-items: center; min-width: 0; padding-inline-end: var(--space-2); }
-.mte-mrow > span small { flex-basis: 100%; margin-top: 2px; color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
-.mte-mrow > span > svg { margin-inline-start: auto; color: var(--action); }
 
 /* With picks, the dark line over the dock: what they cost from, Plan with these. */
 .dark-line.mte-selline { width: min(calc(100vw - 2 * var(--space-4)), var(--w-form)); }

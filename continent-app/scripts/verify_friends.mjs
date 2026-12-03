@@ -137,7 +137,7 @@ try {
       else ok('asking leaves the person waiting');
       // Back to the home in the same page: the seam keeps its state in memory.
       await page.locator('.tg-back').first().click();
-      await page.locator('.vr-ct').first().waitFor({ timeout: 25000 }).catch(() => fail('back from Add did not reach the home'));
+      await page.locator('.fr-count').first().waitFor({ timeout: 25000 }).catch(() => fail('back from Add did not reach the home'));
       await page.waitForTimeout(600);
       // From 1024 px the home lists people as a roster: the asked person
       // stands there with "Request sent", never as a friend.
@@ -147,7 +147,7 @@ try {
     }
 
     // Back to Add in the same page (the seam keeps its state in memory).
-    await page.locator('.vr-face.is-me').first().click().catch(() => {});
+    await page.locator('.fr-sface.is-me').first().click().catch(() => {});
     await page.goto(`${BASE}/?tab=together&friendsmock&tv=add`);
     await page.locator('.frn-look').waitFor({ timeout: 25000 }).catch(() => fail('Add did not open a second time'));
     await page.locator('.tg-panel input').first().fill('sam_m');
@@ -163,7 +163,7 @@ try {
   /* ---- 5, 9, 10, 12. The home ---- */
   {
     const { ctx, page } = await open('?tab=together&friendsmock');
-    await page.locator('.vr-ct').first().waitFor({ timeout: 25000 });
+    await page.locator('.fr-count').first().waitFor({ timeout: 25000 });
     await page.waitForTimeout(800);
     const home = await panelText(page);
     for (const [what, re] of [
@@ -175,17 +175,18 @@ try {
     }
     ok('no presence, no current location, no invented score');
 
-    const filled = await page.locator('.tg-panel .btn-primary:visible').allInnerTexts();
+    // The answers are the cards' small buttons (K1, checkpoint E).
+    const filled = await page.locator('.tg-panel .btn-primary:visible, .tg-panel .fr-mini:not(.fr-mini-q):not(.fr-mini-ok):visible').allInnerTexts();
     const stray = filled.map((x) => x.trim()).filter((x) => !/^(Accept|Join|Vote|Settle up)$/.test(x));
     if (!filled.length) fail('nothing waits on the rich home, so the accent rule is not tested');
     else if (stray.length) fail(`a filled control that answers nothing waiting: ${JSON.stringify(stray)}`);
     else ok(`the accent is only on answers to what waits (${filled.length})`);
-    const invite = page.locator('.tg-panel button', { hasText: /^Invite$/ }).first();
+    const invite = page.locator('.tg-panel button', { hasText: /^Invite( a friend)?$/ }).first();
     if (await invite.count() && /btn-primary/.test(await invite.getAttribute('class'))) fail('Invite is filled while something waits');
     else ok('inviting stays quiet while something waits');
 
     // 12. The co-plan invitation, answerable here.
-    const co = page.locator('.tg-panel li, .tg-panel article, .tg-panel .vr-m').filter({ hasText: /invites you to/ }).first();
+    const co = page.locator('.tg-panel .fr-req').filter({ hasText: /invites you to/ }).first();
     if (!(await co.count())) fail('no co-plan invitation on the rich home');
     else {
       const coText = await co.innerText();
@@ -196,19 +197,24 @@ try {
     }
 
     // 5. Accepting Léa.
-    const count = async () => Number((await page.locator('.vr-ct').first().textContent().catch(() => '0')) || 0);
+    const count = async () => Number((await page.locator('.fr-count').first().textContent().catch(() => '0')) || 0);
     const c0 = await count();
-    const card = page.locator('.tg-panel .vr-m').filter({ hasText: 'Léa Dubois wants to be friends' }).first();
+    const card = page.locator('.tg-panel .fr-req').filter({ hasText: 'Léa Dubois wants to be friends' }).first();
     if (!(await card.count())) fail('the incoming request does not name the person');
     else {
       ok('an incoming request names the person');
       await card.locator('button', { hasText: /^Accept$/ }).click();
-      await page.waitForTimeout(1200);
+      // The card stays until the answer is in and says so on the button.
+      await page.waitForTimeout(250);
+      const said = await card.locator('.fr-mini.fr-mini-ok').innerText().catch(() => '');
+      if (!/Friends/.test(said)) fail(`Accept did not show its done word on the button ("${said}")`);
+      else ok('Accept shows a tick and "Friends" on the button before the card leaves');
+      await page.waitForTimeout(1400);
       const c1 = await count();
-      if (await page.locator('.tg-panel .vr-m').filter({ hasText: 'Léa Dubois wants to be friends' }).count()) fail('the accepted request stayed on the page');
+      if (await page.locator('.tg-panel .fr-req').filter({ hasText: 'Léa Dubois wants to be friends' }).count()) fail('the accepted request stayed on the page');
       else if (c1 !== c0 - 1) fail(`accepting moved the count from ${c0} to ${c1}`);
       else ok(`accepting takes the card away and the count from ${c0} to ${c1}`);
-      const friends = await page.locator('.vr-face.is-friend').allInnerTexts();
+      const friends = await page.locator('.fr-sface.is-friend').allInnerTexts();
       if (!friends.some((f) => /Léa|Dubois/.test(f))) fail('the accepted person is not among the friends');
       else ok('and the person is a friend now');
     }

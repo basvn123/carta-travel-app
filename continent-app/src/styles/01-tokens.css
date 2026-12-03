@@ -713,6 +713,8 @@
   --fr-cut:           0 0 0 2px var(--surface-page);      /* a badge or a small face cut out of the ground */
   --fr-cut-disc:      0 0 0 2px var(--plan-disc-bg);      /* a face in a circle's sand disc */
   --fr-cut-ring:      0 0 0 var(--fr-face-ring) var(--surface-page);
+  --fr-cut-cream:     0 0 0 4px var(--plan-cream);        /* the face in a waiting card's tinted shape */
+  --fr-rule:          0 1px 0 var(--plan-hair);           /* the hairline under a waiting card */
   --fr-req-pic:       92px;      /* a waiting card's picture */
   --fr-req-face:      68px;      /* the face in its tinted shape */
   --fr-req-blob:      #f4e1d6;   /* the tinted shape behind a person */

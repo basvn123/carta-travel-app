@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
 import { Button, IconButton } from '../components/ui/index.js';
 import { CheckIcon, CopyIcon, EyeIcon, LinkIcon, ShareIcon } from '../components/Icons.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { buildFriendInviteUrl } from '../auth/friends.js';
@@ -151,6 +152,20 @@ export function InviteButton({ open, onOpen, onClose, onFind, variant = 'umber',
   const { t } = useI18n();
   const wide = useWide();
   const s = useTogether();
+  if (variant === 'plate') {
+    // The head's cream plate (K1, friends-home.png); no handle yet: Add.
+    const has = Boolean(s.me?.handle);
+    return (
+      <span className="vr-invite">
+        <Pressable className="mte-plate vr-invite-btn" haptic="tick" onClick={has ? (open ? onClose : onOpen) : onFind}
+          {...(has ? { 'aria-haspopup': 'dialog', 'aria-expanded': open } : {})}>
+          <HouseIcon.invite size={20} />
+          <span>{t('fr.inviteFriend')}</span>
+        </Pressable>
+        {has && open && (wide ? <InvitePopover onClose={onClose} onFind={onFind} /> : <InviteSheet onClose={onClose} onFind={onFind} />)}
+      </span>
+    );
+  }
   if (!s.me?.handle) {
     // No handle yet, so no link: the button goes straight to finding by username.
     return (

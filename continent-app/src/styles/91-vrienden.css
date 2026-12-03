@@ -395,74 +395,21 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .vr-stroke { position: relative; display: inline-block; white-space: nowrap; }
 .vr-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 16px; overflow: visible; pointer-events: none; }
 .vr-stroke path { fill: none; stroke: var(--action); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.vr-panel .vr-invite-btn.is-glass {
-  flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill);
-  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft); color: var(--text); font-weight: 800;
-}
 
 /* the status line: plain on the wash; once it sticks it floats as glass */
-.vr-status {
-  position: sticky; top: var(--space-2); z-index: 3; justify-self: start; min-width: 0; max-width: 100%;
-  margin-inline-start: calc(-1 * var(--space-2)); padding: 0 var(--space-3) 0 var(--space-2);
-  border-radius: var(--radius-pill); background: transparent; border: 0;
-  transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-}
-.vr-status.is-stuck { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
-.vr-v3.is-example .vr-status { position: static; }
-.vr-status-go {
-  display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); padding: 0; border: 0; background: none;
-  font: inherit; font-size: var(--text-lead); font-weight: 800; color: var(--text); text-align: start; cursor: pointer;
-}
-.vr-status-go > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.vr-status-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-pill); }
-.vr-status-r { margin-inline-start: auto; font-size: var(--text-body); font-weight: 700; color: var(--text-2); white-space: nowrap; }
-.vr-status-chev { flex: none; color: var(--text-3); }
-.vr-ct {
-  display: inline-grid; place-items: center; min-width: 26px; height: 26px; margin-inline-end: var(--space-1); padding: 0 7px;
-  border-radius: var(--radius-pill); background: var(--text); color: var(--surface);
-  font-size: var(--text-label); font-weight: 900; line-height: 1; vertical-align: 1px;
-}
 /* No friends yet: the purpose line takes the status's place; the status
    still speaks to a screen reader. */
-.vr-v3.is-zero .vr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* the face strip: 64 px faces on a paper ring, names under them */
-.vr-strip {
-  position: relative; min-width: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin-inline: calc(-1 * var(--page-gutter)); padding-inline: var(--page-gutter); scroll-padding-inline: var(--page-gutter);
-}
-.vr-strip::-webkit-scrollbar { display: none; }
-.vr-strip ul { display: flex; gap: var(--space-3); margin: 0; padding: var(--space-1) 3px var(--space-2); list-style: none; }
-.vr-strip li { flex: none; scroll-snap-align: start; }
-.vr-face {
-  position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-2); width: 64px; min-height: var(--tap);
-  padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer;
-}
-.vr-face:focus-visible, .vr-ro-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-control); }
+.vr-ro-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-control); }
 .vr-face-d { display: grid; place-items: center; line-height: 0; }
 .vr-face-d .frn-face {
   width: 64px; height: 64px; font-size: var(--text-face); font-weight: 900;
   box-shadow: var(--elev-soft), 0 0 0 3px var(--surface);
 }
-.vr-face-n { max-width: 64px; font-size: var(--text-micro); font-weight: 700; line-height: 1.2; color: var(--text); text-align: center; overflow-wrap: anywhere; }
-.vr-face-s { margin-top: calc(-1 * var(--space-1)); font-size: var(--text-micro); font-weight: 600; line-height: 1.2; color: var(--text-2); }
 /* You: paper with an ink outline (account.md: never umber for a person). */
-.vr-panel .vr-face.is-me .frn-face, .vr-panel .vr-gface.is-you .frn-face { outline-color: transparent; box-shadow: var(--elev-soft), inset 0 0 0 2px var(--text); }
-.vr-face.is-pending .frn-face { box-sizing: border-box; background: transparent; border: 0; box-shadow: none; outline: 2px dashed var(--text-3); outline-offset: -2px; color: var(--text-2); }
-.vr-face.is-all .frn-face { background: var(--surface); color: var(--text); font-weight: 800; }
-.vr-face-circ {
-  display: grid; grid-template-columns: repeat(2, 22px); place-content: center; gap: 2px; width: 64px; height: 64px;
-  border-radius: 50%; background: var(--surface); box-shadow: var(--elev-soft);
-}
-.vr-face-circ .frn-face { width: 22px; height: 22px; font-size: var(--text-micro); letter-spacing: -0.04em; }
+.vr-panel .vr-gface.is-you .frn-face { outline-color: transparent; box-shadow: var(--elev-soft), inset 0 0 0 2px var(--text); }
 /* What waits on you from this friend: a small ink dot with its count. */
-.vr-face-w {
-  position: absolute; top: -2px; right: -2px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px;
-  border-radius: var(--radius-pill); background: var(--text); color: var(--surface);
-  font-size: var(--text-micro); font-weight: 900; line-height: 1; box-shadow: var(--elev-soft), 0 0 0 2px var(--surface-page);
-}
-.vr-pending { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); margin: 0; font-size: var(--text-body); color: var(--text-2); }
 .vr-fhead-face { line-height: 0; }
 /* Faces wear the neutral ramp, all light so a face never reads as a slab. */
 .vr-panel .frn-face.tg-tone-3, .vr-sheet-wrap .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }
@@ -517,15 +464,9 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .vr-m.is-nu .vr-m-f { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
 /* Later: the row's quiet second line; its 44 px target overlaps the row's
    padding, so the line stays one line tall. */
-.vr-panel .vr-m.is-nu .vr-later {
-  justify-content: flex-start; min-height: var(--tap); min-width: var(--tap); margin-block: -14px; padding: 0;
-  font-size: var(--text-micro); font-weight: 600; color: var(--text-2);
-}
 .vr-m.is-nu .vr-m-acts { display: flex; align-items: center; gap: var(--space-1); }
 .vr-panel .vr-m.is-nu .vr-m-acts .btn-primary { padding-inline: var(--space-3); border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
 .vr-panel .vr-m.is-nu .vr-m-acts .btn-secondary { padding-inline: var(--space-3); border-radius: var(--radius-panel); border: var(--stroke-edge) solid var(--text); background: var(--surface); }
-.vr-m-x { flex: none; border-radius: 50%; color: var(--text-2); }
-.vr-tick { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-inline-end: var(--space-1); border-radius: 50%; background: var(--action-text); color: var(--umber-700); }
 
 /* one moment: a graded 3:2 photo card, the words on its fade */
 .vr-m:not(.is-nu) { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); align-content: start; min-width: 0; }
@@ -754,7 +695,7 @@ span.vr-ro-row { cursor: default; }
 
 /* Glass needs blur; without it the glass is paper. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .vr-panel .vr-invite-btn.is-glass, .vr-status.is-stuck, .vr-m-kind, .vr-looks-tag, .vr-ruler-m:not(.is-on), .vr-ghost-ph,
+  .vr-m-kind, .vr-looks-tag, .vr-ruler-m:not(.is-on), .vr-ghost-ph,
   .vr-fp .tg-back, .vr-fp-more, .vr-fp .tg-tip { background: var(--surface); }
 }
 
@@ -817,8 +758,6 @@ span.vr-ro-row { cursor: default; }
   .vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
   .vr-v3 .vr-left + .vr-main { margin-top: 0; }
   .vr-panel .vr-v3 .vr-big { font-size: var(--text-side-q); }
-  .vr-v3 .vr-status { position: static; }
-  .vr-v3 .vr-strip { display: none; }
   /* No friends yet: the first-use block heads the right column. */
   .vr-v3.is-zero > .vr-first { grid-column: 2; grid-row: 1; }
   .vr-v3.is-zero > .vr-main { grid-row: 2; }
@@ -849,11 +788,9 @@ span.vr-ro-row { cursor: default; }
   .vr-band.is-nu .vr-mo:has(.is-leaving) { max-height: 0; padding-bottom: 0; overflow: hidden; }
   .vr-m.is-nu { transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out); }
   .vr-m.is-nu.is-leaving { opacity: 0; transform: translateX(24px); }
-  .vr-tick { animation: vr-tick var(--dur-tick) var(--ease-tick) both; }
-  .vr-ct.is-roll { animation: vr-roll var(--dur-2) var(--ease-out) both; }
   .vr-m, .vr-face-d, .vr-ro-row .vr-face-d, .vr-newtile { transition: transform var(--dur-press) var(--ease-out); }
   .vr-m:has(> .vr-m-tx > .vr-m-t > button.vr-m-go:active) { transform: scale(var(--press-scale-lg)); }
-  .vr-face:active .vr-face-d, .vr-ro-row:active .vr-face-d { transform: scale(var(--press-scale-sm)); }
+  .vr-ro-row:active .vr-face-d { transform: scale(var(--press-scale-sm)); }
   .vr-newtile:active { transform: scale(var(--press-scale-lg)); }
 }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1100px) {

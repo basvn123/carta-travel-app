@@ -21,7 +21,7 @@ export function MiniButton({ quiet = false, state = null, doneLabel = '', haptic
   const { t } = useI18n();
   if (state === 'done') {
     return (
-      <span className={`fr-mini is-done ${className}`.trim()} role="status">
+      <span className={`fr-mini fr-mini-ok ${className}`.trim()} role="status">
         <HouseIcon.check size={18} />
         <span>{doneLabel || children}</span>
       </span>
@@ -29,7 +29,7 @@ export function MiniButton({ quiet = false, state = null, doneLabel = '', haptic
   }
   if (state === 'working') {
     return (
-      <Pressable className={`fr-mini is-working ${className}`.trim()} aria-busy="true" aria-disabled="true" {...rest}>
+      <Pressable className={`fr-mini fr-mini-busy ${className}`.trim()} aria-busy="true" aria-disabled="true" {...rest}>
         <span className="sr-only">{children}</span>
         <span className="fr-mini-spin" aria-hidden="true" />
       </Pressable>
@@ -37,14 +37,14 @@ export function MiniButton({ quiet = false, state = null, doneLabel = '', haptic
   }
   if (state === 'failed') {
     return (
-      <Pressable className={`fr-mini is-quiet is-failed ${className}`.trim()} haptic="warn" onClick={onClick} {...rest}>
+      <Pressable className={`fr-mini fr-mini-q fr-mini-fail ${className}`.trim()} haptic="warn" onClick={onClick} {...rest}>
         <HouseIcon.retry size={18} />
         <span>{t('fr.tryAgain')}</span>
       </Pressable>
     );
   }
   return (
-    <Pressable className={`fr-mini${quiet ? ' is-quiet' : ''} ${className}`.trim()} haptic={haptic} onClick={onClick} {...rest}>
+    <Pressable className={`fr-mini${quiet ? ' fr-mini-q' : ''} ${className}`.trim()} haptic={haptic} onClick={onClick} {...rest}>
       {children}
     </Pressable>
   );

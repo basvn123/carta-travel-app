@@ -76,7 +76,7 @@
 }
 
 .fr-cluster.is-wait { box-shadow: var(--fr-wait-ring); }
-.fr-cluster .fr-face { position: absolute; box-shadow: var(--fr-cut-disc); }
+.fr-cluster .fr-face { --fr-f: calc(var(--fr-face-xs) - 2px); position: absolute; box-shadow: var(--fr-cut-disc); }
 .fr-cluster .fr-cl-0 { left: 2px; top: 2px; }
 .fr-cluster .fr-cl-1 { right: 2px; top: 2px; }
 .fr-cluster .fr-cl-2 { left: 2px; bottom: 2px; }
@@ -141,13 +141,13 @@
 .fr-mini:active { scale: var(--press-scale); }
 .fr-mini:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
-.fr-mini.is-quiet {
+.fr-mini.fr-mini-q {
   background: var(--plan-cream);
   box-shadow: var(--fr-mini-quiet);
   color: var(--text);
 }
 
-.fr-mini.is-working {
+.fr-mini.fr-mini-busy {
   width: var(--fr-mini-h);
   padding: 0;
   cursor: progress;
@@ -162,7 +162,7 @@
   animation: btn-spin var(--dur-spin) linear infinite;
 }
 
-.fr-mini.is-done {
+.fr-mini.fr-mini-ok {
   padding: 0 var(--space-3) 0 var(--space-2);
   background: var(--plan-cream);
   box-shadow: none;
@@ -170,7 +170,7 @@
   cursor: default;
 }
 
-.fr-mini.is-done svg { animation: fr-tick-in var(--dur-tick) var(--ease-tick) backwards; }
+.fr-mini.fr-mini-ok svg { animation: fr-tick-in var(--dur-tick) var(--ease-tick) backwards; }
 @keyframes fr-tick-in { from { scale: 0.4; opacity: 0; } }
 
 /* The one line under a failed button. */
@@ -199,7 +199,7 @@
   transition: scale var(--dur-press) var(--ease-out);
 }
 
-.fr-disc.is-quiet { background: transparent; box-shadow: var(--fr-mini-quiet); }
+.fr-disc.fr-disc-q { background: transparent; box-shadow: var(--fr-mini-quiet); }
 .fr-disc:active { scale: var(--press-scale-sm); }
 .fr-disc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
@@ -239,8 +239,208 @@
 
 .dark-line.fr-dline { width: min(calc(100vw - 2 * var(--space-4)), var(--w-form)); }
 
+/* ==== Home, top (friends-home.png) ==== */
+
+.fr-page .mte-title { margin-top: var(--space-3); }
+
+/* The strip: you, your friends, a person asked, a circle. */
+.fr-strip {
+  position: relative;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--page-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.fr-strip::-webkit-scrollbar { display: none; }
+
+.fr-strip ul {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-1);
+  list-style: none;
+}
+
+.fr-strip li { flex: none; scroll-snap-align: start; }
+
+.fr-sface {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  width: var(--fr-face-m);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-sface:active { scale: var(--press-scale-sm); }
+.fr-sface:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-control); }
+.fr-sface-d { display: grid; place-items: center; line-height: 0; }
+.fr-sface.is-me .fr-face { box-shadow: var(--fr-cut-ring), var(--elev-mt-plate); }
+
+.fr-sface-n {
+  width: max-content;
+  max-width: calc(var(--fr-face-m) + var(--space-4));
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.fr-sface-s { margin-top: calc(-1 * var(--space-1)); color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.fr-sface-more { background: var(--plan-cream); box-shadow: var(--elev-mt-plate); }
+
+/* A section's name: "Waiting for you 3", "All 3" at the right. */
+.fr-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.fr-label-h {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-label);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+}
+
+.fr-label-n { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
+
+.fr-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-3)) auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fr-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.fr-wait-l { display: grid; margin: 0; padding: 0; list-style: none; }
+.fr-wait .fr-label { margin-top: 0; }
+
+/* A waiting card: the picture, the sentence, the answer row; a hairline
+   under each. It folds once its answer is in. */
+.fr-req {
+  display: grid;
+  grid-template-rows: 1fr;
+  box-shadow: var(--fr-rule);
+  transition: grid-template-rows var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out);
+}
+
+.fr-req.is-folding { grid-template-rows: 0fr; opacity: 0; }
+
+.fr-req-in {
+  display: grid;
+  grid-template-columns: var(--fr-req-pic) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  min-height: 0;
+  padding: var(--space-3) 0;
+  overflow: hidden;
+}
+
+.fr-req-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--fr-req-pic);
+  height: var(--fr-req-pic);
+}
+
+.fr-req-pic.is-face {
+  border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%;
+  background: var(--fr-req-blob);
+}
+
+.fr-req-pic.is-face .fr-face {
+  --fr-f: var(--fr-req-face);
+  box-shadow: var(--fr-cut-cream);
+}
+
+.fr-req-pic.is-photo .hero-image,
+.fr-req-pic.is-photo .fr-req-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-fr-req);
+  overflow: hidden;
+  object-fit: cover;
+}
+
+.fr-req-corner.fr-face { position: absolute; right: -6px; bottom: -6px; box-shadow: var(--fr-cut-ring); }
+.fr-req-tx { display: grid; gap: var(--space-2); min-width: 0; }
+
+.fr-req-t {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-req);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.fr-req-f { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-req-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fr-req-more { margin-left: auto; }
+
+.fr-req-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-fr-small);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+/* With nothing waiting: one quiet line under the strip. With no friends yet
+   the purpose line takes its place; it still speaks to a screen reader. */
+.fr-status { margin-top: var(--space-2); }
+.vr-v3.is-zero .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.fr-status-go {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fr-status-r { margin-left: auto; color: var(--text-2); font-weight: 700; white-space: nowrap; }
+.fr-status-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
 @media (prefers-reduced-motion: reduce) {
-  .fr-mini, .fr-disc { transition: none; }
-  .fr-mini.is-done svg { animation: none; }
+  .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
+  .fr-mini.fr-mini-ok svg { animation: none; }
   .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
 }

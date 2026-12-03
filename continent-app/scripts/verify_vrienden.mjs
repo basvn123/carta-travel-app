@@ -113,10 +113,12 @@ async function open(browser, v, w, lang) {
     // Judge v3-1 fix 9: the example moves on this page only. Aanvaard ticks,
     // the row leaves and the count drops; Verbergen hides the overlap and
     // Toon dagen brings it back; all with no write and no request (above).
-    const count = async () => Number((await page.locator('.vr-ct').first().textContent().catch(() => '0')) || 0);
+    const count = async () => Number((await page.locator('.fr-count').first().textContent().catch(() => '0')) || 0);
     const c0 = await count();
-    await page.locator('.vr-band.is-nu .vr-m-acts button').first().click();
-    await page.waitForTimeout(900);
+    // K1 (checkpoint E): the answer is the card's small button; it shows
+    // its done word, then the card folds.
+    await page.locator('.fr-wait .fr-req-acts .fr-mini').first().click();
+    await page.waitForTimeout(1400);
     const c1 = await count();
     if (c1 !== c0 - 1) sent.push(`example Aanvaard: count ${c0} then ${c1}`);
     await page.locator('.vr-m.is-saffron .vr-m-acts > .vr-lnk').first().click();
@@ -144,7 +146,9 @@ async function timelineRules(page, v) {
       const sticky = [...root.querySelectorAll('*')].filter((el) => getComputedStyle(el).position === 'sticky' && vis(el));
       if (sticky.length > 1) out.push(`sticky ${sticky.length}: ${sticky.map((el) => String(el.className).split(' ')[0]).join(',')}`);
     }
-    if (!root.querySelector('.vr-status[role="status"]')) out.push('no status line');
+    // K1 (checkpoint E): the status is the count beside "Waiting for you",
+    // or with nothing waiting the one line under the strip.
+    if (!root.querySelector('[data-fr="status"][role="status"]')) out.push('no status line');
     if (root.querySelector('.vr-me-door')) out.push('.vr-me-door present');
     if (/Vraag om mee te gaan/.test(root.innerText) || root.querySelector('.vr-go-ask')) out.push('Vraag om mee te gaan on the home');
     const cards = [...root.querySelectorAll('.vr-m-ph:not(.is-face)')].filter(vis);
@@ -206,17 +210,21 @@ async function timelineRules(page, v) {
       const wideTop = [...root.querySelectorAll('.vr-main .vr-mo.is-wide')].filter(vis).map((li) => Math.round(li.getBoundingClientRect().top));
       for (const [k, tops] of rows) if (!wideTop.includes(k) && Math.max(...tops) - Math.min(...tops) > 1) out.push(`titles in a row at ${tops.join(',')}`);
     }
-    // Judge v3-2 fix 3: every Nu thumbnail holds a photo or one face disc,
-    // never a bare slab.
-    for (const ph of root.querySelectorAll('.vr-band.is-nu .vr-m-ph')) {
+    // Judge v3-2 fix 3: every waiting card's picture holds a photo or one
+    // face, never a bare slab (K1: a face stands in its tinted shape, the
+    // picture's --fr-req-blob, and nothing else).
+    const blob = getComputedStyle(document.documentElement).getPropertyValue('--fr-req-blob').trim();
+    const rgbOf = (hex) => { const n = parseInt(hex.replace('#', ''), 16); return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`; };
+    for (const ph of root.querySelectorAll('.fr-wait .fr-req-pic')) {
       if (!vis(ph)) continue;
-      const faces = ph.querySelectorAll('.frn-face').length;
-      if (!ph.querySelector('img') && faces !== 1) out.push(`Nu thumbnail with ${faces} faces and no photo`);
-      if (!ph.querySelector('img') && getComputedStyle(ph).backgroundColor !== 'rgba(0, 0, 0, 0)') out.push('Nu face on a slab');
+      const faces = [...ph.querySelectorAll('.fr-face')].filter((f) => !f.classList.contains('fr-req-corner')).length;
+      if (!ph.querySelector('img') && faces !== 1) out.push(`waiting picture with ${faces} faces and no photo`);
+      const bg = getComputedStyle(ph).backgroundColor;
+      if (!ph.querySelector('img') && bg !== 'rgba(0, 0, 0, 0)' && bg !== rgbOf(blob)) out.push(`waiting face on a slab (${bg})`);
     }
     // Judge v3-3: a month head never touches the Nu band; where the two share
     // a column it sits at least 16 px below the band's end.
-    const nu = root.querySelector('.vr-band.is-nu');
+    const nu = root.querySelector('.fr-wait');
     if (nu && vis(nu)) {
       const n = nu.getBoundingClientRect();
       for (const mh of root.querySelectorAll('.vr-mo-month')) {
@@ -229,17 +237,17 @@ async function timelineRules(page, v) {
     // below 1024 px, the header's from there) is the status line's count.
     if (variant !== 'example') {
       const door = [...document.querySelectorAll('.bottom-nav-badge, .nav-badge')].find((e) => e.getClientRects().length)?.textContent.trim() || '0';
-      const ct = root.querySelector('.vr-ct')?.textContent.trim() || '0';
+      const ct = root.querySelector('.fr-count')?.textContent.trim() || '0';
       if (door !== '9+' && door !== ct) out.push(`door count ${door} but status ${ct}`);
     }
     // Judge v3-1 fix 1: with nobody, no face but yours and no next trip; with
-    // one friend, only that friend (Sam Martens, SM).
-    const allowed = { empty: [], one: ['SM'] }[variant];
+    // one friend, only that friend (Sam Martens, SM; one initial on Friends' own faces).
+    const allowed = { empty: [], one: ['SM', 'S'] }[variant];
     if (allowed) {
-      const faces = [...root.querySelectorAll('.frn-face')].filter((f) => vis(f) && !f.classList.contains('tg-tone-you'))
+      const faces = [...root.querySelectorAll('.frn-face, .fr-face')].filter((f) => vis(f) && !f.classList.contains('tg-tone-you') && !f.classList.contains('fr-tone-you'))
         .map((f) => f.textContent.trim()).filter((x) => x && !allowed.includes(x));
       if (faces.length) out.push(`faces of people who are not friends: ${[...new Set(faces)].join(',')}`);
-      if (variant === 'empty' && root.querySelector('.vr-status-r')) out.push('status names a next trip with no friends');
+      if (variant === 'empty' && root.querySelector('.fr-status-r')) out.push('status names a next trip with no friends');
     }
     return out;
   }, v);

@@ -15,7 +15,6 @@ import { ExampleBar } from '../../auth/mytrips/TripParts.jsx';
 import { requestSavedList } from '../../auth/mytrips/openList.js';
 import { formatMoney } from '../../lib/money.js';
 import { openShared } from '../../lib/sharedElement.js';
-import { haptic } from '../../lib/haptics.js';
 import { togetherActions } from '../useTogether.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { laneGeometry } from '../overlaps.js';
@@ -25,7 +24,13 @@ import { ToneFace, fmtShort, firstName, nameOf } from '../parts.jsx';
 import { placeOf, daysUntil, drawAllowed } from '../vrienden.js';
 import { usePlaceNames, joinNames } from '../PlaceName.jsx';
 import { buildTimeline, waitingOf, stripOf, exampleTimeline, NOW_CAP, STRIP_CAP } from './timeline.js';
-import { PageFace } from '../../components/PageFace.jsx';
+import { tokenMs } from '../../lib/motion.js';
+import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
+import { Face, FaceCluster } from '../ui/Face.jsx';
+import { FriendsHead } from '../ui/FriendsHead.jsx';
+import { UndoLine } from '../ui/UndoLine.jsx';
+import { usePending } from '../usePending.js';
+import { RequestCard } from './RequestCard.jsx';
 
 /**
  * The Vrienden home, version 3 (G16, decision 0017): one timeline.
@@ -55,8 +60,6 @@ const MeetCtx = React.createContext({ hidden: new Set(), hide() {}, show() {} })
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-// The row's leave (opacity, translate, height) is --dur-3.
-const LEAVE_MS = 320;
 // One staged arrival (K1, decision 0019; it replaced the once-per-load rise of
 // decision 0017 v3): once a session, when the traveller opens Friends through
 // its door. Never at the app's first paint or on a deep link, never with
@@ -352,7 +355,7 @@ function nuPlace(w) {
   return null;
 }
 
-function NuRow({ w, me, destinations, onView, run, leaving, onLeave, onLater, laterOk, onExDone }) {
+function NuRow({ w, me, destinations, onView, state, onAnswer, onLater, laterOk, onDecline, onExDone }) {
   const { t, lang } = useI18n();
   const name = useName();
   const ex = useContext(ExCtx);
@@ -360,111 +363,126 @@ function NuRow({ w, me, destinations, onView, run, leaving, onLeave, onLater, la
   const eur = (c) => formatMoney(Math.abs(c) / 100, { precision: 'whole' });
   const planName = (p, label) => label || p?.label || joinNames((p?.destination_ids || []).map((id) => name(id)), lang) || fmtWhere(p?.cities || []) || t('tg2.yourTrip');
   let title = '';
-  let ok = null; // [label, action, an acceptance that ticks and leaves]
+  let ok = null; // [label, action, the word once it is in]
   let no = null;
-  let secondary = null;
+  let go = null; // a step to another screen, not a call: [label, action]
+  let declined = '';
   switch (w.kind) {
     case 'request':
       title = t('vr.wantsFriend', { name: w.person.name });
-      ok = [t('friends.accept'), () => togetherActions.accept(w.linkId), true]; no = () => togetherActions.remove(w.linkId); break;
+      ok = [t('friends.accept'), () => togetherActions.accept(w.linkId), t('fr.doneFriends')]; no = () => togetherActions.remove(w.linkId);
+      declined = t('fr.declinedRequest', { name: who }); break;
     case 'join':
       title = t('vr.wantsJoin', { name: who, place: planName(w.plan, w.label) });
-      ok = [t('friends.accept'), () => togetherActions.answerJoin(w.requestId, true), true]; no = () => togetherActions.answerJoin(w.requestId, false); break;
+      ok = [t('friends.accept'), () => togetherActions.answerJoin(w.requestId, true), t('fr.doneAccepted')]; no = () => togetherActions.answerJoin(w.requestId, false);
+      declined = t('fr.declinedRequest', { name: who }); break;
     case 'coplanInvite':
       title = t('vr.invitesYou', { name: who, place: w.invite.label || fmtWhere(w.invite.cities) });
-      ok = [t('coplan.join'), () => togetherActions.takeInvite(w.invite.tripPlanId), true]; no = () => togetherActions.refuseInvite(w.invite.tripPlanId); break;
+      ok = [t('coplan.join'), () => togetherActions.takeInvite(w.invite.tripPlanId), t('fr.doneJoined')]; no = () => togetherActions.refuseInvite(w.invite.tripPlanId);
+      declined = t('fr.declinedInvite', { name: who }); break;
     case 'groupInvite':
       title = t('vr.invitesYou', { name: who, place: w.group.title });
-      ok = [t('coplan.join'), () => togetherActions.respondGroup(w.group.id, true), true]; no = () => togetherActions.respondGroup(w.group.id, false); break;
+      ok = [t('coplan.join'), () => togetherActions.respondGroup(w.group.id, true), t('fr.doneJoined')]; no = () => togetherActions.respondGroup(w.group.id, false);
+      declined = t('fr.declinedInvite', { name: who }); break;
     case 'groupVote':
       title = t('vr.waitsVote', { trip: w.group.title });
-      ok = [t('vr.vote'), () => onView('group', w.group.id)]; break;
+      go = [t('vr.vote'), () => onView('group', w.group.id)]; break;
     case 'circleInvite':
       title = t('vr.invitesYou', { name: who, place: w.circle.name });
-      ok = [t('coplan.join'), () => togetherActions.respondCircle(w.circle.id, true), true]; no = () => togetherActions.respondCircle(w.circle.id, false); break;
+      ok = [t('coplan.join'), () => togetherActions.respondCircle(w.circle.id, true), t('fr.doneJoined')]; no = () => togetherActions.respondCircle(w.circle.id, false);
+      declined = t('fr.declinedInvite', { name: who }); break;
     case 'circleVote':
       title = t('vr.waitsVote', { trip: w.circle.name });
-      ok = [t('vr.vote'), () => onView('circlevote', w.circle.id)]; break;
+      go = [t('vr.vote'), () => onView('circlevote', w.circle.id)]; break;
     case 'balance':
       title = w.cents > 0 ? t('vr.getsFrom', { amount: eur(w.cents), name: who }) : t('vr.youOweAmt', { amount: eur(w.cents), name: who });
-      secondary = [t('tg2.settleUp'), () => onView('settle', w.groupId)]; break;
+      go = [t('tg2.settleUp'), () => onView('settle', w.groupId)]; break;
     default: break;
   }
   const fact = w.kind === 'circleVote' ? t(w.n === 1 ? 'vr.voteWait1' : 'vr.votesWait', { n: w.n }) : '';
-  const gone = leaving === w.id;
   const { photo } = placeOf(destinations, [nuPlace(w)].filter(Boolean));
   // In the example an answer plays its end state here and goes nowhere.
   const local = () => onExDone(w.id);
-  const press = () => {
-    if (ok[2]) haptic('confirm');
-    if (ex) onLeave(w.id, local);
-    else if (ok[2]) onLeave(w.id, ok[1]);
-    else run(ok[1]);
-  };
+  const [menu, setMenu] = useState(false);
+  const button = ok
+    ? { label: ok[0], done: ok[2], state: state === 'folding' ? 'done' : state, onPress: () => onAnswer(w, ex ? local : ok[1]) }
+    : go ? { label: go[0], haptic: 'tick', onPress: () => (ex ? local() : go[1]()) } : null;
   return (
-    <article className={`vr-m is-row is-nu${gone ? ' is-leaving' : ''}`}>
-      {/* A row that names a place shows its photo; a person row the 40 px
-          face disc on the ground, no grey slab (judge v3-2 fix 3). */}
-      {photo?.image?.url ? (
-        <span className="vr-m-ph">
-          <HeroImage url={photo.image.url} image={photo.image} className="vr-m-img" maxWidth={640} ratio={[3, 2]} sizes="64px" />
-        </span>
-      ) : (
-        <span className={`vr-m-ph is-face${w.person.group ? ' is-group' : ''}`} aria-hidden="true">
-          <ToneFace id={w.person.id} me={me} name={w.person.name} emoji={w.person.emoji} />
-        </span>
+    <>
+      <RequestCard person={w.person} me={me} photo={photo} title={title} fact={fact}
+        prefix={ex ? <span className="sr-only">{t('mt.example')}: </span> : null}
+        note={w.kind === 'coplanInvite' ? t('fr.coplanKeeps') : ''}
+        ok={button} later={laterOk ? () => onLater(w.id) : null} laterLabel={t('vr.later')}
+        onMore={no ? () => setMenu(true) : null} moreLabel={t('fr.moreFor', { name: w.person.name })}
+        failLine={t('fr.failLine')} folding={state === 'folding'} />
+      {menu && (
+        <MenuSheet title={title} labelId={`fr-m-${w.id}`} onClose={() => setMenu(false)}>
+          {(close) => (
+            <MenuRow danger icon={<HouseIcon.close size={20} />} onClick={() => { close(); onDecline(w, ex ? local : no, declined); }}>
+              {t('friends.decline')}
+            </MenuRow>
+          )}
+        </MenuSheet>
       )}
-      <span className="vr-m-tx">
-        <h3 className="vr-m-t">{ex && <span className="sr-only">{t('mt.example')}: </span>}{title}</h3>
-        {fact && <span className="vr-m-f">{fact}</span>}
-        {/* Later is the row's quiet second line (K1 comp); the answer stays
-            the first button of the actions. */}
-        {ok && laterOk && <Button variant="quiet" size="sm" className="vr-later" onClick={() => onLater(w.id)}>{t('vr.later')}</Button>}
-      </span>
-      <span className="vr-m-acts">
-        {ok && (
-          <Button variant="primary" size="sm" onClick={press} disabled={gone}>
-            {gone && <span className="vr-tick" aria-hidden="true"><CheckIcon size={14} /></span>}{ok[0]}
-          </Button>
-        )}
-        {secondary && <Button variant="secondary" size="sm" onClick={() => (ex ? onLeave(w.id, local) : run(secondary[1]))}>{secondary[0]}</Button>}
-        {no && <IconButton className="vr-m-x" label={`${t('friends.decline')}, ${w.person.name}`} onClick={() => (ex ? onLeave(w.id, local) : run(no))}><CloseIcon size={16} /></IconButton>}
-      </span>
-    </article>
+    </>
   );
 }
 
-function NuBand({ items, me, destinations, onView, onError, onExDone }) {
+// How long a card shows its done word before it folds, and the fold: the
+// tick draws over both (--dur-tick), and the card has left within the half
+// second a tap's layout change is allowed (CLS).
+const DONE_HOLD = () => tokenMs('--dur-2', 200);
+const FOLD = () => tokenMs('--dur-3', 320);
+
+function NuBand({ items, count, me, destinations, onView, onExDone, pending }) {
   const { t } = useI18n();
   const [later, setLater] = useState([]);
   const [all, setAll] = useState(false);
-  const [leaving, setLeaving] = useState('');
-  if (!items.length) return null;
+  // A card being answered: { [id]: { w, at, state } }. It stays on screen
+  // with its button's state until the answer is in, then folds (plan 4).
+  const [held, setHeld] = useState({});
+  const set = (id, patch) => setHeld((h) => (patch ? { ...h, [id]: { ...h[id], ...patch } } : Object.fromEntries(Object.entries(h).filter(([k]) => k !== id))));
+  const visible = items.filter((w) => !pending.isHidden(w.id));
+  // A declined card has left the count at once, as it left the list.
+  const left = count - (items.length - visible.length);
   // "Later" moves a row to the end for this visit; nothing is stored.
-  const order = [...items.filter((w) => !later.includes(w.id)), ...later.map((id) => items.find((w) => w.id === id)).filter(Boolean)];
+  const order = [...visible.filter((w) => !later.includes(w.id)), ...later.map((id) => visible.find((w) => w.id === id)).filter(Boolean)];
+  // An answered card has left the data; it keeps its place until it folds.
+  for (const [id, h] of Object.entries(held)) if (!order.some((w) => w.id === id)) order.splice(Math.min(h.at, order.length), 0, h.w);
+  if (!order.length) return null;
   const shown = all ? order : order.slice(0, NOW_CAP);
-  const run = (fn) => Promise.resolve().then(fn).catch(() => onError());
-  const onLeave = (id, fn) => {
-    if (reduced()) { run(fn); return; }
-    setLeaving(id);
-    setTimeout(() => { setLeaving(''); run(fn); }, LEAVE_MS);
+  const onAnswer = (w, fn) => {
+    set(w.id, { w, at: order.findIndex((x) => x.id === w.id), state: 'working' });
+    Promise.resolve().then(fn).then(() => {
+      set(w.id, { state: 'done' });
+      setTimeout(() => {
+        if (reduced()) { set(w.id, null); return; }
+        set(w.id, { state: 'folding' });
+        setTimeout(() => set(w.id, null), FOLD());
+      }, DONE_HOLD());
+    }, () => set(w.id, { state: 'failed' }));
   };
+  const onDecline = (w, fn, text) => pending.hold(w.id, fn, text, t('fr.failLine'));
   return (
-    <section className="vr-band is-nu" id="vr-b-now" aria-labelledby="vr-b-now-h">
-      <div className="vr-band-head">
-        <h2 className="vr-band-h" id="vr-b-now-h" tabIndex={-1}>{t('vr.now')}</h2>
-        {items.length > NOW_CAP && (
-          <Button variant="quiet" size="sm" className="vr-lnk" aria-expanded={all} onClick={() => setAll((v) => !v)}>
-            {all ? t('vr.fewer') : t('vr.allN', { n: items.length })}
-          </Button>
+    <section className="vr-band is-nu fr-wait" id="vr-b-now" aria-labelledby="vr-b-now-h">
+      <div className="fr-label">
+        <h2 className="fr-label-h" id="vr-b-now-h" tabIndex={-1}>{t('fr.waiting')}</h2>
+        {/* The count is the status line (the dock's count says the same). */}
+        <span className="fr-label-n" data-fr="status" role="status">
+          <b className="fr-count num">{left}</b><span className="sr-only">{t('fr.waitingN', { n: left })}</span>
+        </span>
+        {order.length > NOW_CAP && (
+          <Pressable className="fr-all" haptic="tick" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+            {all ? t('vr.fewer') : t('vr.allN', { n: order.length })}<HouseIcon.arrow size={14} />
+          </Pressable>
         )}
       </div>
-      <ul className="vr-band-l">
+      <ul className="fr-wait-l">
         {shown.map((w, i) => (
-          <li key={w.id} className="vr-mo vr-a is-lift" style={{ '--t': 480 + i * 60 }}>
-            <span className="vr-gut" aria-hidden="true"><span className="vr-dot is-now" /></span>
-            <NuRow w={w} me={me} destinations={destinations} onView={onView} run={run} leaving={leaving} onLeave={onLeave}
-              onLater={(id) => setLater((l) => [...l.filter((x) => x !== id), id])} laterOk={items.length > 1} onExDone={onExDone} />
+          <li key={w.id} className="vr-a is-lift" style={{ '--t': 480 + i * 60 }}>
+            <NuRow w={w} me={me} destinations={destinations} onView={onView} state={held[w.id]?.state || null}
+              onAnswer={onAnswer} onDecline={onDecline} onExDone={onExDone}
+              onLater={(id) => setLater((l) => [...l.filter((x) => x !== id), id])} laterOk={order.length > 1} />
           </li>
         ))}
       </ul>
@@ -546,61 +564,65 @@ function NewSheet({ canCircle, canGroup, onView, onClose }) {
 // The name a face is read by holds its visible word (WCAG 2.5.3): the
 // visible first name (and "Asked" under it), with the rest of the name for
 // screen readers only.
-function FaceButton({ person, me, line, before = '', after = '', sub = '', badge = 0, face = null, onPress, kind = 'friend' }) {
+function FaceButton({ line, before = '', after = '', sub = '', face, onPress, kind = 'friend' }) {
   const ex = useContext(ExCtx);
   const ref = useRef(null);
   const inner = (
     <>
-      <span className="vr-face-d" data-shared="">
-        {face || <ToneFace id={person.id} me={me} name={person.name} emoji={person.emoji} />}
-      </span>
-      {/* What waits on you from this friend; the status line says the total. */}
-      {badge > 0 && <span className="vr-face-w num" aria-hidden="true">{badge}</span>}
-      <span className="vr-face-n">
+      <span className="fr-sface-d" data-shared="">{face}</span>
+      <span className="fr-sface-n">
         {before && <span className="sr-only">{before}</span>}{line}{after && <span className="sr-only">{after}</span>}
       </span>
-      {sub && <span className="vr-face-s">{sub}</span>}
+      {sub && <span className="fr-sface-s">{sub}</span>}
     </>
   );
-  if (ex || !onPress) return <span className={`vr-face is-${kind}`}>{inner}</span>;
-  return <Pressable ref={ref} className={`vr-face is-${kind}`} onClick={() => onPress(ref.current)}>{inner}</Pressable>;
+  if (ex || !onPress) return <span className={`fr-sface is-${kind}`}>{inner}</span>;
+  return <Pressable ref={ref} className={`fr-sface is-${kind}`} haptic="tick" onClick={() => onPress(ref.current)}>{inner}</Pressable>;
 }
 const restOf = (full, first) => (full && full !== first && full.startsWith(first) ? full.slice(first.length) : '');
 
-// A circle's face: up to four of its members, small, in one paper disc.
-function CircleFace({ circle, me }) {
-  const ms = (circle?.members || []).filter((m) => m.status === 'joined').slice(0, 4);
-  return (
-    <span className="vr-face-circ" aria-hidden="true">
-      {ms.map((m) => <ToneFace key={m.userId} id={m.userId} me={me} name={m.name} emoji={m.emoji} size="sm" />)}
-    </span>
-  );
-}
-
-function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending }) {
+// The strip (friends-home.png): you, your friends with what waits from each
+// as a ring and a count, a person you asked (dashed, "Asked"), a circle's
+// four faces in one disc. One row at every width; it scrolls sideways.
+function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending, hidden }) {
   const { t } = useI18n();
   const ex = useContext(ExCtx);
   const [all, setAll] = useState(false);
-  const rest = items.length - STRIP_CAP;
-  const shown = all || rest <= 0 ? items : items.slice(0, STRIP_CAP);
+  const list = items.filter((p) => !hidden(`link:${p.linkId}`));
+  const rest = list.length - STRIP_CAP;
+  const shown = all || rest <= 0 ? list : list.slice(0, STRIP_CAP);
   // In the example nothing in the row is a control, so the row itself
   // takes focus to be scrolled by keyboard.
   return (
-    <nav className="vr-strip" aria-label={t('vr.peopleNav')} tabIndex={ex ? 0 : undefined}>
+    <nav className="fr-strip" aria-label={t('vr.peopleNav')} tabIndex={ex ? 0 : undefined}>
       <ul>
-        <li className="vr-a is-lift" style={{ '--t': 240 }}><FaceButton person={{ id: me, name: meName, emoji: meEmoji }} me={me} line={t('vr.you')} kind="me" onPress={onMe} /></li>
-        {shown.map((p, i) => (
-          <li key={`${p.kind}:${p.id}`} className="vr-a is-lift" style={{ '--t': 280 + Math.min(i, 7) * 40 }}>
-            {p.kind === 'friend' && <FaceButton person={p} me={me} line={firstName(p.name)} after={restOf(p.name, firstName(p.name))} badge={waits?.get(p.id) || 0} onPress={(el) => onFriend(p.id, el)} />}
-            {p.kind === 'pending' && <FaceButton person={p} me={me} kind="pending" line={firstName(p.name)} after={`${restOf(p.name, firstName(p.name))}, `} sub={t('vr.asked')} onPress={() => onPending(p)} />}
-            {p.kind === 'circle' && <FaceButton person={{ id: p.id, name: p.name }} me={me} kind="circle" line={p.name} face={<CircleFace circle={p.circle} me={me} />} onPress={() => onCircle(p.id)} />}
-          </li>
-        ))}
+        <li className="vr-a is-lift" style={{ '--t': 240 }}>
+          <FaceButton kind="me" line={t('vr.you')} onPress={onMe} face={<Face id={me} me={me} name={meName} emoji={meEmoji} />} />
+        </li>
+        {shown.map((p, i) => {
+          const n = waits?.get(p.id) || 0;
+          return (
+            <li key={`${p.kind}:${p.id}`} className="vr-a is-lift" style={{ '--t': 280 + Math.min(i, 7) * 40 }}>
+              {p.kind === 'friend' && (
+                <FaceButton line={firstName(p.name)} after={restOf(p.name, firstName(p.name))} onPress={(el) => onFriend(p.id, el)}
+                  face={<Face id={p.id} me={me} name={p.name} emoji={p.emoji} wait={n > 0} count={n} />} />
+              )}
+              {p.kind === 'pending' && (
+                <FaceButton kind="pending" line={firstName(p.name)} after={`${restOf(p.name, firstName(p.name))}, `} sub={t('vr.asked')} onPress={() => onPending(p)}
+                  face={<Face id={p.id} me={me} name={p.name} state="open" />} />
+              )}
+              {p.kind === 'circle' && (
+                <FaceButton kind="circle" line={p.name} onPress={() => onCircle(p.id)}
+                  face={<FaceCluster me={me} wait={n > 0} people={(p.circle?.members || []).filter((m) => m.status === 'joined').map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />} />
+              )}
+            </li>
+          );
+        })}
         {rest > 0 && !all && (
           <li>
-            <Pressable className="vr-face is-all" aria-expanded={all} onClick={() => setAll(true)}>
-              <span className="vr-face-d"><span className="frn-face num">+{rest}</span></span>
-              <span className="vr-face-n">{t('vr.allN', { n: items.length })}</span>
+            <Pressable className="fr-sface is-all" haptic="tick" aria-expanded={all} onClick={() => setAll(true)}>
+              <span className="fr-sface-d"><span className="fr-face fr-face-m fr-sface-more num" aria-hidden="true">+{rest}</span></span>
+              <span className="fr-sface-n">{t('vr.allN', { n: list.length })}</span>
             </Pressable>
           </li>
         )}
@@ -609,65 +631,30 @@ function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, on
   );
 }
 
-// The status line sticks on a phone; once stuck it floats as a glass pill,
-// so at rest it is the comp's plain line on the wash.
-function useStuck(ref) {
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const sc = scrollerOf(el);
-    const target = sc || window;
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const cs = getComputedStyle(el);
-      if (cs.position !== 'sticky') { setStuck(false); return; }
-      const top = (sc ? sc.getBoundingClientRect().top : 0) + (parseFloat(cs.top) || 0);
-      const scrolled = sc ? sc.scrollTop : window.scrollY;
-      setStuck(scrolled > 0 && el.getBoundingClientRect().top <= top + 1);
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
-    target.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
-    return () => { target.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
-  }, [ref]);
-  return stuck;
-}
-
-function Status({ count, next, hasFriends, onGo, ex }) {
+// With nothing waiting, the status is one quiet line under the strip: the
+// next moment with a friend (a tap goes to it), or that nothing is shared.
+function Status({ next, hasFriends, onGo, ex }) {
   const { t } = useI18n();
   const name = useName();
   const who = useWho();
-  const prev = useRef(count);
-  const ref = useRef(null);
-  const stuck = useStuck(ref);
-  const [roll, setRoll] = useState(false);
-  // The count rolls only when the traveller changed it (an Aanvaard).
-  useEffect(() => {
-    if (prev.current !== count) { prev.current = count; if (!reduced()) setRoll(true); }
-  }, [count]);
   let body = null;
   let target = '';
-  if (count > 0) {
-    body = <span><b key={count} className={`vr-ct num${roll ? ' is-roll' : ''}`}>{count}</b> {t(count === 1 ? 'vr.waitsOnYou1' : 'vr.waitsOnYou')}</span>;
-    target = 'vr-b-now';
-  } else if (next) {
+  if (next) {
     const d = daysUntil(next.at);
     const place = next.kind === 'circle' ? next.src.name : next.kind === 'group' ? next.src.title : name(next.placeIds[0], next.city);
     body = (
       <>
         <span>{t('vr.nextUp', { who: who(next.people), place })}</span>
-        <span className="vr-status-r">{d <= 0 ? t('vr.today') : t(d === 1 ? 'vr.inDay1' : 'vr.inDays', { n: d })}</span>
+        <span className="fr-status-r">{d <= 0 ? t('vr.today') : t(d === 1 ? 'vr.inDay1' : 'vr.inDays', { n: d })}</span>
       </>
     );
     target = domId(next.id);
   } else body = <span>{hasFriends ? t('vr.nothingShared') : t('vr.noFriendsYet')}</span>;
   return (
-    <div ref={ref} className={`vr-status vr-a${stuck ? ' is-stuck' : ''}`} style={{ '--t': 160 }} role="status">
+    <div className="fr-status vr-a" style={{ '--t': 160 }} data-fr="status" role="status">
       {target && !ex ? (
-        <Pressable className="vr-status-go" onClick={() => onGo(target)}>{body}<ChevronDownIcon size={16} className="vr-status-chev" /></Pressable>
-      ) : <span className="vr-status-go">{body}</span>}
+        <Pressable className="fr-status-go" haptic="tick" onClick={() => onGo(target)}>{body}<ChevronDownIcon size={16} /></Pressable>
+      ) : <span className="fr-status-go">{body}</span>}
     </div>
   );
 }
@@ -721,7 +708,7 @@ function Roster({ items, me, meName, meEmoji, meLine, onMe, meets, onFriend, onC
           <li key={`${p.kind}:${p.id}`}>
             <RosterRow p={p} me={me} line={lineOf(p)} onPress={p.kind === 'friend' ? (el) => onFriend(p.id, el) : null} />
             {p.kind === 'pending' && !ex && (
-              <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => onCancel(p.linkId)}>{t('friends.cancel')}</Button>
+              <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => onCancel(p)}>{t('friends.cancel')}</Button>
             )}
           </li>
         ))}
@@ -792,7 +779,7 @@ function Ruler({ bands, labels, onGo }) {
 /* ---------------------------------------------------------- the page */
 
 export function VriendenHome({
-  s, meets, destinations, onView, onPlanDay, onOpenSaved, onOpenTripPlan, headRef, inviteOpen, setInviteOpen, error, setError,
+  s, meets, destinations, onView, onPlanDay, onOpenSaved, onOpenTripPlan, headRef, inviteOpen, setInviteOpen,
 }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
@@ -809,7 +796,9 @@ export function VriendenHome({
   const arriving = useArrival();
   const today = todayIso();
   const friends = s.links.filter((l) => l.kind === 'friend');
-  const onError = () => setError(t('friends.unavailable'));
+  const pending = usePending();
+  const cancelAsk = (p) => pending.hold(`link:${p.linkId}`, () => togetherActions.remove(p.linkId),
+    t('fr.cancelledTo', { name: firstName(p.name) }), t('fr.failLine'));
   const onFind = () => { setInviteOpen(false); onView('add'); };
 
   const exWords = { circle: t('vr.exCircle'), list: t('vr.exList') };
@@ -910,39 +899,35 @@ export function VriendenHome({
 
   return (
     <NamesCtx.Provider value={name}>
-      <div className={`tg-page vr-page vr-home vr-v3${ex ? ' is-example' : ''}${zero ? ' is-zero' : ''}${quiet ? ' is-quiet' : ''}${arriving ? ' is-arriving' : ''}`}>
+      <div className={`tg-page vr-page fr-page vr-home vr-v3${ex ? ' is-example' : ''}${zero ? ' is-zero' : ''}${quiet ? ' is-quiet' : ''}${arriving ? ' is-arriving' : ''}`}>
         <div className="vr-wash" aria-hidden="true" />
         <div className="vr-left">
-          <div className="vr-head vr-a" style={{ '--t': 60 }}>
-            <FriendsHeadline headRef={headRef} />
-            {/* With no friends the invite is the body's primary, as My trips' Plan is; never two.
-                Otherwise a glass pill beside the headline (K1 comp). */}
-            {!zero && (
-              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind}
-                variant="glass" block={false} />
-            )}
-            <PageFace />
+          <div className="vr-a" style={{ '--t': 60 }}>
+            {/* With no friends the invite is the body's pill, never two. */}
+            <FriendsHead headRef={headRef} plate={zero ? null : (
+              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind} variant="plate" />
+            )} />
           </div>
-          {error && <div className="auth-error" role="alert">{error}</div>}
           {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
           <ExCtx.Provider value={Boolean(ex)}>
           <MeetCtx.Provider value={meetCtx}>
-            <Status count={tl.count} next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />
-            {/* A strip holding only Jij says nothing the status does not
-                (judge v3-2 fix 2); Jij stays first in the desktop roster. */}
             {(strip.length > 0 || ex) && <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
-              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen((c) => (c?.id === p.id ? null : p))} />}
+              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden} />}
+            {tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
             {pendingOpen && !ex && (
-              <p className="vr-pending">
-                <span>{pendingOpen.name}, {t('tg.requestSent')}</span>
-                <Button variant="quiet" size="sm" className="vr-lnk" onClick={() => { togetherActions.remove(pendingOpen.linkId); setPendingOpen(null); }}>{t('friends.cancel')}</Button>
-              </p>
+              <MenuSheet title={t('fr.sentTo', { name: pendingOpen.name })} labelId="fr-sent-h" onClose={() => setPendingOpen(null)}>
+                {(close) => (
+                  <MenuRow danger icon={<HouseIcon.close size={20} />} onClick={() => { close(); cancelAsk(pendingOpen); }}>{t('fr.cancelRequest')}</MenuRow>
+                )}
+              </MenuSheet>
             )}
+            <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
             <div className="vr-side">
-              <NuBand items={tl.now} me={me} destinations={destinations} onView={onView} onError={onError} onExDone={(id) => setExDone((d) => [...d, id])} />
-              <Roster items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji}
+              <NuBand key={ex ? 'ex' : 'live'} items={tl.now} count={tl.count} me={me} destinations={destinations} onView={onView} pending={pending}
+                onExDone={(id) => setExDone((d) => [...d, id])} />
+              <Roster items={strip.filter((p) => !pending.isHidden(`link:${p.linkId}`))} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji}
                 meLine={!ex && s.me?.handle ? `@${s.me.handle}` : t('vr.whatFriendsSee')} onMe={() => onView('me')} meets={data.meets} onFriend={openFriend} onCircle={(id) => onView('circle', id)}
-                onCancel={(linkId) => togetherActions.remove(linkId)} />
+                onCancel={cancelAsk} />
             </div>
           </MeetCtx.Provider>
           </ExCtx.Provider>

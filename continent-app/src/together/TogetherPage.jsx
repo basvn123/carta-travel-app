@@ -52,7 +52,6 @@ export function TogetherPage({
   const { t } = useI18n();
   const s = useTogether();
   const headRef = useRef(null);
-  const [error, setError] = useState('');
   const [inviteOpen, setInviteOpen] = useState(view === 'invite');
   const [draw] = useState(drawAllowed);
   // Photos fade in as they load (judge 3 fix 2): a load event marks its img;
@@ -155,8 +154,7 @@ export function TogetherPage({
     body = (
       <VriendenHome s={s} meets={meets} destinations={destinations} onView={toView} onPlanDay={onPlanDay}
         onOpenSaved={onOpenSaved} onOpenTripPlan={onOpenTripPlan} headRef={headRef}
-        inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }}
-        error={error} setError={setError} />
+        inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }} />
     );
   }
 
