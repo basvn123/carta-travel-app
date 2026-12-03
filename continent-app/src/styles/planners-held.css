@@ -3333,6 +3333,12 @@ color: var(--ink-soft);
   z-index: calc(var(--z-modal) + 1);
   width: min(calc(100vw - 2 * var(--space-4)), var(--w-form));
 }
+/* The day's foot is Ask Viantra's bar (DayFlow.css: 12 above, the 62 pill,
+   24 and the safe area under it): the line stands a space-3 clear above it,
+   as it stands above the dock on My trips (session 4 saw it touching). */
+body:has(.day-ask) .day-undo.dark-line {
+  bottom: max(calc(84px + var(--safe-bottom)), calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)), calc(var(--space-3) + 62px + var(--space-5) + var(--safe-bottom) + var(--space-3)));
+}
 .dayex-row.is-picked { border-color: var(--select-border); background: var(--select-bg); }
 .dayp-summary { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface-sunken); font-size: var(--text-body); color: var(--text-2); }
 .dayt-time { padding-top: 14px; font-size: var(--text-label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
