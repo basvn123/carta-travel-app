@@ -121,7 +121,7 @@ export function LifestyleStep() {
 
       {sheet === 'sleep' && (
         <SheetShell title={t('lifestyle.stay')} onClose={close} anchorRef={sleepRef} width={440} className="pf-settings pf-ls-sheet">
-          <div className="pf-set-edit">
+          <div className="pf-set-edit pf-q">
             <StayTypes />
             <div className="pf-foot">
               <Button variant="primary" block onClick={close}>{t('pf.go.done')}</Button>
@@ -131,7 +131,7 @@ export function LifestyleStep() {
       )}
       {sheet === 'counts' && (
         <SheetShell title={t('lifestyle.fineTune')} onClose={close} anchorRef={countsRef} width={440} className="pf-settings pf-ls-sheet">
-          <div className="pf-set-edit">
+          <div className="pf-set-edit pf-q">
             <div className="pf-ls-counts" id="pf-ls-counts">
               <Segmented
                 label={t('lifestyle.fineTune')}

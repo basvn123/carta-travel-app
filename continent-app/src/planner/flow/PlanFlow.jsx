@@ -585,7 +585,7 @@ function OnTripSheet({ onBack, onClose, onPick }) {
   const [pick, setPick] = useState('day');
   return (
     <SheetShell title={t('pf.now.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet is-now">
-      <div className="pf-set-edit">
+      <div className="pf-set-edit pf-q">
         <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<HouseIcon.back size={16} />} onClick={onBack}>
           {t('pf.back')}
         </Button>
@@ -616,7 +616,7 @@ function KindSheet({ value, onPick, onClose, onContinue, onPast }) {
   ];
   return (
     <SheetShell title={t('pf.kind.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet">
-      <div className="pf-set-edit">
+      <div className="pf-set-edit pf-q">
         <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
         <div className="pf-foot">
           <Button variant="primary" block haptic="tick" onClick={onContinue}>{t('pf.continue')}</Button>

@@ -84,7 +84,7 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
   );
   const sheet = open && (
     <SheetShell title={t(QUESTIONS[open]?.titleKey || 'pf.sheet')} onClose={close} anchorRef={anchorRef} width={440} className="pf-settings">
-      <div className="pf-set-edit">
+      <div className="pf-set-edit pf-q">
         <QuestionBody id={open} settings={settings} doneLabel={t('pf.set.save')} key={open} commit={commit} />
       </div>
     </SheetShell>

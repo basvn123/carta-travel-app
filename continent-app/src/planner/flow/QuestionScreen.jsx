@@ -165,7 +165,7 @@ export function BookingRow({ reader }) {
       />
       {open && (
         <SheetShell title={t('pf.tell.attach')} onClose={() => setOpen(false)} anchorRef={rowRef} width={440} className="pf-settings pf-book-sheet">
-          <div className="pf-set-edit">
+          <div className="pf-set-edit pf-q">
             <p className="pf-help">{t('pf.book.help')}</p>
             {(busy || failed) && (
               <p className="pf-note pf-book-state">
@@ -300,7 +300,6 @@ function TellBody({ settings, commit }) {
           onChange={(e) => setText(e.target.value)}
         />
       </div>
-      <BookingRow reader={reader} />
       <div className="pf-read">
         <p className="pf-label" id="pf-read-label">{t('pf.tell.understood')}</p>
         <ul className="pf-read-chips" aria-labelledby="pf-read-label">
@@ -324,6 +323,8 @@ function TellBody({ settings, commit }) {
           ))}
         </ul>
       </div>
+      {/* The booking row closes the step, under what was understood (the approved picture). */}
+      <BookingRow reader={reader} />
       <StepFoot onGo={go} label={text.trim() || state.phase === 'done' ? '' : t('pf.tell.skip')} />
       {open && (
         <SheetShell
@@ -333,7 +334,7 @@ function TellBody({ settings, commit }) {
           width={440}
           className="pf-settings pf-read-pop"
         >
-          <div className="pf-set-edit">
+          <div className="pf-set-edit pf-q">
             {open === 'places' ? (
               <PlacesBody places={now.settings.places} onSave={(places) => savePopover('places', { ...now.settings, places })} />
             ) : (

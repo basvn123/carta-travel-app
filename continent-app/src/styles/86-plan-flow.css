@@ -2104,3 +2104,45 @@ html:has(.pf-q),
 }
 /* The amount typed or picked reads at the figure's size (the field's own 16 px rule sat later). */
 .pf-stage .pf-step.pf-q .pf-budget .pf-budget-field .pf-budget-input { font-size: var(--text-display); }
+
+/* A question inside a sheet (a chip's answer, Trip settings' editor, the
+   counts, new trip or on a trip): the same rows, cards, pills and switch as
+   on its own screen (.pf-set-edit.pf-q), and the sheet's one button as the
+   flow's pill. */
+.pf-settings .pf-set-edit.pf-q { gap: var(--space-3); }
+.pf-settings .pf-set-edit.pf-q > .pf-group { margin-top: 0; }
+.pf-settings .pf-set-edit.pf-q .pf-foot > .btn-primary {
+  min-height: var(--plan-go-h);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-settings .pf-set-edit.pf-q .pf-ls-count { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--plan-line-h); }
+.pf-settings .pf-set-edit.pf-q .pf-ls-count-label { font-size: var(--text-lead); font-weight: 800; }
+.pf-settings .pf-set-edit.pf-q .seg { padding: var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--plan-hair); }
+.pf-settings .pf-set-edit.pf-q .seg .seg-item { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-weight: 700; }
+.pf-settings .pf-set-edit.pf-q .seg .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+
+/* The typed step: the words in a cream field with a mark edge, what was
+   understood under it, the booking row last. */
+.pf-q .pf-prompt { padding: 0; border: 0; background: none; box-shadow: none; }
+.pf-q .pf-prompt-field {
+  min-height: 104px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke-edge) solid var(--plan-mark);
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  font-size: var(--text-lead);
+}
+.pf-q .pf-prompt-field:focus { border-color: var(--primary); }
+.pf-q .pf-read .pf-label { margin-top: 0; }
+.pf-q .pf-read + .pf-book-row { margin-top: var(--space-2); }
+
+/* The kept toast after the cross: a dark pill, Continue as its own pill. */
+.pf-kept { min-height: var(--plan-line-h); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-pill); }
+.pf-kept .pf-kept-go.btn { padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--text-2); font-weight: 800; text-decoration: none; }
+
+/* Counters inside a sheet: lines of the card, not boxes of their own. */
+.pf-q .pf-group .party-row { border: 0; border-radius: 0; background: none; }
+.pf-settings .pf-set-edit.pf-q .pf-ls-counts { padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.pf-settings .pf-set-edit.pf-q > .btn.pf-style-row { min-height: var(--plan-line-h); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-soft); }

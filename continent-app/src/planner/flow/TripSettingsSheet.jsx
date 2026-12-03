@@ -149,7 +149,7 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
     const q = QUESTIONS[editing];
     return (
       <SheetShell title={t(q.titleKey)} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
-        <div className="pf-set-edit">
+        <div className="pf-set-edit pf-q">
           <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => setEditing('')}>
             {t('pf.set.all')}
           </Button>
