@@ -9,7 +9,9 @@ import { StateScreen } from '../../components/StatePicture.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
-import { WatchRail, WatchSheet, useWatched } from './Watch.jsx';
+import { useWatched } from './Watch.jsx';
+import { FollowCarousel } from './FollowCarousel.jsx';
+import { FollowSheet } from './FollowSheet.jsx';
 import { NAME_OF } from './atlas/plateData.js';
 import { countryName } from '../../lib/countryName.js';
 import { inUnit, moveInUnit, basisOf, sameBasis } from '../../lib/price/priceView.js';
@@ -228,7 +230,7 @@ function SavedCard({
 export function SavedTab({
   rows: ownRows, saved, costs, destinations = {}, loading, onOpen, onRemove, onPlan, onBrowse, onUndo, top = null, geo = null, europe = null,
   shared = null, friends = [], sharedRows = null, heldKey = '',
-  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], mapHost = null, initialCc = '', onCcUsed = null,
+  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], mapHost = null, initialCc = '', onCcUsed = null, onSignIn = null,
 }) {
   const { t } = useI18n();
   // The rows' figures follow the traveller's price view, so their unit must too.
@@ -302,6 +304,9 @@ export function SavedTab({
     return Number.isFinite(eur) ? { id: `day:${r.id}`, kind: 'day', ref: r.id, label: r.name, placeKey: `dest:${r.id}`, unitNote: 'day, each', source: t('watch.srcDay'), alert: false, pts: [{ at: new Date().toISOString(), eur: Math.round(eur) }] } : null;
   }).filter(Boolean) : []), [example, exampleRows, costs, t]);
   const watchItems = example ? exWatch : watched;
+  // A followed price's place: its saved row (following saves it), for the photo and Open.
+  const placeRowOf = (w) => { const id = String(w?.placeKey || '').replace(/^dest:/, ''); return id ? rows.find((x) => x.kind === 'dest' && x.id === id) || null : null; };
+  const followImg = (w) => { const r = placeRowOf(w); return r?.img ? { url: r.img, city: r.name || r.id, cc: r.cc } : null; };
 
   const toggleSel = (k) => setSel((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]));
   const allRows = [...rows, ...(currentShared ? inList.filter((r) => !rows.some((x) => metaKey(x) === metaKey(r))) : [])];
@@ -449,10 +454,14 @@ export function SavedTab({
             </form>
           )}
         </div>
-        {watchItems.length > 0 && <div className="mt-saved-watch"><WatchRail items={watchItems} onOpen={setWatchOpen} /></div>}
+        {watchItems.length > 0 && <div className="mt-saved-watch"><FollowCarousel items={watchItems} imgOf={followImg} onOpen={setWatchOpen} /></div>}
         {watchOpen && (
-          <WatchSheet item={watchOpen} example={example} dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
-            onOpenPlace={(w) => { const id = String(w.placeKey || '').replace(/^dest:/, ''); const row = rows.find((x) => x.kind === 'dest' && x.id === id); if (row) onOpen(row); }}
+          <FollowSheet item={watchOpen} example={example} img={followImg(watchOpen)} placeName={placeRowOf(watchOpen)?.name || ''}
+            dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
+            onOpenPlace={(w) => { const row = placeRowOf(w); if (row) onOpen(row); }}
+            onSignIn={onSignIn}
+            // N6: no Undo; following again starts a new history.
+            onStopped={(text) => onUndo({ key: `watch:${watchOpen.id}`, label: '', text, noUndo: true })}
             onClose={() => setWatchOpen(null)} />
         )}
       </div>

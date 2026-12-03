@@ -414,11 +414,13 @@ export function SavedTripsPanel({
     setUndo(null);
     u.commit?.();
   }, []);
-  const removeWithUndo = useCallback(({ key, label, text, commit, restore }) => {
+  // `noUndo`: the same dark line, words only, for what cannot be taken back
+  // (Stop following: following again starts a new history, plan N6).
+  const removeWithUndo = useCallback(({ key, label, text, commit, restore, noUndo = false }) => {
     flushUndo();
     const timer = window.setTimeout(flushUndo, UNDO_MS);
     undoRef.current = { key, commit, restore, timer };
-    setUndo({ key, label, text });
+    setUndo({ key, label, text, noUndo });
   }, [flushUndo]);
   const undoRemoval = () => {
     const u = undoRef.current;
@@ -1649,6 +1651,7 @@ export function SavedTripsPanel({
               exampleRows={exampleSaved}
               initialCc={savedCc}
               onCcUsed={() => setSavedCc('')}
+              onSignIn={onOpenAuth}
               mapHost={savedMapEl}
               top={(
                 <>
@@ -1755,7 +1758,7 @@ export function SavedTripsPanel({
             mockRead={SAVED_MOCK ? mockRead : null}
           />
         )}
-        {undo && <UndoToast key={undo.key} label={undo.label} text={undo.text} onUndo={undoRemoval} onClose={flushUndo} />}
+        {undo && <UndoToast key={undo.key} label={undo.label} text={undo.text} onUndo={undo.noUndo ? null : undoRemoval} onClose={flushUndo} />}
         <SiteFooter />
       </div>
     </div>

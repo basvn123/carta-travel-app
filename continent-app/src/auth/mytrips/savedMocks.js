@@ -96,12 +96,16 @@ export const LOTS_FAV_KEYS = [
 
 const day = (iso) => `${iso}T08:00:00.000Z`;
 const hist = (pairs) => pairs.map(([off, eur]) => ({ at: day(addDaysIso(off)), eur }));
-// The four watched items of `lots`, each with the points Viantra "measured".
+// The followed prices of `lots`, in the shape the place page stores
+// (browse/DestPriceCard.jsx, WatchChips): a place's stay or day by the
+// place's name, a flight as "{from} to {to}"; the first point is the day it
+// was followed, then a point on a few days the place was opened (K1 commit 7:
+// never a weekly series, never one hotel). Bled has one point only.
 export const LOTS_WATCH = [
-  { id: 'stay:gem:hallstatt:zauner', kind: 'stay', ref: 'gem:hallstatt:zauner', label: 'Gasthof Zauner, Hallstatt', placeKey: 'dest:gem:hallstatt', unitNote: 'night', source: 'Booking.com, 2 people, 3 nights in July', alert: true, pts: hist([[-51, 146], [-44, 142], [-37, 139], [-30, 139], [-23, 131], [-16, 126], [0, 118]]) },
-  { id: 'flight:BRU-OPO', kind: 'flight', ref: 'BRU-OPO', label: 'Brussels to Porto, September', placeKey: 'dest:OPO', unitNote: 'return', source: 'Google Flights, lowest return in September', alert: false, pts: hist([[-58, 134], [-44, 129], [-30, 141], [-16, 118], [-9, 112], [0, 97]]) },
-  { id: 'day:gem:bled', kind: 'day', ref: 'gem:bled', label: 'Bled', placeKey: 'dest:gem:bled', unitNote: 'day, each', source: 'Viantra, bed and food in September', alert: false, pts: hist([[-79, 101], [-51, 99], [-37, 99], [-23, 97], [-9, 96], [0, 94]]) },
-  { id: 'stay:LJU:celica', kind: 'stay', ref: 'LJU:celica', label: 'Hostel Celica, Ljubljana', placeKey: 'dest:LJU', unitNote: 'night', source: 'Hostelworld, 1 bed in a dorm', alert: false, pts: hist([[-37, 38], [-30, 38], [-23, 41], [-9, 44], [0, 44]]) },
+  { id: 'stay:gem:hallstatt', kind: 'stay', ref: 'gem:hallstatt', label: 'Hallstatt', placeKey: 'dest:gem:hallstatt', unitNote: 'day, each', source: '', alert: false, pts: hist([[-30, 146], [-17, 141], [-6, 133], [0, 118]]) },
+  { id: 'stay:LJU', kind: 'stay', ref: 'LJU', label: 'Ljubljana', placeKey: 'dest:LJU', unitNote: 'day, each', source: '', alert: false, pts: hist([[-26, 38], [-12, 41], [0, 44]]) },
+  { id: 'flight:BRU-OPO', kind: 'flight', ref: 'BRU-OPO', label: 'BRU to Porto', placeKey: 'dest:OPO', unitNote: 'return', source: '', alert: false, pts: hist([[-20, 134], [-2, 134]]) },
+  { id: 'day:gem:bled', kind: 'day', ref: 'gem:bled', label: 'Bled', placeKey: 'dest:gem:bled', unitNote: 'day, each', source: '', alert: false, pts: hist([[-4, 94]]) },
 ];
 
 /* G15: the Uitgaven page's sample, the approved prototype's own trip. */

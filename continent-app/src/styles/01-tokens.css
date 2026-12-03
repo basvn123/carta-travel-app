@@ -648,6 +648,11 @@
   --radius-mt-tile:   22px;
   --mt-tile-w:        78px;
   --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
+  --mt-follow-w:      262px;     /* a followed price's card; the next one peeks */
+  --mt-follow-ground: #efe3d2;   /* its sand */
+  --text-mt-follow:   44px;      /* the change on a card */
+  --text-mt-follow-lg: 46px;     /* was and is, in the sheet */
+  --mt-follow-halo:   rgb(165 74 38 / 0.22);   /* round the price now */
   --mt-way:           84px;     /* a way in Add a booking: a tinted square, one word under it */
   --radius-mt-way:    30px;
   --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */

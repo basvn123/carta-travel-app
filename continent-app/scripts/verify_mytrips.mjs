@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { followChecks } from './verify_mytrips_follow.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const PORT = arg('port', '5841');
@@ -704,6 +705,7 @@ if (VARIANTS.includes('next')) {
 if (VARIANTS.includes('lots')) {
   for (const w of WIDTHS) {
     try { tickets.push(await savedChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved`, fails: [e.message.split('\n')[0]] }); }
+    tickets.push(await followChecks(browser, w, { open, showTab, AxeBuilder }));
   }
 }
 await browser.close();

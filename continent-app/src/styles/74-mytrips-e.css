@@ -1513,3 +1513,134 @@
 .mte-selline-go { gap: var(--space-2); font-weight: 800; }
 .mte-selline-go:disabled { opacity: 0.5; cursor: default; }
 
+/* ==== Prices you follow (mytrips-saved.png, -swiped, mytrips-follow-sheet.png) ==== */
+
+.mte-follow { margin-top: var(--space-5); }
+.mte-follow-t { margin: 0 0 var(--space-2); color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); }
+
+/* One card a snap, the next one peeking; reduced motion jumps (no smooth scroll). */
+/* Positioned, so a card's sr-only words stay inside the scroller (they are absolute). */
+.mte-fcar, .mte-tiles, .mte-fcard, .mte-tile { position: relative; }
+.mte-fcar {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--mte-g));
+  padding: var(--space-1) var(--mte-g) 6px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--mte-g);
+  scrollbar-width: none;
+}
+.mte-fcar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) { .mte-fcar { scroll-behavior: smooth; } }
+
+.mte-fcard {
+  display: grid;
+  flex: none;
+  gap: var(--space-1);
+  width: var(--mt-follow-w);
+  padding: var(--space-4) var(--space-4) 14px;
+  border: 0;
+  border-radius: var(--radius-mt-card);
+  background: var(--mt-follow-ground);
+  color: var(--text);
+  font-family: var(--font);
+  text-align: start;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.mte-fcard:active { scale: var(--press-scale); }
+.mte-fcard:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mte-fcard-h { display: flex; align-items: center; gap: 10px; font-size: var(--text-mt-ui); font-weight: 800; line-height: 1.15; }
+
+.mte-fmark {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mte-fmark);
+  height: var(--mte-fmark);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--mt-ring-photo);
+}
+.mte-fmark.is-icon { background: var(--plan-cream); --icon-cut: var(--plan-cream); }
+.mte-fmark > .mte-fmark-img, .mte-fmark > .mte-fmark-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.mte-fcard-big {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 10px;
+  font-size: var(--text-mt-follow);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-flow-q);
+  font-variant-numeric: tabular-nums;
+}
+.mte-fcard-big > span[aria-hidden] { display: inline-flex; align-items: center; gap: 2px; }
+.mte-fcard-big small { margin-inline-start: 6px; color: var(--text-2); font-size: var(--text-mt-note); font-weight: 700; letter-spacing: 0; }
+
+.mte-fline { display: block; width: calc(100% + var(--space-4)); height: auto; margin: var(--space-1) calc(-1 * var(--space-4)) 0 0; overflow: visible; }
+.mte-fline-l { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.mte-fline-p { fill: var(--mt-follow-ground); stroke: var(--text); stroke-width: 2.6; }
+.mte-fline-p.is-end { fill: var(--action); stroke: none; }
+.mte-fline-halo { fill: var(--mt-follow-halo); }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-fline .mte-fline-l, .mte-graph .mte-fline-l { stroke-dasharray: 1; animation: mte-draw var(--dur-3) var(--ease-settle) both; }
+}
+@keyframes mte-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.mte-fcard-ft { display: flex; align-items: baseline; justify-content: space-between; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.mte-fcard-ft b { color: var(--text); font-size: var(--text-title); font-weight: 900; font-variant-numeric: tabular-nums; }
+.mte-fcard-ft small { margin-inline-start: var(--space-1); font-size: var(--text-label); font-weight: 700; }
+
+.mte-fdots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-2); }
+.mte-fdots i { width: 7px; height: 7px; border-radius: var(--radius-pill); background: var(--plan-line); }
+.mte-fdots i.is-on { width: 20px; background: var(--action); }
+@media (prefers-reduced-motion: no-preference) { .mte-fdots i { transition: width var(--dur-2) var(--ease-settle), background-color var(--dur-2) var(--ease-out); } }
+
+/* The sheet: the change as the headline, then the time graph (owner, 2026-12-03:
+   "a clean graph with x axis time"). */
+.fsheet.mte-follow-sheet .fsheet-title { display: flex; align-items: center; gap: 10px; }
+.fsheet.mte-follow-sheet .mte-fmark { box-shadow: none; }
+.mte-follow-body { display: grid; gap: var(--space-1); padding-bottom: var(--space-3); }
+.mte-fhead { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-3) 0 0; }
+.mte-fhead b { display: inline-flex; align-items: center; gap: 2px; font-size: var(--text-mt-follow-lg); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-flow-q); font-variant-numeric: tabular-nums; }
+.mte-fhead b > span[aria-hidden] { display: inline-flex; align-items: center; gap: 2px; }
+.mte-fhead small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+
+.mte-graph { position: relative; margin: var(--space-2) 0 var(--space-1); touch-action: pan-y; cursor: crosshair; }
+.mte-graph:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.mte-graph svg { display: block; overflow: visible; }
+.mte-graph-base { stroke: var(--plan-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.mte-graph-axis { stroke: var(--plan-hair); stroke-width: 1; }
+.mte-graph-guide { stroke: var(--plan-line); stroke-width: 1; }
+.mte-graph .mte-fline-p { fill: var(--plan-sand); stroke-width: 2.4; }
+.mte-graph .mte-fline-p.is-end { fill: var(--action); }
+.mte-graph .mte-fline-p.is-on { stroke-width: 3.4; }
+.mte-graph-v { fill: var(--text); font-family: var(--font); font-size: var(--text-title); font-weight: 900; font-variant-numeric: tabular-nums; }
+.mte-graph-v.is-now { fill: var(--umber-800); font-size: var(--text-mt-card); }
+.mte-graph-x { fill: var(--text-2); font-family: var(--font); font-size: var(--text-caption); font-weight: 700; }
+.mte-graph-note { position: absolute; top: 0; right: 0; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.mte-graph-chip {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--line-dark);
+  color: var(--action-text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.mte-graph-chip[hidden] { display: none; }
+.mte-follow-mail { margin-top: var(--space-2); border-bottom: 1px solid var(--plan-hair); }
+.mte-follow-body > .btn-go, .mte-follow-body > .btn-primary { margin-top: var(--space-4); }
+
