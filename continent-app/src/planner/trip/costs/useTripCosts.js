@@ -29,7 +29,7 @@ import { useLedger } from '../../../costs/useLedger.js';
 import { groupOfPlan } from '../../../costs/pickBackend.js';
 import * as groupApi from '../../../auth/groupExpenses.js';
 import { seamGroupApi } from '../../../costs/backends/groupMemory.js';
-import { kasPeople, ME } from '../../../lib/spend/model.js';
+import { kasPeople, kasBalances, kasTransfers, ME } from '../../../lib/spend/model.js';
 import { toEur } from '../../../lib/currency.js';
 import { expenseDay } from '../../../lib/myTrips.js';
 import { paidSoFar } from '../../../lib/costs/paidSoFar.js';
@@ -39,6 +39,23 @@ import { planMove, runMove, movedMarker, canUndoMove } from '../../../lib/costs/
 import { useOptionalAuth } from '../../../auth/AuthContext.jsx';
 import { useTogether } from '../../../together/useTogether.js';
 import { IS_FRIENDS_MOCK } from '../../../together/friendsMock.js';
+
+/**
+ * Who owes whom, from useTripCosts()'s result: the Costs tab and My trips'
+ * money block read this one hook, so they never show two balances.
+ * -> { net: { personId: cents }, transfers: [{ from, to, cents }], myNet, orphanPays }
+ */
+export function useBalances(costs) {
+  const { ledger, rows, people } = costs;
+  const settled = ledger.settled || [];
+  // A payment marked for costs that were deleted since is not a debt: with
+  // no shared cost left, balances come from the costs alone and the payment
+  // shows under Payments made with its own Undo (no "You owe" on an empty tab).
+  const orphanPays = rows.filter((r) => !r.priv && !r.legacy && !r.mirror).length === 0 && settled.length > 0;
+  const net = useMemo(() => (orphanPays ? kasBalances(rows, [], people) : ledger.balances()), [ledger, rows, orphanPays, people]);
+  const transfers = useMemo(() => kasTransfers(net), [net]);
+  return { net, transfers, myNet: net[ME] || 0, orphanPays };
+}
 
 const joinedOf = (g) => (g?.members || []).filter((m) => m.status === 'joined' || m.userId === g?.ownerId)
   .map((m) => ({ id: m.userId, name: m.name || '' }));

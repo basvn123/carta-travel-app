@@ -56,8 +56,9 @@ import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
 import {
   localToday, addDaysIso, classifyTrips, whenParts, dayPlanEndDate, orderedUnique, daysUntil,
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
-  isHappening, tripToday, europeMilestones, planBedNudge,
+  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan,
 } from '../lib/myTrips.js';
+import { requestCostSheet } from '../planner/trip/costs/costSheetRequest.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
@@ -299,11 +300,6 @@ export function SavedTripsPanel({
   const [tab, setTab] = useState(readTab);
   const pickedRef = useRef(false);
   const pickTab = (v) => { pickedRef.current = true; setTab(v); writeStored(TAB_KEY, v); };
-  // G12 atlas: the tab's one authored moment plays after a tab change, never
-  // at first paint; the tab bodies mount fresh on each change and read this.
-  const [drawnTab, setDrawnTab] = useState(tab);
-  const [tabDraw, setTabDraw] = useState(false);
-  if (drawnTab !== tab) { setDrawnTab(tab); setTabDraw(true); }
   // K1: the staged arrival, decided once at mount (see mytrips/arrival.js);
   // the class comes off when it has played so a later render never replays it.
   const [arriving, setArriving] = useState(() => shouldArrive());
@@ -921,6 +917,14 @@ export function SavedTripsPanel({
   const ahead = happening ? datedPlans.filter((p) => p !== happening) : datedPlans;
   const nextModel = !todayAt && ahead.length ? planModel(ahead[0], true) : null;
   const comingModels = (todayAt ? ahead : ahead.slice(1)).map((p) => planModel(p, false));
+  // The money block hands the Costs tab's hook the quote the trip page makes from this plan, and its party.
+  const happeningId = happening?.id || '';
+  const happeningPriced = useMemo(
+    () => (happening ? tripPriced(happening, { data, stayTier, lifestyle }) : null),
+    [happeningId, data, stayTier, lifestyle], // eslint-disable-line react-hooks/exhaustive-deps -- the plan row is rebuilt each render; its id names it
+  );
+  const happeningState = happening ? plannerStateFromPlan(happening, { stayTier, lifestyle }) : null;
+  const happeningHead = happeningState ? Math.max(1, (happeningState.groupSize || 0) + (happeningState.children || 0) + (happeningState.babies || 0)) : 1;
   const todayNode = todayAt ? (
     <div className="mt-next">
       <TodayCard
@@ -929,12 +933,14 @@ export function SavedTripsPanel({
         today={todayAt}
         destinations={destinations}
         todayIso={todayIso}
-        draw={tabDraw}
+        ticket={planModel(happening, true)}
+        priced={happeningPriced}
+        head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
         spendLabels={spendLabels}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
-        onOpenCosts={onLoadTripPlan ? () => onLoadTripPlan({ id: happening.id, tab: 'costs' }) : null}
+        onOpenCosts={onLoadTripPlan ? (kind) => { requestCostSheet(happening.id, kind); onLoadTripPlan({ id: happening.id, tab: 'costs' }); } : null}
         onCrew={() => toggleShare(happening.id)}
         onPhotoAdded={() => setMemTick((n) => n + 1)}
       />

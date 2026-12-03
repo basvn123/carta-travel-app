@@ -35,7 +35,9 @@ import { haptic } from '../../../lib/haptics.js';
 import { JourneyLine } from '../../../auth/mytrips/atlas/JourneyLine.jsx';
 import { daysUntil } from '../../../lib/myTrips.js';
 import { parseSpeech, parseReceipt } from '../../../lib/spend/parse.js';
-import { ME, kasBalances, kasTransfers, mineOnDay } from '../../../lib/spend/model.js';
+import { ME, mineOnDay } from '../../../lib/spend/model.js';
+import { useBalances } from './useTripCosts.js';
+import { takeCostSheet } from './costSheetRequest.js';
 import { clientIdOf } from '../../../lib/costs/ledger.js';
 import { costLines, personSums, balanceSide, underWay } from '../../../lib/costs/costsView.js';
 import { readCrew, writeCrew, namedCrew, MAX_CREW } from '../../../auth/tripCrew.js';
@@ -155,15 +157,10 @@ export function CostsTab({
   const lines = useMemo(() => costLines(priced, psf, { div }), [priced, psf, div]);
   const settled = ledger.settled || [];
   const sharedRows = rows.filter((r) => !r.priv && !r.legacy && !r.mirror);
-  // A payment marked for costs that were deleted since is not a debt: with
-  // no shared cost left, balances come from the costs alone and the payment
-  // shows under Payments made with its own Undo (no "You owe" on an empty tab).
-  const orphanPays = sharedRows.length === 0 && settled.length > 0;
-  const net = useMemo(() => (orphanPays ? kasBalances(rows, [], people) : ledger.balances()), [ledger, rows, orphanPays, people]);
-  const transfers = useMemo(() => kasTransfers(net), [net]);
+  // One hook for the balances, read by My trips' money block too.
+  const { net, transfers, myNet } = useBalances(costs);
   const byId = (id) => people.find((p) => p.id === id);
   const nameOf = (id) => personName(t, byId(id), people);
-  const myNet = net[ME] || 0;
   const nudgedRecently = (id) => Date.now() - (kas.nudged?.[id] || 0) < NUDGE_COOLDOWN_MS;
   const remindDue = (id) => (kas.remind?.[id] || Infinity) <= Date.now();
   const inbound = transfers.filter((x) => x.to === ME);
@@ -364,6 +361,13 @@ export function CostsTab({
     return next;
   });
   const openCam = () => { setDraft(newDraft({ src: 'scan', cat: 'food' })); setScan(null); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'scan' }); };
+  // My trips' travelling screen asked for one of the three ways (costSheetRequest.js).
+  useEffect(() => {
+    const kind = readOnly ? null : takeCostSheet(planKey);
+    if (kind === 'scan') openCam();
+    else if (kind === 'mic' && hasMic) openMic();
+    else if (kind) openAdd();
+  }, [planKey]); // eslint-disable-line react-hooks/exhaustive-deps -- one ask, one sheet
   const gotPhoto = async (fileOrBlob) => {
     setScan({ state: 'reading', progress: 0 });
     setSheet({ kind: 'receipt' });

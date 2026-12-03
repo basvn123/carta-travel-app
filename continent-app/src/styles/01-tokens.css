@@ -635,6 +635,10 @@
   --text-mt-teaser:   54px;
   --mt-fan-w:         124px;     /* three photos fanned: what friends showed you */
   --mt-fan-h:         78px;
+  --mt-hero-h-today:  250px;     /* the running trip's photo: its rows and money come next */
+  --mt-money-ring:    92px;      /* what is paid of the estimate, as a ring */
+  --text-mt-money:    34px;      /* paid so far, beside the ring */
+  --mt-tick:          26px;      /* a row's done tick, in a 44 px target */
   --mt-door-h:        64px;      /* a door row */
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;

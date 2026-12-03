@@ -134,6 +134,17 @@ export function plannerStateFromPlan(plan, { stayTier = 'home', lifestyle = null
 }
 
 /**
+ * A saved trip's whole quote (quoteTrip()'s result), the one tripFigure()
+ * reads: what the money block on My trips hands to the Costs tab's own hook
+ * (K1, reel tabs v2). Null when the catalogue cannot price any of it.
+ */
+export function tripPriced(plan, { data, stayTier, lifestyle } = {}, state = plannerStateFromPlan(plan, { stayTier, lifestyle })) {
+  if (!state || !data?.destinations) return null;
+  if (!state.stops.some((s) => data.destinations[s.destinationId])) return null;
+  try { return quoteTrip(state, { data }) || null; } catch { return null; }
+}
+
+/**
  * What a saved trip costs the whole party now: { total, perPerson, party,
  * est } or null when the catalogue cannot price any of it. `est` is true
  * when any part is Viantra's estimate rather than the traveller's own figure,
@@ -141,10 +152,8 @@ export function plannerStateFromPlan(plan, { stayTier = 'home', lifestyle = null
  */
 export function tripFigure(plan, { data, stayTier, lifestyle } = {}) {
   const state = plannerStateFromPlan(plan, { stayTier, lifestyle });
-  if (!state || !data?.destinations) return null;
-  if (!state.stops.some((s) => data.destinations[s.destinationId])) return null;
-  let priced;
-  try { priced = quoteTrip(state, { data }); } catch { return null; }
+  const priced = tripPriced(plan, { data, stayTier, lifestyle }, state);
+  if (!priced) return null;
   const total = priced?.grandTotal;
   if (!Number.isFinite(total) || total <= 0) return null;
   const p = priced.parts || {};

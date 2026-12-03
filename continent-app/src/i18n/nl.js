@@ -11492,4 +11492,12 @@ export const nl = {
   "mte.fromNames": "van {names}",
   "mte.moreFor": "Meer voor {name}",
   "mte.europeOpen": "Jouw Europa: {n} van {total} landen. Open",
+  "mte.today": "Vandaag",
+  "mte.tapToday": "Tik om vandaag te openen",
+  "mte.dayOfM": "dag van {m}",
+  "mte.paidOf": "betaald van {eur}",
+  "mte.youOweName": "Je moet {name} betalen",
+  "mte.owesYouName": "{name} moet jou betalen",
+  "mte.addPhotos": "Foto's toevoegen",
+  "mte.people": "Wie gaan er",
 };

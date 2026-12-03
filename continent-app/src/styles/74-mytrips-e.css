@@ -985,3 +985,205 @@
 }
 
 @keyframes mte-rise { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+
+/* ==== While you travel (mytrips-travelling.png) ==== */
+
+.mte-today { display: flex; flex-direction: column; }
+.mte-hero.is-today .mte-hero-ph { height: var(--mt-hero-h-today); }
+.mte-sky { gap: var(--space-1); }
+
+/* The day's rows: the name, the tick in its 44 px target, a hairline under each. */
+.mte-tl { display: grid; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+
+.mte-ti {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+  border-bottom: 1px solid var(--plan-hair);
+  color: var(--text);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1.2;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.mte-ti-name { flex: 1; min-width: 0; padding-block: var(--space-2); overflow-wrap: anywhere; }
+
+.mte-ti-name small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: var(--text-mt-note);
+  font-weight: 700;
+}
+
+.mte-ti.is-done { color: var(--text-3); }
+
+.mte-ck {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mte-ck i {
+  display: grid;
+  place-items: center;
+  width: var(--mt-tick);
+  height: var(--mt-tick);
+  border: var(--plan-edge) solid var(--mt-step-wait);
+  border-radius: var(--radius-pill);
+  color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+
+.mte-ck[aria-pressed="true"] i { border-color: var(--text); background: var(--text); color: var(--action-text); --icon-cut: var(--text); }
+.mte-ck:active i { scale: var(--press-scale-sm); }
+.mte-ck:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; border-radius: var(--radius-pill); }
+
+.mte-tl-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
+.mte-tl-empty p { margin: 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+
+/* The money: a ring of what is paid, the figure large beside it, where you stand under it. */
+.mte-money {
+  display: grid;
+  grid-template-columns: var(--mt-money-ring) minmax(0, 1fr) var(--tap);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--plan-hair);
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.mte-money.is-bare { grid-template-columns: minmax(0, 1fr) var(--tap); }
+.mte-money:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+
+.mte-money-ring { position: relative; display: grid; place-items: center; width: var(--mt-money-ring); height: var(--mt-money-ring); }
+.mte-money-ring svg { position: absolute; inset: 0; }
+.mte-money-ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
+.mte-money-ring .is-bg { stroke: var(--plan-hair); }
+.mte-money-ring .is-fg { stroke: var(--action); }
+.mte-money-ring b { font-size: var(--text-mt-card-half); font-weight: 900; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
+
+.mte-money-tx { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
+.mte-money-tx > b { font-size: var(--text-mt-money); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-hero-q); font-variant-numeric: tabular-nums; }
+.mte-money-tx > small { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; line-height: 1.1; }
+
+/* Where you stand: the Costs tab's red or green, with its sign and its word. */
+.mte-owe {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mte-owe:not(:has(.sp-face)) { padding-inline-start: var(--space-3); }
+.mte-owe.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
+.mte-owe.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
+/* The words stay whole; a long language puts the figure on a second line. */
+.mte-owe { flex-wrap: wrap; row-gap: 2px; }
+.mte-owe > span:not(.sp-face) { white-space: nowrap; }
+.mte-tl-empty + .mte-money { border-top: 1px solid var(--plan-hair); margin-top: var(--space-4); }
+.mte-owe em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mte-owe .sp-face { width: var(--mt-tick); height: var(--mt-tick); background: var(--face-b); color: var(--text); }
+
+.mte-money-go {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-quiet);
+}
+
+/* Tomorrow, Add photos, People: three discs on the ground. */
+.mte-qk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
+
+.mte-qk-b {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mte-qk-b i {
+  display: grid;
+  place-items: center;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  --icon-cut: var(--plan-disc-bg);
+}
+
+.mte-qk-b:active i { scale: var(--press-scale-sm); }
+.mte-qk-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+.mte-today-note { min-height: 0; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
+.mte-today-note:empty { display: none; }
+
+/* Add a cost, Say it, Scan: pinned over the dock while the trip runs. */
+.mte-costbar { display: flex; align-items: center; gap: 10px; }
+.mte-costbar > .btn { flex: 1; min-width: 0; }
+/* No dock from 1024 px: the bar ends the column instead of covering the discs. */
+@media (min-width: 1024px) { .mte-pin.mte-costbar { position: static; } }
+
+.mte-rb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  width: var(--plan-go-h);
+  height: var(--plan-go-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font-family: var(--font);
+  cursor: pointer;
+}
+
+.mte-rb small { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
+.mte-rb:active { scale: var(--press-scale-sm); }
+.mte-rb:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* The ring fills once as the tab opens (the figure stays: a price is never animated). */
+@media (prefers-reduced-motion: no-preference) {
+  .mte-money-ring .is-fg { animation: mte-ring var(--dur-settle) var(--ease-settle) both; }
+}
+
+@keyframes mte-ring { from { stroke-dasharray: 0 100; } }

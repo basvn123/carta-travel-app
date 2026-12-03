@@ -26,18 +26,20 @@ export function TripTicket({
   onOpen, menuActions = [], onRemove, removeLabel,
   plateValue = null, unitShort = '', onUnit = null,
   onImage = null, onShare = null, onReceipt = null, example = false,
+  stubTop = null, capText = '', topExtra = null, today = false,
 }) {
   const { t } = useI18n();
   const [share, setShare] = useState(false);
   const shareRef = useRef(null);
   const head = Math.max(party || 0, people.length + 1);
-  const cap = [dates, nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ');
-  const big = countdown
+  // While the trip runs the photo says what it opens ("Tap to open today"), the stub "3, day of 8".
+  const cap = capText || [dates, nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ');
+  const big = stubTop || (countdown
     ? { n: countdown.n, word: t(countdown.n === 1 ? 'mte.dayToGo' : 'mte.daysToGo') }
-    : null;
+    : null);
   const priced = figure && plateValue != null;
   return (
-    <article className={`mte-hero${example ? ' is-example' : ''}`} aria-labelledby={`mte-hero-${id}`} data-mte="ticket">
+    <article className={`mte-hero${example ? ' is-example' : ''}${today ? ' is-today' : ''}`} aria-labelledby={`mte-hero-${id}`} data-mte="ticket">
       <div className="mte-hero-ph">
         <div className="mte-hero-media" onClick={onOpen} aria-hidden="true">
           <HeroImage url={img} city={title} iso2={iso2} className="mte-hero-img" maxWidth={960} ratio={[4, 3]}
@@ -45,6 +47,7 @@ export function TripTicket({
         </div>
         <div className="mte-hero-top">
           <span className="mte-pill">{tag || t('mte.nextTrip')}</span>
+          {topExtra}
           <span className="mte-sp" />
           {(onImage || onShare || onReceipt) && (
             <IconButton ref={shareRef} className="mte-disc" label={t('mte.shareTitle')} aria-haspopup="dialog" onClick={() => setShare(true)} data-mte="share">

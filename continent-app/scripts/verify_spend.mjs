@@ -90,13 +90,14 @@ async function open(browser, w, opts = {}) {
       : route.fulfill({ status: 404, body: 'not found', headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto(URL_, { waitUntil: 'domcontentloaded' });
-  await page.locator('.mt-spend-door').waitFor({ timeout: 30000 });
+  // K1 (checkpoint E): the door is the money block now, same test id.
+  await page.locator('[data-testid="mt-costs-door"]').waitFor({ timeout: 30000 });
   return { ctx, page, errors, model };
 }
 
 /** Today's door: the trip page on its Costs tab. */
 async function door(page) {
-  await page.locator('.mt-spend-door').click();
+  await page.locator('[data-testid="mt-costs-door"]').click();
   await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 });
   await page.waitForTimeout(600);
   // The estimate's controls and receipt sit behind one row: opened, so they stay in every check.

@@ -11579,4 +11579,12 @@ export const en = {
   "mte.fromNames": "from {names}",
   "mte.moreFor": "More for {name}",
   "mte.europeOpen": "Your Europe: {n} of {total} countries. Open",
+  "mte.today": "Today",
+  "mte.tapToday": "Tap to open today",
+  "mte.dayOfM": "day of {m}",
+  "mte.paidOf": "paid of {eur}",
+  "mte.youOweName": "You owe {name}",
+  "mte.owesYouName": "{name} owes you",
+  "mte.addPhotos": "Add photos",
+  "mte.people": "People",
 };

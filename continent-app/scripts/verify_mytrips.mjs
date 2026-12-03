@@ -22,7 +22,7 @@ import AxeBuilder from '@axe-core/playwright';
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
 const PORT = arg('port', '5841');
 const WIDTHS = arg('widths', '360,390,820,1180,1440,1920').split(',').map(Number);
-const VARIANTS = arg('variants', 'guest,empty,one,statement,next,1,drafts,nopast,firstpast,lots,years,loading,error').split(',');
+const VARIANTS = arg('variants', 'guest,empty,one,statement,next,1,drafts,nopast,firstpast,lots,years,loading,error,spend').split(',');
 const LANG = arg('lang', 'en-GB');
 const OUT = path.resolve(arg('out', 'verify-mytrips'));
 const SHOTS = process.argv.includes('--shots');
@@ -266,6 +266,145 @@ async function ticketChecks(browser, w) {
 // photo; a trip without a price says "Not yet"; Remove holds the card behind
 // Undo and Undo brings it back; a tap on the grade's scale saves and offers
 // Undo; the map teaser opens Your Europe; the fan row is the door to Friends.
+// K1 (reel tabs v2, checkpoint E commit 4): while you travel (variant
+// spend, a trip on day 4 of 6 with Sam, Jo and Lien and their costs). The
+// money block prints the Costs tab's own figures: its paid cents and where
+// you stand equal the tab's, before and after a cost is added there. The
+// block opens Costs; Add a cost, Say it and Scan open Costs on that way; the
+// pinned bar stands over the dock, in view; More starts with Open trip; the
+// photo opens today; Tomorrow leaves for the day, Add photos asks for a
+// file, People opens the share panel. A row's tick survives a reload
+// (variant 1, which has rows).
+const costsOpen = async (page) => { await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 }); await page.waitForTimeout(800); };
+let travelStep = '';
+async function travelChecks(browser, w) {
+  const out = { w, fails: [] };
+  travelStep = 'open';
+  const bad = (m) => out.fails.push(m);
+  const fresh = async (v = 'spend') => {
+    const o = await open(browser, v, w);
+    await o.page.locator('[data-mte="today"]').waitFor({ timeout: 25000 });
+    await o.page.waitForTimeout(1200);
+    return o;
+  };
+  const block = async (page) => page.locator('[data-mte="money"]').evaluate((e) => ({
+    paid: Number(e.dataset.paidCents), owe: e.querySelector('[data-mte="owe"] em')?.textContent?.trim() || '',
+  }));
+  let { ctx, page } = await fresh();
+  if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage while travelling');
+  if ((await page.locator('[data-mte="today"] [data-mte="ticket"]').count()) !== 1) bad('no today ticket');
+  const geom = () => page.evaluate(() => {
+    const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom }; };
+    const nav = [...document.querySelectorAll('.bottom-nav')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0)[0];
+    return { bar: r('[data-mte="costbar"]'), qk: r('.mte-qk'), dockTop: nav ? nav.top : null, vh: innerHeight };
+  });
+  const geo = await geom();
+  if (!geo.bar) bad('no pinned Add a cost');
+  else {
+    // Under 1024 px the bar is pinned over the dock and in view; from 1024 it ends the column.
+    if (w < 1024 && geo.dockTop != null && geo.bar.b > geo.dockTop + 1) bad('the pinned bar stands under the dock');
+    if (w < 1024 && geo.bar.b > geo.vh + 1) bad('the pinned bar is out of view');
+    // The page lets the three discs scroll clear of it: with them in view, nothing of theirs is under the bar.
+    if (geo.qk && geo.bar.t < geo.qk.b) {
+      await page.evaluate((by) => { (document.scrollingElement || document.documentElement).scrollBy(0, by); document.querySelector('.saved-trips-panel')?.scrollBy?.(0, by); }, Math.ceil(geo.qk.b - geo.bar.t) + 8);
+      await page.waitForTimeout(300);
+    }
+    const g2 = await geom();
+    if (g2.qk && g2.bar.t < g2.qk.b - 1) bad(`the pinned bar covers the three discs (${Math.round(g2.bar.t)} < ${Math.round(g2.qk.b)})`);
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+  travelStep = 'More';
+  await page.locator('[data-mte="today"] .mt-menu > button').click();
+  await page.waitForTimeout(400);
+  const more = await page.locator('[role="menu"] [role="menuitem"]').allInnerTexts();
+  if (!/Open trip/i.test(more[0] || '') || !more.some((x) => /Remove/i.test(x))) bad(`More holds ${JSON.stringify(more)}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  // The block and the Costs tab: one set of figures.
+  travelStep = 'block to Costs';
+  const before = await block(page);
+  await page.locator('[data-mte="money"]').click();
+  await costsOpen(page);
+  const tab = async () => page.evaluate(() => ({
+    paid: Number(document.querySelector('.cst-paid')?.dataset.paidCents),
+    owe: document.querySelector('.cst-stand .cst-sg-n')?.textContent?.trim() || '',
+  }));
+  const costs1 = await tab();
+  if (costs1.paid !== before.paid) bad(`the block says ${before.paid} cents paid, Costs ${costs1.paid}`);
+  if (costs1.owe !== before.owe) bad(`the block says "${before.owe}", Costs "${costs1.owe}"`);
+  if (await page.locator('.cst-layer').count()) bad('the block opened a sheet, not the plain tab');
+  // A cost added on Costs shows in the block.
+  travelStep = 'add a cost';
+  await page.locator('.cst-add').click();
+  await page.waitForTimeout(500);
+  await page.locator('.sp-sheet .sp-amt-in').fill('12.5');
+  await page.locator('.sp-sheet .sp-go').click();
+  await page.waitForTimeout(900);
+  const costs2 = await tab();
+  if (costs2.paid !== costs1.paid + 1250) bad(`Costs went from ${costs1.paid} to ${costs2.paid} after adding 12.50`);
+  travelStep = 'back to My trips';
+  // The trip page hides the dock: My trips opens again in the same browser, whose stored costs the mock keeps.
+  await page.goto(url('spend'), { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-mte="money"]').waitFor({ timeout: 25000 });
+  await page.waitForTimeout(1200);
+  const after = await block(page);
+  if (after.paid !== costs2.paid) bad(`after the add the block says ${after.paid} cents, Costs ${costs2.paid}`);
+  if (after.owe !== costs2.owe) bad(`after the add the block says "${after.owe}", Costs "${costs2.owe}"`);
+  await ctx.close();
+  // The pinned three open Costs on their own way.
+  for (const [sel, want, name] of [['[data-mte="costbar"] .btn', '.sp-amt-in', 'Add a cost'], ['[data-cost="scan"]', '.cst-layer', 'Scan'], ['[data-cost="mic"]', '.cst-layer', 'Say it']]) {
+    ({ ctx, page } = await fresh());
+    travelStep = name;
+    if (await page.locator(sel).count()) {
+      await page.locator(sel).click();
+      await costsOpen(page);
+      if (!(await page.locator(want).count())) bad(`${name} opened Costs without its sheet`);
+    } else if (name !== 'Say it') bad(`no ${name}`);
+    await ctx.close();
+  }
+  // The photo opens today; Tomorrow leaves for its day; Add photos asks for a file; People opens the share panel.
+  ({ ctx, page } = await fresh());
+  travelStep = 'discs';
+  const chooser = page.waitForEvent('filechooser', { timeout: 5000 }).then(() => true).catch(() => false);
+  await page.locator('[data-qk="photos"]').click();
+  if (!(await chooser)) bad('Add photos asks for no file');
+  // People calls the share toggle the Crew tile called; its panel needs a
+  // signed in user, which the mock is not, so here it must only stay put.
+  if (await page.locator('[data-qk="people"]').count()) {
+    await page.locator('[data-qk="people"]').click();
+    await page.waitForTimeout(600);
+    if (!(await page.locator('[data-mte="today"]').isVisible())) bad('People left My trips');
+  } else bad('no People disc on a trip with a crew');
+  await page.locator('[data-mte="today"] .mte-hero-name button').click();
+  await page.waitForTimeout(2500);
+  if (await page.locator('.saved-trips-panel').isVisible().catch(() => false)) bad('the photo does not leave for today');
+  await ctx.close();
+  ({ ctx, page } = await fresh());
+  if (await page.locator('[data-qk="tomorrow"]').count()) {
+    await page.locator('[data-qk="tomorrow"]').click();
+    await page.waitForTimeout(2500);
+    if (await page.locator('.saved-trips-panel').isVisible().catch(() => false)) bad('Tomorrow does not leave for its day');
+  }
+  await ctx.close();
+  // A tick survives a reload.
+  travelStep = 'tick';
+  ({ ctx, page } = await fresh('1'));
+  const ticks = page.locator('.mte-ck[aria-pressed="false"]');
+  if (!(await ticks.count())) bad('variant 1 shows no open row');
+  else {
+    const name = await ticks.first().getAttribute('aria-label');
+    await ticks.first().click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('[data-mte="today"]').waitFor({ timeout: 25000 });
+    await page.waitForTimeout(1200);
+    const done = await page.locator('.mte-ck[aria-pressed="true"]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')));
+    const was = name.replace(/^Mark (.*) done$/, '$1');
+    if (!done.some((x) => x.includes(was))) bad(`the tick on ${was} did not survive a reload`);
+  }
+  await ctx.close();
+  return out;
+}
+
 async function scrolledChecks(browser, w) {
   const out = { w, fails: [] };
   const bad = (m) => out.fails.push(m);
@@ -366,6 +505,11 @@ if (VARIANTS.includes('next')) {
 if (VARIANTS.includes('next')) {
   for (const w of WIDTHS) {
     try { const r = await scrolledChecks(browser, w); tickets.push({ ...r, w: `${w} scrolled` }); } catch (e) { tickets.push({ w: `${w} scrolled`, fails: [e.message.split('\n')[0]] }); }
+  }
+}
+if (VARIANTS.includes('spend')) {
+  for (const w of WIDTHS) {
+    try { const r = await travelChecks(browser, w); tickets.push({ ...r, w: `${w} travelling` }); } catch (e) { tickets.push({ w: `${w} travelling`, fails: [`${travelStep}: ${e.message.split('\n')[0]}`] }); }
   }
 }
 await browser.close();
