@@ -140,14 +140,8 @@
   .mytrips.mte .mt-panel { padding-top: var(--space-4); }
 }
 
-@media (min-width: 700px) and (max-width: 1099px) {
-  .mytrips.mte .saved-panel-header.mt-header,
-  .mytrips.mte .mt-panel { max-width: calc(720px + 2 * var(--mte-g)); }
-}
-
 @media (min-width: 1024px) {
   .mytrips.mte .mte-title { font-size: var(--text-mt-title-wide); }
-  .mytrips.mte .mte-seg { width: min(100%, 430px); }
 }
 
 @media (min-width: 1100px) {
@@ -1897,18 +1891,58 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
 .mte-badge-row small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
 .mte-badge-row.is-ahead > i { background: none; box-shadow: var(--mt-ring-line); color: var(--text-3); }
 .mte-badge-row.is-ahead b { color: var(--text-2); }
-/* From 1024 px two panes: the past trips and rows left, the map and the charts under it right. */
+/* ==== Tablet and desktop (K1 commit 11, `mytrips-desktop.png`) ====
+   Below 1024 px one column (up to 720 wide, centred). From 1024 px the head
+   is the title with Add a booking beside it and the tabs under them, in the
+   left pane's width. Trips with its next trip (or today) and Your Europe with
+   a record become two panes on one grid: the head, "After {trip}" and the
+   rest on the left; the ticket (or today) on the right, from the top. Your
+   Europe: the past trips and rows on the left, the map on the right with the
+   charts under it. The boxes between the panel and these parts are no box
+   (display: contents), so the head and the parts share the grid. */
+@media (max-width: 1023px) {
+  .mytrips.mte .saved-panel-header.mt-header,
+  .mytrips.mte .mt-panel { max-width: calc(720px + 2 * var(--mte-g)); margin-inline: auto; }
+}
 @media (min-width: 1024px) {
-  .mt-europe.mte-europe:not(.is-empty) {
-    grid-template-columns: minmax(0, var(--mt-pane-w)) minmax(0, 1fr);
-    grid-template-areas: "bar bar" "main map" "main charts";
-    grid-template-rows: auto auto 1fr;
-    column-gap: var(--mt-pane-gap);
-    row-gap: 0;
-    align-items: start;
+  .mytrips.mte .saved-panel-header.mt-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    width: 100%;
+    max-width: calc(var(--mt-pane-w) + 2 * var(--page-gutter));
+    padding: var(--space-5) var(--page-gutter) 0;
   }
-  .mte-europe > .mt-exbar { grid-area: bar; margin-bottom: var(--space-5); }
-  .mte-europe > .mte-eu { grid-area: map; }
-  .mte-europe > .mte-eu-main { grid-area: main; }
-  .mte-europe > .mte-eu-charts { grid-area: charts; margin-top: var(--space-6); }
+  .mytrips.mte .mt-header > .mte-tp { grid-column: 2; grid-row: 1; }
+  .mytrips.mte .mt-header > .mte-tp .mte-sp,
+  .mytrips.mte .mt-header > .mte-tp .page-face { display: none; }
+  .mytrips.mte .mt-header > .mte-title { grid-column: 1; grid-row: 1; margin: 0; }
+  .mytrips.mte .mt-header > .mte-seg { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+
+  /* Two panes as floats: the head and the left parts float left, each under
+     the one before (clear: left); the right part floats right from the top
+     beside the head; the footer clears both. A grid could not do it: its
+     rows grew around the tall right part and pushed the left parts apart. */
+  .mytrips.mte .saved-trips-panel:is(:has(> .mt-panel.is-trips :is(.mte-next, .mte-today)), :has(> .mt-panel.is-europe .mte-europe:not(.is-empty))) { display: flow-root; padding-inline: var(--page-gutter); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-trips :is(.mte-next, .mte-today)) :is(.mt-panel, .atlas-body, .atlas-content, .atlas-col, .atlas-hero),
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-europe .mte-europe:not(.is-empty)) :is(.mt-panel, .atlas-body, .atlas-content, .atlas-col, .mte-europe) { display: contents; }
+  .mytrips.mte .saved-trips-panel:is(:has(> .mt-panel.is-trips :is(.mte-next, .mte-today)), :has(> .mt-panel.is-europe .mte-europe:not(.is-empty))) > :is(.mt-header, .install-hint) { float: left; clear: left; width: var(--mt-pane-w); max-width: none; padding-inline: 0; }
+  .mytrips.mte .saved-trips-panel:is(:has(> .mt-panel.is-trips :is(.mte-next, .mte-today)), :has(> .mt-panel.is-europe .mte-europe:not(.is-empty))) > .site-footer { clear: both; margin-inline: calc(-1 * var(--page-gutter)); }
+  /* Trips: the ticket or today on the right from the top; "After {trip}" and the rest on the left. */
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .atlas-hero > :is(.mte-next, .mt-next) { float: right; width: calc(100% - var(--mt-pane-w) - var(--mt-pane-gap)); margin-top: var(--space-5); padding-bottom: var(--space-8); }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .atlas-hero > :not(.mte-next, .mt-next) { float: left; clear: left; width: var(--mt-pane-w); margin-top: var(--space-6); }
+  /* The four steps with the pill beside them, as the picture. */
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next { display: grid; grid-template-columns: minmax(0, 1fr) var(--mt-pill-side); column-gap: var(--space-5); align-items: center; }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next > * { grid-column: 1 / -1; }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next > .mte-steps { grid-column: 1; grid-row: 2; }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next > .mte-pin { grid-column: 2; grid-row: 2; }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .atlas-col > .atlas-rest { float: left; clear: left; display: grid; grid-template-columns: minmax(0, 1fr); width: var(--mt-pane-w); margin-top: var(--space-6); padding-bottom: var(--space-8); }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .atlas-col > .atlas-rest .mt-two { grid-template-columns: minmax(0, 1fr); }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .atlas-col > .atlas-rest > * { grid-column: 1; grid-row: auto; max-width: none; }
+  /* Your Europe: the map on the right from the top; the past trips, the rows and the charts on the left. */
+  .mytrips.mte .saved-trips-panel .mte-europe > .mte-eu { float: right; width: calc(100% - var(--mt-pane-w) - var(--mt-pane-gap)); margin-top: var(--space-5); padding-bottom: var(--space-8); }
+  .mytrips.mte .saved-trips-panel .mte-europe > :is(.mt-exbar, .mte-eu-main, .mte-eu-charts) { float: left; clear: left; width: var(--mt-pane-w); margin-top: var(--space-6); }
+  .mytrips.mte .saved-trips-panel .mte-europe > .mte-eu-charts { margin-top: var(--space-7); padding-bottom: var(--space-8); }
+  .mytrips.mte .saved-trips-panel .mte-europe > .mte-eu .mte-eu-stage.atlas-plate { max-width: none; }
 }

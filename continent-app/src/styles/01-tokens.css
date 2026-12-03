@@ -684,8 +684,9 @@
   --radius-mt-lead:   24px;      /* its open trip */
   --radius-mt-sliver: 18px;      /* a thin trip beside it */
   --mt-sliver-veil:   rgb(30 22 16 / 0.18);
-  --mt-pane-w:        430px;     /* from 1024 px: the left pane of My trips (checkpoint E, section 7) */
-  --mt-pane-gap:      36px;
+  --mt-pane-w:        clamp(400px, 37vw, 540px); /* from 1024 px: the left pane of My trips (524 at 1440 in mytrips-desktop.png) */
+  --mt-pane-gap:      44px;
+  --mt-pill-side:     250px;     /* the pinned pill beside the steps from 1024 px */
   --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
 
   /* Account at reel level (K1, the approved comp of 2026-11-28): the Plan

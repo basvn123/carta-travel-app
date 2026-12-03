@@ -104,6 +104,20 @@ async function runOne(browser, v, w) {
       };
     });
     if (!head.plate || head.counts || head.h1 !== 1 || !head.face || !head.title) { row.head = head; row.ok = false; }
+    // K1 commit 11 (`mytrips-desktop.png`): from 1024 px two panes, the next
+    // trip (or today) and Your Europe's map on the right beside the head, the
+    // next trip not repeated on the left; below 1024 one column under the head.
+    const panes = await page.evaluate(() => {
+      const p = document.querySelector('.saved-trips-panel');
+      const bx = (s) => { const e = p.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+      const head = bx('.mt-header .mte-seg');
+      const right = bx('.mt-panel.is-trips :is(.mte-next, .mt-next)') || bx('.mt-panel.is-europe .mte-europe:not(.is-empty) > .mte-eu');
+      if (!head || !right) return null;
+      const name = p.querySelector('.mt-panel.is-trips [data-mte="ticket"] :is(h2, h3)')?.innerText.trim() || '';
+      const left = [...p.querySelectorAll('.mt-panel.is-trips .atlas-rest :is(h2, h3, h4)')].map((h) => h.innerText.trim());
+      return { wide: innerWidth >= 1024, beside: right.l >= head.r - 1 && right.t < head.b, under: right.t >= head.b - 1, name, repeated: !!name && left.includes(name) };
+    });
+    if (panes && ((panes.wide ? !panes.beside : !panes.under) || panes.repeated)) { row.panes = panes; row.ok = false; }
     // Stamps (G12 judge round 3): a milestone's name never runs past its stamp, in any language.
     const stampSpill = await page.evaluate(() => [...document.querySelectorAll('.atlas-badge-l')].filter((l) => {
       const b = l.closest('.atlas-badge').getBoundingClientRect(), r = l.getBoundingClientRect();
@@ -185,16 +199,17 @@ async function flowPlacement(browser, v, tab, height) {
     // photo. The function the slot had there (decoration) has no new home.
     if (document.querySelector('.mt-panel.is-trips')) return { hero: !!hero, beside: !document.querySelector('.atlas-slot'), under: true, pastInSlot: false, log: !!document.getElementById('mt-log-h') };
     // K1 commit 9: Your Europe's map stands beside the past trips, top-aligned; no stage.
-    // Commit 10: two panes, the past trips and rows left, the map right with
-    // the charts under it (section 7).
+    // Commit 10: two panes, the past trips and rows left, the map right.
+    // Commit 11: the head shares the left pane and the map stands from the
+    // top beside it, so the charts follow the past trips on the left.
     if (document.querySelector('.mt-panel.is-europe')) {
       const main = box('.mte-eu-main');
       const stage = box('.mte-eu');
       const rest = box('.mte-eu-charts');
       return {
         hero: !!main,
-        beside: !!(main && stage && stage.l >= main.r - 1 && Math.abs(stage.t - main.t) < 2),
-        under: !!(rest && stage && main && rest.t >= stage.b - 1 && rest.l >= main.r - 1),
+        beside: !!(main && stage && stage.l >= main.r - 1 && stage.t <= main.t + 1),
+        under: !!(rest && stage && main && rest.t >= main.b - 1 && rest.r <= stage.l + 1),
         pastInSlot: !!document.querySelector('.atlas-slot'),
         log: !!document.getElementById('mt-log-h'),
       };
@@ -244,7 +259,10 @@ async function ticketChecks(browser, w) {
   });
   if (!geo.pin || !geo.steps) bad('no pinned pill or no steps');
   else {
-    if (geo.pin.t < geo.steps.b - 1) bad(`the pill covers the steps (${Math.round(geo.pin.t)} < ${Math.round(geo.steps.b)})`);
+    // Commit 11: from 1024 px the pill stands beside the steps (the picture), so "covers" is any overlap of the two.
+    const over = geo.pin.l < geo.steps.r - 1 && geo.pin.r > geo.steps.l + 1 && geo.pin.t < geo.steps.b - 1 && geo.pin.b > geo.steps.t + 1;
+    if (over) bad(`the pill covers the steps (${JSON.stringify(geo.pin)} over ${JSON.stringify(geo.steps)})`);
+    if (w >= 1024 && !(geo.pin.l >= geo.steps.r - 1)) bad('from 1024 px the pill does not stand beside the steps');
     if (geo.stub && geo.steps.t < geo.stub.b - 1) bad('the steps stand under the stub');
     if (w < 1024 && geo.dockTop != null && geo.pin.b > geo.dockTop + 1) bad('the pill stands under the dock');
     if (geo.pin.b > geo.vh + 1) bad('the pill is out of view');
@@ -1042,6 +1060,6 @@ const exBad = extras.filter((x) => x.error || x.examples?.some((e) => !e.same) |
 fs.writeFileSync(path.join(OUT, `verify-mytrips-${WIDTHS.join('_')}.json`), JSON.stringify({ results, extras }, null, 2));
 const maxCls = Math.max(0, ...results.map((r) => r.cls || 0));
 console.log(`checked ${results.length} variant-tab-width cells, ${bad.length} fail; max CLS ${maxCls.toFixed(4)}; example and motion checks ${extras.length}, ${exBad.length} fail`);
-for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
+for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, panes ${JSON.stringify(r.panes || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
 for (const x of exBad) console.log(`FAIL ${x.v}: ${JSON.stringify(x)}`);
 process.exit(bad.length || exBad.length || placeBad.length || ticketBad.length ? 1 : 0);
