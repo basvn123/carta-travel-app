@@ -49,7 +49,8 @@ const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePa
 try {
   for (const [w, h, name] of [[390, 844, 'phone'], [1440, 900, 'desktop']]) {
     console.log(`${name} ${w}x${h}`);
-    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    // The labels below are English: an English browser, whatever the machine's language.
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, locale: 'en-GB' });
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(String(e)));
@@ -95,6 +96,9 @@ try {
     const save = page.getByRole('button', { name: 'Save the image' });
     if (!(await save.isVisible())) fail('no Save button');
     else {
+      // Measured at rest: while the sheet still scales in, its button reads a fraction short.
+      await page.locator('.share-receipt-sheet').evaluate((el) => Promise.all(el.getAnimations({ subtree: true })
+        .filter((a) => a.effect?.getTiming?.().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
       const box = await save.boundingBox();
       if (box.height < 44) fail(`Save is ${box.height} px tall`); else ok(`Save ${Math.round(box.height)} px tall`);
       const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), save.click()]);
