@@ -216,7 +216,6 @@ export function AppOverlays({
             destinations={data?.destinations}
             costs={exploreIndices}
             pendingHandle={pendingFriend}
-            onOpenGuides={openGuides}
             onOpenSaved={openSaved}
             onOpenAuth={() => requestAuth('signin')}
             onPlanDay={(destId, date) => openDayForDest(destId, date)}

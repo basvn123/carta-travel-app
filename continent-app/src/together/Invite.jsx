@@ -172,19 +172,6 @@ export function InviteButton({ open, onOpen, onClose, onFind, variant = 'umber',
   );
 }
 
-/** Desktop zero state: the QR beside the hero, for a friend next to you. */
-export function InviteQr() {
-  const { t } = useI18n();
-  const a = useLinkActions();
-  if (!a.link) return null;
-  return (
-    <div className="vr-qr is-hero">
-      <QrCode url={a.link} label={t('tg.qrLabel')} />
-      <p className="vr-qr-cap">{t('vr.scanQr')}</p>
-    </div>
-  );
-}
-
 /** Signed out, opened from a friend's link: under the signed-out frame,
  *  "@bas invites you" and the three steps as waymark rows (K1 comp eOut). */
 export function GuestInvite({ handle }) {

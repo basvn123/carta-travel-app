@@ -575,3 +575,36 @@
 @media (min-width: 1100px) and (max-width: 1359px) {
   .mt-panel .mt-items.mt-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Example mode, shared by My trips and Friends (ExampleBar): here, not in
+   74-mytrips-e.css, which only loads with My trips. */
+.mt-exbar.mte-exbar {
+  position: sticky;
+  top: var(--space-2);
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--dock-tint);
+  color: var(--umber-800);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+}
+.mte-exbar > svg { flex: none; }
+.mte-exbar-t { flex: 1; min-width: 0; }
+.mte-exbar-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--umber-800);
+  cursor: pointer;
+}
+.mte-exbar-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }

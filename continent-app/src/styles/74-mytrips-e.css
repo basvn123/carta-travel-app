@@ -1232,38 +1232,6 @@
 }
 @keyframes mte-way-read { to { opacity: 0.55; } }
 
-/* Example mode: one tinted line on top, in the umber of the action's text. */
-.mt-exbar.mte-exbar {
-  position: sticky;
-  top: var(--space-2);
-  z-index: var(--z-sticky);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: auto;
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--dock-tint);
-  color: var(--umber-800);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-}
-.mte-exbar > svg { flex: none; }
-.mte-exbar-t { flex: 1; min-width: 0; }
-.mte-exbar-x {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--umber-800);
-  cursor: pointer;
-}
-.mte-exbar-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
-
 /* The empty, signed out and failed Trips: the house state screen, its pill
    at the foot above the dock (comp .stsc, the gap, the go pill). */
 .mte-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--space-6)); padding-bottom: var(--space-2); }

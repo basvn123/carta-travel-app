@@ -127,8 +127,6 @@
 .vr-qr .tg-qr { display: block; width: 168px; padding: 10px; border: var(--stroke-hair) solid var(--umber-800); border-radius: var(--radius-panel); background: var(--surface); }
 .vr-qr .tg-qr svg { display: block; width: 100%; height: auto; }
 .vr-qr .tg-qr { box-sizing: border-box; height: auto; aspect-ratio: 1; }
-.vr-qr.is-hero { display: grid; gap: var(--space-2); justify-items: start; }
-.vr-qr-cap { margin: 0; font-size: var(--text-caption); color: var(--text-2); max-width: 168px; }
 .vr-sees + .vr-lnk { padding-inline: 0; }
 
 /* ── the invite sheet and popover ───────────────────────────────────── */

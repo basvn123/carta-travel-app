@@ -6,7 +6,7 @@ import { HouseIcon } from '../components/HouseIcons.jsx';
 import { formatMoney } from '../lib/money.js';
 import { priceRequest, priceDay } from '../lib/price/index.js';
 import { nightsBetween } from '../lib/tripDates.js';
-import { tally, leader, fitsBand, barScale, owesVote, tripTotal } from './groupBand.js';
+import { tally, leader, fitsBand, barScale, tripTotal } from './groupBand.js';
 import { useTogether, togetherActions } from './useTogether.js';
 import { Block, ToneFace, ToneFaces, fmtShort, nameOf } from './parts.jsx';
 import { GroupCosts } from './SettleUp.jsx';
@@ -66,38 +66,6 @@ function peopleOf(g, ids) {
     const m = g.members.find((x) => x.userId === id);
     return { id, name: m?.name || '', emoji: m?.emoji || '' };
   });
-}
-
-/** What a group needs from you right now, for the hub's To answer. */
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function groupWaits(s) {
-  return s.groups.filter((g) => g.myStatus === 'invited'
-    || (g.myStatus === 'joined' && !g.bookedPlanId
-      && (owesVote(g.options, g.votes, s.userId, 'when') || owesVote(g.options, g.votes, s.userId, 'where'))));
-}
-
-/** The hub's card for one group trip. */
-export function GroupCard({ g, me, onOpen }) {
-  const { t } = useI18n();
-  const joined = g.members.filter((m) => m.status === 'joined');
-  const voted = new Set(g.votes.map((v) => v.userId));
-  return (
-    <article className="tg-gp">
-      <div className="tg-gp-hd">
-        <div>
-          <b>{g.title}</b>
-          <span>{g.bookedPlanId ? t('tg.booked') : t('tg.votedOf', { n: joined.filter((m) => voted.has(m.userId)).length, m: joined.length })}</span>
-        </div>
-        <ToneFaces me={me} people={joined.map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />
-      </div>
-      {g.band?.ready && (
-        <div className="tg-fit">
-          <div className="tg-fit-row"><span>{t('tg.fitsAll')}</span><b>{t('tg2.upToTrip', { price: money(g.band.top) })}</b></div>
-        </div>
-      )}
-      <Button variant="secondary" onClick={onOpen}>{t('tg.open')}</Button>
-    </article>
-  );
 }
 
 /** One option of a poll: a pressed toggle with its votes and price. */
@@ -363,27 +331,3 @@ export function NewGroup({ back, headRef, onCreated }) {
   );
 }
 
-export function GroupBlock({ s, onView }) {
-  const { t } = useI18n();
-  if (s.groupsMissing) return null;
-  const joined = s.groups.filter((g) => g.myStatus === 'joined');
-  const hasFriends = s.links.some((l) => l.kind === 'friend');
-  if (!joined.length && !hasFriends) return null;
-  return (
-    <Block
-      id="tg-groups-h"
-      title={t('tg.groupTrips')}
-      className="tg-o-groups"
-      action={hasFriends && joined.length > 0 ? <Button variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onView('newgroup')}>{t('tg.new')}</Button> : null}
-    >
-      {joined.map((g) => <GroupCard key={g.id} g={g} me={s.userId} onOpen={() => onView('group', g.id)} />)}
-      {!joined.length && (
-        <Button variant="quiet" block className="tg-start" onClick={() => onView('newgroup')}>
-          <span className="tg-start-ic" aria-hidden="true"><HouseIcon.people size={20} /></span>
-          <span className="tg-pr-tx"><b>{t('tg.newGroup')}</b><span>{t('tg.groupPitch')}</span></span>
-          <ChevronRightIcon size={16} className="tg-pr-go" />
-        </Button>
-      )}
-    </Block>
-  );
-}

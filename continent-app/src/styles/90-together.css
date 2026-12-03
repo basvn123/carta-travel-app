@@ -214,73 +214,7 @@
 
 /* ── Plans that meet: a paper card, the shared days outlined ─────────── */
 
-.tg-meet {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-  color: var(--text);
-}
-.tg-meet h3 {
-  margin: 0;
-  max-width: 24ch;
-  font-size: var(--text-title);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.tg-meet .tg-faces .frn-face { border-color: var(--surface); }
-.tg-lanes {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-panel);
-  background: var(--surface-page);
-}
-.tg-scale {
-  display: grid;
-  margin-left: 34px;
-  font-size: var(--text-micro);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-.tg-scale span { text-align: center; }
-.tg-lane { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-2); align-items: center; }
-.tg-track { position: relative; height: 24px; }
-.tg-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: var(--text-micro);
-  font-weight: 700;
-}
-.tg-bar.is-you { background: var(--surface); color: var(--text); outline: var(--stroke-edge) solid var(--text); outline-offset: calc(-1 * var(--stroke-edge)); }
-.tg-bar.is-them { background: var(--neutral-200); color: var(--text); }
-.tg-over {
-  position: absolute;
-  top: calc(var(--space-3) + 18px);
-  bottom: var(--space-2);
-  border: 2px dashed var(--action);
-  border-radius: var(--radius-control);
-  pointer-events: none;
-}
-.tg-meet-acts { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 /* "Hide" on paper is the kit's quiet button (the class name stays). */
-.tg-meet .btn.tg-on-dark-quiet { background: transparent; color: var(--action-hover); border-color: transparent; }
-@media (hover: hover) {
-  .tg-meet .btn.tg-on-dark-quiet:hover { background: var(--surface-hover); }
-}
 
 /* ── Group trips ─────────────────────────────────────────────────────── */
 
@@ -292,9 +226,7 @@
   border-radius: var(--radius-sheet);
   box-shadow: var(--elev-1);
 }
-.tg-gp-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
-.tg-gp-hd b { display: block; font-size: var(--text-lead); font-weight: 600; color: var(--text); }
-.tg-gp-hd span { font-size: var(--text-label); color: var(--text-2); }
+
 .tg-fit {
   display: grid;
   gap: var(--space-2);
@@ -465,10 +397,6 @@
   font-weight: 400;
   height: auto;
 }
-.tg-pr-tx { display: grid; gap: 2px; min-width: 0; }
-.tg-pr-tx b { font-size: var(--text-body); font-weight: 600; overflow-wrap: anywhere; }
-.tg-pr-tx span { font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-pr-go { color: var(--text-3); }
 
 /* ── Add a friend and Friends see ────────────────────────────────────── */
 
@@ -652,10 +580,7 @@
 /* T987: the title as on My trips; an empty Group trips is one row that starts
    one; Milestones wears the same heading and card as every other block. */
 .tg-h1 { letter-spacing: -0.01em; }
-.tg-start.btn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; height: auto; min-height: 72px; padding: var(--space-3) var(--space-4); text-align: left; background: var(--surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-start.btn > .btn-label { display: contents; }
-.tg-start-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--select-bg); color: var(--select-ink); }
-.tg-start .tg-pr-tx span { white-space: normal; }
+
 .tg-o-badges .panel-section { padding: 0; border: 0; }
 .tg-o-badges .frn-head { min-height: var(--tap); }
 .tg-o-badges .frn-h { font-size: var(--text-title); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
@@ -713,7 +638,6 @@
    draw it: paper, a 1 px soft hairline, the card radius, no shadow. Only
    what floats (sheets, menus, toasts) casts a shadow; plates stay plates. */
 .tg-wait.tg-list,
-.tg-meet,
 .tg-gp,
 .tg-fit,
 .tg-fp,
@@ -725,7 +649,6 @@
 .tg-bi,
 .tg-planq,
 .tg-cardblock,
-.tg-start.btn,
 .tg-out,
 .tg-new.tg-addcost { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
 .tg-gp .tg-fit { padding: var(--space-3) 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none; }
@@ -753,7 +676,6 @@
    its section head. The shared-days chart keeps a paper ground of its own
    so its lanes still read as a chart. The trip photo cards follow
    Explore's rail cards: the photo rounded, the words on the ground. */
-.tg-meet,
 .tg-gp,
 .tg-fit,
 .tg-people,
@@ -768,10 +690,9 @@
   box-shadow: none;
 }
 /* Two ruled blocks in a row share one rule. */
-:is(.tg-meet, .tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) + :is(.tg-meet, .tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) { border-top: 0; }
+:is(.tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) + :is(.tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) { border-top: 0; }
 .tg-gp .tg-fit { border-bottom: 0; }
-.tg-meet .tg-faces .frn-face { border-color: var(--surface-page); }
-.tg-meet .tg-lanes { background: var(--surface); outline: var(--stroke-hair) solid var(--border-soft); outline-offset: -1px; }
+
 .tg-fp { background: none; border: 0; box-shadow: none; }
 .tg-fp-img { border-radius: var(--radius-card); }
 
