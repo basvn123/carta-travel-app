@@ -1807,3 +1807,108 @@
 .mte-cchead-t small { color: var(--text-2); font-size: var(--text-mt-note); font-weight: 700; letter-spacing: 0; }
 .mte-link { flex: none; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text-2); font-family: var(--font); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .mte-link:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* ==== Your Europe, the rest (K1 commit 10, `mytrips-europe.png` lower half) ====
+   The past trips by year as one open photo and thin slivers, the Badges row
+   and the year card row, then the charts on the ground (no white cards). */
+.mt-europe.mte-europe { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+.mte-eu-main, .mte-eu-charts { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
+.mte-europe .atlas-sect { margin: 0; }
+.mte-europe .ink-sh { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.mte-europe .ink-sh-t { margin: 0; color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); }
+.mte-europe .ink-sh-n { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.mte-europe .ink-sh-act { margin-inline-start: auto; }
+.mte-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: var(--tap);
+  margin-block: calc(-1 * var(--space-3));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font-family: var(--font);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  cursor: pointer;
+}
+.mte-add:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+/* By year or By grade: a small sunken switch, the chosen word lifted on cream. */
+.mytrips.mte .ink-frame.mte-sort { justify-self: start; display: inline-flex; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
+.mytrips.mte .ink-frame.mte-sort > button { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.mytrips.mte .ink-frame.mte-sort > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+.mte-past { gap: var(--space-2); }
+.mte-pyear-h { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-ui); font-weight: 900; line-height: 1.1; }
+.mte-pyear-h small { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.mte-europe .mt-sliv { gap: var(--space-2); height: var(--mt-sliver-h); margin-top: var(--space-1); padding-bottom: 0; }
+.mte-europe .mt-sliv-s { flex: 0 0 var(--tap); border-radius: var(--radius-mt-sliver); box-shadow: none; }
+.mte-europe .mt-sliv-s::after { background: var(--mt-sliver-veil); }
+.mte-europe .mt-sliv-s.is-open { flex: 1 0 180px; border-radius: var(--radius-mt-lead); }
+.mte-europe .mt-sliv-s.is-open::after { background: var(--mt-photo-fade); }
+.mte-europe .mt-sliv-info { left: 14px; right: 10px; bottom: 10px; gap: 2px; }
+.mte-europe .mt-sliv-name { min-height: var(--tap); font: 900 var(--text-title) / 1.05 var(--ui); letter-spacing: var(--tracking-title); }
+.mte-europe .mt-sliv-meta { font-size: var(--text-mt-note); font-weight: 700; }
+.mte-europe .mt-sliv-s > .mt-menu { top: 6px; right: 6px; }
+/* The Badges row and the year card row: a disc, the words, the way on. */
+.mte-doors { display: grid; }
+.mte-door {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--mt-door-h);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 1px solid var(--plan-hair);
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: start;
+}
+button.mte-door { cursor: pointer; }
+button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-control); }
+.mte-door-ic { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.mte-door-t { min-width: 0; }
+.mte-door-t small { display: block; margin-top: 3px; color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+.mte-door-end { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; color: var(--action); font-size: var(--text-mt-cap); font-weight: 800; white-space: nowrap; }
+.mte-door-two { display: flex; flex: none; gap: var(--space-2); margin-inline-start: auto; }
+.mytrips.mte .mte-mini.btn { min-width: 0; min-height: var(--tap); padding: 0 var(--space-4); white-space: nowrap; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--mt-ring-line); color: var(--text); font-size: var(--text-body); font-weight: 800; }
+/* The charts stand on the ground: no white card, no shadow. */
+.mt-panel .mte-europe .atlas-sect.mt-chart { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.mte-europe .mt-ybars-avg span { background: var(--surface-page); }
+/* Your Europe empty: under the pale map, one line, one pill, one quiet way. */
+.mte-eu-empty { display: grid; gap: var(--space-2); }
+.mte-eu-empty-l { margin: 0 0 var(--space-2); color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); text-align: center; }
+/* The past trip form on the ground, not a white card. */
+.mte-europe .pasttrip-form { padding: 0; border: 0; border-radius: 0; background: none; }
+/* Every badge as a line (P37). */
+.mte-badges-n { margin-inline-start: var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 800; letter-spacing: 0; }
+.mte-badge-list { display: grid; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
+.mte-badge-list:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.mte-badge-row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--mt-menu-row); padding: var(--space-2) 0; border-top: 1px solid var(--plan-hair); }
+.mte-badge-row:first-child { border-top: 0; }
+.mte-badge-row > i { display: grid; flex: none; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--action); --icon-cut: var(--plan-disc-bg); }
+.mte-badge-row b { display: block; color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+.mte-badge-row small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.mte-badge-row.is-ahead > i { background: none; box-shadow: var(--mt-ring-line); color: var(--text-3); }
+.mte-badge-row.is-ahead b { color: var(--text-2); }
+/* From 1024 px two panes: the past trips and rows left, the map and the charts under it right. */
+@media (min-width: 1024px) {
+  .mt-europe.mte-europe:not(.is-empty) {
+    grid-template-columns: minmax(0, var(--mt-pane-w)) minmax(0, 1fr);
+    grid-template-areas: "bar bar" "main map" "main charts";
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--mt-pane-gap);
+    row-gap: 0;
+    align-items: start;
+  }
+  .mte-europe > .mt-exbar { grid-area: bar; margin-bottom: var(--space-5); }
+  .mte-europe > .mte-eu { grid-area: map; }
+  .mte-europe > .mte-eu-main { grid-area: main; }
+  .mte-europe > .mte-eu-charts { grid-area: charts; margin-top: var(--space-6); }
+}

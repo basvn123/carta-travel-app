@@ -11523,4 +11523,9 @@ export const de = {
   "mte.fSavedN": "gemerkte Orte",
   "mte.dayThere": "Dein Tag dort",
   "mte.dayNow": "Ein Tag dort jetzt",
+  "mte.badges": "Abzeichen",
+  "mte.seeThem": "Ansehen",
+  "mte.yearCardN": "Deine Jahreskarte {year}",
+  "mte.adjust": "Anpassen",
+  "mte.outOf10": "{n} von 10",
 };

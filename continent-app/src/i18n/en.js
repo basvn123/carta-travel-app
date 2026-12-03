@@ -11610,4 +11610,9 @@ export const en = {
   "mte.fSavedN": "saved places",
   "mte.dayThere": "Your day there",
   "mte.dayNow": "A day there now",
+  "mte.badges": "Badges",
+  "mte.seeThem": "See them",
+  "mte.yearCardN": "Your {year} card",
+  "mte.adjust": "Adjust",
+  "mte.outOf10": "{n} out of 10",
 };

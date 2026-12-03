@@ -2,15 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
-import { EyeIcon, PlusIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { extremes, nightsPerYear, tripLogOrder, tripsPerMonth, tripYear } from '../../lib/atlasFacts.js';
 import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
-import { StrokeTitle, GhostSlivers, GhostCaption } from './Waiting.jsx';
 import {
-  Badges, CostChart, Extremes, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardSection,
+  BadgesRow, CostChart, Extremes, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
 } from './EuropeParts.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
@@ -50,7 +49,7 @@ function badgeOf(t, m, fmtMonth) {
  */
 export function YourEurope({
   trips = [], year = null, onYear, geo, milestones = [], countries = 0, past = [],
-  onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
+  onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycYear = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
   example = false, onExample, onExampleClose, onLift = null, stage = null,
 }) {
   const { t } = useI18n();
@@ -70,30 +69,14 @@ export function YourEurope({
 
   if (!has && !pastForm && !error) {
     return (
-      <div className="mt-europe atlas-eu is-empty">
+      <div className="mt-europe atlas-eu mte-europe is-empty">
         {stage}
-        <StrokeTitle as="h3" className="atlas-empty-h" text={t('mt.whereBeen')} />
-        <div className="atlas-empty-acts">
-          <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
-          {onExample && <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={onExample}>{t('mt.seeExample')}</Button>}
-        </div>
-        <GhostSlivers />
-        <GhostCaption>{t('mt.ghostEurope')}</GhostCaption>
-        {/* Desktop: the column beside the map shows the shape of what a first trip fills in,
-            the same three charts as bare shapes, no figures (owner review 2026-11-22). */}
-        <div className="atlas-ghost" aria-hidden="true">
-          <div className="atlas-ghost-b">
-            <p className="atlas-ghost-h">{t('mt.nightsPerYear')}</p>
-            <div className="atlas-ghost-years">{[46, 78, 60].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
-          </div>
-          <div className="atlas-ghost-b">
-            <p className="atlas-ghost-h">{t('mt.whenYouTravel')}</p>
-            <div className="atlas-ghost-months">{[0, 0, 0, 0, 44, 0, 70, 100, 30, 0, 0, 0].map((h, i) => <i key={i} style={{ height: `${Math.max(6, h)}%` }} className={h ? 'is-on' : ''} />)}</div>
-          </div>
-          <div className="atlas-ghost-b is-full">
-            <p className="atlas-ghost-h">{t('mt.costTitle')}</p>
-            <div className="atlas-ghost-cost">{[88, 64, 76].map((w, i) => <span key={i}><b /><i style={{ width: `${w}%` }} /></span>)}</div>
-          </div>
+        {/* K1 checkpoint E: Your Europe empty as the state screen's pattern; the
+            pale map above is its picture, so one line, one pill, one quiet way. */}
+        <div className="mte-eu-empty" data-mte="europe-empty">
+          <p className="mte-eu-empty-l" role="status">{t('mt.whereBeen')}</p>
+          <Button variant="primary" go block haptic="confirm" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
+          {onExample && <Button variant="quiet" block haptic="tick" onClick={onExample}>{t('mt.seeExample')}</Button>}
         </div>
       </div>
     );
@@ -133,21 +116,21 @@ export function YourEurope({
   );
   // By grade: the best first, a tie by the newest; trips without a grade last.
   const ranked = byGrade ? [...inYear].sort((p, q) => ((q.grade ?? -1) - (p.grade ?? -1)) || (q.year - p.year)) : [];
+  // K1 checkpoint E: By year or By grade as a small switch under the head.
   const sortSeg = graded && inYear.length > 1 ? (
-    <Frame2 label={t('mt.pastSort')} options={[['year', t('mt.pastByYear')], ['grade', t('mt.pastByGrade')]]} value={byGrade ? 'grade' : 'year'} onChange={setOrder} />
+    <Frame2 className="mte-sort" label={t('mt.pastSort')} options={[['year', t('mt.pastByYear')], ['grade', t('mt.pastByGrade')]]} value={byGrade ? 'grade' : 'year'} onChange={setOrder} />
   ) : null;
   const pastSect = (
     <Sect
       id="mt-past-h"
       full
+      className="mte-past"
       title={t('mt.pastTrips')}
-      action={(
-        <span className="atlas-past-acts">
-          {sortSeg}
-          {!example && !pastForm ? <Pressable className="atlas-lnk" onClick={onAddPast}><PlusIcon size={14} />{t('mt.add')}</Pressable> : null}
-        </span>
-      )}
+      action={!example && !pastForm ? (
+        <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}><HouseIcon.plus size={16} />{t('saved.addPastTrip')}</Pressable>
+      ) : null}
     >
+      {sortSeg}
       {pastForm}
       {error && <p className="mt-error" role="alert">{error}</p>}
       {rate}
@@ -172,7 +155,7 @@ export function YourEurope({
   );
   const first = trips.length < 3;
   const yc = ycModel ? (
-    <YearCardSection model={ycModel} geo={geo} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
+    <YearCardRow year={ycYear} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
   ) : null;
   const cost = (
     <CostChart
@@ -183,33 +166,28 @@ export function YourEurope({
       onFill={() => onFill?.(tv.find((x) => !(x.spendPP > 0))?.id)}
     />
   );
-  // Two parts: the hero (the countries card, the year pills and the past
-  // trips as slivers) stands beside the map from 1100 px; the rest runs the
-  // full width under both, the charts on the left and the cost, milestones
-  // and year card beside. On a phone they follow each other in the comp's
-  // order (K1, approved 2026-11-28).
+  // K1 checkpoint E (`mytrips-europe.png`): the map, then the past trips, the
+  // Badges row and the year card row, then the charts on the ground. From
+  // 1024 px two panes: the past trips and rows on the left, the map with the
+  // charts under it on the right. A first record (under three trips) shows
+  // what it cost only; the other charts need more trips to say anything.
   return (
-    <div className="mt-europe atlas-eu">
+    <div className="mt-europe atlas-eu mte-europe">
       {example && <ExampleBar onClose={onExampleClose} />}
       {stage}
-      {first ? (
-        <>
-          <div className="atlas-hero atlas-eu-hero is-first">{pastSect}</div>
-          <div className="atlas-rest atlas-eu-rest is-first">{cost}<Badges items={items} />{yc}</div>
-        </>
-      ) : (
-        <>
-          <div className="atlas-hero atlas-eu-hero">{pastSect}</div>
-          <div className="atlas-rest atlas-eu-rest">
-            <div className="atlas-eu-list">
-              <YearBars data={bars} year={year} onYear={onYear} />
-              <MonthsChart months={months} ex={ex} />
-              {ex && <Extremes ex={ex} />}
-            </div>
-            <div className="atlas-eu-side">{cost}<Badges items={items} />{yc}</div>
-          </div>
-        </>
-      )}
+      <div className="mte-eu-main" data-mte="europe-main">
+        {pastSect}
+        <div className="mte-doors">
+          <BadgesRow items={items} />
+          {yc}
+        </div>
+      </div>
+      <div className="mte-eu-charts" data-mte="europe-charts">
+        {!first && <YearBars data={bars} year={year} onYear={onYear} />}
+        {!first && <MonthsChart months={months} ex={ex} />}
+        {!first && ex && <Extremes ex={ex} />}
+        {cost}
+      </div>
     </div>
   );
 }

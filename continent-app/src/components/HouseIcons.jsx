@@ -156,6 +156,9 @@ export const HouseIcon = {
   hide: solid('hide', <><path {...fill} fillRule="evenodd" d="M12 5.2c4.6 0 8 3.4 9.4 5.7a2 2 0 0 1 0 2.2c-1.4 2.3-4.8 5.7-9.4 5.7s-8-3.4-9.4-5.7a2 2 0 0 1 0-2.2C4 8.6 7.4 5.2 12 5.2zm0 3.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" /><path {...cut} strokeWidth="3.4" d="M4.6 3.6l15 16.8" /><path {...line} d="M4.6 3.6l15 16.8" /></>),
   outLink: solid('outLink', <><path {...fill2} d="M5.4 5.4h6.2v2.6H6.6v9.4H16v-5h2.6v6.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V6.8a1.4 1.4 0 0 1 1.4-1.4z" /><path {...line} d="M11 13l8.2-8.2" /><path {...fill} d="M13.6 3.2h6.4a.8.8 0 0 1 .8.8v6.4a.6.6 0 0 1-1.02.42l-6.6-6.6a.6.6 0 0 1 .42-1.02z" /></>),
   coin: solid('coin', <><circle {...fill} cx="12" cy="12" r="9.2" /><path {...cut} d="M14.8 8.6a3.8 3.8 0 1 0 0 6.8M7.6 10.9h4.8M7.6 13.2h4.2" /></>),
+  // Your Europe's Badges row and the year card row (K1, checkpoint E): a medal on its ribbon, a framed picture.
+  medal: solid('medal', <><path {...fill2} d="M7 2.6h3.6l2.2 5.2-3 1.6zM17 2.6h-3.6l-1.2 2.9 1.9 4.5 3-1.6z" /><circle {...fill} cx="12" cy="15" r="6.6" /><path {...cut} d="M12 11.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" /></>),
+  picture: solid('picture', <><rect {...fill} x="2.8" y="4.2" width="18.4" height="15.6" rx="2.6" /><path {...cut} d="M5.8 16.4l4-4.6 3 3.2 1.8-1.8 3.6 3.2" /><circle {...cut} cx="15.6" cy="8.6" r="1.4" /></>),
   // Share on the trip page's photo: a paper plane (the approved picture).
   sharePlane: solid('sharePlane', <><path {...fill} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" d="M20.5 3.5L3.5 10.3l6.3 3 3 6.9z" /><path {...cut} d="M10.2 13L16 7.6" /></>),
   undoSolid: solid('undoSolid', <><path {...line} d="M5.6 9.6h8.6a5 5 0 0 1 0 10h-3.4" /><path {...fill} d="M8.4 4.6v10a.6.6 0 0 1-1 .44L2.6 10.2a.8.8 0 0 1 0-1.2l4.8-4.84a.6.6 0 0 1 1 .44z" /></>),

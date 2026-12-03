@@ -1,7 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
-import { CloseIcon, PlusIcon, ShareIcon } from '../../components/Icons.jsx';
+import { CloseIcon, PlusIcon } from '../../components/Icons.jsx';
+import { Button } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { FORMATS, ITEMS, THEMES, TITLE_MAX } from './yearCardModel.js';
 
@@ -90,7 +92,7 @@ export function YearStudio({
   };
   const thumbs = [...photos, ...(upload && !photos.includes(upload) ? [upload] : [])];
   return (
-    <SheetShell title={t('mt.yearCard')} onClose={onClose} labelId="mt-studio-title" className="atlas-studio-sheet">
+    <SheetShell title={t('mt.yearCard')} onClose={onClose} labelId="mt-studio-title" className="atlas-studio-sheet mte-menu-sheet">
       <div className="atlas-studio-grid">
         <div className="atlas-studio-prev">
           <YearCard model={model} geo={geo} width={wide ? 300 : 200} example={example} />
@@ -160,10 +162,11 @@ export function YearStudio({
               <Seg label={t('mt.stYear')} value={year} onPick={(y) => onCfg({ year: y })} options={years.map((y) => [y, String(y)])} />
             </div>
           )}
-          <div className="atlas-two">
-            <Pressable className="atlas-btn" onClick={onDownload} aria-busy={busy === 'download'}>{t('mt.download')}</Pressable>
+          {/* K1 checkpoint E: the kit's pills in the sheet's sand dress; the same two doors. */}
+          <div className="atlas-two mte-studio-acts">
+            <Button variant="secondary" block haptic="tick" onClick={onDownload} aria-busy={busy === 'download'}>{t('mt.download')}</Button>
             {!example && (
-              <Pressable className="atlas-btn is-primary" onClick={onShare} aria-busy={busy === 'share'}><ShareIcon size={16} />{t('mt.share')}</Pressable>
+              <Button variant="primary" block haptic="confirm" onClick={onShare} aria-busy={busy === 'share'} iconStart={<HouseIcon.sharePlane size={18} />}>{t('mt.share')}</Button>
             )}
           </div>
           <p className="atlas-studio-note" role="status">{note || (cfg.photo ? t('mt.stPrivate') : '')}</p>

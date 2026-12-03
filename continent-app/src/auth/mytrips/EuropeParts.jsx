@@ -5,9 +5,8 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
-import {
-  CalendarIcon, ChevronRightIcon, GlobeIcon, MountainIcon, PencilIcon, ShareIcon, TrainIcon,
-} from '../../components/Icons.jsx';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { BadgesSheet } from './BadgesSheet.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
@@ -15,7 +14,6 @@ import { EuropeMap } from './atlas/AtlasPlate.jsx';
 import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { YearCard } from './YearStudio.jsx';
 import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty, Silhouette } from './atlas/Ink.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -256,59 +254,44 @@ export function GradeBadge({ n, top = false, stamp = '' }) {
   );
 }
 
-const BADGE_ICON = { region: GlobeIcon, next: GlobeIcon, nightTrain: TrainIcon, longest: CalendarIcon, north: MountainIcon, ten: GlobeIcon };
-
-/** Mijlpalen as round badges: earned in umber, the ones still ahead outlined.
- *  A tap shows the badge's fact line under the row. */
-export function Badges({ items }) {
+/**
+ * The badges as one door row (K1, reel tabs v2, checkpoint E, P37): the
+ * name, how many are earned, "See them"; the sheet holds every badge with
+ * its fact line (before: round stamps, a tap showed the line under them).
+ */
+export function BadgesRow({ items }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState('');
-  const picked = items.find((b) => b.id === open);
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
   return (
-    <Sect id="mt-badges-h" full title={t('mt.milestones')} count={t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}>
-      <div className="atlas-badges">
-        {items.map((b) => {
-          const Icon = BADGE_ICON[b.key] || GlobeIcon;
-          return (
-            <Pressable
-              key={b.id}
-              className={`atlas-badge${b.earned ? '' : ' is-locked'}`}
-              // An earned stamp sits at a fixed tilt from its id, like ink pressed by hand.
-              style={b.earned ? { '--tilt': `${stampTilt(b.id)}deg` } : undefined}
-              aria-label={b.earned ? b.label : t('mt.badgeNotYet', { name: b.label })}
-              aria-pressed={open === b.id}
-              onClick={() => setOpen(open === b.id ? '' : b.id)}
-            >
-              <i aria-hidden="true"><Icon size={24} /></i><span className="atlas-badge-l">{b.label}</span>
-            </Pressable>
-          );
-        })}
-      </div>
-      {picked?.sub && <p className="atlas-badge-sub" role="status">{picked.sub}</p>}
-    </Sect>
+    <>
+      <Pressable ref={ref} className="mte-door" data-mte="badges" haptic="tick" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <i className="mte-door-ic" aria-hidden="true"><HouseIcon.medal size={20} /></i>
+        <span className="mte-door-t">{t('mte.badges')}<small>{t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}</small></span>
+        <span className="mte-door-end">{t('mte.seeThem')}<ChevronRightIcon size={16} /></span>
+      </Pressable>
+      {open && <BadgesSheet items={items} anchorRef={ref} onClose={() => { setOpen(false); ref.current?.focus(); }} />}
+    </>
   );
 }
 
-/** Jouw jaarkaart: the studio's card as a live preview, Aanpassen and Delen.
- *  The example card offers Download only (it is not the traveller's year). */
-export function YearCardSection({ model, geo, onEdit, onShare, busy = false, example = '' }) {
+/** The year card as one row (K1, checkpoint E): "Your {year} card", Adjust
+ *  opens the studio, Share shares it. The example card offers Download only
+ *  (it is not the traveller's year). The preview lives in the studio. */
+export function YearCardRow({ year = null, onEdit, onShare, busy = false, example = '' }) {
   const { t } = useI18n();
   return (
-    <Sect id="mt-yc-h" full title={t('mt.yearCard')}>
-      <div className="atlas-yc-wrap">
-        {/* The preview is a mouse and touch shortcut to Aanpassen, which is the named control beside it;
-            hidden from the keyboard and screen readers so the card's many words never have to fit a name. */}
-        <Pressable className="atlas-ycbtn" tabIndex={-1} aria-hidden="true" onClick={onEdit}>
-          <YearCard model={model} geo={geo} width={210} example={example} />
-        </Pressable>
-        <div className="atlas-yc-acts">
-          <Pressable className="atlas-btn is-soft" onClick={onEdit}><PencilIcon size={16} />{t('mt.adjust')}</Pressable>
-          <Pressable className="atlas-btn is-primary" onClick={onShare} aria-busy={busy}>
-            {example ? t('mt.download') : <><ShareIcon size={16} />{t('mt.share')}</>}
-          </Pressable>
-        </div>
-      </div>
-    </Sect>
+    <div className="mte-door is-yc" data-mte="year-card" role="group" aria-labelledby="mte-yc-t">
+      <i className="mte-door-ic" aria-hidden="true"><HouseIcon.picture size={20} /></i>
+      <span className="mte-door-t" id="mte-yc-t">{year != null ? t('mte.yearCardN', { year }) : t('mt.yearCard')}</span>
+      <span className="mte-door-two">
+        <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={onEdit}>{t('mte.adjust')}</Button>
+        <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={onShare} aria-busy={busy}
+          iconStart={example ? null : <HouseIcon.sharePlane size={16} />}>
+          {example ? t('mt.download') : t('mt.share')}
+        </Button>
+      </span>
+    </div>
   );
 }
 
@@ -407,39 +390,39 @@ export function PastYear({
   const rating = rateId === wide.id && wide.grade == null && onRate;
   const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
   return (
-    <div className="atlas-pyear mt-pyear">
-      <h4 className="atlas-pyear-h">
+    <div className="atlas-pyear mt-pyear" data-mte="past-year">
+      {/* K1 checkpoint E: the year and its count on one line, no rule under it. */}
+      <h4 className="mte-pyear-h">
         {year}
-        <span>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</span>
+        <small>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</small>
       </h4>
       <div className="mt-sliv">
         {rows.map((x) => {
-          const month = monthShort(x.start);
           if (x.id !== wide.id) {
-            const words = [x.title, month].filter(Boolean).join(', ');
+            // A thin sliver is the photo only (the picture); its name and month are its accessible name.
+            const words = [x.title, monthShort(x.start)].filter(Boolean).join(', ');
             return (
               <Pressable key={x.id} className="mt-sliv-s" aria-label={words} onClick={() => { moved.current = true; setPick(x.id); }} {...lift(x)}>
                 <span className="mt-sliv-img" aria-hidden="true">{photo(x)}</span>
-                <span className="mt-sliv-v" aria-hidden="true">{words}</span>
               </Pressable>
             );
           }
-          const meta = [x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '', month].filter(Boolean).join(', ');
+          // One line under the name: nights, the month in full, the grade in words (the picture).
+          const meta = [
+            x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '',
+            monthLong(x.start),
+            x.grade != null ? t('mte.outOf10', { n: x.grade }) : '',
+          ].filter(Boolean).join(', ');
           return (
-            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}`} {...lift(x)}>
+            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}${x.grade != null && x.grade === bestGrade ? ' is-best' : ''}`} {...lift(x)}>
               <span className="mt-sliv-img" onClick={x.onOpen} aria-hidden="true">{photo(x)}</span>
               {(x.menuActions?.length > 0 || x.onRemove) && (
                 <CardMenu actions={x.menuActions || []} onRemove={x.onRemove} removeLabel={x.removeLabel} />
               )}
               <span className="mt-sliv-info">
                 <Pressable ref={nameRef} className="mt-sliv-name" onClick={x.onOpen} aria-expanded={x.open}><span>{x.title}</span></Pressable>
-                <span className="mt-sliv-meta">
-                  {(x.flags || []).map((c) => <CountryFlag key={c} country={c} size={14} />)}
-                  <span>{meta}</span>
-                </span>
-                {x.grade != null ? (
-                  <GradeCells n={x.grade} top={x.grade === bestGrade} label={t('mt.gradeAria', { n: x.grade })} />
-                ) : onRate ? (
+                {meta && <span className="mt-sliv-meta"><span>{meta}</span></span>}
+                {x.grade != null ? null : onRate ? (
                   <GradeEmpty>
                     <Pressable className="ink-give" aria-expanded={rating} onClick={() => onRateOpen?.(wide.id)}>{t('mt.giveGrade')}</Pressable>
                   </GradeEmpty>
@@ -464,6 +447,12 @@ export function PastYear({
 const monthShort = (iso) => {
   if (!iso) return '';
   try { return new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString(activeLocale(), { month: 'short', timeZone: 'UTC' }).replace(/\.$/, ''); } catch { return ''; }
+};
+
+/** "September": the open trip's month in full, as the picture writes it. */
+const monthLong = (iso) => {
+  if (!iso) return '';
+  try { return new Intl.DateTimeFormat(activeLocale(), { month: 'long', timeZone: 'UTC' }).format(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`)); } catch { return ''; }
 };
 
 /**

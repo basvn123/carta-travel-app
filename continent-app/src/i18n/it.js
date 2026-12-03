@@ -11523,4 +11523,9 @@ export const it = {
   "mte.fSavedN": "luoghi salvati",
   "mte.dayThere": "La tua giornata lì",
   "mte.dayNow": "Una giornata lì ora",
+  "mte.badges": "Badge",
+  "mte.seeThem": "Vedili",
+  "mte.yearCardN": "La tua cartolina {year}",
+  "mte.adjust": "Modifica",
+  "mte.outOf10": "{n} su 10",
 };

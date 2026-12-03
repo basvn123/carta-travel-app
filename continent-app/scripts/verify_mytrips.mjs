@@ -185,13 +185,16 @@ async function flowPlacement(browser, v, tab, height) {
     // photo. The function the slot had there (decoration) has no new home.
     if (document.querySelector('.mt-panel.is-trips')) return { hero: !!hero, beside: !document.querySelector('.atlas-slot'), under: true, pastInSlot: false, log: !!document.getElementById('mt-log-h') };
     // K1 commit 9: Your Europe's map stands beside the past trips, top-aligned; no stage.
+    // Commit 10: two panes, the past trips and rows left, the map right with
+    // the charts under it (section 7).
     if (document.querySelector('.mt-panel.is-europe')) {
+      const main = box('.mte-eu-main');
       const stage = box('.mte-eu');
-      const rest = box('.atlas-rest');
+      const rest = box('.mte-eu-charts');
       return {
-        hero: !!hero,
-        beside: !!(hero && stage && stage.l >= hero.r - 1 && Math.abs(stage.t - hero.t) < 2),
-        under: !!(rest && hero && rest.t >= Math.max(hero.b, stage?.b || 0) - 1),
+        hero: !!main,
+        beside: !!(main && stage && stage.l >= main.r - 1 && Math.abs(stage.t - main.t) < 2),
+        under: !!(rest && stage && main && rest.t >= stage.b - 1 && rest.l >= main.r - 1),
         pastInSlot: !!document.querySelector('.atlas-slot'),
         log: !!document.getElementById('mt-log-h'),
       };
@@ -820,8 +823,61 @@ async function europeChecks(browser, v, w) {
       const mark = page.locator(`${sheet} .mte-cty-mark`);
       if (!/Remove the mark/.test(await mark.innerText().catch(() => ''))) bad(`again on ${cc}: no Remove the mark`);
       else { await mark.click(); await page.waitForTimeout(700); if ((await fig()) !== 0) bad(`unmark ${cc}: figure ${await fig()}`); }
+      // Commit 10: empty, one line, one pill (Add a past trip), one quiet way.
+      const em = await page.evaluate(() => {
+        const e = document.querySelector('[data-mte="europe-empty"]');
+        return e ? { lines: e.querySelectorAll('.mte-eu-empty-l').length, pills: e.querySelectorAll('.btn-primary').length, quiet: e.querySelectorAll('.btn-quiet').length, pill: e.querySelector('.btn-primary')?.innerText || '' } : null;
+      });
+      if (!em || em.lines !== 1 || em.pills !== 1 || em.quiet > 1 || !/Add a past trip/.test(em.pill)) bad(`empty state: ${JSON.stringify(em)}`);
       return { w: `${w} europe ${v}`, fails };
     }
+    // K1 commit 10 (`mytrips-europe.png`, lower half): past trips by year as
+    // one open photo and thin slivers, the Badges row opens every badge in a
+    // sheet, the year card row's Adjust opens the studio and Share stands
+    // beside it, the charts stand on the ground, in that order on a phone.
+    const lower = await page.evaluate(() => {
+      const q = (s) => document.querySelector(s);
+      const open = [...document.querySelectorAll('.mt-pyear .mt-sliv-s.is-open')];
+      const thin = [...document.querySelectorAll('.mt-pyear .mt-sliv-s:not(.is-open)')];
+      const bg = [...document.querySelectorAll('.mte-europe .mt-chart')].map((e) => getComputedStyle(e).backgroundColor);
+      const top = (s) => q(s)?.getBoundingClientRect().top ?? -1;
+      return {
+        years: document.querySelectorAll('.mt-pyear').length,
+        open: open.length,
+        openText: open.every((e) => e.querySelector('.mt-sliv-name')?.innerText.trim() && /\d+ nights?|out of 10/.test(e.querySelector('.mt-sliv-meta')?.innerText || '')),
+        thinWords: thin.filter((e) => e.innerText.trim()).length,
+        thinNamed: thin.every((e) => (e.getAttribute('aria-label') || '').trim().length > 2),
+        add: /Add a past trip/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        badge: q('[data-mte="badges"]')?.innerText || '',
+        yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
+        white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
+        order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="europe-charts"]')],
+      };
+    });
+    if (!lower.years || lower.open !== lower.years || !lower.openText || lower.thinWords || !lower.thinNamed || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
+    if (!/^Badges/.test(lower.badge) || !/\d+ of \d+/.test(lower.badge) || !/See them/.test(lower.badge)) bad(`badges row: "${lower.badge}"`);
+    if (lower.yc.join('|') !== 'Adjust|Share') bad(`year card row: ${lower.yc.join('|')}`);
+    if (lower.white) bad(`${lower.white} charts on a card, not the ground`);
+    if (w < 1024 && !(lower.order[0] < lower.order[1] && lower.order[1] < lower.order[2])) bad(`order on a phone: ${lower.order.join(', ')}`);
+    const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);
+    await page.locator('[data-mte="badges"]').click();
+    await page.waitForTimeout(700);
+    const rowsN = await page.locator('.fsheet.mte-badges .mte-badge-row').count();
+    if (rowsN !== total) bad(`badges sheet: ${rowsN} lines for ${total}`);
+    // The stamps' old rule in the new home: a badge's name never runs past its line.
+    const spill = await page.evaluate(() => [...document.querySelectorAll('.fsheet.mte-badges .mte-badge-row b')]
+      .filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > b.closest('.mte-badge-row').getBoundingClientRect().right + 1).map((b) => b.textContent));
+    if (spill.length) bad(`badge names spill: ${spill.join(', ')}`);
+    const axB = await new AxeBuilder({ page }).include('.fsheet.mte-badges').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const seriousB = axB.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+    if (seriousB.length) bad(`axe on the badges sheet: ${seriousB.join(', ')}`);
+    await closeSheet();
+    if (await page.locator('.fsheet.mte-badges').count()) bad('Escape does not close the badges sheet');
+    if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'badges'))) bad('focus does not return to the Badges row');
+    await page.locator('[data-mte="year-card"] button', { hasText: 'Adjust' }).click();
+    await page.waitForTimeout(800);
+    if (!(await page.locator('.fsheet.atlas-studio-sheet').count())) bad('Adjust does not open the year card studio');
+    await closeSheet();
     // A country with a record opens its sheet.
     const been = await pickCc('been');
     await tapCc(been);

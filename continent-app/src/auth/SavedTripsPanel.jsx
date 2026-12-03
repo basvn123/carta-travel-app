@@ -1658,6 +1658,7 @@ export function SavedTripsPanel({
               onGrade={gradeTrip}
               onFill={fillSpend}
               ycModel={ycModel}
+              ycYear={ycCard.year}
               ycExample={ycExample}
               onRecap={() => { setYcNote(''); setStudioOpen(true); }}
               onShare={() => ycExport(!ycExample)}

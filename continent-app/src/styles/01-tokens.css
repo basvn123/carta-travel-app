@@ -680,6 +680,12 @@
   --text-mt-hero-fig: 72px;      /* Your Europe's count */
   --text-mt-chart:    30px;      /* a chart card's lead figure */
   --text-mt-sliver:   24px;
+  --mt-sliver-h:      150px;     /* a year's row of past trips (checkpoint E) */
+  --radius-mt-lead:   24px;      /* its open trip */
+  --radius-mt-sliver: 18px;      /* a thin trip beside it */
+  --mt-sliver-veil:   rgb(30 22 16 / 0.18);
+  --mt-pane-w:        430px;     /* from 1024 px: the left pane of My trips (checkpoint E, section 7) */
+  --mt-pane-gap:      36px;
   --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
 
   /* Account at reel level (K1, the approved comp of 2026-11-28): the Plan

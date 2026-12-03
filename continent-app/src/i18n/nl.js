@@ -11523,4 +11523,9 @@ export const nl = {
   "mte.fSavedN": "bewaarde plekken",
   "mte.dayThere": "Jouw dag daar",
   "mte.dayNow": "Een dag daar nu",
+  "mte.badges": "Badges",
+  "mte.seeThem": "Bekijk ze",
+  "mte.yearCardN": "Jouw jaarkaart {year}",
+  "mte.adjust": "Aanpassen",
+  "mte.outOf10": "{n} uit 10",
 };
