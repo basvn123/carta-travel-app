@@ -38,8 +38,17 @@ export function DayStart({
     // Ask Viantra is the pinned door.
     return (
       <section className="dst is-empty" aria-labelledby="dst-h">
+        {/* Judgement plan B2 days 7: the comp's small scene, a tinted blob
+            with a dashed arc, a dot and a leaf, the building as a solid
+            mark and the plus on its own paper disc. */}
         <span className="dst-scene" aria-hidden="true">
-          <HouseIcon.places size={56} />
+          <span className="dst-scene-blob" />
+          <svg className="dst-scene-arc" viewBox="0 0 196 150" focusable="false">
+            <path d="M18 124 C 44 62, 118 22, 182 40" fill="none" stroke="currentColor" strokeOpacity=".26" strokeWidth="2" strokeDasharray="3 6" strokeLinecap="round" />
+          </svg>
+          <b className="dst-scene-dot" />
+          <b className="dst-scene-leaf" />
+          <span className="dst-scene-mark"><HouseIcon.goalCulture size={60} /></span>
           <i><PlusIcon size={18} /></i>
         </span>
         <h2 className="dst-h" id="dst-h">{weekday ? t('day.emptyFor', { weekday }) : t('dst.empty')}</h2>

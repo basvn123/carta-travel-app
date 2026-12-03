@@ -5,8 +5,9 @@ import { ArrowRightIcon, CheckIcon, CloseIcon, CopyIcon, PlusIcon, RedoIcon } fr
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { AiMark } from '../../components/AiMark.jsx';
-import { planAnswerText } from '../../lib/aiReport.js';
+import { planAnswerText } from '../../lib/aiReport.js';
 import { PASSES_ON } from '../../lib/pricing.js';
+import { PoiThumb } from '../DayActivityRows.jsx';
 
 /**
  * The Viantra bot as a chat (T899, the owner's plan days board 2026-10-30),
@@ -169,17 +170,20 @@ export function DayBotChat({
             <div key={i} className="dbot-bot">
               {p.summary && <p>{p.summary}</p>}
               <div className="dbot-card">
-                <div className="dbot-card-h">
+                {/* Judgement plan B2 days 5: the picture draws place rows, no
+                    head band; the day and its count are read out. */}
+                <div className="dbot-card-h sr-only">
                   <b>{t('bot.card', { n: dayNumber })}</b>
                   <span>{t('bot.cardStops', { n: p.stops.length })}</span>
                 </div>
                 <ol className="dbot-rows">
                   {p.stops.map((s, k) => (
                     <li key={k} className="dbot-row">
-                      <time>{s.arrive || ''}</time>
+                      {/* The catalogue's photo (decorateAiStops), else the kind's mark. */}
+                      <span className="dbot-shot" aria-hidden="true"><PoiThumb img={s.img} cat={s.cat} name="" /></span>
                       <span className="dbot-row-txt">
                         <b>{s.name}</b>
-                        {s.why && <small>{s.why}</small>}
+                        <small>{s.arrive && <time>{s.arrive}</time>}{s.arrive && s.why ? ', ' : ''}{s.why}</small>
                       </span>
                     </li>
                   ))}
@@ -202,9 +206,10 @@ export function DayBotChat({
                 answer: planAnswerText(p),
                 model: p.meta?.model || null,
               }} plain />
+              {/* Judgement plan B2 days 5: Copy and Try again say their names. */}
               <div className="dbot-tools">
-                <IconButton label={t('bot.copy')} onClick={() => copy(p)}><CopyIcon size={15} /></IconButton>
-                {i === last && <IconButton label={t('ai.retry')} onClick={() => send(msgs[i - 1]?.text || t('bot.s.plan'))}><RedoIcon size={15} /></IconButton>}
+                <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<CopyIcon size={15} />} onClick={() => copy(p)}>{t('bot.copy')}</Button>
+                {i === last && <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<RedoIcon size={15} />} onClick={() => send(msgs[i - 1]?.text || t('bot.s.plan'))}>{t('ai.retry')}</Button>}
               </div>
               {i === last && !busy && (
                 <div className="dbot-nudges">

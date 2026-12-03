@@ -857,6 +857,26 @@ if (await daysBtn.count()) {
     });
     check('all days: the strip, the name, then one row a day on one line, nothing under a row', allDays.order && allDays.stripDays === allDays.rows && allDays.rows > 1 && allDays.links === 0 && allDays.oneLine && allDays.kids && allDays.white === 0, JSON.stringify(allDays));
     if (W < 1024) check('all days (under 1024): no Map pill and no handle; the map is a row of More', allDays.mapPill === 0 && allDays.handle === 0, JSON.stringify(allDays));
+    // Judgement plan B2 days 8: the dates as every other screen writes them, and no lighter band behind the pinned pill.
+    {
+      const sub = (await page.locator('.tdo .tdo-sub').innerText().catch(() => '')).trim();
+      // The sr-only trip name leads the line; the range follows it.
+      if (LANG === 'en') check('all days: the range reads "12 to 19 Jan", no year', /(^|[,\s])\d{1,2}( [A-Z][a-z]{2})? to \d{1,2} [A-Z][a-z]{2},/.test(sub) && !/\b20\d\d\b/.test(sub), sub);
+      // A fade with a clear top let the ideas' cards show through as a band;
+      // the foot is the page's stone ground from its top edge.
+      const band = await page.evaluate(() => {
+        const f = document.querySelector('.tdo-foot');
+        if (!f) return null;
+        const probe = document.createElement('i');
+        probe.style.background = 'var(--surface-page)';
+        document.body.appendChild(probe);
+        const stone = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const cs = getComputedStyle(f);
+        return { img: cs.backgroundImage, color: cs.backgroundColor, stone };
+      });
+      check('all days: the pinned pill\'s foot is the stone ground from its top, nothing shows through', !band || (band.img === 'none' && band.color === band.stone), JSON.stringify(band));
+    }
     {
       const stripDay = page.locator('.tdo .daystrip-day').nth(1);
       await stripDay.click();
@@ -909,6 +929,11 @@ if (await daysBtn.count()) {
       };
     });
     check('empty day: the picture, one line, two dashed stops, one Add a stop, Ask Viantra pinned', emptyDay.scene && emptyDay.ghosts === 2 && emptyDay.adds === 1 && emptyDay.order && emptyDay.inView, JSON.stringify(emptyDay));
+    // Judgement plan B2 days 7: the picture is the comp's scene, the building solid on its blob with the leaf and the arc.
+    check('empty day: the scene has the building, the blob, the leaf, the dashed arc and the plus', await page.evaluate(() => {
+      const s = document.querySelector('.day-ws .dst-scene');
+      return Boolean(s && s.querySelector('.hs-icon-goalCulture') && s.querySelector('.dst-scene-blob') && s.querySelector('.dst-scene-leaf') && s.querySelector('.dst-scene-arc path[stroke-dasharray]') && s.querySelector('i svg'));
+    }));
     if (LANG === 'en') check('empty day: the line names the weekday', /^Nothing planned for (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) yet\.$/.test(emptyDay.line), emptyDay.line);
     await page.locator('.dayh .trip-more-btn').click();
     await page.waitForTimeout(500);
@@ -1227,6 +1252,17 @@ if (await daysBtn.count()) {
     // Beside the day (from 1024 px) the chat is a column with its field at the foot; as a sheet it hugs its content.
     check('Ask Viantra: no white surface, and as a sheet no empty stretch over 160 px', ask.white === 0 && ask.gap >= 0 && (W >= 1024 || ask.gap <= 160), JSON.stringify(ask));
     if (W < 769) check('Ask Viantra (phone): a sheet over the day, the day\'s head still in view', ask.headTop > 100, String(ask.headTop));
+    // Judgement plan B2 days 6: focused, the field shows one terracotta edge, no second ring outside it.
+    {
+      const ring = await page.evaluate(() => {
+        const f = document.querySelector('.dbot textarea.dbot-input');
+        if (!f) return null;
+        f.focus();
+        const cs = getComputedStyle(f);
+        return { focused: document.activeElement === f, outline: cs.outlineStyle === 'none' || cs.outlineColor === 'rgba(0, 0, 0, 0)' || cs.outlineWidth === '0px', border: cs.borderTopWidth, edge: cs.borderTopColor };
+      });
+      check('Ask Viantra: the focused field has one edge, no ring outside it', Boolean(ring && ring.focused && ring.outline && parseFloat(ring.border) >= 2), JSON.stringify(ring));
+    }
     await page.locator('.dbot .dbot-ask').first().click();
     await page.waitForTimeout(400);
     check('Ask Viantra (signed out): a chip keeps its words in the field, sends nothing and points at the account line', await page.evaluate(() => {

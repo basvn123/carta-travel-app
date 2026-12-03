@@ -56,7 +56,7 @@ export function TripDaysOverview({
   tripName, stops, planDays, assignments, prefs, itemsForStop, ensurePois, destinations,
   onChange, onOpenDay, onFillEmpty = null, autoQueue = null, planKey = '',
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const draft = usePlannerStore();
   const settings = useMemo(() => fromDraft(draft), [draft]);
   const [si, setSi] = useState(0);
@@ -139,7 +139,15 @@ export function TripDaysOverview({
   const first = stops[0]?.arrive_date || '';
   const lastStop = stops[stops.length - 1];
   const end = lastStop?.arrive_date ? addDays(lastStop.arrive_date, lastStop.nights || 0) : '';
-  const range = first && end ? t('plan.dateRange', { a: fmtDate(first), b: fmtDate(end) }) : '';
+  // Judgement plan B2 days 8: the range as the trip page writes it (TripSummary
+  // datesShort): "12 to 19 Jan" in one month, "28 Apr to 5 May" across two.
+  const dayFmt = (iso, opts) => {
+    try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)); } catch { return ''; }
+  };
+  const oneMonth = Boolean(first && end && first.slice(0, 7) === end.slice(0, 7));
+  const range = first && end
+    ? t('plan.dateRange', { a: dayFmt(first, oneMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' }), b: dayFmt(end, { day: 'numeric', month: 'short' }) })
+    : '';
 
   const metaOf = (r) => {
     const parts = [];

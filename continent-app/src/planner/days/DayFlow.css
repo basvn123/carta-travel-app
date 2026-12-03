@@ -471,8 +471,14 @@
 
 /* An empty day: the picture, one line, two stops to come as dashed outlines. */
 .day-ws .dst.is-empty { display: grid; justify-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; text-align: center; }
-.dst-scene { position: relative; display: grid; place-items: center; width: 92px; height: 88px; border-radius: 44% 56% 52% 48% / 54% 46% 54% 46%; background: var(--dock-tint); color: var(--primary); --icon-cut: var(--dock-tint); }
-.dst-scene i { position: absolute; right: -10px; bottom: 2px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+/* Judgement plan B2 days 7: the comp's small scene (132 by 100), drawn as its parts. */
+.dst-scene { position: relative; display: block; width: 132px; height: 100px; color: var(--text); }
+.dst-scene-blob { position: absolute; inset: 5px 11px 4px; border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%; background: var(--dock-tint); }
+.dst-scene-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dst-scene-dot { position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.dst-scene-leaf { position: absolute; left: 18px; bottom: 8px; width: 22px; height: 11px; border-radius: var(--radius-pill) var(--radius-mark); background: var(--plan-stroke); transform: rotate(-24deg); }
+.dst-scene-mark { position: absolute; left: 50%; top: 50%; display: grid; color: var(--primary); --icon-cut: var(--dock-tint); transform: translate(-54%, -50%) rotate(-5deg); }
+.dst-scene i { position: absolute; right: 8px; bottom: 6px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); transform: rotate(8deg); }
 .day-ws .dst.is-empty .dst-h { margin: 0; font-size: var(--text-lead); font-weight: 800; }
 .dayt-ghosts { position: relative; display: grid; margin-top: var(--space-4); }
 .dayt-ghosts::before { content: ""; position: absolute; left: calc(var(--day-time-col) + var(--day-mark-col) / 2 - var(--stroke-hair)); top: 26px; bottom: -22px; border-left: var(--plan-edge) solid var(--plan-line); }
@@ -527,7 +533,9 @@
 .dbot .dbot-form { align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding: 0; border: 0; border-radius: 0; background: none; }
 .dbot .dbot-form:focus-within { border: 0; outline-color: transparent; }
 .dbot .dbot-input { min-height: 54px; padding: 15px var(--space-4); border: 1.5px solid var(--plan-mark); border-radius: var(--radius-pill); background: var(--plan-cream); font-size: var(--text-lead); line-height: 1.3; }
-.dbot .dbot-input:focus-visible { border-color: var(--primary); outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* Judgement plan B2 days 6: the field is focused as the sheet opens, so its
+   focus is one terracotta edge on the cream pill, not a second ring outside it. */
+.dbot .dbot-input:focus-visible { border-color: var(--primary); border-width: var(--plan-edge); outline-color: transparent; }
 .dbot .icon-btn.dbot-send { width: 54px; height: 54px; }
 .dbot .icon-btn.dbot-send:disabled { background: var(--action); color: var(--action-text); opacity: 1; }
 /* Signed out: what it needs and the two ways on, one quiet line at the field. */
@@ -584,7 +592,11 @@
 .tdo .tdo-day-n { color: var(--text-3); font-size: var(--text-caption); font-weight: 400; line-height: 1.25; }
 .tdo .tdo-day .btn-icon { color: var(--text-3); }
 .tdo .tdo-day-photos img { border-color: var(--plan-sand-mid); border-radius: var(--radius-pill); }
-.tdo-foot { padding: var(--space-3) 0 calc(var(--space-5) + var(--safe-bottom)); margin-inline: 0; background: linear-gradient(180deg, transparent, var(--surface-page) 60%); }
+/* Judgement plan B2 days 8: the fade's clear top let the ideas' cards show
+   through as a band over the pill; the page's ground is stone down here, so
+   the foot is stone from its top. */
+.tdo-foot { padding: var(--space-3) 0 calc(var(--space-5) + var(--safe-bottom)); margin-inline: 0; background: var(--surface-page); }
+.tdo-foot::before { content: ""; position: absolute; inset-inline: 0; bottom: 100%; height: var(--space-6); background: linear-gradient(180deg, transparent, var(--surface-page)); pointer-events: none; }
 .tdo-foot .btn.tdo-fill-all { min-height: 62px; box-shadow: var(--elev-style-tab); }
 
 /* ---- K1 reel tabs v2, the leftover of the days: the "Add a stop" list
@@ -648,3 +660,16 @@
 /* An empty day: the quiet row has nothing left in it, so no rule under Add a stop. */
 .day-ws .dayws-quiet:not(:has(.btn, .day-save-status, .tpd-note, .tpd-note-form)) { display: none; }
 /* fix2:day end */
+
+/* fix3:day K1, reel tabs v2, judgement plan B2 days 5 and 8: Ask Viantra's
+   answer as the picture's place rows (the photo, the name, one line); Copy
+   and Try again as quiet words; All days' pinned pill over the page's own
+   ground, so no lighter band shows behind it. */
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: var(--space-3); min-height: 68px; padding-block: var(--space-2); }
+.dbot .dbot-shot { width: 52px; height: 52px; overflow: hidden; border-radius: var(--radius-card); }
+.dbot .dbot-shot > * { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.dbot .dbot-row-txt b { color: var(--text); font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); }
+.dbot .dbot-row-txt small { margin-top: 2px; color: var(--text-3); font-size: var(--text-label); }
+.dbot .dbot-tools { gap: var(--space-3); }
+.dbot .dbot-tools .btn.dbot-tool { min-height: var(--tap); padding: 0; color: var(--text-2); font-weight: 700; }
+/* fix3:day end */
