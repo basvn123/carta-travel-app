@@ -2064,10 +2064,6 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-over-lost { margin: 0 0 var(--space-4); color: var(--text-2); }
 .tpg-over-acts { display: grid; gap: var(--space-3); }
 
-/* The undo line: dark, what changed and Undo. */
-.undo-toast.tpg-undo { border: 0; border-radius: var(--radius-pill); background: var(--line-dark); color: var(--action-text); box-shadow: var(--elev-lift); }
-.undo-toast.tpg-undo .btn { border: 0; border-radius: var(--radius-pill); background: var(--line-dark-pill); color: var(--action-text); }
-.undo-toast.tpg-undo .icon-btn { color: var(--action-text); }
 
 /* Plan your days pinned on the sand, the total beside it. */
 .tpg-reel .tpg-dock {

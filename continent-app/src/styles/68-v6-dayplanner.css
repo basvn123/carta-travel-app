@@ -291,13 +291,6 @@
   /* CountryIntel is tripplanner's; only its head inside this surface's tips dialog is lifted. */
 }
 
-/* ---- Undo toast (rule N6, brief V5-3) ----
-   Sits above the bottom bar and its safe area, takes touches (the shared
-   save toast does not), and holds one Undo button at --tap. */
-@keyframes day-undo-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
 
 /* ---- The builder's map could not load its style (brief V5-6) ---- */
 

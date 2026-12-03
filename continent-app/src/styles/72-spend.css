@@ -108,27 +108,6 @@
 .sp-bv { text-align: right; font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 
-/* ── the toast ── */
-.sp-toast {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: 90px;
-  z-index: var(--z-toast);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 2px 4px 2px 14px;
-  border-radius: var(--radius-panel);
-  background: var(--plate);
-  color: var(--on-plate);
-  font-weight: 700;
-  animation: sp-in var(--dur-pop) var(--ease-pop);
-}
-.sp-toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.sp-toast button { min-height: var(--tap); padding: 0 12px; border: 0; background: none; color: var(--on-plate-2); font-size: var(--text-label); font-weight: 800; cursor: pointer; }
-.sp-toast button:focus-visible { outline-color: var(--focus-on-dark); }
 
 /* ── sheets ── */
 .sp-scrim {
@@ -336,7 +315,7 @@
 .sp-ln.is-on .sp-amtc { background: var(--action-press); border-color: var(--action-press); color: var(--action-text); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-scroll, .sp-scrim, .sp-sheet, .sp-sheet-body, .sp-toast,
+  .sp-scroll, .sp-scrim, .sp-sheet, .sp-sheet-body,
   .sp-wave i, .sp-scanline, .cst-line.is-fresh { animation: none; }
   .sp-scrim.is-leaving, .sp-sheet,
   .sp-tabs button, .sp-chips button, .sp-amtc, .sp-meter i { transition: none; }

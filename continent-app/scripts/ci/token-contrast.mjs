@@ -86,6 +86,7 @@ const PAIRS = [
   ['--action-hover', '--wash-1', 4.5, 'a quiet link on the wash'],
   ['--action-text', '--photo-fade-worst', 4.5, 'white words on the photo fade'],
   ['--text', '--glass-worst', 4.5, 'ink on glass over a photo'],
+  ['--action-text', '--mt-photo-fade-worst', 4.5, 'white words on a My trips photo card (K1 checkpoint E)'],
   // The house style (G1, 2026-11): plates, the formation, selected rows, the relief band, the map.
   ['--on-plate', '--plate', 4.5, 'text on a plate and the Score'],
   ['--on-plate-2', '--plate', 4.5, 'second line on a plate'],

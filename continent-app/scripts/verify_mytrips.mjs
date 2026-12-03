@@ -294,24 +294,44 @@ async function travelChecks(browser, w) {
   if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage while travelling');
   if ((await page.locator('[data-mte="today"] [data-mte="ticket"]').count()) !== 1) bad('no today ticket');
   const geom = () => page.evaluate(() => {
-    const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom }; };
+    const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, l: b.left, r: b.right }; };
     const nav = [...document.querySelectorAll('.bottom-nav')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0)[0];
-    return { bar: r('[data-mte="costbar"]'), qk: r('.mte-qk'), dockTop: nav ? nav.top : null, vh: innerHeight };
+    const plus = document.querySelector('.bottom-nav-plus-disc')?.getBoundingClientRect();
+    return {
+      bar: r('[data-mte="costbar"]'), slot: r('.mte-costbar-slot'), qk: r('.mte-qk'), money: r('[data-mte="money"]'),
+      pinned: !!document.querySelector('[data-mte="costbar"].is-pinned'),
+      dockTop: nav ? nav.top : null, plusTop: plus && plus.height > 0 ? plus.top : null, vh: innerHeight,
+    };
   });
+  const over = (a, b) => a && b && a.t < b.b - 1 && a.b > b.t + 1;
   const geo = await geom();
-  if (!geo.bar) bad('no pinned Add a cost');
+  if (!geo.bar) bad('no Add a cost bar');
   else {
-    // Under 1024 px the bar is pinned over the dock and in view; from 1024 it ends the column.
-    if (w < 1024 && geo.dockTop != null && geo.bar.b > geo.dockTop + 1) bad('the pinned bar stands under the dock');
-    if (w < 1024 && geo.bar.b > geo.vh + 1) bad('the pinned bar is out of view');
-    // The page lets the three discs scroll clear of it: with them in view, nothing of theirs is under the bar.
-    if (geo.qk && geo.bar.t < geo.qk.b) {
-      await page.evaluate((by) => { (document.scrollingElement || document.documentElement).scrollBy(0, by); document.querySelector('.saved-trips-panel')?.scrollBy?.(0, by); }, Math.ceil(geo.qk.b - geo.bar.t) + 8);
+    // First paint (judgement mytrips 1, fix 3): the bar stands in the column
+    // after the discs, so it covers neither the discs nor the money block.
+    if (geo.pinned) bad('the cost bar is pinned on first paint');
+    if (over(geo.bar, geo.qk)) bad('the cost bar covers the three discs on first paint');
+    if (over(geo.bar, geo.money)) bad('the cost bar covers the money block on first paint');
+    if (geo.qk && geo.bar.t < geo.qk.b - 1) bad('the cost bar stands above the discs');
+    if (w < 1024) {
+      // Scrolled past its place, the bar pins over the dock, in view, clear of the +.
+      await page.evaluate((by) => { (document.scrollingElement || document.documentElement).scrollBy(0, by); document.querySelector('.saved-trips-panel')?.scrollBy?.(0, by); }, Math.ceil(geo.slot.b) + 40);
+      await page.waitForTimeout(400);
+      const g2 = await geom();
+      if (g2.slot && g2.slot.b <= 0) {
+        if (!g2.pinned) bad('scrolled past its place, the cost bar does not pin');
+        else {
+          if (g2.bar.b > g2.vh + 1 || g2.bar.t < 0) bad('the pinned cost bar is out of view');
+          if (g2.dockTop != null && g2.bar.b > g2.dockTop + 1) bad('the pinned cost bar stands under the dock');
+          if (g2.plusTop != null && g2.bar.b > g2.plusTop + 1) bad("the pinned cost bar covers the dock's +");
+        }
+      } else if (g2.bar && (g2.bar.t < 0 || (g2.plusTop != null && g2.bar.b > g2.plusTop + 1))) {
+        // A short page ends before the bar's place leaves: at its end the bar stands whole above the +.
+        bad(`at the page's end the cost bar is not whole above the dock (${Math.round(g2.bar.t)} to ${Math.round(g2.bar.b)})`);
+      }
+      await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector('.saved-trips-panel')?.scrollTo?.(0, 0); });
       await page.waitForTimeout(300);
     }
-    const g2 = await geom();
-    if (g2.qk && g2.bar.t < g2.qk.b - 1) bad(`the pinned bar covers the three discs (${Math.round(g2.bar.t)} < ${Math.round(g2.qk.b)})`);
-    await page.evaluate(() => window.scrollTo(0, 0));
   }
   travelStep = 'More';
   await page.locator('[data-mte="today"] .mt-menu > button').click();

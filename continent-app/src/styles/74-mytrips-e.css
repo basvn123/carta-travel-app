@@ -622,7 +622,10 @@
 
 /* ==== Trips, scrolled: photo cards, the grade, Your Europe, friends (mytrips-trips-scrolled.png) ==== */
 
-.mytrips.mte .mt-trips-rest { display: block; margin-top: var(--space-2); }
+/* The column's own 32 px gap is the space above the first head (judgement
+   mytrips 1, fix 2: the rest's margin and the head's margin made it 64). */
+.mytrips.mte .mt-trips-rest { display: block; margin-top: 0; }
+.mytrips.mte .mt-trips-rest .mt-two > .mt-section:first-child > .ink-sh:first-child { margin-top: 0; }
 .mytrips.mte .mt-trips-rest .mt-two { display: block; }
 .mytrips.mte .mt-trips-rest .mt-section { display: block; }
 .mytrips.mte .mt-trips-rest .mt-section { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
@@ -944,40 +947,6 @@
 .mte-fan-text { display: grid; min-width: 0; }
 .mte-fan-text b { margin-bottom: var(--space-1); color: var(--text); font-size: var(--text-face); font-weight: 900; line-height: 1; }
 
-/* The dark line: what just happened, and Undo. */
-.undo-toast.mte-dline {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-2) var(--space-2) 18px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--text);
-  box-shadow: var(--elev-lift);
-  color: var(--action-text);
-  font-size: var(--text-mt-ui);
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.undo-toast.mte-dline .undo-toast-text { flex: 1; white-space: normal; }
-
-.undo-toast.mte-dline .btn {
-  flex: none;
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--mt-dline-bg);
-  color: var(--action-text);
-  font-size: var(--text-body);
-  font-weight: 800;
-}
-
-.undo-toast.mte-dline .icon-btn { color: var(--action-text); }
-.undo-toast.mte-dline button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
-
 /* A card rises as it arrives, once per opening. */
 @media (prefers-reduced-motion: no-preference) {
   .saved-trips-panel.is-arriving .mte-card,
@@ -992,8 +961,17 @@
 .mte-hero.is-today .mte-hero-ph { height: var(--mt-hero-h-today); }
 .mte-sky { gap: var(--space-1); }
 
-/* The day's rows: the name, the tick in its 44 px target, a hairline under each. */
-.mte-tl { display: grid; margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+/* The day's rows: the name, the tick in its 44 px target, a hairline under
+   each, inside one hairline box a step wider than the column (the picture). */
+.mte-tl {
+  display: grid;
+  margin: var(--space-2) calc(-1 * var(--space-1)) 0;
+  padding: 0 0 0 var(--space-1);
+  border: 1px solid var(--plan-hair);
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+.mte-tl > .mte-ti:last-child { border-bottom: 0; }
 
 .mte-ti {
   display: flex;
@@ -1058,11 +1036,12 @@
   grid-template-columns: var(--mt-money-ring) minmax(0, 1fr) var(--tap);
   align-items: center;
   gap: var(--space-3);
-  width: 100%;
-  margin-top: var(--space-3);
-  padding: var(--space-3) 0;
-  border: 0;
-  border-bottom: 1px solid var(--plan-hair);
+  /* The picture's hairline box, a step wider than the column like the rows. */
+  width: calc(100% + 2 * var(--space-1));
+  margin: var(--space-3) calc(-1 * var(--space-1)) 0;
+  padding: var(--space-3) 0 var(--space-3) var(--space-1);
+  border: 1px solid var(--plan-hair);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text);
   font-family: var(--font);
@@ -1104,7 +1083,7 @@
 /* The words stay whole; a long language puts the figure on a second line. */
 .mte-owe { flex-wrap: wrap; row-gap: 2px; }
 .mte-owe > span:not(.sp-face) { white-space: nowrap; }
-.mte-tl-empty + .mte-money { border-top: 1px solid var(--plan-hair); margin-top: var(--space-4); }
+.mte-tl-empty + .mte-money { margin-top: var(--space-4); }
 .mte-owe em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mte-owe .sp-face { width: var(--mt-tick); height: var(--mt-tick); background: var(--face-b); color: var(--text); }
 
@@ -1113,6 +1092,8 @@
   place-items: center;
   width: var(--tap);
   height: var(--tap);
+  /* The disc sits on the box's right edge, as drawn. */
+  margin-inline-end: calc(-1 * var(--space-2));
   border-radius: var(--radius-pill);
   background: var(--plan-cream);
   box-shadow: var(--mt-ring-quiet);
@@ -1153,11 +1134,19 @@
 .mte-today-note { min-height: 0; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 .mte-today-note:empty { display: none; }
 
-/* Add a cost, Say it, Scan: pinned over the dock while the trip runs. */
+/* Add a cost, Say it, Scan: in the column after the discs; once that place
+   has scrolled away, pinned over the dock (TodayCard sets is-pinned and the
+   column's left and width). The slot keeps the bar's height. */
+.mte-costbar-slot { min-height: var(--plan-go-h); margin-top: var(--space-6); }
 .mte-costbar { display: flex; align-items: center; gap: 10px; }
 .mte-costbar > .btn { flex: 1; min-width: 0; }
-/* No dock from 1024 px: the bar ends the column instead of covering the discs. */
-@media (min-width: 1024px) { .mte-pin.mte-costbar { position: static; } }
+@media (max-width: 1023px) {
+  .mte-costbar.is-pinned { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)); }
+  /* A dark line rises above the pinned bar, never over it. */
+  /* The page keeps the pinned bar's height free at its end, so the last row scrolls clear of it. */
+  .mt-panel:has(.mte-costbar-slot)::after { content: ""; display: block; flex: none; height: calc(var(--plan-go-h) + var(--space-3)); }
+  body:has(.mte-costbar.is-pinned) .bottom-slot { bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + 2 * var(--space-3)); }
+}
 
 .mte-rb {
   display: grid;

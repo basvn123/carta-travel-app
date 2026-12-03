@@ -165,41 +165,7 @@
    card"). Its name is a section-size name (22 / 26 px), its countdown number
    a step larger in mono. From 769 px the photograph sits beside the band. */
 
-/* 3. The Undo toast in the shell's bottom slot (carta-design "Undo, not
-   confirm"): one line, the Undo secondary, the house close. It arrives like
-   a surface (8 px rise, --dur-3) and leaves at once when it is done. */
-.undo-toast {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  min-height: var(--tap);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--ui);
-  font-size: var(--text-body);
-  box-shadow: var(--elev-2);
-  animation: acc-rise var(--dur-3) var(--ease-out) backwards;
-}
-.undo-toast-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.undo-toast button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-
-/* From 769 px My trips and Account are pages at z-index 56 (25-feature-
-   pages.css), above the shell's bottom slot at 40, so a toast in the slot
-   would sit under the page that raised it. While this surface's Undo toast
-   is in the slot, the slot rises above the page; every other time the
-   shell's own stacking stands (register row T400-c asks shell for the
-   general fix). */
-@media (min-width: 769px) {
-  .bottom-slot:has(> .undo-toast) { z-index: calc(var(--z-shell) + 2); }
-}
-@keyframes acc-rise {
-  from { opacity: 0; transform: translateY(8px); }
-}
+/* 3. The Undo toast is the app's one dark line now (DarkLine, 04-ui.css). */
 
 /* 4. The record's receipt carries the cost bar above its lines. */
 .memo-receipt .costbar { margin-bottom: var(--space-2); }
@@ -250,9 +216,7 @@
    place. */
 
 @media (prefers-reduced-motion: reduce) {
-  
-  .undo-toast,
-.pass-overlay { animation: none; }
+  .pass-overlay { animation: none; }
 }
 
 /* ── V5 (T410): harden, adapt and polish ──────────────────────────────────

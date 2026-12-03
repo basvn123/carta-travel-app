@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Money } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -106,6 +107,34 @@ export function TodayCard({
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  // Add a cost, Say it and Scan stand in the column after the discs, so on
+  // first paint they never cover the money or the discs (judgement mytrips 1,
+  // fix 3). Once that place has scrolled up out of view the bar pins over the
+  // dock; its slot keeps the bar's height so nothing jumps.
+  const barSlot = useRef(null);
+  const [pinned, setPinned] = useState(false);
+  const [barPlace, setBarPlace] = useState(null);
+  useEffect(() => {
+    const el = barSlot.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const place = () => {
+      const r = el.getBoundingClientRect();
+      setBarPlace({ left: `${r.left}px`, width: `${r.width}px` });
+    };
+    const io = new IntersectionObserver(([e]) => {
+      // A hidden tab measures 0 high: never pinned there (the bar would show on other tabs).
+      const gone = !e.isIntersecting && e.boundingClientRect.height > 0 && e.boundingClientRect.bottom <= 0;
+      if (gone) place();
+      setPinned(gone);
+    });
+    io.observe(el);
+    window.addEventListener('resize', place);
+    return () => { io.disconnect(); window.removeEventListener('resize', place); };
+  }, [onOpenCosts]);
+
+  // Pinned, the bar lives on the body: the panel is its own containing block.
+  const pinBar = (node) => (pinned && typeof document !== 'undefined' ? createPortal(node, document.body) : node);
+
   const tmr = today.tomorrow;
   const openToday = () => onPlanDay?.(today.stopIndex, today.dayIndex);
   const hasMic = !!speechRecognition();
@@ -182,7 +211,9 @@ export function TodayCard({
       <p className="mte-today-note" role="status">{photoNote}</p>
 
       {onOpenCosts && (
-        <div className="mte-pin mte-costbar" data-mte="costbar">
+        <div className="mte-costbar-slot" ref={barSlot}>
+        {pinBar(
+        <div className={`mte-costbar${pinned ? ' is-pinned' : ''}`} data-mte="costbar" style={pinned ? barPlace : undefined}>
           <Button variant="primary" go haptic="tick" iconEnd={<HouseIcon.plus size={20} />} onClick={() => onOpenCosts('add')}>{t('cst.add')}</Button>
           {hasMic && (
             <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('mic')} data-cost="mic">
@@ -192,6 +223,8 @@ export function TodayCard({
           <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('scan')} data-cost="scan">
             <CamGlyph size={22} /><small>{t('cst.scan')}</small>
           </Pressable>
+        </div>,
+        )}
         </div>
       )}
     </section>

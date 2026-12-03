@@ -11,7 +11,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import {
   classifyTrips, whenParts, dayPlanEndDate, daysUntil, visitedRecord,
   plannerStateFromPlan, tripFigure, tripPriced, nightsBetween, yearOf, deviceTripAsPlan, DEVICE_PLAN_ID,
+  enArticle,
 } from '../src/lib/myTrips.js';
+import { en } from '../src/i18n/en.js';
+
+test('enArticle: the grade line reads "an 8" and "a 10" (K1)', () => {
+  const said = (n) => en['mt.ratedUndo'].replace('{trip}', 'Germany').replace('{a}', enArticle(n)).replace('{n}', n);
+  assert.equal(said(8), 'You gave Germany an 8');
+  assert.equal(said(10), 'You gave Germany a 10');
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 9]) assert.equal(enArticle(n), 'a', String(n));
+  for (const n of [8, 11, 18, 80, 86]) assert.equal(enArticle(n), 'an', String(n));
+});
 
 const TODAY = '2026-10-16';
 

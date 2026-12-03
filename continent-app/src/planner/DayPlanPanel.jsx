@@ -6,7 +6,7 @@ import {
   DiningIcon, ClockIcon, PlusIcon,
 } from '../components/Icons.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
-import { Button, WarnLine } from '../components/ui/index.js';
+import { Button, WarnLine, DarkLine } from '../components/ui/index.js';
 import { DAY_BANDS, dayPhase, fmtClock, fmtClockLoose } from './daySchedule.js';
 import { formatMoney } from '../lib/money.js';
 import { fmtDur, fmtKm } from './dayFormat.js';
@@ -616,14 +616,11 @@ export function useUndo() {
   return { pending, offer, undo, settle };
 }
 
+// The day's Undo is the app's one dark line (K1 checkpoint E); it ends
+// itself when the pending change settles.
 export function UndoToast({ pending, onUndo }) {
   const { t } = useI18n();
   if (!pending) return null;
-  return (
-    <div className="day-undo" role="status">
-      <span className="day-undo-text">{pending.label}</span>
-      <button type="button" className="day-undo-btn" onClick={onUndo}>{t('dayws.undo')}</button>
-    </div>
-  );
+  return <DarkLine className="day-undo" text={pending.label} undoLabel={t('dayws.undo')} onUndo={onUndo} />;
 }
 

@@ -217,7 +217,9 @@
   left: 50%;
   /* The nav grows by the home-bar inset (10-shell.css pads it), so the slot
      clears that too. */
-  bottom: calc(var(--bottom-nav-h) + var(--space-3));
+  /* K1 checkpoint E: the dock's + stands --dock-clear over the bar, so a
+     message keeps clear of it too (0 where there is no dock). */
+  bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3));
   /* Above the My trips and Account pages (z 56) so a message is never hidden
      behind them (row T400-c), under every dialog and sheet: the Lifestyle
      scrim and panel are 58 and 59 below, the filter sheets 60 (T401). */
@@ -241,7 +243,14 @@
   transform: none;
   max-width: 100%;
 }
-@media (min-width: 769px) {
+/* The dark line is the column's width (16 px each side on a phone). */
+.bottom-slot:has(> .dark-line) {
+  align-items: stretch;
+  width: min(calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), var(--w-form));
+}
+/* From 1024 px there is no dock: the slot sits near the foot. Between 769
+   and 1023 the dock is still there, so the rule above stands. */
+@media (min-width: 1024px) {
   .bottom-slot { bottom: var(--space-5); }
 }
 .confirm-toast-close,

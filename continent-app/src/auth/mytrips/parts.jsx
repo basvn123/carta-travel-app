@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
-import { Button, IconButton, Field, Money } from '../../components/ui/index.js';
+import { Button, IconButton, Field, Money, DarkLine } from '../../components/ui/index.js';
 import { MoreIcon, TrashIcon, PlusIcon, CloseIcon, PersonIcon } from '../../components/Icons.jsx';
 import { crewLabel, crewInitials, namedCrew, newCrewMember, MAX_CREW } from '../tripCrew.js';
 import { useSettledFigure } from '../../lib/figureChange.js';
@@ -126,7 +126,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label, title = '
 /**
  * The Undo toast, portalled into the shell's one bottom slot so it stacks
  * with every other transient message. Undo takes focus when the removal took
- * the focused control away with it.
+ * the focused control away with it. The look is the app's one dark line.
  */
 export function UndoToast({ label, text = '', onUndo, onClose }) {
   const { t } = useI18n();
@@ -136,11 +136,9 @@ export function UndoToast({ label, text = '', onUndo, onClose }) {
     if (!a || a === document.body || !document.contains(a)) undoRef.current?.focus({ preventScroll: true });
   }, []);
   const node = (
-    <div className="undo-toast mte-dline" role="status" data-mte="dline">
-      <span className="undo-toast-text">{text || t('saved.undoRemoved', { name: label })}</span>
-      <Button ref={undoRef} size="sm" onClick={onUndo}>{t('saved.undo')}</Button>
-      <IconButton label={t('a11y.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>
-    </div>
+    <DarkLine className="mte-dline" data-mte="dline" undoRef={undoRef}
+      text={text || t('saved.undoRemoved', { name: label })}
+      undoLabel={t('saved.undo')} onUndo={onUndo} onClose={onClose} />
   );
   const slot = typeof document !== 'undefined' ? document.querySelector('.bottom-slot') : null;
   return slot ? createPortal(node, slot) : node;

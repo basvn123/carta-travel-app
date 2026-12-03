@@ -134,6 +134,16 @@ export function plannerStateFromPlan(plan, { stayTier = 'home', lifestyle = null
 }
 
 /**
+ * English picks "a" or "an" by how a number sounds: "an 8", "an 11", "an
+ * 18", "an 80", "a 10". The rating's Undo line says "You gave Germany an 8"
+ * (K1); the other languages do not use it.
+ */
+export function enArticle(n) {
+  const s = String(n);
+  return s.startsWith('8') || s === '11' || s === '18' ? 'an' : 'a';
+}
+
+/**
  * A saved trip's whole quote (quoteTrip()'s result), the one tripFigure()
  * reads: what the money block on My trips hands to the Costs tab's own hook
  * (K1, reel tabs v2). Null when the catalogue cannot price any of it.

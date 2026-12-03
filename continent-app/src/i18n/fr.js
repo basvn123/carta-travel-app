@@ -7650,7 +7650,7 @@ export const fr = {
   "mt.firstTrip": "Planifie ton premier voyage",
   "mt.nextTrip": "Planifie ton prochain voyage",
   "mt.mapTripsPast": "Carte de l'Europe avec les itinéraires de tes {n} voyages passés.",
-  "mt.ratedUndo": "Tu as donné {n} à {trip}",
+  "mt.ratedUndo": "Ta note pour {trip} : {n}",
   "watch.weekly": "Viantra relève le prix chaque semaine",
   "mt.seeExample": "Voir un exemple",
   "mt.upNext": "Prochain voyage",

@@ -620,6 +620,7 @@
   --text-mt-card-ny:  17px;      /* "Not yet" in the figure's place */
   --mt-photo-ink:     #1e1610;   /* the fade's ink: white on it at 64% over a white photo is 5.4 */
   --mt-photo-fade:    linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.64) 32%, rgb(30 22 16 / 0.9) 100%);
+  --mt-photo-fade-worst: #6f6a66;   /* its 0.64 stop over a white sky: no words stand higher on a card */
   --mt-card-fade:     linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.66) 42%, rgb(30 22 16 / 0.92) 100%);
   --elev-mt-card:     0 14px 24px rgb(30 36 33 / 0.13);
   --elev-mt-disc:     0 4px 12px rgb(20 24 22 / 0.22);
@@ -642,7 +643,6 @@
   --mt-door-h:        64px;      /* a door row */
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;
-  --mt-dline-bg:      rgb(255 255 255 / 0.16);   /* Undo on the dark line */
   --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */
   --mt-ring-ground:   0 0 0 2px var(--plan-sand-mid);          /* a tick cut out of the sand */
   --mt-ring-todo:     inset 0 0 0 2px var(--action);           /* the open step */

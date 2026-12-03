@@ -56,7 +56,7 @@ import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
 import {
   localToday, addDaysIso, classifyTrips, whenParts, dayPlanEndDate, orderedUnique, daysUntil,
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
-  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan,
+  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
 import { requestCostSheet } from '../planner/trip/costs/costSheetRequest.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
@@ -1257,7 +1257,7 @@ export function SavedTripsPanel({
         // One tap saves the grade, so it gets the house undo like a removal.
         removeWithUndo({
           key: `rate:${toRate.id}`,
-          text: t('mt.ratedUndo', { trip: toRate.title, n }),
+          text: t('mt.ratedUndo', { trip: toRate.title, n, a: enArticle(n) }),
           restore: () => { saveMemory(toRate.id, before, spendLabels); setMemTick((k) => k + 1); },
         });
       }}
@@ -1414,7 +1414,7 @@ export function SavedTripsPanel({
     const title = pastTrips.find((v) => v.id === id)?.title || '';
     removeWithUndo({
       key: `rate:${id}`,
-      text: t('mt.ratedUndo', { trip: title, n }),
+      text: t('mt.ratedUndo', { trip: title, n, a: enArticle(n) }),
       restore: () => { saveMemory(id, before, spendLabels); setMemTick((k) => k + 1); },
     });
   };

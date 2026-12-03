@@ -693,3 +693,48 @@
 @media (prefers-reduced-motion: no-preference) {
   .btn.btn-go { transition: scale var(--dur-1) var(--ease-tick), background-color var(--dur-1) var(--ease-out), width var(--dur-2) var(--ease-settle); }
 }
+
+/* The dark line (DarkLine.jsx, K1 checkpoint E `mytrips-remove-undo.png`):
+   one ink line the width of the column, the words left, Undo with its back
+   arrow on a light pill at the end. Each screen places it; this is its look. */
+.dark-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-2) 18px;
+  border-radius: var(--radius-pill);
+  background: var(--line-dark);
+  box-shadow: var(--elev-lift);
+  color: var(--action-text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dark-line-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dark-line-undo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin-inline-start: auto;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line-dark-pill);
+  color: var(--action-text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dark-line-undo:active { scale: var(--press-scale-sm); }
+.dark-line-undo:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dark-line { animation: dark-line-in var(--dur-2) var(--ease-out) backwards; }
+}
+@keyframes dark-line-in { from { opacity: 0; translate: 0 8px; } }

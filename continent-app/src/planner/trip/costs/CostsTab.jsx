@@ -24,7 +24,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../../i18n/index.jsx';
-import { Tabs } from '../../../components/ui/index.js';
+import { Tabs, DarkLine } from '../../../components/ui/index.js';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { NotYet } from '../../../components/ui/StateBlock.jsx';
 import { CarIcon, ChevronRightIcon, ExternalIcon } from '../../../components/Icons.jsx';
@@ -144,7 +144,7 @@ export function CostsTab({
   const undoToast = () => {
     const cur = endToast(false);
     setToast(null);
-    haptic('tick');
+    // The dark line's Undo gives the one tick.
     cur?.undo?.();
   };
   const closeSheet = useCallback(() => {
@@ -791,10 +791,8 @@ export function CostsTab({
         document.body,
       )}
       {toast && createPortal(
-        <div className="sp-toast cst-toast" role="status" key={toast.id}>
-          <span>{toast.text}</span>
-          {toast.undo && <Pressable type="button" onClick={undoToast}>{t('saved.undo')}</Pressable>}
-        </div>,
+        <DarkLine className="cst-toast" key={toast.id} text={toast.text} undoLabel={t('saved.undo')}
+          onUndo={toast.undo ? undoToast : null} onClose={() => { endToast(true); setToast(null); }} />,
         document.body,
       )}
     </div>

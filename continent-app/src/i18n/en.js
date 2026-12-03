@@ -8250,7 +8250,7 @@ export const en = {
   "mt.firstTrip": "Plan your first trip",
   "mt.nextTrip": "Plan your next trip",
   "mt.mapTripsPast": "Map of Europe with the routes of your {n} past trips.",
-  "mt.ratedUndo": "You gave {trip} a {n}",
+  "mt.ratedUndo": "You gave {trip} {a} {n}",
   "watch.weekly": "Viantra checks the price every week",
   "mt.seeExample": "See an example",
   "mt.upNext": "Up next",

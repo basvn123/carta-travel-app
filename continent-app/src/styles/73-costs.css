@@ -182,7 +182,7 @@ button.cst-line { cursor: pointer; }
 @keyframes cst-rays { from { opacity: 0; scale: 0.7; rotate: -20deg; } }
 @keyframes cst-tick { from { opacity: 0; scale: 0.6; } }
 
-.cst-toast { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--plan-go-h) + 26px + var(--space-6) + var(--safe-bottom)); }
+.cst-toast { position: fixed; left: var(--space-4); right: var(--space-4); z-index: calc(var(--z-shell) + 2); bottom: calc(var(--plan-go-h) + 26px + var(--space-6) + var(--safe-bottom)); }
 /* Over an open sheet the line moves to the top, clear of the sheet's buttons. */
 body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
 /* On a phone the Balances pane ends in Settle up right above the pinned bar:
