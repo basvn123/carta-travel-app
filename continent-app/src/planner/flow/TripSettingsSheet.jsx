@@ -5,6 +5,7 @@ import { useSettings } from '../../components/SettingsLine.jsx';
 import { fromName } from '../../components/FromPicker.jsx';
 import { Button } from '../../components/ui/index.js';
 import { ArrowLeftIcon, ChevronRightIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useLifestyleLabel } from '../planHooks.js';
 import { QUESTIONS } from './questions.js';
 import { QuestionBody } from './QuestionScreen.jsx';
@@ -40,6 +41,10 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
   const holdApp = useHoldApp();
   const [settings, save] = useTripSettings();
   const [editing, setEditing] = useState('');
+  // Judgement plan A2: the sheet opens short, as the approved picture (four
+  // rows with "Change", then the trip's name and who can see it once the
+  // trip exists); "All settings" opens every answer as before.
+  const [all, setAll] = useState(false);
   // T731: what a saved answer did to a planned trip, in one line, with the
   // next move when there is one ({ text, actionLabel?, onAction? }).
   const [notice, setNotice] = useState(null);
@@ -151,7 +156,7 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
       <SheetShell title={t(q.titleKey)} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
         <div className="pf-set-edit pf-q">
           <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => setEditing('')}>
-            {t('pf.set.all')}
+            {all ? t('pf.set.all') : t('pf.settings')}
           </Button>
           <QuestionBody
             id={editing}
@@ -168,19 +173,16 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
     );
   }
 
-  return (
-    <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
-      <div className="pf-set">
-        {notice && (
-          <div className="pf-set-notice" role="status">
-            <p className="pf-note">{notice.text}</p>
-            {notice.actionLabel && (
-              <Button variant="secondary" size="sm" onClick={notice.onAction}>{notice.actionLabel}</Button>
-            )}
-          </div>
-        )}
-        {/* The trip's name and who can see it: once the trip exists. */}
-        {Boolean(s.trip.created) && (
+  const noticeBlock = notice && (
+    <div className="pf-set-notice" role="status">
+      <p className="pf-note">{notice.text}</p>
+      {notice.actionLabel && (
+        <Button variant="secondary" size="sm" onClick={notice.onAction}>{notice.actionLabel}</Button>
+      )}
+    </div>
+  );
+  // The trip's name and who can see it: once the trip exists.
+  const tripBlock = Boolean(s.trip.created) && (
         <div className="pf-set-trip">
           <label className="pf-label" htmlFor="pf-set-name">{t('pf.create.name')}</label>
           <input
@@ -203,7 +205,55 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
             </>
           )}
         </div>
-        )}
+  );
+
+  if (!all) {
+    const basics = groups[0].rows;
+    const val = (id) => basics.find((r) => r.id === id)?.value || '';
+    const short = [
+      { id: 'who', Icon: HouseIcon.people, label: t('pf.set.who'), value: val('who'), onClick: () => setEditing('who') },
+      { id: 'when', Icon: HouseIcon.whenDates, label: t('pf.set.when'), value: val('when'), onClick: () => setEditing('when') },
+      { id: 'from', Icon: HouseIcon.pinSolid, label: t('pf.set.from'), value: val('from'), onClick: () => setEditing('from') },
+      ts && s.kind !== 'now' && { id: 'style', Icon: HouseIcon.style, label: t('pf.set.style'), value: tripStyle ? styleName(t, tripStyle) : t('pf.style.none'), onClick: () => openStudio(ts), dialog: true },
+    ].filter(Boolean);
+    return (
+      <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings is-short">
+        <div className="pf-set">
+          {noticeBlock}
+          <ul className="pf-set-rows pf-set-short" aria-label={t('pf.settings')}>
+            {short.map((r) => (
+              <li key={r.id}>
+                <Button variant="quiet" className="pf-set-row is-short" data-set={r.id} haptic="tick" onClick={r.onClick}
+                  aria-haspopup={r.dialog ? 'dialog' : undefined} iconEnd={<span className="pf-set-change" aria-hidden="true">{t('from.change')}</span>}>
+                  <span className="pf-set-main">
+                    <span className="pf-set-icon" aria-hidden="true"><r.Icon size={20} /></span>
+                    <span className="pf-set-text">
+                      <span className="pf-set-label">{r.label}</span>
+                      <span className={`pf-set-value${r.value ? '' : ' is-empty'}`}>{r.value || t('pf.set.notSet')}</span>
+                    </span>
+                  </span>
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {tripBlock}
+          <ul className="pf-set-rows">
+            <li>
+              <Button variant="quiet" className="pf-set-row pf-set-every" haptic="tick" onClick={() => setAll(true)} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
+                <span className="pf-set-text"><span className="pf-set-label">{t('pf.set.all')}</span></span>
+              </Button>
+            </li>
+          </ul>
+        </div>
+      </SheetShell>
+    );
+  }
+
+  return (
+    <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
+      <div className="pf-set">
+        {noticeBlock}
+        {tripBlock}
         {/* G12 plan rethink: this trip's style, the app's held, never switched
             from Plan. The Studio is the one place a style is picked or made. */}
         {ts && s.kind !== 'now' && (

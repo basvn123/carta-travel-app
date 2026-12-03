@@ -2384,3 +2384,18 @@ li.is-open > .tff-cmp-row .tff-cmp-chev { color: var(--action); }
 .fsheet.tff-cmp-sheet { background: var(--surface-page); }
 .fsheet.tff-cmp-sheet .fsheet-body { display: flex; flex: 1 1 auto; flex-direction: column; }
 .tff-cmp-foot { margin-top: auto; background: linear-gradient(to bottom, transparent, var(--surface-page) var(--space-3)); }
+
+/* fix2:wait K1, reel tabs v2, judgement plan A2: until the first card has
+   its photo the wait keeps the room of the count and the cards but draws
+   nothing in it (no empty sand blocks at real speed); a side card shows once its photo is in. */
+.tff-wait-count.is-held,
+.tff-wait-cards.is-held .tff-wait-card,
+.tff-wait-card.is-side.is-wait { visibility: hidden; }
+/* fix2:wait end */
+
+/* fix2:list K1, reel tabs v2, judgement plan A2: List and Map as the
+   picture's two small icons; the words stay the radios' names for a screen
+   reader (the earlier rule named .seg-label, which the kit does not draw). */
+.tff-trips > .pf-head .tff-viewtabs .seg-item { gap: 0; }
+.tff-trips > .pf-head .tff-viewtabs .seg-item .seg-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* fix2:list end */

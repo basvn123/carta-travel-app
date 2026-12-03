@@ -67,8 +67,6 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
     setWalk(onEdit ? [] : rest);
     edit(first, el);
   };
-  const [listOpen, setListOpen] = useState(false);
-  const editRef = useRef(null);
   const close = () => { setOpen(''); setWalk([]); };
   const commit = (next) => {
     save(next);
@@ -121,11 +119,11 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
             );
           })}
         </ul>
-        {canList ? (
-          <IconButton ref={editRef} tone="surface" className="tff-asum-ed" label={t('tf.asum.edit')} aria-haspopup="dialog" aria-expanded={listOpen} haptic="tick" onClick={() => setListOpen(true)}>
-            <PencilIcon size={16} />
-          </IconButton>
-        ) : onMore && (
+        {/* Judgement plan A2: the trips list's bar has no pencil (the
+            approved picture). Every answer stays one tap away in the
+            toolbar's Trip settings, and each guessed cell opens its own
+            question. On a found trip the pencil is its trip settings. */}
+        {!canList && onMore && (
           // On a found trip (no answers line behind it) the edit is the trip settings.
           <IconButton tone="surface" className="tff-asum-ed" label={t('pf.settings')} aria-haspopup="dialog" haptic="tick" onClick={onMore}>
             <PencilIcon size={16} />
@@ -139,26 +137,6 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
       )}
       {deltaLine}
       {sheet}
-      {listOpen && (
-        <SheetShell title={t('tf.asum.edit')} onClose={() => setListOpen(false)} anchorRef={editRef} width={440} className="pf-settings tff-asum-sheet">
-          {toCheck.length > 0 && (
-            <Button variant="secondary" size="sm" className="pf-abar-check tff-answer" haptic="tick" aria-label={t('pf.abar.check')} iconEnd={<ArrowRightIcon size={14} />}
-              onClick={() => { setListOpen(false); startCheck(editRef.current); }}>
-              {t('tf.asum.check')}
-            </Button>
-          )}
-          <ul className="tff-answers" aria-label={t('tf.chip.change')}>
-            {answers.chips.map((c) => (
-              <li key={c.id}>
-                <Button variant="secondary" size="sm" className="tff-answer" haptic="tick" aria-label={t('tf.chip.changeOne', { answer: c.label })} iconEnd={<ArrowRightIcon size={14} />}
-                  onClick={() => { setListOpen(false); onReopen(c.q); }}>
-                  {c.label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </SheetShell>
-      )}
     </div>
   );
 }

@@ -305,3 +305,11 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 .gc-note { background: var(--plan-cream); }
 .gc-foot { padding: 26px 20px calc(26px + var(--safe-bottom)); background: linear-gradient(180deg, transparent, var(--surface-page) 30%); }
 .gc .cst { margin-top: var(--space-3); }
+
+/* fix2:costs K1, reel tabs v2, judgement plan B2 part 4: the undo line is a
+   dark pill at the foot, never over the head: over an open sheet it stands
+   just above the sheet's own pill (on the Balances pane it stays at the top,
+   clear of Settle up). Scan: "From your photos" whole, left of the shutter. */
+body:has(.cst-layer) .cst-toast { top: auto; bottom: calc(var(--plan-go-h) + var(--space-6) + var(--safe-bottom)); }
+.sp-sheet.is-dark .sp-camb .sp-quiet { font-size: var(--text-body); }
+/* fix2:costs end */

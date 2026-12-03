@@ -1501,6 +1501,13 @@ html:has(.pf-q),
 @media (min-width: 769px) {
   .pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: var(--space-5); }
 }
+/* Judgement plan A2: the ground runs on under the pinned foot to the
+   screen's edge, so no photo shows in the gap below "Show my trips". */
+.pf-step.pf-q > .pf-foot.is-step,
+.pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: 0; padding-bottom: var(--space-3); }
+@media (min-width: 769px) {
+  .pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: 0; padding-bottom: var(--space-5); }
+}
 /* The phone rule above gives every control 44 px; the pill keeps its own height. */
 .pf-q > .pf-foot.is-step > .btn.btn-go { flex: none; min-height: var(--plan-go-h); }
 .pf-q > .pf-foot.is-step > .btn.pf-foot-quiet {
@@ -1992,6 +1999,8 @@ html:has(.pf-q),
 .pf-q .pf-stay-tiles .ui-tile-icon svg { width: 22px; height: 22px; }
 .pf-q .pf-ls-tiles .ui-tile-label,
 .pf-q .pf-stay-tiles .ui-tile-label { font-weight: 800; }
+/* Judgement plan A2: the style tiles' names at the picture's 14.5 px. */
+.pf-q .pf-ls-tiles.is-spend .ui-tile-label { font-size: var(--text-body); line-height: var(--leading-tight); }
 .pf-q .pf-ls-tiles .ui-tile-tick,
 .pf-q .pf-stay-tiles .ui-tile-tick { display: none; }
 .pf-q .pf-ls-rows { padding: var(--space-1) var(--space-4); box-shadow: var(--elev-soft); }
@@ -2092,6 +2101,13 @@ html:has(.pf-q),
 .pf-settings .pf-set-row .pf-ico { color: var(--primary); }
 .pf-settings .pf-set-group > .pf-label { margin: var(--space-3) 0 var(--space-1); font-weight: 800; color: var(--text-2); }
 .pf-settings .pf-set-input { border-radius: var(--radius-row); background: var(--plan-cream); }
+/* Judgement plan A2: the short sheet as the picture: an icon, the answer in
+   two lines, "Change" in the accent at the row's end; All settings under it. */
+.pf-settings.is-short .pf-set { display: grid; gap: var(--space-3); }
+.pf-settings .pf-set-row.is-short.btn { justify-content: flex-start; gap: var(--space-3); }
+.pf-set-main { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
+.pf-set-icon { display: grid; flex: none; place-items: center; width: var(--space-5); color: var(--text); --icon-cut: var(--plan-cream); }
+.pf-set-change { color: var(--primary); font-size: var(--text-body); font-weight: 800; }
 
 /* A month or two: the months on the ground, as the picture has them. */
 .pf-q .pf-group.pf-months { padding: 0; background: none; box-shadow: none; }
@@ -2103,7 +2119,11 @@ html:has(.pf-q),
   body .trip-planner-screen:has(> .pf > .pf-stage .pf-step.pf-q) { bottom: 0; }
 }
 /* The amount typed or picked reads at the figure's size (the field's own 16 px rule sat later). */
-.pf-stage .pf-step.pf-q .pf-budget .pf-budget-field .pf-budget-input { font-size: var(--text-display); }
+.pf-stage .pf-step.pf-q .pf-budget .pf-budget-field .pf-budget-input,
+/* Judgement plan A2: on a touch phone the shell's 16 px rule for every input
+   (60-v6-shell.css, seven :not() parts, against the iOS zoom) still won;
+   the figure stays far over 16 px, so it outranks that rule here. */
+.pf-step.pf-q .pf-budget .pf-budget-field input.pf-budget-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { font-size: var(--text-display); }
 
 /* A question inside a sheet (a chip's answer, Trip settings' editor, the
    counts, new trip or on a trip): the same rows, cards, pills and switch as

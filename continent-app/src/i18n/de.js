@@ -9379,6 +9379,7 @@ export const de = {
   "tf.load.done": "Fertig",
   "tf.load.ofN": "von {n}",
   "tf.load.priced": "Reisen berechnet",
+  "tf.load.pricedOne": "Reise berechnet",
   "tf.load.best": "Bisher am besten",
   "tf.load.brief": "Deine Reise",
   "tf.load.foundOne": "1 Reise gefunden",

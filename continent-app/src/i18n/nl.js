@@ -9390,6 +9390,7 @@ export const nl = {
   "tf.load.done": "Klaar",
   "tf.load.ofN": "van {n}",
   "tf.load.priced": "reizen berekend",
+  "tf.load.pricedOne": "reis berekend",
   "tf.load.best": "Beste tot nu toe",
   "tf.load.brief": "Jouw reis",
   "tf.load.foundOne": "1 reis gevonden",

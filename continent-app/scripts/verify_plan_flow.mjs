@@ -103,7 +103,11 @@ const measure = () => page.evaluate(({ phone, dock }) => {
   // the foot stands on the ground with no hairline above it.
   const on = q.querySelector('.ui-crows:not(.pf-who-discs):not(.pf-when-tiles) > .ui-crow.is-on');
   const foot = q.querySelector(':scope > .pf-foot');
+  // Judgement plan A2: the typed budget is one big figure, at the euro sign's size (a touch phone too).
+  const bIn = q.querySelector('.pf-budget-input'); const bCur = q.querySelector('.pf-budget-cur');
+  const budget = bIn && bCur ? [getComputedStyle(bIn).fontSize, getComputedStyle(bCur).fontSize] : null;
   return {
+    budget,
     step: q.getAttribute('data-step'),
     group: q.getAttribute('data-group'),
     count: q.querySelector('.pf-count')?.textContent || '',
@@ -192,6 +196,7 @@ for (let i = 0; i < 30; i += 1) {
 
   if (!(await answer(m))) { check(`${m.step}: an answer wakes the button`, false, 'stuck'); break; }
   const after = await measure();
+  if (m.step === 'g:budget') check(`${m.step}: the typed amount is one big figure, at the euro sign's size`, Boolean(m.budget) && m.budget[0] === m.budget[1], (m.budget || ['none']).join(' vs '));
   check(`${m.step}: the chosen row has one edge, the foot no hairline`, after ? after.onShadow === 'none' && after.footEdge === 0 : true, after ? `${after.onShadow} / ${after.footEdge}px` : '');
   // 6: at the fork take "Fine-tune first"; everywhere else the main button.
   const fork = after && after.group === 'basics' && after.quiets === 1;

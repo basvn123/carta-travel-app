@@ -251,14 +251,19 @@ export function FindingTrips({ settings, finder, onBack, onClose = null, onWiden
     <div className="pf-step tff-load tff-wait">
       {head}
       <StepTitle text={t(`tf.load.title.${kind}`)} ref={titleRef} />
-      {total > 0 && (
+      {/* Judgement plan A2: until the first card has its photo the wait holds
+          the picture's shape (the count's room, the cards' room) without
+          drawing empty blocks, so a quick run never flashes them. */}
+      {total > 0 && top ? (
         <p className="tff-wait-count" role="progressbar" aria-label={`${t('tf.load.priced')}, ${t('tf.load.ofN', { n: nf.format(total) })}`}
           aria-valuemin={0} aria-valuemax={total} aria-valuenow={priced}>
           <b>{nf.format(priced)}</b>
-          <span>{t('tf.load.priced')}{dates && <><br />{t('tf.wait.for', { dates })}</>}</span>
+          <span>{t(priced === 1 ? 'tf.load.pricedOne' : 'tf.load.priced')}{dates && <><br />{t('tf.wait.for', { dates })}</>}</span>
         </p>
+      ) : (
+        <p className="tff-wait-count is-held" aria-hidden="true"><b>0</b><span>{t('tf.load.priced')}{dates && <><br />{t('tf.wait.for', { dates })}</>}</span></p>
       )}
-      <div className="tff-wait-cards" aria-hidden="true" ref={cardsRef}>
+      <div className={`tff-wait-cards${top ? '' : ' is-held'}`} aria-hidden="true" ref={cardsRef}>
         {side(before[0], 0)}
         <span className={`tff-wait-card is-mid${top ? '' : ' is-wait'}`}>
           {now.map((trip) => {

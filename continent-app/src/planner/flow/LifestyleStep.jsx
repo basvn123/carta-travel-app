@@ -29,15 +29,19 @@ const COUNTS = [
   ['club_nights_per_week', 'lifestyle.clubNights'],
 ];
 
-// K1 (checkpoint D1): each profile's own drawn glyph (HouseIcons.jsx).
+// K1 (checkpoint D1; judgement plan A2): each profile's glyph as the approved
+// question draws it (HouseIcons.jsx), and the tiles in its order.
 const PROFILE_GLYPHS = {
   Backpacker: 'profileBackpacker',
-  Easygoing: 'profileEasygoing',
-  Foodie: 'profileFoodie',
   'Cafe & culture': 'profileCafe',
+  Easygoing: 'profileEasygoing',
+  Family: 'whoFamily',
+  Foodie: 'goalFood',
   Nightlife: 'profileNightlife',
-  Family: 'family',
 };
+const PROFILE_ORDER = Object.keys(PROFILE_GLYPHS);
+// A profile the rules add later still shows, after the drawn six.
+const profileNames = (all) => [...PROFILE_ORDER.filter((n) => all.includes(n)), ...all.filter((n) => !PROFILE_ORDER.includes(n))];
 
 /**
  * The planner's "How do you like to travel?" step (T750; K1, reel tabs v2,
@@ -85,7 +89,7 @@ export function LifestyleStep() {
   return (
     <div className="pf-ls">
       <TileGroup label={t('journey.spendLabel')} kind="choice" columns={3} className="pf-ls-tiles is-spend">
-        {Object.keys(PROFILES).map((name) => {
+        {profileNames(Object.keys(PROFILES)).map((name) => {
           const Glyph = HouseIcon[PROFILE_GLYPHS[name]];
           return (
             <Tile key={name} kind="choice" selected={activeProfile === name}
