@@ -223,12 +223,12 @@ export function DayBotChat({
               {/* T1215: the summary and the stops' reasons are the model's
                   words. Judgement plan B3: the line stays, small, at the
                   answer's foot. */}
-              <AiMark className="dbot-ai" report={{
+              <AiMark report={{
                 feature: 'plan',
                 question: [city, msgs[i - 1]?.text].filter(Boolean).join(': '),
                 answer: planAnswerText(p),
                 model: p.meta?.model || null,
-              }} plain />
+              }} className="dbot-ai" plain />
               {/* Judgement plan B2 days 5: Copy says its name. The newest
                   answer's Copy and Try again sit in the quiet row over the field. */}
               {i !== last && (
