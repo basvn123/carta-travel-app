@@ -11501,4 +11501,11 @@ export const nl = {
   "mte.addPhotos": "Foto's toevoegen",
   "mte.people": "Wie gaan er",
   "mte.exampleLine": "Dit is een voorbeeld. Er wordt niets bewaard.",
+  "mte.sinceSaved": "{price} sinds je het bewaarde",
+  "mte.more": "Meer",
+  "mte.country": "Land",
+  "mte.allCountries": "Alle landen",
+  "mte.howPrices": "Hoe prijzen tonen",
+  "mte.select": "Selecteren",
+  "mte.view": "Weergave",
 };

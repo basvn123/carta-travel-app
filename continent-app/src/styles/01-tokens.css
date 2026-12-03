@@ -644,6 +644,10 @@
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;
   --mt-head-h:        200px;     /* the plate, the title and the tabs on a phone: a state screen fills below it */
+  --mt-list-tile:     74px;      /* a list on Saved: its photo as a tile, the name under it */
+  --radius-mt-tile:   22px;
+  --mt-tile-w:        78px;
+  --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
   --mt-way:           84px;     /* a way in Add a booking: a tinted square, one word under it */
   --radius-mt-way:    30px;
   --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */

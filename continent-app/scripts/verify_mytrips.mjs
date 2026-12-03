@@ -575,6 +575,82 @@ async function bookingChecks(browser, w) {
   return { w: `${w} booking`, fails };
 }
 
+// K1 commit 6 (mytrips-saved, mytrips-saved-states): one Select; More holds
+// the other kinds, Country, Price fell and How prices show; a country from
+// More filters and shows as a chip; a card's "..." holds its items with
+// Remove last; the heart removes with Undo; Select ticks a card and raises
+// the dark line with Plan with these, Done lets the picks go.
+async function savedChecks(browser, w) {
+  const { ctx, page } = await open(browser, 'lots', w);
+  const fails = [];
+  const bad = (m) => fails.push(m);
+  const P = '.saved-trips-panel';
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const sheetRows = () => page.locator('.fsheet.mte-menu-sheet .mte-mrow').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const closeSheet = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); };
+  try {
+    await showTab(page, 1);
+    await page.waitForTimeout(1500);
+    const selects = await page.locator(`${P} button`).evaluateAll((els) => els.filter((b) => /^(Select|Done)$/.test(b.innerText.trim())).length);
+    if (selects !== 1) bad(`${selects} Select buttons`);
+    const n0 = await cards();
+    if (n0 < 3) bad(`only ${n0} cards`);
+    // More.
+    await page.locator(`${P} [data-mte="more"]`).click();
+    await page.locator('.fsheet.mte-menu-sheet').waitFor({ timeout: 5000 });
+    const more = await sheetRows();
+    if (!more.some((r) => /^Country/.test(r))) bad(`More has no Country: ${JSON.stringify(more)}`);
+    if (!more.some((r) => /^How prices show/.test(r))) bad('More has no How prices show');
+    const ax = await new AxeBuilder({ page }).include('.fsheet.mte-menu-sheet').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const serious = ax.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+    if (serious.length) bad(`axe on More: ${serious.join(', ')}`);
+    // Country: pick the first country; the cards narrow and the chip names it.
+    await page.locator('.fsheet.mte-menu-sheet .mte-mrow', { hasText: /^Country/ }).click();
+    await page.waitForTimeout(300);
+    const first = page.locator('.fsheet.mte-menu-sheet .mte-mrow').nth(1);
+    const cname = (await first.innerText()).split('\n')[0].trim();
+    await first.click();
+    await page.waitForTimeout(600);
+    const chip = await page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+    const n1 = await cards();
+    if (!chip.includes(cname)) bad(`no chip for ${cname} ("${chip}")`);
+    if (!(n1 > 0 && n1 < n0)) bad(`country ${cname}: ${n1} of ${n0} cards`);
+    const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+    if (caps.some((c) => !c.includes(cname))) bad(`a card outside ${cname}: ${JSON.stringify(caps)}`);
+    await page.locator(`${P} [data-mte="cc-chip"]`).click();
+    await page.waitForTimeout(500);
+    if ((await cards()) !== n0) bad('the chip does not clear the country');
+    // A card's "...".
+    await page.locator(`${P} .mte-saved-cards .mte-card .mt-menu button`).first().click();
+    // A sheet below 1024 px, the popover menu above it (CardMenu).
+    await page.locator('.fsheet.mte-menu-sheet, .mt-menu-pop').first().waitFor({ timeout: 5000 });
+    const menu = (await page.locator('.fsheet.mte-menu-sheet').count()) ? await sheetRows()
+      : await page.locator('.mt-menu-pop [role="menuitem"], .mt-menu-pop button').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+    if (!/^Remove/.test(menu[menu.length - 1] || '') || !menu.some((r) => /note/i.test(r))) bad(`card menu ${JSON.stringify(menu)}`);
+    if (menu.some((r) => !/^(Add to a list|Cheapest in|Add a note|Edit note|Remove)/.test(r))) bad(`card menu has more: ${JSON.stringify(menu)}`);
+    await closeSheet();
+    // The heart removes with Undo.
+    await page.locator(`${P} .mte-saved-cards .mte-card-heart`).first().click();
+    await page.waitForTimeout(500);
+    if ((await cards()) !== n0 - 1) bad('the heart does not remove');
+    const undo = page.locator('.bottom-slot .dark-line-undo');
+    if (!(await undo.count())) bad('no Undo after the heart');
+    else { await undo.first().click(); await page.waitForTimeout(600); if ((await cards()) !== n0) bad('Undo does not restore'); }
+    // Select.
+    await page.locator(`${P} [data-mte="select"]`).click();
+    await page.waitForTimeout(300);
+    await page.locator(`${P} .mte-card-tick`).first().click();
+    await page.waitForTimeout(400);
+    const line = await page.locator('.bottom-slot .mte-selline').innerText().catch(() => '');
+    if (!/Plan a trip with these/.test(line)) bad(`no selection line ("${line}")`);
+    if (await page.locator(`${P} .mte-saved-cards .mte-card-heart`).count()) bad('hearts show in Select');
+    await page.locator(`${P} [data-mte="select"]`).click();
+    await page.waitForTimeout(400);
+    if (await page.locator('.bottom-slot .mte-selline').count()) bad('Done keeps the selection line');
+  } finally { await ctx.close(); }
+  return { w: `${w} saved`, fails };
+}
+
 for (const v of VARIANTS) for (const w of WIDTHS) jobs.push(() => runOne(browser, v, w));
 const results = [];
 let next = 0;
@@ -623,6 +699,11 @@ for (const v of ['guest', 'empty', 'error', 'loading'].filter((x) => VARIANTS.in
 if (VARIANTS.includes('next')) {
   for (const w of WIDTHS) {
     try { tickets.push(await bookingChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} booking`, fails: [e.message.split('\n')[0]] }); }
+  }
+}
+if (VARIANTS.includes('lots')) {
+  for (const w of WIDTHS) {
+    try { tickets.push(await savedChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved`, fails: [e.message.split('\n')[0]] }); }
   }
 }
 await browser.close();

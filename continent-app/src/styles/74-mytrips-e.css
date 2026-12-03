@@ -1279,3 +1279,237 @@
 @media (min-width: 1024px) {
   .mte-state.state-screen { min-height: 0; max-width: var(--w-form); }
 }
+
+/* ==== Saved (mytrips-saved.png, mytrips-saved-states.png) ==== */
+
+/* The lists as photo tiles, the chosen one ringed; a row that scrolls. */
+.mte-tiles {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0 calc(-1 * var(--mte-g));
+  padding: 6px var(--mte-g) var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mte-tiles::-webkit-scrollbar { display: none; }
+
+.mte-tile {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  width: var(--mt-tile-w);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.mte-tile-im {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--mt-list-tile);
+  height: var(--mt-list-tile);
+  overflow: hidden;
+  border-radius: var(--radius-mt-tile);
+  background: var(--plan-disc-bg);
+  color: var(--text-2);
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.mte-tile-im > .mte-tile-img,
+.mte-tile-im > .mte-tile-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mte-tile.is-on .mte-tile-im { box-shadow: var(--mt-ring-on); overflow: visible; }
+.mte-tile.is-on .mte-tile-im > .mte-tile-img { border-radius: inherit; overflow: hidden; }
+.mte-tile.is-on .mte-tile-name { color: var(--umber-800); }
+.mte-tile.is-new .mte-tile-im { border: 2px dashed var(--mt-step-wait); background: none; }
+.mte-tile-im .mt-faces { position: absolute; right: var(--space-1); bottom: var(--space-1); }
+.mte-tile-name { overflow-wrap: anywhere; }
+.mte-tile-n { margin-top: -4px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.mte-tile:active .mte-tile-im { scale: var(--press-scale); }
+.mte-tile:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+.mytrips.mte .mt-saved-lead { display: block; }
+.mytrips.mte .mt-saved-lists { margin: 0; }
+.mytrips.mte .mt-saved .mt-name-form { margin-top: var(--space-3); }
+/* From 1100 px the lead is a grid (72-atlas.css "flow"): the tiles first across it, the prices under them, as the picture's order. */
+.atlas-body.is-saved .mte-saved .mt-saved-lists { grid-column: 1 / -1; grid-row: 1; }
+.atlas-body.is-saved .mte-saved .mt-saved-watch { grid-column: 1; grid-row: 2; }
+/* Saved empty stands under the old map stage until commit 8: no full-screen height. */
+.mytrips.mte .mte-state.mte-saved-empty.state-screen { min-height: 0; }
+
+/* The filters: one row of cream pills, the chosen one filled; More opens the rest. */
+.mte-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) calc(-1 * var(--mte-g)) 0;
+  padding: var(--space-1) var(--mte-g);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mte-filters::-webkit-scrollbar { display: none; }
+.mte-filters .ui-chip-group { flex-wrap: nowrap; gap: var(--space-2); }
+.mytrips.mte .mte-filters .ui-chip {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 15px;
+  border: 0;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.mytrips.mte .mte-filters .ui-chip.is-selected { background: var(--action); color: var(--action-text); font-weight: 800; }
+.mte-chip-more {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.mte-chip-more:active { scale: var(--press-scale); }
+.mte-chip-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* The list's head: its name, List or Map, one Select, its own "...". */
+.mte-lhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-3);
+}
+.mte-lhead-t {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-title);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-title);
+}
+.mte-lhead-t small { flex-basis: 100%; color: var(--text-2); font-size: var(--text-mt-note); font-weight: 700; letter-spacing: 0; }
+.mytrips.mte .mte-lhead .seg.mte-lview { margin: 0; padding: 3px; border: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
+.mytrips.mte .mte-lhead .seg.mte-lview .seg-item {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.mytrips.mte .mte-lhead .seg.mte-lview .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-weight: 800; }
+.mytrips.mte .mte-lhead .seg.mte-lview::before, .mytrips.mte .mte-lhead .seg.mte-lview .seg-item::before { display: none; }
+.mte-mini {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-quiet);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mte-mini[aria-pressed="true"] { background: var(--text); color: var(--action-text); box-shadow: none; }
+.mte-mini:active { scale: var(--press-scale); }
+.mte-mini:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mte-lhead-menu .mt-menu > .icon-btn { background: var(--plan-cream); box-shadow: var(--mt-ring-quiet); }
+
+/* The cards: the first leads the width, then two a row. */
+.mte-saved-cards { margin: 0; padding: 0; }
+.mte-saved-li { min-width: 0; }
+.mte-saved-li.is-lead { grid-column: 1 / -1; }
+/* A long name takes its own line on the lead card; the figure follows it, never a word broken. */
+.mte-saved-li .mte-card.is-lead .mte-card-name { flex: 0 1 auto; }
+.mte-saved-li .mte-card-name button, .mte-saved-li .mte-card-name > span { overflow-wrap: break-word; }
+.mte-tile-im .mt-faces .mt-face { width: 26px; height: 26px; font-size: var(--text-caption); }
+.mytrips.mte .mte-card.is-on { box-shadow: var(--mt-ring-on), var(--elev-mt-card); }
+
+/* The heart (remove, with Undo) and the tick of Select: discs on the photo. */
+.mte-card-heart,
+.mte-card-tick {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--action);
+  cursor: pointer;
+}
+.mte-card-tick { box-shadow: var(--elev-mt-disc), inset 0 0 0 2px var(--plan-line); }
+.mte-card-tick[aria-pressed="true"] { background: var(--action); box-shadow: var(--mt-ring-photo); color: var(--action-text); }
+.mte-card-heart:active, .mte-card-tick:active { scale: var(--press-scale-sm); }
+.mte-card-heart:focus-visible, .mte-card-tick:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
+
+/* The move since the save, small under the figure. */
+.mte-card-chg { flex-basis: 100%; margin: 0; font-size: var(--text-mt-note); font-weight: 800; line-height: 1; }
+.mte-card-chg > span[aria-hidden] { display: inline-flex; align-items: center; gap: 3px; }
+
+/* The traveller's own note under the card: it opens the note again. */
+.mte-card-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+.mte-card-note:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.mte-menu-sheet .mt-note-form,
+.mte-menu-sheet .mt-pick-lists { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.mte-menu-sheet .mt-pick-lists { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* More's rows: what each holds now, small under its name; a tick on the chosen one. */
+.mte-mrow > span { display: flex; flex: 1; flex-wrap: wrap; align-items: center; min-width: 0; padding-inline-end: var(--space-2); }
+.mte-mrow > span small { flex-basis: 100%; margin-top: 2px; color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
+.mte-mrow > span > svg { margin-inline-start: auto; color: var(--action); }
+
+/* With picks, the dark line over the dock: what they cost from, Plan with these. */
+.dark-line.mte-selline { width: min(calc(100vw - 2 * var(--space-4)), var(--w-form)); }
+.mte-selline .dark-line-text small { display: block; color: var(--on-plate-2); font-size: var(--text-caption); font-weight: 600; }
+.mte-selline-go { gap: var(--space-2); font-weight: 800; }
+.mte-selline-go:disabled { opacity: 0.5; cursor: default; }
+

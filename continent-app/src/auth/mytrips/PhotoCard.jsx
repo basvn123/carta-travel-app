@@ -20,27 +20,37 @@ import { CardMenu } from './parts.jsx';
  *
  * The photo and the name open the thing; More keeps its actions and Remove.
  * `children` (who joined, a notice) follow the card, outside the photo.
+ *
+ * Saved places (commit 6, `mytrips-saved.png`) add: `discs` (the heart, or
+ * the tick in Select) before More, `chip` (the move since the save) under
+ * the figure, `on` (the terracotta ring of a chosen or picked card) and
+ * `wrap` (props for the outer box: the ref a map pin scrolls to, hover).
+ * Without `onOpen` (a save whose place is gone) the name is plain words.
  */
 export function PhotoCard({
   id = '', size = 'half', img, title, iso2, cap = '', tag = '', fig = null, priced = false, figure = null,
   onOpen, menuActions = [], onRemove, removeLabel, children = null,
+  discs = null, chip = null, on = false, wrap = null,
 }) {
   const { t } = useI18n();
   const wide = size === 'lead';
   return (
-    <div className={`mte-card-wrap is-${size}`}>
-      <article className={`mte-card is-${size}`} data-mte="card" aria-labelledby={`mte-card-${id}`}>
+    <div {...wrap} className={`mte-card-wrap is-${size}`}>
+      <article className={`mte-card is-${size}${on ? ' is-on' : ''}`} data-mte="card" aria-labelledby={`mte-card-${id}`}>
         <div className="mte-card-media" onClick={onOpen} aria-hidden="true">
           <HeroImage url={img} city={title} iso2={iso2} className="mte-card-img" maxWidth={wide ? 960 : 480} ratio={wide ? [16, 9] : [1, 1]}
             sizes={wide ? '(min-width: 1024px) 620px, 100vw' : '(min-width: 1024px) 300px, 50vw'} />
         </div>
         {tag && <span className="mte-pill mte-card-tag">{tag}</span>}
-        {(menuActions.length > 0 || onRemove) && (
-          <span className="mte-card-tr"><CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} title={title} label={t('mte.moreFor', { name: title })} /></span>
+        {(discs || menuActions.length > 0 || onRemove) && (
+          <span className="mte-card-tr">
+            {discs}
+            {(menuActions.length > 0 || onRemove) && <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} title={title} label={t('mte.moreFor', { name: title })} />}
+          </span>
         )}
         <div className="mte-card-bl">
           {cap && <p className="mte-card-cap">{cap}</p>}
-          <h4 className="mte-card-name" id={`mte-card-${id}`}><Pressable onClick={onOpen}>{title}</Pressable></h4>
+          <h4 className="mte-card-name" id={`mte-card-${id}`}>{onOpen ? <Pressable onClick={onOpen}>{title}</Pressable> : <span>{title}</span>}</h4>
           {fig ? (
             <p className="mte-card-fg" data-mte="fig">
               <b>{fig.est ? '~' : ''}{formatMoney(fig.value)}</b>
@@ -51,6 +61,7 @@ export function PhotoCard({
           ) : priced ? (
             <p className="mte-card-fg is-none" data-mte="fig">{t('mte.notYet')}</p>
           ) : null}
+          {chip}
         </div>
       </article>
       {children}

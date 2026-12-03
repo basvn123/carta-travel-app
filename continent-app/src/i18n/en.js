@@ -11588,4 +11588,11 @@ export const en = {
   "mte.addPhotos": "Add photos",
   "mte.people": "People",
   "mte.exampleLine": "This is an example. Nothing is saved.",
+  "mte.sinceSaved": "{price} since you saved it",
+  "mte.more": "More",
+  "mte.country": "Country",
+  "mte.allCountries": "All countries",
+  "mte.howPrices": "How prices show",
+  "mte.select": "Select",
+  "mte.view": "View",
 };

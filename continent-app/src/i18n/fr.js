@@ -11501,4 +11501,11 @@ export const fr = {
   "mte.addPhotos": "Ajouter des photos",
   "mte.people": "Les voyageurs",
   "mte.exampleLine": "Ceci est un exemple. Rien n'est enregistré.",
+  "mte.sinceSaved": "{price} depuis que tu l'as gardé",
+  "mte.more": "Plus",
+  "mte.country": "Pays",
+  "mte.allCountries": "Tous les pays",
+  "mte.howPrices": "Affichage des prix",
+  "mte.select": "Sélectionner",
+  "mte.view": "Vue",
 };
