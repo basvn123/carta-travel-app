@@ -164,7 +164,6 @@
 .tg-o-meet { order: 2; }
 .tg-o-groups { order: 3; }
 .tg-o-plans { order: 4; }
-.tg-o-people { order: 5; }
 .tg-o-badges { order: 6; }
 .tg-o-guides { order: 7; }
 @media (min-width: 769px) and (max-width: 1023px) {
@@ -416,34 +415,7 @@
    Add a friend under Together; their menus open to the right so they stay
    on screen. */
 .tg-fhead-acts { grid-column: 1 / -1; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; justify-content: flex-start; }
-.tg-menu { position: relative; }
-.tg-menu-list {
-  position: absolute;
-  left: 0;
-  top: calc(100% + var(--space-1));
-  z-index: var(--z-popover);
-  display: grid;
-  min-width: 200px;
-  padding: var(--space-1);
-  background: var(--surface);
-  border-radius: var(--radius-control);
-  box-shadow: var(--elev-2);
-}
-.tg-menu-item.btn { justify-content: flex-start; width: 100%; color: var(--text); }
-.tg-menu-item.is-danger { color: var(--danger); }
-.tg-duo svg { display: block; width: 100%; height: auto; max-width: 560px; }
-.tg-duo .is-both { fill: var(--text); }
-.tg-duo .is-you { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
-.tg-duo .is-them { fill: var(--edge); }
-.tg-duo .is-none { fill: var(--surface-sunken); }
-.tg-duo text { font-family: var(--font); font-size: var(--text-lead); font-weight: 700; fill: var(--text-3); }
-.tg-duo text.is-on { fill: var(--surface); }
-.tg-leg { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-2); font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-leg i { display: inline-block; width: 10px; height: 10px; margin-right: var(--space-2); border-radius: var(--radius-sm); }
-.tg-leg .is-both { background: var(--text); }
-.tg-leg .is-you { background: var(--surface); outline: var(--stroke-edge) solid var(--text); outline-offset: calc(-1 * var(--stroke-edge)); }
-.tg-leg .is-them { background: var(--edge); }
-.tg-tip, .tg-bi {
+.tg-bi {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
@@ -453,9 +425,7 @@
   border-radius: var(--radius-card);
   box-shadow: var(--elev-1);
 }
-.tg-tip { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-.tg-tip b, .tg-bi b { font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tg-tip q { display: block; margin-top: var(--space-1); font-size: var(--text-body); line-height: var(--leading-body); color: var(--text-2); quotes: none; }
+.tg-bi b { font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
 .tg-bi-img { width: 56px; height: 56px; border-radius: var(--radius-control); object-fit: cover; display: block; }
 .tg-bi-tx { display: grid; gap: 2px; min-width: 0; }
 .tg-bi-tx span { font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -507,12 +477,7 @@
 
 /* ── Ask to join (T939) ──────────────────────────────────────────────── */
 
-.tg-askjoin { display: inline-grid; gap: var(--space-1); justify-items: start; }
 .tg-fp-act { padding: 0 var(--space-3) var(--space-3); }
-.tg-askjoin-err { font-size: var(--text-caption); color: var(--danger); }
-@media (max-width: 420px) {
-  .tg-bi > .tg-askjoin { grid-column: 1 / -1; justify-self: start; }
-}
 
 /* ── Settle up (T940) ────────────────────────────────────────────────── */
 
@@ -600,12 +565,10 @@
    reveal; nothing moves at first paint beyond the view's own arrival, and
    reduced motion shows the end state. */
 .tg-route { animation: hs-route-in var(--dur-2) var(--ease-out) both; }
-.tg-menu-list, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
-.tg-askjoin-err { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
+.tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 .tg-opt-ck { transition: scale var(--dur-tick) var(--ease-tick), background var(--dur-1) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
-  .tg-route, .tg-menu-list, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
-  .tg-askjoin-err { animation: none; }
+  .tg-route, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
 }
 
 /* Settle up: the add-a-cost form is a paper panel like the ledger beside it. */
@@ -621,7 +584,6 @@
 .tg-fp,
 .tg-people,
 .tg-hand,
-.tg-tip,
 .tg-bi,
 .tg-planq,
 .tg-cardblock,

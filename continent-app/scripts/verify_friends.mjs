@@ -250,9 +250,10 @@ try {
     if (!/Both\s*\d+/.test(text) || !/You\s*\d+/.test(text) || !/Sam\s*\d+/.test(text)) fail('the record is not counted side by side');
     else if (/rank|winner|beats/i.test(text)) fail('the record reads as a ranking');
     else ok('the record counts side by side, without a ranking');
-    // The countries you both know as a picture (today the tile map, `.tg-duo`).
+    // The countries you both know as a picture (K1 C7: the Europe plate, `.fr-fmap`).
+    await page.locator('.tg-panel .fr-fmap svg[role="img"]').first().waitFor({ timeout: 8000 }).catch(() => {});
     const map = await page.evaluate(() => {
-      const el = document.querySelector('.tg-panel .tg-duo svg[role="img"]');
+      const el = document.querySelector('.tg-panel .fr-fmap svg[role="img"]');
       return el ? Math.round(el.getBoundingClientRect().height) : 0;
     });
     if (map < 80) fail(`a friend's countries draw no map (${map} px)`);
@@ -263,6 +264,28 @@ try {
     const more = await page.locator('body').innerText();
     if (!/Remove/i.test(more) || !/Block/i.test(more)) fail('More holds no Remove and Block');
     else ok('More holds Remove and Block');
+    // K1 C7: Block asks first; Keep closes and nothing is sent.
+    await page.locator('[role="menuitem"]', { hasText: /^Block / }).first().click().catch(() => {});
+    await page.waitForTimeout(500);
+    const ask = await page.locator('.fr-confirm').innerText().catch(() => '');
+    if (!/Block Sam\?/.test(ask) || !/Keep Sam/.test(ask)) fail(`Block does not ask first: "${ask.slice(0, 120)}"`);
+    else ok('Block asks first, with Keep Sam as the way out');
+    await page.locator('.fr-confirm button', { hasText: /^Keep Sam$/ }).first().click().catch(() => {});
+    await page.waitForTimeout(400);
+    // Remove is the dark line with Undo; Undo keeps the friend.
+    await page.locator('.tg-panel button[aria-label="More"]').first().click().catch(() => {});
+    await page.waitForTimeout(400);
+    await page.locator('[role="menuitem"]', { hasText: /^Remove$/ }).first().click().catch(() => {});
+    await page.waitForTimeout(500);
+    const undo = page.locator('[data-fr="dline"] button', { hasText: /^Undo$/ }).first();
+    if (!(await undo.count())) fail('Remove shows no dark line with Undo');
+    else {
+      await undo.click();
+      await page.waitForTimeout(7000);
+      const still = await panelText(page);
+      if (!/Sam Martens/.test(still)) fail('Undo after Remove did not keep the friend');
+      else ok('Remove shows the dark line; Undo keeps the friend (nothing sent)');
+    }
     await shot(page, 'friend');
     await ctx.close();
   }

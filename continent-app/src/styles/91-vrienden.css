@@ -306,8 +306,7 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
    0017); the page frame and the wash stay here. The head, the faces, what
    waits, the moments, Groups and the two panes from 1024 px are
    91-friends-reel.css (K1, checkpoint E). */
-.vr-panel .tg-page.vr-v3,
-.vr-panel .tg-page.vr-fp { position: relative; isolation: isolate; }
+.vr-panel .tg-page.vr-v3 { position: relative; isolation: isolate; }
 .vr-panel .tg-page.vr-v3 { gap: var(--space-4); }
 .vr-v3 .vr-left, .vr-v3 .vr-side { display: contents; }
 .vr-v3 .vr-main { display: grid; min-width: 0; }
@@ -328,7 +327,6 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 /* the head: the headline with its stroke, Invite as a glass pill */
 .vr-panel .vr-v3 .vr-head { align-items: flex-end; justify-content: space-between; min-height: 0; }
 
-.vr-fhead-face { line-height: 0; }
 /* Faces wear the neutral ramp, all light so a face never reads as a slab. */
 .vr-panel .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }
 
@@ -338,7 +336,6 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 
 /* Glass needs blur; without it the glass is paper. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .vr-fp .tg-back, .vr-fp-more, .vr-fp .tg-tip { background: var(--surface); }
 }
 
 /* motion: every move follows a tap, except the one staged arrival */
@@ -369,90 +366,6 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
    card, their tip as a glass quote, "You both saved" as a rail of photo
    tiles with the day figure on a paper pill, and "Next" as a photo card
    with Ask to join on it. */
-.vr-panel .tg-page.vr-fp { gap: var(--space-5); }
-.vr-fp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.vr-panel .vr-fp .tg-back {
-  margin: 0; min-height: var(--tap); padding: 0 var(--space-4) 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
-  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft); color: var(--text); font-weight: 800;
-}
-.vr-panel .vr-fp-more {
-  width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--text);
-  background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft);
-}
-.vr-fp-top .tg-menu-list { left: auto; right: 0; }
-.vr-fp-head { display: grid; justify-items: center; gap: var(--space-1); text-align: center; min-width: 0; }
-.vr-fp-head .vr-fhead-face .frn-face {
-  width: 112px; height: 112px; font-size: var(--text-face-lg); font-weight: 900;
-  box-shadow: var(--elev-lift), 0 0 0 5px var(--surface);
-}
-.vr-fp-name {
-  margin: var(--space-4) 0 0; max-width: 100%; font-size: var(--text-hero-name); font-weight: 900; line-height: 1.05;
-  letter-spacing: var(--tracking-hero-name); color: var(--text); overflow-wrap: anywhere;
-}
-.vr-fp-handle { font-weight: 700; color: var(--text-2); }
-.vr-fp-invite { margin-top: var(--space-3); }
-.vr-panel .vr-fp-invite > .btn { border: var(--stroke-edge) solid var(--text); border-radius: var(--radius-panel); background: var(--surface); color: var(--text); font-weight: 800; }
-.vr-fp-invite .tg-menu-list { left: 50%; transform: translateX(-50%); }
 /* The shared facts (K1 round 2): one paper surface, three columns split by
    hairlines, a small picture over each figure. */
-.vr-shf {
-  display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: 100%; max-width: 560px; justify-self: center;
-  margin: 0; padding: var(--space-3) var(--space-1); list-style: none;
-  border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft);
-}
-.vr-shf li { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 0 var(--space-3); }
-.vr-shf li + li { border-inline-start: var(--stroke-hair) solid var(--border); }
-.vr-shf-v { display: flex; align-items: center; height: 34px; }
-.vr-shf b { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.03em; color: var(--text); }
-.vr-shf li > span:last-child { font-size: var(--text-micro); font-weight: 700; line-height: 1.25; color: var(--text-2); overflow-wrap: anywhere; hyphens: auto; }
-.vr-venn { width: 46px; height: 30px; }
-.vr-venn .is-you { fill: var(--text); }
-.vr-venn .is-them { fill: var(--edge); fill-opacity: 0.85; }
-.vr-shf-ph { display: block; flex: none; width: 34px; height: 34px; overflow: hidden; border-radius: var(--radius-control); background: var(--border-soft); box-shadow: var(--elev-soft), 0 0 0 2px var(--surface); }
-.vr-shf-stack .vr-shf-ph + .vr-shf-ph { margin-inline-start: -12px; }
-.vr-shf-stack .vr-shf-ph:nth-child(1) { transform: rotate(-6deg); }
-.vr-shf-stack .vr-shf-ph:nth-child(3) { transform: rotate(5deg); }
-.vr-shf-ph.is-one { width: 44px; }
-.vr-fp .tg-h2 { font-size: var(--text-band-head); font-weight: 900; letter-spacing: -0.03em; }
-.vr-fp-duo .tg-duo { padding: var(--space-3); border-radius: var(--radius-field); background: var(--surface); box-shadow: var(--elev-soft); }
-.vr-panel .vr-fp .tg-tip {
-  padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-field);
-  background: var(--glass-quiet); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft);
-}
-.vr-fp .tg-tip q { color: var(--text); }
-.vr-unit {
-  display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--space-3); border: var(--stroke-hair) solid var(--border);
-  border-radius: var(--radius-pill); background: var(--surface); font-size: var(--text-micro); font-weight: 700; color: var(--text-2); white-space: nowrap;
-}
-.vr-fp-rail {
-  display: flex; gap: var(--space-3); margin: 0 calc(-1 * var(--page-gutter)); padding: var(--space-1) var(--page-gutter) var(--space-2);
-  list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--page-gutter); scrollbar-width: none;
-}
-.vr-fp-rail::-webkit-scrollbar { display: none; }
-.vr-fp-tile { flex: 0 0 132px; display: grid; gap: var(--space-1); align-content: start; scroll-snap-align: start; }
-.vr-fp-tile-ph { position: relative; display: block; height: 132px; overflow: hidden; border-radius: var(--radius-tile); background: var(--border-soft); box-shadow: var(--elev-soft); }
-.vr-fp-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
-.vr-fp-fig {
-  position: absolute; left: var(--space-2); bottom: var(--space-2); display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--space-3);
-  border-radius: var(--radius-pill); background: var(--surface); color: var(--text); box-shadow: var(--elev-soft);
-  font-size: var(--text-figure); font-weight: 900; line-height: 1;
-}
-.vr-fp-tile b { margin-top: var(--space-1); font-size: var(--text-body); font-weight: 800; overflow-wrap: anywhere; }
-.vr-panel .vr-fp-tile .vr-lnk { justify-self: start; justify-content: flex-start; margin-top: -10px; padding: 0; font-size: var(--text-label); }
-.vr-fp-next { position: relative; display: block; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--radius-field); background: var(--border-soft); box-shadow: var(--elev-soft); }
-.vr-fp-next-ph { position: absolute; inset: 0; }
-.vr-fp-next-ph::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: var(--photo-fade); pointer-events: none; }
-.vr-fp-next-tx {
-  position: absolute; left: var(--space-4); right: 150px; bottom: var(--space-3); z-index: 1; display: grid; gap: 2px;
-  color: var(--on-plate); text-shadow: var(--text-on-photo-shadow);
-}
-.vr-fp-next-tx b { font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
-.vr-fp-next-tx span { font-size: var(--text-label); font-weight: 600; }
-.vr-fp-ask { position: absolute; right: var(--space-3); bottom: var(--space-3); z-index: 2; }
-.vr-panel .vr-fp-ask .btn { border-radius: var(--radius-panel); box-shadow: var(--elev-action); }
-.vr-fp-ask .tg-askjoin-err { position: absolute; right: 0; bottom: calc(100% + var(--space-2)); padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--surface); white-space: nowrap; }
-@media (min-width: 1024px) {
-  .vr-fp-rail { margin: 0; padding-inline: 2px; scroll-padding-inline: 0; }
-  .vr-fp-head .vr-fhead-face .frn-face { width: 128px; height: 128px; }
-}
+

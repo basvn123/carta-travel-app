@@ -233,8 +233,9 @@
   line-height: var(--leading-tight);
 }
 
-.fr-confirm .btn.btn-go.fr-confirm-go { background: var(--line-dark); }
 .fr-confirm-no { margin-top: var(--space-2); }
+.vr-panel .fr-confirm .btn.fr-confirm-no, .fr-confirm .btn.fr-confirm-no { background: none; color: var(--text-2); font-weight: 800; }
+.fr-confirm-t { display: inline-flex; align-items: center; gap: var(--space-3); }
 
 /* ==== The dark line on Friends ==== */
 
@@ -1105,4 +1106,84 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 
 @media (prefers-reduced-motion: reduce) {
   .fr-sw .ui-switch-thumb, .fr-sw .ui-switch-track { transition: none; }
+}
+
+/* ==== A friend (friends-friend.png, friends-block-confirm.png) ==== */
+
+/* The discs ride over the hero's top (as drawn) and stay tappable above it. */
+.fr-friend .fr-sub { position: relative; z-index: 1; margin-bottom: calc(-1 * var(--space-9)); pointer-events: none; }
+.fr-friend .fr-sub > .fr-disc { pointer-events: auto; }
+.fr-friend.is-leaving > :not(.vr-wash, .fr-sub) { opacity: 0.5; }
+
+/* The face in its cream ring over a soft blush, the name, the handle. */
+.fr-fhero { position: relative; display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+
+.fr-fhero::before {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--space-3));
+  left: 50%;
+  width: calc(var(--fr-found-ring) * 2.6);
+  height: calc(var(--fr-found-ring) * 1.6);
+  border-radius: 50%;
+  background: var(--fr-req-blob);
+  content: "";
+  filter: blur(var(--space-2));
+  translate: -50% 0;
+}
+
+.fr-fhero-h { margin: var(--space-3) 0 0; color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-fhero-at { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.fr-fsect { display: grid; gap: var(--space-3); min-width: 0; }
+.fr-fsect-h { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-fr-label); font-weight: 900; }
+.fr-fsect-h small { margin-left: auto; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* Where you have both been: the Europe plate in three tones and the counts. */
+.fr-fmap { position: relative; }
+/* The plate's own proportion (europe_map.json, 1000 x 1034.5), held while it loads. */
+.fr-fmap svg, .fr-fmap-wait { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 1034.5; }
+.fr-fmap path { fill: var(--plan-disc-bg); stroke: var(--plan-cream); stroke-width: 1.2; }
+.fr-fmap path.fr-fmap-ctx { fill: var(--plan-sand); stroke: none; }
+.fr-fmap path.is-both, .fr-fmap-leg i.is-both { fill: var(--umber-700); background: var(--umber-700); }
+.fr-fmap path.is-you, .fr-fmap-leg i.is-you { fill: var(--umber-300); background: var(--umber-300); }
+.fr-fmap path.is-them, .fr-fmap-leg i.is-them { fill: var(--fr-tone-0); background: var(--fr-tone-0); }
+.fr-fmap-wait { border-radius: var(--radius-card); background: var(--plan-sand); }
+.fr-fmap-leg { position: absolute; top: var(--space-2); left: 0; display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-fmap-leg li { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-fmap-leg i { width: var(--space-5); height: var(--space-5); border-radius: var(--radius-control); }
+
+/* Their tip as a row. */
+.fr-tip { display: flex; align-items: flex-start; gap: var(--space-3); }
+.fr-tip q { color: var(--text); font-size: var(--text-fr-req); font-weight: 700; line-height: var(--leading-ui); quotes: none; }
+
+/* You both saved: photo cards, "Plan" on the photo. */
+.fr-saved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.fr-saved-card, .fr-next { position: relative; overflow: hidden; border-radius: var(--fr-card-radius); box-shadow: var(--elev-mt-card); isolation: isolate; }
+.fr-saved-card { height: calc(var(--fr-vote-photo-h) - var(--space-7)); }
+.fr-next { height: var(--fr-meet-photo-h); }
+.fr-saved-card .fr-saved-img, .fr-next .fr-next-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-saved-card img, .fr-next img { width: 100%; height: 100%; object-fit: cover; }
+.fr-saved-card::after, .fr-next::after { position: absolute; inset: 15% 0 0; z-index: 0; background: var(--mt-photo-fade); content: ""; pointer-events: none; }
+.fr-saved-tx, .fr-next-tx { position: absolute; z-index: 1; right: var(--space-4); bottom: var(--space-4); left: var(--space-4); display: grid; gap: 2px; color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.fr-saved-tx small { font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-saved-tx b { font-size: var(--text-mt-card-half); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+.fr-next-tx span { font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-next-tx b { font-size: var(--text-fr-meet); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+.fr-on-photo { position: absolute; z-index: 1; top: var(--space-3); right: var(--space-3); }
+.fr-askjoin { display: grid; justify-items: end; gap: var(--space-1); }
+.fr-askjoin-err { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--plan-cream); color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* Invite to a trip: your coming trips as photo rows. */
+.fr-invrow i.fr-invrow-ph { overflow: hidden; }
+.fr-invrow-ph img { width: 100%; height: 100%; object-fit: cover; }
+.fr-invrow-end { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-invrow.is-done .fr-invrow-end { color: var(--text); }
+.fr-invrow .fr-mini-spin { border-color: var(--action); border-top-color: transparent; }
+.fr-invrow-fail { margin: 0 0 var(--space-2); }
+.fr-gone { margin: 0; color: var(--text-2); font-size: var(--text-body); }
+
+/* The saved places' photos are 500 px files: a card stays 250 wide so they draw sharp at 2x. */
+@media (min-width: 768px) {
+  .fr-saved { grid-template-columns: repeat(2, calc(var(--fr-ring-d) - var(--space-7))); }
+  .fr-saved-card { height: var(--fr-vote-photo-h); }
 }

@@ -18,8 +18,9 @@ export function SubHead({ headRef, title, line = '', backLabel, onBack, moreLabe
       <Pressable className="fr-disc fr-back" haptic="tick" aria-label={backLabel || t('tg.title')} onClick={onBack}>
         <HouseIcon.back size={20} />
       </Pressable>
+      {/* No title: the screen's heading stands below (a friend's name). */}
       <span className="fr-sub-tx">
-        <h1 className="fr-sub-h" ref={headRef} tabIndex={-1} data-focus-quiet="">{title}</h1>
+        {title && <h1 className="fr-sub-h" ref={headRef} tabIndex={-1} data-focus-quiet="">{title}</h1>}
         {line && <span className="fr-sub-l">{line}</span>}
       </span>
       {onMore && (

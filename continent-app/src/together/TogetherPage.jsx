@@ -152,7 +152,7 @@ export function TogetherPage({
     body = <SettleView headRef={headRef} groupId={viewId} onView={onView} />;
   } else if (v === 'friend') {
     body = (
-      <FriendView back={back} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
+      <FriendView onBack={() => onView('home')} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
         favorites={favorites} onPlanPlace={onPlanPlace} onGone={() => onView('home')} />
     );
   } else if (v === 'group') {

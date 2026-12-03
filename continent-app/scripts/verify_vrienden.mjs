@@ -49,6 +49,8 @@ const VARIANTS = {
   me: '?tab=together&friendsmock&tv=me&badgemock=some',
   // C6: a friend link lands on Add with the person found (mockFind knows mia_k).
   add: '?tab=together&friendsmock&tv=add#friend=mia_k',
+  // C7: a friend's page (friends-friend.png).
+  friend: '?tab=together&friendsmock&tv=friend&tg=u-sam',
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
@@ -459,6 +461,16 @@ async function stateRules(page, v) {
       if (!q('.fr-pay input') || !q('.fr-pay .fr-mini')) out.push('me: pay link field or Save missing');
       if (!q('.fr-door-btn[aria-haspopup="dialog"]')) out.push('me: no Milestones row');
       if (q('.vr-stamps')) out.push('me: the rings stand on the page (they open in a sheet)');
+    }
+    if (variant === 'friend') {
+      if (!q('.fr-fhero .fr-face-xl') || !q('.fr-fhero h1')) out.push('friend: no large face or name');
+      if (!q('.fr-invite-go.btn-go')) out.push('friend: no Invite to a trip pill');
+      if (!q('.fr-fmap svg path.is-both')) out.push('friend: the map draws no country you both know');
+      if (n('.fr-fmap-leg li') !== 3) out.push('friend: the map has not three counts');
+      if (!q('.fr-saved-card .fr-on-photo')) out.push('friend: no Plan on a saved place');
+      if (!q('.fr-next .fr-askjoin .fr-mini')) out.push('friend: no Ask to join on the next trip');
+      if (!q('.fr-sub .fr-disc[aria-haspopup="menu"]')) out.push('friend: no "..." menu');
+      if (document.querySelector('.fr-friend h1')?.textContent.trim() === '') out.push('friend: an empty heading');
     }
     return out;
   }, v);
