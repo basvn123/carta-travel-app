@@ -1187,3 +1187,84 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-saved { grid-template-columns: repeat(2, calc(var(--fr-ring-d) - var(--space-7))); }
   .fr-saved-card { height: var(--fr-vote-photo-h); }
 }
+
+/* ==== Settle up, a group with no trip (friends-settle-you-owe.png, friends-settle-you-are-owed.png) ==== */
+
+.vr-panel .tg-page.fr-settle { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - var(--space-9)); }
+
+/* Who pays whom: the payer's face, the dashed way with the coin, the payee's. */
+.fr-coin { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.fr-coin-p { display: grid; justify-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-coin-p small { font: inherit; }
+.fr-coin-tr { position: relative; height: 0; border-top: 2.5px dashed var(--mt-step-wait); }
+.fr-coin-tr i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--action);
+}
+
+/* The receipt: paper, a torn foot, lines that add up. */
+.fr-rcp {
+  position: relative;
+  margin: var(--space-4) 0 var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-5);
+  border-radius: var(--fr-receipt-radius) var(--fr-receipt-radius) 0 0;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-card);
+}
+.fr-rcp::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--plan-cream) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, var(--plan-cream) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+}
+.fr-rl {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 1px dashed var(--plan-hair);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-fr-req);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+}
+.fr-rl > span { min-width: 0; overflow-wrap: anywhere; }
+.fr-rl small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-rl > b { flex: none; font-size: var(--text-lead); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fr-rl.is-cost { cursor: pointer; }
+.fr-rl.is-cost:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-rl.is-tot { border-bottom: 2px solid var(--text); }
+.fr-rl.is-tot > b { font-weight: 900; }
+.fr-rl.is-big { align-items: center; padding-top: var(--space-3); border-bottom: 0; font-size: var(--text-fr-label); font-weight: 900; }
+.fr-rl.is-big .cst-sg { font-size: var(--text-fr-owe); }
+.fr-rl.is-big .cst-sg small { font-size: var(--text-label); }
+.fr-rl.is-square svg { flex: none; color: var(--text); }
+.fr-rcp-settled { flex: none; color: var(--text); font-size: var(--text-fr-label); font-weight: 900; }
+.fr-perf { margin: var(--space-2) calc(-1 * var(--space-4)) var(--space-3); border-top: 2px dashed var(--plan-hair); }
+.fr-rcp-pay + .fr-rcp-pay { margin-top: var(--space-3); }
+.fr-rcp-fail { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; text-align: center; }
+.fr-rcp-link { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); align-self: center; font-size: var(--text-body); text-decoration: none; }
+.fr-rcp-others { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.fr-rcp-others li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.fr-rcp-others b { color: var(--text); font-variant-numeric: tabular-nums; }
+.fr-rcp-made { display: grid; margin-top: var(--space-4); }
+.fr-settle-foot { display: grid; margin-top: auto; padding-top: var(--space-5); }
+/* The Costs sheets and their line stand over the dock here (on a trip page there is none). */
+.cst-layer.fr-layer { z-index: var(--z-modal); }
+.cst-toast.fr-toast { z-index: calc(var(--z-modal) + 1); }

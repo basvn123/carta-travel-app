@@ -51,6 +51,11 @@ const VARIANTS = {
   add: '?tab=together&friendsmock&tv=add#friend=mia_k',
   // C7: a friend's page (friends-friend.png).
   friend: '?tab=together&friendsmock&tv=friend&tg=u-sam',
+  // C8: Settle up of a group with no trip (friends-settle-you-owe.png,
+  // friends-settle-you-are-owed.png); settled has every payment marked.
+  settle: '?tab=together&friendsmock&tv=settle&tg=g-summer',
+  owed: '?tab=together&friendsmock=owed&tv=settle&tg=g-summer',
+  settled: '?tab=together&friendsmock=settled&tv=settle&tg=g-summer',
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
@@ -461,6 +466,28 @@ async function stateRules(page, v) {
       if (!q('.fr-pay input') || !q('.fr-pay .fr-mini')) out.push('me: pay link field or Save missing');
       if (!q('.fr-door-btn[aria-haspopup="dialog"]')) out.push('me: no Milestones row');
       if (q('.vr-stamps')) out.push('me: the rings stand on the page (they open in a sheet)');
+    }
+    if (variant === 'settle' || variant === 'owed' || variant === 'settled') {
+      // The receipt adds up: Together is the sum of the cost lines, and your
+      // part minus what you paid (and paid back, plus got back) is what the
+      // payment lines say, signed, in cents.
+      const c = (el) => Math.round(Number((el?.textContent || '').replace(/[^0-9,.]/g, '').replace(/[.,](?=\d{3})/g, '').replace(',', '.')) * 100);
+      const costs = [...document.querySelectorAll('.fr-rcp .fr-rl.is-cost')];
+      if (!costs.length) out.push(variant + ': no cost lines on the receipt');
+      const tot = c(q('.fr-rcp .fr-rl.is-tot b'));
+      if (tot !== costs.reduce((n, el) => n + c(el.querySelector('b')), 0)) out.push(variant + ': Together is not the sum of the lines');
+      if (!q('.fr-settle-foot .btn-go')) out.push(variant + ': no Add a cost pill');
+      if (!q('.fr-back')) out.push(variant + ': no back disc');
+      const big = [...document.querySelectorAll('.fr-rcp .fr-rcp-pay .cst-sg')];
+      if (variant === 'settle' && !(big.length === 1 && big[0].dataset.side === 'minus' && /owe/.test(big[0].textContent))) out.push('settle: no red owe line with its word');
+      if (variant === 'owed' && !(big.length >= 1 && big.every((el) => el.dataset.side === 'plus') && /get back/.test(big[0].textContent))) out.push('owed: no green get back line with its word');
+      if (variant !== 'settled' && !q('.fr-rcp-pay .btn-go')) out.push(variant + ': no Mark as paid under the tear');
+      if (variant === 'settle' && !q('a.fr-rcp-link[href]')) out.push('settle: no pay link to the payee');
+      if (variant === 'settle' && !q('.fr-coin .fr-face-l')) out.push('settle: no faces with the coin');
+      if (variant === 'settled') {
+        if (big.length || !q('.fr-rcp .is-square')) out.push('settled: not all settled');
+        if (!document.querySelectorAll('.fr-rcp-made [data-settled]').length) out.push('settled: no payments made');
+      }
     }
     if (variant === 'friend') {
       if (!q('.fr-fhero .fr-face-xl') || !q('.fr-fhero h1')) out.push('friend: no large face or name');

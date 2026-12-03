@@ -1,31 +1,55 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Chip, Field, IconButton } from '../components/ui/index.js';
-import { ArrowLeftIcon, ExternalIcon, PlusIcon, TrashIcon } from '../components/Icons.jsx';
+import { Button, DarkLine } from '../components/ui/index.js';
+import { Pressable } from '../components/ui/Pressable.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
+import { ExternalIcon } from '../components/Icons.jsx';
 import { formatMoney } from '../lib/money.js';
-import { payHost } from '../auth/groupExpenses.js';
-import { settleUp, toCents } from './settle.js';
+import { haptic } from '../lib/haptics.js';
+import { payHost, putGroupExpense } from '../auth/groupExpenses.js';
+import { groupLedger } from '../costs/backends/group.js';
+import { clientIdOf } from '../lib/costs/ledger.js';
+import { personSums } from '../lib/costs/costsView.js';
+import { ME, kasBalances } from '../lib/spend/model.js';
+import { useBalances } from '../planner/trip/costs/useTripCosts.js';
+import { Signed } from '../planner/trip/costs/CostsTab.jsx';
+import { Sheet, AddSheet, DetailSheet, Go, draftRow } from '../auth/mytrips/spend/SpendSheets.jsx';
+import { newDraft } from '../auth/mytrips/spend/drafts.js';
+import { eur } from '../auth/mytrips/spend/parts.jsx';
+import { UNDO_MS } from '../auth/mytrips/parts.jsx';
+import { settleUp } from './settle.js';
 import { useTogether, togetherActions } from './useTogether.js';
-import { Block, ToneFace, firstName } from './parts.jsx';
+import { firstName } from './parts.jsx';
+import { Face } from './ui/Face.jsx';
+import { SubHead } from './ui/SubHead.jsx';
+import { UndoLine } from './ui/UndoLine.jsx';
+import { usePending } from './usePending.js';
 import { IS_FRIENDS_MOCK } from './friendsMock.js';
 
 /**
- * Settle up (T940, migration 058): the members of a group trip log what
- * they paid for the group and see who pays whom in the fewest transfers
- * (src/together/settle.js). Money moves outside Viantra, through the payee's
- * own payment link when they set one; "Mark as paid" then writes the
- * transfer, which either of its two people may do. Amounts are in cents,
- * as on every ledger.
+ * Settle up of a group with no trip (T940, migration 058; K1 reel tabs v2,
+ * checkpoint E, `friends-settle-you-owe.png`, `friends-settle-you-are-owed.png`).
+ * A group whose trip exists opens that trip's Costs tab instead
+ * (TogetherPage `toView`), so this page and the Costs tab never show two
+ * balances: both read the same group ledger (costs/backends/group.js), the
+ * same `useBalances`, the same signed figures, the same add and cost sheets.
  *
- * Before 058 the store answers `missing` and nothing here is drawn.
+ * The page is a paper receipt that adds up: every shared cost (a tap opens
+ * it, with Delete held behind the dark line's Undo), Together, your part,
+ * what you paid, and then each payment you are in, red with its minus and
+ * "owe" or green with its plus and "get back", with Mark as paid under the
+ * tear. Money moves outside Viantra, through the payee's own pay link.
+ * Amounts are cents, as on every ledger. Before 058 nothing is drawn.
  */
 
 const EMPTY_LEDGER = Object.freeze({ missing: false, expenses: [], settlements: [], payLinks: new Map() });
 const cents = (c) => formatMoney(c / 100, { precision: 'cents' });
+const keyOf = (tr) => `${tr.from}>${tr.to}`;
 
 /** The group's ledger from the store, read once when first shown. Null
  *  while it loads; `missing` before 058. */
-function useLedger(groupId) {
+function useStoreLedger(groupId) {
   const s = useTogether();
   const ledger = s.ledgers?.[groupId] || (IS_FRIENDS_MOCK ? EMPTY_LEDGER : null);
   useEffect(() => {
@@ -34,10 +58,37 @@ function useLedger(groupId) {
   return ledger;
 }
 
+/**
+ * The Costs back end's calls, answered by the Friends store, so every write
+ * goes through the same togetherActions as before and the store (the home's
+ * waiting card, the group page's total) moves with it. A cost from the add
+ * sheet carries 077's columns (its split per person), as on the Costs tab.
+ */
+function storeApi(groupId, ref) {
+  return {
+    fetchGroupLedger: async () => ref.current || { ...EMPTY_LEDGER, missing: true },
+    async putGroupExpense(gid, uid, p) {
+      if (IS_FRIENDS_MOCK) {
+        await togetherActions.addExpense(gid, {
+          paidBy: p.paid_by, amountCents: p.amount_cents, description: p.description, splitAmong: p.split_among,
+          shares: p.shares || null, category: p.category || null, clientId: p.client_id || null,
+        });
+        return { already: false };
+      }
+      const r = await putGroupExpense(gid, uid, p);
+      await togetherActions.loadLedger(gid);
+      return r;
+    },
+    deleteGroupExpense: (id) => togetherActions.deleteExpense(groupId, id),
+    markTransferPaid: (gid, uid, tr) => togetherActions.markPaid(gid, tr),
+    deleteSettlement: (id) => togetherActions.deleteSettlement(groupId, id),
+  };
+}
+
 /** The group page's row: what the group spent and the way to Settle up. */
 export function GroupCosts({ g, onOpen }) {
   const { t } = useI18n();
-  const ledger = useLedger(g.id);
+  const ledger = useStoreLedger(g.id);
   if (!ledger || ledger.missing) return null;
   const { spentCents } = settleUp(ledger.expenses, ledger.settlements);
   return (
@@ -55,160 +106,237 @@ export function SettleView({ headRef, groupId, onView }) {
   const { t } = useI18n();
   const s = useTogether();
   const g = s.groups.find((x) => x.id === groupId);
-  const ledger = useLedger(groupId);
+  const stored = useStoreLedger(groupId);
   const me = s.userId;
-  const [error, setError] = useState('');
-  const [what, setWhat] = useState('');
-  const [amount, setAmount] = useState('');
-  const [paidBy, setPaidBy] = useState(me);
-  const [split, setSplit] = useState(null);
+  const pending = usePending();
+  const [sheet, setSheet] = useState(null);
+  const [draft, setDraft] = useState(newDraft);
   const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState(null);
+  // Mark as paid, per payment: working, done or failed; a payment marked on
+  // this visit keeps its line ("Settled") while the ledger moves on.
+  const [marks, setMarks] = useState({});
+  const storeRef = useRef(stored);
+  storeRef.current = stored;
+  const api = useMemo(() => storeApi(groupId, storeRef), [groupId]);
+  const members = useMemo(() => (g?.members || [])
+    .filter((m) => m.status === 'joined' || m.userId === g?.ownerId)
+    .map((m) => ({ id: m.userId, name: m.name || '' }))
+    .sort((a, b) => Number(b.id === me) - Number(a.id === me)), [g, me]);
+  const ledger = useMemo(() => (stored && !stored.missing && me
+    ? groupLedger({ groupId, me, isOwner: g?.ownerId === me, people: members, api, initial: stored })
+    : null), [stored, me, groupId, g?.ownerId, members, api]);
+  const people = ledger ? ledger.people : [];
+  // A cost or a payment held for deletion leaves the sums at once.
+  const rows = (ledger ? ledger.rows : []).filter((r) => !pending.isHidden(`e:${r.id}`));
+  const settled = (ledger ? ledger.settled : []).filter((x) => !pending.isHidden(`s:${x.id}`));
+  const { transfers } = useBalances({ ledger: { settled, balances: () => kasBalances(rows, settled, people) }, rows, people });
+  useEffect(() => {
+    if (!toast) return undefined;
+    const id = setTimeout(() => setToast(null), UNDO_MS);
+    return () => clearTimeout(id);
+  }, [toast]);
 
-  const joined = useMemo(() => (g?.members || []).filter((m) => m.status === 'joined'), [g]);
-  const nameOfId = (id) => firstName(joined.find((m) => m.userId === id)?.name || '');
-  const result = useMemo(() => (ledger ? settleUp(ledger.expenses, ledger.settlements) : null), [ledger]);
-  const among = split || joined.map((m) => m.userId);
-
-  const back = (
-    <Button variant="quiet" size="sm" className="tg-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => onView('group', groupId)}>
-      {g?.title || t('tg.title')}
-    </Button>
-  );
+  const byId = (id) => people.find((p) => p.id === id);
+  const nameOf = (id) => (id === ME ? t('sp.you') : firstName(byId(id)?.name || ''));
+  const uidOf = (id) => (id === ME ? me : id);
   const head = (
-    <div className="tg-head is-sub">{back}<h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg2.settleUp')}</h1></div>
+    <SubHead headRef={headRef} title={g?.title || t('tg2.settleUp')} line={t('tg2.sharedCosts')}
+      backLabel={g?.title || t('tg.title')} onBack={() => onView('group', groupId)} center />
   );
-  if (!g || g.myStatus !== 'joined' || !ledger || ledger.missing) {
+  if (!g || g.myStatus !== 'joined' || !ledger) {
     return (
-      <div className="tg-page">
+      <div className="tg-page vr-page fr-page fr-sub-page fr-settle">
+        <div className="vr-wash" aria-hidden="true" />
         {head}
-        {(!g || ledger?.missing) && <p className="tg-muted">{t('tg.groupGone')}</p>}
+        {(!g || stored?.missing) && <p className="fr-gone">{t('tg.groupGone')}</p>}
       </div>
     );
   }
 
-  const fail = () => setError(t('friends.unavailable'));
-  const cents$ = toCents(amount);
-  const canAdd = cents$ != null && among.length > 0 && paidBy;
-  const add = async (e) => {
-    e.preventDefault();
-    if (!canAdd) return;
-    setBusy(true);
-    setError('');
-    try {
-      await togetherActions.addExpense(g.id, { paidBy, amountCents: cents$, description: what.trim().slice(0, 80), splitAmong: among });
-      setWhat('');
-      setAmount('');
-      setSplit(null);
-    } catch { fail(); } finally { setBusy(false); }
+  const mine = personSums(rows, settled, ME);
+  const spent = rows.reduce((n, r) => n + r.cents, 0);
+  const marked = Object.values(marks).filter((m) => m.state === 'done' && !transfers.some((x) => keyOf(x) === keyOf(m.tr)));
+  const pays = [...transfers.filter((x) => x.from === ME || x.to === ME), ...marked.map((m) => m.tr)];
+  const others = transfers.filter((x) => x.from !== ME && x.to !== ME);
+  const lead = pays[0] || null;
+  const canDrop = (by) => by === ME || g.ownerId === me;
+
+  const mark = (tr) => {
+    const k = keyOf(tr);
+    const cur = marks[k]?.state;
+    if (cur === 'working' || cur === 'done') return;
+    setMarks((m) => ({ ...m, [k]: { tr, state: 'working' } }));
+    ledger.markPaid(tr)
+      .then((r) => setMarks((m) => ({ ...m, [k]: { tr, state: r?.notYours ? 'failed' : 'done' } })))
+      .catch(() => setMarks((m) => ({ ...m, [k]: { tr, state: 'failed' } })));
   };
-  const toggleSplit = (id) => setSplit(() => {
-    const cur = new Set(among);
-    if (cur.has(id)) cur.delete(id); else cur.add(id);
-    return joined.map((m) => m.userId).filter((x) => cur.has(x));
+  const saveDraft = async () => {
+    const id = `${Date.now()}`;
+    const row = draftRow(draft, people, { id, date: new Date().toISOString().slice(0, 10) });
+    if (!row || busy) return;
+    setBusy(true);
+    try {
+      const r = await ledger.putRow({ ...row, clientId: clientIdOf(`group:${groupId}`, id) });
+      if (r?.unmapped) throw new Error('unmapped');
+    } catch {
+      setBusy(false);
+      setToast(t('cst.failed'));
+      return;
+    }
+    setBusy(false);
+    setSheet(null);
+    setDraft(newDraft({ payer: ME }));
+  };
+  const dropCost = (row) => {
+    haptic('tick');
+    setSheet(null);
+    pending.hold(`e:${row.id}`, () => togetherActions.deleteExpense(g.id, row.id), t('sp.deleted'), t('cst.failed'));
+  };
+  const dropPay = (x) => {
+    haptic('tick');
+    setSheet(null);
+    pending.hold(`s:${x.id}`, () => togetherActions.deleteSettlement(g.id, x.id), t('sp.deleted'), t('cst.failed'));
+  };
+  const openAdd = () => { setDraft(newDraft({ payer: ME })); setSheet({ kind: 'add' }); };
+
+  const line = (label, value, cls = '', sub = '') => (
+    <div className={`fr-rl${cls ? ` ${cls}` : ''}`}>
+      <span>{label}{sub && <small>{sub}</small>}</span><b className="num">{value}</b>
+    </div>
+  );
+  const face = (id) => {
+    const p = byId(id);
+    return (
+      <span className="fr-coin-p">
+        <Face id={uidOf(id)} me={me} name={p?.name || ''} size="l" />
+        <small>{nameOf(id)}</small>
+      </span>
+    );
+  };
+  const stub = (tr) => {
+    const k = keyOf(tr);
+    const st = marks[k]?.state || null;
+    const out = tr.from === ME;
+    const name = nameOf(out ? tr.to : tr.from);
+    return (
+      <div className="fr-rcp-pay" key={k} data-transfer={k}>
+        <div className="fr-rl is-big">
+          <span>{out ? t('fr.youOweName', { name }) : t('fr.owesYou', { name })}</span>
+          {st === 'done'
+            ? <b className="fr-rcp-settled">{t('fr.settled')}</b>
+            : <Signed cents={out ? -tr.cents : tr.cents} word={t(out ? 'cst.owe' : 'cst.getBack')} />}
+        </div>
+        <div className="fr-perf" aria-hidden="true" />
+        <Go icon="check" className="fr-rcp-go" haptic="confirm" loading={st === 'working'} state={st}
+          aria-label={st ? undefined : t('sp.markPaid', { from: nameOf(tr.from), to: nameOf(tr.to), amount: eur(tr.cents) })}
+          onClick={() => mark(tr)}>
+          {st === 'done' ? t('sp.paidToast') : st === 'failed' ? t('fr.tryAgain') : t('cst.markPaid')}
+        </Go>
+        {st === 'failed' && <p className="fr-rcp-fail" role="alert">{t('fr.failLine')}</p>}
+      </div>
+    );
+  };
+  const quiet = pays.map((tr) => {
+    const link = tr.from === ME && marks[keyOf(tr)]?.state !== 'done' ? stored.payLinks?.get?.(uidOf(tr.to)) : null;
+    return link ? (
+      <a key={keyOf(tr)} className="fr-quiet-btn fr-rcp-link" href={link} target="_blank" rel="noopener noreferrer"
+        onClick={() => haptic('tick')}>
+        {t('fr.payNameWith', { name: nameOf(tr.to), site: payHost(link) })}<ExternalIcon size={15} />
+      </a>
+    ) : null;
   });
-  const owedToMe = result.transfers.some((tr) => tr.to === me);
-  const transferLine = (tr) => (tr.from === me ? t('tg2.youPay', { to: nameOfId(tr.to) })
-    : tr.to === me ? t('tg2.paysYou', { from: nameOfId(tr.from) })
-      : t('tg2.pays', { from: nameOfId(tr.from), to: nameOfId(tr.to) }));
-  const canDrop = (row) => row.createdBy === me || g.ownerId === me;
-  const rows = [
-    ...ledger.expenses.map((x) => ({ kind: 'e', ...x })),
-    ...ledger.settlements.map((x) => ({ kind: 's', ...x })),
-  ].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const owedToMe = pays.some((tr) => tr.to === ME);
+
+  let body = null;
+  let sheetLabel = '';
+  if (sheet?.kind === 'add') {
+    sheetLabel = t('cst.add');
+    body = <AddSheet draft={draft} setDraft={setDraft} people={people} faces={{}} last={null} busy={busy}
+      goLabel={t('cst.addThis')} title={t('cst.add')} onAgain={() => {}} onNext={saveDraft} />;
+  } else if (sheet?.kind === 'cost') {
+    const row = rows.find((r) => r.id === sheet.id);
+    sheetLabel = row ? (row.desc || t(`sp.cat_${row.cat}`)) : '';
+    body = row ? <DetailSheet row={row} people={people} faces={{}} photoUrl={null} dayLabel=""
+      onDelete={ledger.caps.del(row) ? () => dropCost(row) : null} onEdit={null} /> : null;
+  } else if (sheet?.kind === 'pay') {
+    const x = settled.find((p) => p.id === sheet.id);
+    sheetLabel = x ? t('cst.payRow', { from: nameOf(x.from), to: nameOf(x.to) }) : '';
+    body = x ? (
+      <>
+        <h2 className="sp-ctitle">{sheetLabel}</h2>
+        <p className="sp-big">{eur(x.cents)}</p>
+        {canDrop(x.by) && (
+          <div className="sp-two is-even">
+            <Pressable type="button" className="sp-ob is-quiet" onClick={() => dropPay(x)} data-testid="cst-delete">
+              <HouseIcon.bin size={16} />{t('sp.delete')}
+            </Pressable>
+          </div>
+        )}
+      </>
+    ) : null;
+  }
 
   return (
-    <div className="tg-page">
+    <div className="tg-page vr-page fr-page fr-sub-page fr-settle">
+      <div className="vr-wash" aria-hidden="true" />
       {head}
-      {error && <div className="auth-error" role="alert">{error}</div>}
-      <div className="tg-grid">
-        <div className="tg-col">
-          <Block id="tg-pay-h" title={t('tg2.whoPays')} className="tg-o-meet">
-            {result.transfers.length === 0 ? (
-              <p className="tg-muted tg-square">{t('tg2.allSquare')}</p>
-            ) : (
-              <div className="tg-wait">
-                {result.transfers.map((tr) => {
-                  const link = tr.from === me ? ledger.payLinks.get(tr.to) : null;
-                  const mine = tr.from === me || tr.to === me;
-                  return (
-                    <div className="tg-wr" key={`${tr.from}>${tr.to}`}>
-                      <ToneFace id={tr.from} me={me} name={joined.find((m) => m.userId === tr.from)?.name || ''} />
-                      <span className="tg-wr-tx">
-                        <b>{transferLine(tr)}</b>
-                        <span className="tg-amount">{cents(tr.amountCents)}</span>
-                      </span>
-                      {(link || mine) && (
-                        <span className="tg-wr-acts">
-                          {link && (
-                            <Button href={link} external size="sm" iconEnd={<ExternalIcon size={16} />}>
-                              {t('tg2.payWith', { site: payHost(link) })}
-                            </Button>
-                          )}
-                          {mine && (
-                            <Button variant={link ? 'quiet' : 'secondary'} size="sm"
-                              onClick={() => togetherActions.markPaid(g.id, tr).catch(fail)}>
-                              {t('tg2.markPaid')}
-                            </Button>
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {owedToMe && !s.payLink && !s.payLinkMissing && (
-              <div>
-                <Button variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onView('me')}>{t('tg2.addPayLink')}</Button>
-              </div>
-            )}
-          </Block>
+      {lead && (
+        <div className="fr-coin" role="img" aria-label={lead.from === ME ? t('cst.youPayName', { name: nameOf(lead.to) }) : t('cst.paysYou', { name: nameOf(lead.from) })}>
+          {face(lead.from)}
+          <span className="fr-coin-tr"><i><HouseIcon.coin size={28} /></i></span>
+          {face(lead.to)}
         </div>
-        <div className="tg-col">
-          <Block id="tg-costs-h" title={t('tg2.sharedCosts')} className="tg-o-groups"
-            action={<b className="tg-amount">{cents(result.spentCents)}</b>}>
-            <form className="tg-new tg-addcost" onSubmit={add}>
-              <div className="tg-addcost-row">
-                <Field label={t('tg2.what')} value={what} maxLength={80} onChange={(e) => setWhat(e.target.value)} />
-                <Field label={t('tg2.amount')} value={amount} inputMode="decimal" onChange={(e) => setAmount(e.target.value)}
-                  error={amount && cents$ == null ? t('tg2.amountBad') : undefined} />
-              </div>
-              <Field as="select" label={t('tg2.paidByLabel')} value={paidBy || ''} onChange={(e) => setPaidBy(e.target.value)}>
-                {joined.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
-              </Field>
-              <div className="tg-pick" role="group" aria-label={t('tg2.splitAmong')}>
-                <span className="tg-label">{t('tg2.splitAmong')}</span>
-                {joined.map((m) => (
-                  <Chip key={m.userId} selected={among.includes(m.userId)} onClick={() => toggleSplit(m.userId)}>{firstName(m.name)}</Chip>
-                ))}
-              </div>
-              <div>
-                <Button type="submit" variant="primary" loading={busy} disabled={!canAdd} iconStart={<PlusIcon size={16} />}>{t('tg2.addCost')}</Button>
-              </div>
-            </form>
-            {rows.length > 0 && (
-              <ul className="tg-ledger">
-                {rows.map((r) => (
-                  <li key={`${r.kind}${r.id}`}>
-                    <span className="tg-ledger-tx">
-                      {r.kind === 'e'
-                        ? <span>{t('tg2.costBy', { what: r.description || t('tg2.cost'), who: nameOfId(r.paidBy) })}</span>
-                        : <span>{t('tg2.paidBack', { from: nameOfId(r.from), to: nameOfId(r.to) })}</span>}
-                    </span>
-                    <span className="tg-amount">{cents(r.amountCents)}</span>
-                    {canDrop(r) ? (
-                      <IconButton label={t('tg2.remove')}
-                        onClick={() => (r.kind === 'e' ? togetherActions.deleteExpense(g.id, r.id) : togetherActions.deleteSettlement(g.id, r.id)).catch(fail)}>
-                        <TrashIcon size={16} />
-                      </IconButton>
-                    ) : <span className="tg-ledger-gap" aria-hidden="true" />}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Block>
-        </div>
+      )}
+      <article className="fr-rcp" aria-label={t('tg2.sharedCosts')}>
+        {rows.map((r) => (
+          <Pressable key={r.id} type="button" className="fr-rl is-cost" haptic="tick" data-cost={r.id} onClick={() => setSheet({ kind: 'cost', id: r.id })}>
+            <span>{r.desc || t(`sp.cat_${r.cat}`)}<small>{r.payer === ME ? t('fr.youPaid') : t('fr.namePaid', { name: nameOf(r.payer) })}</small></span>
+            <b className="num">{eur(r.cents)}</b>
+          </Pressable>
+        ))}
+        {line(t('fr.together'), eur(spent), 'is-tot')}
+        {line(t(people.length === 2 ? 'fr.yourHalf' : 'fr.yourPart'), eur(mine.partCents))}
+        {mine.paidCents > 0 && line(t('fr.youPaid'), `−${eur(mine.paidCents)}`)}
+        {mine.sentCents > 0 && line(t('cst.sent'), `−${eur(mine.sentCents)}`)}
+        {mine.gotCents > 0 && line(t('cst.got'), eur(mine.gotCents))}
+        {pays.length > 0 ? pays.map(stub) : (
+          <div className="fr-rl is-big is-square"><span>{t('sp.allSquare')}</span><HouseIcon.check size={22} /></div>
+        )}
+      </article>
+      {quiet}
+      {owedToMe && !s.payLink && !s.payLinkMissing && (
+        <Pressable type="button" className="fr-quiet-btn fr-rcp-link" haptic="tick" onClick={() => onView('me')}>{t('tg2.addPayLink')}</Pressable>
+      )}
+      {others.length > 0 && (
+        <ul className="fr-rcp-others">
+          {others.map((x) => (
+            <li key={keyOf(x)}><span>{t('tg2.pays', { from: nameOf(x.from), to: nameOf(x.to) })}</span><b className="num">{eur(x.cents)}</b></li>
+          ))}
+        </ul>
+      )}
+      {settled.length > 0 && (
+        <section className="fr-rcp-made" aria-labelledby="fr-made-h">
+          <div className="fr-label"><h2 className="fr-label-h" id="fr-made-h">{t('cst.paymentsMade')}</h2></div>
+          {settled.map((x) => (
+            <Pressable key={x.id} type="button" className="fr-rl is-cost" haptic="tick" data-settled={x.id} onClick={() => setSheet({ kind: 'pay', id: x.id })}>
+              <span>{t('cst.payRow', { from: nameOf(x.from), to: nameOf(x.to) })}</span>
+              <b className="num">{eur(x.cents)}</b>
+            </Pressable>
+          ))}
+        </section>
+      )}
+      <div className="fr-settle-foot">
+        <Go icon="plus" className="fr-settle-add" haptic="tick" onClick={openAdd}>{t('cst.add')}</Go>
       </div>
+      <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
+      {sheet && body && createPortal(
+        <div className="cst-layer fr-layer">
+          <Sheet kind={sheet.kind} label={sheetLabel} onClose={() => setSheet(null)}>{body}</Sheet>
+        </div>,
+        document.body,
+      )}
+      {toast && createPortal(<DarkLine className="cst-toast fr-toast" text={toast} onClose={() => setToast(null)} />, document.body)}
     </div>
   );
 }

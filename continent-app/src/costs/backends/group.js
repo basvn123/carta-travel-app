@@ -15,8 +15,10 @@
 import { fromGroup, toGroup } from '../../lib/costs/ledger.js';
 import { ME, kasBalances, kasTransfers } from '../../lib/spend/model.js';
 
-export function groupLedger({ groupId, me, isOwner = false, people = [], api }) {
-  let data = { missing: true, expenses: [], settlements: [], payLinks: new Map() };
+export function groupLedger({ groupId, me, isOwner = false, people = [], api, initial = null }) {
+  // `initial`: a ledger already read (Friends' Settle up keeps it in its
+  // store), so the first paint has the figures and no load is needed.
+  let data = initial || { missing: true, expenses: [], settlements: [], payLinks: new Map() };
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn());
   const pid = (uid) => (uid === me ? ME : uid);

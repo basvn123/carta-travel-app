@@ -178,7 +178,6 @@
 
 /* ── To answer ───────────────────────────────────────────────────────── */
 
-.tg-wait { display: grid; gap: var(--space-2); }
 .tg-wr {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -481,29 +480,7 @@
 
 /* ── Settle up (T940) ────────────────────────────────────────────────── */
 
-.tg-amount { font-variant-numeric: tabular-nums; color: var(--text); }
-.tg-wr-tx .tg-amount { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.tg-block-head > .tg-amount { font-size: var(--text-lead); font-weight: 600; }
 .tg-wr-acts a.btn { text-decoration: none; }
-.tg-addcost-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); }
-.tg-addcost .tg-pick { align-items: center; }
-.tg-addcost .tg-pick .tg-label { flex-basis: 100%; }
-.tg-ledger { list-style: none; margin: 0; padding: 0; display: grid; }
-.tg-ledger li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto var(--tap);
-  gap: var(--space-3);
-  align-items: center;
-  min-height: var(--tap);
-  border-top: 1px solid var(--border-soft);
-}
-.tg-ledger-tx { display: grid; gap: 2px; min-width: 0; padding: var(--space-2) 0; }
-.tg-ledger-tx span { font-size: var(--text-body); color: var(--text); overflow-wrap: anywhere; }
-.tg-ledger li > .tg-amount { font-size: var(--text-body); text-align: right; }
-.tg-ledger-gap { width: var(--tap); }
-@media (max-width: 420px) {
-  .tg-addcost-row { grid-template-columns: minmax(0, 1fr); }
-}
 
 /* T986: Guides as two photo cards, the duo map in a card, the poll's add
    button, as in the proposal. */
@@ -571,9 +548,6 @@
   .tg-route, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
 }
 
-/* Settle up: the add-a-cost form is a paper panel like the ledger beside it. */
-.tg-new.tg-addcost { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); }
-
 /* ── One panel grammar (account lane, design pass 1) ─────────────────────
    Every panel in this area is the house panel, as the place and trip pages
    draw it: paper, a 1 px soft hairline, the card radius, no shadow. Only
@@ -587,8 +561,7 @@
 .tg-bi,
 .tg-planq,
 .tg-cardblock,
-.tg-out,
-.tg-new.tg-addcost { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
+.tg-out { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
 .tg-gp .tg-fit { padding: var(--space-3) 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none; }
 
 /* ── To answer as a ledger (polish lane, final judges) ───────────────────
