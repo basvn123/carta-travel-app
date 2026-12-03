@@ -193,15 +193,15 @@ export function AfterTrip({ country = '', nights = 0, onEurope, title = '' }) {
   );
 }
 
-/** The one dark umber Example pill, sticky under the tabs (Revision 1). */
+/** Example mode, sticky under the tabs. K1, checkpoint E (mytrips-small-lines):
+ *  one tinted line, the eye, what it means, and the cross that closes it. */
 export function ExampleBar({ onClose }) {
   const { t } = useI18n();
   return (
-    <div className="atlas-example mt-exbar" role="status">
-      <EyeIcon size={16} /><span>{t('mt.example')}</span>
-      {/* The read name starts with the visible word (WCAG 2.5.3, G16 v3 axe). */}
-      <Pressable onClick={onClose} aria-label={`${t('mt.exampleClose')}, ${t('mt.exampleCloseAria')}`}>
-        {t('mt.exampleClose')} <CloseIcon size={14} />
+    <div className="mte-exbar mt-exbar" role="status">
+      <EyeIcon size={18} /><span className="mte-exbar-t">{t('mte.exampleLine')}</span>
+      <Pressable className="mte-exbar-x" onClick={onClose} aria-label={t('mt.exampleCloseAria')}>
+        <CloseIcon size={18} />
       </Pressable>
     </div>
   );

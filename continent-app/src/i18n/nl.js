@@ -11500,4 +11500,5 @@ export const nl = {
   "mte.owesYouName": "{name} moet jou betalen",
   "mte.addPhotos": "Foto's toevoegen",
   "mte.people": "Wie gaan er",
+  "mte.exampleLine": "Dit is een voorbeeld. Er wordt niets bewaard.",
 };

@@ -1176,3 +1176,106 @@
 }
 
 @keyframes mte-ring { from { stroke-dasharray: 0 100; } }
+
+/* ---------- Commit 5: the states and Add a booking's first view ---------- */
+
+/* Add a booking's sheet in the menu sheet's dress: sand, the round close, the
+   pane's top radius, no rule under the title. */
+.fsheet.mte-book { background: var(--plan-sand); }
+.fsheet.mte-book .fsheet-head { border-bottom: 0; }
+.fsheet.mte-book .fsheet-title { font-size: var(--text-plate); font-weight: 900; letter-spacing: var(--tracking-title); }
+.fsheet.mte-book .fsheet-close { background: var(--plan-cream); color: var(--text); }
+@media (max-width: 768px) {
+  .fsheet.mte-book { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+}
+/* Add a booking: three tinted marks, one word each (comp .w3). The view is
+   the drop target; held over, it takes the chosen edge. */
+.mt-book .mt-drop.mte-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border: var(--stroke-hair) solid transparent;
+  border-radius: var(--radius-mt-way);
+}
+.mt-book .mt-drop.mte-ways.is-over { border: var(--stroke-hair) dashed var(--select-border); background: var(--select-bg); }
+.mte-way {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: center;
+  cursor: pointer;
+}
+.mte-way-mark {
+  display: grid;
+  place-items: center;
+  width: var(--mt-way);
+  height: var(--mt-way);
+  border-radius: var(--radius-mt-way);
+  background: var(--dock-tint);
+  color: var(--primary);
+  --icon-cut: var(--dock-tint);
+  transition: scale var(--dur-press) var(--ease-tick);
+}
+.mte-way:active .mte-way-mark { scale: var(--press-scale-sm); }
+.mte-way:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-mt-way); }
+.mte-way:disabled { cursor: default; opacity: 0.5; }
+.mte-way[aria-busy="true"] { opacity: 1; }
+.mte-way[aria-busy="true"] .mte-way-mark { animation: mte-way-read var(--dur-settle) var(--ease-out) infinite alternate; }
+.mte-drop-line { grid-column: 1 / -1; margin: 0; color: var(--action-text); font-weight: 800; text-align: center; }
+.mt-read-ai { margin-top: var(--space-2); }
+@media (prefers-reduced-motion: reduce) {
+  .mte-way[aria-busy="true"] .mte-way-mark { animation: none; }
+}
+@keyframes mte-way-read { to { opacity: 0.55; } }
+
+/* Example mode: one tinted line on top, in the umber of the action's text. */
+.mt-exbar.mte-exbar {
+  position: sticky;
+  top: var(--space-2);
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--dock-tint);
+  color: var(--umber-800);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+}
+.mte-exbar > svg { flex: none; }
+.mte-exbar-t { flex: 1; min-width: 0; }
+.mte-exbar-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--umber-800);
+  cursor: pointer;
+}
+.mte-exbar-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+
+/* The empty, signed out and failed Trips: the house state screen, its pill
+   at the foot above the dock (comp .stsc, the gap, the go pill). */
+.mte-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--space-6)); padding-bottom: var(--space-2); }
+.mte-state .state-screen-body { padding-top: var(--space-7); }
+.mte-state .state-screen-line { font-size: var(--text-lead); }
+/* From 1024 there is no dock to sit on: the pill follows the picture. */
+@media (min-width: 1024px) {
+  .mte-state.state-screen { min-height: 0; max-width: var(--w-form); }
+}

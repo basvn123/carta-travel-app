@@ -2,10 +2,11 @@ import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Blaze } from '../../components/ui/index.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
-import { ErrorBlock } from '../../components/StateBlocks.jsx';
+import { StateScreen } from '../../components/StatePicture.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { PlusIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
 import { PhotoCard, PhotoCards } from './PhotoCard.jsx';
@@ -15,7 +16,6 @@ import { ExampleBar, AfterTrip } from './TripParts.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
-import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -105,31 +105,27 @@ export function TripsTab({
           </div>
         </div>
       ) : error ? (
-        <ErrorBlock message={t('state.savedFailed')} onRetry={onRetry} retryLabel={t('layer.retry')} />
+        // K1, checkpoint E: the house state screen, its one line and Try again.
+        <StateScreen
+          className="mte-state mt-failed"
+          role="alert"
+          picture={{ main: HouseIcon.dockTrips, small: HouseIcon.retry }}
+          line={t('state.savedFailed')}
+          action={{ label: t('layer.retry'), onClick: onRetry, haptic: 'tick' }}
+        />
       ) : nothing ? (
-        // G12 (Revision 1): one action plus "Bekijk een voorbeeld"; the map
-        // above is the picture, so no drawn slots and no helper line.
+        // K1, checkpoint E (mytrips-empty-signedout): the ticket picture, one
+        // line, "Plan a trip" as the go pill and "See an example" quiet. No
+        // line under the picture (minimal text); signed out, "Sign in" stands
+        // in the head where the face goes.
         <>
-          <div className="mt-first">
-            {/* A traveller with past trips is not new here: the plate above shows
-                their routes, so the line asks for the next one (judgement 1). */}
-            <StrokeTitle className="mt-first-title" text={t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')} />
-            <div className="mt-first-acts">
-              <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onPlanTrip}>{t('saved.planTrip')}</Button>
-              {onExample && (
-                <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={onExample}>{t('mt.seeExample')}</Button>
-              )}
-            </div>
-            {!authed && configured && signInLine && (
-              <p className="mt-signin-line mt-device-says">
-                {t('mt.onDevice')}{' '}
-                <Button variant="quiet" size="sm" onClick={onSignIn}>{t('saved.signIn')}</Button>
-              </p>
-            )}
-            {/* K1: the shape of what a first trip fills in, never an invented one. */}
-            <GhostTrip steps={[t('mt.tileDates'), t('mt.tileTravel'), t('mt.tileBeds'), t('mt.tileDays')]} />
-            <GhostCaption>{t('mt.ghostTrips')}</GhostCaption>
-          </div>
+          <StateScreen
+            className="mte-state mte-first"
+            picture={{ main: HouseIcon.dockTrips, small: HouseIcon.plus }}
+            line={t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')}
+            action={{ label: t('saved.planTrip'), onClick: onPlanTrip, haptic: 'tick' }}
+            quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample } : null}
+          />
           {/* Plan is the focal action; the grade can wait (judgement 2). */}
           {rate}
         </>

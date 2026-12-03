@@ -11587,4 +11587,5 @@ export const en = {
   "mte.owesYouName": "{name} owes you",
   "mte.addPhotos": "Add photos",
   "mte.people": "People",
+  "mte.exampleLine": "This is an example. Nothing is saved.",
 };

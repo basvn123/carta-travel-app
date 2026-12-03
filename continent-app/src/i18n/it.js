@@ -11500,4 +11500,5 @@ export const it = {
   "mte.owesYouName": "{name} ti deve",
   "mte.addPhotos": "Aggiungi foto",
   "mte.people": "Chi viene",
+  "mte.exampleLine": "Questo è un esempio. Non viene salvato nulla.",
 };

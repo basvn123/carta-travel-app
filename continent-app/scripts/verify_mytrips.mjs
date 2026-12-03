@@ -492,6 +492,89 @@ async function scrolledChecks(browser, w) {
 
 const browser = await chromium.launch();
 const jobs = [];
+// K1 commit 5 (checkpoint E, mytrips-empty-signedout): empty, signed out and
+// failed Trips are one state screen: one picture, one line, one go pill, and
+// the quiet way where there is one (See an example; failed has none); loading
+// is the grey shapes, never a spinner. No sentence under the picture.
+async function stateChecks(browser, v, w) {
+  const { ctx, page } = await open(browser, v, w);
+  const fails = [];
+  const bad = (m) => fails.push(m);
+  try {
+    if (v === 'loading') {
+      const sk = await page.locator('.saved-trips-panel .mt-skel[aria-busy="true"]').count();
+      const spin = await page.locator('.saved-trips-panel .spinner, .saved-trips-panel [role="progressbar"]').count();
+      if (sk !== 1 || spin) bad(`loading: grey shapes ${sk}, spinners ${spin}`);
+    } else {
+      const s = await page.evaluate(() => {
+        const el = document.querySelector('.saved-trips-panel .mte-state');
+        if (!el) return null;
+        const vis = (q) => [...el.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height > 0).length;
+        const go = el.querySelector('.state-screen-foot [data-foot="main"]');
+        const gb = go?.getBoundingClientRect();
+        const db = document.querySelector('.bottom-nav-plus-disc')?.getBoundingClientRect();
+        const dock = db && db.height > 0 ? db : null; // no dock from 1024
+        return { pics: vis('.state-pic'), lines: vis('.state-screen-line'), subs: vis('.state-screen-sub'), go: vis('.state-screen-foot [data-foot="main"]'),
+          quiet: vis('.state-screen-quiet'), goText: go?.innerText.trim() || '', role: el.querySelector('.state-screen-body')?.getAttribute('role'),
+          goClear: !dock || !gb || gb.bottom <= dock.top + 1,
+          inView: [...el.querySelectorAll('.state-screen-foot .btn')].every((b) => b.getBoundingClientRect().bottom <= innerHeight) };
+      });
+      if (!s) bad('no state screen');
+      else {
+        const wantQuiet = v === 'error' ? 0 : 1;
+        if (s.pics !== 1 || s.lines !== 1 || s.subs !== 0 || s.go !== 1 || s.quiet !== wantQuiet) bad(`${v}: ${JSON.stringify(s)}`);
+        if (v === 'error' && (s.role !== 'alert' || !/Try again|Opnieuw/i.test(s.goText))) bad(`error: role ${s.role}, pill "${s.goText}"`);
+        if (v !== 'error' && !/Plan a trip|Plan een reis/i.test(s.goText)) bad(`${v}: pill "${s.goText}"`);
+        if (!s.goClear) bad(`${v}: the pill runs under the dock's +`);
+        if (!s.inView) bad(`${v}: the pill or the quiet way is below the screen at first paint`);
+      }
+      if (v === 'error') {
+        await page.locator('.mte-state [data-foot="main"]').click();
+        await page.waitForTimeout(800);
+      }
+    }
+  } finally { await ctx.close(); }
+  return { w: `${w} state ${v}`, fails };
+}
+
+// K1 commit 5 (mytrips-add-booking, decision 7): the sheet's first view is
+// the three ways; no "AI" tag anywhere in it; after a read the real trips are
+// the chips, and the disclosure stays as words.
+async function bookingChecks(browser, w) {
+  const { ctx, page } = await open(browser, 'next', w);
+  const fails = [];
+  const bad = (m) => fails.push(m);
+  try {
+    await page.locator('.mte-plate').first().click();
+    const sheet = page.locator('.fsheet.mt-book');
+    await sheet.waitFor({ timeout: 8000 });
+    await page.waitForTimeout(500);
+    const first = await sheet.evaluate((el) => ({
+      ways: [...el.querySelectorAll('.mte-way')].map((b) => b.innerText.trim()),
+      small: [...el.querySelectorAll('.mte-way')].filter((b) => b.getBoundingClientRect().height < 44).length,
+      chips: el.querySelectorAll('[role="radio"], .chip').length,
+      tags: el.querySelectorAll('.ai-tag').length,
+    }));
+    if (first.ways.length !== 3 || first.small) bad(`first view ways ${JSON.stringify(first.ways)}, under 44 px ${first.small}`);
+    if (first.chips) bad(`first view has ${first.chips} trip chips (they belong to the review)`);
+    if (first.tags) bad('an AI tag in the first view');
+    const ax = await new AxeBuilder({ page }).include('.fsheet.mt-book').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const serious = ax.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+    if (serious.length) bad(`axe on the booking sheet: ${serious.join(', ')}`);
+    await sheet.locator('input[type="file"][multiple]').setInputFiles({ name: 'booking.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 mock') });
+    await sheet.locator('.mt-read').waitFor({ timeout: 10000 });
+    const review = await sheet.evaluate((el) => ({
+      chips: [...el.querySelectorAll('.mt-read-trip [aria-checked], .mt-read-trip [aria-pressed], .mt-read-trip .chip')].map((c) => c.innerText.trim()),
+      tags: el.querySelectorAll('.ai-tag').length,
+      words: el.querySelector('.ai-mark-line')?.innerText || '',
+    }));
+    if (!review.chips.length) bad('review: no trip chips');
+    if (review.tags) bad('an AI tag in the review');
+    if (!/Written by AI|Geschreven door AI/i.test(review.words)) bad(`review: no disclosure words ("${review.words}")`);
+  } finally { await ctx.close(); }
+  return { w: `${w} booking`, fails };
+}
+
 for (const v of VARIANTS) for (const w of WIDTHS) jobs.push(() => runOne(browser, v, w));
 const results = [];
 let next = 0;
@@ -530,6 +613,16 @@ if (VARIANTS.includes('next')) {
 if (VARIANTS.includes('spend')) {
   for (const w of WIDTHS) {
     try { const r = await travelChecks(browser, w); tickets.push({ ...r, w: `${w} travelling` }); } catch (e) { tickets.push({ w: `${w} travelling`, fails: [`${travelStep}: ${e.message.split('\n')[0]}`] }); }
+  }
+}
+for (const v of ['guest', 'empty', 'error', 'loading'].filter((x) => VARIANTS.includes(x))) {
+  for (const w of WIDTHS) {
+    try { tickets.push(await stateChecks(browser, v, w)); } catch (e) { tickets.push({ w: `${w} state ${v}`, fails: [e.message.split('\n')[0]] }); }
+  }
+}
+if (VARIANTS.includes('next')) {
+  for (const w of WIDTHS) {
+    try { tickets.push(await bookingChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} booking`, fails: [e.message.split('\n')[0]] }); }
   }
 }
 await browser.close();

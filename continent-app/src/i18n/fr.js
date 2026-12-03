@@ -11500,4 +11500,5 @@ export const fr = {
   "mte.owesYouName": "{name} te doit",
   "mte.addPhotos": "Ajouter des photos",
   "mte.people": "Les voyageurs",
+  "mte.exampleLine": "Ceci est un exemple. Rien n'est enregistré.",
 };

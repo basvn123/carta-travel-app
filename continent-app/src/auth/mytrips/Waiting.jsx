@@ -1,5 +1,5 @@
 import React from 'react';
-import { PlusIcon, TicketIcon } from '../../components/Icons.jsx';
+import { PlusIcon } from '../../components/Icons.jsx';
 
 /**
  * The waiting parts of an empty My trips tab (K1 reel level, the approved
@@ -24,18 +24,6 @@ export function StrokeTitle({ text, as: H = 'h3', className = '', id }) {
         </svg>
       </span>
     </H>
-  );
-}
-
-/** Trips: the shape of the hero card (photo block, two lines, four steps). */
-export function GhostTrip({ steps = [] }) {
-  return (
-    <div className="mt-ghost-card" aria-hidden="true">
-      <span className="mt-ghost-ph"><TicketIcon size={30} /></span>
-      <span className="mt-ghost-l" />
-      <span className="mt-ghost-l is-short" />
-      <span className="mt-ghost-steps">{steps.map((s) => <span key={s}>{s}</span>)}</span>
-    </div>
   );
 }
 
