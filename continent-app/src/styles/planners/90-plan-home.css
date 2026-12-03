@@ -645,3 +645,29 @@
 .pfx-credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); font-size: var(--text-body); color: var(--text); }
 .pfx-credit-text { min-width: 0; overflow-wrap: anywhere; }
 .pfx-credit-link { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--action-hover); font-weight: 700; }
+
+/* ---- K1, reel tabs v2, build to match (2026-12-03): Plan home next to its
+   picture. From 1024 px the door to the photo's credit stands under the
+   photo's right corner, where the picture has its credit, in view without a
+   scroll (it sat cut off at the page's foot). It stays the "Photo credits"
+   link: no credit text lies on a photo (owner, 2026-12-01). On a phone the
+   centre card's name stands clear of the dock's +. ---- */
+@media (min-width: 1024px) {
+  .pfx { position: relative; }
+  /* The foot is the same box as the top (its width and gutters): the link ends where the photo ends. */
+  .pfx > .pfx-foot {
+    position: absolute;
+    top: calc(var(--space-6) + var(--plan-photo-desk));
+    right: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    padding-inline-end: calc(var(--page-gutter) + var(--style-tab-w));
+    pointer-events: none;
+  }
+  .pfx > .pfx-foot .pfx-credits { margin: 0; pointer-events: auto; }
+}
+@media (max-width: 1023px) {
+  .pfx .kf-sl.is-n0 .kf-name { bottom: calc(var(--space-4) + var(--space-6)); }
+}

@@ -780,3 +780,14 @@
 @media (max-width: 1023px) {
   .tg-col:has(> :is(.tg-gp, .tg-fit, .tg-cardblock):last-child) + .tg-col > :is(.tg-gp, .tg-fit, .tg-cardblock):first-child { border-top: 0; }
 }
+
+/* ---- K1, reel tabs v2, build to match (2026-12-03): the shell next to
+   checkpoint B's own pictures. Signed out, "Sign in" is an ink pill where the
+   face sits (the picture's .signin), so a page keeps one terracotta action;
+   the person face inside it still opens Account. ---- */
+:is(.app-header, .page-face) .acct-split { border-color: var(--text); background: var(--text); }
+:is(.app-header, .page-face) .acct-split .account-door-disc { background: var(--text-2); }
+@media (hover: hover) {
+  :is(.app-header, .page-face) .acct-split:hover { border-color: var(--text-2); background: var(--text-2); }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--text-3); }
+}
