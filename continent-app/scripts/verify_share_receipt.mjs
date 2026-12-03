@@ -1,6 +1,6 @@
 // T1175 (ROADMAP K7): the shareable trip receipt, in the browser.
 //   With ?savedmock (E2E seams) and ?receipt=1 (the flag), My trips' next trip
-//   menu offers "Share the receipt"; the sheet draws a 1080 x 1350 PNG with
+//   menu offers "Receipt image"; the sheet draws a 1080 x 1350 PNG with
 //   the numbers check passed, previews it and offers Save (and Share where
 //   the browser can share files). Without the flag the menu item is absent.
 //   Checked at 390 x 844 and 1440 x 900; no sideways scroll on the phone.
@@ -36,11 +36,13 @@ const openSaved = async (page) => {
   await page.locator('.saved-trips-panel').waitFor({ timeout: 15000 });
   await page.waitForTimeout(600);
 };
+// K1 (reel tabs v2, checkpoint E): the receipt image is a row of the
+// ticket's Share sheet (the paper plane), no longer of its More menu.
 const openMenu = async (page) => {
-  const card = page.locator('.mt-next-card').first();
+  const card = page.locator('[data-mte="ticket"]').first();
   await card.waitFor({ timeout: 15000 });
-  await card.locator('.mt-menu button[aria-haspopup="menu"]').click();
-  await page.locator('.mt-menu-pop').waitFor({ timeout: 5000 });
+  await card.locator('[data-mte="share"]').click();
+  await page.locator('.mte-menu').waitFor({ timeout: 5000 });
 };
 
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -65,16 +67,16 @@ try {
     await enterApp(page);
     await openSaved(page);
     await openMenu(page);
-    if (await page.getByRole('menuitem', { name: 'Share the receipt' }).count()) fail('the item shows with the flag off');
-    else ok('flag off: no "Share the receipt"');
+    if (await page.getByRole('menuitem', { name: 'Receipt image' }).count()) fail('the item shows with the flag off');
+    else ok('flag off: no "Receipt image"');
 
     // Flag on.
     await page.goto(`${BASE}/?savedmock=next&receipt=1`, { waitUntil: 'domcontentloaded', timeout: 90000 });
     await enterApp(page);
     await openSaved(page);
     await openMenu(page);
-    const item = page.getByRole('menuitem', { name: 'Share the receipt' });
-    if (!(await item.count())) { fail('no "Share the receipt" with the flag on'); await ctx.close(); continue; }
+    const item = page.getByRole('menuitem', { name: 'Receipt image' });
+    if (!(await item.count())) { fail('no "Receipt image" with the flag on'); await ctx.close(); continue; }
     await item.click();
     const body = page.locator('[data-share-receipt]');
     await body.waitFor({ timeout: 10000 });

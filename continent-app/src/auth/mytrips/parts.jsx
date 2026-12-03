@@ -6,6 +6,9 @@ import { Button, IconButton, Field, Money } from '../../components/ui/index.js';
 import { MoreIcon, TrashIcon, PlusIcon, CloseIcon, PersonIcon } from '../../components/Icons.jsx';
 import { crewLabel, crewInitials, namedCrew, newCrewMember, MAX_CREW } from '../tripCrew.js';
 import { useSettledFigure } from '../../lib/figureChange.js';
+import { useHasHeader } from '../../hooks/useIsDesktop.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { MenuSheet, MenuRow } from './MenuSheet.jsx';
 
 /**
  * The small parts every My trips tab shares (T434). The tabs themselves are
@@ -19,11 +22,13 @@ export const UNDO_MS = 6000;
  * "More" for one trip or plan: a 44 px IconButton opening a menu with the
  * secondary actions and Remove last, in --danger. Remove runs at once and the
  * page offers Undo for six seconds. Arrow keys walk the menu, Escape closes
- * it and returns focus.
+ * it and returns focus. Below 1024 px the same menu is a sheet (MenuSheet;
+ * K1, reel tabs v2, checkpoint E), named after the thing it is for (`title`).
  */
-export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
+export function CardMenu({ actions = [], onRemove, removeLabel, label, title = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const sheet = !useHasHeader();
   const boxRef = useRef(null);
   const btnRef = useRef(null);
 
@@ -31,7 +36,8 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
     if (open) boxRef.current?.querySelector('[role="menuitem"]')?.focus();
   }, [open]);
   useEffect(() => {
-    if (!open) return undefined;
+    // The sheet closes itself (its scrim, its cross, Escape).
+    if (!open || sheet) return undefined;
     const onDown = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
     // Capture phase, and the key stops here: App keeps its own Escape stack.
     const onKey = (e) => {
@@ -46,7 +52,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey, true);
     };
-  }, [open]);
+  }, [open, sheet]);
   const onMenuKey = (e) => {
     const items = [...(boxRef.current?.querySelectorAll('[role="menuitem"]') || [])];
     if (!items.length) return;
@@ -62,7 +68,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       className="mt-menu"
       ref={boxRef}
       // Tabbing out of the menu closes it, as a menu does (T434 audit).
-      onBlur={(e) => { if (open && !boxRef.current?.contains(e.relatedTarget)) setOpen(false); }}
+      onBlur={(e) => { if (open && !sheet && !boxRef.current?.contains(e.relatedTarget)) setOpen(false); }}
     >
       <IconButton
         ref={btnRef}
@@ -73,7 +79,19 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       >
         <MoreIcon size={18} />
       </IconButton>
-      {open && (
+      {open && sheet && (
+        <MenuSheet title={title || label || t('saved.actions')} labelId="mte-cardmenu-title" onClose={() => { setOpen(false); btnRef.current?.focus(); }}>
+          {actions.map((a) => (
+            <MenuRow key={a.key} icon={a.icon} onClick={() => { setOpen(false); a.onClick(); }}>{a.label}</MenuRow>
+          ))}
+          {onRemove && (
+            <MenuRow danger icon={<HouseIcon.bin size={20} />} aria-label={removeLabel} onClick={() => { setOpen(false); onRemove(); }}>
+              {t('saved.remove')}
+            </MenuRow>
+          )}
+        </MenuSheet>
+      )}
+      {open && !sheet && (
         <div className="mt-menu-pop" role="menu" onKeyDown={onMenuKey}>
           {actions.map((a) => (
             <Button

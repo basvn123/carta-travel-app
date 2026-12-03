@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, IconButton } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import {
-  CalendarIcon, PlaneIcon, BedIcon, SunIcon, CheckIcon, ChevronRightIcon, ChevronDownIcon, EyeIcon, CloseIcon,
-  PersonIcon, FriendsIcon, PlusIcon, EuroIcon, ShareIcon, LinkIcon, DownloadIcon, MoonIcon, GlobeIcon, CameraIcon,
+  CalendarIcon, ChevronRightIcon, ChevronDownIcon, EyeIcon, CloseIcon,
+  PersonIcon, FriendsIcon, PlusIcon, EuroIcon, MoonIcon, GlobeIcon, CameraIcon,
 } from '../../components/Icons.jsx';
 import { priceUnit, setSpan, setPeople, stepNights, MAX_PEOPLE } from '../../lib/price/priceView.js';
-import { formatMoney } from '../../lib/money.js';
 import { Frame2, Silhouette } from './atlas/Ink.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 
@@ -36,6 +35,16 @@ export function unitWords(t, choices, party = null) {
   const n = party || u.seats;
   if (u.span === 'trip') return u.group ? t('mt.unitTripGroup', { n }) : t('mt.unitTripPp');
   return u.group ? t('mt.unitDayGroup', { n }) : t('mt.unitDayPp');
+}
+
+/** The unit beside a figure on a photo or the stub, short: "for two",
+ *  "a day, a person". The same setting unitWords says in full. */
+// eslint-disable-next-line react-refresh/only-export-components -- a pure helper the panel shares
+export function unitShort(t, choices, party = null) {
+  const u = priceUnit(choices);
+  const n = party || u.seats;
+  if (u.span === 'trip') return !u.group ? t('mte.unitTripPp') : n === 2 ? t('mte.unitTripTwo') : t('mte.unitTripGroup', { n });
+  return !u.group ? t('mte.unitDayPp') : n === 2 ? t('mte.unitDayTwo') : t('mte.unitDayGroup', { n });
 }
 
 /** Closes a small popover on an outside press or Escape. */
@@ -154,52 +163,9 @@ export function UnitButton({ choices, onOpen }) {
   );
 }
 
-/** The day plate on the hero photo (K1 round 2): paper, the unit small over
- *  the figure; a tap opens Show prices. `unit` is the setting in words. */
-export function MarkPlate({ value, est = false, label, unit = '', onOpen }) {
-  return (
-    <Pressable className="mt-mark-plate" onClick={onOpen} aria-label={label}>
-      {unit && <small className="mt-mark-unit">{unit}</small>}
-      <b className="mt-mark-fig">{est ? '~' : ''}{formatMoney(value)}</b>
-    </Pressable>
-  );
-}
-
-const TILE_ICON = { dates: CalendarIcon, travel: PlaneIcon, beds: BedIcon, days: SunIcon };
-
-/** Ready for the trip as four step tiles (Revision 1), each a door to its step. */
-export function ReadyTiles({ readiness, onStep }) {
-  const { t } = useI18n();
-  if (!readiness) return null;
-  const name = { dates: 'mt.tileDates', travel: 'mt.tileTravel', beds: 'mt.tileBeds', days: 'mt.tileDays' };
-  return (
-    <section className="mt-ready mt-ready4" aria-labelledby="mt-ready-h">
-      <div className="mt-ready-head">
-        <h4 className="mt-ready-title" id="mt-ready-h">{t('mt.readyTitle')}</h4>
-        <span className="mt-ready-n">{t('mt.readyDone', { n: readiness.done, of: readiness.total })}</span>
-      </div>
-      <div className="mt-tiles4">
-        {readiness.steps.map((s) => {
-          const Icon = TILE_ICON[s.key] || CalendarIcon;
-          const count = (s.key === 'beds' || s.key === 'days') && !s.done ? t('mt.tileOf', { n: s.n, of: s.of }) : '';
-          return (
-            <Pressable key={s.key} className={`mt-tile${s.done ? ' is-done' : ''}`} onClick={() => onStep?.(s.key)}>
-              <i aria-hidden="true">{s.done ? <CheckIcon size={14} /> : <Icon size={14} />}</i>
-              <span>
-                {t(name[s.key] || 'mt.tileDays')}
-                {count && <small>{count}</small>}
-                <span className="sr-only">{t(s.done ? 'mt.stepIsDone' : 'mt.stepIsOpen')}</span>
-              </span>
-            </Pressable>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-/** "Na deze reis", collapsed: what this trip will add to Your Europe. */
-export function AfterTrip({ country = '', nights = 0, onEurope }) {
+/** "After {trip}", collapsed: what this trip will add to Your Europe. A
+ *  door row under the steps (K1, reel tabs v2, checkpoint E). */
+export function AfterTrip({ country = '', nights = 0, onEurope, title = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const rows = [
@@ -211,7 +177,7 @@ export function AfterTrip({ country = '', nights = 0, onEurope }) {
   return (
     <div className={`mt-disc${open ? ' is-open' : ''}`}>
       <Pressable aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {t('mt.after')}<ChevronRightIcon size={18} className="mt-disc-chev" />
+        {title ? t('mte.afterTrip', { trip: title }) : t('mt.after')}<ChevronRightIcon size={18} className="mt-disc-chev" />
       </Pressable>
       {open && (
         <ul>
@@ -272,28 +238,5 @@ export function RateTrip({ title, onRate, shape = '', img = '' }) {
         ))}
       </div>
     </section>
-  );
-}
-
-/** The share icon in the card head: the route as an image, beside the
- *  existing share panel (invite and link). */
-export function ShareMenu({ onImage, onShare }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const box = useRef(null);
-  useDismiss(open, setOpen, box);
-  const pick = (fn) => () => { setOpen(false); fn?.(); };
-  return (
-    <span className="mt-share" ref={box}>
-      <IconButton label={t('mt.shareRoute')} onClick={() => setOpen((v) => !v)} aria-expanded={open}>
-        <ShareIcon size={18} />
-      </IconButton>
-      {open && (
-        <span className="mt-share-pop">
-          <Pressable onClick={pick(onImage)}><DownloadIcon size={16} />{t('mt.shareRouteImg')}</Pressable>
-          {onShare && <Pressable onClick={pick(onShare)}><LinkIcon size={16} />{t('saved.shareInvite')}</Pressable>}
-        </span>
-      )}
-    </span>
   );
 }

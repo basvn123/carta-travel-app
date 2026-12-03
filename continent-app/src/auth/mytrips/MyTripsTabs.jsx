@@ -6,10 +6,12 @@ import { ErrorBlock } from '../../components/StateBlocks.jsx';
 import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { PlusIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
-import { ExampleBar } from './TripParts.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
-import { NextTripCard, TripRow, TripTile } from './TripCards.jsx';
+import { TripRow, TripTile } from './TripCards.jsx';
+import { TripTicket, TripSteps, TripPin, CoplanLine } from './TripTicket.jsx';
+import { ExampleBar, AfterTrip } from './TripParts.jsx';
+import { formatMoney } from '../../lib/money.js';
 import { TripPrice } from './parts.jsx';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
@@ -139,17 +141,35 @@ export function TripsTab({
       ) : (
         <>
           {example && <ExampleBar onClose={onExampleClose} />}
-          {/* The focal card is the hero: beside the map from 1100 px, with
-              everything else in the full width under both (owner review
-              2026-11-22, 72-atlas.css "flow"). */}
+          {/* K1 (reel tabs v2, checkpoint E): the next trip is its ticket, the
+              four steps on the ground and one pill pinned while they show;
+              then the door rows (who joined, a notice, After this trip). */}
           {(today || next) && (
             <div className="atlas-hero">
               {today}
               {next && (
-                <div className="mt-next">
-                  <NextTripCard {...next} />
+                <div className="mte-next">
+                  <TripTicket {...next} />
+                  <TripSteps readiness={next.readiness} onStep={next.onStep} />
+                  <CoplanLine who={next.coplanBy} />
+                  <TripPin onPlanDays={next.onPlanDays} onOpen={next.onOpen} />
+                </div>
+              )}
+              {next && (
+                <div className="mte-under">
+                  {next.nudge && (
+                    <p className="mt-nudge">
+                      <span className="mt-nudge-dot" aria-hidden="true" />
+                      <span>
+                        {next.nudge.plan
+                          ? t('mt2.nudgePlan', { city: next.nudge.city, pct: next.nudge.pct })
+                          : t('mt.nudgeBeds', { price: formatMoney(next.nudge.eur), date: next.nudge.since })}
+                      </span>
+                    </p>
+                  )}
                   <JoinsLine planId={next.id} />
                   {next.below}
+                  {next.onEurope && <AfterTrip title={next.title} country={next.countryLabel} nights={next.nights} onEurope={next.onEurope} />}
                 </div>
               )}
             </div>

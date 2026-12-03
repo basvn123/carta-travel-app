@@ -83,7 +83,7 @@ import { sharedKeys } from '../lib/sharedListModel.js';
 import { useSavedLists, loadSavedLists, noteSaved, createList, setNote } from '../lib/savedLists.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { TodayCard } from './mytrips/TodayCard.jsx';
-import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords } from './mytrips/TripParts.jsx';
+import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords, unitShort } from './mytrips/TripParts.jsx';
 import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
@@ -513,6 +513,19 @@ export function SavedTripsPanel({
     return t('saved.dateRange', { from: fmtDay(a), to: fmtDay(b) });
   };
 
+  // On a photo the dates are short: "12 to 19 May", "28 Dec to 3 Jan"
+  // (K1, reel tabs v2, checkpoint E). The reader's own day and month forms.
+  const fmtSpan = (a, b) => {
+    if (!a) return '';
+    const at = (s) => new Date(`${s}T00:00:00Z`);
+    const same = b && a.slice(0, 7) === b.slice(0, 7);
+    const f = new Intl.DateTimeFormat(activeLocale(), { day: 'numeric', month: same || !b ? 'long' : 'short', timeZone: 'UTC' });
+    if (!b || a === b) return f.format(at(a));
+    if (!same) return t('saved.dateRange', { from: f.format(at(a)), to: f.format(at(b)) });
+    const month = f.formatToParts(at(a)).find((x) => x.type === 'month')?.value || '';
+    return t('saved.dateRange', { from: f.format(at(a)).replace(month, '').trim(), to: f.format(at(b)) });
+  };
+
   // ── What is on show: the lists without the one removal Undo holds. ──
   const shownPlans = useMemo(
     () => (devicePlan ? [...tripPlans, devicePlan] : tripPlans).filter((p) => `plan:${p.id}` !== heldKey),
@@ -796,7 +809,7 @@ export function SavedTripsPanel({
         routeStart: p.start_date || null,
         legModes: figure?.legModes || [],
         when,
-        dates: fmtRange(p.start_date, p.end_date),
+        dates: fmtSpan(p.start_date, p.end_date),
         nights,
         figure,
         people: local.crew,
@@ -810,7 +823,10 @@ export function SavedTripsPanel({
         // A day plan and a share link belong to a trip in an account; the
         // device trip opens in Plan, where its days begin.
         onPlanDays: device ? null : () => onOpenDayPlan?.({ planId: p.id, stopIndex: 0, dayIndex: 0 }),
-        menuActions: planMenu(p, parts, device),
+        // Share and the receipt image live in the Share sheet (the paper plane).
+        menuActions: planMenu(p, parts, device).filter((a) => a.key !== 'share' && a.key !== 'receipt'),
+        onReceipt: !device && receiptFlag && figure ? () => setReceiptFor(p.id) : null,
+        unitShort: figure ? unitShort(t, choices, figure.party) : '',
         plateValue: tripInUnit(figure, choices),
         plateLabel: figure ? t('mt.unitPlateAria', { unit: unitWords(t, choices, figure.party), price: formatMoney(tripInUnit(figure, choices) || 0) }) : '',
         plateUnit: figure ? unitWords(t, choices, figure.party) : '',
@@ -1189,11 +1205,12 @@ export function SavedTripsPanel({
     return {
       ...base, example: true, countries: parts.countries,
       countdown: { n: daysUntil(p.start_date, todayIso), place: firstTown(p) },
-      dates: fmtRange(p.start_date, p.end_date), nights: nightsBetween(p.start_date, p.end_date),
+      dates: fmtSpan(p.start_date, p.end_date), nights: nightsBetween(p.start_date, p.end_date),
       figure: fig, party: fig?.party || 2, readiness: readinessSteps(p, { assignments: {}, extras: {} }),
       plateValue: val,
       plateLabel: fig ? t('mt.unitPlateAria', { unit: unitWords(t, choices, fig.party), price: formatMoney(val || 0) }) : '',
       plateUnit: fig ? unitWords(t, choices, fig.party) : '',
+      unitShort: fig ? unitShort(t, choices, fig.party) : '', tag: t('mt.example'),
       onUnit: () => setUnitOpen(true), onStep: toPlan, onPlanDays: toPlan,
       onEurope: () => pickTab('europe'), countryLabel: countryName('SI', 'Slovenia'),
     };
@@ -1531,7 +1548,10 @@ export function SavedTripsPanel({
               content in the DOM, so a screen reader meets the left column first;
               keys keep both mounted when they swap. */}
           {[
-            <React.Fragment key="slot">
+            // K1 (reel tabs v2, checkpoint E): Trips has no map stage; the
+            // next trip's photo opens the tab. Saved and Your Europe keep
+            // theirs until their maps move into the tab.
+            tab === 'trips' ? null : <React.Fragment key="slot">
           <AtlasSlot
             tab={tab}
             geo={atlasGeo}
@@ -1548,9 +1568,7 @@ export function SavedTripsPanel({
             listRef={countriesRef}
             savedEmpty={!shortRows.length && !example}
             savedHost={setSavedMapEl}
-          >
-            {tab === 'trips' ? figsOf('is-in-map') : null}
-          </AtlasSlot>
+          />
             </React.Fragment>,
             <React.Fragment key="content">
           <div className="atlas-content"><div className="atlas-full atlas-col">

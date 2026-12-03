@@ -180,6 +180,9 @@ async function flowPlacement(browser, v, tab, height) {
   const r = await page.evaluate(() => {
     const box = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
     const hero = box('.atlas-hero') || box('.atlas-lead');
+    // K1 (reel tabs v2, checkpoint E): Trips has no map stage; its hero is the
+    // photo. The function the slot had there (decoration) has no new home.
+    if (document.querySelector('.mt-panel.is-trips')) return { hero: !!hero, beside: !document.querySelector('.atlas-slot'), under: true, pastInSlot: false, log: !!document.getElementById('mt-log-h') };
     const slot = box('.atlas-slot');
     const rest = box('.atlas-rest') || box('.atlas-main');
     return {
@@ -192,6 +195,70 @@ async function flowPlacement(browser, v, tab, height) {
   });
   await ctx.close();
   return { v, tab, height, ...r };
+}
+
+// K1 (reel tabs v2, checkpoint E, commit 2): the next trip as its ticket.
+// The stub's price opens Show prices; each of the four steps opens what its
+// tile opened (it leaves My trips for the trip or its days); Share holds the
+// route image, invite or share and (with ?receipt=1) the receipt image; More
+// holds Edit, Plan the days and Remove; the pinned pill covers nothing and
+// stands clear of the dock; Trips mounts no map stage.
+async function ticketChecks(browser, w) {
+  const out = { w, fails: [] };
+  const bad = (m) => out.fails.push(m);
+  const fresh = async (extra = '') => {
+    const o = await open(browser, 'next', w);
+    if (extra) { await o.page.goto(`${url('next')}${extra}`, { waitUntil: 'domcontentloaded' }); await o.page.locator('.saved-trips-panel').waitFor({ timeout: 25000 }); await o.page.waitForTimeout(1500); }
+    return o;
+  };
+  let { ctx, page } = await fresh('&receipt=1');
+  if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage');
+  if ((await page.locator('[data-mte="ticket"]').count()) !== 1) bad('no ticket');
+  const geo = await page.evaluate(() => {
+    const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+    const nav = [...document.querySelectorAll('.bottom-nav')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0)[0];
+    return { pin: r('[data-mte="pin"] .btn'), steps: r('[data-mte="steps"]'), hero: r('[data-mte="ticket"]'), stub: r('.mte-stub'), dockTop: nav ? nav.top : null, vh: innerHeight };
+  });
+  if (!geo.pin || !geo.steps) bad('no pinned pill or no steps');
+  else {
+    if (geo.pin.t < geo.steps.b - 1) bad(`the pill covers the steps (${Math.round(geo.pin.t)} < ${Math.round(geo.steps.b)})`);
+    if (geo.stub && geo.steps.t < geo.stub.b - 1) bad('the steps stand under the stub');
+    if (w < 1024 && geo.dockTop != null && geo.pin.b > geo.dockTop + 1) bad('the pill stands under the dock');
+    if (geo.pin.b > geo.vh + 1) bad('the pill is out of view');
+  }
+  // The stub's price is the Show prices button.
+  await page.locator('[data-mte="stub-price"]').click();
+  if (!(await page.locator('.mt-unit-sheet').count())) bad('the stub price does not open Show prices');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  // Share: one sheet with the three ways.
+  await page.locator('[data-mte="share"]').click();
+  await page.waitForTimeout(400);
+  const share = await page.locator('.mte-menu [data-share]').evaluateAll((els) => els.map((e) => e.dataset.share));
+  if (['route', 'invite', 'receipt'].some((k) => !share.includes(k))) bad(`Share holds ${JSON.stringify(share)}`);
+  const ax = await new AxeBuilder({ page }).include('.mte-menu-sheet').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  const serious = ax.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+  if (serious.length) bad(`axe on the Share sheet: ${serious.join(', ')}`);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(400);
+  // More: Edit, Plan the days, Remove; nothing else, nothing lost.
+  await page.locator('[data-mte="ticket"] .mt-menu > button').click();
+  await page.waitForTimeout(400);
+  const more = await page.locator('[role="menu"] [role="menuitem"]').allInnerTexts();
+  if (more.length !== 3 || !/Edit/i.test(more[0]) || !/Plan/i.test(more[1]) || !/Remove/i.test(more[2])) bad(`More holds ${JSON.stringify(more)}`);
+  await page.keyboard.press('Escape');
+  await ctx.close();
+  // Each step is a door: a tap leaves My trips for the trip or its days.
+  for (const key of ['dates', 'travel', 'beds', 'days']) {
+    ({ ctx, page } = await fresh());
+    const before = await page.evaluate(() => location.search + location.hash);
+    await page.locator(`[data-step="${key}"]`).click();
+    await page.waitForTimeout(1800);
+    const after = await page.evaluate(() => ({ at: location.search + location.hash, panel: !!document.querySelector('.saved-trips-panel') }));
+    if (after.at === before && after.panel) bad(`the ${key} step opened nothing`);
+    await ctx.close();
+  }
+  return out;
 }
 
 const browser = await chromium.launch();
@@ -220,7 +287,16 @@ if (WIDTHS.includes(1440)) {
     }
   }
 }
+const tickets = [];
+if (VARIANTS.includes('next')) {
+  for (const w of WIDTHS) {
+    try { tickets.push(await ticketChecks(browser, w)); } catch (e) { tickets.push({ w, fails: [e.message.split('\n')[0]] }); }
+  }
+}
 await browser.close();
+const ticketBad = tickets.filter((x) => x.fails.length);
+console.log(`ticket checks ${tickets.length} widths, ${ticketBad.length} fail`);
+for (const x of ticketBad) console.log(`FAIL ticket ${x.w}: ${JSON.stringify(x.fails)}`);
 const placeBad = placement.filter((p) => p.error || !p.hero || !p.beside || !p.under || p.pastInSlot || p.log);
 console.log(`flow placement checks ${placement.length}, ${placeBad.length} fail`);
 for (const p of placeBad) console.log(`FAIL placement ${JSON.stringify(p)}`);
@@ -232,4 +308,4 @@ const maxCls = Math.max(0, ...results.map((r) => r.cls || 0));
 console.log(`checked ${results.length} variant-tab-width cells, ${bad.length} fail; max CLS ${maxCls.toFixed(4)}; example and motion checks ${extras.length}, ${exBad.length} fail`);
 for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
 for (const x of exBad) console.log(`FAIL ${x.v}: ${JSON.stringify(x)}`);
-process.exit(bad.length || exBad.length || placeBad.length ? 1 : 0);
+process.exit(bad.length || exBad.length || placeBad.length || ticketBad.length ? 1 : 0);

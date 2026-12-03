@@ -153,3 +153,469 @@
 @media (min-width: 1100px) {
   .mytrips.mte .saved-panel-header.mt-header { padding: var(--space-5) var(--page-gutter) 0; }
 }
+
+/* ==== Trips: the next trip as its ticket (mytrips-trips.png) ==== */
+
+.mytrips.mte .mt-panel.is-trips { padding-top: 0; }
+
+/* A column, so the stub's hang and the steps' gap add up (no margin collapse). */
+.mte-next { position: relative; display: flex; flex-direction: column; }
+.mytrips.mte .mte-under .mt-nudge { margin: 0; }
+
+@media (max-width: 1099px) {
+  .mytrips.mte .mt-panel { padding-inline: var(--mte-g); }
+}
+
+.mte-hero {
+  position: relative;
+  margin: var(--space-4) calc(-1 * var(--mte-g)) calc(var(--mt-stub-hang) + var(--space-1));
+  color: var(--action-text);
+}
+
+.mte-hero-ph {
+  position: relative;
+  height: var(--mt-hero-h);
+  overflow: hidden;
+  border-radius: var(--radius-mt-hero);
+  background: var(--mt-photo-ink);
+}
+
+.mte-hero-media { position: absolute; inset: 0; cursor: pointer; }
+.mte-hero-media > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mte-hero-media img { width: 100%; height: 100%; object-fit: cover; }
+
+.mte-hero-ph::after {
+  content: "";
+  position: absolute;
+  inset: 22% 0 0;
+  background: var(--mt-photo-fade);
+  pointer-events: none;
+}
+
+.mte-hero-top {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-4);
+  left: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.mte-hero-top > * { pointer-events: auto; }
+
+.mte-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A round control on a photo: a cream disc, its mark in ink. */
+.mytrips.mte .mte-disc.icon-btn,
+.mytrips.mte .mte-hero .mt-menu > .icon-btn,
+.mytrips.mte .mte-card .mt-menu > .icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+}
+
+.mytrips.mte .mte-hero .mt-menu > .icon-btn::before,
+.mytrips.mte .mte-card .mt-menu > .icon-btn::before { display: none; }
+
+.mte-hero-on {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--mte-g) + 2px);
+  right: calc(var(--mt-stub-w) + var(--space-5) + var(--space-1));
+  bottom: calc(var(--mte-g) + 2px);
+  pointer-events: none;
+}
+
+.mte-cap {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mte-hero-name { margin: 0; }
+
+.mte-hero-name button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  font-size: var(--text-mt-name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-plan);
+  text-align: start;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mte-hero-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
+
+.mte-who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-mt-cap);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+}
+
+.mte-who .mt-faces { display: inline-flex; }
+
+.mte-who .mt-face {
+  width: 30px;
+  height: 30px;
+  margin-inline-start: -8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--face-a);
+  box-shadow: var(--mt-ring-photo);
+  color: var(--action-text);
+  font-size: var(--text-caption);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.mte-who .mt-face:first-child { margin-inline-start: 0; }
+.mte-who .mt-face:nth-child(2n) { background: var(--face-b); color: var(--text); }
+
+/* The stub: cut paper over the photo's foot, turned a little. */
+.mte-stub {
+  position: absolute;
+  z-index: 4;
+  right: var(--space-4);
+  bottom: calc(-1 * var(--mt-stub-hang));
+  width: var(--mt-stub-w);
+  overflow: hidden;
+  border-radius: var(--radius-mt-stub);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-stub);
+  color: var(--text);
+  text-align: center;
+  rotate: var(--mt-stub-turn);
+}
+
+.mte-stub::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--mt-stub-edge);
+  background: var(--action);
+}
+
+.mte-stub::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--mt-stub-edge) - 2px);
+  top: 6px;
+  bottom: 6px;
+  border-left: 3px dotted var(--plan-cream);
+}
+
+.mte-stub-a {
+  margin: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--mte-g);
+}
+
+.mte-stub-a b {
+  display: block;
+  font-size: var(--text-mt-stub);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: var(--tracking-hero-q);
+  font-variant-numeric: tabular-nums;
+}
+
+.mte-stub-a small {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mte-stub-b {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--mte-g);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.mte-stub-a + .mte-stub-b { border-top: 2px dashed var(--plan-line); }
+.mte-stub-b:active { scale: var(--press-scale); }
+.mte-stub-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -4px; }
+
+.mte-stub-b b {
+  display: block;
+  font-size: var(--text-mt-stub-price);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.mte-stub-b small {
+  display: block;
+  margin-top: 5px;
+  color: var(--focus);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.mte-stub-b small svg { margin-inline-start: 3px; vertical-align: -1px; }
+
+.mte-stub-b.is-none { display: grid; place-items: center; font-size: var(--text-mt-ui); font-weight: 800; cursor: default; }
+
+/* The four steps, on the ground. */
+.mte-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin-top: var(--mte-g);
+}
+
+.mte-step {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 5px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+
+.mte-step > span { min-width: 0; overflow-wrap: anywhere; }
+
+.mte-step i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--mt-step-disc);
+  height: var(--mt-step-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  --icon-cut: var(--plan-disc-bg);
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.mte-step:active i { scale: var(--press-scale-sm); }
+.mte-step:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+
+.mte-step small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-3);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.mte-step.is-ok i::after {
+  content: "";
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: var(--mt-step-tick);
+  height: var(--mt-step-tick);
+  border-radius: var(--radius-pill);
+  background: var(--text) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 15px no-repeat;
+  box-shadow: var(--mt-ring-ground);
+}
+
+.mte-step.is-todo i {
+  background: none;
+  box-shadow: var(--mt-ring-todo);
+  color: var(--action);
+  --icon-cut: var(--plan-sand-mid);
+}
+
+.mte-step.is-todo small { color: var(--focus); font-weight: 800; }
+
+.mte-step.is-wait i {
+  background: none;
+  border: var(--plan-edge) dashed var(--mt-step-wait);
+  color: var(--text-2);
+  --icon-cut: var(--plan-sand-mid);
+}
+
+/* The one pill, pinned over the dock while the ticket shows. */
+.mte-pin {
+  position: sticky;
+  z-index: 5;
+  bottom: calc(var(--dock-rise) + var(--space-3));
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 1024px) { .mte-pin { bottom: var(--space-5); } }
+
+.mte-under { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.mte-under:empty { display: none; }
+
+.mte-coplan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+
+/* A door row: one line that opens something, a hairline over it. */
+.mytrips.mte .mt-disc {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--plan-hair);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mytrips.mte .mt-disc > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--mt-door-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mytrips.mte .mt-disc ul { margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+
+.mytrips.mte .mt-disc li button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* ==== A menu as a sheet ==== */
+
+.fsheet.mte-menu-sheet { background: var(--plan-sand); }
+.fsheet.mte-menu-sheet .fsheet-title { font-size: var(--text-plate); font-weight: 900; letter-spacing: var(--tracking-title); }
+.fsheet.mte-menu-sheet .fsheet-close { background: var(--plan-cream); color: var(--text); }
+
+@media (max-width: 768px) {
+  .fsheet.mte-menu-sheet { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+}
+
+.mte-menu { display: grid; padding-bottom: var(--space-3); }
+
+.mte-mrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--mt-menu-row);
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--plan-hair);
+  background: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mte-mrow:first-child { border-top: 0; }
+
+.mte-mrow i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mt-menu-disc);
+  height: var(--mt-menu-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  --icon-cut: var(--plan-disc-bg);
+}
+
+.mte-mrow:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-control); }
+.mte-mrow:active i { scale: var(--press-scale-sm); }
+.mte-share-panel { padding-top: var(--space-3); border-top: 1px solid var(--plan-hair); }
+
+/* Arrival, once per opening: the photo settles, the stub drops with its
+   turn, the steps pop one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .saved-trips-panel.is-arriving .mte-hero-media { animation: mte-settle var(--dur-arrival-long) var(--ease-settle) both; }
+  .saved-trips-panel.is-arriving .mte-stub { animation: mte-stub-drop var(--dur-3) var(--ease-settle) calc(var(--mt-arrive-step) * 3) both; }
+  .saved-trips-panel.is-arriving .mte-step { animation: mte-pop var(--dur-pop) var(--ease-pop) both; }
+  .saved-trips-panel.is-arriving .mte-step:nth-child(1) { animation-delay: calc(var(--mt-arrive-step) * 5); }
+  .saved-trips-panel.is-arriving .mte-step:nth-child(2) { animation-delay: calc(var(--mt-arrive-step) * 6); }
+  .saved-trips-panel.is-arriving .mte-step:nth-child(3) { animation-delay: calc(var(--mt-arrive-step) * 7); }
+  .saved-trips-panel.is-arriving .mte-step:nth-child(4) { animation-delay: calc(var(--mt-arrive-step) * 8); }
+}
+
+@keyframes mte-settle { from { scale: 1.06; } to { scale: 1; } }
+@keyframes mte-stub-drop { from { opacity: 0; translate: 0 -18px; rotate: 0deg; } to { opacity: 1; translate: 0 0; rotate: var(--mt-stub-turn); } }
+@keyframes mte-pop { from { opacity: 0; scale: 0.8; } to { opacity: 1; scale: 1; } }
+
+@media (min-width: 700px) {
+  .mte-hero { margin-inline: 0; }
+}
+
+@media (min-width: 1024px) {
+  .mte-hero-ph { height: var(--mt-hero-h-wide); }
+}

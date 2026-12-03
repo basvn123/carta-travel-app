@@ -639,6 +639,11 @@
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;
   --mt-dline-bg:      rgb(255 255 255 / 0.16);   /* Undo on the dark line */
+  --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */
+  --mt-ring-ground:   0 0 0 2px var(--plan-sand-mid);          /* a tick cut out of the sand */
+  --mt-ring-todo:     inset 0 0 0 2px var(--action);           /* the open step */
+  --mt-ring-quiet:    inset 0 0 0 1.5px var(--plan-line);      /* a quiet arrow disc */
+  --mt-ring-fan:      0 0 0 3px var(--plan-sand-mid), 0 6px 12px rgb(30 36 33 / 0.16);
   --text-mt-empty:    34px;      /* an empty tab's question */
   --text-mt-fig:      26px;      /* a figure tile and the day plate */
   --text-mt-hero-fig: 72px;      /* Your Europe's count */
