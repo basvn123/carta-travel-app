@@ -88,7 +88,7 @@ await page.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1200);
 check('trip page: shows', (await page.locator('.tpg-reel').count()) > 0);
 // The card's Stay row on the Itinerary tab, to read against the Costs tab's line.
-const cardStay = W >= 1024 ? await page.locator('.tpg-side [data-tile="stay"]').innerText().catch(() => '') : '';
+const cardStay = W >= 1024 ? await page.locator('.tpg-side [data-tile="stay"] .money').getAttribute('data-eur').catch(() => '') : '';
 
 // The Costs tab.
 await page.locator('.tpg-seg [role="radio"]').nth(1).click();
@@ -133,10 +133,11 @@ check('costs: Paid so far is a figure', Number.isFinite(head0), String(head0));
 await cardSame('costs', false);
 if (W >= 1024) {
   // Each once: beside the tab the card drops its rows and its Group / Per person switch.
-  check('costs: the card does not repeat the lines beside the tab', (await page.locator('.tpg-side .ccard-rows').count()) === 0);
-  check('costs: one Group / Per person switch on the page', (await page.locator('.tpg-side .ccard-per').count()) === 0 && (await page.locator('.cst-per').count()) <= 1);
+  check('costs: the price column shows, without the lines the tab holds', (await page.locator('.tpg-side .tpc').count()) === 1 && (await page.locator('.tpg-side .tpc-lines, .tpg-side .ccard-rows').count()) === 0);
+  check('costs: one Group / Per person switch on the page', (await page.locator('.tpg-side .tpc-seg, .tpg-side .ccard-per').count()) === 0 && (await page.locator('.cst-per').count()) <= 1);
   const tabStay = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
-  check('costs: Stay reads the same on the card and in the tab', !cardStay || !tabStay || cents(amountText(cardStay)) === Number(tabStay), `${amountText(cardStay)} vs ${tabStay}`);
+  // The column prints whole euros that add up to its whole total (the leftover euro on the largest part); the tab prints cents.
+  check('costs: Stay reads the same on the column and in the tab, to the euro', Boolean(cardStay) && Boolean(tabStay) && Math.abs(Number(cardStay) - Number(tabStay) / 100) <= 1, `${cardStay} vs ${tabStay}`);
 }
 
 // Nobody to share with: add a person through the crew.

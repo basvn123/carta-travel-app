@@ -337,8 +337,10 @@ export function PlanTotal({
  * leg, a bed, the way there. A blank field means "use Viantra's estimate".
  */
 const PAID_MAX = 1000000;
+/** Ask a folded PaidField to open: window event, detail { id }. */
+export const PAID_OPEN_EVENT = 'viantra:paid-open';
 
-export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null }) {
+export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null, door = true }) {
   const { t, lang } = useI18n();
   const auto = useId();
   const id = idProp || auto;
@@ -356,8 +358,18 @@ export function PaidField({ value, onChange, label, estimate = null, id: idProp,
     setText(show(v));
     onChange(v);
   };
+  // Another door may open a folded field (the flight sheet's "Add your own
+  // fare"): it asks by the field's id.
+  useEffect(() => {
+    if (!folded || typeof window === 'undefined') return undefined;
+    const onAsk = (e) => { if (e.detail?.id === id) setOpen(true); };
+    window.addEventListener(PAID_OPEN_EVENT, onAsk);
+    return () => window.removeEventListener(PAID_OPEN_EVENT, onAsk);
+  }, [folded, id]);
   // Folded, the field is one quiet offer until it is used: the planned trip
   // carries a dozen of them and an open box on each read as a form to fill.
+  // `door` false leaves the offer to that other door.
+  if (folded && !open && !(value > 0) && !door) return null;
   if (folded && !open && !(value > 0)) {
     return (
       <Button variant="quiet" size="sm" className="plan-paid-add" onClick={() => setOpen(true)} iconStart={<PlusIcon size={16} />}>

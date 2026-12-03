@@ -25,7 +25,7 @@ import { TRAVEL_MODE_LABEL, googleFlightsLink, legLinks, stayBookLinks } from '.
 import { AirportLine } from './trip/AirportLine.jsx';
 import { SheetShell } from '../browse/SheetShell.jsx';
 import { AirlineMark, FlightRow, HoursFilter } from '../components/flights/Flights.jsx';
-import { countWord } from './finder/finderText.js';
+import { countWord, legMinutes } from './finder/finderText.js';
 import { bagTier } from '../lib/flights/bagFees.js';
 import { useAirlines, airlineName } from '../lib/flights/useAirlines.js';
 import { useLiveFlights, liveKey } from '../lib/flights/useLiveFlights.js';
@@ -140,7 +140,9 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
         {cityOf?.[code] && <small>{cityOf[code]}</small>}
       </span>
     );
-    // The traveller's own fare: its own quiet row on the route's line, beside the pass.
+    // The traveller's own fare: a row on the route's line beside the pass once
+    // it is asked for (the Change sheet's "Add your own fare") or set; the
+    // picture's route has no such row before that (judgement plan B2).
     const own = fareField ? (
       <div className="itin-pass-own">
         <span className="itin-pass-own-dot" aria-hidden="true"><PencilIcon size={12} /></span>
@@ -161,6 +163,8 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
           {leg.flightNo && <span className="tpass-no">{leg.flightNo}</span>}
           {end(leg.from, leg.dep)}
           <span className="tpass-mid">
+            {/* The flight's length over the line, as the picture ("2 h 40"). */}
+            {legMinutes(leg) != null && <small className="tpass-len">{t('tf.pick.duration', { h: Math.floor(legMinutes(leg) / 60), m: String(legMinutes(leg) % 60).padStart(2, '0') })}</small>}
             <i aria-hidden="true"><HouseIcon.wayFly size={18} /></i>
             <small>{(Number(leg.stops) || 0) === 0 ? t('tf.fact.direct') : stopsText(t, leg.stops)}</small>
           </span>
@@ -771,6 +775,12 @@ export function TripItinerary({
     gmapsPhone ? GMAPS_STOPS_PHONE : GMAPS_STOPS_DESKTOP,
   );
 
+  // One town is no route: "Open in Google Maps" opens the town itself (the
+  // picture's Share list has the row for every trip; judgement plan B2).
+  const gmapsOne = stopDetails.filter((s) => s.dest?.lat != null).map((s) => cityCoords(s.dest));
+  const gmapsTown = gmapsOne.length === 1 && Number.isFinite(gmapsOne[0]?.lat) && Number.isFinite(gmapsOne[0]?.lon)
+    ? `https://www.google.com/maps/search/?api=1&query=${gmapsOne[0].lat},${gmapsOne[0].lon}` : '';
+
   // The traveller's own figures for the way there and home (T432): an older
   // trip carries one total for the pair, which reads as the way there.
   const split = ownFlight && (ownFlight.costOut != null || ownFlight.costBack != null);
@@ -857,6 +867,7 @@ export function TripItinerary({
       estimate={flight?.driving ? driveLegs?.out?.ground_total ?? null : null}
       label={t('plan.yourFareFor', { people: partyText })}
       addLabel={showFlight('out') && cartaFlight?.out ? t('tp.pass.ownFare') : t('plan.addYourFare')}
+      door={!(showFlight('out') && cartaFlight?.out && onChangeFlight)}
       onChange={(n) => onTravelPaid?.('out', n)}
       folded
       hint={false}
@@ -869,6 +880,7 @@ export function TripItinerary({
       estimate={flight?.driving ? driveLegs?.home?.ground_total ?? null : null}
       label={t('plan.yourFareFor', { people: partyText })}
       addLabel={showFlight('back') && cartaFlight?.back ? t('tp.pass.ownFare') : t('plan.addYourFare')}
+      door={!(showFlight('back') && cartaFlight?.back && onChangeFlight)}
       onChange={(n) => onTravelPaid?.('back', n)}
       folded
       hint={false}
@@ -1365,6 +1377,13 @@ export function TripItinerary({
                 {t('tp.sh.rowMaps')}
               </Button>
             </li>
+            {gmapsParts.length === 0 && gmapsTown && (
+              <li>
+                <Button variant="quiet" href={gmapsTown} external className="tpsh-row itin-export-gmaps" iconStart={<HouseIcon.outLink size={20} />} iconAfter={<HouseIcon.outLink size={16} className="tpsh-out" />}>
+                  {t('export.openInGmaps')}
+                </Button>
+              </li>
+            )}
             {gmapsParts.map((p, k) => (
               <li key={k}>
                 <Button variant="quiet" href={p.url} external className="tpsh-row itin-export-gmaps" iconStart={<HouseIcon.outLink size={20} />} iconAfter={<HouseIcon.outLink size={16} className="tpsh-out" />} title={t('export.openRoute')}>

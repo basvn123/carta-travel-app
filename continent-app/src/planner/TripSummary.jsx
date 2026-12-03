@@ -14,7 +14,8 @@ import { cityLabel } from '../lib/placeName.js';
 import { formatMoney } from '../lib/money.js';
 import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
-import { BookedSplit, CostCard } from './trip/CostCard.jsx';
+import { BookedSplit, CostCard, readVariant } from './trip/CostCard.jsx';
+import { TripPrice } from './trip/TripPrice.jsx';
 import { CostsTab } from './trip/costs/CostsTab.jsx';
 import { useTripCosts } from './trip/costs/useTripCosts.js';
 import { OpenJawToggle } from './trip/OpenJawToggle.jsx';
@@ -309,17 +310,26 @@ export function TripSummary({
   const mapCard = <MapCard map={map} mapFull={mapFull} title={title} trace={trace} headId={`${uid}-map`} />;
   const canMap = Boolean(map || mapFull || trace?.stops?.length);
 
-  const costCard = (
+  // T1122's umber card stays behind its flag; everything else gets the
+  // approved price column (judgement plan B2).
+  const [umber] = useState(() => readVariant() === 'umber');
+  const planCta = wide && onPlanDays ? (
+    <Button variant="primary" go className="tpg-tool is-primary tpg-plan" haptic="confirm" onClick={onPlanDays}>
+      {t('trip.planYourDays')}
+    </Button>
+  ) : null;
+  const toPart = (k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); };
+  const aroundNote = carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : '';
+  const priceCol = (
+    <TripPrice priced={priced} people={n} nights={nDays} per={per} onPer={setPer} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
+      aroundNote={aroundNote} onOpen={toPart} lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} cta={planCta} />
+  );
+  const costCard = !umber ? null : (
     <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
-      aroundNote={carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : ''}
-      onOpen={(k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); }}
+      aroundNote={aroundNote} onOpen={toPart}
       onAll={() => go('costs')} onAddPaid={onAddPaid}
       lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} openJaw={openJaw}
-      cta={wide && onPlanDays ? (
-        <Button variant="primary" go className="tpg-tool is-primary tpg-plan" haptic="confirm" onClick={onPlanDays}>
-          {t('trip.planYourDays')}
-        </Button>
-      ) : null} />
+      cta={planCta} />
   );
 
   // The car advice (T873) left the Overview's route for the Itinerary's
@@ -373,7 +383,7 @@ export function TripSummary({
   };
   const estimate = (
     <div className="tpg-costs">
-      {/* Below 1024 px the cost card is not drawn on this tab: its Paid and
+      {/* Below 1024 px the price column is not drawn: its Paid and
           Still to plan chips stand here (they were out of reach on a phone). */}
       {!wide && <BookedSplit priced={priced} paidCents={costs.psf.paidCents} div={per === 'person' ? n : 1} />}
       {budgetCard && <div className="ccard-budget">{budgetCard}</div>}
@@ -413,8 +423,9 @@ export function TripSummary({
     // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
     guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
-    // On a phone the strip's map disc gave its room to the days: the map is a row here.
-    phone && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
+    // On a phone the strip's map disc gave its room to the days, and from
+    // 1024 px the price column has no map card (the picture): the map is a row here.
+    (phone || (wide && !umber)) && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
     // K1 (G15 phase 2): once a trip, so in the menu, not on the bar (the comp).
     // Sharing by link (079) adds the link ledger's own sheet and needs no costs yet; it is absent until 079 answers.
     tab === 'costs' && ((costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0)
@@ -517,8 +528,8 @@ export function TripSummary({
       </div>
       {wide && (
         <aside className="tpg-side" aria-label={t('tp.sideLabel')}>
-          {costCard}
-          {mapCard}
+          {umber ? costCard : priceCol}
+          {umber && mapCard}
         </aside>
       )}
 

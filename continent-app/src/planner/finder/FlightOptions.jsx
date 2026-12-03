@@ -8,7 +8,7 @@ import { bagTier } from '../../lib/flights/bagFees.js';
 import { rule } from '../../lib/price/config.js';
 import { chooseFlight, optionsFor } from '../../lib/recommend/adapters/flight.js';
 import { OptionRow } from './LinePicker.jsx';
-import { countWord, groupHead, stopsText, withSlot } from './finderText.js';
+import { countWord, groupHead, legMinutes, stopsText, withSlot } from './finderText.js';
 import { useBcp47 } from '../flow/flowHooks.js';
 import { slotTotals } from '../../lib/recommend/slots.js';
 
@@ -122,7 +122,7 @@ export function FlightOptions({ trip, slot, onPending, ui, note = '', cityOf = n
             {leg.flightNo && <span className="tff-pass-no">{leg.flightNo}</span>}
             <span className="tff-pass-end"><b>{from}</b>{timed && <span>{leg.dep}</span>}{cityOf?.[from] && <small>{cityOf[from]}</small>}</span>
             <span className="tff-pass-mid" aria-hidden="true">
-              {Number.isFinite(leg.minutes) && <small>{duration(t, leg.minutes)}</small>}
+              {legMinutes(leg) != null && <small className="tff-pass-len">{duration(t, legMinutes(leg))}</small>}
               <i><HouseIcon.wayFly size={16} /></i>
               {leg.stops != null && <small>{leg.stops === 0 ? t('tf.fact.direct') : stopsText(t, leg.stops)}</small>}
             </span>

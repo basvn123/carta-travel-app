@@ -648,7 +648,39 @@ if (await planBtn.count()) {
       passes.length ? JSON.stringify({ a: passes[0].airline, c: passes[0].codes, t: passes[0].times }) : 'no pass');
     check('trip page: the fare is one line beside Change and Book, Own fare outside the pass', passes.every((p) => p.forH > 0 && p.forH <= 16 && p.footH <= 66 && Math.abs(p.figTop - p.actsTop) <= 24 && p.ownInside === 0),
       passes.length ? JSON.stringify({ forH: passes[0].forH, footH: passes[0].footH }) : 'no pass');
-    check('trip page: Own fare stays one tap away, a row beside each pass', (await page.locator('.tpg-reel .itin-pass-own .plan-paid-add, .tpg-reel .itin-pass-own .plan-paid').count()) === passes.length, `${passes.length} passes`);
+    // Judgement plan B2: no Own fare row on the route beside a pass; the pass's
+    // Change sheet holds "Add your own fare", which opens the field on the route.
+    check('trip page: no Own fare row beside a pass until it is asked for', (await page.locator('.tpg-reel .itin-pass-own:visible').count()) === 0);
+    // Judgement plan A2: the flight's length stands over the pass's line when both times are known.
+    const lens = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-flight.is-pass')].map((p) => ({
+      times: p.querySelectorAll('.tpass-end > span').length, len: p.querySelector('.tpass-len')?.textContent.trim() || '',
+      above: (p.querySelector('.tpass-len')?.getBoundingClientRect().bottom || 0) <= (p.querySelector('.tpass-mid i')?.getBoundingClientRect().top || 0) + 1,
+    })));
+    check('trip page: a pass with both times prints the flight\'s length over its line', lens.every((l) => l.times < 2 || (/\d/.test(l.len) && l.above)), JSON.stringify(lens));
+    // Before you go is one kit row; its sheet holds every tip on cream, never white.
+    const tipsDoor = page.locator('.tpg-reel [data-testid="bgo-door"]');
+    if (await tipsDoor.count()) {
+      check('trip page: no Before you go carousel on the page', (await page.locator('.tpg-reel .bgo-track, .tpg-reel .bgo-card').count()) === 0);
+      await tipsDoor.click();
+      await page.waitForSelector('.bgo-sheet .bgo-card', { timeout: 5000 }).catch(() => {});
+      const tips = await page.evaluate(() => ({ n: document.querySelectorAll('.bgo-sheet .bgo-card').length, bg: [...document.querySelectorAll('.bgo-sheet .bgo-card')].map((c) => getComputedStyle(c).backgroundColor) }));
+      const said = Number((await tipsDoor.locator('.itin-tool-state').innerText().catch(() => '')).replace(/\D/g, ''));
+      check('trip page: Before you go opens its sheet with every tip, on cream', tips.n > 0 && tips.n === said && tips.bg.every((c) => c === cream), JSON.stringify({ n: tips.n, said, bg: tips.bg[0] }));
+      await shot('trip-tips');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+    }
+    const changeBtn = page.locator('.tpg-reel .itin-flight.is-pass .itin-change-flight').first();
+    if (await changeBtn.count()) {
+      await changeBtn.click();
+      await page.waitForSelector('.tpf-own', { timeout: 5000 }).catch(() => {});
+      await page.locator('.tpf-own').click().catch(() => {});
+      await page.waitForTimeout(700);
+      const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.tpf-sheet').length }));
+      check('trip page: Change, then "Add your own fare" opens the fare field on the route', own.rows === 1 && own.focused === 'paid-out' && own.sheet === 0, JSON.stringify(own));
+      await page.evaluate(() => document.activeElement?.blur?.());
+      await page.waitForTimeout(300);
+    }
     // A stay is one row on the line; the nights, the bed and where to book it sit behind its dots.
     const stays = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-stopcard')].map((li) => ({
       h: Math.round(li.getBoundingClientRect().height),
@@ -682,6 +714,42 @@ if (await planBtn.count()) {
     check('trip page: the scroll walk moves past the strip', moved > 200, `${moved}px of ${sc.h}`);
     // Commit 6: from 1024 px the price column stays beside the route, Plan your days in view at the page's end.
     if (W >= 1024) {
+      // Judgement plan B2: the column is the picture's price column, not the old cost card.
+      const col = await page.evaluate(() => {
+        const c = document.querySelector('.tpg-reel .tpg-side .tpc');
+        if (!c) return null;
+        const txt = (el) => el?.textContent.trim() || '';
+        return {
+          card: document.querySelectorAll('.tpg-side .ccard, .tpg-side .tpbud, .tpg-side .tpg-mapcard, .tpg-side .ccard-paid').length,
+          segs: c.querySelectorAll('.tpc-seg').length,
+          ops: [...c.querySelectorAll('.tpc-lines.is-sum .tpc-op')].map(txt).join(''),
+          sum: [...c.querySelectorAll('.tpc-lines.is-sum .money')].map((m) => Number(m.getAttribute('data-eur'))),
+          total: Number((txt(c.querySelector('.tpc-n')).match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '')),
+          doors: c.querySelectorAll('.tpc-line .tpc-row.btn').length, lines: c.querySelectorAll('.tpc-line').length,
+          ground: getComputedStyle(c).backgroundColor,
+        };
+      });
+      check('trip page: the price column is the picture\'s (two switches, the parts on one bracket, no cost card, budget or map card)',
+        Boolean(col && col.card === 0 && col.segs >= 1 && /^=\+*$/.test(col.ops) && /rgba\(0, 0, 0, 0\)|transparent/.test(col.ground)), JSON.stringify(col));
+      check('trip page: the column\'s parts add up to its figure and every row is a door', Boolean(col && col.sum.length > 0 && col.sum.reduce((a, b) => a + b, 0) === col.total && col.doors === col.lines), JSON.stringify(col));
+      const who = page.locator('.tpg-side .tpc-seg.is-who [role="radio"]');
+      if (await who.count()) {
+        await who.first().click();
+        await page.waitForTimeout(400);
+        const one = await page.evaluate(() => ({ n: Number((document.querySelector('.tpc-n')?.textContent.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '')), sum: [...document.querySelectorAll('.tpc-lines.is-sum .money')].reduce((a, m) => a + Number(m.getAttribute('data-eur')), 0) }));
+        check('trip page: "A person" changes the column\'s figure and its parts still add up', one.n > 0 && one.n < col.total && one.sum === one.n, JSON.stringify(one));
+        await who.nth(1).click();
+        await page.waitForTimeout(300);
+      }
+      const span = page.locator('.tpg-side .tpc-seg.is-span [role="radio"]');
+      if (await span.count()) {
+        await span.first().click();
+        await page.waitForTimeout(400);
+        const day = await page.evaluate(() => ({ n: Number((document.querySelector('.tpc-n')?.textContent.match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '')), sum: [...document.querySelectorAll('.tpc-lines.is-sum .money')].reduce((a, m) => a + Number(m.getAttribute('data-eur')), 0), once: document.querySelectorAll('.tpc-lines.is-once .tpc-line').length }));
+        check('trip page: "A day" shows the day figure made of the bed and food, the way there under Once', day.n > 0 && day.n < col.total && day.sum === day.n, JSON.stringify(day));
+        await span.nth(1).click();
+        await page.waitForTimeout(300);
+      }
       const pin = await page.evaluate(() => {
         const b = document.querySelector('.tpg-reel .tpg-side .tpg-plan')?.getBoundingClientRect();
         return b ? { top: Math.round(b.top), bottom: Math.round(b.bottom), h: window.innerHeight } : null;
@@ -726,6 +794,8 @@ if (await planBtn.count()) {
     await page.locator('[data-testid="tpg-share"]').click();
     await page.waitForTimeout(800);
     await shot('trip-share');
+    // Judgement plan B2: the picture's Share list ends with Google Maps, for a trip with one town too.
+    check('trip page: Share holds "Open in Google Maps"', (await page.locator('.tpsh-sheet a.itin-export-gmaps[href*="google.com/maps"]').count()) >= 1);
     check('trip page: Share holds link, PDF, calendar and My Maps', (await page.locator('.tpsh-sheet .tpsh-copy, .tpsh-sheet .itin-export-pdf, .tpsh-sheet .itin-export-ics, .tpsh-sheet .itin-export-kml').count()) === 4);
     // Judgement plan B: who can see it as one track of three, then the rows in the picture's order with no gap between them.
     const shareRows = await page.evaluate(() => [...document.querySelectorAll('.tpsh-sheet .tpsh-row')].map((b) => ({ c: (b.className.match(/tpsh-copy|itin-export-[a-z]+/) || [''])[0], top: Math.round(b.getBoundingClientRect().top), h: Math.round(b.getBoundingClientRect().height) })));

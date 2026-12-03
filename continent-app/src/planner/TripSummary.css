@@ -2536,3 +2536,119 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
   .tpg-reel.is-costs .tpg-tabs,
   .tpg-reel.is-costs .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; padding-top: 10px; border-radius: 0; background: none; }
 }
+
+/* fix2:price K1, reel tabs v2, judgement plan B2: the price column from
+   1024 px as the approved picture (the found trip's price): two small
+   switches at the two edges, the figure under its words, the parts on one
+   bracket with "=" and "+", what is not priced yet apart, Plan your days.
+   No card ground. */
+.tpc { display: grid; gap: 0; min-width: 0; }
+.tpc-ctl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.tpc-seg.seg { padding: 0; border: 0; background: var(--plan-hair); }
+.tpc-seg .seg-item {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--tap);
+  padding: 0 calc(var(--space-3) + 3px);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+.tpc-seg .seg-item.is-selected { background: none; color: var(--text); font-weight: 800; }
+.tpc-seg .seg-item.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpc-lbl { margin: var(--space-4) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: var(--leading-ui); }
+.tpc.is-slim .tpc-lbl { margin-top: 0; }
+.tpc-total { margin: var(--space-1) 0 0; }
+.tpc-n { color: var(--text); font-size: var(--text-found-total); font-weight: 900; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.tpc-n .not-yet { font-size: var(--text-headline); letter-spacing: 0; }
+.tpg .tpc .ccard-booked { justify-items: start; gap: var(--space-2); margin-top: var(--space-3); }
+.tpg .tpc .ccard-booked-miss { margin: 0; color: var(--text-2); font-size: var(--text-label); }
+.tpc-lines { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.tpc-lines.is-sum { position: relative; padding-left: calc(var(--space-6) + var(--space-1)); border-bottom: var(--stroke-edge) solid var(--plan-hair); border-bottom-left-radius: var(--radius-panel); }
+.tpc-lines.is-sum::before {
+  content: "";
+  position: absolute;
+  top: var(--space-5);
+  bottom: 0;
+  left: calc(var(--space-3) - 1px);
+  width: var(--space-4);
+  border-left: var(--stroke-edge) solid var(--plan-hair);
+  border-bottom-left-radius: var(--radius-panel);
+}
+.tpc-line { position: relative; }
+.tpc-lines.is-sum > .tpc-line + .tpc-line { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tpc-op {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--space-6) + var(--space-1)));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 900;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.tpc-lines.is-sum > .tpc-line + .tpc-line > .tpc-op { top: 0; }
+.tpc-op.is-eq { border-color: var(--primary); background: var(--primary); color: var(--plan-cream); }
+.tpc-row.btn, .tpc-row.is-static {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) auto var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-8);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  text-align: start;
+}
+.tpc-row .btn-label { display: contents; }
+.tpc-row .btn-icon { grid-column: 4; grid-row: 1; color: var(--text-3); }
+@media (hover: hover) { .tpc-row.btn:hover { background: var(--plan-hair); } }
+.tpc-ic { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.tpc-name { display: grid; gap: 2px; min-width: 0; line-height: var(--leading-ui); }
+.tpc-name b { font-size: var(--text-lead); font-weight: 800; }
+.tpc-name small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+.tpc-fig { font-size: var(--text-lead); font-weight: 900; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpc-fig .not-yet, .tpc-none { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.tpc-h { margin: var(--space-4) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tpc-lines.is-apart, .tpc-lines.is-once { margin-top: 0; }
+.tpc-lines.is-apart .tpc-ic { width: var(--space-7); height: var(--space-7); margin-left: 2px; border: var(--stroke-edge) dashed var(--text-3); background: none; color: var(--text-2); }
+.tpc-lines.is-apart .tpc-name b { color: var(--text-2); }
+.tpc-cta { margin-top: var(--space-4); }
+.tpg .tpc-cta .tpg-plan.btn { width: 100%; min-height: var(--tap-main); }
+/* fix2:price end */
+
+/* fix2:trip K1, reel tabs v2, judgement plan B2 and A2: the flight's length
+   over the pass's line; no Own fare row beside a pass until it is asked for
+   or set; the stay's date clear of its mark; Before you go as one kit row
+   whose sheet holds the tips on cream. */
+.tpass-mid:has(.tpass-len) { gap: 3px; padding-top: 0; }
+.tpass-mid .tpass-len { color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.tpg.tpg-reel .itin-pass-own:not(:has(.plan-paid)) { display: none; }
+.tpg.tpg-reel .itin-stop-when { padding-right: var(--space-2); font-size: var(--text-caption); letter-spacing: -0.01em; white-space: nowrap; }
+.tpg-reel .bgo.is-door { display: block; }
+/* The row joins the kit's list: no section gap between them. */
+.tpg-main .itin-tools + .bgo.is-door { margin-top: calc(-1 * var(--space-6)); }
+.tpg-reel .bgo-door.itin-tool.btn { width: 100%; }
+.bgo-sheet .bgo { gap: var(--space-3); padding-bottom: var(--space-4); }
+.bgo-sheet .bgo-head { justify-content: flex-end; }
+.bgo-sheet .bgo-card { border: 0; background: var(--plan-cream); box-shadow: none; }
+/* fix2:trip end */

@@ -390,6 +390,20 @@ export function thereMinutes(trip) {
   return null;
 }
 
+/**
+ * A flight leg's length in minutes for its pass: the leg's own minutes where
+ * it carries them, else its clock times, the way thereMinutes reads them
+ * (local times, so a time zone crossed reads an hour off); null when neither
+ * is known.
+ */
+export function legMinutes(leg) {
+  if (Number.isFinite(leg?.minutes) && leg.minutes > 0) return leg.minutes;
+  if (Number.isFinite(leg?.min) && leg.min > 0) return leg.min;
+  const dep = clock(leg?.dep);
+  const arr = clock(leg?.arr);
+  return dep != null && arr != null ? (arr - dep + 1440) % 1440 || null : null;
+}
+
 /** A short duration for a card (T879): "2u 50", "45 min"; '' when unknown. */
 export function shortDuration(t, min) {
   if (!Number.isFinite(min) || min <= 0) return '';

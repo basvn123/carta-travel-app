@@ -19,7 +19,7 @@ import { costLines } from '../../lib/costs/costsView.js';
 const LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
 
 // T1122: the umber variant's flag, behind ?cc=umber until the owner approves (costCardVariant.js).
-function readVariant() {
+export function readVariant() {
   if (typeof window === 'undefined') return costCardVariant('', null);
   let store = null;
   try { store = window.sessionStorage; } catch { store = null; }
