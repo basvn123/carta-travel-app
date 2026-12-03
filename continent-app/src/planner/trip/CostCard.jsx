@@ -58,6 +58,37 @@ export function CostBar({ tiles, lang = 'en' }) {
 }
 
 /**
+ * What is paid and what is still to plan (G12 B2, lane L4): a trip with
+ * booked parts says both as two chips, paid in ink with a tick; a part with
+ * no price yet is named, never counted. A cost added in the Costs tab shows
+ * here too, booked parts or not: the chip is the one Paid so far. Drawn on
+ * the cost card and, below 1024 px where the card is not drawn on the Costs
+ * tab, in the tab's estimate (TripSummary).
+ *
+ *   priced      the priced plan
+ *   paidCents   the Costs tab's Paid so far, in cents (null: the booked parts' own sum)
+ *   div         the divisor of the unit shown (the party for "a person", else 1)
+ */
+export function BookedSplit({ priced, paidCents = null, div = 1 }) {
+  const { t, lang } = useI18n();
+  const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
+  const split = bookedSplit(priced);
+  const splitMiss = split ? [...new Set([...split.unpriced, ...split.notYet])].map((k) => t(LABEL[k])).join(', ') : '';
+  const paidChip = paidCents != null ? paidCents > 0 : Boolean(split && split.paid > 0);
+  if (!split && !paidChip) return null;
+  return (
+    <div className="ccard-booked" data-booked-split={split ? '' : undefined}>
+      <p className="ccard-chips">
+        {/* The one Paid so far (paidSoFar), the same figure as the Costs tab. */}
+        {paidChip && <span className="ccard-chip is-paid" data-paid-cents={paidCents ?? ''}><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: paidCents != null ? formatMoney(paidCents / 100, { precision: 'cents', locale: lang }) : money(split.paid / div) })}</span>}
+        {split && <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>}
+      </p>
+      {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
+    </div>
+  );
+}
+
+/**
  * What the trip costs (T1003, owner 2026-11-02: "fully redesign it: too busy,
  * no white card, another visual than the two line bars, Viantra colours,
  * modern; the breakdown's icons are generic; Stay and Food reach the
@@ -121,21 +152,7 @@ export function CostCard({
   // G12 B2 (lane L4): a trip with booked parts says what is paid and what
   // is still to plan; a part with no price yet is named, never counted.
   const split = bookedSplit(priced);
-  const splitMiss = split ? [...new Set([...split.unpriced, ...split.notYet])].map((k) => t(LABEL[k])).join(', ') : '';
-  // K1 step D, stage 5: the split as two chips, paid in ink with a tick.
-  // A cost added in the Costs tab shows here too, booked parts or not: the
-  // chip is the one Paid so far (judgement costs 1 found it hidden without a booking).
-  const paidChip = paidCents != null ? paidCents > 0 : Boolean(split && split.paid > 0);
-  const splitLine = split || paidChip ? (
-    <div className="ccard-booked" data-booked-split={split ? '' : undefined}>
-      <p className="ccard-chips">
-        {/* The one Paid so far (paidSoFar), the same figure as the Costs tab. */}
-        {paidChip && <span className="ccard-chip is-paid" data-paid-cents={paidCents ?? ''}><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: paidCents != null ? formatMoney(paidCents / 100, { precision: 'cents', locale: lang }) : money(split.paid / div) })}</span>}
-        {split && <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>}
-      </p>
-      {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
-    </div>
-  ) : null;
+  const splitLine = <BookedSplit priced={priced} paidCents={paidCents} div={div} />;
 
   // G12 L11: fly home from the last stop, both totals in the card's unit.
   const jawLine = openJaw ? <OpenJawToggle jaw={openJaw} names={openJaw.names} div={div} onPick={openJaw.onPick} /> : null;

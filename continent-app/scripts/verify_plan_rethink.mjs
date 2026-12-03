@@ -374,7 +374,24 @@ if (landed) {
   // tab's below 1024 px; the settings card left for the line on the photo.
   if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
   await page.waitForTimeout(600);
+  await openEstimate();
   check('lander trip page: the open-jaw toggle (two towns)', (await page.locator('[data-open-jaw]').count()) === 1);
+  // It still works where it now lives: the other way of flying can be chosen, and chosen back.
+  const jawRadios = page.locator('[data-open-jaw] input[type="radio"]');
+  const jawWas = await jawRadios.evaluateAll((els) => els.findIndex((e) => e.checked));
+  const jawOther = await jawRadios.evaluateAll((els) => els.findIndex((e) => !e.checked && !e.disabled));
+  if (jawOther >= 0) {
+    // The radio is drawn by its label: tap that, as a traveller does.
+    await page.locator('[data-open-jaw] label').nth(jawOther).click().catch(() => {});
+    await page.waitForTimeout(600);
+    await openEstimate();
+    const now = await page.locator('[data-open-jaw] input[type="radio"]').evaluateAll((els) => els.findIndex((e) => e.checked));
+    check('lander trip page: the open-jaw choice switches', now === jawOther, `${jawWas} to ${now}`);
+    if (jawWas >= 0) await page.locator('[data-open-jaw] label').nth(jawWas).click().catch(() => {});
+    await page.waitForTimeout(400);
+  } else {
+    check('lander trip page: the open-jaw choice switches', true, 'one way priced only');
+  }
   // The tabs and the tab's body share the page's edge.
   const gap = await page.evaluate(() => {
     const tabs = document.querySelector('.is-trip-page .tpg-seg')?.getBoundingClientRect();
@@ -441,6 +458,15 @@ check('styled: the app-wide style is unchanged until Keep', active === 'v1', act
 check('styled: no sideways scroll on the list', (await overflow()) <= 1, `${await overflow()}px`);
 await tapCheck('styled list');
 
+// K1 (reel tabs v2, the Costs match f3e91338c2): below 1024 px the cost card
+// (the booked split, the money left, the open-jaw choice) stands behind the
+// Costs tab's row "The estimate, line by line". Open it when it is there.
+async function openEstimate() {
+  const door = page.locator('[data-testid="cst-est-door"]').first();
+  if ((await door.count()) && (await door.getAttribute('aria-expanded')) !== 'true') await door.click().catch(() => {});
+  await page.waitForTimeout(500);
+}
+
 // ---- G12 browser pass 2: a typed booking sentence with prices ----
 // Each booked part keeps its own price (never the budget), the trip page
 // splits Paid and Still to plan, and the head and Still to book count alike.
@@ -468,6 +494,8 @@ await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
 // Judgement trips 2: Still to book left the Itinerary; its count is the Bookings row's.
 const listBooked = await page.locator('.itin-tool[data-tool="bookings"] .itin-tool-state').first().innerText().catch(() => '');
 if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
+await page.waitForTimeout(600);
+await openEstimate();
 await page.waitForSelector('[data-booked-split]', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
 await shot('10-booked-trip');
@@ -475,7 +503,7 @@ const said = async (sel) => ((await page.locator(sel).first().innerText().catch(
 check('booked: the sentence lands on its trip page', (await page.locator('.is-trip-page').count()) === 1);
 const split = await said('[data-booked-split]');
 // K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
-check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180 paid €\s?[\d,]+ still to plan/.test(split), split);
+check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180\.00 paid €\s?[\d,]+ still to plan/.test(split), split);
 // The head's booked pill went (K1, reel tabs v2); the Bookings row keeps the count.
 check('booked: the Bookings row counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
 check('booked: no typed price became a budget', !/over your budget|€\s?280 a person|€\s?140/.test(await page.locator('.is-trip-page').innerText()));

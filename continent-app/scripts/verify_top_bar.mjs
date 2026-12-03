@@ -85,7 +85,12 @@ const rightEdge = async (page, sel) => {
   // K1 (reel tabs v2): below 1024 px no header is drawn; the top bar is bare.
   check('a phone draws no header', await page.locator('.app-header').count() === 0
     && await page.locator('.top-bar.is-bare').count() === 1);
-  check('the search dock stands over the bar', await page.locator('.sdock-pill').isVisible());
+  // K1 (reel tabs v2, checkpoint B): the search dock's pill left with the old
+  // shell (980d00b235); on a phone the places are the dock at the foot, with
+  // the + in its middle. This check read `.sdock-pill`, which no screen draws.
+  check('the dock with its + stands in for the header', await page.locator('.bottom-nav').isVisible()
+    && await page.locator('.bottom-nav .bottom-nav-plus').count() === 1
+    && await page.locator('.sdock-pill').count() === 0);
 
   // The map era, gone rather than merely hidden.
   for (const [what, sel] of [

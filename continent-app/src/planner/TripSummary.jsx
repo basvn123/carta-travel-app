@@ -14,7 +14,7 @@ import { cityLabel } from '../lib/placeName.js';
 import { formatMoney } from '../lib/money.js';
 import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
-import { CostCard } from './trip/CostCard.jsx';
+import { BookedSplit, CostCard } from './trip/CostCard.jsx';
 import { CostsTab } from './trip/costs/CostsTab.jsx';
 import { useTripCosts } from './trip/costs/useTripCosts.js';
 import { OpenJawToggle } from './trip/OpenJawToggle.jsx';
@@ -373,6 +373,9 @@ export function TripSummary({
   };
   const estimate = (
     <div className="tpg-costs">
+      {/* Below 1024 px the cost card is not drawn on this tab: its Paid and
+          Still to plan chips stand here (they were out of reach on a phone). */}
+      {!wide && <BookedSplit priced={priced} paidCents={costs.psf.paidCents} div={per === 'person' ? n : 1} />}
       {budgetCard && <div className="ccard-budget">{budgetCard}</div>}
       {openJaw && <OpenJawToggle jaw={openJaw} names={openJaw.names} div={per === 'person' ? n : 1} onPick={openJaw.onPick} />}
       <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />

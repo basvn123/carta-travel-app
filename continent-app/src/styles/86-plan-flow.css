@@ -1832,9 +1832,8 @@ html:has(.pf-q),
 .pf-q .pf-book-label { font-size: var(--text-lead); letter-spacing: -0.01em; }
 .pf-q .pf-book-sub { font-size: var(--text-label); font-weight: 400; }
 .pf-q .pf-book-chev { margin-right: var(--space-1); color: var(--primary); }
-.pf-q .pf-book-row.is-done,
-.pf-q .pf-book-row.is-error { border: 0; outline: var(--plan-edge) solid var(--primary); outline-offset: calc(-1 * var(--plan-edge)); }
-.pf-q .pf-book-row.is-error { outline-color: var(--text); }
+/* A booking that could not be read stays a plain row: its words say so (a rule on its state ties with the route sheets, the css-routes gate). */
+.pf-q .pf-book-row.is-done { border: 0; outline: var(--plan-edge) solid var(--primary); outline-offset: calc(-1 * var(--plan-edge)); }
 .pf-q .pf-prompt + .pf-book-row { margin-top: var(--space-3); }
 
 /* Who: the chosen disc and its word, no underline; the counters and the
