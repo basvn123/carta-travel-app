@@ -66,9 +66,10 @@ import { TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.
 import { MtHead } from './mytrips/MtHead.jsx';
 import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
-import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
+import { EuropeStage } from './mytrips/EuropeStage.jsx';
+import { CountriesCard } from './mytrips/CountriesCard.jsx';
 import { useEuropeMap, NAME_OF, landShare } from './mytrips/atlas/plateData.js';
-import { tripsLayer, europeLayer } from './mytrips/atlas/layers.js';
+import { tripsLayer, europeLayer, europeStamps } from './mytrips/atlas/layers.js';
 import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
 import { defaultStudio, yearCardModel } from './mytrips/yearCardModel.js';
@@ -380,7 +381,6 @@ export function SavedTripsPanel({
   // and the route a hovered or focused row lifts on the map.
   const [unitOpen, setUnitOpen] = useState(false);
   // G12 Phase D: the slot's host for Saved's live map.
-  const [euLift, setEuLift] = useState('');
   const [example, setExample] = useState(false);
   const [friends, setFriends] = useState([]);
   const [friendTrips, setFriendTrips] = useState(SAVED_MOCK && !MOCK_BARE ? MOCK_FRIEND_TRIPS : []);
@@ -1406,6 +1406,11 @@ export function SavedTripsPanel({
         ) : row.below && !mem ? row.below : null,
       };
     });
+  // Your Europe's stamps (N12): the newest past trips with a place and a photo, and the next trip.
+  // A row's id is the record's ("p" + id); rows and euTrips both follow pastTrips (or the example), so they pair by place.
+  const euStamps = europeStamps({
+    past: pastRows.map((r, i) => ({ ...r, id: euTrips[i]?.id ?? r.id, start: euTrips[i]?.start || r.start })), trips: euTrips, next: euExample ? null : tripsMap.pins?.[0] || null, nextWord: t('mte.next'),
+  });
   const gradeTrip = (id, n) => {
     if (euExample) { setExGrades((g) => ({ ...g, [id]: n })); return; }
     const before = loadMemory(id) || emptyMemory();
@@ -1466,6 +1471,8 @@ export function SavedTripsPanel({
       dayYou: nightsSpent ? spent.reduce((n, x) => n + x.spendPP, 0) / nightsSpent : null,
       dayNow: days.length ? days[Math.floor(days.length / 2)] : null,
       canToggle: !euExample && !viaTripIso.has(country),
+      // The shape's tone: the year of the first visit, as on the map (decision 3).
+      tone: europeMap.hand?.has(country) ? 'is-hand' : europeMap.firstYear?.[country] != null ? `is-r${europeMap.ramp?.[europeMap.firstYear[country]] ?? 0}` : '',
     };
   }, [country, euTrips, euBeen, destinations, costs, shortRows]); // eslint-disable-line react-hooks/exhaustive-deps -- viaTripIso follows the record
   const nextLine = nextPlan && nextIso.size ? t('mt.nextAfter', {
@@ -1561,31 +1568,9 @@ export function SavedTripsPanel({
               tab above already shows it. */}
           <h2 className="sr-only" id="mytrips-panel-title">{t(tab === 'trips' ? 'mt.tabTrips' : tab === 'saved' ? 'mt.tabSaved' : 'mt.tabEurope')}</h2>
           <div className={`atlas-body is-${tab}`}>
-          {/* G12 atlas: with the past trips under the map, the slot follows the
-              content in the DOM, so a screen reader meets the left column first;
-              keys keep both mounted when they swap. */}
-          {[
-            // K1 (reel tabs v2, checkpoint E): Trips has no map stage; the
-            // next trip's photo opens the tab. Saved draws its own plate in
-            // the tab (commit 8); Your Europe keeps the stage until commit 9.
-            tab !== 'europe' ? null : <React.Fragment key="slot">
-          <AtlasSlot
-            tab={tab}
-            geo={atlasGeo}
-            trips={tripsMap}
-            europe={{
-              ...europeMap, lift: euLift, been: euBeen, next: euExample ? new Set() : nextIso, viaTrip: viaTripIso, total: catalogueCountries,
-              nextLine: euExample ? '' : nextLine, example: euExample,
-            }}
-            onCountry={setCountry}
-            year={atlasYear}
-            onYear={setAtlasYear}
-            onToggleCountry={toggleIso}
-            onList={() => setCountriesOpen(true)}
-            listRef={countriesRef}
-          />
-            </React.Fragment>,
-            <React.Fragment key="content">
+          {/* K1 (reel tabs v2, checkpoint E): no map stage on any tab. Trips
+              opens on the next trip's photo; Saved (commit 8) and Your Europe
+              (commit 9, EuropeStage) draw their maps in the tab. */}
           <div className="atlas-content"><div className="atlas-full atlas-col">
           {tab === 'trips' && (
             <TripsTab
@@ -1668,10 +1653,6 @@ export function SavedTripsPanel({
               ramp={europeMap.ramp}
               geo={atlasGeo}
               milestones={euExample ? exMilestones : milestones}
-              been={euBeen}
-              total={catalogueCountries}
-              share={landShare(atlasGeo, euBeen)}
-              onList={() => setCountriesOpen(true)}
               countries={euBeen.size}
               past={pastRows}
               onGrade={gradeTrip}
@@ -1685,21 +1666,37 @@ export function SavedTripsPanel({
               pastForm={pastForm}
               error={tripPlansError}
               fmtMonth={fmtMonth}
-              onLift={setEuLift}
+              stage={(
+                <EuropeStage
+                  ref={countriesRef}
+                  geo={atlasGeo}
+                  layer={europeMap}
+                  been={euBeen}
+                  next={euExample ? new Set() : nextIso}
+                  total={catalogueCountries}
+                  year={atlasYear}
+                  onYear={setAtlasYear}
+                  picked={country}
+                  onCountry={setCountry}
+                  onToggle={toggleIso}
+                  onList={() => setCountriesOpen(true)}
+                  stamps={euStamps}
+                  nextLine={euExample ? '' : nextLine}
+                />
+              )}
               example={euExample}
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
             />
           )}
           </div></div>
-            </React.Fragment>,
-          ]}
           </div>
         </div>
 
         {countryInfo && (
           <CountrySheet
             info={countryInfo}
+            geo={atlasGeo}
             onClose={() => setCountry('')}
             onToggle={(cc) => { toggleIso(cc); setCountry(''); }}
             onShowSaved={() => { setSavedCc(countryInfo.cc); setCountry(''); pickTab('saved'); }}
@@ -1741,6 +1738,9 @@ export function SavedTripsPanel({
             fromTrips={allRecord.fromTrips}
             manual={manualCountries}
             onToggle={(c) => toggleVisitedCountry(c)}
+            // A trip's country opens its sheet (the map's tap, for the keyboard and the small countries).
+            onOpen={(iso) => { setCountriesOpen(false); setCountry(iso); }}
+            top={euBeen.size > 0 ? <CountriesCard been={euBeen} total={catalogueCountries} share={landShare(atlasGeo, euBeen)} /> : null}
             onClose={() => { setCountriesOpen(false); countriesRef.current?.focus(); }}
           />
         )}

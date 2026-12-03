@@ -641,6 +641,18 @@
   --text-mt-money:    34px;      /* paid so far, beside the ring */
   --mt-tick:          26px;      /* a row's done tick, in a 44 px target */
   --mt-door-h:        64px;      /* a door row */
+  --mt-eu-band:       linear-gradient(180deg, rgb(224 220 208 / 0), rgb(224 220 208 / 0.8) 12%, rgb(224 220 208 / 0.8) 88%, rgb(224 220 208 / 0));   /* the band Your Europe's map stands on */
+  --mt-ring-track:    rgb(30 36 33 / 0.16);   /* a country not yet on the ring */
+  --mt-stamp-w:       54px;      /* a trip's photo stamp on the map */
+  --mt-year-dot:      14px;      /* a year on the year line */
+  --mt-year-on:       26px;      /* the chosen year */
+  --elev-mt-year:     0 0 0 3px var(--surface-page);   /* a year's dot cut out of the line */
+  --elev-mt-year-on:  inset 0 0 0 6px var(--action), 0 4px 12px rgb(20 24 22 / 0.22);   /* the chosen year's ring */
+  --elev-mt-flag:     0 0 0 1px var(--border-soft);    /* a flag's edge on the sand */
+  --mt-cty-shape-w:   74px;      /* the country's shape in its sheet */
+  --mt-cty-shape-h:   110px;
+  --text-mt-f3:       34px;      /* the three figures in the country sheet */
+  --mt-fact-h:        56px;      /* a fact row in the country sheet */
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;
   --mt-head-h:        200px;     /* the plate, the title and the tabs on a phone: a state screen fills below it */

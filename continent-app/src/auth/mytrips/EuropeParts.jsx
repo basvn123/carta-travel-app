@@ -16,7 +16,9 @@ import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { YearCard } from './YearStudio.jsx';
-import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty } from './atlas/Ink.jsx';
+import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty, Silhouette } from './atlas/Ink.jsx';
+import { Button } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 
 /**
  * The parts of Your Europe with a record (G12 Phase E), drawn as the
@@ -465,35 +467,62 @@ const monthShort = (iso) => {
 };
 
 /**
- * The country sheet (tap a country on the plate): the years and the nights
- * there, what is saved in it, a day as the traveller logged it and as Viantra
- * prices it now, with Show saved and Plan a trip. A hand mark is set or
- * taken off here too, unless a trip put the country on the map.
- *   info { cc, name, years, trips, nights, hand, saved, dayYou, dayNow, canToggle, been }
+ * The country sheet (K1 commit 9, `mytrips-country.png`; a tap on a country
+ * on Your Europe's map, or its name in Countries as a list): the shape in
+ * its year's tone, the flag, the name and the last year there; three
+ * figures (trips, nights, saved places); a day as the traveller logged it
+ * and as Viantra prices it now, each "Not yet" when unknown; Plan a trip
+ * to it as the one pill, Show my saved places as the quiet line. A hand
+ * mark is set or taken off here too, unless a trip put the country on the map.
+ *   info { cc, name, years, trips, nights, hand, saved, dayYou, dayNow, canToggle, been, tone }
  */
-export function CountrySheet({ info, onClose, onToggle, onShowSaved, onPlan }) {
+export function CountrySheet({ info, geo = null, onClose, onToggle, onShowSaved, onPlan }) {
   const { t } = useI18n();
-  const been = info.years.length ? info.years.join(', ') : info.hand ? t('mt.ctyByHand') : t('mt.ctyNotYet');
+  const shape = geo?.countries?.find((c) => c.cc === info.cc)?.d || '';
+  const last = info.years.length ? t('mte.lastThere', { year: info.years[info.years.length - 1] }) : info.hand ? t('mt.ctyByHand') : '';
+  const perDay = (v) => (Number.isFinite(v) ? `${formatMoney(v)} ${t('mt.aPerson')}` : t('mt.ctyNotYet'));
+  const fig = (v, one, many, key) => (
+    <div className="mte-cty-f" data-mte={key}><b>{v}</b><small>{t(v === 1 ? one : many)}</small></div>
+  );
   return (
-    <SheetShell title={info.name} onClose={onClose} labelId="mt-cty-title" width={480}>
-      <div className="atlas-cty">
-        <dl className="atlas-kv">
-          <div><dt>{t('mt.ctyBeen')}</dt><dd>{been}</dd></div>
-          {info.trips > 0 && <div><dt>{t('mt.ctyTripsNights')}</dt><dd>{info.trips}, {info.nights}</dd></div>}
-          <div><dt>{t('mt.ctySaved')}</dt><dd>{info.saved}</dd></div>
-          {Number.isFinite(info.dayYou) && <div><dt>{t('mt.ctyDayYou')}</dt><dd>{formatMoney(info.dayYou)}</dd></div>}
-          <div><dt>{t('mt.ctyDayNow')}</dt><dd>{Number.isFinite(info.dayNow) ? formatMoney(info.dayNow) : t('mt.ctyNotYet')}</dd></div>
-        </dl>
-        {info.canToggle && (
-          <Pressable className="atlas-lnk is-start" onClick={() => onToggle?.(info.cc)}>
-            {t(info.been ? 'mt.ctyUnmark' : 'mt.ctyMark')}
-          </Pressable>
-        )}
-        <div className="atlas-two">
-          <Pressable className="atlas-btn is-soft" onClick={onShowSaved}>{t('mt.ctyShowSaved')}</Pressable>
-          <Pressable className="atlas-btn is-primary" onClick={onPlan}>{t('mt.ctyPlan')}</Pressable>
+    <SheetShell
+      title={(
+        <>
+          {shape && <Silhouette d={shape} className={`mte-cty-shape${info.tone ? ` ${info.tone}` : ''}`} />}
+          <CountryFlag country={info.cc} size={40} className="mte-cty-flag" />
+          <span className="mte-cty-name">{info.name}</span>
+          {last && <small className="mte-cty-last">{last}</small>}
+        </>
+      )}
+      onClose={onClose}
+      labelId="mt-cty-title"
+      width={480}
+      className="mte-menu-sheet mte-cty"
+    >
+      <div className="mte-cty-f3">
+        {fig(info.trips, 'mte.fTrip1', 'mte.fTripN', 'trips')}
+        {fig(info.nights, 'mte.fNight1', 'mte.fNightN', 'nights')}
+        {fig(info.saved, 'mte.fSaved1', 'mte.fSavedN', 'saved')}
+      </div>
+      <div className="mte-cty-facts">
+        <div className="mte-cty-row">
+          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.coin size={20} /></span>
+          <span>{t('mte.dayThere')}</span><b>{perDay(info.dayYou)}</b>
+        </div>
+        <div className="mte-cty-row">
+          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.wayFly size={20} /></span>
+          <span>{t('mte.dayNow')}</span><b>{perDay(info.dayNow)}</b>
         </div>
       </div>
+      <Button variant="primary" go block haptic="confirm" className="mte-cty-plan" onClick={onPlan}>{t('mte.planTo', { country: info.name })}</Button>
+      <Pressable className="mte-quiet mte-cty-saved" haptic="tick" onClick={onShowSaved}>
+        {info.saved > 0 ? t(info.saved === 1 ? 'mte.showSaved1' : 'mte.showSavedN', { n: info.saved }) : t('mt.ctyShowSaved')}
+      </Pressable>
+      {info.canToggle && (
+        <Pressable className="mte-quiet mte-cty-mark" haptic="tick" onClick={() => onToggle?.(info.cc)}>
+          {t(info.been ? 'mt.ctyUnmark' : 'mt.ctyMark')}
+        </Pressable>
+      )}
     </SheetShell>
   );
 }

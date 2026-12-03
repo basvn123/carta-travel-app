@@ -138,3 +138,21 @@ export function europeLayer({ trips = [], been = new Set() } = {}) {
   const years = [...new Set(trips.map(tripYear).filter((y) => y != null))].sort((a, b) => a - b);
   return { state: been.size ? 'record' : 'empty', whole: true, firstYear, ramp: rampOf(firstYear), hand, visits, routes, stops, corners, years };
 }
+
+/** The stamps: the three newest past trips with a place and a photo, then the
+ *  next trip's first place ("Next"); fewer when fewer exist (N12). */
+export function europeStamps({ past = [], trips = [], next = null, nextWord = '' }) {
+  const out = [];
+  // The trip's own start and first placed stop; the photo is the row's, else that stop's.
+  const placed = past.map((x) => {
+    const tr = trips.find((v) => v.id === x.id);
+    const s = tr?.stops?.find((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+    return s ? { x, s, start: String(x.start || tr.start || ''), img: x.img || s.img || '' } : null;
+  }).filter((r) => r && r.img);
+  placed.sort((a, b) => b.start.localeCompare(a.start)).slice(0, 3).forEach(({ x, s, img }) => {
+    const xy = project(s.lat, s.lon);
+    if (xy) out.push({ key: x.id, img, name: s.city || x.title, x: xy[0], y: xy[1] });
+  });
+  if (next && next.img && Number.isFinite(next.x)) out.push({ key: 'next', img: next.img, name: nextWord, x: next.x, y: next.y, next: true });
+  return out;
+}

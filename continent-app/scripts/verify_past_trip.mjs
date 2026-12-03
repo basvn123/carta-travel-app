@@ -83,7 +83,7 @@ const run = async () => {
   const browser = await chromium.launch();
 
   // ── 1. Guest device: log a past trip and read it back ──
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`));
   await page.addInitScript(() => localStorage.setItem('continent.homeSeen.v1', '1'));
@@ -284,7 +284,7 @@ const run = async () => {
   await ctx.close();
 
   // ── 3. Phone width ──
-  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB' });
   const mpage = await mctx.newPage();
   mpage.on('pageerror', (e) => fail(`page error (mobile): ${e.message}`));
   await mpage.addInitScript(() => localStorage.setItem('continent.homeSeen.v1', '1'));
@@ -304,7 +304,7 @@ const run = async () => {
 
   // ── 4. The account shape, through the ?savedmock seam: a logged trip is a
   //      trip plan there, and must render as one more record card. ──
-  const actx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const actx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
   const apage = await actx.newPage();
   apage.on('pageerror', (e) => fail(`page error (mock): ${e.message}`));
   await apage.goto(`${BASE}/?savedmock`, { waitUntil: 'domcontentloaded' });

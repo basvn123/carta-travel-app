@@ -1,9 +1,5 @@
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useI18n } from '../../../i18n/index.jsx';
-import { NAME_OF, stateOf } from './plateData.js';
-import { Pressable } from '../../../components/ui/Pressable.jsx';
-import { CountryFlag } from '../../../components/CountryFlag.jsx';
-import { countryName } from '../../../lib/countryName.js';
+import { stateOf } from './plateData.js';
 import { clampFrame, frame, keepMarks, viewBoxOf } from './project.js';
 import { WHOLE } from './layers.js';
 import { wishDraw } from './wish.js';
@@ -22,10 +18,12 @@ import { HeroImage } from '../../../components/HeroImage.jsx';
  *   dotR         the radius of a small country's dot in plate units
  *   showSaved    false leaves out the saved-country pins
  *   className, preserveAspectRatio, children (drawn over the countries)
+ *   mid          drawn after the land around Europe and before the countries,
+ *                so the countries cut it (Your Europe's ring, K1 commit 9)
  */
 export function EuropeMap({
   geo, been, next, saved, label, picked, onPick,
-  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, children,
+  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, mid = null, children,
 }) {
   const pid = useId().replace(/:/g, '');
   if (!geo) return <div className={`mt-eumap is-loading ${className}`} aria-hidden="true" />;
@@ -55,6 +53,7 @@ export function EuropeMap({
         </pattern>
       </defs>
       <path className="mt-eumap-context" d={geo.context} />
+      {mid}
       {geo.countries.map((c) => {
         const st = stateOf(c.cc, been, next, saved);
         const w = wishDraw(st, !!wish?.has(c.cc));
@@ -63,6 +62,7 @@ export function EuropeMap({
             key={c.cc}
             className={`mt-eumap-land is-${st}${picked === c.cc ? ' is-picked' : ''}${cls(c)}${w === 'fill' ? ' is-wish' : ''}`}
             d={c.d}
+            data-cc={c.cc}
             style={w === 'next' ? { fill: `url(#${pid}-hatch)` } : w === 'fill' ? { fill: `url(#${pid}-wish)` } : undefined}
             onClick={pick(c.cc)}
           />
@@ -74,36 +74,13 @@ export function EuropeMap({
       ))}
       {geo.countries.filter((c) => c.dot).map((c) => (
         <circle key={`dot-${c.cc}`} className={`mt-eumap-dot is-${stateOf(c.cc, been, next, saved)}${picked === c.cc ? ' is-picked' : ''}${cls(c)}`}
-          cx={c.x} cy={c.y} r={dotR} onClick={pick(c.cc)} />
+          cx={c.x} cy={c.y} r={dotR} data-cc={c.cc} onClick={pick(c.cc)} />
       ))}
       {showSaved && geo.countries.filter((c) => !c.dot && stateOf(c.cc, been, next, saved) === 'saved').map((c) => (
         <circle key={`saved-${c.cc}`} className="mt-eumap-pin" cx={c.x} cy={c.y} r="11" onClick={pick(c.cc)} />
       ))}
       {children}
     </svg>
-  );
-}
-
-/** The picked country under the map: its name, and the hand mark (T972)
- *  unless a finished trip put it on the record. */
-export function CountryPick({ picked, state, canToggle, onToggle }) {
-  const { t } = useI18n();
-  return (
-    <p className="mt-atlas-pick" aria-live="polite">
-      {picked && (
-        <span className="mt-atlas-pill">
-          <CountryFlag country={NAME_OF[picked] || picked} size={14} />
-          <b>{countryName(picked, NAME_OF[picked] || picked)}</b>
-          {canToggle ? (
-            <Pressable haptic="tick" className={`mt-atlas-toggle${state === 'been' ? ' is-on' : ''}`} onClick={() => onToggle(picked)}>
-              {state === 'been' ? t('mt.unmarkCountry') : t('mt.markBeen')}
-            </Pressable>
-          ) : (
-            <span className={`is-${state}`}>{t(`mt.state.${state}`)}</span>
-          )}
-        </span>
-      )}
-    </p>
   );
 }
 

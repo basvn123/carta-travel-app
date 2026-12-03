@@ -9,14 +9,9 @@ import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import { StrokeTitle, GhostSlivers, GhostCaption } from './Waiting.jsx';
-import { CountriesCard } from './CountriesCard.jsx';
 import {
   Badges, CostChart, Extremes, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardSection,
 } from './EuropeParts.jsx';
-
-// The plate moved to ./atlas/AtlasPlate.jsx (G12 Phase B), which takes
-// overlays; the plain map is re-exported here for its old importers.
-export { EuropeMap } from './atlas/AtlasPlate.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
 function badgeOf(t, m, fmtMonth) {
@@ -36,9 +31,9 @@ function badgeOf(t, m, fmtMonth) {
 }
 
 /**
- * Your Europe (T926; G12 Phase E, the "your atlas" reference). The plate,
- * the count chip, the year legend and Countries as a list live in the map
- * slot (AtlasSlot); this is the column under it.
+ * Your Europe (T926; G12 Phase E, the "your atlas" reference). The map, the
+ * ring of countries, the year line and Countries as a list are `stage`
+ * (EuropeStage.jsx, K1 commit 9), on top of the tab in every state.
  *
  * Empty: Add a past trip and See an example. With a record, in the
  * reference's order: Nights per year (a tap filters the map and the other
@@ -56,7 +51,7 @@ function badgeOf(t, m, fmtMonth) {
 export function YourEurope({
   trips = [], year = null, onYear, geo, milestones = [], countries = 0, past = [],
   onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
-  example = false, onExample, onExampleClose, onLift = null, been = null, total = 0, share = 0, onList = null,
+  example = false, onExample, onExampleClose, onLift = null, stage = null,
 }) {
   const { t } = useI18n();
   const [per, setPer] = useState('day');
@@ -76,6 +71,7 @@ export function YourEurope({
   if (!has && !pastForm && !error) {
     return (
       <div className="mt-europe atlas-eu is-empty">
+        {stage}
         <StrokeTitle as="h3" className="atlas-empty-h" text={t('mt.whereBeen')} />
         <div className="atlas-empty-acts">
           <Button variant="primary" iconStart={<PlusIcon size={18} />} onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
@@ -175,19 +171,6 @@ export function YourEurope({
     </Sect>
   );
   const first = trips.length < 3;
-  // K1 round 2: the countries card leads the tab.
-  const cc = been && been.size > 0 ? <CountriesCard been={been} total={total} share={share} onList={onList} /> : null;
-  // K1: the year filter as pills under the countries card (the comp); the
-  // map's legend keeps only its keys. The same filter the year bars set.
-  const yearsAll = [...bars].map((b) => b.year).sort((a, b) => b - a);
-  const pills = yearsAll.length > 1 ? (
-    <div className="mt-yearpills" role="group" aria-label={t('mt.yearFilter')}>
-      <Pressable className="mt-yearpill" aria-pressed={year == null} onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable>
-      {yearsAll.map((y) => (
-        <Pressable key={y} className="mt-yearpill" aria-pressed={year === y} onClick={() => onYear?.(year === y ? null : y)}>{y}</Pressable>
-      ))}
-    </div>
-  ) : null;
   const yc = ycModel ? (
     <YearCardSection model={ycModel} geo={geo} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
   ) : null;
@@ -208,14 +191,15 @@ export function YourEurope({
   return (
     <div className="mt-europe atlas-eu">
       {example && <ExampleBar onClose={onExampleClose} />}
+      {stage}
       {first ? (
         <>
-          <div className="atlas-hero atlas-eu-hero is-first">{cc}{pills}{pastSect}</div>
+          <div className="atlas-hero atlas-eu-hero is-first">{pastSect}</div>
           <div className="atlas-rest atlas-eu-rest is-first">{cost}<Badges items={items} />{yc}</div>
         </>
       ) : (
         <>
-          <div className="atlas-hero atlas-eu-hero">{cc}{pills}{pastSect}</div>
+          <div className="atlas-hero atlas-eu-hero">{pastSect}</div>
           <div className="atlas-rest atlas-eu-rest">
             <div className="atlas-eu-list">
               <YearBars data={bars} year={year} onYear={onYear} />

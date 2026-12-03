@@ -220,16 +220,20 @@ export function TripsTab({
 
 /**
  * Every country in the catalogue as a chip; the ones a finished trip already
- * put on the record are ticked and fixed, the rest toggle the hand-marked list
- * (Polarsteps' scratch map). Changes save as they are made.
+ * put on the record are ticked and open their country's sheet (K1 commit 9,
+ * a new door: before, they were fixed); the rest toggle the hand-marked list
+ * (Polarsteps' scratch map). Changes save as they are made. On top, with a
+ * record, the share of Europe's land and the six regions (`top`). This is
+ * the keyboard's and the small countries' way to what the map does.
  */
-export function VisitedCountriesSheet({ fromTrips, manual, onToggle, onClose }) {
+export function VisitedCountriesSheet({ fromTrips, manual, onToggle, onOpen = null, onClose, top = null }) {
   const { t } = useI18n();
   const all = useMemo(() => Object.keys(COUNTRY_ISO2)
     .map((c) => ({ c, label: countryName(COUNTRY_ISO2[c], c) }))
     .sort((a, b) => a.label.localeCompare(b.label)), []);
   return (
-    <SheetShell title={t('saved.countriesSheetTitle')} onClose={onClose} labelId="mt-countries-title" width={560}>
+    <SheetShell title={t('saved.countriesSheetTitle')} onClose={onClose} labelId="mt-countries-title" width={560} className="mte-menu-sheet mte-countries">
+      {top}
       <div className="mt-country-grid" role="group" aria-labelledby="mt-countries-title">
         {all.map(({ c, label }) => {
           const viaTrip = fromTrips.has(c);
@@ -239,9 +243,10 @@ export function VisitedCountriesSheet({ fromTrips, manual, onToggle, onClose }) 
               key={c}
               kind="filter"
               selected={on}
-              disabled={viaTrip}
+              disabled={viaTrip && !onOpen}
               icon={<CountryFlag country={c} size={14} />}
-              onClick={() => onToggle(c)}
+              onClick={() => (viaTrip ? onOpen?.(COUNTRY_ISO2[c]) : onToggle(c))}
+              aria-haspopup={viaTrip && onOpen ? 'dialog' : undefined}
               aria-describedby={viaTrip ? 'mt-via-trip' : undefined}
             >
               {label}

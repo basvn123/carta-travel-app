@@ -184,6 +184,18 @@ async function flowPlacement(browser, v, tab, height) {
     // K1 (reel tabs v2, checkpoint E): Trips has no map stage; its hero is the
     // photo. The function the slot had there (decoration) has no new home.
     if (document.querySelector('.mt-panel.is-trips')) return { hero: !!hero, beside: !document.querySelector('.atlas-slot'), under: true, pastInSlot: false, log: !!document.getElementById('mt-log-h') };
+    // K1 commit 9: Your Europe's map stands beside the past trips, top-aligned; no stage.
+    if (document.querySelector('.mt-panel.is-europe')) {
+      const stage = box('.mte-eu');
+      const rest = box('.atlas-rest');
+      return {
+        hero: !!hero,
+        beside: !!(hero && stage && stage.l >= hero.r - 1 && Math.abs(stage.t - hero.t) < 2),
+        under: !!(rest && hero && rest.t >= Math.max(hero.b, stage?.b || 0) - 1),
+        pastInSlot: !!document.querySelector('.atlas-slot'),
+        log: !!document.getElementById('mt-log-h'),
+      };
+    }
     // K1 commit 8: Saved draws its plate in the tab; from 1024 px it stands
     // beside the cards, top-aligned, and the old stage is gone.
     if (document.querySelector('.mt-panel.is-saved')) {
@@ -739,6 +751,141 @@ async function savedMapChecks(browser, w) {
   return { w: `${w} saved map`, fails };
 }
 
+// K1 commit 9 (decision 6a, `mytrips-europe.png`, `mytrips-country.png`):
+// Your Europe's own map. No stage; the ring has one part a catalogue
+// country and its filled parts equal the figure; a tap on a country with a
+// record opens its sheet (flag, shape, three figures, the pill, the quiet
+// line, axe 0); with a record, a country without one opens the sheet with
+// Mark, which marks it, and again with the mark removed; with an empty
+// record (variant empty) a tap marks at once, the hint goes, and a second
+// tap opens the sheet that unmarks; Countries as a list by keyboard opens a
+// trip country's sheet and marks and unmarks another; a year filters the
+// map and the ring follows; "Show my n saved places" lands in Saved, filtered.
+async function europeChecks(browser, v, w) {
+  const { ctx, page } = await open(browser, v, w);
+  const fails = [];
+  const bad = (m) => fails.push(m);
+  const P = '.saved-trips-panel';
+  const S = `${P} [data-mte="europe-stage"]`;
+  const fig = async () => Number(await page.locator(`${S} .mte-ring-n`).textContent());
+  const onParts = () => page.locator(`${S} .mte-ring path.is-on`).count();
+  const sheet = '.fsheet.mte-cty';
+  const closeSheet = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(500); };
+  const tapCc = async (cc) => { await page.locator(`${S} [data-cc="${cc}"]`).first().click({ force: true }); await page.waitForTimeout(700); };
+  // A country of the given state, big enough to tap.
+  const pickCc = (state) => page.evaluate(([sel, st]) => [...document.querySelectorAll(`${sel} path.mt-eumap-land.is-${st}`)]
+    .map((e) => ({ cc: e.dataset.cc, a: e.getBoundingClientRect().width * e.getBoundingClientRect().height }))
+    .sort((a, b) => b.a - a.a)[0]?.cc || '', [S, state]);
+  try {
+    await showTab(page, 2);
+    await page.waitForTimeout(1500);
+    if (await page.locator(`${P} .atlas-slot`).count()) bad('the old map stage still mounts');
+    if (!(await page.locator(S).count())) { bad('no map'); return { w: `${w} europe ${v}`, fails }; }
+    const parts = await page.locator(`${S} .mte-ring path`).count();
+    if (parts < 40) bad(`${parts} parts on the ring`);
+    const f0 = await fig();
+    if ((await onParts()) !== f0) bad(`ring ${await onParts()} parts on, figure ${f0}`);
+    if (v === 'empty') {
+      if (f0 !== 0 || !(await page.locator(`${S} .mte-eu-hint`).count())) bad(`empty: figure ${f0}, hint ${await page.locator(`${S} .mte-eu-hint`).count()}`);
+      const cc = await pickCc('none');
+      await tapCc(cc);
+      if ((await fig()) !== 1 || (await page.locator(sheet).count())) bad(`empty: a tap on ${cc} does not mark it (figure ${await fig()})`);
+      if (await page.locator(`${S} .mte-eu-hint`).count()) bad('the hint stays after a mark');
+      await tapCc(cc);
+      const mark = page.locator(`${sheet} .mte-cty-mark`);
+      if (!/Remove the mark/.test(await mark.innerText().catch(() => ''))) bad(`again on ${cc}: no Remove the mark`);
+      else { await mark.click(); await page.waitForTimeout(700); if ((await fig()) !== 0) bad(`unmark ${cc}: figure ${await fig()}`); }
+      return { w: `${w} europe ${v}`, fails };
+    }
+    // A country with a record opens its sheet.
+    const been = await pickCc('been');
+    await tapCc(been);
+    const sh = await page.evaluate((s) => {
+      const el = document.querySelector(s);
+      if (!el) return null;
+      return {
+        flag: !!el.querySelector('.mte-cty-flag'), shape: !!el.querySelector('.mte-cty-shape path'),
+        figs: el.querySelectorAll('.mte-cty-f b').length, last: el.querySelector('.mte-cty-last')?.textContent || '',
+        pill: el.querySelector('.mte-cty-plan')?.innerText || '', quiet: el.querySelector('.mte-cty-saved')?.innerText || '',
+      };
+    }, sheet);
+    if (!sh || !sh.flag || !sh.shape || sh.figs !== 3 || !/^Plan a trip to /.test(sh.pill) || !/^Show /.test(sh.quiet)) bad(`sheet of ${been}: ${JSON.stringify(sh)}`);
+    const ax = await new AxeBuilder({ page }).include(sheet).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    const serious = ax.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+    if (serious.length) bad(`axe on the country sheet: ${serious.join(', ')}`);
+    // Show my saved places lands in Saved, filtered by that country.
+    const quiet = page.locator(`${sheet} .mte-cty-saved`);
+    if (/saved place/.test(sh?.quiet || '')) {
+      const name = (await page.locator(`${sheet} .mte-cty-name`).innerText()).trim();
+      await quiet.click();
+      await page.waitForTimeout(1200);
+      const onSaved = await page.locator(`${P} [role="tab"][aria-selected="true"]`).innerText().catch(() => '');
+      const chip = await page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+      if (!/Saved/.test(onSaved) || !chip.includes(name)) bad(`Show saved for ${name}: tab "${onSaved}", chip "${chip}"`);
+      await showTab(page, 2);
+      await page.waitForTimeout(1200);
+    } else await closeSheet();
+    // With a record, a country without one: Mark in its sheet, then Remove the mark.
+    const none = await pickCc('none');
+    await tapCc(none);
+    let mark = page.locator(`${sheet} .mte-cty-mark`);
+    if (!/Mark as been/.test(await mark.innerText().catch(() => ''))) bad(`${none}: no Mark as been`);
+    else {
+      await mark.click();
+      await page.waitForTimeout(700);
+      if ((await fig()) !== f0 + 1) bad(`mark ${none}: figure ${await fig()} not ${f0 + 1}`);
+      await tapCc(none);
+      mark = page.locator(`${sheet} .mte-cty-mark`);
+      if (!/Remove the mark/.test(await mark.innerText().catch(() => ''))) bad(`again on ${none}: no Remove the mark`);
+      else { await mark.click(); await page.waitForTimeout(700); if ((await fig()) !== f0) bad(`unmark ${none}: figure ${await fig()}`); }
+    }
+    // The list by keyboard.
+    await page.locator(`${S} [data-mte="countries-list"]`).focus();
+    await page.keyboard.press('Enter');
+    await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
+    const viaTrip = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-haspopup="dialog"]').first();
+    if (!(await viaTrip.count())) bad('the list has no trip country that opens its sheet');
+    else {
+      await viaTrip.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(800);
+      if (!(await page.locator(sheet).count())) bad('Enter on a trip country does not open its sheet');
+      await closeSheet();
+      await page.locator(`${S} [data-mte="countries-list"]`).focus();
+      await page.keyboard.press('Enter');
+      await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
+    }
+    const free = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-pressed="false"]').first();
+    const fname = (await free.innerText()).trim();
+    await free.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    const chip = page.locator('.fsheet.mte-countries .mt-country-grid button', { hasText: fname }).first();
+    if ((await chip.getAttribute('aria-pressed')) !== 'true') bad(`list: Enter does not mark ${fname}`);
+    await chip.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    if ((await chip.getAttribute('aria-pressed')) !== 'false') bad(`list: Enter again does not unmark ${fname}`);
+    await closeSheet();
+    // The year line filters and the ring follows.
+    const years = page.locator(`${S} .mte-yline-y:not(.is-all)`);
+    if ((await years.count()) < 2) bad(`${await years.count()} years on the line`);
+    else {
+      const y = years.nth(0);
+      const yr = Number((await y.innerText()).trim());
+      await y.click();
+      await page.waitForTimeout(700);
+      const off = await page.locator(`${S} path.mt-eumap-land.is-off`).count();
+      const f1 = await fig();
+      if ((await y.getAttribute('aria-pressed')) !== 'true' || !off || !(f1 > 0 && f1 < f0) || (await onParts()) !== f1) bad(`year ${yr}: figure ${f1} of ${f0}, ${off} dimmed, ${await onParts()} parts`);
+      await page.locator(`${S} .mte-yline-y.is-all`).click();
+      await page.waitForTimeout(700);
+      if ((await fig()) !== f0) bad(`All years: figure ${await fig()}`);
+    }
+  } finally { await ctx.close(); }
+  return { w: `${w} europe ${v}`, fails };
+}
+
 for (const v of VARIANTS) for (const w of WIDTHS) jobs.push(() => runOne(browser, v, w));
 const results = [];
 let next = 0;
@@ -794,6 +941,11 @@ if (VARIANTS.includes('lots')) {
     try { tickets.push(await savedChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved`, fails: [e.message.split('\n')[0]] }); }
     try { tickets.push(await savedMapChecks(browser, w)); } catch (e) { tickets.push({ w: `${w} saved map`, fails: [e.message.split('\n')[0]] }); }
     tickets.push(await followChecks(browser, w, { open, showTab, AxeBuilder }));
+  }
+}
+for (const v of ['years', 'empty'].filter((x) => VARIANTS.includes(x))) {
+  for (const w of WIDTHS) {
+    try { tickets.push(await europeChecks(browser, v, w)); } catch (e) { tickets.push({ w: `${w} europe ${v}`, fails: [e.message.split('\n')[0]] }); }
   }
 }
 await browser.close();

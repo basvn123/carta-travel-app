@@ -1686,3 +1686,99 @@
 @media (min-width: 1024px) {
   .mt-split-map .mte-smap { height: max(420px, calc(100dvh - var(--header-h) - 220px)); }
 }
+
+/* ==== Your Europe (K1 commit 9, `mytrips-europe.png`, decision 6a) ====
+   The real map on a soft band, bleeding to the screen's edges on a phone;
+   the ring of countries in its own drawing order (land around, ring,
+   countries); the newest trips as photo stamps; the years as one line. */
+.mte-eu { display: grid; gap: var(--space-3); min-width: 0; }
+.mte-eu-stage.atlas-plate { position: relative; inset: auto; aspect-ratio: 1130 / 995; margin-inline: calc(-1 * var(--space-4)); background: var(--mt-eu-band); }
+.mte-eu-stage .mt-eumap { display: block; width: 100%; height: 100%; background: none; }
+.mte-eu-stage .mt-eumap.is-tappable .mt-eumap-land,
+.mte-eu-stage .mt-eumap.is-tappable .mt-eumap-dot { cursor: pointer; }
+.mte-eu-stage .mt-eumap-land.is-picked { stroke: var(--text); stroke-width: 7; }
+.mte-ring path { fill: none; stroke: var(--mt-ring-track); stroke-width: 26; }
+.mte-ring path.is-on { stroke: var(--action); }
+.mte-ring text { font-family: var(--ui); font-weight: 900; fill: var(--text); font-variant-numeric: tabular-nums; }
+.mte-ring .mte-ring-o { font-weight: 800; }
+.mte-eu-stamps { position: absolute; inset: 0; pointer-events: none; }
+.mte-eu-stamp {
+  position: absolute;
+  width: var(--mt-stamp-w);
+  padding: 3px 3px 0;
+  border-radius: var(--radius-control);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  transform: translate(-50%, -85%) rotate(var(--r, -4deg));
+  text-align: center;
+}
+.mte-eu-stamp-img, .mte-eu-stamp img { display: block; width: 100%; height: 40px; border-radius: var(--radius-sm); object-fit: cover; overflow: hidden; }
+.mte-eu-stamp-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); font-weight: 800; line-height: 1.5; color: var(--text); }
+.mte-eu-hint { margin: 0; text-align: center; font-weight: 700; color: var(--text-2); }
+.mte-yline { position: relative; display: flex; }
+.mte-yline-trk { position: absolute; left: var(--space-5); right: var(--space-5); top: 13px; border-top: 2px solid var(--neutral-200); }
+.mte-yline-y {
+  position: relative;
+  flex: 1;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: 800 var(--text-mt-note) / 1 var(--ui);
+  cursor: pointer;
+}
+.mte-yline-y i { width: var(--mt-year-dot); height: var(--mt-year-dot); margin-top: 6px; border-radius: 50%; background: var(--neutral-300); box-shadow: var(--elev-mt-year); }
+.mte-yline-y i.is-r0 { background: var(--umber-300); }
+.mte-yline-y i.is-r1 { background: var(--umber-500); }
+.mte-yline-y i.is-r2 { background: var(--umber-600); }
+.mte-yline-y i.is-r3 { background: var(--umber-700); }
+.mte-yline-y i.is-r4 { background: var(--umber-800); }
+.mte-yline-y[aria-pressed="true"] { color: var(--text); }
+.mte-yline-y[aria-pressed="true"] i { width: var(--mt-year-on); height: var(--mt-year-on); margin-top: 0; background: var(--surface-page); box-shadow: var(--elev-mt-year-on); }
+.mte-eu-list { justify-self: end; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-ring path { transition: stroke var(--dur-2) var(--ease-out); }
+  .mte-ring path.is-on { animation: mte-ring-in var(--dur-2) var(--ease-out) both; animation-delay: calc(var(--i) * 12ms); }
+  .mte-eu-stamp { animation: mte-stamp-drop var(--dur-3) var(--ease-settle) both; animation-delay: var(--dur-arrival); }
+  .mte-yline-y i { transition: width var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), margin var(--dur-2) var(--ease-out); }
+}
+@keyframes mte-ring-in { from { stroke: var(--mt-ring-track); } }
+@keyframes mte-stamp-drop { from { opacity: 0; transform: translate(-50%, -140%) rotate(var(--r, -4deg)); } }
+/* From 1100 px the map stands beside the past trips, where the stage stood. */
+@media (min-width: 1100px) {
+  .atlas-body:has(.atlas-hero) .atlas-eu > .mte-eu { grid-column: 2; grid-row: 1; align-self: start; }
+}
+@media (min-width: 768px) {
+  .mte-eu-stage.atlas-plate { margin-inline: 0; max-width: 560px; width: 100%; justify-self: center; border-radius: var(--radius-mt-card); }
+}
+
+/* The country sheet (`mytrips-country.png`): the shape left, the flag over the name, the three figures, two facts, one pill. */
+.fsheet.mte-cty .fsheet-title { display: grid; grid-template-columns: var(--mt-cty-shape-w) minmax(0, 1fr); justify-items: start; align-items: end; column-gap: var(--space-5); row-gap: var(--space-1); }
+.fsheet.mte-cty .fsheet-title > * { grid-column: 2; }
+.mte-cty-flag { width: 54px; height: 36px; border-radius: var(--radius-control); box-shadow: var(--elev-mt-flag); }
+.fsheet.mte-cty .fsheet-title > .mte-cty-shape { grid-column: 1; grid-row: 1 / span 3; align-self: center; width: var(--mt-cty-shape-w); height: var(--mt-cty-shape-h); }
+.mte-cty-shape path { fill: var(--neutral-300); }
+.mte-cty-shape.is-hand path { fill: var(--umber-200); }
+.mte-cty-shape.is-r0 path { fill: var(--umber-300); }
+.mte-cty-shape.is-r1 path { fill: var(--umber-500); }
+.mte-cty-shape.is-r2 path { fill: var(--umber-600); }
+.mte-cty-shape.is-r3 path { fill: var(--umber-700); }
+.mte-cty-shape.is-r4 path { fill: var(--umber-800); }
+.mte-cty-last { font-size: var(--text-body); font-weight: 500; letter-spacing: 0; color: var(--text-2); }
+.mte-cty-f3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--space-2); }
+.mte-cty-f { display: grid; gap: 2px; padding-left: var(--space-4); border-left: 1px solid var(--border-soft); }
+.mte-cty-f:first-child { padding-left: 0; border-left: 0; }
+.mte-cty-f b { font-size: var(--text-mt-f3); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.mte-cty-f small { font-size: var(--text-mt-note); font-weight: 700; color: var(--text-2); }
+.mte-cty-facts { margin-top: var(--space-3); }
+.mte-cty-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: var(--mt-fact-h); border-bottom: 1px solid var(--border-soft); color: var(--text-2); }
+.mte-cty-row b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
+.mte-cty-disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); }
+.fsheet.mte-cty .mte-cty-plan { margin-top: var(--space-5); }
+.mte-cty .mte-quiet { display: block; min-height: var(--tap); margin: var(--space-1) auto 0; padding: 0 var(--space-3); border: 0; background: none; color: var(--text-2); font-weight: 800; cursor: pointer; }
