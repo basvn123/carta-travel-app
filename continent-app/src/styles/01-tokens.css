@@ -587,8 +587,58 @@
   --radius-sliver:    16px;
   --radius-mark:      2px;       /* a tiny bar in a figure */
   --radius-cell:      4px;       /* a country square in a region row */
-  --text-mt-title:    38px;      /* "My trips" over the map: 38, 64 from 1100 px */
-  --text-mt-title-wide: 64px;
+  --text-mt-title:    38px;      /* "My trips" with its stroke: 38, 40 from 1024 px (checkpoint E) */
+  --text-mt-title-wide: 40px;
+  /* My trips as approved (K1, reel tabs v2, checkpoint E round 4): the
+     comp's own sizes. Colours are the Plan tab's cream, disc and sand. */
+  --mt-plate-h:       48px;      /* "Add a booking" in the head, and the face beside it */
+  --mt-seg-h:         46px;      /* a tab on its sunken track */
+  --mt-seg-track:     rgb(30 36 33 / 0.07);
+  --mt-hero-h:        300px;     /* the next trip's photo on a phone */
+  --mt-hero-h-wide:   340px;
+  --radius-mt-hero:   34px;
+  --text-mt-name:     32px;      /* the trip's name on its photo */
+  --mt-stub-w:        118px;     /* the ticket stub over the photo's foot */
+  --mt-stub-hang:     26px;      /* how far it hangs under the photo */
+  --mt-stub-turn:     3deg;
+  --mt-stub-edge:     11px;      /* its terracotta edge */
+  --radius-mt-stub:   16px;
+  --text-mt-stub:     44px;      /* the days to go */
+  --text-mt-stub-price: 21px;
+  --mt-step-disc:     44px;      /* one of the four steps */
+  --mt-step-tick:     24px;      /* a done step's tick */
+  --mt-step-wait:     #8f968d;   /* a waiting step's dashed ring: 3.0 on the sand */
+  --text-mt-ui:       14.5px;    /* the plate, a tab, who is going */
+  --text-mt-cap:      13.5px;    /* a line on a photo over its name */
+  --text-mt-note:     12.5px;    /* a step's name, a unit beside a figure */
+  --radius-mt-card:   28px;      /* a photo card */
+  --mt-card-h:        230px;
+  --mt-card-h-half:   200px;
+  --mt-card-h-draft:  150px;
+  --text-mt-card:     28px;      /* name and figure on a photo card */
+  --text-mt-card-half: 21px;
+  --text-mt-card-ny:  17px;      /* "Not yet" in the figure's place */
+  --mt-photo-ink:     #1e1610;   /* the fade's ink: white on it at 64% over a white photo is 5.4 */
+  --mt-photo-fade:    linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.64) 32%, rgb(30 22 16 / 0.9) 100%);
+  --mt-card-fade:     linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.66) 42%, rgb(30 22 16 / 0.92) 100%);
+  --elev-mt-card:     0 14px 24px rgb(30 36 33 / 0.13);
+  --elev-mt-disc:     0 4px 12px rgb(20 24 22 / 0.22);
+  --elev-mt-plate:    0 6px 16px rgb(30 36 33 / 0.10);
+  --elev-mt-stub:     0 16px 28px rgb(20 24 22 / 0.32);
+  --mt-rate-h:        250px;     /* "How was it?" on the trip's photo */
+  --mt-rate-step-h:   44px;
+  --mt-rate-step:     rgb(255 255 255 / 0.22);
+  --mt-rate-edge:     inset 0 0 0 1.5px rgb(255 255 255 / 0.7);
+  --mt-teaser-h:      150px;     /* Your Europe as a door on Trips */
+  --mt-teaser-ground: #e4dccb;
+  --mt-teaser-veil:   linear-gradient(90deg, #e4dccb 35%, rgb(228 220 203 / 0));
+  --text-mt-teaser:   54px;
+  --mt-fan-w:         124px;     /* three photos fanned: what friends showed you */
+  --mt-fan-h:         78px;
+  --mt-door-h:        64px;      /* a door row */
+  --mt-menu-row:      56px;      /* a row of a menu sheet */
+  --mt-menu-disc:     40px;
+  --mt-dline-bg:      rgb(255 255 255 / 0.16);   /* Undo on the dark line */
   --text-mt-empty:    34px;      /* an empty tab's question */
   --text-mt-fig:      26px;      /* a figure tile and the day plate */
   --text-mt-hero-fig: 72px;      /* Your Europe's count */

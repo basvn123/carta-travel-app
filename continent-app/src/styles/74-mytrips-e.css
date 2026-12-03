@@ -1,0 +1,155 @@
+/* My trips as approved (K1, reel tabs v2, checkpoint E round 4; the pictures
+   in .work/2026-11-29-reel-tabs-v2/shots-e-final/mytrips-*.png). Imported by
+   auth/SavedTripsPanel.jsx after 73-mytrips-reel.css, so it wins its ties.
+   Tokens only (01-tokens.css, "My trips as approved"); cream, sand and
+   hairlines, never the white paper. Every rule hangs under .mytrips.mte. */
+
+.mytrips.mte {
+  --mte-g: calc(var(--space-4) + var(--space-1));
+  --icon-cut: var(--plan-cream);
+}
+
+.mytrips.mte .saved-trips-panel {
+  background: var(--plan-ground-melt) top / 100% 640px no-repeat, var(--surface-page);
+}
+
+/* ==== The head: the plate, the face, the title, the tabs ==== */
+
+.mytrips.mte .saved-panel-header.mt-header {
+  min-height: 0;
+  gap: 0;
+  padding: calc(var(--safe-top) + var(--space-3)) var(--mte-g) 0;
+}
+
+.mte-tp {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--mt-plate-h);
+}
+
+.mte-sp { flex: 1; }
+
+.mte-plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--mt-plate-h);
+  padding: 0 var(--mte-g) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.mte-plate:active { scale: var(--press-scale); }
+.mte-plate:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.mte-tp .page-face .account-door,
+.mte-tp .page-face .account-door-disc.has-initial {
+  width: var(--mt-plate-h);
+  height: var(--mt-plate-h);
+}
+
+.mytrips.mte .mte-title {
+  margin: var(--space-4) 0 0;
+  color: var(--text);
+  font-size: var(--text-mt-title);
+  font-weight: 900;
+  line-height: var(--leading-flow-q);
+  letter-spacing: var(--tracking-flow-q);
+  overflow-wrap: anywhere;
+}
+
+.mte-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+
+.mte-title .pf-stroke svg {
+  position: absolute;
+  left: -4px;
+  bottom: -8px;
+  width: calc(100% + 6px);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mte-title .pf-stroke path {
+  fill: none;
+  stroke: var(--plan-stroke);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* The tabs: words on one sunken track, the chosen one lifted on cream. */
+.mte-seg { margin-top: var(--mte-g); }
+
+.mytrips.mte .mte-seg .ui-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--mt-seg-track);
+  overflow: visible;
+}
+
+.mytrips.mte .mte-seg .ui-tab {
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--mt-seg-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-mt-ui);
+  font-weight: 700;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.mytrips.mte .mte-seg .ui-tab::after { display: none; }
+
+.mytrips.mte .mte-seg .ui-tab.is-selected {
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.mytrips.mte .mte-seg .ui-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* While a tab still holds the old map stage (Saved and Your Europe until
+   their own commits), the stage stands in the page's flow under the tabs,
+   never behind the head. */
+@media (max-width: 1099px) {
+  .mytrips.mte .mt-panel .atlas-slot {
+    position: relative;
+    inset: auto;
+    margin: 0 0 var(--space-4);
+  }
+
+  .mytrips.mte .mt-panel .atlas-slot::before { display: none; }
+  .mytrips.mte .mt-panel { padding-top: var(--space-4); }
+}
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .mytrips.mte .saved-panel-header.mt-header,
+  .mytrips.mte .mt-panel { max-width: calc(720px + 2 * var(--mte-g)); }
+}
+
+@media (min-width: 1024px) {
+  .mytrips.mte .mte-title { font-size: var(--text-mt-title-wide); }
+  .mytrips.mte .mte-seg { width: min(100%, 430px); }
+}
+
+@media (min-width: 1100px) {
+  .mytrips.mte .saved-panel-header.mt-header { padding: var(--space-5) var(--page-gutter) 0; }
+}

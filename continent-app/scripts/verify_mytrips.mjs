@@ -85,6 +85,24 @@ async function runOne(browser, v, w) {
     const ax = await axe(page);
     const row = { v, w, tab: TABS[i], overflow: ov, axe: ax, errors: [...errors] };
     row.ok = ov <= 1 && !ax.length && !errors.length;
+    // K1 (reel tabs v2, checkpoint E): the head on every tab. Add a booking
+    // is a plate with its word, no tab carries a count, the page has one h1,
+    // and below 1024 px the way to Account (your face, or Sign in) ends the row.
+    const head = await page.evaluate(() => {
+      const p = document.querySelector('.saved-trips-panel');
+      const plate = p.querySelector('[data-mte="book"]');
+      const pr = plate?.getBoundingClientRect();
+      const face = p.querySelector('.mte-tp .page-face');
+      const fr = face?.getBoundingClientRect();
+      return {
+        plate: !!plate && pr.width > 100 && pr.height >= 44 && plate.innerText.trim().length > 3,
+        counts: [...p.querySelectorAll('[role="tab"]')].filter((t) => /\d/.test(t.innerText)).length,
+        h1: p.querySelectorAll('h1').length,
+        face: innerWidth >= 1024 || (!!face && fr.width >= 44 && !!face.querySelector('a, button')),
+        title: !!p.querySelector('h1 .pf-stroke svg'),
+      };
+    });
+    if (!head.plate || head.counts || head.h1 !== 1 || !head.face || !head.title) { row.head = head; row.ok = false; }
     // Stamps (G12 judge round 3): a milestone's name never runs past its stamp, in any language.
     const stampSpill = await page.evaluate(() => [...document.querySelectorAll('.atlas-badge-l')].filter((l) => {
       const b = l.closest('.atlas-badge').getBoundingClientRect(), r = l.getBoundingClientRect();
@@ -212,6 +230,6 @@ const exBad = extras.filter((x) => x.error || x.examples?.some((e) => !e.same) |
 fs.writeFileSync(path.join(OUT, `verify-mytrips-${WIDTHS.join('_')}.json`), JSON.stringify({ results, extras }, null, 2));
 const maxCls = Math.max(0, ...results.map((r) => r.cls || 0));
 console.log(`checked ${results.length} variant-tab-width cells, ${bad.length} fail; max CLS ${maxCls.toFixed(4)}; example and motion checks ${extras.length}, ${exBad.length} fail`);
-for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
+for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
 for (const x of exBad) console.log(`FAIL ${x.v}: ${JSON.stringify(x)}`);
 process.exit(bad.length || exBad.length || placeBad.length ? 1 : 0);

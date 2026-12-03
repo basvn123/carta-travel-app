@@ -36,7 +36,8 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
     'src/browse/band/ExploreBand.jsx': /<PageFace \/>\s*<\/div>\s*<\/div>\s*<\/div>/,
     // K1 (reel tabs v2): Plan home is one layout; its face stands beside the plate, in PlaceTop.
     'src/planner/flow/PlaceTop.jsx': /<\/Pressable>\s*<PageFace \/>\s*<\/div>/,
-    'src/auth/mytrips/MyTripsTabs.jsx': /<div className="mt-head-acts">[\s\S]*?<\/div>\s*<PageFace \/>\s*<\/div>/,
+    // K1 (reel tabs v2, checkpoint E): My trips' head is MtHead; the face ends the plate's row.
+    'src/auth/mytrips/MtHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*<PageFace \/>\s*<\/div>/,
     'src/together/home/VriendenHome.jsx': /<div className="vr-head vr-a"[\s\S]*?<PageFace \/>\s*<\/div>/,
     'src/together/TogetherPage.jsx': /<div className="vr-head"><FriendsHeadline headRef=\{headRef\} \/><PageFace \/><\/div>/g,
     'src/browse/home/HomeHero.jsx': /<div className="hv-hero-stage">\s*<HomeFilm onShot=\{setShot\} \/>\s*<PageFace variant="photo" \/>/,

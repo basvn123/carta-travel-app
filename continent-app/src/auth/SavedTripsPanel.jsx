@@ -47,6 +47,8 @@ import { DayPrice } from '../browse/ExploreCards.jsx';
 import '../styles/70-mytrips.css';
 // K1 reel level: after the page's own sheet, so its ties go to the new look.
 import '../styles/73-mytrips-reel.css';
+// K1 (reel tabs v2, checkpoint E): the approved pictures, after both.
+import '../styles/74-mytrips-e.css';
 import { InstallHint } from './InstallHint.jsx';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
@@ -59,7 +61,8 @@ import {
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar, TripPrice, whenText } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
-import { MyTripsHead, TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
+import { TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
+import { MtHead } from './mytrips/MtHead.jsx';
 import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
 import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
@@ -1501,7 +1504,7 @@ export function SavedTripsPanel({
   const receiptPlan = receiptFor ? datedPlans.find((p) => p.id === receiptFor) : null;
 
   return (
-    <div className="saved-shell mytrips">
+    <div className="saved-shell mytrips mte">
       {receiptPlan && (
         <Suspense fallback={null}>
           <ShareReceiptSheet plan={receiptPlan} data={data} stayTier={stayTier} lifestyle={lifestyle} onClose={() => setReceiptFor('')} />
@@ -1509,11 +1512,11 @@ export function SavedTripsPanel({
       )}
       <div className={`panel open account-panel saved-trips-panel${arriving ? ' is-arriving' : ''}`}>
         <header className="panel-header saved-panel-header mt-header">
-          <MyTripsHead
+          {/* From Trips the next trip is preselected, as its card's own link did. */}
+          <MtHead
             tab={tab}
             onTab={pickTab}
-            onNewTrip={() => onGoToTab?.('planstart')}
-            onAddBooking={() => setBook({ planId: '' })}
+            onAddBooking={() => setBook({ planId: tab === 'trips' && !showExample ? bookPlans.find((b) => b.id === (happening || nextPlan)?.id)?.id || '' : '' })}
           />
         </header>
 

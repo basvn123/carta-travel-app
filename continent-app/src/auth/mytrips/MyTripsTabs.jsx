@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip, Tabs, IconButton, Blaze } from '../../components/ui/index.js';
+import { Button, Chip, Blaze } from '../../components/ui/index.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
 import { ErrorBlock } from '../../components/StateBlocks.jsx';
 import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { PlusIcon, UploadIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
+import { PlusIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
 import { ExampleBar } from './TripParts.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
@@ -15,7 +15,6 @@ import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
 import { FaceStack } from '../FriendFaces.jsx';
 import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
-import { PageFace } from '../../components/PageFace.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -66,51 +65,6 @@ export function Empty({ title, line, action, icon = null, tone = 'umber' }) {
 
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export const MT_TABS = ['trips', 'saved', 'europe'];
-
-/**
- * The page head (T923, T989; K1 reel level, the approved comp of
- * 2026-11-28): "My trips" as a visible headline over the map stage, Add a
- * booking beside it (a glass disc on a phone; with New trip as buttons from
- * 700 px), then the three tabs as one glass pill on the stage's foot (no
- * counts since decision 0016: the tab names the place, the sections count).
- */
-export function MyTripsHead({ tab, onTab, onAddBooking, onNewTrip }) {
-  const { t } = useI18n();
-  const tabs = [
-    { id: 'trips', label: t('mt.tabTrips') },
-    { id: 'saved', label: t('mt.tabSaved') },
-    { id: 'europe', label: t('mt.tabEurope') },
-  ];
-  return (
-    <>
-      <div className="mt-top">
-        <h1 className="mt-title">{t('saved.title')}</h1>
-        {/* End check: a phone has no header buttons, so the booking door
-            stays reachable (above all during a trip, when the readiness
-            block is not shown). */}
-        {onAddBooking && (
-          <IconButton className="mt-head-book" label={t('mt.addBooking')} onClick={onAddBooking}>
-            <UploadIcon size={18} />
-          </IconButton>
-        )}
-        <div className="mt-head-acts">
-          {onAddBooking && (
-            <Button size="sm" iconStart={<UploadIcon size={16} />} onClick={onAddBooking}>{t('mt.addBooking')}</Button>
-          )}
-          {onNewTrip && (
-            <Button size="sm" iconStart={<PlusIcon size={16} />} onClick={onNewTrip}>{t('mt.newTrip')}</Button>
-          )}
-        </div>
-        <PageFace />
-      </div>
-      <div className="mt-tabs">
-        <div className="mt-tabs-bar">
-          <Tabs label={t('saved.title')} tabs={tabs} value={tab} onChange={onTab} panelId="mytrips-panel" className="mt-tabs-row" />
-        </div>
-      </div>
-    </>
-  );
-}
 
 /* ───────────────────────── Trips ───────────────────────── */
 
