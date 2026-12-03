@@ -11,6 +11,7 @@ import { QUESTIONS } from './questions.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
 import { normalizeSettings } from './tripSettings.js';
+import { checkWalk } from './assumptions.js';
 import { VisibilityChoice } from './VisibilityChoice.jsx';
 import { styleName } from '../../browse/styles/styleBits.jsx';
 import { openStudio } from '../../browse/styles/studioDoors.js';
@@ -45,6 +46,11 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
   // rows with "Change", then the trip's name and who can see it once the
   // trip exists); "All settings" opens every answer as before.
   const [all, setAll] = useState(false);
+  // G12 L7 "Check what Viantra filled in", the walk the trips list's pencil
+  // sheet held until 48603fd8a7: the guessed answers in checkWalk's order,
+  // one question at a time; each Save opens the next and the walk ends by
+  // itself. The approved picture merges "Check" into Trip settings (P23).
+  const [walk, setWalk] = useState([]);
   // T731: what a saved answer did to a planned trip, in one line, with the
   // next move when there is one ({ text, actionLabel?, onAction? }).
   const [notice, setNotice] = useState(null);
@@ -60,6 +66,7 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
   const s = settings;
   const p = s.party;
   const w = whenText(t, s.when, months, bcp47);
+  const toCheck = checkWalk(s);
   const booked = Object.entries(s.booked).filter(([, on]) => on).map(([k]) => k);
 
   // The travel style this trip was started from. A trip's own answers stay
@@ -155,17 +162,20 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
     return (
       <SheetShell title={t(q.titleKey)} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
         <div className="pf-set-edit pf-q">
-          <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => setEditing('')}>
+          <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => { setWalk([]); setEditing(''); }}>
             {all ? t('pf.set.all') : t('pf.settings')}
           </Button>
           <QuestionBody
             id={editing}
+            key={editing}
             settings={s}
             doneLabel={t('pf.set.save')}
             commit={(next) => {
               save(next);
               setNotice(onSaved ? onSaved(normalizeSettings(next), s) || null : null);
-              setEditing('');
+              const [nextId, ...rest] = walk;
+              setWalk(rest);
+              setEditing(nextId || '');
             }}
           />
         </div>
@@ -238,6 +248,14 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
           </ul>
           {tripBlock}
           <ul className="pf-set-rows">
+            {toCheck.length > 0 && (
+              <li>
+                <Button variant="quiet" className="pf-set-row pf-set-every pf-set-check" haptic="tick"
+                  onClick={() => { const [first, ...rest] = toCheck; setWalk(rest); setEditing(first); }} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
+                  <span className="pf-set-text"><span className="pf-set-label">{t(toCheck.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: toCheck.length })}</span></span>
+                </Button>
+              </li>
+            )}
             <li>
               <Button variant="quiet" className="pf-set-row pf-set-every" haptic="tick" onClick={() => setAll(true)} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
                 <span className="pf-set-text"><span className="pf-set-label">{t('pf.set.all')}</span></span>

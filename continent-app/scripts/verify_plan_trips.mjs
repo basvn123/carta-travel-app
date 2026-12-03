@@ -1263,6 +1263,34 @@ await pr.locator('[data-quick="surprise"]').click();
 await pr.waitForSelector('.tff-wait-line', { timeout: 60000 }).catch(() => {});
 const anim = await pr.evaluate(() => [...document.querySelectorAll('.tff-wait-photo, .tff-wait-line')].map((e) => getComputedStyle(e).animationName));
 check('reduced motion: nothing on the wait animates', anim.length > 0 && anim.every((a) => a === 'none'), anim.join(','));
+// The walk through every guess (G12 L7), lost with the list's pencil in
+// 48603fd8a7, is Trip settings' row "Check n guesses": it opens the first
+// guessed question and each Save opens the next. On this second page, so the
+// answers it saves cannot move the checks above.
+await pr.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
+await pr.waitForFunction(() => !document.querySelector('.tff-trips .tff-pricing'), null, { timeout: 120000 }).catch(() => {});
+const guessed = await pr.locator('.tff-facts .tff-fact.is-assumed').count();
+await pr.locator('.tff-tset').click();
+await pr.waitForSelector('.pf-settings.is-short', { timeout: 5000 }).catch(() => {});
+const checkRow = pr.locator('.pf-settings.is-short .pf-set-check');
+const rowText = (await checkRow.innerText().catch(() => '')).trim();
+check('guess walk: Trip settings has "Check n guesses" when a cell is guessed', guessed === 0 ? (await checkRow.count()) === 0 : /\d/.test(rowText) && rowText.includes(String(guessed)), `${guessed} guessed, row "${rowText}"`);
+if (guessed > 0) {
+  const titleNow = () => pr.locator('.pf-settings .fsheet-title').first().innerText().catch(() => '');
+  await pr.screenshot({ path: `${OUT}/${W}-${LANG}-guess-row.png` }).catch(() => {});
+  await checkRow.click();
+  await pr.waitForSelector('.pf-settings .pf-set-edit', { timeout: 5000 }).catch(() => {});
+  const first = (await titleNow()).trim();
+  check('guess walk: the row opens the first guessed question', (await pr.locator('.pf-settings .pf-set-edit').count()) === 1 && first !== '', first);
+  await pr.screenshot({ path: `${OUT}/${W}-${LANG}-guess-walk.png` }).catch(() => {});
+  const saveBtn = pr.locator('.pf-settings .pf-set-edit [data-foot="main"]').last();
+  if (guessed > 1 && await saveBtn.isEnabled().catch(() => false)) {
+    await saveBtn.click();
+    await pr.waitForTimeout(700);
+    const second = (await titleNow()).trim();
+    check('guess walk: Save opens the next guessed question', (await pr.locator('.pf-settings .pf-set-edit').count()) === 1 && second !== '' && second !== first, `${first} then ${second}`);
+  }
+}
 await ctxR.close();
 console.log(JSON.stringify({ width: W, failed: results.filter((r) => !r.ok).map((r) => r.name) }));
 await browser.close();

@@ -122,7 +122,8 @@ export function AssumptionBar({ settings, save, onEdit = null, onMore = null, re
         {/* Judgement plan A2: the trips list's bar has no pencil (the
             approved picture). Every answer stays one tap away in the
             toolbar's Trip settings, and each guessed cell opens its own
-            question. On a found trip the pencil is its trip settings. */}
+            question; the walk through every guess ("Check n guesses") is
+            Trip settings' row now. On a found trip the pencil is its trip settings. */}
         {!canList && onMore && (
           // On a found trip (no answers line behind it) the edit is the trip settings.
           <IconButton tone="surface" className="tff-asum-ed" label={t('pf.settings')} aria-haspopup="dialog" haptic="tick" onClick={onMore}>
