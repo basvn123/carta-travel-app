@@ -244,11 +244,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // 'afternoon', 'evening') or the day's end ('end'); null shows the day.
   const [adding, setAdding] = useState(null);
   // Judgement plan B2: an empty day ends at "Add a stop". Its note, its
-  // costs row and its kit open from the day's More; `emptyExtras` shows
-  // them under the day once asked for, `noteReq` opens the note's field.
-  const [emptyExtras, setEmptyExtras] = useState(false);
+  // costs row and its kit open from the day's More; `noteReq` opens the
+  // note's field. Judgement plan B3: `kitReq` shows the kit alone (not the
+  // whole old foot) and scrolls it clear of the pinned Ask Viantra pill.
   const [noteReq, setNoteReq] = useState(0);
-  useEffect(() => { setEmptyExtras(false); setNoteReq(0); }, [stopIdx, dayIdx]);
+  const [kitReq, setKitReq] = useState(0);
+  useEffect(() => { setNoteReq(0); setKitReq(0); }, [stopIdx, dayIdx]);
   const [receiptOpen, setReceiptOpen] = useState(false);
 
 
@@ -2120,10 +2121,13 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       onMap={!isDesk ? () => setDrawer('strip') : null}
       onFill={!overviewOn && stop && !adding && !assignedItems.length ? fillDay : null}
       // Judgement plan B2: what stood under an empty day's "Add a stop", the same calls.
-      emptyRows={!overviewOn && stop && !plan.standalone && planDays.length > 0 && !assignedItems.length && !emptyExtras ? [
-        { key: 'note', className: 'dayh-note', label: t('mt.addNote'), Icon: KIT_ICONS.notes, onClick: () => { setEmptyExtras(true); setNoteReq((x) => x + 1); } },
-        dayCost && { key: 'costs', className: 'dayh-costs', label: t('dayws.dayCostsRow'), Icon: KIT_ICONS.files, onClick: openReceipt },
-        { key: 'kit', className: 'dayh-kit', label: t('dayws.kitTitle'), Icon: KIT_ICONS.tips, onClick: () => setEmptyExtras(true) },
+      // Judgement plan B3: the note's offer ("Plan it in a few words") is not
+      // under a day's stops in the picture, so "Add a note" is a row here on
+      // every day of a trip; a written note still shows on the day.
+      emptyRows={!overviewOn && stop && !plan.standalone && planDays.length > 0 ? [
+        { key: 'note', className: 'dayh-note', label: t('mt.addNote'), Icon: KIT_ICONS.notes, onClick: () => setNoteReq((x) => x + 1) },
+        !assignedItems.length && dayCost && { key: 'costs', className: 'dayh-costs', label: t('dayws.dayCostsRow'), Icon: KIT_ICONS.files, onClick: openReceipt },
+        !assignedItems.length && { key: 'kit', className: 'dayh-kit', label: t('dayws.kitTitle'), Icon: KIT_ICONS.tips, onClick: () => setKitReq((x) => x + 1) },
       ].filter(Boolean) : null}
       // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
       // plan move into the head's Share sheet, the same calls.
@@ -2252,7 +2256,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   ) : null;
   const dayBody = (
     <DayBody
-      addBody={addBody} addAsSheet={addAsSheet} emptyExtras={emptyExtras} noteReq={noteReq}
+      addBody={addBody} addAsSheet={addAsSheet} kitReq={kitReq} noteReq={noteReq}
       addCityId={addCityId} addStandaloneCity={addStandaloneCity}
       adding={adding} aiPlan={aiPlan} allCityOptions={allCityOptions}
       bestAsk={bestAsk} onBestAsk={setBestAsk}

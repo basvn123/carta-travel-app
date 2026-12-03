@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { CheckIcon, BookmarkIcon, CloseIcon, ChevronRightIcon } from '../../components/Icons.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { DayStart } from './DayStart.jsx';
@@ -29,14 +30,24 @@ export function DayBody({
   shareState, startInfo, stayLabel, stayLeg, stayQuery, stayResults, staySearching, stop,
   stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, weekday = '', onFillDay = null,
   onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
-  addAsSheet = false, emptyExtras = false, noteReq = 0,
+  addAsSheet = false, kitReq = 0, noteReq = 0,
 }) {
   // Below 1024 px the places to add are a sheet over the day, so the day stays drawn under it.
   const addingPage = adding && !addAsSheet;
   // Judgement plan B2 (the approved "An empty day"): a trip's empty day ends
   // at "Add a stop". The note's offer, the costs row and the kit are rows of
   // the day's More, which shows them here; a note already written stays.
-  const hideExtras = Boolean(stop && !plan.standalone && planDays.length > 0 && !assignedItems.length && !emptyExtras);
+  const inTrip = Boolean(stop && !plan.standalone && planDays.length > 0);
+  const hideExtras = inTrip && !assignedItems.length;
+  // Judgement plan B3: More's "Your day kit" shows the kit alone and scrolls
+  // it into view; its scroll margin keeps its rows clear of the pinned pill.
+  const kitRef = useRef(null);
+  const showKit = !hideExtras || kitReq > 0;
+  useEffect(() => {
+    if (!kitReq) return;
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => kitRef.current?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'end' }));
+  }, [kitReq]);
   // Judgement trips 3 (the comp): the day's facts as one row of pills under
   // its name at every width; an empty day keeps its Plan and Add there.
   const glance = stop && !addingPage ? (
@@ -177,8 +188,9 @@ export function DayBody({
             )}
             {/* K1 step D, stage 6: the day's note moved here from the trip
                 page's Days tab, which folded into the one day overview. */}
-            {stop && !plan.standalone && planDays.length > 0 && (
-              <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} door={!hideExtras} openReq={noteReq} />
+            {/* Judgement plan B3: in a trip the note's offer is More's "Add a note". */}
+            {inTrip && (
+              <DayOwn planKey={plan.id || TRIP_DRAFT_PLAN_ID} dayNum={dayNumber} door={false} openReq={noteReq} />
             )}
           </div>
 
@@ -211,7 +223,7 @@ export function DayBody({
 
           {/* House style (G1): the day's kit, its town and its exports;
               a column of their own beside the list on a tablet. */}
-          {!hideExtras && <div className="dayws-aside">
+          {showKit && <div className="dayws-aside" ref={kitRef}>
             <DayKit tools={kitTools} />
 
             {/* T898: the town's guide is about the town, not the day: one

@@ -245,7 +245,7 @@ function CostCell({ ticket, t, lang }) {
  *  stop lifts it onto a soft outlined plate and shows it on the map. */
 function StopRow({
   item, n, canEarlier, canLater, time, dwell, flash, on, onPick, onMoveUp, onMoveDown, onRemove, rowRef, rowKey,
-  onHoverChange, offPathM, city, ticket, t, lang,
+  onHoverChange, offPathM, city, ticket, t, lang, onMenu = null,
 }) {
   const url = hoursUrl(item, city);
   const Mark = STOP_MARKS[poiCategory(item)] || HouseIcon.places;
@@ -282,7 +282,7 @@ function StopRow({
         {offPathM != null && <WarnLine className="dayt-flag">{t('dayws.offPath', { m: offPathM })}</WarnLine>}
       </span>
       <CostCell ticket={ticket} t={t} lang={lang} />
-      <span className="dayt-tools">
+      <span className="dayt-tools" onClickCapture={onMenu || undefined}>
         <MoreMenu
           label={t('dayws.stopActions', { name: item.name })}
           title={item.name}
@@ -459,12 +459,16 @@ export function DayPlanPanel({
           time={rows[i] && Number.isFinite(rows[i].arriveMin) ? fmtClockLoose(rows[i].arriveMin) : ''}
           dwell={dwellOf ? dwellOf(it) : null}
           flash={flashIdx === i || focusIdx === i}
-          on={picked === keys[i] || focusIdx === i}
+          // Judgement plan B3: one lifted row at a time. The row under the
+          // pointer wins over the picked one, and opening another stop's
+          // menu lets the earlier pick go.
+          on={focusIdx != null ? focusIdx === i : picked === keys[i]}
           onPick={() => {
             const on = picked !== keys[i];
             setPicked(on ? keys[i] : null);
             onHoverRow?.(on ? i : null);
           }}
+          onMenu={() => { if (picked != null && picked !== keys[i]) setPicked(null); }}
           onMoveUp={() => onMove(i, -1)}
           onMoveDown={() => onMove(i, 1)}
           onRemove={() => onRemove(i)}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   HomeIcon, BeachIcon, MountainIcon, CastleIcon,
 } from '../components/Icons.jsx';
+import { NON_PHOTO_IMG } from '../lib/countryCovers.js';
 
 /** A place with no photo still deserves a thumbnail that says what it is.
  *  The glyphs match the map pins (town / nature / active / sight), so a row
@@ -22,7 +23,9 @@ export function PoiThumb({ img, cat, name, Glyph }) {
   // thumbnails). A CSS background cannot tell, so it paints an empty tinted
   // square; a real <img> can say it failed and hand the row back to its glyph.
   const [failed, setFailed] = useState(false);
-  if (img && !failed) {
+  // Judgement plan B3: some catalogue lead images are a coat of arms or a
+  // logo (Vatican Museums); a row of photos shows the kind's mark for them.
+  if (img && !failed && !NON_PHOTO_IMG.test(img)) {
     return (
       <img
         className="day-thumb"

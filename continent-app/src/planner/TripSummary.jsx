@@ -413,13 +413,18 @@ export function TripSummary({
   const onTrip = stub?.state === 'on';
   const dock = !wide && tab !== 'costs' && Boolean(onPlanDays || onTrip);
   const lastRow = moreItems.find((it) => it?.key === 'over');
-  const moreRows = [
-    // The approved order: Undo, Redo, Trip settings, Replan the route, Photo credits; Start over closes the list.
+  // The approved order: Undo, Redo, Trip settings, Replan the route, Photo
+  // credits, Start over. Judgement plan B3: every other row (all functions)
+  // follows under a divider, at the picture's row size.
+  const pictureRows = [
     ...moreItems.filter((it) => it && it.key !== 'over'),
+    credit?.page && { key: 'credits', className: 'trip-credits-item', label: t('tp.more.credits'), sub: creditLine(credit) || t('tf.tp.commons'), Icon: HouseIcon.search, href: credit.page },
+    lastRow && { ...lastRow, onClick: () => setOver(true) },
+  ].filter(Boolean);
+  const laterRows = [
     // The Costs tab's slim head has no room for the heart and the paper plane: the same two actions, as rows.
     tab === 'costs' && !wide && save && { key: 'save', className: 'trip-save-item', label: save.label, Icon: HouseIcon.heartSolid, disabled: save.saving, onClick: save.onClick },
     tab === 'costs' && !wide && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
-    credit?.page && { key: 'credits', className: 'trip-credits-item', label: t('tp.more.credits'), sub: creditLine(credit) || t('tf.tp.commons'), Icon: HouseIcon.search, href: credit.page },
     // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
     guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
@@ -432,8 +437,8 @@ export function TripSummary({
       || (costs.links && (costs.kind === 'phone' || (costs.kind === 'link' && costs.ledger.info?.owner)))) && {
       key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t(costs.links ? 'cst.shareSub' : 'cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
     },
-    lastRow && { ...lastRow, onClick: () => setOver(true) },
   ].filter(Boolean);
+  const moreRows = [...pictureRows, ...laterRows.map((row, k) => (k === 0 && pictureRows.length ? { ...row, divider: true } : row))];
   const overItem = moreItems.find((it) => it?.key === 'over');
   return (
     <div className={`tpg tpg-reel is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}`}>

@@ -57,7 +57,20 @@ export function DayBotChat({
   const listRef = useRef(null);
   const inputRef = useRef(null);
   const panelRef = useRef(null);
-  useFocusTrap(panelRef, onClose, { initialFocusRef: inputRef, enabled: !docked });
+  // Judgement plan B3: the picture's field is a quiet cream pill when the
+  // sheet opens, so the sheet's focus starts on its close (no ring after a
+  // tap); the field takes the edge once the traveller goes to it.
+  const closeRef = useRef(null);
+  useFocusTrap(panelRef, onClose, { initialFocusRef: closeRef, enabled: !docked });
+  // Judgement plan B3: once the talk starts, the sheet keeps the height it
+  // had before it (the day stays in view above it, as in the picture); the
+  // talk scrolls inside it. Before that it fits its content.
+  const [heldTop, setHeldTop] = useState(null);
+  const holdHeight = () => {
+    if (docked || heldTop != null) return;
+    const head = panelRef.current?.querySelector('.dbot-head');
+    if (head) setHeldTop(Math.round(head.getBoundingClientRect().top));
+  };
 
   useEffect(() => {
     const el = listRef.current;
@@ -79,6 +92,7 @@ export function DayBotChat({
     // the line under it says why, with the two ways on.
     if (!signedIn) { setText(said); setNeedAccount(true); signInRef.current?.focus(); return; }
     setText('');
+    holdHeight();
     setMsgs((m) => [...m, { role: 'user', text: said }]);
     setBusy(true);
     // The first ask plans the day; every later one changes the last plan.
@@ -114,11 +128,13 @@ export function DayBotChat({
     ? ['bot.s.dinner', 'bot.s.slower', 'bot.s.rain']
     : ['bot.s.plan', 'bot.s.relaxed', 'bot.s.view'];
   const last = msgs.length - 1;
+  const lastPlan = msgs[last]?.plan ? msgs[last] : null;
 
   return (
     <aside
       ref={panelRef}
-      className={`dbot${docked ? ' is-docked' : ' is-sheet'}`}
+      className={`dbot${docked ? ' is-docked' : ' is-sheet'}${heldTop != null ? ' is-held' : ''}`}
+      style={heldTop != null ? { '--dbot-top': `${heldTop}px` } : undefined}
       aria-label={t('bot.title')}
       role={docked ? 'complementary' : 'dialog'}
       aria-modal={docked ? undefined : 'true'}
@@ -134,7 +150,7 @@ export function DayBotChat({
           <b>{t('bot.title')}</b>
           <small className="sr-only">{t('bot.sub', { n: dayNumber, city })}</small>
         </span>
-        <IconButton label={t('bot.close')} haptic="tick" onClick={onClose}><CloseIcon size={18} /></IconButton>
+        <IconButton ref={closeRef} label={t('bot.close')} haptic="tick" onClick={onClose}><CloseIcon size={18} /></IconButton>
       </div>
       <p className="dbot-intro">{t('bot.intro')}</p>
       {/* K1 commit 5c: while Viantra fills several days, the sheet says
@@ -188,32 +204,36 @@ export function DayBotChat({
                     </li>
                   ))}
                 </ol>
-                <div className="dbot-card-f">
-                  {done ? (
-                    <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
-                  ) : (
-                    <>
-                      <Button size="sm" variant="primary" iconStart={<PlusIcon size={15} />} onClick={() => add(p, m.id)}>{t('bot.add', { n: dayNumber })}</Button>
-                      <Button size="sm" variant="secondary" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
-                    </>
-                  )}
-                </div>
+                {/* Judgement plan B3: the newest answer's two buttons are the
+                    sheet's pinned action over the field; an older answer
+                    keeps its own. */}
+                {i !== last && (
+                  <div className="dbot-card-f">
+                    {done ? (
+                      <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
+                    ) : (
+                      <>
+                        <Button size="sm" variant="primary" iconStart={<PlusIcon size={15} />} onClick={() => add(p, m.id)}>{t('bot.add', { n: dayNumber })}</Button>
+                        <Button size="sm" variant="secondary" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
+                      </>
+                    )}
+                  </div>
+                )}
               </div>
-              {/* T1215: the summary and the stops' reasons are the model's words. */}
-              <AiMark report={{
+              {/* T1215: the summary and the stops' reasons are the model's
+                  words. Judgement plan B3: the line stays, small, at the
+                  answer's foot. */}
+              <AiMark className="dbot-ai" report={{
                 feature: 'plan',
                 question: [city, msgs[i - 1]?.text].filter(Boolean).join(': '),
                 answer: planAnswerText(p),
                 model: p.meta?.model || null,
               }} plain />
-              {/* Judgement plan B2 days 5: Copy and Try again say their names. */}
-              <div className="dbot-tools">
-                <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<CopyIcon size={15} />} onClick={() => copy(p)}>{t('bot.copy')}</Button>
-                {i === last && <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<RedoIcon size={15} />} onClick={() => send(msgs[i - 1]?.text || t('bot.s.plan'))}>{t('ai.retry')}</Button>}
-              </div>
-              {i === last && !busy && (
-                <div className="dbot-nudges">
-                  {NUDGES.map((k) => <Button key={k} size="sm" variant="secondary" className="dbot-nudge" onClick={() => send(t(k))}>{t(k)}</Button>)}
+              {/* Judgement plan B2 days 5: Copy says its name. The newest
+                  answer's Copy and Try again sit in the quiet row over the field. */}
+              {i !== last && (
+                <div className="dbot-tools">
+                  <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<CopyIcon size={15} />} onClick={() => copy(p)}>{t('bot.copy')}</Button>
                 </div>
               )}
             </div>
@@ -228,6 +248,32 @@ export function DayBotChat({
       </div>
 
       <div className="dbot-comp">
+        {/* Judgement plan B3 (the approved answer): the newest answer's Add
+            and Change as one pinned action, then one quiet row: "Or try",
+            the four quick changes, Copy and Try again (it scrolls sideways
+            on a phone), then the field. */}
+        {lastPlan && !busy && (
+          <>
+            <div className="dbot-pin">
+              {applied === lastPlan.id ? (
+                <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
+              ) : (
+                <>
+                  <Button variant="primary" className="dbot-pin-add" iconStart={<PlusIcon size={16} />} onClick={() => add(lastPlan.plan, lastPlan.id)}>{t('bot.add', { n: dayNumber })}</Button>
+                  <Button variant="secondary" className="dbot-pin-change" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
+                </>
+              )}
+            </div>
+            <div className="dbot-try is-row">
+              <p className="dbot-try-h" id="dbot-more-h">{t('bot.orTry')}</p>
+              <div className="dbot-nudges" role="group" aria-labelledby="dbot-more-h">
+                {NUDGES.map((k) => <Button key={k} size="sm" variant="secondary" className="dbot-nudge" onClick={() => send(t(k))}>{t(k)}</Button>)}
+                <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<CopyIcon size={15} />} onClick={() => copy(lastPlan.plan)}>{t('bot.copy')}</Button>
+                <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<RedoIcon size={15} />} onClick={() => send(msgs[last - 1]?.text || t('bot.s.plan'))}>{t('ai.retry')}</Button>
+              </div>
+            </div>
+          </>
+        )}
         {/* The day's example asks, as "Or try" chips over the field; they
             leave once anything is written, as before. Signed out they put
             their words in the field. */}

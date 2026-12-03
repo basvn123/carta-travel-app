@@ -11,7 +11,8 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
  * first, and says what you lose"). Undo and Redo are here at every width
  * (the wide buttons at the tab row went); an item that cannot run now stays
  * in the list, dimmed, with the line saying why. A destructive item keeps
- * its own confirm (the Start over sheet).
+ * its own confirm (the Start over sheet). An item with `divider` opens a
+ * quieter group under a hairline (judgement plan B3: the picture's rows first).
  *
  *   items   [{ key, label, sub, Icon, onClick, disabled, danger, className, href }]
  *           an item with `href` is an outside link (Check hours) with the
@@ -51,7 +52,7 @@ export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-
               const Icon = it.Icon || HouseIcon.moreSolid;
               if (it.href) {
                 return (
-                  <li key={it.key}>
+                  <li key={it.key} className={it.divider ? 'trip-more-later' : undefined}>
                     <Button variant="quiet" href={it.href} external className={`tff-card-item trip-more-item is-out ${it.className || ''}`}
                       onClick={() => setOpen(false)} iconAfter={<HouseIcon.outLink size={16} className="trip-more-out" aria-hidden="true" />}>
                       <span className="tff-menu-disc" aria-hidden="true"><Icon size={20} /></span>
@@ -61,7 +62,7 @@ export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-
                 );
               }
               return (
-                <li key={it.key}>
+                <li key={it.key} className={it.divider ? 'trip-more-later' : undefined}>
                   <Button variant="quiet" className={`tff-card-item trip-more-item${it.danger ? ' is-danger' : ''} ${it.className || ''}`}
                     haptic="tick" disabled={it.disabled} title={it.title} onClick={() => pick(it)}>
                     <span className="tff-menu-disc" aria-hidden="true"><Icon size={20} /></span>

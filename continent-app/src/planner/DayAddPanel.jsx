@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { PoiThumb } from './DayActivityRows.jsx';
 import { poiKind, poiMapCat, poiCategory, poiRating, orderByLikes } from './dayDraft.js';
 import { useTaste } from '../browse/WhyItMatches.jsx';
@@ -21,6 +21,39 @@ const PICKS = [
 ];
 
 const PAGE = 12;
+
+/** Judgement plan B3 (the approved "Add a stop"): a place added while the
+ *  list is open keeps its row, with the filled tick, instead of leaving the
+ *  list under the finger. The parent's lists drop a planned place; this
+ *  keeps the rows first seen in their order and adds new ones after. */
+function useKeptRows(list, assignedIdx) {
+  const first = useRef(null);
+  if (first.current === null && list.length) first.current = list;
+  const seen = new Set();
+  const out = [];
+  const now = new Map(list.map((e) => [e.idx, e]));
+  for (const e of first.current || []) {
+    const cur = now.get(e.idx);
+    if (cur) out.push(cur);
+    else if (assignedIdx.includes(e.idx)) out.push(e);
+    else continue;
+    seen.add(e.idx);
+  }
+  for (const e of list) if (!seen.has(e.idx)) { out.push(e); seen.add(e.idx); }
+  return out;
+}
+
+/** One row a place: the same place found by two engines (an open-time
+ *  idea and a scenic detour) or in two lists shows once, first list wins. */
+// eslint-disable-next-line react-refresh/only-export-components -- a pure helper, tested on its own
+export function uniqueRows(lists) {
+  const seen = new Set();
+  return lists.map((list) => list.filter((e) => {
+    if (seen.has(e.idx)) return false;
+    seen.add(e.idx);
+    return true;
+  }));
+}
 
 /** The sentence a card gets to say what a place is. The catalogue description
  *  when there is one, trimmed on a word boundary; otherwise the honest short
@@ -56,7 +89,10 @@ export function placeBlurb(item, t) {
   return t('dayws.blurbPlain', { kind });
 }
 
-/** A browsable place: photo, what it is, why it is worth the walk, one add. */
+/** A browsable place: photo, what it is, why it is worth the walk, one add.
+ *  Judgement plan B3: the picture's row has no info mark, so the place's
+ *  page is a link under the row once the row is tapped (the same tap that
+ *  shows it on the map), with the blurb it explains. */
 function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
   const wiki = safeUrl(item.wiki);
   return (
@@ -65,6 +101,7 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
         className="daya-card-main"
         onClick={() => onFocus(item, idx)}
         title={t('dayws.showOnMap')}
+        aria-expanded={wiki ? focused : undefined}
       >
         <span className="daya-shot">
           <PoiThumb img={item.img} cat={poiMapCat(item)} name={item.name} />
@@ -88,12 +125,12 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
           {note && <span className="daya-note">{note}</span>}
         </span>
       </button>
+      {focused && wiki && (
+        <a className="daya-more" href={wiki} target="_blank" rel="noreferrer">
+          <InfoIcon size={16} aria-hidden="true" />{t('dayws.readMore')}
+        </a>
+      )}
       <div className="daya-card-foot">
-        {wiki && (
-          <a className="daya-more" href={wiki} target="_blank" rel="noreferrer">
-            <InfoIcon size={18} /><span className="sr-only">{t('dayws.readMore')}</span>
-          </a>
-        )}
         <button
           className={`daya-add${added ? ' on' : ''}`}
           onClick={() => onToggle(idx)}
@@ -138,16 +175,21 @@ export function DayAddPanel({
   // The suggestions block sits above the deck and is drawn FROM the deck, so
   // without this a place Viantra is actively recommending is also listed twice
   // on the same screen.
-  const suggShown = pick === 'all' && suggestions.length > 0;
-  const suggIdx = useMemo(() => new Set(suggestions.map((x) => x.idx)), [suggestions]);
+  const keptSugg = useKeptRows(suggestions, assignedIdx);
+  const keptDeck = useKeptRows(deck, assignedIdx);
+  // The shortlist leads, then the ideas; a place already shown above is not
+  // shown again below (judgement plan B3: Trevi Fountain twice).
+  const [shortRows, suggRows] = uniqueRows([shortlist, keptSugg]);
+  const suggShown = pick === 'all' && suggRows.length > 0;
+  const suggIdx = useMemo(() => new Set([...shortRows, ...(suggShown ? suggRows : [])].map((x) => x.idx)), [shortRows, suggRows, suggShown]);
   // T766: within each label the traveller's likes come first.
   const likes = useTaste()?.likes;
-  const filtered = useMemo(() => orderByLikes(deck.filter(({ item, idx }) => {
-    if (suggShown && suggIdx.has(idx)) return false;
+  const filtered = useMemo(() => orderByLikes(keptDeck.filter(({ item, idx }) => {
+    if (suggIdx.has(idx)) return false;
     if (pick === 'all') return true;
     if (pick === 'top') return poiRating(item).tier >= 2;
     return poiCategory(item) === pick;
-  }), likes), [deck, pick, suggShown, suggIdx, likes]);
+  }), likes), [keptDeck, pick, suggIdx, likes]);
 
   const searching = query.trim().length >= 2;
   const exactHit = searchResults.some(({ item }) => item.name.trim().toLowerCase() === query.trim().toLowerCase());
@@ -212,12 +254,12 @@ export function DayAddPanel({
               {/* ── Your shortlist: the things you already starred that are
                   close enough to walk to from here. Above the app's own
                   suggestions, because your own wishes outrank them. ── */}
-              {shortlist.length > 0 && (
+              {shortRows.length > 0 && (
                 <div className="daya-sugg daya-shortlist">
                   <div className="daya-sugg-title">
                     <StarIcon size={11} /> {t('fav.shortlistTitle')}
                   </div>
-                  {shortlist.map(({ item, idx, note }) => (
+                  {shortRows.map(({ item, idx, note }) => (
                     <PlaceCard
                       key={`sl${idx}`}
                       item={item}
@@ -236,16 +278,22 @@ export function DayAddPanel({
               {suggShown && (
                 <div className="daya-sugg">
                   <div className="daya-sugg-title"><ClockIcon size={11} /> {t('dayws.suggTitle')}</div>
-                  {suggestions.map(({ item, idx, note }) => (
-                    <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
-                      <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} name="" /></span>
-                      <span className="daya-sugg-text">
-                        <b>{item.name}</b>
-                        <small>{note}</small>
-                      </span>
-                      <span className="daya-sugg-add"><PlusIcon size={20} /></span>
-                    </button>
-                  ))}
+                  {suggRows.map(({ item, idx, note }) => {
+                    const on = assignedIdx.includes(idx);
+                    // The added state rides on a data attribute and words read
+                    // out, so the row's class list stays as the route sheets know it.
+                    return (
+                      <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
+                        <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} name="" /></span>
+                        <span className="daya-sugg-text">
+                          <b>{item.name}</b>
+                          <small>{note}</small>
+                        </span>
+                        <span className="daya-sugg-add" data-on={on || undefined}>{on ? <CheckIcon size={20} /> : <PlusIcon size={20} />}</span>
+                        <span className="sr-only">{on ? t('dayws.added') : t('dayws.add')}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 

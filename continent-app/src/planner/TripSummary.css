@@ -2652,3 +2652,9 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .bgo-sheet .bgo-head { justify-content: flex-end; }
 .bgo-sheet .bgo-card { border: 0; background: var(--plan-cream); box-shadow: none; }
 /* fix2:trip end */
+/* fix4:trip K1, reel tabs v2, judgement plan B3: from 1024 px the photo head
+   keeps the picture's air under the site header; More's rows past the
+   picture's six (all functions) sit under a hairline. */
+@media (min-width: 1024px) { .tpg.tpg-reel { padding-top: var(--space-5); } }
+.trip-more-sheet .trip-more-menu > li.trip-more-later { margin-top: var(--space-3); padding-top: var(--space-1); border-top: var(--plan-edge) solid var(--plan-hair); }
+/* fix4:trip end */

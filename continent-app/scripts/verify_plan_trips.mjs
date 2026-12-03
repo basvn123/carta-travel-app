@@ -780,8 +780,15 @@ if (await planBtn.count()) {
     check('trip page: More holds Undo, Trip settings and Start over', (await page.locator('.trip-more-sheet .trip-undo-item, .trip-more-sheet .trip-settings-item, .trip-more-sheet .trip-startover-btn').count()) === 3);
     // Judgement plan B: the picture's order (Undo, Redo, Trip settings, Replan the route), Start over last; Rename stays in the list.
     const moreOrder = await page.evaluate(() => [...document.querySelectorAll('.trip-more-sheet .trip-more-item')].map((b) => (b.className.match(/trip-(undo|redo|settings)-item|trip-plan-again-btn|trip-startover-btn|trip-rename-item|trip-credits-item|tpg-check/) || [''])[0]));
-    check('trip page: More reads Undo, Redo, Trip settings, Replan the route, with Start over last', moreOrder.slice(0, 4).join() === 'trip-undo-item,trip-redo-item,trip-settings-item,trip-plan-again-btn'
-      && moreOrder[moreOrder.length - 1] === 'trip-startover-btn' && moreOrder.includes('trip-rename-item'), moreOrder.join());
+    // Judgement plan B3: the picture's six (Start over closes them), then every other row under one hairline.
+    const later = await page.evaluate(() => {
+      const lis = [...document.querySelectorAll('.trip-more-sheet .trip-more-menu > li')];
+      const k = lis.findIndex((li) => li.classList.contains('trip-more-later'));
+      return { k, n: lis.length, overAt: lis.findIndex((li) => li.querySelector('.trip-startover-btn')), dividers: lis.filter((li) => li.classList.contains('trip-more-later')).length };
+    });
+    check('trip page: More reads Undo, Redo, Trip settings, Replan the route, with Start over closing the picture\'s rows', moreOrder.slice(0, 4).join() === 'trip-undo-item,trip-redo-item,trip-settings-item,trip-plan-again-btn'
+      && moreOrder.includes('trip-startover-btn') && moreOrder.includes('trip-rename-item')
+      && (later.k === -1 ? later.overAt === later.n - 1 : later.overAt === later.k - 1 && later.dividers === 1), `${moreOrder.join()} ${JSON.stringify(later)}`);
     await page.locator('.trip-more-sheet .trip-startover-btn').click();
     await page.waitForTimeout(500);
     check('trip page: Start over asks in a sheet', (await page.locator('.tpg-over').count()) === 1);
@@ -953,6 +960,21 @@ if (await daysBtn.count()) {
     check('empty day More: Fill this day opens Ask Viantra, as its button did', (await page.locator('.dbot').count()) === 1);
     await page.locator('.dbot-head .icon-btn').first().click().catch(() => {});
     await page.waitForTimeout(400);
+    // Judgement plan B3: More's "Your day kit" brings the kit alone into view, every row clear of the pinned pill.
+    await page.locator('.dayh .trip-more-btn').click();
+    await page.waitForTimeout(500);
+    await page.locator('.trip-more-sheet .dayh-kit').click().catch(() => {});
+    await page.waitForTimeout(1500);
+    const kitSeen = await page.evaluate(() => {
+      const pill = document.querySelector('.day-ask-go')?.getBoundingClientRect();
+      const rows = [...document.querySelectorAll('.day-ws .dayws-aside .itin-tool')].map((b) => b.getBoundingClientRect());
+      return {
+        n: rows.length,
+        clear: Boolean(pill) && rows.length > 0 && rows.every((r) => r.top >= 0 && r.bottom <= pill.top),
+        oldFoot: document.querySelectorAll('.day-ws .tpd-note-add, .day-ws .dayws-costs-row').length,
+      };
+    });
+    check('empty day More: Your day kit shows its rows in full, clear of the pinned pill, without the old foot', kitSeen.clear && kitSeen.oldFoot === 0, JSON.stringify(kitSeen));
     // Commit 5b: a day with stops. Add three through "Add a stop", then the grid.
     await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
@@ -961,6 +983,17 @@ if (await daysBtn.count()) {
     // Judgement plan B2: below 1024 px Add a stop is a sheet, a photo or the kind's mark leading every row.
     const addRows = await page.evaluate(() => [...document.querySelectorAll('.daya .daya-sugg-row, .daya .daya-card')].map((r) => Boolean(r.querySelector('.daya-shot img, .daya-shot svg'))));
     check('Add a stop: a sheet under 1024 px, every row led by its photo or mark', (W >= 1024 || (await page.locator('.daya-sheet .daya').count()) === 1) && addRows.length > 0 && addRows.every(Boolean), JSON.stringify(addRows.slice(0, 8)));
+    // Judgement plan B3: one row a place, no logo for a photo, no info mark on a row, added places keep a filled tick.
+    const addList = await page.evaluate(() => {
+      const names = [...document.querySelectorAll('.daya .daya-sugg-text b, .daya .daya-name')].map((e) => e.firstChild?.textContent?.trim());
+      return {
+        dupes: names.filter((n, i) => names.indexOf(n) !== i),
+        logos: [...document.querySelectorAll('.daya img.day-thumb')].map((i) => i.getAttribute('src')).filter((s) => /\.svg|logo|coat[_-]of[_-]arms/i.test(s)).length,
+        info: document.querySelectorAll('.daya .daya-more').length,
+        ticks: document.querySelectorAll('.daya .daya-add.on, .daya .daya-sugg-add[data-on]').length,
+      };
+    });
+    check('Add a stop: no place twice, no logo as a photo, no info mark on a row, added places keep their tick', addList.dupes.length === 0 && addList.logos === 0 && addList.info === 0 && addList.ticks >= 1, JSON.stringify(addList));
     await page.locator('.dayws-add-done, .daya-sheet .fsheet-close').first().click().catch(() => {});
     await page.waitForSelector('.dayt.is-grid .dayt-stop', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
@@ -1008,6 +1041,8 @@ if (await daysBtn.count()) {
       await restBtn.click();
     }
     check('day grid: no star after a stop name on the line', await page.evaluate(() => [...document.querySelectorAll('.dayt.is-grid .dayt-stop:not(.is-on) .dayt-must')].every((m) => m.getBoundingClientRect().width <= 1)));
+    // Judgement plan B3: no star on a picked stop either; the note's offer is More's row, not a line under the stops.
+    check('day grid: no star drawn on any stop, picked or not; no "Plan it in a few words" under the stops', await page.evaluate(() => [...document.querySelectorAll('.dayt.is-grid .dayt-must')].every((m) => m.getBoundingClientRect().width <= 1) && !document.querySelector('.day-ws .tpd-note-add')));
     // Judgement plan B: one mark a stop on the line, no photo and no white card; the star never wraps alone.
     const marks = await page.evaluate(() => {
       const stops = [...document.querySelectorAll('.dayt.is-grid > li.dayt-stop')];

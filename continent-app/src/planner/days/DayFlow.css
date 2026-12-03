@@ -644,7 +644,7 @@
    on its plate only (it is read out everywhere); one facts bar, the day's
    other facts behind a tap on it; Add a stop as a sheet with one row shape:
    the photo or the kind's mark, the name, one line, the round plus. */
-.day-ws .dayp .dayt.is-grid .dayt-stop:not(.is-on) .dayt-must { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-must { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .dst-bar-wrap { position: relative; }
 .dst-bar-more { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: var(--radius-action); background: none; cursor: pointer; }
 .dst-bar-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
@@ -673,3 +673,33 @@
 .dbot .dbot-tools { gap: var(--space-3); }
 .dbot .dbot-tools .btn.dbot-tool { min-height: var(--tap); padding: 0; color: var(--text-2); font-weight: 700; }
 /* fix3:day end */
+/* fix4:day K1, reel tabs v2, judgement plan B3: Add a stop's rows as the
+   picture (no info mark; a tapped row opens its blurb and the place's page
+   under it; an added idea keeps its row with the filled tick); Ask Viantra's
+   sheet at the height it opened at, the newest answer's two buttons pinned
+   over one quiet sideways row of changes; the kit and the note opened from
+   More come into view clear of the pinned pill. */
+.dayws-add .daya-card.focused .daya-blurb { position: static; width: auto; height: auto; margin-top: 2px; overflow: visible; clip-path: none; white-space: normal; color: var(--text-2); }
+.dayws-add .daya-card .daya-more { grid-column: 1 / -1; grid-row: 2; display: inline-flex; align-items: center; justify-self: start; gap: 6px; width: auto; min-height: var(--tap); margin: calc(-1 * var(--space-2)) 0 var(--space-1) calc(52px + var(--space-3)); color: var(--action-hover); font-size: var(--text-label); font-weight: 800; text-decoration: none; }
+.dayws-add .daya-card .daya-more:hover { text-decoration: underline; }
+.dayws-add .daya-sugg-add[data-on] { background: var(--action); color: var(--action-text); }
+
+/* Never lower than the picture's sheet, whose top sits under the day's name. */
+.dbot.is-sheet.is-held { padding-top: min(var(--dbot-top), 32dvh); }
+.day-ws .dayws-costs-row + .dayws-aside { margin-top: var(--space-5); }
+.dbot.is-sheet.is-held .dbot-msgs { flex: 1 1 auto; min-height: 0; }
+.dbot .ai-mark.dbot-ai { margin: 0; color: var(--text-3); font-size: var(--text-caption); }
+.dbot .dbot-pin { display: flex; gap: var(--space-2); }
+.dbot .dbot-pin .btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; }
+.dbot .dbot-pin .btn.dbot-pin-add { flex: 1 1 auto; }
+.dbot .dbot-pin .btn.dbot-pin-change { flex: none; border: 0; background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dbot .dbot-try.is-row { gap: var(--space-1); }
+.dbot .dbot-try.is-row .dbot-try-h { margin: 0; }
+.dbot .dbot-nudges { display: flex; flex-wrap: nowrap; gap: var(--space-2); margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.dbot .dbot-nudges::-webkit-scrollbar { display: none; }
+.dbot .dbot-nudges .btn { flex: none; white-space: nowrap; }
+.dbot .dbot-nudges .btn.dbot-tool { min-height: var(--tap); padding-inline: var(--space-2); color: var(--text-2); font-weight: 700; }
+
+.day-ws .dayws-aside,
+.day-ws .tpd-note-form { scroll-margin-bottom: calc(62px + var(--space-6) + var(--safe-bottom)); }
+/* fix4:day end */
