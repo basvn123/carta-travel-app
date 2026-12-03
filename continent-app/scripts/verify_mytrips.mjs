@@ -261,6 +261,76 @@ async function ticketChecks(browser, w) {
   return out;
 }
 
+// K1 (reel tabs v2, checkpoint E, commit 3): Trips below the ticket. Every
+// trip, draft and day plan is a photo card with nothing printed under the
+// photo; a trip without a price says "Not yet"; Remove holds the card behind
+// Undo and Undo brings it back; a tap on the grade's scale saves and offers
+// Undo; the map teaser opens Your Europe; the fan row is the door to Friends.
+async function scrolledChecks(browser, w) {
+  const out = { w, fails: [] };
+  const bad = (m) => out.fails.push(m);
+  const { ctx, page } = await open(browser, 'next', w);
+  const cards = page.locator('[data-mte="card"]');
+  const n0 = await cards.count();
+  if (!n0) bad('no photo card');
+  const facts = await page.evaluate(() => [...document.querySelectorAll('.mte-card-wrap')].map((wrap) => {
+    const card = wrap.querySelector('.mte-card');
+    const fig = card.querySelector('[data-mte="fig"]');
+    return {
+      under: wrap.innerText.trim() !== card.innerText.trim(),
+      trip: !card.matches('.is-draft, .is-draft-full') && !!wrap.closest('#mt-coming, [aria-labelledby="mt-coming"]'),
+      fig: fig ? fig.innerText.trim() : '',
+      unit: !!fig?.querySelector('small') || !!fig?.matches('.is-none, .is-node'),
+    };
+  }));
+  if (facts.some((f) => f.under)) bad('text stands under a photo');
+  if (facts.some((f) => f.trip && !f.fig)) bad('a trip to come shows no figure and no "Not yet"');
+  if (facts.some((f) => f.fig && !f.unit)) bad('a price stands without its unit');
+  if (await page.locator('.mt-row, .mt-ttile, .atlas-fig').count()) bad('an old row, tile or figure box is still drawn');
+  // Remove, then Undo.
+  const menu = page.locator('[data-mte="card"] .mt-menu > button').first();
+  if (await menu.count()) {
+    await menu.scrollIntoViewIfNeeded();
+    await menu.click();
+    await page.locator('[role="menu"] [role="menuitem"]').last().click();
+    await page.waitForTimeout(500);
+    const n1 = await cards.count();
+    const line = page.locator('[data-mte="dline"]');
+    if (n1 !== n0 - 1) bad(`Remove left ${n1} of ${n0} cards`);
+    if (!(await line.count())) bad('no dark line with Undo after Remove');
+    else {
+      await line.getByRole('button', { name: /Undo/i }).click();
+      await page.waitForTimeout(500);
+      if ((await cards.count()) !== n0) bad('Undo did not bring the card back');
+    }
+  } else bad('no card has a More menu');
+  // The grade: one tap saves and offers Undo.
+  const scale = page.locator('[data-mte="rate"] .mt-rate-scale button');
+  if ((await scale.count()) === 10) {
+    await scale.nth(7).scrollIntoViewIfNeeded();
+    await scale.nth(7).click();
+    await page.waitForTimeout(900);
+    const line = page.locator('[data-mte="dline"]');
+    if (!(await line.count()) || !/8/.test(await line.innerText())) bad('a grade tap shows no dark line with the grade');
+    else { await line.getByRole('button', { name: /Undo/i }).click(); await page.waitForTimeout(500); }
+    if ((await page.locator('[data-mte="rate"]').count()) !== 1) bad('Undo did not bring the grade card back');
+  } else bad(`the grade scale has ${await scale.count()} steps`);
+  if (!(await page.locator('[data-mte="fan"]').count())) bad('no friends row');
+  // The teaser is the door to Your Europe.
+  const teaser = page.locator('[data-mte="teaser"]');
+  if (await teaser.count()) {
+    const words = await teaser.innerText();
+    if (!/\d+/.test(words)) bad('the teaser shows no count');
+    await teaser.scrollIntoViewIfNeeded();
+    await teaser.click();
+    await page.waitForTimeout(900);
+    const on = await page.locator('.saved-trips-panel [role="tab"][aria-selected="true"]').innerText();
+    if (!/Europe/i.test(on)) bad(`the teaser opened "${on}"`);
+  } else bad('no Your Europe teaser');
+  await ctx.close();
+  return out;
+}
+
 const browser = await chromium.launch();
 const jobs = [];
 for (const v of VARIANTS) for (const w of WIDTHS) jobs.push(() => runOne(browser, v, w));
@@ -291,6 +361,11 @@ const tickets = [];
 if (VARIANTS.includes('next')) {
   for (const w of WIDTHS) {
     try { tickets.push(await ticketChecks(browser, w)); } catch (e) { tickets.push({ w, fails: [e.message.split('\n')[0]] }); }
+  }
+}
+if (VARIANTS.includes('next')) {
+  for (const w of WIDTHS) {
+    try { const r = await scrolledChecks(browser, w); tickets.push({ ...r, w: `${w} scrolled` }); } catch (e) { tickets.push({ w: `${w} scrolled`, fails: [e.message.split('\n')[0]] }); }
   }
 }
 await browser.close();

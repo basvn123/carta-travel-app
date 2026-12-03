@@ -59,22 +59,21 @@ import {
   isHappening, tripToday, europeMilestones, planBedNudge,
 } from '../lib/myTrips.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
-import { UNDO_MS, UndoToast, CrewBar, TripPrice, whenText } from './mytrips/parts.jsx';
+import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
 import { TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
 import { MtHead } from './mytrips/MtHead.jsx';
 import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
 import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
-import { NoPrice } from './mytrips/atlas/Ink.jsx';
 import { useEuropeMap, NAME_OF, landShare } from './mytrips/atlas/plateData.js';
 import { tripsLayer, europeLayer } from './mytrips/atlas/layers.js';
 import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
 import { defaultStudio, yearCardModel } from './mytrips/yearCardModel.js';
 import { CountrySheet } from './mytrips/EuropeParts.jsx';
-import { nightsPerYear, tripYear, yearCard } from '../lib/atlasFacts.js';
-import { FiguresStrip } from './mytrips/FiguresStrip.jsx';
+import { tripYear, yearCard } from '../lib/atlasFacts.js';
+import { EuropeTeaser } from './mytrips/EuropeTeaser.jsx';
 import { publishTasteInputs } from './mytrips/tasteInputs.js';
 import { AddBookingSheet } from './mytrips/AddBookingSheet.jsx';
 import { SavedTab } from './mytrips/SavedTab.jsx';
@@ -83,7 +82,7 @@ import { sharedKeys } from '../lib/sharedListModel.js';
 import { useSavedLists, loadSavedLists, noteSaved, createList, setNote } from '../lib/savedLists.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { TodayCard } from './mytrips/TodayCard.jsx';
-import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords, unitShort } from './mytrips/TripParts.jsx';
+import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrips/TripParts.jsx';
 import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
@@ -388,7 +387,6 @@ export function SavedTripsPanel({
   const [savedMapEl, setSavedMapEl] = useState(null);
   const [euLift, setEuLift] = useState('');
   const [example, setExample] = useState(false);
-  const [lift, setLift] = useState('');
   const [friends, setFriends] = useState([]);
   const [friendTrips, setFriendTrips] = useState(SAVED_MOCK && !MOCK_BARE ? MOCK_FRIEND_TRIPS : []);
   const [visById, setVisById] = useState({});
@@ -828,8 +826,6 @@ export function SavedTripsPanel({
         onReceipt: !device && receiptFlag && figure ? () => setReceiptFor(p.id) : null,
         unitShort: figure ? unitShort(t, choices, figure.party) : '',
         plateValue: tripInUnit(figure, choices),
-        plateLabel: figure ? t('mt.unitPlateAria', { unit: unitWords(t, choices, figure.party), price: formatMoney(tripInUnit(figure, choices) || 0) }) : '',
-        plateUnit: figure ? unitWords(t, choices, figure.party) : '',
         onUnit: () => setUnitOpen(true),
         onStep: (key) => stepDoor(p, key, device),
         onImage: () => shareRoute(p, figure),
@@ -840,8 +836,11 @@ export function SavedTripsPanel({
     }
     return {
       ...common,
-      meta: [whenText(t, when), fmtRange(p.start_date, p.end_date)].filter(Boolean).join(', '),
-      figure: figure ? <TripPrice figure={figure} unitValue={tripInUnit(figure, choices)} /> : <NoPrice>{t('saved.factNoPrice')}</NoPrice>,
+      // On the photo: the dates and nights over the name, the figure in the
+      // chosen unit with its unit beside it, "Not yet" without one.
+      cap: [fmtSpan(p.start_date, p.end_date), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      fig: figure && tripInUnit(figure, choices) != null ? { value: tripInUnit(figure, choices), est: figure.est, unit: unitShort(t, choices, figure.party) } : null,
+      priced: true,
       menuActions: planMenu(p, parts, device),
     };
   };
@@ -870,8 +869,8 @@ export function SavedTripsPanel({
       title: parts.title,
       img: resolveImage({ ids: p.destination_ids || [], cities: planCities(p), countries: parts.countries }),
       iso2: isoFor(parts.countries),
-      meta: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
-      chip: <span className="ink-tag">{t('mt.draft')}</span>,
+      cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      tag: t('mt.draft'),
       onOpen: p.device ? () => onOpenDeviceTrip?.() : () => onLoadTripPlan?.(p.id),
     };
   };
@@ -884,8 +883,8 @@ export function SavedTripsPanel({
       title: x.meta.name || towns || t('pf.home.newTripName'),
       img: x.meta.cover || resolveImage({ ids }),
       iso2: destinations[ids[0]]?.iso2 || '',
-      meta: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
-      chip: <span className="ink-tag">{t('mt.draft')}</span>,
+      cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      tag: t('mt.draft'),
       onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip'); },
     };
   };
@@ -907,7 +906,7 @@ export function SavedTripsPanel({
       title: sp.label || parts.title,
       img: resolveImage({ ids: (sp.stops || []).map((s) => s.destinationId), cities: dayPlanCities(sp), countries: parts.countries }),
       iso2: isoFor(parts.countries),
-      meta: dayPlanMeta(sp),
+      cap: dayPlanMeta(sp),
       figure: cost ? <DayPrice cost={cost} t={t} /> : null,
       onOpen: () => onOpenDayPlan?.(sp.id),
       onRemove: () => removeWithUndo({ key: `day:${sp.id}`, label, commit: () => setDayPlans(deleteStandalonePlan(sp.id)) }),
@@ -1198,8 +1197,9 @@ export function SavedTripsPanel({
     if (!focal) {
       return {
         ...base,
-        meta: [fmtRange(p.start_date, p.end_date), t('saved.nightsN', { n: nightsBetween(p.start_date, p.end_date) })].join(', '),
-        figure: fig ? <TripPrice figure={fig} unitValue={val} /> : null,
+        cap: [fmtSpan(p.start_date, p.end_date), t('saved.nightsN', { n: nightsBetween(p.start_date, p.end_date) })].join(', '),
+        fig: fig && val != null ? { value: val, est: fig.est, unit: unitShort(t, choices, fig.party) } : null,
+        priced: true,
       };
     }
     return {
@@ -1208,8 +1208,6 @@ export function SavedTripsPanel({
       dates: fmtSpan(p.start_date, p.end_date), nights: nightsBetween(p.start_date, p.end_date),
       figure: fig, party: fig?.party || 2, readiness: readinessSteps(p, { assignments: {}, extras: {} }),
       plateValue: val,
-      plateLabel: fig ? t('mt.unitPlateAria', { unit: unitWords(t, choices, fig.party), price: formatMoney(val || 0) }) : '',
-      plateUnit: fig ? unitWords(t, choices, fig.party) : '',
       unitShort: fig ? unitShort(t, choices, fig.party) : '', tag: t('mt.example'),
       onUnit: () => setUnitOpen(true), onStep: toPlan, onPlanDays: toPlan,
       onEurope: () => pickTab('europe'), countryLabel: countryName('SI', 'Slovenia'),
@@ -1231,12 +1229,21 @@ export function SavedTripsPanel({
   // "Hoe was {trip}?" (decision 8): the latest ended trip without a grade,
   // until it is graded; the grade is memory.rating, Je cijfer.
   const toRate = pastTrips.find((x) => x.kind === 'plan' && (x.mem?.rating ?? null) == null) || null;
-  const rateIso = toRate ? journeyParts(toRate.item).countries.map(isoOf).filter(Boolean)[0] || '' : '';
+  // "Last month": when the trip ended, in the reader's own words (no key).
+  const endedWord = (iso) => {
+    const days = iso ? Math.max(0, Math.round((Date.parse(`${todayIso}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / 86400000)) : null;
+    if (days == null || Number.isNaN(days)) return '';
+    try {
+      const rtf = new Intl.RelativeTimeFormat(activeLocale(), { numeric: 'auto' });
+      const s = days < 14 ? rtf.format(-days, 'day') : days < 320 ? rtf.format(-Math.max(1, Math.round(days / 30.4)), 'month') : rtf.format(-Math.max(1, Math.round(days / 365)), 'year');
+      return s.charAt(0).toLocaleUpperCase(activeLocale()) + s.slice(1);
+    } catch { return ''; }
+  };
   const rateNode = toRate && !showExample ? (
     <RateTrip
       title={toRate.title}
       img={resolveImage({ ids: toRate.ids, cities: toRate.kind === 'plan' ? planCities(toRate.item) : [], countries: journeyParts(toRate.item).countries })}
-      shape={rateIso ? atlasGeo?.countries?.find((c) => c.cc === rateIso)?.d || '' : ''}
+      when={endedWord(toRate.end)}
       onRate={(n) => {
         const before = loadMemory(toRate.id) || emptyMemory();
         saveMemory(toRate.id, { ...before, rating: n }, spendLabels);
@@ -1278,7 +1285,6 @@ export function SavedTripsPanel({
   });
   tripsMap.nextIso = new Set(showExample ? ['SI'] : happening ? [] : nextIsoAll);
   tripsMap.been = tripsMap.state === 'past' ? beenIso : undefined;
-  tripsMap.lift = lift;
   // Example mode on Your Europe: a record of real catalogue places, marked
   // Voorbeeld, held only here (never saved, counted or shared as a record).
   const [exGrades, setExGrades] = useState({});
@@ -1505,18 +1511,22 @@ export function SavedTripsPanel({
 
   // K1 round 2: Your figures on Trips, from the record Your Europe shows;
   // left out while the record is empty and in example mode.
-  const figYears = useMemo(() => nightsPerYear(atlasPast), [atlasPast]);
-  const figsOf = (where) => (!showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
-    <FiguresStrip
-      className={where}
+  const europeTeaser = !showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
+    <EuropeTeaser
+      geo={atlasGeo}
+      been={beenIso}
+      ramp={europeMap.ramp}
+      firstYear={europeMap.firstYear}
+      hand={europeMap.hand}
       countries={beenIso.size}
       total={catalogueCountries}
-      years={figYears}
-      trips={atlasPast.length}
-      covers={pastTrips.slice(0, 3).map((x) => resolveImage({ ids: x.ids })).filter(Boolean)}
       onOpen={() => pickTab('europe')}
     />
-  ) : null);
+  ) : null;
+  // The fan: a photo of up to three of the trips friends showed you.
+  const friendPhotos = useMemo(() => [...new Set(friendTrips
+    .map((ft) => resolveImage({ ids: ft.destinationIds || [], cities: ft.cities || [], countries: ft.countries || [] }))
+    .filter(Boolean))].slice(0, 3), [friendTrips, resolveImage]);
 
   const receiptPlan = receiptFor ? datedPlans.find((p) => p.id === receiptFor) : null;
 
@@ -1588,11 +1598,11 @@ export function SavedTripsPanel({
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
               rate={rateNode}
-              figures={figsOf('is-in-col')}
+              figures={europeTeaser}
               hasPast={pastTrips.length > 0}
               unit={<UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />}
-              onLift={setLift}
               friendsShared={friendTrips.length}
+              friendPhotos={friendPhotos}
               friendFaces={ownersOf(friendTrips)}
               onOpenFriends={onOpenFriends}
               // G12 L5: with past trips, plan again somewhere new (the

@@ -8,14 +8,13 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
 import { PlusIcon, ChevronRightIcon, EyeIcon } from '../../components/Icons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
-import { TripRow, TripTile } from './TripCards.jsx';
+import { PhotoCard, PhotoCards } from './PhotoCard.jsx';
+import { FriendsFan } from './FriendsFan.jsx';
 import { TripTicket, TripSteps, TripPin, CoplanLine } from './TripTicket.jsx';
 import { ExampleBar, AfterTrip } from './TripParts.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { TripPrice } from './parts.jsx';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
-import { FaceStack } from '../FriendFaces.jsx';
 import { StrokeTitle, GhostTrip, GhostCaption } from './Waiting.jsx';
 
 /** A plain click stays in the app; a modified click opens the address. */
@@ -30,7 +29,7 @@ export function door(go) {
 
 /** Does any row in a list print a day figure? The section head says the unit
  *  only then (an unpriced list has no unit to name). */
-const priced = (rows) => rows.some((r) => r.figure?.type === TripPrice);
+const priced = (rows) => rows.some((r) => r.fig);
 
 
 /** A section of one tab: the shared head (title, a plain count, one action). */
@@ -77,20 +76,16 @@ export const MT_TABS = ['trips', 'saved', 'europe'];
  */
 export function TripsTab({
   authed, configured, loading, error, onRetry, today = null, next, coming = [], planning = [], dayPlans = [],
-  friendsShared, friendFaces = [], onOpenFriends, onPlanTrip, onAllInPlan, onSignIn, signInLine = true,
-  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, onLift = null, hasPast = false, figures = null,
+  friendsShared, friendFaces = [], friendPhotos = [], onOpenFriends, onPlanTrip, onAllInPlan, onSignIn, signInLine = true,
+  example = false, onExample = null, onExampleClose = null, rate = null, unit = null, hasPast = false, figures = null,
 }) {
   const { t } = useI18n();
   const nothing = !example && !today && !next && !coming.length && !planning.length && !dayPlans.length;
   // T466: the friends line is the faces of the friends showing you a
   // trip, then the count; the whole line opens Friends.
-  const friends = friendsShared > 0 && onOpenFriends ? (
-    <Button variant="secondary" block className="mt-friends-line" onClick={onOpenFriends}>
-      <FaceStack people={friendFaces} />
-      <span className="mt-friends-text">{t(friendsShared === 1 ? 'saved.friendsShared1' : 'saved.friendsSharedN', { n: friendsShared })}</span>
-      <span className="mt-friends-open">{t('saved.friendsOpen')}<ChevronRightIcon size={16} /></span>
-    </Button>
-  ) : null;
+  const friends = friendsShared > 0 && onOpenFriends
+    ? <FriendsFan count={friendsShared} people={friendFaces} photos={friendPhotos} onOpen={onOpenFriends} />
+    : null;
   return (
     <>
       {loading && authed ? (
@@ -174,44 +169,44 @@ export function TripsTab({
               )}
             </div>
           )}
-          {figures}
           <div className="atlas-rest mt-trips-rest">
-          {/* Today and the next trip are the focal cards; the grade can wait. */}
-          {rate}
           {(coming.length > 0 || planning.length > 0) && (
             <div className="mt-two">
               {coming.length > 0 && (
-                <Section id="mt-coming" title={t('mt.comingUp')} action={priced(coming) ? unit : null}>
-                  {/* K1 reel level: later trips as a rail of square photo tiles. */}
-                  <div className="mt-rail">
-                    {coming.map((r) => <TripTile key={r.id} {...r} onLift={onLift}><JoinsLine planId={r.id} />{r.below}</TripTile>)}
-                  </div>
+                // The unit is set on the ticket's stub; while a trip runs (no
+                // ticket yet) its button stays in this head.
+                <Section id="mt-coming" title={t('mt.comingUp')} count={coming.length} action={today && priced(coming) ? unit : null}>
+                  <PhotoCards
+                    items={coming}
+                    render={(r, size) => <PhotoCard key={r.id} {...r} size={size}><JoinsLine planId={r.id} />{r.below}</PhotoCard>}
+                  />
                 </Section>
               )}
               {planning.length > 0 && (
                 <Section
                   id="mt-planning"
                   title={t('mt.beingPlanned')}
+                  count={planning.length}
                   action={(
                     <a className="mt-link" href={tabHref('planstart')} onClick={door(onAllInPlan)}>
                       {t('mt.allInPlan')}<ChevronRightIcon size={16} />
                     </a>
                   )}
                 >
-                  <div className="mt-rows">
-                    {planning.map((r) => <TripRow key={r.id} {...r}>{r.below}</TripRow>)}
-                  </div>
+                  <PhotoCards items={planning} lead={false} size="draft" render={(r, size) => <PhotoCard key={r.id} {...r} size={size}>{r.below}</PhotoCard>} />
                 </Section>
               )}
             </div>
           )}
           {dayPlans.length > 0 && (
             <Section id="mt-days" title={t('saved.dayPlans')} count={dayPlans.length}>
-              <div className="mt-rows">
-                {dayPlans.map((r) => <TripRow key={r.id} {...r} />)}
-              </div>
+              <PhotoCards items={dayPlans} lead={false} render={(r, size) => <PhotoCard key={r.id} {...r} size={size} />} />
             </Section>
           )}
+          {/* Then three pictures: the grade on the trip's photo, Your Europe
+              as its map, what friends showed you as their photos. */}
+          {rate}
+          {figures}
           {!authed && configured && signInLine && !example && (
             <p className="mt-signin-line">
               <Button variant="quiet" size="sm" onClick={onSignIn}>{t('saved.signIn')}</Button>

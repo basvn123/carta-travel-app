@@ -493,15 +493,15 @@ const run = async () => {
   // with no menu); it now asserts the line, that no friend card stands on
   // the tab, and then opens the same trip from the Friends page.
   const panel = await page.locator('.saved-trips-panel').innerText();
-  if (!/A friend showed you a trip|Friends showed you \d+ trips/i.test(panel)) fail('Planned has no line pointing at Friends');
+  if (!/\d+ trips?\s+from /i.test(panel)) fail('Planned has no line pointing at Friends');
   else ok('Planned carries one line pointing at Friends');
-  await page.locator('.mt-friends-line').first().scrollIntoViewIfNeeded().catch(() => {});
+  await page.locator('[data-mte="fan"]').first().scrollIntoViewIfNeeded().catch(() => {});
   await page.screenshot({ path: `${SHOTS}/friends-mytrips-line.png` });
-  if (await page.locator('.saved-trips-panel .mt-row').filter({ hasText: 'Two weeks in Portugal' }).count() > 0) {
+  if (await page.locator('.saved-trips-panel .mte-card').filter({ hasText: 'Two weeks in Portugal' }).count() > 0) {
     fail('a friend trip card still stands on My trips, with a menu that could offer Remove');
   } else ok('no friend trip card stands on My trips, so no Remove and no edits there');
 
-  await page.locator('.saved-trips-panel button').filter({ hasText: /See them in Friends/i }).first().click();
+  await page.locator('.saved-trips-panel [data-mte="fan"]').first().click();
   await page.locator('.frn-trip-row').first().waitFor({ timeout: 20000 });
   await page.locator('.frn-trip-row').filter({ hasText: 'Two weeks in Portugal' }).first().click();
   await page.locator('.ftrip').waitFor({ timeout: 10000 });
@@ -603,7 +603,7 @@ const run = async () => {
   await myTrips.click({ timeout: 60000 });
   await op.locator('.saved-trips-panel').waitFor({ timeout: 15000 });
   await op.locator('.mytrips [role="tab"]:visible').filter({ hasText: /^Trips/ }).first().click();
-  await op.locator('.mt-hero, .mt-row').first().waitFor({ timeout: 15000 });
+  await op.locator('.mte-hero, .mte-card').first().waitFor({ timeout: 15000 });
   // Open the share panel through the card's own Share button, the way a
   // person would. T390 (brief V3-4) moved Share out of the card menu onto
   // the card; the menu no longer lists it.

@@ -11483,4 +11483,12 @@ export const nl = {
   "mte.unitDayTwo": "per dag, voor twee",
   "mte.unitDayGroup": "per dag, voor {n}",
   "mte.afterTrip": "Na {trip}",
+  "mte.rateLow": "Niets voor mij",
+  "mte.rateHigh": "Geweldig",
+  "mte.ofCountries": "van {n} landen",
+  "mte.friendTrips1": "{n} reis",
+  "mte.friendTripsN": "{n} reizen",
+  "mte.fromNames": "van {names}",
+  "mte.moreFor": "Meer voor {name}",
+  "mte.europeOpen": "Jouw Europa: {n} van {total} landen. Open",
 };

@@ -11483,4 +11483,12 @@ export const fr = {
   "mte.unitDayTwo": "par jour, pour deux",
   "mte.unitDayGroup": "par jour, pour {n}",
   "mte.afterTrip": "Après {trip}",
+  "mte.rateLow": "Pas pour moi",
+  "mte.rateHigh": "Adoré",
+  "mte.ofCountries": "sur {n} pays",
+  "mte.friendTrips1": "{n} voyage",
+  "mte.friendTripsN": "{n} voyages",
+  "mte.fromNames": "de {names}",
+  "mte.moreFor": "Plus pour {name}",
+  "mte.europeOpen": "Votre Europe : {n} pays sur {total}. Ouvrir",
 };

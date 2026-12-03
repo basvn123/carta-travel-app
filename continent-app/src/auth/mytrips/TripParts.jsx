@@ -8,7 +8,8 @@ import {
   PersonIcon, FriendsIcon, PlusIcon, EuroIcon, MoonIcon, GlobeIcon, CameraIcon,
 } from '../../components/Icons.jsx';
 import { priceUnit, setSpan, setPeople, stepNights, MAX_PEOPLE } from '../../lib/price/priceView.js';
-import { Frame2, Silhouette } from './atlas/Ink.jsx';
+import { Frame2 } from './atlas/Ink.jsx';
+import { tokenMs } from '../../lib/motion.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 
 /* Reizen (G12, Phase C): the parts of the approved reference's Trips tab
@@ -207,36 +208,45 @@ export function ExampleBar({ onClose }) {
 }
 
 /**
- * "Hoe was {trip}?": ten taps, the traveller's own grade (decision 8). G12
- * atlas: a map scale bar on the ground, the country's silhouette from the
- * plate's own geometry beside the question; hover or focus fills up to n.
+ * "How was {trip}?" (decision 8; K1, reel tabs v2, checkpoint E round 4):
+ * the question on the trip's own photo, when it ended in a word ("Last
+ * month"), ten steps five a row and the two ends named. A tap fills the
+ * steps up to it from the left, then saves the grade (the panel offers Undo).
  */
-export function RateTrip({ title, onRate, shape = '', img = '' }) {
+export function RateTrip({ title, onRate, img = '', when = '' }) {
   const { t } = useI18n();
   const [pre, setPre] = useState(0);
-  // K1 reel level: with the trip's photo it is a photo card, the question
-  // and the ten taps on a dark fade over it.
+  const [on, setOn] = useState(0);
+  const rate = (n) => {
+    if (on) return;
+    setOn(n);
+    // The fill is seen before the card leaves; reduced motion saves at once.
+    const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => onRate(n), still ? 0 : tokenMs('--dur-2', 200));
+  };
+  const lit = on || pre;
   return (
-    <section className={`mt-rate${img ? ' has-photo' : ''}`} aria-labelledby="mt-rate-h">
-      {img && <span className="mt-rate-bg" aria-hidden="true"><HeroImage url={img} city={title} className="mt-rate-img" maxWidth={640} ratio={[16, 9]} sizes="(min-width: 1100px) 620px, 100vw" /></span>}
+    <section className="mt-rate has-photo" aria-labelledby="mt-rate-h" data-mte="rate">
+      {img && <span className="mt-rate-bg" aria-hidden="true"><HeroImage url={img} city={title} className="mt-rate-img" maxWidth={960} ratio={[16, 9]} sizes="(min-width: 1024px) 620px, 100vw" /></span>}
       <div className="mt-rate-h">
-        <Silhouette d={shape} className="mt-rate-shape" />
+        {when && <span className="mt-rate-when">{when}</span>}
         <b id="mt-rate-h">{t('mt.rateQ', { trip: title })}</b>
       </div>
       <div className="mt-rate-scale" role="group" aria-labelledby="mt-rate-h" onMouseLeave={() => setPre(0)}>
         {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
           <Pressable
             key={n}
-            haptic="tick"
-            className={n <= pre ? 'is-pre' : undefined}
+            haptic="confirm"
+            className={n <= lit ? (on ? 'is-on' : 'is-pre') : undefined}
             aria-label={t('mt.rateN', { n })}
             onMouseEnter={() => setPre(n)}
             onFocus={() => setPre(n)}
             onBlur={() => setPre(0)}
-            onClick={() => onRate(n)}
+            onClick={() => rate(n)}
           >{n}</Pressable>
         ))}
       </div>
+      <p className="mte-rate-ends" aria-hidden="true"><span>{t('mte.rateLow')}</span><span>{t('mte.rateHigh')}</span></p>
     </section>
   );
 }

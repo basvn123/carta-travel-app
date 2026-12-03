@@ -136,7 +136,7 @@ export function UndoToast({ label, text = '', onUndo, onClose }) {
     if (!a || a === document.body || !document.contains(a)) undoRef.current?.focus({ preventScroll: true });
   }, []);
   const node = (
-    <div className="undo-toast" role="status">
+    <div className="undo-toast mte-dline" role="status" data-mte="dline">
       <span className="undo-toast-text">{text || t('saved.undoRemoved', { name: label })}</span>
       <Button ref={undoRef} size="sm" onClick={onUndo}>{t('saved.undo')}</Button>
       <IconButton label={t('a11y.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>

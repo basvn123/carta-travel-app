@@ -619,3 +619,369 @@
 @media (min-width: 1024px) {
   .mte-hero-ph { height: var(--mt-hero-h-wide); }
 }
+
+/* ==== Trips, scrolled: photo cards, the grade, Your Europe, friends (mytrips-trips-scrolled.png) ==== */
+
+.mytrips.mte .mt-trips-rest { display: block; margin-top: var(--space-2); }
+.mytrips.mte .mt-trips-rest .mt-two { display: block; }
+.mytrips.mte .mt-trips-rest .mt-section { display: block; }
+.mytrips.mte .mt-trips-rest .mt-section { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* A section's head: the name, its count small beside it, one link at the end. */
+.mytrips.mte .mt-trips-rest .ink-sh {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.mytrips.mte .mt-trips-rest .ink-sh-t {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-title);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-title);
+}
+
+.mytrips.mte .mt-trips-rest .ink-sh-n { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.mytrips.mte .mt-trips-rest .ink-sh-act { margin-inline-start: auto; }
+
+.mytrips.mte .mt-trips-rest .mt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: var(--tap);
+  margin-block: calc(-1 * var(--space-3));
+  color: var(--action);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.mte-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.mte-card-wrap { min-width: 0; }
+.mte-card-wrap.is-lead, .mte-card-wrap.is-draft-full { grid-column: 1 / -1; }
+
+.mte-card {
+  position: relative;
+  height: var(--mt-card-h-half);
+  border-radius: var(--radius-mt-card);
+  background: var(--mt-photo-ink);
+  box-shadow: var(--elev-mt-card);
+  color: var(--action-text);
+}
+
+.mte-card.is-lead { height: var(--mt-card-h); }
+.mte-card.is-draft, .mte-card.is-draft-full { height: var(--mt-card-h-draft); }
+
+.mte-card-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.mte-card-media > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mte-card-media img { width: 100%; height: 100%; object-fit: cover; }
+
+.mte-card-media::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  background: var(--mt-card-fade);
+  pointer-events: none;
+}
+
+.mte-card-tag { position: absolute; z-index: 2; top: var(--space-3); left: var(--space-3); height: 30px; font-size: var(--text-mt-note); }
+.mte-card-tr { position: absolute; z-index: 3; top: 10px; right: 10px; display: flex; gap: 6px; }
+
+.mte-card-bl {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--space-3) + 2px);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + 2px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px var(--space-2);
+  pointer-events: none;
+}
+
+.mte-card.is-lead .mte-card-bl { left: 18px; right: 18px; bottom: var(--space-4); gap: 6px var(--space-3); }
+
+.mte-card-cap { flex-basis: 100%; margin: 0; font-size: var(--text-label); font-weight: 800; line-height: 1.1; }
+.mte-card-name { flex: 1 1 100%; min-width: 0; margin: 0; }
+.mte-card.is-lead .mte-card-name { flex: 1 1 0; }
+
+.mte-card-name button {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  font-size: var(--text-mt-card-half);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mte-card.is-lead .mte-card-name button { font-size: var(--text-mt-card); }
+.mte-card-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
+
+.mte-card-fg { margin: 0; white-space: nowrap; }
+
+.mte-card-fg b,
+.mte-card-fg.is-node {
+  font-size: var(--text-mt-card-half);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.mte-card.is-lead .mte-card-fg b { font-size: var(--text-mt-card); }
+.mte-card-fg small { margin-inline-start: var(--space-1); font-size: var(--text-mt-note); font-weight: 700; }
+.mte-card-fg.is-none { font-size: var(--text-lead); font-weight: 900; }
+.mte-card.is-lead .mte-card-fg.is-none { font-size: var(--text-mt-card-ny); }
+.mte-card-fg.is-node * { color: inherit; font-size: inherit; font-weight: inherit; }
+
+/* "How was it?": the scale on the trip's own photo. */
+.mytrips.mte .mt-rate {
+  position: relative;
+  display: block;
+  height: var(--mt-rate-h);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-mt-card);
+  background: var(--mt-photo-ink);
+  box-shadow: var(--elev-mt-card);
+  color: var(--action-text);
+}
+
+.mytrips.mte .mt-rate-bg { position: absolute; inset: 0; }
+.mytrips.mte .mt-rate-bg > *, .mytrips.mte .mt-rate-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mytrips.mte .mt-rate-bg::after { content: ""; position: absolute; inset: 15% 0 0; background: var(--mt-card-fade); }
+
+.mytrips.mte .mt-rate-h {
+  position: absolute;
+  z-index: 2;
+  left: 18px;
+  right: 18px;
+  bottom: 148px;
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.mytrips.mte .mt-rate-when { display: block; margin-bottom: 6px; font-size: var(--text-label); font-weight: 800; line-height: 1.1; }
+.mytrips.mte .mt-rate .mt-rate-h b { display: block; color: inherit; font-size: var(--text-mt-card); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); }
+
+.mytrips.mte .mt-rate-scale {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 36px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.mytrips.mte .mt-rate-scale button {
+  width: auto;
+  height: var(--mt-rate-step-h);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--mt-rate-step);
+  box-shadow: var(--mt-rate-edge);
+  color: var(--action-text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.mytrips.mte .mt-rate-scale button.is-pre,
+.mytrips.mte .mt-rate-scale button.is-on { background: var(--action); box-shadow: none; }
+.mytrips.mte .mt-rate-scale button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
+
+.mte-rate-ends {
+  position: absolute;
+  z-index: 2;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-mt-note);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Your Europe as a door: the map, the count, one arrow. */
+.mte-teaser {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--mt-teaser-h);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-mt-card);
+  background: var(--mt-teaser-ground);
+  color: var(--text);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.mte-teaser:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mte-teaser-map { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mte-tz-context { fill: var(--plan-sand); opacity: 0.6; }
+.mte-tz { fill: color-mix(in srgb, var(--text) 9%, var(--mt-teaser-ground)); stroke: var(--plan-sand-mid); stroke-width: 2.2; stroke-linejoin: round; }
+.mte-tz.is-been { fill: color-mix(in srgb, var(--umber-700) calc(22% + var(--mte-tone, 0) * 78%), var(--plan-cream)); }
+.mte-tz.is-hand { stroke: var(--action); stroke-width: 4.5; }
+
+.mte-teaser::after {
+  content: "";
+  position: absolute;
+  inset: 0 45% 0 0;
+  background: var(--mt-teaser-veil);
+}
+
+.mte-teaser-fig { position: absolute; z-index: 1; left: 18px; top: var(--space-4); display: grid; }
+.mte-teaser-fig b { font-size: var(--text-mt-teaser); font-weight: 900; line-height: 0.85; letter-spacing: var(--tracking-hero-q); font-variant-numeric: tabular-nums; }
+.mte-teaser-fig span { margin-top: 6px; font-size: var(--text-mt-cap); font-weight: 800; line-height: 1.1; }
+
+.mte-go2 {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  place-items: center;
+  width: var(--plan-go-disc);
+  height: var(--plan-go-disc);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-action);
+  color: var(--action-text);
+}
+
+.mte-go2.is-quiet {
+  position: static;
+  flex: none;
+  margin-inline-start: auto;
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-quiet);
+  color: var(--text);
+}
+
+/* What friends showed you: their photos fanned. */
+.mytrips.mte .mte-fan-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 84px;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-family: var(--font);
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+}
+
+.mte-fan-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+.mte-fan { position: relative; flex: none; width: var(--mt-fan-w); height: var(--mt-fan-h); }
+
+.mte-fan img {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 62px;
+  height: 66px;
+  border-radius: var(--radius-card);
+  box-shadow: var(--mt-ring-fan);
+  object-fit: cover;
+}
+
+.mte-fan img:nth-child(1) { rotate: -8deg; }
+.mte-fan img:nth-child(2) { top: 2px; left: 30px; z-index: 1; }
+.mte-fan img:nth-child(3) { left: 60px; rotate: 8deg; }
+.mte-fan.is-1 img { rotate: 0deg; left: 30px; }
+.mte-fan-text { display: grid; min-width: 0; }
+.mte-fan-text b { margin-bottom: var(--space-1); color: var(--text); font-size: var(--text-face); font-weight: 900; line-height: 1; }
+
+/* The dark line: what just happened, and Undo. */
+.undo-toast.mte-dline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-2) 18px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  box-shadow: var(--elev-lift);
+  color: var(--action-text);
+  font-size: var(--text-mt-ui);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.undo-toast.mte-dline .undo-toast-text { flex: 1; white-space: normal; }
+
+.undo-toast.mte-dline .btn {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--mt-dline-bg);
+  color: var(--action-text);
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+
+.undo-toast.mte-dline .icon-btn { color: var(--action-text); }
+.undo-toast.mte-dline button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
+
+/* A card rises as it arrives, once per opening. */
+@media (prefers-reduced-motion: no-preference) {
+  .saved-trips-panel.is-arriving .mte-card,
+  .saved-trips-panel.is-arriving .mte-teaser { animation: mte-rise var(--dur-arrival) var(--ease-settle) calc(var(--mt-arrive-step) * 6) both; }
+}
+
+@keyframes mte-rise { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
