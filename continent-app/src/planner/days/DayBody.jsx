@@ -37,8 +37,10 @@ export function DayBody({
   // Judgement plan B2 (the approved "An empty day"): a trip's empty day ends
   // at "Add a stop". The note's offer, the costs row and the kit are rows of
   // the day's More, which shows them here; a note already written stays.
+  // Judgement plan B4: a day with stops ends at "Add a stop" as well; the
+  // costs row and the kit open from More on every day of a trip.
   const inTrip = Boolean(stop && !plan.standalone && planDays.length > 0);
-  const hideExtras = inTrip && !assignedItems.length;
+  const hideExtras = inTrip;
   // Judgement plan B3: More's "Your day kit" shows the kit alone and scrolls
   // it into view; its scroll margin keeps its rows clear of the pinned pill.
   const kitRef = useRef(null);

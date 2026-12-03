@@ -703,3 +703,23 @@
 .day-ws .dayws-aside,
 .day-ws .tpd-note-form { scroll-margin-bottom: calc(62px + var(--space-6) + var(--safe-bottom)); }
 /* fix4:day end */
+/* fix5:day K1, reel tabs v2, judgement plan B4: Ask Viantra's answer as the
+   picture (the request at the top, a state mark per place, one Add under the
+   places, "Or try" with two pills and More); Add a stop at the picture's
+   height under the day's name, a place without a photo drawn with the day's
+   own stop mark. */
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr) 40px; }
+.dbot .dbot-row-state { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--plan-mark); border-radius: var(--radius-pill); color: var(--action-text); }
+.dbot .dbot-row-state[data-on] { border-color: var(--action); background: var(--action); }
+.dbot .dbot-card-f { justify-content: flex-start; padding-block: var(--space-2) 0; }
+.dbot .dbot-card-f .btn.dbot-add { font-weight: 800; }
+.dbot .dbot-comp > .dbot-try.is-row { padding-top: var(--space-3); }
+.dbot .dbot-nudges.is-more { flex-wrap: wrap; padding-top: 0; overflow: visible; }
+.dbot .dbot-nudges .btn.dbot-more[aria-expanded="true"] { background: var(--plan-sand); }
+
+@media (max-width: 768px) {
+  .fsheet.daya-sheet:not(.is-anchored) { height: 68dvh; max-height: 68dvh; }
+}
+.dayws-add .daya-shot .day-thumb-empty { background: var(--primary); box-shadow: none; color: var(--action-text); --icon-cut: var(--primary); }
+.dayws-add .daya-shot .day-thumb-empty svg { width: 28px; height: 28px; }
+/* fix5:day end */

@@ -101,6 +101,57 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
   } catch (e) {
     fail(e.message.split('\n')[0]);
   }
+  // K1, judgement plan B4: Ask Viantra's answer opens at its top (the
+  // request, the summary, then the places), not scrolled to the list's end;
+  // one Add under the places, a state mark a place, and the quiet row's More
+  // keeps the other changes, Change something, Copy and Try again. Its own
+  // try, so a miss above does not skip it.
+  try {
+    // The fill runs inside the Ask Viantra sheet, which may still be open on its last answer.
+    if (await page.locator('.dbot').count()) await page.locator('.dbot .dbot-card').first().waitFor({ timeout: 30000 });
+    else {
+      if (!(await page.locator('.day-ask-go').isVisible().catch(() => false))) await page.locator('.tdo-day').first().click({ timeout: 15000 });
+      await page.locator('.day-ask-go').click({ timeout: 15000 });
+      // After a fill the door may open on the fill's own ask (no example chips).
+      await page.locator('.dbot .dbot-ask, .dbot .dbot-user').first().waitFor({ timeout: 20000 });
+      if (!(await page.locator('.dbot .dbot-user').count())) await page.locator('.dbot .dbot-ask').first().click();
+      await page.locator('.dbot .dbot-card').first().waitFor({ timeout: 20000 });
+    }
+    await page.waitForTimeout(600);
+    const ans = await page.evaluate(() => {
+      const list = document.querySelector('.dbot .dbot-msgs').getBoundingClientRect();
+      const users = document.querySelectorAll('.dbot .dbot-user');
+      const u = users[users.length - 1].getBoundingClientRect();
+      const sums = document.querySelectorAll('.dbot .dbot-bot > p');
+      const s = sums[sums.length - 1]?.getBoundingClientRect();
+      const row = document.querySelector('.dbot .dbot-row')?.getBoundingClientRect();
+      return {
+        atTop: u.top >= list.top - 1 && u.top - list.top < 16,
+        summary: Boolean(s && s.bottom <= list.bottom),
+        firstRow: Boolean(row && row.top >= list.top && row.bottom <= list.bottom),
+        adds: document.querySelectorAll('.dbot .dbot-add').length,
+        marks: document.querySelectorAll('.dbot .dbot-row-state').length === document.querySelectorAll('.dbot .dbot-row').length,
+      };
+    });
+    if (ans.atTop && ans.summary && ans.firstRow) pass('Ask Viantra: the answer opens at the top, the request, the summary and the first place in view');
+    else fail(`Ask Viantra: the answer opens scrolled ${JSON.stringify(ans)}`);
+    if (ans.adds === 1 && ans.marks) pass('Ask Viantra: one Add under the places and a state mark on each place');
+    else fail(`Ask Viantra: adds ${ans.adds}, marks ${ans.marks}`);
+    await page.locator('.dbot .dbot-more').click();
+    const more = (await page.locator('#dbot-more-row .btn').allInnerTexts()).join('|');
+    if (/Change something/.test(more) && /Copy/.test(more) && /Try again/.test(more)) pass('Ask Viantra: More holds Change something, Copy and Try again');
+    else fail(`Ask Viantra: More holds "${more}"`);
+  } catch (e) {
+    fail(`Ask Viantra answer: ${e.message.split('\n')[0]}`);
+    if (process.env.SHOTS) {
+      await page.screenshot({ path: `${process.env.SHOTS}/autoplan-ask-fail-${reducedMotion}.png` });
+      console.log(await page.evaluate(() => {
+        const b = document.querySelector('.dbot .dbot-more')?.getBoundingClientRect();
+        const hit = b ? document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) : null;
+        return JSON.stringify({ dbots: document.querySelectorAll('.dbot').length, more: document.querySelectorAll('.dbot .dbot-more').length, hit: hit?.className || null });
+      }));
+    }
+  }
   await browser.close();
 }
 

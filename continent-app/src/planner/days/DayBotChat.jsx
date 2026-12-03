@@ -32,6 +32,7 @@ import { PoiThumb } from '../DayActivityRows.jsx';
  *   onClose, onOpenPass, entitlement
  *   docked                      beside the day (no focus trap) or a sheet
  *   autoBar                     the auto plan line, shown inside the sheet
+ *   dayNames                    the names already on the day (each answer row's tick)
  */
 const RETRYABLE = new Set(['ai_busy', 'ai_timeout', 'ai_error', 'network', 'ai_bad_output']);
 const FAIL_KEY = {
@@ -43,7 +44,7 @@ const NUDGES = ['ai.nudgeMore', 'ai.nudgeFewerSteps', 'ai.nudgeFood', 'ai.nudgeI
 export function DayBotChat({
   city, dayNumber, dateLabel = '', dateISO = '', stopsCount = 0, groupSize = 2,
   signedIn, onSignIn = null, preset = null, onRun, onApply, onFallback, onClose,
-  onOpenPass = null, entitlement = null, docked = false, autoBar = null,
+  onOpenPass = null, entitlement = null, docked = false, autoBar = null, dayNames = [],
 }) {
   const { t } = useI18n();
   const [msgs, setMsgs] = useState([]);
@@ -72,10 +73,20 @@ export function DayBotChat({
     if (head) setHeldTop(Math.round(head.getBoundingClientRect().top));
   };
 
+  // Judgement plan B4: the talk opens on the newest request, not the list's
+  // end, so the request, the summary and the places read from the top as in
+  // the picture; the rest of a long answer is a scroll below.
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const users = el.querySelectorAll('.dbot-user');
+    const newest = users[users.length - 1];
+    if (!newest) { el.scrollTop = el.scrollHeight; return; }
+    const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
+    el.scrollTop += newest.getBoundingClientRect().top - el.getBoundingClientRect().top - pad;
   }, [msgs, busy]);
+  // The quiet row's "More": the other changes, Change something, Copy and Try again.
+  const [moreOpen, setMoreOpen] = useState(false);
 
   const base = {
     vibe: preset?.vibe || 'mix',
@@ -193,32 +204,34 @@ export function DayBotChat({
                   <span>{t('bot.cardStops', { n: p.stops.length })}</span>
                 </div>
                 <ol className="dbot-rows">
-                  {p.stops.map((s, k) => (
-                    <li key={k} className="dbot-row">
-                      {/* The catalogue's photo (decorateAiStops), else the kind's mark. */}
-                      <span className="dbot-shot" aria-hidden="true"><PoiThumb img={s.img} cat={s.cat} name="" /></span>
-                      <span className="dbot-row-txt">
-                        <b>{s.name}</b>
-                        <small>{s.arrive && <time>{s.arrive}</time>}{s.arrive && s.why ? ', ' : ''}{s.why}</small>
-                      </span>
-                    </li>
-                  ))}
+                  {p.stops.map((s, k) => {
+                    // Judgement plan B4: the picture's tick per place. The
+                    // planner adds the whole answer at once, so the mark is
+                    // the place's state (on the day or not), not a button.
+                    const on = done || dayNames.includes(s.name);
+                    return (
+                      <li key={k} className="dbot-row">
+                        {/* The catalogue's photo (decorateAiStops), else the kind's mark. */}
+                        <span className="dbot-shot" aria-hidden="true"><PoiThumb img={s.img} cat={s.cat} name="" /></span>
+                        <span className="dbot-row-txt">
+                          <b>{s.name}</b>
+                          <small>{s.arrive && <time>{s.arrive}</time>}{s.arrive && s.why ? ', ' : ''}{s.why}</small>
+                        </span>
+                        <span className="dbot-row-state" data-on={on || undefined} aria-hidden="true">{on && <CheckIcon size={18} />}</span>
+                        {on && <span className="sr-only">{t('dayws.added')}</span>}
+                      </li>
+                    );
+                  })}
                 </ol>
-                {/* Judgement plan B3: the newest answer's two buttons are the
-                    sheet's pinned action over the field; an older answer
-                    keeps its own. */}
-                {i !== last && (
-                  <div className="dbot-card-f">
-                    {done ? (
-                      <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
-                    ) : (
-                      <>
-                        <Button size="sm" variant="primary" iconStart={<PlusIcon size={15} />} onClick={() => add(p, m.id)}>{t('bot.add', { n: dayNumber })}</Button>
-                        <Button size="sm" variant="secondary" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
-                      </>
-                    )}
-                  </div>
-                )}
+                {/* Judgement plan B4: one "Add to Day n" under every answer's
+                    places; Change something is a row of the quiet row's More. */}
+                <div className="dbot-card-f">
+                  {done ? (
+                    <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
+                  ) : (
+                    <Button size="sm" variant="primary" className="dbot-add" iconStart={<PlusIcon size={15} />} onClick={() => add(p, m.id)}>{t('bot.add', { n: dayNumber })}</Button>
+                  )}
+                </div>
               </div>
               {/* T1215: the summary and the stops' reasons are the model's
                   words. Judgement plan B3: the line stays, small, at the
@@ -248,31 +261,27 @@ export function DayBotChat({
       </div>
 
       <div className="dbot-comp">
-        {/* Judgement plan B3 (the approved answer): the newest answer's Add
-            and Change as one pinned action, then one quiet row: "Or try",
-            the four quick changes, Copy and Try again (it scrolls sideways
-            on a phone), then the field. */}
+        {/* Judgement plan B4 (the approved answer): "Or try" with two
+            changes as the picture's two pills, and a "More" pill that opens
+            the rest in place: the other two changes, Change something, Copy
+            and Try again. Add to Day n sits under the answer's places. */}
         {lastPlan && !busy && (
-          <>
-            <div className="dbot-pin">
-              {applied === lastPlan.id ? (
-                <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
-              ) : (
-                <>
-                  <Button variant="primary" className="dbot-pin-add" iconStart={<PlusIcon size={16} />} onClick={() => add(lastPlan.plan, lastPlan.id)}>{t('bot.add', { n: dayNumber })}</Button>
-                  <Button variant="secondary" className="dbot-pin-change" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
-                </>
-              )}
+          <div className="dbot-try is-row">
+            <p className="dbot-try-h" id="dbot-more-h">{t('bot.orTry')}</p>
+            <div className="dbot-nudges" role="group" aria-labelledby="dbot-more-h">
+              {NUDGES.slice(0, 2).map((k) => <Button key={k} size="sm" variant="secondary" className="dbot-nudge" onClick={() => send(t(k))}>{t(k)}</Button>)}
+              <Button size="sm" variant="secondary" className="dbot-nudge dbot-more" haptic="tick" aria-expanded={moreOpen} aria-controls="dbot-more-row"
+                onClick={() => setMoreOpen((v) => !v)}>{t('dayws.more')}</Button>
             </div>
-            <div className="dbot-try is-row">
-              <p className="dbot-try-h" id="dbot-more-h">{t('bot.orTry')}</p>
-              <div className="dbot-nudges" role="group" aria-labelledby="dbot-more-h">
-                {NUDGES.map((k) => <Button key={k} size="sm" variant="secondary" className="dbot-nudge" onClick={() => send(t(k))}>{t(k)}</Button>)}
+            {moreOpen && (
+              <div className="dbot-nudges is-more" id="dbot-more-row" role="group" aria-labelledby="dbot-more-h">
+                {NUDGES.slice(2).map((k) => <Button key={k} size="sm" variant="secondary" className="dbot-nudge" onClick={() => send(t(k))}>{t(k)}</Button>)}
+                <Button size="sm" variant="quiet" className="dbot-tool dbot-change" onClick={() => inputRef.current?.focus()}>{t('bot.change')}</Button>
                 <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<CopyIcon size={15} />} onClick={() => copy(lastPlan.plan)}>{t('bot.copy')}</Button>
                 <Button size="sm" variant="quiet" className="dbot-tool" haptic="tick" iconStart={<RedoIcon size={15} />} onClick={() => send(msgs[last - 1]?.text || t('bot.s.plan'))}>{t('ai.retry')}</Button>
               </div>
-            </div>
-          </>
+            )}
+          </div>
         )}
         {/* The day's example asks, as "Or try" chips over the field; they
             leave once anything is written, as before. Signed out they put

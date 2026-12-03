@@ -2070,6 +2070,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       dateLabel={days[dayIdx] ? fmtDateFull(days[dayIdx], true) : ''}
       dateISO={days[dayIdx] || prefs?.aiDate || ''}
       stopsCount={assignedItems.length}
+      dayNames={assignedItems.map((it) => it.name)}
       groupSize={prefs?.aiGroupSize || aiGroupSize()}
       // With the planner mocked (the verify seam, compiled out of a real build) the chat runs signed out, as the auto plan does.
       signedIn={(!!user && authConfigured) || AI_PLAN_MOCK != null}
@@ -2124,10 +2125,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       // Judgement plan B3: the note's offer ("Plan it in a few words") is not
       // under a day's stops in the picture, so "Add a note" is a row here on
       // every day of a trip; a written note still shows on the day.
+      // Judgement plan B4: a day with stops ends at "Add a stop" too, so
+      // "What this day costs" and "Your day kit" are rows here on every day.
       emptyRows={!overviewOn && stop && !plan.standalone && planDays.length > 0 ? [
         { key: 'note', className: 'dayh-note', label: t('mt.addNote'), Icon: KIT_ICONS.notes, onClick: () => setNoteReq((x) => x + 1) },
-        !assignedItems.length && dayCost && { key: 'costs', className: 'dayh-costs', label: t('dayws.dayCostsRow'), Icon: KIT_ICONS.files, onClick: openReceipt },
-        !assignedItems.length && { key: 'kit', className: 'dayh-kit', label: t('dayws.kitTitle'), Icon: KIT_ICONS.tips, onClick: () => setKitReq((x) => x + 1) },
+        dayCost && { key: 'costs', className: 'dayh-costs', label: t('dayws.dayCostsRow'), Icon: KIT_ICONS.files, onClick: openReceipt },
+        { key: 'kit', className: 'dayh-kit', label: t('dayws.kitTitle'), Icon: KIT_ICONS.tips, onClick: () => setKitReq((x) => x + 1) },
       ].filter(Boolean) : null}
       // K1 commit 5c (P55, P58): the export block, Google Maps and Save day
       // plan move into the head's Share sheet, the same calls.

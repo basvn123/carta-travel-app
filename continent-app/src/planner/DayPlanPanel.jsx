@@ -17,6 +17,7 @@ import { isWalkable } from '../lib/dayRoute.js';
 import { AiMark } from '../components/AiMark.jsx';
 import { SheetShell } from '../browse/SheetShell.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
+import { STOP_MARKS } from './stopMarks.js';
 
 /**
  * Close a popover on outside click and on Escape.
@@ -164,8 +165,7 @@ const BAND_ADD_KEYS = { morning: 'dayws.addToMorning', afternoon: 'dayws.addToAf
 // Judgement plan B: the walk's row reads "Add a stop here" as the approved
 // picture does; the line under it says where the stop really lands.
 const BAND_HERE_KEYS = { morning: 'day.addHereMorning', afternoon: 'day.addHereAfternoon', evening: 'day.addHereEvening' };
-// One mark a stop on the line: what kind of place it is.
-const STOP_MARKS = { sight: HouseIcon.places, nature: HouseIcon.mountains, active: HouseIcon.trails, food: HouseIcon.goalFood };
+// One mark a stop on the line: what kind of place it is (STOP_MARKS, shared with Add a stop).
 
 /** The walk's sheet: adding a stop to the part of the day the walk is in
  *  (it lands at the end of that part, as the part's own Add does; an exact

@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { PoiThumb } from './DayActivityRows.jsx';
+import { stopMark } from './stopMarks.js';
 import { poiKind, poiMapCat, poiCategory, poiRating, orderByLikes } from './dayDraft.js';
 import { useTaste } from '../browse/WhyItMatches.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -104,7 +105,7 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
         aria-expanded={wiki ? focused : undefined}
       >
         <span className="daya-shot">
-          <PoiThumb img={item.img} cat={poiMapCat(item)} name={item.name} />
+          <PoiThumb img={item.img} cat={poiMapCat(item)} Glyph={stopMark(poiCategory(item))} name={item.name} />
         </span>
         <span className="daya-text">
           <span className="daya-name">
@@ -284,7 +285,7 @@ export function DayAddPanel({
                     // out, so the row's class list stays as the route sheets know it.
                     return (
                       <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
-                        <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} name="" /></span>
+                        <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} Glyph={stopMark(poiCategory(item))} name="" /></span>
                         <span className="daya-sugg-text">
                           <b>{item.name}</b>
                           <small>{note}</small>
