@@ -180,7 +180,7 @@
 /* ── To answer ───────────────────────────────────────────────────────── */
 
 .tg-wait { display: grid; gap: var(--space-2); }
-.tg-wr, .tg-found {
+.tg-wr {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
@@ -400,35 +400,13 @@
 
 /* ── Add a friend and Friends see ────────────────────────────────────── */
 
-.tg-addw { display: grid; gap: var(--space-4); align-content: start; }
-@media (max-width: 1023px) { .tg-addw { display: grid; } }
 .tg-hand { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-hand .tg-found { padding: var(--space-3) 0 0; background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border-soft); }
 .tg-in { display: flex; gap: var(--space-2); align-items: stretch; }
 .tg-in .acct-handle-row { flex: 1 1 auto; min-width: 0; }
-.tg-sharecard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-4);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-1);
-}
-.tg-share-tx { display: grid; gap: var(--space-1); min-width: 0; }
-.tg-share-tx b { font-size: var(--text-lead); font-weight: 600; }
-.tg-share-acts { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
 .tg-qr { width: 112px; height: 112px; padding: var(--space-1); background: var(--surface); border-radius: var(--radius-control); }
 .tg-qr svg { display: block; width: 100%; height: 100%; }
 .tg-qr rect { fill: var(--text); }
 .tg-qr-wait { display: block; width: 112px; height: 112px; border-radius: var(--radius-control); background: var(--surface-sunken); }
-@media (max-width: 420px) { .tg-sharecard { grid-template-columns: minmax(0, 1fr); } }
-.tg-toggles { display: grid; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); padding: 0 var(--space-4); }
-.tg-toggles > * + * { border-top: 1px solid var(--border-soft); }
-.tg-toggles .ui-switch { padding: var(--space-3) 0; }
-.tg-trow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
-.tg-trow b { font-size: var(--text-body); font-weight: 500; }
 
 /* ── A friend's page ─────────────────────────────────────────────────── */
 
@@ -622,11 +600,11 @@
    reveal; nothing moves at first paint beyond the view's own arrival, and
    reduced motion shows the end state. */
 .tg-route { animation: hs-route-in var(--dur-2) var(--ease-out) both; }
-.tg-menu-list, .tg-addopt, .tg-found, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
+.tg-menu-list, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
 .tg-askjoin-err { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 .tg-opt-ck { transition: scale var(--dur-tick) var(--ease-tick), background var(--dur-1) var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
-  .tg-route, .tg-menu-list, .tg-addopt, .tg-found, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
+  .tg-route, .tg-menu-list, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
   .tg-askjoin-err { animation: none; }
 }
 
@@ -643,8 +621,6 @@
 .tg-fp,
 .tg-people,
 .tg-hand,
-.tg-sharecard,
-.tg-toggles,
 .tg-tip,
 .tg-bi,
 .tg-planq,

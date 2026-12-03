@@ -47,6 +47,8 @@ const VARIANTS = {
   signedout: '?tab=together&friendsmock=guest',
   loading: '?tab=together&friendsmock=loading',
   me: '?tab=together&friendsmock&tv=me&badgemock=some',
+  // C6: a friend link lands on Add with the person found (mockFind knows mia_k).
+  add: '?tab=together&friendsmock&tv=add#friend=mia_k',
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
@@ -435,6 +437,28 @@ async function stateRules(page, v) {
     if (variant === 'invite') {
       if (!q('.fr-inv .fr-inv-qr svg, .fr-inv .fr-inv-qr img, .fr-inv .fr-inv-qr canvas')) out.push('invite: no QR code at once');
       if (!q('.fr-inv .btn-go') || n('.fr-inv .fr-inv-pill') !== 2) out.push('invite: Share my link, Copy link or Find by username missing');
+    }
+    // C6: Add a friend and You (friends-add-friend.png, friends-you.png).
+    if (variant === 'add' || variant === 'me') {
+      if (n('.fr-see > li') !== 4) out.push(`${variant}: ${n('.fr-see > li')} parts in what friends see, not 4`);
+      if (!q('.fr-back')) out.push(`${variant}: no back disc`);
+    }
+    if (variant === 'add') {
+      if (!q('.fr-field input#tg-handle') || !q('.fr-field .frn-look')) out.push('add: the handle pill or its Find disc missing');
+      if (!q('.fr-found .fr-face-xl')) out.push('add: the person found is not shown large');
+      if (!q('.fr-add-foot .btn-go')) out.push('add: no Send request pill');
+      if (!q('.fr-add-foot .fr-quiet-btn')) out.push('add: no Share my link instead');
+      if (!q('.fr-add > .fr-tl')) out.push('add: no Change what friends see');
+      if (q('.ui-switch')) out.push('add: a switch on Add (they live on You)');
+    }
+    if (variant === 'me') {
+      const sw = [...document.querySelectorAll('.fr-sws [role="switch"]')];
+      if (sw.length !== 4) out.push(`me: ${sw.length} switches, not 4`);
+      if (sw.some((b) => b.getBoundingClientRect().height < 44)) out.push('me: a switch row under 44 px');
+      if (!q('.fr-sws .fr-door-end')) out.push('me: no My trips door (trip by trip)');
+      if (!q('.fr-pay input') || !q('.fr-pay .fr-mini')) out.push('me: pay link field or Save missing');
+      if (!q('.fr-door-btn[aria-haspopup="dialog"]')) out.push('me: no Milestones row');
+      if (q('.vr-stamps')) out.push('me: the rings stand on the page (they open in a sheet)');
     }
     return out;
   }, v);

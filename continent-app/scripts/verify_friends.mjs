@@ -93,21 +93,26 @@ try {
   {
     const { ctx, page } = await open('?tab=together&friendsmock&tv=add');
     await page.locator('.frn-look').waitFor({ timeout: 25000 });
-    const text = await panelText(page);
-    if (!/@bas_v/.test(text)) fail('the Add screen does not show your own handle');
-    else ok('your own handle is on the Add screen');
-    await page.locator('.tg-panel button', { hasText: /^Copy link$/ }).first().click();
+    // K1 (checkpoint E): your link moved behind "Share my link instead",
+    // which opens the Invite sheet (copy, share, the QR; plan P41).
+    await page.locator('.tg-panel button', { hasText: /^Share my link instead$/ }).first().click();
+    await page.locator('.fr-inv').first().waitFor({ timeout: 5000 }).catch(() => {});
+    await page.locator('.fr-inv-pill', { hasText: /^Copy link$/ }).first().click();
     await page.waitForTimeout(400);
     let clip = await page.evaluate(() => navigator.clipboard.readText());
     if (!/#friend=bas_v$/.test(clip)) fail(`Copy link put "${clip}" on the clipboard`);
-    else ok('Copy link hands over a link that opens your handle');
+    else ok('Copy link (from Share my link instead) hands over a link that opens your handle');
     // Headless Chromium has no navigator.share: the clipboard fallback runs.
     await page.evaluate(() => navigator.clipboard.writeText(''));
-    await page.locator('.tg-panel button', { hasText: /^Share$/ }).first().click();
+    await page.locator('.fr-inv button', { hasText: /^Share my link$/ }).first().click();
     await page.waitForTimeout(400);
     clip = await page.evaluate(() => navigator.clipboard.readText());
     if (!/#friend=bas_v/.test(clip)) fail(`Share handed over "${clip}", not an invite link`);
     else ok('Share hands over an invite link, not a string to retype');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    if (await page.locator('.fr-inv').count()) fail('Escape did not close the Invite sheet on Add');
+    else ok('Escape closes the Invite sheet on Add');
 
     const field = page.locator('.tg-panel input').first();
     const find = page.locator('.frn-look');
@@ -136,7 +141,7 @@ try {
       if (!/sent|asked|waiting/i.test(after)) fail(`after Send request the screen reads: "${after.slice(0, 200).replace(/\n/g, ' | ')}"`);
       else ok('asking leaves the person waiting');
       // Back to the home in the same page: the seam keeps its state in memory.
-      await page.locator('.tg-back').first().click();
+      await page.locator('.fr-back').first().click();
       await page.locator('.fr-count').first().waitFor({ timeout: 25000 }).catch(() => fail('back from Add did not reach the home'));
       await page.waitForTimeout(600);
       // K1 (checkpoint E): the strip shows people at every width (the roster

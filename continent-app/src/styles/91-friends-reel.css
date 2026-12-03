@@ -901,3 +901,208 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 @media (min-width: 768px) {
   .vr-panel .tg-page.fr-page:is(.fr-out, .fr-load) { max-width: var(--fr-tab-col); }
 }
+
+/* ==== Add a friend and You (friends-add-friend.png, friends-you.png) ==== */
+
+.vr-panel .tg-page.fr-sub-page { gap: var(--space-4); }
+.fr-sub.is-mid .fr-sub-tx { text-align: center; }
+.fr-sub.is-mid .fr-sub-h { font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-sub-end { flex: none; width: var(--fr-mini-h); }
+.fr-page .mte-title.fr-add-h { margin-top: 0; }
+
+/* The handle (and the pay link) in one cream pill, its button at the end. */
+.fr-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--fr-toast-h);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+}
+
+.fr-field input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.fr-field-at { color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+
+.fr-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+.fr-field input::placeholder { color: var(--text-2); font-weight: 700; opacity: 1; }
+.fr-add-form .fr-field-at + input { margin-left: calc(-1 * var(--space-2)); }
+
+.vr-panel .btn.fr-find {
+  flex: none;
+  width: var(--tap);
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.fr-line-fail { margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* The person found: large, in a cream ring. */
+.fr-found { display: grid; justify-items: center; gap: var(--space-1); margin-top: var(--space-3); text-align: center; }
+.fr-found-ring { display: grid; padding: var(--space-2); border-radius: 50%; background: var(--plan-cream); box-shadow: var(--elev-mt-card); }
+.fr-found b { margin-top: var(--space-3); color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-found > span:last-child { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+
+/* What friends see of you: four pictures, one per switch. */
+.fr-see-sect { display: grid; gap: var(--space-2); min-width: 0; }
+.fr-see-h { margin: 0; color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+.fr-see { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-see li { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; }
+
+.fr-see :is(.fr-see-map, .fr-see-stack, .fr-see-q) {
+  display: grid;
+  width: 100%;
+  height: var(--fr-face-l);
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--plan-disc-bg);
+}
+
+.fr-see-map path { fill: var(--plan-sand); stroke: var(--plan-disc-bg); stroke-width: 1.5; }
+.fr-see-map path.fr-see-ctx { fill: var(--plan-sand-mid); stroke: none; }
+.fr-see-map path.is-been { fill: var(--action); }
+.fr-see-q { place-items: center; background: var(--fr-req-blob); color: var(--action); font-style: normal; }
+.fr-see-stack { position: relative; background: none; }
+
+.fr-see-pic {
+  position: absolute;
+  top: var(--space-1);
+  width: var(--tap);
+  height: calc(var(--fr-face-l) - var(--space-2));
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  box-shadow: var(--fr-cut);
+}
+
+.fr-see-pic:nth-child(2) { top: 0; left: 30%; }
+.fr-see-pic:nth-child(3) { left: 60%; }
+.fr-see-stack img { width: 100%; height: 100%; object-fit: cover; }
+.fr-see b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 1; }
+.fr-see small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); }
+.fr-see li.is-off .fr-see-q { box-sizing: border-box; border: var(--stroke-edge) solid var(--text-3); background: none; color: var(--text-2); }
+.fr-see li.is-off b { color: var(--text-2); font-size: var(--text-body); }
+
+/* A text link that opens another screen ("Change what friends see"). */
+.fr-tl {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fr-tl:focus-visible, .fr-quiet-btn:focus-visible, .fr-door-end:focus-visible, .fr-door-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-add-foot { display: grid; gap: var(--space-2); margin-top: auto; padding-top: var(--space-5); }
+.fr-add-note { margin: 0; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; text-align: center; }
+
+.fr-quiet-btn {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Send request stands low, over the dock, as drawn. */
+.vr-panel .tg-page.fr-add { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - var(--space-9)); }
+.fr-add > .fr-tl { align-self: flex-start; }
+
+/* You: the face, the switches on rows with their marks, the doors. */
+.fr-you-top { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.fr-you-tx { display: grid; gap: var(--space-1); min-width: 0; }
+.fr-you-tx b { color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
+.fr-you-tx small { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; }
+.fr-sws { display: grid; }
+
+.vr-panel .fr-sws .ui-switch.fr-sw {
+  min-height: var(--fr-way-row-h);
+  padding: var(--space-2) 0;
+  box-shadow: var(--fr-rule);
+}
+
+.fr-sw .ui-switch-label { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-fr-req); font-weight: 800; }
+.fr-sw-i, .fr-door-i { display: grid; flex: none; place-items: center; width: var(--fr-face-s); height: var(--fr-face-s); border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); font-style: normal; }
+.fr-sw .ui-switch-track { width: 52px; height: 32px; border: 0; background: var(--plan-mark); }
+.fr-sw .ui-switch-thumb { left: 3px; width: 26px; height: 26px; margin-top: -13px; background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.fr-sw.is-on .ui-switch-track { background: var(--action); }
+.fr-sw.is-on .ui-switch-thumb { background: var(--plan-cream); transform: translateX(20px); }
+
+.fr-door {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--fr-way-row-h);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  box-shadow: var(--fr-rule);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.fr-door-btn { cursor: pointer; box-shadow: none; }
+.fr-door .fr-door-i { width: var(--tap); height: var(--tap); }
+.fr-door-tx { display: grid; flex: 1; min-width: 0; font-size: var(--text-fr-req); font-weight: 800; }
+.fr-door-tx small { margin-top: 2px; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 400; }
+
+.fr-door-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fr-pay .fr-field { margin-top: var(--space-2); }
+/* The address is long: the field's words a size down so the hint reads whole. */
+.fr-pay .fr-field input { font-size: var(--text-body); }
+.fr-pay .fr-mini { flex: none; }
+.fr-ms .vr-stamps { padding-bottom: var(--space-2); }
+
+/* One column from a tablet up, no wider than the phone picture reads well. */
+@media (min-width: 768px) {
+  .vr-panel .tg-page.fr-sub-page { width: 100%; max-width: var(--fr-tab-col); margin-inline: auto; }
+  .fr-add { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-sw .ui-switch-thumb, .fr-sw .ui-switch-track { transition: none; }
+}

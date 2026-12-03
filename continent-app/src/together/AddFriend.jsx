@@ -1,32 +1,45 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
-import { CheckIcon, CopyIcon, ShareIcon } from '../components/Icons.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
+import { StrokeText } from '../planner/flow/PlanStage.jsx';
 import { findByHandle, normaliseHandle, handleProblem } from '../auth/profiles.js';
-import { buildFriendInviteUrl } from '../auth/friends.js';
 import { useTogether, togetherActions } from './useTogether.js';
 import { IS_FRIENDS_MOCK, mockFind } from './friendsMock.js';
-import { ToneFace, nameOf } from './parts.jsx';
-import { QrCode } from './Privacy.jsx';
+import { nameOf } from './parts.jsx';
+import { Face } from './ui/Face.jsx';
+import { useSend } from './ui/MiniButton.jsx';
+import { SeeCard } from './Privacy.jsx';
+import { InviteSheet } from './Invite.jsx';
 
 /**
- * Add a friend (T928, T932): the exact handle with Find, the profile it found
- * with Send request, and your own link to hand over. There is no search of
- * people and no suggestion: the lookup answers about one exact handle, and
- * "no such handle" reads the same as "that is you".
+ * Add a friend (T928, T932; K1 reel tabs v2, checkpoint E,
+ * `friends-add-friend.png`): the exact handle in one pill with Find as its
+ * terracotta disc, the profile it found large in a ring, what they will see
+ * of you as four pictures ("Change what friends see" opens You), and Send
+ * request as the go pill with working, done and failed. "Share my link
+ * instead" opens the Invite sheet (copy, share, the QR; plan P41). There is
+ * no search of people and no suggestion: the lookup answers about one exact
+ * handle, and "no such handle" reads the same as "that is you".
  */
-export function AddFriend({ back, headRef, pendingHandle, aside = null }) {
+export function AddFriend({ headRef, onBack, onOpenMe, pendingHandle, favorites, destinations }) {
   const { t } = useI18n();
   const s = useTogether();
   const [query, setQuery] = useState(pendingHandle || '');
   const [found, setFound] = useState(null);
-  const [busy, setBusy] = useState(false);
+  // A friend link looks its handle up at once: busy from the first paint, so
+  // the found person's place is held and nothing below jumps (CLS).
+  const [busy, setBusy] = useState(Boolean(pendingHandle));
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [sendState, runSend, resetSend] = useSend();
+  const [sendFail, setSendFail] = useState('');
+  const [share, setShare] = useState(false);
+  const fieldRef = useRef(null);
   const myHandle = s.me?.handle || '';
 
   const lookup = async (wanted) => {
-    setError(''); setNotice(''); setFound(null);
+    setError(''); setSendFail(''); setFound(null); resetSend();
     const problem = handleProblem(wanted);
     if (problem) { setError(t(problem)); return; }
     if (s.links.some((l) => l.handle === wanted)) { setError(t('friends.errAlready')); return; }
@@ -45,112 +58,86 @@ export function AddFriend({ back, headRef, pendingHandle, aside = null }) {
   // An invite link lands here with the handle already looked up.
   useEffect(() => {
     if (pendingHandle && pendingHandle !== myHandle) lookup(normaliseHandle(pendingHandle));
-  }, [pendingHandle, myHandle]); // eslint-disable-line react-hooks/exhaustive-deps -- once per link
+    else setBusy(false);
+  },[pendingHandle, myHandle]); // eslint-disable-line react-hooks/exhaustive-deps -- once per link
 
   const send = async () => {
-    setError('');
-    try {
-      await togetherActions.ask(found.userId, found);
-      setFound(null);
-      setQuery('');
-      setNotice(t('tg.requestSentNotice'));
-    } catch (err) {
-      setError(t(err?.code === 'ALREADY_LINKED' ? 'friends.errAlready' : 'friends.unavailable'));
-    }
+    if (!found || sendState === 'working' || sendState === 'done') return;
+    setSendFail('');
+    let code = '';
+    const ok = await runSend(() => togetherActions.ask(found.userId, found).catch((err) => { code = err?.code || ''; throw err; }));
+    if (!ok) setSendFail(t(code === 'ALREADY_LINKED' ? 'friends.errAlready' : 'fr.failLine'));
   };
 
+  const first = String(nameOf(found) || '').split(' ')[0];
   return (
-    <div className="tg-page">
-      <div className="tg-head is-sub">
-        {back}
-        <h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('friends.addTitle')}</h1>
+    <div className="tg-page vr-page fr-page fr-sub-page fr-add">
+      <div className="vr-wash" aria-hidden="true" />
+      <div className="fr-sub">
+        <Pressable className="fr-disc fr-back" haptic="tick" aria-label={t('tg.title')} onClick={onBack}>
+          <HouseIcon.back size={20} />
+        </Pressable>
       </div>
-      <div className="tg-grid">
-        <div className="tg-col tg-addw">
-          <form className="tg-hand" onSubmit={(e) => { e.preventDefault(); lookup(normaliseHandle(query)); }}>
-            <label className="tg-label" htmlFor="tg-handle">{t('tg.handle')}</label>
-            <div className="tg-in">
-              <span className="acct-handle-row">
-                <span className="acct-handle-at" aria-hidden="true">@</span>
-                <input
-                  id="tg-handle"
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck="false"
-                  value={query}
-                  onChange={(e) => { setQuery(normaliseHandle(e.target.value)); setFound(null); }}
-                />
-              </span>
-              <Button type="submit" variant="primary" className="frn-look" loading={busy} disabled={!query}>{t('tg.find')}</Button>
-            </div>
-            {found && (
-              <div className="tg-found">
-                <ToneFace id={found.userId} name={nameOf(found)} emoji={found.avatarEmoji} />
-                <span className="tg-wr-tx"><b>{nameOf(found)}</b><span>@{found.handle}</span></span>
-                <Button variant="secondary" size="sm" className="frn-yes" onClick={send}>{t('tg.sendRequest')}</Button>
-              </div>
-            )}
-            {error && <div className="auth-error" role="alert">{error}</div>}
-            {notice && <div className="auth-notice auth-notice-inline" role="status">{notice}</div>}
-          </form>
-
-          <ShareCard onError={setError} />
+      <h1 className="mte-title fr-add-h" ref={headRef} tabIndex={-1} data-focus-quiet=""><StrokeText text={t('friends.addTitle')} /></h1>
+      <form className="fr-add-form" onSubmit={(e) => { e.preventDefault(); lookup(normaliseHandle(query)); }}>
+        <div className="fr-field">
+          <label className="sr-only" htmlFor="tg-handle">{t('tg.handle')}</label>
+          <span className="fr-field-at" aria-hidden="true">@</span>
+          <input
+            id="tg-handle"
+            ref={fieldRef}
+            type="text"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck="false"
+            value={query}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? 'fr-add-err' : undefined}
+            onChange={(e) => { setQuery(normaliseHandle(e.target.value)); setFound(null); setError(''); resetSend(); }}
+          />
+          <Button type="submit" variant="primary" className="frn-look fr-find" loading={busy} disabled={!query} haptic="tick" aria-label={t('tg.find')}>
+            <HouseIcon.search size={20} />
+          </Button>
         </div>
-        {aside && <div className="tg-col">{aside}</div>}
+        {error && <p className="fr-line-fail" id="fr-add-err" role="alert">{error}</p>}
+      </form>
+      {!found && busy && (
+        <div className="fr-found is-wait" aria-hidden="true">
+          <span className="fr-found-ring"><Face state="open" size="xl" /></span>
+          <b>&nbsp;</b>
+          <span>&nbsp;</span>
+        </div>
+      )}
+      {found && (
+        <div className="fr-found">
+          <span className="fr-found-ring"><Face id={found.userId} name={nameOf(found)} emoji={found.avatarEmoji} size="xl" /></span>
+          <b>{nameOf(found)}</b>
+          <span>@{found.handle}</span>
+        </div>
+      )}
+      <SeeCard title={found ? t('fr.seeOfYou', { name: first }) : t('fr.seeHow')} titleId="fr-add-see-h"
+        favorites={favorites} destinations={destinations} />
+      <Pressable className="fr-tl" haptic="tick" onClick={onOpenMe}>{t('fr.changeSee')}</Pressable>
+      <div className="fr-add-foot">
+        {found && (
+          <>
+            <Button variant="primary" go block className="fr-send" haptic="confirm" loading={sendState === 'working'} state={sendState}
+              onClick={send}>
+              {sendState === 'done' ? t('fr.sentTo', { name: first }) : sendState === 'failed' ? t('fr.tryAgain') : t('tg.sendRequest')}
+            </Button>
+            {sendState === 'done' && <p className="fr-add-note" role="status">{t('tg.requestSentNotice')}</p>}
+            {sendFail && <p className="fr-line-fail" role="alert">{sendFail}</p>}
+          </>
+        )}
+        {myHandle && (
+          <Pressable className="fr-quiet-btn" haptic="tick" aria-haspopup="dialog" aria-expanded={share} onClick={() => setShare(true)}>
+            {t('fr.shareInstead')}
+          </Pressable>
+        )}
       </div>
-    </div>
-  );
-}
-
-/**
- * Your own link to hand over (T986): Copy link, Share and the QR code. On Add
- * a friend, and on an empty Together page, where it is the quickest way in.
- */
-export function ShareCard({ onError, className = '' }) {
-  const { t } = useI18n();
-  const s = useTogether();
-  const [copied, setCopied] = useState(false);
-  const myHandle = s.me?.handle || '';
-  const link = myHandle ? buildFriendInviteUrl(myHandle) : null;
-
-  useEffect(() => {
-    if (!copied) return undefined;
-    const id = setTimeout(() => setCopied(false), 2500);
-    return () => clearTimeout(id);
-  }, [copied]);
-
-  if (!link) return null;
-  const fail = () => onError?.(t('share.copyFailed'));
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(link); setCopied(true); } catch { fail(); }
-  };
-  const share = async () => {
-    const text = t('friends.inviteText', { handle: myHandle });
-    try {
-      if (navigator.share) { await navigator.share({ title: 'Viantra', text, url: link }); return; }
-      await navigator.clipboard.writeText(`${text} ${link}`);
-      setCopied(true);
-    } catch (err) {
-      if (err?.name !== 'AbortError') fail();
-    }
-  };
-
-  return (
-    <div className={`tg-sharecard ${className}`.trim()}>
-      <div className="tg-share-tx">
-        <b>{t('tg.yourLink')}</b>
-        <span className="tg-muted">@{myHandle}</span>
-        <span className="tg-share-acts">
-          <Button variant="secondary" size="sm" className="frn-me-copy" iconStart={copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />} onClick={copy}>
-            {copied ? t('share.copied') : t('tg.copyLink')}
-          </Button>
-          <Button variant="secondary" size="sm" className="frn-me-share" iconStart={<ShareIcon size={16} />} onClick={share}>
-            {t('tg.share')}
-          </Button>
-        </span>
-      </div>
-      <QrCode url={link} label={t('tg.qrLabel')} />
+      {share && (
+        <InviteSheet onClose={() => setShare(false)} onFind={() => { setShare(false); fieldRef.current?.focus?.(); }} />
+      )}
     </div>
   );
 }

@@ -6,7 +6,6 @@ import { Skeleton } from '../components/ui/index.js';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
 import { FriendView } from './FriendView.jsx';
-import { FriendsSee } from './Privacy.jsx';
 import { SettleView } from './SettleUp.jsx';
 import { GroupView, NewGroup } from './GroupTrips.jsx';
 import { useOverlaps } from './signals.jsx';
@@ -140,9 +139,15 @@ export function TogetherPage({
       </div>
     );
   } else if (v === 'add') {
-    body = <AddFriend back={back} headRef={headRef} pendingHandle={pendingHandle} aside={<FriendsSee onOpenSaved={onOpenSaved} />} />;
+    // The four switches moved to You (plan P42): "Change what friends see".
+    body = (
+      <AddFriend headRef={headRef} onBack={() => onView('home')} onOpenMe={() => onView('me')} pendingHandle={pendingHandle}
+        favorites={favorites} destinations={destinations} />
+    );
   } else if (v === 'me') {
-    body = <MeView back={back} headRef={headRef} onOpenSaved={onOpenSaved} />;
+    body = (
+      <MeView headRef={headRef} onBack={() => onView('home')} onOpenSaved={onOpenSaved} favorites={favorites} destinations={destinations} />
+    );
   } else if (v === 'settle') {
     body = <SettleView headRef={headRef} groupId={viewId} onView={onView} />;
   } else if (v === 'friend') {

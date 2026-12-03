@@ -49,8 +49,8 @@ function useLinkActions() {
     setFailed(false);
     try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setFailed(true); }
   };
-  // Share: the system share sheet, else the text and link copied, as
-  // ShareCard (AddFriend.jsx) has always done.
+  // Share: the system share sheet, else the text and link copied (as the
+  // old share card on Add did; Add now opens this sheet).
   const share = async () => {
     const text = t('friends.inviteText', { handle });
     setFailed(false);
@@ -65,7 +65,7 @@ function useLinkActions() {
   return { handle, link, copied, failed, copy, share };
 }
 
-function InviteSheet({ anchorRef, onClose, onFind }) {
+export function InviteSheet({ anchorRef, onClose, onFind }) {
   const { t } = useI18n();
   const s = useTogether();
   const a = useLinkActions();
