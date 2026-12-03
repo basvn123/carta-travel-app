@@ -76,7 +76,7 @@ test('the Budget question keeps the ceiling within reach', () => {
   const src = read('src/planner/flow/setupScreens.jsx');
   assert.match(src, /const \[cap, setCap\] = useState\(start\.mode === 'cap'\);/);
   assert.match(src, /const mode = cap \? 'cap' : 'soft';/);
-  assert.match(src, /<Switch className="pf-budget-cap" label=\{t\('pf\.budget\.cap'\)\} checked=\{cap\} onChange=\{setCap\} \/>/);
+  assert.match(src, /<Switch className="pf-budget-cap" label=\{t\('pf\.budget\.cap'\)\} hint=\{t\('pf\.budget\.capHint'\)\} checked=\{cap\} onChange=\{setCap\} \/>/);
   assert.equal((src.match(/per: 'group', mode, groupEur: n|per: 'person', mode, eur: n/g) || []).length, 2, 'both readings carry the mode');
 });
 
