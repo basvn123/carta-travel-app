@@ -15,6 +15,7 @@ import { placeOf } from '../vrienden.js';
 import { Face } from '../ui/Face.jsx';
 import { allIn } from './whereView.js';
 import { circleCostsGroup } from './circlePlans.js';
+import { setCircleDecided } from './circleDecided.js';
 
 const BookSheet = lazy(() => import('./BookSheet.jsx'));
 
@@ -30,8 +31,9 @@ const BookSheet = lazy(() => import('./BookSheet.jsx'));
  *
  * Decided: once the trip is made, the pill's circle floods the screen in
  * terracotta (`--dur-flood`) and Decided stands, with at most three next
- * steps. It shows in the session that made the trip; after a reload step 5
- * stands again (decision 4, row 17 not built).
+ * steps. With migration 081 (owner's answer 11, `circleDecided.js`) the made
+ * trip is stored on the circle, so after a reload Decided stands again with
+ * its next steps; without 081 step 5 stands again, as before.
  *   Plan the days together   Plan opens with the circle's answers: the
  *                            place, the dates and who goes (the Plan door's
  *                            friends seed, `planGroupTrip`)
@@ -41,10 +43,14 @@ const BookSheet = lazy(() => import('./BookSheet.jsx'));
  */
 const MOCK_PLAN = 'mp-circle';
 
-export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, onView, onOpenTripPlan, onNote, onMade }) {
+export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, decided = null, onView, onOpenTripPlan, onNote, onMade }) {
   const { t, lang } = useI18n();
-  const [phase, setPhase] = useState('');
-  const [made, setMade] = useState(null);
+  // A circle whose trip was made (081) opens on Decided, no flood.
+  const [phase, setPhase] = useState(decided?.planId ? 'decided' : '');
+  const [made, setMade] = useState(decided?.planId || null);
+  useEffect(() => {
+    if (decided?.planId && !made) { setMade(decided.planId); setPhase('decided'); }
+  }, [decided?.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once the stored trip arrives
   const [costState, setCostState] = useState('');
   const [book, setBook] = useState(false);
   const timer = useRef(0);
@@ -88,6 +94,9 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
       const planId = await togetherActions.makeCircleTrip(c, { destId: lead.destId, city: d?.city || place, country: d?.country || '', start: win.start, end: win.end });
       setMade(planId || MOCK_PLAN);
       onMade?.(planId || MOCK_PLAN);
+      // 081: remember the made trip on the circle; a failed write only means
+      // step 5 shows again after a reload, so the moment goes on.
+      if (decided?.ready) { try { await setCircleDecided(c.id, planId || MOCK_PLAN); } catch { /* shown again as step 5 */ } }
       onNote(t('vr.madeTrip'));
       if (prefersReducedMotion()) { setPhase('decided'); return; }
       setPhase('flood');

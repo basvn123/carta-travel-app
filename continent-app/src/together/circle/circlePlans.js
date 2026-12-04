@@ -35,7 +35,8 @@ let probed = null;
 
 /** -> true (080 is there), false (it is not), null (could not tell). */
 export async function circlePlansReady() {
-  if (IS_FRIENDS_MOCK) return FRIENDS_MOCK === 'circle080' || FRIENDS_MOCK === 'circle080out';
+  // circle081 (circleDecided.js) is 080 and 081 applied.
+  if (IS_FRIENDS_MOCK) return FRIENDS_MOCK === 'circle080' || FRIENDS_MOCK === 'circle080out' || FRIENDS_MOCK === 'circle081';
   if (probed === true || probed === false) return probed;
   if (probed) return probed;
   probed = (async () => {

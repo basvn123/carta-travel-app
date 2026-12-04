@@ -86,6 +86,10 @@ const VARIANTS = {
   // shared shows only with 080 (decided080), never as a dead button.
   decided: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
   decided080: '?tab=together&friendsmock=circle080&tv=circlepick&tg=c-unif',
+  // Owner's answer 11 (2026-12-04), with 081 applied (circle081): Make the trip, then a
+  // reload on Who opens on Decided; and leaving Ana's circle from its "..." with the undo line.
+  decided081: '?tab=together&friendsmock=circle081&tv=circlepick&tg=c-unif',
+  leave081: '?tab=together&friendsmock=circle081&tv=circle&tg=c-family',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
   // K1 decision 2: a group trip in the route line (Zuid 2027; GR 5 invites you).
   groupwho: '?tab=together&friendsmock&tv=group&tg=g-summer',
@@ -138,7 +142,7 @@ async function open(browser, v, w, lang) {
     await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
   }
-  if (v === 'decided' || v === 'decided080') {
+  if (v === 'decided' || v === 'decided080' || v === 'decided081') {
     await page.locator('.fr-make').click();
     await page.locator('.fr-dec').waitFor({ timeout: 5000 });
     await page.waitForTimeout(900);
@@ -837,6 +841,40 @@ async function runOne(browser, v, w, lang) {
     }
     if (fails.length || (SHOTS && (w === 390 || w === 1440))) {
       await page.screenshot({ path: path.join(OUT, `${v}-${lang}-${w}.png`), fullPage: true });
+    }
+    if (v === 'decided081') {
+      // A reload on Who opens on Decided with its next steps, not step 5 again.
+      await page.goto(page.url().replace('tv=circlepick', 'tv=circle'), { waitUntil: 'domcontentloaded' });
+      const dec = await page.locator('.fr-dec').waitFor({ timeout: 8000 }).then(() => true, () => false);
+      const steps = await page.locator('.fr-nxs .fr-nx').count();
+      const make = await page.locator('.fr-make').count();
+      if (!dec || steps < 2 || make) fails.push(`after a reload: Decided ${dec}, ${steps} next steps, Make the trip ${make}`);
+      // The owner's menu has Open trip and no Leave (no handing over exists).
+      await page.locator('.fr-disc[aria-haspopup="menu"]').first().click();
+      await page.waitForTimeout(500);
+      const rows = await page.locator('.mte-menu .mte-mrow').count();
+      const danger = await page.locator('.mte-menu .mte-mrow.is-danger').count();
+      if (rows < 2 || danger) fails.push(`owner menu: ${rows} rows, ${danger} Leave`);
+      await page.keyboard.press('Escape');
+    }
+    if (v === 'leave081') {
+      // A member leaves from the circle's menu: the undo line; Undo keeps the circle.
+      await page.locator('.fr-disc[aria-haspopup="menu"]').first().click();
+      await page.waitForTimeout(500);
+      const leaveRow = page.locator('.mte-menu .mte-mrow.is-danger');
+      if ((await leaveRow.count()) !== 1) fails.push(`member menu: ${await leaveRow.count()} Leave rows`);
+      else {
+        await leaveRow.click();
+        const line = await page.locator('[data-fr="dline"]').first().innerText({ timeout: 3000 }).catch(() => '');
+        if (lang === 'en' && !/^You left /.test(line.trim())) fails.push(`leave line: "${line}"`);
+        const undo = page.locator('[data-fr="dline"] button').first();
+        if (!(await undo.count())) fails.push('leave line has no Undo');
+        else {
+          await undo.click();
+          await page.waitForTimeout(800);
+          if (!/tg=c-family/.test(page.url()) || !(await page.locator('.fr-circle').count())) fails.push('Undo did not keep the circle');
+        }
+      }
     }
     if (v === 'decided' || v === 'decided080') {
       const got = await planHandOver(page);

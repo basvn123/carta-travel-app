@@ -37,7 +37,7 @@ import {
 } from '../auth/groupExpenses.js';
 import {
   listCircles, createCircle, respondCircleInvite, addProposal, deleteProposal, castCircleVote,
-  setMyAvailability, setMyHomeAirport, makeCircleTrip,
+  setMyAvailability, setMyHomeAirport, makeCircleTrip, leaveCircle,
 } from '../auth/circles.js';
 import { mockCircles } from './circle/circleMock.js';
 import { bandTopFrom } from './groupBand.js';
@@ -376,6 +376,11 @@ export const togetherActions = {
         : { ...s, circles: s.circles.filter((c) => c.id !== circleId) }));
     }
     await respondCircleInvite(circleId, state.userId, yes);
+    return refreshTogether();
+  },
+  async leaveCircle(circleId) {
+    if (IS_FRIENDS_MOCK) return mock((s) => ({ ...s, circles: s.circles.filter((c) => c.id !== circleId) }));
+    await leaveCircle(circleId, state.userId);
     return refreshTogether();
   },
   async propose(circleId, destId) {

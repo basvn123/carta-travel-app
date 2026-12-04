@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { circleLink } from '../../auth/circles.js';
@@ -17,6 +17,10 @@ import { StepWhere } from './StepWhere.jsx';
 import { StepTravel } from './StepTravel.jsx';
 import { StepDone } from './StepDone.jsx';
 import { useCirclePlan } from './circlePlans.js';
+import { useCircleDecided } from './circleDecided.js';
+import { UndoLine } from '../ui/UndoLine.jsx';
+import { usePending } from '../usePending.js';
+import { togetherActions } from '../useTogether.js';
 
 /**
  * A kring (G16, decision 0017), as one route of five steps (K1, reel tabs v2,
@@ -53,10 +57,21 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   // Places in the reader's language (judge 1 fix 2).
   const name = usePlaceNames(destinations, c ? c.proposals.map((p) => p.destId) : []);
   const plan = useCirclePlan(c ? c.id : '', s.userId);
+  // 081 (owner's answer 11): the trip this circle made, kept across a reload.
+  const decided = useCircleDecided(c ? c.id : '');
   const [note, setNote] = useState('');
   const [menu, setMenu] = useState(false);
   const [made, setMade] = useState(null);
   const moreRef = useRef(null);
+  const pending = usePending();
+  // A decided circle opens on Decided (step 5) once, when it is opened on Who;
+  // Back from there still reaches Who.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !decided.loaded) return;
+    opened.current = true;
+    if (decided.planId && step === 'circle') onView('circlepick', circleId);
+  }, [decided.loaded, decided.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once, on the first answer
   const top = useMemo(() => ranked.slice(0, 3), [ranked]);
   // Where prices every place for you; Travel and Done the top three.
   const faresOn = step === 'circlevote' || step === 'circleflights' || step === 'circlepick';
@@ -88,9 +103,20 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     } catch (err) { if (err?.name !== 'AbortError') setNote(t('share.copyFailed')); }
   };
   // The made trip, from "..." (before Decided, Make the trip opened it by itself).
+  const madeId = made || decided.planId;
   const openMade = () => {
     setMenu(false);
-    if (made && made !== 'mp-circle') onOpenTripPlan?.(made);
+    if (madeId && madeId !== 'mp-circle') onOpenTripPlan?.(madeId);
+  };
+  // Leaving (owner's answer 11): the delete pattern of declining (build plan
+  // Friends, section 3): the undo line, then the delete when it ends. The
+  // owner has no Leave: nothing exists to hand the circle over.
+  const mine = c.members.find((m) => m.userId === s.userId) || null;
+  const canLeave = !isOwner && Boolean(mine);
+  const leave = () => {
+    setMenu(false);
+    pending.hold(`leave:${c.id}`, () => togetherActions.leaveCircle(c.id).then(() => onView('home')),
+      t('fr.leftCircle', { name: c.name }), t('fr.failLine'));
   };
 
   let body;
@@ -112,7 +138,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     // Done, then Decided in the session that made the trip (decision 4).
     body = (
       <StepDone c={c} me={s.userId} lead={lead} name={name} win={win} joined={joined} destinations={destinations} costs={costs}
-        avgFor={avgFor} isOwner={isOwner} plan={plan} onView={onView} onOpenTripPlan={onOpenTripPlan} onNote={setNote} onMade={setMade} />
+        avgFor={avgFor} isOwner={isOwner} plan={plan} decided={decided} onView={onView} onOpenTripPlan={onOpenTripPlan} onNote={setNote} onMade={setMade} />
     );
   } else {
     body = <StepWho c={c} me={s.userId} plan={plan} onGone={() => onView('home')} />;
@@ -125,9 +151,11 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       {menu && (
         <MenuSheet title={c.name} labelId="fr-circle-menu-h" onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
           <MenuRow icon={<HouseIcon.share size={20} />} onClick={share}>{t('vr.shareCircle')}</MenuRow>
-          {made && <MenuRow icon={<HouseIcon.route size={20} />} onClick={openMade}>{t('saved.openTrip')}</MenuRow>}
+          {madeId && <MenuRow icon={<HouseIcon.route size={20} />} onClick={openMade}>{t('saved.openTrip')}</MenuRow>}
+          {canLeave && <MenuRow icon={<HouseIcon.bin size={20} />} danger onClick={leave}>{t('fr.leaveCircle')}</MenuRow>}
         </MenuSheet>
       )}
+      <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
     </CircleRoute>
   );
 }

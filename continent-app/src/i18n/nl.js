@@ -11597,4 +11597,6 @@ export const nl = {
   "dayws.savedNone": "Nog geen bewaarde plekken in {city}.",
   "dayws.nearKm": "{km} km verderop",
   "dayws.addTitleWeekday": "Stop toevoegen op {day}",
+  "fr.leaveCircle": "Deze kring verlaten",
+  "fr.leftCircle": "Je hebt {name} verlaten",
 };

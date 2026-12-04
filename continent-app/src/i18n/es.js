@@ -11597,4 +11597,6 @@ export const es = {
   "dayws.savedNone": "Aún no hay lugares guardados en {city}.",
   "dayws.nearKm": "a {km} km",
   "dayws.addTitleWeekday": "Añadir una parada el {day}",
+  "fr.leaveCircle": "Salir de este círculo",
+  "fr.leftCircle": "Has salido de {name}",
 };

@@ -11597,4 +11597,6 @@ export const de = {
   "dayws.savedNone": "Noch keine gemerkten Orte in {city}.",
   "dayws.nearKm": "{km} km entfernt",
   "dayws.addTitleWeekday": "Stopp am {day} hinzufügen",
+  "fr.leaveCircle": "Diesen Kreis verlassen",
+  "fr.leftCircle": "Du hast {name} verlassen",
 };

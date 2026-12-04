@@ -132,6 +132,24 @@ export async function respondCircleInvite(circleId, userId, yes) {
   if (error) throw error;
 }
 
+/**
+ * Leave a circle (owner's answer 11, 2026-12-04). 078 already lets a member
+ * delete their own row (the same delete as declining). Their votes and days
+ * go first, while they still may (their own rows; after leaving no policy
+ * lets them), so the group's ranking and best window no longer count them;
+ * 080's private limit goes with the row by itself. Not for the owner: there
+ * is no handing over, so the owner's menu has no Leave.
+ */
+export async function leaveCircle(circleId, userId) {
+  const supabase = await getSupabase();
+  for (const table of ['circle_votes', 'circle_availability']) {
+    const { error } = await supabase.from(table).delete().eq('circle_id', circleId).eq('user_id', userId);
+    if (error) throw error;
+  }
+  const { error } = await supabase.from('circle_members').delete().eq('circle_id', circleId).eq('user_id', userId);
+  if (error) throw error;
+}
+
 export async function addProposal(circleId, destId) {
   const supabase = await getSupabase();
   const { error } = await supabase.from('circle_proposals').insert({ circle_id: circleId, destination_id: destId });

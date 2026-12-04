@@ -136,3 +136,23 @@ Known limits, so they do not surprise you:
 
 - The limit count can be worked back a little: a member who asks for many prices learns the set of limits to 10 euros, without names, and one who compares the count before and after a change can tell whether that change fit. 055's group budget has the same edges. The floor of three limits is the defence.
 - A member removed from a kring stays in a group trip the kring already made, because costs may name them. The group's owner removes them there if needed.
+
+## K1, Friends: migration 081, a kring remembers its trip (written 2026-12-04, NOT applied)
+
+**State: `supabase/migrations/081_circle_decided_leave.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-04 on a throwaway local PostgreSQL 18 cluster on 127.0.0.1:55435 that was deleted afterwards: the test ended with `T081 all passed` (081 twice, the scenario, the down file with nothing left behind, 081 again, down again). Like 080's test it used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, with the real 055, 058, 077, 078 and 080 on top. 080 must be live first.
+
+What it does, in plain words (your answer 11, "Decided remembered after a reload"): when the kring's owner taps "Make the trip", the kring now keeps which trip it made and when. After a reload the kring opens on Decided with its next steps, for everyone in it, instead of step 5 again. Only the owner writes it, only with a trip of their own; a deleted trip makes the kring undecided again. Two nullable columns on `circles` (`trip_plan_id`, `decided_at`) and one guard trigger. Until it is live the app hides this by itself (a read of `circles.trip_plan_id` fails, so step 5 shows after a reload as today).
+
+Leaving a kring (the other half of answer 11) needs nothing new: a member could always delete their own row. It is in the app now, in the kring's "...", with the undo line; the kring's owner has no Leave, because there is no way to hand a kring over yet.
+
+| ID | Step |
+|---|---|
+| K1-081-a | **Test it on a scratch database first.** Never the live project: the test creates and drops a database named `t081`. From the repo root: `psql -h 127.0.0.1 -p 55435 -U postgres -d postgres -f supabase/diagnostics/081_circle_decided_leave_test.sql`. It must end with `T081 all passed`, after `T081 scenario passed` and `down ok`. If it stops with an error, do not apply 081 and give the error to a session. |
+| K1-081-b | **Apply it, after 080 (K1-080-b).** Paste the whole of `supabase/migrations/081_circle_decided_leave.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction. Pasting twice is safe. |
+| K1-081-c | **Check it live.** In the SQL editor: `select trip_plan_id, decided_at from public.circles limit 1;` must run without an error. |
+| K1-081-d | **Tell a session "081 is live"** and ship with `node scripts/ship.mjs` as usual. Nothing to deploy in Supabase, no secret. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 081 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/081_circle_decided_leave_down.sql`. One-way for this data: which trip each kring made, and when, is deleted. Every kring and every trip stays; the trips stay in their owner's trips.
