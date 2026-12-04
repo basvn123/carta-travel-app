@@ -1,14 +1,14 @@
-// G12 (explore polish, decision.md "Dock semantics"): the Trip dock's card
-// and the style disc share one component and one store; the disc opens the
-// Style Studio instead of a card (Style Studio, G12). A phone
-// card is a real modal (aria-modal, focus trap, inert app, scrim), a desktop
-// card a non-modal popover that closes on Escape, a press outside and focus
-// leaving; reduced motion shows the end state. The browser half (Escape,
-// focus, the trap) is scripts/verify_docks.mjs.
+// G12 (explore polish, decision.md "Dock semantics"): the style disc in the
+// bottom-left corner opens the Style Studio. The Trip dock's card and the
+// store of which dock was open went in K1's final pass (reel tabs v2): the
+// Trip dock was retired in G12 and nothing rendered the card. The browser
+// half (the disc opens the studio, Escape closes it and gives focus back;
+// Settings from the band's chips, the Trip dock's new home) is
+// scripts/verify_docks.mjs.
 // Run: npm test (continent-app/)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createServer } from 'vite';
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent', optimizeDeps: { noDiscovery: true } });
@@ -16,88 +16,39 @@ test.after(() => vite.close());
 
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
-test('only the Trip dock opens a card; close by id; focus is a one-shot', async () => {
-  const s = await vite.ssrLoadModule('/src/components/dock/dockStore.js');
-  let calls = 0;
-  const off = s.subscribeDock(() => { calls += 1; });
-  s.openDock('trip', { focus: 'from' });
-  assert.deepEqual(s.getDock(), { open: 'trip', focus: 'from' });
-  s.closeDock('style');
-  assert.equal(s.getDock().open, 'trip', 'closing another id leaves the open one');
-  s.clearDockFocus();
-  assert.deepEqual(s.getDock(), { open: 'trip', focus: null });
-  s.toggleDock('trip');
-  assert.equal(s.getDock().open, null);
-  // The style disc opens the Style Studio, never a dock card (G12).
-  s.openDock('style');
-  assert.equal(s.getDock().open, null, 'the style disc has no card');
-  s.toggleDock('trip');
-  s.closeDock();
-  assert.equal(s.getDock().open, null, 'closeDock() closes whichever is open');
-  off();
-  assert.ok(calls >= 4);
-});
-
-async function render(desktop, open) {
-  const [{ default: React }, server, i18n, dock, store] = await Promise.all([
+async function render(props) {
+  const [{ default: React }, server, dock] = await Promise.all([
     import('react'), import('react-dom/server'),
-    vite.ssrLoadModule('/src/i18n/index.jsx'),
     vite.ssrLoadModule('/src/components/dock/Dock.jsx'),
-    vite.ssrLoadModule('/src/components/dock/dockStore.js'),
   ]);
-  const had = globalThis.window;
-  globalThis.window = { matchMedia: () => ({ matches: desktop, addEventListener() {}, removeEventListener() {} }) };
-  try {
-    store.closeDock();
-    if (open) store.openDock('trip');
-    const el = React.createElement(i18n.I18nProvider || React.Fragment, null,
-      React.createElement(dock.Dock, { id: 'trip', glyph: 'G', label: 'Trip settings: any time', heading: 'Trip', changed: true },
-        React.createElement(dock.DockRowField, { index: 0, rowKey: 'when', label: 'When' }, 'x')));
-    return server.renderToStaticMarkup(el);
-  } finally {
-    store.closeDock();
-    if (had === undefined) delete globalThis.window; else globalThis.window = had;
-  }
+  return server.renderToStaticMarkup(React.createElement(dock.Dock, { glyph: 'G', label: 'Travel style: Slow, changed', ...props }));
 }
 
-test('a phone card is modal, a desktop card is not', async () => {
-  const phone = await render(false, true);
-  assert.match(phone, /role="dialog" aria-modal="true"/);
-  assert.match(phone, /class="dock-card dock-card--under-tabs is-modal is-open"/);
-  const desk = await render(true, true);
-  assert.match(desk, /role="dialog" aria-modal="false"/);
-  assert.doesNotMatch(desk, /is-modal/);
+test('the disc is one trigger in the left corner slot that opens a dialog elsewhere', async () => {
+  const html = await render({ changed: true, className: 'style-dock tone-2', title: 'Slow', onActivate: () => {} });
+  assert.match(html, /^<div class="dock dock--corner corner-slot corner-slot--left style-dock tone-2">/);
+  assert.match(html, /class="[^"]*dock-trigger dock-trigger--corner corner-btn is-changed"/);
+  assert.match(html, /aria-haspopup="dialog"/);
+  assert.match(html, /aria-label="Travel style: Slow, changed"/);
+  assert.match(html, /title="Slow"/);
+  assert.match(html, /class="dock-badge"/, 'the chevron badge');
+  assert.match(html, /class="dock-dot"/, 'the changed mark');
+  assert.doesNotMatch(html, /aria-expanded|aria-controls|role="dialog"|dock-card|dock-scrim/, 'it grows no card of its own');
+  assert.doesNotMatch(await render({}), /dock-dot/, 'no mark when unchanged');
+  assert.equal(await render({ hidden: true }), '', 'hidden renders nothing');
 });
 
-test('the trigger names its card and says whether it is open', async () => {
-  const closed = await render(true, false);
-  assert.match(closed, /aria-haspopup="dialog" aria-expanded="false" aria-controls="[^"]+" aria-label="Trip settings: any time"/);
-  assert.match(closed, /inert=""/, 'a closed card is out of the tab order');
-  assert.match(closed, /class="dock-dot"/, 'the changed mark');
-  const open = await render(true, true);
-  assert.match(open, /aria-expanded="true"/);
-  assert.match(open, /data-dock-row="when"/);
-});
-
-test('the dock CSS moves on tokens only and has a reduced-motion end state', () => {
-  const css = readFileSync(new URL('../src/styles/89-dock.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.dock-card,\s*\.dock-card\.is-open \{ transform: none; \}/);
-  assert.match(css, /transition-delay: calc\(min\(var\(--i, 0\), 8\) \* 24ms \+ 40ms\)/, 'rows arrive 24 ms apart, eight at most');
+test('the card, its rows and the dock store are gone, with nothing left reading them', () => {
+  assert.equal(existsSync(new URL('../src/components/dock/dockStore.js', import.meta.url)), false);
+  const dock = src('components/dock/Dock.jsx');
+  assert.doesNotMatch(dock, /DockRowButton|DockRowField|useDockBack|dockStore|createPortal|useFocusTrap/);
+  assert.match(dock, /onClick=\{onActivate\}/);
+  const css = src('styles/89-dock.css');
+  assert.doesNotMatch(css, /\.dock-card|\.dock-row|\.dock-scrim|\.dock-head|\.dock-body|trip-dock|aria-expanded/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i, 'no hex in the dock');
   for (const m of css.matchAll(/transition:[^;]+;/g)) {
     assert.doesNotMatch(m[0].replace(/0s|calc\([^)]*\)/g, ''), /\d+m?s\b|cubic-bezier/, m[0]);
   }
-  // Phone: the card spans the full width of the screen.
-  assert.match(css, /\.dock-card\.is-modal \{[^}]*left: 0;[^}]*right: 0;[^}]*width: 100%;/);
-});
-
-test('the dock binds Escape, outside press and focus out on desktop, and a trap on a phone', () => {
-  const dock = src('components/dock/Dock.jsx');
-  assert.match(dock, /useFocusTrap\(cardRef, close, \{ enabled: isOpen && modal/);
-  assert.match(dock, /root\?\.setAttribute\('inert', ''\)/);
-  assert.match(dock, /if \(e\.key !== 'Escape'\) return;/);
-  assert.match(dock, /addEventListener\('pointerdown', onDown, true\)/);
-  assert.match(dock, /onBlur=\{onBlur\}/);
 });
 
 test('the three new house glyphs exist', () => {
@@ -152,7 +103,7 @@ test('the corners are two fixed slots that nothing measures or moves', () => {
   assert.match(css, /\.explore-shell \.explore-tab,\s+\.places-tab \{\s+padding-bottom: var\(--corner-room\);\s+scroll-padding-bottom: var\(--corner-room\);/);
   const dock = src('components/dock/Dock.jsx');
   assert.doesNotMatch(dock, /discClear|useDiscClear|MutationObserver/);
-  assert.match(dock, /anchor === 'corner' \? ' corner-slot corner-slot--left' : ''/);
+  assert.match(dock, /className=\{`dock dock--corner corner-slot corner-slot--left \$\{className\}`\.trim\(\)\}/);
   assert.throws(() => src('components/dock/discClear.js'), /ENOENT/, 'discClear.js is deleted');
   const map = src('components/dock/MapCorner.jsx');
   assert.match(map, /className="corner-slot corner-slot--right corner-map"/);

@@ -263,7 +263,7 @@ Discover is the part of Viantra where a traveller finds a place: the home page, 
 
 ### Trip dock (retired)
 
-**What it did.** A pill under the category tabs held the trip (style, from, when, how prices read). G12 (Explore top, 2026-11-18) moved all of it into Settings and the band's chips (see "Explore top: search, Settings and the style door"), and fixes round 1 deleted `components/dock/TripDock.jsx` and its CSS. The `Dock` component and its store stay for the corner style disc. The header's `SettingsLine` still does not render on Explore and Destinations.
+**What it did.** A pill under the category tabs held the trip (style, from, when, how prices read). G12 (Explore top, 2026-11-18) moved all of it into Settings and the band's chips (see "Explore top: search, Settings and the style door"), and fixes round 1 deleted `components/dock/TripDock.jsx` and its CSS. The `Dock` component stays for the corner style disc only; K1 (reel tabs v2, final pass) removed its card, rows and `dockStore.js`, which nothing rendered any more, and `scripts/verify_docks.mjs` now checks the trip's new home: the band's chips open Settings at their step. The header's `SettingsLine` still does not render on Explore and Destinations.
 
 ### Month and "any time" selection
 
