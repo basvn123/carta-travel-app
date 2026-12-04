@@ -2351,6 +2351,21 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg.tpg-reel .itin-add-btn .btn-icon { box-sizing: border-box; display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: var(--plan-edge) dashed var(--primary); border-radius: var(--radius-pill); background: var(--plan-sand-mid); outline: var(--space-1) solid var(--plan-sand-mid); color: var(--primary); }
 .tpg.tpg-reel .itin-add-btn .btn-label { padding-left: 14px; }
 .tpg.tpg-reel .itin-add-body { padding: var(--space-3) 0 var(--space-3) 44px; background: var(--plan-sand-mid); }
+/* Owner's answer 1 (2026-12-04): a town with no stops yet, as the comp's dashed
+   box under the stay; its button opens Add a stop on the town's first day. */
+.tpg .itin-steps > li.itin-empty-town { display: block; padding: var(--space-2) 0 var(--space-2) 88px; border: 0; background: none; }
+.tpg .itin-empty-town-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: var(--plan-edge) dashed var(--plan-line);
+  border-radius: var(--radius-card);
+}
+.tpg .itin-empty-town-text { flex: 1 1 12em; min-width: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
+.tpg .itin-empty-town-add.btn { flex: none; min-height: var(--tap); padding-inline: 0; color: var(--action-hover); font-size: var(--text-lead); font-weight: 800; }
 
 /* A stay's own controls, in its menu's sheet above the moves: the two ends
    with the nights between them, the bed and where to book it, a day trip. */

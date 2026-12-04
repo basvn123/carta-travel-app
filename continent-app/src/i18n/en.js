@@ -11675,4 +11675,6 @@ export const en = {
   "fr.gOver": "a person, over the limit",
   "fr.gEachBedFood": "a person, bed and food",
   "fr.voteBy": "Vote by",
+  "tp.stop.emptyTown": "{city} has no stops yet",
+  "tp.stop.emptyTownAdd": "Add a stop in {city}",
 };

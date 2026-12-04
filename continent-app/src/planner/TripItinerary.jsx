@@ -35,6 +35,7 @@ import { Balance } from './trip/Balance.jsx';
 import { RouteCodes } from './trip/RouteCodes.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
+import { emptyTownFirstDay } from './trip/emptyTown.js';
 
 const UpChevron = ({ size }) => <ChevronDownIcon size={size} className="itin-up" />;
 
@@ -1148,6 +1149,22 @@ export function TripItinerary({
                       </div>
                       {!stopEdit && details}
                     </li>
+                    {stopEdit && onPlanDay && (() => {
+                      const first = emptyTownFirstDay(dayPlan, i, isDayPlanned);
+                      if (!first) return null;
+                      const town = cityLabel(s.dest?.city || '');
+                      return (
+                        <li className="itin-empty-town" data-stop={i}>
+                          <div className="itin-empty-town-box">
+                            <span className="itin-empty-town-text">{t('tp.stop.emptyTown', { city: town })}</span>
+                            <Button variant="quiet" size="sm" className="itin-empty-town-add" haptic="tick"
+                              iconAfter={<ChevronRightIcon size={14} />} onClick={() => onPlanDay(first)}>
+                              {t('tp.stop.emptyTownAdd', { city: town })}
+                            </Button>
+                          </div>
+                        </li>
+                      );
+                    })()}
                     {leg && (
                       <li className="itin-hop">
                         <div className="itin-hop-card">

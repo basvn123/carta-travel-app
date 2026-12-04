@@ -574,6 +574,22 @@ if (await planBtn.count()) {
     // Commit 5b (P51): a town has one menu, no row of icon buttons.
     check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
       && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
+    // Owner's answer 1 (2026-12-04): a new trip has no stops yet, so each town
+    // shows its dashed box with the town's name and one Add a stop button,
+    // inside the screen; "Add a stop" for a town stays at the route's end.
+    const emptyTown = await page.evaluate(() => ({
+      towns: document.querySelectorAll('.tpg-reel .itin-stopcard.is-editable').length,
+      boxes: [...document.querySelectorAll('.tpg-reel .itin-empty-town')].map((li) => {
+        const b = li.querySelector('.itin-empty-town-add').getBoundingClientRect();
+        const box = li.querySelector('.itin-empty-town-box').getBoundingClientRect();
+        return { text: li.innerText.replace(/\s+/g, ' ').trim(), btnH: Math.round(b.height), inside: box.left >= 0 && box.right <= window.innerWidth && b.right <= box.right + 0.5 };
+      }),
+      addTown: document.querySelectorAll('.tpg-reel .itin-add .itin-add-btn').length,
+    }));
+    check('trip page: each town with no stops has its dashed box and one Add a stop for it, in the screen',
+      emptyTown.towns > 0 && emptyTown.boxes.length === emptyTown.towns && emptyTown.boxes.every((b) => b.btnH >= 44 && b.inside)
+      && (LANG !== 'en' || emptyTown.boxes.every((b) => /^(.+) has no stops yet Add a stop in \1$/.test(b.text))) && emptyTown.addTown === 1,
+    JSON.stringify(emptyTown).slice(0, 300));
     // Judgement trips 2, fix 1: on a phone the strip fits every day and both
     // bracket ends inside the screen; no day under 36 px.
     if (W < 769) {

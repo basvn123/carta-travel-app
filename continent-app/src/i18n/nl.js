@@ -11588,4 +11588,6 @@ export const nl = {
   "fr.gOver": "per persoon, boven de grens",
   "fr.gEachBedFood": "per persoon, bed en eten",
   "fr.voteBy": "Stemmen voor",
+  "tp.stop.emptyTown": "{city} heeft nog geen stops",
+  "tp.stop.emptyTownAdd": "Stop toevoegen in {city}",
 };

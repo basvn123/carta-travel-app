@@ -11588,4 +11588,6 @@ export const es = {
   "fr.gOver": "por persona, por encima del límite",
   "fr.gEachBedFood": "por persona, cama y comida",
   "fr.voteBy": "Votar antes del",
+  "tp.stop.emptyTown": "{city} aún no tiene paradas",
+  "tp.stop.emptyTownAdd": "Añadir una parada en {city}",
 };
