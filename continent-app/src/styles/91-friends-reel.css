@@ -1494,6 +1494,77 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-newc-f:active { scale: var(--press-scale-sm); }
 .fr-newc-f:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
+/* When (friends-circle-2-when.png): the answer, the month, the best window's row. */
+.fr-when-h { margin: var(--space-2) 0 0; font-size: var(--text-fr-answer); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.fr-when-h .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.fr-when-h .pf-stroke svg { position: absolute; left: -4px; bottom: -8px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
+.fr-when-h .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
+
+.fr-cal-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.fr-cal-m { font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--space-1); margin-top: var(--space-2); }
+.fr-wd { padding-bottom: var(--space-1); color: var(--text-2); font-size: var(--text-caption); font-weight: 800; text-align: center; }
+
+.fr-day {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: var(--fr-cal-cell-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+}
+
+.fr-day.t1 { background: var(--fr-cal-t1); }
+.fr-day.t2 { background: var(--fr-cal-t2); }
+.fr-day.is-win { background: none; color: var(--action-text); font-size: var(--text-lead); font-weight: 900; }
+.fr-win-shape { z-index: 0; height: var(--fr-cal-cell-h); background: var(--action); }
+.fr-win-shape.is-a { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.fr-win-shape.is-b { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.fr-win-shape.is-a.is-b { border-radius: var(--radius-pill); }
+button.fr-day { cursor: pointer; border-radius: var(--radius-control); }
+button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-day.is-mine { background: var(--action); color: var(--action-text); }
+.fr-day.is-start { outline: var(--stroke-focus) solid var(--action); outline-offset: -3px; }
+
+.fr-best { display: grid; gap: var(--space-2); }
+
+.fr-win {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--fr-win-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fr-win:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-win-tx { display: grid; flex: 1; min-width: 0; }
+.fr-win-tx b { font-size: var(--text-mt-ui); font-weight: 900; }
+.fr-win-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-win-faces { display: flex; flex: none; }
+.fr-win-faces .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); box-shadow: var(--fr-cut); }
+.fr-lanes { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-lanes li { display: flex; align-items: center; gap: var(--space-2); }
+.fr-lane { position: relative; flex: 1; height: var(--fr-rib-h); }
+.fr-lane .fr-rib-bar { position: absolute; top: 0; bottom: 0; left: calc(var(--l) * 100%); width: calc(var(--w) * 100%); border-radius: var(--radius-pill); }
+.fr-mydays { display: grid; gap: var(--space-2); }
+.fr-ranges { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.fr-ranges li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-weight: 800; }
+.fr-circle-foot .fr-quiet-btn { justify-self: center; }
+
 @media (prefers-reduced-motion: reduce) {
   .fr-who-tap, .fr-fact.is-btn, .fr-newc-f { transition: none; }
 }

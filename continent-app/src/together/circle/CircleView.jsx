@@ -9,7 +9,7 @@ import { SectHead, NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
 import { circleLink } from '../../auth/circles.js';
 import { formatMoney } from '../../lib/money.js';
 import { rankProposals, nextVote } from '../../lib/circles/rank.js';
-import { bestWindow, dayCounts, dayNumber } from '../../lib/circles/window.js';
+import { bestWindow } from '../../lib/circles/window.js';
 import { fairest } from '../../lib/circles/fairest.js';
 import { useTogether, togetherActions } from '../useTogether.js';
 import { ToneFace, ToneFaces, fmtShort, firstName } from '../parts.jsx';
@@ -20,6 +20,7 @@ import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
 import { SubHead } from '../ui/SubHead.jsx';
 import { CircleRoute } from './CircleRoute.jsx';
 import { StepWho } from './StepWho.jsx';
+import { StepWhen } from './StepWhen.jsx';
 import { useCirclePlan } from './circlePlans.js';
 
 /**
@@ -28,7 +29,7 @@ import { useCirclePlan } from './circlePlans.js';
  * one of today's views, so every address keeps opening the same place:
  *
  *   circle         Who: the ring of faces (StepWho.jsx)
- *   circledates    When: the month by how many are free, your days, your airport
+ *   circledates    When: the best window, the month, Edit my days (StepWhen.jsx)
  *   circlevote     Where: up and down per proposal (a FLIP move on a vote),
  *                  Propose, and the owner's Choose
  *   circleflights  Travel: each member's return fare to the top three
@@ -184,126 +185,7 @@ function Propose({ c, destinations }) {
   );
 }
 
-/* ---------------------------------------------------------- dates */
-
-const LEVEL = (n, total) => (n <= 0 || !total ? 0 : Math.max(1, Math.min(5, Math.round((n / total) * 5))));
-
-function monthOf(iso) { return iso ? iso.slice(0, 7) : new Date().toISOString().slice(0, 7); }
-function addMonth(ym, k) {
-  const y = Number(ym.slice(0, 4)); const m = Number(ym.slice(5, 7)) - 1 + k;
-  const d = new Date(Date.UTC(y, m, 1));
-  return d.toISOString().slice(0, 7);
-}
-
-function HeatCalendar({ c, ids, win, editing, onPickDay, draftStart }) {
-  const { t, lang } = useI18n();
-  const first = win?.start || c.availability.map((a) => a.start_date).sort()[0] || null;
-  const [ym, setYm] = useState(() => monthOf(first));
-  const counts = useMemo(() => dayCounts(c.availability, ids), [c.availability, ids]);
-  const total = ids.length;
-  const y = Number(ym.slice(0, 4)); const m = Number(ym.slice(5, 7));
-  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  const monthLabel = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
-  const dayLabel = (iso) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
-  const wd = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang, { weekday: 'narrow', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 1, 1 + i))));
-  const cells = [];
-  const frames = [];
-  for (let d = 1; d <= days; d += 1) {
-    const iso = `${ym}-${String(d).padStart(2, '0')}`;
-    const n = counts.get(iso) || 0;
-    const slot = lead + d - 1;
-    const pos = { gridRow: Math.floor(slot / 7) + 2, gridColumn: (slot % 7) + 1 };
-    const label = t('vr.dayLabel', { date: dayLabel(iso), n, total });
-    const cls = `vr-day l${LEVEL(n, total)}${draftStart === iso ? ' is-start' : ''}`;
-    cells.push(editing
-      ? <Pressable key={iso} type="button" className={cls} style={pos} aria-label={label} onClick={() => onPickDay(iso)}>{d}</Pressable>
-      : <span key={iso} className={cls} style={pos} role="img" aria-label={label}>{d}</span>);
-  }
-  if (win) {
-    // The best window, one frame a week row, inside this month only.
-    let a = dayNumber(win.start); const b = dayNumber(win.end);
-    const m0 = dayNumber(`${ym}-01`); const m1 = dayNumber(`${ym}-${String(days).padStart(2, '0')}`);
-    a = Math.max(a, m0);
-    while (a <= Math.min(b, m1)) {
-      const slot = lead + (a - m0);
-      const row = Math.floor(slot / 7);
-      const endInRow = Math.min(Math.min(b, m1), a + (6 - (slot % 7)));
-      frames.push(<span key={a} className="vr-best" aria-hidden="true" style={{ gridRow: row + 2, gridColumn: `${(slot % 7) + 1} / ${(slot % 7) + 1 + (endInRow - a) + 1}` }} />);
-      a = endInRow + 1;
-    }
-  }
-  return (
-    <div className="vr-cal">
-      <div className="vr-cal-h">
-        <IconButton label={t('vr.prevMonth')} onClick={() => setYm((v) => addMonth(v, -1))}><HouseIcon.prev size={18} /></IconButton>
-        <b className="vr-cal-m">{monthLabel}</b>
-        <IconButton label={t('vr.nextMonth')} onClick={() => setYm((v) => addMonth(v, 1))}><HouseIcon.next size={18} /></IconButton>
-      </div>
-      <div className="vr-cal-grid" key={ym}>
-        {wd.map((w, i) => <span key={i} className="vr-wd" aria-hidden="true" style={{ gridRow: 1, gridColumn: i + 1 }}>{w}</span>)}
-        {cells}
-        {frames}
-      </div>
-    </div>
-  );
-}
-
-function MemberLanes({ c, ids, me }) {
-  const { t } = useI18n();
-  const all = c.availability.filter((a) => ids.includes(a.user_id));
-  if (!all.length) return null;
-  const a0 = Math.min(...all.map((a) => dayNumber(a.start_date)));
-  const b0 = Math.max(...all.map((a) => dayNumber(a.end_date)));
-  const n = Math.max(1, b0 - a0 + 1);
-  return (
-    <section className="vr-sect" aria-labelledby="vr-ww-h">
-      <SectHead id="vr-ww-h" as="h3" title={t('vr.whoWhen')} />
-      <ul className="vr-mlanes">
-        {c.members.filter((m) => m.status === 'joined').map((m) => (
-          <li key={m.userId} className="vr-mlane">
-            <ToneFace id={m.userId} me={me} name={m.name} size="sm" />
-            <span className="vr-track">
-              {all.filter((a) => a.user_id === m.userId).map((a) => (
-                <i key={a.id || a.start_date} className={`vr-bar${m.userId === me ? ' is-you' : ' is-them'}`}
-                  style={{ '--l': (dayNumber(a.start_date) - a0) / n, '--w': (dayNumber(a.end_date) - dayNumber(a.start_date) + 1) / n }} />
-              ))}
-            </span>
-            <span className="sr-only">{m.name}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function MyDays({ c, me, editing, setEditing, draft, setDraft, draftStart }) {
-  const { t, lang } = useI18n();
-  const mineNow = c.availability.filter((a) => a.user_id === me).map((a) => ({ start: a.start_date, end: a.end_date }));
-  const j = t('friends.dateJoin');
-  if (!editing) {
-    return <Button variant="secondary" block onClick={() => { setDraft(mineNow); setEditing(true); }}>{t('vr.editDays')}</Button>;
-  }
-  return (
-    <div className="vr-mydays">
-      <p className="vr-hint" role="status">{draftStart ? t('vr.pickEnd') : t('vr.pickStart')}</p>
-      {draft.length > 0 && (
-        <ul className="vr-ranges">
-          {draft.map((r, i) => (
-            <li key={`${r.start}:${r.end}`}>
-              <span className="num">{fmtShort(r.start, r.end, lang, j)}</span>
-              <IconButton label={`${t('tg2.remove')}, ${fmtShort(r.start, r.end, lang, j)}`} onClick={() => setDraft(draft.filter((_, k) => k !== i))}><CloseIcon size={16} /></IconButton>
-            </li>
-          ))}
-        </ul>
-      )}
-      <span className="vr-mydays-acts">
-        <Button variant="primary" onClick={() => { togetherActions.setCircleDays(c.id, draft).catch(() => {}); setEditing(false); }}>{t('tg.save')}</Button>
-        <Button variant="quiet" className="vr-lnk" onClick={() => setDraft([])}>{t('vr.clearDays')}</Button>
-      </span>
-    </div>
-  );
-}
+/* ---------------------------------------------------------- When: your airport (it moves to Travel in C12) */
 
 function HomeAirport({ c, me }) {
   const { t } = useI18n();
@@ -397,9 +279,6 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   // Places in the reader's language (judge 1 fix 2).
   const name = usePlaceNames(destinations, c ? c.proposals.map((p) => p.destId) : []);
   const plan = useCirclePlan(c ? c.id : '', s.userId);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState([]);
-  const [draftStart, setDraftStart] = useState('');
   const [note, setNote] = useState('');
   const [menu, setMenu] = useState(false);
   const moreRef = useRef(null);
@@ -431,12 +310,6 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     if (!faresOn) return null;
     const r = fares.rows.find((x) => x.id === pid);
     return r ? (r.fares[s.userId] ?? null) : null;
-  };
-  const pickDay = (iso) => {
-    if (!draftStart) { setDraftStart(iso); return; }
-    const [a, b] = draftStart <= iso ? [draftStart, iso] : [iso, draftStart];
-    setDraft((cur) => [...cur, { start: a, end: b }].slice(0, 20));
-    setDraftStart('');
   };
   // "Share with the circle" lives in "..." (plan section 3, moved into a menu).
   const share = async () => {
@@ -472,19 +345,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       </section>
     );
   } else if (step === 'circledates') {
-    body = (
-      <div className="vr-dates">
-        <section className="vr-sect" aria-labelledby="vr-cal-h">
-          <h2 className="sr-only" id="vr-cal-h">{t('vr.dates')}</h2>
-          <HeatCalendar c={c} ids={ids} win={win} editing={editing} onPickDay={pickDay} draftStart={draftStart} />
-        </section>
-        <div className="vr-dates-side">
-          <MemberLanes c={c} ids={ids} me={s.userId} />
-          <MyDays c={c} me={s.userId} editing={editing} setEditing={(v) => { setEditing(v); setDraftStart(''); }} draft={draft} setDraft={setDraft} draftStart={draftStart} />
-          <HomeAirport c={c} me={s.userId} />
-        </div>
-      </div>
-    );
+    body = <StepWhen c={c} ids={ids} win={win} me={s.userId} airport={<HomeAirport c={c} me={s.userId} />} />;
   } else if (step === 'circleflights') {
     body = (
       <section className="vr-sect" aria-labelledby="vr-fl-h">

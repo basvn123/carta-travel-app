@@ -89,6 +89,8 @@ const PAIRS = [
   ['--action-text', '--mt-photo-fade-worst', 4.5, 'white words on a My trips photo card (K1 checkpoint E)'],
   // Friends as approved (K1 checkpoint E): the initial on each face tone.
   ['--action-text', '--fr-tone-you', 4.5, 'your initial on your face (Friends)'],
+  ['--text', '--fr-cal-t1', 4.5, 'a day half the circle is free (a circle, When)'],
+  ['--text', '--fr-cal-t2', 4.5, 'a day most of the circle is free (a circle, When)'],
   ['--text', '--fr-tone-0', 4.5, 'an initial on a friend face, tone 0'],
   ['--text', '--fr-tone-1', 4.5, 'an initial on a friend face, tone 1'],
   ['--text', '--fr-tone-2', 4.5, 'an initial on a friend face, tone 2'],

@@ -26,14 +26,6 @@
 .mt-people-who:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
 /* ── the head ───────────────────────────────────────────────────────── */
-.vr-head { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; min-width: 0; }
-.vr-h1 {
-  margin: 0 auto 0 0; min-width: 0;
-  font-size: var(--text-headline); font-weight: 800; line-height: var(--leading-tight);
-  letter-spacing: -0.02em; color: var(--text); overflow-wrap: anywhere;
-}
-.vr-head.is-sub { gap: var(--space-2); }
-.vr-head.is-sub .vr-h1 { font-size: var(--text-title); }
 
 .vr-panel .vr-lnk { color: var(--umber-700); font-weight: 700; min-height: var(--tap); }
 .vr-invite { position: relative; display: inline-flex; }
@@ -73,16 +65,6 @@
 .vr-pick-ph { max-width: 640px; }
 
 /* ── the overlap lanes (inside the soonest overlap's card) ──────────── */
-
-.vr-lane, .vr-mlane { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.vr-track { position: relative; flex: 1; height: 16px; min-width: 0; }
-.vr-bar {
-  position: absolute; top: 0; bottom: 0; border-radius: var(--radius-sm);
-  left: calc(var(--l) * 100%); width: calc(var(--w) * 100%);
-  transform-origin: left;
-}
-.vr-bar.is-you { background: var(--umber-600); }
-.vr-bar.is-them { background: var(--umber-800); }
 
 /* ── Rekeningen ─────────────────────────────────────────────────────── */
 
@@ -162,37 +144,6 @@
 .vr-hits { margin: 0; padding: 0; list-style: none; border-top: var(--stroke-hair) solid var(--border); }
 
 /* dates */
-.vr-dates { display: grid; gap: var(--space-6); min-width: 0; }
-@media (min-width: 1100px) { .vr-dates { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; } }
-.vr-dates-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
-.vr-cal { display: grid; gap: var(--space-2); }
-.vr-cal-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.vr-cal-m { font: 800 26px/1 var(--plate-face); text-transform: capitalize; }
-.vr-cal-grid { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.vr-wd { text-align: center; font-size: var(--text-micro); font-weight: 800; color: var(--text-3); text-transform: uppercase; }
-.vr-day {
-  box-sizing: border-box; display: grid; place-items: center; aspect-ratio: 1; min-height: 40px; border-radius: var(--radius-control);
-  font: 800 16px/1 var(--plate-face); font-variant-numeric: tabular-nums; color: var(--text);
-  border: 0; padding: 0; background: none;
-}
-button.vr-day { cursor: pointer; }
-button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; position: relative; z-index: 3; }
-.vr-day.l0 { border: 1px solid var(--border); color: var(--text-3); }
-.vr-day.l1 { border: 1.5px solid var(--umber-300); }
-.vr-day.l2 { background: var(--umber-300); }
-.vr-day.l3 { background: var(--umber-600); color: var(--action-text); }
-.vr-day.l4 { background: var(--umber-700); color: var(--action-text); }
-.vr-day.l5 { background: var(--umber-800); color: var(--action-text); }
-.vr-day.is-start { outline: var(--stroke-focus) solid var(--text); outline-offset: 1px; }
-.vr-best { z-index: 2; margin: -3px; border: 3px solid var(--sun-400); border-radius: var(--radius-panel); pointer-events: none; }
-.vr-mlanes { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.vr-mlane .vr-track { height: 10px; }
-.vr-mlane .vr-bar { border-radius: var(--radius-sm); }
-.vr-mydays { display: grid; gap: var(--space-2); }
-.vr-hint { margin: 0; font-size: var(--text-caption); font-weight: 700; color: var(--umber-700); }
-.vr-ranges { display: grid; margin: 0; padding: 0; list-style: none; border-top: var(--stroke-hair) solid var(--border); }
-.vr-ranges li { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); border-bottom: var(--stroke-hair) solid var(--border); font: 800 20px/1 var(--plate-face); }
-.vr-mydays-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
 
 /* flights */
 .vr-flwrap { overflow-x: auto; min-width: 0; }
@@ -242,8 +193,6 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 @media (prefers-reduced-motion: no-preference) {
   /* The kring's date lanes draw in with the page; the home's overlap lanes
      only when the traveller opens the card (v3: never on scroll). */
-  .vr-draw .vr-mlane .vr-bar { animation: vr-grow var(--dur-4) var(--ease-out) both; }
-  .vr-draw .vr-best { animation: vr-pop var(--dur-3) var(--dur-3) var(--ease-out) both; }
   .vr-vrail button { transition: background var(--dur-2), color var(--dur-2), border-color var(--dur-2), transform var(--dur-1); }
   .vr-vrail button:active { transform: scale(var(--press-scale, 0.96)); }
 }
@@ -276,7 +225,6 @@ button.vr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .vr-wash { display: none; }
 
 /* the head: the headline with its stroke, Invite as a glass pill */
-.vr-panel .vr-v3 .vr-head { align-items: flex-end; justify-content: space-between; min-height: 0; }
 
 /* Faces wear the neutral ramp, all light so a face never reads as a slab. */
 .vr-panel .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }

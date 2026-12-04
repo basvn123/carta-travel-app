@@ -749,6 +749,8 @@
   --fr-fact-disc:     44px;
   --text-fr-answer:   38px;
   --fr-cal-cell-h:    46px;
+  --fr-cal-t1:        #f6e4d8;   /* a day half or more of the circle is free (ink 15.1) */
+  --fr-cal-t2:        #efd3c2;   /* a day three in four or more are free (ink 13.5) */
   --fr-win-h:         60px;
   --text-fr-q:        36px;
   --fr-vote-photo-h:  236px;
