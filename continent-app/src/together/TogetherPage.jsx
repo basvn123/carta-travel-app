@@ -43,6 +43,8 @@ import { drawAllowed } from './vrienden.js';
  */
 
 const CIRCLE_VIEWS = ['circle', 'circlevote', 'circledates', 'circleflights', 'circlepick'];
+// K1 (decision 2): a group trip's four steps; Escape steps back to Who as in a circle.
+const GROUP_VIEWS = ['group', 'groupwhen', 'groupwhere', 'groupdone'];
 
 export function TogetherPage({
   view = 'home', viewId = '', onView, onClose, destinations, costs, pendingHandle,
@@ -77,6 +79,7 @@ export function TogetherPage({
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       if (CIRCLE_VIEWS.includes(v) && v !== 'circle') onView('circle', viewId);
+      else if (GROUP_VIEWS.includes(v) && v !== 'group') onView('group', viewId);
       else if (v !== 'home' && v !== 'invite') onView('home');
       else onClose?.();
     };
@@ -155,9 +158,9 @@ export function TogetherPage({
       <FriendView onBack={() => onView('home')} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
         favorites={favorites} onPlanPlace={onPlanPlace} onGone={() => onView('home')} />
     );
-  } else if (v === 'group') {
+  } else if (GROUP_VIEWS.includes(v)) {
     body = (
-      <GroupView back={back} headRef={headRef} groupId={viewId} destinations={destinations} choices={choices}
+      <GroupView groupId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} choices={choices}
         onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
   } else if (v === 'newgroup') {

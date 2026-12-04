@@ -83,6 +83,12 @@ const VARIANTS = {
   decided: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
   decided080: '?tab=together&friendsmock=circle080&tv=circlepick&tg=c-unif',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
+  // K1 decision 2: a group trip in the route line (Zuid 2027; GR 5 invites you).
+  groupwho: '?tab=together&friendsmock&tv=group&tg=g-summer',
+  groupinvite: '?tab=together&friendsmock&tv=group&tg=g-autumn',
+  groupwhen: '?tab=together&friendsmock&tv=groupwhen&tg=g-summer',
+  groupwhere: '?tab=together&friendsmock&tv=groupwhere&tg=g-summer',
+  groupdone: '?tab=together&friendsmock&tv=groupdone&tg=g-summer',
 };
 const PICK = arg('variants', Object.keys(VARIANTS).join(',')).split(',');
 const HOME = new Set(['rich', 'one', 'empty', 'example', 'many', 'invite']);
@@ -634,6 +640,37 @@ async function stateRules(page, v) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);
+    }
+    // K1 decision 2: a group trip walks the same route line in four steps
+    // (Who, When, Where, Done), every call kept: the votes, My limit, Add
+    // dates, Add a place, Book for n, Plan it and the shared costs.
+    if (variant.startsWith('group')) {
+      if (!q('.fr-gtrip .fr-back') || !q('.fr-gtrip .fr-sub-l')) out.push(`${variant}: the head (back, people count) is not whole`);
+      if (n('.fr-route li') !== 4 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not four steps with one open`);
+      if (q('.tg-opt, .tg-poll, .tg-fit, .tg-fitbar, .tg-wr')) out.push(`${variant}: the old group page is still drawn`);
+      if (variant === 'groupwho') {
+        if (n('.fr-who-p') !== 3 || n('.fr-who-p.is-in') !== 3) out.push(`groupwho: ${n('.fr-who-p')} faces, ${n('.fr-who-p.is-in')} in`);
+        const facts = [...document.querySelectorAll('.fr-fact b')].map((x) => x.textContent);
+        if (facts.length !== 2 || !facts.every((f) => /€|Set|of/.test(f))) out.push(`groupwho: the facts read ${facts.join(', ')}`);
+        if (!q('.fr-fact.is-btn[aria-haspopup="dialog"]')) out.push('groupwho: My limit does not open its field');
+      }
+      if (variant === 'groupinvite' && (!q('.fr-join .btn-go') || !q('.fr-join .fr-quiet-btn'))) out.push('groupinvite: no I am in pill with Not for me');
+      if (variant === 'groupwhen') {
+        if (n('.fr-gopt[aria-pressed]') !== 3) out.push(`groupwhen: ${n('.fr-gopt[aria-pressed]')} date options, not 3`);
+        if (!q('.fr-where-acts .fr-quiet-pill')) out.push('groupwhen: no Add dates');
+      }
+      if (variant === 'groupwhere') {
+        if (n('.fr-place .fr-for[aria-pressed]') !== 3) out.push(`groupwhere: ${n('.fr-place .fr-for')} votes, not 3`);
+        if (n('.fr-place .fr-place-img') !== 3) out.push('groupwhere: a place without its photo');
+        for (const f of document.querySelectorAll('.fr-place .fr-fig b')) if (!/€|Not yet/.test(f.textContent)) out.push(`groupwhere: a figure reads "${f.textContent}"`);
+        if (!q('.fr-where-acts .fr-quiet-pill[aria-haspopup="dialog"]')) out.push('groupwhere: no Add a place');
+      }
+      if (variant === 'groupdone') {
+        if (!q('.fr-done-ph .fr-place-t b') || n('.fr-sum3 > div') !== 3) out.push('groupdone: no place with its three figures');
+        if (!q('.fr-gbook.btn-go')) out.push('groupdone: no Book for n pill');
+        if (!q('.fr-nx')) out.push('groupdone: no Plan it row');
+        if (!/€|Not yet/.test(q('.fr-sum3 .is-eur b')?.textContent || '')) out.push('groupdone: the figure is not euros or Not yet');
+      }
     }
     if (variant === 'circle' || variant === 'circle080') {
       const people = n('.fr-who-p');

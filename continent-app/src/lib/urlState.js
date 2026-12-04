@@ -82,6 +82,8 @@ export const ACCOUNT_VIEWS = Object.freeze([
 export const TOGETHER_VIEWS = Object.freeze([
   'home', 'add', 'privacy', 'friend', 'group', 'newgroup', 'settle',
   'me', 'invite', 'circle', 'circlevote', 'circledates', 'circleflights', 'circlepick', 'newcircle',
+  // K1: a group trip's steps after Who (`group`), as a circle's.
+  'groupwhen', 'groupwhere', 'groupdone',
 ]);
 const TOGETHER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 

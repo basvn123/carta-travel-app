@@ -267,15 +267,19 @@ function countryName(d, lang) {
   return d.country || '';
 }
 
-/** Propose a place: a search pill and photo rows, as the Add a stop sheet. */
-function ProposeSheet({ c, destinations, onClose }) {
+/** Propose a place: a search pill and photo rows, as the Add a stop sheet.
+ *  A group trip's "Add a place" passes its own `taken` ids and `add` call
+ *  (togetherActions.addOption), so there is one sheet for both. */
+export function ProposeSheet({ c = null, destinations, onClose, taken: takenIds = null, add = null, title = '' }) {
   const { t, lang } = useI18n();
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState('');
   const [failed, setFailed] = useState(false);
   const field = useRef(null);
+  const takenList = takenIds || c?.proposals.map((p) => p.destId) || [];
+  const takenKey = takenList.join('|');
   const hits = useMemo(() => {
-    const taken = new Set(c.proposals.map((p) => p.destId));
+    const taken = new Set(takenKey.split('|'));
     const k = q.trim().toLowerCase();
     if (k.length < 2 || !destinations) return [];
     const out = [];
@@ -285,12 +289,12 @@ function ProposeSheet({ c, destinations, onClose }) {
       if (out.length >= 6) break;
     }
     return out;
-  }, [q, destinations, c.proposals]);
+  }, [q, destinations, takenKey]);
   const pick = async (d) => {
     setBusy(d.id);
     setFailed(false);
     try {
-      await togetherActions.propose(c.id, d.id);
+      await (add ? add(d.id) : togetherActions.propose(c.id, d.id));
       onClose();
     } catch {
       setFailed(true);
@@ -298,7 +302,7 @@ function ProposeSheet({ c, destinations, onClose }) {
     }
   };
   return (
-    <SheetShell title={t('fr.proposePlace')} labelId="fr-propose-h" width={480} className="fr-propose" onClose={onClose} initialFocusRef={field}>
+    <SheetShell title={title || t('fr.proposePlace')} labelId="fr-propose-h" width={480} className="fr-propose" onClose={onClose} initialFocusRef={field}>
       <label className="fr-field fr-search">
         <HouseIcon.search size={18} />
         <span className="sr-only">{t('vr.findPlace')}</span>

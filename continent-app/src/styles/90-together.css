@@ -155,15 +155,9 @@
 .tg-h2 { margin: 0; font-size: var(--text-title); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
 .tg-block { display: grid; gap: var(--space-3); min-width: 0; }
 .tg-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); }
-.tg-muted { margin: 0; font-size: var(--text-body); color: var(--text-2); }
 .tg-label { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 
 /* Phone: one column in the page's own order. Desktop: two columns. */
-.tg-grid { display: grid; gap: var(--space-5); }
-.tg-col { display: contents; }
-.tg-o-meet { order: 2; }
-.tg-o-groups { order: 3; }
-.tg-o-plans { order: 4; }
 .tg-o-badges { order: 6; }
 .tg-o-guides { order: 7; }
 @media (min-width: 769px) and (max-width: 1023px) {
@@ -171,43 +165,14 @@
 }
 @media (min-width: 1024px) {
   .tg-page { padding: var(--space-4) var(--page-gutter) var(--space-8); }
-  .tg-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: var(--space-6); }
-  .tg-col { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
-  .tg-col > * { order: 0; }
 }
 
 /* ── To answer ───────────────────────────────────────────────────────── */
 
-.tg-wr {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-1);
-}
-.tg-wr-tx { display: grid; gap: 2px; min-width: 0; }
-.tg-wr-tx b { font-size: var(--text-body); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.tg-wr-tx span { font-size: var(--text-label); color: var(--text-2); }
-.tg-wr-acts { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
-@media (max-width: 420px) {
-  .tg-wr { grid-template-columns: auto minmax(0, 1fr); }
-  .tg-wr-acts { grid-column: 1 / -1; justify-content: flex-start; }
-}
-
 /* T986: To answer is one card of rows split by hairlines, as Friends is, and a
    row keeps its answer beside it on a phone too (the tick icon steps aside). */
 .tg-wait.tg-list { gap: 0; padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-wait.tg-list .tg-wr { padding: var(--space-3) 0; background: none; border-radius: 0; box-shadow: none; }
-.tg-wait.tg-list .tg-wr + .tg-wr { border-top: 1px solid var(--border-soft); }
-.tg-wait.tg-list .tg-wr-acts { flex-wrap: nowrap; gap: var(--space-1); }
-@media (max-width: 420px) {
-  .tg-wait.tg-list .tg-wr { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .tg-wait.tg-list .tg-wr-acts { grid-column: auto; }
-  .tg-wait.tg-list .tg-wr-acts .btn-icon { display: none; }
-}
+
 .tg-invite { display: grid; gap: var(--space-4); }
 
 /* ── Plans that meet: a paper card, the shared days outlined ─────────── */
@@ -216,106 +181,12 @@
 
 /* ── Group trips ─────────────────────────────────────────────────────── */
 
-.tg-gp {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface);
-  border-radius: var(--radius-sheet);
-  box-shadow: var(--elev-1);
-}
-
-.tg-fit {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-}
 /* Inside a group card the budget line is a section of the card, not a
    card in a card. */
-.tg-gp .tg-fit { padding: var(--space-3) 0 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--border-soft); }
-.tg-fit-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); color: var(--text-2); }
-.tg-fit-row b { color: var(--text); font-size: var(--text-body); font-variant-numeric: tabular-nums; }
-.tg-fitbar { position: relative; height: 26px; margin-bottom: 18px; border-radius: var(--radius-control); background: var(--surface-sunken); }
-.tg-fitbar-ok { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: var(--radius-sm); background: var(--umber-200); }
-.tg-fitbar-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: var(--radius-sm); background: var(--text); }
-.tg-fitbar-tick.is-mine { background: var(--action); }
-.tg-fitbar-lbl {
-  position: absolute;
-  bottom: -18px;
-  transform: translateX(-50%);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 /* A poll is a list of hairline rows inside the card (the one row language),
    not boxes in a card; the vote share is the beige fill behind each row. */
-.tg-poll { display: grid; gap: 0; }
-.tg-poll-q { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
-.tg-opt.btn {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: auto;
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-bottom: 1px solid var(--border-soft);
-  border-radius: 0;
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  overflow: hidden;
-  font-weight: 400;
-}
-.tg-opt-fill { position: absolute; inset: 0; background: var(--umber-50); transition: transform var(--dur-2) var(--ease-out); transform-origin: left; }
-.tg-opt > .btn-label {
-  position: static;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-}
-.tg-opt > .btn-label > :not(.tg-opt-fill) { position: relative; }
-.tg-opt b { display: block; font-size: var(--text-body); font-weight: 600; }
-.tg-opt small { display: block; font-size: var(--text-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-opt small.is-over { color: var(--text-2); }
-.tg-poll-q + .tg-opt.btn { border-top: 1px solid var(--border-soft); }
-.tg-opt[aria-pressed="true"] { border-color: var(--border-soft); background: var(--select-row); }
-.tg-opt[aria-pressed="true"] b { color: var(--select-ink); }
-.tg-opt-ck {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border);
-  color: var(--action-text);
-}
-.tg-opt[aria-pressed="true"] .tg-opt-ck { background: var(--action); border-color: var(--action); }
 /* The group's figure is the total plate (kit); this only places it. */
-.tg-money2.hs-plate { margin: var(--space-2) 0; }
 /* Sentence case for the plate name: the key is a unit line that starts lower case. */
-.tg-money2 .hs-plate-name::first-letter { text-transform: uppercase; }
-.tg-budget { display: flex; align-items: flex-end; gap: var(--space-2); flex-wrap: wrap; }
-.tg-budget input {
-  width: 8ch;
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  font: inherit;
-  font-size: var(--text-lead);
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-.tg-budget input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--action); }
 .tg-new { display: grid; gap: var(--space-3); }
 .tg-new input[type="text"] {
   min-height: var(--tap);
@@ -329,18 +200,6 @@
 }
 .tg-new input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--action); }
 .tg-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tg-addopt { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
-.tg-addopt input, .tg-addopt select {
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  font: inherit;
-  font-size: var(--text-lead);
-  color: var(--text);
-  max-width: 100%;
-}
 
 /* ── Friends' plans: the shelf ───────────────────────────────────────── */
 
@@ -470,17 +329,11 @@
 .tg-planq .btn { grid-column: 2; justify-self: start; }
 .tg-joins { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--text-label); color: var(--text-2); }
 
-@media (prefers-reduced-motion: reduce) {
-  .tg-opt-fill { transition: none; }
-}
-
 /* ── Ask to join (T939) ──────────────────────────────────────────────── */
 
 .tg-fp-act { padding: 0 var(--space-3) var(--space-3); }
 
 /* ── Settle up (T940) ────────────────────────────────────────────────── */
-
-.tg-wr-acts a.btn { text-decoration: none; }
 
 /* T986: Guides as two photo cards, the duo map in a card, the poll's add
    button, as in the proposal. */
@@ -495,7 +348,6 @@
 .tg-gd-ph .hero-blank { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tg-cardblock { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
 .tg-cardblock .tg-block-head { min-height: 0; }
-.tg-addopt-open.btn { justify-self: start; }
 
 /* T987: the title as on My trips; an empty Group trips is one row that starts
    one; Milestones wears the same heading and card as every other block. */
@@ -512,12 +364,6 @@
 /* The empty first column is a class from TogetherPage.jsx (G12, D10, lane 1
    round 4): as :has(> .tg-col:first-child:empty) it made any insertion on a
    desktop page restyle the whole document. */
-@media (min-width: 1024px) {
-  .tg-grid.is-wide-empty { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tg-grid.is-wide-empty > .tg-col:first-child { display: none; }
-  .tg-grid.is-wide-empty > .tg-col:last-child { display: contents; }
-  .tg-grid.is-wide-empty > .tg-col:last-child > * { order: initial; }
-}
 
 /* T991: signed out, one card: TripArt with the Together mark, the title,
    the line and Sign in (full width on a phone). */
@@ -542,10 +388,9 @@
    reveal; nothing moves at first paint beyond the view's own arrival, and
    reduced motion shows the end state. */
 .tg-route { animation: hs-route-in var(--dur-2) var(--ease-out) both; }
-.tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
-.tg-opt-ck { transition: scale var(--dur-tick) var(--ease-tick), background var(--dur-1) var(--ease-out); }
+.tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
-  .tg-route, .tg-addopt, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
+  .tg-route, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
 }
 
 /* ── One panel grammar (account lane, design pass 1) ─────────────────────
@@ -553,8 +398,6 @@
    draw it: paper, a 1 px soft hairline, the card radius, no shadow. Only
    what floats (sheets, menus, toasts) casts a shadow; plates stay plates. */
 .tg-wait.tg-list,
-.tg-gp,
-.tg-fit,
 .tg-fp,
 .tg-people,
 .tg-hand,
@@ -562,7 +405,6 @@
 .tg-planq,
 .tg-cardblock,
 .tg-out { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
-.tg-gp .tg-fit { padding: var(--space-3) 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none; }
 
 /* ── To answer as a ledger (polish lane, final judges) ───────────────────
    The rows that wait for the traveller are ruled onto the ground under
@@ -576,9 +418,6 @@
   border-bottom: var(--stroke-hair) solid var(--border);
   border-radius: 0;
 }
-.tg-wait.tg-list .tg-wr { padding: var(--space-3) 0; transition: background-color var(--dur-1) var(--ease-out); }
-.tg-wait.tg-list .tg-wr + .tg-wr { border-top-color: var(--border-soft); }
-@media (prefers-reduced-motion: reduce) { .tg-wait.tg-list .tg-wr { transition: none; } }
 
 /* ── The rest of Together as a ledger (polish lane, round 2) ─────────────
    Plans that meet, group trips, the fit lines, friends, the hand-over and
@@ -587,8 +426,6 @@
    its section head. The shared-days chart keeps a paper ground of its own
    so its lanes still read as a chart. The trip photo cards follow
    Explore's rail cards: the photo rounded, the words on the ground. */
-.tg-gp,
-.tg-fit,
 .tg-people,
 .tg-hand,
 .tg-cardblock {
@@ -601,17 +438,10 @@
   box-shadow: none;
 }
 /* Two ruled blocks in a row share one rule. */
-:is(.tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) + :is(.tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) { border-top: 0; }
-.tg-gp .tg-fit { border-bottom: 0; }
+:is(.tg-people, .tg-hand, .tg-cardblock) + :is(.tg-people, .tg-hand, .tg-cardblock) { border-top: 0; }
 
 .tg-fp { background: none; border: 0; box-shadow: none; }
 .tg-fp-img { border-radius: var(--radius-card); }
-
-/* Below 1024 px the group page's two columns stack: the second column's
-   first ruled block meets the first column's last rule, so it drops its own. */
-@media (max-width: 1023px) {
-  .tg-col:has(> :is(.tg-gp, .tg-fit, .tg-cardblock):last-child) + .tg-col > :is(.tg-gp, .tg-fit, .tg-cardblock):first-child { border-top: 0; }
-}
 
 /* ---- K1, reel tabs v2, build to match (2026-12-03): the shell next to
    checkpoint B's own pictures. Signed out, "Sign in" is an ink pill where the

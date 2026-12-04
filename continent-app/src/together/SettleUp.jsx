@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { Button, DarkLine } from '../components/ui/index.js';
 import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
-import { ExternalIcon } from '../components/Icons.jsx';
+import { ChevronRightIcon, ExternalIcon } from '../components/Icons.jsx';
 import { formatMoney } from '../lib/money.js';
 import { haptic } from '../lib/haptics.js';
 import { payHost, putGroupExpense } from '../auth/groupExpenses.js';
@@ -85,20 +85,21 @@ function storeApi(groupId, ref) {
   };
 }
 
-/** The group page's row: what the group spent and the way to Settle up. */
+/** A group trip's Done: a next-step row with what the group spent; the tap
+ *  is Settle up (same target). An item of Done's `ol.fr-nxs`. */
 export function GroupCosts({ g, onOpen }) {
   const { t } = useI18n();
   const ledger = useStoreLedger(g.id);
   if (!ledger || ledger.missing) return null;
   const { spentCents } = settleUp(ledger.expenses, ledger.settlements);
   return (
-    <div className="tg-fit tg-o-plans">
-      <div className="tg-fit-row">
-        <span>{t('tg2.sharedCosts')}</span>
-        <b>{cents(spentCents)}</b>
-      </div>
-      <Button variant="secondary" onClick={onOpen}>{t('tg2.settleUp')}</Button>
-    </div>
+    <li>
+      <Pressable className="fr-nx fr-gcosts" haptic="tick" onClick={onOpen}>
+        <i aria-hidden="true" />
+        <span className="fr-nx-t"><b>{t('tg2.sharedCosts')}</b><small className="num">{cents(spentCents)}</small></span>
+        <span className="fr-nx-end">{t('tg2.settleUp')}<ChevronRightIcon size={14} /></span>
+      </Pressable>
+    </li>
   );
 }
 

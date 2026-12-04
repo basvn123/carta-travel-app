@@ -1272,12 +1272,52 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 /* ==== A circle (friends-circle-1-who.png and the steps after it) ==== */
 
 /* The page fills the panel over the dock, so the one pill stands at its foot. */
-.vr-panel .tg-page.fr-circle { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h)); }
+.vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h)); }
 .fr-circle-foot { display: grid; margin-top: auto; padding-top: var(--space-5); }
 /* From 1024 px there is no dock: the page fills the screen under the header. */
 @media (min-width: 1024px) {
-  .vr-panel .tg-page.fr-circle { min-height: calc(100dvh - var(--header-h) - var(--space-7)); }
+  .vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { min-height: calc(100dvh - var(--header-h) - var(--space-7)); }
 }
+
+/* A group trip's When (decision 2): one row a date option, one vote each,
+   the circle's window row with a pressed state. */
+.fr-gopts { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-gopt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--fr-win-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fr-gopt:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-gopt:disabled { cursor: default; }
+.fr-gopt-tx { display: grid; flex: 1; min-width: 0; }
+.fr-gopt-tx b { font-size: var(--text-mt-ui); font-weight: 900; }
+.fr-gopt-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-gopt-lead { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--plan-sand); font-size: var(--text-fr-small); font-weight: 800; }
+.fr-gopt-f { display: flex; flex: none; }
+.fr-gopt-f .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); box-shadow: var(--fr-cut); }
+.fr-gopt-ck {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-step-dot);
+  height: var(--fr-step-dot);
+  border-radius: 50%;
+  box-shadow: var(--mt-ring-line);
+}
+.fr-gopt[aria-pressed="true"] .fr-gopt-ck { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-gadd { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fr-gadd-l { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
 
 /* The route line: five steps on one drawn line. */
 .fr-route ol { display: flex; margin: 0; padding: 0; list-style: none; }
