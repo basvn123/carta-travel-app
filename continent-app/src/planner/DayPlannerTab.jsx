@@ -11,6 +11,7 @@ import { HouseIcon } from '../components/HouseIcons.jsx';
 import { gatewayCity, isGateway } from '../lib/rating.js';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { tripDaysBetween, haversineKm, cityCoords } from '../lib/runtime_pricing.js';
+import { nearFrom } from './addStopFilters.js';
 import { priceDay, atDates } from '../lib/price/index.js';
 import { cityLabel } from '../lib/placeName.js';
 import { shownTripName } from './trip/tripHead.js';
@@ -2170,7 +2171,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // Judgement plan B2: below 1024 px the places are a sheet over the day
   // (the approved picture), its cross the Done button's call; from 1024 px
   // they keep the day's column beside the map that shows them.
-  const addTitle = ADD_TITLE_KEYS[adding] ? t(ADD_TITLE_KEYS[adding]) : t('dayws.addTitleDay', { n: dayNumber });
+  // Owner's answer 10: the picture's title names the day, 'Add a stop on Wednesday'.
+  const addTitle = ADD_TITLE_KEYS[adding] ? t(ADD_TITLE_KEYS[adding]) : dayWeekday ? t('dayws.addTitleWeekday', { day: dayWeekday }) : t('dayws.addTitleDay', { n: dayNumber });
   const addAsSheet = !isDesk;
   const addPanel = stop ? (
       <DayAddPanel
@@ -2191,6 +2193,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         pick={addPick}
         onPick={setAddPick}
         shortlist={shortlistDeck}
+        near={stop?.dest ? nearFrom(dayAssignedIdx, activities.items, cityCoords(stop.dest)) : null}
+        distKm={haversineKm}
       />
   ) : null;
   const addBody = !stop ? null : addAsSheet ? (

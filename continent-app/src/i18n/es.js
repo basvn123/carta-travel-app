@@ -11590,4 +11590,11 @@ export const es = {
   "fr.voteBy": "Votar antes del",
   "tp.stop.emptyTown": "{city} aún no tiene paradas",
   "tp.stop.emptyTownAdd": "Añadir una parada en {city}",
+  "dayws.pickSaved": "Guardados",
+  "dayws.pickNearby": "Cerca",
+  "dayws.pickIdeas": "Ideas",
+  "dayws.pickMore": "Más",
+  "dayws.savedNone": "Aún no hay lugares guardados en {city}.",
+  "dayws.nearKm": "a {km} km",
+  "dayws.addTitleWeekday": "Añadir una parada el {day}",
 };

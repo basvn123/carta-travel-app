@@ -1042,6 +1042,37 @@ if (await daysBtn.count()) {
       };
     });
     check('Add a stop: no place twice, no logo as a photo, no info mark on a row, added places keep their tick', addList.dupes.length === 0 && addList.logos === 0 && addList.info === 0 && addList.ticks >= 1, JSON.stringify(addList));
+    // Owner's answer 10 (2026-12-04): the picture's title and three filters,
+    // Saved, Nearby and Ideas, with every older pick behind More.
+    const chipTexts = () => page.locator('.daya .daya-picks .ui-chip').allInnerTexts().then((a) => a.map((s) => s.trim()));
+    const pickChip = (name) => page.locator('.daya .daya-picks .ui-chip', { hasText: new RegExp(`^${name}$`) }).first();
+    const addTitleText = (await page.locator('#dayws-add-h, .dayws-add h2, .daya-sheet h2').first().innerText().catch(() => '')).trim();
+    const chips0 = await chipTexts();
+    if (LANG === 'en') {
+      check('Add a stop: the title names the day, "Add a stop on <weekday>"', /^Add a stop on (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/.test(addTitleText), addTitleText);
+      check('Add a stop: Saved, Nearby, Ideas and More, Ideas on as it opens', chips0.join('|') === 'Saved|Nearby|Ideas|More'
+        && (await pickChip('Ideas').getAttribute('aria-pressed')) === 'true', chips0.join('|'));
+      await pickChip('Nearby').click();
+      await page.waitForTimeout(500);
+      const near = await page.evaluate(() => [...document.querySelectorAll('.daya [data-filter="nearby"] .daya-card')].map((c) => c.querySelector('.daya-note')?.textContent || ''));
+      const kms = near.map((s) => Number((s.match(/[\d.,]+/) || ['NaN'])[0].replace(',', '')));
+      check('Add a stop, Nearby: places closest first, each with its km', near.length > 0 && near.every((s) => /^[\d.,]+ km away$/.test(s)) && kms.every((k, i) => i === 0 || k >= kms[i - 1]), near.slice(0, 5).join(' / '));
+      await pickChip('Saved').click();
+      await page.waitForTimeout(500);
+      const saved = await page.evaluate(() => ({ rows: document.querySelectorAll('.daya [data-filter="saved"] .daya-card').length, empty: document.querySelector('.daya [data-filter="saved"] .daya-empty')?.textContent || '', deck: document.querySelectorAll('.daya > .daya-card').length }));
+      check('Add a stop, Saved: only your saved places in the town, or says there are none', saved.deck === 0 && (saved.rows > 0 || /^No saved places in .+ yet\./.test(saved.empty.trim())), JSON.stringify(saved));
+      await pickChip('More').click();
+      await page.waitForTimeout(300);
+      const chips1 = await chipTexts();
+      check('Add a stop: More shows every older pick (Sights, Nature, Active, Top rated)', ['Sights', 'Nature', 'Active', 'Top rated'].every((c) => chips1.includes(c)), chips1.join('|'));
+      await pickChip('Top rated').click();
+      await page.waitForTimeout(400);
+      const topOn = (await pickChip('Top rated').getAttribute('aria-pressed')) === 'true';
+      await pickChip('Ideas').click();
+      await page.waitForTimeout(400);
+      const ideas = await page.locator('.daya .daya-card, .daya .daya-sugg-row').count();
+      check('Add a stop: Top rated still picks, Ideas shows the town\'s picks again', topOn && ideas > 0, `${topOn} ${ideas}`);
+    }
     await page.locator('.dayws-add-done, .daya-sheet .fsheet-close').first().click().catch(() => {});
     await page.waitForSelector('.dayt.is-grid .dayt-stop', { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);

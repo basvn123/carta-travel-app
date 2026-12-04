@@ -11590,4 +11590,11 @@ export const nl = {
   "fr.voteBy": "Stemmen voor",
   "tp.stop.emptyTown": "{city} heeft nog geen stops",
   "tp.stop.emptyTownAdd": "Stop toevoegen in {city}",
+  "dayws.pickSaved": "Bewaard",
+  "dayws.pickNearby": "Dichtbij",
+  "dayws.pickIdeas": "Ideeën",
+  "dayws.pickMore": "Meer",
+  "dayws.savedNone": "Nog geen bewaarde plekken in {city}.",
+  "dayws.nearKm": "{km} km verderop",
+  "dayws.addTitleWeekday": "Stop toevoegen op {day}",
 };

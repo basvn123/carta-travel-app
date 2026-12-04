@@ -8,13 +8,17 @@ import { safeUrl } from '../lib/format.js';
 import {
   SearchIcon, PlusIcon, CheckIcon, StarIcon, RouteIcon, MapPinIcon, MountainIcon, InfoIcon, CloseIcon, ClockIcon,
 } from '../components/Icons.jsx';
-import { Chip } from '../components/ui/index.js';
+import { Button, Chip } from '../components/ui/index.js';
+import { nearbyRows } from './addStopFilters.js';
 
-// The picks the traveller actually thinks in. Deliberately five: a sixth chip
-// (food) turned the row into a scroller and buried "top rated", which is the
-// one filter that reliably shortens a 400-place town.
+// K1 owner's answer 10 (2026-12-04): the picture's three filters, Saved,
+// Nearby and Ideas (what "All" showed); the kinds, with Top rated, behind More.
 const PICKS = [
-  { key: 'all', labelKey: 'dayws.pickAll' },
+  { key: 'saved', labelKey: 'dayws.pickSaved' },
+  { key: 'nearby', labelKey: 'dayws.pickNearby' },
+  { key: 'all', labelKey: 'dayws.pickIdeas' },
+];
+const MORE_PICKS = [
   { key: 'sight', labelKey: 'dayws.pickSights' },
   { key: 'nature', labelKey: 'dayws.pickNature' },
   { key: 'active', labelKey: 'dayws.pickActive' },
@@ -165,8 +169,11 @@ export function DayAddPanel({
   // city, already resolved into the same {item, idx, km} deck shape as
   // everything else here (see DayPlannerTab's shortlistDeck).
   shortlist = [],
+  // Nearby's start (addStopFilters.nearFrom) and the km between two points.
+  near = null, distKm = null,
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [moreOpen, setMoreOpen] = useState(() => MORE_PICKS.some((p) => p.key === pick));
   // mode (ready / custom) and pick live in the parent: switching to the plan
   // and back must not drop a traveller who was three filters deep in the
   // catalogue back onto the ready-made list.
@@ -191,6 +198,15 @@ export function DayAddPanel({
     if (pick === 'top') return poiRating(item).tier >= 2;
     return poiCategory(item) === pick;
   }), likes), [keptDeck, pick, suggIdx, likes]);
+
+  const nearRows = useMemo(
+    () => (pick === 'nearby' && distKm ? nearbyRows([shortlist, keptDeck], near, distKm) : []),
+    [pick, shortlist, keptDeck, near, distKm],
+  );
+  const kmText = (km) => t('dayws.nearKm', { km: km.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0 }) });
+  const pickChip = ({ key, labelKey }) => (
+    <Chip key={key} selected={pick === key} data-pick={key} onClick={() => { setPick(key); setShown(PAGE); }}>{t(labelKey)}</Chip>
+  );
 
   const searching = query.trim().length >= 2;
   const exactHit = searchResults.some(({ item }) => item.name.trim().toLowerCase() === query.trim().toLowerCase());
@@ -243,15 +259,44 @@ export function DayAddPanel({
           ) : (
             <>
               <div className="daya-picks" role="group" aria-label={t('dayws.picksAria')}>
-                {PICKS.map(({ key, labelKey }) => (
-                  <Chip
-                    key={key}
-                    selected={pick === key}
-                    onClick={() => { setPick(key); setShown(PAGE); }}
-                  >{t(labelKey)}</Chip>
-                ))}
+                {PICKS.map(pickChip)}
+                <Chip selected={moreOpen} aria-expanded={moreOpen} className="daya-pick-more" onClick={() => setMoreOpen((o) => !o)}>{t('dayws.pickMore')}</Chip>
+                {moreOpen && MORE_PICKS.map(pickChip)}
               </div>
 
+              {/* Saved: your saved places in reach of this town. */}
+              {pick === 'saved' && (
+                <div className="daya-sugg daya-shortlist" data-filter="saved">
+                  {shortRows.map(({ item, idx, note }) => (
+                    <PlaceCard key={`sv${idx}`} item={item} idx={idx} note={note} added={assignedIdx.includes(idx)}
+                      focused={focusedIdx === idx} onToggle={onToggle} onFocus={onFocus} t={t} />
+                  ))}
+                  {shortRows.length === 0 && (
+                    <div className="daya-empty empty-act">
+                      <p>{t('dayws.savedNone', { city: city || t('day.thisCity') })}</p>
+                      <Button variant="secondary" size="sm" className="cov-empty-btn" onClick={() => { setPick('all'); setShown(PAGE); }}>{t('dayws.pickIdeas')}</Button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Nearby: closest to the day's last stop (the town centre on an empty day). */}
+              {pick === 'nearby' && (
+                <div className="daya-sugg" data-filter="nearby">
+                  {nearRows.slice(0, shown).map(({ item, idx, km }) => (
+                    <PlaceCard key={`nb${idx}`} item={item} idx={idx} note={kmText(km)} added={assignedIdx.includes(idx)}
+                      focused={focusedIdx === idx} onToggle={onToggle} onFocus={onFocus} t={t} />
+                  ))}
+                  {nearRows.length === 0 && <p className="daya-empty">{t('dayws.pickNone', { city: city || t('day.thisCity') })}</p>}
+                  {shown < nearRows.length && (
+                    <Button variant="quiet" block className="daya-near-more" onClick={() => setShown((n) => n + PAGE)}>
+                      {t('dayws.showMore', { n: Math.min(PAGE, nearRows.length - shown) })}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {pick !== 'saved' && pick !== 'nearby' && (<>
               {/* ── Your shortlist: the things you already starred that are
                   close enough to walk to from here. Above the app's own
                   suggestions, because your own wishes outrank them. ── */}
@@ -347,6 +392,7 @@ export function DayAddPanel({
                   ))}
                 </div>
               )}
+              </>)}
 
               <p className="daya-tip">
                 <MapPinIcon size={11} /> {t('dayws.mapTip')}
