@@ -70,6 +70,8 @@ const VARIANTS = {
   vote080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
   flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
+  // C12 (friends-circle-4-travel.png) with 080 applied: a way and a town each.
+  flights080: '?tab=together&friendsmock=circle080&tv=circleflights&tg=c-unif',
   pick: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
 };
@@ -545,7 +547,30 @@ async function stateRules(page, v) {
         if (q('.fr-where-foot .btn-go') || !/first vote/.test(foot)) out.push(`votenew: the foot is "${foot}", not the waiting status`);
       }
     }
-    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'pick'].includes(variant)) {
+    // C12: Travel. One row a joined person; a fare is euros or "Not yet",
+    // never a price by train or car (LATER); 080's way chips only with 080.
+    if (variant === 'flights' || variant === 'flights080') {
+      const rows = [...document.querySelectorAll('.fr-way-row')];
+      if (rows.length !== 4) out.push(`${variant}: ${rows.length} rows, not the 4 joined`);
+      if (!q('.fr-fan svg path') || !q('.fr-fan-dst')) out.push(`${variant}: no fan to the place`);
+      if (!q('.fr-leave')) out.push(`${variant}: no "You leave from"`);
+      if (q('.fr-cal select, .fr-best + label select')) out.push(`${variant}: the airport list is still on When`);
+      for (const r of rows) {
+        const fare = r.querySelector('.fr-way-fare')?.textContent || '';
+        const way = r.querySelector('.fr-way-how b')?.textContent || '';
+        if (!/€|Not yet/.test(fare)) out.push(`${variant}: a fare reads "${fare}"`);
+        if (/Train|Car/.test(way) && /€/.test(fare)) out.push(`${variant}: a price by ${way}`);
+      }
+      if (variant === 'flights') {
+        if (q('.fr-yourway')) out.push('flights: Your way drawn while 080 is not applied');
+        if (rows.some((r) => !/Plane/.test(r.querySelector('.fr-way-how b')?.textContent || ''))) out.push('flights: a way other than plane without 080');
+      } else {
+        if (n('.fr-way-chip') !== 4) out.push(`flights080: ${n('.fr-way-chip')} way chips`);
+        if (!rows.some((r) => /Car/.test(r.innerText) && /Not yet/.test(r.innerText))) out.push('flights080: no car row with Not yet');
+        if (!rows.some((r) => /Eindhoven/.test(r.innerText))) out.push('flights080: no start town');
+      }
+    }
+    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick'].includes(variant)) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);

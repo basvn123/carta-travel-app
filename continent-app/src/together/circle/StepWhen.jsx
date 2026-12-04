@@ -35,7 +35,7 @@ function addMonth(ym, k) {
   return d.toISOString().slice(0, 7);
 }
 
-export function StepWhen({ c, ids, win, me, airport = null }) {
+export function StepWhen({ c, ids, win, me }) {
   const { t, lang } = useI18n();
   const j = t('friends.dateJoin');
   const first = win?.start || c.availability.map((a) => a.start_date).sort()[0] || null;
@@ -158,7 +158,6 @@ export function StepWhen({ c, ids, win, me, airport = null }) {
           {lanes && <Lanes c={c} joined={joined} me={me} />}
         </section>
       )}
-      {!editing && airport}
 
       <div className="fr-circle-foot">
         {editing ? (

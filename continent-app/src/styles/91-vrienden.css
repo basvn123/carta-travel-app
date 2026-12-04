@@ -38,16 +38,16 @@
    of cards has one top and one height (judge 1 fix 6). */
 /* HeroImage puts the class on the img (its picture is display: contents)
    or on the world tile, so the class alone sizes either. */
-.vr-pick-img, .vr-fl-img {
+.vr-pick-img, .fr-fan-pic {
   display: block; width: 100%; height: 100%; object-fit: cover;
 }
 /* While a photo loads its box shows the stone band (judge 3 fix 2). */
-.vr-pick-ph, .vr-fl-ph, .fr-place-ph { background: var(--border-soft); }
+.vr-pick-ph, .fr-place-ph { background: var(--border-soft); }
 /* It fades in on load, only after the traveller opened the page (a deep
    link is the first paint and shows each photo as it comes). */
 @media (prefers-reduced-motion: no-preference) {
-  .vr-draw :is(.fr-place-img, .vr-pick-img, .vr-fl-img) { transition: opacity var(--dur-3) var(--ease-out); }
-  .vr-draw img:is(.fr-place-img, .vr-pick-img, .vr-fl-img):not(.is-loaded) { opacity: 0; }
+  .vr-draw :is(.fr-place-img, .vr-pick-img, .fr-fan-pic) { transition: opacity var(--dur-3) var(--ease-out); }
+  .vr-draw img:is(.fr-place-img, .vr-pick-img, .fr-fan-pic):not(.is-loaded) { opacity: 0; }
 }
 
 /* The largest own copy is 1280 px wide, so a lone wide photo stays at 640 px
@@ -88,12 +88,6 @@
 .vr-stamp-how { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
 
 /* ── forms ──────────────────────────────────────────────────────────── */
-.vr-field { display: grid; gap: var(--space-1); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
-.vr-field input, .vr-field select {
-  min-height: var(--tap); padding: 0 var(--space-3); border: var(--stroke-hair) solid var(--edge); border-radius: var(--radius-control);
-  background: var(--surface); font: inherit; font-size: var(--text-body); color: var(--text);
-}
-.vr-field.is-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 
 /* ── the kring tool ─────────────────────────────────────────────────── */
 .vr-stamp-mark {
@@ -105,10 +99,6 @@
 .vr-stamp-mark.is-small { justify-self: center; transform: none; border-width: 2px; padding: 6px 12px; }
 .vr-stamp-mark.is-small b { font-size: var(--text-title); }
 
-.vr-sub { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
-.vr-tag { display: inline-block; padding: 2px 6px; border: 1.5px solid var(--umber-800); border-radius: var(--radius-sm); font-size: var(--text-micro); font-weight: 800; color: var(--umber-800); }
-.vr-tag.is-solid { background: var(--umber-800); color: var(--action-text); margin-top: var(--space-1); }
-
 /* vote */
 
 .vr-propose { display: grid; gap: var(--space-2); }
@@ -116,33 +106,9 @@
 /* dates */
 
 /* flights */
-.vr-flwrap { overflow-x: auto; min-width: 0; }
-.vr-fl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: var(--text-body); }
-.vr-fl thead .vr-fl-who { width: 84px; }
-@media (min-width: 768px) { .vr-fl thead .vr-fl-who { width: 132px; } }
-.vr-fl th, .vr-fl td { padding: 0 var(--space-1); }
-.vr-fl thead th { vertical-align: bottom; padding-bottom: var(--space-2); font-size: var(--text-micro); font-weight: 800; color: var(--text-3); text-align: start; }
-.vr-fl-dest { text-align: center; }
-.vr-fl thead .vr-fl-dest { text-align: center; padding-top: var(--space-1); }
-.vr-fl-ph { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius-control); overflow: hidden; margin-bottom: var(--space-1); }
-.vr-fl-ph img, .vr-fl-ph .hero-blank { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vr-fl-n { display: block; font-size: var(--text-caption); color: var(--text); overflow-wrap: anywhere; }
-.vr-fl tbody th, .vr-fl tbody td, .vr-fl tfoot th, .vr-fl tfoot td { height: 56px; border-top: var(--stroke-hair) solid var(--border); }
-.vr-fl-who { text-align: start; white-space: nowrap; font-weight: 700; }
-.vr-fl tbody .vr-fl-who { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-1); height: auto; min-height: 56px; padding-block: var(--space-1); }
-.vr-ap { display: inline-block; padding: 1px 4px; border: 1.5px solid var(--text); border-radius: var(--radius-sm); font: 800 14px/1.1 var(--plate-face); letter-spacing: 0.04em; }
-.vr-fl-none { font-size: var(--text-micro); color: var(--text-2); white-space: normal; }
-.vr-fl-p { text-align: center; }
-.vr-fl-p b { font: 800 20px/1 var(--plate-face); color: var(--text); }
+
 /* In a fare cell the empty square stands over its words, so three
    proposals fit 360 px without the table scrolling. */
-.vr-fl-p .ink-noprice { flex-direction: column; gap: var(--space-1); font-size: var(--text-micro); white-space: normal; text-align: center; }
-.vr-fl-bar { display: block; height: 4px; width: calc(var(--w) * 100%); margin: 6px auto 0; border-radius: var(--radius-sm); background: var(--umber-600); }
-.vr-fl tfoot th, .vr-fl tfoot td { border-top: 1.5px solid var(--umber-800); font-size: var(--text-micro); color: var(--text-3); }
-.vr-fl-avg { font-size: var(--text-title); }
-.vr-fl .is-fair { border-inline: 2.5px solid var(--umber-800); }
-.vr-fl thead .is-fair { border-top: 2.5px solid var(--umber-800); border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
-.vr-fl tfoot .is-fair { border-bottom: 2.5px solid var(--umber-800); border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
 
 /* pick */
 .vr-pickd { display: grid; gap: var(--space-4); }

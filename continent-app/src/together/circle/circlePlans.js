@@ -6,6 +6,7 @@
  *   in / maybe / out on each face   circle_members.reply, rpc circle_set_reply
  *   "Reply by"                      circles.reply_by (the owner sets it)
  *   "My limit", private             circle_budgets.max_trip (your own row only)
+ *   a way and a town per person     circle_members.travel_way, start_town
  *
  * 080 is written but the owner applies it. Until then every part of it hides
  * itself: once a session a cheap call asks whether 080 is there
@@ -47,30 +48,64 @@ export async function circlePlansReady() {
 
 /* The ?friendsmock=circle080 fixture, changed in memory by the writes. */
 const MOCK = {
-  'c-unif': { replyBy: '2027-06-06', replies: { [MOCK_ME]: 'in', 'u-sam': 'in', 'u-jo': 'in', 'u-ana': 'in', 'u-lea': 'maybe' }, limit: null },
+  'c-unif': {
+    replyBy: '2027-06-06', replies: { [MOCK_ME]: 'in', 'u-sam': 'in', 'u-jo': 'in', 'u-ana': 'in', 'u-lea': 'maybe' }, limit: null,
+    // Each joined member's way and start town (Ana goes by car, Jo from Eindhoven).
+    ways: { [MOCK_ME]: 'plane', 'u-sam': 'plane', 'u-jo': 'plane', 'u-ana': 'car' },
+    towns: { [MOCK_ME]: 'Brussels', 'u-sam': 'Brussels', 'u-jo': 'Eindhoven', 'u-ana': 'Brussels' },
+  },
 };
 const mockOf = (id) => {
-  if (!MOCK[id]) MOCK[id] = { replyBy: null, replies: {}, limit: null };
+  if (!MOCK[id]) MOCK[id] = { replyBy: null, replies: {}, limit: null, ways: {}, towns: {} };
   return MOCK[id];
 };
 
-/** -> { replyBy, replies: { [userId]: reply }, limit } for one circle. */
+/** The ways a member can travel by (the Plan flow's WAYS, 080's travel_way). */
+export const WAYS = ['any', 'plane', 'train', 'car'];
+
+/** -> { replyBy, replies, limit, ways: { [userId]: way }, towns: { [userId]: town } } for one circle. */
 export async function loadCirclePlan(circleId, userId) {
   if (IS_FRIENDS_MOCK) {
     const m = mockOf(circleId);
-    return { replyBy: m.replyBy, replies: { ...m.replies }, limit: m.limit };
+    return { replyBy: m.replyBy, replies: { ...m.replies }, limit: m.limit, ways: { ...m.ways }, towns: { ...m.towns } };
   }
   const supabase = await getSupabase();
   if (!supabase || !userId) throw new Error('offline');
   const [c, members, budget] = await Promise.all([
     supabase.from('circles').select('id, reply_by').eq('id', circleId).maybeSingle(),
-    supabase.from('circle_members').select('user_id, reply').eq('circle_id', circleId),
+    supabase.from('circle_members').select('user_id, reply, travel_way, start_town').eq('circle_id', circleId),
     supabase.from('circle_budgets').select('circle_id, max_trip').eq('user_id', userId).eq('circle_id', circleId).maybeSingle(),
   ]);
   for (const r of [c, members, budget]) if (r.error) throw r.error;
   const replies = {};
-  for (const r of members.data || []) if (r.reply) replies[r.user_id] = r.reply;
-  return { replyBy: c.data?.reply_by || null, replies, limit: budget.data?.max_trip ?? null };
+  const ways = {};
+  const towns = {};
+  for (const r of members.data || []) {
+    if (r.reply) replies[r.user_id] = r.reply;
+    if (r.travel_way) ways[r.user_id] = r.travel_way;
+    if (r.start_town) towns[r.user_id] = r.start_town;
+  }
+  return { replyBy: c.data?.reply_by || null, replies, limit: budget.data?.max_trip ?? null, ways, towns };
+}
+
+/** Your way and start town (080's own-row update, as setMyHomeAirport);
+ *  a town is a name only here, so no point or country is sent. */
+export async function setCircleWay(circleId, userId, { way, town } = {}) {
+  if (way !== undefined && way !== null && !WAYS.includes(way)) throw new Error('bad_way');
+  const name = town === undefined ? undefined : (String(town || '').trim().slice(0, 80) || null);
+  if (IS_FRIENDS_MOCK) {
+    const m = mockOf(circleId);
+    if (way !== undefined) m.ways[MOCK_ME] = way;
+    if (name !== undefined) m.towns[MOCK_ME] = name;
+    return;
+  }
+  const supabase = await getSupabase();
+  if (!supabase || !userId) throw new Error('offline');
+  const patch = { updated_at: new Date().toISOString() };
+  if (way !== undefined) patch.travel_way = way;
+  if (name !== undefined) Object.assign(patch, { start_town: name, start_iso2: null, start_lat: null, start_lon: null });
+  const { error } = await supabase.from('circle_members').update(patch).eq('circle_id', circleId).eq('user_id', userId);
+  if (error) throw error;
 }
 
 /** Your answer: 'in', 'maybe', 'out', or null to take it back. */
@@ -122,7 +157,7 @@ export async function setCircleLimit(circleId, userId, euros) {
  * probe said yes and the read came back; a screen draws none of them then.
  */
 export function useCirclePlan(circleId, userId) {
-  const [st, setSt] = useState({ ready: false, replyBy: null, replies: {}, limit: null });
+  const [st, setSt] = useState({ ready: false, replyBy: null, replies: {}, limit: null, ways: {}, towns: {} });
   const load = useCallback(async () => {
     const ok = await circlePlansReady();
     if (!ok || !circleId) return;

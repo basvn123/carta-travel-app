@@ -4,23 +4,24 @@ import { Button } from '../../components/ui/index.js';
 import { RouteIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
-import { SectHead, NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
+import { NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
 import { circleLink } from '../../auth/circles.js';
 import { formatMoney } from '../../lib/money.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { bestWindow } from '../../lib/circles/window.js';
 import { fairest } from '../../lib/circles/fairest.js';
 import { useTogether, togetherActions } from '../useTogether.js';
-import { ToneFace, fmtShort } from '../parts.jsx';
+import { fmtShort } from '../parts.jsx';
 import { placeOf } from '../vrienden.js';
 import { usePlaceNames } from '../PlaceName.jsx';
-import { useCircleFares, useSweptAirports } from './useCircleFares.js';
+import { useCircleFares } from './useCircleFares.js';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
 import { SubHead } from '../ui/SubHead.jsx';
 import { CircleRoute } from './CircleRoute.jsx';
 import { StepWho } from './StepWho.jsx';
 import { StepWhen } from './StepWhen.jsx';
 import { StepWhere } from './StepWhere.jsx';
+import { StepTravel } from './StepTravel.jsx';
 import { useCirclePlan } from './circlePlans.js';
 
 /**
@@ -32,7 +33,7 @@ import { useCirclePlan } from './circlePlans.js';
  *   circledates    When: the best window, the month, Edit my days (StepWhen.jsx)
  *   circlevote     Where: a photo per place with For and the cross, what it
  *                  costs you all in, Propose, the owner's Choose (StepWhere.jsx)
- *   circleflights  Travel: each member's return fare to the top three
+ *   circleflights  Travel: the fan, each person's way and return fare (StepTravel.jsx)
  *   circlepick     Done: the choice, three figures, Make the trip
  *
  * "Share with the circle" is in the "..." menu. The steps after Who keep
@@ -57,92 +58,6 @@ function Stamp({ place, dates, small = false }) {
       <b>{place}</b>
       {dates && <span className="num">{dates}</span>}
     </span>
-  );
-}
-
-/* ---------------------------------------------------------- When: your airport (it moves to Travel in C12) */
-
-function HomeAirport({ c, me }) {
-  const { t } = useI18n();
-  const list = useSweptAirports(true);
-  const mine = c.members.find((m) => m.userId === me)?.homeAirport || '';
-  return (
-    <label className="vr-field is-row">
-      <span>{t('vr.homeAirport')}</span>
-      <select value={mine} onChange={(e) => togetherActions.setCircleAirport(c.id, e.target.value).catch(() => {})}>
-        <option value="">{t('vr.noAirport')}</option>
-        {[...new Set([mine, ...list].filter(Boolean))].map((code) => <option key={code} value={code}>{code}</option>)}
-      </select>
-    </label>
-  );
-}
-
-/* ---------------------------------------------------------- flights */
-
-function FareTable({ c, top, fares, fair, destinations, me, name }) {
-  const { t } = useI18n();
-  const joined = c.members.filter((m) => m.status === 'joined');
-  const all = fares.rows.flatMap((r) => Object.values(r.fares)).filter((v) => v != null);
-  const max = all.length ? Math.max(...all) : 1;
-  const fareFor = (pid, uid) => fares.rows.find((r) => r.id === pid)?.fares?.[uid] ?? null;
-  const sum = (pid) => fair.rows.find((r) => r.id === pid);
-  const win = (pid) => (fair.fairestId === pid ? ' is-fair' : '');
-  return (
-    <div className="vr-flwrap" tabIndex={0} role="region" aria-label={t('vr.flightPP')}>
-      <table className="vr-fl">
-        <thead>
-          <tr>
-            <th scope="col" className="vr-fl-who">{t('vr.whoFrom')}</th>
-            {top.map((p) => {
-              const { photo } = placeOf(destinations, [p.destId]);
-              return (
-                <th key={p.id} scope="col" className={`vr-fl-dest${win(p.id)}`}>
-                  <span className="vr-fl-ph">
-                    <HeroImage url={photo?.image?.url || null} image={photo?.image} className="vr-fl-img" maxWidth={640} sizes="(min-width: 1100px) 200px, 28vw" ratio={[4, 3]} />
-                  </span>
-                  <span className="vr-fl-n">{name(p.destId)}</span>
-                  {fair.fairestId === p.id && <span className="vr-tag is-solid">{t('vr.fairest')}</span>}
-                </th>
-              );
-            })}
-          </tr>
-        </thead>
-        <tbody>
-          {joined.map((m) => (
-            <tr key={m.userId}>
-              <th scope="row" className="vr-fl-who">
-                <ToneFace id={m.userId} me={me} name={m.name} size="sm" />
-                <span className="sr-only">{m.name}</span>
-                {m.homeAirport ? <span className="vr-ap">{m.homeAirport}</span> : <span className="vr-fl-none">{t('vr.noAirport')}</span>}
-              </th>
-              {top.map((p) => {
-                const v = fareFor(p.id, m.userId);
-                return (
-                  <td key={p.id} className={`vr-fl-p${win(p.id)}`}>
-                    {v == null ? <NoPrice>{t('vr.noPrice')}</NoPrice> : (
-                      <><b className="num">{eur(v)}</b><i className="vr-fl-bar" style={{ '--w': v / max }} aria-hidden="true" /></>
-                    )}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th scope="row" className="vr-fl-who">{t('vr.average')}</th>
-            {top.map((p) => {
-              const r = sum(p.id);
-              return (
-                <td key={p.id} className={`vr-fl-p is-foot${win(p.id)}`}>
-                  {r?.complete ? <b className="num vr-fl-avg">{eur(Math.round(r.avg))}</b> : <span className="vr-fl-none">{t('vr.incomplete')}</span>}
-                </td>
-              );
-            })}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
   );
 }
 
@@ -209,20 +124,12 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
         fares={fares} avgFor={avgFor} isOwner={isOwner} onChoose={() => onView('circlepick', c.id)} />
     );
   } else if (step === 'circledates') {
-    body = <StepWhen c={c} ids={ids} win={win} me={s.userId} airport={<HomeAirport c={c} me={s.userId} />} />;
+    body = <StepWhen c={c} ids={ids} win={win} me={s.userId} />;
   } else if (step === 'circleflights') {
+    // Travel: each joined person's way and return fare; the airport list moved here from When.
     body = (
-      <section className="vr-sect" aria-labelledby="vr-fl-h">
-        <SectHead id="vr-fl-h" as="h2" title={t('vr.flightPP')} />
-        {!win ? (
-          <Button variant="secondary" onClick={() => onView('circledates', c.id)}>{t('vr.datesFirst')}</Button>
-        ) : (
-          <>
-            <p className="vr-sub num">{t('vr.returnDates', { dates: winText })}</p>
-            <FareTable c={c} top={top} fares={fares} fair={fair} destinations={destinations} me={s.userId} name={name} />
-          </>
-        )}
-      </section>
+      <StepTravel c={c} me={s.userId} top={top} win={win} name={name} destinations={destinations} fares={fares}
+        fairestId={fair.fairestId} plan={plan} onView={onView} />
     );
   } else if (step === 'circlepick') {
     const avg = lead ? avgFor(lead.id) : null;
