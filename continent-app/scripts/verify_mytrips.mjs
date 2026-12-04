@@ -977,6 +977,10 @@ async function europeChecks(browser, v, w) {
       const off = await page.locator(`${S} path.mt-eumap-land.is-off`).count();
       const f1 = await fig();
       if ((await y.getAttribute('aria-pressed')) !== 'true' || !off || !(f1 > 0 && f1 < f0) || (await onParts()) !== f1) bad(`year ${yr}: figure ${f1} of ${f0}, ${off} dimmed, ${await onParts()} parts`);
+      // Owner's answer 6 (2026-12-04): a year keeps the countries you were
+      // LAST in that year, so every country still lit wears that year's one tone.
+      const tones = await page.locator(`${S} path.mt-eumap-land[class*="is-r"]:not(.is-off)`).evaluateAll((ps) => [...new Set(ps.map((p) => (p.getAttribute('class').match(/is-r\d/) || [''])[0]))]);
+      if (tones.length !== 1) bad(`year ${yr}: the lit countries wear ${tones.length} tones (${tones.join(' ')}), not the year's one`);
       await page.locator(`${S} .mte-yline-y.is-all`).click();
       await page.waitForTimeout(700);
       if ((await fig()) !== f0) bad(`All years: figure ${await fig()}`);

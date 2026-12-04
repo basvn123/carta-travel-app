@@ -1471,8 +1471,8 @@ export function SavedTripsPanel({
       dayYou: nightsSpent ? spent.reduce((n, x) => n + x.spendPP, 0) / nightsSpent : null,
       dayNow: days.length ? days[Math.floor(days.length / 2)] : null,
       canToggle: !euExample && !viaTripIso.has(country),
-      // The shape's tone: the year of the first visit, as on the map (decision 3).
-      tone: europeMap.hand?.has(country) ? 'is-hand' : europeMap.firstYear?.[country] != null ? `is-r${europeMap.ramp?.[europeMap.firstYear[country]] ?? 0}` : '',
+      // The shape's tone: the year you were last there, as on the map (owner's answer 6).
+      tone: europeMap.hand?.has(country) ? 'is-hand' : europeMap.lastYear?.[country] != null ? `is-r${europeMap.ramp?.[europeMap.lastYear[country]] ?? 0}` : '',
     };
   }, [country, euTrips, euBeen, destinations, costs, shortRows]); // eslint-disable-line react-hooks/exhaustive-deps -- viaTripIso follows the record
   const nextLine = nextPlan && nextIso.size ? t('mt.nextAfter', {
@@ -1530,7 +1530,7 @@ export function SavedTripsPanel({
       geo={atlasGeo}
       been={beenIso}
       ramp={europeMap.ramp}
-      firstYear={europeMap.firstYear}
+      lastYear={europeMap.lastYear}
       hand={europeMap.hand}
       countries={beenIso.size}
       total={catalogueCountries}

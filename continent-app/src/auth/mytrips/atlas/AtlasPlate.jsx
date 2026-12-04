@@ -92,7 +92,7 @@ const WHOLE_LAYER = { whole: true };
 /**
  * The light plate My trips draws on (G12, Phase B): Explore's land, sea and
  * borders (BASEMAP_COLOURS), the countries been to on an umber ramp by
- * first-visit year, the next country hatched, routes with a white casing,
+ * last-visit year, the next country hatched, routes with a white casing,
  * stops, the blaze for "here", the four corners and HTML labels (never SVG
  * text, so they stay 12 px at every size). It fills its slot and frames
  * itself to the slot's own shape, never closer than about four countries.
@@ -157,13 +157,13 @@ export function AtlasPlate({
   }, [base, zoom]);
   const k = vb.w / w;
   const ramp = L.ramp || {};
-  // G12 atlas, the fill by year: each first-visit year is one step, oldest first.
-  const fillYears = useMemo(() => [...new Set(Object.values(L.firstYear || {}))].sort((a, b) => a - b), [L]);
+  // G12 atlas, the fill by year: each last-visit year is one step, oldest first.
+  const fillYears = useMemo(() => [...new Set(Object.values(L.lastYear || {}))].sort((a, b) => a - b), [L]);
   const classOf = (cc) => {
     if (L.hand?.has(cc)) return 'is-hand';
-    const y = L.firstYear?.[cc];
+    const y = L.lastYear?.[cc];
     if (y == null) return '';
-    if (year != null && !L.visits?.[cc]?.has(year)) return 'is-off';
+    if (year != null && y !== year) return 'is-off';
     return `is-r${ramp[y] ?? 0}${fill ? ` is-f${Math.min(9, fillYears.indexOf(y))}` : ''}`;
   };
   const dimmed = (y) => year != null && y != null && y !== year;

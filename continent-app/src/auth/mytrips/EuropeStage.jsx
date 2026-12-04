@@ -59,7 +59,7 @@ const at = (x, y) => ({
  * country's sheet (which marks and unmarks). The list is the keyboard's and
  * the small countries' way to the same sheets and marks.
  *
- *   layer     europeLayer() output: firstYear, ramp, hand, visits, years
+ *   layer     europeLayer() output: lastYear, ramp, hand, visits, years
  *   been, next, total
  *   year, onYear      the year filter (the ring and figure follow it)
  *   picked            the country whose sheet is open
@@ -79,16 +79,17 @@ export const EuropeStage = forwardRef(function EuropeStage({
     try { const play = !sessionStorage.getItem(FILL_KEY); sessionStorage.setItem(FILL_KEY, '1'); return play; } catch { return false; }
   });
   const ramp = L.ramp || {};
-  const fillYears = useMemo(() => [...new Set(Object.values(L.firstYear || {}))].sort((a, b) => a - b), [L]);
+  const fillYears = useMemo(() => [...new Set(Object.values(L.lastYear || {}))].sort((a, b) => a - b), [L]);
   const classOf = (cc) => {
     if (L.hand?.has(cc)) return 'is-hand';
-    const y = L.firstYear?.[cc];
+    const y = L.lastYear?.[cc];
     if (y == null) return '';
-    if (year != null && !L.visits?.[cc]?.has(year)) return 'is-off';
+    if (year != null && y !== year) return 'is-off';
     return `is-r${ramp[y] ?? 0}${fill ? ` is-f${Math.min(9, fillYears.indexOf(y))}` : ''}`;
   };
-  // The ring and its figure follow the year: the countries visited that year.
-  const n = year == null ? been.size : Object.values(L.visits || {}).filter((s) => s.has(year)).length;
+  // The ring and its figure follow the year: the countries you were last in
+  // that year (owner's answer 6, as the map's colour).
+  const n = year == null ? been.size : Object.values(L.lastYear || {}).filter((y) => y === year).length;
   const onPick = (cc) => {
     if (!cc) return;
     haptic('tick');

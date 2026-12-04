@@ -11,14 +11,14 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
  *
  *   geo      useEuropeMap(): { w, h, context, countries: [{ cc, d, dot, x, y }] }
  *   been     Set of ISO codes on the record
- *   ramp     { year: step } and firstYear { cc: year } from atlas/layers.europeLayer
+ *   ramp     { year: step } and lastYear { cc: year } from atlas/layers.europeLayer
  */
-export function EuropeTeaser({ geo, been, ramp = {}, firstYear = {}, hand = null, countries = 0, total = 0, onOpen }) {
+export function EuropeTeaser({ geo, been, ramp = {}, lastYear = {}, hand = null, countries = 0, total = 0, onOpen }) {
   const { t } = useI18n();
   const steps = Math.max(1, ...Object.values(ramp));
   const tone = (cc) => {
     if (!been?.has(cc)) return undefined;
-    const r = ramp[firstYear[cc]];
+    const r = ramp[lastYear[cc]];
     // A country marked by hand has no year: the lightest tone.
     return { '--mte-tone': r == null ? 0 : (r + 1) / (steps + 1) };
   };

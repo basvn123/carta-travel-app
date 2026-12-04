@@ -77,10 +77,17 @@ test('europeLayer: years per country, hand marks, routes and corners', () => {
   ];
   const E = europeLayer({ trips, been: new Set(['PT', 'NO', 'BE']) });
   assert.equal(E.state, 'record');
-  assert.deepEqual(E.firstYear, { PT: 2022, NO: 2024 });
+  // K1 owner's answer 6 (2026-12-04): a country takes the year you were LAST
+  // there (was the first visit); PT, first in 2022, is 2024 now.
+  assert.deepEqual(E.lastYear, { PT: 2024, NO: 2024 });
+  assert.equal(E.firstYear, undefined);
   assert.deepEqual([...E.hand], ['BE']);
   assert.deepEqual([...E.visits.PT].sort(), [2022, 2024]);
-  assert.deepEqual(E.years, [2022, 2024]);
+  assert.deepEqual(E.years, [2024], 'the year line holds the last-visit years');
+  assert.deepEqual(E.ramp, { 2024: 4 });
+  const F = europeLayer({ trips: [...trips, { id: 'p3', start: '2023-01-01', countries: ['ES'], stops: [] }], been: new Set(['PT', 'NO', 'ES']) });
+  assert.deepEqual(F.years, [2023, 2024]);
+  assert.deepEqual(F.ramp, { 2023: 3, 2024: 4 });
   assert.equal(E.routes.length, 1);
   assert.deepEqual(E.corners.map((c) => c.key), ['n', 's', 'e', 'w']);
   assert.equal(europeLayer({ been: new Set() }).state, 'empty');
