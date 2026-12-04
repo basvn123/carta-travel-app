@@ -63,21 +63,24 @@ export function resetLinkProbe() { probed = null; }
 /** Whether 079's functions answered (sync; false until a probe said yes). */
 export const linksKnownAvailable = () => probed === true;
 
-const defaultRpc = async (name, args) => {
-  const { getSupabase } = await import('../lib/supabaseClient.js');
-  const sb = await getSupabase();
-  if (!sb) return { data: null, error: { code: 'no_client' } };
-  return sb.rpc(name, args);
-};
-
 /** A token no ledger can have (079 hashes tokens; this one only proves the function is there). */
 const PROBE_TOKEN = '0'.repeat(64);
 
-export function makeCostLinks(rpc = defaultRpc) {
+export function makeCostLinks(rpc = null) {
+  // The client's .rpc() is called right here, not through an injected
+  // default, so the contract gate (scripts/ci/contract.mjs) follows call()
+  // as a wrapper and checks every costs_* name and argument below against 079.
   async function call(name, args) {
     if (probed === false) throw new CostLinkError('missing');
     let out;
-    try { out = await rpc(name, args); } catch { throw new CostLinkError('offline'); }
+    try {
+      if (rpc) out = await rpc(name, args);
+      else {
+        const { getSupabase } = await import('../lib/supabaseClient.js');
+        const sb = await getSupabase();
+        out = sb ? await sb.rpc(name, args) : { data: null, error: { code: 'no_client' } };
+      }
+    } catch { throw new CostLinkError('offline'); }
     const { data, error } = out || {};
     if (error) {
       if (error.code === 'PGRST202') { probed = false; throw new CostLinkError('missing'); }
