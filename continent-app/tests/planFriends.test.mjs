@@ -22,6 +22,12 @@ test("friendsSeed: source friends, the group, joined members, the band as a 'ban
   assert.equal(s.groupId, "g1");
   assert.deepEqual(s.ref, { kind: "group", id: "g1" });
   assert.deepEqual(s.coplanners, ["u1", "u3"], "only joined members");
+  // K1: who goes reaches Plan's Who as the joined head count, asked again (not pinned).
+  assert.deepEqual([s.party.kind, s.party.adults, s.party.kids], ["friends", 2, 0]);
+  assert.ok(!s.pins.includes("party"));
+  const who = seedToSettings(s);
+  assert.equal(who.party.adults, 2, "the head count reaches the trip's settings");
+  assert.ok(!who.answered.includes("who"), "a prefill: Who is still asked");
   assert.deepEqual(s.places.map((p) => [p.kind, p.id, p.iso2]), [["place", "LIS", "PT"]]);
   assert.deepEqual(s.budget, { eur: 900, kind: "total", per: "person", mode: "band" });
   assert.ok(s.pins.includes("budget") && s.pins.includes("places"));

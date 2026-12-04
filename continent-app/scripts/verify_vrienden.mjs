@@ -674,6 +674,27 @@ async function axe(page, v) {
     .map((x) => `${x.id}(${x.nodes.length}): ${x.nodes[0]?.target?.join(' ')}`);
 }
 
+// K1 (owner's YES, "Plan opening with the circle's answers"): "Plan the days
+// together" opens Plan holding the circle's place, its best window as exact
+// dates and the joined head count (the fixture: Split, 12 to 16 May, 4 in).
+// Each person's airport is not in the seed, so it is not checked for.
+async function planHandOver(page) {
+  const out = [];
+  await page.locator('.fr-nx').first().click();
+  await page.waitForFunction(() => /[?&]tab=plan/.test(location.search), null, { timeout: 8000 }).catch(() => out.push('Plan did not open'));
+  await page.waitForTimeout(800);
+  const s = await page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem('carta.plannerDraft.v1') || '{}').settings || null; } catch { return null; }
+  });
+  if (!s) return [...out, 'no trip settings stored'];
+  if (s.places?.[0]?.id !== 'SPU') out.push(`place ${s.places?.[0]?.id || 'none'}, not SPU`);
+  if (s.when?.mode !== 'exact' || !/-05-12$/.test(s.when?.start || '') || !/-05-16$/.test(s.when?.end || '')) out.push(`dates ${JSON.stringify(s.when)}, not 12 to 16 May`);
+  if (!(s.answered || []).includes('when')) out.push('the dates are not held as answered');
+  if (s.party?.adults !== 4 || s.party?.kids !== 0) out.push(`party ${JSON.stringify(s.party)}, not the 4 joined`);
+  // The address's d and r are Explore's own dates, not this trip's: not read here.
+  return out;
+}
+
 async function runOne(browser, v, w, lang) {
   const { ctx, page, errors, firstAnims, sent } = await open(browser, v, w, lang);
   const fails = [];
@@ -716,6 +737,10 @@ async function runOne(browser, v, w, lang) {
     }
     if (fails.length || (SHOTS && (w === 390 || w === 1440))) {
       await page.screenshot({ path: path.join(OUT, `${v}-${lang}-${w}.png`), fullPage: true });
+    }
+    if (v === 'decided' || v === 'decided080') {
+      const got = await planHandOver(page);
+      if (got.length) fails.push(`plan hand-over: ${got.join(' | ')}`);
     }
   } finally {
     await ctx.close();
