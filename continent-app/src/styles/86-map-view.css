@@ -584,7 +584,9 @@ html.xsheet-open .explore-shell .xmap-tapcard { visibility: hidden; }
   .explore-shell .xmap-tapcard {
     left: 0;
     right: 0;
-    bottom: var(--space-6);
+    /* K1: clear of the dock's raised + (it rises --dock-clear over the bar),
+       as the bottom slot is. */
+    bottom: max(var(--space-6), calc(var(--dock-clear) + var(--space-3)));
     width: min(342px, calc(100% - 2 * var(--space-6)));
     margin: 0 auto;
     overflow: visible;

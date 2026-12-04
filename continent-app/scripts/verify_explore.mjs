@@ -524,10 +524,13 @@ try {
   const geo = await page.evaluate(() => {
     const m = document.querySelector('.xcontent-map .xmap').getBoundingClientRect();
     const nav = document.querySelector('.bottom-nav')?.getBoundingClientRect();
-    return { top: m.top, bottom: m.bottom, width: m.width, navTop: nav ? nav.top : innerHeight };
+    // K1 reel tabs v2: the nav's box starts at its raised +, --dock-clear over
+    // the bar; the map runs down to the bar itself, under the +.
+    const rise = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dock-clear')) || 0;
+    return { top: m.top, bottom: m.bottom, width: m.width, navTop: nav ? nav.top + rise : innerHeight };
   });
   check('phone map: full width and down to the nav', geo.width === 390 && Math.abs(geo.bottom - geo.navTop) <= 2,
-    `${Math.round(geo.top)} to ${Math.round(geo.bottom)}, nav at ${Math.round(geo.navTop)}`);
+    `${Math.round(geo.top)} to ${Math.round(geo.bottom)}, the bar at ${Math.round(geo.navTop)}`);
   // G12 map view: the map is the page; the List pill opens the sheet, the
   // sheet's head offers the list view; the h1 stays.
   check('phone map: the List pill shows, the h1 stays',
