@@ -174,6 +174,12 @@ body:has([aria-modal="true"]) .corner-slot { opacity: 0; visibility: hidden; }
     padding-bottom: 0;
     scroll-padding-bottom: 0;
   }
+  /* K1 (reel tabs v2, final pass 2): the dock now reaches 1023 px and its
+     height lifted the disc 88 px, over "Old towns" and a card's name, price
+     and receipt button (verify_map round G). The foot is the dock here, its
+     left end empty: the disc sits in it again, 8 px under the list's end,
+     drawn over the dock's paper (modals still hide it, see above). */
+  html:not(.has-map-corner):has(.explore-shell .explore-tab) .corner-slot--left { bottom: var(--corner-gap); z-index: calc(var(--z-shell) + 3); }
 }
 
 @media (prefers-reduced-motion: reduce) {

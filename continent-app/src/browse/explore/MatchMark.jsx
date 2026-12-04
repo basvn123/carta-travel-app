@@ -111,7 +111,12 @@ function WhyFloat({ title, labelId, closeLabel, anchorRef, onClose, children }) 
     if (!a || !el) return;
     const r = a.getBoundingClientRect();
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // K1 (reel tabs v2): below 1024 px the dock holds the window's foot, so
+    // the room below ends at its top (at 820 a mark near the foot opened
+    // down, behind the dock; verify_map round2 why).
+    const dock = document.querySelector('.bottom-nav');
+    const dockTop = dock && dock.getClientRects().length ? dock.getBoundingClientRect().top : Infinity;
+    const vh = Math.min(window.innerHeight, dockTop);
     const w = Math.min(FLOAT_W, vw - 2 * EDGE);
     const h = el.offsetHeight;
     const below = vh - r.bottom - GAP - EDGE;
