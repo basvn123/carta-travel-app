@@ -68,6 +68,11 @@ const VARIANTS = {
   votetie: '?tab=together&friendsmock=circle-tie&tv=circlevote&tg=c-unif',
   votenew: '?tab=together&friendsmock=circle-new&tv=circlevote&tg=c-unif',
   vote080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
+  // C11b (friends-circle-3-side-by-side.png): Where with "See them side by
+  // side" opened (the run taps it); Kotor has no fare from BRU, so its total
+  // is "so far" and the totals are not set against each other.
+  sbs: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
+  sbs080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
   flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
   // C12 (friends-circle-4-travel.png) with 080 applied: a way and a town each.
@@ -114,6 +119,11 @@ async function open(browser, v, w, lang) {
       .map((a) => `${a.animationName || a.constructor.name} on ${String(a.effect.target.className).split(' ')[0]}`);
   });
   await page.waitForTimeout(1800);
+  if (v === 'sbs' || v === 'sbs080') {
+    await page.locator('.fr-sbs-open').click();
+    await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
+    await page.waitForTimeout(600);
+  }
   let sent = null;
   if (v === 'example') {
     // From the press on, every storage write and every request but a GET
@@ -547,6 +557,26 @@ async function stateRules(page, v) {
         if (q('.fr-where-foot .btn-go') || !/first vote/.test(foot)) out.push(`votenew: the foot is "${foot}", not the waiting status`);
       }
     }
+    // C11b: side by side is Compare's sheet: two postcards, the tick on the
+    // place that leads, every total in euros or Not yet, a "so far" total
+    // never set against another, the votes said, the pill back to the vote.
+    if (variant === 'sbs' || variant === 'sbs080') {
+      const sh = document.querySelector('.fr-sbs');
+      if (!sh) out.push(`${variant}: side by side did not open`);
+      else {
+        const pcs = [...sh.querySelectorAll('.tff-cmp-pc')];
+        if (pcs.length !== 2) out.push(`${variant}: ${pcs.length} postcards, not 2`);
+        if (sh.querySelectorAll('.tff-cmp-pc.is-on').length !== 1 || !/Split/.test(sh.querySelector('.tff-cmp-pc.is-on')?.textContent || '')) out.push(`${variant}: the tick is not on Split, the place that leads`);
+        const totals = pcs.map((p) => p.querySelector('.tff-cmp-total')?.textContent || '');
+        if (totals.some((x) => !/€|Not yet/.test(x))) out.push(`${variant}: a total reads ${totals.join(' / ')}`);
+        const soFar = totals.some((x) => /so far|Not yet/.test(x));
+        if (soFar && sh.querySelector('[data-say="price"]')) out.push(`${variant}: a so far total is set against a whole one`);
+        if (soFar && !/not set side by side/.test(sh.querySelector('.tff-cmp-same')?.textContent || '')) out.push(`${variant}: no line says why the totals are not set side by side`);
+        if (!/Split has 3 for\./.test(sh.querySelector('[data-say="votes"]')?.textContent || '')) out.push(`${variant}: the votes are not said`);
+        if (!sh.querySelector('.tff-cmp-foot .btn-go') || !/Back to the vote/.test(sh.querySelector('.tff-cmp-foot')?.textContent || '')) out.push(`${variant}: no pill back to the vote`);
+        if (/decides/i.test(sh.innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
+      }
+    }
     // C12: Travel. One row a joined person; a fare is euros or "Not yet",
     // never a price by train or car (LATER); 080's way chips only with 080.
     if (variant === 'flights' || variant === 'flights080') {
@@ -606,8 +636,9 @@ async function stateRules(page, v) {
   }, v);
 }
 
-async function axe(page) {
-  const r = await new AxeBuilder({ page }).include('.tg-panel')
+async function axe(page, v) {
+  // A sheet opens outside the panel: side by side is checked where it is.
+  const r = await new AxeBuilder({ page }).include(v === 'sbs' || v === 'sbs080' ? '.fr-sbs' : '.tg-panel')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')
     .map((x) => `${x.id}(${x.nodes.length}): ${x.nodes[0]?.target?.join(' ')}`);
@@ -650,7 +681,7 @@ async function runOne(browser, v, w, lang) {
     const cls = await page.evaluate(() => window.__cls);
     if (cls > 0.05) fails.push(`CLS ${cls.toFixed(3)}`);
     if (lang === 'nl' || w === 390) {
-      const a = await axe(page);
+      const a = await axe(page, v);
       if (a.length) fails.push(`axe: ${a.join(' | ')}`);
     }
     if (fails.length || (SHOTS && (w === 390 || w === 1440))) {

@@ -25,11 +25,57 @@ const LABEL = {
   budget: 'tf.cmp.budget',
 };
 
-/** The mark each sentence carries. */
+/** The mark each sentence carries (flightDay and votes: a circle's side by side). */
 const ICON = {
   price: 'coin', there: 'wayFly', warmer: 'weatherWarm', weatherAsked: 'weatherWarm', crowds: 'avoidCrowds',
   likes: 'prioBalance', match: 'prioBalance', budget: 'prioPrice', nights: 'whenDates',
+  flightDay: 'flight', day: 'bed', votes: 'people',
 };
+
+/**
+ * One postcard of Compare, shared with a circle's "See them side by side"
+ * (K1, checkpoint E): the photo (a tap leans to it when `lean` is given),
+ * the tick on the one leaned to, the name (opens it when `open` is given)
+ * and its total. Children go under the caption (Remove).
+ */
+export function ComparePostcard({ on, photo, name, total, lean = null, open = null, children = null }) {
+  const img = (
+    <>
+      <HeroImage url={photo.url} city={photo.city} iso2={photo.iso2}
+        className="tff-cmp-img" maxWidth={480} sizes="(min-width: 769px) 260px, 45vw" ratio={[4, 3]} />
+      {on && <span className="tff-cmp-tick" aria-hidden="true"><CheckIcon size={14} /></span>}
+    </>
+  );
+  return (
+    <div className={`tff-cmp-pc${on ? ' is-on' : ''}`}>
+      {lean
+        ? <Pressable className="tff-cmp-photo" aria-pressed={on} haptic={on ? null : 'tick'} aria-label={lean.label} onClick={lean.onClick}>{img}</Pressable>
+        : <span className="tff-cmp-photo is-static">{img}</span>}
+      <span className="tff-cmp-cap">
+        <span className="tff-cmp-id">
+          {open
+            ? <Pressable className="tff-cmp-name" haptic="tick" aria-label={open.label} onClick={open.onClick}><span>{name}</span><ChevronRightIcon size={14} /></Pressable>
+            : <span className="tff-cmp-name is-static"><span>{name}</span></span>}
+        </span>
+        <b className="tff-cmp-total money">{total}</b>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/** One sentence row's body: its mark on a disc, the words with the names in bold, the winner's photo. */
+export function CompareSay({ sayKey, text, small = '', names, winPhoto = null, chevron = false }) {
+  const Icon = HouseIcon[ICON[sayKey]] || HouseIcon.like;
+  return (
+    <>
+      <span className="tff-cmp-disc" aria-hidden="true"><Icon size={20} /></span>
+      <span className="tff-cmp-say"><span><Named text={text} names={names} /></span>{small && <small>{small}</small>}</span>
+      {winPhoto && <HeroImage url={winPhoto.url} city={winPhoto.city} iso2={winPhoto.iso2} className="tff-cmp-wf" maxWidth={96} sizes="40px" ratio={[1, 1]} />}
+      {chevron && <ChevronDownIcon size={16} className="tff-cmp-chev" />}
+    </>
+  );
+}
 
 /** One figure's words: every figure comes from compare.js, nothing is added up here. */
 function CellText({ row, c, t, lang, ui }) {
@@ -147,7 +193,7 @@ const likeWord = (t, key, lang) => (lang === 'de' ? likeLabel(t, key) : likeLabe
  * One sentence of Compare in the reader's words; the others' figures in
  * small type when three or four trips are set side by side.
  */
-function sentence(s, { t, lang, names, many = [] }) {
+export function sentence(s, { t, lang, names, many = [] }) {
   // Judgement trips 4: a joined name takes the plural forms (compareWords.js pluralKey).
   const pk = (key, i) => pluralKey(key, many[i]);
   const name = s.win != null ? names[s.win] : '';
@@ -202,7 +248,7 @@ function sentence(s, { t, lang, names, many = [] }) {
 }
 
 /** What every trip shares, as one list. */
-function sameItems(same, { t, lang }) {
+export function sameItems(same, { t, lang }) {
   return same.map((x) => {
     switch (x.key) {
       case 'price': return t(x.about ? 'tf.cmp.same.aboutPrice' : 'tf.cmp.same.price');
@@ -271,29 +317,19 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
           const place = firstPlace(trip, destinations);
           const v = views[i];
           return (
-            <div key={trip.id} className={`tff-cmp-pc${i === at ? ' is-on' : ''}`}>
-              <Pressable className="tff-cmp-photo" aria-pressed={i === at} haptic={i === at ? null : 'tick'}
-                aria-label={t(i === at ? 'tf.cmp.leaning' : 'tf.cmp.lean', { name: names[i] })} onClick={() => setLean(i)}>
-                <HeroImage url={place?.image?.url} city={place?.city || trip.country} iso2={place?.iso2 || trip.iso2}
-                  className="tff-cmp-img" maxWidth={480} sizes="(min-width: 769px) 260px, 45vw" ratio={[4, 3]} />
-                {i === at && <span className="tff-cmp-tick" aria-hidden="true"><CheckIcon size={14} /></span>}
-              </Pressable>
-              <span className="tff-cmp-cap">
-                <span className="tff-cmp-id">
-                  <Pressable className="tff-cmp-name" haptic="tick" aria-label={t('tf.cmp.openOne', { name: names[i] })} onClick={(e) => onOpen(trip, e.currentTarget)}>
-                    <span>{names[i]}</span><ChevronRightIcon size={14} />
-                  </Pressable>
-                </span>
-                {/* The same word the trip's own page puts beside this total. */}
-                <b className="tff-cmp-total money">{Number.isFinite(v.total) ? <>{money(v.total)}{said.units[i] && <small>{t(said.units[i] === 'partial' ? 'tf.pc.partial' : 'tf.pc.soFar')}</small>}</> : <ui.NotYet />}</b>
-              </span>
+            <ComparePostcard key={trip.id} on={i === at} name={names[i]}
+              photo={{ url: place?.image?.url, city: place?.city || trip.country, iso2: place?.iso2 || trip.iso2 }}
+              lean={{ label: t(i === at ? 'tf.cmp.leaning' : 'tf.cmp.lean', { name: names[i] }), onClick: () => setLean(i) }}
+              open={{ label: t('tf.cmp.openOne', { name: names[i] }), onClick: (e) => onOpen(trip, e.currentTarget) }}
+              /* The same word the trip's own page puts beside this total. */
+              total={Number.isFinite(v.total) ? <>{money(v.total)}{said.units[i] && <small>{t(said.units[i] === 'partial' ? 'tf.pc.partial' : 'tf.pc.soFar')}</small>}</> : <ui.NotYet />}>
               {trips.length > 2 && (
                 <Button variant="quiet" size="sm" className="tff-cmp-remove" haptic="tick"
                   aria-label={t('tf.cmp.removeOne', { name: names[i] })} onClick={() => onRemove(trip.id)}>
                   {t('cmp.remove')}
                 </Button>
               )}
-            </div>
+            </ComparePostcard>
           );
         })}
       </div>
@@ -301,17 +337,12 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
         {said.says.map((s) => {
           const { text, small } = sentence(s, { t, lang, names, many });
           if (!text) return null;
-          const Icon = HouseIcon[ICON[s.key]] || HouseIcon.like;
           const extra = s.key === 'there' ? flightFigs : {};
           const folds = Boolean(extra.lead) || (s.rows.length > 0 && said.rows.some((r) => s.rows.includes(r.key) && hasFigure(r)));
           const win = s.win != null ? firstPlace(trips[s.win], destinations) : null;
           const body = (
-            <>
-              <span className="tff-cmp-disc" aria-hidden="true"><Icon size={20} /></span>
-              <span className="tff-cmp-say"><span><Named text={text} names={names} /></span>{small && <small>{small}</small>}</span>
-              {win && <HeroImage url={win.image?.url} city={win.city || trips[s.win].country} iso2={win.iso2 || trips[s.win].iso2} className="tff-cmp-wf" maxWidth={96} sizes="40px" ratio={[1, 1]} />}
-              {folds && <ChevronDownIcon size={16} className="tff-cmp-chev" />}
-            </>
+            <CompareSay sayKey={s.key} text={text} small={small} names={names} chevron={folds}
+              winPhoto={win ? { url: win.image?.url, city: win.city || trips[s.win].country, iso2: win.iso2 || trips[s.win].iso2 } : null} />
           );
           return (
             <li key={s.key} data-say={s.key} className={open === s.key ? 'is-open' : undefined}>

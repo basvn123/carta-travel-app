@@ -574,6 +574,8 @@
 .tff-cmp-says > li, .tff-cmp-all { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
 .tff-cmp-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 62px; padding: var(--space-2) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
 .tff-cmp-row.is-static { cursor: default; }
+/* A circle's side by side (K1): the postcards do not lean or open. */
+.tff-cmp-photo.is-static, .tff-cmp-name.is-static { cursor: default; }
 .tff-cmp-disc { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
 .tff-cmp-say { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: var(--text-body); line-height: var(--leading-ui); }
 .tff-cmp-say small { font-size: var(--text-label); color: var(--text-2); }

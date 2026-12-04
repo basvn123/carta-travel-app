@@ -166,6 +166,74 @@ export function compareSays(trips, { destinations = {}, settings = null } = {}) 
 }
 
 /**
+ * "See them side by side" in a circle (K1, reel tabs v2, checkpoint E,
+ * `friends-circle-3-side-by-side.png`): the circle's two leading places
+ * through the same rules as Compare. What each costs you all in is set side
+ * by side only when both are whole ("about the same price" under
+ * SAME_PRICE_SHARE); a total with a part Not yet is "so far" and never set
+ * against another. Then the flight and a day there, each said apart where
+ * the two split them; the warmth that month; the time in the air; the votes.
+ *
+ *   cols   [{ total, complete, flight, day, high, minutes, forN, againstN }]
+ *          total and its parts from whereView.allIn; null where missing
+ *   month  the circle's month (1 to 12), or null
+ * -> { says, same, heldBack, units, sum, missing: { flight: [i], day: [i] } }
+ */
+export function compareCircleSays(cols, { month = null } = {}) {
+  const says = [];
+  const same = [];
+  const num = (v) => (Number.isFinite(v) ? Math.round(v) : null);
+  const whole = cols.every((c) => c.complete && Number.isFinite(c.total));
+  const units = cols.map((c) => (Number.isFinite(c.total) && !c.complete ? 'soFar' : ''));
+  let priceWin = null;
+  if (whole) {
+    const vals = cols.map((c) => num(c.total));
+    const win = lead(vals);
+    const diffs = win == null || win === 'tie' ? null : vals.map((v) => v - vals[win]);
+    const near = win === 'tie' || (diffs && diffs.every((d) => d <= SAME_PRICE_SHARE * vals[win]));
+    if (win != null && near) same.push({ key: 'price', about: win !== 'tie' });
+    else if (win != null) {
+      priceWin = win;
+      says.push({ key: 'price', win, diffs, head: 1, rows: [] });
+    }
+  }
+  // The flight and a day there: said where both places have the figure and
+  // one is lower; left out when both go the price sentence's way already.
+  {
+    const part = (vals) => {
+      const win = lead(vals);
+      return win == null || win === 'tie' ? null : { win, diff: Math.max(...vals) - vals[win] };
+    };
+    const flight = part(cols.map((c) => num(c.flight)));
+    const day = part(cols.map((c) => num(c.day)));
+    const echo = priceWin != null && (!flight || flight.win === priceWin) && (!day || day.win === priceWin);
+    if ((flight || day) && !echo) says.push({ key: 'flightDay', flight, day, rows: [] });
+  }
+  {
+    const vals = cols.map((c) => num(c.high));
+    if (vals.every(Number.isFinite) && vals.every((v) => v === vals[0])) same.push({ key: 'high', c: vals[0], month });
+    else {
+      const win = lead(vals, { high: true });
+      if (win != null && win !== 'tie') says.push({ key: 'warmer', win, each: vals, month, rows: [] });
+    }
+  }
+  {
+    const vals = cols.map((c) => (Number.isFinite(c.minutes) && c.minutes > 0 ? Math.round(c.minutes) : null));
+    const win = lead(vals);
+    if (win != null && win !== 'tie') says.push({ key: 'there', win, diffs: vals.map((v) => v - vals[win]), rows: [] });
+  }
+  says.push({ key: 'votes', each: cols.map((c) => ({ for: c.forN || 0, against: c.againstN || 0 })), rows: [] });
+  const sum = cols.length === 2
+    ? [0, 1].map((i) => ({ i, words: says.filter((s) => s.win === i && SUM_WORD[s.key]).map((s) => SUM_WORD[s.key]).slice(0, 2) })).filter((x) => x.words.length)
+    : [];
+  const missing = {
+    flight: cols.map((c, i) => (c.flight == null ? i : -1)).filter((i) => i >= 0),
+    day: cols.map((c, i) => (c.flight != null && c.day == null ? i : -1)).filter((i) => i >= 0),
+  };
+  return { says, same, heldBack: !whole, units, sum, missing };
+}
+
+/**
  * Judgement trips 4: a trip of more than one place is named by its places
  * joined ("Salzburg and Hallstatt"), so its sentence takes the plural verb
  * and, where the language agrees them, plural adjectives: the catalogs

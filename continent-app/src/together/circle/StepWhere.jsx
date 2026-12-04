@@ -20,6 +20,7 @@ import { Face } from '../ui/Face.jsx';
 import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
 import { whereView, leaderAfter, allIn } from './whereView.js';
+import { SideBySide } from './SideBySide.jsx';
 
 /**
  * Step 3 of a circle, Where, variant A (K1, reel tabs v2, checkpoint E,
@@ -61,6 +62,19 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
   const monthName = month ? new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, month - 1, 15))) : '';
   const myAirport = c.members.find((m) => m.userId === me)?.homeAirport || '';
   const row = (pid) => fares.rows.find((r) => r.id === pid) || null;
+  const [sbs, setSbs] = useState(false);
+  // What a place costs me and its facts, one reading for the card and for
+  // "See them side by side".
+  const figures = (p) => {
+    const r = row(p.id);
+    const fare = r ? (r.fares[me] ?? null) : null;
+    const mins = r?.mins ? (r.mins[me] ?? null) : null;
+    const dayEur = costs?.get?.(p.destId)?.dayEur;
+    const day = Number.isFinite(dayEur) ? dayEur : null;
+    const sum = allIn({ fare, dayEur: day, nights: win ? win.nights : null });
+    const warm = month ? destinations?.[p.destId]?.taste?.tmax_by_month?.[month - 1] : null;
+    return { sum, mins, dayEur: day, warm: Number.isFinite(warm) ? warm : null };
+  };
 
   const vote = (p, pressed) => {
     const value = nextVote(p.mine, pressed);
@@ -122,12 +136,7 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
         const country = countryName(d, lang);
         const tally = view.tally[p.id] || { for: [], against: [] };
         const chip = view.chip[p.id];
-        const r = row(p.id);
-        const fare = r ? (r.fares[me] ?? null) : null;
-        const mins = r?.mins ? (r.mins[me] ?? null) : null;
-        const dayEur = costs?.get?.(p.destId)?.dayEur;
-        const sum = allIn({ fare, dayEur: Number.isFinite(dayEur) ? dayEur : null, nights: win ? win.nights : null });
-        const warm = month ? d?.taste?.tmax_by_month?.[month - 1] : null;
+        const { sum, mins, dayEur, warm } = figures(p);
         const avg = avgFor(p.id);
         const isOpen = open === p.id;
         const canRemove = p.createdBy === me || isOwner;
@@ -211,7 +220,12 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
         );
       })}
 
-      <div className="fr-where-acts">
+      <div className={`fr-where-acts${shown.length > 1 ? ' is-two' : ''}`}>
+        {shown.length > 1 && (
+          <Pressable className="fr-quiet-pill fr-sbs-open" haptic="tick" aria-haspopup="dialog" onClick={() => setSbs(true)}>
+            <HouseIcon.listRows size={18} />{t('fr.sideBySide')}
+          </Pressable>
+        )}
         <Pressable className="fr-quiet-pill" haptic="tick" onClick={() => setPropose(true)}>
           <HouseIcon.plus size={18} />{t('fr.proposePlace')}
         </Pressable>
@@ -227,6 +241,19 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
         </MenuSheet>
       )}
       {propose && <ProposeSheet c={c} destinations={destinations} onClose={() => setPropose(false)} />}
+      {sbs && shown.length > 1 && (
+        <SideBySide month={month} onClose={() => setSbs(false)} places={shown.slice(0, 2).map((p) => {
+          const d = destinations?.[p.destId] || null;
+          const { photo } = placeOf(destinations, [p.destId]);
+          const { sum, mins, dayEur, warm } = figures(p);
+          const tally = view.tally[p.id] || { for: [], against: [] };
+          return {
+            id: p.id, name: name(p.destId), photo: { url: photo?.image?.url || null, city: d?.city, iso2: d?.iso2 },
+            total: sum.total, complete: sum.complete, flight: sum.flight, day: dayEur, high: warm, minutes: mins,
+            forN: tally.for.length, againstN: tally.against.length,
+          };
+        })} />
+      )}
       <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
     </>
   );

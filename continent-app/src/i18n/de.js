@@ -11567,4 +11567,10 @@ export const de = {
   "fr.leaveFrom": "Du fährst ab",
   "fr.yourTown": "Dein Ort",
   "fr.datesFirstLine": "Wählt zuerst gemeinsam die Tage",
+  "fr.sideBySide": "Nebeneinander ansehen",
+  "fr.backToVote": "Zurück zur Abstimmung",
+  "fr.cmpFlight": "Der Flug nach {name} kostet dich {eur} weniger.",
+  "fr.cmpDay": "Ein Tag in {name} kostet {eur} weniger.",
+  "fr.cmpFor": "{name} hat {n} dafür.",
+  "fr.cmpForAgainst": "{name} hat {n} dafür und {m} dagegen.",
 };

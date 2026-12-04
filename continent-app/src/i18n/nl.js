@@ -11567,4 +11567,10 @@ export const nl = {
   "fr.leaveFrom": "Je vertrekt vanaf",
   "fr.yourTown": "Jouw plaats",
   "fr.datesFirstLine": "Kies eerst samen de dagen",
+  "fr.sideBySide": "Zet ze naast elkaar",
+  "fr.backToVote": "Terug naar de stemming",
+  "fr.cmpFlight": "De vlucht naar {name} kost je {eur} minder.",
+  "fr.cmpDay": "Een dag in {name} kost {eur} minder.",
+  "fr.cmpFor": "{name} heeft {n} voor.",
+  "fr.cmpForAgainst": "{name} heeft {n} voor en {m} tegen.",
 };

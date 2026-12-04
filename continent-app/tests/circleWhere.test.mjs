@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { whereView, leaderAfter, allIn } from '../src/together/circle/whereView.js';
 import { rankProposals } from '../src/lib/circles/rank.js';
+import { compareCircleSays } from '../src/planner/finder/compareWords.js';
 
 const members = ['me', 'sam', 'jo', 'lea', 'ana'].map((userId) => ({ userId }));
 const proposals = [
@@ -84,4 +85,41 @@ test('all in: the day price is rounded as printed before it is multiplied', () =
   // "€105 a day" for 4 nights reads 420, not 419.
   assert.equal(allIn({ fare: 96, dayEur: 104.8, nights: 4 }).stay, 420);
   assert.equal(allIn({ fare: 96, dayEur: 104.8, nights: 4 }).total, 516);
+});
+
+// C11b, "See them side by side": Compare's rules on the circle's two leaders.
+const col = (o) => ({ total: null, complete: false, flight: null, day: null, high: null, minutes: null, forN: 0, againstN: 0, ...o });
+
+test('side by side: two whole totals are set side by side; under 2 percent is about the same price', () => {
+  const a = col({ total: 447, complete: true, flight: 96, day: 117, forN: 4 });
+  const b = col({ total: 520, complete: true, flight: 130, day: 130, forN: 2, againstN: 1 });
+  const far = compareCircleSays([a, b]);
+  const price = far.says.find((s) => s.key === 'price');
+  assert.equal(price.win, 0);
+  assert.deepEqual(price.diffs, [0, 73]);
+  // Both parts go Dubrovnik's way, so the flight-and-day sentence would only echo it.
+  assert.equal(far.says.some((s) => s.key === 'flightDay'), false);
+  const near = compareCircleSays([a, col({ ...b, total: 440, flight: 128, day: 104 })]);
+  assert.equal(near.says.some((s) => s.key === 'price'), false);
+  assert.deepEqual(near.same[0], { key: 'price', about: true });
+  // The split is said: the flight one way, a day the other.
+  const fd = near.says.find((s) => s.key === 'flightDay');
+  assert.deepEqual(fd.flight, { win: 0, diff: 32 });
+  assert.deepEqual(fd.day, { win: 1, diff: 13 });
+});
+
+test('side by side: a "so far" total is never set against another, and the missing fare is named', () => {
+  const said = compareCircleSays([col({ total: 516, complete: true, flight: 96, day: 105, forN: 3 }), col({ total: 360, complete: false, day: 90, forN: 2 })]);
+  assert.equal(said.heldBack, true);
+  assert.deepEqual(said.units, ['', 'soFar']);
+  assert.equal(said.says.some((s) => s.key === 'price'), false);
+  assert.deepEqual(said.missing.flight, [1]);
+  assert.deepEqual(said.says.find((s) => s.key === 'votes').each, [{ for: 3, against: 0 }, { for: 2, against: 0 }]);
+});
+
+test('side by side: warmer and quicker are said only with both figures', () => {
+  const said = compareCircleSays([col({ high: 27, minutes: 130 }), col({ high: 25, minutes: null })], { month: 9 });
+  assert.deepEqual(said.says.find((s) => s.key === 'warmer'), { key: 'warmer', win: 0, each: [27, 25], month: 9, rows: [] });
+  assert.equal(said.says.some((s) => s.key === 'there'), false);
+  assert.deepEqual(compareCircleSays([col({ high: 25 }), col({ high: 25 })], { month: 9 }).same, [{ key: 'high', c: 25, month: 9 }]);
 });

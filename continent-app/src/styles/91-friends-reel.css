@@ -1648,6 +1648,9 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-dtl .is-q dt, .fr-dtl .is-q dd { color: var(--text-2); }
 
 .fr-where-acts { display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+/* Two quiet pills: side by side where they fit, stacked on a narrow phone. */
+.fr-where-acts.is-two { flex-wrap: wrap; }
+.fr-where-acts.is-two .fr-quiet-pill { flex: 1 1 auto; }
 .fr-quiet-pill { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--fr-mini-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--fr-mini-quiet); color: var(--text); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; }
 .fr-where-wait { display: grid; place-items: center; min-height: var(--plan-go-h); margin: 0; padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--plan-sand); color: var(--text); font-size: var(--text-lead); font-weight: 900; text-align: center; }
 
