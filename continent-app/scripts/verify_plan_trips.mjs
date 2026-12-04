@@ -59,7 +59,8 @@ let tabDays = NaN;
 const check = (name, ok, extra = '') => { results.push({ name, ok }); console.log(`[${W} ${LANG}] ${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? `  (${extra})` : ''}`); };
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
-await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
+// readmock: the booking read answers from the seam (owner's answer 2's check).
+await page.goto(`${BASE}/?tab=plan&readmock`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
 await page.locator('[data-quick="surprise"]').click();
 // The wait.
@@ -632,6 +633,37 @@ if (await planBtn.count()) {
       await page.locator('.itin-tool-sheet .extras-row-head input[type="checkbox"]').first().click().catch(() => {});
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
+      // Owner's answer 2 (2026-12-04): a confirmation the app read ticks the
+      // row it matched (the ?readmock seam reads the first stay's hotel); a
+      // typed price does not tick; the traveller can still untick it.
+      const zero = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
+      await bkRow.click();
+      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
+      const rowsNow = page.locator('.itin-tool-sheet .extras-section > .extras-row');
+      const nRows = await rowsNow.count();
+      const stayIdx = nRows - 1;
+      // A typed price on the first row first: it stays unticked.
+      const priceIn = rowsNow.first().locator('input[inputmode="decimal"], input[type="number"]').first();
+      if (await priceIn.count()) { await priceIn.fill('120').catch(() => {}); await priceIn.blur().catch(() => {}); }
+      await page.locator('.itin-tool-sheet .extras-drop-url input[type="url"]').fill('https://example.com/confirmation');
+      await page.locator('.itin-tool-sheet .extras-drop-url button[type="submit"]').click();
+      await page.waitForTimeout(800);
+      const ticks = await rowsNow.evaluateAll((rs) => rs.map((r) => r.querySelector('.extras-row-head input[type="checkbox"]')?.checked));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      const read = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
+      check('trip page: a read confirmation ticks the row it matched, a typed price does not ("1 of n booked")',
+        zero[0] === 0 && read[0] === 1 && read[1] === zero[1] && ticks[stayIdx] === true && ticks.filter(Boolean).length === 1
+        && (LANG !== 'en' || /^1 of \d+ booked$/.test((await bkRow.locator('.itin-tool-state').innerText().catch(() => '')).trim())),
+      `${zero} to ${read}, ticks ${JSON.stringify(ticks)}`);
+      await bkRow.click();
+      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
+      await rowsNow.nth(stayIdx).locator('.extras-row-head input[type="checkbox"]').click().catch(() => {});
+      if (await priceIn.count()) { await priceIn.fill('').catch(() => {}); await priceIn.blur().catch(() => {}); }
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+      const unticked = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
+      check('trip page: the traveller can untick a row a read ticked', unticked[0] === 0, `${read} to ${unticked}`);
     }
     // Fix 4: one cream pass a flight, "Change" as words, one terracotta Book;
     // a whole figure prints no cents; Own fare is not one of the pass's buttons.

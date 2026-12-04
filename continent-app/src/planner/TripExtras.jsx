@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/index.jsx';
 import { LinkIcon, SparkIcon, ClockIcon, CloseIcon } from '../components/Icons.jsx';
 import { Dropdown } from '../components/Dropdown.jsx';
 import { MagicImportZone } from './MagicImportZone.jsx';
-import { applyParsedBookings, toInboxItems } from './bookingImport.js';
+import { applyParsedBookings, toInboxItems, handTick } from './bookingImport.js';
 
 /**
  * TripExtras, the "life admin" block of a planned trip: per-element booking
@@ -43,7 +43,7 @@ function BookingRow({ row, booking, onPatch, onRemove, t }) {
         <input
           type="checkbox"
           checked={!!b.done}
-          onChange={(e) => onPatch({ done: e.target.checked })}
+          onChange={(e) => onPatch(handTick(e.target.checked))}
           title={t('extras.bookedTitle')}
         />
         {row.custom ? (

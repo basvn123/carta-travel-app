@@ -137,6 +137,9 @@ check('touched rows carry the badge', applied.bookings['flight-out'].ai === true
 check('stay routed to its city row', applied.bookings['stay-1']?.ref === 'HM-99');
 check('activity became a labelled custom row', Object.keys(applied.bookings).some((k) => k.startsWith('custom:') && applied.bookings[k].label.includes('Kayak')));
 check('filled counts changed rows', applied.filled === 3);
+// K1 owner's answer 2: a matched read ticks its row; a custom row is not ticked.
+check('a matched stay is ticked by the read', applied.bookings['stay-1']?.done === true && applied.bookings['stay-1']?.doneFrom === 'read');
+check('an unmatched booking is not ticked', Object.keys(applied.bookings).filter((k) => k.startsWith('custom:')).every((k) => !applied.bookings[k].done));
 
 const noop = applyParsedBookings(
   [{ kind: 'flight_out', title: 'Ryanair', code: 'AB12CD' }],

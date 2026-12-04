@@ -59,11 +59,13 @@ export function matchBookingRow(b, rowKeys, cities) {
  * Fold parsed bookings into the extras' bookings map. Fills EMPTY fields
  * only, marks everything it touched with ai: true (the "Auto-filled" badge),
  * and turns unmatched bookings into labelled custom rows. Returns
- * { bookings, filled } where filled counts rows that actually changed.
+ * { bookings, filled, ticked } where filled counts rows whose fields changed
+ * and ticked the rows a read ticked (readTick).
  */
 export function applyParsedBookings(parsed, { bookings, rowKeys, cities, stamp = Date.now() }) {
   const next = { ...bookings };
   let filled = 0;
+  let ticked = 0;
   let customSeq = 0;
   for (const b of parsed || []) {
     const rowKey = matchBookingRow(b, rowKeys, cities)
@@ -77,11 +79,35 @@ export function applyParsedBookings(parsed, { bookings, rowKeys, cities, stamp =
     if (isCustom && !cur.label) {
       patch.label = b.title + (b.city && !norm(b.title).includes(norm(b.city)) ? `, ${b.city}` : '');
     }
-    if (!Object.keys(patch).length) continue;
-    next[rowKey] = { ...cur, ...patch, ai: true };
+    const tick = readTick(cur, rowKey);
+    if (tick) ticked += 1;
+    if (!Object.keys(patch).length) {
+      if (tick) next[rowKey] = { ...cur, ...tick };
+      continue;
+    }
+    next[rowKey] = { ...cur, ...patch, ai: true, ...tick };
     filled += 1;
   }
-  return { bookings: next, filled };
+  return { bookings: next, filled, ticked };
+}
+
+/**
+ * K1 owner's answer 2 (2026-12-04): a confirmation the app read that matched
+ * one of the trip's rows is proof it is booked, so the row is ticked
+ * ({ done: true, doneFrom: 'read' }). Null when the booking matched no row
+ * (a custom row), when the row is already ticked, or when the traveller
+ * ticked or unticked it by hand (doneByHand): their choice stays. A typed
+ * price never comes through here, so it never ticks.
+ */
+export function readTick(cur, rowKey) {
+  if (!rowKey || String(rowKey).startsWith('custom:')) return null;
+  if (cur?.done || cur?.doneByHand) return null;
+  return { done: true, doneFrom: 'read' };
+}
+
+/** The traveller's own tick or untick: it wins over any later read. */
+export function handTick(done) {
+  return { done: Boolean(done), doneByHand: true };
 }
 
 /** Parsed activities -> Activity Inbox items (deduped against what is already

@@ -16,11 +16,24 @@ import { authConfigured, getSupabase } from '../lib/supabaseClient.js';
 import { reportEdgeFailure } from './edgeFailure.js';
 import { trackAiCall } from '../lib/launchEvents.js';
 import { importMime, MAX_IMPORT_FILES, MAX_IMPORT_BYTES, MAX_IMPORT_TOTAL_BYTES } from './bookingImportLogic.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
+
+/* The verify seam (?readmock, same precedent as ?coplanmock): the read answers
+ * with the trip's first stay as a confirmation, so verify_plan_trips can
+ * check that a read ticks its row (owner's answer 2) without a key. Never on
+ * unless typed, and compiled out of the production build. */
+const READ_MOCK = E2E_SEAMS && typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).has('readmock');
+function readMockAnswer(payload) {
+  const city = payload?.context?.stops?.[0]?.city || '';
+  if (!city) return { ok: false, code: 'nothing_found' };
+  return { ok: true, result: { bookings: [{ kind: 'stay', city, title: `Hotel ${city}`, code: 'MOCK-1' }], activities: [] } };
+}
 
 export {
   IMPORT_MIMES, IMPORT_ACCEPT, MAX_IMPORT_FILES, MAX_IMPORT_BYTES,
   MAX_IMPORT_TOTAL_BYTES, importMime, matchBookingRow, applyParsedBookings,
-  toInboxItems,
+  toInboxItems, readTick, handTick,
 } from './bookingImportLogic.js';
 
 /**
@@ -124,6 +137,7 @@ function analyzePayload(payload) {
  * plus 'nothing_found' / 'nothing_to_parse' from this endpoint.
  */
 export async function requestBookingImport(payload) {
+  if (READ_MOCK) return readMockAnswer(payload);
   // The client loads on first use; a chunk that fails to arrive is the
   // network failing, and reads as one.
   const supabase = await getSupabase().catch(() => false);

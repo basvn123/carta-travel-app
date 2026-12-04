@@ -10,7 +10,7 @@ import { AiMark } from '../../components/AiMark.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { filesToPayload, requestBookingImport, IMPORT_ACCEPT, MAX_IMPORT_FILES } from '../../planner/bookingImport.js';
-import { matchBookingRow } from '../../planner/bookingImportLogic.js';
+import { matchBookingRow, readTick } from '../../planner/bookingImportLogic.js';
 import { loadTripExtras, persistTripExtras } from '../../planner/dayPlanStore.js';
 import { daysUntil } from '../../lib/myTrips.js';
 
@@ -158,6 +158,8 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
       if ((cur.price == null || cur.price === '') && Number(b.eur) > 0) next.price = String(Number(b.eur));
       if (!cur.url && b.link) next.url = b.link;
       if (rowKey.startsWith('custom:')) Object.assign(next, { label: [b.title, b.city].filter(Boolean).join(', '), kind: b.kind, date: b.date || null });
+      // Owner's answer 2: a read that matched a trip row ticks it as booked.
+      Object.assign(next, readTick(cur, rowKey));
       bookings[rowKey] = next;
       if (b.kind === 'activity' && b.date && plan.start) {
         const day = daysUntil(b.date, plan.start) + 1;
