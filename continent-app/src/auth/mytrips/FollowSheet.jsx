@@ -165,8 +165,12 @@ export function FollowSheet({ item, img = null, placeName = '', dest = null, exa
   const stop = () => {
     onClose();
     if (example) return;
-    unwatch(item.id);
-    onStopped?.(t('mte.stoppedFollowing', { name: title }));
+    // Owner's answer 9 (2026-12-04): Undo on the dark line like every other
+    // remove. The store is written only when the line ends (commit), so Undo
+    // gives the followed price back with its stored points intact.
+    const text = t('mte.stoppedFollowing', { name: title });
+    if (onStopped) onStopped({ text, commit: () => unwatch(item.id) });
+    else unwatch(item.id);
   };
   const Arrow = delta < 0 ? ArrowDownIcon : ArrowUpIcon;
   const place = placeName || item.label;

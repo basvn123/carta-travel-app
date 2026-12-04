@@ -305,7 +305,8 @@ export function SavedTab({
     const eur = costs?.get?.(r.id)?.dayEur;
     return Number.isFinite(eur) ? { id: `day:${r.id}`, kind: 'day', ref: r.id, label: r.name, placeKey: `dest:${r.id}`, unitNote: 'day, each', source: t('watch.srcDay'), alert: false, pts: [{ at: new Date().toISOString(), eur: Math.round(eur) }] } : null;
   }).filter(Boolean) : []), [example, exampleRows, costs, t]);
-  const watchItems = example ? exWatch : watched;
+  // A price whose Stop following is still on the dark line is hidden, not gone.
+  const watchItems = example ? exWatch : watched.filter((w) => heldKey !== `watch:${w.id}`);
   // A followed price's place: its saved row (following saves it), for the photo and Open.
   const placeRowOf = (w) => { const id = String(w?.placeKey || '').replace(/^dest:/, ''); return id ? rows.find((x) => x.kind === 'dest' && x.id === id) || null : null; };
   const followImg = (w) => { const r = placeRowOf(w); return r?.img ? { url: r.img, city: r.name || r.id, cc: r.cc } : null; };
@@ -486,8 +487,9 @@ export function SavedTab({
             dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
             onOpenPlace={(w) => { const row = placeRowOf(w); if (row) onOpen(row); }}
             onSignIn={onSignIn}
-            // N6: no Undo; following again starts a new history.
-            onStopped={(text) => onUndo({ key: `watch:${watchOpen.id}`, label: '', text, noUndo: true })}
+            // Owner's answer 9 (2026-12-04, replaces N6's no Undo): the store
+            // write waits for the dark line to end, so Undo keeps every point.
+            onStopped={({ text, commit }) => onUndo({ key: `watch:${watchOpen.id}`, label: '', text, commit, restore: () => {} })}
             onClose={() => setWatchOpen(null)} />
         )}
       </div>

@@ -10,7 +10,9 @@
  *   a tap on a dot shows its date and price in the chip; the unit follows the
  *   kind (a bed is "a night");
  * - signed out (the mocks are) the mail switch opens sign in and stays off;
- * - Stop following removes the card and says so without Undo.
+ * - Stop following removes the card and says so on the dark line with Undo
+ *   (owner's answer 9, 2026-12-04); Undo gives the card back with all its
+ *   points; a second Stop is written to the store only when the line ends.
  *
  *   followChecks(browser, w, { open, showTab, AxeBuilder }) -> { w, fails }
  */
@@ -127,6 +129,9 @@ export async function followChecks(browser, w, { open, showTab, AxeBuilder }) {
     ({ ctx, page } = await open(browser, 'lots', w));
     await showTab(page, 1);
     await page.waitForTimeout(1500);
+    const pts0 = await page.locator(`${P} [data-mte="follow"]`).evaluateAll((cs) => cs.map((c) => c.getAttribute('data-pts')));
+    const stored = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('carta.watch.v1') || '{}').items || {}).length);
+    const n0 = await stored();
     await openSheet(page, 0);
     await page.locator('[data-mte="follow-sheet"] .mte-follow-stop').click();
     await page.waitForTimeout(800);
@@ -134,7 +139,22 @@ export async function followChecks(browser, w, { open, showTab, AxeBuilder }) {
     if (after !== cards.length - 1) bad(`Stop following left ${after} cards`);
     const line = await page.locator('.bottom-slot .dark-line').first().innerText({ timeout: 2000 }).catch(() => '');
     if (!/Stopped following/.test(line)) bad(`no dark line after Stop ("${line}")`);
-    if (await page.locator('.bottom-slot .dark-line .dark-line-undo').count()) bad('Stop following offers Undo');
+    // Owner's answer 9: Undo, and the store is untouched while the line shows.
+    const undoBtn = page.locator('.bottom-slot .dark-line .dark-line-undo');
+    if (!(await undoBtn.count())) bad('Stop following offers no Undo');
+    else {
+      if ((await stored()) !== n0) bad(`the store changed before the line ended (${n0} to ${await stored()})`);
+      await undoBtn.click();
+      await page.waitForTimeout(800);
+      const back = await page.locator(`${P} [data-mte="follow"]`).evaluateAll((cs) => cs.map((c) => c.getAttribute('data-pts')));
+      if (back.length !== cards.length || JSON.stringify(back) !== JSON.stringify(pts0)) bad(`Undo gave back ${back.length} cards, points ${JSON.stringify(back)} (was ${JSON.stringify(pts0)})`);
+      // Stop again and let the line end: now the store is written.
+      await openSheet(page, 0);
+      await page.locator('[data-mte="follow-sheet"] .mte-follow-stop').click();
+      await page.waitForTimeout(7000);
+      if ((await stored()) !== n0 - 1) bad(`after the line ended the store holds ${await stored()} (was ${n0})`);
+      if ((await page.locator(`${P} [data-mte="follow"]`).count()) !== cards.length - 1) bad('the card came back after the line ended');
+    }
   } catch (e) {
     bad(e.message.split('\n')[0]);
   } finally {
