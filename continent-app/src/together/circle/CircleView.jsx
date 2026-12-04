@@ -98,7 +98,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     // The owner's Choose is Where's pill (same target: Done).
     body = (
       <StepWhere c={c} me={s.userId} ranked={ranked} win={win} name={name} destinations={destinations} costs={costs}
-        fares={fares} avgFor={avgFor} isOwner={isOwner} onChoose={() => onView('circlepick', c.id)} />
+        fares={fares} avgFor={avgFor} isOwner={isOwner} plan={plan} onChoose={() => onView('circlepick', c.id)} />
     );
   } else if (step === 'circledates') {
     body = <StepWhen c={c} ids={ids} win={win} me={s.userId} />;

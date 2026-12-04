@@ -11583,4 +11583,5 @@ export const nl = {
   "fr.gBand": "Past bij iedereen",
   "fr.gOver": "per persoon, boven de grens",
   "fr.gEachBedFood": "per persoon, bed en eten",
+  "fr.voteBy": "Stemmen voor",
 };

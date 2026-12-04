@@ -11583,4 +11583,5 @@ export const fr = {
   "fr.gBand": "Convient à tous",
   "fr.gOver": "par personne, au-dessus de la limite",
   "fr.gEachBedFood": "par personne, lit et repas",
+  "fr.voteBy": "Voter avant le",
 };

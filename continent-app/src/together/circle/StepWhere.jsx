@@ -21,6 +21,8 @@ import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
 import { whereView, leaderAfter, allIn } from './whereView.js';
 import { SideBySide } from './SideBySide.jsx';
+import { DateBySheet, dayMonth } from './StepWho.jsx';
+import { setCircleVoteBy } from './circlePlans.js';
 
 /**
  * Step 3 of a circle, Where, variant A (K1, reel tabs v2, checkpoint E,
@@ -41,14 +43,19 @@ import { SideBySide } from './SideBySide.jsx';
  *                     count of For; nobody voted, or a tie for someone who
  *                     is not the owner, is a status, not a button
  *
+ * With migration 080 applied (`plan.ready`) "Vote by" stands under the
+ * voters: the owner sets it (a date sheet, 080's circles.vote_by), the others
+ * read it once set; without 080 it is not drawn.
+ *
  * "A tie: Bas decides" is never drawn (owner NO). Remove a place is in the
  * place's "..." and waits behind the undo line (a delayed commit).
  */
 const eur = (n, lang) => formatMoney(n, { locale: lang, precision: 'whole' });
 
-export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares, avgFor, isOwner, onChoose }) {
+export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares, avgFor, isOwner, plan = null, onChoose }) {
   const { t, lang } = useI18n();
   const pending = usePending();
+  const [voteBy, setVoteBy] = useState(false);
   const [open, setOpen] = useState('');
   const [menu, setMenu] = useState(null);
   const [propose, setPropose] = useState(false);
@@ -128,6 +135,19 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
         </span>
         <b className="num">{t('fr.nVoted', { n: view.voted.length, total: view.total })}</b>
       </div>
+      {/* Vote by (080 only): the owner sets it here, the others read it. */}
+      {plan?.ready && (plan.voteBy || isOwner) && (isOwner ? (
+        <Pressable className="fr-voteby is-btn" haptic="tick" aria-haspopup="dialog" onClick={() => setVoteBy(true)}>
+          <HouseIcon.whenDates size={18} /><span>{t('fr.voteBy')}</span>
+          <b className="num">{plan.voteBy ? dayMonth(plan.voteBy, lang) : t('fr.set')}</b>
+        </Pressable>
+      ) : (
+        <p className="fr-voteby"><HouseIcon.whenDates size={18} /><span>{t('fr.voteBy')}</span><b className="num">{dayMonth(plan.voteBy, lang)}</b></p>
+      ))}
+      {voteBy && (
+        <DateBySheet title={t('fr.voteBy')} id="fr-voteby" value={plan.voteBy} reload={plan.reload}
+          save={(d) => setCircleVoteBy(c.id, d)} onClose={() => setVoteBy(false)} />
+      )}
 
       {shown.map((p) => {
         const place = name(p.destId);

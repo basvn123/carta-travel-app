@@ -1629,6 +1629,12 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-voted-f .fr-face { box-shadow: var(--fr-cut); }
 .fr-voted-f .fr-face.is-open { background: var(--surface-page); }
 .fr-voted b { color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+/* Vote by (080): one quiet line under the voters; the owner's opens the date. */
+.fr-voteby { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--space-2); min-height: var(--tap); margin: calc(-1 * var(--space-2)) 0 0; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-voteby b { color: var(--text); font-weight: 900; }
+.fr-voteby.is-btn { cursor: pointer; }
+.fr-voteby.is-btn b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fr-voteby:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
 /* A place: photo, the tally on its edge, the figure with For and the cross, three facts. */
 /* The page's own gap stands between places already; this tops it up to the comp's. */

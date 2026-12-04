@@ -18,6 +18,9 @@ const ASKED = FRIENDS_MOCK === 'circleinvite';
 // tie at 3; circle-new is a circle where nobody has voted yet.
 const TIE = FRIENDS_MOCK === 'circle-tie';
 const NOBODY = FRIENDS_MOCK === 'circle-new';
+// ?friendsmock=circle080out (judge 2): 080 applied and a sixth member, Mia,
+// asked and out (her answer is in circlePlans.js), so "out" on a face shows.
+const OUT = FRIENDS_MOCK === 'circle080out';
 
 const at = (d) => `2026-${d}T10:00:00Z`;
 
@@ -31,6 +34,7 @@ export function mockCircles() {
       // Asked, no answer yet: no votes, days or airport of her own.
       { userId: 'u-lea', status: 'invited', handle: 'lea_d', name: 'Léa Dubois', emoji: '', homeAirport: null },
       { userId: 'u-ana', status: 'joined', handle: 'ana_r', name: 'Ana Rocha', emoji: '', homeAirport: 'BRU' },
+      ...(OUT ? [{ userId: 'u-mia', status: 'invited', handle: 'mia_k', name: 'Mia Kovač', emoji: '', homeAirport: null }] : []),
     ],
     proposals: [
       { id: 'p-spu', destId: 'SPU', createdBy: 'u-sam', created_at: at('10-02') },

@@ -5,6 +5,7 @@
  *
  *   in / maybe / out on each face   circle_members.reply, rpc circle_set_reply
  *   "Reply by"                      circles.reply_by (the owner sets it)
+ *   "Vote by"                       circles.vote_by (the owner sets it; on Where)
  *   "My limit", private             circle_budgets.max_trip (your own row only)
  *   a way and a town per person     circle_members.travel_way, start_town
  *
@@ -16,8 +17,10 @@
  * shows nothing and asks again next time.
  *
  * Under ?friendsmock=circle080 the probe answers "applied" and a small fixture
- * in memory stands in (Léa said maybe; reply by 6 June 2027; no limit set);
- * every other ?friendsmock answers "not applied". Nothing is faked outside it.
+ * in memory stands in (Léa said maybe; reply by 6 June 2027; vote by 20 June
+ * 2027; no limit set); ?friendsmock=circle080out is the same with Mia asked
+ * and out (circleMock.js). Every other ?friendsmock answers "not applied".
+ * Nothing is faked outside it.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from '../../lib/supabaseClient.js';
@@ -32,7 +35,7 @@ let probed = null;
 
 /** -> true (080 is there), false (it is not), null (could not tell). */
 export async function circlePlansReady() {
-  if (IS_FRIENDS_MOCK) return FRIENDS_MOCK === 'circle080';
+  if (IS_FRIENDS_MOCK) return FRIENDS_MOCK === 'circle080' || FRIENDS_MOCK === 'circle080out';
   if (probed === true || probed === false) return probed;
   if (probed) return probed;
   probed = (async () => {
@@ -49,30 +52,34 @@ export async function circlePlansReady() {
 /* The ?friendsmock=circle080 fixture, changed in memory by the writes. */
 const MOCK = {
   'c-unif': {
-    replyBy: '2027-06-06', replies: { [MOCK_ME]: 'in', 'u-sam': 'in', 'u-jo': 'in', 'u-ana': 'in', 'u-lea': 'maybe' }, limit: null,
+    replyBy: '2027-06-06', voteBy: '2027-06-20', limit: null,
+    // Mia is a member only under circle080out: asked, and she said out.
+    replies: { [MOCK_ME]: 'in', 'u-sam': 'in', 'u-jo': 'in', 'u-ana': 'in', 'u-lea': 'maybe', 'u-mia': 'out' },
     // Each joined member's way and start town (Ana goes by car, Jo from Eindhoven).
     ways: { [MOCK_ME]: 'plane', 'u-sam': 'plane', 'u-jo': 'plane', 'u-ana': 'car' },
     towns: { [MOCK_ME]: 'Brussels', 'u-sam': 'Brussels', 'u-jo': 'Eindhoven', 'u-ana': 'Brussels' },
   },
+  // Ana's circle: you are a member, so you read her Vote by and cannot set it.
+  'c-family': { replyBy: null, voteBy: '2027-06-20', replies: {}, limit: null, ways: {}, towns: {} },
 };
 const mockOf = (id) => {
-  if (!MOCK[id]) MOCK[id] = { replyBy: null, replies: {}, limit: null, ways: {}, towns: {} };
+  if (!MOCK[id]) MOCK[id] = { replyBy: null, voteBy: null, replies: {}, limit: null, ways: {}, towns: {} };
   return MOCK[id];
 };
 
 /** The ways a member can travel by (the Plan flow's WAYS, 080's travel_way). */
 export const WAYS = ['any', 'plane', 'train', 'car'];
 
-/** -> { replyBy, replies, limit, ways: { [userId]: way }, towns: { [userId]: town } } for one circle. */
+/** -> { replyBy, voteBy, replies, limit, ways: { [userId]: way }, towns: { [userId]: town } } for one circle. */
 export async function loadCirclePlan(circleId, userId) {
   if (IS_FRIENDS_MOCK) {
     const m = mockOf(circleId);
-    return { replyBy: m.replyBy, replies: { ...m.replies }, limit: m.limit, ways: { ...m.ways }, towns: { ...m.towns } };
+    return { replyBy: m.replyBy, voteBy: m.voteBy, replies: { ...m.replies }, limit: m.limit, ways: { ...m.ways }, towns: { ...m.towns } };
   }
   const supabase = await getSupabase();
   if (!supabase || !userId) throw new Error('offline');
   const [c, members, budget] = await Promise.all([
-    supabase.from('circles').select('id, reply_by').eq('id', circleId).maybeSingle(),
+    supabase.from('circles').select('id, reply_by, vote_by').eq('id', circleId).maybeSingle(),
     supabase.from('circle_members').select('user_id, reply, travel_way, start_town').eq('circle_id', circleId),
     supabase.from('circle_budgets').select('circle_id, max_trip').eq('user_id', userId).eq('circle_id', circleId).maybeSingle(),
   ]);
@@ -85,7 +92,7 @@ export async function loadCirclePlan(circleId, userId) {
     if (r.travel_way) ways[r.user_id] = r.travel_way;
     if (r.start_town) towns[r.user_id] = r.start_town;
   }
-  return { replyBy: c.data?.reply_by || null, replies, limit: budget.data?.max_trip ?? null, ways, towns };
+  return { replyBy: c.data?.reply_by || null, voteBy: c.data?.vote_by || null, replies, limit: budget.data?.max_trip ?? null, ways, towns };
 }
 
 /** Your way and start town (080's own-row update, as setMyHomeAirport);
@@ -126,6 +133,16 @@ export async function setCircleReplyBy(circleId, date) {
   const supabase = await getSupabase();
   if (!supabase) throw new Error('offline');
   const { error } = await supabase.from('circles').update({ reply_by: date || null, updated_at: new Date().toISOString() }).eq('id', circleId);
+  if (error) throw error;
+}
+
+/** The owner's "Vote by" date (yyyy-mm-dd), or null to clear it. 078's
+ *  update policy is the owner's, so anyone else matches no row. */
+export async function setCircleVoteBy(circleId, date) {
+  if (IS_FRIENDS_MOCK) { mockOf(circleId).voteBy = date || null; return; }
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('offline');
+  const { error } = await supabase.from('circles').update({ vote_by: date || null, updated_at: new Date().toISOString() }).eq('id', circleId);
   if (error) throw error;
 }
 
@@ -174,7 +191,7 @@ export async function circleCostsGroup(circleId, planId) {
  * probe said yes and the read came back; a screen draws none of them then.
  */
 export function useCirclePlan(circleId, userId) {
-  const [st, setSt] = useState({ ready: false, replyBy: null, replies: {}, limit: null, ways: {}, towns: {} });
+  const [st, setSt] = useState({ ready: false, replyBy: null, voteBy: null, replies: {}, limit: null, ways: {}, towns: {} });
   const load = useCallback(async () => {
     const ok = await circlePlansReady();
     if (!ok || !circleId) return;

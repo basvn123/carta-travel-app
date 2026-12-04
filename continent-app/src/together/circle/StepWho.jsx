@@ -33,6 +33,9 @@ import { setCircleReply, setCircleReplyBy, setCircleLimit, LIMIT_MAX } from './c
  * nudges that one.
  */
 const eur = (n) => formatMoney(n, { precision: 'whole' });
+// "6 June" (the picture's order, as Done's dates): a circle's Reply by and Vote by, as the owner set them.
+// eslint-disable-next-line react-refresh/only-export-components -- shared with Where's Vote by
+export const dayMonth = (iso, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 
 function stateOf(m, plan) {
   const r = plan.ready ? plan.replies[m.userId] : null;
@@ -57,7 +60,7 @@ export function StepWho({ c, me, plan, onGone }) {
   const canNudge = (m) => joined && m.userId !== me && (states.get(m.userId) === 'open' || states.get(m.userId) === 'maybe');
   const first = people.find(canNudge) || null;
   const n = people.length;
-  const dateOf = (iso) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  const dateOf = (iso) => dayMonth(iso, lang);
   const word = { in: t('fr.whoIn'), open: t('fr.whoAsked'), maybe: t('fr.whoMaybe'), out: t('fr.whoOut') };
   // The invitation (my face open): "I am in" joins as today (respondCircle);
   // with 080 it also says "in". "Not for me" leaves after the undo line.
@@ -176,7 +179,10 @@ export function StepWho({ c, me, plan, onGone }) {
         </MenuSheet>
       )}
       {sheet === 'limit' && <LimitSheet c={c} me={me} plan={plan} onClose={() => setSheet('')} />}
-      {sheet === 'replyby' && <ReplyBySheet c={c} plan={plan} onClose={() => setSheet('')} />}
+      {sheet === 'replyby' && (
+        <DateBySheet title={t('fr.replyBy')} id="fr-replyby" value={plan.replyBy} reload={plan.reload}
+          save={(d) => setCircleReplyBy(c.id, d)} onClose={() => setSheet('')} />
+      )}
     </>
   );
 }
@@ -265,33 +271,34 @@ function LimitSheet({ c, me, plan, onClose }) {
   );
 }
 
-/** The owner's "Reply by" date. */
-function ReplyBySheet({ c, plan, onClose }) {
+/** The owner's date for a circle: "Reply by" (Who) or "Vote by" (Where), 080's
+ *  circles.reply_by and vote_by. `save(date)` writes it, null clears it. */
+export function DateBySheet({ title, id, value: now, save: write, reload, onClose }) {
   const { t } = useI18n();
-  const [value, setValue] = useState(plan.replyBy || '');
+  const [value, setValue] = useState(now || '');
   const [error, setError] = useState('');
   const [state, run, reset] = useSend();
   const save = async (e) => {
     e?.preventDefault?.();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) { setError(t('fr.dateBad')); return; }
     setError('');
-    if (!(await run(async () => { await setCircleReplyBy(c.id, value); await plan.reload(); }))) setError(t('fr.failLine'));
+    if (!(await run(async () => { await write(value); await reload(); }))) setError(t('fr.failLine'));
   };
   const clear = async () => {
-    if (await run(async () => { await setCircleReplyBy(c.id, null); await plan.reload(); })) setValue('');
+    if (await run(async () => { await write(null); await reload(); })) setValue('');
     else setError(t('fr.failLine'));
   };
   return (
-    <SheetShell title={t('fr.replyBy')} labelId="fr-replyby-h" width={440} className="fr-limit" onClose={onClose}>
+    <SheetShell title={title} labelId={`${id}-h`} width={440} className="fr-limit" onClose={onClose}>
       <form className="fr-pay" onSubmit={save} noValidate>
         <div className="fr-field">
-          <label className="sr-only" htmlFor="fr-replyby-in">{t('fr.replyBy')}</label>
-          <input id="fr-replyby-in" type="date" value={value} aria-invalid={error ? true : undefined}
+          <label className="sr-only" htmlFor={`${id}-in`}>{title}</label>
+          <input id={`${id}-in`} type="date" value={value} aria-invalid={error ? true : undefined}
             onChange={(e) => { setValue(e.target.value); setError(''); if (state) reset(); }} />
           <MiniButton state={state} doneLabel={t('fr.saved')} haptic="confirm" onClick={save}>{t('tg.save')}</MiniButton>
         </div>
         {error && <p className="fr-line-fail" role="alert">{error}</p>}
-        {plan.replyBy && <Pressable className="fr-tl" haptic="tick" onClick={clear}>{t('fr.clear')}</Pressable>}
+        {now && <Pressable className="fr-tl" haptic="tick" onClick={clear}>{t('fr.clear')}</Pressable>}
       </form>
     </SheetShell>
   );

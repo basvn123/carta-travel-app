@@ -11670,4 +11670,5 @@ export const en = {
   "fr.gBand": "Fits everyone",
   "fr.gOver": "a person, over the limit",
   "fr.gEachBedFood": "a person, bed and food",
+  "fr.voteBy": "Vote by",
 };

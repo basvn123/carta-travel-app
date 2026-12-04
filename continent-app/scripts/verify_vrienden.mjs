@@ -68,6 +68,10 @@ const VARIANTS = {
   votetie: '?tab=together&friendsmock=circle-tie&tv=circlevote&tg=c-unif',
   votenew: '?tab=together&friendsmock=circle-new&tv=circlevote&tg=c-unif',
   vote080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
+  // Judge 2: Vote by with 080, set by the owner (vote080), read by a member
+  // in Ana's circle (votemember080); and Mia asked and out (circle080out).
+  votemember080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-family',
+  circle080out: '?tab=together&friendsmock=circle080out&tv=circle&tg=c-unif',
   // C11b (friends-circle-3-side-by-side.png): Where with "See them side by
   // side" opened (the run taps it); Kotor has no fare from BRU, so its total
   // is "so far" and the totals are not set against each other.
@@ -572,6 +576,23 @@ async function stateRules(page, v) {
         if (q('.fr-where-foot .btn-go') || !/first vote/.test(foot)) out.push(`votenew: the foot is "${foot}", not the waiting status`);
       }
     }
+    // Judge 2 item 6: Vote by only with 080; the owner's opens a date, a member's is read only.
+    if (['vote', 'votetie', 'votenew', 'vote080', 'votemember080'].includes(variant)) {
+      const vb = q('.fr-voteby');
+      const with080 = variant.endsWith('080');
+      if (!with080 && vb) out.push(`${variant}: Vote by drawn while 080 is not applied`);
+      if (with080 && !/^Vote by\s*20 June/.test(vb?.textContent || '')) out.push(`${variant}: Vote by reads "${vb?.textContent || ''}"`);
+      if (variant === 'vote080' && !(vb?.matches('button[aria-haspopup="dialog"]'))) out.push('vote080: the owner cannot set Vote by');
+      if (variant === 'votemember080' && vb?.matches('button')) out.push('votemember080: a member can set Vote by');
+    }
+    // Judge 2 item 8: Mia asked and out wears the cross, is not counted in, and is not nudged.
+    if (variant === 'circle080out') {
+      const mia = [...document.querySelectorAll('.fr-who-p')].find((p) => /Mia/.test(p.textContent));
+      if (!mia || !mia.classList.contains('is-out') || !mia.querySelector('.fr-who-mark.is-out svg')) out.push('circle080out: Mia does not wear out');
+      if (mia?.querySelector('.fr-who-tap')) out.push('circle080out: Mia can be nudged');
+      if (Number(q('.fr-who-ctr b')?.textContent) !== n('.fr-who-p.is-in')) out.push('circle080out: the count is not the faces that are in');
+      if (n('.fr-who-p') !== 6) out.push(`circle080out: ${n('.fr-who-p')} faces, not 6`);
+    }
     // C11b: side by side is Compare's sheet: two postcards, the tick on the
     // place that leads, every total in euros or Not yet, a "so far" total
     // never set against another, the votes said, the pill back to the vote.
@@ -655,7 +676,7 @@ async function stateRules(page, v) {
         if (!rows.some((r) => /Eindhoven/.test(r.innerText))) out.push('flights080: no start town');
       }
     }
-    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick', 'decided', 'decided080'].includes(variant)) {
+    if (['circle', 'circle080', 'circle080out', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick', 'decided', 'decided080'].includes(variant)) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);
