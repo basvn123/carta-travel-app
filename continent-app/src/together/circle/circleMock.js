@@ -14,6 +14,10 @@ import { FRIENDS_MOCK, MOCK_ME } from '../friendsMock.js';
 
 // ?friendsmock=circleinvite: Ana asked you into Familie and you have not answered.
 const ASKED = FRIENDS_MOCK === 'circleinvite';
+// Where's states (C11): circle-tie puts your For on Kotor, so Split and Kotor
+// tie at 3; circle-new is a circle where nobody has voted yet.
+const TIE = FRIENDS_MOCK === 'circle-tie';
+const NOBODY = FRIENDS_MOCK === 'circle-new';
 
 const at = (d) => `2026-${d}T10:00:00Z`;
 
@@ -34,7 +38,8 @@ export function mockCircles() {
       { id: 'p-svq', destId: 'SVQ', createdBy: 'u-lea', created_at: at('10-04') },
       { id: 'p-nap', destId: 'NAP', createdBy: 'u-ana', created_at: at('10-05') },
     ],
-    votes: [
+    votes: NOBODY ? [] : [
+      ...(TIE ? [{ proposal_id: 'p-kot', user_id: MOCK_ME, value: 1 }] : []),
       { proposal_id: 'p-spu', user_id: 'u-sam', value: 1 },
       { proposal_id: 'p-spu', user_id: 'u-jo', value: 1 },
       { proposal_id: 'p-spu', user_id: 'u-ana', value: 1 },
@@ -58,6 +63,13 @@ export function mockCircles() {
       'p-svq': { BRU: 128, EIN: 109, CRL: 99 },
       'p-kot': { BRU: null, EIN: 171, CRL: null },
       'p-nap': { BRU: 88, EIN: 120, CRL: 75 },
+    },
+    // The way out's length in minutes, by proposal and airport, where the
+    // fixture flight has one (the live app reads it off the swept leg).
+    mockMinutes: {
+      'p-spu': { BRU: 130, EIN: 135 },
+      'p-svq': { BRU: 160 },
+      'p-nap': { BRU: 125, EIN: 140 },
     },
   };
   const family = {

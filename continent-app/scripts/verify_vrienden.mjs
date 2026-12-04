@@ -63,6 +63,11 @@ const VARIANTS = {
   // C9: the invitation (Ana asked you into Familie).
   circleinvite: '?tab=together&friendsmock=circleinvite&tv=circle&tg=c-family',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
+  // C11 (friends-circle-3-where-a*.png): a tie (your For on Kotor), nobody
+  // voted yet, and Where with 080 applied (nothing of 080 is drawn there).
+  votetie: '?tab=together&friendsmock=circle-tie&tv=circlevote&tg=c-unif',
+  votenew: '?tab=together&friendsmock=circle-new&tv=circlevote&tg=c-unif',
+  vote080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
   flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
   pick: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
@@ -506,7 +511,41 @@ async function stateRules(page, v) {
       if (!n('.fr-newc-f[aria-pressed]')) out.push('newcircle: no faces to switch on');
       if (!q('.fr-newc .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
     }
-    if (['circle', 'circle080', 'circleinvite', 'vote', 'dates', 'flights', 'pick'].includes(variant)) {
+    // C11: Where. Every place has the same structure; one loud figure with
+    // its meaning at it; For and the cross; at most three facts; the tally in
+    // words; the voted line counts the faces; the pill or the status says the state.
+    if (['vote', 'votetie', 'votenew', 'vote080'].includes(variant)) {
+      const places = [...document.querySelectorAll('.fr-place')];
+      if (places.length < 2) out.push(`${variant}: ${places.length} places`);
+      for (const a of places) {
+        const nm = a.querySelector('.fr-place-t b')?.textContent || '?';
+        if (!a.querySelector('.fr-fig b') || !/for you/.test(a.querySelector('.fr-fig span')?.textContent || '')) out.push(`${variant}: ${nm} has no figure with its meaning`);
+        if (!a.querySelector('.fr-for[aria-pressed]') || !a.querySelector('.fr-against[aria-pressed]')) out.push(`${variant}: ${nm} has no For and cross`);
+        if (a.querySelectorAll('.fr-f3 li').length > 3) out.push(`${variant}: ${nm} has more than three facts`);
+        const fig = a.querySelector('.fr-fig b').textContent;
+        if (/\d/.test(fig) && !/€/.test(fig)) out.push(`${variant}: ${nm} figure without euro`);
+        const fo = a.querySelectorAll('.fr-tly-f .fr-face:not(.is-against)').length;
+        if (!new RegExp(`^${fo} for`).test(a.querySelector('.fr-tly b')?.textContent || '')) out.push(`${variant}: ${nm} tally words do not match its faces`);
+      }
+      const voted = n('.fr-voted-f .fr-face:not(.is-open)');
+      if (!new RegExp(`^${voted} of 5 voted`).test(q('.fr-voted b')?.textContent || '')) out.push(`${variant}: the voted line does not count its faces (${voted})`);
+      const chips = [...document.querySelectorAll('.fr-place-chip')].map((x) => x.textContent);
+      const foot = q('.fr-where-foot')?.textContent || '';
+      if (/decides/i.test(document.querySelector('.fr-circle').innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
+      if (variant === 'vote' || variant === 'vote080') {
+        if (chips.join() !== 'Leads') out.push(`${variant}: chips ${chips.join()} not one Leads`);
+        if (!q('.fr-where-foot .btn-go') || !/^Choose Split, 3 of 5/.test(foot)) out.push(`${variant}: the owner's pill is "${foot}"`);
+      }
+      if (variant === 'votetie') {
+        if (chips.join() !== 'Tied,Tied') out.push(`votetie: chips ${chips.join()}`);
+        if (!/^Choose Split/.test(foot)) out.push(`votetie: the owner's pill is "${foot}" (stays Choose, first in rank)`);
+      }
+      if (variant === 'votenew') {
+        if (chips.length) out.push('votenew: a chip with no vote');
+        if (q('.fr-where-foot .btn-go') || !/first vote/.test(foot)) out.push(`votenew: the foot is "${foot}", not the waiting status`);
+      }
+    }
+    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'pick'].includes(variant)) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);

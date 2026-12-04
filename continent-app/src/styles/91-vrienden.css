@@ -33,31 +33,21 @@
 /* ── sections ───────────────────────────────────────────────────────── */
 .vr-sect { display: grid; gap: var(--space-3); min-width: 0; align-content: start; }
 
-.vr-row {
-  display: flex; align-items: center; gap: var(--space-3); min-height: 64px; min-width: 0;
-  padding: var(--space-2) 0; border: 0; border-bottom: var(--stroke-hair) solid var(--border);
-  background: none; text-align: start; font: inherit; color: inherit; width: 100%;
-}
-.vr-row.is-link { cursor: pointer; }
-.vr-row.is-link:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.vr-row-tx { display: grid; flex: 1; min-width: 0; }
-.vr-row-tx b { font-size: var(--text-body); font-weight: 700; overflow-wrap: anywhere; }
-
 /* Every photo box is filled edge to edge by its photo, whatever element
    the image helper draws (a picture or an img, or the world tile), so a row
    of cards has one top and one height (judge 1 fix 6). */
 /* HeroImage puts the class on the img (its picture is display: contents)
    or on the world tile, so the class alone sizes either. */
-.vr-vcard-img, .vr-pick-img, .vr-fl-img {
+.vr-pick-img, .vr-fl-img {
   display: block; width: 100%; height: 100%; object-fit: cover;
 }
 /* While a photo loads its box shows the stone band (judge 3 fix 2). */
-.vr-vcard-ph, .vr-pick-ph, .vr-fl-ph { background: var(--border-soft); }
+.vr-pick-ph, .vr-fl-ph, .fr-place-ph { background: var(--border-soft); }
 /* It fades in on load, only after the traveller opened the page (a deep
    link is the first paint and shows each photo as it comes). */
 @media (prefers-reduced-motion: no-preference) {
-  .vr-draw :is(.vr-vcard-img, .vr-pick-img, .vr-fl-img) { transition: opacity var(--dur-3) var(--ease-out); }
-  .vr-draw img:is(.vr-vcard-img, .vr-pick-img, .vr-fl-img):not(.is-loaded) { opacity: 0; }
+  .vr-draw :is(.fr-place-img, .vr-pick-img, .vr-fl-img) { transition: opacity var(--dur-3) var(--ease-out); }
+  .vr-draw img:is(.fr-place-img, .vr-pick-img, .vr-fl-img):not(.is-loaded) { opacity: 0; }
 }
 
 /* The largest own copy is 1280 px wide, so a lone wide photo stays at 640 px
@@ -120,28 +110,8 @@
 .vr-tag.is-solid { background: var(--umber-800); color: var(--action-text); margin-top: var(--space-1); }
 
 /* vote */
-.vr-vlist { display: grid; margin: 0; padding: 0; list-style: none; }
-@media (min-width: 768px) { .vr-vlist { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); } }
-.vr-vote { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3) 0; border-bottom: var(--stroke-hair) solid var(--border); }
-.vr-vrail { display: grid; grid-template-rows: var(--tap) auto var(--tap); justify-items: center; align-items: center; }
-.vr-vrail button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: var(--stroke-hair) solid var(--border); border-radius: var(--radius-control); background: none; color: var(--text-2); cursor: pointer; }
-.vr-vrail button:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.vr-vrail .vr-up[aria-pressed="true"] { background: var(--umber-600); border-color: var(--umber-600); color: var(--action-text); }
-.vr-vrail .vr-dn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--surface); }
-.vr-sc { font: 800 30px/1 var(--plate-face); padding: var(--space-1) 0; color: var(--text); }
-.vr-vcard { display: grid; gap: var(--space-2); min-width: 0; }
-.vr-vcard-ph { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-card); overflow: hidden; }
-.vr-vcard-ph img, .vr-vcard-ph .hero-blank { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vr-vcard-t { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-lead); min-width: 0; }
-.vr-vcard-t b { font-weight: 800; overflow-wrap: anywhere; min-width: 0; }
-.vr-vcard-x { margin-left: auto; }
-.vr-rk { font: 800 20px/1 var(--plate-face); color: var(--text-3); }
-.vr-vcard-s { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-caption); color: var(--text-2); }
-.vr-vcard-s b { color: var(--text); }
-.vr-addp { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 56px; padding: 0 var(--space-3); border: var(--stroke-hair) dashed var(--edge); border-radius: var(--radius-panel); background: none; font: inherit; font-weight: 800; color: var(--umber-800); cursor: pointer; }
-.vr-addp:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
 .vr-propose { display: grid; gap: var(--space-2); }
-.vr-hits { margin: 0; padding: 0; list-style: none; border-top: var(--stroke-hair) solid var(--border); }
 
 /* dates */
 
@@ -190,12 +160,7 @@
 /* ── motion: only when the traveller opened the page or changed a value ── */
 /* The house route arrival also waits: a deep link shows the page at rest. */
 .vr-panel:not(.vr-draw) > .tg-route { animation: none; }
-@media (prefers-reduced-motion: no-preference) {
-  /* The kring's date lanes draw in with the page; the home's overlap lanes
-     only when the traveller opens the card (v3: never on scroll). */
-  .vr-vrail button { transition: background var(--dur-2), color var(--dur-2), border-color var(--dur-2), transform var(--dur-1); }
-  .vr-vrail button:active { transform: scale(var(--press-scale, 0.96)); }
-}
+
 @keyframes vr-grow { from { transform: scaleX(0); } }
 @keyframes vr-pop { from { transform: scale(0.92); opacity: 0; } }
 @keyframes vr-rise { from { transform: translateY(8px); opacity: 0; } }

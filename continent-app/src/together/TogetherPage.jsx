@@ -166,7 +166,7 @@ export function TogetherPage({
     body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
-      <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations}
+      <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}
         onOpenTripPlan={onOpenTripPlan} />
     );
   } else {

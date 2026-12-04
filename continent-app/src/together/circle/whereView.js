@@ -1,0 +1,95 @@
+/**
+ * whereView.js, the Where step of a circle as plain data (K1, reel tabs v2,
+ * checkpoint E, `friends-circle-3-where-a*.png`). Pure, node-tested
+ * (`tests/circleWhere.test.mjs`).
+ *
+ * The order and the leader are `rankProposals`' (decision 3 of the Friends
+ * plan: score = For minus against, a tie goes to the earlier proposal), so
+ * the owner's pill picks the same place the app picked before. The pill
+ * says the count of For.
+ *
+ *   state   'none' no place yet, 'nobody' no vote at all, 'tie' the top
+ *           places have the same score, 'lead' one place is ahead
+ *   chip    per place: 'leads', 'tied' or ''
+ *   tally   per place: who is for, who is against (user ids)
+ *   voted   the members who cast any vote, in the members' order
+ *
+ * "A tie: the owner decides" is never said (owner NO): at a tie the owner's
+ * pill stays "Choose <first in rank>" and everyone else reads that it is tied.
+ */
+export function whereView(ranked, votes, members) {
+  const list = ranked || [];
+  const people = members || [];
+  const forBy = new Map();
+  const againstBy = new Map();
+  const voters = new Set();
+  for (const v of votes || []) {
+    const value = Number(v?.value);
+    if (value !== 1 && value !== -1) continue;
+    voters.add(v.user_id);
+    const m = value === 1 ? forBy : againstBy;
+    if (!m.has(v.proposal_id)) m.set(v.proposal_id, []);
+    m.get(v.proposal_id).push(v.user_id);
+  }
+  const order = (ids) => people.map((p) => p.userId).filter((id) => ids.includes(id));
+  const tally = Object.fromEntries(list.map((p) => [p.id, {
+    for: order(forBy.get(p.id) || []),
+    against: order(againstBy.get(p.id) || []),
+  }]));
+  const voted = people.filter((p) => voters.has(p.userId)).map((p) => p.userId);
+  const lead = list[0] || null;
+  let state = 'lead';
+  if (!lead) state = 'none';
+  else if (!voted.length) state = 'nobody';
+  else if (list.length > 1 && list[1].score === lead.score) state = 'tie';
+  const top = lead ? lead.score : 0;
+  const chip = Object.fromEntries(list.map((p) => {
+    if (state === 'tie') return [p.id, p.score === top ? 'tied' : ''];
+    // A place only leads with more For than against, as the old list's tag.
+    if (state === 'lead') return [p.id, p === lead && p.score > 0 ? 'leads' : ''];
+    return [p.id, ''];
+  }));
+  return {
+    state,
+    lead,
+    chip,
+    tally,
+    voted,
+    total: people.length,
+    forLead: lead ? (tally[lead.id]?.for.length || 0) : 0,
+  };
+}
+
+/**
+ * The leader after my vote on one place would change to `value`, so a tap
+ * can tick lightly or firmly ("confirm when the leader changes").
+ */
+export function leaderAfter(rank, proposals, votes, me, pid, value) {
+  const rows = rank(proposals, votes, { me, values: { [pid]: value } });
+  return rows[0]?.id ?? null;
+}
+
+/**
+ * What a place costs me, "all in, for you" (owner's YES, decision 1): my
+ * return fare from my own airport plus the place's day price for the
+ * circle's nights. A missing part is null, said as "Not yet" and left out
+ * of the sum; `complete` says whether both parts are in.
+ *
+ *   fare     my return fare in euros, or null (no airport, no swept fare)
+ *   dayEur   the place's day price a person, or null
+ *   nights   the circle's best window in nights, or null (no window)
+ */
+export function allIn({ fare = null, dayEur = null, nights = null } = {}) {
+  const ok = (v) => Number.isFinite(v) && v >= 0;
+  const flight = ok(fare) ? Math.round(fare) : null;
+  // The day price is rounded first, as it is printed ("€105 a day"), so the
+  // nights times the printed price is the printed sum.
+  const stay = ok(dayEur) && Number.isInteger(nights) && nights > 0 ? Math.round(dayEur) * nights : null;
+  const parts = [flight, stay].filter((v) => v != null);
+  return {
+    flight,
+    stay,
+    total: parts.length ? parts.reduce((s, v) => s + v, 0) : null,
+    complete: flight != null && stay != null,
+  };
+}

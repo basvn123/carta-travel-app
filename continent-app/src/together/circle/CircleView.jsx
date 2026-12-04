@@ -1,18 +1,17 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Pressable } from '../../components/ui/Pressable.jsx';
-import { Button, IconButton } from '../../components/ui/index.js';
-import { CloseIcon, RouteIcon } from '../../components/Icons.jsx';
+import { Button } from '../../components/ui/index.js';
+import { RouteIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { SectHead, NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
 import { circleLink } from '../../auth/circles.js';
 import { formatMoney } from '../../lib/money.js';
-import { rankProposals, nextVote } from '../../lib/circles/rank.js';
+import { rankProposals } from '../../lib/circles/rank.js';
 import { bestWindow } from '../../lib/circles/window.js';
 import { fairest } from '../../lib/circles/fairest.js';
 import { useTogether, togetherActions } from '../useTogether.js';
-import { ToneFace, ToneFaces, fmtShort, firstName } from '../parts.jsx';
+import { ToneFace, fmtShort } from '../parts.jsx';
 import { placeOf } from '../vrienden.js';
 import { usePlaceNames } from '../PlaceName.jsx';
 import { useCircleFares, useSweptAirports } from './useCircleFares.js';
@@ -21,6 +20,7 @@ import { SubHead } from '../ui/SubHead.jsx';
 import { CircleRoute } from './CircleRoute.jsx';
 import { StepWho } from './StepWho.jsx';
 import { StepWhen } from './StepWhen.jsx';
+import { StepWhere } from './StepWhere.jsx';
 import { useCirclePlan } from './circlePlans.js';
 
 /**
@@ -30,8 +30,8 @@ import { useCirclePlan } from './circlePlans.js';
  *
  *   circle         Who: the ring of faces (StepWho.jsx)
  *   circledates    When: the best window, the month, Edit my days (StepWhen.jsx)
- *   circlevote     Where: up and down per proposal (a FLIP move on a vote),
- *                  Propose, and the owner's Choose
+ *   circlevote     Where: a photo per place with For and the cross, what it
+ *                  costs you all in, Propose, the owner's Choose (StepWhere.jsx)
  *   circleflights  Travel: each member's return fare to the top three
  *   circlepick     Done: the choice, three figures, Make the trip
  *
@@ -39,7 +39,6 @@ import { useCirclePlan } from './circlePlans.js';
  * their bodies until their own commits restyle them.
  */
 
-const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const eur = (n) => formatMoney(n, { precision: 'whole' });
 
 function useCircle(circleId) {
@@ -58,130 +57,6 @@ function Stamp({ place, dates, small = false }) {
       <b>{place}</b>
       {dates && <span className="num">{dates}</span>}
     </span>
-  );
-}
-
-/* ---------------------------------------------------------- vote */
-
-function VoteList({ c, ranked, me, destinations, fareOf, canRemove, name }) {
-  const { t } = useI18n();
-  const box = useRef(null);
-  const before = useRef(null);
-  const [live, setLive] = useState('');
-  const order = ranked.map((p) => p.id).join(',');
-  // FLIP: remember where each row was before a vote, then play the move.
-  useLayoutEffect(() => {
-    const prev = before.current;
-    before.current = null;
-    if (!prev || !box.current || reduced()) return;
-    for (const el of box.current.querySelectorAll('[data-id]')) {
-      const was = prev.get(el.dataset.id);
-      if (was == null) continue;
-      const dy = was - el.getBoundingClientRect().top;
-      if (Math.abs(dy) > 1) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
-    }
-  }, [order]);
-  const vote = (p, pressed) => {
-    const m = new Map();
-    for (const el of box.current?.querySelectorAll('[data-id]') || []) m.set(el.dataset.id, el.getBoundingClientRect().top);
-    before.current = m;
-    const value = nextVote(p.mine, pressed);
-    const place = name(p.destId);
-    setLive(t('vr.scoreOf', { place, n: p.score - p.mine + value }));
-    togetherActions.voteCircle(c.id, p.id, value).catch(() => {});
-  };
-  const nameOf = (uid) => c.members.find((m) => m.userId === uid)?.name || '';
-  return (
-    <>
-      <ol className="vr-vlist" ref={box}>
-        {ranked.map((p, i) => {
-          const place = name(p.destId);
-          const { photo } = placeOf(destinations, [p.destId]);
-          const fare = fareOf(p.id);
-          return (
-            <li key={p.id} data-id={p.id} className="vr-vote">
-              <span className="vr-vrail">
-                <Pressable type="button" className="vr-up" aria-pressed={p.mine === 1} aria-label={t('vr.up', { place })} onClick={() => vote(p, 1)}>
-                  <HouseIcon.voteUp size={20} />
-                </Pressable>
-                <b className="vr-sc num" aria-hidden="true">{p.score}</b>
-                <Pressable type="button" className="vr-dn" aria-pressed={p.mine === -1} aria-label={t('vr.down', { place })} onClick={() => vote(p, -1)}>
-                  <HouseIcon.voteDown size={20} />
-                </Pressable>
-              </span>
-              <span className="vr-vcard">
-                <span className="vr-vcard-ph">
-                  <HeroImage url={photo?.image?.url || null} image={photo?.image} className="vr-vcard-img" maxWidth={1280}
-                    sizes="(min-width: 1100px) 36vw, 78vw" ratio={[16, 9]} />
-                </span>
-                <span className="vr-vcard-t">
-                  <span className="vr-rk num" aria-hidden="true">{i + 1}</span>
-                  <b>{place}</b>
-                  {i === 0 && p.score > 0 && <span className="vr-tag">{t('vr.leads')}</span>}
-                  {canRemove(p) && (
-                    <IconButton className="vr-vcard-x" label={t('vr.removeProposal', { place })} onClick={() => togetherActions.unpropose(c.id, p.id)}>
-                      <CloseIcon size={16} />
-                    </IconButton>
-                  )}
-                </span>
-                <span className="vr-vcard-s">
-                  <ToneFace id={p.createdBy} me={me} name={nameOf(p.createdBy)} size="sm" />
-                  <span>{t('vr.by', { name: firstName(nameOf(p.createdBy)) })}</span>
-                  <ToneFaces me={me} size="sm" max={5} people={p.upBy.map((u) => ({ id: u, name: nameOf(u) }))} />
-                  {fare != null && <b className="num">{t('vr.pp', { price: eur(fare) })}</b>}
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <span className="vr-live" role="status" aria-live="polite">{live}</span>
-    </>
-  );
-}
-
-function Propose({ c, destinations }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const hits = useMemo(() => {
-    const taken = new Set(c.proposals.map((p) => p.destId));
-    const k = q.trim().toLowerCase();
-    if (k.length < 2 || !destinations) return [];
-    const out = [];
-    for (const d of Object.values(destinations)) {
-      if (!d?.city || taken.has(d.id)) continue;
-      if (d.city.toLowerCase().startsWith(k)) out.push(d);
-      if (out.length >= 6) break;
-    }
-    return out;
-  }, [q, destinations, c.proposals]);
-  if (!open) {
-    return (
-      <Pressable type="button" className="vr-addp" onClick={() => setOpen(true)}>
-        <HouseIcon.plus size={20} />{t('vr.propose')}
-      </Pressable>
-    );
-  }
-  return (
-    <div className="vr-propose">
-      <label className="vr-field">
-        <span>{t('vr.findPlace')}</span>
-        <input type="search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} />
-      </label>
-      {hits.length > 0 && (
-        <ul className="vr-hits">
-          {hits.map((d) => (
-            <li key={d.id}>
-              <Pressable type="button" className="vr-row is-link" onClick={() => { togetherActions.propose(c.id, d.id); setQ(''); setOpen(false); }}>
-                <span className="vr-row-tx"><b>{d.city}</b><span>{d.country}</span></span>
-                <HouseIcon.plus size={18} />
-              </Pressable>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
 
@@ -273,7 +148,7 @@ function FareTable({ c, top, fares, fair, destinations, me, name }) {
 
 /* ---------------------------------------------------------- the view */
 
-export function CircleView({ circleId, step = 'circle', onView, headRef, destinations, onOpenTripPlan }) {
+export function CircleView({ circleId, step = 'circle', onView, headRef, destinations, costs, onOpenTripPlan }) {
   const { t, lang } = useI18n();
   const { s, c, joined, ids, ranked, win } = useCircle(circleId);
   // Places in the reader's language (judge 1 fix 2).
@@ -282,9 +157,10 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   const [note, setNote] = useState('');
   const [menu, setMenu] = useState(false);
   const moreRef = useRef(null);
-  const top = ranked.slice(0, 3);
-  const faresOn = step === 'circleflights' || step === 'circlepick';
-  const fares = useCircleFares(c, win, top, destinations, faresOn);
+  const top = useMemo(() => ranked.slice(0, 3), [ranked]);
+  // Where prices every place for you; Travel and Done the top three.
+  const faresOn = step === 'circlevote' || step === 'circleflights' || step === 'circlepick';
+  const fares = useCircleFares(c, win, step === 'circlevote' ? ranked : top, destinations, faresOn);
   const fair = useMemo(() => fairest(fares.rows, ids), [fares.rows, ids]);
   const j = t('friends.dateJoin');
   // Back: from Who to Friends, from any other step to Who (as before).
@@ -305,12 +181,6 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   const winText = win ? fmtShort(win.start, win.end, lang, j) : '';
   const avgFor = (pid) => { const r = fair.rows.find((x) => x.id === pid); return r?.complete ? Math.round(r.avg) : null; };
   const isOwner = c.ownerId === s.userId;
-  const canRemove = (p) => p.createdBy === s.userId || isOwner;
-  const fareOf = (pid) => {
-    if (!faresOn) return null;
-    const r = fares.rows.find((x) => x.id === pid);
-    return r ? (r.fares[s.userId] ?? null) : null;
-  };
   // "Share with the circle" lives in "..." (plan section 3, moved into a menu).
   const share = async () => {
     setMenu(false);
@@ -333,16 +203,10 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
 
   let body;
   if (step === 'circlevote') {
+    // The owner's Choose is Where's pill (same target: Done).
     body = (
-      <section className="vr-sect" aria-labelledby="vr-props-h">
-        <SectHead id="vr-props-h" as="h2" title={t('vr.proposals')} count={ranked.length || null} />
-        <VoteList c={c} ranked={ranked} me={s.userId} destinations={destinations} fareOf={fareOf} canRemove={canRemove} name={name} />
-        <Propose c={c} destinations={destinations} />
-        {/* The owner's Choose: on Where until it becomes Where's pill. */}
-        {isOwner && lead && win && (
-          <Button variant="primary" onClick={() => onView('circlepick', c.id)}>{t('vr.choose', { place: leadName })}</Button>
-        )}
-      </section>
+      <StepWhere c={c} me={s.userId} ranked={ranked} win={win} name={name} destinations={destinations} costs={costs}
+        fares={fares} avgFor={avgFor} isOwner={isOwner} onChoose={() => onView('circlepick', c.id)} />
     );
   } else if (step === 'circledates') {
     body = <StepWhen c={c} ids={ids} win={win} me={s.userId} airport={<HomeAirport c={c} me={s.userId} />} />;
