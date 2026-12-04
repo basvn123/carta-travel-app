@@ -596,8 +596,12 @@ html.xsheet-open .explore-shell .xmap-tapcard { visibility: hidden; }
     touch-action: none;
   }
   .explore-shell .xmap-tapcard.is-dragging { transition: none; }
-  /* The List pill rides 12 px above the card, so the way back never leaves. */
-  .explore-shell .xmap-listpill.is-above-card { bottom: calc(var(--space-6) + var(--xmap-card-h, 144px) + var(--space-3)); }
+  /* The List pill rides 12 px above the card, so the way back never leaves.
+     It starts from the card's own bottom (clear of the dock's +), or it sat
+     on the card's top once K1 lifted the card. */
+  .explore-shell .xmap-listpill.is-above-card {
+    bottom: calc(max(var(--space-6), calc(var(--dock-clear) + var(--space-3))) + var(--xmap-card-h, 144px) + var(--space-3));
+  }
 }
 .explore-shell .xtc-face { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2); }
 .explore-shell .xtc-media { position: relative; width: 120px; height: 120px; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-sunken); }

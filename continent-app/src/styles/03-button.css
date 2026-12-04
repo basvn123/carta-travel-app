@@ -39,7 +39,8 @@
    for accents and descenders stay as they were. Every chip and button that
    puts an icon beside its word: the kit Button, the band's chips, Filters,
    Ask and Settings, the quick chips, the applied chips, the rails' See all,
-   the List/Map switch and Together. Clear all in the applied row has no
+   the List/Map switch, Together, the header's "Plan a trip" (its + always
+   stands beside the word) and the phone's Map corner. Clear all in the applied row has no
    icon but is trimmed too, so its words sit on the same baseline as the
    trimmed chips beside it (judgement-10). The category tabs and the header
    nav are trimmed only where the icon stands beside the word, not above
@@ -47,7 +48,7 @@
 @supports (text-box: trim-both cap alphabetic) {
   .btn:has(> .btn-icon) > .btn-label, .xap-clear > .btn-label, .hs-see-all-word,
   .band-chip-text, .band-filters-word, .band-ask-word, .band-settings-word, .xquick-word, .xap-text,
-  .seg-icon + .seg-word {
+  .seg-icon + .seg-word, .header-plan-label, .corner-map-word {
     text-box: trim-both cap alphabetic;
     padding-block: calc((1lh - 1cap) / 2);
   }
