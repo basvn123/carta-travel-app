@@ -53,8 +53,10 @@ export const QUESTIONS = {
   // T860: the way there, then (when it may fly) the airports in reach.
   way: { titleKey: 'pf.q.way', custom: true },
   airports: { titleKey: 'pf.q.airports', custom: true },
-  nowWhere: { titleKey: 'pf.q.nowWhere', custom: true },
-  nowUntil: { titleKey: 'pf.q.nowUntil', custom: true },
+  // K1 (checkpoint D1): the on-trip questions say what they need in one line,
+  // as the approved picture draws them (the keys were there, unread).
+  nowWhere: { titleKey: 'pf.q.nowWhere', helpKey: 'pf.q.nowWhereHelp', custom: true },
+  nowUntil: { titleKey: 'pf.q.nowUntil', helpKey: 'pf.q.nowUntilHelp', custom: true },
 
   // ---- Help me choose ----
   // G12: no persona question; the personas follow from the trip's other

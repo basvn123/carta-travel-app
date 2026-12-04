@@ -422,7 +422,9 @@ export function PlanFlow({
     const footCtx = {
       main: foot.main,
       label: foot.main === 'show' ? t('pf.go.show')
-        : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) }) : t('pf.continue'),
+        : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) })
+          // A trip under way: the last question leads to Create (checkpoint D1's "Next: Create trip").
+          : foot.main === 'create' ? t('pf.go.next', { name: t('pf.create.go') }) : t('pf.continue'),
       flightsLabel: t('pf.go.flights'),
       quiet: foot.quiet === 'fine'
         // Fine-tune first: store this answer, then walk on (today's next()).
