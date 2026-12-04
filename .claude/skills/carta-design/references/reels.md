@@ -291,3 +291,15 @@ LATER: train and car with time and price, and "2 seats free".
 The yes rows that need a database change (in/maybe/out, the dates, the private limit, a way and town per person, costs shared from a circle) are written as a migration with a down file and a test, as files only; applying is the owner's step. Not asked yet: the three small extras the build plan found (storing that a circle is decided, a money nudge in a group, leaving a circle).
 
 Owner, 2026-12-03, on the built followed price sheet ("A bed in Hallstatt", 146 to 118 joined by a curved line, as drawn in checkpoint E round 4): "why no clean graph here with x axis time, optimize this please". This overrides the round 4 drawing: the sheet shows a clean time graph (time on the x axis from the day followed to today, the real measured points only, straight segments, the change as the headline above it). Also found: the bed was labelled "a day, each"; a bed's unit is "a night".
+
+Owner's answers on the open questions page (2026-12-04, https://claude.ai/artifact/JE6xjy3waKKYuEPGtNybaf):
+1. Empty town box on the desktop trip page: B, add the box with true words, "Rome has no stops yet", and a button that opens Add a stop for that town.
+2. A booking the app read from a confirmation ticks its row in Bookings; a typed price does not.
+3. Desktop header: keep the filled "Plan a trip" pill. 4. Keep the brand's serif wordmark. 5. Photo credits stay a link under the photo.
+6. Your Europe colours a country by the year you were LAST there, as the picture.
+7. The circle's When step: only the best window. 8. The question count may change (honest count).
+9. Undo after "Stop following" a price, on the dark line like every other remove.
+10. Add a stop gets the picture's three filters: Saved, Nearby, Ideas.
+11. Of the unasked extras: build "Decided remembered after a reload" and "leaving a circle"; the stop times and the exact "Add a stop here" insert wait.
+12 to 18. Confirmed as built: New trip on the dock's +; Saved's one Select; the day's doors; price rows as sheets and the logo in the pass; the stay's controls and Check guesses; Costs; Friends' menus and Undo.
+19, 20. All days and the group trip look right as built.
