@@ -22,6 +22,11 @@
 //   10 the booking sheet's loud pill: rest, busy circle, ink "Try again"
 //   11 reduced motion: nothing on a question animates
 //   12 one haptic for one tap on an answer and on the step button (phone)
+// With --ontrip, instead of the walk above:
+//   15 a trip under way ("Add my trip as it is") reaches the Create step as a
+//      question (head, count, no Style tab, no dock, one pill), with every
+//      control of the older page in the picture's order, "Change" to When and
+//      back, and the pill's busy circle and tick (verify after K1 session 3)
 // Elsewhere: 9 the held style (verify_plan_rethink.mjs), 14 axe
 // (verify_axe.mjs --only plan-home,plan-q-booked,...).
 //
@@ -68,7 +73,7 @@ const Q = '.pf-step.pf-q';
 const titleOf = () => page.locator(`${Q} > .pf-title`).first().innerText().catch(() => '');
 
 /** Everything measured on the question on screen. */
-const measure = () => page.evaluate(({ phone, dock }) => {
+const measure = (pg = page) => pg.evaluate(({ phone, dock }) => {
   const q = document.querySelector('.pf-step.pf-q');
   if (!q) return null;
   const box = (el) => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; };
@@ -147,6 +152,168 @@ async function answer(m) {
     if (!(await off())) return true;
   }
   return !(await off());
+}
+
+/** Close the browser, print the one JSON line and exit (1 on a failed check). */
+async function finish() {
+  check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+  await browser.close();
+  const failed = results.filter((r) => !r.ok);
+  console.log(JSON.stringify({ width: W, lang: LANG, checks: results.length, failed: failed.map((r) => r.name) }));
+  process.exit(failed.length ? 1 : 0);
+}
+
+// 15 (--ontrip): "On a trip: create" (checkpoint D1). A trip under way is
+// seeded through a shared-trip link that started two days ago (as
+// verify_day_autoplan); Plan home's Start, "On a trip now", "Add my trip as
+// it is", the questions to Where now and Until when, then the Create step:
+// a question in the flow's dress with every control of the older page.
+if (process.argv.includes('--ontrip')) {
+  const octx = await browser.newContext({ viewport: { width: W, height: PHONE ? 844 : 900 }, deviceScaleFactor: 2, serviceWorkers: 'block', hasTouch: PHONE, isMobile: PHONE });
+  const p = await octx.newPage();
+  p.on('pageerror', (e) => errors.push(e.message));
+  await p.addInitScript((lg) => {
+    for (const k of ['continent.guestMode.v1', 'continent.mapGuideDismissed.v1', 'continent.homeSeen.v1', 'carta.fareNoticeSeen', 'carta.welcomeSeen', 'carta.welcomeSeen.v1']) localStorage.setItem(k, '1');
+    localStorage.setItem('continent.lang.v1', lg);
+  }, LANG);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  const start = new Date(); start.setDate(start.getDate() - 2);
+  const draft = {
+    tripStart: iso(start),
+    stops: [{ destinationId: 'LIS', nights: 3, activities: [] }, { destinationId: 'OPO', nights: 3, activities: [] }],
+    groupSize: 2, transportPref: 'public', pace: 'balanced', baggage: 'small', label: 'Portugal',
+  };
+  const step = () => p.locator(Q).first().getAttribute('data-step').catch(() => '');
+  const goMain = async () => {
+    const go = p.locator(`${Q} [data-foot="main"]`).filter({ visible: true }).first();
+    if (await go.isDisabled().catch(() => true)) {
+      const rows = p.locator(`${Q} .ui-crow:not([aria-checked="true"]):not(:disabled)`);
+      if (await rows.count()) await rows.first().click().catch(() => {});
+      for (const sel of ['.ui-tile', '.pf-like', '.ui-chip', '.seg button']) {
+        if (!(await go.isDisabled().catch(() => true))) break;
+        const el = p.locator(`${Q} ${sel}`).first();
+        if (await el.count()) await el.click().catch(() => {});
+      }
+    }
+    if (await go.isDisabled().catch(() => true)) return false;
+    await go.click();
+    return true;
+  };
+  /** Walk on from the question on screen to the Create step, answering Where now and Until when. */
+  const toCreate = async () => {
+    for (let i = 0; i < 14; i += 1) {
+      await p.waitForTimeout(800);
+      const s = await step();
+      if (s === 'create') return true;
+      if (s === 'nowWhere') {
+        await p.locator('.pf-from input').first().fill('Lisbon');
+        await p.waitForTimeout(1200);
+        await p.locator('.pf-from [role=option], .pf-from li button, .pf-from button').filter({ hasText: /Lisbo/ }).first().click({ timeout: 10000 }).catch(() => {});
+      } else if (s === 'nowUntil') {
+        const home = new Date(); home.setDate(home.getDate() + 6);
+        await p.locator('.pf-until button:not([disabled])').filter({ hasText: new RegExp(`^\\s*${home.getDate()}\\s*$`) }).first().click().catch(() => {});
+      }
+      await p.waitForTimeout(300);
+      if (!(await goMain())) return false;
+    }
+    return (await step()) === 'create';
+  };
+  try {
+    await p.goto(`${BASE}/?o=CRL#trip=0.${Buffer.from(JSON.stringify(draft)).toString('base64url')}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    await p.locator('.pf-open, button').filter({ hasText: /Open trip|Reis openen|Reise öffnen|Ouvrir|Abrir|Apri/i }).first().click({ timeout: 120000 });
+    await p.locator('.tpg-reel').waitFor({ timeout: 120000 });
+    await p.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    // With a trip open, Plan opens on it: its back arrow leads to Plan home.
+    for (let i = 0; i < 3; i += 1) {
+      await p.waitForTimeout(3000);
+      if (await p.locator('.pfx-go').first().isVisible().catch(() => false)) break;
+      await p.locator('.tpg-reel button, .tpage-bar button').filter({ visible: true }).first().click().catch(() => {});
+    }
+    await p.locator('.pfx-go').first().click({ timeout: 60000 });
+    await p.locator('.pf-kind-sheet .ui-crow').nth(1).click({ timeout: 20000 });
+    await p.locator('.pf-kind-sheet .pf-foot button').first().click();
+    await p.locator('.pf-kind-sheet.is-now .ui-crow').nth(1).click({ timeout: 10000 });
+    await p.locator('.pf-kind-sheet.is-now .pf-foot button').first().click();
+    const reached = await toCreate();
+    check('on a trip: the run reaches the Create step', reached, await step());
+    if (reached) {
+      await p.waitForTimeout(700);
+      const m = await measure(p);
+      const tt = (await p.locator(`${Q} > .pf-title`).first().innerText()).replace(/\s+/g, ' ').trim();
+      if (LANG === 'en') check('create: the question "Give your trip a name."', tt === 'Give your trip a name.', tt);
+      check('create: a question step (.pf-step.pf-q.pf-create)', (await p.locator(`${Q}.pf-create[data-step="create"]`).count()) === 1);
+      check('create: back left-most, cross right-most', m.backLeft && m.closeRight);
+      check('create: the count is the last of the run, on its dashes', /(\d+)\D+\1$/.test(m.count) && m.group === 'now'
+        && (await p.locator(`${Q} .pf-dash`).count()) === Number((m.count.match(/(\d+)$/) || [])[1]), m.count);
+      check('create: no Style tab on a trip under way', !m.hasTab);
+      if (PHONE) check('create: 44 px targets', m.small.length === 0, m.small.slice(0, 4).join('; '));
+      check('create: one loud pill, no quiet line', m.mains === 1 && m.quiets === 0, `${m.mains}/${m.quiets}`);
+      if (LANG === 'en') check('create: the pill says "Create trip"', m.mainText === 'Create trip', m.mainText);
+      check('create: no old parts, no dock', m.old.length === 0 && !m.dockShown && (await p.locator('.pf-create-head, .pf-cover-pill, .pf-dates-row').count()) === 0, [...m.old, m.dockShown ? 'dock' : ''].filter(Boolean).join(' '));
+      check('create: no sideways scroll, button words whole', !m.sideways && !m.cut);
+      // Every control of the older page, in the picture's order.
+      const parts = await p.evaluate((q) => {
+        const s = document.querySelector(q);
+        const top = (sel) => { const el = s.querySelector(sel); return el ? el.getBoundingClientRect().top : null; };
+        const covers = s.querySelector('.pf-covers');
+        const cb = covers?.getBoundingClientRect();
+        const inView = covers ? [...covers.querySelectorAll('[role="radio"]')].filter((r) => { const b = r.getBoundingClientRect(); return b.left >= cb.left - 1 && b.right <= cb.right + 1; }).length : 0;
+        return {
+          name: top('#pf-trip-name'), covers: top('.pf-covers'), card: top('.pf-create-card'), vis: top('.pf-vis-seg'), foot: top(':scope > .pf-foot'),
+          radios: covers ? covers.querySelectorAll('[role="radio"]').length : 0, inView,
+          visRadios: s.querySelectorAll('.pf-vis-seg [role="radio"]').length,
+          dates: Boolean(s.querySelector('.pf-dates-line')), buddies: s.querySelector('.pf-buddies-line')?.getAttribute('aria-expanded'),
+        };
+      }, Q);
+      check('create: name, covers, the dates and buddies card, who can see it, then the pill', [parts.name, parts.covers, parts.card, parts.vis, parts.foot].every((v, i, a) => v != null && (i === 0 || v > a[i - 1])), JSON.stringify(parts));
+      check('create: covers are radios, three in view', parts.radios >= 3 && parts.inView === 3, `${parts.radios} radios, ${parts.inView} in view`);
+      check('create: who can see it has three answers', parts.visRadios === 3);
+      // "Change" opens When, as each date cell did; the walk comes back to Create.
+      await p.locator(`${Q} .pf-dates-line`).click();
+      await p.waitForTimeout(600);
+      const at = await step();
+      check('create: "Change" on the dates opens When', at === 'when', at);
+      check('create: from When the walk comes back to Create', await toCreate(), await step());
+      // Fill it in as a traveller would.
+      await p.locator('#pf-trip-name').fill('Lisbon, as it is');
+      const cover = p.locator(`${Q} .pf-covers [role="radio"]`).first();
+      await cover.click();
+      check('create: a cover tap picks it', (await cover.getAttribute('aria-checked')) === 'true');
+      await p.locator(`${Q} .pf-buddies-line`).click();
+      check('create: the buddies row opens the names', (await p.locator(`${Q} .pf-buddies-line`).getAttribute('aria-expanded')) === 'true');
+      const addBtn = p.locator(`${Q} .pf-buddy-add .btn`);
+      check('create: Add waits for a name', await addBtn.isDisabled());
+      await p.locator(`${Q} .pf-buddy-add input`).fill('Lena');
+      await p.locator(`${Q} .pf-buddy-add input`).press('Enter');
+      check('create: Enter adds the name, it shows on the row with a Remove', /Lena/.test(await p.locator(`${Q} .pf-buddies-line`).innerText()) && (await p.locator(`${Q} .pf-buddy-list .icon-btn, ${Q} .pf-buddy-list button`).count()) === 1);
+      await p.locator(`${Q} .pf-buddies-line`).click();
+      await p.locator(`${Q} .pf-vis-seg [role="radio"]`).nth(1).click();
+      check('create: a tap on Friends picks it', (await p.locator(`${Q} .pf-vis-seg [role="radio"]`).nth(1).getAttribute('aria-checked')) === 'true');
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await p.waitForTimeout(400);
+      await p.screenshot({ path: `${OUT}/ontrip-create-${W}-${LANG}.png` });
+      // The pill's states: a circle while the trip is stored, then the tick
+      // and the trip opens. ("Try again" needs a store that throws: not here.)
+      await p.evaluate((q) => {
+        window.__pill = [];
+        const b = document.querySelector(`${q} [data-foot="main"]`);
+        new MutationObserver(() => window.__pill.push({ cls: b.className, busy: b.getAttribute('aria-busy') })).observe(b, { attributes: true });
+      }, Q);
+      await p.locator(`${Q} [data-foot="main"]`).click();
+      const left = await p.waitForFunction(() => !document.querySelector('.pf-step.pf-q.pf-create') || /is-done/.test(document.querySelector('.pf-step.pf-q.pf-create [data-foot="main"]')?.className || ''), null, { timeout: 30000 }).then(() => true).catch(() => false);
+      const log = await p.evaluate(() => window.__pill);
+      check('create: the pill is a busy circle while the trip is stored', log.some((x) => /is-loading/.test(x.cls) && x.busy === 'true'), log.map((x) => x.cls.replace(/btn /, '')).join(' > '));
+      check('create: then the tick, or the trip opens', left && (log.some((x) => /is-done/.test(x.cls)) || !(await p.locator(`${Q}.pf-create`).isVisible().catch(() => false))));
+      await p.waitForTimeout(1500);
+      const kept = await p.evaluate(() => localStorage.getItem('carta.plannerDraft.v1') || '');
+      check('create: the name, buddies and who can see it are stored', kept.includes('Lisbon, as it is') && kept.includes('"Lena"') && kept.includes('"friends"'));
+    }
+  } catch (e) {
+    check('on a trip: the walk ran', false, e.message.split('\n')[0]);
+    await p.screenshot({ path: `${OUT}/ontrip-${W}-error.png` }).catch(() => {});
+  }
+  await octx.close();
+  await finish();
 }
 
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
@@ -314,9 +481,4 @@ if (LANG === 'en') {
   const last = fine.at(-1);
   check('the last question has one button', Boolean(last) && last.quiets === 0, last ? `${last.step}: "${last.mainText}"` : '');
 }
-check('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
-
-await browser.close();
-const failed = results.filter((r) => !r.ok);
-console.log(JSON.stringify({ width: W, lang: LANG, checks: results.length, failed: failed.map((r) => r.name) }));
-process.exit(failed.length ? 1 : 0);
+await finish();

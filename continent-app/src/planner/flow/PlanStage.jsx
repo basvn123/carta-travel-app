@@ -143,8 +143,10 @@ export function StrokeText({ text }) {
  *   disabled   nothing chosen yet
  *   label      the body's own word for the button (a sheet's "Save", Tell's
  *              "Skip, ask me", "Show the flights"); else the flow's
+ *   loading, state   the pill's real result (Create trip: working, then
+ *              'done' or 'failed'), passed to the kit Button
  */
-export function StepFoot({ onGo, disabled = false, label = '' }) {
+export function StepFoot({ onGo, disabled = false, label = '', loading = false, state = null }) {
   const { t } = useI18n();
   const next = useContext(StepNextContext);
   if (!next) {
@@ -158,7 +160,7 @@ export function StepFoot({ onGo, disabled = false, label = '' }) {
   return (
     <div className="pf-foot is-step">
       {/* `block` keeps the class the older walk scripts look for (.btn-primary.btn-block). */}
-      <Button variant="primary" go block disabled={disabled} onClick={onGo} data-foot="main" haptic={next.main === 'next' ? 'tick' : 'confirm'}>
+      <Button variant="primary" go block disabled={disabled} loading={loading} state={state} onClick={onGo} data-foot="main" haptic={next.main === 'next' ? 'tick' : 'confirm'}>
         {label || next.label}
       </Button>
       {quiet && (

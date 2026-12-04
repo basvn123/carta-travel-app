@@ -12,7 +12,7 @@ import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
-import { askedSetup, askOpen, basicsOf, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
+import { askedSetup, askOpen, basicsOf, createCount, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
 import { exploreAnswers, seedToSettings } from '../../lib/plan/seed.js';
 import { bookedLanding } from '../../lib/plan/doors.js';
@@ -351,19 +351,7 @@ export function PlanFlow({
   let body;
   let rail = null;
   let side = null;
-  if (screen === 'create') {
-    body = (
-      <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
-        <CreateScreen
-          settings={settings}
-          save={save}
-          onBack={back}
-          onEditWhen={() => go('when')}
-          onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
-        />
-      </StepNextContext.Provider>
-    );
-  } else {
+  {
     const q = QUESTIONS[screen];
     // T893: from 1024 px the setup questions stand beside their step list.
     const whenWords = whenText(t, settings.when, months, bcp47);
@@ -417,6 +405,35 @@ export function PlanFlow({
     );
     // K1 (checkpoint D1): the count and the foot come from one place
     // (flowGraph stepCount, footOf), shared with the guide questions.
+    if (screen === 'create') {
+      // "On a trip: create" (checkpoint D1): the last question step, in the
+      // same dress, counted as the last of its run ("On a trip, 7 of 7"); no
+      // Style tab (a trip under way has none), the loud pill "Create trip".
+      const at = createCount(settings, { tell });
+      body = (
+        <div className="pf-step pf-q pf-create" ref={stepRef} data-step="create" data-group={at?.group || ''}>
+          <SheetHead
+            onBack={back}
+            backLabel={t('pf.backOne')}
+            onClose={closeOut}
+            closeLabel={t('pf.exit')}
+            dashes={at ? { x: at.x, n: at.n } : null}
+            count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
+            onSettings={() => setSettingsOpen(true)}
+            settingsRef={gearRef}
+          />
+          <StepTitle text={t('pf.create.ask')} />
+          <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
+            <CreateScreen
+              settings={settings}
+              save={save}
+              onEditWhen={() => go('when')}
+              onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
+            />
+          </StepNextContext.Provider>
+        </div>
+      );
+    } else {
     const at = stepCount(settings, screen, { tell });
     const foot = footOf(settings, screen, { tell, resume: stopResume.current });
     const footCtx = {
@@ -466,6 +483,7 @@ export function PlanFlow({
         </StepNextContext.Provider>
       </div>
     );
+    }
   }
 
   return (

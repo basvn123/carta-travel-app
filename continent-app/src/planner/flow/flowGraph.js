@@ -208,6 +208,17 @@ export function stepCount(s, id, { tell = false } = {}) {
 }
 
 /**
+ * The Create step's count (K1, checkpoint D1): on a trip under way it is the
+ * last step of the run and reads as the last question ("On a trip, 7 of 7");
+ * null for a new trip, whose Create step stands outside the count.
+ */
+export function createCount(s, { tell = false } = {}) {
+  if (s.kind !== 'now') return null;
+  const n = nowRun(s, tell).length;
+  return n ? { group: 'now', x: n, n } : null;
+}
+
+/**
  * What the foot of question `id` offers:
  *   main    'next' (to nextId), 'show' (the trips), 'flights' (flights first) or 'create'
  *   quiet   'fine' (on the last basic: walk the fine-tune questions first),

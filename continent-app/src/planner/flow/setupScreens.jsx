@@ -23,7 +23,7 @@ import {
   Button, Chip, ChipGroup, ChoiceRows, Field, IconButton, Segmented, Switch,
 } from '../../components/ui/index.js';
 import {
-  ArrowLeftIcon, CalendarIcon, CameraIcon, CheckIcon, ChevronRightIcon, CloseIcon, EyeIcon, FriendsIcon, PencilIcon, PlusIcon,
+  CheckIcon, CloseIcon, PlusIcon,
 } from '../../components/Icons.jsx';
 import * as AllIcons from '../../components/Icons.jsx';
 import SLOTS from '../../../config/slots.json' with { type: 'json' };
@@ -732,7 +732,25 @@ function useCoverChoices(data) {
   }, [data?.destinations]);
 }
 
-export function CreateScreen({ settings, save, onBack, onDone, onEditWhen }) {
+/**
+ * Create trip (K1, checkpoint D1, "On a trip: create"): the body of the last
+ * question step. PlanFlow draws the step around it (the head with the back
+ * disc and the cross, the count, the title "Give your trip a name.");
+ * this draws the name field, the cover photos as a row of tiles, one cream
+ * card with the dates and the travel buddies, who can see it, and the loud
+ * pill "Create trip".
+ *
+ * Every control of the older "New trip" page is kept: the name (blank stays
+ * blank), a cover from up to twelve (now in view, no button to open them),
+ * the dates (one row, "Change" opens When, as each date cell did), the
+ * buddies editor (the row opens it: names, Remove, a first-name field, Add),
+ * who can see it, and Create trip.
+ *
+ * The pill's states are the save's own: a circle while it runs, the tick
+ * once it is stored (the trip then opens), ink "Try again" with a line if
+ * storing threw. Nothing waits for show.
+ */
+export function CreateScreen({ settings, save, onDone, onEditWhen }) {
   const { t } = useI18n();
   const app = useSettings();
   const months = useMonths();
@@ -740,27 +758,41 @@ export function CreateScreen({ settings, save, onBack, onDone, onEditWhen }) {
   const covers = useCoverChoices(app?.data);
   const [name, setName] = useState(settings.trip.name);
   const [cover, setCover] = useState(settings.trip.cover);
-  const [coversOpen, setCoversOpen] = useState(false);
   const [visibility, setVisibility] = useState(settings.trip.visibility);
   const [buddies, setBuddies] = useState(settings.trip.buddies);
   const [buddiesOpen, setBuddiesOpen] = useState(false);
   const [buddy, setBuddy] = useState('');
-  const coverRow = covers.find((c) => c.url === cover);
+  // 'idle' | 'working' | 'done' | 'failed'
+  const [state, setState] = useState('idle');
   const when = whenText(t, settings.when, months, bcp47);
+  const datesLine = when.start && when.end
+    ? t('pf.create.datesLine', { a: when.start, b: when.end })
+    : when.start || t('pf.when.set');
 
   const create = () => {
-    const trip = {
-      ...settings.trip,
-      // Blank stays blank: the trip then goes by its route (the Plan home,
-      // the summary) and only reads "My trip" where nothing else names it.
-      name: name.trim(),
-      cover,
-      visibility,
-      buddies,
-      created: settings.trip.created || Date.now(),
-    };
-    save(normalizeSettings({ ...settings, trip }));
-    onDone();
+    if (state === 'working') return;
+    setState('working');
+    // One frame so the circle is drawn before the store is written; the
+    // result decides what the pill shows next.
+    requestAnimationFrame(() => {
+      try {
+        const trip = {
+          ...settings.trip,
+          // Blank stays blank: the trip then goes by its route (the Plan home,
+          // the summary) and only reads "My trip" where nothing else names it.
+          name: name.trim(),
+          cover,
+          visibility,
+          buddies,
+          created: settings.trip.created || Date.now(),
+        };
+        save(normalizeSettings({ ...settings, trip }));
+        setState('done');
+        onDone();
+      } catch {
+        setState('failed');
+      }
+    });
   };
   const addBuddy = () => {
     const n = buddy.trim();
@@ -770,85 +802,54 @@ export function CreateScreen({ settings, save, onBack, onDone, onEditWhen }) {
   };
 
   return (
-    <div className="pf-create">
-      <div className={`pf-create-head${coverRow ? ' has-photo' : ''}`}>
-        {coverRow && <HeroImage url={coverRow.url} city={coverRow.city} iso2={coverRow.iso2} className="pf-create-photo" ratio={[16, 9]} maxWidth={720} />}
-        <div className="pf-create-bar">
-          <IconButton tone={coverRow ? 'photo' : 'surface'} label={t('pf.back')} onClick={onBack} className="pf-round"><ArrowLeftIcon size={18} /></IconButton>
-          {!coverRow && <h2 className="pf-title pf-create-title" tabIndex={-1}>{t('pf.create.title')}</h2>}
-          {coverRow ? (
-            <IconButton tone="photo" label={t('pf.create.cover')} onClick={() => setCoversOpen((v) => !v)} className="pf-round pf-create-end" aria-expanded={coversOpen}>
-              <CameraIcon size={18} />
-            </IconButton>
-          ) : <span className="pf-create-end" aria-hidden="true" />}
-        </div>
-        {!coverRow && (
-          <Button variant="secondary" size="sm" className="pf-cover-pill" iconStart={<CameraIcon size={16} />} onClick={() => setCoversOpen((v) => !v)} aria-expanded={coversOpen}>
-            {t('pf.create.cover')}
-          </Button>
-        )}
-      </div>
-      {coverRow && <h2 className="pf-title pf-create-title is-under" tabIndex={-1}>{t('pf.create.title')}</h2>}
+    <>
+      <Field
+        id="pf-trip-name"
+        className="pf-create-name"
+        label={t('pf.create.name')}
+        hideLabel
+        value={name}
+        maxLength={80}
+        placeholder={t('pf.create.name')}
+        onChange={(e) => setName(e.target.value)}
+      />
 
-      {coversOpen && (
-        <div className="pf-covers" role="radiogroup" aria-label={t('pf.create.cover')}>
-          {covers.map((c) => (
-            <Button
-              key={c.url}
-              variant="quiet"
-              className={`pf-cover${cover === c.url ? ' is-on' : ''}`}
-              role="radio"
-              aria-checked={cover === c.url}
-              onClick={() => { setCover(c.url); setCoversOpen(false); }}
-            >
-              <HeroImage url={c.url} city={c.city} iso2={c.iso2} className="pf-cover-img" ratio={[1, 1]} maxWidth={240} />
-              <span className="pf-cover-name">{c.city}</span>
-            </Button>
-          ))}
-        </div>
+      {covers.length > 0 && (
+        <>
+          <p className="pf-label" id="pf-cover-label">{t('pf.create.cover')}</p>
+          <div className="pf-covers" role="radiogroup" aria-labelledby="pf-cover-label">
+            {covers.map((c) => (
+              <Button
+                key={c.url}
+                variant="quiet"
+                className={`pf-cover${cover === c.url ? ' is-on' : ''}`}
+                role="radio"
+                aria-checked={cover === c.url}
+                aria-label={c.city}
+                haptic="tick"
+                onClick={() => setCover(c.url)}
+              >
+                <HeroImage url={c.url} city={c.city} iso2={c.iso2} className="pf-cover-img" ratio={[16, 10]} maxWidth={240} />
+              </Button>
+            ))}
+          </div>
+        </>
       )}
 
-      <div className="pf-card pf-dates">
-        <p className="pf-dates-head"><CalendarIcon size={18} /> {t('pf.create.dates')}</p>
-        <div className="pf-dates-row">
-          <Button variant="quiet" className="pf-dates-cell" onClick={onEditWhen}>
-            <span className="pf-dates-label">{t(settings.when.mode === 'exact' ? 'pf.when.start' : 'pf.when.when')}</span>
-            <span className="pf-dates-value">{when.start || t('pf.when.set')}</span>
-          </Button>
-          <ChevronRightIcon size={18} className="pf-dates-arrow" />
-          <Button variant="quiet" className="pf-dates-cell is-end" onClick={onEditWhen}>
-            <span className="pf-dates-label">{t(settings.when.mode === 'exact' ? 'pf.when.end' : 'pf.when.length')}</span>
-            <span className="pf-dates-value">{when.end || t('pf.when.optional')}</span>
-          </Button>
-        </div>
-      </div>
-
-      <div className="pf-card pf-field-row">
-        <PencilIcon size={18} />
-        <label className="sr-only" htmlFor="pf-trip-name">{t('pf.create.name')}</label>
-        <input
-          id="pf-trip-name"
-          className="pf-input"
-          value={name}
-          maxLength={80}
-          placeholder={t('pf.create.name')}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      <div className="pf-card">
-        <Button
-          variant="quiet"
-          className="pf-link-row"
-          iconStart={<FriendsIcon size={18} className="pf-ico" />}
-          iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}
-          aria-expanded={buddiesOpen}
-          onClick={() => setBuddiesOpen((v) => !v)}
-        >
-          <span className="pf-link-text">
-            <span>{t('pf.create.buddies')}</span>
-            {buddies.length > 0 && <span className="pf-link-sub">{buddies.join(', ')}</span>}
+      <div className="pf-group pf-create-card">
+        <Button variant="quiet" className="pf-create-line pf-dates-line" onClick={onEditWhen}>
+          <span className="pf-create-text">
+            <span className="pf-create-k">{t('pf.create.dates')}</span>
+            <span className="pf-create-v">{datesLine}</span>
           </span>
+          <span className="pf-create-end">{t('pf.create.change')}</span>
+        </Button>
+        <Button variant="quiet" className="pf-create-line pf-buddies-line" aria-expanded={buddiesOpen} onClick={() => setBuddiesOpen((v) => !v)}>
+          <span className="pf-create-text">
+            <span className="pf-create-k">{t('pf.create.buddies')}</span>
+            {buddies.length > 0 && <span className="pf-create-v">{buddies.join(', ')}</span>}
+          </span>
+          <span className="pf-create-end"><PlusIcon size={16} />{t('pf.create.addBuddy')}</span>
         </Button>
         {buddiesOpen && (
           <div className="pf-buddies">
@@ -879,14 +880,17 @@ export function CreateScreen({ settings, save, onBack, onDone, onEditWhen }) {
         )}
       </div>
 
-      <div className="pf-card pf-vis-card">
-        <span className="pf-vis-head"><EyeIcon size={18} />{t('pf.create.visibility')}</span>
-        <VisibilityChoice value={visibility} onChange={setVisibility} />
-      </div>
+      <p className="pf-label">{t('pf.create.visibility')}</p>
+      <VisibilityChoice seg value={visibility} onChange={setVisibility} />
 
+      {state === 'failed' && <p className="pf-create-fail" role="alert">{t('pf.create.failed')}</p>}
       {/* The flow's own foot (StepFoot): the loud pill, "Create trip". */}
-      <StepFoot onGo={create} label={t('pf.create.go')} />
-    </div>
+      <StepFoot
+        onGo={create}
+        label={state === 'failed' ? t('pf.go.retry') : t('pf.create.go')}
+        loading={state === 'working'}
+        state={state === 'done' || state === 'failed' ? state : null}
+      />
+    </>
   );
 }
-

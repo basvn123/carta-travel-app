@@ -1683,6 +1683,70 @@ html:has(.pf-q),
 /* Create trip: the flow's loud pill. */
 .pf-create > .pf-foot.is-step { display: flex; flex-direction: column; align-items: stretch; }
 
+/* ---- K1, checkpoint D1, "On a trip: create": the last question step. The
+   name in a cream field, the covers as a row of photo tiles (three in view,
+   the rest a swipe away), one cream card with the dates and the buddies,
+   who can see it as the question's sand track. ---- */
+.pf-q.pf-create { gap: var(--space-2); }
+.pf-q.pf-create .pf-create-name .field-control input {
+  min-height: var(--plan-line-h);
+  padding-inline: var(--space-4);
+  border: var(--stroke-hair) solid var(--plan-mark);
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-q.pf-create > .pf-label { margin: var(--space-3) 0 0; }
+.pf-q.pf-create > .pf-covers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - 2 * var(--space-2)) / 3);
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pf-q.pf-create > .pf-covers::-webkit-scrollbar { display: none; }
+.pf-q.pf-create .pf-cover.btn { min-height: 0; scroll-snap-align: start; border-radius: var(--radius-card); }
+/* No drop shadow on a tile: the row scrolls, and its box would cut a shadow
+   into a band; the chosen one wears the terracotta ring, inside the padding. */
+.pf-q.pf-create .pf-cover-img { aspect-ratio: 16 / 10; filter: var(--photo-grade); outline: 0; box-shadow: none; }
+.pf-q.pf-create .pf-cover.is-on .pf-cover-img { outline: var(--plan-edge) solid var(--primary); outline-offset: var(--stroke-hair); }
+.pf-q.pf-create .pf-cover.btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.pf-q.pf-create > .pf-group.pf-create-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; margin-top: var(--space-2); padding: 0 var(--space-4); box-shadow: var(--elev-soft); }
+.pf-q.pf-create .pf-create-line.btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--plan-line-h);
+  height: auto;
+  padding: var(--space-3) 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  white-space: normal;
+  text-align: left;
+}
+.pf-q.pf-create .pf-create-line .btn-label { display: contents; }
+.pf-q.pf-create .pf-create-line + .pf-create-line { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q.pf-create .pf-create-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-q.pf-create .pf-create-k { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.pf-q.pf-create .pf-create-v { font-size: var(--text-body); font-weight: 400; color: var(--text-2); overflow-wrap: anywhere; }
+.pf-q.pf-create .pf-create-end { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); color: var(--action-hover); font-size: var(--text-body); font-weight: 800; }
+.pf-q.pf-create .pf-buddies { padding: 0 0 var(--space-3); }
+.pf-q.pf-create .seg.pf-vis-seg { margin-top: var(--space-1); }
+.pf-q.pf-create .seg.pf-vis-seg .seg-item { flex: 1 1 0; min-width: 0; }
+.pf-create-fail { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 700; color: var(--text); }
+
 /* ---- K1, checkpoint D1: a question takes the dock's room on a phone and a
    tablet (the dock is hidden there), so the button sits low and the spare
    room is above it, as in the approved picture. The safe area stays under
