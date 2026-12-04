@@ -55,7 +55,15 @@ const desk = await open(1600, 900, '?tab=map');
 check('top bar sits on the page ground', (await bg(desk, '.top-bar')) === 'rgb(238, 240, 234)', await bg(desk, '.top-bar'));
 check('a header place is active', await desk.locator('.header-nav-item.active').count() === 1);
 check('the band search is in the top bar', await desk.locator('.top-bar .band.is-desk .band-input').isVisible());
-check('Ask sits inside the search', await desk.locator('.band-search .band-ask').isVisible());
+// K1 reel tabs v2 (shell step 5): Ask Viantra stands beside the field, on its
+// row and right of it, not inside it.
+const askBeside = await desk.evaluate(() => {
+  const s = document.querySelector('.top-bar .band-search')?.getBoundingClientRect();
+  const a = document.querySelector('.top-bar .band-ask')?.getBoundingClientRect();
+  if (!s || !a || !a.width) return null;
+  return { right: a.left >= s.right - 1, row: a.top < s.bottom && a.bottom > s.top };
+});
+check('Ask stands beside the search, on its row', !!askBeside && askBeside.right && askBeside.row, JSON.stringify(askBeside));
 check('Settings shows on Places', await desk.locator('.band-settings').isVisible());
 check('the settings line has its five items', await desk.locator('.band-line .band-chip-text').count() === 5,
   String(await desk.locator('.band-line .band-chip-text').count()));

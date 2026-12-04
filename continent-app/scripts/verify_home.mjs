@@ -6,7 +6,9 @@
  * and 375 x 812, touch) and a desktop (1440 x 800), and checks what the T606
  * rebuild promises:
  *
- *   home      a first visit with no link opens the home page
+ *   landing   a first visit with no link opens on Explore (K1 reel tabs v2;
+ *             on Home when homeVisit.js FIRST_VISIT_OPENS_HOME is true)
+ *   home      ?tab=home (Home's door) opens the home page
  *   h1        exactly one visible h1, the slogan
  *   primary   exactly one visible primary button, "Ask Viantra"
  *   hscroll   nothing scrolls sideways
@@ -50,6 +52,7 @@
  * to wait for the page on a cold dev server). Exit code 1 when a check fails.
  */
 import { chromium } from 'playwright';
+import { FIRST_VISIT_OPENS_HOME } from '../src/lib/homeVisit.js';
 
 const argv = Object.fromEntries(process.argv.slice(2).map((a) => {
   const m = a.match(/^--([^=]+)(?:=(.*))?$/);
@@ -91,11 +94,20 @@ async function coldPage(browser, vp, opts = {}) {
       && /^https?:\/\/(localhost|127\.0\.0\.1)/.test(BASE)) return;
     errors.push(`console: ${text}`);
   });
+  // K1 reel tabs v2: Home is a place (the dock, the header, ?tab=home); a
+  // first visit with no link opens on Explore until Home's redesign, unless
+  // FIRST_VISIT_OPENS_HOME says otherwise. The cold visit is read first, then
+  // Home is opened through its own door.
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: WAIT });
+  const landSel = FIRST_VISIT_OPENS_HOME ? '.hv-page' : '.band-input';
+  const landing = await page.waitForSelector(landSel, { timeout: WAIT }).then(() => true).catch(() => false);
+  if (!FIRST_VISIT_OPENS_HOME) {
+    await page.goto(`${BASE}?tab=home`, { waitUntil: 'domcontentloaded', timeout: WAIT });
+  }
   await page.waitForSelector('.hv-page', { timeout: WAIT });
   await page.waitForSelector('.hv-slogan', { timeout: WAIT });
   await page.waitForSelector('.hm-tour', { timeout: WAIT });
-  return { ctx, page, errors };
+  return { ctx, page, errors, landing };
 }
 
 /** Scroll the home page's own scroller to a section, then let it settle. */
@@ -109,9 +121,10 @@ async function toSection(page, sel, ms = 1600, offset = 40) {
 }
 
 async function run(browser, vp) {
-  const { ctx, page, errors } = await coldPage(browser, vp);
+  const { ctx, page, errors, landing } = await coldPage(browser, vp);
   const k = vp.key;
-  check(k, 'home', await page.locator('.hv-page').isVisible(), 'first visit opens the home page');
+  check(k, 'landing', landing, FIRST_VISIT_OPENS_HOME ? 'first visit opens the home page' : 'first visit with no link opens on Explore');
+  check(k, 'home', await page.locator('.hv-page').isVisible(), FIRST_VISIT_OPENS_HOME ? 'first visit opens the home page' : '?tab=home opens the home page');
 
   const floor = await page.evaluate(() => {
     const vis = (e) => !!(e.offsetParent || e.getClientRects().length);
@@ -171,25 +184,38 @@ async function run(browser, vp) {
       await new Promise((r) => setTimeout(r, 400));
       const tb = document.querySelector('.top-bar');
       const cs = getComputedStyle(tb);
+      const name = tb.querySelector('.app-header-brand .brand-name');
+      const face = [...document.querySelectorAll('.account-door, .signin-pill')].find((e) => e.getBoundingClientRect().height > 0);
+      const fb = face?.getBoundingClientRect();
       return { state: document.documentElement.dataset.homeFilm, bg: cs.backgroundColor,
-        ink: getComputedStyle(tb.querySelector('.app-header-brand .brand-name')).color,
+        ink: name ? getComputedStyle(name).color : null,
+        face: fb ? Math.round(fb.top) : null,
         overlap: Math.round(document.querySelector('.hv-hero-stage').getBoundingClientRect().top) };
     }, pos);
     const under = await bar('top');
     const past = await bar('past');
     await bar('top');
     // Under the film the bar is a see-through ink (T623: --home-film-bar,
-    // 30 percent); past it, the usual opaque bar.
+    // 30 percent); past it, the usual opaque bar. K1 reel tabs v2: below
+    // 1024 px there is no header; the page face (Account) stands on the film.
     const alpha = (c) => { const m = c.match(/\/\s*([\d.]+)\)|rgba\([^)]*,\s*([\d.]+)\)/); return m ? Number(m[1] ?? m[2]) : 1; };
-    check(k, 'header', under.state === 'under' && alpha(under.bg) > 0.2 && alpha(under.bg) < 0.4 && /255, 255, 255/.test(under.ink) && under.overlap === 0
-      && past.state === 'past' && alpha(past.bg) === 1,
-      `top: ${under.state}, ${under.bg}, ink ${under.ink}, film at ${under.overlap}px; past: ${past.state}, ${past.bg}`);
+    if (vp.viewport.width >= 1024) {
+      check(k, 'header', under.state === 'under' && alpha(under.bg) > 0.2 && alpha(under.bg) < 0.4 && /255, 255, 255/.test(under.ink || '') && under.overlap === 0
+        && past.state === 'past' && alpha(past.bg) === 1,
+        `top: ${under.state}, ${under.bg}, ink ${under.ink}, film at ${under.overlap}px; past: ${past.state}, ${past.bg}`);
+    } else {
+      check(k, 'header', under.state === 'under' && under.ink === null && under.face !== null && under.face >= 0 && under.face < 80 && under.overlap === 0
+        && past.state === 'past',
+        `no header; the face at ${under.face}px on the film at ${under.overlap}px; top: ${under.state}, past: ${past.state}`);
+    }
   }
 
-  // One brand on the first screen (G14), whichever bar carries it.
+  // One brand on the first screen (G14), whichever bar carries it; none
+  // below 1024 px, where no header shows (K1 reel tabs v2).
   const brands = await page.evaluate(() => [...document.querySelectorAll('.app-header-brand, .hv-top-brand')]
     .filter((e) => { const b = e.getBoundingClientRect(); return b.height > 0 && b.bottom > 0 && getComputedStyle(e).visibility !== 'hidden'; }).length);
-  check(k, 'onebar', brands === 1, `${brands} visible brand bars`);
+  const wantBrands = vp.viewport.width >= 1024 ? 1 : 0;
+  check(k, 'onebar', brands === wantBrands, `${brands} visible brand bars (want ${wantBrands})`);
 
   // The film: a clip playing, and the next shot by itself, with no control.
   await page.waitForFunction(() => {

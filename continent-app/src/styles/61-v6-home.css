@@ -154,7 +154,9 @@
   width: 100%;
   max-width: calc(var(--w-browse) + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: 0 var(--page-gutter) var(--space-6);
+  /* K1: the dock's + rises --dock-clear over the bar (0 from 1024 px), so the
+     primary keeps that much more room or the + sits on it. */
+  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--dock-clear));
   text-align: left;
   --focus: var(--home-ink-on-deep); /* a focus ring on the film is white */
   /* A soft shadow under the words only (not a scrim): it holds the line on a
@@ -425,7 +427,7 @@
 /* ── Wider screens ────────────────────────────────────────────────────── */
 
 @media (min-width: 769px) {
-  .hv-hero-copy { padding-bottom: clamp(var(--space-7), 10cqh, 120px); gap: var(--space-5); }
+  .hv-hero-copy { padding-bottom: calc(clamp(var(--space-7), 10cqh, 120px) + var(--dock-clear)); gap: var(--space-5); }
   .hv-sub { font-size: var(--text-title); }
   .hv-acts { max-width: 640px; }
 
