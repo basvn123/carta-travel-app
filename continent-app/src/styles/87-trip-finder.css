@@ -1280,7 +1280,9 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 }
 .tff-fact .btn-label { display: grid; gap: 3px; }
 .tff-fact-k { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; --icon-cut: var(--plan-cream); }
-.tff-fact-v { max-width: 9rem; font-size: var(--text-label); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+/* The button's nowrap kept a long answer ("Any time, cheapest wins") on one
+   line, over the next cell at 380 px; the value wraps inside its cell. */
+.tff-fact-v { max-width: 9rem; font-size: var(--text-label); font-weight: 800; line-height: var(--leading-tight); white-space: normal; overflow-wrap: anywhere; }
 .tff-fact.is-assumed .tff-fact-k { color: var(--primary-press); font-weight: 800; }
 .tff-fact.is-assumed .tff-fact-v { text-decoration: underline dashed var(--primary); text-underline-offset: 3px; }
 .tff-asum-ed.icon-btn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }

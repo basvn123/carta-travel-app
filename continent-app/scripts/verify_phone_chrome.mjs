@@ -118,7 +118,21 @@ async function measure(page) {
       const r = lab.getBoundingClientRect();
       if (r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue;
       const cs = getComputedStyle(lab);
-      const cut = lab.scrollWidth > lab.clientWidth + 1 && (cs.overflow !== 'visible' || cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap');
+      // Final pass 2 (K1): the words are measured, not scrollWidth. A tab's
+      // absolutely placed ::before tap box or ::after paint bar adds to its
+      // scrollWidth (Explore's layer tabs at 380: "Plekken" 44 of 44 px, the
+      // tab 52 of 44), which read as six cut words that were whole. A word
+      // wider than its box, or a clipping child that hides part of it, still fails.
+      const range = document.createRange();
+      range.selectNodeContents(lab);
+      const words = range.getBoundingClientRect().width;
+      const room = lab.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (!(lab.innerText || '').trim()) continue;
+      const inner = [...lab.querySelectorAll('*')].some((el) => {
+        const s = getComputedStyle(el);
+        return (el.innerText || '').trim() && ['hidden', 'clip'].includes(s.overflowX) && el.scrollWidth > el.clientWidth + 1;
+      });
+      const cut = inner || (words > room + 1 && (cs.overflow !== 'visible' || cs.textOverflow === 'ellipsis' || cs.whiteSpace === 'nowrap'));
       if (cut) clipped.push((lab.innerText || '').trim().slice(0, 40));
     }
 
@@ -197,8 +211,14 @@ const SCREENS = [
     await p.waitForTimeout(800);
   }],
   ['explore-list', async (p) => open(p, '?tab=explore&xe=lake&xa=alps&xm=7', '.bottom-nav', 5000)],
-  ['plan-chooser', async (p) => open(p, '?tab=plan', '.plan-start')],
-  ['lifestyle', async (p) => { await open(p, '?tab=explore', '.bottom-nav', 5000); await tap(p, '.settings-bed:visible, .settings-part-lifestyle:visible'); }],
+  // K1 (reel tabs v2): the chooser is Plan home (its go pill starts a trip),
+  // and the lifestyle lives in the Style Studio, opened by Explore's style chip.
+  ['plan-chooser', async (p) => open(p, '?tab=plan', '.pfx-go')],
+  ['lifestyle', async (p) => {
+    await open(p, '?tab=explore', '.bottom-nav', 5000);
+    await tap(p, '.band .band-chip.is-style:visible');
+    await p.locator('.fsheet.sst[role="dialog"]').waitFor({ timeout: 15000 });
+  }],
   ['pass', async (p) => open(p, '?tab=pricing', 'h1')],
   // K1 (reel tabs v2): Account opens through the page face, not a slot in the bar.
   ['account', async (p) => { await open(p, '?tab=explore', '.bottom-nav'); await tap(p, '.page-face .account-door:visible'); }],
@@ -212,37 +232,48 @@ const SCREENS = [
     await tap(p, '.share-trip-actions .guide-next', 6000);
     if (await p.locator('.pass-overlay').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); }
   }],
-  ['day', async (p) => open(p, `?paymock#day=${DAY}`, '.bottom-nav', 9000)],
+  // K1 (reel tabs v2): under 1024 px a day is a page of its own with no dock, so wait for the day.
+  ['day', async (p) => open(p, `?paymock#day=${DAY}`, '.day-ws .dayws-title', 9000)],
   ['day-start', async (p) => open(p, '?tab=plan&mode=day', '.bottom-nav', 4000)],
 ];
 
-/** The trip wizard, walked step by step on one page (measure_trip_planner's walk). */
+/**
+ * The trip questions, walked one by one on one page. K1 (reel tabs v2): the
+ * old wizard (.guide-next, Booked, From, Who, When, Where, the pick, Getting
+ * there) is the Plan flow now: Plan home's go pill, then one question a step
+ * (.pf-step[data-step]) with one main button, until the found trips. Each
+ * question is recorded as trip-<step>, its end as trip-finish, so the same
+ * hidden, clipped and chrome-quarter checks run on every step.
+ */
 async function wizard(page, record) {
-  const next = async (ms = 1400) => { await page.locator('.guide-next:visible').first().click(); await page.waitForTimeout(ms); };
-  await open(page, '?tab=plan&mode=trip&o=CRL&paymock', '.guide-next', 1500);
-  await record('trip-booked');
-  await page.getByText(/^Nothing yet$/).first().click();
-  await next();
-  if (await page.locator('.worigin').count() && !(await page.locator('.wwho').count())) { await record('trip-from'); await next(); }
-  if (await page.locator('.wwho').count()) { await record('trip-who'); await next(); }
-  await page.getByText(/I'm flexible/).first().click();
-  await page.locator('.guide-month-grid .guide-chip').nth(1).click().catch(() => {});
-  await page.waitForTimeout(300);
-  await record('trip-when');
-  await next();
-  await record('trip-where');
-  await page.locator('.guide-wtabs [role="tab"]').nth(1).click();
-  await page.waitForTimeout(800);
-  await page.locator('.guide-ccard-pick').first().click();
-  await next(2500);
-  await page.locator('.wtrip-choose').first().waitFor({ timeout: 45000 });
-  await record('trip-pick');
-  await page.locator('.wtrip-choose').first().click();
-  await page.waitForTimeout(900);
-  await next(2500);
-  await page.locator('.tleg').first().waitFor({ timeout: 45000 }).catch(() => {});
-  await record('trip-getting');
-  await next(1800);
+  const Q = '.pf-step.pf-q';
+  const main = () => page.locator(`${Q} [data-foot="main"]`).first();
+  const off = () => main().isDisabled().catch(() => true);
+  await open(page, '?tab=plan&o=CRL&paymock', '.pfx-go', 1500);
+  await page.locator('.pfx-go').first().click();
+  await page.locator(Q).first().waitFor({ timeout: 60000 });
+  const seen = new Set();
+  for (let i = 0; i < 30; i += 1) {
+    await page.waitForTimeout(900);
+    if (!(await page.locator(Q).count())) break;
+    const step = (await page.locator(Q).first().getAttribute('data-step')) || `q${i}`;
+    if (seen.has(step)) break;
+    seen.add(step);
+    await record(`trip-${step.replace(':', '_')}`);
+    // Give the question an answer so its button wakes (verify_plan_flow's way).
+    if (await off()) {
+      const rows = page.locator(`${Q} .ui-crow:not([aria-checked="true"]):not(:disabled)`);
+      if (await rows.count()) await rows.first().click().catch(() => {});
+    }
+    for (const sel of ['.ui-tile', '.pf-like', '.ui-chip', '.seg button']) {
+      if (!(await off())) break;
+      const el = page.locator(`${Q} ${sel}`).first();
+      if (await el.count()) await el.click().catch(() => {});
+    }
+    if (await off()) break;
+    await main().click();
+  }
+  await page.waitForTimeout(2500);
   await record('trip-finish');
 }
 
