@@ -74,8 +74,11 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     // The run ended on Venice; Lake Como days must bring the map to Lake Como.
     for (const [label, open] of [
       ['day 2 from All days', () => page.locator('.tdo-day').nth(1).click()],
-      ['day 5 from the strip', () => page.locator('.daystrip-day').nth(4).click()],
-      ['day 1 from the strip', () => page.locator('.daystrip-day').nth(0).click()],
+      // The trip page keeps its own strip in the DOM, hidden behind the day
+      // page and first in order (final pass 2: no sheet covered it): the
+      // day's strip is the one in .day-ws.
+      ['day 5 from the strip', () => page.locator('.day-ws .daystrip-day').nth(4).click()],
+      ['day 1 from the strip', () => page.locator('.day-ws .daystrip-day').nth(0).click()],
     ]) {
       await open();
       // The sheet and the map settle in their own time: poll up to 8 s.
@@ -92,10 +95,20 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     // Google Maps; the Ask Viantra door; a dated day reads its weekday.
     const order = await page.evaluate(() => {
       const y = (s) => document.querySelector(s)?.getBoundingClientRect().top ?? null;
-      return { pills: y('.daystrip'), name: y('.dayws-title'), stop: y('.dayt-stop'), acts: y('.dayws-acts'), ask: Boolean(document.querySelector('.day-ask-go')), wd: document.querySelector('.daystrip-day.is-on .daystrip-week')?.textContent || '' };
+      return { pills: y('.day-ws .daystrip'), name: y('.dayws-title'), stop: y('.dayt-stop'), acts: y('.dayws-acts'), ask: Boolean(document.querySelector('.day-ask-go')), wd: document.querySelector('.day-ws .daystrip-day.is-on .daystrip-week')?.textContent || '' };
     });
-    if (order.pills < order.name && order.name < order.stop && order.stop < order.acts && order.ask) pass('the day reads the strip, name, stops, Google Maps, and has the Ask Viantra door');
-    else fail(`day order wrong: ${JSON.stringify(order)}`);
+    // In a trip the day's Share sits in the head (DayBody's shareInHead), so
+    // Google Maps is that sheet's outside row, not a row after the stops.
+    let gmaps = order.acts != null && order.stop < order.acts;
+    if (!gmaps && order.acts == null) {
+      await page.locator('.dayh .dayh-share').click();
+      gmaps = await page.locator('.dayh-share-sheet a.dayh-share-gmaps[href*="google"]').first()
+        .waitFor({ timeout: 5000 }).then(() => true).catch(() => false);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
+    }
+    if (order.pills < order.name && order.name < order.stop && gmaps && order.ask) pass('the day reads the strip, name, stops; Google Maps in the head\'s Share; the Ask Viantra door');
+    else fail(`day order wrong: ${JSON.stringify({ ...order, gmaps })}`);
     if (order.wd === 'Sat') pass('day 1 in the strip reads its weekday (Sat, 2027-05-08)');
     else fail(`day 1 in the strip reads "${order.wd}", not Sat`);
   } catch (e) {
