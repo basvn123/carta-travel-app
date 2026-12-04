@@ -78,6 +78,10 @@ const VARIANTS = {
   // C12 (friends-circle-4-travel.png) with 080 applied: a way and a town each.
   flights080: '?tab=together&friendsmock=circle080&tv=circleflights&tg=c-unif',
   pick: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
+  // C13 (friends-circle-5-decided.png): the run taps Make the trip; Costs,
+  // shared shows only with 080 (decided080), never as a dead button.
+  decided: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
+  decided080: '?tab=together&friendsmock=circle080&tv=circlepick&tg=c-unif',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
 };
 const PICK = arg('variants', Object.keys(VARIANTS).join(',')).split(',');
@@ -123,6 +127,11 @@ async function open(browser, v, w, lang) {
     await page.locator('.fr-sbs-open').click();
     await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
+  }
+  if (v === 'decided' || v === 'decided080') {
+    await page.locator('.fr-make').click();
+    await page.locator('.fr-dec').waitFor({ timeout: 5000 });
+    await page.waitForTimeout(900);
   }
   let sent = null;
   if (v === 'example') {
@@ -577,6 +586,27 @@ async function stateRules(page, v) {
         if (/decides/i.test(sh.innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
       }
     }
+    // C13: Done, the place large and three figures; the euro figure is euros
+    // or Not yet; Make the trip is the owner's pill. Decided: the stamp, the
+    // place, at most three next steps, Costs only with 080.
+    if (variant === 'pick') {
+      if (!q('.fr-done-ph .fr-place-t b')) out.push('pick: no place photo with its name');
+      if (n('.fr-sum3 > div') !== 3) out.push(`pick: ${n('.fr-sum3 > div')} figures, not 3`);
+      const eurFig = q('.fr-sum3 .is-eur b')?.textContent || '';
+      if (!/€|Not yet/.test(eurFig)) out.push(`pick: the cost reads "${eurFig}"`);
+      if (!q('.fr-done-foot .fr-make.btn-go')) out.push('pick: no Make the trip pill');
+      if (n('.fr-sum3-f .fr-face') !== 4) out.push(`pick: ${n('.fr-sum3-f .fr-face')} faces, not the 4 joined`);
+    }
+    if (variant === 'decided' || variant === 'decided080') {
+      if (!q('.fr-dec .fr-dec-stamp') || !/Split/.test(q('.fr-dec-name')?.textContent || '')) out.push(`${variant}: no Decided with the place`);
+      const rows = [...document.querySelectorAll('.fr-nx')].map((x) => x.querySelector('.fr-nx-t b')?.textContent || '');
+      if (rows.length > 3) out.push(`${variant}: ${rows.length} next steps`);
+      const costs = rows.some((r) => /Costs/.test(r));
+      if (variant === 'decided' && costs) out.push('decided: Costs, shared drawn while 080 is not applied');
+      if (variant === 'decided080' && !costs) out.push('decided080: no Costs, shared with 080');
+      if (!rows.some((r) => /Plan the days/.test(r)) || !rows.some((r) => /Book your own/.test(r))) out.push(`${variant}: next steps are ${rows.join(', ')}`);
+      if (q('.fr-make')) out.push(`${variant}: Make the trip still drawn`);
+    }
     // C12: Travel. One row a joined person; a fare is euros or "Not yet",
     // never a price by train or car (LATER); 080's way chips only with 080.
     if (variant === 'flights' || variant === 'flights080') {
@@ -600,7 +630,7 @@ async function stateRules(page, v) {
         if (!rows.some((r) => /Eindhoven/.test(r.innerText))) out.push('flights080: no start town');
       }
     }
-    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick'].includes(variant)) {
+    if (['circle', 'circle080', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick', 'decided', 'decided080'].includes(variant)) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);

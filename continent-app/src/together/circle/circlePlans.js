@@ -153,6 +153,23 @@ export async function setCircleLimit(circleId, userId, euros) {
 }
 
 /**
+ * "Costs, shared" after Make the trip (080's `circle_costs_group`, owner
+ * only): the made trip's group with the circle's joined members in it, so
+ * the trip's Costs tab and Settle up read one shared list
+ * (`costs/pickBackend.js` picks the group ledger for a booked plan). Call
+ * only after the probe said yes. -> the group trip's id.
+ */
+export async function circleCostsGroup(circleId, planId) {
+  if (IS_FRIENDS_MOCK) return 'g-circle';
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('offline');
+  const { data, error } = await supabase.rpc('circle_costs_group', { p_circle: circleId, p_plan: planId });
+  if (error) throw error;
+  if (!data?.ok) throw new Error(data?.error || 'failed');
+  return data.group;
+}
+
+/**
  * One circle's 080 parts for a screen. `ready` is false or null until the
  * probe said yes and the read came back; a screen draws none of them then.
  */

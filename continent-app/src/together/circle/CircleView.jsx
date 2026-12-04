@@ -1,18 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button } from '../../components/ui/index.js';
-import { RouteIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { HeroImage } from '../../components/HeroImage.jsx';
-import { NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
 import { circleLink } from '../../auth/circles.js';
-import { formatMoney } from '../../lib/money.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { bestWindow } from '../../lib/circles/window.js';
 import { fairest } from '../../lib/circles/fairest.js';
-import { useTogether, togetherActions } from '../useTogether.js';
-import { fmtShort } from '../parts.jsx';
-import { placeOf } from '../vrienden.js';
+import { useTogether } from '../useTogether.js';
 import { usePlaceNames } from '../PlaceName.jsx';
 import { useCircleFares } from './useCircleFares.js';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
@@ -22,6 +15,7 @@ import { StepWho } from './StepWho.jsx';
 import { StepWhen } from './StepWhen.jsx';
 import { StepWhere } from './StepWhere.jsx';
 import { StepTravel } from './StepTravel.jsx';
+import { StepDone } from './StepDone.jsx';
 import { useCirclePlan } from './circlePlans.js';
 
 /**
@@ -34,13 +28,12 @@ import { useCirclePlan } from './circlePlans.js';
  *   circlevote     Where: a photo per place with For and the cross, what it
  *                  costs you all in, Propose, the owner's Choose (StepWhere.jsx)
  *   circleflights  Travel: the fan, each person's way and return fare (StepTravel.jsx)
- *   circlepick     Done: the choice, three figures, Make the trip
+ *   circlepick     Done: the place, three figures, Make the trip; then
+ *                  Decided with the next steps (StepDone.jsx)
  *
- * "Share with the circle" is in the "..." menu. The steps after Who keep
- * their bodies until their own commits restyle them.
+ * "Share with the circle" is in the "..." menu, and so is "Open trip" once
+ * the trip is made (it opened by itself before Decided stood).
  */
-
-const eur = (n) => formatMoney(n, { precision: 'whole' });
 
 function useCircle(circleId) {
   const s = useTogether();
@@ -52,32 +45,23 @@ function useCircle(circleId) {
   return { s, c, joined, ids, ranked, win };
 }
 
-function Stamp({ place, dates, small = false }) {
-  return (
-    <span className={`vr-stamp-mark${small ? ' is-small' : ''}`}>
-      <b>{place}</b>
-      {dates && <span className="num">{dates}</span>}
-    </span>
-  );
-}
-
 /* ---------------------------------------------------------- the view */
 
 export function CircleView({ circleId, step = 'circle', onView, headRef, destinations, costs, onOpenTripPlan }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const { s, c, joined, ids, ranked, win } = useCircle(circleId);
   // Places in the reader's language (judge 1 fix 2).
   const name = usePlaceNames(destinations, c ? c.proposals.map((p) => p.destId) : []);
   const plan = useCirclePlan(c ? c.id : '', s.userId);
   const [note, setNote] = useState('');
   const [menu, setMenu] = useState(false);
+  const [made, setMade] = useState(null);
   const moreRef = useRef(null);
   const top = useMemo(() => ranked.slice(0, 3), [ranked]);
   // Where prices every place for you; Travel and Done the top three.
   const faresOn = step === 'circlevote' || step === 'circleflights' || step === 'circlepick';
   const fares = useCircleFares(c, win, step === 'circlevote' ? ranked : top, destinations, faresOn);
   const fair = useMemo(() => fairest(fares.rows, ids), [fares.rows, ids]);
-  const j = t('friends.dateJoin');
   // Back: from Who to Friends, from any other step to Who (as before).
   const onBack = () => onView(step === 'circle' ? 'home' : 'circle', step === 'circle' ? '' : circleId);
 
@@ -91,9 +75,6 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     );
   }
   const lead = ranked[0] || null;
-  const leadName = lead ? name(lead.destId) : '';
-  const { photo: leadPhoto } = placeOf(destinations, lead ? [lead.destId] : []);
-  const winText = win ? fmtShort(win.start, win.end, lang, j) : '';
   const avgFor = (pid) => { const r = fair.rows.find((x) => x.id === pid); return r?.complete ? Math.round(r.avg) : null; };
   const isOwner = c.ownerId === s.userId;
   // "Share with the circle" lives in "..." (plan section 3, moved into a menu).
@@ -106,14 +87,10 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       setNote(t('share.copied'));
     } catch (err) { if (err?.name !== 'AbortError') setNote(t('share.copyFailed')); }
   };
-  const make = async () => {
-    if (!lead || !win) return;
-    const d = destinations?.[lead.destId];
-    try {
-      const planId = await togetherActions.makeCircleTrip(c, { destId: lead.destId, city: d?.city || leadName, country: d?.country || '', start: win.start, end: win.end });
-      setNote(t('vr.madeTrip'));
-      if (planId && planId !== 'mp-circle') onOpenTripPlan?.(planId);
-    } catch { setNote(t('friends.unavailable')); }
+  // The made trip, from "..." (before Decided, Make the trip opened it by itself).
+  const openMade = () => {
+    setMenu(false);
+    if (made && made !== 'mp-circle') onOpenTripPlan?.(made);
   };
 
   let body;
@@ -132,23 +109,10 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
         fairestId={fair.fairestId} plan={plan} onView={onView} />
     );
   } else if (step === 'circlepick') {
-    const avg = lead ? avgFor(lead.id) : null;
+    // Done, then Decided in the session that made the trip (decision 4).
     body = (
-      <section className="vr-sect vr-pickd" aria-labelledby="vr-pick-h">
-        <h2 className="sr-only" id="vr-pick-h">{t('vr.chosen')}</h2>
-        <span className="vr-pick-ph">
-          <HeroImage url={leadPhoto?.image?.url || null} image={leadPhoto?.image} className="vr-pick-img" maxWidth={1280} sizes="(min-width: 1100px) 40vw, 92vw" ratio={[4, 5]} />
-        </span>
-        <div className="vr-pick-body">
-          {lead && <Stamp place={leadName} dates={winText} />}
-          <dl className="vr-facts">
-            <div><dt>{t('vr.going')}</dt><dd className="num">{joined.length}</dd></div>
-            <div><dt>{t(win && win.nights === 1 ? 'vr.nightWord1' : 'vr.nightsWord')}</dt><dd className="num">{win ? win.nights : 0}</dd></div>
-            <div><dt>{t('vr.flightPPWord')}</dt><dd className="num">{avg != null ? eur(avg) : <NoPrice>{t('vr.noPrice')}</NoPrice>}</dd></div>
-          </dl>
-          {isOwner && lead && win && <Button variant="primary" block iconStart={<RouteIcon size={18} />} onClick={make}>{t('vr.makeTrip')}</Button>}
-        </div>
-      </section>
+      <StepDone c={c} me={s.userId} lead={lead} name={name} win={win} joined={joined} destinations={destinations} costs={costs}
+        avgFor={avgFor} isOwner={isOwner} plan={plan} onView={onView} onOpenTripPlan={onOpenTripPlan} onNote={setNote} onMade={setMade} />
     );
   } else {
     body = <StepWho c={c} me={s.userId} plan={plan} onGone={() => onView('home')} />;
@@ -161,6 +125,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       {menu && (
         <MenuSheet title={c.name} labelId="fr-circle-menu-h" onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
           <MenuRow icon={<HouseIcon.share size={20} />} onClick={share}>{t('vr.shareCircle')}</MenuRow>
+          {made && <MenuRow icon={<HouseIcon.route size={20} />} onClick={openMade}>{t('saved.openTrip')}</MenuRow>}
         </MenuSheet>
       )}
     </CircleRoute>
