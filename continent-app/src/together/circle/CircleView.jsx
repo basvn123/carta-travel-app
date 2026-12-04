@@ -519,7 +519,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       </section>
     );
   } else {
-    body = <StepWho c={c} me={s.userId} plan={plan} />;
+    body = <StepWho c={c} me={s.userId} plan={plan} onGone={() => onView('home')} />;
   }
   return (
     <CircleRoute c={c} step={step} onView={onView} headRef={headRef} onBack={onBack}

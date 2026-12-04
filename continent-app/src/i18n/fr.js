@@ -11533,4 +11533,5 @@ export const fr = {
   "fr.limitBad": "Tape un montant entier en euros, jusqu'à 99999",
   "fr.dateBad": "Choisis une date",
   "fr.clear": "Effacer",
+  "fr.circleAsks": "{name} t'invite à rejoindre",
 };

@@ -11620,4 +11620,5 @@ export const en = {
   "fr.limitBad": "Type a whole amount in euros, up to 99999",
   "fr.dateBad": "Pick a date",
   "fr.clear": "Clear",
+  "fr.circleAsks": "{name} asks you to join",
 };

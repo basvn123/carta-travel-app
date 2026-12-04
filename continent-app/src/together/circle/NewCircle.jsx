@@ -1,45 +1,72 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useTogether, togetherActions } from '../useTogether.js';
-import { nameOf } from '../parts.jsx';
+import { nameOf, firstName } from '../parts.jsx';
+import { Face } from '../ui/Face.jsx';
+import { SubHead } from '../ui/SubHead.jsx';
+import { useSend } from '../ui/MiniButton.jsx';
 
-/** A new kring (G16): a name, then the friends to ask, then create. The
- *  friend picker is NewGroup's (GroupTrips.jsx). Only accepted friends are
- *  offered, which is also the rule in 078's insert policy. */
-export function NewCircle({ back, headRef, onCreated }) {
+/** A new kring (G16; K1, reel tabs v2, checkpoint E: the Add a friend
+ *  layout): the name in a cream pill, the friends to ask as faces that
+ *  switch on (a tick when in), then Create as the go pill with its states.
+ *  Only accepted friends are offered, which is also 078's insert rule. */
+export function NewCircle({ onBack, headRef, onCreated }) {
   const { t } = useI18n();
   const s = useTogether();
   const friends = s.links.filter((l) => l.kind === 'friend');
   const [name, setName] = useState('');
   const [picked, setPicked] = useState(() => new Set());
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const toggle = (id) => setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const [state, run, reset] = useSend();
+  const toggle = (id) => {
+    if (state) reset();
+    setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  };
+  const ready = name.trim() && picked.size > 0;
   const create = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !picked.size) return;
-    setBusy(true);
-    try { onCreated(await togetherActions.createCircle(name.trim(), [...picked])); } catch { setError(t('friends.unavailable')); } finally { setBusy(false); }
+    if (!ready || state === 'working') return;
+    let id = null;
+    if (await run(async () => { id = await togetherActions.createCircle(name.trim(), [...picked]); })) onCreated(id);
   };
   return (
-    <div className="tg-page vr-page">
-      <div className="vr-head is-sub">{back}<h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('vr.newCircle')}</h1></div>
-      <form className="vr-form" onSubmit={create}>
-        <label className="vr-field">
-          <span>{t('vr.circleName')}</span>
-          <input type="text" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <fieldset className="vr-pick">
-          <legend>{t('vr.pickFriends')}</legend>
-          <div className="tg-pick">
-            {friends.map((l) => (
-              <Chip key={l.userId} selected={picked.has(l.userId)} onClick={() => toggle(l.userId)}>{nameOf(l)}</Chip>
-            ))}
-          </div>
+    <div className="tg-page vr-page fr-page fr-sub-page fr-circle fr-newc">
+      <div className="vr-wash" aria-hidden="true" />
+      <SubHead headRef={headRef} title={t('vr.newCircle')} center onBack={onBack} />
+      <form className="fr-newc-form" onSubmit={create} noValidate>
+        <div className="fr-field">
+          <label className="sr-only" htmlFor="fr-newc-name">{t('vr.circleName')}</label>
+          <input id="fr-newc-name" type="text" maxLength={40} value={name} placeholder={t('vr.circleName')}
+            onChange={(e) => { setName(e.target.value); if (state) reset(); }} />
+        </div>
+        <fieldset className="fr-newc-pick">
+          <legend className="fr-fsect-h">{t('vr.pickFriends')}</legend>
+          <ul className="fr-newc-faces">
+            {friends.map((l) => {
+              const on = picked.has(l.userId);
+              return (
+                <li key={l.userId}>
+                  <Pressable className="fr-newc-f" haptic="tick" aria-pressed={on} onClick={() => toggle(l.userId)}>
+                    <span className="fr-who-face">
+                      <Face id={l.userId} me={s.userId} name={nameOf(l)} emoji={l.avatarEmoji} size="m" />
+                      {on && <span className="fr-who-mark is-in" aria-hidden="true"><HouseIcon.check size={12} /></span>}
+                    </span>
+                    <span className="fr-newc-n">{firstName(nameOf(l))}</span>
+                  </Pressable>
+                </li>
+              );
+            })}
+          </ul>
         </fieldset>
-        {error && <div className="auth-error" role="alert">{error}</div>}
-        <div><Button type="submit" variant="primary" loading={busy} disabled={!name.trim() || !picked.size}>{t('tg.create')}</Button></div>
+        <div className="fr-circle-foot">
+          <Button type="submit" variant="primary" go block haptic="confirm" loading={state === 'working'}
+            state={state === 'failed' ? 'failed' : null} aria-disabled={!ready ? 'true' : undefined}>
+            {state === 'failed' ? t('fr.tryAgain') : t('tg.create')}
+          </Button>
+          {state === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+        </div>
       </form>
     </div>
   );

@@ -10,6 +10,9 @@ import { circleLink } from '../../auth/circles.js';
 import { firstName } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { MiniButton, useSend } from '../ui/MiniButton.jsx';
+import { UndoLine } from '../ui/UndoLine.jsx';
+import { usePending } from '../usePending.js';
+import { togetherActions } from '../useTogether.js';
 import { setCircleReply, setCircleReplyBy, setCircleLimit, LIMIT_MAX } from './circlePlans.js';
 
 /**
@@ -38,7 +41,7 @@ function stateOf(m, plan) {
   return m.status === 'joined' ? 'in' : 'open';
 }
 
-export function StepWho({ c, me, plan }) {
+export function StepWho({ c, me, plan, onGone }) {
   const { t, lang } = useI18n();
   const [nudge, setNudge] = useState(null);
   const [sheet, setSheet] = useState('');
@@ -56,6 +59,18 @@ export function StepWho({ c, me, plan }) {
   const n = people.length;
   const dateOf = (iso) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
   const word = { in: t('fr.whoIn'), open: t('fr.whoAsked'), maybe: t('fr.whoMaybe'), out: t('fr.whoOut') };
+  // The invitation (my face open): "I am in" joins as today (respondCircle);
+  // with 080 it also says "in". "Not for me" leaves after the undo line.
+  const invited = mine?.status === 'invited';
+  const owner = c.members.find((m) => m.userId === c.ownerId) || null;
+  const pending = usePending();
+  const [joinState, runJoin] = useSend();
+  const join = () => runJoin(async () => {
+    await togetherActions.respondCircle(c.id, true);
+    if (plan.ready) { await setCircleReply(c.id, 'in'); await plan.reload(); }
+  });
+  const decline = () => pending.hold(`circle:${c.id}`, () => togetherActions.respondCircle(c.id, false).then(() => onGone?.()),
+    t('fr.declinedInvite', { name: owner ? firstName(owner.name) : c.name }), t('fr.failLine'));
   const reply = (r) => {
     setSheet('');
     runReply(async () => { await setCircleReply(c.id, r); await plan.reload(); });
@@ -127,6 +142,22 @@ export function StepWho({ c, me, plan }) {
         </p>
       )}
       {replyState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+
+      {invited && (
+        <div className="fr-circle-foot fr-join">
+          <p className="fr-youin" role="status">{t('fr.circleAsks', { name: owner ? firstName(owner.name) : c.name })}</p>
+          <Button variant="primary" go block haptic="confirm" loading={joinState === 'working'} state={joinState === 'failed' ? 'failed' : null}
+            onClick={join}>
+            {joinState === 'failed' ? t('fr.tryAgain') : t('fr.iAmIn')}
+          </Button>
+          <span className="fr-join-q">
+            {plan.ready && <Pressable className="fr-quiet-btn" haptic="tick" onClick={() => runReply(async () => { await setCircleReply(c.id, 'maybe'); await plan.reload(); })}>{t('fr.maybe')}</Pressable>}
+            <Pressable className="fr-quiet-btn" haptic="tick" onClick={decline}>{t('fr.notForMe')}</Pressable>
+          </span>
+          {joinState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+        </div>
+      )}
+      <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
 
       {first && (
         <div className="fr-circle-foot">

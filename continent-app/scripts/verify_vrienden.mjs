@@ -60,6 +60,8 @@ const VARIANTS = {
   // circle080 with migration 080 answering the probe as applied.
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   circle080: '?tab=together&friendsmock=circle080&tv=circle&tg=c-unif',
+  // C9: the invitation (Ana asked you into Familie).
+  circleinvite: '?tab=together&friendsmock=circleinvite&tv=circle&tg=c-family',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
   flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
@@ -494,7 +496,17 @@ async function stateRules(page, v) {
     }
     // C9: every circle step has the frame: back disc, name and people count,
     // "...", and the route line of five with the open step marked.
-    if (['circle', 'circle080', 'vote', 'dates', 'flights', 'pick'].includes(variant)) {
+    if (variant === 'circleinvite') {
+      if (!q('.fr-join .btn-go') || !q('.fr-join .fr-quiet-btn')) out.push('circleinvite: no I am in pill or Not for me');
+      if (!q('.fr-who-p.is-open')) out.push('circleinvite: your face is not open');
+      if (q('.fr-nudge-go')) out.push('circleinvite: a Nudge pill before you are in');
+    }
+    if (variant === 'newcircle') {
+      if (!q('.fr-newc .fr-field input') || !q('.fr-newc .fr-back')) out.push('newcircle: no name pill or back disc');
+      if (!n('.fr-newc-f[aria-pressed]')) out.push('newcircle: no faces to switch on');
+      if (!q('.fr-newc .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
+    }
+    if (['circle', 'circle080', 'circleinvite', 'vote', 'dates', 'flights', 'pick'].includes(variant)) {
       if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
       if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
       if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);

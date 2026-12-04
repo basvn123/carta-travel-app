@@ -116,15 +116,12 @@
 .vr-stamp-how { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
 
 /* ── forms ──────────────────────────────────────────────────────────── */
-.vr-form { display: grid; gap: var(--space-4); max-width: 520px; }
 .vr-field { display: grid; gap: var(--space-1); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 .vr-field input, .vr-field select {
   min-height: var(--tap); padding: 0 var(--space-3); border: var(--stroke-hair) solid var(--edge); border-radius: var(--radius-control);
   background: var(--surface); font: inherit; font-size: var(--text-body); color: var(--text);
 }
 .vr-field.is-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-.vr-pick { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); min-width: 0; }
-.vr-pick legend { padding: 0; font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 
 /* ── the kring tool ─────────────────────────────────────────────────── */
 .vr-stamp-mark {

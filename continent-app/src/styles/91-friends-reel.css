@@ -1463,6 +1463,37 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-limit-l { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
 .fr-limit .fr-tl { margin-top: var(--space-2); }
 
+/* The invitation: who asks, I am in as the pill, the quiet answers under it. */
+.fr-join { gap: var(--space-3); }
+.fr-join .fr-youin { margin: 0; }
+.fr-join-q { display: flex; justify-content: center; gap: var(--space-4); }
+
+/* New circle: the name pill, then the friends as faces that switch on. */
+.fr-newc-form { display: flex; flex: 1; flex-direction: column; gap: var(--space-5); }
+.fr-newc-pick { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fr-newc-pick legend { padding: 0; margin-bottom: var(--space-3); }
+.fr-newc-faces { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
+
+.fr-newc-f {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: var(--fr-face-m);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-fr-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-newc-f[aria-pressed="true"] { color: var(--text); }
+.fr-newc-f:active { scale: var(--press-scale-sm); }
+.fr-newc-f:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
 @media (prefers-reduced-motion: reduce) {
-  .fr-who-tap, .fr-fact.is-btn { transition: none; }
+  .fr-who-tap, .fr-fact.is-btn, .fr-newc-f { transition: none; }
 }

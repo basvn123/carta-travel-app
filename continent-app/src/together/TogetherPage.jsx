@@ -163,7 +163,7 @@ export function TogetherPage({
   } else if (v === 'newgroup') {
     body = <NewGroup back={back} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle back={back} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
+    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
       <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations}

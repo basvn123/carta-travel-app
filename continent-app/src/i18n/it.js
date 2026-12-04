@@ -11533,4 +11533,5 @@ export const it = {
   "fr.limitBad": "Scrivi un importo intero in euro, fino a 99999",
   "fr.dateBad": "Scegli una data",
   "fr.clear": "Cancella",
+  "fr.circleAsks": "{name} ti invita a unirti",
 };

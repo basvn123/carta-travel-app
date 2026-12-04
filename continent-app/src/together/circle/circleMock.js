@@ -10,7 +10,10 @@
  * ?friendsmock=circle opens on the same fixture; the kring screens are
  * reached with &tv=circle&tg=c-unif and &tgs=vote|dates|flights|pick.
  */
-import { MOCK_ME } from '../friendsMock.js';
+import { FRIENDS_MOCK, MOCK_ME } from '../friendsMock.js';
+
+// ?friendsmock=circleinvite: Ana asked you into Familie and you have not answered.
+const ASKED = FRIENDS_MOCK === 'circleinvite';
 
 const at = (d) => `2026-${d}T10:00:00Z`;
 
@@ -58,10 +61,10 @@ export function mockCircles() {
     },
   };
   const family = {
-    id: 'c-family', name: 'Familie', ownerId: 'u-ana', createdAt: at('09-01'), myStatus: 'joined',
+    id: 'c-family', name: 'Familie', ownerId: 'u-ana', createdAt: at('09-01'), myStatus: ASKED ? 'invited' : 'joined',
     members: [
       { userId: 'u-ana', status: 'joined', handle: 'ana_r', name: 'Ana Rocha', emoji: '', homeAirport: 'BRU' },
-      { userId: MOCK_ME, status: 'joined', handle: 'bas_v', name: 'Bas', emoji: '', homeAirport: 'BRU' },
+      { userId: MOCK_ME, status: ASKED ? 'invited' : 'joined', handle: 'bas_v', name: 'Bas', emoji: '', homeAirport: ASKED ? null : 'BRU' },
       { userId: 'u-sam', status: 'joined', handle: 'sam_m', name: 'Sam Martens', emoji: '', homeAirport: 'BRU' },
     ],
     proposals: [{ id: 'p-bru', destId: 'gem:ghent', createdBy: 'u-ana', created_at: at('09-02') }],

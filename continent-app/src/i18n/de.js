@@ -11533,4 +11533,5 @@ export const de = {
   "fr.limitBad": "Gib einen ganzen Betrag in Euro ein, bis 99999",
   "fr.dateBad": "Wähle ein Datum",
   "fr.clear": "Löschen",
+  "fr.circleAsks": "{name} lädt dich ein",
 };

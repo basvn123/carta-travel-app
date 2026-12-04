@@ -11533,4 +11533,5 @@ export const nl = {
   "fr.limitBad": "Typ een heel bedrag in euro, tot 99999",
   "fr.dateBad": "Kies een datum",
   "fr.clear": "Wissen",
+  "fr.circleAsks": "{name} vraagt je erbij",
 };
