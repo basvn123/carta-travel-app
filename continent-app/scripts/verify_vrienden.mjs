@@ -56,7 +56,10 @@ const VARIANTS = {
   settle: '?tab=together&friendsmock&tv=settle&tg=g-summer',
   owed: '?tab=together&friendsmock=owed&tv=settle&tg=g-summer',
   settled: '?tab=together&friendsmock=settled&tv=settle&tg=g-summer',
+  // C9 (friends-circle-1-who.png): Who as the app has it (078 only), and
+  // circle080 with migration 080 answering the probe as applied.
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
+  circle080: '?tab=together&friendsmock=circle080&tv=circle&tg=c-unif',
   vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
   dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
   flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
@@ -487,6 +490,30 @@ async function stateRules(page, v) {
       if (variant === 'settled') {
         if (big.length || !q('.fr-rcp .is-square')) out.push('settled: not all settled');
         if (!document.querySelectorAll('.fr-rcp-made [data-settled]').length) out.push('settled: no payments made');
+      }
+    }
+    // C9: every circle step has the frame: back disc, name and people count,
+    // "...", and the route line of five with the open step marked.
+    if (['circle', 'circle080', 'vote', 'dates', 'flights', 'pick'].includes(variant)) {
+      if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
+      if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
+      if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);
+    }
+    if (variant === 'circle' || variant === 'circle080') {
+      const people = n('.fr-who-p');
+      const ins = n('.fr-who-p.is-in');
+      if (people !== 5) out.push(`${variant}: ${people} faces on the ring, not 5`);
+      if (Number(q('.fr-who-ctr b')?.textContent) !== ins) out.push(`${variant}: the count is not the faces that are in (${ins})`);
+      if (!q('.fr-nudge-go.btn-go')) out.push(`${variant}: no Nudge pill for the one not in yet`);
+      if (/tie|decides/i.test(document.querySelector('.fr-circle').innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
+      if (variant === 'circle') {
+        // Without 080: joined and invited only, nothing of 080 drawn.
+        if (q('.fr-facts, .fr-who-mark.is-maybe, .fr-who-mark.is-out, .fr-youin .fr-tl')) out.push('circle: an 080 part is drawn while 080 is not applied');
+        if (n('.fr-who-p.is-open') !== 1) out.push('circle: the invited face is not open');
+      } else {
+        if (n('.fr-facts .fr-fact') !== 2) out.push(`circle080: ${n('.fr-facts .fr-fact')} facts, not Reply by and My limit`);
+        if (!q('.fr-who-p.is-maybe .fr-who-mark.is-maybe')) out.push('circle080: no maybe mark');
+        if (!q('.fr-youin .fr-tl[aria-haspopup="menu"]')) out.push('circle080: no Change on your answer');
       }
     }
     if (variant === 'friend') {

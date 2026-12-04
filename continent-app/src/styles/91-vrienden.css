@@ -41,7 +41,6 @@
 /* ── sections ───────────────────────────────────────────────────────── */
 .vr-sect { display: grid; gap: var(--space-3); min-width: 0; align-content: start; }
 
-.vr-rows { display: grid; border-top: var(--stroke-hair) solid var(--border); margin: 0; padding: 0; list-style: none; }
 .vr-row {
   display: flex; align-items: center; gap: var(--space-3); min-height: 64px; min-width: 0;
   padding: var(--space-2) 0; border: 0; border-bottom: var(--stroke-hair) solid var(--border);
@@ -52,25 +51,21 @@
 .vr-row-tx { display: grid; flex: 1; min-width: 0; }
 .vr-row-tx b { font-size: var(--text-body); font-weight: 700; overflow-wrap: anywhere; }
 
-.vr-row-ph { flex: none; width: 96px; aspect-ratio: 4 / 3; border-radius: var(--radius-control); overflow: hidden; }
-.vr-row-ph img, .vr-row-ph .hero-blank { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vr-row-sc { font: 800 26px/1 var(--plate-face); color: var(--text); }
-
 /* Every photo box is filled edge to edge by its photo, whatever element
    the image helper draws (a picture or an img, or the world tile), so a row
    of cards has one top and one height (judge 1 fix 6). */
 /* HeroImage puts the class on the img (its picture is display: contents)
    or on the world tile, so the class alone sizes either. */
-.vr-vcard-img, .vr-pick-img, .vr-row-img, .vr-fl-img, .vr-ring-img {
+.vr-vcard-img, .vr-pick-img, .vr-fl-img {
   display: block; width: 100%; height: 100%; object-fit: cover;
 }
 /* While a photo loads its box shows the stone band (judge 3 fix 2). */
-.vr-vcard-ph, .vr-pick-ph, .vr-row-ph, .vr-fl-ph, .vr-ring-c { background: var(--border-soft); }
+.vr-vcard-ph, .vr-pick-ph, .vr-fl-ph { background: var(--border-soft); }
 /* It fades in on load, only after the traveller opened the page (a deep
    link is the first paint and shows each photo as it comes). */
 @media (prefers-reduced-motion: no-preference) {
-  .vr-draw :is(.vr-vcard-img, .vr-pick-img, .vr-row-img, .vr-fl-img, .vr-ring-img) { transition: opacity var(--dur-3) var(--ease-out); }
-  .vr-draw img:is(.vr-vcard-img, .vr-pick-img, .vr-row-img, .vr-fl-img, .vr-ring-img):not(.is-loaded) { opacity: 0; }
+  .vr-draw :is(.vr-vcard-img, .vr-pick-img, .vr-fl-img) { transition: opacity var(--dur-3) var(--ease-out); }
+  .vr-draw img:is(.vr-vcard-img, .vr-pick-img, .vr-fl-img):not(.is-loaded) { opacity: 0; }
 }
 
 /* The largest own copy is 1280 px wide, so a lone wide photo stays at 640 px
@@ -88,20 +83,6 @@
 }
 .vr-bar.is-you { background: var(--umber-600); }
 .vr-bar.is-them { background: var(--umber-800); }
-
-/* ── Kringen ────────────────────────────────────────────────────────── */
-
-.vr-ring { position: relative; display: block; width: 116px; aspect-ratio: 1; flex: none; }
-.vr-ring.is-big { width: min(200px, 56vw); }
-/* The photo's radius (50% minus the inset) stays 2% inside the orbit minus
-   half a face: small 37.5 - 12.5 - 2 = 23, big 39.75 - 10.25 - 2 = 27.5. */
-.vr-ring-c { position: absolute; inset: 27%; border-radius: 50%; overflow: hidden; border: 1.5px solid var(--umber-800); }
-.vr-ring-c img, .vr-ring-c .hero-blank, .vr-ring-blank { width: 100%; height: 100%; object-fit: cover; display: block; }
-.vr-ring-blank { background: var(--border-soft); }
-.vr-ring-face { position: absolute; transform: translate(-50%, -50%); line-height: 0; }
-.vr-ring-face .frn-face { box-sizing: content-box; border: 2.5px solid var(--surface-page); }
-.vr-ring.is-big .vr-ring-face .frn-face { width: 36px; height: 36px; font-size: var(--text-caption); }
-.vr-ring.is-big .vr-ring-c { inset: 22.5%; }
 
 /* ── Rekeningen ─────────────────────────────────────────────────────── */
 
@@ -146,16 +127,6 @@
 .vr-pick legend { padding: 0; font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 
 /* ── the kring tool ─────────────────────────────────────────────────── */
-.vr-khead .frn-stack { margin-left: auto; }
-.vr-tool { display: grid; gap: var(--space-6); min-width: 0; }
-@media (min-width: 1100px) {
-  .vr-tool { grid-template-columns: 340px minmax(0, 1fr); gap: var(--space-8, 56px); align-items: start; }
-  .vr-kside { position: sticky; top: calc(var(--header-h) + var(--space-4)); }
-}
-.vr-kside { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
-.vr-kring { display: grid; justify-items: center; gap: var(--space-2); }
-.vr-tool:not(.is-overview) .vr-kring { display: none; }
-@media (min-width: 1100px) { .vr-tool:not(.is-overview) .vr-kring { display: grid; } }
 .vr-stamp-mark {
   justify-self: start; display: grid; gap: 2px; padding: var(--space-2) var(--space-4) var(--space-3);
   border: 3px solid var(--umber-800); border-radius: var(--radius-panel); color: var(--umber-800); transform: rotate(-4deg);
@@ -164,24 +135,7 @@
 .vr-stamp-mark span { font: 800 20px/1 var(--plate-face); }
 .vr-stamp-mark.is-small { justify-self: center; transform: none; border-width: 2px; padding: 6px 12px; }
 .vr-stamp-mark.is-small b { font-size: var(--text-title); }
-.vr-steps3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid var(--umber-800); border-radius: var(--radius-panel); overflow: hidden; }
-@media (min-width: 1100px) { .vr-steps3 { grid-template-columns: 1fr; } }
-.vr-step3 {
-  display: grid; gap: 2px; align-content: start; padding: var(--space-2) var(--space-2) var(--space-3); min-width: 0; min-height: var(--tap);
-  border: 0; background: none; text-align: start; font: inherit; color: var(--text); cursor: pointer;
-}
-.vr-step3 + .vr-step3 { border-left: var(--stroke-hair) solid var(--umber-300); }
-@media (min-width: 1100px) { .vr-step3 + .vr-step3 { border-left: 0; border-top: var(--stroke-hair) solid var(--umber-300); } }
-.vr-step3:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
-.vr-step3-k { display: flex; align-items: center; gap: var(--space-1); font-size: var(--text-micro); font-weight: 800; color: var(--text-3); }
-.vr-step3-k i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: var(--radius-sm); border: 1.5px solid var(--umber-800); font-style: normal; font-size: var(--text-micro); color: var(--umber-800); }
-.vr-step3 b { font: 800 20px/1.05 var(--plate-face); overflow-wrap: anywhere; }
-.vr-step3 > span:last-child { font-size: var(--text-micro); color: var(--text-2); overflow-wrap: anywhere; }
-.vr-step3.is-on { background: var(--umber-600); color: var(--action-text); }
-.vr-step3.is-on .vr-step3-k, .vr-step3.is-on > span:last-child { color: var(--action-text); }
-.vr-step3.is-on .vr-step3-k i { border-color: var(--action-text); color: var(--action-text); }
-.vr-res { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; padding: var(--space-3) 0; border-top: 1.5px solid var(--umber-800); border-bottom: var(--stroke-hair) solid var(--border); font-size: var(--text-caption); color: var(--text-2); }
-.vr-res b { font: 800 30px/0.95 var(--plate-face); color: var(--text); flex-basis: 100%; }
+
 .vr-sub { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
 .vr-tag { display: inline-block; padding: 2px 6px; border: 1.5px solid var(--umber-800); border-radius: var(--radius-sm); font-size: var(--text-micro); font-weight: 800; color: var(--umber-800); }
 .vr-tag.is-solid { background: var(--umber-800); color: var(--action-text); margin-top: var(--space-1); }

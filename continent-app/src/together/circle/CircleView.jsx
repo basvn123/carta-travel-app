@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
-import { ArrowLeftIcon, CloseIcon, RouteIcon, ShareIcon } from '../../components/Icons.jsx';
+import { CloseIcon, RouteIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { SectHead, NoPrice } from '../../auth/mytrips/atlas/Ink.jsx';
@@ -15,28 +15,29 @@ import { useTogether, togetherActions } from '../useTogether.js';
 import { ToneFace, ToneFaces, fmtShort, firstName } from '../parts.jsx';
 import { placeOf } from '../vrienden.js';
 import { usePlaceNames } from '../PlaceName.jsx';
-import { Ring } from './Ring.jsx';
 import { useCircleFares, useSweptAirports } from './useCircleFares.js';
+import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
+import { SubHead } from '../ui/SubHead.jsx';
+import { CircleRoute } from './CircleRoute.jsx';
+import { StepWho } from './StepWho.jsx';
+import { useCirclePlan } from './circlePlans.js';
 
 /**
- * A kring (G16, decision 0017): the overview and its four steps.
+ * A kring (G16, decision 0017), as one route of five steps (K1, reel tabs v2,
+ * checkpoint E; `CircleRoute`): Who, When, Where, Travel, Done. Each step is
+ * one of today's views, so every address keeps opening the same place:
  *
- *   overview  the ring with the leading place as a stamp, the three step
- *             tiles in one frame (each with its result figure), the proposals
- *   vote      up and down per proposal; tapping again clears your vote and
- *             the list re-sorts with a FLIP move
- *   dates     a month heat calendar by how many members are free, the best
- *             window framed in saffron (the one saffron mark), each member's
- *             lanes, and your own days and home airport
- *   flights   each member's return fare to the top three proposals from
- *             their own airport; "Eerlijkst" is the smallest spread
- *   pick      the owner's choice: the stamp, three figures, Make the trip
+ *   circle         Who: the ring of faces (StepWho.jsx)
+ *   circledates    When: the month by how many are free, your days, your airport
+ *   circlevote     Where: up and down per proposal (a FLIP move on a vote),
+ *                  Propose, and the owner's Choose
+ *   circleflights  Travel: each member's return fare to the top three
+ *   circlepick     Done: the choice, three figures, Make the trip
  *
- * Desktop (1100 px): a sticky 340 px side column (the ring, the steps one
- * above the other, the result line) with the step on the right.
+ * "Share with the circle" is in the "..." menu. The steps after Who keep
+ * their bodies until their own commits restyle them.
  */
 
-const STEPS = [['circlevote', 'vr.vote'], ['circledates', 'vr.dates'], ['circleflights', 'vr.flights']];
 const reduced = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const eur = (n) => formatMoney(n, { precision: 'whole' });
 
@@ -48,22 +49,6 @@ function useCircle(circleId) {
   const ranked = useMemo(() => (c ? rankProposals(c.proposals, c.votes, { me: s.userId }) : []), [c, s.userId]);
   const win = useMemo(() => (c ? bestWindow(c.availability, ids, { minNights: 1 }) : null), [c, ids]);
   return { s, c, joined, ids, ranked, win };
-}
-
-function StepTiles({ step, onView, circleId, figures }) {
-  const { t } = useI18n();
-  return (
-    <nav className="vr-steps3" aria-label={t('vr.steps')}>
-      {STEPS.map(([v, k], i) => (
-        <Pressable key={v} type="button" className={`vr-step3${step === v ? ' is-on' : ''}`} aria-current={step === v ? 'step' : undefined}
-          onClick={() => onView(v, circleId)}>
-          <span className="vr-step3-k"><i aria-hidden="true">{i + 1}</i>{t(k)}</span>
-          <b>{figures[i][0]}</b>
-          <span>{figures[i][1]}</span>
-        </Pressable>
-      ))}
-    </nav>
-  );
 }
 
 function Stamp({ place, dates, small = false }) {
@@ -411,26 +396,27 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   const { s, c, joined, ids, ranked, win } = useCircle(circleId);
   // Places in the reader's language (judge 1 fix 2).
   const name = usePlaceNames(destinations, c ? c.proposals.map((p) => p.destId) : []);
+  const plan = useCirclePlan(c ? c.id : '', s.userId);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState([]);
   const [draftStart, setDraftStart] = useState('');
   const [note, setNote] = useState('');
+  const [menu, setMenu] = useState(false);
+  const moreRef = useRef(null);
   const top = ranked.slice(0, 3);
   const faresOn = step === 'circleflights' || step === 'circlepick';
   const fares = useCircleFares(c, win, top, destinations, faresOn);
   const fair = useMemo(() => fairest(fares.rows, ids), [fares.rows, ids]);
   const j = t('friends.dateJoin');
+  // Back: from Who to Friends, from any other step to Who (as before).
+  const onBack = () => onView(step === 'circle' ? 'home' : 'circle', step === 'circle' ? '' : circleId);
 
-  const back = (
-    <IconButton className="vr-back" label={t('wizard.back')}
-      onClick={() => onView(step === 'circle' ? 'home' : 'circle', step === 'circle' ? '' : circleId)}>
-      <ArrowLeftIcon size={18} />
-    </IconButton>
-  );
   if (!c) {
+    // Someone's circle that is gone: one line and the back disc.
     return (
-      <div className="tg-page vr-page">
-        <div className="vr-head is-sub">{back}<h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('vr.circleGone')}</h1></div>
+      <div className="tg-page vr-page fr-page fr-sub-page fr-circle">
+        <div className="vr-wash" aria-hidden="true" />
+        <SubHead headRef={headRef} title={t('vr.circleGone')} onBack={onBack} />
       </div>
     );
   }
@@ -438,16 +424,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   const leadName = lead ? name(lead.destId) : '';
   const { photo: leadPhoto } = placeOf(destinations, lead ? [lead.destId] : []);
   const winText = win ? fmtShort(win.start, win.end, lang, j) : '';
-  const canLine = win ? (win.count === win.total ? t('vr.everyone') : t('vr.nOfCan', { n: win.count, total: win.total })) : '';
-  // The Vluchten tile speaks of the leading proposal, the same place Gekozen
-  // prices (judge 1 fix 3), and names it.
-  const leadRow = lead ? fair.rows.find((r) => r.id === lead.id) : null;
   const avgFor = (pid) => { const r = fair.rows.find((x) => x.id === pid); return r?.complete ? Math.round(r.avg) : null; };
-  const figures = [
-    [leadName || t('vr.noLead'), lead ? t('vr.leadsWith', { n: lead.score }) : ''],
-    [winText || t('vr.noDays'), win ? `${canLine}, ${t(win.nights === 1 ? 'vr.night1' : 'tg.nightsN', { n: win.nights })}` : ''],
-    faresOn && leadRow?.complete ? [eur(Math.round(leadRow.avg)), `${t('vr.avgPP')}, ${leadName}`] : [win ? t('vr.flightPP') : t('vr.datesFirst'), ''],
-  ];
   const isOwner = c.ownerId === s.userId;
   const canRemove = (p) => p.createdBy === s.userId || isOwner;
   const fareOf = (pid) => {
@@ -461,7 +438,9 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     setDraft((cur) => [...cur, { start: a, end: b }].slice(0, 20));
     setDraftStart('');
   };
+  // "Share with the circle" lives in "..." (plan section 3, moved into a menu).
   const share = async () => {
+    setMenu(false);
     const url = circleLink(c.id);
     try {
       if (navigator.share) { await navigator.share({ title: c.name, url }); return; }
@@ -479,24 +458,6 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     } catch { setNote(t('friends.unavailable')); }
   };
 
-  const head = (
-    <div className="vr-head is-sub vr-khead">
-      {back}
-      <h1 className="vr-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{c.name}</h1>
-      <ToneFaces me={s.userId} size="sm" max={6} people={joined.map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />
-    </div>
-  );
-  const side = (
-    <aside className="vr-kside">
-      <span className="vr-kring">
-        <Ring photo={leadPhoto} members={joined} me={s.userId} big />
-      </span>
-      {/* The tiles carry the leading place and the dates once each (judge 2
-          fix 4): no stamp or result line repeats them. */}
-      <StepTiles step={step} onView={onView} circleId={c.id} figures={figures} />
-    </aside>
-  );
-
   let body;
   if (step === 'circlevote') {
     body = (
@@ -504,6 +465,10 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
         <SectHead id="vr-props-h" as="h2" title={t('vr.proposals')} count={ranked.length || null} />
         <VoteList c={c} ranked={ranked} me={s.userId} destinations={destinations} fareOf={fareOf} canRemove={canRemove} name={name} />
         <Propose c={c} destinations={destinations} />
+        {/* The owner's Choose: on Where until it becomes Where's pill. */}
+        {isOwner && lead && win && (
+          <Button variant="primary" onClick={() => onView('circlepick', c.id)}>{t('vr.choose', { place: leadName })}</Button>
+        )}
       </section>
     );
   } else if (step === 'circledates') {
@@ -550,48 +515,22 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
             <div><dt>{t('vr.flightPPWord')}</dt><dd className="num">{avg != null ? eur(avg) : <NoPrice>{t('vr.noPrice')}</NoPrice>}</dd></div>
           </dl>
           {isOwner && lead && win && <Button variant="primary" block iconStart={<RouteIcon size={18} />} onClick={make}>{t('vr.makeTrip')}</Button>}
-          <Button variant="quiet" className="vr-lnk" iconStart={<ShareIcon size={16} />} onClick={share}>{t('vr.shareCircle')}</Button>
-          <span className="vr-live" role="status" aria-live="polite">{note}</span>
         </div>
       </section>
     );
   } else {
-    body = (
-      <section className="vr-sect" aria-labelledby="vr-props-h">
-        <SectHead id="vr-props-h" as="h2" title={t('vr.proposals')} count={ranked.length || null}
-          action={<Button variant="quiet" size="sm" className="vr-lnk" onClick={() => onView('circlevote', c.id)}>{t('vr.vote')}</Button>} />
-        {ranked.length > 0 ? (
-          <ul className="vr-rows">
-            {ranked.map((p) => {
-              const { photo } = placeOf(destinations, [p.destId]);
-              const by = c.members.find((m) => m.userId === p.createdBy)?.name || '';
-              return (
-                <li key={p.id} className="vr-row">
-                  <span className="vr-row-ph">
-                    <HeroImage url={photo?.image?.url || null} image={photo?.image} className="vr-row-img" maxWidth={320} sizes="96px" ratio={[4, 3]} />
-                  </span>
-                  <span className="vr-row-tx"><b>{name(p.destId)}</b><span>{t('vr.by', { name: firstName(by) })}</span></span>
-                  <b className="vr-row-sc num">{p.score}</b>
-                </li>
-              );
-            })}
-          </ul>
-        ) : <Propose c={c} destinations={destinations} />}
-        {isOwner && lead && win && (
-          <Button variant="primary" onClick={() => onView('circlepick', c.id)}>{t('vr.choose', { place: leadName })}</Button>
-        )}
-        <span className="vr-live" role="status" aria-live="polite">{note}</span>
-      </section>
-    );
+    body = <StepWho c={c} me={s.userId} plan={plan} />;
   }
   return (
-    <div className="tg-page vr-page vr-circle">
-      {head}
-      <div className={`vr-tool${step === 'circle' ? ' is-overview' : ''}`}>
-        {side}
-        <div className="vr-tool-main">{body}</div>
-      </div>
-    </div>
+    <CircleRoute c={c} step={step} onView={onView} headRef={headRef} onBack={onBack}
+      onMore={() => setMenu(true)} moreRef={moreRef}>
+      {body}
+      <span className="vr-live" role="status" aria-live="polite">{note}</span>
+      {menu && (
+        <MenuSheet title={c.name} labelId="fr-circle-menu-h" onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
+          <MenuRow icon={<HouseIcon.share size={20} />} onClick={share}>{t('vr.shareCircle')}</MenuRow>
+        </MenuSheet>
+      )}
+    </CircleRoute>
   );
 }
-

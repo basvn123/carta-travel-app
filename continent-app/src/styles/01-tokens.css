@@ -742,6 +742,7 @@
   --fr-group-ring-wide: 144px;
   --fr-step-dot:      28px;
   --fr-step-ring:     5px;
+  --fr-step-wait:     #c9cdc4;   /* a circle's step not reached: its dot and its line */
   --fr-ring-d:        290px;
   --fr-ring-ctr:      93px;
   --text-fr-count:    54px;

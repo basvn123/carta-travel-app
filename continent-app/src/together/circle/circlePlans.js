@@ -1,0 +1,140 @@
+/**
+ * circlePlans.js, what migration 080 adds to a circle (K1, Friends, decision 1
+ * of the reel tabs v2 Friends plan; `supabase/migrations/080_circle_plans.sql`,
+ * notes in `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`):
+ *
+ *   in / maybe / out on each face   circle_members.reply, rpc circle_set_reply
+ *   "Reply by"                      circles.reply_by (the owner sets it)
+ *   "My limit", private             circle_budgets.max_trip (your own row only)
+ *
+ * 080 is written but the owner applies it. Until then every part of it hides
+ * itself: once a session a cheap call asks whether 080 is there
+ * (`circle_budget_fit` on the zero id answers [] when it is, PGRST202 when it
+ * is not) and no 080 column is read before that call said yes, since a
+ * missing column fails the whole read (42703). An unknown answer (offline)
+ * shows nothing and asks again next time.
+ *
+ * Under ?friendsmock=circle080 the probe answers "applied" and a small fixture
+ * in memory stands in (Léa said maybe; reply by 6 June 2027; no limit set);
+ * every other ?friendsmock answers "not applied". Nothing is faked outside it.
+ */
+import { useCallback, useEffect, useState } from 'react';
+import { getSupabase } from '../../lib/supabaseClient.js';
+import { FRIENDS_MOCK, IS_FRIENDS_MOCK, MOCK_ME } from '../friendsMock.js';
+
+const ZERO = '00000000-0000-0000-0000-000000000000';
+export const REPLIES = ['in', 'maybe', 'out'];
+export const LIMIT_MAX = 99999;
+
+// One answer a session: null (not asked), a promise (asking), true or false.
+let probed = null;
+
+/** -> true (080 is there), false (it is not), null (could not tell). */
+export async function circlePlansReady() {
+  if (IS_FRIENDS_MOCK) return FRIENDS_MOCK === 'circle080';
+  if (probed === true || probed === false) return probed;
+  if (probed) return probed;
+  probed = (async () => {
+    const supabase = await getSupabase();
+    if (!supabase) return null;
+    const { error } = await supabase.rpc('circle_budget_fit', { p_circle: ZERO, p_price: 1 });
+    if (!error) return true;
+    if (error.code === 'PGRST202' || error.code === '42883') return false;
+    return null;
+  })().then((v) => { probed = v === null ? null : v; return v; }, () => { probed = null; return null; });
+  return probed;
+}
+
+/* The ?friendsmock=circle080 fixture, changed in memory by the writes. */
+const MOCK = {
+  'c-unif': { replyBy: '2027-06-06', replies: { [MOCK_ME]: 'in', 'u-sam': 'in', 'u-jo': 'in', 'u-ana': 'in', 'u-lea': 'maybe' }, limit: null },
+};
+const mockOf = (id) => {
+  if (!MOCK[id]) MOCK[id] = { replyBy: null, replies: {}, limit: null };
+  return MOCK[id];
+};
+
+/** -> { replyBy, replies: { [userId]: reply }, limit } for one circle. */
+export async function loadCirclePlan(circleId, userId) {
+  if (IS_FRIENDS_MOCK) {
+    const m = mockOf(circleId);
+    return { replyBy: m.replyBy, replies: { ...m.replies }, limit: m.limit };
+  }
+  const supabase = await getSupabase();
+  if (!supabase || !userId) throw new Error('offline');
+  const [c, members, budget] = await Promise.all([
+    supabase.from('circles').select('id, reply_by').eq('id', circleId).maybeSingle(),
+    supabase.from('circle_members').select('user_id, reply').eq('circle_id', circleId),
+    supabase.from('circle_budgets').select('circle_id, max_trip').eq('user_id', userId).eq('circle_id', circleId).maybeSingle(),
+  ]);
+  for (const r of [c, members, budget]) if (r.error) throw r.error;
+  const replies = {};
+  for (const r of members.data || []) if (r.reply) replies[r.user_id] = r.reply;
+  return { replyBy: c.data?.reply_by || null, replies, limit: budget.data?.max_trip ?? null };
+}
+
+/** Your answer: 'in', 'maybe', 'out', or null to take it back. */
+export async function setCircleReply(circleId, reply) {
+  if (reply !== null && !REPLIES.includes(reply)) throw new Error('bad_reply');
+  if (IS_FRIENDS_MOCK) { mockOf(circleId).replies[MOCK_ME] = reply; return { reply }; }
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('offline');
+  const { data, error } = await supabase.rpc('circle_set_reply', { p_circle: circleId, p_reply: reply });
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+/** The owner's "Reply by" date (yyyy-mm-dd), or null to clear it. */
+export async function setCircleReplyBy(circleId, date) {
+  if (IS_FRIENDS_MOCK) { mockOf(circleId).replyBy = date || null; return; }
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('offline');
+  const { error } = await supabase.from('circles').update({ reply_by: date || null, updated_at: new Date().toISOString() }).eq('id', circleId);
+  if (error) throw error;
+}
+
+/** Your private limit for the whole trip, whole euros; null clears it.
+ *  Update, then insert when nothing matched (the update grant covers only
+ *  max_trip and updated_at, so an upsert would be refused). */
+export async function setCircleLimit(circleId, userId, euros) {
+  const v = euros == null ? null : Math.round(Number(euros));
+  if (v != null && !(v >= 1 && v <= LIMIT_MAX)) throw new Error('bad_limit');
+  if (IS_FRIENDS_MOCK) { mockOf(circleId).limit = v; return; }
+  const supabase = await getSupabase();
+  if (!supabase || !userId) throw new Error('offline');
+  const rows = supabase.from('circle_budgets');
+  if (v == null) {
+    const { error } = await rows.delete().eq('circle_id', circleId).eq('user_id', userId);
+    if (error) throw error;
+    return;
+  }
+  const { data, error } = await rows.update({ max_trip: v, updated_at: new Date().toISOString() })
+    .eq('circle_id', circleId).eq('user_id', userId).select('circle_id');
+  if (error) throw error;
+  if (data?.length) return;
+  const ins = await supabase.from('circle_budgets').insert({ circle_id: circleId, user_id: userId, max_trip: v });
+  if (ins.error) throw ins.error;
+}
+
+/**
+ * One circle's 080 parts for a screen. `ready` is false or null until the
+ * probe said yes and the read came back; a screen draws none of them then.
+ */
+export function useCirclePlan(circleId, userId) {
+  const [st, setSt] = useState({ ready: false, replyBy: null, replies: {}, limit: null });
+  const load = useCallback(async () => {
+    const ok = await circlePlansReady();
+    if (!ok || !circleId) return;
+    try {
+      const p = await loadCirclePlan(circleId, userId);
+      setSt({ ready: true, ...p });
+    } catch { /* unknown: show none of it */ }
+  }, [circleId, userId]);
+  useEffect(() => {
+    let live = true;
+    (async () => { if (live) await load(); })();
+    return () => { live = false; };
+  }, [load]);
+  return { ...st, reload: load };
+}

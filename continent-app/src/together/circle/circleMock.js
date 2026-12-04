@@ -2,8 +2,8 @@
  * circleMock.js, the kringen fixture of the ?friendsmock seam (G16,
  * decision 0017). Display only, behind E2E_SEAMS like the rest of the seam.
  *
- * Unif: five members (you own it), four proposals, availability in May 2027
- * and home airports BRU, CRL and EIN; Familie: three members, one proposal.
+ * Unif: five members (you own it; Léa asked, no answer yet), four proposals,
+ * availability in May 2027 and home airports BRU and EIN; Familie: three members, one proposal.
  * The fares are fixture fares, so a headless check prices the same every
  * run; the live app reads the swept flight files instead.
  *
@@ -21,7 +21,8 @@ export function mockCircles() {
       { userId: MOCK_ME, status: 'joined', handle: 'bas_v', name: 'Bas', emoji: '', homeAirport: 'BRU' },
       { userId: 'u-sam', status: 'joined', handle: 'sam_m', name: 'Sam Martens', emoji: '', homeAirport: 'BRU' },
       { userId: 'u-jo', status: 'joined', handle: 'jo_p', name: 'Jo Peeters', emoji: '', homeAirport: 'EIN' },
-      { userId: 'u-lea', status: 'joined', handle: 'lea_d', name: 'Léa Dubois', emoji: '', homeAirport: 'CRL' },
+      // Asked, no answer yet: no votes, days or airport of her own.
+      { userId: 'u-lea', status: 'invited', handle: 'lea_d', name: 'Léa Dubois', emoji: '', homeAirport: null },
       { userId: 'u-ana', status: 'joined', handle: 'ana_r', name: 'Ana Rocha', emoji: '', homeAirport: 'BRU' },
     ],
     proposals: [
@@ -33,12 +34,9 @@ export function mockCircles() {
     votes: [
       { proposal_id: 'p-spu', user_id: 'u-sam', value: 1 },
       { proposal_id: 'p-spu', user_id: 'u-jo', value: 1 },
-      { proposal_id: 'p-spu', user_id: 'u-lea', value: 1 },
       { proposal_id: 'p-spu', user_id: 'u-ana', value: 1 },
       { proposal_id: 'p-kot', user_id: 'u-jo', value: 1 },
       { proposal_id: 'p-kot', user_id: 'u-ana', value: 1 },
-      { proposal_id: 'p-kot', user_id: 'u-lea', value: -1 },
-      { proposal_id: 'p-svq', user_id: 'u-lea', value: 1 },
       { proposal_id: 'p-svq', user_id: 'u-sam', value: 1 },
       { proposal_id: 'p-nap', user_id: 'u-ana', value: 1 },
       { proposal_id: 'p-nap', user_id: 'u-jo', value: -1 },
@@ -48,7 +46,6 @@ export function mockCircles() {
       { id: 'a1', user_id: MOCK_ME, start_date: '2027-05-08', end_date: '2027-05-18' },
       { id: 'a2', user_id: 'u-sam', start_date: '2027-05-10', end_date: '2027-05-16' },
       { id: 'a3', user_id: 'u-jo', start_date: '2027-05-12', end_date: '2027-05-22' },
-      { id: 'a4', user_id: 'u-lea', start_date: '2027-05-01', end_date: '2027-05-15' },
       { id: 'a5', user_id: 'u-ana', start_date: '2027-05-11', end_date: '2027-05-20' },
     ],
     // Return fares a person, by proposal and home airport; null is no swept
