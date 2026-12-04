@@ -102,6 +102,10 @@ button.cst-line { cursor: pointer; }
 /* Pinned: the pill types; the two discs say it or scan it, each with its word. */
 .cst-bar-pin { display: flex; align-items: center; gap: 10px; }
 .cst-bar-pin .cst-add.btn { flex: 1 1 auto; width: auto; min-width: 0; }
+/* At 360 px beside Speak and Scan, German broke "hinzufüg / en" (the go
+   label's anywhere wrap): words stay whole and break at a hyphen where the
+   language has one. */
+.cst-bar-pin .cst-add.btn .btn-label { overflow-wrap: normal; hyphens: auto; }
 .cst-rb { display: grid; place-items: center; align-content: center; gap: 2px; flex: none; width: var(--plan-go-h); height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--elev-soft); }
 .cst-rb small { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
 @media (max-width: 1023px) {

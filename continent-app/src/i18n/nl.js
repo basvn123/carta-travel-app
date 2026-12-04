@@ -7661,7 +7661,7 @@ export const nl = {
   "mt.fmtPost": "Post",
   "mt.fmtSquare": "Vierkant",
   "mt.stStyle": "Stijl",
-  "mt.thUmber": "Umber",
+  "mt.thUmber": "Omber",
   "mt.thZand": "Zand",
   "mt.thSteen": "Steen",
   "mt.thZon": "Zon",
