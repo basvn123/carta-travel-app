@@ -19,23 +19,15 @@
    "Stel voor in kring" on a place. */
 .tg-face-link { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin: calc((24px - var(--tap)) / 2); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .tg-face-link:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
-.vr-propose-in { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
-.vr-propose-in .btn { min-height: var(--tap); }
-.vr-propose-list { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .mt-people-who { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
 .mt-people-who:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
 /* ── the head ───────────────────────────────────────────────────────── */
 
-.vr-panel .vr-lnk { color: var(--umber-700); font-weight: 700; min-height: var(--tap); }
 .vr-invite { position: relative; display: inline-flex; }
 
 /* ── sections ───────────────────────────────────────────────────────── */
-.vr-sect { display: grid; gap: var(--space-3); min-width: 0; align-content: start; }
 
-/* Every photo box is filled edge to edge by its photo, whatever element
-   the image helper draws (a picture or an img, or the world tile), so a row
-   of cards has one top and one height (judge 1 fix 6). */
 /* HeroImage puts the class on the img (its picture is display: contents)
    or on the world tile, so the class alone sizes either. */
 .fr-fan-pic {
@@ -50,21 +42,10 @@
   .vr-draw img:is(.fr-place-img, .fr-fan-pic):not(.is-loaded) { opacity: 0; }
 }
 
-/* ── the overlap lanes (inside the soonest overlap's card) ──────────── */
-
-/* ── Rekeningen ─────────────────────────────────────────────────────── */
-
-/* The side words sit over the two bar columns of .vr-bal-row, on its grid. */
-
-/* ── the empty hero ─────────────────────────────────────────────────── */
-
    
-
-/* ── the invite sheet and popover ───────────────────────────────────── */
 
 /* ── Jij ────────────────────────────────────────────────────────────── */
 
-/* What friends see: ruled rows on the ground, no white card (decision 0017). */
 /* An inset, so a row's words never touch the rules (judge 2 fix 7). */
 .vr-stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
 .vr-stamp { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: var(--text-2); cursor: pointer; text-align: center; min-width: 0; }
@@ -82,22 +63,6 @@
 .vr-stamp.is-got .vr-stamp-n { color: var(--text); }
 .vr-stamp-p { font-size: var(--text-micro); color: var(--text-3); }
 .vr-stamp-how { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
-
-/* ── forms ──────────────────────────────────────────────────────────── */
-
-/* ── the kring tool ─────────────────────────────────────────────────── */
-
-/* vote */
-
-.vr-propose { display: grid; gap: var(--space-2); }
-
-/* dates */
-
-/* flights */
-
-/* In a fare cell the empty square stands over its words, so three
-   proposals fit 360 px without the table scrolling. */
-
 
 /* ── motion: only when the traveller opened the page or changed a value ── */
 /* The house route arrival also waits: a deep link shows the page at rest. */
@@ -131,13 +96,10 @@
 }
 .vr-wash { display: none; }
 
-/* the head: the headline with its stroke, Invite as a glass pill */
-
 /* Faces wear the neutral ramp, all light so a face never reads as a slab. */
 .vr-panel .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }
 
 /* the bands and their heads */
-.vr-panel .vr-lnk { color: var(--action-hover); font-weight: 800; min-height: var(--tap); }
 .vr-band { display: grid; min-width: 0; scroll-margin-top: 64px; }
 
 /* Glass needs blur; without it the glass is paper. */
@@ -165,13 +127,4 @@
   .vr-home.is-arriving .vr-a.is-lift { animation-name: vr-a-lift; }
   .vr-home.is-arriving .vr-a.vr-a-hero { animation-name: vr-a-settle; animation-duration: var(--dur-arrival); }
 }
-
-/* ── a friend's page at reel level (K1 comp fFriend) ─────────────────────
-   A soft wash, Back and More as glass, the face big on a paper ring, the
-   name, the handle and Invite to a trip; then "You and Sam" in a paper
-   card, their tip as a glass quote, "You both saved" as a rail of photo
-   tiles with the day figure on a paper pill, and "Next" as a photo card
-   with Ask to join on it. */
-/* The shared facts (K1 round 2): one paper surface, three columns split by
-   hairlines, a small picture over each figure. */
 

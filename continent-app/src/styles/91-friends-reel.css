@@ -1319,6 +1319,13 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-gadd { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .fr-gadd-l { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
 
+/* Propose in a circle on a place page (plan C14): the small button, a list
+   of circles' small buttons when you are in more than one. */
+.fr-propose-in { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
+.fr-propose-list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fr-propose-in .fr-line-fail { flex-basis: 100%; margin: 0; }
+.fr-propose-done { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
+
 /* The route line: five steps on one drawn line. */
 .fr-route ol { display: flex; margin: 0; padding: 0; list-style: none; }
 .fr-route li { position: relative; flex: 1; min-width: 0; }
