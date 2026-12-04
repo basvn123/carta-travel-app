@@ -590,6 +590,11 @@ async function stateRules(page, v) {
         if (!/Split has 3 for\./.test(sh.querySelector('[data-say="votes"]')?.textContent || '')) out.push(`${variant}: the votes are not said`);
         if (!sh.querySelector('.tff-cmp-foot .btn-go') || !/Back to the vote/.test(sh.querySelector('.tff-cmp-foot')?.textContent || '')) out.push(`${variant}: no pill back to the vote`);
         if (/decides/i.test(sh.innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
+        // Judge 2 fix 4: the sheet is as tall as what it says, the dimmed vote above it.
+        const sr = sh.getBoundingClientRect();
+        const fr = sh.querySelector('.tff-cmp-foot')?.getBoundingClientRect();
+        if (innerWidth <= 768 && sr.top < 40) out.push(`${variant}: the sheet fills the screen (top ${Math.round(sr.top)})`);
+        if (fr && sr.bottom - fr.bottom > 64) out.push(`${variant}: ${Math.round(sr.bottom - fr.bottom)} px empty under the pill`);
       }
     }
     // C13: Done, the place large and three figures; the euro figure is euros
@@ -602,6 +607,20 @@ async function stateRules(page, v) {
       if (!/€|Not yet/.test(eurFig)) out.push(`pick: the cost reads "${eurFig}"`);
       if (!q('.fr-done-foot .fr-make.btn-go')) out.push('pick: no Make the trip pill');
       if (n('.fr-sum3-f .fr-face') !== 4) out.push(`pick: ${n('.fr-sum3-f .fr-face')} faces, not the 4 joined`);
+    }
+    // Judge 2 fix 3: the place name and figures in the picture's bold sans, not the plate face.
+    const face = (sel) => { const e = q(sel); return e ? getComputedStyle(e).fontFamily : ''; };
+    if ((variant === 'pick' || variant === 'groupdone') && (face('.fr-sum3 b') !== face('.fr-sub-h') || face('.fr-done-ph .fr-place-t b') !== face('.fr-sub-h'))) out.push(`${variant}: the place or the figures are not in the bold sans`);
+    if (variant === 'decided' || variant === 'decided080') {
+      if (face('.fr-dec-name') !== face('.fr-sub-h')) out.push(`${variant}: the place name is not in the bold sans`);
+      // Judge 2 fix 2: the terracotta fills the top; back and the route line stay, in light marks.
+      const dec = q('.fr-dec');
+      const head = q('.fr-sub-h');
+      if (dec && head && getComputedStyle(head).color !== getComputedStyle(dec).color) out.push(`${variant}: the title is not light on the flood`);
+      // The flood above the band is the band's ::before (it takes no taps, so it is measured, not hit-tested).
+      const reach = dec ? dec.getBoundingClientRect().top - (parseFloat(getComputedStyle(dec, '::before').height) || 0) : Infinity;
+      if (dec && !(reach <= (q('.fr-sub')?.getBoundingClientRect().top ?? 0))) out.push(`${variant}: the terracotta does not reach up under the frame`);
+      if (!q('.fr-sub .fr-back') || document.querySelectorAll('.fr-route .fr-route-b').length !== 5) out.push(`${variant}: back or the route line is gone`);
     }
     if (variant === 'decided' || variant === 'decided080') {
       if (!q('.fr-dec .fr-dec-stamp') || !/Split/.test(q('.fr-dec-name')?.textContent || '')) out.push(`${variant}: no Decided with the place`);
@@ -732,6 +751,27 @@ async function planHandOver(page) {
   return out;
 }
 
+/* Judge 2 fixes 1 and 5: a step's go pill (and Settle up's Add a cost) is
+   pinned on the first screen, clear of the dock and its raised +. */
+async function footClear(page, v) {
+  return page.evaluate((variant) => {
+    const out = [];
+    const plus = [...document.querySelectorAll('.bottom-nav-plus-disc, .bottom-nav')].filter((e) => e.getClientRects().length);
+    for (const f of document.querySelectorAll('.fr-circle-foot, .fr-settle-foot')) {
+      if (!f.getClientRects().length || f.closest('[role="dialog"]')) continue;
+      const b = (f.querySelector('.btn-go') || f).getBoundingClientRect();
+      for (const p of plus) {
+        const r = p.getBoundingClientRect();
+        const hit = b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right;
+        if (hit) out.push(`"${f.textContent.trim().slice(0, 24)}" under the dock (${Math.round(b.bottom)} > ${Math.round(r.top)})`);
+      }
+      if (b.bottom > innerHeight) out.push(`"${f.textContent.trim().slice(0, 24)}" below the first screen`);
+    }
+    if (['settle', 'owed', 'vote', 'vote080', 'votetie'].includes(variant) && !document.querySelector('.fr-circle-foot .btn-go, .fr-settle-foot .btn-go')) out.push(`${variant}: no pinned pill`);
+    return out;
+  }, v);
+}
+
 async function runOne(browser, v, w, lang) {
   const { ctx, page, errors, firstAnims, sent } = await open(browser, v, w, lang);
   const fails = [];
@@ -750,6 +790,8 @@ async function runOne(browser, v, w, lang) {
     if (v === 'invite') await page.locator('.fr-inv .tg-qr svg').first().waitFor({ timeout: 5000 }).catch(() => {});
     const st = await stateRules(page, v);
     if (st.length) fails.push(`state: ${st.join(' | ')}`);
+    const ft = await footClear(page, v);
+    if (ft.length) fails.push(`pinned pill: ${ft.join(' | ')}`);
     if (errors.length) fails.push(`page error: ${errors[0]}`);
     if (r.overflow > 1) fails.push(`overflow ${r.overflow}px`);
     if (r.clipped.length) fails.push(`clipped: ${r.clipped.slice(0, 3).join(' | ')}`);
