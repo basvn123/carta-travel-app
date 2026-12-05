@@ -186,9 +186,12 @@ ORDER BY dist_m
 # version of this query transformed the route's entire geometry to EPSG:3035
 # once per candidate row, which on a 380 km path is tens of thousands of
 # vertices reprojected to answer a question about one point, and it made the
-# pass slower than the dedup. ST_DWithin on geography over a 500 m radius
-# uses the GiST index on transit_stops and reads the handful of stops that
-# are actually near, which is the same answer at a thousandth of the cost.
+# pass slower than the dedup. ST_DWithin on a geography CAST does not use the
+# GiST index on transit_stops.geom (D24, 2026-12-05: measured 2.6 s a point
+# in Germany, every stop in the country compared once T641 added 4.45 million
+# bus stops), so a bounding box on the plain geometry goes first: snap / 30,000
+# degrees holds the radius in longitude up to 74 N; the exact ST_DWithin still
+# decides. Reads only the handful of stops that are actually near.
 # A station within ACCESS_SNAP_M of where the route passes IS the access
 # point; a station within TRANSIT_KM of it makes the start car-free.
 ACCESS_SQL = """
@@ -198,6 +201,7 @@ ACCESS_SQL = """
     FROM transit_stops s
     WHERE s.country = %(cc)s
       AND s.kind IN ('station', 'bus_station')   -- T641: ferry and bus_stop rows exist now
+      AND s.geom && ST_Expand(%(pt)s::geometry, %(snap)s / 30000.0)
       AND ST_DWithin(s.geom::geography, %(pt)s::geography, %(snap)s)
     ORDER BY d_pt
     LIMIT 1

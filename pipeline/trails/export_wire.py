@@ -285,6 +285,13 @@ TRIP_COLS = ("id", "country", "category", "title", "description",
 # without it (or an old one without the new kinds) yields NULL and the wire
 # carries no `transit` key, as before.
 TRANSIT_M = 500
+# D24 (2026-12-05): the geography cast below cannot use the GiST index on
+# transit_stops.geom, so each lookup compared the point with every stop in the
+# country (4.45 million bus stops on the box): 2.6 s a trail end in Germany,
+# a whole export over 11 hours. The bounding box on the plain geometry uses the
+# index first; 0.02 degrees holds 500 m of longitude up to 76 N (Europe ends
+# at 71 N), and the exact ST_DWithin still decides. Same flags, about 0.03 s.
+TRANSIT_BOX_DEG = 0.02
 TRANSIT_COL = """(
         SELECT jsonb_object_agg(q.k, true) FROM (
             SELECT DISTINCT CASE s.kind
@@ -294,6 +301,8 @@ TRANSIT_COL = """(
                        WHEN 'ferry' THEN 'ferry' END AS k
             FROM transit_stops s
             WHERE s.country = t.country
+              AND s.geom && ST_Expand(ST_StartPoint(ST_GeometryN(eff.geom, 1)),
+                                      %(transit_box)s)
               AND ST_DWithin(s.geom::geography,
                              ST_StartPoint(ST_GeometryN(eff.geom, 1))::geography,
                              %(transit_m)s)
@@ -317,6 +326,7 @@ def fetch_trips(conn, statuses, countries, tolerance):
                           TRANSIT_END_COL if has_transit else "NULL::jsonb")
         cur.execute(sql, {
             "transit_m": TRANSIT_M,
+            "transit_box": TRANSIT_BOX_DEG,
             "tol": tolerance,
             "wire_dp": WIRE_DECIMALS,
             "full_dp": FULL_DECIMALS,
