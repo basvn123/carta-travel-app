@@ -1,0 +1,6 @@
+{
+  "surface": "recordings",
+  "version": 1,
+  "about": "Recorded Gemini answers (plan-day, parse-booking, suggest-city) with pass or fail labels.",
+  "rows": []
+}

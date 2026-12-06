@@ -1,0 +1,235 @@
+{
+  "surface": "_selftest",
+  "version": 1,
+  "about": "Fixture for the golden frame self-test: 12 synthetic rows with a known answer key. Not a product set.",
+  "rows": [
+    {
+      "id": "selftest-pt-01",
+      "input": {
+        "x": 1,
+        "region": "PT"
+      },
+      "expect": {
+        "double": 2
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "PT",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common",
+      "confidence": "low"
+    },
+    {
+      "id": "selftest-pt-02",
+      "input": {
+        "x": 2,
+        "region": "PT"
+      },
+      "expect": {
+        "double": 4
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "PT",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common"
+    },
+    {
+      "id": "selftest-pt-03",
+      "input": {
+        "x": 3,
+        "region": "PT"
+      },
+      "expect": {
+        "double": 6
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "PT",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "hard"
+    },
+    {
+      "id": "selftest-es-02",
+      "input": {
+        "x": 6,
+        "region": "ES"
+      },
+      "expect": {
+        "double": 12
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "ES",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "hard",
+      "confidence": "low"
+    },
+    {
+      "id": "selftest-es-03",
+      "input": {
+        "x": 7,
+        "region": "ES"
+      },
+      "expect": {
+        "double": 14
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "ES",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common"
+    },
+    {
+      "id": "selftest-es-04",
+      "input": {
+        "x": 8,
+        "region": "ES"
+      },
+      "expect": {
+        "double": 16
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "ES",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "edge"
+    },
+    {
+      "id": "selftest-fr-02",
+      "input": {
+        "x": 10,
+        "region": "FR"
+      },
+      "expect": {
+        "double": 20
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "FR",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "hard"
+    },
+    {
+      "id": "selftest-fr-03",
+      "input": {
+        "x": 11,
+        "region": "FR"
+      },
+      "expect": {
+        "double": 22
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "FR",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common",
+      "confidence": "low"
+    },
+    {
+      "id": "selftest-fr-04",
+      "input": {
+        "x": 12,
+        "region": "FR"
+      },
+      "expect": {
+        "double": 24
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "dev",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "FR",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "edge"
+    }
+  ]
+}

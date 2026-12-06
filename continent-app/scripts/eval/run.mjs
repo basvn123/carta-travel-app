@@ -43,6 +43,8 @@ import { fileURLToPath } from 'node:url';
 import { RESULTS_DIR, REPO, readHistory, validateResult, writeResult } from './lib/results.mjs';
 
 export const EVALS = ['ask', 'trail-summaries', 'data-quality', 'plan-day', 'taxonomy', 'trails-external', 'truth', 'linking', 'ask-docs', 'injection', 'trips-golden', 'parse-booking', 'suggest-city'];
+// Golden sets (p15-fix-golden): kept out of EVALS so 'all' and the dashboard stay as pinned; run them by name.
+export const GOLDEN_EVALS = ['golden-frame'];
 export const DASHBOARD_PATH = join(REPO, 'docs', 'reference', 'evals.md');
 
 const argv = process.argv.slice(2);
@@ -51,13 +53,13 @@ const arg = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 && argv[
 
 export async function runOne(name, opts = {}) {
   const t0 = Date.now();
-  const mod = await import(`./adapters/${name}.mjs`);
+  const mod = await import(name.startsWith('golden-') ? `./golden/adapters/${name}.mjs` : `./adapters/${name}.mjs`);
   let r;
   try {
     r = await mod.run(opts);
   } catch (e) {
     r = {
-      schema: 'carta-eval/1', eval: name, title: mod.title || name, kind: { ask: 'retrieval', 'trail-summaries': 'text-check', 'data-quality': 'data', 'plan-day': 'llm-plan', taxonomy: 'classification', 'trails-external': 'data', truth: 'data', linking: 'retrieval', 'ask-docs': 'retrieval', injection: 'text-check', 'trips-golden': 'text-check', 'parse-booking': 'extraction', 'suggest-city': 'llm-plan' }[name],
+      schema: 'carta-eval/1', eval: name, title: mod.title || name, kind: { ask: 'retrieval', 'trail-summaries': 'text-check', 'data-quality': 'data', 'plan-day': 'llm-plan', taxonomy: 'classification', 'trails-external': 'data', truth: 'data', linking: 'retrieval', 'ask-docs': 'retrieval', injection: 'text-check', 'trips-golden': 'text-check', 'parse-booking': 'extraction', 'suggest-city': 'llm-plan', 'golden-frame': 'data' }[name],
       at: new Date().toISOString(), git: null, status: 'error', gated: true,
       headline: { key: 'error', value: null, label: 'the eval did not run', higher_is_better: true },
       metrics: {}, gate: { ok: false, rule: 'the eval must run', tolerance: null, baseline: null, failures: [{ key: 'error', was: null, now: null, why: String(e.message || e).slice(0, 400) }] },
@@ -154,7 +156,7 @@ export function dashboard(dir = RESULTS_DIR) {
 async function main() {
   const named = argv.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--plans', '--judgments', '--predictions', '--answers'].includes(argv[i - 1])));
   const which = !named.length || named.includes('all') ? EVALS : named;
-  const unknown = which.filter((e) => !EVALS.includes(e));
+  const unknown = which.filter((e) => !EVALS.includes(e) && !GOLDEN_EVALS.includes(e));
   if (unknown.length) { console.error(`unknown eval: ${unknown.join(', ')} (known: ${EVALS.join(', ')})`); process.exit(2); }
   const opts = { seedDrop: flag('--seed-drop'), plans: arg('--plans'), judgments: arg('--judgments'), predictions: arg('--predictions'), answers: arg('--answers') };
   const results = [];

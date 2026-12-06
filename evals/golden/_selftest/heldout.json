@@ -1,0 +1,82 @@
+{
+  "surface": "_selftest",
+  "version": 1,
+  "about": "Fixture for the golden frame self-test: 12 synthetic rows with a known answer key. Not a product set.",
+  "rows": [
+    {
+      "id": "selftest-pt-04",
+      "input": {
+        "x": 4,
+        "region": "PT"
+      },
+      "expect": {
+        "double": 8
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "PT",
+        "class": "even"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common"
+    },
+    {
+      "id": "selftest-es-01",
+      "input": {
+        "x": 5,
+        "region": "ES"
+      },
+      "expect": {
+        "double": 10
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "ES",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common"
+    },
+    {
+      "id": "selftest-fr-01",
+      "input": {
+        "x": 9,
+        "region": "FR"
+      },
+      "expect": {
+        "double": 18
+      },
+      "source_url": "",
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "81f388080b6c",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "country": "FR",
+        "class": "odd"
+      },
+      "why": "self-test row with a known answer",
+      "relevance": "common"
+    }
+  ]
+}
