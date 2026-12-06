@@ -1,0 +1,6 @@
+{
+  "label": "expect.typical",
+  "fields": {
+    "expect.typical": { "kind": "number", "rel": 0.25 }
+  }
+}

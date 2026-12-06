@@ -1,0 +1,1221 @@
+[
+  {
+    "id": "BUD",
+    "name": "Budapest",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 18,
+        "high": 30,
+        "source_url": "https://www.budgetyourtrip.com/hostels/hungary/budapest-3054643",
+        "evidence": "Budget Your Trip: average dorm bed $19 (45 hostels with dorms). Hostelz Budapest guide: 18 to 25 EUR per dorm bed in shoulder season, 30 to 35 EUR on peak summer weekends (https://www.hostelz.com/en/backpacking-budapeste-budget-travel-guide).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated page; guide splits shoulder and peak summer",
+        "currency_note": "USD 19 converted at 1 EUR = 1.0801 USD (Banque de France daily parity 2026-12-04, ECB-derived) = 17.6 EUR"
+      },
+      "double_eur": {
+        "low": 64,
+        "typical": 97,
+        "high": 97,
+        "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+        "evidence": "Price of Travel, 2026-04-07: qualifying 3-star hotel in Budapest $105 per night for two (mid-July test date). Low is Wanderlust/Trivago average double room 64 EUR (undated, https://www.wanderlustmagazine.com/inspiration/european-cities-will-they-break-the-bank/).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "mid-July 2026 test date",
+        "currency_note": "USD 105 at 1.0801 = 97.2 EUR",
+        "kind": "3-star hotel double",
+        "range_note": "high equals typical: only one dated high-season point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 24,
+        "typical": 30,
+        "high": 45,
+        "basis": "Derived by me from Numbeo: typical = 2.5 x inexpensive meal (2 restaurant meals + light breakfast); low = 2.5 x range low; high = 1.5 x inexpensive meal + half of a mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Budapest",
+        "evidence": "Meal at an Inexpensive Restaurant 4,500 Ft (range 3,500-7,379); Meal for Two Mid-Range 20,000 Ft (14,000-30,000). Page says last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 12.2,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Budapest",
+        "evidence": "Meal, Inexpensive Restaurant: 4,500 Ft; converted at 369 Ft/EUR (Numbeo's own EUR/Ft ratio on the page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, many quotes",
+    "confidence": "normal",
+    "notes": "Sources for dorm disagree widely (Hostelz 'typical $8' vs Budget Your Trip $19). Dec and summer weekends spike."
+  },
+  {
+    "id": "KRK",
+    "name": "Kraków",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 16,
+        "high": 21,
+        "source_url": "https://www.budgetyourtrip.com/hostels/poland/krakow-3094802",
+        "evidence": "Budget Your Trip: average dorm bed about $17 (41 hostels). A 2026 budget guide: dorm beds 14 to 40 EUR. Pens.com-based 2027 ranking: median dorm 17.42 GBP (https://www.travelandtourworld.com/news/article/wqbx5p0jqkvo/).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated pages",
+        "currency_note": "USD 17 at 1.0801 = 15.7 EUR; GBP 17.42 at 0.8341 = 20.9 EUR (Banque de France 2026-12-04)"
+      },
+      "double_eur": {
+        "low": 68,
+        "typical": 70,
+        "high": 84,
+        "source_url": "https://www.kayak.com/Krakow-Hotels_3-stars.Hts.9856.hotel.ksp",
+        "evidence": "Kayak: 'The average price for a 3-star hotel in Krakow is $76' (another Kayak page $91); Momondo: 3 star about $74 per night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 74/76/91 at 1.0801 = 68/70/84 EUR",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 20,
+        "typical": 27,
+        "high": 39,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal (typical); 2.5 x range low; 1.5 x meal + half mid-range meal for two (high)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Krakow-Poland",
+        "evidence": "Meal at an inexpensive restaurant 48.50 zl (35.00-70.00); meal for two mid-range 200.00 zl (150-300). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.9,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Krakow-Poland",
+        "evidence": "Meal at an inexpensive restaurant 48.50 zl; at 4.449 PLN/EUR (Banque de France 2026-12-04; Numbeo implies 4.449)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-15 city, measured quotes exist",
+    "confidence": "normal",
+    "notes": "Hostelz lists a typical dorm of $8, far below others; treated as a floor, not used."
+  },
+  {
+    "id": "WAW",
+    "name": "Warsaw",
+    "bed": {
+      "dorm_eur": {
+        "low": 16,
+        "typical": 18,
+        "high": 20,
+        "source_url": "https://www.budgetyourtrip.com/hostels/poland/warsaw-756135",
+        "evidence": "Budget Your Trip: average dorm bed about $19. Hostelz monthly averages $17 (January) to $21 (August). Pens.com-based ranking: median dorm 15.33 GBP.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average year; Jan to Aug span",
+        "currency_note": "USD 17/19/21 at 1.0801 = 15.7/17.6/19.4 EUR"
+      },
+      "double_eur": {
+        "low": 73,
+        "typical": 119,
+        "high": 154,
+        "source_url": "https://www.whereandwhen.net/budget/poland/warsaw/",
+        "evidence": "Whereandwhen 2026 budget guide: $87 per night (zl 326) 1-star, $141 per night (zl 530) 3-star, $182 per night (zl 685) 4-star. HotelsCombined lists an average hotel of only 33 EUR (data March 2026), so sources conflict.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "2026 guide, no stay date",
+        "currency_note": "zl 326/530/685 at 4.449 PLN/EUR = 73/119/154 EUR",
+        "kind": "3-star hotel double (low = 1-star, high = 4-star)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 19,
+        "typical": 25,
+        "high": 42,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Warsaw",
+        "evidence": "Meal at an Inexpensive Restaurant 45.00 zl (33.00-70.00); Meal for Two Mid-Range 240.00 zl (160-440). Last update 6 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.1,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Warsaw",
+        "evidence": "Meal at an Inexpensive Restaurant 45.00 zl; at 4.449 PLN/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital, many quotes",
+    "confidence": "low",
+    "notes": "Hotel double sources disagree by a factor of 3; the star-class bracket is wide on purpose."
+  },
+  {
+    "id": "GDN",
+    "name": "Gdańsk",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 17,
+        "high": 19,
+        "source_url": "https://www.budgetyourtrip.com/hostels/poland/gdansk-3099434",
+        "evidence": "Budget Your Trip: average dorm bed $18 (10 hostels), private room $19. Hostelz listing: Dzien Dobry Hostel dorm from $20.53.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 16-20.5 at 1.0801 = 15 to 19 EUR"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 20,
+        "typical": 26,
+        "high": 41,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Gdansk",
+        "evidence": "Meal at an Inexpensive Restaurant 45.50 zl (35.00-80.00); meal for two mid-range 225.00 zl (170-300). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.2,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Gdansk",
+        "evidence": "Meal at an Inexpensive Restaurant 45.50 zl; at 4.449 PLN/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "mid-size Polish city, summer swing at the Baltic",
+    "confidence": "low",
+    "notes": "No hotel average found; double left null."
+  },
+  {
+    "id": "WRO",
+    "name": "Wrocław",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 14,
+        "high": 14,
+        "source_url": "https://www.budgetyourtrip.com/hostels/poland/wroclaw-3081368",
+        "evidence": "Budget Your Trip: average dorm bed $15, average private room $18 (14 hostels and guesthouses).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 15 at 1.0801 = 13.9 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": {
+        "low": 17,
+        "typical": 17,
+        "high": 17,
+        "source_url": "https://www.budgetyourtrip.com/hostels/poland/wroclaw-3081368",
+        "evidence": "Budget Your Trip: average hostel private room $18",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 18 at 1.0801 = 16.7 EUR",
+        "kind": "hostel private room (budget, not a hotel double)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 17,
+        "typical": 22,
+        "high": 36,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Wroclaw",
+        "evidence": "Meal at an Inexpensive Restaurant 40.00 zl (30.00-70.00); meal for two mid-range 200.00 zl (150-400). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 9,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Wroclaw",
+        "evidence": "Meal at an Inexpensive Restaurant 40.00 zl; at 4.449 PLN/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "mid-size city, thin hotel quotes",
+    "confidence": "low",
+    "notes": "The 'double' is a hostel private room, a floor price, not a hotel."
+  },
+  {
+    "id": "OTP",
+    "name": "Bucharest",
+    "bed": {
+      "dorm_eur": {
+        "low": 12,
+        "typical": 15,
+        "high": 20,
+        "source_url": "https://www.budgetyourtrip.com/hostels/romania/bucharest-683506",
+        "evidence": "Budget Your Trip: average dorm bed $16 (21 hostels). A 2026 guide: dorm beds 12 to 20 EUR, or RON 50 to 125.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 16 at 1.0801 = 14.8 EUR"
+      },
+      "double_eur": {
+        "low": 70,
+        "typical": 75,
+        "high": 75,
+        "source_url": "https://www.kayak.com/Bucharest-Hotels_3-stars.Hts.25578.hotel.ksp",
+        "evidence": "Kayak: average 3-star in Bucharest $81 per night. Skyscanner (Spanish page): 'aproximadamente $76 por noche' for 3 stars, cheapest $27. Bucharest tourist tax RON 10 per night may not be included.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 76/81 at 1.0801 = 70/75 EUR",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 21,
+        "typical": 29,
+        "high": 43,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Bucharest",
+        "evidence": "Meal at an Inexpensive Restaurant 62.50 lei (45.00-120.00); meal for two mid-range 275.00 lei (180-400). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 11.7,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Bucharest",
+        "evidence": "Meal at an Inexpensive Restaurant 62.50 lei; at 5.351 RON/EUR (3,574.1 lei = 667.9 EUR on the same page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital hub, plenty of quotes",
+    "confidence": "normal",
+    "notes": "Numbeo inexpensive meal here is high next to other Romanian towns."
+  },
+  {
+    "id": "CLJ",
+    "name": "Cluj-Napoca",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 19,
+        "typical": 23,
+        "high": 28,
+        "basis": "Derived: 2 / 2.5 / 3 x one inexpensive meal with drink (no range or mid-range price found)",
+        "source_url": "https://www.mylifeelsewhere.com/cost-of-living/cluj-napoca-c6492",
+        "evidence": "MyLifeElsewhere: basic meal with drink at inexpensive restaurant RON 49.85 (via search summary, undated). Numbeo page for Cluj-Napoca did not load.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 9.3,
+        "source_url": "https://www.mylifeelsewhere.com/cost-of-living/cluj-napoca-c6492",
+        "evidence": "Basic meal with drink at inexpensive restaurant RON 49.85; at 5.351 RON/EUR (Numbeo ratio on Bucharest page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "second Romanian city, sparse quotes",
+    "confidence": "low",
+    "notes": "No dorm or hotel quote found. Budget Your Trip Romania country dorm average is $18 (47 hostels) if a proxy is wanted; Hostelz lists a cheapest Cluj hostel near $5."
+  },
+  {
+    "id": "gem:brasov",
+    "name": "Brașov",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 19,
+        "typical": 26,
+        "high": 39,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Brasov",
+        "evidence": "Meal at an Inexpensive Restaurant 55.00 lei (40.00-107.02); meal for two mid-range 251.00 lei (200-450). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.3,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Brasov",
+        "evidence": "Meal at an Inexpensive Restaurant 55.00 lei; at 5.351 RON/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "mountain tourist town, strong season swing, sparse quotes",
+    "confidence": "low",
+    "notes": "No town-level bed quote found (Hostelz cheapest hostel about $7; Romania average dorm $18). A study reported Brasov among the less affordable European cities for dining out (romania-insider.com, Sept 2025)."
+  },
+  {
+    "id": "SOF",
+    "name": "Sofia",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 18,
+        "high": 26,
+        "source_url": "https://www.budgetyourtrip.com/bulgaria/sofia/trip-cost-727011",
+        "evidence": "Search summaries of several guides: average dorm $15 (10+ hostels); Hostel Mostel dorm about $21 (18 EUR) with breakfast and dinner; a central top-rated hostel $28 per night.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 15/28 at 1.0801 = 13.9/25.9 EUR; Mostel 18 EUR as stated"
+      },
+      "double_eur": {
+        "low": 42,
+        "typical": 64,
+        "high": 79,
+        "source_url": "https://www.kayak.com/Sofia-Hotels_3-stars.Hts.6035.hotel.ksp",
+        "evidence": "Kayak: average 3-star in Sofia about $69 per night. Budget Your Trip: average hotel room $45 per night (low). Booking.com 3-star listings about $70 to $85 for one night, two adults.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 45/69/85 at 1.0801 = 42/64/79 EUR",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 25,
+        "typical": 38,
+        "high": 53,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Sofia",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 EUR (10.00-22.00); meal for two mid-range 60.00 EUR (45-100). Last update 6 December 2026. Page already shows euros (Bulgaria on the euro).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Sofia",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital, easy quotes",
+    "confidence": "normal",
+    "notes": "Numbeo's Sofia meal (15 EUR) sits well above Plovdiv (8.69 EUR) on the same date; possible euro-changeover rounding or few reports. Treat Sofia food as the high side."
+  },
+  {
+    "id": "PDV",
+    "name": "Plovdiv",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 14,
+        "high": 14,
+        "source_url": "https://www.hostelz.com/articles/cheapest-cities-in-europe-for-backpackers",
+        "evidence": "Hostelz: Plovdiv average dorm price about $15 (cheapest hostels start $6), via search summary.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 15 at 1.0801 = 13.9 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 15,
+        "typical": 22,
+        "high": 38,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Plovdiv",
+        "evidence": "Meal at an Inexpensive Restaurant 8.69 EUR (6.14-15.00); meal for two mid-range 50.13 EUR (33.03-90.00). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 8.7,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Plovdiv",
+        "evidence": "Meal at an Inexpensive Restaurant 8.69 EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "smaller Bulgarian city, sparse quotes",
+    "confidence": "low",
+    "notes": "One dorm source only; no hotel average."
+  },
+  {
+    "id": "BEG",
+    "name": "Belgrade",
+    "bed": {
+      "dorm_eur": {
+        "low": 8,
+        "typical": 15,
+        "high": 25,
+        "source_url": "https://www.budgetyourtrip.com/serbia/belgrade/trip-cost-792680",
+        "evidence": "Budget Your Trip: average dorm bed $16; cheapest hostel $8, most expensive $27. A 2026 guide: well-rated Stari Grad dorm about $21 (2,113 din).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 8/16/27 at 1.0801 = 7.4/14.8/25 EUR"
+      },
+      "double_eur": {
+        "low": 56,
+        "typical": 66,
+        "high": 106,
+        "source_url": "https://www.budgetyourtrip.com/serbia/belgrade/trip-cost-792680",
+        "evidence": "Budget Your Trip: average hotel room $61 per night. Skyscanner Ireland page: 3-star average 'around 66 EUR' (another page 116 EUR). Gotripzi: double with breakfast about $115 (11,505 din).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 61/115 at 1.0801 = 56/106 EUR; Skyscanner figures already EUR",
+        "kind": "3-star hotel double (mixed sources)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 17,
+        "typical": 25,
+        "high": 41,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Belgrade",
+        "evidence": "Meal at an Inexpensive Restaurant 1,200 din (800-2,000); meal for two mid-range 6,000 din (5,000-8,000). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.2,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Belgrade",
+        "evidence": "Meal at an Inexpensive Restaurant 1,200 din; at 117.65 din/EUR (82,471.6 din = 701.0 EUR on the page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "capital hub, decent quotes",
+    "confidence": "normal",
+    "notes": "Skyscanner hotel averages vary from 66 to 116 EUR by regional page."
+  },
+  {
+    "id": "gem:novi-sad",
+    "name": "Novi Sad",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 17,
+        "typical": 22,
+        "high": 36,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Novi-Sad",
+        "evidence": "Meal at an Inexpensive Restaurant 1,050 din (800-1,400); meal for two mid-range 5,300 din (5,000-10,000). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 8.9,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Novi-Sad",
+        "evidence": "Meal at an Inexpensive Restaurant 1,050 din; at 117.65 din/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small Serbian city, no bed quotes",
+    "confidence": "low",
+    "notes": "Only a Hostelz 'cheapest hostel about $6' floor was found; not used."
+  },
+  {
+    "id": "SJJ",
+    "name": "Sarajevo",
+    "bed": {
+      "dorm_eur": {
+        "low": 9,
+        "typical": 16,
+        "high": 28,
+        "source_url": "https://www.budgetyourtrip.com/hostels/bosnia-and-herzegowina/sarajevo-3191281",
+        "evidence": "Budget Your Trip: average dorm bed $17 (20+ hostels); cheapest hostel $10, most expensive $30.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 10/17/30 at 1.0801 = 9.3/15.7/27.8 EUR"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 15,
+        "typical": 19,
+        "high": 29,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Sarajevo",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 KM (12.00-25.00); meal for two mid-range 70.00 KM (60-100). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 7.7,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Sarajevo",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 KM; at the fixed peg 1.95583 KM/EUR (page: 1,261.1 KM = 645.1 EUR)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small Balkan capital, sparse hotel quotes",
+    "confidence": "low",
+    "notes": "Kayak shows only 'from $39' for 3-star, a floor, not used."
+  },
+  {
+    "id": "gem:mostar-ba",
+    "name": "Mostar",
+    "bed": {
+      "dorm_eur": {
+        "low": 12,
+        "typical": 12,
+        "high": 12,
+        "source_url": "https://www.budgetyourtrip.com/hostels/bosnia-and-herzegowina/mostar-3194828",
+        "evidence": "Budget Your Trip: average dorm bed $13 (17 hostels with dorms).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 13 at 1.0801 = 12.0 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 15,
+        "typical": 19,
+        "high": 28,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Mostar",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 KM (12.00-20.00); meal for two mid-range 65.00 KM (50-110). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 7.7,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Mostar",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 KM; at 1.95583 KM/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "edge",
+    "why": "small day-trip town, summer tour-bus pricing",
+    "confidence": "low",
+    "notes": "Summer day-trip crowds raise prices; the Numbeo sample may be tourist-heavy."
+  },
+  {
+    "id": "SKP",
+    "name": "Skopje",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 14,
+        "high": 14,
+        "source_url": "https://www.hostelz.com/articles/cheapest-cities-in-europe-for-backpackers",
+        "evidence": "Hostelz: over the last 12 months the median dorm bed on Hostelz was $15 in Skopje (via search summary).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "trailing 12 months",
+        "currency_note": "USD 15 at 1.0801 = 13.9 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 10,
+        "typical": 16,
+        "high": 24,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Skopje",
+        "evidence": "Meal at an Inexpensive Restaurant 400 den (250-600); meal for two mid-range 1,800 den (1,200-2,500). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 6.5,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Skopje",
+        "evidence": "Meal at an Inexpensive Restaurant 400 den; at 61.53 den/EUR (35,489.8 den = 576.8 EUR on the page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small capital, sparse quotes",
+    "confidence": "low",
+    "notes": "No hotel average found."
+  },
+  {
+    "id": "OHD",
+    "name": "Ohrid",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 12,
+        "typical": 16,
+        "high": 20,
+        "basis": "Derived: 2.5 x range low / 2.5 x meal / 3 x meal (no mid-range price seen)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Ohrid",
+        "evidence": "Numbeo Ohrid (via search summary, snapshot date not shown): meal inexpensive restaurant 400 den, range 300 to 500 den. The direct page fetch was rate limited.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 6.5,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Ohrid",
+        "evidence": "Meal inexpensive restaurant 400 den; at 61.53 den/EUR (Numbeo ratio from the Skopje page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "edge",
+    "why": "lake resort, very strong July and August swing, few hostels",
+    "confidence": "low",
+    "notes": "Hostelz says the Ohrid Summer Festival (mid-July to mid-August) books the few hostels out. No bed price found."
+  },
+  {
+    "id": "TIA",
+    "name": "Tirana",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 14,
+        "high": 14,
+        "source_url": "https://www.hostelz.com/articles/cheapest-cities-in-europe-for-backpackers",
+        "evidence": "Hostelz: over the last 12 months the median dorm bed on Hostelz was $16 in Tirana (via search summary).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "trailing 12 months",
+        "currency_note": "USD 16 at 1.0801 = 14.8 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": {
+        "low": 25,
+        "typical": 40,
+        "high": 43,
+        "source_url": "https://www.kayak.com/Tirana-Hotels-Bujtina-Shqiptare.2909135.ksp",
+        "evidence": "Kayak, one 3-star property (Bujtina Shqiptare): average $43 weeknights, $46 weekend nights over the last two weeks. Kayak Albania page: 3 stars from $27.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "trailing two weeks (undated)",
+        "currency_note": "USD 27/43/46 at 1.0801 = 25/40/43 EUR",
+        "kind": "single 3-star hotel (not a city average)"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 13,
+        "typical": 21,
+        "high": 36,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Tirana",
+        "evidence": "Numbeo Tirana (via search summary, date not shown): meal inexpensive restaurant 800 lek (500-1,420); mid-range meal for two 4,500 lek (3,300-6,000). A Tirana Times article citing Numbeo gives 5.34 EUR and about 19 EUR, so sources conflict.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 8.3,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Tirana",
+        "evidence": "Meal inexpensive restaurant 800 lek; converted at about 96 lek/EUR (my assumption, not verified)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small capital, sparse and conflicting quotes",
+    "confidence": "low",
+    "notes": "The lek rate is not verified. Direct Numbeo fetch failed (rate limit)."
+  },
+  {
+    "id": "gem:kotor",
+    "name": "Kotor",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 19,
+        "typical": 25,
+        "high": 30,
+        "basis": "Derived: 2.5 x range low / 2.5 x meal / 3 x meal (no mid-range price seen)",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Kotor-Montenegro",
+        "evidence": "Numbeo Kotor (via search summary, date not shown): inexpensive restaurant meal about 10.00 EUR, range 7.50 to 20.00 EUR. MyLifeElsewhere shows a higher 12.71 EUR.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Kotor-Montenegro",
+        "evidence": "Meal at an inexpensive restaurant about 10.00 EUR (range 7.50-20.00)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "edge",
+    "why": "small cruise-port old town, huge summer swing",
+    "confidence": "low",
+    "notes": "No bed quote found. Cruise-ship days and July and August inflate prices."
+  },
+  {
+    "id": "VNO",
+    "name": "Vilnius",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 21,
+        "typical": 26,
+        "high": 31,
+        "basis": "Derived: 2 / 2.5 / 3 x one basic meal with drink (no Numbeo figure obtained)",
+        "source_url": "https://www.mylifeelsewhere.com/cost-of-living/vilnius-c6220",
+        "evidence": "MyLifeElsewhere: basic meal with drink at an inexpensive restaurant about 10.32 EUR. Gotripzi puts a filling meal near 12 EUR; Expatistan business-district lunch menu 10 EUR.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.3,
+        "source_url": "https://www.mylifeelsewhere.com/cost-of-living/vilnius-c6220",
+        "evidence": "Basic meal with drink at inexpensive restaurant about 10.32 EUR (via search summary, undated)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "Baltic capital, sparse dated quotes",
+    "confidence": "low",
+    "notes": "Hostelz says dorms start around $16 (a floor). The Numbeo fetch was rate limited."
+  },
+  {
+    "id": "SBZ",
+    "name": "Sibiu",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 15,
+        "high": 15,
+        "source_url": "https://www.budgetyourtrip.com/hostels/romania/sibiu-667268",
+        "evidence": "Budget Your Trip: average dorm bed $16, based on only 3 hostels.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 16 at 1.0801 = 14.8 EUR",
+        "range_note": "single point, 3 hostels"
+      },
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 15,
+        "typical": 19,
+        "high": 22,
+        "basis": "Derived: 2 / 2.5 / 3 x one inexpensive meal (no range or mid-range seen)",
+        "source_url": "https://www.numbeo.com/cost-of-living/price-rankings/in/Sibiu",
+        "evidence": "Numbeo price rankings (via search summary, date not shown): Meal at an Inexpensive Restaurant 40.00 lei.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 7.5,
+        "source_url": "https://www.numbeo.com/cost-of-living/price-rankings/in/Sibiu",
+        "evidence": "Meal at an Inexpensive Restaurant 40.00 lei; at 5.351 RON/EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "hard",
+    "why": "small Transylvanian city, few hostels",
+    "confidence": "low",
+    "notes": "Three-hostel sample."
+  },
+  {
+    "id": "FCO",
+    "name": "Rome",
+    "bed": {
+      "dorm_eur": {
+        "low": 30,
+        "typical": 37,
+        "high": 58,
+        "source_url": "https://www.budgetyourtrip.com/hostels/italy/rome-3169070",
+        "evidence": "Budget Your Trip: average dorm bed $33 (52 hostels). Travel Bunny 2026: 30 to 45 EUR for a mixed dorm, plus about 3.50 EUR city tax. Pens.com-based ranking: median dorm 48.42 GBP.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 33 at 1.0801 = 30.6 EUR; GBP 48.42 at 0.8341 = 58.1 EUR"
+      },
+      "double_eur": {
+        "low": 128,
+        "typical": 128,
+        "high": 128,
+        "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+        "evidence": "Price of Travel, 2026-04-07: qualifying 3-star hotel in Rome $138 per night for two (mid-July test date). HotelsCombined average $483 and Travellers Worldwide about $300 are far higher and likely include upscale stock.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "mid-July 2026 test date",
+        "currency_note": "USD 138 at 1.0801 = 127.8 EUR",
+        "kind": "3-star hotel double",
+        "range_note": "single high-season point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 32,
+        "typical": 41,
+        "high": 57,
+        "basis": "Derived from Numbeo (via Expatica): 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half three-course meal for two",
+        "source_url": "https://www.expatica.com/it/cost-of-living/rome/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: meal at an inexpensive restaurant 16.21 EUR (12.96-21.61); three-course meal for two 64.82 EUR (48.62-86.44). A search snippet of the same page showed 15.62, so rounding differs.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 16.2,
+        "source_url": "https://www.expatica.com/it/cost-of-living/rome/",
+        "evidence": "Meal at an inexpensive restaurant 16.21 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, many quotes",
+    "confidence": "normal",
+    "notes": "Numbeo direct page was rate limited, so the 2026-06-01 snapshot via Expatica is used. Dorm sources disagree (30 to 58)."
+  },
+  {
+    "id": "BCN",
+    "name": "Barcelona",
+    "bed": {
+      "dorm_eur": {
+        "low": 30,
+        "typical": 30,
+        "high": 69,
+        "source_url": "https://www.budgetyourtrip.com/hostels/spain/barcelona-3128760",
+        "evidence": "Budget Your Trip: average dorm bed $32 (85 hostels with dorms), a week averages $221. Pens.com-based ranking: median dorm 57.33 GBP (https://www.travelandtourworld.com/news/article/wqbx5p0jqkvo/).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 32 at 1.0801 = 29.6 EUR; GBP 57.33 at 0.8341 = 68.7 EUR"
+      },
+      "double_eur": {
+        "low": 131,
+        "typical": 150,
+        "high": 150,
+        "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+        "evidence": "Price of Travel, 2026-04-07: qualifying 3-star near the Sagrada Familia $162 per night for two (mid-July test date). Low is Wanderlust/Trivago average 131 EUR (undated).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "mid-July 2026 test date",
+        "currency_note": "USD 162 at 1.0801 = 150.0 EUR",
+        "kind": "3-star hotel double",
+        "range_note": "high equals typical: one high-season point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 32,
+        "typical": 43,
+        "high": 58,
+        "basis": "Derived from Numbeo (via Expatica): 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half three-course meal for two",
+        "source_url": "https://www.expatica.com/es/cost-of-living/barcelona/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: inexpensive restaurant meal 17.29 EUR (12.96-27.01); three-course meal for two 64.82 EUR (43.21-97.24).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 17.3,
+        "source_url": "https://www.expatica.com/es/cost-of-living/barcelona/",
+        "evidence": "Meal at an inexpensive restaurant 17.29 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-5 city, many quotes",
+    "confidence": "normal",
+    "notes": "A search summary credited the Post Office 2026 City Cost survey with 457 GBP for two nights in a 3-star for two (about 228 GBP per night); I could not confirm the URL so it is not used."
+  },
+  {
+    "id": "MAD",
+    "name": "Madrid",
+    "bed": {
+      "dorm_eur": {
+        "low": 11,
+        "typical": 20,
+        "high": 29,
+        "source_url": "https://thesavvybackpacker.com/city-guide/daily-costs-visit-madrid",
+        "evidence": "Budget guide (undated, via search summary): cheap hostel bed 20 EUR; well-rated hostel bed from about 29 EUR per person. Hostelz Madrid guide: typical dorm bed $12 (https://www.hostelz.com/backpacking-madrid-budget-travel-guide).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD 12 at 1.0801 = 11.1 EUR; others already EUR"
+      },
+      "double_eur": {
+        "low": 65,
+        "typical": 65,
+        "high": 65,
+        "source_url": "https://news.yahoo.com/30-most-affordable-places-visit-090000501.html",
+        "evidence": "GOBankingRates via Yahoo (search summary): Madrid average hotel cost $70.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated article",
+        "currency_note": "USD 70 at 1.0801 = 64.8 EUR",
+        "kind": "average hotel (mixed star classes)",
+        "range_note": "single weak point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 32,
+        "typical": 41,
+        "high": 57,
+        "basis": "Derived from Numbeo (via Expatica): 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half three-course meal for two",
+        "source_url": "https://www.expatica.com/es/cost-of-living/madrid/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: inexpensive restaurant meal 16.21 EUR (12.96-25.85); three-course meal for two 64.82 EUR (43.21-86.44).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 16.2,
+        "source_url": "https://www.expatica.com/es/cost-of-living/madrid/",
+        "evidence": "Meal at an inexpensive restaurant 16.21 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, but bed quotes are thin and dated",
+    "confidence": "low",
+    "notes": "Bed sources are old or from summaries; treat the double as weak."
+  },
+  {
+    "id": "LIS",
+    "name": "Lisbon",
+    "bed": {
+      "dorm_eur": {
+        "low": 32,
+        "typical": 32,
+        "high": 32,
+        "source_url": "https://hostelz.com/articles/how-much-are-hostels-in-europe",
+        "evidence": "Hostelz (via search summary): 'The median dorm bed was $34' for Lisbon.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated (Hostelz index, year not confirmed)",
+        "currency_note": "USD 34 at 1.0801 = 31.5 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": {
+        "low": 82,
+        "typical": 118,
+        "high": 118,
+        "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+        "evidence": "Price of Travel, 2026-04-07: qualifying central 3-star in Lisbon $128 per night for two (mid-July test date). Low is Wanderlust/Trivago average 82 EUR (undated).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "mid-July 2026 test date",
+        "currency_note": "USD 128 at 1.0801 = 118.5 EUR",
+        "kind": "3-star hotel double",
+        "range_note": "high equals typical: one high-season point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 27,
+        "typical": 35,
+        "high": 48,
+        "basis": "Derived from Numbeo (via Expatica): 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half three-course meal for two",
+        "source_url": "https://www.expatica.com/pt/cost-of-living/lisbon/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: inexpensive restaurant meal 14.04 EUR (10.80-21.61); three-course meal for two 54.02 EUR (47.54-75.63).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 14,
+        "source_url": "https://www.expatica.com/pt/cost-of-living/lisbon/",
+        "evidence": "Meal at an inexpensive restaurant 14.04 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, easy food quotes",
+    "confidence": "normal",
+    "notes": "Lisbon hostel median year not confirmed."
+  },
+  {
+    "id": "OPO",
+    "name": "Porto",
+    "bed": {
+      "dorm_eur": null,
+      "double_eur": null
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 31,
+        "high": 46,
+        "basis": "Derived from Numbeo (via Expatica): 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half three-course meal for two",
+        "source_url": "https://www.expatica.com/pt/cost-of-living/porto/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: inexpensive restaurant meal 12.43 EUR (9.18-18.37); three-course meal for two 54.02 EUR (37.82-81.03).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 12.4,
+        "source_url": "https://www.expatica.com/pt/cost-of-living/porto/",
+        "evidence": "Meal at an inexpensive restaurant 12.43 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-20 city, food quotes easy, bed quotes missing",
+    "confidence": "low",
+    "notes": "Bed: only Hostelworld 'cheapest dorm 7 EUR' (a floor) and Pens.com-based median dorm 27.83 GBP (about 33 EUR at 0.8341) were seen; not adopted."
+  },
+  {
+    "id": "ATH",
+    "name": "Athens",
+    "bed": {
+      "dorm_eur": {
+        "low": 18,
+        "typical": 23,
+        "high": 28,
+        "source_url": "https://www.budgetyourtrip.com/hostels/greece/athens-264371",
+        "evidence": "Budget Your Trip: average dorm bed $19 (46 hostels), private room $24. Hostelz: average dorm about $30.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 19/30 at 1.0801 = 17.6/27.8 EUR"
+      },
+      "double_eur": {
+        "low": 85,
+        "typical": 125,
+        "high": 125,
+        "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+        "evidence": "Price of Travel, 2026-04-07: qualifying central 3-star in Athens $135 per night for two (mid-July test date). Low is Wanderlust/Trivago average 85 EUR (undated).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "mid-July 2026 test date",
+        "currency_note": "USD 135 at 1.0801 = 125.0 EUR",
+        "kind": "3-star hotel double",
+        "range_note": "high equals typical: one high-season point"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 25,
+        "typical": 38,
+        "high": 54,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Athens",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 EUR (10.00-30.00); meal for two mid-range 62.50 EUR (40-90). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 15,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Athens",
+        "evidence": "Meal at an Inexpensive Restaurant 15.00 EUR",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-15 city, many quotes",
+    "confidence": "normal",
+    "notes": "July is peak; winter doubles are lower."
+  },
+  {
+    "id": "PRG",
+    "name": "Prague",
+    "bed": {
+      "dorm_eur": {
+        "low": 31,
+        "typical": 33,
+        "high": 34,
+        "source_url": "https://hostelz.com/articles/how-much-are-hostels-in-europe",
+        "evidence": "Hostelz (via search summary): Prague average dorm price $37. Pens.com-based 2027 ranking: median dorm 26.00 GBP (https://www.travelandtourworld.com/news/article/wqbx5p0jqkvo/).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "average, undated",
+        "currency_note": "USD 37 at 1.0801 = 34.3 EUR; GBP 26 at 0.8341 = 31.2 EUR"
+      },
+      "double_eur": {
+        "low": 82,
+        "typical": 89,
+        "high": 95,
+        "source_url": "https://www.skyscanner.ie/hotels/czechia/prague-hotels/ci-27562991",
+        "evidence": "Skyscanner (April 2026 search dates): 'The average price of a 3-star hotel in Prague is currently around 95 EUR per night', cheapest 36 EUR. Price of Travel 2026-04-07: 3-star $96 for two (mid-July). Wanderlust/Trivago average double 82 EUR (undated).",
+        "quote_date": "2026-12-06",
+        "stay_dates": "April 2026 search dates; mid-July 2026 test date",
+        "currency_note": "USD 96 at 1.0801 = 88.9 EUR; EUR figures as stated",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 17,
+        "typical": 25,
+        "high": 36,
+        "basis": "Derived from Numbeo: 2.5 x inexpensive meal; 2.5 x range low; 1.5 x meal + half mid-range meal for two",
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Prague",
+        "evidence": "Meal at an inexpensive restaurant 246.99 Kc (170.00-450.00); meal for two mid-range 1,000.00 Kc (750-1,707.87). Last update 5 December 2026.",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 10.1,
+        "source_url": "https://www.numbeo.com/cost-of-living/in/Prague",
+        "evidence": "Meal at an inexpensive restaurant 246.99 Kc; at 24.40 Kc/EUR (19,283.1 Kc = 790.4 EUR on the page)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-10 city, many quotes",
+    "confidence": "normal",
+    "notes": "Dec and Easter peaks raise doubles."
+  },
+  {
+    "id": "SVQ",
+    "name": "Seville",
+    "bed": {
+      "dorm_eur": {
+        "low": 14,
+        "typical": 17,
+        "high": 20,
+        "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/",
+        "evidence": "Hostelworld blog city table (via search summary): Seville dorm 14 to 20 EUR.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated blog range",
+        "currency_note": "already EUR"
+      },
+      "double_eur": {
+        "low": 86,
+        "typical": 100,
+        "high": 115,
+        "source_url": "https://www.kayak.co.uk/Seville-Hotels_3-stars.Hts.10121.hotel.ksp",
+        "evidence": "Kayak UK: 3-star hotels in Seville average 72 GBP in one place and 96 GBP in another, cheapest recent rate 42 GBP.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "GBP 72/96 at 0.8341 = 86/115 EUR",
+        "kind": "3-star hotel double"
+      }
+    },
+    "food": {
+      "per_day_eur": {
+        "low": 23,
+        "typical": 31,
+        "high": 37,
+        "basis": "Derived: 2.5 x range low / 2.5 x meal / 3 x meal (no mid-range price seen)",
+        "source_url": "https://www.expatica.com/es/cost-of-living/seville-sevilla/",
+        "evidence": "Expatica page, source Numbeo 1 June 2026: meal at an inexpensive restaurant 12.49 EUR (9.37-26.03).",
+        "quote_date": "2026-12-06"
+      },
+      "meal_cheap_eur": {
+        "value": 12.5,
+        "source_url": "https://www.expatica.com/es/cost-of-living/seville-sevilla/",
+        "evidence": "Meal at an inexpensive restaurant 12.49 EUR (Numbeo, 1 June 2026)",
+        "quote_date": "2026-12-06"
+      }
+    },
+    "relevance": "common",
+    "why": "top-30 city, strong spring and Feria swing",
+    "confidence": "low",
+    "notes": "Dorm range comes from a blog table; Seville doubles spike in April (Semana Santa, Feria)."
+  },
+  {
+    "id": "VLC",
+    "name": "Valencia",
+    "bed": {
+      "dorm_eur": {
+        "low": 15,
+        "typical": 18,
+        "high": 22,
+        "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/",
+        "evidence": "Hostelworld blog city table (via search summary): Valencia dorm 15 to 22 EUR.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated blog range",
+        "currency_note": "already EUR"
+      },
+      "double_eur": {
+        "low": 66,
+        "typical": 116,
+        "high": 167,
+        "source_url": "https://www.kayak.co.uk/Valencia-Hotels_3-stars.Hts.19900.hotel.ksp",
+        "evidence": "Kayak UK: 3-star hotels in Valencia cheapest in February at an average 55 GBP, most expensive in April at an average 139 GBP.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "February (low) and April (high), year not stated",
+        "currency_note": "GBP 55/139 at 0.8341 = 66/167 EUR; typical is the midpoint of the two",
+        "kind": "3-star hotel double (monthly extremes)"
+      }
+    },
+    "food": null,
+    "relevance": "common",
+    "why": "top-30 city, strong season swing (Fallas in March)",
+    "confidence": "low",
+    "notes": "No inexpensive-meal quote found. FerryGogo (Numbeo-based) says a meal for two is about 50 EUR in Valencia, Lisbon and Athens, but that is not a single cheap meal and I did not adopt it."
+  },
+  {
+    "id": "NAP",
+    "name": "Naples",
+    "bed": {
+      "dorm_eur": {
+        "low": 32,
+        "typical": 32,
+        "high": 32,
+        "source_url": "https://hostelz.com/articles/how-much-are-hostels-in-europe",
+        "evidence": "Hostelz (via search summary): Naples average dorm about $35.",
+        "quote_date": "2026-12-06",
+        "stay_dates": "undated",
+        "currency_note": "USD 35 at 1.0801 = 32.4 EUR",
+        "range_note": "single point"
+      },
+      "double_eur": null
+    },
+    "food": null,
+    "relevance": "common",
+    "why": "large city, sparse quotes",
+    "confidence": "low",
+    "notes": "No Numbeo or other meal price found (Numbeo fetch rate limited, search had none). Naples is known for cheap pizza but I have no dated figure."
+  }
+]

@@ -15,9 +15,9 @@
     "rows": 0
   },
   "prices": {
-    "version": 1,
-    "heldout_sha256": "cc469d7a49e43468c0758a662fe8030701e7f7ed836a23f55e54da3db8946360",
-    "rows": 0
+    "version": 3,
+    "heldout_sha256": "51dc4e3cf8cc700bec1712ae34583d559db0e0ba06ca1126eb091831b61a5656",
+    "rows": 31
   },
   "ranking": {
     "version": 1,

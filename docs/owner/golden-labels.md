@@ -22,7 +22,7 @@ The `.key.json` file next to each sheet is private bookkeeping: you never open i
 | 3 | parse-booking | `booking` | 30 | 60 | wave 5 | not built yet |
 | 4 | Ask claims | `ask` | 120 claims | 60 (about 30 s a claim) | open `evals/golden/ask/sheets/2026-12-06-claims.csv`, fill it, then `node continent-app/scripts/eval/golden/ask/claims.mjs --apply <your-file.csv> --key evals/golden/ask/sheets/2026-12-06-claims.key.json` | ready |
 | 5 | text judge | existing `evals/truth/judge`, not this branch | 50 | 50 | see `evals/truth/GUIDE.md` | not built yet |
-| 6 | prices | `prices` | 20 | 30 | `cli.mjs sheet prices` once drafted | not built yet |
+| 6 | prices | `prices` | 20 | 30 | open `evals/golden/prices/sheets/2026-12-06-verify.csv`, fill it (verify mode: read the quote range and its source, then Right, Wrong or Irrelevant; type the true typical value in `correction` for Wrong), then `node continent-app/scripts/eval/golden/cli.mjs apply prices <your-file.csv> --key evals/golden/prices/sheets/2026-12-06-verify.key.json` | ready |
 | 7 | ranking | `ranking` | 40 | 20 | `cli.mjs sheet ranking` once drafted | not built yet |
 | 8 | ratings | `ratings` | 80 | 25 | `cli.mjs sheet ratings` once drafted | not built yet |
 

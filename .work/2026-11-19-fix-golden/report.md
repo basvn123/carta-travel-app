@@ -1,6 +1,6 @@
 # Golden program report (p15-fix-golden)
 
-Status: in progress (waves 1 and 2 of 6 judged and pushed)
+Status: in progress (waves 1 to 3 of 6 judged and pushed)
 
 The golden program builds golden-label sets the owner can trust, plus their eval wiring, without touching app code (ROADMAP F6; owner picks t1 to t6, d9, a2, a3 in `round4/owner-notes.md`). Every set shares one row format, a pinned held-out part, a blind owner check sheet with Right, Wrong and Irrelevant, and one results file per run in `data/reports/evals/latest/golden-*.json` for the future admin page.
 
@@ -10,6 +10,7 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 |---|---|---|---|
 | 1 frame | row schema and validator, held-out split and sha256 pins, agreement (reuses `kappa.mjs`), blind and verify sheets with apply, results format, six GUIDEs, owner doc | judgement-1 FAIL (CRLF pins, verify sheets inflating agreement, nl-BE Excel `;`), judgement-2 PASS (all lines 4) | see git log |
 | 2 Ask (a2, a3) | 326 any-question rows as golden rows with drafted answers and outside sources (52 unsourced and 104 low-confidence drafts, counted), 65 held-out pinned, AI-11 blind sheet of 50, 30-answer claim sheet (120 claims; 15 right and 4 wrong verdicts from read sources), `golden-ask` adapter on the p15 baseline (53.3% of dev, gap to 95% by type) | judgement-1 FAIL (unread verdicts counted, snippet rows at normal confidence, claims not traceable), judgement-2 PASS | see git log |
+| 3 prices (t4) | 153 rows for 59 towns (bed dorm, bed double, food), dated outside quotes incl. 13 Booking.com medians taken in the owner's browser, one food formula, one dated FX rate per currency; `golden-prices` against the current wire: measured beds in range 60.6% of dev (MdAPE 22.2%), held-out 36.4%; proposed gate (70%, 25%) not met. Findings: the dorm repair median bug (Paris and Lyon 471) and bed blocks shared across hundreds of towns | judgement-1 FAIL (derived food, mixed FX, findings hidden), judgement-2 FAIL (two-median ranges too narrow), judgement-3 PASS | see git log |
 
 ## Decisions
 - `.work/2026-11-19-fix-golden/w1-frame/decision.md`: Node tooling reusing `kappa.mjs`; golden evals in `GOLDEN_EVALS` (the pinned `EVALS` test stays green); results skip `history.jsonl`; sheets and key files committed; guideline sha stops at `## Irrelevant rows`.
@@ -30,8 +31,15 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 - `evals/golden/ask/{GUIDE.md,README.md,fields.json,set.json,heldout.json,baseline-p15.json,claims.json}`, `evals/golden/ask/source/`, `evals/golden/ask/sheets/`, `evals/golden/pins.json`.
 - New: `data/reports/evals/latest/golden-ask.json`, `data/reports/evals/golden-errors/ask.md`; `docs/owner/golden-labels.md` rows 2 and 4.
 
+## Changed files (wave 3)
+- `continent-app/scripts/eval/run.mjs` (`golden-prices`), `continent-app/tests/goldenAsk.test.mjs` (a regex no longer pins the golden list length), `evals/golden/pins.json`, `docs/owner/golden-labels.md` (prices row).
+- New: `continent-app/scripts/eval/golden/prices/{build,app-values,convert,report}.mjs`, `adapters/golden-prices.mjs`, `continent-app/tests/goldenPrices.test.mjs`.
+- `evals/golden/prices/{GUIDE.md,README.md,fields.json,set.json,heldout.json}`, `evals/golden/prices/source/`, `evals/golden/prices/sheets/`.
+- New: `data/reports/evals/latest/golden-prices.json`, `data/reports/evals/golden-errors/prices.md`.
+
 ## For the merge (outside this branch's allowed paths)
 - ROADMAP F6 status, HANDBOOK eval section and `docs/project-map.md` (`evals/golden/`, `scripts/eval/golden/`) need a line each when the owner merges.
+- ROADMAP entries for two price findings (also in `RUN/requests.md`, 2026-12-07): leave fallback-tier beds out of the repair median in `continent-app/src/lib/costIndex.js` `countryStayMediansSteps` (logic); bed blocks marked measured are shared across hundreds of towns (data, l6).
 
 ## Undo
 `git revert` the branch's commits; every file is new except three lines of `continent-app/scripts/eval/run.mjs`. No data migration, no schema change.

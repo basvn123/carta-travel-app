@@ -1,0 +1,2868 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-prices",
+ "title": "Price truth set: app bed and food prices against dated real quotes",
+ "kind": "data",
+ "at": "2026-12-06T23:21:04.208Z",
+ "git": "bf584dc3a4",
+ "status": "pass",
+ "gated": false,
+ "headline": {
+  "key": "in_range_measured_beds",
+  "value": 0.6061,
+  "label": "Price truth set: share of measured-bed quotes where the app price is inside the quote range (higher is better)",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": 0.6061,
+  "n.rows": 153,
+  "n.dev": 122,
+  "n.heldout": 31,
+  "n.scored": 113,
+  "verified_share": 0,
+  "real_share": 1,
+  "heldout_score": 0.3636,
+  "worst_slice_score": 0,
+  "provenance.real": 153,
+  "provenance.drafted": 0,
+  "provenance.synthetic": 0,
+  "relevance.common": 98,
+  "relevance.hard": 42,
+  "relevance.edge": 13,
+  "labels.draft": 153,
+  "labels.checked": 0,
+  "labels.verified": 0,
+  "labels.adjudicated": 0,
+  "labels.unverifiable": 0,
+  "mdape": 0.3719,
+  "in_range": 0.531,
+  "missing": 9,
+  "measured_beds.n": 40,
+  "measured_beds.scored": 33,
+  "measured_beds.missing": 7,
+  "measured_beds.mdape": 0.2222,
+  "measured_beds.in_range": 0.6061,
+  "modelled_beds.n": 36,
+  "modelled_beds.scored": 34,
+  "modelled_beds.missing": 2,
+  "modelled_beds.mdape": 0.3176,
+  "modelled_beds.in_range": 0.5,
+  "mdape_by_measure.bed-dorm": 0.2632,
+  "mdape_by_measure.bed-double": 0.4233,
+  "mdape_by_measure.food-day": 0.4724,
+  "in_range_by_measure.bed-dorm": 0.6216,
+  "in_range_by_measure.bed-double": 0.4667,
+  "in_range_by_measure.food-day": 0.5,
+  "mdape_by_tier.high": 0.375,
+  "mdape_by_tier.low": 0.592,
+  "mdape_by_tier.mid": 0.3158,
+  "in_range_by_tier.high": 0.5745,
+  "in_range_by_tier.low": 0.3333,
+  "in_range_by_tier.mid": 0.6667
+ },
+ "gate": null,
+ "cases": {
+  "n": 113,
+  "passed": 60
+ },
+ "judge": null,
+ "inputs": {
+  "surface": "prices",
+  "set_version": 3,
+  "set_sha256": "8cc37341a5319335d70231af95e11a6e96910e51aa8b63156a11d944eae48d72",
+  "wire_asof": null,
+  "wire_generated_at": "2026-11-08T01:47:32Z",
+  "wire_schema_version": 20
+ },
+ "notes": [
+  "headline: in-range share of measured beds on dev rows; the other rows (modelled beds, food) are in golden.prices and the metrics",
+  "app values read with the app's own price functions from the wire (asof unknown, generated 2026-11-08T01:47:32Z) at the default request; the quote's season may differ",
+  "proposed gate (audit): MdAPE <= 25% and in-range >= 70% for measured beds; would pass: false; not gated until the owner has checked 20 rows",
+  "10 rows have no app figure: reported as missing, not scored",
+  "real share is 1: every row is a dated outside quote; most Budget Your Trip quotes are search snippets (confidence low)"
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "prices",
+  "set_version": 3,
+  "set_sha256": "8cc37341a5319335d70231af95e11a6e96910e51aa8b63156a11d944eae48d72",
+  "date": "2026-12-06",
+  "score": {
+   "key": "in_range_measured_beds",
+   "value": 0.6061,
+   "label": "Price truth set: share of measured-bed quotes where the app price is inside the quote range (higher is better)",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 153,
+   "dev": 122,
+   "heldout": 31,
+   "scored": 113
+  },
+  "verified_share": 0,
+  "real_share": 1,
+  "provenance": {
+   "real": 153,
+   "drafted": 0,
+   "synthetic": 0
+  },
+  "relevance": {
+   "common": 98,
+   "hard": 42,
+   "edge": 13
+  },
+  "labels": {
+   "draft": 153,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [
+   {
+    "key": "country=PL",
+    "n": 7,
+    "score": 0
+   },
+   {
+    "key": "country=NL",
+    "n": 3,
+    "score": 0
+   },
+   {
+    "key": "class=gem",
+    "n": 7,
+    "score": 0.1429
+   },
+   {
+    "key": "country=BA",
+    "n": 4,
+    "score": 0.25
+   },
+   {
+    "key": "tier=low",
+    "n": 33,
+    "score": 0.3333
+   },
+   {
+    "key": "country=NO",
+    "n": 6,
+    "score": 0.3333
+   },
+   {
+    "key": "country=RO",
+    "n": 6,
+    "score": 0.3333
+   },
+   {
+    "key": "country=AL",
+    "n": 3,
+    "score": 0.3333
+   },
+   {
+    "key": "country=ES",
+    "n": 3,
+    "score": 0.3333
+   },
+   {
+    "key": "country=IT",
+    "n": 3,
+    "score": 0.3333
+   },
+   {
+    "key": "country=BE",
+    "n": 5,
+    "score": 0.4
+   },
+   {
+    "key": "bed_q=modelled",
+    "n": 58,
+    "score": 0.4655
+   },
+   {
+    "key": "measure=bed-double",
+    "n": 30,
+    "score": 0.4667
+   },
+   {
+    "key": "measure=food-day",
+    "n": 46,
+    "score": 0.5
+   },
+   {
+    "key": "country=RS",
+    "n": 4,
+    "score": 0.5
+   },
+   {
+    "key": "class=hub",
+    "n": 106,
+    "score": 0.5566
+   },
+   {
+    "key": "tier=high",
+    "n": 47,
+    "score": 0.5745
+   },
+   {
+    "key": "bed_q=measured",
+    "n": 55,
+    "score": 0.6
+   },
+   {
+    "key": "country=GB",
+    "n": 5,
+    "score": 0.6
+   },
+   {
+    "key": "measure=bed-dorm",
+    "n": 37,
+    "score": 0.6216
+   },
+   {
+    "key": "tier=mid",
+    "n": 33,
+    "score": 0.6667
+   },
+   {
+    "key": "country=GR",
+    "n": 6,
+    "score": 0.6667
+   },
+   {
+    "key": "country=IE",
+    "n": 3,
+    "score": 0.6667
+   },
+   {
+    "key": "country=SE",
+    "n": 3,
+    "score": 0.6667
+   },
+   {
+    "key": "country=BG",
+    "n": 4,
+    "score": 0.75
+   },
+   {
+    "key": "country=CH",
+    "n": 4,
+    "score": 0.75
+   },
+   {
+    "key": "country=PT",
+    "n": 4,
+    "score": 0.75
+   },
+   {
+    "key": "country=AT",
+    "n": 5,
+    "score": 0.8
+   },
+   {
+    "key": "country=DE",
+    "n": 5,
+    "score": 0.8
+   },
+   {
+    "key": "country=HR",
+    "n": 6,
+    "score": 1
+   },
+   {
+    "key": "country=DK",
+    "n": 3,
+    "score": 1
+   },
+   {
+    "key": "country=SI",
+    "n": 3,
+    "score": 1
+   }
+  ],
+  "worst_slice": {
+   "key": "country=PL",
+   "n": 7,
+   "score": 0
+  },
+  "heldout_score": 0.3636,
+  "agreement": {
+   "status": "no owner rows yet",
+   "drafted": 0,
+   "owner_rows": 0
+  },
+  "errors_file": "golden-errors/prices.md",
+  "failures": [
+   {
+    "id": "price-cdg-bed-dorm",
+    "split": "heldout",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "CDG",
+     "name": "Paris",
+     "iso2": "FR",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 26,
+     "typical": 33,
+     "high": 69,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, 2026 page; high=June",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 471,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 471 vs quote typical EUR 33 (range EUR 24.75 to EUR 69), error 1327%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-lys-bed-dorm",
+    "split": "heldout",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "LYS",
+     "name": "Lyon",
+     "iso2": "FR",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 32,
+     "typical": 35,
+     "high": 43,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 471,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 471 vs quote typical EUR 35 (range EUR 26.25 to EUR 43.75), error 1246%; range widened, currency approximate, low-confidence quote"
+   },
+   {
+    "id": "price-krk-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "KRK",
+     "name": "Kraków",
+     "iso2": "PL",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 68,
+     "typical": 70,
+     "high": 84,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "3-star hotel double"
+    },
+    "got": {
+     "app": 160,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 141.28
+    },
+    "why": "app EUR 160 vs quote typical EUR 70 (range EUR 52.5 to EUR 87.5), error 129%; range widened"
+   },
+   {
+    "id": "price-tia-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "TIA",
+     "name": "Tirana",
+     "iso2": "AL",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 25,
+     "typical": 40,
+     "high": 43,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "trailing two weeks (undated)",
+     "basis": "single 3-star hotel (not a city average)"
+    },
+    "got": {
+     "app": 91,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 80.24
+    },
+    "why": "app EUR 91 vs quote typical EUR 40 (range EUR 25 to EUR 50), error 127%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-gem-mostar-ba-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "gem:mostar-ba",
+     "name": "Mostar",
+     "iso2": "BA",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 15,
+     "typical": 19,
+     "high": 28,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 41.19,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 41.19 vs quote typical EUR 19 (range EUR 14.25 to EUR 28), error 117%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-cdg-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "CDG",
+     "name": "Paris",
+     "iso2": "FR",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 108,
+     "typical": 154,
+     "high": 187,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hotel median (budget to mid-range)"
+    },
+    "got": {
+     "app": 328,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 177.44
+    },
+    "why": "app EUR 328 vs quote typical EUR 154 (range EUR 108 to EUR 192.5), error 113%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-sjj-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "SJJ",
+     "name": "Sarajevo",
+     "iso2": "BA",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 15,
+     "typical": 19,
+     "high": 29,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 38.02,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 38.02 vs quote typical EUR 19 (range EUR 14.25 to EUR 29), error 100%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-vno-food-day",
+    "split": "dev",
+    "category": "app above quote high, food measured",
+    "input": {
+     "place_id": "VNO",
+     "name": "Vilnius",
+     "iso2": "LT",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 21,
+     "typical": 26,
+     "high": 31,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 51.05,
+     "tier": null,
+     "quality": "measured"
+    },
+    "why": "app EUR 51.05 vs quote typical EUR 26 (range EUR 19.5 to EUR 32.5), error 96%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-wro-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "WRO",
+     "name": "Wrocław",
+     "iso2": "PL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 17,
+     "typical": 22,
+     "high": 36,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 42.7,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 42.7 vs quote typical EUR 22 (range EUR 16.5 to EUR 36), error 94%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-fco-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "FCO",
+     "name": "Rome",
+     "iso2": "IT",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 128,
+     "typical": 128,
+     "high": 128,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "mid-July 2026 test date",
+     "basis": "3-star hotel double"
+    },
+    "got": {
+     "app": 245,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 183.1
+    },
+    "why": "app EUR 245 vs quote typical EUR 128 (range EUR 96 to EUR 160), error 91%; range assumed, season-specific quote"
+   },
+   {
+    "id": "price-waw-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "WAW",
+     "name": "Warsaw",
+     "iso2": "PL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 19,
+     "typical": 25,
+     "high": 42,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 47.66,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 47.66 vs quote typical EUR 25 (range EUR 18.75 to EUR 42), error 91%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-gva-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "GVA",
+     "name": "Geneva",
+     "iso2": "CH",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": null,
+     "typical": 156,
+     "high": 261,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hotel average (all stars); high = Booking.com 'from' price for budget central hotels"
+    },
+    "got": {
+     "app": 297,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 188.74
+    },
+    "why": "app EUR 297 vs quote typical EUR 156 (range EUR 117 to EUR 195), error 90%; range assumed, currency approximate, low-confidence quote"
+   },
+   {
+    "id": "price-edi-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "EDI",
+     "name": "Edinburgh",
+     "iso2": "GB",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 78,
+     "typical": 119,
+     "high": null,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average; HotelsCombined April 2026",
+     "basis": "hotel average (all stars)"
+    },
+    "got": {
+     "app": 225,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 271.26
+    },
+    "why": "app EUR 225 vs quote typical EUR 119 (range EUR 89.25 to EUR 148.75), error 89%; range assumed, low-confidence quote"
+   },
+   {
+    "id": "price-hel-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "HEL",
+     "name": "Helsinki",
+     "iso2": "FI",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 98,
+     "typical": 117,
+     "high": 136,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-07",
+     "stay_dates": "May 2027 (2027-05-12 to 2027-05-14) and August 2027 (2027-08-11 to 2027-08-13)",
+     "basis": "3-star hotel double, Booking.com median of the first 20 results (3-star filter, 2 adults)"
+    },
+    "got": {
+     "app": 221,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 195.52
+    },
+    "why": "app EUR 221 vs quote typical EUR 117 (range EUR 87.75 to EUR 146.25), error 89%; range widened"
+   },
+   {
+    "id": "price-osl-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "OSL",
+     "name": "Oslo",
+     "iso2": "NO",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 32,
+     "typical": 49,
+     "high": 76,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 91.21,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 91.21 vs quote typical EUR 49 (range EUR 32 to EUR 76), error 86%; currency approximate, low-confidence quote"
+   },
+   {
+    "id": "price-gem-kotor-food-day",
+    "split": "heldout",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "gem:kotor",
+     "name": "Kotor",
+     "iso2": "ME",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 19,
+     "typical": 25,
+     "high": 30,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 45.57,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 45.57 vs quote typical EUR 25 (range EUR 18.75 to EUR 31.25), error 82%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-beg-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "BEG",
+     "name": "Belgrade",
+     "iso2": "RS",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 56,
+     "typical": 66,
+     "high": 106,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "3-star hotel double (mixed sources)"
+    },
+    "got": {
+     "app": 119,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 105.12
+    },
+    "why": "app EUR 119 vs quote typical EUR 66 (range EUR 49.5 to EUR 106), error 80%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-tia-food-day",
+    "split": "dev",
+    "category": "app above quote high, food measured",
+    "input": {
+     "place_id": "TIA",
+     "name": "Tirana",
+     "iso2": "AL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 13,
+     "typical": 21,
+     "high": 36,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 37.83,
+     "tier": null,
+     "quality": "measured"
+    },
+    "why": "app EUR 37.83 vs quote typical EUR 21 (range EUR 13 to EUR 36), error 80%; currency approximate, low-confidence quote"
+   },
+   {
+    "id": "price-tll-bed-dorm",
+    "split": "dev",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "TLL",
+     "name": "Tallinn",
+     "iso2": "EE",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 10,
+     "typical": 15,
+     "high": 25,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 27,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 27 vs quote typical EUR 15 (range EUR 10 to EUR 25), error 80%; low-confidence quote"
+   },
+   {
+    "id": "price-wro-bed-dorm",
+    "split": "heldout",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "WRO",
+     "name": "Wrocław",
+     "iso2": "PL",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 14,
+     "typical": 14,
+     "high": 14,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 25,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 25 vs quote typical EUR 14 (range EUR 10.5 to EUR 17.5), error 79%; range assumed, low-confidence quote"
+   },
+   {
+    "id": "price-skp-food-day",
+    "split": "heldout",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "SKP",
+     "name": "Skopje",
+     "iso2": "MK",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 10,
+     "typical": 16,
+     "high": 24,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 28.54,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 28.54 vs quote typical EUR 16 (range EUR 10 to EUR 24), error 78%; low-confidence quote"
+   },
+   {
+    "id": "price-gdn-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "GDN",
+     "name": "Gdańsk",
+     "iso2": "PL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 20,
+     "typical": 26,
+     "high": 41,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 45.82,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 45.82 vs quote typical EUR 26 (range EUR 19.5 to EUR 41), error 76%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-lys-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "LYS",
+     "name": "Lyon",
+     "iso2": "FR",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 164,
+     "typical": 187,
+     "high": null,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "undated",
+     "basis": "hotel average (all stars)"
+    },
+    "got": {
+     "app": 328,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 111.9
+    },
+    "why": "app EUR 328 vs quote typical EUR 187 (range EUR 140.25 to EUR 233.75), error 75%; range assumed, low-confidence quote"
+   },
+   {
+    "id": "price-gem-mostar-ba-bed-dorm",
+    "split": "dev",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "gem:mostar-ba",
+     "name": "Mostar",
+     "iso2": "BA",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 12,
+     "typical": 12,
+     "high": 12,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 21,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 21 vs quote typical EUR 12 (range EUR 9 to EUR 15), error 75%; range assumed, low-confidence quote"
+   },
+   {
+    "id": "price-bcn-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "BCN",
+     "name": "Barcelona",
+     "iso2": "ES",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 131,
+     "typical": 150,
+     "high": 150,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "mid-July 2026 test date",
+     "basis": "3-star hotel double"
+    },
+    "got": {
+     "app": 262,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 146.92
+    },
+    "why": "app EUR 262 vs quote typical EUR 150 (range EUR 112.5 to EUR 187.5), error 75%; range widened, season-specific quote, low-confidence quote"
+   },
+   {
+    "id": "price-krk-food-day",
+    "split": "heldout",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "KRK",
+     "name": "Kraków",
+     "iso2": "PL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 20,
+     "typical": 27,
+     "high": 39,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 46.15,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 46.15 vs quote typical EUR 27 (range EUR 20 to EUR 39), error 71%"
+   },
+   {
+    "id": "price-sbz-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "SBZ",
+     "name": "Sibiu",
+     "iso2": "RO",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 15,
+     "typical": 19,
+     "high": 22,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 32.38,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 32.38 vs quote typical EUR 19 (range EUR 14.25 to EUR 23.75), error 70%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-bgo-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "BGO",
+     "name": "Bergen",
+     "iso2": "NO",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 144,
+     "typical": 144,
+     "high": 175,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "mid-range hotel average (double room, per room per night)"
+    },
+    "got": {
+     "app": 244,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 172.92
+    },
+    "why": "app EUR 244 vs quote typical EUR 144 (range EUR 108 to EUR 180), error 69%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-pdv-bed-dorm",
+    "split": "dev",
+    "category": "app below quote low, dorm modelled",
+    "input": {
+     "place_id": "PDV",
+     "name": "Plovdiv",
+     "iso2": "BG",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 19,
+     "typical": 49,
+     "high": 79,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-07",
+     "stay_dates": "May 2027 (2027-05-12 to 2027-05-14) and August 2027 (2027-08-11 to 2027-08-13)",
+     "basis": "hostel dorm bed, Booking.com median of the first 20 results (hostel filter, 1 adult)"
+    },
+    "got": {
+     "app": 15,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 15 vs quote typical EUR 49 (range EUR 19 to EUR 79), error 69%; low-confidence quote"
+   },
+   {
+    "id": "price-muc-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "MUC",
+     "name": "Munich",
+     "iso2": "DE",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 30,
+     "typical": 39,
+     "high": 61,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 66.04,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 66.04 vs quote typical EUR 39 (range EUR 29.25 to EUR 61), error 69%; range widened"
+   },
+   {
+    "id": "price-skg-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "SKG",
+     "name": "Thessaloniki",
+     "iso2": "GR",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 48,
+     "typical": 89,
+     "high": null,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hotel average (low = 2-star)"
+    },
+    "got": {
+     "app": 150,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 75.72
+    },
+    "why": "app EUR 150 vs quote typical EUR 89 (range EUR 66.75 to EUR 111.25), error 69%; range assumed, low-confidence quote"
+   },
+   {
+    "id": "price-gem-novi-sad-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "gem:novi-sad",
+     "name": "Novi Sad",
+     "iso2": "RS",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 17,
+     "typical": 22,
+     "high": 36,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 36.89,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 36.89 vs quote typical EUR 22 (range EUR 16.5 to EUR 36), error 68%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-ohd-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "OHD",
+     "name": "Ohrid",
+     "iso2": "MK",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 12,
+     "typical": 16,
+     "high": 20,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 25.97,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 25.97 vs quote typical EUR 16 (range EUR 12 to EUR 20), error 62%; low-confidence quote"
+   },
+   {
+    "id": "price-wro-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "WRO",
+     "name": "Wrocław",
+     "iso2": "PL",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 58.5,
+     "typical": 58.5,
+     "high": 58.5,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-07",
+     "stay_dates": "May 2027 (2027-05-12 to 2027-05-14) and August 2027 (2027-08-11 to 2027-08-13)",
+     "basis": "hostel private room, Booking.com median of the first 20 results (hostel filter, 2 adults)"
+    },
+    "got": {
+     "app": 94,
+     "tier": "private",
+     "quality": "modelled",
+     "default_tier_home": 141.28
+    },
+    "why": "app EUR 94 vs quote typical EUR 58.5 (range EUR 43.88 to EUR 73.13), error 61%; range assumed"
+   },
+   {
+    "id": "price-prg-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "PRG",
+     "name": "Prague",
+     "iso2": "CZ",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 82,
+     "typical": 89,
+     "high": 95,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "April 2026 search dates; mid-July 2026 test date",
+     "basis": "3-star hotel double"
+    },
+    "got": {
+     "app": 143,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 110.76
+    },
+    "why": "app EUR 143 vs quote typical EUR 89 (range EUR 66.75 to EUR 111.25), error 61%; range widened, season-specific quote"
+   },
+   {
+    "id": "price-dub-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "DUB",
+     "name": "Dublin",
+     "iso2": "IE",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 38,
+     "typical": 50,
+     "high": 75,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 79.75,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 79.75 vs quote typical EUR 50 (range EUR 37.5 to EUR 75), error 60%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-ber-food-day",
+    "split": "heldout",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "BER",
+     "name": "Berlin",
+     "iso2": "DE",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 25,
+     "typical": 38,
+     "high": 58,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 60.61,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 60.61 vs quote typical EUR 38 (range EUR 25 to EUR 58), error 60%"
+   },
+   {
+    "id": "price-tll-bed-double",
+    "split": "heldout",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "TLL",
+     "name": "Tallinn",
+     "iso2": "EE",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 58,
+     "typical": 74,
+     "high": 102,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hotel average (2 to 3 star)"
+    },
+    "got": {
+     "app": 118,
+     "tier": "hotel2",
+     "quality": "modelled",
+     "default_tier_home": 151.46
+    },
+    "why": "app EUR 118 vs quote typical EUR 74 (range EUR 55.5 to EUR 102), error 59%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-bud-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "BUD",
+     "name": "Budapest",
+     "iso2": "HU",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 24,
+     "typical": 30,
+     "high": 45,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 47.76,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 47.76 vs quote typical EUR 30 (range EUR 22.5 to EUR 45), error 59%; range widened"
+   },
+   {
+    "id": "price-otp-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double modelled",
+    "input": {
+     "place_id": "OTP",
+     "name": "Bucharest",
+     "iso2": "RO",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 70,
+     "typical": 75,
+     "high": 75,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "3-star hotel double"
+    },
+    "got": {
+     "app": 119,
+     "tier": "hotel3",
+     "quality": "modelled",
+     "default_tier_home": 106.24
+    },
+    "why": "app EUR 119 vs quote typical EUR 75 (range EUR 56.25 to EUR 93.75), error 59%; range widened"
+   },
+   {
+    "id": "price-krk-bed-dorm",
+    "split": "dev",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "KRK",
+     "name": "Kraków",
+     "iso2": "PL",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 14,
+     "typical": 16,
+     "high": 21,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated pages",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 25,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 25 vs quote typical EUR 16 (range EUR 12 to EUR 21), error 56%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-prg-food-day",
+    "split": "dev",
+    "category": "app above quote high, food measured",
+    "input": {
+     "place_id": "PRG",
+     "name": "Prague",
+     "iso2": "CZ",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 17,
+     "typical": 25,
+     "high": 36,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 38.6,
+     "tier": null,
+     "quality": "measured"
+    },
+    "why": "app EUR 38.6 vs quote typical EUR 25 (range EUR 17 to EUR 36), error 54%"
+   },
+   {
+    "id": "price-fco-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "FCO",
+     "name": "Rome",
+     "iso2": "IT",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 32,
+     "typical": 41,
+     "high": 57,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 62.03,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 62.03 vs quote typical EUR 41 (range EUR 30.75 to EUR 57), error 51%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-bru-food-day",
+    "split": "heldout",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "BRU",
+     "name": "Brussels",
+     "iso2": "BE",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 38,
+     "typical": 50,
+     "high": 70,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 75.33,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 75.33 vs quote typical EUR 50 (range EUR 37.5 to EUR 70), error 51%; range widened"
+   },
+   {
+    "id": "price-arn-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "ARN",
+     "name": "Stockholm",
+     "iso2": "SE",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": null,
+     "typical": 136,
+     "high": null,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "rolling, July 2025",
+     "basis": "hotel average (all stars)"
+    },
+    "got": {
+     "app": 203,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 148.06
+    },
+    "why": "app EUR 203 vs quote typical EUR 136 (range EUR 102 to EUR 170), error 49%; range assumed, season-specific quote, low-confidence quote"
+   },
+   {
+    "id": "price-cdg-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "CDG",
+     "name": "Paris",
+     "iso2": "FR",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 30,
+     "typical": 45,
+     "high": 62,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 66.82,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 66.82 vs quote typical EUR 45 (range EUR 30 to EUR 62), error 48%"
+   },
+   {
+    "id": "price-ams-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "AMS",
+     "name": "Amsterdam",
+     "iso2": "NL",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 38,
+     "typical": 50,
+     "high": 70,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 73.74,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 73.74 vs quote typical EUR 50 (range EUR 37.5 to EUR 70), error 47%; range widened"
+   },
+   {
+    "id": "price-gdn-bed-dorm",
+    "split": "heldout",
+    "category": "app above quote high, dorm modelled",
+    "input": {
+     "place_id": "GDN",
+     "name": "Gdańsk",
+     "iso2": "PL",
+     "measure": "bed-dorm",
+     "people": 1
+    },
+    "expected": {
+     "low": 15,
+     "typical": 17,
+     "high": 19,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hostel dorm bed, average"
+    },
+    "got": {
+     "app": 25,
+     "tier": "dorm",
+     "quality": "modelled"
+    },
+    "why": "app EUR 25 vs quote typical EUR 17 (range EUR 12.75 to EUR 21.25), error 47%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-clj-food-day",
+    "split": "dev",
+    "category": "app above quote high, food modelled",
+    "input": {
+     "place_id": "CLJ",
+     "name": "Cluj-Napoca",
+     "iso2": "RO",
+     "measure": "food-day",
+     "people": 1
+    },
+    "expected": {
+     "low": 19,
+     "typical": 23,
+     "high": 28,
+     "unit": "EUR per person per day",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "basis": "one food formula on dated meal prices: 2.5 x inexpensive meal (typical), 2.5 x its range low, 1.5 x meal + 0.5 x mid-range meal for two (high)"
+    },
+    "got": {
+     "app": 33.81,
+     "tier": null,
+     "quality": "modelled"
+    },
+    "why": "app EUR 33.81 vs quote typical EUR 23 (range EUR 17.25 to EUR 28.75), error 47%; range widened, low-confidence quote"
+   },
+   {
+    "id": "price-bru-bed-double",
+    "split": "dev",
+    "category": "app above quote high, double measured",
+    "input": {
+     "place_id": "BRU",
+     "name": "Brussels",
+     "iso2": "BE",
+     "measure": "bed-double",
+     "people": 2
+    },
+    "expected": {
+     "low": 131,
+     "typical": 148,
+     "high": 181,
+     "unit": "EUR per night",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "basis": "hotel average (all stars)"
+    },
+    "got": {
+     "app": 216,
+     "tier": "hotel3",
+     "quality": "measured",
+     "default_tier_home": 128.84
+    },
+    "why": "app EUR 216 vs quote typical EUR 148 (range EUR 111 to EUR 185), error 46%; range widened, currency approximate, low-confidence quote"
+   }
+  ],
+  "prices": {
+   "wire": {
+    "path": "continent-app/public/app_data.json",
+    "generated_at": "2026-11-08T01:47:32Z",
+    "asof": null,
+    "schema_version": 20
+   },
+   "request": "DEFAULT_PRICE_REQUEST: 2 adults, the year's average, 7 nights, Easygoing lifestyle",
+   "dev": {
+    "overall": {
+     "n": 122,
+     "scored": 113,
+     "missing": 9,
+     "mdape": 0.3719,
+     "in_range": 0.531
+    },
+    "measured_beds": {
+     "n": 40,
+     "scored": 33,
+     "missing": 7,
+     "mdape": 0.2222,
+     "in_range": 0.6061
+    },
+    "modelled_beds": {
+     "n": 36,
+     "scored": 34,
+     "missing": 2,
+     "mdape": 0.3176,
+     "in_range": 0.5
+    },
+    "by_measure": {
+     "bed-dorm": {
+      "n": 41,
+      "scored": 37,
+      "missing": 4,
+      "mdape": 0.2632,
+      "in_range": 0.6216
+     },
+     "bed-double": {
+      "n": 35,
+      "scored": 30,
+      "missing": 5,
+      "mdape": 0.4233,
+      "in_range": 0.4667
+     },
+     "food-day": {
+      "n": 46,
+      "scored": 46,
+      "missing": 0,
+      "mdape": 0.4724,
+      "in_range": 0.5
+     }
+    },
+    "by_tier": {
+     "high": {
+      "n": 47,
+      "scored": 47,
+      "missing": 0,
+      "mdape": 0.375,
+      "in_range": 0.5745
+     },
+     "low": {
+      "n": 33,
+      "scored": 33,
+      "missing": 0,
+      "mdape": 0.592,
+      "in_range": 0.3333
+     },
+     "mid": {
+      "n": 42,
+      "scored": 33,
+      "missing": 9,
+      "mdape": 0.3158,
+      "in_range": 0.6667
+     }
+    },
+    "by_bed_q": {
+     "measured": {
+      "n": 40,
+      "scored": 33,
+      "missing": 7,
+      "mdape": 0.2222,
+      "in_range": 0.6061
+     },
+     "modelled": {
+      "n": 36,
+      "scored": 34,
+      "missing": 2,
+      "mdape": 0.3176,
+      "in_range": 0.5
+     }
+    },
+    "by_class": {
+     "gem": {
+      "n": 9,
+      "scored": 7,
+      "missing": 2,
+      "mdape": 0.5211,
+      "in_range": 0.1429
+     },
+     "hub": {
+      "n": 113,
+      "scored": 106,
+      "missing": 7,
+      "mdape": 0.3531,
+      "in_range": 0.5566
+     }
+    }
+   },
+   "heldout": {
+    "overall": {
+     "n": 31,
+     "scored": 30,
+     "missing": 1,
+     "mdape": 0.4619,
+     "in_range": 0.4
+    },
+    "measured_beds": {
+     "n": 12,
+     "scored": 11,
+     "missing": 1,
+     "mdape": 0.6067,
+     "in_range": 0.3636
+    },
+    "modelled_beds": {
+     "n": 8,
+     "scored": 8,
+     "missing": 0,
+     "mdape": 0.4619,
+     "in_range": 0.375
+    },
+    "by_measure": {
+     "bed-dorm": {
+      "n": 11,
+      "scored": 10,
+      "missing": 1,
+      "mdape": 0.3594,
+      "in_range": 0.5
+     },
+     "bed-double": {
+      "n": 9,
+      "scored": 9,
+      "missing": 0,
+      "mdape": 0.6067,
+      "in_range": 0.2222
+     },
+     "food-day": {
+      "n": 11,
+      "scored": 11,
+      "missing": 0,
+      "mdape": 0.3904,
+      "in_range": 0.4545
+     }
+    },
+    "by_tier": {
+     "high": {
+      "n": 12,
+      "scored": 12,
+      "missing": 0,
+      "mdape": 0.4314,
+      "in_range": 0.3333
+     },
+     "low": {
+      "n": 9,
+      "scored": 9,
+      "missing": 0,
+      "mdape": 0.7093,
+      "in_range": 0.2222
+     },
+     "mid": {
+      "n": 10,
+      "scored": 9,
+      "missing": 1,
+      "mdape": 0.3904,
+      "in_range": 0.6667
+     }
+    },
+    "by_bed_q": {
+     "measured": {
+      "n": 12,
+      "scored": 11,
+      "missing": 1,
+      "mdape": 0.6067,
+      "in_range": 0.3636
+     },
+     "modelled": {
+      "n": 8,
+      "scored": 8,
+      "missing": 0,
+      "mdape": 0.4619,
+      "in_range": 0.375
+     }
+    },
+    "by_class": {
+     "gem": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "mdape": 0.5418,
+      "in_range": 0.5
+     },
+     "hub": {
+      "n": 29,
+      "scored": 28,
+      "missing": 1,
+      "mdape": 0.4619,
+      "in_range": 0.3929
+     }
+    }
+   },
+   "proposed_gate": {
+    "mdape_max": 0.25,
+    "in_range_min": 0.7,
+    "measured_beds": {
+     "n": 40,
+     "scored": 33,
+     "missing": 7,
+     "mdape": 0.2222,
+     "in_range": 0.6061
+    },
+    "would_pass": false
+   },
+   "gated": false,
+   "assumed_ranges": 29,
+   "widened_ranges": 78,
+   "measured_beds_own_block": {
+    "n": 0,
+    "scored": 0,
+    "missing": 0,
+    "mdape": null,
+    "in_range": null
+   },
+   "measured_beds_shared_block": {
+    "n": 40,
+    "scored": 33,
+    "missing": 7,
+    "mdape": 0.2222,
+    "in_range": 0.6061
+   },
+   "measured_bed_rows_shared": {
+    "n": 52,
+    "shared": 51
+   },
+   "miss_flags": {
+    "range assumed": 14,
+    "currency approximate": 9,
+    "season-specific quote": 4,
+    "low-confidence quote": 52,
+    "food derived": 2,
+    "range widened": 45
+   },
+   "misses": 71,
+   "missing_rows": [
+    {
+     "id": "price-mad-bed-double",
+     "note": "no hotel3 supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-mad-bed-dorm",
+     "note": "no dorm supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-svq-bed-double",
+     "note": "no hotel3 supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-svq-bed-dorm",
+     "note": "no dorm supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-vlc-bed-double",
+     "note": "no hotel3 supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-vlc-bed-dorm",
+     "note": "no dorm supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-rix-bed-double",
+     "note": "no hotel3 supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-gem-granada-bed-double",
+     "note": "no hotel3 supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-gem-granada-bed-dorm",
+     "note": "no dorm supply: the app falls back to another tier"
+    },
+    {
+     "id": "price-rix-bed-dorm",
+     "note": "no dorm supply: the app falls back to another tier"
+    }
+   ],
+   "bed_q_changed": 2,
+   "default_tier_double": {
+    "n": 44,
+    "in_range": 0.5455
+   },
+   "repaired_beds": [
+    {
+     "id": "price-cdg-bed-dorm",
+     "place": "Paris",
+     "measure": "bed-dorm",
+     "tier": "dorm",
+     "raw": 439,
+     "bound": [
+      6,
+      150
+     ],
+     "app": 471,
+     "in_range": false
+    },
+    {
+     "id": "price-lys-bed-dorm",
+     "place": "Lyon",
+     "measure": "bed-dorm",
+     "tier": "dorm",
+     "raw": 439,
+     "bound": [
+      6,
+      150
+     ],
+     "app": 471,
+     "in_range": false
+    }
+   ],
+   "twin_blocks": [
+    {
+     "place_id": "BUD",
+     "place": "Budapest",
+     "twins": [
+      "DEB",
+      "gem:eger",
+      "gem:pecs",
+      "gem:szeged",
+      "gem:balaton"
+     ],
+     "n_twins": 52
+    },
+    {
+     "place_id": "KRK",
+     "place": "Kraków",
+     "twins": [
+      "WAW",
+      "WMI",
+      "GDN",
+      "WRO",
+      "POZ"
+     ],
+     "n_twins": 81
+    },
+    {
+     "place_id": "WAW",
+     "place": "Warsaw",
+     "twins": [
+      "WMI",
+      "KRK",
+      "GDN",
+      "WRO",
+      "POZ"
+     ],
+     "n_twins": 81
+    },
+    {
+     "place_id": "WRO",
+     "place": "Wrocław",
+     "twins": [
+      "WAW",
+      "WMI",
+      "KRK",
+      "GDN",
+      "POZ"
+     ],
+     "n_twins": 81
+    },
+    {
+     "place_id": "OTP",
+     "place": "Bucharest",
+     "twins": [
+      "CLJ",
+      "TSR",
+      "IAS",
+      "SBZ",
+      "CND"
+     ],
+     "n_twins": 68
+    },
+    {
+     "place_id": "SOF",
+     "place": "Sofia",
+     "twins": [
+      "BOJ",
+      "VAR",
+      "PDV",
+      "gem:rila",
+      "gem:veliko-tarnovo"
+     ],
+     "n_twins": 55
+    },
+    {
+     "place_id": "PDV",
+     "place": "Plovdiv",
+     "twins": [
+      "SOF",
+      "BOJ",
+      "VAR",
+      "gem:rila",
+      "gem:veliko-tarnovo"
+     ],
+     "n_twins": 55
+    },
+    {
+     "place_id": "BEG",
+     "place": "Belgrade",
+     "twins": [
+      "INI",
+      "gem:novi-sad",
+      "gem:uvac",
+      "gem:mokra-gora",
+      "gem:golubac"
+     ],
+     "n_twins": 27
+    },
+    {
+     "place_id": "SJJ",
+     "place": "Sarajevo",
+     "twins": [
+      "BNX",
+      "TZL",
+      "gem:mostar-ba",
+      "gem:blagaj",
+      "gem:pocitelj"
+     ],
+     "n_twins": 16
+    },
+    {
+     "place_id": "gem:mostar-ba",
+     "place": "Mostar",
+     "twins": [
+      "SJJ",
+      "BNX",
+      "TZL",
+      "gem:blagaj",
+      "gem:pocitelj"
+     ],
+     "n_twins": 16
+    },
+    {
+     "place_id": "SKP",
+     "place": "Skopje",
+     "twins": [
+      "OHD",
+      "gem:matka",
+      "gem:bitola",
+      "gem:krusevo",
+      "gem:pelister"
+     ],
+     "n_twins": 14
+    },
+    {
+     "place_id": "TIA",
+     "place": "Tirana",
+     "twins": [
+      "gem:berat",
+      "gem:gjirokaster",
+      "gem:ksamil",
+      "gem:theth",
+      "gem:himara"
+     ],
+     "n_twins": 20
+    },
+    {
+     "place_id": "SBZ",
+     "place": "Sibiu",
+     "twins": [
+      "OTP",
+      "CLJ",
+      "TSR",
+      "IAS",
+      "CND"
+     ],
+     "n_twins": 68
+    },
+    {
+     "place_id": "FCO",
+     "place": "Rome",
+     "twins": [
+      "CIA"
+     ],
+     "n_twins": 1
+    },
+    {
+     "place_id": "MAD",
+     "place": "Madrid",
+     "twins": [
+      "BCN",
+      "AGP",
+      "VLC",
+      "PMI",
+      "ALC"
+     ],
+     "n_twins": 299
+    },
+    {
+     "place_id": "LIS",
+     "place": "Lisbon",
+     "twins": [
+      "OPO",
+      "FAO",
+      "FNC",
+      "PDL",
+      "TER"
+     ],
+     "n_twins": 121
+    },
+    {
+     "place_id": "ATH",
+     "place": "Athens",
+     "twins": [
+      "SKG",
+      "HER",
+      "CHQ",
+      "RHO",
+      "CFU"
+     ],
+     "n_twins": 154
+    },
+    {
+     "place_id": "PRG",
+     "place": "Prague",
+     "twins": [
+      "BRQ",
+      "gem:cesky-krumlov",
+      "gem:karlovy-vary",
+      "gem:kutna-hora",
+      "gem:plzen"
+     ],
+     "n_twins": 79
+    },
+    {
+     "place_id": "SVQ",
+     "place": "Seville",
+     "twins": [
+      "MAD",
+      "BCN",
+      "AGP",
+      "VLC",
+      "PMI"
+     ],
+     "n_twins": 299
+    },
+    {
+     "place_id": "VLC",
+     "place": "Valencia",
+     "twins": [
+      "MAD",
+      "BCN",
+      "AGP",
+      "PMI",
+      "ALC"
+     ],
+     "n_twins": 299
+    },
+    {
+     "place_id": "SPU",
+     "place": "Split",
+     "twins": [
+      "ZAG",
+      "DBV",
+      "PUY",
+      "ZAD",
+      "RJK"
+     ],
+     "n_twins": 58
+    },
+    {
+     "place_id": "DBV",
+     "place": "Dubrovnik",
+     "twins": [
+      "ZAG",
+      "SPU",
+      "PUY",
+      "ZAD",
+      "RJK"
+     ],
+     "n_twins": 58
+    },
+    {
+     "place_id": "LJU",
+     "place": "Ljubljana",
+     "twins": [
+      "MBX",
+      "gem:bled",
+      "gem:bohinj",
+      "gem:piran",
+      "gem:postojna"
+     ],
+     "n_twins": 29
+    },
+    {
+     "place_id": "TLL",
+     "place": "Tallinn",
+     "twins": [
+      "gem:parnu",
+      "gem:tartu",
+      "gem:saaremaa",
+      "gem:lahemaa",
+      "gem:haapsalu"
+     ],
+     "n_twins": 16
+    },
+    {
+     "place_id": "RIX",
+     "place": "Riga",
+     "twins": [
+      "gem:sigulda",
+      "gem:cesis",
+      "gem:jurmala",
+      "gem:kuldiga",
+      "gem:rundale"
+     ],
+     "n_twins": 22
+    },
+    {
+     "place_id": "BTS",
+     "place": "Bratislava",
+     "twins": [
+      "KSC",
+      "gem:high-tatras",
+      "gem:banska-stiavnica",
+      "gem:spis-castle",
+      "gem:bardejov"
+     ],
+     "n_twins": 27
+    },
+    {
+     "place_id": "MLA",
+     "place": "Valletta",
+     "twins": [
+      "gem:gozo",
+      "gem:mdina",
+      "gem:marsaxlokk",
+      "gem:comino",
+      "gem:mellie-a"
+     ],
+     "n_twins": 7
+    },
+    {
+     "place_id": "gem:granada",
+     "place": "Granada",
+     "twins": [
+      "MAD",
+      "BCN",
+      "AGP",
+      "VLC",
+      "PMI"
+     ],
+     "n_twins": 299
+    },
+    {
+     "place_id": "SKG",
+     "place": "Thessaloniki",
+     "twins": [
+      "ATH",
+      "HER",
+      "CHQ",
+      "RHO",
+      "CFU"
+     ],
+     "n_twins": 154
+    },
+    {
+     "place_id": "LHR",
+     "place": "London",
+     "twins": [
+      "DUB",
+      "ORK",
+      "SNN",
+      "KIR",
+      "KOW"
+     ],
+     "n_twins": 567
+    },
+    {
+     "place_id": "AMS",
+     "place": "Amsterdam",
+     "twins": [
+      "EIN",
+      "MST",
+      "GRQ",
+      "gem:utrecht",
+      "gem:rotterdam"
+     ],
+     "n_twins": 143
+    },
+    {
+     "place_id": "CPH",
+     "place": "Copenhagen",
+     "twins": [
+      "BLL",
+      "AAL",
+      "FAE",
+      "gem:torshavn",
+      "gem:aarhus"
+     ],
+     "n_twins": 74
+    },
+    {
+     "place_id": "ARN",
+     "place": "Stockholm",
+     "twins": [
+      "NYO",
+      "BMA",
+      "GOT",
+      "MMX",
+      "gem:kiruna"
+     ],
+     "n_twins": 89
+    },
+    {
+     "place_id": "OSL",
+     "place": "Oslo",
+     "twins": [
+      "TRF",
+      "BGO",
+      "TRD",
+      "SVG",
+      "TOS"
+     ],
+     "n_twins": 54
+    },
+    {
+     "place_id": "GVA",
+     "place": "Geneva",
+     "twins": [
+      "ZRH",
+      "BSL",
+      "BRN",
+      "gem:interlaken",
+      "gem:zermatt"
+     ],
+     "n_twins": 53
+    },
+    {
+     "place_id": "KEF",
+     "place": "Reykjavik",
+     "twins": [
+      "AEY",
+      "gem:vik",
+      "gem:skaftafell",
+      "gem:snaefellsnes",
+      "gem:golden-circle"
+     ],
+     "n_twins": 22
+    },
+    {
+     "place_id": "DUB",
+     "place": "Dublin",
+     "twins": [
+      "ORK",
+      "SNN",
+      "KIR",
+      "KOW",
+      "STN"
+     ],
+     "n_twins": 567
+    },
+    {
+     "place_id": "VIE",
+     "place": "Vienna",
+     "twins": [
+      "SZG",
+      "INN",
+      "GRZ",
+      "KLU",
+      "LNZ"
+     ],
+     "n_twins": 52
+    },
+    {
+     "place_id": "MUC",
+     "place": "Munich",
+     "twins": [
+      "BER",
+      "FRA",
+      "HHN",
+      "CGN",
+      "DUS"
+     ],
+     "n_twins": 247
+    },
+    {
+     "place_id": "BER",
+     "place": "Berlin",
+     "twins": [
+      "MUC",
+      "FRA",
+      "HHN",
+      "CGN",
+      "DUS"
+     ],
+     "n_twins": 247
+    },
+    {
+     "place_id": "BRU",
+     "place": "Brussels",
+     "twins": [
+      "CRL",
+      "gem:bruges",
+      "gem:ghent",
+      "gem:antwerp",
+      "gem:leuven"
+     ],
+     "n_twins": 47
+    },
+    {
+     "place_id": "gem:bruges",
+     "place": "Bruges",
+     "twins": [
+      "BRU",
+      "CRL",
+      "gem:ghent",
+      "gem:antwerp",
+      "gem:leuven"
+     ],
+     "n_twins": 47
+    },
+    {
+     "place_id": "EDI",
+     "place": "Edinburgh",
+     "twins": [
+      "DUB",
+      "ORK",
+      "SNN",
+      "KIR",
+      "KOW"
+     ],
+     "n_twins": 567
+    },
+    {
+     "place_id": "HEL",
+     "place": "Helsinki",
+     "twins": [
+      "TMP",
+      "TKU",
+      "RVN",
+      "OUL",
+      "gem:porvoo"
+     ],
+     "n_twins": 27
+    },
+    {
+     "place_id": "BGO",
+     "place": "Bergen",
+     "twins": [
+      "OSL",
+      "TRF",
+      "TRD",
+      "SVG",
+      "TOS"
+     ],
+     "n_twins": 54
+    },
+    {
+     "place_id": "SZG",
+     "place": "Salzburg",
+     "twins": [
+      "VIE",
+      "INN",
+      "GRZ",
+      "KLU",
+      "LNZ"
+     ],
+     "n_twins": 52
+    },
+    {
+     "place_id": "GDN",
+     "place": "Gdańsk",
+     "twins": [
+      "WAW",
+      "WMI",
+      "KRK",
+      "WRO",
+      "POZ"
+     ],
+     "n_twins": 81
+    },
+    {
+     "place_id": "BCN",
+     "place": "Barcelona",
+     "twins": [
+      "MAD",
+      "AGP",
+      "VLC",
+      "PMI",
+      "ALC"
+     ],
+     "n_twins": 299
+    },
+    {
+     "place_id": "CDG",
+     "place": "Paris",
+     "twins": [
+      "ORY",
+      "BVA",
+      "MRS",
+      "NCE",
+      "LYS"
+     ],
+     "n_twins": 590
+    },
+    {
+     "place_id": "ZRH",
+     "place": "Zurich",
+     "twins": [
+      "GVA",
+      "BSL",
+      "BRN",
+      "gem:interlaken",
+      "gem:zermatt"
+     ],
+     "n_twins": 53
+    },
+    {
+     "place_id": "LYS",
+     "place": "Lyon",
+     "twins": [
+      "CDG",
+      "ORY",
+      "BVA",
+      "MRS",
+      "NCE"
+     ],
+     "n_twins": 590
+    }
+   ],
+   "derived_rows": [
+    {
+     "id": "price-gem-bruges-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip average meals per person per day (traveller-reported); low = BYT budget-style food $42",
+     "in_range": false
+    },
+    {
+     "id": "price-edi-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip average meals per person per day; low = Savvy Backpacker budget food GBP 33",
+     "in_range": true
+    },
+    {
+     "id": "price-hel-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip average meals per person per day; low = Exiap budget $27, high = Where and When high-end $84",
+     "in_range": true
+    },
+    {
+     "id": "price-bgo-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip meals per person per day; low = mid-range budget guide $41 to 45 (approx.)",
+     "in_range": false
+    },
+    {
+     "id": "price-szg-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip meals per person per day; second value Where and When high-end $81",
+     "in_range": true
+    },
+    {
+     "id": "price-lys-food-day",
+     "basis": "derived, not on the one food formula: Budget Your Trip food per person per day, about $81 (snippet unclear whether city or country figure)",
+     "in_range": true
+    }
+   ],
+   "largest_misses": [
+    {
+     "id": "price-cdg-bed-dorm",
+     "place": "Paris",
+     "measure": "bed-dorm",
+     "split": "heldout",
+     "app": 471,
+     "quote": {
+      "low": 26,
+      "typical": 33,
+      "high": 69
+     },
+     "error": 13.2727,
+     "in_range": false,
+     "app_tier": "dorm",
+     "quality": "modelled",
+     "source_url": "https://www.budgetyourtrip.com/hostels/france/paris-2988507",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, 2026 page; high=June",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-lys-bed-dorm",
+     "place": "Lyon",
+     "measure": "bed-dorm",
+     "split": "heldout",
+     "app": 471,
+     "quote": {
+      "low": 32,
+      "typical": 35,
+      "high": 43
+     },
+     "error": 12.4571,
+     "in_range": false,
+     "app_tier": "dorm",
+     "quality": "modelled",
+     "source_url": "https://www.budgetyourtrip.com/hostels/france/lyon-2996944",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "flags": [
+      "range widened",
+      "currency approximate",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-krk-bed-double",
+     "place": "Kraków",
+     "measure": "bed-double",
+     "split": "heldout",
+     "app": 160,
+     "quote": {
+      "low": 68,
+      "typical": 70,
+      "high": 84
+     },
+     "error": 1.2857,
+     "in_range": false,
+     "app_tier": "hotel3",
+     "quality": "modelled",
+     "source_url": "https://www.kayak.com/Krakow-Hotels_3-stars.Hts.9856.hotel.ksp",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "flags": [
+      "range widened"
+     ]
+    },
+    {
+     "id": "price-tia-bed-double",
+     "place": "Tirana",
+     "measure": "bed-double",
+     "split": "dev",
+     "app": 91,
+     "quote": {
+      "low": 25,
+      "typical": 40,
+      "high": 43
+     },
+     "error": 1.275,
+     "in_range": false,
+     "app_tier": "hotel3",
+     "quality": "modelled",
+     "source_url": "https://www.kayak.com/Tirana-Hotels-Bujtina-Shqiptare.2909135.ksp",
+     "quote_date": "2026-12-06",
+     "stay_dates": "trailing two weeks (undated)",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-gem-mostar-ba-food-day",
+     "place": "Mostar",
+     "measure": "food-day",
+     "split": "dev",
+     "app": 41.19,
+     "quote": {
+      "low": 15,
+      "typical": 19,
+      "high": 28
+     },
+     "error": 1.1679,
+     "in_range": false,
+     "app_tier": null,
+     "quality": "modelled",
+     "source_url": "https://www.numbeo.com/cost-of-living/in/Mostar",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-cdg-bed-double",
+     "place": "Paris",
+     "measure": "bed-double",
+     "split": "heldout",
+     "app": 328,
+     "quote": {
+      "low": 108,
+      "typical": 154,
+      "high": 187
+     },
+     "error": 1.1299,
+     "in_range": false,
+     "app_tier": "hotel3",
+     "quality": "measured",
+     "source_url": "https://www.budgetyourtrip.com/hotels/france/paris-2988507",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, undated",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-sjj-food-day",
+     "place": "Sarajevo",
+     "measure": "food-day",
+     "split": "dev",
+     "app": 38.02,
+     "quote": {
+      "low": 15,
+      "typical": 19,
+      "high": 29
+     },
+     "error": 1.0011,
+     "in_range": false,
+     "app_tier": null,
+     "quality": "modelled",
+     "source_url": "https://www.numbeo.com/cost-of-living/in/Sarajevo",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-vno-food-day",
+     "place": "Vilnius",
+     "measure": "food-day",
+     "split": "dev",
+     "app": 51.05,
+     "quote": {
+      "low": 21,
+      "typical": 26,
+      "high": 31
+     },
+     "error": 0.9635,
+     "in_range": false,
+     "app_tier": null,
+     "quality": "measured",
+     "source_url": "https://www.mylifeelsewhere.com/cost-of-living/vilnius-c6220",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-wro-food-day",
+     "place": "Wrocław",
+     "measure": "food-day",
+     "split": "dev",
+     "app": 42.7,
+     "quote": {
+      "low": 17,
+      "typical": 22,
+      "high": 36
+     },
+     "error": 0.9409,
+     "in_range": false,
+     "app_tier": null,
+     "quality": "modelled",
+     "source_url": "https://www.numbeo.com/cost-of-living/in/Wroclaw",
+     "quote_date": "2026-12-06",
+     "stay_dates": "average, year",
+     "flags": [
+      "range widened",
+      "low-confidence quote"
+     ]
+    },
+    {
+     "id": "price-fco-bed-double",
+     "place": "Rome",
+     "measure": "bed-double",
+     "split": "dev",
+     "app": 245,
+     "quote": {
+      "low": 128,
+      "typical": 128,
+      "high": 128
+     },
+     "error": 0.9141,
+     "in_range": false,
+     "app_tier": "hotel3",
+     "quality": "measured",
+     "source_url": "https://www.priceoftravel.com/what-does-it-cost-to-visit-europes-most-popular-cities-in-2026-13-city-comparison",
+     "quote_date": "2026-12-06",
+     "stay_dates": "mid-July 2026 test date",
+     "flags": [
+      "range assumed",
+      "season-specific quote"
+     ]
+    }
+   ]
+  }
+ }
+}

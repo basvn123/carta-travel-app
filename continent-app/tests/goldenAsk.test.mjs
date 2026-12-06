@@ -430,7 +430,7 @@ test('golden-ask with recorded answers scores kind and places, and says it is a 
 
 test('cli check, run ask and run.mjs know the new surface', () => {
   const run = readFileSync(join(here, '..', 'scripts', 'eval', 'run.mjs'), 'utf8');
-  assert.match(run, /GOLDEN_EVALS = \['golden-frame', 'golden-ask'\]/);
+  assert.match(run, /GOLDEN_EVALS = \['golden-frame', 'golden-ask'/);
   assert.match(run, /'golden-ask': 'text-check'/);
   assert.ok(existsSync(join(here, '..', 'scripts', 'eval', 'golden', 'adapters', 'golden-ask.mjs')));
 });
