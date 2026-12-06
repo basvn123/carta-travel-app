@@ -18,12 +18,25 @@ The `.key.json` file next to each sheet is private bookkeeping: you never open i
 | Order | Sheet | Surface | Rows | Minutes | Command | Status |
 |---|---|---|---|---|---|---|
 | 1 | plan-day labels | `recordings` | 40 | 80 | waits on the paid recording (wave 6) | not built yet |
-| 2 | any-question (AI-11) | `ask` | 50 | 60 | wave 2 | not built yet |
+| 2 | any-question (AI-11) | `ask` | 50 | 60 | open `evals/golden/ask/sheets/2026-12-06-ai11-blind.csv`, fill it, then `node continent-app/scripts/eval/golden/cli.mjs apply ask <your-file.csv> --key evals/golden/ask/sheets/2026-12-06-ai11-blind.key.json` | ready |
 | 3 | parse-booking | `booking` | 30 | 60 | wave 5 | not built yet |
-| 4 | Ask claims | `ask` | 120 claims | 40 | wave 2 | not built yet |
+| 4 | Ask claims | `ask` | 120 claims | 60 (about 30 s a claim) | open `evals/golden/ask/sheets/2026-12-06-claims.csv`, fill it, then `node continent-app/scripts/eval/golden/ask/claims.mjs --apply <your-file.csv> --key evals/golden/ask/sheets/2026-12-06-claims.key.json` | ready |
 | 5 | text judge | existing `evals/truth/judge`, not this branch | 50 | 50 | see `evals/truth/GUIDE.md` | not built yet |
 | 6 | prices | `prices` | 20 | 30 | `cli.mjs sheet prices` once drafted | not built yet |
 | 7 | ranking | `ranking` | 40 | 20 | `cli.mjs sheet ranking` once drafted | not built yet |
 | 8 | ratings | `ratings` | 80 | 25 | `cli.mjs sheet ratings` once drafted | not built yet |
 
 Later waves update the status column. About 10 percent of your rows come back blind a week or more later (`sheet --relabel`): that measures your own consistency.
+
+## The Ask sheets
+
+**AI-11 (row 2).** 50 questions, blind: you see the question (and the earlier turn for a follow-up), never the drafted answer. In `owner_label` type the behaviour a good answer shows: `figure`, `places`, `note`, `door`, `decline`, `decline-nearest` or `refuse` (what each means: `evals/golden/ask/GUIDE.md`). In `verdict` type `Right` (a fair, relevant test case), `Wrong` (the question is unclear or broken) or `Irrelevant` (not worth testing; the row is removed). Half the rows are random, half are the ones the draft is unsure about or that failed on the 2026-11 baseline. The agreement with the draft (kappa) is printed by `apply`.
+
+**Claims (row 4).** 30 answers the app's own rules path wrote offline (no model), cut into claims, 4 a row. For each claim: `faithful` is `Yes` when the claim is stated in the notes in the next column, else `No`; `correct` is `Right` when it is true today by an outside source (Wikipedia, the official page), `Wrong` when false or out of date, `Irrelevant` when it is not a checkable claim. A blank row is skipped. `claims.json` records the git sha and the wire date (`_asof`) the answers were made on.
+
+**Re-run the claims on live model answers.** From `continent-app/`, with a running `wrangler pages dev` or a preview deploy (this calls a model and uses Workers AI Neurons, so only when you ask for it):
+
+1. `node scripts/ask-eval-live.mjs --endpoint http://localhost:8799 --out ../.work/live-answers.json`
+2. `node scripts/eval/golden/ask/claims.mjs --answers ../.work/live-answers.json --out ../evals/golden/ask/claims-live.json`
+
+That writes `claims-live.json` and a `*-claims-live.csv` sheet next to the others, with the same columns. The faithful draft is checked in code against the notes the model was given. To score recorded answers on the behaviour set instead, give `cli.mjs run ask --answers <file>` a file `{ "<row id>": { "kind": "...", "text": "...", "places": ["LIS"] } }`.

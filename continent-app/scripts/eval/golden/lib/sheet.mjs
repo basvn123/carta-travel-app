@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { agrees, agreement, ownerRowsFrom } from './agreement.mjs';
-import { IRRELEVANT_HEADING, getPath, goldenDir, loadSurface, surfaceFields, today, writeJson } from './rows.mjs';
+import { IRRELEVANT_HEADING, getPath, isGuideRef, goldenDir, loadSurface, surfaceFields, today, writeJson } from './rows.mjs';
 import { pinSurface } from './split.mjs';
 
 export const VERIFY_COLUMNS = ['code', 'question_or_input', 'claim', 'source_url', 'evidence', 'verdict', 'correction', 'note'];
@@ -146,13 +146,17 @@ export function makeSheet(surface, opts = {}) {
   const fields = surfaceFields(surface, dir);
   const cols = mode === 'verify' ? VERIFY_COLUMNS : BLIND_COLUMNS;
   const key = { surface, mode, date, seed: String(seed), relabel, codes: {} };
-  const url = (r) => (Array.isArray(r.source_url) ? r.source_url.join(' ') : r.source_url);
+  // A guide: source names the behaviour rule, so a blind sheet never shows it; blind_hide (fields.json) drops input keys that give the answer away, such as a question type.
+  const urlsOf = (r) => (Array.isArray(r.source_url) ? r.source_url : [r.source_url].filter(Boolean));
+  const url = (r) => urlsOf(r).filter((u) => mode === 'verify' || !isGuideRef(u)).join(' ');
+  const hide = new Set(mode === 'blind' ? fields.blind_hide || [] : []);
+  const shown = (r) => Object.fromEntries(Object.entries(r.input || {}).filter(([k]) => !hide.has(k)));
   const body = picked.map((r, i) => {
     const code = `Q${String(i + 1).padStart(3, '0')}`;
     key.codes[code] = r.id;
     return mode === 'verify'
       ? [code, renderInput(r.input), renderClaim(r.expect), url(r), r.evidence, '', '', '']
-      : [code, renderInput(r.input), url(r), '', '', ''];
+      : [code, renderInput(shown(r)), url(r), '', '', ''];
   });
   const note = cols.map((c, i) => (i === 0 ? '#' : c === 'question_or_input' ? noteLine(mode, fields) : ''));
   key.sep = sep;

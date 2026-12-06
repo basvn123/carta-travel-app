@@ -1,6 +1,6 @@
 # Golden program report (p15-fix-golden)
 
-Status: in progress (wave 1 of 6 judged and pushed)
+Status: in progress (waves 1 and 2 of 6 judged and pushed)
 
 The golden program builds golden-label sets the owner can trust, plus their eval wiring, without touching app code (ROADMAP F6; owner picks t1 to t6, d9, a2, a3 in `round4/owner-notes.md`). Every set shares one row format, a pinned held-out part, a blind owner check sheet with Right, Wrong and Irrelevant, and one results file per run in `data/reports/evals/latest/golden-*.json` for the future admin page.
 
@@ -9,6 +9,7 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 | Wave | What | Judge | Commit |
 |---|---|---|---|
 | 1 frame | row schema and validator, held-out split and sha256 pins, agreement (reuses `kappa.mjs`), blind and verify sheets with apply, results format, six GUIDEs, owner doc | judgement-1 FAIL (CRLF pins, verify sheets inflating agreement, nl-BE Excel `;`), judgement-2 PASS (all lines 4) | see git log |
+| 2 Ask (a2, a3) | 326 any-question rows as golden rows with drafted answers and outside sources (52 unsourced and 104 low-confidence drafts, counted), 65 held-out pinned, AI-11 blind sheet of 50, 30-answer claim sheet (120 claims; 15 right and 4 wrong verdicts from read sources), `golden-ask` adapter on the p15 baseline (53.3% of dev, gap to 95% by type) | judgement-1 FAIL (unread verdicts counted, snippet rows at normal confidence, claims not traceable), judgement-2 PASS | see git log |
 
 ## Decisions
 - `.work/2026-11-19-fix-golden/w1-frame/decision.md`: Node tooling reusing `kappa.mjs`; golden evals in `GOLDEN_EVALS` (the pinned `EVALS` test stays green); results skip `history.jsonl`; sheets and key files committed; guideline sha stops at `## Irrelevant rows`.
@@ -22,6 +23,12 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 
 ## Checks
 - Wave 1: `goldenFrame`, `evalPlatform`, `evalAdapters` tests 50 of 50; `cli.mjs check` ok on 7 sets; `run.mjs golden-frame` pass.
+
+## Changed files (wave 2)
+- `continent-app/scripts/eval/run.mjs` (`golden-ask` in `GOLDEN_EVALS` and the kind map), `continent-app/scripts/eval/golden/lib/rows.mjs` (guide sources, unsourced drafts), `lib/sheet.mjs` (blind mode hides guide links and type), `continent-app/tests/goldenFrame.test.mjs`.
+- New: `continent-app/scripts/eval/golden/ask/{build,claims,claims-lib,claims-correct,report}.mjs`, `adapters/golden-ask.mjs`, `continent-app/tests/goldenAsk.test.mjs`, `continent-app/tests/goldenAskClaims.test.mjs`.
+- `evals/golden/ask/{GUIDE.md,README.md,fields.json,set.json,heldout.json,baseline-p15.json,claims.json}`, `evals/golden/ask/source/`, `evals/golden/ask/sheets/`, `evals/golden/pins.json`.
+- New: `data/reports/evals/latest/golden-ask.json`, `data/reports/evals/golden-errors/ask.md`; `docs/owner/golden-labels.md` rows 2 and 4.
 
 ## For the merge (outside this branch's allowed paths)
 - ROADMAP F6 status, HANDBOOK eval section and `docs/project-map.md` (`evals/golden/`, `scripts/eval/golden/`) need a line each when the owner merges.

@@ -63,7 +63,8 @@ test('validateRow rejects each bad case', () => {
   bad((r) => { r.slice = { country: 5 }; }, 'slice must be an object of string values');
   bad((r) => { r.guideline_sha = 'abc'; }, 'guideline_sha must be 12 hex');
   bad((r) => { r.confidence = 'high'; }, 'confidence must be one of');
-  bad((r) => { r.source_url = ''; }, 'source_url is empty');
+  // A low-confidence draft may have no source (wave 2, an unsourced draft); any other row may not.
+  bad((r) => { r.confidence = 'normal'; r.source_url = ''; }, 'source_url is empty');
   bad((r) => { r.evidence = ''; }, 'evidence is empty');
   bad((r) => { r.label = 'verified'; }, 'needs verified_by');
   bad((r) => { r.verified_by = 'owner'; r.verified_on = '2026-12-06'; }, 'must not have verified_by');
@@ -493,7 +494,10 @@ test('writeGoldenResult writes the latest file and the errors file to a temp fol
 });
 
 test('an empty surface gives a skipped result that is still valid', () => {
-  const r = buildGoldenResult({ surface: 'ask', dir: GOLDEN, eval: 'golden-ask', title: 'Ask golden', score: { key: 'x', label: 'x', higher_is_better: true } });
+  // A temp copy with an empty ask set: the committed ask surface is filled (wave 2).
+  const d = tempGolden();
+  for (const f of ['set.json', 'heldout.json']) writeJson(join(d, 'ask', f), { surface: 'ask', version: 1, about: 'x', rows: [] });
+  const r = buildGoldenResult({ surface: 'ask', dir: d, eval: 'golden-ask', title: 'Ask golden', score: { key: 'x', label: 'x', higher_is_better: true } });
   assert.equal(r.status, 'skipped');
   assert.deepEqual(validateResult(r), []);
   assert.deepEqual(validateGolden(r), []);

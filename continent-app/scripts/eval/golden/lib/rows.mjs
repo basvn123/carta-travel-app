@@ -121,6 +121,33 @@ function urlList(v) {
   return null;
 }
 
+/** Behaviours with no outside fact to look up: their source is a rule in the surface's own GUIDE.md. */
+export const GUIDE_KINDS = ['refuse', 'decline', 'decline-nearest', 'door'];
+const GUIDE_REF = /^guide:evals\/golden\/([a-z_]+)\/GUIDE\.md#([a-z0-9-]+)$/;
+
+export const isGuideRef = (u) => typeof u === 'string' && u.startsWith('guide:');
+
+/** A draft row with no source and no evidence that says so by confidence "low". Only a draft may. */
+export function isUnsourcedDraft(row) {
+  const urls = urlList(row?.source_url);
+  return !!row && row.provenance !== 'synthetic' && row.label === 'draft' && row.confidence === 'low' && urls !== null && urls.length === 0;
+}
+
+/**
+ * A `guide:` source (evals/golden/<surface>/GUIDE.md#<rule>) is allowed only for a
+ * behaviour kind that has no fact to look up, and its evidence must name the rule.
+ * With ctx.guideText the rule's heading ("### <rule>") must exist in the guide.
+ */
+function guideRefProblem(u, row, ctx) {
+  const m = GUIDE_REF.exec(u);
+  if (!m) return `source_url ${u} is not a valid guide reference (guide:evals/golden/<surface>/GUIDE.md#<rule>)`;
+  const kind = row.expect?.kind;
+  if (!GUIDE_KINDS.includes(kind)) return `source_url ${u}: a guide source is only for expect.kind ${GUIDE_KINDS.join(', ')} (this row is ${kind ?? 'unset'})`;
+  if (!isStr(row.evidence) || !row.evidence.includes(m[2])) return `evidence must name the rule ${m[2]} for a guide source`;
+  if (ctx.guideText && !new RegExp(`^#{2,4} ${m[2]}\\s*$`, 'm').test(ctx.guideText)) return `source_url ${u}: the guide has no heading "${m[2]}"`;
+  return null;
+}
+
 /** Problems with one row: { errors, warnings }. `ctx.guideSha` is the current guideline sha. */
 export function validateRow(row, ctx = {}) {
   const errors = [];
@@ -147,11 +174,19 @@ export function validateRow(row, ctx = {}) {
   if (row.disagrees_with_app !== undefined && typeof row.disagrees_with_app !== 'boolean') errors.push('disagrees_with_app must be a boolean');
 
   const synthetic = row.provenance === 'synthetic';
-  if (!synthetic) {
+  // An unsourced draft: no outside fact was found, so the row says so (low confidence) and waits for the owner.
+  // It can never be checked or verified in that state, and it is counted in validateSet.
+  const unsourced = isUnsourcedDraft(row);
+  if (!synthetic && !unsourced) {
     if (urls && urls.length === 0) errors.push('source_url is empty (only synthetic rows may leave it empty)');
     if (isStr(row.evidence) && row.evidence.trim() === '') errors.push('evidence is empty (only synthetic rows may leave it empty)');
   }
   for (const u of urls || []) {
+    if (isGuideRef(u)) {
+      const g = guideRefProblem(u, row, ctx);
+      if (g) errors.push(g);
+      continue;
+    }
     const hit = ownSourceHit(u);
     if (hit) errors.push(`source_url ${u} points at the project's own data (${hit}): never use Carta's own value as a label's source`);
   }
@@ -192,11 +227,13 @@ export function validateSet(set, opts = {}) {
     }
   }
   const guideSha = surface ? guidelineSha(surface, dir) : null;
+  const gp = surface ? join(dir, surface, 'GUIDE.md') : null;
+  const guideText = gp && existsSync(gp) ? readFileSync(gp, 'utf8').replace(/\r\n/g, '\n') : null;
   if (surface && !guideSha) errors.push(`GUIDE.md missing for ${surface}`);
   const seen = new Set();
   let stale = 0;
   for (const r of rows) {
-    const v = validateRow(r, { guideSha });
+    const v = validateRow(r, { guideSha, guideText });
     for (const e of v.errors) errors.push(`${r?.id ?? '(no id)'}: ${e}`);
     stale += v.warnings.length;
     if (isObj(r)) {
@@ -218,6 +255,7 @@ export function validateSet(set, opts = {}) {
     relevance,
     relevance_share: Object.fromEntries(RELEVANCE.map((k) => [k, n ? Math.round((relevance[k] / n) * 1000) / 1000 : null])),
     stale,
+    unsourced_drafts: good.filter(isUnsourcedDraft).length,
   };
   // The mix only means something once there are rows to mix.
   if (n >= 10) {

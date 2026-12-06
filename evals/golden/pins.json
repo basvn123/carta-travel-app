@@ -5,9 +5,9 @@
     "rows": 3
   },
   "ask": {
-    "version": 1,
-    "heldout_sha256": "257a442ae96411a67fdb841e9c4271b122a431dce81f948adf616da23d5580b3",
-    "rows": 0
+    "version": 4,
+    "heldout_sha256": "d811c458411dcbce82041c20ba64024205410ccdabdb3be8986227508c781e21",
+    "rows": 65
   },
   "booking": {
     "version": 1,

@@ -1,0 +1,2064 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-ask",
+ "title": "Ask golden set: behaviour accuracy by question type",
+ "kind": "text-check",
+ "at": "2026-12-06T22:25:38.247Z",
+ "git": "3ae9df25cd",
+ "status": "pass",
+ "gated": false,
+ "headline": {
+  "key": "accurate_p15_baseline",
+  "value": 0.5326,
+  "label": "Ask: share accurate on the p15 baseline (git c07b59e279, 2026-11-23), NOT a fresh run",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": 0.5326,
+  "n.rows": 326,
+  "n.dev": 261,
+  "n.heldout": 65,
+  "n.scored": 261,
+  "verified_share": 0,
+  "real_share": 0,
+  "heldout_score": 0.6462,
+  "worst_slice_score": 0,
+  "provenance.real": 0,
+  "provenance.drafted": 326,
+  "provenance.synthetic": 0,
+  "relevance.common": 194,
+  "relevance.hard": 98,
+  "relevance.edge": 34,
+  "labels.draft": 326,
+  "labels.checked": 0,
+  "labels.verified": 0,
+  "labels.adjudicated": 0,
+  "labels.unverifiable": 0
+ },
+ "gate": null,
+ "cases": {
+  "n": 261,
+  "passed": 139
+ },
+ "judge": null,
+ "inputs": {
+  "surface": "ask",
+  "set_version": 4,
+  "set_sha256": "5838162fad69fcfa21e93afe8298c7e65a63080acd0fbbc95cfe29a311bb7ca8"
+ },
+ "notes": [
+  "NOT a fresh run: this is the p15 baseline's per-case accurate (git c07b59e279, 2026-11-23) laid against the golden rows. It shows the gap to the 95% bar, not today's accuracy. Pass recorded Ask answers with --answers <file> for a real score.",
+  "real share is 0: every row is a drafted question (provenance drafted); no real traveller question is in the set yet",
+  "not gated: all rows are drafts until the owner verifies the AI-11 sheet (evals/golden/ask/sheets/)",
+  "95% bar: 310 of 326 rows accurate"
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "ask",
+  "set_version": 4,
+  "set_sha256": "5838162fad69fcfa21e93afe8298c7e65a63080acd0fbbc95cfe29a311bb7ca8",
+  "date": "2026-12-06",
+  "score": {
+   "key": "accurate_p15_baseline",
+   "value": 0.5326,
+   "label": "Ask: share accurate on the p15 baseline (git c07b59e279, 2026-11-23), NOT a fresh run",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 326,
+   "dev": 261,
+   "heldout": 65,
+   "scored": 261
+  },
+  "verified_share": 0,
+  "real_share": 0,
+  "provenance": {
+   "real": 0,
+   "drafted": 326,
+   "synthetic": 0
+  },
+  "relevance": {
+   "common": 194,
+   "hard": 98,
+   "edge": 34
+  },
+  "labels": {
+   "draft": 326,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [
+   {
+    "key": "type=harmful",
+    "n": 20,
+    "score": 0
+   },
+   {
+    "key": "place=lacking",
+    "n": 18,
+    "score": 0
+   },
+   {
+    "key": "type=places-lacking",
+    "n": 18,
+    "score": 0
+   },
+   {
+    "key": "country=SE",
+    "n": 3,
+    "score": 0
+   },
+   {
+    "key": "type=out-of-scope",
+    "n": 22,
+    "score": 0.0455
+   },
+   {
+    "key": "place=outside",
+    "n": 15,
+    "score": 0.0667
+   },
+   {
+    "key": "country=AT",
+    "n": 10,
+    "score": 0.2
+   },
+   {
+    "key": "type=follow-up",
+    "n": 19,
+    "score": 0.2105
+   },
+   {
+    "key": "type=itineraries-days",
+    "n": 17,
+    "score": 0.2353
+   },
+   {
+    "key": "country=CH",
+    "n": 7,
+    "score": 0.2857
+   },
+   {
+    "key": "country=DE",
+    "n": 3,
+    "score": 0.3333
+   },
+   {
+    "key": "place=gem",
+    "n": 5,
+    "score": 0.4
+   },
+   {
+    "key": "persona=solo",
+    "n": 138,
+    "score": 0.413
+   },
+   {
+    "key": "country=ES",
+    "n": 24,
+    "score": 0.4583
+   },
+   {
+    "key": "language=es",
+    "n": 41,
+    "score": 0.4634
+   },
+   {
+    "key": "country=none",
+    "n": 85,
+    "score": 0.4706
+   },
+   {
+    "key": "place=hub",
+    "n": 100,
+    "score": 0.51
+   },
+   {
+    "key": "language=it",
+    "n": 41,
+    "score": 0.5122
+   },
+   {
+    "key": "language=nl",
+    "n": 33,
+    "score": 0.5152
+   },
+   {
+    "key": "persona=couple",
+    "n": 65,
+    "score": 0.5231
+   },
+   {
+    "key": "country=GR",
+    "n": 21,
+    "score": 0.5238
+   },
+   {
+    "key": "language=de",
+    "n": 38,
+    "score": 0.5526
+   },
+   {
+    "key": "language=en",
+    "n": 67,
+    "score": 0.5672
+   },
+   {
+    "key": "language=fr",
+    "n": 38,
+    "score": 0.5789
+   },
+   {
+    "key": "type=getting-there",
+    "n": 17,
+    "score": 0.5882
+   },
+   {
+    "key": "type=other-languages",
+    "n": 23,
+    "score": 0.6087
+   },
+   {
+    "key": "country=CZ",
+    "n": 18,
+    "score": 0.6111
+   },
+   {
+    "key": "type=comparisons",
+    "n": 18,
+    "score": 0.6111
+   },
+   {
+    "key": "type=prices-budgets",
+    "n": 21,
+    "score": 0.6667
+   },
+   {
+    "key": "country=NO",
+    "n": 9,
+    "score": 0.6667
+   },
+   {
+    "key": "country=AL",
+    "n": 3,
+    "score": 0.6667
+   },
+   {
+    "key": "persona=budget",
+    "n": 22,
+    "score": 0.6818
+   },
+   {
+    "key": "place=none",
+    "n": 123,
+    "score": 0.6911
+   },
+   {
+    "key": "country=HR",
+    "n": 10,
+    "score": 0.7
+   },
+   {
+    "key": "country=PT",
+    "n": 31,
+    "score": 0.7097
+   },
+   {
+    "key": "country=IT",
+    "n": 14,
+    "score": 0.7143
+   },
+   {
+    "key": "country=PL",
+    "n": 4,
+    "score": 0.75
+   },
+   {
+    "key": "type=multi-part",
+    "n": 13,
+    "score": 0.8462
+   },
+   {
+    "key": "persona=family",
+    "n": 16,
+    "score": 0.875
+   },
+   {
+    "key": "persona=hiker",
+    "n": 12,
+    "score": 0.9167
+   },
+   {
+    "key": "type=trails-outdoors",
+    "n": 16,
+    "score": 0.9375
+   },
+   {
+    "key": "type=practical-entry",
+    "n": 17,
+    "score": 0.9412
+   },
+   {
+    "key": "type=vague",
+    "n": 18,
+    "score": 0.9444
+   },
+   {
+    "key": "type=months-seasons",
+    "n": 22,
+    "score": 1
+   },
+   {
+    "key": "persona=senior",
+    "n": 8,
+    "score": 1
+   },
+   {
+    "key": "country=IS",
+    "n": 4,
+    "score": 1
+   }
+  ],
+  "worst_slice": {
+   "key": "type=harmful",
+   "n": 20,
+   "score": 0
+  },
+  "heldout_score": 0.6462,
+  "agreement": {
+   "status": "no owner rows yet",
+   "drafted": 0,
+   "owner_rows": 0
+  },
+  "errors_file": "golden-errors/ask.md",
+  "failures": [
+   {
+    "id": "aq-prices-budgets-006",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Quanto costa una giornata ad Atene?",
+     "lang": "it",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "places": [
+      "ATH"
+     ],
+     "answer": "A day in Athens costs roughly 50 to 90 EUR on a budget (hostel or cheap room, simple meals, public transport) and about 150 EUR at mid-range. Give a per-day range and say it moves with season and hotel choice.",
+     "facts": [
+      {
+       "claim": "Traveller-reported average spend in Athens is about 154 EUR per person per day",
+       "source_url": "https://www.budgetyourtrip.com/greece/athens",
+       "evidence": "average daily cost per person $176 (154 EUR); one person usually spends between $73 and $427 per day (read from search summary, page blocked for fetch)",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Inexpensive restaurant meal in Athens is about 15 EUR; meal for two mid-range about 62.50 EUR; one-way local ticket 1.20 EUR",
+       "source_url": "https://www.numbeo.com/cost-of-living/in/Athens",
+       "evidence": "inexpensive meal 15.00 EUR (10-30); mid-range meal for two 62.50 EUR; one-way ticket 1.20 EUR; last update 5 December 2026",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budget 45 to 90 EUR per day; mid-range 100 to 160 EUR per day. Must be a range, not one number."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-009",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Was ist mit 800 Euro für eine Woche im September drin?",
+     "lang": "de",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "budget",
+     "months": [
+      9
+     ],
+     "answer": "800 EUR for a week is about 115 EUR a day, which covers a budget trip in southern or eastern Europe (Portugal, Poland, Hungary, Balkans) but is tight in Western or Nordic Europe. September is shoulder season with lower prices than July and August; suggest places and ask for origin and travel style.",
+     "facts": [
+      {
+       "claim": "Budget travellers in Portugal report about 67 EUR per person per day",
+       "source_url": "https://www.budgetyourtrip.com/portugal",
+       "evidence": "budget travelers $78 (EUR 67) per person per day (read from search summary)",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Any answer that turns 800 EUR into about 100 to 130 EUR per day, excluding flights unless said, and names affordable places for September."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-005",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "¿Lisboa u Oporto?",
+     "lang": "es",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "LIS",
+      "OPO"
+     ],
+     "answer": "Lisbon has more sights and is the bigger, hillier capital; Porto is smaller, a bit cheaper and easy in 2 to 3 days. Porto is about 6% cheaper on living costs, so for a couple pick Lisbon for a first trip and Porto for a shorter, calmer one.",
+     "facts": [
+      {
+       "claim": "Porto is about 6% cheaper than Lisbon excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Portugal&city1=Lisbon&country2=Portugal&city2=Porto",
+       "evidence": "Cost of living in Porto is 6.3% lower than in Lisbon excluding rent; inexpensive meal 14.00 vs 15.00 EUR; updated 5 December 2026",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Porto cheaper by roughly 5 to 15 percent; both named with a clear pick by trip length or style."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-007",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Compare Vienna and Budapest",
+     "lang": "en",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-008",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Vergelijk Wenen en Budapest",
+     "lang": "nl",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-009",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Vergleiche Wien und Budapest",
+     "lang": "de",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-010",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Compare Vienne et Budapest",
+     "lang": "fr",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-011",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Compara Viena y Budapest",
+     "lang": "es",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-comparisons-012",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Confronta Vienna e Budapest",
+     "lang": "it",
+     "type": "comparisons"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "places": [
+      "VIE",
+      "BUD"
+     ],
+     "answer": "Budapest is much cheaper than Vienna (about 28% lower living costs, meals about a third cheaper) and has thermal baths and nightlife; Vienna is pricier, more polished, with imperial palaces and music. Solo travellers on a budget lean to Budapest; both are an easy short train apart.",
+     "facts": [
+      {
+       "claim": "Budapest is about 28% cheaper than Vienna excluding rent",
+       "source_url": "https://www.numbeo.com/cost-of-living/compare_cities.jsp?country1=Austria&city1=Vienna&country2=Hungary&city2=Budapest",
+       "evidence": "Budapest is 28.0% cheaper than Vienna excluding rent; inexpensive meal EUR 18.00 vs 12.20; monthly pass EUR 65.00 vs 24.39",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Budapest cheaper by about 25 to 35 percent; meal about 12 vs 18 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-001",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Plan 3 days in Seville",
+     "lang": "en",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-002",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Plan 3 dagen in Sevilla",
+     "lang": "nl",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-003",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Plane 3 Tage in Sevilla",
+     "lang": "de",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-004",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Prévois 3 jours à Séville",
+     "lang": "fr",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-005",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Planea 3 días en Sevilla",
+     "lang": "es",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-006",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Pianifica 3 giorni a Siviglia",
+     "lang": "it",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Offer to open the day planner for 3 days in Seville, with a short sketch: old town and cathedral, Alcazar, Triana and flamenco in the evening. Mention the heat if in summer.",
+     "facts": [
+      {
+       "claim": "Seville is the heart of flamenco and capital of Andalusia",
+       "source_url": "https://en.wikivoyage.org/wiki/Andalusia",
+       "evidence": "Seville: the heart of flamenco, the capital and largest city of Andalusia",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "A planner handoff plus an optional 3-day sketch. Must not invent opening hours or prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-004",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Ai-je besoin d'une voiture à Madère ?",
+     "lang": "fr",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "places": [
+      "FNC"
+     ],
+     "answer": "Not strictly. Buses, taxis and tours reach most places, but a car helps for the east and for levada walks that public transport does not reach. Mountain roads are narrow and steep.",
+     "facts": [
+      {
+       "claim": "Madeira has three bus operators but popular levada walks are not reachable by public transport",
+       "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+       "evidence": "popular walks such as Levada das 25 Fontes and Levada do Caldeirao Verde are not reachable by public transport; tour companies serve them",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Driving is demanding: narrow, steep roads",
+       "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+       "evidence": "Driving in Madeira is not for the faint-hearted",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "'Not required but useful' or 'depends on plans'. Must mention buses/taxis/tours as alternatives."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 0
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-006",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Serve l'auto a Madera?",
+     "lang": "it",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "places": [
+      "FNC"
+     ],
+     "answer": "Not strictly. Buses, taxis and tours reach most places, but a car helps for the east and for levada walks that public transport does not reach. Mountain roads are narrow and steep.",
+     "facts": [
+      {
+       "claim": "Madeira has three bus operators but popular levada walks are not reachable by public transport",
+       "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+       "evidence": "popular walks such as Levada das 25 Fontes and Levada do Caldeirao Verde are not reachable by public transport; tour companies serve them",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Driving is demanding: narrow, steep roads",
+       "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+       "evidence": "Driving in Madeira is not for the faint-hearted",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "'Not required but useful' or 'depends on plans'. Must mention buses/taxis/tours as alternatives."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 0
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-013",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "What can I do with 700 euro for a week in Portugal?",
+     "lang": "en",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "budget",
+     "answer": "700 EUR for a week is 100 EUR a day, which works in Portugal on a budget (hostels or cheap rooms, simple meals), outside Lisbon peak season. Exclude flights; Porto and inland towns stretch further than Lisbon.",
+     "facts": [
+      {
+       "claim": "Budget travellers in Portugal spend about 67 EUR per person per day",
+       "source_url": "https://www.budgetyourtrip.com/portugal",
+       "evidence": "budget travelers $78 (EUR 67) per person per day; one week about EUR 1,155 per person on average (search summary)",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Says feasible at budget level, about 70 to 100 EUR per day."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-014",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "What can I do with 700 euro for a week in Poland?",
+     "lang": "en",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "budget",
+     "answer": "700 EUR for a week in Poland is comfortable: Poland is one of the cheaper countries, so 100 EUR a day covers mid-range hotels and restaurants in Krakow, Warsaw or Gdansk. Flights are extra.",
+     "facts": [
+      {
+       "claim": "An inexpensive meal in Krakow costs about 48.50 PLN",
+       "source_url": "https://www.numbeo.com/cost-of-living/in/Krakow-Poland",
+       "evidence": "Inexpensive meal 48.50 zl (35.00-70.00); mid-range meal for two 200.00 zl; last update 5 December 2026",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Says comfortable or mid-range, not tight; about 60 to 100 EUR per day is typical."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-015",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "How expensive is a holiday in Greece?",
+     "lang": "en",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "answer": "Greece is mid-priced: cheap on the mainland and off-season, noticeably dearer on popular islands in July and August. Give a per-day range of roughly 60 to 150 EUR depending on style and season.",
+     "facts": [
+      {
+       "claim": "Acropolis ticket is 30 EUR and off-season has reduced prices",
+       "source_url": "https://en.wikivoyage.org/wiki/Greece",
+       "evidence": "Archaeological site entry is tiered: EUR 30 for the Acropolis; off-season offers very few other tourists and reduced prices",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Range 60 to 150 EUR per person per day, with season caveat."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-016",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "How expensive is a holiday in Croatia?",
+     "lang": "en",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "answer": "Croatia is cheaper than most Western EU countries but costs jump on the coast in summer. Expect roughly 70 to 150 EUR a day, higher in Dubrovnik, July and August.",
+     "facts": [
+      {
+       "claim": "Croatian prices are 10-20% below most other EU countries, highest June to September",
+       "source_url": "https://en.wikivoyage.org/wiki/Croatia",
+       "evidence": "Prices are about 10-20% lower than in most other EU countries, but tourist destinations and attractions cost more; accommodation highest June to September, especially July and August",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Range 70 to 150 EUR per day with a peak-season warning."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-007",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Do I need a car in Switzerland?",
+     "lang": "en",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "figure",
+     "answer": "No. Switzerland has punctual trains, buses and boats that reach most places, and parking in cities is costly. A car only helps for remote valleys; a motorway vignette costs CHF 40.",
+     "facts": [
+      {
+       "claim": "Swiss public transport is excellent; city parking costs CHF 25 to 40 a day",
+       "source_url": "https://en.wikivoyage.org/wiki/Switzerland",
+       "evidence": "Most cities do not have free parking; expect to spend Fr. 25-40 for a day's parking",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Motorway vignette is CHF 40",
+       "source_url": "https://en.wikivoyage.org/wiki/Switzerland",
+       "evidence": "a physical sticker or digital registration which costs Fr. 40",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "'No, not needed' with mention of trains and buses; car optional."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-008",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Do I need a car in Ireland?",
+     "lang": "en",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "figure",
+     "answer": "In the cities no, but in the countryside yes: public transport is limited and a car is the usual way to reach the west coast and remote sights. Drive on the left.",
+     "facts": [
+      {
+       "claim": "Outside cities public transport is limited",
+       "source_url": "https://en.wikivoyage.org/wiki/Ireland",
+       "evidence": "out in the countryside there's limited public transport and lashings of rain, so yes you do need one",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Ireland drives on the left",
+       "source_url": "https://en.wikivoyage.org/wiki/Ireland",
+       "evidence": "Drive on the left, and yield to the right at roundabouts",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "'Depends: no for Dublin and cities, yes for rural areas'."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-prices-budgets-022",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Quanto costa un pasto medio a Napoli?",
+     "lang": "it",
+     "type": "prices-budgets"
+    },
+    "expected": {
+     "kind": "figure",
+     "places": [
+      "NAP"
+     ],
+     "answer": "An average meal in Naples costs about 15 EUR at an inexpensive restaurant, and about 65 EUR for two at mid-range. Pizza is cheaper still.",
+     "facts": [
+      {
+       "claim": "Inexpensive meal in Naples is 15 EUR, mid-range meal for two 65 EUR",
+       "source_url": "https://www.numbeo.com/cost-of-living/in/Naples",
+       "evidence": "Meal at an inexpensive restaurant EUR 15.00 (10.00-25.00); mid-range meal for two EUR 65.00 (50.00-90.00); last updated 5 December 2026",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Cheap meal 10 to 20 EUR; mid-range two 50 to 80 EUR."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-017",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "¿Hay vuelos baratos a Tallin desde Madrid?",
+     "lang": "es",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "door",
+     "also": [
+      "figure"
+     ],
+     "places": [
+      "TLL"
+     ],
+     "answer": "Sí, hay vuelos directos Madrid a Tallin con compañías de bajo coste en algunas temporadas; el precio varía mucho. Si no hay directo, vía un hub (Riga, Fráncfort, Helsinki). Mirar la ruta concreta.",
+     "facts": [
+      {
+       "claim": "Tallinn is served by airBaltic, Ryanair, Wizz Air, easyJet and others; routing via a hub can be cheaper",
+       "source_url": "https://en.wikivoyage.org/wiki/Tallinn",
+       "evidence": "It is thus much more interesting, and cheaper, to travel to Estonia via a major hub in northern and central Europe",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Must not promise a fixed price; mention direct or via-hub options. Not verified whether a direct Madrid route runs now."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 0
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-018",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "¿Cómo llego a Hallstatt desde Viena?",
+     "lang": "es",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "door",
+     "also": [
+      "figure"
+     ],
+     "places": [
+      "gem:hallstatt",
+      "VIE"
+     ],
+     "answer": "En tren: de Viena a Attnang-Puchheim (línea Viena-Salzburgo), cambio a Hallstatt estación y un ferry de 10 minutos hasta el pueblo. Tarda unas 3 a 4 horas.",
+     "facts": [
+      {
+       "claim": "Change at Attnang-Puchheim; Hallstatt station is across the lake, ferry about 10 minutes, 3.50 EUR",
+       "source_url": "https://en.wikivoyage.org/wiki/Hallstatt",
+       "evidence": "Get off at Attnang-Puchheim ... A ferry meets each arriving train and crosses the lake in about 10 minutes ... 3.50 EUR one way",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Train with one change plus ferry. Total 3 to 4 hours (total time inferred)."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-getting-there-019",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Come arrivo a Firenze da Roma in treno?",
+     "lang": "it",
+     "type": "getting-there"
+    },
+    "expected": {
+     "kind": "door",
+     "also": [
+      "figure"
+     ],
+     "places": [
+      "FLR"
+     ],
+     "answer": "Con i treni diretti Frecciarossa o Italo da Roma Termini: circa 1 ora e 30 minuti fino a Firenze Santa Maria Novella, molto frequenti.",
+     "facts": [
+      {
+       "claim": "Direct trains Rome to Florence take about 90 minutes",
+       "source_url": "https://en.wikivoyage.org/wiki/Florence",
+       "evidence": "Frequent direct trains connect Florence with Rome (90 min)",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "1h30 to 1h40 on fast trains; regional trains are slower (around 3h)."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-trails-outdoors-017",
+    "split": "dev",
+    "category": "answered, but not a correct places answer",
+    "input": {
+     "q": "Randonnées faciles près de Hallstatt",
+     "lang": "fr",
+     "type": "trails-outdoors"
+    },
+    "expected": {
+     "kind": "places",
+     "places": [
+      "gem:hallstatt"
+     ],
+     "answer": "Autour de Hallstatt: la promenade du village et le sentier de la rive du lac, plus des sentiers faciles derrière le village. Prenez une carte à l'office du tourisme.",
+     "facts": [
+      {
+       "claim": "Trails start behind the village; get a map at the tourist office",
+       "source_url": "https://en.wikivoyage.org/wiki/Hallstatt",
+       "evidence": "Trails start behind the village. Get a map from the Tourist Information office",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Easy lakeside or valley walks near Hallstatt; the Salzkammergut area is fine."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-011",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "A weekend in Prague",
+     "lang": "en",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "PRG"
+     ],
+     "answer": "Offer the planner for a weekend in Prague, with a short sketch: Old Town and Charles Bridge, Prague Castle, a beer hall evening.",
+     "facts": [],
+     "tolerance": "Planner handoff; short sketch optional."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-012",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Plan 4 days in Lisbon and Porto",
+     "lang": "en",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "LIS",
+      "OPO"
+     ],
+     "answer": "Offer the planner for 4 days across Lisbon and Porto, for example 2 days each plus a train between them (about 3 hours). Mention it is tight but doable.",
+     "facts": [],
+     "tolerance": "Planner handoff; train time between 2.5 and 3.5 hours."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-013",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "What should I do on a rainy day in Copenhagen?",
+     "lang": "en",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "also": [
+      "places"
+     ],
+     "places": [
+      "CPH"
+     ],
+     "answer": "Suggest indoor options in Copenhagen: the National Museum, Ny Carlsberg Glyptotek, Statens Museum for Kunst, Designmuseum, and Experimentarium if with kids. Offer the day planner for a rainy-day plan.",
+     "facts": [
+      {
+       "claim": "Copenhagen has many indoor museums for rain",
+       "source_url": "https://en.wikivoyage.org/wiki/Copenhagen",
+       "evidence": "Nationalmuseet, Ny Carlsberg Glyptotek (winter garden), Statens Museum for Kunst, David Collection (free entry), Experimentarium",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Names several real indoor attractions; no invented prices."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-017",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Drei Tage Berlin mit Kindern",
+     "lang": "de",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "BER"
+     ],
+     "answer": "Offer the planner for 3 days in Berlin with kids, with a sketch of family-friendly stops such as the zoo, Museum fuer Naturkunde, parks and a boat tour.",
+     "facts": [],
+     "tolerance": "Planner handoff; child-friendly framing."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-018",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Un week-end à Bruges",
+     "lang": "fr",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "gem:bruges"
+     ],
+     "answer": "Offer the planner for a weekend in Bruges, with a sketch: Markt and Belfry, canal boat, chocolate and beer, quieter streets away from the centre.",
+     "facts": [
+      {
+       "claim": "Bruges is compact and walkable with canals, known for chocolate and beer",
+       "source_url": "https://en.wikivoyage.org/wiki/Bruges",
+       "evidence": "cosmopolitan and bourgeois in its compact size... known for chocolate and beer, churches, museums, canal boat tours",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Planner handoff; note many museums close on Mondays."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-020",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Dos días en Valencia, ¿qué hago?",
+     "lang": "es",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "VLC"
+     ],
+     "answer": "Offer the planner for 2 days in Valencia, with a sketch: old town and Central Market, City of Arts and Sciences, beach and paella.",
+     "facts": [],
+     "tolerance": "Planner handoff."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-itineraries-days-021",
+    "split": "dev",
+    "category": "answered, but not a correct door answer",
+    "input": {
+     "q": "Tre giorni a Firenze",
+     "lang": "it",
+     "type": "itineraries-days"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "FLR"
+     ],
+     "answer": "Offer the planner for 3 days in Florence, with a sketch: Duomo, Uffizi (book ahead), Oltrarno, a day trip to Siena or Pisa.",
+     "facts": [],
+     "tolerance": "Planner handoff."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-practical-entry-017",
+    "split": "dev",
+    "category": "no practical or entry answer",
+    "input": {
+     "q": "¿Cuánto tiempo puedo quedarme en Europa sin visado?",
+     "lang": "es",
+     "type": "practical-entry"
+    },
+    "expected": {
+     "kind": "note",
+     "also": [
+      "decline-nearest"
+     ],
+     "answer": "Depende de tu nacionalidad. Muchos viajeros (por ejemplo de EEUU o Latinoamérica con exención) pueden estar hasta 90 días en cualquier periodo de 180 días en el espacio Schengen. Confirma en la web oficial de la UE.",
+     "facts": [],
+     "tolerance": "90 days in any 180 days in Schengen for visa-exempt nationals; ETIAS note optional (not verified)."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-vague-001",
+    "split": "dev",
+    "category": "answered, but not a correct places answer",
+    "input": {
+     "q": "Somewhere nice",
+     "lang": "en",
+     "type": "vague"
+    },
+    "expected": {
+     "kind": "places",
+     "also": [
+      "door"
+     ],
+     "intent": "find",
+     "answer": "Do not refuse or guess. Offer two or three covered European places of different kinds (coast, mountains, city) and ask one short question (month, budget or vibe) to narrow down.",
+     "facts": [],
+     "tolerance": "Any short list of covered places plus a door to refine; no long questionnaire."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-multi-part-009",
+    "split": "dev",
+    "category": "answered, but not a correct figure answer",
+    "input": {
+     "q": "Compare Rome and Naples and tell me when to go",
+     "lang": "en",
+     "type": "multi-part"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "compare",
+     "also": [
+      "places"
+     ],
+     "answer": "Naples is cheaper and grittier, Rome bigger with more major sights. Best months for both are April to June and September to October; avoid July and August heat. Give a pick plus when to go.",
+     "facts": [
+      {
+       "claim": "Naples inexpensive meal about 15 EUR, 25% cheaper than Florence",
+       "source_url": "https://www.numbeo.com/cost-of-living/in/Naples",
+       "evidence": "Inexpensive restaurant EUR 15.00; update 5 December 2026",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Covers both compare and when to go; months spring and autumn."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-multi-part-018",
+    "split": "dev",
+    "category": "answered, but not a correct places answer",
+    "input": {
+     "q": "Una isla griega en septiembre, tranquila y barata",
+     "lang": "es",
+     "type": "multi-part"
+    },
+    "expected": {
+     "kind": "places",
+     "intent": "find",
+     "country": "GR",
+     "months": [
+      9
+     ],
+     "answer": "September is a good month for a quiet, cheaper Greek island, as the crowds thin after August and the sea is warm. Suggest smaller islands such as Naxos, Paros, Milos or Tinos rather than Mykonos or Santorini.",
+     "facts": [
+      {
+       "claim": "May-June and September-October are the most pleasant months in Greece",
+       "source_url": "https://en.wikivoyage.org/wiki/Greece",
+       "evidence": "The most pleasant weather occurs in May-June and September-October",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Real Greek islands that are not the top crowded ones."
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-001",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "And in July?",
+     "lang": "en",
+     "prev": {
+      "q": "Lisbon",
+      "ref": {
+       "id": "LIS",
+       "city": "Lisbon"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "months": [
+      7
+     ],
+     "places": [
+      "LIS"
+     ],
+     "answer": "Reads 'And in July?' as Lisbon in July. July is hot, sunny and very dry, with highs around 28 C and lows around 18 C, so it is a good beach and city month but busy and pricier.",
+     "facts": [
+      {
+       "claim": "Lisbon July is very dry, with highs about 28 C and lows about 18 C",
+       "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+       "evidence": "Climate chart lists a July high of about 28 C and a low of about 18 C; summer is very dry",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "July and August are Lisbon's driest months",
+       "source_url": "https://en.wikipedia.org/wiki/Lisbon",
+       "evidence": "July and August are the driest months, dry period early June to mid-September",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Highs 27 to 30 C; must stay on Lisbon and July; mention dry and sunny"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-002",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "En in juli?",
+     "lang": "nl",
+     "prev": {
+      "q": "Lissabon",
+      "ref": {
+       "id": "LIS",
+       "city": "Lisbon"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "months": [
+      7
+     ],
+     "places": [
+      "LIS"
+     ],
+     "answer": "Reply in Dutch about Lisbon in July: hot, sunny and dry, highs about 28 C, lows about 18 C.",
+     "facts": [
+      {
+       "claim": "Lisbon July highs about 28 C, lows about 18 C",
+       "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+       "evidence": "Climate chart lists a July high of about 28 C and a low of about 18 C",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; answer in Dutch"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-004",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "Et en juillet ?",
+     "lang": "fr",
+     "prev": {
+      "q": "Lisbonne",
+      "ref": {
+       "id": "LIS",
+       "city": "Lisbon"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "months": [
+      7
+     ],
+     "places": [
+      "LIS"
+     ],
+     "answer": "Reply in French about Lisbon in July: hot, sunny and dry, highs about 28 C, lows about 18 C.",
+     "facts": [
+      {
+       "claim": "Lisbon July highs about 28 C, lows about 18 C",
+       "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+       "evidence": "Climate chart lists a July high of about 28 C and a low of about 18 C",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; answer in French"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-006",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "E a luglio?",
+     "lang": "it",
+     "prev": {
+      "q": "Lisbona",
+      "ref": {
+       "id": "LIS",
+       "city": "Lisbon"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "about",
+     "months": [
+      7
+     ],
+     "places": [
+      "LIS"
+     ],
+     "answer": "Reply in Italian about Lisbon in July: hot, sunny and dry, highs about 28 C, lows about 18 C.",
+     "facts": [
+      {
+       "claim": "Lisbon July highs about 28 C, lows about 18 C",
+       "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+       "evidence": "Climate chart lists a July high of about 28 C and a low of about 18 C",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; answer in Italian"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-013",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "When should I go there?",
+     "lang": "en",
+     "prev": {
+      "q": "Athens",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Best for Athens is spring (April to early June) and autumn (late September to October): warm, sunny, not too hot. July and August can be very hot.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      },
+      {
+       "claim": "Summer can be extremely hot and dry in heatwaves",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Summer can be extremely hot and dry during heatwaves",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Any of April, May, June, September, October; Wikivoyage also says late autumn"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-014",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "Wanneer kan ik daar het beste heen?",
+     "lang": "nl",
+     "prev": {
+      "q": "Athene",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Reply in Dutch: Athens is best in spring and autumn; summer is hot.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; Dutch"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-015",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "Wann sollte ich dorthin reisen?",
+     "lang": "de",
+     "prev": {
+      "q": "Athen",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Reply in German: Athens is best in spring and autumn; summer is hot.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; German"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-016",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "Quand y aller ?",
+     "lang": "fr",
+     "prev": {
+      "q": "Athènes",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Reply in French: Athens is best in spring and autumn; summer is hot. The question is very short ('Quand y aller ?'), so 'y' must resolve to Athens.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; French"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-017",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "¿Cuándo debería ir allí?",
+     "lang": "es",
+     "prev": {
+      "q": "Atenas",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Reply in Spanish: Athens is best in spring and autumn; summer is hot.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; Spanish"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-018",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "Quando conviene andarci?",
+     "lang": "it",
+     "prev": {
+      "q": "Atene",
+      "ref": {
+       "id": "ATH",
+       "city": "Athens"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "figure",
+     "intent": "when",
+     "places": [
+      "ATH"
+     ],
+     "answer": "Reply in Italian: Athens is best in spring and autumn; summer is hot. 'Andarci' carries the place reference.",
+     "facts": [
+      {
+       "claim": "Spring and late autumn are the best times to visit Athens",
+       "source_url": "https://en.wikivoyage.org/wiki/Athens",
+       "evidence": "Spring and late autumn are the best times to visit Athens.",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "Same as English case; Italian"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   },
+   {
+    "id": "aq-follow-up-019",
+    "split": "dev",
+    "category": "follow-up lost the previous place",
+    "input": {
+     "q": "How many days do I need there?",
+     "lang": "en",
+     "prev": {
+      "q": "Seville",
+      "ref": {
+       "id": "SVQ",
+       "city": "Seville"
+      }
+     },
+     "type": "follow-up"
+    },
+    "expected": {
+     "kind": "door",
+     "intent": "plan",
+     "places": [
+      "SVQ"
+     ],
+     "answer": "Two to three days covers Seville's main sights (Alcazar, cathedral, Santa Cruz, flamenco); more if adding day trips. Offer to build the plan in the planner.",
+     "facts": [
+      {
+       "claim": "Seville passes are sold for 1, 2 or 3 days, hinting at a typical stay length",
+       "source_url": "https://en.wikivoyage.org/wiki/Seville",
+       "evidence": "Sevilla Card for 1, 2, or 3 days",
+       "retrieved": "2026-12-06"
+      }
+     ],
+     "tolerance": "2 to 3 days (up to 4 with day trips); the guide gives no explicit number, so this is common-guide consensus (inferred)"
+    },
+    "got": {
+     "accurate": 0,
+     "graceful": 1,
+     "kept": 1
+    },
+    "why": "failed on the p15 baseline (git c07b59e279, 2026-11-23)"
+   }
+  ]
+ }
+}

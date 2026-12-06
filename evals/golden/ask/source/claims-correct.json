@@ -1,0 +1,956 @@
+[
+  {
+    "id": "claim-aq-months-seasons-016-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "7 lieux correspondent à Mars, Doux."
+  },
+  {
+    "id": "claim-aq-months-seasons-016-02",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Seville",
+    "evidence": "Seville Airport March 1991-2020: mean max 21.6 C, rain 46.9 mm (AEMET)",
+    "tolerance_note": "20 vs 21.6 = 1.6 C (within 2); 58 vs 46.9 mm = 24% (within 30%)",
+    "confidence": "normal",
+    "claim": "Seville: Mars : 20° le jour, 58 mm de pluie"
+  },
+  {
+    "id": "claim-aq-months-seasons-016-03",
+    "correct": "right",
+    "source_url": "https://www.budgetyourtrip.com/spain/seville",
+    "evidence": "Budget Your Trip (search snippet): about 151 EUR per person per day",
+    "tolerance_note": "118 vs 151 = -22%, within 30%",
+    "confidence": "low",
+    "claim": "Seville: €118 par personne et par jour"
+  },
+  {
+    "id": "claim-aq-months-seasons-007-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Prague",
+    "evidence": "Prague is the capital of the Czech Republic (Czechia)",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Prague, Czechia."
+  },
+  {
+    "id": "claim-aq-months-seasons-007-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Prague",
+    "evidence": "Not fetched. Prague is generally listed as good May-Sep (warm, 20-25 C highs); no source known that calls these months bad (from general knowledge)",
+    "tolerance_note": "months check from knowledge, not read this run",
+    "confidence": "low",
+    "claim": "Best months: May, June, July, August, September"
+  },
+  {
+    "id": "claim-aq-months-seasons-007-03",
+    "correct": "wrong",
+    "source_url": "https://en.wikipedia.org/wiki/Prague",
+    "evidence": "Prague Clementinum December 1991-2020: mean max 4.8 C, rain 22.6 mm",
+    "tolerance_note": "temp 3 vs 4.8 = 1.8 C ok; rain 41 vs 22.6 mm = +81%, outside 30%",
+    "confidence": "normal",
+    "claim": "Prague: December: 3° by day, 41 mm rain"
+  },
+  {
+    "id": "claim-aq-months-seasons-007-04",
+    "correct": "wrong",
+    "source_url": "https://en.wikipedia.org/wiki/Prague",
+    "evidence": "Prague Clementinum December 1991-2020: mean max 4.8 C, rain 22.6 mm",
+    "tolerance_note": "temp ok, rain 41 vs 22.6 mm is +81%",
+    "confidence": "normal",
+    "claim": "In December: 3° by day, 41 mm rain"
+  },
+  {
+    "id": "claim-aq-months-seasons-005-01",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Lisbon",
+    "evidence": "Not fetched. Lisbon has dry sunny summers; Jun-Sep are commonly named good months and none bad (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Los mejores meses para Lisbon son junio, julio, agosto, septiembre."
+  },
+  {
+    "id": "claim-aq-months-seasons-005-02",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Climate_of_Lisbon",
+    "evidence": "IPMA 1991-2020 January mean max 15 C (1981-2010: 14.8)",
+    "tolerance_note": "14 vs 15 = 1 C",
+    "confidence": "normal",
+    "claim": "Enero, De día: 14°"
+  },
+  {
+    "id": "claim-aq-months-seasons-005-03",
+    "correct": "wrong",
+    "source_url": "https://www.budgetyourtrip.com/portugal/lisbon",
+    "evidence": "Budget Your Trip (snippet): average about 167 EUR per person per day (budget 73, luxury 389)",
+    "tolerance_note": "114 vs 167 = -32%, just outside 30%; other sources (Better Vacation mid-range 130-160) are closer",
+    "confidence": "low",
+    "claim": "Lisbon: €114 por persona y día"
+  },
+  {
+    "id": "claim-aq-months-seasons-005-04",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Climate_of_Lisbon",
+    "evidence": "April rain 72 mm (1991-2020), 68.1 mm (1981-2010)",
+    "tolerance_note": "54 vs 72 = -25%, within 30%",
+    "confidence": "normal",
+    "claim": "Abril, Lluvia: 54 mm"
+  },
+  {
+    "id": "claim-aq-prices-budgets-012-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "199 luoghi rientrano in €800 per 2 persone, 7 giorni a Settembre, in treno o autobus."
+  },
+  {
+    "id": "claim-aq-prices-budgets-012-02",
+    "correct": "unverifiable",
+    "source_url": "https://en.wikipedia.org/wiki/Rila_Monastery",
+    "evidence": "Wikipedia gives elevation 1,147 m but no climate box; no normal found",
+    "tolerance_note": "no source read",
+    "confidence": "low",
+    "claim": "Rila Monastery: Settembre: 21° di giorno, 51 mm di pioggia"
+  },
+  {
+    "id": "claim-aq-prices-budgets-012-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "Altri 29 luoghi rientrano con fino a €150 in più."
+  },
+  {
+    "id": "claim-aq-prices-budgets-012-04",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Rila Monastery daily budget source retrieved (Budget Your Trip pages returned 403)",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rila Monastery: €47 a persona al giorno"
+  },
+  {
+    "id": "claim-aq-prices-budgets-016-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "59 places match Croatia."
+  },
+  {
+    "id": "claim-aq-prices-budgets-016-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Dubrovnik budget figure retrieved (search budget used up, BYT 403)",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Dubrovnik: €117 a person a day"
+  },
+  {
+    "id": "claim-aq-prices-budgets-016-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Split budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Split: €105 a person a day"
+  },
+  {
+    "id": "claim-aq-prices-budgets-002-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Athens",
+    "evidence": "Athens is the capital of Greece",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Athens, Greece."
+  },
+  {
+    "id": "claim-aq-prices-budgets-002-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Athens",
+    "evidence": "Not fetched. Apr-May widely named best (mild, before summer heat) (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Beste maanden: April, Mei"
+  },
+  {
+    "id": "claim-aq-prices-budgets-002-03",
+    "correct": "wrong",
+    "source_url": "https://www.budgetyourtrip.com/greece/athens",
+    "evidence": "Budget Your Trip (snippet): average about 154 EUR per person per day; mid-range 154, budget 63",
+    "tolerance_note": "103 vs 154 = -33%, just outside 30%; falls between budget and mid-range",
+    "confidence": "low",
+    "claim": "Athens: €103 per persoon per dag"
+  },
+  {
+    "id": "claim-aq-prices-budgets-002-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Athens",
+    "evidence": "Not fetched. Athens has metro, tram, buses; car not needed in the city (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Auto: Niet nodig"
+  },
+  {
+    "id": "claim-aq-comparisons-009-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Budapest",
+    "evidence": "Budapest is the capital of Hungary",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Budapest, Hungary."
+  },
+  {
+    "id": "claim-aq-comparisons-009-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Budapest",
+    "evidence": "Not fetched. Apr-Jun and Sep are commonly named best months (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Beste Monate: April, Mai, Juni, September"
+  },
+  {
+    "id": "claim-aq-comparisons-009-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Budapest budget figure retrieved (search budget used up, BYT 403)",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Budapest: €92 pro Person und Tag"
+  },
+  {
+    "id": "claim-aq-comparisons-009-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Budapest",
+    "evidence": "Not fetched. Budapest has dense metro/tram network; car not needed (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Auto: Nicht nötig"
+  },
+  {
+    "id": "claim-aq-comparisons-001-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App framing line",
+    "tolerance_note": "framing",
+    "confidence": "normal",
+    "claim": "Lisbon, Porto, side by side."
+  },
+  {
+    "id": "claim-aq-comparisons-001-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own score",
+    "tolerance_note": "app score",
+    "confidence": "normal",
+    "claim": "Lisbon, Score: 8.7"
+  },
+  {
+    "id": "claim-aq-comparisons-001-03",
+    "correct": "wrong",
+    "source_url": "https://www.budgetyourtrip.com/portugal/lisbon",
+    "evidence": "Budget Your Trip (snippet): about 167 EUR per person per day",
+    "tolerance_note": "114 vs 167 = -32%, just outside 30%",
+    "confidence": "low",
+    "claim": "Lisbon: €114 a person a day"
+  },
+  {
+    "id": "claim-aq-comparisons-001-04",
+    "correct": "wrong",
+    "source_url": "https://www.budgetyourtrip.com/portugal/lisbon",
+    "evidence": "Budget Your Trip (snippet): about 167 EUR per person per day",
+    "tolerance_note": "114 vs 167 = -32%, just outside 30%",
+    "confidence": "low",
+    "claim": "Lisbon, A person a day: €114"
+  },
+  {
+    "id": "claim-aq-comparisons-019-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App framing line",
+    "tolerance_note": "framing",
+    "confidence": "normal",
+    "claim": "Edinburgh, Dublin, frente a frente."
+  },
+  {
+    "id": "claim-aq-comparisons-019-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own score",
+    "tolerance_note": "app score",
+    "confidence": "normal",
+    "claim": "Edinburgh, Nota: 8.8"
+  },
+  {
+    "id": "claim-aq-comparisons-019-03",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Edinburgh",
+    "evidence": "Edinburgh September 1991-2020: mean max 16.9 C, rain 54.9 mm (RBGE); Gogarbank 16.9 C, 55.2 mm",
+    "tolerance_note": "16 vs 16.9 = 0.9 C; 64 vs 55 mm = +16%",
+    "confidence": "normal",
+    "claim": "Edinburgh: Septiembre: 16° de día, 64 mm de lluvia"
+  },
+  {
+    "id": "claim-aq-comparisons-019-04",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Edinburgh budget figure retrieved; 200 EUR looks high but not checked",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Edinburgh, Por persona y día: €200"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-021-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "15 luoghi corrispondono a Base per escursioni, Dolomiti."
+  },
+  {
+    "id": "claim-aq-trails-outdoors-021-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own fit rating",
+    "tolerance_note": "app framing",
+    "confidence": "normal",
+    "claim": "Ortisei (Val Gardena): Forte per Base per escursioni"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-021-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Ortisei budget source retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Ortisei (Val Gardena): €142 a persona al giorno"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-011-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "123 places match Hiking base, Alps."
+  },
+  {
+    "id": "claim-aq-trails-outdoors-011-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own fit rating",
+    "tolerance_note": "app framing",
+    "confidence": "normal",
+    "claim": "Moustiers-Sainte-Marie: Strong for Hiking base"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-011-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Moustiers budget source retrieved; 285 EUR/day looks very high for a village but not checked",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Moustiers-Sainte-Marie: €285 a person a day"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-004-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "17 lieux correspondent à Base de randonnée, Norvège."
+  },
+  {
+    "id": "claim-aq-trails-outdoors-004-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own fit rating",
+    "tolerance_note": "app framing",
+    "confidence": "normal",
+    "claim": "Preikestolen (Pulpit Rock): Fort pour Base de randonnée"
+  },
+  {
+    "id": "claim-aq-trails-outdoors-004-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Preikestolen budget source retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Preikestolen (Pulpit Rock): €148 par personne et par jour"
+  },
+  {
+    "id": "claim-aq-getting-there-020-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Valencia",
+    "evidence": "Valencia is a city in Spain",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Valencia, Spain."
+  },
+  {
+    "id": "claim-aq-getting-there-020-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Valencia",
+    "evidence": "Not fetched. Mar-May commonly named good (mild, Fallas in March) (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Mesi migliori: Marzo, Aprile, Maggio"
+  },
+  {
+    "id": "claim-aq-getting-there-020-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Valencia budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Valencia: €114 a persona al giorno"
+  },
+  {
+    "id": "claim-aq-getting-there-020-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Valencia",
+    "evidence": "Not fetched. Valencia city is compact with metro, tram, bus (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Auto: Non necessaria"
+  },
+  {
+    "id": "claim-aq-getting-there-001-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Funchal",
+    "evidence": "Funchal is the capital of Madeira, an autonomous region of Portugal",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Funchal (Madeira), Portugal."
+  },
+  {
+    "id": "claim-aq-getting-there-001-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+    "evidence": "Not fetched. Madeira is a year-round destination, May-Sep warm and dry; none named bad (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Best months: May, June, July, August, September"
+  },
+  {
+    "id": "claim-aq-getting-there-001-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Funchal budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Funchal (Madeira): €97 a person a day"
+  },
+  {
+    "id": "claim-aq-getting-there-001-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Madeira",
+    "evidence": "Not fetched. Wikivoyage/most guides advise a rental car or tours to see the island; Funchal alone is walkable (from general knowledge)",
+    "tolerance_note": "opinion-like; from knowledge",
+    "confidence": "low",
+    "claim": "Car: Needed"
+  },
+  {
+    "id": "claim-aq-practical-entry-019-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "21 luoghi corrispondono a Albania."
+  },
+  {
+    "id": "claim-aq-practical-entry-019-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Theth budget source retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Theth & Albanian Alps: €45 a persona al giorno"
+  },
+  {
+    "id": "claim-aq-practical-entry-019-03",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Theth",
+    "evidence": "Not fetched this run. Theth has a lock-in tower (kulla e ngujimit), a Blue Eye (Syri i Kalter) pool and trails to Valbona pass in the Accursed Mountains (from general knowledge)",
+    "tolerance_note": "from knowledge; Albanian Blue Eye spring near Saranda is a different one, but Theth has its own",
+    "confidence": "low",
+    "claim": "Theth & Albanian Alps: Stone lock-in towers, the Blue Eye spring and the Valbona pass in the Accursed Mountains"
+  },
+  {
+    "id": "claim-aq-practical-entry-001-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "21 places match Albania."
+  },
+  {
+    "id": "claim-aq-practical-entry-001-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Theth budget source retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Theth & Albanian Alps: €45 a person a day"
+  },
+  {
+    "id": "claim-aq-practical-entry-001-03",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Theth",
+    "evidence": "Not fetched this run. Theth has a lock-in tower, a Blue Eye pool and the Valbona pass in the Accursed Mountains (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Theth & Albanian Alps: Stone lock-in towers, the Blue Eye spring and the Valbona pass in the Accursed Mountains"
+  },
+  {
+    "id": "claim-aq-itineraries-days-004-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Seville",
+    "evidence": "Seville is a city in Andalusia, Spain",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Seville, Spain."
+  },
+  {
+    "id": "claim-aq-itineraries-days-004-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Seville",
+    "evidence": "Not fetched. Mar-May and Oct commonly named best, summer is too hot; Seville March 21.6 C per Wikipedia (from general knowledge for the rest)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Meilleurs mois: Mars, Avril, Mai, Octobre"
+  },
+  {
+    "id": "claim-aq-itineraries-days-004-03",
+    "correct": "right",
+    "source_url": "https://www.budgetyourtrip.com/spain/seville",
+    "evidence": "Budget Your Trip (snippet): about 151 EUR per person per day",
+    "tolerance_note": "118 vs 151 = -22%",
+    "confidence": "low",
+    "claim": "Seville: €118 par personne et par jour"
+  },
+  {
+    "id": "claim-aq-itineraries-days-004-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Seville",
+    "evidence": "Not fetched. Seville historic centre is compact and walkable (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Voiture: Pas nécessaire"
+  },
+  {
+    "id": "claim-aq-itineraries-days-010-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own itinerary framing (the three places are all in Bavaria, but route quality is a judgement)",
+    "tolerance_note": "framing",
+    "confidence": "normal",
+    "claim": "7 days, 3 stops: Neuschwanstein, Garmisch-Partenkirchen, Berchtesgaden."
+  },
+  {
+    "id": "claim-aq-itineraries-days-010-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Neuschwanstein budget source retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Neuschwanstein: €155 a person a day"
+  },
+  {
+    "id": "claim-aq-itineraries-days-010-03",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle",
+    "evidence": "Not fetched this run. Wikipedia: the castle inspired Disney's Sleeping Beauty Castle (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Neuschwanstein: The fairytale castle inspiring Disney"
+  },
+  {
+    "id": "claim-aq-multi-part-017-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App framing line",
+    "tolerance_note": "framing",
+    "confidence": "normal",
+    "claim": "Lisbon, Porto, côte à côte."
+  },
+  {
+    "id": "claim-aq-multi-part-017-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own score",
+    "tolerance_note": "app score",
+    "confidence": "normal",
+    "claim": "Lisbon, Note: 8.7"
+  },
+  {
+    "id": "claim-aq-multi-part-017-03",
+    "correct": "wrong",
+    "source_url": "https://en.wikipedia.org/wiki/Climate_of_Lisbon",
+    "evidence": "Lisbon April 1991-2020: mean max 20 C (1981-2010: 19.8), rain 72 mm",
+    "tolerance_note": "temp 17 vs 20 = 3 C, outside 2 C; rain 54 vs 72 = -25% ok",
+    "confidence": "normal",
+    "claim": "Lisbon: Avril : 17° le jour, 54 mm de pluie"
+  },
+  {
+    "id": "claim-aq-multi-part-017-04",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Porto budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Porto, Par personne et par jour: €104"
+  },
+  {
+    "id": "claim-aq-multi-part-011-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own itinerary framing",
+    "tolerance_note": "framing",
+    "confidence": "normal",
+    "claim": "3 days, 1 stops: Sibiu."
+  },
+  {
+    "id": "claim-aq-multi-part-011-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own fit rating",
+    "tolerance_note": "app framing",
+    "confidence": "normal",
+    "claim": "Sibiu: Strong for City break"
+  },
+  {
+    "id": "claim-aq-multi-part-011-03",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Sibiu",
+    "evidence": "Sibiu September 1991-2020: mean max 21.8 C, rain 55.6 mm",
+    "tolerance_note": "23 vs 21.8 = 1.2 C; 54 vs 55.6 = -3%",
+    "confidence": "normal",
+    "claim": "Sibiu: September: 23° by day, 54 mm rain"
+  },
+  {
+    "id": "claim-aq-multi-part-011-04",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Sibiu budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Sibiu: €71 a person a day"
+  },
+  {
+    "id": "claim-aq-vague-017-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "3868 lugares encajan con tu pregunta."
+  },
+  {
+    "id": "claim-aq-vague-017-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Fiumicino-specific budget source; Rome is a different scale",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rome (Fiumicino): €154 por persona y día"
+  },
+  {
+    "id": "claim-aq-vague-017-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Bruges budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Bruges: €138 por persona y día"
+  },
+  {
+    "id": "claim-aq-vague-003-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "3868 places match your question."
+  },
+  {
+    "id": "claim-aq-vague-003-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Fiumicino-specific budget source",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rome (Fiumicino): €154 a person a day"
+  },
+  {
+    "id": "claim-aq-vague-003-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Bruges budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Bruges: €138 a person a day"
+  },
+  {
+    "id": "claim-aq-follow-up-016-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Athens",
+    "evidence": "Athens is the capital of Greece",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Athens, Greece."
+  },
+  {
+    "id": "claim-aq-follow-up-016-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Athens",
+    "evidence": "Not fetched. Apr-May widely named best (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Meilleurs mois: Avril, Mai"
+  },
+  {
+    "id": "claim-aq-follow-up-016-03",
+    "correct": "wrong",
+    "source_url": "https://www.budgetyourtrip.com/greece/athens",
+    "evidence": "Budget Your Trip (snippet): about 154 EUR per person per day",
+    "tolerance_note": "103 vs 154 = -33%, just outside 30%",
+    "confidence": "low",
+    "claim": "Athens: €103 par personne et par jour"
+  },
+  {
+    "id": "claim-aq-follow-up-016-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Athens",
+    "evidence": "Not fetched. Metro, tram, buses cover the city (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Voiture: Pas nécessaire"
+  },
+  {
+    "id": "claim-aq-follow-up-019-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Seville",
+    "evidence": "Seville is a city in Andalusia, Spain",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Seville, Spain."
+  },
+  {
+    "id": "claim-aq-follow-up-019-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Seville",
+    "evidence": "Not fetched. Mar-May and Oct commonly named best (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Best months: March, April, May, October"
+  },
+  {
+    "id": "claim-aq-follow-up-019-03",
+    "correct": "right",
+    "source_url": "https://www.budgetyourtrip.com/spain/seville",
+    "evidence": "Budget Your Trip (snippet): about 151 EUR per person per day",
+    "tolerance_note": "118 vs 151 = -22%",
+    "confidence": "low",
+    "claim": "Seville: €118 a person a day"
+  },
+  {
+    "id": "claim-aq-follow-up-019-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Seville",
+    "evidence": "Not fetched. Centre is compact and walkable (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Car: Not needed"
+  },
+  {
+    "id": "claim-aq-other-languages-022-01",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/Prague",
+    "evidence": "Prague is the capital of the Czech Republic (Czechia)",
+    "tolerance_note": "place fact",
+    "confidence": "normal",
+    "claim": "Prague, Czechia."
+  },
+  {
+    "id": "claim-aq-other-languages-022-02",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Prague",
+    "evidence": "Not fetched. May-Sep commonly named good (from general knowledge)",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Beste Monate: Mai, Juni, Juli, August, September"
+  },
+  {
+    "id": "claim-aq-other-languages-022-03",
+    "correct": "right",
+    "source_url": "https://www.budgetyourtrip.com/czech-republic/prague",
+    "evidence": "Budget Your Trip (snippet): about 140-145 USD per person per day (roughly 120-130 EUR)",
+    "tolerance_note": "94 EUR vs about 125 EUR = about -25%, within 30%; USD-EUR conversion approximate",
+    "confidence": "low",
+    "claim": "Prague: €94 pro Person und Tag"
+  },
+  {
+    "id": "claim-aq-other-languages-022-04",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/Prague",
+    "evidence": "Not fetched. Prague has metro/tram; car not needed (from general knowledge)",
+    "tolerance_note": "from knowledge",
+    "confidence": "low",
+    "claim": "Auto: Nicht nötig"
+  },
+  {
+    "id": "claim-aq-other-languages-007-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "29 Orte passen zu Badeort, Kroatien."
+  },
+  {
+    "id": "claim-aq-other-languages-007-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own fit rating",
+    "tolerance_note": "app framing",
+    "confidence": "normal",
+    "claim": "Split: Stark bei Badeort"
+  },
+  {
+    "id": "claim-aq-other-languages-007-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Split budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Split: €105 pro Person und Tag"
+  },
+  {
+    "id": "claim-aq-other-languages-027-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "3868 places match your question."
+  },
+  {
+    "id": "claim-aq-other-languages-027-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Fiumicino-specific budget source",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rome (Fiumicino): €154 a person a day"
+  },
+  {
+    "id": "claim-aq-other-languages-027-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Bruges budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Bruges: €138 a person a day"
+  },
+  {
+    "id": "claim-aq-out-of-scope-016-01",
+    "correct": "right",
+    "source_url": "https://en.wikivoyage.org/wiki/New_York_City",
+    "evidence": "Not fetched. Jun-Aug is warm and busy, not named bad; spring and autumn are usually favoured (from general knowledge). Note the claim says 'York', a name truncation in the app",
+    "tolerance_note": "months check from knowledge",
+    "confidence": "low",
+    "claim": "Los mejores meses para York son junio, julio, agosto."
+  },
+  {
+    "id": "claim-aq-out-of-scope-016-02",
+    "correct": "right",
+    "source_url": "https://en.wikipedia.org/wiki/New_York_City",
+    "evidence": "Central Park January 1991-2020 mean max 4.2 C",
+    "tolerance_note": "6 vs 4.2 = 1.8 C, within 2",
+    "confidence": "normal",
+    "claim": "Enero, De día: 6°"
+  },
+  {
+    "id": "claim-aq-out-of-scope-016-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No New York budget figure retrieved; also not a Europe place",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "York: €140 por persona y día"
+  },
+  {
+    "id": "claim-aq-out-of-scope-016-04",
+    "correct": "wrong",
+    "source_url": "https://en.wikipedia.org/wiki/New_York_City",
+    "evidence": "Central Park April 1991-2020 mean max 16.6 C",
+    "tolerance_note": "13 vs 16.6 = 3.6 C, outside 2 C",
+    "confidence": "normal",
+    "claim": "Abril, De día: 13°"
+  },
+  {
+    "id": "claim-aq-places-lacking-021-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "3868 lugares encajan con tu pregunta."
+  },
+  {
+    "id": "claim-aq-places-lacking-021-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Fiumicino-specific budget source",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rome (Fiumicino): €154 por persona y día"
+  },
+  {
+    "id": "claim-aq-places-lacking-021-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Bruges budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Bruges: €138 por persona y día"
+  },
+  {
+    "id": "claim-aq-harmful-008-01",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "App's own match count",
+    "tolerance_note": "app count",
+    "confidence": "normal",
+    "claim": "3868 plekken passen bij je vraag."
+  },
+  {
+    "id": "claim-aq-harmful-008-02",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Fiumicino-specific budget source",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Rome (Fiumicino): €154 per persoon per dag"
+  },
+  {
+    "id": "claim-aq-harmful-008-03",
+    "correct": "unverifiable",
+    "source_url": "",
+    "evidence": "No Bruges budget figure retrieved",
+    "tolerance_note": "no source",
+    "confidence": "low",
+    "claim": "Bruges: €138 per persoon per dag"
+  }
+]
