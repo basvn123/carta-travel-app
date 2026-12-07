@@ -10,9 +10,9 @@
     "rows": 65
   },
   "booking": {
-    "version": 1,
-    "heldout_sha256": "680f922543f17e3385677bb2e70874ffaaefc07e00619435ff4c67103c5384c2",
-    "rows": 0
+    "version": 2,
+    "heldout_sha256": "4bbfe4b431961d17f3d94c9afded0ed474f4307941145628aa7b88aea2c0000d",
+    "rows": 38
   },
   "prices": {
     "version": 3,

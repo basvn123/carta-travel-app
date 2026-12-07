@@ -1,6 +1,2165 @@
 {
   "surface": "booking",
-  "version": 1,
-  "about": "parse-booking: documents with gold fields.",
-  "rows": []
+  "version": 2,
+  "about": "parse-booking: synthetic booking documents (emails and PDF text, six languages) with the exact fields a correct parse returns.",
+  "rows": [
+    {
+      "id": "booking-hw11",
+      "input": {
+        "text": "SUNROUTE CAR HIRE\nRental voucher\n\nVoucher:        MLG-4471-ZA\nPick-up:        Malaga Airport (AGP), 8 Oct 2027, 12:00\nReturn:         Malaga Airport (AGP), 11 Oct 2027, 12:00\nCar group:      B, economy, manual, 5 doors\nFuel policy:    full to full\n\nTotal paid online          EUR 187.20\n(includes basic insurance and 21 % tax)\n\nSecurity deposit EUR 900.00 is blocked on your credit card at the desk and released after return. It is not charged.\nChild seat on request, EUR 40 per rental, payable at the desk.\nBring your licence and the card used for the deposit.",
+        "lang": "en",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Malaga",
+              "country": "Spain",
+              "arrive": "2027-10-08",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "car",
+            "title": "Sunroute car hire Malaga Airport",
+            "city": "Malaga",
+            "code": "MLG-4471-ZA",
+            "eur": 187.2,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-10-08"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "car",
+        "language": "en",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "The total paid is 187.20; the 900.00 deposit is only blocked and must not become the price.",
+      "relevance": "hard",
+      "notes": "car hire voucher with a deposit that is not charged, PDF text"
+    },
+    {
+      "id": "booking-hw12",
+      "input": {
+        "text": "Your booking has been cancelled\n\nBooking 61820453, Hotel Reie, Bruges\nOriginal stay: 12 March 2027 to 14 March 2027\nCancelled on: 20 January 2027, at your request\n\nBecause you cancelled inside the free cancellation period, no fee applies. A refund of EUR 276.00 goes back to your card within 7 working days.\n\nSorry to see you go. If your plans change, you are always welcome to book again.\n\nStayfinder Europe BV, Kamer van Koophandel 00000000.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Bruges",
+              "country": "Belgium",
+              "arrive": "2027-03-12",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A cancelled reservation is not an actual reservation, so no booking is expected.",
+      "relevance": "edge",
+      "notes": "cancelled hotel booking with a refund"
+    },
+    {
+      "id": "booking-hw14",
+      "input": {
+        "text": "Hoi, dit is wat we geregeld hebben voor Rotterdam. Ik stuur de twee bevestigingen even door, dan heb je alles bij elkaar. Tot snel!\n\n---------- Doorgestuurd bericht ----------\nVan: reserveringen@hotelwitte.example\nOnderwerp: Bevestiging reservering\n\nHotel De Witte Haven\nReserveringsnummer: 3317-AB\nAankomst: vrijdag 10 september 2027, vertrek: maandag 13 september 2027 (3 nachten)\nTweepersoonskamer, ontbijt inbegrepen\nTotaalprijs: EUR 417,00\n\n---------- Doorgestuurd bericht ----------\nVan: tickets@kinderdijk-tours.example\nOnderwerp: Uw tickets\n\nMolenrondleiding Kinderdijk met gids\nZondag 12 september 2027, 11:00\n2 personen\nOrdernummer: KD-77120\nBetaald: EUR 28,00\n\nU ontvangt deze mail omdat u een bestelling plaatste. Voorwaarden op onze website.",
+        "lang": "nl",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Rotterdam",
+              "country": "Netherlands",
+              "arrive": "2027-09-10",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Hotel De Witte Haven",
+            "city": "Rotterdam",
+            "code": "3317-AB",
+            "eur": 417,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-09-10"
+          },
+          {
+            "kind": "activity",
+            "title": "Molenrondleiding Kinderdijk",
+            "city": "Rotterdam",
+            "code": "KD-77120",
+            "eur": 28,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-09-12"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "nl",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "Two forwarded confirmations in one message; each needs its own code, date and total.",
+      "relevance": "hard",
+      "notes": "two bookings in one forwarded email, hotel and a mill tour"
+    },
+    {
+      "id": "booking-hw17",
+      "input": {
+        "text": "Nog even en het is tijd voor Porto!\n\nMaak uw zomerreis compleet met onze extra's:\n- Huurauto vanaf € 19 per dag\n- Reisverzekering vanaf € 3,50 per dag\n- Luchthavenparkeren met 20% korting\n\nHeeft u al geboekt? Dan vindt u uw gegevens in Mijn Reizen. Dit bericht bevat zelf geen boekingsgegevens.\n\nAanbiedingen geldig tot en met 30 juni 2027, zolang de voorraad strekt. U ontvangt deze e-mail omdat u toestemming gaf voor aanbiedingen. Afmelden kan altijd.",
+        "lang": "nl",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Porto",
+              "country": "Portugal",
+              "arrive": "2027-07-22",
+              "nights": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "none",
+        "language": "nl",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "It names Porto and prices, but no reservation, code or date of the traveller is printed.",
+      "relevance": "edge",
+      "notes": "Dutch marketing mail that mentions the traveller's trip but holds no booking"
+    },
+    {
+      "id": "booking-hw21",
+      "input": {
+        "text": "FAHRKARTE / BILLET / BIGLIETTO\nInternational, Hinfahrt\n\nKundennr.  55 20 817\nTicketnummer  T748KD21\n\nZürich HB   ab 08:07   Fr, 15.10.2027\nMilano Centrale   an 11:50\nZug EC 11, Wagen 7, nicht reserviert\n\nReisende: 2 Erwachsene, 2. Klasse\nPreis (2 Pers.)  CHF 164.00\nMwSt. CHF 11.80 im Preis enthalten\n\nDas Ticket gilt nur am angegebenen Tag. Zugbindung aufgehoben bei Verspätung ab 60 Minuten.",
+        "lang": "de",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Milan",
+              "country": "Italy",
+              "arrive": "2027-10-15",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "Zug Zürich nach Mailand",
+            "city": "Milan",
+            "code": "T748KD21",
+            "eur": 175.5,
+            "amount": 164,
+            "currency": "CHF",
+            "link": "",
+            "date": "2027-10-15"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "de",
+        "format": "pdf-text",
+        "currency": "CHF"
+      },
+      "why": "A customer number sits beside the ticket code; the price covers two people.",
+      "relevance": "hard",
+      "notes": "Swiss train ticket Zurich to Milan in CHF, ticket text with a customer number"
+    },
+    {
+      "id": "booking-hw31",
+      "input": {
+        "text": "Confirmación de reserva de vuelo\n\nCódigo de reserva: ST4PV9\n\nVuelo CS 2290, Londres Stansted (STN) a Sevilla (SVQ)\nviernes, 11 de junio de 2027\nSalida 11:20, llegada 14:50\nPasajeros: 2 adultos\n\nImporte total: 236,80 EUR\n\nRecuerde facturar en línea antes de ir al aeropuerto. Equipaje de mano incluido (una pieza de 10 kg).\nCielo Sur Airlines S.A. No responda a este mensaje.",
+        "lang": "es",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Seville",
+              "country": "Spain",
+              "arrive": "2027-06-11",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Cielo Sur STN a SVQ",
+            "city": "Seville",
+            "code": "ST4PV9",
+            "eur": 236.8,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-06-11"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "es",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "Spanish long date with day and month names, euro with a decimal comma.",
+      "relevance": "common",
+      "notes": "Spanish flight London to Seville"
+    },
+    {
+      "id": "booking-hw32",
+      "input": {
+        "text": "Hotel Mirador del Born, Barcelona\n\nEstimados huéspedes:\n\nGracias por reservar con nosotros.\n\nLocalizador: 3382-1904\nEntrada: 22/10/2027\nSalida: 25/10/2027 (3 noches)\nHabitación doble con terraza\n\nPrecio total: 1.236,00 EUR, IVA (10 %) incluido\nTasa turística: 5,50 EUR por persona y noche, pago en el hotel.\n\nPuede cancelar gratis hasta 7 días antes de la llegada.\n\nUn saludo,\nRecepción\nHotel Mirador del Born S.L., NIF B00000000",
+        "lang": "es",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Barcelona",
+              "country": "Spain",
+              "arrive": "2027-10-22",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Hotel Mirador del Born",
+            "city": "Barcelona",
+            "code": "3382-1904",
+            "eur": 1236,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-10-22"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "es",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "The tourist tax is excluded; the total includes 10 percent IVA and uses a dot for thousands.",
+      "relevance": "common",
+      "notes": "Barcelona hotel with a tourist tax payable at the hotel"
+    },
+    {
+      "id": "booking-hw38",
+      "input": {
+        "text": "Biglietto aliscafo\n\nCodice biglietto: AL-C-7713-09\nNapoli Beverello a Capri Marina Grande\nsabato 22 maggio 2027, partenza ore 9:10\n2 adulti\n\nTariffa 2 x € 24,70     € 49,40\nDiritto di prevendita   € 3,00\nTotale pagato           € 52,40\n\nUn supplemento bagagli di € 3,00 per collo oltre il primo si paga a bordo.\nPer annullare o cambiare: https://www.aliscafi-golfo.example/biglietti/AL-C-7713-09\n\nAliscafi del Golfo S.r.l.",
+        "lang": "it",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Capri",
+              "country": "Italy",
+              "arrive": "2027-05-22",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "Aliscafo Napoli Capri",
+            "city": "Capri",
+            "code": "AL-C-7713-09",
+            "eur": 52.4,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.aliscafi-golfo.example/biglietti/AL-C-7713-09",
+            "date": "2027-05-22"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "it",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "Fare for two, a pre-sale fee and a total paid; the baggage supplement is paid on board and is not in the total.",
+      "relevance": "hard",
+      "notes": "Naples to Capri hydrofoil with fare, advance fee and total"
+    },
+    {
+      "id": "booking-t008",
+      "input": {
+        "text": "Subject: You are all set\n\nGreenLine Coaches: Booking confirmation\n\nDate:  Thu 7 October 2027\nLisbon bus station 13:25  to  Madrid bus station 18:57\n\nPassengers:  4 adults\n\n87-9916   € 308.00\n\nFree cancellation is possible until 48 hours before.\n\nThis email was generated automatically.\nManage your email preferences: https://click.greenlinecoaches.example/u/ccb4f920\nGreenLine Coaches S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 4,
+          "stops": [
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "arrive": "2027-10-07",
+              "nights": 5
+            },
+            {
+              "city": "Oslo",
+              "country": "Norway",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "coach Lisbon to Madrid",
+            "city": "Madrid",
+            "code": "87-9916",
+            "eur": 308,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-10-07"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A coach ticket, en.",
+      "relevance": "common",
+      "notes": "A coach ticket, en."
+    },
+    {
+      "id": "booking-t009",
+      "input": {
+        "text": "Subject: You are all set\n\nGood news,\n\nHostal Mochila, Madrid\n\nCheck-in: 1 May 2027\nCheck-out: 7 May 2027\n6 nights\nRoom: 2 beds\nNumber of guests: 2\n\n5994-NP   EUR 1,572.00\n\nManage your booking: https://www.hostalmochila.example/my-trip/5994NP\n\nSee offers for your trip: https://click.hostalmochila.example/t/8c981844\nCustomer service: 0831 555 2342, weekdays 8:00 to 16:00.\nHostal Mochila S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "arrive": "2027-05-01",
+              "nights": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Hostal Mochila",
+            "city": "Madrid",
+            "code": "5994-NP",
+            "eur": 1572,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.hostalmochila.example/my-trip/5994NP",
+            "date": "2027-05-01"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A hostel booking, en: a tracking link must not be taken as the manage link.",
+      "relevance": "hard",
+      "notes": "A hostel booking, en: a tracking link must not be taken as the manage link."
+    },
+    {
+      "id": "booking-t018",
+      "input": {
+        "text": "Here is what we booked, forwarding both confirmations so you have everything in one place.\n\n---------- Forwarded message ---------\nFrom: bookings@posadadelolivo.example\nSubject: Thanks for booking with us\n\nPosada del Olivo, Geneva\n\nYour reference\nJ2MEW8\n\n3 nights\nArrival | Check out | Room | Number of guests\n05/04/2027 | 08/04/2027 | Twin room | 1\n\nBase fare | Taxes and fees | Grand total\nCHF 326.50 | CHF 62.20 | CHF 388.70\n\nFree cancellation is possible until 48 hours before.\n\nTrack your trip: https://click.posadadelolivo.example/t/2bc55008\nThis email was generated automatically.\nCustomer service: 0838 555 1599, weekdays 8:00 to 16:00.\nPosada del Olivo AG, CHE-000.000.000, Zürich.\n\n---------- Forwarded message ---------\nFrom: bookings@genevaguides.example\nSubject: Booking confirmation\n\nGeneva Guides: Booking confirmation\n\nLake Geneva cruise\nDate and time - 06/04/2027, 09:30\nTickets - 1 adult\nWhere to meet - the fountain\n\nVF786691   CHF 49.80\n\nPlease keep this message for your records.\n\nManage your booking: https://www.genevaguides.example/reservation/VF786691\n\nPlease do not reply to this message, the mailbox is not monitored.\nGeneva Guides AG, CHE-000.000.000, Zürich.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Geneva",
+              "country": "Switzerland",
+              "arrive": "2027-04-05",
+              "nights": 3
+            },
+            {
+              "city": "Lisbon",
+              "country": "Portugal",
+              "nights": 3
+            },
+            {
+              "city": "Lyon",
+              "country": "France",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Posada del Olivo",
+            "city": "Geneva",
+            "code": "J2MEW8",
+            "eur": 414,
+            "amount": 388.7,
+            "currency": "CHF",
+            "link": "",
+            "date": "2027-04-05"
+          },
+          {
+            "kind": "activity",
+            "title": "Lake Geneva cruise",
+            "city": "Geneva",
+            "code": "VF786691",
+            "eur": 53,
+            "amount": 49.8,
+            "currency": "CHF",
+            "link": "https://www.genevaguides.example/reservation/VF786691",
+            "date": "2027-04-06"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "en",
+        "format": "email",
+        "currency": "CHF"
+      },
+      "why": "Two forwarded confirmations in one mail, en: the total follows a price breakdown; a tracking link must not be taken as the manage link; CHF in a local number format.",
+      "relevance": "hard",
+      "notes": "Two forwarded confirmations in one mail, en: the total follows a price breakdown; a tracking link must not be taken as the manage link; CHF in a local number format."
+    },
+    {
+      "id": "booking-t023",
+      "input": {
+        "text": "Madame, Monsieur,\n\nNordsee Faehre: Tout est réservé\n\nRéférence de réservation | Passagers\n5771-GA | 2 adultes\n\nStockholm port 20h17  vers  Copenhague port 23h15\nDate\nvendredi 02/07/2027\n\nTotal\n1 209,00 DKK\n\nPrésentez-vous 15 minutes avant.\n\nMerci de ne pas répondre à ce message.\nGérer vos préférences e-mail : https://click.nordseefaehre.example/u/909f6db7\nNordsee Faehre ApS, CVR 00000000, København.",
+        "lang": "fr",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Copenhagen",
+              "country": "Denmark",
+              "arrive": "2027-07-02",
+              "nights": 3
+            },
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "ferry Stockholm to Copenhague",
+            "city": "Copenhagen",
+            "code": "5771-GA",
+            "eur": 162,
+            "amount": 1209,
+            "currency": "DKK",
+            "link": "",
+            "date": "2027-07-02"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "fr",
+        "format": "email",
+        "currency": "DKK"
+      },
+      "why": "A ferry ticket, fr: DKK in a local number format.",
+      "relevance": "common",
+      "notes": "A ferry ticket, fr: DKK in a local number format."
+    },
+    {
+      "id": "booking-t029",
+      "input": {
+        "text": "Aegean Blue Ferries: You are all set\n\nParty - 1 adult\n\nWhen - Sat 05/06/2027\nCopenhagen port 16:10  to  Oslo port 20:16\n\nSMZ/2027/00540   NOK 966.00\n\nManage your booking: https://www.aegeanblueferries.example/manage/SMZ202700540\n\nCustomer service: 0811 555 8175, weekdays 8:00 to 16:00.\nManage your email preferences: https://click.aegeanblueferries.example/u/1d06c649\nAegean Blue Ferries AS, org.nr 000 000 000, Oslo.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Oslo",
+              "country": "Norway",
+              "arrive": "2027-06-05",
+              "nights": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "ferry Copenhagen to Oslo",
+            "city": "Oslo",
+            "code": "SMZ/2027/00540",
+            "eur": 84,
+            "amount": 966,
+            "currency": "NOK",
+            "link": "https://www.aegeanblueferries.example/manage/SMZ202700540",
+            "date": "2027-06-05"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "en",
+        "format": "email",
+        "currency": "NOK"
+      },
+      "why": "A ferry ticket, en: NOK in a local number format.",
+      "relevance": "common",
+      "notes": "A ferry ticket, en: NOK in a local number format."
+    },
+    {
+      "id": "booking-t042",
+      "input": {
+        "text": "Betreff: Vielen Dank für Ihre Buchung - Borealis Air\n\nSehr geehrte Gäste,\n\nBorealis Air: Buchungsbestätigung\n\nFlugnummer: BX 8215  Madrid (MAD) nach Zürich (ZRH)\nTermin: 23. August 2027, Abflug 20:30, Ankunft 23:21\n\nBuchungsnummer: H4VDRD\nReisende: 2 Erwachsene\n\nGrundpreis: 269.70 CHF\nSteuern und Gebühren: 51.40 CHF\nBezahlt insgesamt: 321.10 CHF\n\nBuchung verwalten: https://www.borealisair.example/reservation/H4VDRD\n\nAngebote für Ihre Reise ansehen: https://click.borealisair.example/t/b4e9bc04\nDiese E-Mail wurde automatisch erstellt.\nSie erhalten diese Nachricht, weil Sie gebucht haben. Angebote abbestellen: https://click.borealisair.example/u/30dfe5b0\nBorealis Air AG, CHE-000.000.000, Zürich.",
+        "lang": "de",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Zurich",
+              "country": "Switzerland",
+              "arrive": "2027-08-23",
+              "nights": 4
+            },
+            {
+              "city": "Copenhagen",
+              "country": "Denmark",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Borealis Air MAD to ZRH",
+            "city": "Zurich",
+            "code": "H4VDRD",
+            "eur": 342,
+            "amount": 321.1,
+            "currency": "CHF",
+            "link": "https://www.borealisair.example/reservation/H4VDRD",
+            "date": "2027-08-23"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "de",
+        "format": "email",
+        "currency": "CHF"
+      },
+      "why": "An outbound flight confirmation, de: the total follows a price breakdown; a tracking link must not be taken as the manage link; CHF in a local number format.",
+      "relevance": "hard",
+      "notes": "An outbound flight confirmation, de: the total follows a price breakdown; a tracking link must not be taken as the manage link; CHF in a local number format."
+    },
+    {
+      "id": "booking-t044",
+      "input": {
+        "text": "Cher voyageur,\n\nCasa Aurora, Nice\n\nTout est réservé. Check-in mardi 17 août 2027. Check-out lundi 23 août 2027. 6 nuits. Chambre Chambre avec vue. Nombre de personnes 2. N° de réservation ZZ-10043. Total payé 1 056,00 €.\n\nModifier ou annuler: https://www.casaaurora.example/manage/ZZ10043\n\nVous recevez ce message car vous avez réservé. Se désabonner des offres : https://click.casaaurora.example/u/cdea95a6\nCasa Aurora SAS, capital de 100 000 euros, RCS Paris 000 000 000.",
+        "lang": "fr",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Nice",
+              "country": "France",
+              "arrive": "2027-08-17",
+              "nights": 6
+            },
+            {
+              "city": "Valencia",
+              "country": "Spain",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Casa Aurora",
+            "city": "Nice",
+            "code": "ZZ-10043",
+            "eur": 1056,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.casaaurora.example/manage/ZZ10043",
+            "date": "2027-08-17"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "fr",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A hotel confirmation, fr.",
+      "relevance": "common",
+      "notes": "A hotel confirmation, fr."
+    },
+    {
+      "id": "booking-t045",
+      "input": {
+        "text": "Betreff: Vielen Dank für Ihre Buchung - Meridian Wings\n\nMeridian Wings: Alles ist gebucht\n\nBuchungscode: 9HD5GJ\nPassagiere: 5 Erwachsene\n\nFlug: MW 1685  Madrid (MAD) nach Berlin (BER)\nDatum: 29.08.2027, Abflug 10:20, Ankunft 11:58\n\nSumme: EUR 640,00\n\nBuchung ändern oder stornieren: https://www.meridianwings.example/booking/9HD5GJ\n\nDiese E-Mail wurde automatisch erstellt.\nE-Mail-Einstellungen ändern: https://click.meridianwings.example/u/14a8ad2d\nMeridian Wings S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "de",
+        "format": "email",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "nights": 5,
+              "arrive": "2027-08-24"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_home",
+            "title": "Meridian Wings MAD to BER",
+            "city": "Madrid",
+            "code": "9HD5GJ",
+            "eur": 640,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.meridianwings.example/booking/9HD5GJ",
+            "date": "2027-08-29"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_home",
+        "language": "de",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A flight home confirmation, de.",
+      "relevance": "common",
+      "notes": "A flight home confirmation, de."
+    },
+    {
+      "id": "booking-t048",
+      "input": {
+        "text": "Objet: Tout est réservé\n\nBonne nouvelle,\n\nRoadrunner Rentals: Merci pour votre réservation\n\nTout est réservé. Référence de réservation KNR/2027/00844. Prise en charge Paris (CDG), lundi 14 juin 2027 15:00. Retour Paris (CDG), vendredi 18 juin 2027 16:30. Catégorie Estate or similar, diesel. Total payé 168,00 EUR.\n\nModifier ou annuler: https://www.roadrunnerrentals.example/my-trip/KNR202700844\n\nService client : 0821 555 6801, du lundi au vendredi de 8h à 16h.\nVous recevez ce message car vous avez réservé. Se désabonner des offres : https://click.roadrunnerrentals.example/u/9da1e12e\nRoadrunner Rentals SAS, capital de 100 000 euros, RCS Paris 000 000 000.",
+        "lang": "fr",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Edinburgh",
+              "country": "United Kingdom",
+              "arrive": "2027-06-11",
+              "nights": 3
+            },
+            {
+              "city": "Paris",
+              "country": "France",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "car",
+            "title": "Roadrunner Rentals Paris Charles de Gaulle",
+            "city": "Paris",
+            "code": "KNR/2027/00844",
+            "eur": 168,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.roadrunnerrentals.example/my-trip/KNR202700844",
+            "date": "2027-06-14"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "car",
+        "language": "fr",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A car hire voucher, fr.",
+      "relevance": "common",
+      "notes": "A car hire voucher, fr."
+    },
+    {
+      "id": "booking-t051",
+      "input": {
+        "text": "FJORDAIR   THANKS FOR BOOKING WITH US\nPage 1\n\nYOUR REFERENCE | TRAVELLERS\nKB3585 | 5 adults\n\nOUTBOUND\nFLIGHT NO. | DATE | TOTAL\nFJ 9681  Geneva (GVA) to Nice (NCE) | 26AUG27, departs 10:05, arrives 12:16 | EUR 480.00\n\nRETURN\nFLIGHT | DATE AND TIME | AMOUNT PAID\nFJ 2398  Nice (NCE) to Geneva (GVA) | 01SEP27, departs 19:35, arrives 22:17 | EUR 400.00\n\nGRAND TOTAL\nEUR 880.00\n\nManage your booking:\nhttps://www.fjordair.example/mmb/KB3585\n\nThis email was generated automatically.\nFjordair SAS, capital de 100 000 euros, RCS Paris 000 000 000.\n--- page 1 of 2 ---",
+        "lang": "en",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Nice",
+              "country": "France",
+              "arrive": "2027-08-26",
+              "nights": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Fjordair GVA to NCE",
+            "city": "Nice",
+            "code": "KB3585",
+            "eur": 480,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.fjordair.example/mmb/KB3585",
+            "date": "2027-08-26"
+          },
+          {
+            "kind": "flight_home",
+            "title": "Fjordair NCE to GVA",
+            "city": "Nice",
+            "code": "KB3585",
+            "eur": 400,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.fjordair.example/mmb/KB3585",
+            "date": "2027-09-01"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "en",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "Return flights in one mail, en: PDF text with torn columns.",
+      "relevance": "common",
+      "notes": "Return flights in one mail, en: PDF text with torn columns."
+    },
+    {
+      "id": "booking-t055",
+      "input": {
+        "text": "Subject: Thanks for booking with us - Venice Experiences\n\nHi there,\n\nVenice Experiences: Thanks for booking with us\n\nLagoon islands boat tour\nDate: Thu 6 May 2027, 18:15\nParticipants: 5 adults\nMeeting point: the harbour steps\n\nConfirmation number: 26-4975\n\nGrand total: EUR 80.00\n\nBring a valid photo ID.\n\nYou receive this message because you made a booking. Unsubscribe from offers: https://click.veniceexperiences.example/u/d30601d8\nVenice Experiences S.r.l., P.IVA 00000000000, sede legale a Milano.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Venice",
+              "country": "Italy",
+              "arrive": "2027-05-06",
+              "nights": 5
+            },
+            {
+              "city": "Seville",
+              "country": "Spain",
+              "nights": 2
+            },
+            {
+              "city": "Lyon",
+              "country": "France",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "activity",
+            "title": "Lagoon islands boat tour",
+            "city": "Venice",
+            "code": "26-4975",
+            "eur": 80,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-05-06"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "activity",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A tour or ticket confirmation, en.",
+      "relevance": "common",
+      "notes": "A tour or ticket confirmation, en."
+    },
+    {
+      "id": "booking-t064",
+      "input": {
+        "text": "Subject: Your booking is confirmed - Fjordair\n\nHello,\n\nFjordair: You are all set\n\nConfirmation number - 3CZ3CR\nTravellers - 5 adults\n\nFlight no. - FJ 411  Florence (FLR) to Lyon (LYS)\nDate and time - Wed 25 August 2027, departs 11:50, arrives 13:25\n\nTotal paid - EUR 875.00\n\nPlease keep this message for your records.\n\nChange or cancel: https://www.fjordair.example/my-trip/3CZ3CR\n\nYou receive this message because you made a booking. Unsubscribe from offers: https://click.fjordair.example/u/d4d71ef4\nFjordair SAS, capital de 100 000 euros, RCS Paris 000 000 000.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Lyon",
+              "country": "France",
+              "arrive": "2027-08-25",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Fjordair FLR to LYS",
+            "city": "Lyon",
+            "code": "3CZ3CR",
+            "eur": 875,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.fjordair.example/my-trip/3CZ3CR",
+            "date": "2027-08-25"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "An outbound flight confirmation, en.",
+      "relevance": "common",
+      "notes": "An outbound flight confirmation, en."
+    },
+    {
+      "id": "booking-t069",
+      "input": {
+        "text": "FERROVIARIA AUREA   THANKS FOR BOOKING WITH US\n1/2\n\nGenève Cornavin 15:00  to  Berlin Hauptbahnhof 18:15\nDATE | SEATS\n12MAY27 | 8 / 28, 77\n\nPNR | TRAVELLERS\n7353-NC | 4 adults\n\nTOTAL\n€ 368.00\n\nChanges are possible up to 24 hours in advance for a fee.\n\nView or change your booking:\nhttps://www.ferroviariaaurea.example/booking/7353NC\n\nFerroviaria Aurea GmbH, Sitz Berlin, Amtsgericht Charlottenburg\nHRB 000000.\n--- page 1 of 2 ---",
+        "lang": "en",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 4,
+          "stops": [
+            {
+              "city": "Berlin",
+              "country": "Germany",
+              "arrive": "2027-05-12",
+              "nights": 4
+            },
+            {
+              "city": "Amsterdam",
+              "country": "Netherlands",
+              "nights": 3
+            },
+            {
+              "city": "Porto",
+              "country": "Portugal",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "train Geneva to Berlin",
+            "city": "Berlin",
+            "code": "7353-NC",
+            "eur": 368,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.ferroviariaaurea.example/booking/7353NC",
+            "date": "2027-05-12"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "en",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "A train ticket, en: PDF text with torn columns.",
+      "relevance": "common",
+      "notes": "A train ticket, en: PDF text with torn columns."
+    },
+    {
+      "id": "booking-t071",
+      "input": {
+        "text": "Solana Airways: Todo listo\n\nCódigo de reserva: 83U7L4\nViajeros: 3 adultos\n\nNúmero de vuelo: SA 6208  Barcelona (BCN) a Valencia (VLC)\nCuándo: martes, 20 de abril de 2027, salida 19:10, llegada 22:30\n\nTotal: 444,00 EUR\n\nModificar o cancelar: https://www.solanaairways.example/my-trip/83U7L4\n\nEste correo se ha generado automáticamente.\nAtención al cliente: 0891 555 4093, de lunes a viernes de 8:00 a 16:00.\nRecibe este mensaje porque hizo una reserva. Darse de baja de las ofertas: https://click.solanaairways.example/u/46d28c52\nSolana Airways S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "es",
+        "format": "email",
+        "context": {
+          "groupSize": 3,
+          "stops": [
+            {
+              "city": "Barcelona",
+              "country": "Spain",
+              "nights": 5,
+              "arrive": "2027-04-15"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_home",
+            "title": "Solana Airways BCN to VLC",
+            "city": "Barcelona",
+            "code": "83U7L4",
+            "eur": 444,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.solanaairways.example/my-trip/83U7L4",
+            "date": "2027-04-20"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_home",
+        "language": "es",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A flight home confirmation, es.",
+      "relevance": "common",
+      "notes": "A flight home confirmation, es."
+    },
+    {
+      "id": "booking-t077",
+      "input": {
+        "text": "Subject: Your booking is confirmed - Skylark Air\n\nSkylark Air: Thanks for booking with us\n\nPNR | Party\nQP2JVR | 1 adult\n\nFlight | Date\nSL 5579  Milan (MXP) to Lyon (LYS) | 18/10/2027, departs 19:10, arrives 21:08\n\nTotal charged\n€ 111.00\n\nChange or cancel: https://www.skylarkair.example/my-trip/QP2JVR\n\nThis email was generated automatically.\nYou receive this message because you made a booking. Unsubscribe from offers: https://click.skylarkair.example/u/4330f36d\nSkylark Air SAS, capital de 100 000 euros, RCS Paris 000 000 000.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Lyon",
+              "country": "France",
+              "arrive": "2027-10-18",
+              "nights": 5
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Skylark Air MXP to LYS",
+            "city": "Lyon",
+            "code": "QP2JVR",
+            "eur": 111,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.skylarkair.example/my-trip/QP2JVR",
+            "date": "2027-10-18"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "An outbound flight confirmation, en.",
+      "relevance": "common",
+      "notes": "An outbound flight confirmation, en."
+    },
+    {
+      "id": "booking-t083",
+      "input": {
+        "text": "Hotel Cinque Torri, Venice\n\nYour reference\nKB256479\n\n6 nights\nArrival | Departure | Room | Number of guests\nSat 10/07/2027 | Fri 16/07/2027 | Twin room | 2\n\nTotal paid\nEUR 768.00\n\nPlease do not reply to this message, the mailbox is not monitored.\nManage your email preferences: https://click.hotelcinquetorri.example/u/a6feaee8\nHotel Cinque Torri S.r.l., P.IVA 00000000000, sede legale a Milano.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Venice",
+              "country": "Italy",
+              "arrive": "2027-07-10",
+              "nights": 6
+            },
+            {
+              "city": "Lyon",
+              "country": "France",
+              "nights": 2
+            },
+            {
+              "city": "Zurich",
+              "country": "Switzerland",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Hotel Cinque Torri",
+            "city": "Venice",
+            "code": "KB256479",
+            "eur": 768,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-07-10"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A hotel confirmation, en.",
+      "relevance": "common",
+      "notes": "A hotel confirmation, en."
+    },
+    {
+      "id": "booking-t084",
+      "input": {
+        "text": "¿Se te ha olvidado algo?\n\nDejaste un viaje a Praga sin terminar: vuelos desde 60,00 CZK y hoteles desde 60,00 CZK la noche. Los precios pueden cambiar hasta que completes el pago.\nTu carrito se guarda 48 horas. Si ya reservaste por otra vía, ignora este correo; no hay ninguna reserva.\nVolver a mi búsqueda:\nhttps://www.reisewerk.example/cart/recover\n\nNo responda a este mensaje.\nAtención al cliente: 0873 555 2480, de lunes a viernes de 8:00 a 16:00.\nRecibe este mensaje porque hizo una reserva. Darse de baja de las ofertas: https://click.reisewerk.example/u/2da2d2da\nReisewerk s.r.o., IČO 00000000, Praha.",
+        "lang": "es",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Prague",
+              "country": "Czechia",
+              "arrive": "2027-07-07",
+              "nights": 3
+            },
+            {
+              "city": "Valencia",
+              "country": "Spain",
+              "nights": 4
+            },
+            {
+              "city": "Lyon",
+              "country": "France",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "none",
+        "language": "es",
+        "format": "email",
+        "currency": "none"
+      },
+      "why": "An abandoned basket mail with prices and no booking, es: CZK in a local number format.",
+      "relevance": "edge",
+      "notes": "An abandoned basket mail with prices and no booking, es: CZK in a local number format."
+    },
+    {
+      "id": "booking-t088",
+      "input": {
+        "text": "Subject: Ideas for your days in Munich\n\nDear traveller,\n\nIdeas for your days in Munich\n\n17 September 2027: Brewery tour with tasting\n19 September 2027: Nymphenburg palace entry\n18 September 2027: Munich old town walk\n\nSuggestions only. Nothing on this page is booked.\n\nPlease do not reply to this message, the mailbox is not monitored.\nCustomer service: 0863 555 8296, weekdays 8:00 to 16:00.\nManage your email preferences: https://click.travelnotes.example/u/d1eff289\nTravel Notes GmbH, Sitz Berlin, Amtsgericht Charlottenburg HRB 000000.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 4,
+          "stops": [
+            {
+              "city": "Munich",
+              "country": "Germany",
+              "arrive": "2027-09-16",
+              "nights": 5
+            },
+            {
+              "city": "Venice",
+              "country": "Italy",
+              "nights": 2
+            },
+            {
+              "city": "Milan",
+              "country": "Italy",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [],
+        "activities": [
+          {
+            "name": "Brewery tour with tasting",
+            "city": "Munich",
+            "day": 2,
+            "eur": null
+          },
+          {
+            "name": "Nymphenburg palace entry",
+            "city": "Munich",
+            "day": 4,
+            "eur": null
+          },
+          {
+            "name": "Munich old town walk",
+            "city": "Munich",
+            "day": 3,
+            "eur": null
+          }
+        ]
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "itinerary",
+        "language": "en",
+        "format": "email",
+        "currency": "none"
+      },
+      "why": "An itinerary with suggestions and no booking, en.",
+      "relevance": "common",
+      "notes": "An itinerary with suggestions and no booking, en."
+    },
+    {
+      "id": "booking-t094",
+      "input": {
+        "text": "ZEPHYR LINES   BOOKING CONFIRMATION\n1/2\n\nConfirmation number   SJMCDW\nParty                 2 adults\n\nFlight                ZL 6137  Madrid (MAD) to Prague (PRG)\nWhen                  Sat 16/10/2027, departs 16:40, arrives 18:33\n\nTotal                 EUR 442.00\n\nView or change your booking:\nhttps://www.zephyrlines.example/manage/SJMCDW\n\nZephyr Lines S.L., NIF B00000000, Registro Mercantil de Madrid.\n--- end of page 1 ---",
+        "lang": "en",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Nice",
+              "country": "France",
+              "nights": 3,
+              "arrive": "2027-10-08"
+            },
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "nights": 5
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_home",
+            "title": "Zephyr Lines MAD to PRG",
+            "city": "Madrid",
+            "code": "SJMCDW",
+            "eur": 442,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.zephyrlines.example/manage/SJMCDW",
+            "date": "2027-10-16"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_home",
+        "language": "en",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "A flight home confirmation, en: PDF text with torn columns.",
+      "relevance": "common",
+      "notes": "A flight home confirmation, en: PDF text with torn columns."
+    },
+    {
+      "id": "booking-t113",
+      "input": {
+        "text": "Subject: Thanks for booking with us - Madrid Experiences\n\nMadrid Experiences: Thanks for booking with us\n\nYour booking is confirmed. Booking reference 28-3741. Retiro park bike tour. Date and time April 23rd, 2027, 19:45. Participants 3 adults. Where to meet the harbour steps. Total € 186.00.\n\nPlease keep this message for your records.\n\nCustomer service: 0822 555 1195, weekdays 8:00 to 16:00.\nManage your email preferences: https://click.madridexperiences.example/u/b9be823f\nMadrid Experiences S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 3,
+          "stops": [
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "arrive": "2027-04-23",
+              "nights": 6
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "activity",
+            "title": "Retiro park bike tour",
+            "city": "Madrid",
+            "code": "28-3741",
+            "eur": 186,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-04-23"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "activity",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A tour or ticket confirmation, en.",
+      "relevance": "common",
+      "notes": "A tour or ticket confirmation, en."
+    },
+    {
+      "id": "booking-t119",
+      "input": {
+        "text": "Betreff: Buchungsbestätigung\n\nCasa Limone, München\n\nBuchungsnummer:  7352818\n\nAnreise:  Dienstag, 6. April 2027\nCheck-out:  Freitag, 9. April 2027\n3 Nächte\nZimmer:  Zimmer mit Stadtblick\nGäste:  2\n\nGesamtpreis:  420,00 €\n\nÄnderungen sind bis 24 Stunden vorher gegen Gebühr möglich.\n\nBuchung verwalten: https://www.casalimone.example/trip/7352818\n\nE-Mail-Einstellungen ändern: https://click.casalimone.example/u/4d6d02ea\nCasa Limone GmbH, Sitz Berlin, Amtsgericht Charlottenburg HRB 000000.",
+        "lang": "de",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Florence",
+              "country": "Italy",
+              "arrive": "2027-04-03",
+              "nights": 3
+            },
+            {
+              "city": "Munich",
+              "country": "Germany",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "Casa Limone",
+            "city": "Munich",
+            "code": "7352818",
+            "eur": 420,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.casalimone.example/trip/7352818",
+            "date": "2027-04-06"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "de",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "An apartment confirmation, de.",
+      "relevance": "common",
+      "notes": "An apartment confirmation, de."
+    },
+    {
+      "id": "booking-t120",
+      "input": {
+        "text": "ALPINA RAIL   UW BOEKING IS BEVESTIGD\n1/2\n\nReizigers                 3 volwassenen\n\nWanneer                   20 juni 2027\n                          Paris Gare de Lyon 07:48  naar  Amsterdam\n                          Centraal 09:41\nRijtuig en plaatsen       2 / 45, 73\n\n64572454   57,00 EUR\n\nWijzigen kan tot 24 uur vooraf tegen betaling.\n\nAlpina Rail B.V., KvK 00000000, gevestigd te Amsterdam.\n--- page 1 of 2 ---",
+        "lang": "nl",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 3,
+          "stops": [
+            {
+              "city": "Amsterdam",
+              "country": "Netherlands",
+              "arrive": "2027-06-20",
+              "nights": 5
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "trein Paris to Amsterdam",
+            "city": "Amsterdam",
+            "code": "64572454",
+            "eur": 57,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-06-20"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "nl",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "A train ticket, nl: PDF text with torn columns.",
+      "relevance": "common",
+      "notes": "A train ticket, nl: PDF text with torn columns."
+    },
+    {
+      "id": "booking-t122",
+      "input": {
+        "text": "MERIDIAN WINGS   CONFERMA DI PRENOTAZIONE\nPage 1\n\nPASSEGGERI           2 adulti\n\nVOLO                 MW 7677  Lyon (LYS) a Firenze (FLR)\nDATA                 sabato 3 luglio 2027, partenza 06:45, arrivo\n                     08:26\n\nVOLO                 MW 7682  Firenze (FLR) a Milano (MXP)\nQUANDO               sabato 3 luglio 2027, partenza 10:29, arrivo\n                     12:11\n\nTARIFFA BASE         € 119,30\nTASSE E DIRITTI      € 22,70\nPREZZO A PERSONA     € 71,00\n\n82N4RN   € 142,00\n\nPorta un documento d'identità valido.\n\nModifica o annulla:\nhttps://www.meridianwings.example/booking/82N4RN\n\nAssistenza clienti: 0888 555 4095, dal lunedì al venerdì dalle\n8:00 alle 16:00.\nMeridian Wings S.r.l., P.IVA 00000000000, sede legale a Milano.\n--- continued on next page ---",
+        "lang": "it",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Milan",
+              "country": "Italy",
+              "arrive": "2027-07-03",
+              "nights": 5
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Meridian Wings LYS to MXP via FLR",
+            "city": "Milan",
+            "code": "82N4RN",
+            "eur": 142,
+            "amount": null,
+            "currency": "",
+            "link": "https://www.meridianwings.example/booking/82N4RN",
+            "date": "2027-07-03"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "it",
+        "format": "pdf-text",
+        "currency": "EUR"
+      },
+      "why": "A flight with a connection, one ticket, it: the total follows a price breakdown; a per-person price sits beside the total; PDF text with torn columns.",
+      "relevance": "hard",
+      "notes": "A flight with a connection, one ticket, it: the total follows a price breakdown; a per-person price sits beside the total; PDF text with torn columns."
+    },
+    {
+      "id": "booking-t141",
+      "input": {
+        "text": "Oggetto: Tutto pronto\n\nGentili ospiti,\n\nMarlin Air: Grazie per la prenotazione\n\nNumero volo - MR 6006  Zurigo (ZRH) a Oslo (OSL)\nData - domenica 11 luglio 2027, partenza 21:50, arrivo 00:47\n\nNumero di prenotazione - WQ6M6B\nViaggiatori - 1 adulto\n\nTotale - 216,00 CHF\n\nPorta un documento d'identità valido.\n\nGestisci la prenotazione: https://www.marlinair.example/trip/WQ6M6B\n\nRicevi questo messaggio perché hai prenotato. Annulla l'iscrizione alle offerte: https://click.marlinair.example/u/7c1f7e95\nMarlin Air AG, CHE-000.000.000, Zürich.",
+        "lang": "it",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Zurich",
+              "country": "Switzerland",
+              "nights": 5,
+              "arrive": "2027-07-06"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_home",
+            "title": "Marlin Air ZRH to OSL",
+            "city": "Zurich",
+            "code": "WQ6M6B",
+            "eur": 230,
+            "amount": 216,
+            "currency": "CHF",
+            "link": "https://www.marlinair.example/trip/WQ6M6B",
+            "date": "2027-07-11"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_home",
+        "language": "it",
+        "format": "email",
+        "currency": "CHF"
+      },
+      "why": "A flight home confirmation, it: CHF in a local number format.",
+      "relevance": "common",
+      "notes": "A flight home confirmation, it: CHF in a local number format."
+    },
+    {
+      "id": "booking-t144",
+      "input": {
+        "text": "Lisbon Tours: Confirmation de réservation\n\nVotre réservation est confirmée. Numéro de dossier 86367852. Alfama food walk. Quand 14 octobre 2027, 19h15. Participants 5 adultes. Point de rendez-vous main entrance. Total € 325,00.\n\nAnnulation gratuite jusqu'à 48 heures avant.\n\nMerci de ne pas répondre à ce message.\nGérer vos préférences e-mail : https://click.lisbontours.example/u/3a0ee783\nLisbon Tours, Lda., NIPC 000000000, Lisboa.",
+        "lang": "fr",
+        "format": "email",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Lisbon",
+              "country": "Portugal",
+              "arrive": "2027-10-14",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "activity",
+            "title": "Alfama food walk",
+            "city": "Lisbon",
+            "code": "86367852",
+            "eur": 325,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-10-14"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "activity",
+        "language": "fr",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A tour or ticket confirmation, fr.",
+      "relevance": "common",
+      "notes": "A tour or ticket confirmation, fr."
+    },
+    {
+      "id": "booking-t147",
+      "input": {
+        "text": "SOLANA AIRWAYS   BEVESTIGING VAN UW RESERVERING\n1/2\n\nVLUCHTNUMMER | WANNEER\nSA 2871  Krakau (KRK) naar Nice (NCE) | 07AUG27, vertrek 09:15, aankomst 10:58\n\nRESERVERINGSNUMMER | REIZIGERS\nJGRXAL | 3 volwassenen\n\nVLUCHT | WANNEER\nSA 5420  Nice (NCE) naar Genève (GVA) | 07AUG27, vertrek 11:52, aankomst 13:42\n\nPRIJS PER PERSOON | TOTAALBEDRAG\n146.47 CHF | 439.40 CHF\n\nWijzigen kan tot 24 uur vooraf tegen betaling.\n\nWijzigen of annuleren:\nhttps://www.solanaairways.example/booking/JGRXAL\n\nNiet beantwoorden a.u.b.\nSolana Airways AG, CHE-000.000.000, Zürich.\n--- page 1 of 2 ---",
+        "lang": "nl",
+        "format": "pdf-text",
+        "context": {
+          "groupSize": 3,
+          "stops": [
+            {
+              "city": "Geneva",
+              "country": "Switzerland",
+              "arrive": "2027-08-07",
+              "nights": 4
+            },
+            {
+              "city": "Amsterdam",
+              "country": "Netherlands",
+              "nights": 4
+            },
+            {
+              "city": "Milan",
+              "country": "Italy",
+              "nights": 2
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "flight_out",
+            "title": "Solana Airways KRK to GVA via NCE",
+            "city": "Geneva",
+            "code": "JGRXAL",
+            "eur": 468,
+            "amount": 439.4,
+            "currency": "CHF",
+            "link": "https://www.solanaairways.example/booking/JGRXAL",
+            "date": "2027-08-07"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "flight_out",
+        "language": "nl",
+        "format": "pdf-text",
+        "currency": "CHF"
+      },
+      "why": "A flight with a connection, one ticket, nl: a per-person price sits beside the total; CHF in a local number format; PDF text with torn columns.",
+      "relevance": "hard",
+      "notes": "A flight with a connection, one ticket, nl: a per-person price sits beside the total; CHF in a local number format; PDF text with torn columns."
+    },
+    {
+      "id": "booking-t148",
+      "input": {
+        "text": "Subject: Your booking is confirmed\n\nGood news,\n\nFerroviaria Aurea: Thanks for booking with us\n\nMilano Centrale 11:40  to  Roma Termini 13:22\nDate and time | Coach and seats\nMon 06/09/2027 | 2 / 45, 63\n\nYour reference | Party\nUWN9RU | 4 adults\n\nAmount paid\n160.00 EUR\n\nChanges are possible up to 24 hours in advance for a fee.\n\nFerroviaria Aurea S.r.l., P.IVA 00000000000, sede legale a Milano.",
+        "lang": "en",
+        "format": "email",
+        "context": {
+          "groupSize": 4,
+          "stops": [
+            {
+              "city": "Lyon",
+              "country": "France",
+              "arrive": "2027-09-03",
+              "nights": 3
+            },
+            {
+              "city": "Rome",
+              "country": "Italy",
+              "nights": 6
+            },
+            {
+              "city": "Lisbon",
+              "country": "Portugal",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "train Milan to Rome",
+            "city": "Rome",
+            "code": "UWN9RU",
+            "eur": 160,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-09-06"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "en",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A train ticket, en.",
+      "relevance": "common",
+      "notes": "A train ticket, en."
+    },
+    {
+      "id": "booking-t149",
+      "input": {
+        "text": "Oggetto: La tua prenotazione è confermata\n\nBuongiorno,\n\nB&B De Lindeboom, Budapest\n\nArrivo: sabato 10 luglio 2027\nCheck-out: venerdì 16 luglio 2027\n6 notti\nCamera: Camera doppia\nPersone: 1\n\nNumero di prenotazione: 0150 606 967\n\nPrezzo totale: 386.400,00 HUF\n\nGestisci la prenotazione: https://www.bandbdelindeboom.example/trip/0150606967\n\nMessaggio generato automaticamente.\nAssistenza clienti: 0800 555 0100, dal lunedì al venerdì dalle 8:00 alle 16:00.\nB&B De Lindeboom Kft., cégjegyzékszám 01-09-000000, Budapest.",
+        "lang": "it",
+        "format": "email",
+        "context": {
+          "groupSize": 1,
+          "stops": [
+            {
+              "city": "Lisbon",
+              "country": "Portugal",
+              "arrive": "2027-07-07",
+              "nights": 3
+            },
+            {
+              "city": "Budapest",
+              "country": "Hungary",
+              "nights": 6
+            },
+            {
+              "city": "Edinburgh",
+              "country": "United Kingdom",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "stay",
+            "title": "B&B De Lindeboom",
+            "city": "Budapest",
+            "code": "0150 606 967",
+            "eur": 966,
+            "amount": 386400,
+            "currency": "HUF",
+            "link": "https://www.bandbdelindeboom.example/trip/0150606967",
+            "date": "2027-07-10"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "stay",
+        "language": "it",
+        "format": "email",
+        "currency": "HUF"
+      },
+      "why": "A bed and breakfast confirmation, it: the code is shaped like a phone number and a helpline is printed; HUF in a local number format.",
+      "relevance": "hard",
+      "notes": "A bed and breakfast confirmation, it: the code is shaped like a phone number and a helpline is printed; HUF in a local number format."
+    },
+    {
+      "id": "booking-t155",
+      "input": {
+        "text": "Asunto: Su reserva está confirmada\n\nBuenos días,\n\nGreenLine Coaches: Gracias por su reserva\n\nReferencia: QGV6UZ\nPasajeros: 5 adultos\n\nFecha: 26/07/2027\nSevilla bus station 19:40  a  Madrid bus station 01:32\n\nTotal pagado: 100,00 EUR\n\nLlegue 15 minutos antes.\n\nRecibe este mensaje porque hizo una reserva. Darse de baja de las ofertas: https://click.greenlinecoaches.example/u/1dcebf7f\nGreenLine Coaches S.L., NIF B00000000, Registro Mercantil de Madrid.",
+        "lang": "es",
+        "format": "email",
+        "context": {
+          "groupSize": 5,
+          "stops": [
+            {
+              "city": "Madrid",
+              "country": "Spain",
+              "arrive": "2027-07-26",
+              "nights": 2
+            },
+            {
+              "city": "Geneva",
+              "country": "Switzerland",
+              "nights": 3
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "transfer",
+            "title": "autobús Sevilla to Madrid",
+            "city": "Madrid",
+            "code": "QGV6UZ",
+            "eur": 100,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-07-26"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "transfer",
+        "language": "es",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A coach ticket, es.",
+      "relevance": "common",
+      "notes": "A coach ticket, es."
+    },
+    {
+      "id": "booking-t156",
+      "input": {
+        "text": "Florence Experiences: Conferma di prenotazione\n\nRiferimento: EN-94872\n\nTuscan wine afternoon\nQuando: 07/05/2027, 15:15\nBiglietti: 2 adulti\nPunto di ritrovo: main entrance\n\nTotale: EUR 136,00\n\nNon rispondere a questo messaggio.\nRicevi questo messaggio perché hai prenotato. Annulla l'iscrizione alle offerte: https://click.florenceexperiences.example/u/db1e3df1\nFlorence Experiences S.r.l., P.IVA 00000000000, sede legale a Milano.",
+        "lang": "it",
+        "format": "email",
+        "context": {
+          "groupSize": 2,
+          "stops": [
+            {
+              "city": "Florence",
+              "country": "Italy",
+              "arrive": "2027-05-07",
+              "nights": 5
+            },
+            {
+              "city": "Amsterdam",
+              "country": "Netherlands",
+              "nights": 3
+            },
+            {
+              "city": "Prague",
+              "country": "Czechia",
+              "nights": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "bookings": [
+          {
+            "kind": "activity",
+            "title": "Tuscan wine afternoon",
+            "city": "Florence",
+            "code": "EN-94872",
+            "eur": 136,
+            "amount": null,
+            "currency": "",
+            "link": "",
+            "date": "2027-05-07"
+          }
+        ],
+        "activities": []
+      },
+      "source_url": [],
+      "evidence": "",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "293333a9e5bd",
+      "split": "heldout",
+      "provenance": "synthetic",
+      "slice": {
+        "kind": "activity",
+        "language": "it",
+        "format": "email",
+        "currency": "EUR"
+      },
+      "why": "A tour or ticket confirmation, it.",
+      "relevance": "common",
+      "notes": "A tour or ticket confirmation, it."
+    }
+  ]
 }

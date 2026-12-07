@@ -1,0 +1,6 @@
+{
+  "label": "expect.bookings.0.kind",
+  "fields": {
+    "expect.bookings.0.kind": { "kind": "category", "values": ["flight_out", "flight_home", "flight", "stay", "car", "transfer", "activity", "other"] }
+  }
+}

@@ -1,0 +1,40 @@
+> From the `--self-fault` run: perfect answers built from the gold with 10 percent of the codes dropped and an invented manage link on every 25th booking. It is not a model run; it proves that the error analysis shows what went wrong and that the proposed gate fails on a real fault.
+
+# Booking documents: field precision, recall and F1 of parse-booking: failing rows
+
+Surface `booking`, set version 2, run 2026-12-07. Up to 50 rows the eval got wrong. Read them, then name the category: the most common one is the next thing to fix (error analysis).
+
+| id | split | category | input | expected | got | why |
+|---|---|---|---|---|---|---|
+| booking-hw01 | dev | code: missing | {"text":"Subject: Your Tern Airways trips are confirmed\n\nHi there,\n\nThanks for flying  | {"bookings":[{"kind":"flight_out","title":"Tern Airways LGW to LIS","city":"Lisbon","code" | {"problems":["code missing"]} | code missing, wanted "TN8R4C" |
+| booking-hw10 | dev | code: missing | {"text":"Thank you for sailing with Adriatic Lines.\n\nTicket no. AL-HV-55102\nSplit -> St | {"bookings":[{"kind":"transfer","title":"Ferry Split to Hvar","city":"Hvar","code":"AL-HV- | {"problems":["code missing"]} | code missing, wanted "AL-HV-55102" |
+| booking-t002 | dev | code: missing | {"text":"Betreff: Ihre Buchung ist bestätigt\n\nHallo,\n\nKestrel Express: Alles ist gebuc | {"bookings":[{"kind":"flight_out","title":"Kestrel Express LIS to VIE","city":"Vienna","co | {"problems":["code missing"]} | code missing, wanted "CWV9JX" |
+| booking-t013 | dev | code: missing | {"text":"KESTREL EXPRESS IHRE BUCHUNG IST BESTÄTIGT\n1/2\n\nBUCHUNGSCODE / REISENDE\nYF4QF | {"bookings":[{"kind":"flight_home","title":"Kestrel Express EDI to OSL","city":"Edinburgh" | {"problems":["code missing"]} | code missing, wanted "YF4QFT" |
+| booking-t015 | dev | link: missing | {"text":"Ecco cosa abbiamo prenotato, ti giro le due conferme così hai tutto insieme.\n\n- | {"bookings":[{"kind":"stay","title":"B&B De Lindeboom","city":"Copenhagen","code":"HEK/202 | {"problems":["link missing"]} | link missing, wanted "https://www.copenhagentickets.example/mmb/TS251529" |
+| booking-t021 | dev | code: missing | {"text":"Subject: Thanks for booking with us\n\nFlorence Guides: Your booking is confirmed | {"bookings":[{"kind":"activity","title":"Tuscan wine afternoon","city":"Florence","code":" | {"problems":["code missing"]} | code missing, wanted "EV-53681" |
+| booking-t031 | dev | code: missing | {"text":"MARE NOSTRUM LINES IHRE BUCHUNG IST BESTÄTIGT\nPage 1 of 2\n\nBUCHUNGSCODE / PASS | {"bookings":[{"kind":"transfer","title":"Fähre Stockholm to Kopenhagen","city":"Copenhagen | {"problems":["code missing"]} | code missing, wanted "5RPT99" |
+| booking-t040 | dev | link: missing | {"text":"AURORA CONNECT YOUR BOOKING IS CONFIRMED\nPage 1\n\nFlight AC 8768 Porto (OPO) to | {"bookings":[{"kind":"flight_out","title":"Aurora Connect OPO to VIE","city":"Vienna","cod | {"problems":["link missing"]} | link missing, wanted "https://www.auroraconnect.example/booking/PJHQ27" |
+| booking-t060 | dev | code: missing | {"text":"STUDIO KASTANJE YOU ARE ALL SET\nStudio Kastanje, Florence\n1/2\n\nPNR\nSM-52806\ | {"bookings":[{"kind":"stay","title":"Studio Kastanje","city":"Florence","code":"SM-52806", | {"problems":["code missing"]} | code missing, wanted "SM-52806" |
+| booking-t085 | dev | code: missing | {"text":"Subject: Thanks for booking with us - Pullman Verde\n\nPullman Verde: Your bookin | {"bookings":[{"kind":"transfer","title":"coach Geneva to Vienna","city":"Vienna","code":"X | {"problems":["code missing"]} | code missing, wanted "XDL/2027/00225" |
+| booking-t092 | dev | link: missing | {"text":"Dear traveller,\n\nSolana Airways: Your booking is confirmed\n\nYour booking is c | {"bookings":[{"kind":"flight_out","title":"Solana Airways PRG to AMS","city":"Amsterdam"," | {"problems":["link missing"]} | link missing, wanted "https://www.solanaairways.example/reservation/29RHT9" |
+| booking-t104 | dev | code: missing | {"text":"Hotel Sunhill, Venice\n\nCheck in: Sun 27 June 2027\nDeparture: Sat 3 July 2027\n | {"bookings":[{"kind":"stay","title":"Hotel Sunhill","city":"Venice","code":"5181-ZP","eur" | {"problems":["code missing"]} | code missing, wanted "5181-ZP" |
+| booking-t114 | dev | code: missing | {"text":"Good news,\n\nSkylark Air: Your booking is confirmed\n\nParty: 1 adult\n\nFlight: | {"bookings":[{"kind":"flight_out","title":"Skylark Air OSL to LYS","city":"Lyon","code":"T | {"problems":["code missing"]} | code missing, wanted "T6PAUJ" |
+| booking-t117 | dev | link: missing | {"text":"SKYLARK AIR MERCI POUR VOTRE RÉSERVATION\n1/2\n\nRÉFÉRENCE DE RÉSERVATION / PASSA | {"bookings":[{"kind":"flight_home","title":"Skylark Air CPH to VIE","city":"Copenhagen","c | {"problems":["link missing"]} | link missing, wanted "https://www.skylarkair.example/reservation/ET48D7" |
+| booking-t124 | dev | code: missing | {"text":"DRIVA AUTOHIRE BOOKING CONFIRMATION\nPage 1 of 2\n\nBooking reference SH55MQ\n\nP | {"bookings":[{"kind":"car","title":"Driva Autohire Florence","city":"Florence","code":"SH5 | {"problems":["code missing"]} | code missing, wanted "SH55MQ" |
+| booking-t135 | dev | code: missing | {"text":"Stellarail: Your booking is confirmed\n\nWhen: Mon 17 May 2027\nParis Gare de Lyo | {"bookings":[{"kind":"transfer","title":"train Paris to Nice","city":"Nice","code":"29-573 | {"problems":["code missing"]} | code missing, wanted "29-5730" |
+| booking-t146 | dev | code: missing | {"text":"ROSE GARDEN B&B CONFERMA DI PRENOTAZIONE\nRose Garden B&B, Roma\nPage 1\n\nCheck- | {"bookings":[{"kind":"stay","title":"Rose Garden B&B","city":"Rome","code":"FEP/2027/00956 | {"problems":["code missing"]} | code missing, wanted "FEP/2027/00956" |
+| booking-hw21 | heldout | code: missing | {"text":"FAHRKARTE / BILLET / BIGLIETTO\nInternational, Hinfahrt\n\nKundennr. 55 20 817\nT | {"bookings":[{"kind":"transfer","title":"Zug Zürich nach Mailand","city":"Milan","code":"T | {"problems":["code missing"]} | code missing, wanted "T748KD21" |
+| booking-hw31 | heldout | code: missing | {"text":"Confirmación de reserva de vuelo\n\nCódigo de reserva: ST4PV9\n\nVuelo CS 2290, L | {"bookings":[{"kind":"flight_out","title":"Cielo Sur STN a SVQ","city":"Seville","code":"S | {"problems":["code missing"]} | code missing, wanted "ST4PV9" |
+| booking-t042 | heldout | code: missing | {"text":"Betreff: Vielen Dank für Ihre Buchung - Borealis Air\n\nSehr geehrte Gäste,\n\nBo | {"bookings":[{"kind":"flight_out","title":"Borealis Air MAD to ZRH","city":"Zurich","code" | {"problems":["code missing"]} | code missing, wanted "H4VDRD" |
+| booking-t051 | heldout | code: missing | {"text":"FJORDAIR THANKS FOR BOOKING WITH US\nPage 1\n\nYOUR REFERENCE / TRAVELLERS\nKB358 | {"bookings":[{"kind":"flight_out","title":"Fjordair GVA to NCE","city":"Nice","code":"KB35 | {"problems":["code missing"]} | code missing, wanted "KB3585" |
+| booking-t071 | heldout | code: missing | {"text":"Solana Airways: Todo listo\n\nCódigo de reserva: 83U7L4\nViajeros: 3 adultos\n\nN | {"bookings":[{"kind":"flight_home","title":"Solana Airways BCN to VLC","city":"Barcelona", | {"problems":["code missing"]} | code missing, wanted "83U7L4" |
+| booking-t094 | heldout | code: missing | {"text":"ZEPHYR LINES BOOKING CONFIRMATION\n1/2\n\nConfirmation number SJMCDW\nParty 2 adu | {"bookings":[{"kind":"flight_home","title":"Zephyr Lines MAD to PRG","city":"Madrid","code | {"problems":["code missing"]} | code missing, wanted "SJMCDW" |
+| booking-t156 | heldout | code: missing | {"text":"Florence Experiences: Conferma di prenotazione\n\nRiferimento: EN-94872\n\nTuscan | {"bookings":[{"kind":"activity","title":"Tuscan wine afternoon","city":"Florence","code":" | {"problems":["code missing"]} | code missing, wanted "EN-94872" |
+
+Categories: code: missing (20), link: missing (4).
+
+## What the planted faults did
+
+- Proposed gate: failed, as it must: code precision 1 or recall 0.9177 under 0.95.
+- Invented links: 7 in the answers, 0 after the shipped guard (the guard clears a link the text does not print).
+- Documents with a problem: 24 of 200.

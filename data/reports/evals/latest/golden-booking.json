@@ -1,0 +1,164 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-booking",
+ "title": "Booking documents: field precision, recall and F1 of parse-booking",
+ "kind": "extraction",
+ "at": "2026-12-07T00:42:58.791Z",
+ "git": "631b620509",
+ "status": "skipped",
+ "gated": false,
+ "headline": {
+  "key": "micro_f1",
+  "value": null,
+  "label": "Booking fields: micro F1 over all fields of the dev documents (higher is better)",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": null,
+  "n.rows": 200,
+  "n.dev": 162,
+  "n.heldout": 38,
+  "n.scored": 0,
+  "verified_share": 0,
+  "real_share": 0,
+  "heldout_score": null,
+  "worst_slice_score": null,
+  "provenance.real": 0,
+  "provenance.drafted": 0,
+  "provenance.synthetic": 200,
+  "relevance.common": 120,
+  "relevance.hard": 60,
+  "relevance.edge": 20,
+  "labels.draft": 200,
+  "labels.checked": 0,
+  "labels.verified": 0,
+  "labels.adjudicated": 0,
+  "labels.unverifiable": 0
+ },
+ "gate": null,
+ "cases": null,
+ "judge": null,
+ "inputs": {
+  "surface": "booking",
+  "set_version": 2,
+  "set_sha256": "21eeb3efe33f435c03321818db19b3e38410fb9e51f19278a969d3bc723d1282"
+ },
+ "notes": [
+  "no recorded answers yet: owner step in docs/owner/golden-labels.md",
+  "set health: 200 rows (162 dev, 38 held-out), relevance {\"hard\":60,\"common\":120,\"edge\":20}, provenance {\"synthetic\":200}, held-out pin holds",
+  "proposed gate: micro F1 0.9, every field precision and recall 0.95, invented links 0; not gated"
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "booking",
+  "set_version": 2,
+  "set_sha256": "21eeb3efe33f435c03321818db19b3e38410fb9e51f19278a969d3bc723d1282",
+  "date": "2026-12-07",
+  "score": {
+   "key": "micro_f1",
+   "value": null,
+   "label": "Booking fields: micro F1 over all fields of the dev documents (higher is better)",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 200,
+   "dev": 162,
+   "heldout": 38,
+   "scored": 0
+  },
+  "verified_share": 0,
+  "real_share": 0,
+  "provenance": {
+   "real": 0,
+   "drafted": 0,
+   "synthetic": 200
+  },
+  "relevance": {
+   "common": 120,
+   "hard": 60,
+   "edge": 20
+  },
+  "labels": {
+   "draft": 200,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [],
+  "worst_slice": null,
+  "heldout_score": null,
+  "agreement": {
+   "status": "no owner rows yet",
+   "drafted": 0,
+   "owner_rows": 0
+  },
+  "errors_file": "golden-errors/booking.md",
+  "failures": [],
+  "booking": {
+   "mode": "skipped",
+   "gated": false,
+   "proposed_gate": {
+    "micro_f1_min": 0.9,
+    "field_pr_min": 0.95,
+    "invented_links_max": 0,
+    "would_pass": null
+   },
+   "set_health": {
+    "rows": 200,
+    "dev": 162,
+    "heldout": 38,
+    "relevance": {
+     "hard": 60,
+     "common": 120,
+     "edge": 20
+    },
+    "provenance": {
+     "synthetic": 200
+    },
+    "labels": {
+     "draft": 200
+    },
+    "by_kind": {
+     "flight_out": 34,
+     "stay": 49,
+     "other": 3,
+     "transfer": 44,
+     "activity": 22,
+     "flight_home": 17,
+     "car": 13,
+     "none": 12,
+     "itinerary": 6
+    },
+    "by_language": {
+     "en": 80,
+     "nl": 24,
+     "de": 24,
+     "fr": 24,
+     "es": 24,
+     "it": 24
+    },
+    "by_format": {
+     "email": 145,
+     "pdf-text": 55
+    },
+    "by_currency": {
+     "GBP": 4,
+     "CHF": 12,
+     "SEK": 5,
+     "NOK": 6,
+     "DKK": 8,
+     "PLN": 4,
+     "EUR": 138,
+     "HUF": 4,
+     "CZK": 5,
+     "none": 14
+    },
+    "heldout_pin": {
+     "ok": true,
+     "problem": null
+    }
+   }
+  }
+ }
+}

@@ -44,7 +44,7 @@ import { RESULTS_DIR, REPO, readHistory, validateResult, writeResult } from './l
 
 export const EVALS = ['ask', 'trail-summaries', 'data-quality', 'plan-day', 'taxonomy', 'trails-external', 'truth', 'linking', 'ask-docs', 'injection', 'trips-golden', 'parse-booking', 'suggest-city'];
 // Golden sets (p15-fix-golden): kept out of EVALS so 'all' and the dashboard stay as pinned; run them by name.
-export const GOLDEN_EVALS = ['golden-frame', 'golden-ask', 'golden-prices', 'golden-ranking', 'golden-ratings'];
+export const GOLDEN_EVALS = ['golden-frame', 'golden-ask', 'golden-prices', 'golden-ranking', 'golden-ratings', 'golden-booking'];
 export const DASHBOARD_PATH = join(REPO, 'docs', 'reference', 'evals.md');
 
 const argv = process.argv.slice(2);
@@ -59,7 +59,7 @@ export async function runOne(name, opts = {}) {
     r = await mod.run(opts);
   } catch (e) {
     r = {
-      schema: 'carta-eval/1', eval: name, title: mod.title || name, kind: { ask: 'retrieval', 'trail-summaries': 'text-check', 'data-quality': 'data', 'plan-day': 'llm-plan', taxonomy: 'classification', 'trails-external': 'data', truth: 'data', linking: 'retrieval', 'ask-docs': 'retrieval', injection: 'text-check', 'trips-golden': 'text-check', 'parse-booking': 'extraction', 'suggest-city': 'llm-plan', 'golden-frame': 'data', 'golden-ask': 'text-check', 'golden-prices': 'data', 'golden-ranking': 'retrieval', 'golden-ratings': 'classification' }[name],
+      schema: 'carta-eval/1', eval: name, title: mod.title || name, kind: { ask: 'retrieval', 'trail-summaries': 'text-check', 'data-quality': 'data', 'plan-day': 'llm-plan', taxonomy: 'classification', 'trails-external': 'data', truth: 'data', linking: 'retrieval', 'ask-docs': 'retrieval', injection: 'text-check', 'trips-golden': 'text-check', 'parse-booking': 'extraction', 'suggest-city': 'llm-plan', 'golden-frame': 'data', 'golden-ask': 'text-check', 'golden-prices': 'data', 'golden-ranking': 'retrieval', 'golden-ratings': 'classification', 'golden-booking': 'extraction' }[name],
       at: new Date().toISOString(), git: null, status: 'error', gated: true,
       headline: { key: 'error', value: null, label: 'the eval did not run', higher_is_better: true },
       metrics: {}, gate: { ok: false, rule: 'the eval must run', tolerance: null, baseline: null, failures: [{ key: 'error', was: null, now: null, why: String(e.message || e).slice(0, 400) }] },
