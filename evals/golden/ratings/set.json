@@ -1,6 +1,2046 @@
 {
   "surface": "ratings",
-  "version": 1,
-  "about": "Place appeal ratings: pairs with a winner.",
-  "rows": []
+  "version": 3,
+  "about": "Place appeal ratings: pairs with a winner, each with an outside source.",
+  "rows": [
+    {
+      "id": "pair-gem-granada-gem-elche",
+      "input": {
+        "winner": "gem:granada",
+        "loser": "gem:elche",
+        "kind": "same-country",
+        "winner_name": "Granada",
+        "loser_name": "Elche"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/es",
+      "evidence": "UNESCO Spain list shows Alhambra id 314 (1984, 1994) and Palmeral of Elche id 930 (2000). A 2021 report gives 2,718,264 Alhambra visitors in 2019.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Alhambra is one of Spain's most visited sights; Elche's palm grove is a minor draw",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-svq-gem-vigo",
+      "input": {
+        "winner": "SVQ",
+        "loser": "gem:vigo",
+        "kind": "same-country",
+        "winner_name": "Seville",
+        "loser_name": "Vigo"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/es",
+      "evidence": "UNESCO Spain list: Cathedral, Alcazar and Archivo de Indias in Seville, id 383, 1987. Vigo not listed.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Seville has a UNESCO cathedral, Alcazar and Archivo; Vigo is a port city",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-pmi-alc",
+      "input": {
+        "winner": "PMI",
+        "loser": "ALC",
+        "kind": "same-country",
+        "winner_name": "Palma de Mallorca",
+        "loser_name": "Alicante"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://www.aena.es/es/prensa/el-aeropuerto-de-palma-de-mallorca-finaliza-2019-con-un-incremento-del---22-en-su-cifra-de-pasajeros.html",
+      "evidence": "Aena 2019: Palma 29,721,123 passengers (+2.2%), Alicante-Elche just over 15 million (+7.6%).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Palma has a Gothic cathedral and old town on top of the island resorts",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-cadiz-gem-elche",
+      "input": {
+        "winner": "gem:cadiz",
+        "loser": "gem:elche",
+        "kind": "same-country",
+        "winner_name": "Cadiz",
+        "loser_name": "Elche"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/es",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Spain list: Palmeral of Elche id 930 (2000); Cadiz not listed. No visitor numbers found for either.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Cadiz is one of Europe's oldest cities with a sea-ringed old town",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-vce-trn",
+      "input": {
+        "winner": "VCE",
+        "loser": "TRN",
+        "kind": "same-country",
+        "winner_name": "Venice",
+        "loser_name": "Turin"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018: Venice 5,502,500 arrivals. Turin figure not found in the table I read.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Venice is a top world destination; Turin is an industrial city with fewer sights",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-flr-blq",
+      "input": {
+        "winner": "FLR",
+        "loser": "BLQ",
+        "kind": "same-country",
+        "winner_name": "Florence",
+        "loser_name": "Bologna"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: Florence id 174 (1982). Wikipedia Uffizi infobox: 4,391,861 visitors (2019).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Florence has the Uffizi, Duomo and a UNESCO centre; Bologna is a lesser draw",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-nap-goa",
+      "input": {
+        "winner": "NAP",
+        "loser": "GOA",
+        "kind": "same-country",
+        "winner_name": "Naples",
+        "loser_name": "Genoa"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: Naples id 726 (1995); Genoa Le Strade Nuove id 1211 (2006).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Naples has a UNESCO centre and is the gateway to Pompeii, Capri and Amalfi",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-pmo-cta",
+      "input": {
+        "winner": "PMO",
+        "loser": "CTA",
+        "kind": "same-country",
+        "winner_name": "Palermo",
+        "loser_name": "Catania"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: id 1487 (2015) and Val di Noto id 1024 (2002).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Palermo has the Arab-Norman UNESCO sites and the larger visitor flow",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-ravenna-rmi",
+      "input": {
+        "winner": "gem:ravenna",
+        "loser": "RMI",
+        "kind": "same-country",
+        "winner_name": "Ravenna",
+        "loser_name": "Rimini"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: Ravenna id 788 (1996). Rimini absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Ravenna holds eight UNESCO early Christian mosaic monuments; Rimini is a beach resort",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-assisi-peg",
+      "input": {
+        "winner": "gem:assisi",
+        "loser": "PEG",
+        "kind": "same-country",
+        "winner_name": "Assisi",
+        "loser_name": "Perugia"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: Assisi id 990 (2000).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Assisi's basilica draws more pilgrims and tourists than the larger Perugia",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-avignon-gem-toulon",
+      "input": {
+        "winner": "gem:avignon",
+        "loser": "gem:toulon",
+        "kind": "same-country",
+        "winner_name": "Avignon",
+        "loser_name": "Toulon"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 228 (1995). Toulon absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Avignon has the Palace of the Popes and a UNESCO centre",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-arles-gem-le-mans",
+      "input": {
+        "winner": "gem:arles",
+        "loser": "gem:le-mans",
+        "kind": "same-country",
+        "winner_name": "Arles",
+        "loser_name": "Le Mans"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 164 (1981). Le Mans absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Arles has Roman and Romanesque UNESCO monuments and the Van Gogh trail",
+      "relevance": "edge",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-strasbourg-gem-clermont-ferrand",
+      "input": {
+        "winner": "gem:strasbourg",
+        "loser": "gem:clermont-ferrand",
+        "kind": "same-country",
+        "winner_name": "Strasbourg",
+        "loser_name": "Clermont-Ferrand"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 495 (1988, 2017); Chaine des Puys - Limagne fault id 1434 (2018).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Strasbourg has a UNESCO Grande-Ile and a famous Christmas market",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-lys-mrs",
+      "input": {
+        "winner": "LYS",
+        "loser": "MRS",
+        "kind": "same-country",
+        "winner_name": "Lyon",
+        "loser_name": "Marseille"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 872 (1998). Marseille absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Lyon's UNESCO old town and food reputation against Marseille's port and calanques",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-chartres-gem-angers",
+      "input": {
+        "winner": "gem:chartres",
+        "loser": "gem:angers",
+        "kind": "same-country",
+        "winner_name": "Chartres",
+        "loser_name": "Angers"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 81 (1979), id 933 (2000).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Chartres Cathedral is a landmark of Gothic architecture",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-reims-gem-caen",
+      "input": {
+        "winner": "gem:reims",
+        "loser": "gem:caen",
+        "kind": "same-country",
+        "winner_name": "Reims",
+        "loser_name": "Caen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 601 (1991), id 1465 (2015).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Reims has the coronation cathedral and champagne houses",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-bod-tls",
+      "input": {
+        "winner": "BOD",
+        "loser": "TLS",
+        "kind": "same-country",
+        "winner_name": "Bordeaux",
+        "loser_name": "Toulouse"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: id 1256 (2007), Canal du Midi id 770 (1996).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Bordeaux has a UNESCO port city and the wine tourism draw",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-lille-gem-poitiers",
+      "input": {
+        "winner": "gem:lille",
+        "loser": "gem:poitiers",
+        "kind": "same-country",
+        "winner_name": "Lille",
+        "loser_name": "Poitiers"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list: Belfries id 943. Poitiers absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "FR"
+      },
+      "why": "Lille is a larger cultural city with a historic centre and a major visitor flow from the UK and Belgium",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-muc-fra",
+      "input": {
+        "winner": "MUC",
+        "loser": "FRA",
+        "kind": "same-country",
+        "winner_name": "Munich",
+        "loser_name": "Frankfurt"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table; Munich Tourist Office 2019: 18.3M overnight stays. The original draft figures (8M vs 5M) were wrong but the order holds.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Munich draws more leisure tourists than business hub Frankfurt",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-ber-ham",
+      "input": {
+        "winner": "BER",
+        "loser": "HAM",
+        "kind": "same-country",
+        "winner_name": "Berlin",
+        "loser_name": "Hamburg"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://about.visitberlin.de/en/press/press-releases/annual-review-2019-german-visitors-love-berlin",
+      "evidence": "visitBerlin annual review 2019: 34.1M. Statistikamt Nord: Hamburg 15,427,406.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Berlin has far more overnight stays than Hamburg",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-koln-gem-bonn",
+      "input": {
+        "winner": "gem:koln",
+        "loser": "gem:bonn",
+        "kind": "same-country",
+        "winner_name": "Cologne",
+        "loser_name": "Bonn"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/de",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Germany list: Cologne Cathedral id 292 (1996). Bonn absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Cologne Cathedral is Germany's most visited landmark",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-nue-gem-gelsenkirchen",
+      "input": {
+        "winner": "NUE",
+        "loser": "gem:gelsenkirchen",
+        "kind": "same-country",
+        "winner_name": "Nuremberg",
+        "loser_name": "Gelsenkirchen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Nuremberg_Christkindlesmarkt",
+      "evidence": "Wikipedia: With about two million visitors a year the Nurnberger Christkindlesmarkt is one of the largest Christmas markets in Germany.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Nuremberg has an intact old town, castle and a big Christmas market",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-drs-gem-essen",
+      "input": {
+        "winner": "DRS",
+        "loser": "gem:essen",
+        "kind": "same-country",
+        "winner_name": "Dresden",
+        "loser_name": "Essen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/de",
+      "evidence": "UNESCO Germany list: Zollverein in Essen id 975 (2001). Dresden Elbe Valley delisted June 2009 (Wikipedia list).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Dresden's rebuilt baroque centre and Frauenkirche against an industrial Ruhr city",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-ham-gem-wuppertal",
+      "input": {
+        "winner": "HAM",
+        "loser": "gem:wuppertal",
+        "kind": "same-country",
+        "winner_name": "Hamburg",
+        "loser_name": "Wuppertal"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/de",
+      "evidence": "UNESCO Germany list: id 1467 (2015). Hamburg 15,427,406 overnight stays 2019.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "DE"
+      },
+      "why": "Hamburg has a UNESCO warehouse district and the Elbphilharmonie",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-edi-bhx",
+      "input": {
+        "winner": "EDI",
+        "loser": "BHX",
+        "kind": "same-country",
+        "winner_name": "Edinburgh",
+        "loser_name": "Birmingham"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gb",
+      "evidence": "UNESCO GB list id 728 (1995); Mastercard 2016 table; HES: Edinburgh Castle 2,111,578 (2018).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Edinburgh is the UK's most visited city after London",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-bath-gem-wolverhampton",
+      "input": {
+        "winner": "gem:bath",
+        "loser": "gem:wolverhampton",
+        "kind": "same-country",
+        "winner_name": "Bath",
+        "loser_name": "Wolverhampton"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gb",
+      "evidence": "UNESCO GB list: id 428 (1987).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Bath is a Georgian spa city with a Roman bath",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-york-gem-bradford",
+      "input": {
+        "winner": "gem:york",
+        "loser": "gem:bradford",
+        "kind": "same-country",
+        "winner_name": "York",
+        "loser_name": "Bradford"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://visityork.org/media/news-and-updates/highlights-from-visit-york-tourism-conference-2022-tourism-in-a-post-pandemic-world",
+      "evidence": "Visit York conference coverage: in 2019 York attracted 8.4 million visitors who spent 909 million pounds.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "York's minster and medieval walls draw far more visitors",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-oxford-gem-leicester",
+      "input": {
+        "winner": "gem:oxford",
+        "loser": "gem:leicester",
+        "kind": "same-country",
+        "winner_name": "Oxford",
+        "loser_name": "Leicester"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Oxford",
+      "evidence": "Wikipedia Oxford tourism section: 9.1 million in 2008, similar in 2009.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Oxford's university colleges are a top English sight",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-canterbury-gem-reading",
+      "input": {
+        "winner": "gem:canterbury",
+        "loser": "gem:reading",
+        "kind": "same-country",
+        "winner_name": "Canterbury",
+        "loser_name": "Reading"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gb",
+      "evidence": "UNESCO GB list: id 496 (1988).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Canterbury Cathedral is the mother church of Anglicanism and a World Heritage Site",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-cambridge-gem-coventry",
+      "input": {
+        "winner": "gem:cambridge",
+        "loser": "gem:coventry",
+        "kind": "same-country",
+        "winner_name": "Cambridge",
+        "loser_name": "Coventry"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://www.tripplo.com/uk/cambridge-tourism-statistics-and-trends",
+      "evidence": "Secondary source: about 8.1 million visitors (undated). Wikipedia Cambridge: tourism generates over 750 million pounds.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Cambridge's colleges and punting draw many more visitors",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-salisbury-gem-swindon",
+      "input": {
+        "winner": "gem:salisbury",
+        "loser": "gem:swindon",
+        "kind": "same-country",
+        "winner_name": "Salisbury",
+        "loser_name": "Swindon"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gb",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO GB list: id 373 (1986). No Salisbury entry.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Salisbury has a cathedral with the Magna Carta and is the gateway to Stonehenge",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-brighton-gem-portsmouth",
+      "input": {
+        "winner": "gem:brighton",
+        "loser": "gem:portsmouth",
+        "kind": "same-country",
+        "winner_name": "Brighton",
+        "loser_name": "Portsmouth"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://www.visitbrighton.com/dbimgs/Brighton EIA 2019.pdf",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Brighton EIA 2019: 1.67M overnight trips, 10.7M day trips.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Brighton is the UK's top seaside city break",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-stirling-gem-aberdeen",
+      "input": {
+        "winner": "gem:stirling",
+        "loser": "gem:aberdeen",
+        "kind": "same-country",
+        "winner_name": "Stirling",
+        "loser_name": "Aberdeen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://historicenvironment.scot/about-us/news/another-record-breaking-year-for-scottish-heritage-sites",
+      "evidence": "HES release: Stirling Castle 605,241 (+7%). The draft's 400,000 was wrong.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "Stirling Castle and Wallace Monument against an oil and port city",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-lhr-man",
+      "input": {
+        "winner": "LHR",
+        "loser": "MAN",
+        "kind": "same-country",
+        "winner_name": "London",
+        "loser_name": "Manchester"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table: London rank 3, 19,233,000. Manchester absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GB"
+      },
+      "why": "London is Europe's top city destination by international arrivals",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-ams-ein",
+      "input": {
+        "winner": "AMS",
+        "loser": "EIN",
+        "kind": "same-country",
+        "winner_name": "Amsterdam",
+        "loser_name": "Eindhoven"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/nl",
+      "evidence": "UNESCO NL list id 1349 (2010); Euromonitor 2018 Amsterdam 8,354,200.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "NL"
+      },
+      "why": "Amsterdam's canal ring is UNESCO listed and a top-10 European city",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-lis-opo",
+      "input": {
+        "winner": "LIS",
+        "loser": "OPO",
+        "kind": "same-country",
+        "winner_name": "Lisbon",
+        "loser_name": "Porto"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "[Not read from the page: search snippet or memory.] Euromonitor 2018 table: Lisbon 3,539,400 vs Porto 2,341,300.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PT"
+      },
+      "why": "Lisbon has more visitors, more sights and the larger airport flow",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-evora-gem-cascais",
+      "input": {
+        "winner": "gem:evora",
+        "loser": "gem:cascais",
+        "kind": "same-country",
+        "winner_name": "Evora",
+        "loser_name": "Cascais"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/pt",
+      "evidence": "UNESCO Portugal list: id 361 (1986). Cascais absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PT"
+      },
+      "why": "Evora has a UNESCO centre with a Roman temple",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-guimaraes-gem-braga",
+      "input": {
+        "winner": "gem:guimaraes",
+        "loser": "gem:braga",
+        "kind": "same-country",
+        "winner_name": "Guimaraes",
+        "loser_name": "Braga"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/pt",
+      "evidence": "UNESCO Portugal list: ids 1031 and 1590.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PT"
+      },
+      "why": "Guimaraes is the 'birthplace of Portugal' with a UNESCO centre",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-ath-skg",
+      "input": {
+        "winner": "ATH",
+        "loser": "SKG",
+        "kind": "same-country",
+        "winner_name": "Athens",
+        "loser_name": "Thessaloniki"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "[Not read from the page: search snippet or memory.] Euromonitor 2018 Athens 5,728,400; UNESCO Greece list ids 404 and 456.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GR"
+      },
+      "why": "Athens has the Acropolis, Greece's top sight",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-delphi-gem-nafplio",
+      "input": {
+        "winner": "gem:delphi",
+        "loser": "gem:nafplio",
+        "kind": "same-country",
+        "winner_name": "Delphi",
+        "loser_name": "Nafplio"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gr",
+      "evidence": "UNESCO Greece list: id 393 (1987).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GR"
+      },
+      "why": "Delphi is an ancient oracle site of world importance",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-szg-inn",
+      "input": {
+        "winner": "SZG",
+        "loser": "INN",
+        "kind": "same-country",
+        "winner_name": "Salzburg",
+        "loser_name": "Innsbruck"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/at",
+      "evidence": "UNESCO Austria list: id 784 (1996). Innsbruck absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "AT"
+      },
+      "why": "Salzburg has a UNESCO centre and Mozart's birthplace",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-lucerne-brn",
+      "input": {
+        "winner": "gem:lucerne",
+        "loser": "BRN",
+        "kind": "same-country",
+        "winner_name": "Lucerne",
+        "loser_name": "Bern"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/ch",
+      "evidence": "UNESCO Switzerland list: Bern id 267 (1983). Lucerne absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "CH"
+      },
+      "why": "Lucerne's Chapel Bridge and lake are top Swiss tourist draws",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-wro-ktw",
+      "input": {
+        "winner": "WRO",
+        "loser": "KTW",
+        "kind": "same-country",
+        "winner_name": "Wroclaw",
+        "loser_name": "Katowice"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/pl",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Poland list: Centennial Hall in Wroclaw.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PL"
+      },
+      "why": "Wroclaw has a historic market square and Cathedral Island",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gdn-poz",
+      "input": {
+        "winner": "GDN",
+        "loser": "POZ",
+        "kind": "same-country",
+        "winner_name": "Gdansk",
+        "loser_name": "Poznan"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Gda%C5%84sk",
+      "evidence": "Wikipedia Gdansk intro: about 4.5 million tourists in 2024.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PL"
+      },
+      "why": "Gdansk's Long Market and seaside draw more tourists",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-prg-brq",
+      "input": {
+        "winner": "PRG",
+        "loser": "BRQ",
+        "kind": "same-country",
+        "winner_name": "Prague",
+        "loser_name": "Brno"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table; UNESCO Czechia page.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "CZ"
+      },
+      "why": "Prague is the top Czech destination by a wide margin",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-dbv-rjk",
+      "input": {
+        "winner": "DBV",
+        "loser": "RJK",
+        "kind": "same-country",
+        "winner_name": "Dubrovnik",
+        "loser_name": "Rijeka"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/hr",
+      "evidence": "UNESCO Croatia list: id 95. Rijeka absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "HR"
+      },
+      "why": "Dubrovnik's walled old town is Croatia's top draw",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-arn-got",
+      "input": {
+        "winner": "ARN",
+        "loser": "GOT",
+        "kind": "same-country",
+        "winner_name": "Stockholm",
+        "loser_name": "Gothenburg"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://professionals.visitstockholm.com/globalassets/about-us/facts-and-figures/facts-about-tourism/annually/arsrapport-2019-2020-07-10.pdf",
+      "evidence": "Visit Stockholm annual report 2019.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "SE"
+      },
+      "why": "Stockholm has the old town, Vasa and more visitors",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-osl-trd",
+      "input": {
+        "winner": "OSL",
+        "loser": "TRD",
+        "kind": "same-country",
+        "winner_name": "Oslo",
+        "loser_name": "Trondheim"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://www.ssb.no/en/transport-og-reiseliv/artikler-og-publikasjoner/more-norwegians-at-oslo-hotels",
+      "evidence": "SSB: Oslo had the highest number of national and foreign guest nights in 2019.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "NO"
+      },
+      "why": "Oslo has the main museums and the larger visitor flow",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-prg-waw",
+      "input": {
+        "winner": "PRG",
+        "loser": "WAW",
+        "kind": "cross-country",
+        "winner_name": "Prague",
+        "loser_name": "Warsaw"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "CZ"
+      },
+      "why": "Prague draws about three times as many international visitors",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-lis-bts",
+      "input": {
+        "winner": "LIS",
+        "loser": "BTS",
+        "kind": "cross-country",
+        "winner_name": "Lisbon",
+        "loser_name": "Bratislava"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table. Bratislava absent from it.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "PT"
+      },
+      "why": "Lisbon is a major capital destination; Bratislava is a short stop from Vienna",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-bud-bts",
+      "input": {
+        "winner": "BUD",
+        "loser": "BTS",
+        "kind": "cross-country",
+        "winner_name": "Budapest",
+        "loser_name": "Bratislava"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table; UNESCO Hungary list.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "HU"
+      },
+      "why": "Budapest's Parliament, baths and Danube panorama",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-flr-lej",
+      "input": {
+        "winner": "FLR",
+        "loser": "LEJ",
+        "kind": "cross-country",
+        "winner_name": "Florence",
+        "loser_name": "Leipzig"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy and Germany lists; Wikipedia Uffizi infobox.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "IT"
+      },
+      "why": "Florence is a top global sight city; Leipzig is a regional cultural city",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-nap-mrs",
+      "input": {
+        "winner": "NAP",
+        "loser": "MRS",
+        "kind": "cross-country",
+        "winner_name": "Naples",
+        "loser_name": "Marseille"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy and France lists.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "IT"
+      },
+      "why": "Similar size port cities; Naples has a UNESCO centre and the Pompeii gateway",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-tll-rix",
+      "input": {
+        "winner": "TLL",
+        "loser": "RIX",
+        "kind": "cross-country",
+        "winner_name": "Tallinn",
+        "loser_name": "Riga"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/ee",
+      "evidence": "UNESCO Estonia and Latvia pages list both properties.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "EE"
+      },
+      "why": "Tallinn's medieval old town draws cruise and weekend visitors",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-vno-clj",
+      "input": {
+        "winner": "VNO",
+        "loser": "CLJ",
+        "kind": "cross-country",
+        "winner_name": "Vilnius",
+        "loser_name": "Cluj-Napoca"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/lt",
+      "evidence": "UNESCO Lithuania page: Vilnius Historic Centre id 541 (1994). Romania page: no Cluj entry.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "LT"
+      },
+      "why": "Vilnius has one of Europe's largest baroque old towns, UNESCO listed",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-szg-bsl",
+      "input": {
+        "winner": "SZG",
+        "loser": "BSL",
+        "kind": "cross-country",
+        "winner_name": "Salzburg",
+        "loser_name": "Basel"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/at",
+      "evidence": "UNESCO Austria and Switzerland lists.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "AT"
+      },
+      "why": "Similar size cities; Salzburg has a UNESCO centre and Mozart",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-ams-cph",
+      "input": {
+        "winner": "AMS",
+        "loser": "CPH",
+        "kind": "cross-country",
+        "winner_name": "Amsterdam",
+        "loser_name": "Copenhagen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "NL"
+      },
+      "why": "Amsterdam draws about twice the international visitors",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-lju-bts",
+      "input": {
+        "winner": "LJU",
+        "loser": "BTS",
+        "kind": "cross-country",
+        "winner_name": "Ljubljana",
+        "loser_name": "Bratislava"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/si",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Slovenia page: id 1643 (2021).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "SI"
+      },
+      "why": "Ljubljana's car-free centre and green capital award",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-dbv-gem-poitiers",
+      "input": {
+        "winner": "DBV",
+        "loser": "gem:poitiers",
+        "kind": "cross-country",
+        "winner_name": "Dubrovnik",
+        "loser_name": "Poitiers"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/hr",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Croatia and France lists.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "HR"
+      },
+      "why": "A top Mediterranean walled city against a minor French city",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-cesky-krumlov-gem-wuppertal",
+      "input": {
+        "winner": "gem:cesky-krumlov",
+        "loser": "gem:wuppertal",
+        "kind": "gem",
+        "winner_name": "Cesky Krumlov",
+        "loser_name": "Wuppertal"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/cz",
+      "evidence": "UNESCO Czechia page: inscribed 1992.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "CZ"
+      },
+      "why": "A UNESCO medieval town beats an industrial city",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-cinque-terre-gem-swindon",
+      "input": {
+        "winner": "gem:cinque-terre",
+        "loser": "gem:swindon",
+        "kind": "gem",
+        "winner_name": "Cinque Terre",
+        "loser_name": "Swindon"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list id 826 (1997); press reports about 2.5 million visitors.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "IT"
+      },
+      "why": "Cinque Terre is a major coastal draw; Swindon has few sights",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-mont-saint-michel-gem-toulon",
+      "input": {
+        "winner": "gem:mont-saint-michel",
+        "loser": "gem:toulon",
+        "kind": "gem",
+        "winner_name": "Mont-Saint-Michel",
+        "loser_name": "Toulon"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/fr",
+      "evidence": "UNESCO France list id 80 (1979); press reports about 3 million visitors.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "FR"
+      },
+      "why": "France's most visited sight outside Paris against a naval port",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-meteora-gem-vigo",
+      "input": {
+        "winner": "gem:meteora",
+        "loser": "gem:vigo",
+        "kind": "gem",
+        "winner_name": "Meteora",
+        "loser_name": "Vigo"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/gr",
+      "evidence": "UNESCO Greece list: id 455 (1988, mixed).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "GR"
+      },
+      "why": "Meteora's cliff monasteries are a world sight",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-san-gimignano-gem-reading",
+      "input": {
+        "winner": "gem:san-gimignano",
+        "loser": "gem:reading",
+        "kind": "gem",
+        "winner_name": "San Gimignano",
+        "loser_name": "Reading"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: id 550 (1990).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "IT"
+      },
+      "why": "A medieval tower town against a commuter town",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-ronda-gem-elche",
+      "input": {
+        "winner": "gem:ronda",
+        "loser": "gem:elche",
+        "kind": "gem",
+        "winner_name": "Ronda",
+        "loser_name": "Elche"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/es",
+      "evidence": "UNESCO Spain list.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "ES"
+      },
+      "why": "Ronda's gorge and Puente Nuevo are an iconic Andalucia stop",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-zermatt-gem-arnhem",
+      "input": {
+        "winner": "gem:zermatt",
+        "loser": "gem:arnhem",
+        "kind": "gem",
+        "winner_name": "Zermatt",
+        "loser_name": "Arnhem"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Zermatt",
+      "evidence": "Wikipedia Zermatt: there may be several times as many tourists in Zermatt at any one time.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "CH"
+      },
+      "why": "Zermatt sits below the Matterhorn, a top Alpine draw",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-chamonix-gem-mulhouse",
+      "input": {
+        "winner": "gem:chamonix",
+        "loser": "gem:mulhouse",
+        "kind": "gem",
+        "winner_name": "Chamonix",
+        "loser_name": "Mulhouse"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Chamonix",
+      "evidence": "Wikipedia Chamonix: first Winter Olympics, held in 1924; about 5 million visitors a year (citation needed).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "FR"
+      },
+      "why": "Mont Blanc's base town is a global mountain destination",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-kotor-gem-andorra-la-vella",
+      "input": {
+        "winner": "gem:kotor",
+        "loser": "gem:andorra-la-vella",
+        "kind": "gem",
+        "winner_name": "Kotor",
+        "loser_name": "Andorra la Vella"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/me",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Montenegro page lists Kotor reports from 1979.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "ME"
+      },
+      "why": "Kotor's UNESCO bay town against a shopping capital",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-sintra-gem-essen",
+      "input": {
+        "winner": "gem:sintra",
+        "loser": "gem:essen",
+        "kind": "gem",
+        "winner_name": "Sintra",
+        "loser_name": "Essen"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/pt",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Portugal list id 723 (1995); UNESCO Germany list id 975 (2001).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "dev",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "PT"
+      },
+      "why": "Sintra's palaces are a top Portuguese day trip",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    }
+  ]
 }

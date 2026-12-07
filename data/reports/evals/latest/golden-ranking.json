@@ -1,0 +1,4177 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-ranking",
+ "title": "Ranking set: the app's For you order and match percent against graded places for 12 personas",
+ "kind": "retrieval",
+ "at": "2026-12-06T23:55:51.465Z",
+ "git": "fc3b4a0dbd",
+ "status": "pass",
+ "gated": false,
+ "headline": {
+  "key": "mean_ndcg_at_10",
+  "value": 0.4966,
+  "label": "Ranking set: mean nDCG@10 of the app's For you order over the dev personas, unjudged places as 0 (higher is better)",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": 0.4966,
+  "n.rows": 369,
+  "n.dev": 279,
+  "n.heldout": 90,
+  "n.scored": 9,
+  "verified_share": 0,
+  "real_share": 0,
+  "heldout_score": 0.3685,
+  "worst_slice_score": 0.4242,
+  "provenance.real": 0,
+  "provenance.drafted": 369,
+  "provenance.synthetic": 0,
+  "relevance.common": 240,
+  "relevance.hard": 129,
+  "relevance.edge": 0,
+  "labels.draft": 369,
+  "labels.checked": 0,
+  "labels.verified": 0,
+  "labels.adjudicated": 0,
+  "labels.unverifiable": 0,
+  "ndcg_strict_dev": 0.4966,
+  "ndcg_condensed_dev": 0.4966,
+  "ndcg_pool_ideal_dev": 0.7152,
+  "p_at_10_dev": 0.6222,
+  "unjudged_dev": 0,
+  "ndcg_strict_heldout": 0.3685,
+  "ndcg_condensed_heldout": 0.3685,
+  "p_at_10_heldout": 0.5333,
+  "unjudged_heldout": 0,
+  "ndcg_by_persona.friends-out": 0.3639,
+  "ndcg_by_persona.slow-culture": 0.4678,
+  "ndcg_by_persona.beach-family": 0.5812,
+  "ndcg_by_persona.cyclist": 0.385,
+  "ndcg_by_persona.foodie": 0.5581,
+  "ndcg_by_persona.skier": 0.5738,
+  "ndcg_by_persona.wellness": 0.3137,
+  "ndcg_by_persona.island-hopper": 0.4679,
+  "ndcg_by_persona.no-car-rail": 0.7584,
+  "ndcg_by_persona.family-toddler": 0.2374,
+  "ndcg_by_persona.hiking-couple": 0.5428,
+  "ndcg_by_persona.backpacker": 0.3253,
+  "unjudged_by_persona.friends-out": 0,
+  "unjudged_by_persona.slow-culture": 0,
+  "unjudged_by_persona.beach-family": 0,
+  "unjudged_by_persona.cyclist": 0,
+  "unjudged_by_persona.foodie": 0,
+  "unjudged_by_persona.skier": 0,
+  "unjudged_by_persona.wellness": 0,
+  "unjudged_by_persona.island-hopper": 0,
+  "unjudged_by_persona.no-car-rail": 0,
+  "unjudged_by_persona.family-toddler": 0,
+  "unjudged_by_persona.hiking-couple": 0,
+  "unjudged_by_persona.backpacker": 0,
+  "ece": 0.2307,
+  "ece_dev_personas": 0.2822,
+  "ece_all_graded": 0.0986,
+  "ece_normal_confidence": 0.1464,
+  "calibration_n": 240,
+  "reliability_n.0-49": 30,
+  "reliability_n.50-69": 59,
+  "reliability_n.70-84": 33,
+  "reliability_n.85-100": 118,
+  "reliability_mean_pct.0-49": 42.6,
+  "reliability_mean_pct.50-69": 59.5932,
+  "reliability_mean_pct.70-84": 79.4545,
+  "reliability_mean_pct.85-100": 91.7034,
+  "reliability_observed.0-49": 0.1333,
+  "reliability_observed.50-69": 0.4237,
+  "reliability_observed.70-84": 0.5152,
+  "reliability_observed.85-100": 0.6864,
+  "reliability_gap.0-49": -0.2927,
+  "reliability_gap.50-69": -0.1722,
+  "reliability_gap.70-84": -0.2794,
+  "reliability_gap.85-100": -0.2306
+ },
+ "gate": null,
+ "cases": {
+  "n": 9,
+  "passed": 1
+ },
+ "judge": null,
+ "inputs": {
+  "surface": "ranking",
+  "set_version": 2,
+  "set_sha256": "006b88623c1176f15ffedd760f5d06bb7773ed9bc1e59aa4d999fa17396fcd03",
+  "wire_asof": null,
+  "wire_generated_at": "2026-11-08T01:47:32Z",
+  "wire_schema_version": 20
+ },
+ "notes": [
+  "headline: mean nDCG@10 over 9 dev personas, unjudged top-10 places counted as grade 0; the condensed mean (unjudged skipped) is 0.4966",
+  "0 of 90 dev top-10 places have no grade (unjudged); 0 of 30 held-out",
+  "proposed gate (audit): mean nDCG@10 0.6; would pass: false; not gated until the owner has checked 4 personas",
+  "calibration: ECE 0.2307 over 240 graded places of the app's top 20 (all 369 graded places: 0.0986; rule: over 0.1 means rename or re-bucket the percent)",
+  "most grades are drafts: 369 of 369 rows; 309 are confidence low"
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "ranking",
+  "set_version": 2,
+  "set_sha256": "006b88623c1176f15ffedd760f5d06bb7773ed9bc1e59aa4d999fa17396fcd03",
+  "date": "2026-12-06",
+  "score": {
+   "key": "mean_ndcg_at_10",
+   "value": 0.4966,
+   "label": "Ranking set: mean nDCG@10 of the app's For you order over the dev personas, unjudged places as 0 (higher is better)",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 369,
+   "dev": 279,
+   "heldout": 90,
+   "scored": 9
+  },
+  "verified_share": 0,
+  "real_share": 0,
+  "provenance": {
+   "real": 0,
+   "drafted": 369,
+   "synthetic": 0
+  },
+  "relevance": {
+   "common": 240,
+   "hard": 129,
+   "edge": 0
+  },
+  "labels": {
+   "draft": 369,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [
+   {
+    "key": "kind=outdoor",
+    "n": 3,
+    "score": 0.4242
+   },
+   {
+    "key": "kind=city",
+    "n": 4,
+    "score": 0.5371
+   }
+  ],
+  "worst_slice": {
+   "key": "kind=outdoor",
+   "n": 3,
+   "score": 0.4242
+  },
+  "heldout_score": 0.3685,
+  "agreement": {
+   "status": "no owner rows yet",
+   "drafted": 0,
+   "owner_rows": 0
+  },
+  "errors_file": "golden-errors/ranking.md",
+  "failures": [
+   {
+    "id": "rank-family-toddler-gem-bruges",
+    "split": "heldout",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 1,
+     "pct": 53
+    },
+    "why": "Bruges is the app's number 1 for family-toddler (match 53%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "family-toddler",
+     "place_id": "gem:bruges",
+     "city": "Bruges"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-cyclist-gem-hallstatt",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 1,
+     "pct": 92
+    },
+    "why": "Hallstatt is the app's number 1 for cyclist (match 92%) but graded 1, a weak fit",
+    "input": {
+     "persona": "cyclist",
+     "place_id": "gem:hallstatt",
+     "city": "Hallstatt"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-friends-out-gem-bruges",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 2,
+     "pct": 90
+    },
+    "why": "Bruges is the app's number 2 for friends-out (match 90%) but graded 1, a weak fit",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "gem:bruges",
+     "city": "Bruges"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-backpacker-gem-bruges",
+    "split": "heldout",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 2,
+     "pct": 64
+    },
+    "why": "Bruges is the app's number 2 for backpacker (match 64%) but graded 1, a weak fit",
+    "input": {
+     "persona": "backpacker",
+     "place_id": "gem:bruges",
+     "city": "Bruges"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-skier-gem-neuschwanstein",
+    "split": "dev",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 99
+    },
+    "why": "Neuschwanstein is the app's number 3 for skier (match 99%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "skier",
+     "place_id": "gem:neuschwanstein",
+     "city": "Neuschwanstein"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-family-toddler-fco",
+    "split": "heldout",
+    "category": "grade 0 place in the top 10, metro or airport entry",
+    "got": {
+     "rank": 3,
+     "pct": 29
+    },
+    "why": "Rome (Fiumicino) is the app's number 3 for family-toddler (match 29%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "family-toddler",
+     "place_id": "FCO",
+     "city": "Rome (Fiumicino)"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-friends-out-szg",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 90
+    },
+    "why": "Salzburg is the app's number 3 for friends-out (match 90%) but graded 1, a weak fit",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "SZG",
+     "city": "Salzburg"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-slow-culture-bgo",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 88
+    },
+    "why": "Bergen is the app's number 3 for slow-culture (match 88%) but graded 1, a weak fit",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "BGO",
+     "city": "Bergen"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-foodie-szg",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 88
+    },
+    "why": "Salzburg is the app's number 3 for foodie (match 88%) but graded 1, a weak fit",
+    "input": {
+     "persona": "foodie",
+     "place_id": "SZG",
+     "city": "Salzburg"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-wellness-cfu",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 84
+    },
+    "why": "Corfu is the app's number 3 for wellness (match 84%) but graded 1, a weak fit",
+    "input": {
+     "persona": "wellness",
+     "place_id": "CFU",
+     "city": "Corfu"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-island-hopper-gem-bled",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 93
+    },
+    "why": "Lake Bled is the app's number 3 for island-hopper (match 93%) but graded 1, a weak fit",
+    "input": {
+     "persona": "island-hopper",
+     "place_id": "gem:bled",
+     "city": "Lake Bled"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-backpacker-szg",
+    "split": "heldout",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 3,
+     "pct": 63
+    },
+    "why": "Salzburg is the app's number 3 for backpacker (match 63%) but graded 1, a weak fit",
+    "input": {
+     "persona": "backpacker",
+     "place_id": "SZG",
+     "city": "Salzburg"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-bled",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 4,
+     "pct": 82
+    },
+    "why": "Lake Bled is the app's number 4 for beach-family (match 82%) but graded 1, a weak fit",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:bled",
+     "city": "Lake Bled"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-wellness-gem-hallstatt",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 4,
+     "pct": 60
+    },
+    "why": "Hallstatt is the app's number 4 for wellness (match 60%) but graded 1, a weak fit",
+    "input": {
+     "persona": "wellness",
+     "place_id": "gem:hallstatt",
+     "city": "Hallstatt"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-family-toddler-opo",
+    "split": "heldout",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 4,
+     "pct": 54
+    },
+    "why": "Porto is the app's number 4 for family-toddler (match 54%) but graded 1, a weak fit",
+    "input": {
+     "persona": "family-toddler",
+     "place_id": "OPO",
+     "city": "Porto"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-backpacker-bgo",
+    "split": "heldout",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 4,
+     "pct": 61
+    },
+    "why": "Bergen is the app's number 4 for backpacker (match 61%) but graded 1, a weak fit",
+    "input": {
+     "persona": "backpacker",
+     "place_id": "BGO",
+     "city": "Bergen"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-hiking-couple-fco",
+    "split": "heldout",
+    "category": "grade 0 place in the top 10, metro or airport entry",
+    "got": {
+     "rank": 6,
+     "pct": 41
+    },
+    "why": "Rome (Fiumicino) is the app's number 6 for hiking-couple (match 41%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "hiking-couple",
+     "place_id": "FCO",
+     "city": "Rome (Fiumicino)"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-bruges",
+    "split": "dev",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 7,
+     "pct": 47
+    },
+    "why": "Bruges is the app's number 7 for beach-family (match 47%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:bruges",
+     "city": "Bruges"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-friends-out-bgo",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 5,
+     "pct": 85
+    },
+    "why": "Bergen is the app's number 5 for friends-out (match 85%) but graded 1, a weak fit",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "BGO",
+     "city": "Bergen"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-skier-gem-sixt-fer-a-cheval",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 5,
+     "pct": 100
+    },
+    "why": "Sixt-Fer-à-Cheval is the app's number 5 for skier (match 100%) but graded 1, a weak fit",
+    "input": {
+     "persona": "skier",
+     "place_id": "gem:sixt-fer-a-cheval",
+     "city": "Sixt-Fer-à-Cheval"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-wellness-fco",
+    "split": "dev",
+    "category": "grade 1 place in the top 10, metro or airport entry",
+    "got": {
+     "rank": 5,
+     "pct": 36
+    },
+    "why": "Rome (Fiumicino) is the app's number 5 for wellness (match 36%) but graded 1, a weak fit",
+    "input": {
+     "persona": "wellness",
+     "place_id": "FCO",
+     "city": "Rome (Fiumicino)"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-wellness-gem-epidaurus",
+    "split": "dev",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 8,
+     "pct": 86
+    },
+    "why": "Epidaurus is the app's number 8 for wellness (match 86%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "wellness",
+     "place_id": "gem:epidaurus",
+     "city": "Epidaurus"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-cyclist-gem-santillana-del-mar",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 6,
+     "pct": 95
+    },
+    "why": "Santillana del Mar is the app's number 6 for cyclist (match 95%) but graded 1, a weak fit",
+    "input": {
+     "persona": "cyclist",
+     "place_id": "gem:santillana-del-mar",
+     "city": "Santillana del Mar"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-wellness-gem-kitzbuhel",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 6,
+     "pct": 89
+    },
+    "why": "Kitzbühel is the app's number 6 for wellness (match 89%) but graded 1, a weak fit",
+    "input": {
+     "persona": "wellness",
+     "place_id": "gem:kitzbuhel",
+     "city": "Kitzbühel"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-no-car-rail-dbv",
+    "split": "dev",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 6,
+     "pct": 77
+    },
+    "why": "Dubrovnik is the app's number 6 for no-car-rail (match 77%) but graded 1, a weak fit",
+    "input": {
+     "persona": "no-car-rail",
+     "place_id": "DBV",
+     "city": "Dubrovnik"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-family-toddler-dbv",
+    "split": "heldout",
+    "category": "grade 1 place in the top 10",
+    "got": {
+     "rank": 6,
+     "pct": 39
+    },
+    "why": "Dubrovnik is the app's number 6 for family-toddler (match 39%) but graded 1, a weak fit",
+    "input": {
+     "persona": "family-toddler",
+     "place_id": "DBV",
+     "city": "Dubrovnik"
+    },
+    "expected": {
+     "grade": 1
+    }
+   },
+   {
+    "id": "rank-no-car-rail-ohd",
+    "split": "dev",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 9,
+     "pct": 77
+    },
+    "why": "Ohrid is the app's number 9 for no-car-rail (match 77%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "no-car-rail",
+     "place_id": "OHD",
+     "city": "Ohrid"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-family-toddler-gem-sintra",
+    "split": "heldout",
+    "category": "grade 0 place in the top 10",
+    "got": {
+     "rank": 10,
+     "pct": 56
+    },
+    "why": "Sintra is the app's number 10 for family-toddler (match 56%) but graded 0, wrong for this persona",
+    "input": {
+     "persona": "family-toddler",
+     "place_id": "gem:sintra",
+     "city": "Sintra"
+    },
+    "expected": {
+     "grade": 0
+    }
+   },
+   {
+    "id": "rank-friends-out-bcn",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 11,
+     "pct": null
+    },
+    "why": "Barcelona is graded 3 for friends-out (in the app's own top 20) but the app ranks it 11",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "BCN",
+     "city": "Barcelona"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-prg",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 16,
+     "pct": null
+    },
+    "why": "Prague is graded 3 for friends-out (in the app's own top 20) but the app ranks it 16",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "PRG",
+     "city": "Prague"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-ber",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 93,
+     "pct": null
+    },
+    "why": "Berlin is graded 3 for friends-out (a guide names it) but the app ranks it 93",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "BER",
+     "city": "Berlin"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-bud",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 45,
+     "pct": null
+    },
+    "why": "Budapest is graded 3 for friends-out (a guide names it) but the app ranks it 45",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "BUD",
+     "city": "Budapest"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-lis",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 28,
+     "pct": null
+    },
+    "why": "Lisbon is graded 3 for friends-out (a guide names it) but the app ranks it 28",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "LIS",
+     "city": "Lisbon"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-krk",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 23,
+     "pct": null
+    },
+    "why": "Krakow is graded 3 for friends-out (a guide names it) but the app ranks it 23",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "KRK",
+     "city": "Krakow"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-mad",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 120,
+     "pct": null
+    },
+    "why": "Madrid is graded 3 for friends-out (a guide names it) but the app ranks it 120",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "MAD",
+     "city": "Madrid"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-friends-out-beg",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 1035,
+     "pct": null
+    },
+    "why": "Belgrade is graded 3 for friends-out (a guide names it) but the app ranks it 1035",
+    "input": {
+     "persona": "friends-out",
+     "place_id": "BEG",
+     "city": "Belgrade"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-langhe",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 422,
+     "pct": null
+    },
+    "why": "Langhe (Barolo & Alba) is graded 3 for slow-culture (a guide names it) but the app ranks it 422",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:langhe",
+     "city": "Langhe (Barolo & Alba)"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-tuscany-siena",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 60,
+     "pct": null
+    },
+    "why": "Siena & Val d'Orcia is graded 3 for slow-culture (a guide names it) but the app ranks it 60",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:tuscany-siena",
+     "city": "Siena & Val d'Orcia"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-lucca",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 454,
+     "pct": null
+    },
+    "why": "Lucca is graded 3 for slow-culture (a guide names it) but the app ranks it 454",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:lucca",
+     "city": "Lucca"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-evora",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 620,
+     "pct": null
+    },
+    "why": "Évora is graded 3 for slow-culture (a guide names it) but the app ranks it 620",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:evora",
+     "city": "Évora"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-montepulciano",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 1589,
+     "pct": null
+    },
+    "why": "Montepulciano is graded 3 for slow-culture (a guide names it) but the app ranks it 1589",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:montepulciano",
+     "city": "Montepulciano"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-pienza",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 69,
+     "pct": null
+    },
+    "why": "Pienza is graded 3 for slow-culture (a guide names it) but the app ranks it 69",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:pienza",
+     "city": "Pienza"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-slow-culture-gem-ravenna",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 309,
+     "pct": null
+    },
+    "why": "Ravenna is graded 3 for slow-culture (a guide names it) but the app ranks it 309",
+    "input": {
+     "persona": "slow-culture",
+     "place_id": "gem:ravenna",
+     "city": "Ravenna"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-gozo",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 18,
+     "pct": null
+    },
+    "why": "Gozo is graded 3 for beach-family (in the app's own top 20) but the app ranks it 18",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:gozo",
+     "city": "Gozo"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-alcudia",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 176,
+     "pct": null
+    },
+    "why": "Alcudia is graded 3 for beach-family (a guide names it) but the app ranks it 176",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:alcudia",
+     "city": "Alcudia"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-formentera",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 85,
+     "pct": null
+    },
+    "why": "Formentera is graded 3 for beach-family (a guide names it) but the app ranks it 85",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:formentera",
+     "city": "Formentera"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-zth",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 90,
+     "pct": null
+    },
+    "why": "Zakynthos is graded 3 for beach-family (a guide names it) but the app ranks it 90",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "ZTH",
+     "city": "Zakynthos"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-rho",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 324,
+     "pct": null
+    },
+    "why": "Rhodes is graded 3 for beach-family (a guide names it) but the app ranks it 324",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "RHO",
+     "city": "Rhodes"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-chq",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 47,
+     "pct": null
+    },
+    "why": "Chania (Crete) is graded 3 for beach-family (a guide names it) but the app ranks it 47",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "CHQ",
+     "city": "Chania (Crete)"
+    },
+    "expected": {
+     "grade": 3
+    }
+   },
+   {
+    "id": "rank-beach-family-gem-naxos",
+    "split": "dev",
+    "category": "grade-3 place not in the top 10",
+    "got": {
+     "rank": 113,
+     "pct": null
+    },
+    "why": "Naxos is graded 3 for beach-family (a guide names it) but the app ranks it 113",
+    "input": {
+     "persona": "beach-family",
+     "place_id": "gem:naxos",
+     "city": "Naxos"
+    },
+    "expected": {
+     "grade": 3
+    }
+   }
+  ],
+  "ranking": {
+   "wire": {
+    "path": "continent-app/public/app_data.json",
+    "generated_at": "2026-11-08T01:47:32Z",
+    "asof": null,
+    "schema_version": 20
+   },
+   "k": 10,
+   "proposed_gate": {
+    "mean_ndcg_min": 0.6,
+    "mean_ndcg": 0.4966,
+    "would_pass": false
+   },
+   "gated": false,
+   "dev": {
+    "personas": 9,
+    "ndcg": 0.4966,
+    "ndcg_condensed": 0.4966,
+    "ndcg_pool_ideal": 0.7152,
+    "p_at_10": 0.6222,
+    "unjudged": 0
+   },
+   "heldout": {
+    "personas": 3,
+    "ndcg": 0.3685,
+    "ndcg_condensed": 0.3685,
+    "ndcg_pool_ideal": 0.5191,
+    "p_at_10": 0.5333,
+    "unjudged": 0
+   },
+   "personas": [
+    {
+     "persona": "friends-out",
+     "kind": "city",
+     "split": "dev",
+     "graded": 30,
+     "ndcg": 0.3639,
+     "ndcg_condensed": 0.3639,
+     "ndcg_pool_ideal": 0.51,
+     "p_at_10": 0.4,
+     "unjudged": 0,
+     "top_grades": "2113121113"
+    },
+    {
+     "persona": "slow-culture",
+     "kind": "city",
+     "split": "dev",
+     "graded": 31,
+     "ndcg": 0.4678,
+     "ndcg_condensed": 0.4678,
+     "ndcg_pool_ideal": 0.7813,
+     "p_at_10": 0.8,
+     "unjudged": 0,
+     "top_grades": "2213222221"
+    },
+    {
+     "persona": "beach-family",
+     "kind": "beach",
+     "split": "dev",
+     "graded": 30,
+     "ndcg": 0.5812,
+     "ndcg_condensed": 0.5812,
+     "ndcg_pool_ideal": 0.7934,
+     "p_at_10": 0.6,
+     "unjudged": 0,
+     "top_grades": "3321230112"
+    },
+    {
+     "persona": "cyclist",
+     "kind": "outdoor",
+     "split": "dev",
+     "graded": 31,
+     "ndcg": 0.385,
+     "ndcg_condensed": 0.385,
+     "ndcg_pool_ideal": 0.6692,
+     "p_at_10": 0.7,
+     "unjudged": 0,
+     "top_grades": "1222311222"
+    },
+    {
+     "persona": "foodie",
+     "kind": "city",
+     "split": "dev",
+     "graded": 31,
+     "ndcg": 0.5581,
+     "ndcg_condensed": 0.5581,
+     "ndcg_pool_ideal": 0.6982,
+     "p_at_10": 0.8,
+     "unjudged": 0,
+     "top_grades": "3213222212"
+    },
+    {
+     "persona": "skier",
+     "kind": "outdoor",
+     "split": "dev",
+     "graded": 32,
+     "ndcg": 0.5738,
+     "ndcg_condensed": 0.5738,
+     "ndcg_pool_ideal": 0.5954,
+     "p_at_10": 0.6,
+     "unjudged": 0,
+     "top_grades": "2303131331"
+    },
+    {
+     "persona": "wellness",
+     "kind": "outdoor",
+     "split": "dev",
+     "graded": 31,
+     "ndcg": 0.3137,
+     "ndcg_condensed": 0.3137,
+     "ndcg_pool_ideal": 0.9596,
+     "p_at_10": 0.2,
+     "unjudged": 0,
+     "top_grades": "2211111011"
+    },
+    {
+     "persona": "island-hopper",
+     "kind": "beach",
+     "split": "dev",
+     "graded": 31,
+     "ndcg": 0.4679,
+     "ndcg_condensed": 0.4679,
+     "ndcg_pool_ideal": 0.6717,
+     "p_at_10": 0.8,
+     "unjudged": 0,
+     "top_grades": "2212323122"
+    },
+    {
+     "persona": "no-car-rail",
+     "kind": "city",
+     "split": "dev",
+     "graded": 32,
+     "ndcg": 0.7584,
+     "ndcg_condensed": 0.7584,
+     "ndcg_pool_ideal": 0.7584,
+     "p_at_10": 0.7,
+     "unjudged": 0,
+     "top_grades": "3333213103"
+    },
+    {
+     "persona": "family-toddler",
+     "kind": "beach",
+     "split": "heldout",
+     "graded": 30,
+     "ndcg": 0.2374,
+     "ndcg_condensed": 0.2374,
+     "ndcg_pool_ideal": 0.3923,
+     "p_at_10": 0.5,
+     "unjudged": 0,
+     "top_grades": "0201212220"
+    },
+    {
+     "persona": "hiking-couple",
+     "kind": "outdoor",
+     "split": "heldout",
+     "graded": 29,
+     "ndcg": 0.5428,
+     "ndcg_condensed": 0.5428,
+     "ndcg_pool_ideal": 0.643,
+     "p_at_10": 0.8,
+     "unjudged": 0,
+     "top_grades": "3222203122"
+    },
+    {
+     "persona": "backpacker",
+     "kind": "city",
+     "split": "heldout",
+     "graded": 31,
+     "ndcg": 0.3253,
+     "ndcg_condensed": 0.3253,
+     "ndcg_pool_ideal": 0.5221,
+     "p_at_10": 0.3,
+     "unjudged": 0,
+     "top_grades": "2111321111"
+    }
+   ],
+   "class_table_dev": {
+    "area": {
+     "n": 22,
+     "unjudged": 0,
+     "mean_grade": 1.9545,
+     "good_share": 0.7273
+    },
+    "city": {
+     "n": 30,
+     "unjudged": 0,
+     "mean_grade": 1.8,
+     "good_share": 0.6
+    },
+    "metro": {
+     "n": 6,
+     "unjudged": 0,
+     "mean_grade": 2.3333,
+     "good_share": 0.8333
+    },
+    "town": {
+     "n": 12,
+     "unjudged": 0,
+     "mean_grade": 1.5833,
+     "good_share": 0.5833
+    },
+    "village": {
+     "n": 20,
+     "unjudged": 0,
+     "mean_grade": 1.7,
+     "good_share": 0.5
+    }
+   },
+   "calibration": {
+    "pool_places": {
+     "n": 240,
+     "ece": 0.2307,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 30,
+       "mean_pct": 42.6,
+       "observed": 0.1333,
+       "gap": -0.2927
+      },
+      {
+       "bucket": "50-69",
+       "n": 59,
+       "mean_pct": 59.5932,
+       "observed": 0.4237,
+       "gap": -0.1722
+      },
+      {
+       "bucket": "70-84",
+       "n": 33,
+       "mean_pct": 79.4545,
+       "observed": 0.5152,
+       "gap": -0.2794
+      },
+      {
+       "bucket": "85-100",
+       "n": 118,
+       "mean_pct": 91.7034,
+       "observed": 0.6864,
+       "gap": -0.2306
+      }
+     ]
+    },
+    "all_graded": {
+     "n": 369,
+     "ece": 0.0986,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 51,
+       "mean_pct": 37.4314,
+       "observed": 0.4902,
+       "gap": 0.1159
+      },
+      {
+       "bucket": "50-69",
+       "n": 90,
+       "mean_pct": 59.8333,
+       "observed": 0.6222,
+       "gap": 0.0239
+      },
+      {
+       "bucket": "70-84",
+       "n": 53,
+       "mean_pct": 78.566,
+       "observed": 0.6981,
+       "gap": -0.0875
+      },
+      {
+       "bucket": "85-100",
+       "n": 175,
+       "mean_pct": 92.3886,
+       "observed": 0.7886,
+       "gap": -0.1353
+      }
+     ]
+    },
+    "dev_personas": {
+     "n": 180,
+     "ece": 0.2822,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 17,
+       "mean_pct": 45.7647,
+       "observed": 0.0588,
+       "gap": -0.3988
+      },
+      {
+       "bucket": "50-69",
+       "n": 25,
+       "mean_pct": 57.48,
+       "observed": 0.28,
+       "gap": -0.2948
+      },
+      {
+       "bucket": "70-84",
+       "n": 25,
+       "mean_pct": 79.84,
+       "observed": 0.44,
+       "gap": -0.3584
+      },
+      {
+       "bucket": "85-100",
+       "n": 113,
+       "mean_pct": 91.7522,
+       "observed": 0.6726,
+       "gap": -0.245
+      }
+     ]
+    },
+    "heldout_personas": {
+     "n": 60,
+     "ece": 0.092,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 13,
+       "mean_pct": 38.4615,
+       "observed": 0.2308,
+       "gap": -0.1538
+      },
+      {
+       "bucket": "50-69",
+       "n": 34,
+       "mean_pct": 61.1471,
+       "observed": 0.5294,
+       "gap": -0.0821
+      },
+      {
+       "bucket": "70-84",
+       "n": 8,
+       "mean_pct": 78.25,
+       "observed": 0.75,
+       "gap": -0.0325
+      },
+      {
+       "bucket": "85-100",
+       "n": 5,
+       "mean_pct": 90.6,
+       "observed": 1,
+       "gap": 0.094
+      }
+     ]
+    },
+    "outside_places": {
+     "n": 129,
+     "ece": 0.2722,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 21,
+       "mean_pct": 30.0476,
+       "observed": 1,
+       "gap": 0.6995
+      },
+      {
+       "bucket": "50-69",
+       "n": 31,
+       "mean_pct": 60.2903,
+       "observed": 1,
+       "gap": 0.3971
+      },
+      {
+       "bucket": "70-84",
+       "n": 20,
+       "mean_pct": 77.1,
+       "observed": 1,
+       "gap": 0.229
+      },
+      {
+       "bucket": "85-100",
+       "n": 57,
+       "mean_pct": 93.807,
+       "observed": 1,
+       "gap": 0.0619
+      }
+     ]
+    },
+    "normal_confidence": {
+     "n": 36,
+     "ece": 0.1464,
+     "rows": [
+      {
+       "bucket": "0-49",
+       "n": 3,
+       "mean_pct": 41.3333,
+       "observed": 0.3333,
+       "gap": -0.08
+      },
+      {
+       "bucket": "50-69",
+       "n": 5,
+       "mean_pct": 60.6,
+       "observed": 0.4,
+       "gap": -0.206
+      },
+      {
+       "bucket": "70-84",
+       "n": 2,
+       "mean_pct": 79,
+       "observed": 0.5,
+       "gap": -0.29
+      },
+      {
+       "bucket": "85-100",
+       "n": 26,
+       "mean_pct": 93.9231,
+       "observed": 0.8077,
+       "gap": -0.1315
+      }
+     ]
+    },
+    "without_percent": [],
+    "rule": 0.1,
+    "over_rule": true
+   },
+   "drags": [
+    {
+     "kind": "weak",
+     "persona": "family-toddler",
+     "rank": 1,
+     "id": "gem:bruges",
+     "city": "Bruges",
+     "country": "Belgium",
+     "cls": "city",
+     "pct": 53,
+     "grade": 0,
+     "loss": 7,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "cyclist",
+     "rank": 1,
+     "id": "gem:hallstatt",
+     "city": "Hallstatt",
+     "country": "Austria",
+     "cls": "village",
+     "pct": 92,
+     "grade": 1,
+     "loss": 6,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "friends-out",
+     "rank": 2,
+     "id": "gem:bruges",
+     "city": "Bruges",
+     "country": "Belgium",
+     "cls": "city",
+     "pct": 90,
+     "grade": 1,
+     "loss": 3.785578521428745,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "backpacker",
+     "rank": 2,
+     "id": "gem:bruges",
+     "city": "Bruges",
+     "country": "Belgium",
+     "cls": "city",
+     "pct": 64,
+     "grade": 1,
+     "loss": 3.785578521428745,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "skier",
+     "rank": 3,
+     "id": "gem:neuschwanstein",
+     "city": "Neuschwanstein",
+     "country": "Germany",
+     "cls": "area",
+     "pct": 99,
+     "grade": 0,
+     "loss": 3.5,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "family-toddler",
+     "rank": 3,
+     "id": "FCO",
+     "city": "Rome (Fiumicino)",
+     "country": "Italy",
+     "cls": "metro",
+     "pct": 29,
+     "grade": 0,
+     "loss": 3.5,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "friends-out",
+     "rank": 3,
+     "id": "SZG",
+     "city": "Salzburg",
+     "country": "Austria",
+     "cls": "city",
+     "pct": 90,
+     "grade": 1,
+     "loss": 3,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "slow-culture",
+     "rank": 3,
+     "id": "BGO",
+     "city": "Bergen",
+     "country": "Norway",
+     "cls": "city",
+     "pct": 88,
+     "grade": 1,
+     "loss": 3,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "foodie",
+     "rank": 3,
+     "id": "SZG",
+     "city": "Salzburg",
+     "country": "Austria",
+     "cls": "city",
+     "pct": 88,
+     "grade": 1,
+     "loss": 3,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "wellness",
+     "rank": 3,
+     "id": "CFU",
+     "city": "Corfu",
+     "country": "Greece",
+     "cls": "area",
+     "pct": 84,
+     "grade": 1,
+     "loss": 3,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "island-hopper",
+     "rank": 3,
+     "id": "gem:bled",
+     "city": "Lake Bled",
+     "country": "Slovenia",
+     "cls": "area",
+     "pct": 93,
+     "grade": 1,
+     "loss": 3,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "backpacker",
+     "rank": 3,
+     "id": "SZG",
+     "city": "Salzburg",
+     "country": "Austria",
+     "cls": "city",
+     "pct": 63,
+     "grade": 1,
+     "loss": 3,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "beach-family",
+     "rank": 4,
+     "id": "gem:bled",
+     "city": "Lake Bled",
+     "country": "Slovenia",
+     "cls": "area",
+     "pct": 82,
+     "grade": 1,
+     "loss": 2.5840593484403582,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "wellness",
+     "rank": 4,
+     "id": "gem:hallstatt",
+     "city": "Hallstatt",
+     "country": "Austria",
+     "cls": "village",
+     "pct": 60,
+     "grade": 1,
+     "loss": 2.5840593484403582,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "family-toddler",
+     "rank": 4,
+     "id": "OPO",
+     "city": "Porto",
+     "country": "Portugal",
+     "cls": "city",
+     "pct": 54,
+     "grade": 1,
+     "loss": 2.5840593484403582,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "backpacker",
+     "rank": 4,
+     "id": "BGO",
+     "city": "Bergen",
+     "country": "Norway",
+     "cls": "city",
+     "pct": 61,
+     "grade": 1,
+     "loss": 2.5840593484403582,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "hiking-couple",
+     "rank": 6,
+     "id": "FCO",
+     "city": "Rome (Fiumicino)",
+     "country": "Italy",
+     "cls": "metro",
+     "pct": 41,
+     "grade": 0,
+     "loss": 2.493450309756155,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "beach-family",
+     "rank": 7,
+     "id": "gem:bruges",
+     "city": "Bruges",
+     "country": "Belgium",
+     "cls": "city",
+     "pct": 47,
+     "grade": 0,
+     "loss": 2.333333333333333,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "friends-out",
+     "rank": 5,
+     "id": "BGO",
+     "city": "Bergen",
+     "country": "Norway",
+     "cls": "city",
+     "pct": 85,
+     "grade": 1,
+     "loss": 2.3211168434072498,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "skier",
+     "rank": 5,
+     "id": "gem:sixt-fer-a-cheval",
+     "city": "Sixt-Fer-à-Cheval",
+     "country": "France",
+     "cls": "village",
+     "pct": 100,
+     "grade": 1,
+     "loss": 2.3211168434072498,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "wellness",
+     "rank": 5,
+     "id": "FCO",
+     "city": "Rome (Fiumicino)",
+     "country": "Italy",
+     "cls": "metro",
+     "pct": 36,
+     "grade": 1,
+     "loss": 2.3211168434072498,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "wellness",
+     "rank": 8,
+     "id": "gem:epidaurus",
+     "city": "Epidaurus",
+     "country": "Greece",
+     "cls": "village",
+     "pct": 86,
+     "grade": 0,
+     "loss": 2.2082541375001012,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "cyclist",
+     "rank": 6,
+     "id": "gem:santillana-del-mar",
+     "city": "Santillana del Mar",
+     "country": "Spain",
+     "cls": "village",
+     "pct": 95,
+     "grade": 1,
+     "loss": 2.137243122648133,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "wellness",
+     "rank": 6,
+     "id": "gem:kitzbuhel",
+     "city": "Kitzbühel",
+     "country": "Austria",
+     "cls": "town",
+     "pct": 89,
+     "grade": 1,
+     "loss": 2.137243122648133,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "no-car-rail",
+     "rank": 6,
+     "id": "DBV",
+     "city": "Dubrovnik",
+     "country": "Croatia",
+     "cls": "town",
+     "pct": 77,
+     "grade": 1,
+     "loss": 2.137243122648133,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "family-toddler",
+     "rank": 6,
+     "id": "DBV",
+     "city": "Dubrovnik",
+     "country": "Croatia",
+     "cls": "town",
+     "pct": 39,
+     "grade": 1,
+     "loss": 2.137243122648133,
+     "split": "heldout"
+    },
+    {
+     "kind": "weak",
+     "persona": "no-car-rail",
+     "rank": 9,
+     "id": "OHD",
+     "city": "Ohrid",
+     "country": "North Macedonia",
+     "cls": "town",
+     "pct": 77,
+     "grade": 0,
+     "loss": 2.1072099696478683,
+     "split": "dev"
+    },
+    {
+     "kind": "weak",
+     "persona": "family-toddler",
+     "rank": 10,
+     "id": "gem:sintra",
+     "city": "Sintra",
+     "country": "Portugal",
+     "cls": "town",
+     "pct": 56,
+     "grade": 0,
+     "loss": 2.0234537842252154,
+     "split": "heldout"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 11,
+     "id": "BCN",
+     "city": "Barcelona",
+     "from": "pool",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 16,
+     "id": "PRG",
+     "city": "Prague",
+     "from": "pool",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 93,
+     "id": "BER",
+     "city": "Berlin",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 45,
+     "id": "BUD",
+     "city": "Budapest",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 28,
+     "id": "LIS",
+     "city": "Lisbon",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 23,
+     "id": "KRK",
+     "city": "Krakow",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 120,
+     "id": "MAD",
+     "city": "Madrid",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "friends-out",
+     "rank": 1035,
+     "id": "BEG",
+     "city": "Belgrade",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 422,
+     "id": "gem:langhe",
+     "city": "Langhe (Barolo & Alba)",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 60,
+     "id": "gem:tuscany-siena",
+     "city": "Siena & Val d'Orcia",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 454,
+     "id": "gem:lucca",
+     "city": "Lucca",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 620,
+     "id": "gem:evora",
+     "city": "Évora",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 1589,
+     "id": "gem:montepulciano",
+     "city": "Montepulciano",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 69,
+     "id": "gem:pienza",
+     "city": "Pienza",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "slow-culture",
+     "rank": 309,
+     "id": "gem:ravenna",
+     "city": "Ravenna",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 18,
+     "id": "gem:gozo",
+     "city": "Gozo",
+     "from": "pool",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 176,
+     "id": "gem:alcudia",
+     "city": "Alcudia",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 85,
+     "id": "gem:formentera",
+     "city": "Formentera",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 90,
+     "id": "ZTH",
+     "city": "Zakynthos",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 324,
+     "id": "RHO",
+     "city": "Rhodes",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 47,
+     "id": "CHQ",
+     "city": "Chania (Crete)",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 113,
+     "id": "gem:naxos",
+     "city": "Naxos",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 65,
+     "id": "gem:elba-portoferraio",
+     "city": "Elba (Portoferraio)",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "beach-family",
+     "rank": 1961,
+     "id": "OLB",
+     "city": "Olbia (Costa Smeralda)",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 189,
+     "id": "gem:loire-valley",
+     "city": "Loire Valley (Tours)",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 444,
+     "id": "gem:passau",
+     "city": "Passau",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 2090,
+     "id": "gem:melk",
+     "city": "Melk",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 612,
+     "id": "gem:cochem",
+     "city": "Cochem",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 392,
+     "id": "gem:amboise",
+     "city": "Amboise",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 1333,
+     "id": "GRO",
+     "city": "Girona",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 1253,
+     "id": "PMI",
+     "city": "Palma de Mallorca",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    },
+    {
+     "kind": "missed",
+     "persona": "cyclist",
+     "rank": 653,
+     "id": "gem:merano",
+     "city": "Merano",
+     "from": "outside",
+     "cls": null,
+     "pct": null,
+     "grade": 3,
+     "loss": 2.023453784225215,
+     "split": "dev"
+    }
+   ],
+   "top10": [
+    {
+     "persona": "friends-out",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "FCO",
+       "grade": 2,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 94
+      },
+      {
+       "rank": 2,
+       "id": "gem:bruges",
+       "grade": 1,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 90
+      },
+      {
+       "rank": 3,
+       "id": "SZG",
+       "grade": 1,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 90
+      },
+      {
+       "rank": 4,
+       "id": "OPO",
+       "grade": 3,
+       "city": "Porto",
+       "country": "Portugal",
+       "cls": "city",
+       "pct": 85
+      },
+      {
+       "rank": 5,
+       "id": "BGO",
+       "grade": 1,
+       "city": "Bergen",
+       "country": "Norway",
+       "cls": "city",
+       "pct": 85
+      },
+      {
+       "rank": 6,
+       "id": "SPU",
+       "grade": 2,
+       "city": "Split",
+       "country": "Croatia",
+       "cls": "city",
+       "pct": 88
+      },
+      {
+       "rank": 7,
+       "id": "VCE",
+       "grade": 1,
+       "city": "Venice (Marco Polo)",
+       "country": "Italy",
+       "cls": "city",
+       "pct": 84
+      },
+      {
+       "rank": 8,
+       "id": "BRN",
+       "grade": 1,
+       "city": "Bern",
+       "country": "Switzerland",
+       "cls": "city",
+       "pct": 91
+      },
+      {
+       "rank": 9,
+       "id": "DBV",
+       "grade": 1,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 68
+      },
+      {
+       "rank": 10,
+       "id": "AMS",
+       "grade": 3,
+       "city": "Amsterdam",
+       "country": "Netherlands",
+       "cls": "metro",
+       "pct": 97
+      }
+     ]
+    },
+    {
+     "persona": "slow-culture",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "DBV",
+       "grade": 2,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 87
+      },
+      {
+       "rank": 2,
+       "id": "SZG",
+       "grade": 2,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 83
+      },
+      {
+       "rank": 3,
+       "id": "BGO",
+       "grade": 1,
+       "city": "Bergen",
+       "country": "Norway",
+       "cls": "city",
+       "pct": 88
+      },
+      {
+       "rank": 4,
+       "id": "gem:cesky-krumlov",
+       "grade": 3,
+       "city": "Český Krumlov",
+       "country": "Czechia",
+       "cls": "town",
+       "pct": 95
+      },
+      {
+       "rank": 5,
+       "id": "OHD",
+       "grade": 2,
+       "city": "Ohrid",
+       "country": "North Macedonia",
+       "cls": "town",
+       "pct": 87
+      },
+      {
+       "rank": 6,
+       "id": "CCF",
+       "grade": 2,
+       "city": "Carcassonne",
+       "country": "France",
+       "cls": "town",
+       "pct": 94
+      },
+      {
+       "rank": 7,
+       "id": "VCE",
+       "grade": 2,
+       "city": "Venice (Marco Polo)",
+       "country": "Italy",
+       "cls": "city",
+       "pct": 83
+      },
+      {
+       "rank": 8,
+       "id": "FCO",
+       "grade": 2,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 52
+      },
+      {
+       "rank": 9,
+       "id": "gem:kotor",
+       "grade": 2,
+       "city": "Kotor",
+       "country": "Montenegro",
+       "cls": "village",
+       "pct": 85
+      },
+      {
+       "rank": 10,
+       "id": "gem:nesebar",
+       "grade": 1,
+       "city": "Nesebar",
+       "country": "Bulgaria",
+       "cls": "town",
+       "pct": 95
+      }
+     ]
+    },
+    {
+     "persona": "beach-family",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "MLA",
+       "grade": 3,
+       "city": "Malta",
+       "country": "Malta",
+       "cls": "area",
+       "pct": 85
+      },
+      {
+       "rank": 2,
+       "id": "CFU",
+       "grade": 3,
+       "city": "Corfu",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 84
+      },
+      {
+       "rank": 3,
+       "id": "DBV",
+       "grade": 2,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 58
+      },
+      {
+       "rank": 4,
+       "id": "gem:bled",
+       "grade": 1,
+       "city": "Lake Bled",
+       "country": "Slovenia",
+       "cls": "area",
+       "pct": 82
+      },
+      {
+       "rank": 5,
+       "id": "JTR",
+       "grade": 2,
+       "city": "Santorini",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 85
+      },
+      {
+       "rank": 6,
+       "id": "MAH",
+       "grade": 3,
+       "city": "Menorca",
+       "country": "Spain",
+       "cls": "area",
+       "pct": 85
+      },
+      {
+       "rank": 7,
+       "id": "gem:bruges",
+       "grade": 0,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 47
+      },
+      {
+       "rank": 8,
+       "id": "gem:taormina",
+       "grade": 1,
+       "city": "Taormina",
+       "country": "Italy",
+       "cls": "village",
+       "pct": 48
+      },
+      {
+       "rank": 9,
+       "id": "gem:portovenere",
+       "grade": 1,
+       "city": "Portovenere",
+       "country": "Italy",
+       "cls": "village",
+       "pct": 51
+      },
+      {
+       "rank": 10,
+       "id": "IBZ",
+       "grade": 2,
+       "city": "Ibiza",
+       "country": "Spain",
+       "cls": "area",
+       "pct": 86
+      }
+     ]
+    },
+    {
+     "persona": "cyclist",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "gem:hallstatt",
+       "grade": 1,
+       "city": "Hallstatt",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 92
+      },
+      {
+       "rank": 2,
+       "id": "gem:bruges",
+       "grade": 2,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 67
+      },
+      {
+       "rank": 3,
+       "id": "SZG",
+       "grade": 2,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 67
+      },
+      {
+       "rank": 4,
+       "id": "gem:bled",
+       "grade": 2,
+       "city": "Lake Bled",
+       "country": "Slovenia",
+       "cls": "area",
+       "pct": 92
+      },
+      {
+       "rank": 5,
+       "id": "gem:lednice-valtice",
+       "grade": 3,
+       "city": "Lednice-Valtice",
+       "country": "Czechia",
+       "cls": "village",
+       "pct": 92
+      },
+      {
+       "rank": 6,
+       "id": "gem:santillana-del-mar",
+       "grade": 1,
+       "city": "Santillana del Mar",
+       "country": "Spain",
+       "cls": "village",
+       "pct": 95
+      },
+      {
+       "rank": 7,
+       "id": "gem:saint-paul-de-vence",
+       "grade": 1,
+       "city": "Saint-Paul-de-Vence",
+       "country": "France",
+       "cls": "village",
+       "pct": 95
+      },
+      {
+       "rank": 8,
+       "id": "gem:pont-du-gard",
+       "grade": 2,
+       "city": "Pont du Gard",
+       "country": "France",
+       "cls": "village",
+       "pct": 95
+      },
+      {
+       "rank": 9,
+       "id": "gem:bohinj",
+       "grade": 2,
+       "city": "Lake Bohinj",
+       "country": "Slovenia",
+       "cls": "area",
+       "pct": 92
+      },
+      {
+       "rank": 10,
+       "id": "gem:altaussee",
+       "grade": 2,
+       "city": "Altaussee",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 92
+      }
+     ]
+    },
+    {
+     "persona": "foodie",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "FCO",
+       "grade": 3,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 94
+      },
+      {
+       "rank": 2,
+       "id": "gem:bruges",
+       "grade": 2,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 3,
+       "id": "SZG",
+       "grade": 1,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 88
+      },
+      {
+       "rank": 4,
+       "id": "OPO",
+       "grade": 3,
+       "city": "Porto",
+       "country": "Portugal",
+       "cls": "city",
+       "pct": 89
+      },
+      {
+       "rank": 5,
+       "id": "BGO",
+       "grade": 2,
+       "city": "Bergen",
+       "country": "Norway",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 6,
+       "id": "VCE",
+       "grade": 2,
+       "city": "Venice (Marco Polo)",
+       "country": "Italy",
+       "cls": "city",
+       "pct": 88
+      },
+      {
+       "rank": 7,
+       "id": "DBV",
+       "grade": 2,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 77
+      },
+      {
+       "rank": 8,
+       "id": "SPU",
+       "grade": 2,
+       "city": "Split",
+       "country": "Croatia",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 9,
+       "id": "BRN",
+       "grade": 1,
+       "city": "Bern",
+       "country": "Switzerland",
+       "cls": "city",
+       "pct": 88
+      },
+      {
+       "rank": 10,
+       "id": "gem:bath",
+       "grade": 2,
+       "city": "Bath",
+       "country": "United Kingdom",
+       "cls": "city",
+       "pct": 88
+      }
+     ]
+    },
+    {
+     "persona": "skier",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "gem:lauterbrunnen",
+       "grade": 2,
+       "city": "Lauterbrunnen",
+       "country": "Switzerland",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 2,
+       "id": "gem:zermatt",
+       "grade": 3,
+       "city": "Zermatt",
+       "country": "Switzerland",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 3,
+       "id": "gem:neuschwanstein",
+       "grade": 0,
+       "city": "Neuschwanstein",
+       "country": "Germany",
+       "cls": "area",
+       "pct": 99
+      },
+      {
+       "rank": 4,
+       "id": "gem:grindelwald",
+       "grade": 3,
+       "city": "Grindelwald",
+       "country": "Switzerland",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 5,
+       "id": "gem:sixt-fer-a-cheval",
+       "grade": 1,
+       "city": "Sixt-Fer-à-Cheval",
+       "country": "France",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 6,
+       "id": "gem:zell-am-see",
+       "grade": 3,
+       "city": "Zell am See",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 7,
+       "id": "gem:berchtesgaden",
+       "grade": 1,
+       "city": "Berchtesgaden",
+       "country": "Germany",
+       "cls": "village",
+       "pct": 97
+      },
+      {
+       "rank": 8,
+       "id": "gem:ortisei",
+       "grade": 3,
+       "city": "Ortisei (Val Gardena)",
+       "country": "Italy",
+       "cls": "village",
+       "pct": 100
+      },
+      {
+       "rank": 9,
+       "id": "gem:dolomites",
+       "grade": 3,
+       "city": "Dolomites (Cortina)",
+       "country": "Italy",
+       "cls": "area",
+       "pct": 100
+      },
+      {
+       "rank": 10,
+       "id": "gem:bled",
+       "grade": 1,
+       "city": "Lake Bled",
+       "country": "Slovenia",
+       "cls": "area",
+       "pct": 97
+      }
+     ]
+    },
+    {
+     "persona": "wellness",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "gem:como",
+       "grade": 2,
+       "city": "Lake Como",
+       "country": "Italy",
+       "cls": "area",
+       "pct": 91
+      },
+      {
+       "rank": 2,
+       "id": "gem:altaussee",
+       "grade": 2,
+       "city": "Altaussee",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 99
+      },
+      {
+       "rank": 3,
+       "id": "CFU",
+       "grade": 1,
+       "city": "Corfu",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 84
+      },
+      {
+       "rank": 4,
+       "id": "gem:hallstatt",
+       "grade": 1,
+       "city": "Hallstatt",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 60
+      },
+      {
+       "rank": 5,
+       "id": "FCO",
+       "grade": 1,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 36
+      },
+      {
+       "rank": 6,
+       "id": "gem:kitzbuhel",
+       "grade": 1,
+       "city": "Kitzbühel",
+       "country": "Austria",
+       "cls": "town",
+       "pct": 89
+      },
+      {
+       "rank": 7,
+       "id": "SZG",
+       "grade": 1,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 52
+      },
+      {
+       "rank": 8,
+       "id": "gem:epidaurus",
+       "grade": 0,
+       "city": "Epidaurus",
+       "country": "Greece",
+       "cls": "village",
+       "pct": 86
+      },
+      {
+       "rank": 9,
+       "id": "gem:bruges",
+       "grade": 1,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 46
+      },
+      {
+       "rank": 10,
+       "id": "gem:st-moritz",
+       "grade": 1,
+       "city": "St. Moritz",
+       "country": "Switzerland",
+       "cls": "village",
+       "pct": 90
+      }
+     ]
+    },
+    {
+     "persona": "island-hopper",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "MLA",
+       "grade": 2,
+       "city": "Malta",
+       "country": "Malta",
+       "cls": "area",
+       "pct": 96
+      },
+      {
+       "rank": 2,
+       "id": "CFU",
+       "grade": 2,
+       "city": "Corfu",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 95
+      },
+      {
+       "rank": 3,
+       "id": "gem:bled",
+       "grade": 1,
+       "city": "Lake Bled",
+       "country": "Slovenia",
+       "cls": "area",
+       "pct": 93
+      },
+      {
+       "rank": 4,
+       "id": "JTR",
+       "grade": 2,
+       "city": "Santorini",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 96
+      },
+      {
+       "rank": 5,
+       "id": "MAH",
+       "grade": 3,
+       "city": "Menorca",
+       "country": "Spain",
+       "cls": "area",
+       "pct": 96
+      },
+      {
+       "rank": 6,
+       "id": "IBZ",
+       "grade": 2,
+       "city": "Ibiza",
+       "country": "Spain",
+       "cls": "area",
+       "pct": 98
+      },
+      {
+       "rank": 7,
+       "id": "gem:milos",
+       "grade": 3,
+       "city": "Milos",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 97
+      },
+      {
+       "rank": 8,
+       "id": "FNC",
+       "grade": 1,
+       "city": "Funchal (Madeira)",
+       "country": "Portugal",
+       "cls": "area",
+       "pct": 95
+      },
+      {
+       "rank": 9,
+       "id": "gem:gozo",
+       "grade": 2,
+       "city": "Gozo",
+       "country": "Malta",
+       "cls": "area",
+       "pct": 96
+      },
+      {
+       "rank": 10,
+       "id": "DBV",
+       "grade": 2,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 48
+      }
+     ]
+    },
+    {
+     "persona": "no-car-rail",
+     "split": "dev",
+     "top": [
+      {
+       "rank": 1,
+       "id": "FCO",
+       "grade": 3,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 95
+      },
+      {
+       "rank": 2,
+       "id": "gem:bruges",
+       "grade": 3,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 3,
+       "id": "SZG",
+       "grade": 3,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 4,
+       "id": "OPO",
+       "grade": 3,
+       "city": "Porto",
+       "country": "Portugal",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 5,
+       "id": "BGO",
+       "grade": 2,
+       "city": "Bergen",
+       "country": "Norway",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 6,
+       "id": "DBV",
+       "grade": 1,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 77
+      },
+      {
+       "rank": 7,
+       "id": "VCE",
+       "grade": 3,
+       "city": "Venice (Marco Polo)",
+       "country": "Italy",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 8,
+       "id": "SPU",
+       "grade": 1,
+       "city": "Split",
+       "country": "Croatia",
+       "cls": "city",
+       "pct": 87
+      },
+      {
+       "rank": 9,
+       "id": "OHD",
+       "grade": 0,
+       "city": "Ohrid",
+       "country": "North Macedonia",
+       "cls": "town",
+       "pct": 77
+      },
+      {
+       "rank": 10,
+       "id": "BRN",
+       "grade": 3,
+       "city": "Bern",
+       "country": "Switzerland",
+       "cls": "city",
+       "pct": 87
+      }
+     ]
+    },
+    {
+     "persona": "family-toddler",
+     "split": "heldout",
+     "top": [
+      {
+       "rank": 1,
+       "id": "gem:bruges",
+       "grade": 0,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 53
+      },
+      {
+       "rank": 2,
+       "id": "gem:lake-district",
+       "grade": 2,
+       "city": "Lake District",
+       "country": "United Kingdom",
+       "cls": "area",
+       "pct": 81
+      },
+      {
+       "rank": 3,
+       "id": "FCO",
+       "grade": 0,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 29
+      },
+      {
+       "rank": 4,
+       "id": "OPO",
+       "grade": 1,
+       "city": "Porto",
+       "country": "Portugal",
+       "cls": "city",
+       "pct": 54
+      },
+      {
+       "rank": 5,
+       "id": "gem:keswick",
+       "grade": 2,
+       "city": "Keswick",
+       "country": "United Kingdom",
+       "cls": "village",
+       "pct": 81
+      },
+      {
+       "rank": 6,
+       "id": "DBV",
+       "grade": 1,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 39
+      },
+      {
+       "rank": 7,
+       "id": "gem:hondarribia",
+       "grade": 2,
+       "city": "Hondarribia",
+       "country": "Spain",
+       "cls": "town",
+       "pct": 63
+      },
+      {
+       "rank": 8,
+       "id": "CFU",
+       "grade": 2,
+       "city": "Corfu",
+       "country": "Greece",
+       "cls": "area",
+       "pct": 52
+      },
+      {
+       "rank": 9,
+       "id": "gem:como",
+       "grade": 2,
+       "city": "Lake Como",
+       "country": "Italy",
+       "cls": "area",
+       "pct": 32
+      },
+      {
+       "rank": 10,
+       "id": "gem:sintra",
+       "grade": 0,
+       "city": "Sintra",
+       "country": "Portugal",
+       "cls": "town",
+       "pct": 56
+      }
+     ]
+    },
+    {
+     "persona": "hiking-couple",
+     "split": "heldout",
+     "top": [
+      {
+       "rank": 1,
+       "id": "gem:lake-district",
+       "grade": 3,
+       "city": "Lake District",
+       "country": "United Kingdom",
+       "cls": "area",
+       "pct": 98
+      },
+      {
+       "rank": 2,
+       "id": "gem:como",
+       "grade": 2,
+       "city": "Lake Como",
+       "country": "Italy",
+       "cls": "area",
+       "pct": 63
+      },
+      {
+       "rank": 3,
+       "id": "gem:puy-de-dome",
+       "grade": 2,
+       "city": "Puy de Dôme",
+       "country": "France",
+       "cls": "village",
+       "pct": 87
+      },
+      {
+       "rank": 4,
+       "id": "gem:cesky-krumlov",
+       "grade": 2,
+       "city": "Český Krumlov",
+       "country": "Czechia",
+       "cls": "town",
+       "pct": 80
+      },
+      {
+       "rank": 5,
+       "id": "gem:hallstatt",
+       "grade": 2,
+       "city": "Hallstatt",
+       "country": "Austria",
+       "cls": "village",
+       "pct": 64
+      },
+      {
+       "rank": 6,
+       "id": "FCO",
+       "grade": 0,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 41
+      },
+      {
+       "rank": 7,
+       "id": "gem:keswick",
+       "grade": 3,
+       "city": "Keswick",
+       "country": "United Kingdom",
+       "cls": "village",
+       "pct": 93
+      },
+      {
+       "rank": 8,
+       "id": "SZG",
+       "grade": 1,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 56
+      },
+      {
+       "rank": 9,
+       "id": "gem:moustiers-sainte-marie",
+       "grade": 2,
+       "city": "Moustiers-Sainte-Marie",
+       "country": "France",
+       "cls": "village",
+       "pct": 66
+      },
+      {
+       "rank": 10,
+       "id": "gem:orta-san-giulio",
+       "grade": 2,
+       "city": "Orta San Giulio",
+       "country": "Italy",
+       "cls": "village",
+       "pct": 63
+      }
+     ]
+    },
+    {
+     "persona": "backpacker",
+     "split": "heldout",
+     "top": [
+      {
+       "rank": 1,
+       "id": "FCO",
+       "grade": 2,
+       "city": "Rome (Fiumicino)",
+       "country": "Italy",
+       "cls": "metro",
+       "pct": 68
+      },
+      {
+       "rank": 2,
+       "id": "gem:bruges",
+       "grade": 1,
+       "city": "Bruges",
+       "country": "Belgium",
+       "cls": "city",
+       "pct": 64
+      },
+      {
+       "rank": 3,
+       "id": "SZG",
+       "grade": 1,
+       "city": "Salzburg",
+       "country": "Austria",
+       "cls": "city",
+       "pct": 63
+      },
+      {
+       "rank": 4,
+       "id": "BGO",
+       "grade": 1,
+       "city": "Bergen",
+       "country": "Norway",
+       "cls": "city",
+       "pct": 61
+      },
+      {
+       "rank": 5,
+       "id": "OPO",
+       "grade": 3,
+       "city": "Porto",
+       "country": "Portugal",
+       "cls": "city",
+       "pct": 59
+      },
+      {
+       "rank": 6,
+       "id": "SPU",
+       "grade": 2,
+       "city": "Split",
+       "country": "Croatia",
+       "cls": "city",
+       "pct": 62
+      },
+      {
+       "rank": 7,
+       "id": "VCE",
+       "grade": 1,
+       "city": "Venice (Marco Polo)",
+       "country": "Italy",
+       "cls": "city",
+       "pct": 59
+      },
+      {
+       "rank": 8,
+       "id": "BRN",
+       "grade": 1,
+       "city": "Bern",
+       "country": "Switzerland",
+       "cls": "city",
+       "pct": 64
+      },
+      {
+       "rank": 9,
+       "id": "DBV",
+       "grade": 1,
+       "city": "Dubrovnik",
+       "country": "Croatia",
+       "cls": "town",
+       "pct": 41
+      },
+      {
+       "rank": 10,
+       "id": "gem:bath",
+       "grade": 1,
+       "city": "Bath",
+       "country": "United Kingdom",
+       "cls": "city",
+       "pct": 61
+      }
+     ]
+    }
+   ],
+   "missed": [
+    {
+     "persona": "friends-out",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "BCN",
+       "city": "Barcelona",
+       "rank": 11,
+       "from": "pool"
+      },
+      {
+       "id": "PRG",
+       "city": "Prague",
+       "rank": 16,
+       "from": "pool"
+      },
+      {
+       "id": "BER",
+       "city": "Berlin",
+       "rank": 93,
+       "from": "outside"
+      },
+      {
+       "id": "BUD",
+       "city": "Budapest",
+       "rank": 45,
+       "from": "outside"
+      },
+      {
+       "id": "LIS",
+       "city": "Lisbon",
+       "rank": 28,
+       "from": "outside"
+      },
+      {
+       "id": "KRK",
+       "city": "Krakow",
+       "rank": 23,
+       "from": "outside"
+      },
+      {
+       "id": "MAD",
+       "city": "Madrid",
+       "rank": 120,
+       "from": "outside"
+      },
+      {
+       "id": "BEG",
+       "city": "Belgrade",
+       "rank": 1035,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "slow-culture",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:langhe",
+       "city": "Langhe (Barolo & Alba)",
+       "rank": 422,
+       "from": "outside"
+      },
+      {
+       "id": "gem:tuscany-siena",
+       "city": "Siena & Val d'Orcia",
+       "rank": 60,
+       "from": "outside"
+      },
+      {
+       "id": "gem:lucca",
+       "city": "Lucca",
+       "rank": 454,
+       "from": "outside"
+      },
+      {
+       "id": "gem:evora",
+       "city": "Évora",
+       "rank": 620,
+       "from": "outside"
+      },
+      {
+       "id": "gem:montepulciano",
+       "city": "Montepulciano",
+       "rank": 1589,
+       "from": "outside"
+      },
+      {
+       "id": "gem:pienza",
+       "city": "Pienza",
+       "rank": 69,
+       "from": "outside"
+      },
+      {
+       "id": "gem:ravenna",
+       "city": "Ravenna",
+       "rank": 309,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "beach-family",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:gozo",
+       "city": "Gozo",
+       "rank": 18,
+       "from": "pool"
+      },
+      {
+       "id": "gem:alcudia",
+       "city": "Alcudia",
+       "rank": 176,
+       "from": "outside"
+      },
+      {
+       "id": "gem:formentera",
+       "city": "Formentera",
+       "rank": 85,
+       "from": "outside"
+      },
+      {
+       "id": "ZTH",
+       "city": "Zakynthos",
+       "rank": 90,
+       "from": "outside"
+      },
+      {
+       "id": "RHO",
+       "city": "Rhodes",
+       "rank": 324,
+       "from": "outside"
+      },
+      {
+       "id": "CHQ",
+       "city": "Chania (Crete)",
+       "rank": 47,
+       "from": "outside"
+      },
+      {
+       "id": "gem:naxos",
+       "city": "Naxos",
+       "rank": 113,
+       "from": "outside"
+      },
+      {
+       "id": "gem:elba-portoferraio",
+       "city": "Elba (Portoferraio)",
+       "rank": 65,
+       "from": "outside"
+      },
+      {
+       "id": "OLB",
+       "city": "Olbia (Costa Smeralda)",
+       "rank": 1961,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "cyclist",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:loire-valley",
+       "city": "Loire Valley (Tours)",
+       "rank": 189,
+       "from": "outside"
+      },
+      {
+       "id": "gem:passau",
+       "city": "Passau",
+       "rank": 444,
+       "from": "outside"
+      },
+      {
+       "id": "gem:melk",
+       "city": "Melk",
+       "rank": 2090,
+       "from": "outside"
+      },
+      {
+       "id": "gem:cochem",
+       "city": "Cochem",
+       "rank": 612,
+       "from": "outside"
+      },
+      {
+       "id": "gem:amboise",
+       "city": "Amboise",
+       "rank": 392,
+       "from": "outside"
+      },
+      {
+       "id": "GRO",
+       "city": "Girona",
+       "rank": 1333,
+       "from": "outside"
+      },
+      {
+       "id": "PMI",
+       "city": "Palma de Mallorca",
+       "rank": 1253,
+       "from": "outside"
+      },
+      {
+       "id": "gem:merano",
+       "city": "Merano",
+       "rank": 653,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "foodie",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "BCN",
+       "city": "Barcelona",
+       "rank": 12,
+       "from": "pool"
+      },
+      {
+       "id": "gem:tuscany-siena",
+       "city": "Siena & Val d'Orcia",
+       "rank": 15,
+       "from": "pool"
+      },
+      {
+       "id": "gem:granada",
+       "city": "Granada",
+       "rank": 17,
+       "from": "pool"
+      },
+      {
+       "id": "BLQ",
+       "city": "Bologna",
+       "rank": 469,
+       "from": "outside"
+      },
+      {
+       "id": "gem:san-sebastian",
+       "city": "San Sebastián",
+       "rank": 26,
+       "from": "outside"
+      },
+      {
+       "id": "LYS",
+       "city": "Lyon",
+       "rank": 139,
+       "from": "outside"
+      },
+      {
+       "id": "NAP",
+       "city": "Naples",
+       "rank": 37,
+       "from": "outside"
+      },
+      {
+       "id": "PMO",
+       "city": "Palermo",
+       "rank": 116,
+       "from": "outside"
+      },
+      {
+       "id": "FLR",
+       "city": "Florence",
+       "rank": 100,
+       "from": "outside"
+      },
+      {
+       "id": "gem:parma",
+       "city": "Parma",
+       "rank": 381,
+       "from": "outside"
+      },
+      {
+       "id": "gem:modena",
+       "city": "Modena",
+       "rank": 331,
+       "from": "outside"
+      },
+      {
+       "id": "LIS",
+       "city": "Lisbon",
+       "rank": 29,
+       "from": "outside"
+      },
+      {
+       "id": "SVQ",
+       "city": "Seville",
+       "rank": 162,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "skier",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:alpe-di-siusi",
+       "city": "Alpe di Siusi",
+       "rank": 16,
+       "from": "pool"
+      },
+      {
+       "id": "gem:bad-gastein",
+       "city": "Bad Gastein",
+       "rank": 17,
+       "from": "pool"
+      },
+      {
+       "id": "gem:garmisch",
+       "city": "Garmisch-Partenkirchen",
+       "rank": 19,
+       "from": "pool"
+      },
+      {
+       "id": "gem:st-moritz",
+       "city": "St. Moritz",
+       "rank": 20,
+       "from": "pool"
+      },
+      {
+       "id": "gem:chamonix",
+       "city": "Chamonix",
+       "rank": 25,
+       "from": "outside"
+      },
+      {
+       "id": "gem:verbier",
+       "city": "Verbier",
+       "rank": 317,
+       "from": "outside"
+      },
+      {
+       "id": "gem:st-anton",
+       "city": "St. Anton am Arlberg",
+       "rank": 68,
+       "from": "outside"
+      },
+      {
+       "id": "gem:solden",
+       "city": "Sölden (Ötztal)",
+       "rank": 295,
+       "from": "outside"
+      },
+      {
+       "id": "gem:mayrhofen",
+       "city": "Mayrhofen (Zillertal)",
+       "rank": 465,
+       "from": "outside"
+      },
+      {
+       "id": "gem:kitzbuhel",
+       "city": "Kitzbühel",
+       "rank": 29,
+       "from": "outside"
+      },
+      {
+       "id": "gem:saas-fee",
+       "city": "Saas-Fee",
+       "rank": 204,
+       "from": "outside"
+      },
+      {
+       "id": "gem:laax",
+       "city": "Laax",
+       "rank": 1225,
+       "from": "outside"
+      },
+      {
+       "id": "gem:corvara-alta-badia",
+       "city": "Corvara (Alta Badia)",
+       "rank": 35,
+       "from": "outside"
+      },
+      {
+       "id": "gem:madonna-di-campiglio",
+       "city": "Madonna di Campiglio",
+       "rank": 126,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "wellness",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:heviz",
+       "city": "Heviz",
+       "rank": 365,
+       "from": "outside"
+      },
+      {
+       "id": "gem:merano",
+       "city": "Merano",
+       "rank": 239,
+       "from": "outside"
+      },
+      {
+       "id": "gem:bad-ischl",
+       "city": "Bad Ischl",
+       "rank": 567,
+       "from": "outside"
+      },
+      {
+       "id": "gem:saturnia",
+       "city": "Saturnia",
+       "rank": 560,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "island-hopper",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:la-maddalena",
+       "city": "La Maddalena",
+       "rank": 19,
+       "from": "pool"
+      },
+      {
+       "id": "gem:naxos",
+       "city": "Naxos",
+       "rank": 60,
+       "from": "outside"
+      },
+      {
+       "id": "gem:paros",
+       "city": "Paros",
+       "rank": 306,
+       "from": "outside"
+      },
+      {
+       "id": "gem:hvar",
+       "city": "Hvar",
+       "rank": 43,
+       "from": "outside"
+      },
+      {
+       "id": "gem:vis",
+       "city": "Vis",
+       "rank": 202,
+       "from": "outside"
+      },
+      {
+       "id": "gem:korcula",
+       "city": "Korčula",
+       "rank": 47,
+       "from": "outside"
+      },
+      {
+       "id": "gem:formentera",
+       "city": "Formentera",
+       "rank": 46,
+       "from": "outside"
+      },
+      {
+       "id": "gem:lipari-aeolian",
+       "city": "Lipari (Aeolian Islands)",
+       "rank": 73,
+       "from": "outside"
+      },
+      {
+       "id": "gem:favignana",
+       "city": "Favignana",
+       "rank": 877,
+       "from": "outside"
+      },
+      {
+       "id": "gem:skiathos",
+       "city": "Skiathos",
+       "rank": 120,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "no-car-rail",
+     "split": "dev",
+     "missed": [
+      {
+       "id": "gem:bath",
+       "city": "Bath",
+       "rank": 11,
+       "from": "pool"
+      },
+      {
+       "id": "BCN",
+       "city": "Barcelona",
+       "rank": 12,
+       "from": "pool"
+      },
+      {
+       "id": "PRG",
+       "city": "Prague",
+       "rank": 13,
+       "from": "pool"
+      },
+      {
+       "id": "AMS",
+       "city": "Amsterdam",
+       "rank": 14,
+       "from": "pool"
+      },
+      {
+       "id": "VRN",
+       "city": "Verona",
+       "rank": 15,
+       "from": "pool"
+      },
+      {
+       "id": "gem:strasbourg",
+       "city": "Strasbourg",
+       "rank": 19,
+       "from": "pool"
+      },
+      {
+       "id": "VIE",
+       "city": "Vienna",
+       "rank": 63,
+       "from": "outside"
+      },
+      {
+       "id": "FLR",
+       "city": "Florence",
+       "rank": 79,
+       "from": "outside"
+      },
+      {
+       "id": "LYS",
+       "city": "Lyon",
+       "rank": 117,
+       "from": "outside"
+      },
+      {
+       "id": "LIS",
+       "city": "Lisbon",
+       "rank": 27,
+       "from": "outside"
+      },
+      {
+       "id": "MAD",
+       "city": "Madrid",
+       "rank": 116,
+       "from": "outside"
+      },
+      {
+       "id": "BUD",
+       "city": "Budapest",
+       "rank": 40,
+       "from": "outside"
+      },
+      {
+       "id": "KRK",
+       "city": "Krakow",
+       "rank": 23,
+       "from": "outside"
+      },
+      {
+       "id": "gem:ghent",
+       "city": "Ghent",
+       "rank": 21,
+       "from": "outside"
+      },
+      {
+       "id": "BLQ",
+       "city": "Bologna",
+       "rank": 468,
+       "from": "outside"
+      },
+      {
+       "id": "SVQ",
+       "city": "Seville",
+       "rank": 137,
+       "from": "outside"
+      },
+      {
+       "id": "CPH",
+       "city": "Copenhagen",
+       "rank": 88,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "family-toddler",
+     "split": "heldout",
+     "missed": [
+      {
+       "id": "OHD",
+       "city": "Ohrid",
+       "rank": 17,
+       "from": "pool"
+      },
+      {
+       "id": "gem:garda",
+       "city": "Lake Garda",
+       "rank": 206,
+       "from": "outside"
+      },
+      {
+       "id": "gem:alcudia",
+       "city": "Alcudia",
+       "rank": 309,
+       "from": "outside"
+      },
+      {
+       "id": "gem:riccione",
+       "city": "Riccione",
+       "rank": 2011,
+       "from": "outside"
+      },
+      {
+       "id": "gem:lido-di-jesolo",
+       "city": "Lido di Jesolo",
+       "rank": 3580,
+       "from": "outside"
+      },
+      {
+       "id": "gem:salou",
+       "city": "Salou",
+       "rank": 2294,
+       "from": "outside"
+      },
+      {
+       "id": "gem:bohinj",
+       "city": "Lake Bohinj",
+       "rank": 95,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "hiking-couple",
+     "split": "heldout",
+     "missed": [
+      {
+       "id": "gem:zell-am-see",
+       "city": "Zell am See",
+       "rank": 14,
+       "from": "pool"
+      },
+      {
+       "id": "gem:scanno",
+       "city": "Scanno",
+       "rank": 17,
+       "from": "pool"
+      },
+      {
+       "id": "gem:berchtesgaden",
+       "city": "Berchtesgaden",
+       "rank": 19,
+       "from": "pool"
+      },
+      {
+       "id": "gem:grindelwald",
+       "city": "Grindelwald",
+       "rank": 20,
+       "from": "pool"
+      },
+      {
+       "id": "gem:bohinj",
+       "city": "Lake Bohinj",
+       "rank": 36,
+       "from": "outside"
+      },
+      {
+       "id": "gem:dolomites",
+       "city": "Dolomites (Cortina)",
+       "rank": 31,
+       "from": "outside"
+      },
+      {
+       "id": "gem:cogne-gran-paradiso",
+       "city": "Cogne (Gran Paradiso)",
+       "rank": 339,
+       "from": "outside"
+      },
+      {
+       "id": "gem:altaussee",
+       "city": "Altaussee",
+       "rank": 29,
+       "from": "outside"
+      }
+     ]
+    },
+    {
+     "persona": "backpacker",
+     "split": "heldout",
+     "missed": [
+      {
+       "id": "PRG",
+       "city": "Prague",
+       "rank": 17,
+       "from": "pool"
+      },
+      {
+       "id": "BUD",
+       "city": "Budapest",
+       "rank": 47,
+       "from": "outside"
+      },
+      {
+       "id": "KRK",
+       "city": "Krakow",
+       "rank": 23,
+       "from": "outside"
+      },
+      {
+       "id": "BER",
+       "city": "Berlin",
+       "rank": 112,
+       "from": "outside"
+      },
+      {
+       "id": "SJJ",
+       "city": "Sarajevo",
+       "rank": 383,
+       "from": "outside"
+      },
+      {
+       "id": "BEG",
+       "city": "Belgrade",
+       "rank": 1373,
+       "from": "outside"
+      },
+      {
+       "id": "TIA",
+       "city": "Tirana",
+       "rank": 2166,
+       "from": "outside"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

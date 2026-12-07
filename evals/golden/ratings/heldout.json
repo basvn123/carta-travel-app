@@ -1,6 +1,539 @@
 {
   "surface": "ratings",
-  "version": 1,
-  "about": "Place appeal ratings: pairs with a winner.",
-  "rows": []
+  "version": 3,
+  "about": "Place appeal ratings: pairs with a winner, each with an outside source.",
+  "rows": [
+    {
+      "id": "pair-bcn-mad",
+      "input": {
+        "winner": "BCN",
+        "loser": "MAD",
+        "kind": "same-country",
+        "winner_name": "Barcelona",
+        "loser_name": "Madrid"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018: Barcelona 6,714,500 vs Madrid 5,440,100. Mastercard 2016: 8.2M vs 5.26M.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Barcelona draws more international leisure visitors than Madrid",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-scq-gem-vigo",
+      "input": {
+        "winner": "SCQ",
+        "loser": "gem:vigo",
+        "kind": "same-country",
+        "winner_name": "Santiago de Compostela",
+        "loser_name": "Vigo"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/es",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Spain list: Santiago de Compostela (Old Town) id 347, 1985. 2023 pilgrim arrivals 446,035 (search results citing the Pilgrim's Office).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "ES"
+      },
+      "why": "Santiago is the end of the Camino pilgrimage with a UNESCO old town",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-lecce-bri",
+      "input": {
+        "winner": "gem:lecce",
+        "loser": "BRI",
+        "kind": "same-country",
+        "winner_name": "Lecce",
+        "loser_name": "Bari"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://www.dms.puglia.it/portal/documents/10180/7905236/Report%20Turismo%20Puglia%20Estate%202022.pdf",
+      "evidence": "[Not read from the page: search snippet or memory.] Regione Puglia / Pugliapromozione figures as above (via search summary, 2019 and 2023 figures partly derived).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Lecce's baroque centre is Puglia's main city draw; Bari is mostly a port gateway",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-pompeii-qsr",
+      "input": {
+        "winner": "gem:pompeii",
+        "loser": "QSR",
+        "kind": "same-country",
+        "winner_name": "Pompeii",
+        "loser_name": "Salerno"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list id 829 (1997). Press: more than 4 million visitors in 2023, record 21,141 in one day in July 2023.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Pompeii is among Italy's most visited archaeological sites",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-padua-trs",
+      "input": {
+        "winner": "gem:padua",
+        "loser": "TRS",
+        "kind": "same-country",
+        "winner_name": "Padua",
+        "loser_name": "Trieste"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: id 1623 (2021), id 824 (1997). Trieste absent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "IT"
+      },
+      "why": "Padua has the Scrovegni Chapel and a UNESCO fresco listing",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-jtr-rho",
+      "input": {
+        "winner": "JTR",
+        "loser": "RHO",
+        "kind": "same-country",
+        "winner_name": "Santorini",
+        "loser_name": "Rhodes"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://news.gtp.gr/2021/11/23/south-aegean-islands-winners-in-greeces-race-for-tourism-recovery/",
+      "evidence": "[Not read from the page: search snippet or memory.] GTP and ot.gr reports as above (via search summaries).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "GR"
+      },
+      "why": "Santorini is the most famous Greek island by international reputation",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-vie-szg",
+      "input": {
+        "winner": "VIE",
+        "loser": "SZG",
+        "kind": "same-country",
+        "winner_name": "Vienna",
+        "loser_name": "Salzburg"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/at",
+      "evidence": "UNESCO Austria list; Euromonitor 2018; Vienna Tourist Board 2023 report.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "AT"
+      },
+      "why": "Vienna's imperial sights and about 17 million overnight stays",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven)"
+    },
+    {
+      "id": "pair-gem-hallstatt-klu",
+      "input": {
+        "winner": "gem:hallstatt",
+        "loser": "KLU",
+        "kind": "same-country",
+        "winner_name": "Hallstatt",
+        "loser_name": "Klagenfurt"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/at",
+      "evidence": "UNESCO Austria list: id 806 (1997).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "AT"
+      },
+      "why": "Hallstatt is one of Europe's most photographed villages",
+      "relevance": "edge",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-zrh-gva",
+      "input": {
+        "winner": "ZRH",
+        "loser": "GVA",
+        "kind": "same-country",
+        "winner_name": "Zurich",
+        "loser_name": "Geneva"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Mastercard 2016 table: Zurich 2.24M vs Geneva 1.15M.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "CH"
+      },
+      "why": "Zurich records more overnight stays than Geneva",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-krk-wro",
+      "input": {
+        "winner": "KRK",
+        "loser": "WRO",
+        "kind": "same-country",
+        "winner_name": "Krakow",
+        "loser_name": "Wroclaw"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://krakow.pl/aktualnosci/235436,26,komunikat,ponad_14_milionow_turystow_odwiedzilo_krakow.html",
+      "evidence": "krakow.pl release: over 14 million visitors in 2019, 3.3 million foreign.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "PL"
+      },
+      "why": "Krakow's UNESCO old town and Auschwitz access",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-spu-zad",
+      "input": {
+        "winner": "SPU",
+        "loser": "ZAD",
+        "kind": "same-country",
+        "winner_name": "Split",
+        "loser_name": "Zadar"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/hr",
+      "evidence": "UNESCO Croatia list: id 97 (1979).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "HR"
+      },
+      "why": "Split has Diocletian's Palace and the main ferry hub",
+      "relevance": "hard",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-sbz-tsr",
+      "input": {
+        "winner": "SBZ",
+        "loser": "TSR",
+        "kind": "same-country",
+        "winner_name": "Sibiu",
+        "loser_name": "Timisoara"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Sibiu",
+      "evidence": "Wikipedia Sibiu: the most important cultural event that has ever happened in the town (2007).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "same-country",
+        "country": "RO"
+      },
+      "why": "Sibiu's medieval centre was a European Capital of Culture",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-vce-dus",
+      "input": {
+        "winner": "VCE",
+        "loser": "DUS",
+        "kind": "cross-country",
+        "winner_name": "Venice",
+        "loser_name": "Dusseldorf"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table; UNESCO lists.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "IT"
+      },
+      "why": "Venice is a top global sight against a business city",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-ath-sof",
+      "input": {
+        "winner": "ATH",
+        "loser": "SOF",
+        "kind": "cross-country",
+        "winner_name": "Athens",
+        "loser_name": "Sofia"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors",
+      "evidence": "Euromonitor 2018 table; UNESCO Greece list.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "GR"
+      },
+      "why": "Athens has the Acropolis and several times Sofia's visitors",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "pair-gem-bruges-gem-delft",
+      "input": {
+        "winner": "gem:bruges",
+        "loser": "gem:delft",
+        "kind": "cross-country",
+        "winner_name": "Bruges",
+        "loser_name": "Delft"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/be",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Belgium and Netherlands pages.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "cross-country",
+        "country": "BE"
+      },
+      "why": "Bruges draws far more visitors for a similar medieval canal town",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this pair low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-matera-gem-coventry",
+      "input": {
+        "winner": "gem:matera",
+        "loser": "gem:coventry",
+        "kind": "gem",
+        "winner_name": "Matera",
+        "loser_name": "Coventry"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "[Not read from the page: search snippet or memory.] UNESCO Italy list: id 670 (1993).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "IT"
+      },
+      "why": "Matera's cave dwellings made it a European Capital of Culture",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "pair-gem-hallstatt-gem-vaduz",
+      "input": {
+        "winner": "gem:hallstatt",
+        "loser": "gem:vaduz",
+        "kind": "gem",
+        "winner_name": "Hallstatt",
+        "loser_name": "Vaduz"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/at",
+      "evidence": "UNESCO Austria list: id 806 (1997).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "AT"
+      },
+      "why": "A tiny lakeside village beats a famous-name microstate capital with little to see",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    },
+    {
+      "id": "pair-gem-urbino-gem-monaco-mc",
+      "input": {
+        "winner": "gem:urbino",
+        "loser": "gem:monaco-mc",
+        "kind": "gem",
+        "winner_name": "Urbino",
+        "loser_name": "Monaco"
+      },
+      "expect": {
+        "order": "winner>loser"
+      },
+      "source_url": "https://whc.unesco.org/en/statesparties/it",
+      "evidence": "UNESCO Italy list: id 828 (1998).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "7b6deb217281",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "kind": "gem",
+        "country": "IT"
+      },
+      "why": "A Renaissance UNESCO town against a famous name whose draw is the casino and port",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "weak: the verifier found no source that supports this order (plausible, not proven); the drafter marked this pair low confidence"
+    }
+  ]
 }

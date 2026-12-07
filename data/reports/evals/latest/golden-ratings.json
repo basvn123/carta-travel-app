@@ -1,0 +1,1141 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-ratings",
+ "title": "Ratings pairs: does the place rating keep the order of sourced pairs",
+ "kind": "classification",
+ "at": "2026-12-06T23:55:51.826Z",
+ "git": "fc3b4a0dbd",
+ "status": "pass",
+ "gated": false,
+ "headline": {
+  "key": "pair_accuracy",
+  "value": 0.913,
+  "label": "Ratings pairs: share of sourced pairs where the winner scores strictly above the loser (higher is better)",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": 0.913,
+  "n.rows": 87,
+  "n.dev": 69,
+  "n.heldout": 18,
+  "n.scored": 69,
+  "verified_share": 0,
+  "real_share": 0,
+  "heldout_score": 0.8889,
+  "worst_slice_score": 0.6,
+  "provenance.real": 0,
+  "provenance.drafted": 87,
+  "provenance.synthetic": 0,
+  "relevance.common": 33,
+  "relevance.hard": 52,
+  "relevance.edge": 2,
+  "labels.draft": 87,
+  "labels.checked": 0,
+  "labels.verified": 0,
+  "labels.adjudicated": 0,
+  "labels.unverifiable": 0,
+  "accuracy": 0.913,
+  "ties": 1,
+  "missing": 0,
+  "accuracy_by_kind.cross-country": 0.9091,
+  "accuracy_by_kind.gem": 1,
+  "accuracy_by_kind.same-country": 0.8958,
+  "accuracy_by_confidence.low": 0.8684,
+  "accuracy_by_confidence.normal": 0.9677,
+  "accuracy_all_rows": 0.908,
+  "old_unsourced_accuracy": 0.985,
+  "old_unsourced_n": 200
+ },
+ "gate": null,
+ "cases": {
+  "n": 69,
+  "passed": 63
+ },
+ "judge": null,
+ "inputs": {
+  "surface": "ratings",
+  "set_version": 3,
+  "set_sha256": "0a3da5d0e24c96553f2061429ca6d3cbdd637a6f5189d7a1daa32ed845b23713",
+  "wire_asof": null,
+  "wire_generated_at": "2026-11-08T01:47:32Z",
+  "wire_schema_version": 20
+ },
+ "notes": [
+  "headline: pairwise accuracy on dev rows; a tie fails (the rule of tests/golden_ratings.json)",
+  "proposed gate: 95% as the old test; would pass: false; not gated",
+  "the old unsourced 200 pairs score 98.5% on the same wire; they are not golden rows",
+  "48 of 87 pairs are confidence low (weak sources); every row is a drafted pair, none is owner-verified"
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "ratings",
+  "set_version": 3,
+  "set_sha256": "0a3da5d0e24c96553f2061429ca6d3cbdd637a6f5189d7a1daa32ed845b23713",
+  "date": "2026-12-06",
+  "score": {
+   "key": "pair_accuracy",
+   "value": 0.913,
+   "label": "Ratings pairs: share of sourced pairs where the winner scores strictly above the loser (higher is better)",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 87,
+   "dev": 69,
+   "heldout": 18,
+   "scored": 69
+  },
+  "verified_share": 0,
+  "real_share": 0,
+  "provenance": {
+   "real": 0,
+   "drafted": 87,
+   "synthetic": 0
+  },
+  "relevance": {
+   "common": 33,
+   "hard": 52,
+   "edge": 2
+  },
+  "labels": {
+   "draft": 87,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [
+   {
+    "key": "country=PT",
+    "n": 5,
+    "score": 0.6
+   },
+   {
+    "key": "country=DE",
+    "n": 6,
+    "score": 0.6667
+   },
+   {
+    "key": "kind=same-country",
+    "n": 48,
+    "score": 0.8958
+   },
+   {
+    "key": "kind=cross-country",
+    "n": 11,
+    "score": 0.9091
+   },
+   {
+    "key": "country=FR",
+    "n": 10,
+    "score": 1
+   },
+   {
+    "key": "country=GB",
+    "n": 10,
+    "score": 1
+   },
+   {
+    "key": "country=IT",
+    "n": 10,
+    "score": 1
+   },
+   {
+    "key": "kind=gem",
+    "n": 10,
+    "score": 1
+   },
+   {
+    "key": "country=ES",
+    "n": 5,
+    "score": 1
+   },
+   {
+    "key": "country=CZ",
+    "n": 3,
+    "score": 1
+   },
+   {
+    "key": "country=GR",
+    "n": 3,
+    "score": 1
+   }
+  ],
+  "worst_slice": {
+   "key": "country=PT",
+   "n": 5,
+   "score": 0.6
+  },
+  "heldout_score": 0.8889,
+  "agreement": {
+   "status": "no owner rows yet",
+   "drafted": 0,
+   "owner_rows": 0
+  },
+  "errors_file": "golden-errors/ratings.md",
+  "failures": [
+   {
+    "id": "pair-ber-ham",
+    "split": "dev",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "BER",
+     "loser": "HAM",
+     "kind": "same-country",
+     "winner_name": "Berlin",
+     "loser_name": "Hamburg"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 8.2,
+     "loser_score": 8.5
+    },
+    "why": "Berlin scores 8.2, Hamburg scores 8.5; the source says the first is the more appealing (normal confidence)"
+   },
+   {
+    "id": "pair-drs-gem-essen",
+    "split": "dev",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "DRS",
+     "loser": "gem:essen",
+     "kind": "same-country",
+     "winner_name": "Dresden",
+     "loser_name": "Essen"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 7,
+     "loser_score": 7.1
+    },
+    "why": "Dresden scores 7, Essen scores 7.1; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-lis-opo",
+    "split": "dev",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "LIS",
+     "loser": "OPO",
+     "kind": "same-country",
+     "winner_name": "Lisbon",
+     "loser_name": "Porto"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 8.7,
+     "loser_score": 9.5
+    },
+    "why": "Lisbon scores 8.7, Porto scores 9.5; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-gem-evora-gem-cascais",
+    "split": "dev",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "gem:evora",
+     "loser": "gem:cascais",
+     "kind": "same-country",
+     "winner_name": "Evora",
+     "loser_name": "Cascais"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 7.1,
+     "loser_score": 8.5
+    },
+    "why": "Evora scores 7.1, Cascais scores 8.5; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-gem-lucerne-brn",
+    "split": "dev",
+    "category": "tie: the winner and the loser have the same score",
+    "input": {
+     "winner": "gem:lucerne",
+     "loser": "BRN",
+     "kind": "same-country",
+     "winner_name": "Lucerne",
+     "loser_name": "Bern"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 9.2,
+     "loser_score": 9.2
+    },
+    "why": "Lucerne scores 9.2, Bern scores 9.2; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-tll-rix",
+    "split": "dev",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "TLL",
+     "loser": "RIX",
+     "kind": "cross-country",
+     "winner_name": "Tallinn",
+     "loser_name": "Riga"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 8,
+     "loser_score": 8.3
+    },
+    "why": "Tallinn scores 8, Riga scores 8.3; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-vie-szg",
+    "split": "heldout",
+    "category": "reversed: the loser scores above the winner",
+    "input": {
+     "winner": "VIE",
+     "loser": "SZG",
+     "kind": "same-country",
+     "winner_name": "Vienna",
+     "loser_name": "Salzburg"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 8.3,
+     "loser_score": 9.6
+    },
+    "why": "Vienna scores 8.3, Salzburg scores 9.6; the source says the first is the more appealing (low confidence)"
+   },
+   {
+    "id": "pair-zrh-gva",
+    "split": "heldout",
+    "category": "tie: the winner and the loser have the same score",
+    "input": {
+     "winner": "ZRH",
+     "loser": "GVA",
+     "kind": "same-country",
+     "winner_name": "Zurich",
+     "loser_name": "Geneva"
+    },
+    "expected": {
+     "order": "winner>loser"
+    },
+    "got": {
+     "winner_score": 7.5,
+     "loser_score": 7.5
+    },
+    "why": "Zurich scores 7.5, Geneva scores 7.5; the source says the first is the more appealing (normal confidence)"
+   }
+  ],
+  "ratings": {
+   "wire": {
+    "path": "continent-app/public/app_data.json",
+    "generated_at": "2026-11-08T01:47:32Z",
+    "asof": null,
+    "schema_version": 20
+   },
+   "rule": "the winner rating.score is strictly greater than the loser (a tie fails); a gateway airport is rated as its city",
+   "proposed_gate": {
+    "accuracy_min": 0.95,
+    "accuracy": 0.913,
+    "would_pass": false
+   },
+   "gated": false,
+   "dev": {
+    "overall": {
+     "n": 69,
+     "scored": 69,
+     "missing": 0,
+     "right": 63,
+     "ties": 1,
+     "accuracy": 0.913
+    },
+    "by_kind": {
+     "cross-country": {
+      "n": 11,
+      "scored": 11,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 0.9091
+     },
+     "gem": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "same-country": {
+      "n": 48,
+      "scored": 48,
+      "missing": 0,
+      "right": 43,
+      "ties": 1,
+      "accuracy": 0.8958
+     }
+    },
+    "by_confidence": {
+     "low": {
+      "n": 38,
+      "scored": 38,
+      "missing": 0,
+      "right": 33,
+      "ties": 1,
+      "accuracy": 0.8684
+     },
+     "normal": {
+      "n": 31,
+      "scored": 31,
+      "missing": 0,
+      "right": 30,
+      "ties": 0,
+      "accuracy": 0.9677
+     }
+    },
+    "by_relevance": {
+     "common": {
+      "n": 27,
+      "scored": 27,
+      "missing": 0,
+      "right": 26,
+      "ties": 0,
+      "accuracy": 0.963
+     },
+     "edge": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "hard": {
+      "n": 41,
+      "scored": 41,
+      "missing": 0,
+      "right": 36,
+      "ties": 1,
+      "accuracy": 0.878
+     }
+    },
+    "by_country": {
+     "AT": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "CH": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 1,
+      "ties": 1,
+      "accuracy": 0.5
+     },
+     "CZ": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "DE": {
+      "n": 6,
+      "scored": 6,
+      "missing": 0,
+      "right": 4,
+      "ties": 0,
+      "accuracy": 0.6667
+     },
+     "EE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 0,
+      "ties": 0,
+      "accuracy": 0
+     },
+     "ES": {
+      "n": 5,
+      "scored": 5,
+      "missing": 0,
+      "right": 5,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "FR": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "GB": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "GR": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "HR": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "HU": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "IT": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "LT": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "ME": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "NL": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "NO": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "PL": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "PT": {
+      "n": 5,
+      "scored": 5,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 0.6
+     },
+     "SE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "SI": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     }
+    }
+   },
+   "heldout": {
+    "overall": {
+     "n": 18,
+     "scored": 18,
+     "missing": 0,
+     "right": 16,
+     "ties": 1,
+     "accuracy": 0.8889
+    },
+    "by_kind": {
+     "cross-country": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "gem": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "same-country": {
+      "n": 12,
+      "scored": 12,
+      "missing": 0,
+      "right": 10,
+      "ties": 1,
+      "accuracy": 0.8333
+     }
+    },
+    "by_confidence": {
+     "low": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 9,
+      "ties": 0,
+      "accuracy": 0.9
+     },
+     "normal": {
+      "n": 8,
+      "scored": 8,
+      "missing": 0,
+      "right": 7,
+      "ties": 1,
+      "accuracy": 0.875
+     }
+    },
+    "by_relevance": {
+     "common": {
+      "n": 6,
+      "scored": 6,
+      "missing": 0,
+      "right": 6,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "edge": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "hard": {
+      "n": 11,
+      "scored": 11,
+      "missing": 0,
+      "right": 9,
+      "ties": 1,
+      "accuracy": 0.8182
+     }
+    },
+    "by_country": {
+     "AT": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 0.6667
+     },
+     "BE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "CH": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 0,
+      "ties": 1,
+      "accuracy": 0
+     },
+     "ES": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "GR": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "HR": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "IT": {
+      "n": 6,
+      "scored": 6,
+      "missing": 0,
+      "right": 6,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "PL": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "RO": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     }
+    }
+   },
+   "all_rows": {
+    "overall": {
+     "n": 87,
+     "scored": 87,
+     "missing": 0,
+     "right": 79,
+     "ties": 2,
+     "accuracy": 0.908
+    },
+    "by_kind": {
+     "cross-country": {
+      "n": 14,
+      "scored": 14,
+      "missing": 0,
+      "right": 13,
+      "ties": 0,
+      "accuracy": 0.9286
+     },
+     "gem": {
+      "n": 13,
+      "scored": 13,
+      "missing": 0,
+      "right": 13,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "same-country": {
+      "n": 60,
+      "scored": 60,
+      "missing": 0,
+      "right": 53,
+      "ties": 2,
+      "accuracy": 0.8833
+     }
+    },
+    "by_confidence": {
+     "low": {
+      "n": 48,
+      "scored": 48,
+      "missing": 0,
+      "right": 42,
+      "ties": 1,
+      "accuracy": 0.875
+     },
+     "normal": {
+      "n": 39,
+      "scored": 39,
+      "missing": 0,
+      "right": 37,
+      "ties": 1,
+      "accuracy": 0.9487
+     }
+    },
+    "by_relevance": {
+     "common": {
+      "n": 33,
+      "scored": 33,
+      "missing": 0,
+      "right": 32,
+      "ties": 0,
+      "accuracy": 0.9697
+     },
+     "edge": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "hard": {
+      "n": 52,
+      "scored": 52,
+      "missing": 0,
+      "right": 45,
+      "ties": 2,
+      "accuracy": 0.8654
+     }
+    },
+    "by_country": {
+     "AT": {
+      "n": 5,
+      "scored": 5,
+      "missing": 0,
+      "right": 4,
+      "ties": 0,
+      "accuracy": 0.8
+     },
+     "BE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "CH": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 1,
+      "ties": 2,
+      "accuracy": 0.3333
+     },
+     "CZ": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "DE": {
+      "n": 6,
+      "scored": 6,
+      "missing": 0,
+      "right": 4,
+      "ties": 0,
+      "accuracy": 0.6667
+     },
+     "EE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 0,
+      "ties": 0,
+      "accuracy": 0
+     },
+     "ES": {
+      "n": 7,
+      "scored": 7,
+      "missing": 0,
+      "right": 7,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "FR": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "GB": {
+      "n": 10,
+      "scored": 10,
+      "missing": 0,
+      "right": 10,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "GR": {
+      "n": 5,
+      "scored": 5,
+      "missing": 0,
+      "right": 5,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "HR": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "HU": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "IT": {
+      "n": 16,
+      "scored": 16,
+      "missing": 0,
+      "right": 16,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "LT": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "ME": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "NL": {
+      "n": 2,
+      "scored": 2,
+      "missing": 0,
+      "right": 2,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "NO": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "PL": {
+      "n": 3,
+      "scored": 3,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "PT": {
+      "n": 5,
+      "scored": 5,
+      "missing": 0,
+      "right": 3,
+      "ties": 0,
+      "accuracy": 0.6
+     },
+     "RO": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "SE": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     },
+     "SI": {
+      "n": 1,
+      "scored": 1,
+      "missing": 0,
+      "right": 1,
+      "ties": 0,
+      "accuracy": 1
+     }
+    }
+   },
+   "old_unsourced": {
+    "label": "old unsourced set (tests/golden_ratings.json), not golden rows",
+    "n": 200,
+    "scored": 200,
+    "missing": 0,
+    "right": 197,
+    "ties": 0,
+    "accuracy": 0.985,
+    "failing": [
+     {
+      "winner": "gem:heidelberg",
+      "loser": "gem:sankt-andreasberg",
+      "note": "Heidelberg above Sankt Andreasberg",
+      "outcome": "reversed",
+      "w": 8.5,
+      "l": 8.7
+     },
+     {
+      "winner": "gem:bamberg",
+      "loser": "gem:essen",
+      "note": "Bamberg above Essen",
+      "outcome": "reversed",
+      "w": 6.7,
+      "l": 7.1
+     },
+     {
+      "winner": "PDV",
+      "loser": "SOF",
+      "note": "Plovdiv above Sofia",
+      "outcome": "reversed",
+      "w": 6.7,
+      "l": 7.2
+     }
+    ]
+   },
+   "failing": [
+    {
+     "id": "pair-ber-ham",
+     "split": "dev",
+     "kind": "same-country",
+     "confidence": "normal",
+     "winner": "Berlin",
+     "loser": "Hamburg",
+     "outcome": "reversed",
+     "winner_score": 8.2,
+     "loser_score": 8.5,
+     "source_url": "https://about.visitberlin.de/en/press/press-releases/annual-review-2019-german-visitors-love-berlin"
+    },
+    {
+     "id": "pair-drs-gem-essen",
+     "split": "dev",
+     "kind": "same-country",
+     "confidence": "low",
+     "winner": "Dresden",
+     "loser": "Essen",
+     "outcome": "reversed",
+     "winner_score": 7,
+     "loser_score": 7.1,
+     "source_url": "https://whc.unesco.org/en/statesparties/de"
+    },
+    {
+     "id": "pair-lis-opo",
+     "split": "dev",
+     "kind": "same-country",
+     "confidence": "low",
+     "winner": "Lisbon",
+     "loser": "Porto",
+     "outcome": "reversed",
+     "winner_score": 8.7,
+     "loser_score": 9.5,
+     "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors"
+    },
+    {
+     "id": "pair-gem-evora-gem-cascais",
+     "split": "dev",
+     "kind": "same-country",
+     "confidence": "low",
+     "winner": "Evora",
+     "loser": "Cascais",
+     "outcome": "reversed",
+     "winner_score": 7.1,
+     "loser_score": 8.5,
+     "source_url": "https://whc.unesco.org/en/statesparties/pt"
+    },
+    {
+     "id": "pair-gem-lucerne-brn",
+     "split": "dev",
+     "kind": "same-country",
+     "confidence": "low",
+     "winner": "Lucerne",
+     "loser": "Bern",
+     "outcome": "tie",
+     "winner_score": 9.2,
+     "loser_score": 9.2,
+     "source_url": "https://whc.unesco.org/en/statesparties/ch"
+    },
+    {
+     "id": "pair-tll-rix",
+     "split": "dev",
+     "kind": "cross-country",
+     "confidence": "low",
+     "winner": "Tallinn",
+     "loser": "Riga",
+     "outcome": "reversed",
+     "winner_score": 8,
+     "loser_score": 8.3,
+     "source_url": "https://whc.unesco.org/en/statesparties/ee"
+    },
+    {
+     "id": "pair-vie-szg",
+     "split": "heldout",
+     "kind": "same-country",
+     "confidence": "low",
+     "winner": "Vienna",
+     "loser": "Salzburg",
+     "outcome": "reversed",
+     "winner_score": 8.3,
+     "loser_score": 9.6,
+     "source_url": "https://whc.unesco.org/en/statesparties/at"
+    },
+    {
+     "id": "pair-zrh-gva",
+     "split": "heldout",
+     "kind": "same-country",
+     "confidence": "normal",
+     "winner": "Zurich",
+     "loser": "Geneva",
+     "outcome": "tie",
+     "winner_score": 7.5,
+     "loser_score": 7.5,
+     "source_url": "https://en.wikipedia.org/wiki/List_of_cities_by_international_visitors"
+    }
+   ],
+   "missing": []
+  }
+ }
+}

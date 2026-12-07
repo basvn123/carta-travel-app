@@ -1,0 +1,2134 @@
+[
+  {
+    "persona": {
+      "id": "family-toddler",
+      "name": "Family with a toddler",
+      "month": 7,
+      "taste": {
+        "party": "family",
+        "likes": [
+          "beach",
+          "lakes"
+        ],
+        "size": "town",
+        "quiet": "quiet"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 53
+      },
+      {
+        "rank": 2,
+        "id": "gem:lake-district",
+        "city": "Lake District",
+        "country": "United Kingdom",
+        "cls": "area",
+        "pct": 81
+      },
+      {
+        "rank": 3,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 29
+      },
+      {
+        "rank": 4,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 54
+      },
+      {
+        "rank": 5,
+        "id": "gem:keswick",
+        "city": "Keswick",
+        "country": "United Kingdom",
+        "cls": "village",
+        "pct": 81
+      },
+      {
+        "rank": 6,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 39
+      },
+      {
+        "rank": 7,
+        "id": "gem:hondarribia",
+        "city": "Hondarribia",
+        "country": "Spain",
+        "cls": "town",
+        "pct": 63
+      },
+      {
+        "rank": 8,
+        "id": "CFU",
+        "city": "Corfu",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 52
+      },
+      {
+        "rank": 9,
+        "id": "gem:como",
+        "city": "Lake Como",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 32
+      },
+      {
+        "rank": 10,
+        "id": "gem:sintra",
+        "city": "Sintra",
+        "country": "Portugal",
+        "cls": "town",
+        "pct": 56
+      },
+      {
+        "rank": 11,
+        "id": "gem:nesebar",
+        "city": "Nesebar",
+        "country": "Bulgaria",
+        "cls": "town",
+        "pct": 61
+      },
+      {
+        "rank": 12,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 35
+      },
+      {
+        "rank": 13,
+        "id": "MLA",
+        "city": "Malta",
+        "country": "Malta",
+        "cls": "area",
+        "pct": 50
+      },
+      {
+        "rank": 14,
+        "id": "gem:hallstatt",
+        "city": "Hallstatt",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 34
+      },
+      {
+        "rank": 15,
+        "id": "gem:helsingor",
+        "city": "Helsingor",
+        "country": "Denmark",
+        "cls": "town",
+        "pct": 59
+      },
+      {
+        "rank": 16,
+        "id": "gem:taormina",
+        "city": "Taormina",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 32
+      },
+      {
+        "rank": 17,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 41
+      },
+      {
+        "rank": 18,
+        "id": "gem:bled",
+        "city": "Lake Bled",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 56
+      },
+      {
+        "rank": 19,
+        "id": "gem:caernarfon",
+        "city": "Caernarfon",
+        "country": "United Kingdom",
+        "cls": "town",
+        "pct": 55
+      },
+      {
+        "rank": 20,
+        "id": "gem:portovenere",
+        "city": "Portovenere",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 34
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "hiking-couple",
+      "name": "Hiking couple",
+      "month": 9,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "hiking",
+          "lakes"
+        ],
+        "size": "village",
+        "quiet": "quiet"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "gem:lake-district",
+        "city": "Lake District",
+        "country": "United Kingdom",
+        "cls": "area",
+        "pct": 98
+      },
+      {
+        "rank": 2,
+        "id": "gem:como",
+        "city": "Lake Como",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 63
+      },
+      {
+        "rank": 3,
+        "id": "gem:puy-de-dome",
+        "city": "Puy de Dôme",
+        "country": "France",
+        "cls": "village",
+        "pct": 87
+      },
+      {
+        "rank": 4,
+        "id": "gem:cesky-krumlov",
+        "city": "Český Krumlov",
+        "country": "Czechia",
+        "cls": "town",
+        "pct": 80
+      },
+      {
+        "rank": 5,
+        "id": "gem:hallstatt",
+        "city": "Hallstatt",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 64
+      },
+      {
+        "rank": 6,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 41
+      },
+      {
+        "rank": 7,
+        "id": "gem:keswick",
+        "city": "Keswick",
+        "country": "United Kingdom",
+        "cls": "village",
+        "pct": 93
+      },
+      {
+        "rank": 8,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 56
+      },
+      {
+        "rank": 9,
+        "id": "gem:moustiers-sainte-marie",
+        "city": "Moustiers-Sainte-Marie",
+        "country": "France",
+        "cls": "village",
+        "pct": 66
+      },
+      {
+        "rank": 10,
+        "id": "gem:orta-san-giulio",
+        "city": "Orta San Giulio",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 63
+      },
+      {
+        "rank": 11,
+        "id": "gem:banska-stiavnica",
+        "city": "Banská Štiavnica",
+        "country": "Slovakia",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 12,
+        "id": "gem:neuschwanstein",
+        "city": "Neuschwanstein",
+        "country": "Germany",
+        "cls": "area",
+        "pct": 66
+      },
+      {
+        "rank": 13,
+        "id": "gem:lauterbrunnen",
+        "city": "Lauterbrunnen",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 65
+      },
+      {
+        "rank": 14,
+        "id": "gem:zell-am-see",
+        "city": "Zell am See",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 69
+      },
+      {
+        "rank": 15,
+        "id": "gem:myvatn",
+        "city": "Lake Mývatn",
+        "country": "Iceland",
+        "cls": "area",
+        "pct": 89
+      },
+      {
+        "rank": 16,
+        "id": "gem:annecy",
+        "city": "Annecy",
+        "country": "France",
+        "cls": "town",
+        "pct": 62
+      },
+      {
+        "rank": 17,
+        "id": "gem:scanno",
+        "city": "Scanno",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 86
+      },
+      {
+        "rank": 18,
+        "id": "gem:civita-di-bagnoregio",
+        "city": "Civita di Bagnoregio",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 81
+      },
+      {
+        "rank": 19,
+        "id": "gem:berchtesgaden",
+        "city": "Berchtesgaden",
+        "country": "Germany",
+        "cls": "village",
+        "pct": 65
+      },
+      {
+        "rank": 20,
+        "id": "gem:grindelwald",
+        "city": "Grindelwald",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 64
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "friends-out",
+      "name": "Friends going out",
+      "month": 6,
+      "taste": {
+        "party": "friends",
+        "likes": [
+          "nightlife",
+          "city",
+          "food"
+        ],
+        "size": "city",
+        "quiet": "lively"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 94
+      },
+      {
+        "rank": 2,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 90
+      },
+      {
+        "rank": 3,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 90
+      },
+      {
+        "rank": 4,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 85
+      },
+      {
+        "rank": 5,
+        "id": "BGO",
+        "city": "Bergen",
+        "country": "Norway",
+        "cls": "city",
+        "pct": 85
+      },
+      {
+        "rank": 6,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 7,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 84
+      },
+      {
+        "rank": 8,
+        "id": "BRN",
+        "city": "Bern",
+        "country": "Switzerland",
+        "cls": "city",
+        "pct": 91
+      },
+      {
+        "rank": 9,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 68
+      },
+      {
+        "rank": 10,
+        "id": "AMS",
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "cls": "metro",
+        "pct": 97
+      },
+      {
+        "rank": 11,
+        "id": "BCN",
+        "city": "Barcelona",
+        "country": "Spain",
+        "cls": "metro",
+        "pct": 97
+      },
+      {
+        "rank": 12,
+        "id": "gem:bath",
+        "city": "Bath",
+        "country": "United Kingdom",
+        "cls": "city",
+        "pct": 86
+      },
+      {
+        "rank": 13,
+        "id": "INN",
+        "city": "Innsbruck",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 90
+      },
+      {
+        "rank": 14,
+        "id": "gem:san-sebastian",
+        "city": "San Sebastián",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 90
+      },
+      {
+        "rank": 15,
+        "id": "VRN",
+        "city": "Verona",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 16,
+        "id": "PRG",
+        "city": "Prague",
+        "country": "Czechia",
+        "cls": "metro",
+        "pct": 93
+      },
+      {
+        "rank": 17,
+        "id": "gem:tuscany-siena",
+        "city": "Siena & Val d'Orcia",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 18,
+        "id": "gem:pompeii",
+        "city": "Pompeii",
+        "country": "Italy",
+        "cls": "town",
+        "pct": 71
+      },
+      {
+        "rank": 19,
+        "id": "gem:lucerne",
+        "city": "Lucerne",
+        "country": "Switzerland",
+        "cls": "city",
+        "pct": 80
+      },
+      {
+        "rank": 20,
+        "id": "gem:granada",
+        "city": "Granada",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 84
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "slow-culture",
+      "name": "Slow culture",
+      "month": 10,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "culture",
+          "food"
+        ],
+        "size": "town",
+        "quiet": "quiet"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 87
+      },
+      {
+        "rank": 2,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 83
+      },
+      {
+        "rank": 3,
+        "id": "BGO",
+        "city": "Bergen",
+        "country": "Norway",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 4,
+        "id": "gem:cesky-krumlov",
+        "city": "Český Krumlov",
+        "country": "Czechia",
+        "cls": "town",
+        "pct": 95
+      },
+      {
+        "rank": 5,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 87
+      },
+      {
+        "rank": 6,
+        "id": "CCF",
+        "city": "Carcassonne",
+        "country": "France",
+        "cls": "town",
+        "pct": 94
+      },
+      {
+        "rank": 7,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 83
+      },
+      {
+        "rank": 8,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 52
+      },
+      {
+        "rank": 9,
+        "id": "gem:kotor",
+        "city": "Kotor",
+        "country": "Montenegro",
+        "cls": "village",
+        "pct": 85
+      },
+      {
+        "rank": 10,
+        "id": "gem:nesebar",
+        "city": "Nesebar",
+        "country": "Bulgaria",
+        "cls": "town",
+        "pct": 95
+      },
+      {
+        "rank": 11,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 79
+      },
+      {
+        "rank": 12,
+        "id": "gem:peja",
+        "city": "Peja & Rugova Canyon",
+        "country": "Kosovo",
+        "cls": "town",
+        "pct": 94
+      },
+      {
+        "rank": 13,
+        "id": "gem:caernarfon",
+        "city": "Caernarfon",
+        "country": "United Kingdom",
+        "cls": "town",
+        "pct": 94
+      },
+      {
+        "rank": 14,
+        "id": "gem:bath",
+        "city": "Bath",
+        "country": "United Kingdom",
+        "cls": "city",
+        "pct": 86
+      },
+      {
+        "rank": 15,
+        "id": "gem:meteora",
+        "city": "Meteora",
+        "country": "Greece",
+        "cls": "village",
+        "pct": 85
+      },
+      {
+        "rank": 16,
+        "id": "gem:puy-de-dome",
+        "city": "Puy de Dôme",
+        "country": "France",
+        "cls": "village",
+        "pct": 85
+      },
+      {
+        "rank": 17,
+        "id": "gem:saltaire",
+        "city": "Saltaire",
+        "country": "United Kingdom",
+        "cls": "town",
+        "pct": 94
+      },
+      {
+        "rank": 18,
+        "id": "gem:banska-stiavnica",
+        "city": "Banská Štiavnica",
+        "country": "Slovakia",
+        "cls": "town",
+        "pct": 87
+      },
+      {
+        "rank": 19,
+        "id": "gem:eisenach",
+        "city": "Eisenach",
+        "country": "Germany",
+        "cls": "town",
+        "pct": 87
+      },
+      {
+        "rank": 20,
+        "id": "gem:annecy",
+        "city": "Annecy",
+        "country": "France",
+        "cls": "town",
+        "pct": 76
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "backpacker",
+      "name": "Backpacker",
+      "month": 8,
+      "taste": {
+        "party": "solo",
+        "likes": [
+          "city",
+          "nightlife",
+          "hidden"
+        ],
+        "size": "city",
+        "lifestyle": "backpacker",
+        "noCar": true
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 68
+      },
+      {
+        "rank": 2,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 64
+      },
+      {
+        "rank": 3,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 63
+      },
+      {
+        "rank": 4,
+        "id": "BGO",
+        "city": "Bergen",
+        "country": "Norway",
+        "cls": "city",
+        "pct": 61
+      },
+      {
+        "rank": 5,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 59
+      },
+      {
+        "rank": 6,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 62
+      },
+      {
+        "rank": 7,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 59
+      },
+      {
+        "rank": 8,
+        "id": "BRN",
+        "city": "Bern",
+        "country": "Switzerland",
+        "cls": "city",
+        "pct": 64
+      },
+      {
+        "rank": 9,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 41
+      },
+      {
+        "rank": 10,
+        "id": "gem:bath",
+        "city": "Bath",
+        "country": "United Kingdom",
+        "cls": "city",
+        "pct": 61
+      },
+      {
+        "rank": 11,
+        "id": "AMS",
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "cls": "metro",
+        "pct": 71
+      },
+      {
+        "rank": 12,
+        "id": "BCN",
+        "city": "Barcelona",
+        "country": "Spain",
+        "cls": "metro",
+        "pct": 71
+      },
+      {
+        "rank": 13,
+        "id": "gem:dinkelsbuhl",
+        "city": "Dinkelsbühl",
+        "country": "Germany",
+        "cls": "town",
+        "pct": 84
+      },
+      {
+        "rank": 14,
+        "id": "INN",
+        "city": "Innsbruck",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 64
+      },
+      {
+        "rank": 15,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 48
+      },
+      {
+        "rank": 16,
+        "id": "gem:pompeii",
+        "city": "Pompeii",
+        "country": "Italy",
+        "cls": "town",
+        "pct": 48
+      },
+      {
+        "rank": 17,
+        "id": "PRG",
+        "city": "Prague",
+        "country": "Czechia",
+        "cls": "metro",
+        "pct": 68
+      },
+      {
+        "rank": 18,
+        "id": "VRN",
+        "city": "Verona",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 62
+      },
+      {
+        "rank": 19,
+        "id": "gem:san-sebastian",
+        "city": "San Sebastián",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 62
+      },
+      {
+        "rank": 20,
+        "id": "gem:cesky-krumlov",
+        "city": "Český Krumlov",
+        "country": "Czechia",
+        "cls": "town",
+        "pct": 46
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "beach-family",
+      "name": "Beach family",
+      "month": 7,
+      "taste": {
+        "party": "family",
+        "likes": [
+          "beach",
+          "islands"
+        ],
+        "size": "town"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "MLA",
+        "city": "Malta",
+        "country": "Malta",
+        "cls": "area",
+        "pct": 85
+      },
+      {
+        "rank": 2,
+        "id": "CFU",
+        "city": "Corfu",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 84
+      },
+      {
+        "rank": 3,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 58
+      },
+      {
+        "rank": 4,
+        "id": "gem:bled",
+        "city": "Lake Bled",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 82
+      },
+      {
+        "rank": 5,
+        "id": "JTR",
+        "city": "Santorini",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 85
+      },
+      {
+        "rank": 6,
+        "id": "MAH",
+        "city": "Menorca",
+        "country": "Spain",
+        "cls": "area",
+        "pct": 85
+      },
+      {
+        "rank": 7,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 47
+      },
+      {
+        "rank": 8,
+        "id": "gem:taormina",
+        "city": "Taormina",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 48
+      },
+      {
+        "rank": 9,
+        "id": "gem:portovenere",
+        "city": "Portovenere",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 51
+      },
+      {
+        "rank": 10,
+        "id": "IBZ",
+        "city": "Ibiza",
+        "country": "Spain",
+        "cls": "area",
+        "pct": 86
+      },
+      {
+        "rank": 11,
+        "id": "gem:milos",
+        "city": "Milos",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 86
+      },
+      {
+        "rank": 12,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 55
+      },
+      {
+        "rank": 13,
+        "id": "FNC",
+        "city": "Funchal (Madeira)",
+        "country": "Portugal",
+        "cls": "area",
+        "pct": 84
+      },
+      {
+        "rank": 14,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 49
+      },
+      {
+        "rank": 15,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 54
+      },
+      {
+        "rank": 16,
+        "id": "gem:pompeii",
+        "city": "Pompeii",
+        "country": "Italy",
+        "cls": "town",
+        "pct": 53
+      },
+      {
+        "rank": 17,
+        "id": "gem:cinque-terre",
+        "city": "Cinque Terre",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 47
+      },
+      {
+        "rank": 18,
+        "id": "gem:gozo",
+        "city": "Gozo",
+        "country": "Malta",
+        "cls": "area",
+        "pct": 85
+      },
+      {
+        "rank": 19,
+        "id": "gem:amalfi-coast",
+        "city": "Amalfi Coast",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 45
+      },
+      {
+        "rank": 20,
+        "id": "gem:riomaggiore",
+        "city": "Riomaggiore",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 48
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "cyclist",
+      "name": "Cyclist",
+      "month": 5,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "cycling"
+        ],
+        "size": "village"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "gem:hallstatt",
+        "city": "Hallstatt",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 92
+      },
+      {
+        "rank": 2,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 67
+      },
+      {
+        "rank": 3,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 67
+      },
+      {
+        "rank": 4,
+        "id": "gem:bled",
+        "city": "Lake Bled",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 92
+      },
+      {
+        "rank": 5,
+        "id": "gem:lednice-valtice",
+        "city": "Lednice-Valtice",
+        "country": "Czechia",
+        "cls": "village",
+        "pct": 92
+      },
+      {
+        "rank": 6,
+        "id": "gem:santillana-del-mar",
+        "city": "Santillana del Mar",
+        "country": "Spain",
+        "cls": "village",
+        "pct": 95
+      },
+      {
+        "rank": 7,
+        "id": "gem:saint-paul-de-vence",
+        "city": "Saint-Paul-de-Vence",
+        "country": "France",
+        "cls": "village",
+        "pct": 95
+      },
+      {
+        "rank": 8,
+        "id": "gem:pont-du-gard",
+        "city": "Pont du Gard",
+        "country": "France",
+        "cls": "village",
+        "pct": 95
+      },
+      {
+        "rank": 9,
+        "id": "gem:bohinj",
+        "city": "Lake Bohinj",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 92
+      },
+      {
+        "rank": 10,
+        "id": "gem:altaussee",
+        "city": "Altaussee",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 92
+      },
+      {
+        "rank": 11,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 63
+      },
+      {
+        "rank": 12,
+        "id": "gem:hondarribia",
+        "city": "Hondarribia",
+        "country": "Spain",
+        "cls": "town",
+        "pct": 83
+      },
+      {
+        "rank": 13,
+        "id": "gem:banska-stiavnica",
+        "city": "Banská Štiavnica",
+        "country": "Slovakia",
+        "cls": "town",
+        "pct": 81
+      },
+      {
+        "rank": 14,
+        "id": "gem:ainhoa",
+        "city": "Ainhoa",
+        "country": "France",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 15,
+        "id": "gem:peja",
+        "city": "Peja & Rugova Canyon",
+        "country": "Kosovo",
+        "cls": "town",
+        "pct": 79
+      },
+      {
+        "rank": 16,
+        "id": "gem:menton",
+        "city": "Menton",
+        "country": "France",
+        "cls": "town",
+        "pct": 79
+      },
+      {
+        "rank": 17,
+        "id": "gem:kranjska-gora",
+        "city": "Kranjska Gora",
+        "country": "Slovenia",
+        "cls": "village",
+        "pct": 98
+      },
+      {
+        "rank": 18,
+        "id": "gem:skocjan-caves",
+        "city": "Škocjan Caves",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 92
+      },
+      {
+        "rank": 19,
+        "id": "gem:fussen",
+        "city": "Füssen",
+        "country": "Germany",
+        "cls": "town",
+        "pct": 81
+      },
+      {
+        "rank": 20,
+        "id": "gem:san-sebastian",
+        "city": "San Sebastián",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 71
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "foodie",
+      "name": "Foodie",
+      "month": 4,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "food",
+          "culture",
+          "city"
+        ],
+        "size": "city"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 94
+      },
+      {
+        "rank": 2,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 3,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 4,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 89
+      },
+      {
+        "rank": 5,
+        "id": "BGO",
+        "city": "Bergen",
+        "country": "Norway",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 6,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 7,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 8,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 9,
+        "id": "BRN",
+        "city": "Bern",
+        "country": "Switzerland",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 10,
+        "id": "gem:bath",
+        "city": "Bath",
+        "country": "United Kingdom",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 11,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 12,
+        "id": "BCN",
+        "city": "Barcelona",
+        "country": "Spain",
+        "cls": "metro",
+        "pct": 94
+      },
+      {
+        "rank": 13,
+        "id": "PRG",
+        "city": "Prague",
+        "country": "Czechia",
+        "cls": "metro",
+        "pct": 94
+      },
+      {
+        "rank": 14,
+        "id": "AMS",
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "cls": "metro",
+        "pct": 94
+      },
+      {
+        "rank": 15,
+        "id": "gem:tuscany-siena",
+        "city": "Siena & Val d'Orcia",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 88
+      },
+      {
+        "rank": 16,
+        "id": "VRN",
+        "city": "Verona",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 17,
+        "id": "gem:granada",
+        "city": "Granada",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 18,
+        "id": "gem:potsdam",
+        "city": "Potsdam",
+        "country": "Germany",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 19,
+        "id": "CCF",
+        "city": "Carcassonne",
+        "country": "France",
+        "cls": "town",
+        "pct": 81
+      },
+      {
+        "rank": 20,
+        "id": "gem:strasbourg",
+        "city": "Strasbourg",
+        "country": "France",
+        "cls": "city",
+        "pct": 88
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "skier",
+      "name": "Skier",
+      "month": 2,
+      "taste": {
+        "party": "friends",
+        "likes": [
+          "ski"
+        ],
+        "size": "village"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "gem:lauterbrunnen",
+        "city": "Lauterbrunnen",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 2,
+        "id": "gem:zermatt",
+        "city": "Zermatt",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 3,
+        "id": "gem:neuschwanstein",
+        "city": "Neuschwanstein",
+        "country": "Germany",
+        "cls": "area",
+        "pct": 99
+      },
+      {
+        "rank": 4,
+        "id": "gem:grindelwald",
+        "city": "Grindelwald",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 5,
+        "id": "gem:sixt-fer-a-cheval",
+        "city": "Sixt-Fer-à-Cheval",
+        "country": "France",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 6,
+        "id": "gem:zell-am-see",
+        "city": "Zell am See",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 7,
+        "id": "gem:berchtesgaden",
+        "city": "Berchtesgaden",
+        "country": "Germany",
+        "cls": "village",
+        "pct": 97
+      },
+      {
+        "rank": 8,
+        "id": "gem:ortisei",
+        "city": "Ortisei (Val Gardena)",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 100
+      },
+      {
+        "rank": 9,
+        "id": "gem:dolomites",
+        "city": "Dolomites (Cortina)",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 100
+      },
+      {
+        "rank": 10,
+        "id": "gem:bled",
+        "city": "Lake Bled",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 97
+      },
+      {
+        "rank": 11,
+        "id": "gem:morskie-oko",
+        "city": "Morskie Oko (Tatra NP)",
+        "country": "Poland",
+        "cls": "village",
+        "pct": 97
+      },
+      {
+        "rank": 12,
+        "id": "gem:lago-maggiore",
+        "city": "Lago Maggiore (Stresa)",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 97
+      },
+      {
+        "rank": 13,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 68
+      },
+      {
+        "rank": 14,
+        "id": "gem:bohinj",
+        "city": "Lake Bohinj",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 97
+      },
+      {
+        "rank": 15,
+        "id": "gem:schonau-am-konigssee",
+        "city": "Schönau am Königssee",
+        "country": "Germany",
+        "cls": "village",
+        "pct": 97
+      },
+      {
+        "rank": 16,
+        "id": "gem:alpe-di-siusi",
+        "city": "Alpe di Siusi",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 99
+      },
+      {
+        "rank": 17,
+        "id": "gem:bad-gastein",
+        "city": "Bad Gastein",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 99
+      },
+      {
+        "rank": 18,
+        "id": "gem:appenzell",
+        "city": "Appenzell",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 98
+      },
+      {
+        "rank": 19,
+        "id": "gem:garmisch",
+        "city": "Garmisch-Partenkirchen",
+        "country": "Germany",
+        "cls": "town",
+        "pct": 82
+      },
+      {
+        "rank": 20,
+        "id": "gem:st-moritz",
+        "city": "St. Moritz",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 99
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "wellness",
+      "name": "Wellness",
+      "month": 11,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "wellness",
+          "lakes"
+        ],
+        "quiet": "quiet"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "gem:como",
+        "city": "Lake Como",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 91
+      },
+      {
+        "rank": 2,
+        "id": "gem:altaussee",
+        "city": "Altaussee",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 99
+      },
+      {
+        "rank": 3,
+        "id": "CFU",
+        "city": "Corfu",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 84
+      },
+      {
+        "rank": 4,
+        "id": "gem:hallstatt",
+        "city": "Hallstatt",
+        "country": "Austria",
+        "cls": "village",
+        "pct": 60
+      },
+      {
+        "rank": 5,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 36
+      },
+      {
+        "rank": 6,
+        "id": "gem:kitzbuhel",
+        "city": "Kitzbühel",
+        "country": "Austria",
+        "cls": "town",
+        "pct": 89
+      },
+      {
+        "rank": 7,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 52
+      },
+      {
+        "rank": 8,
+        "id": "gem:epidaurus",
+        "city": "Epidaurus",
+        "country": "Greece",
+        "cls": "village",
+        "pct": 86
+      },
+      {
+        "rank": 9,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 46
+      },
+      {
+        "rank": 10,
+        "id": "gem:st-moritz",
+        "city": "St. Moritz",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 90
+      },
+      {
+        "rank": 11,
+        "id": "gem:orta-san-giulio",
+        "city": "Orta San Giulio",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 60
+      },
+      {
+        "rank": 12,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 59
+      },
+      {
+        "rank": 13,
+        "id": "gem:moustiers-sainte-marie",
+        "city": "Moustiers-Sainte-Marie",
+        "country": "France",
+        "cls": "village",
+        "pct": 59
+      },
+      {
+        "rank": 14,
+        "id": "gem:pompeii",
+        "city": "Pompeii",
+        "country": "Italy",
+        "cls": "town",
+        "pct": 53
+      },
+      {
+        "rank": 15,
+        "id": "gem:cesky-krumlov",
+        "city": "Český Krumlov",
+        "country": "Czechia",
+        "cls": "town",
+        "pct": 56
+      },
+      {
+        "rank": 16,
+        "id": "gem:neuschwanstein",
+        "city": "Neuschwanstein",
+        "country": "Germany",
+        "cls": "area",
+        "pct": 53
+      },
+      {
+        "rank": 17,
+        "id": "gem:annecy",
+        "city": "Annecy",
+        "country": "France",
+        "cls": "town",
+        "pct": 53
+      },
+      {
+        "rank": 18,
+        "id": "CCF",
+        "city": "Carcassonne",
+        "country": "France",
+        "cls": "town",
+        "pct": 58
+      },
+      {
+        "rank": 19,
+        "id": "gem:lauterbrunnen",
+        "city": "Lauterbrunnen",
+        "country": "Switzerland",
+        "cls": "village",
+        "pct": 52
+      },
+      {
+        "rank": 20,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 46
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "island-hopper",
+      "name": "Island hopper",
+      "month": 6,
+      "taste": {
+        "party": "couple",
+        "likes": [
+          "islands",
+          "beach"
+        ],
+        "size": "mix"
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "MLA",
+        "city": "Malta",
+        "country": "Malta",
+        "cls": "area",
+        "pct": 96
+      },
+      {
+        "rank": 2,
+        "id": "CFU",
+        "city": "Corfu",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 95
+      },
+      {
+        "rank": 3,
+        "id": "gem:bled",
+        "city": "Lake Bled",
+        "country": "Slovenia",
+        "cls": "area",
+        "pct": 93
+      },
+      {
+        "rank": 4,
+        "id": "JTR",
+        "city": "Santorini",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 96
+      },
+      {
+        "rank": 5,
+        "id": "MAH",
+        "city": "Menorca",
+        "country": "Spain",
+        "cls": "area",
+        "pct": 96
+      },
+      {
+        "rank": 6,
+        "id": "IBZ",
+        "city": "Ibiza",
+        "country": "Spain",
+        "cls": "area",
+        "pct": 98
+      },
+      {
+        "rank": 7,
+        "id": "gem:milos",
+        "city": "Milos",
+        "country": "Greece",
+        "cls": "area",
+        "pct": 97
+      },
+      {
+        "rank": 8,
+        "id": "FNC",
+        "city": "Funchal (Madeira)",
+        "country": "Portugal",
+        "cls": "area",
+        "pct": 95
+      },
+      {
+        "rank": 9,
+        "id": "gem:gozo",
+        "city": "Gozo",
+        "country": "Malta",
+        "cls": "area",
+        "pct": 96
+      },
+      {
+        "rank": 10,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 48
+      },
+      {
+        "rank": 11,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 41
+      },
+      {
+        "rank": 12,
+        "id": "gem:taormina",
+        "city": "Taormina",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 45
+      },
+      {
+        "rank": 13,
+        "id": "gem:portovenere",
+        "city": "Portovenere",
+        "country": "Italy",
+        "cls": "village",
+        "pct": 49
+      },
+      {
+        "rank": 14,
+        "id": "gem:cinque-terre",
+        "city": "Cinque Terre",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 49
+      },
+      {
+        "rank": 15,
+        "id": "gem:amalfi-coast",
+        "city": "Amalfi Coast",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 46
+      },
+      {
+        "rank": 16,
+        "id": "gem:riomaggiore",
+        "city": "Riomaggiore",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 50
+      },
+      {
+        "rank": 17,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 50
+      },
+      {
+        "rank": 18,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 44
+      },
+      {
+        "rank": 19,
+        "id": "gem:la-maddalena",
+        "city": "La Maddalena",
+        "country": "Italy",
+        "cls": "area",
+        "pct": 95
+      },
+      {
+        "rank": 20,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 44
+      }
+    ]
+  },
+  {
+    "persona": {
+      "id": "no-car-rail",
+      "name": "No-car rail",
+      "month": 5,
+      "taste": {
+        "party": "solo",
+        "likes": [
+          "city",
+          "culture"
+        ],
+        "size": "city",
+        "noCar": true
+      }
+    },
+    "top": [
+      {
+        "rank": 1,
+        "id": "FCO",
+        "city": "Rome (Fiumicino)",
+        "country": "Italy",
+        "cls": "metro",
+        "pct": 95
+      },
+      {
+        "rank": 2,
+        "id": "gem:bruges",
+        "city": "Bruges",
+        "country": "Belgium",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 3,
+        "id": "SZG",
+        "city": "Salzburg",
+        "country": "Austria",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 4,
+        "id": "OPO",
+        "city": "Porto",
+        "country": "Portugal",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 5,
+        "id": "BGO",
+        "city": "Bergen",
+        "country": "Norway",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 6,
+        "id": "DBV",
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 7,
+        "id": "VCE",
+        "city": "Venice (Marco Polo)",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 8,
+        "id": "SPU",
+        "city": "Split",
+        "country": "Croatia",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 9,
+        "id": "OHD",
+        "city": "Ohrid",
+        "country": "North Macedonia",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 10,
+        "id": "BRN",
+        "city": "Bern",
+        "country": "Switzerland",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 11,
+        "id": "gem:bath",
+        "city": "Bath",
+        "country": "United Kingdom",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 12,
+        "id": "BCN",
+        "city": "Barcelona",
+        "country": "Spain",
+        "cls": "metro",
+        "pct": 95
+      },
+      {
+        "rank": 13,
+        "id": "PRG",
+        "city": "Prague",
+        "country": "Czechia",
+        "cls": "metro",
+        "pct": 95
+      },
+      {
+        "rank": 14,
+        "id": "AMS",
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "cls": "metro",
+        "pct": 95
+      },
+      {
+        "rank": 15,
+        "id": "VRN",
+        "city": "Verona",
+        "country": "Italy",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 16,
+        "id": "gem:granada",
+        "city": "Granada",
+        "country": "Spain",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 17,
+        "id": "gem:potsdam",
+        "city": "Potsdam",
+        "country": "Germany",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 18,
+        "id": "CCF",
+        "city": "Carcassonne",
+        "country": "France",
+        "cls": "town",
+        "pct": 77
+      },
+      {
+        "rank": 19,
+        "id": "gem:strasbourg",
+        "city": "Strasbourg",
+        "country": "France",
+        "cls": "city",
+        "pct": 87
+      },
+      {
+        "rank": 20,
+        "id": "gem:pompeii",
+        "city": "Pompeii",
+        "country": "Italy",
+        "cls": "town",
+        "pct": 66
+      }
+    ]
+  }
+]

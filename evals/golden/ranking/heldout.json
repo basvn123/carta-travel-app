@@ -1,6 +1,3754 @@
 {
   "surface": "ranking",
-  "version": 1,
+  "version": 2,
   "about": "Recommendation ranking: places graded 0 to 3 per persona.",
-  "rows": []
+  "rows": [
+    {
+      "id": "rank-family-toddler-gem-bruges",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:bruges",
+        "city": "Bruges"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://www.omio.com/travel/blankenberge",
+      "evidence": "Bruges to Blankenberge is about 13 km (14 km per Trainline), 11 to 15 min by train; the beach is a separate trip, not in town.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "BE",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Canal city, no beach and no lake, crowded in July.",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "rank-family-toddler-gem-lake-district",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:lake-district",
+        "city": "Lake District"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://lakedistrict.gov.uk/blog/lake-district-walks-for-little-legs/",
+      "evidence": "Park runs 'walks for little legs' and 50 Miles Without Stiles pushchair routes; its guidance warns weather varies a lot, 'pack waterproofs even in summer'. No beaches.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "GB",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Lakes and quiet villages suit a toddler, but no beach and July is busy and often wet.",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "rank-family-toddler-fco",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "FCO",
+        "city": "Rome (Fiumicino)"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://mamalovesrome.com/summer-heat-in-rome",
+      "evidence": "July highs about 28 to 34 C, heat waves past 38 C; a family blog says streets have 'little to no shade' and advises outings before 10:30 or after 17:00.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Big hot city, or an airport entry; no beach or lake fit for a toddler in July.",
+      "relevance": "common",
+      "confidence": "normal",
+      "notes": "FCO (Rome (Fiumicino)) is graded as the city of Rome, as the drafter did (GUIDE: the FCO note)"
+    },
+    {
+      "id": "rank-family-toddler-opo",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "OPO",
+        "city": "Porto"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.seatemperatu.re/europe/portugal/porto/month/july/",
+      "evidence": "Porto July sea about 64 F (59 to 68 F), rated 'cool'; Foz beaches have a cafe and playground (Senhor da Pedra).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "PT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "City with Atlantic beaches at Foz and Matosinhos, but cold water and not quiet.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence"
+    },
+    {
+      "id": "rank-family-toddler-gem-keswick",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:keswick",
+        "city": "Keswick"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://keswick.org/what-to-do/family-friendly-fun-in-keswick",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Keswick and Lake District family pages: Whinlatter Forest soft play and trails, Wildlife Park (under 3s free), buggy walks; no beach; nothing July-specific, park warns of changeable weather.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "GB",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Small town on Derwentwater with easy lake walks; no beach, wet and busy in July.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-dbv",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "DBV",
+        "city": "Dubrovnik"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://bookiscout.com/en/guides/dubrovnik-families-with-toddlers",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Old Town side streets are 'almost entirely stone steps'; 'the majority of Dubrovnik beaches are pebbly'; July and August temperatures 'regularly exceed 30 C'; Lapad has shallow pebble beaches.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "HR",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Pebble beaches, steep stone steps with a pram, heavy July crowds and heat.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-hondarribia",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:hondarribia",
+        "city": "Hondarribia"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://seatemperature.net/monthly/hondarribia-sea-temperature-in-july-8979",
+      "evidence": "July sea 19 to 24 C, average 22 C; Spain.info and Euskadi tourism list calm waters, hardly any current, 700 m beach, summer slides and a swim club. Good fit but not a lake and cooler than the Med.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "ES",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Small town with a long sandy beach, but Atlantic water is cool in July.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence"
+    },
+    {
+      "id": "rank-family-toddler-cfu",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "CFU",
+        "city": "Corfu"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.thethinkingtraveller.com/greece/corfu/beaches",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Corfu guides: Kalamaki, Arillas, St Spyridon are shallow and sandy and suit toddlers; north-east coast mostly pebbly; sandy beaches 'can get crowded in high season, which is July'.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "GR",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Sandy shallow beaches and warm sea, but hot and crowded in July and many places need a car.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-como",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:como",
+        "city": "Lake Como"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.in-lombardia.it/en/i-lidi-del-lago-di-como",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Lido di Menaggio has a toddler pool beside the lake, Lido di Cadenabbia has lifeguards and child lessons; lidos are private paid concessions; lake water can be chilly, a pool is practical for small children.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Lake with small lido beaches, but steep, pricey and busy in July; pebble shores.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-sintra",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:sintra",
+        "city": "Sintra"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://sintra-portugal.com/guides/sintra-beaches-beach-guide.html",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: nearest sandy beach Praia das Macas is 10 km or a 25 min bus; a parent guide says much of the town 'is not buggy friendly'; families with toddlers often base in Cascais.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "PT",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Hill palaces and steep lanes; no beach or lake in town.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-nesebar",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:nesebar",
+        "city": "Nesebar"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Nessebar",
+      "evidence": "Black Sea resort peninsula next to Sunny Beach.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "BG",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Black Sea town with sandy shallow beaches and warm July water, but very touristy.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-szg",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "SZG",
+        "city": "Salzburg"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Salzburg",
+      "evidence": "City of music and baroque architecture; Salzkammergut lakes are 30 to 60 km away.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "AT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Culture city; lakes only on day trips.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-mla",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "MLA",
+        "city": "Malta"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://familytraveller.com/beach-holidays/best-beaches-in-europe/",
+      "evidence": "Mellieha Bay is the best family beach in Malta, a protected bay with very shallow water.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "MT",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Mellieha Bay is very shallow and sandy; hot, busy in July.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-hallstatt",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:hallstatt",
+        "city": "Hallstatt"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Hallstatt",
+      "evidence": "Small lakeside village heavily visited by tour groups.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "AT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Lake village but tiny, crowded with day trippers and no beach.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-helsingor",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:helsingor",
+        "city": "Helsingor"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Helsing%C3%B8r",
+      "evidence": "Kronborg castle town on the Oresund.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "DK",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Castle town with cool North Sea beaches; weak match.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-taormina",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:taormina",
+        "city": "Taormina"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Taormina",
+      "evidence": "Hill town above the coast; Isola Bella beach is below.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Hilltop town, beach only by cable car; steep with a toddler.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-ohd",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "OHD",
+        "city": "Ohrid"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Lake_Ohrid",
+      "evidence": "Large lake with beaches and a town on its shore; UNESCO site.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "MK",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Quiet lake town with swimming beaches and warm lake water in July.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-bled",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:bled",
+        "city": "Lake Bled"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Lake_Bled",
+      "evidence": "Glacial lake with swimming areas and a lakeside path.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "SI",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Swimmable lake and flat lakeside paths, no sea beach, busy in July.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-caernarfon",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:caernarfon",
+        "city": "Caernarfon"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Caernarfon",
+      "evidence": "Welsh castle town on the Menai Strait.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "GB",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Castle town; beaches are on the coast nearby and the sea is cold.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-portovenere",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:portovenere",
+        "city": "Portovenere"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Portovenere",
+      "evidence": "Cliff-side Ligurian village with rocky coast.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Rocky shore and steep lanes; no sandy beach for a toddler.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-garda",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:garda",
+        "city": "Lake Garda"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.garda-see.com/en/themes/holiday-tips/beaches",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: most beaches are pebbly or gravel, but Bardolino is 'paddling-pool shallow for the first 15 m', Lazise and Pacengo have shallow sandy stretches. Keeps 3 on the south-shore towns; weaker if the family wants true sand everywhere.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Warm lake with gentle beaches and family parks.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-alcudia",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:alcudia",
+        "city": "Alcudia"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://euroweeklynews.com/2015/05/29/alcudia-beach-amongst-best-for-families/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Alcudia guides: bay is 'calm and shallow', Blue Flag, lifeguards, baby-changing toilets; crowded at weekends.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "ES",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Long shallow sandy bay with calm water, family resorts.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-riccione",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:riccione",
+        "city": "Riccione"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://italyhandbook.com/?p=3790",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Italy Handbook lists Rimini/Riccione for 'ultra-shallow water and massive playgrounds'. The drafter's cited familytraveller page does not mention Riccione or Cervia. Evidence is thinner than for Jesolo.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Wide sandy, shallow Adriatic beach with family services.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-lido-di-jesolo",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:lido-di-jesolo",
+        "city": "Lido di Jesolo"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.directferries.co.uk/blog/the-best-beach-holidays-in-italy-for-families",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Jesolo's 'shallow water' is Blue Flag awarded, 'calm, shallow waters ideal for paddling'; one guide calls it a 'babies and toddlers paradise'. Mostly marketing pages.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "IT",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Long fine-sand shallow beach, flat for strollers.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-salou",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:salou",
+        "city": "Salou"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://blog.visitsalou.eu/?p=4852",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Llevant 'shallow with small waves', Ponent 'gradual shallow water, lifeguards', Llarga quieter with gradual slope. Llenguadets has steep steps (bad for pushchairs).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "ES",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Calm sandy bays and a family theme park.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-bohinj",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:bohinj",
+        "city": "Lake Bohinj"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.lonelyplanet.com/articles/slovenia-lake-bohinj-activities",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: summer water up to about 24 C, rocky shores with jetties; 'July and August are the busiest'; nothing toddler-specific on shallow entry. Kept 3 because quiet lake plus warm water fits the likes, with a rocky-entry caveat.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "SI",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Quiet lake, swimmable in July, flat shore paths.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-family-toddler-gem-porec",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:porec",
+        "city": "Poreč"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Pore%C4%8D",
+      "evidence": "Istrian resort town with many hotels and beaches.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "HR",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Adriatic resort town with family beaches, but pebble and concrete shores.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-gudhjem",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:gudhjem",
+        "city": "Gudhjem (Bornholm)"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Bornholm",
+      "evidence": "Bornholm has fine sandy beaches, e.g. Dueodde.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "DK",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Island with fine sandy Baltic beaches nearby, but cool sea and rocky at Gudhjem itself.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-lindau",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:lindau",
+        "city": "Lindau"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Lindau",
+      "evidence": "Island town on Lake Constance with a bathing beach, Eichwald.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "DE",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Lake Constance island town with lido and flat paths; no sea.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-family-toddler-gem-albufeira",
+      "input": {
+        "persona": "family-toddler",
+        "month": 7,
+        "taste": {
+          "party": "family",
+          "likes": [
+            "beach",
+            "lakes"
+          ],
+          "size": "town",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:albufeira",
+        "city": "Albufeira"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.holidaysafe.co.uk/blog/best-beach-holidays-in-europe-for-families-to-visit-this-summer/",
+      "evidence": "Algarve listed for calm water and safe swimming for kids.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "family-toddler",
+        "kind": "beach",
+        "country": "PT",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Calm Algarve beaches, but party-heavy and crowded in July.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-lake-district",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:lake-district",
+        "city": "Lake District"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://newserver.keswick.org/whats-on/visit-keswick-blog/september-in-keswick",
+      "evidence": "Keswick tourism page: September is 'a quieter time to visit compared to July and August', 12 to 13 hours of daylight. Catbells still busy (Sept 2025 review).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "GB",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Classic fell walking and lakes, quieter after August.",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "rank-hiking-couple-gem-como",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:como",
+        "city": "Lake Como"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.italia.it/en/lombardy/things-to-do/sentiero-del-viandante",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Sentiero del Viandante is 35 to 54 km in stages; autumn (September to October) named a best hiking season with 'fewer walkers and softer light'; ferries and trains shorten stages.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Lake and good ridge paths; busy and pricey.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-puy-de-dome",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:puy-de-dome",
+        "city": "Puy de Dôme"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.france.fr/en/itinerary/On-the-auvergne-volcano-route/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: UNESCO range of about 80 extinct volcanoes, Puy de Pariou loop 5.8 km, Lac Pavin crater lake at 1,205 m; season April to October. No September-specific crowd data.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "FR",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Volcano trails in Chaine des Puys with crater lakes nearby; low-key.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-cesky-krumlov",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:cesky-krumlov",
+        "city": "Český Krumlov"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://blog.komoot.de/guide/2638507/hiking-around-okres-cesky-krumlov",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: over 380 hiking routes in the district (138 easy, 203 moderate, 42 hard), Sumava National Park nearby, 'early autumn is generally the most pleasant for hiking'. More than gentle walks only, but lakes are few.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "CZ",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Historic town on a river; gentle walks only.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the verifier changed the grade from 1 to 2; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-hallstatt",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:hallstatt",
+        "city": "Hallstatt"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.hallstatt.net/about-hallstatt/active-summer-holiday/wanderzeit-en-US/hiking-in-autumn-austria/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: September to November is the colourful season, Bergeseen Trail 15 open in September; a visitor guide says peak season 'sometimes spills over into September', crowds highest 11:00 to 16:00.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "AT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Lake village with good trails, but heavy crowds.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-fco",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "FCO",
+        "city": "Rome (Fiumicino)"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Rome",
+      "evidence": "No page opened for hiking near Rome; grade left as drafted (metro and airport entry).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Big city or airport; no hiking.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the verifier found no source for this grade; it is the draft only; FCO (Rome (Fiumicino)) is graded as the city of Rome, as the drafter did (GUIDE: the FCO note)"
+    },
+    {
+      "id": "rank-hiking-couple-gem-keswick",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:keswick",
+        "city": "Keswick"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://newserver.keswick.org/whats-on/visit-keswick-blog/september-in-keswick",
+      "evidence": "September quieter than July and August; Catbells 'probably the most recognisable fell in the Lake District' and busy; Skiddaw routes such as Longside Edge are less trodden.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "GB",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Village-scale base for Skiddaw, Catbells and Derwentwater.",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "rank-hiking-couple-szg",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "SZG",
+        "city": "Salzburg"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Salzburg",
+      "evidence": "No hiking-specific page opened for Salzburg; kept as drafted.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "AT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "City; hikes only on the edge (Untersberg, Gaisberg).",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the verifier found no source for this grade; it is the draft only"
+    },
+    {
+      "id": "rank-hiking-couple-gem-moustiers-sainte-marie",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:moustiers-sainte-marie",
+        "city": "Moustiers-Sainte-Marie"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://blog.komoot.de/guide/1236141/hiking-around-moustiers-sainte-marie",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: spring and autumn best seasons, 'September to October pleasant, smaller crowds'; summer trails over 30 C; Circuit de Vincel 4.25 km, GR de Pays around the lake 74 km; trailheads need parking.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "FR",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Village at the Verdon gorge, lake Sainte-Croix; trails but car needed.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-orta-san-giulio",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:orta-san-giulio",
+        "city": "Orta San Giulio"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://blog.komoot.de/guide/597230/hiking-around-orta-san-giulio",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Orta ring tour 4.7 km, 1h20, easy, 110 m up; Mottarone not reachable from Orta by public transport (via Stresa cable car or by car). No September-specific data.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Quiet lake village with Mottarone trails nearby; light hiking.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-banska-stiavnica",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:banska-stiavnica",
+        "city": "Banská Štiavnica"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Bansk%C3%A1_%C5%A0tiavnica",
+      "evidence": "UNESCO mining town with historic reservoirs in the Stiavnica hills.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "SK",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Quiet mining town with hill trails and old reservoir lakes (tajchy).",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-neuschwanstein",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:neuschwanstein",
+        "city": "Neuschwanstein"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Neuschwanstein_Castle",
+      "evidence": "Tourist castle near Fussen.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "DE",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Castle crowds; Allgau trails exist but the place is a sight.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-lauterbrunnen",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:lauterbrunnen",
+        "city": "Lauterbrunnen"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Lauterbrunnen",
+      "evidence": "Valley of 72 waterfalls under the Jungfrau.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "CH",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Superb valley hiking in September, village size, few lakes.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-zell-am-see",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:zell-am-see",
+        "city": "Zell am See"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.muchbetteradventures.com/explore/europe/hiking/where-to-hike-september/",
+      "evidence": "Austria is renowned for mountain journeys with alpine lakes and upland villages; Hohe Tauern has azure lakes.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "AT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Lake plus Hohe Tauern hiking.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-myvatn",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:myvatn",
+        "city": "Lake Mývatn"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/M%C3%BDvatn",
+      "evidence": "Volcanic lake area in north Iceland.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IS",
+        "class": "area",
+        "from": "pool"
+      },
+      "why": "Lake and volcanic trails; remote, car needed, weather risk.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-annecy",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:annecy",
+        "city": "Annecy"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Annecy",
+      "evidence": "Alpine lake town with peaks around.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "FR",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Lake and mountain trails, but a busy town.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-scanno",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:scanno",
+        "city": "Scanno"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Scanno",
+      "evidence": "Mountain village by Lake Scanno near Abruzzo National Park.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Quiet village on a lake in Abruzzo National Park.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-civita-di-bagnoregio",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:civita-di-bagnoregio",
+        "city": "Civita di Bagnoregio"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Civita_di_Bagnoregio",
+      "evidence": "Tiny village reached by a footbridge.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Hill village sight; no real hiking or lake.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-berchtesgaden",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:berchtesgaden",
+        "city": "Berchtesgaden"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Berchtesgaden_National_Park",
+      "evidence": "Alpine national park with Konigssee.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "DE",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "National park, Konigssee, village scale.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-grindelwald",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:grindelwald",
+        "city": "Grindelwald"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Grindelwald",
+      "evidence": "Alpine village below the Eiger with many trails.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "CH",
+        "class": "village",
+        "from": "pool"
+      },
+      "why": "Top hiking village with Bachalpsee and Brienz lakes.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-bohinj",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:bohinj",
+        "city": "Lake Bohinj"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.bohinj.si/en/all-seasons/autumn-in-bohinj/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: AAA entry advises May, June or September to avoid crowds; late May to September is the hiking and swimming window; routes above 1500 m may still hold snow. Savica loop 6.8 to 11 km, Triglav Lakes loop 17 km.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "SI",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Quiet lake, Triglav trails, village feel.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-dolomites",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:dolomites",
+        "city": "Dolomites (Cortina)"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://inthesnow.com/september-the-best-month-to-hike-the-dolomites",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: 'September is one of the best months to hike the Dolomites', 1 to 20 September called the best window; cable cars run to about the third week, huts close late September; August is busiest. Large area, not village scale.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Alta Via trails, Lago di Braies, larch colours.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-cogne-gran-paradiso",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:cogne-gran-paradiso",
+        "city": "Cogne (Gran Paradiso)"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.pngp.it/en/stagioni/summer",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: park lists lake and hut routes (Lake Loie, Miserin, Muffe) for July to September; trails snow-free June to September or October; a 2020 comment says avoid high season for crowds.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "IT",
+        "class": "village",
+        "from": "outside"
+      },
+      "why": "Quiet village in a national park with lake trails.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-chamonix",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:chamonix",
+        "city": "Chamonix"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Tour_du_Mont_Blanc",
+      "evidence": "Classic loop trek with September as a prime month.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "FR",
+        "class": "town",
+        "from": "outside"
+      },
+      "why": "Tour du Mont Blanc and Lac Blanc, but a big busy town.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-kranjska-gora",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:kranjska-gora",
+        "city": "Kranjska Gora"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Kranjska_Gora",
+      "evidence": "Alpine village at the edge of Triglav National Park.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "SI",
+        "class": "village",
+        "from": "outside"
+      },
+      "why": "Village with Triglav-area trails and Lake Jasna.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-altaussee",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:altaussee",
+        "city": "Altaussee"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.steiermark.com/en/Ausseerland-Salzkammergut/Region/Summer-retreats/Hiking/Loser",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: lake circuit 7.6 km, 2:30 h, easy; Loser summit 1,838 m about 1.5 h from Loser Alm; shoreline 'largely undeveloped'. No September-specific crowd or lift data found.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "AT",
+        "class": "village",
+        "from": "outside"
+      },
+      "why": "Quiet lake village with strong trails and few crowds.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-hiking-couple-gem-zermatt",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:zermatt",
+        "city": "Zermatt"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Zermatt",
+      "evidence": "Car-free Alpine resort under the Matterhorn.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "CH",
+        "class": "village",
+        "from": "outside"
+      },
+      "why": "World-class trails and Riffelsee, but crowded and costly.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-interlaken",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:interlaken",
+        "city": "Interlaken"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Interlaken",
+      "evidence": "Town between Lakes Thun and Brienz.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "CH",
+        "class": "village",
+        "from": "outside"
+      },
+      "why": "Two lakes and trails, but more a busy hub than a quiet village.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-hiking-couple-gem-plitvice",
+      "input": {
+        "persona": "hiking-couple",
+        "month": 9,
+        "taste": {
+          "party": "couple",
+          "likes": [
+            "hiking",
+            "lakes"
+          ],
+          "size": "village",
+          "quiet": "quiet"
+        },
+        "place_id": "gem:plitvice",
+        "city": "Plitvice Lakes"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Plitvice_Lakes_National_Park",
+      "evidence": "Park of 16 terraced lakes.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "hiking-couple",
+        "kind": "outdoor",
+        "country": "HR",
+        "class": "area",
+        "from": "outside"
+      },
+      "why": "Lakes with boardwalk walks; short and crowded.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-fco",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "FCO",
+        "city": "Rome (Fiumicino)"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://roughguides.com/articles/rome-weather-july-travel-tips",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary (July, closest month checked): highs 28 to 34 C, heat waves past 38 C. No August hostel or Ferragosto page opened; grade kept on heat evidence only.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "IT",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Graded as Rome: hostels and sights, but August heat and Ferragosto closures.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read; FCO (Rome (Fiumicino)) is graded as the city of Rome, as the drafter did (GUIDE: the FCO note)"
+    },
+    {
+      "id": "rank-backpacker-gem-bruges",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:bruges",
+        "city": "Bruges"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.fodors.com/world/europe/belgium/brugge/things-to-do/nightlife",
+      "evidence": "Fodor's: 'not the liveliest city at night'; most bars close by 1 am; a livelier night is in Ghent.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "BE",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Costly, little nightlife, crowded.",
+      "relevance": "common",
+      "confidence": "normal"
+    },
+    {
+      "id": "rank-backpacker-szg",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "SZG",
+        "city": "Salzburg"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://visit-salzburg.net/travel/salzburg-nightlife.htm",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: one guide calls the scene 'tame, lame and relaxed'; student bars are cheap. No hostel price source found.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "AT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Costly and quiet at night.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-bgo",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BGO",
+        "city": "Bergen"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://worldtravelguide.net/guides/europe/norway/bergen/nightlife",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: 'a night on the town is not a cheap option'; beer NOK 80 to 130; Kvarteret student house is the cheapest option.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "NO",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Very costly, small nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-opo",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "OPO",
+        "city": "Porto"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/august/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Hostelworld August guide: Porto about 38 euro a day, cheapest dorm about 9 euro (table hard to read), 'very busy'; steep hills with a pack; Time Out 2026 lists Porto among Europe's top nightlife cities. Cheaper than Barcelona (60 a day), so raised.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "PT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Hostels, bars and trains, moderate cost.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; the verifier changed the grade from 2 to 3; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-spu",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "SPU",
+        "city": "Split"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.hostelz.com/en/backpacking-split-budget-travel-guide",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: June to August are Split's most expensive months, backpacker budget about 65 USD a day, island beds fill early; Fodor's lists Bacvice beach bars late into summer nights.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "HR",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Ferry hub and bars; August packed and costly.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-vce",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "VCE",
+        "city": "Venice (Marco Polo)"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.frommers.com/destinations/venice/nightlife/overview",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: most bars close between midnight and 01:00; nightlife is walking and small wine bars. No hostel price source found.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "IT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Costly, quiet nights, crowds.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-brn",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BRN",
+        "city": "Bern"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.tripbase.com/destinations/bern-switzerland/nightlife/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: 'genuinely quiet by design' and pricey (cocktail about 19 USD), but Wasserwerk club, Lorraine and Matte bars exist, bars to about 3 am. Weak fit rather than none.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "CH",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Costly and quiet.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; the verifier changed the grade from 0 to 1; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-dbv",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "DBV",
+        "city": "Dubrovnik"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/august/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Hostelworld's August guide suggests Pula instead of Dubrovnik; nightlife is bar-led with few clubs and pricey (cave bar cocktails 12 to 15 euro).",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "HR",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Costly and crowded in August.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-gem-bath",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:bath",
+        "city": "Bath"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://www.hostelworld.com/blog/?p=1303635",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary of Hostelworld guide: 'one of the more expensive small cities in England', dorms 22 to 40 pounds, pint 5 to 6.50; Bristol 15 min away has the nightlife Bath lacks.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "GB",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Small, pricey, little nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-ams",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "AMS",
+        "city": "Amsterdam"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Amsterdam",
+      "evidence": "Capital with a large nightlife scene.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "NL",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Nightlife strong, costly hostels.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-bcn",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BCN",
+        "city": "Barcelona"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/august/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: big nightlife but among the costlier options.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "ES",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Big nightlife, among the costlier backpacker cities.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-gem-dinkelsbuhl",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:dinkelsbuhl",
+        "city": "Dinkelsbühl"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Dinkelsb%C3%BChl",
+      "evidence": "Small Bavarian town of about 11,000.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "DE",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Small medieval town with no nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-inn",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "INN",
+        "city": "Innsbruck"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Innsbruck",
+      "evidence": "Alpine city.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "AT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Mountain city, modest nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-ohd",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "OHD",
+        "city": "Ohrid"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Ohrid",
+      "evidence": "Lake town with a summer festival.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "MK",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Cheap lake town, off the main trail, but small nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-gem-pompeii",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:pompeii",
+        "city": "Pompeii"
+      },
+      "expect": {
+        "grade": 0
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Pompeii",
+      "evidence": "Ancient ruins.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "IT",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Archaeological site.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-prg",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "PRG",
+        "city": "Prague"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/june/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: nightlife cheaper than Western Europe.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "CZ",
+        "class": "metro",
+        "from": "pool"
+      },
+      "why": "Cheap, big bar scene, good trains.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-vrn",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "VRN",
+        "city": "Verona"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Verona",
+      "evidence": "Arena opera festival in summer.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "IT",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Pleasant, little nightlife, costly in opera season.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-gem-san-sebastian",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:san-sebastian",
+        "city": "San Sebastián"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/San_Sebasti%C3%A1n",
+      "evidence": "Resort city, Semana Grande in August.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "ES",
+        "class": "city",
+        "from": "pool"
+      },
+      "why": "Great but pricey in August.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-gem-cesky-krumlov",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "gem:cesky-krumlov",
+        "city": "Český Krumlov"
+      },
+      "expect": {
+        "grade": 1
+      },
+      "source_url": "https://en.wikipedia.org/wiki/%C4%8Cesk%C3%BD_Krumlov",
+      "evidence": "Small UNESCO town.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "CZ",
+        "class": "town",
+        "from": "pool"
+      },
+      "why": "Pretty small town, little nightlife.",
+      "relevance": "common",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-bud",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BUD",
+        "city": "Budapest"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelz.com/en/backpacker-budget/cities/budapest-hungary",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: dorm beds from about 10 USD (hostel blog 15 to 25), about 68 USD a day modelled; 'castles by day, ruin bars by night'; Budapest in the JB top 10 nightlife study. The Hostelworld August page itself only lists Sziget for Budapest.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "HU",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Hostels about 10 to 20 dollars, ruin bars.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-krk",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "KRK",
+        "city": "Krakow"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelz.com/backpacking-krakow-poland-budget-travel-guide",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: dorm beds about 8 to 22 USD, budget about 30 to 72 USD a day by source, 12 party hostels listed. The Hostelworld August page does not mention Krakow.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "PL",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheap, strong nightlife, rail and bus links.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-ber",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BER",
+        "city": "Berlin"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelz.com/en/articles/cheap-hostels-in-europe",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Berlin median dorm about 37 USD with some beds from 15, clubs 'until dawn', Friedrichshain hostel base. The Hostelworld August page only gives lake swimming for Berlin, not the 11 euro figure.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "DE",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Dorms from 11 euros, huge nightlife.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-sjj",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "SJJ",
+        "city": "Sarajevo"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelz.com/best-hostels-sarajevo",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: dorm beds about 11 to 16 USD, party hostels (Franz Ferdinand, Kucha), Hostel Balkan Han bar; August not priced. Hostelworld August page only lists the film festival. Nightlife is smaller than the capitals graded 3.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "BA",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheapest on the list, off the main trail, social hostels.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-beg",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "BEG",
+        "city": "Belgrade"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.roughguides.com/article/8-reasons-why-belgrade-is-europes-hidden-highlight/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Rough Guides calls it 'Europe's hidden highlight'; 200+ splavovi, beer about 2 euro, mains 7 to 13 euro; most run spring to autumn so August is peak.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "RS",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheap, river clubs, off the main trail.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-tia",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "TIA",
+        "city": "Tirana"
+      },
+      "expect": {
+        "grade": 3
+      },
+      "source_url": "https://www.hostelz.com/en/cheapest-hostels-in-tirana",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: Hostelworld shows 38 Tirana hostels with dorms from about 10 euro; Blloku drinks 2 to 4 euro, young crowd, late every night; coast prices spike in August but Tirana stays cheap.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "AL",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheap, hidden, Blloku nightlife; bus links.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-lis",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "LIS",
+        "city": "Lisbon"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/august/",
+      "evidence": "Hostelworld August guide (fetched): cheapest dorm 10 euro, shoestring day about 45 euro, tagged nightlife, but 'Peak heat and peak prices. Locals leave for the coast.' Not a hidden-gem pick in August.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "PT",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Hostel hub, nightlife, trains.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; the verifier changed the grade from 3 to 2"
+    },
+    {
+      "id": "rank-backpacker-vlc",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "VLC",
+        "city": "Valencia"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://www.hostelworld.com/blog/best-places-to-travel/august/",
+      "evidence": "[Not read from the page: search snippet or memory.] Search summary: suggested instead of Barcelona; August highs about 31 degrees; about 41 euros a day.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "ES",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheaper than Barcelona; hot in August; La Tomatina.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands; evidence from a search snippet or memory, page not read"
+    },
+    {
+      "id": "rank-backpacker-sof",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "SOF",
+        "city": "Sofia"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Sofia",
+      "evidence": "Capital of Bulgaria.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "BG",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Very cheap, lively bars, less visited.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-lju",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "LJU",
+        "city": "Ljubljana"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Ljubljana",
+      "evidence": "Capital of Slovenia.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "SI",
+        "class": "city",
+        "from": "outside"
+      },
+      "why": "Pleasant, riverfront bars, costlier.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    },
+    {
+      "id": "rank-backpacker-zag",
+      "input": {
+        "persona": "backpacker",
+        "month": 8,
+        "taste": {
+          "party": "solo",
+          "likes": [
+            "city",
+            "nightlife",
+            "hidden"
+          ],
+          "size": "city",
+          "lifestyle": "backpacker",
+          "noCar": true
+        },
+        "place_id": "ZAG",
+        "city": "Zagreb"
+      },
+      "expect": {
+        "grade": 2
+      },
+      "source_url": "https://en.wikipedia.org/wiki/Zagreb",
+      "evidence": "Capital of Croatia.",
+      "label": "draft",
+      "drafted_by": "claude-code 2026-12-06",
+      "verified_by": null,
+      "verified_on": null,
+      "guideline_sha": "3c02aa3ca400",
+      "split": "heldout",
+      "provenance": "drafted",
+      "slice": {
+        "persona": "backpacker",
+        "kind": "city",
+        "country": "HR",
+        "class": "metro",
+        "from": "outside"
+      },
+      "why": "Cheap, good bars, off the coast crowds.",
+      "relevance": "hard",
+      "confidence": "low",
+      "notes": "the drafter marked this grade low confidence; not checked by a second read (it was neither in the app's top 10 nor an outside grade of 3): the draft grade stands"
+    }
+  ]
 }
