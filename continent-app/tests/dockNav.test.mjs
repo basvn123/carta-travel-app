@@ -1,5 +1,6 @@
-// K1 (reel tabs v2, checkpoint B shape A): the dock. Flush on the bottom edge,
-// two places each side of a + that rises out of the bar, the place showing in
+// K1 (reel tabs v2; flat since the owner's note 12 on checkpoint F): the dock.
+// A flat bar flush on the bottom edge, two places each side of a + that stands
+// half above the bar's straight edge on its own, the place showing in
 // a capsule that slides. These read the source; scripts/verify_bottom_nav.mjs
 // measures the same things in a browser.
 import { test } from 'node:test';
@@ -18,7 +19,7 @@ test('two places each side of the +, from the one list the header reads', () => 
     .matchAll(/key: '(\w+)'.*side: '(\w)'/g)].map((m) => `${m[1]}:${m[2]}`);
   assert.deepEqual(items, ['home:l', 'explore:l', 'together:r', 'trips:r']);
   assert.match(nav, /import \{ SectionLink, PLACE_ITEMS, PLAN_ITEM, useWaiting \} from '\.\/AppHeader\.jsx';/);
-  const order = ['bottom-nav-ind', 'bottom-nav-side is-l', 'bottom-nav-mid', 'bottom-nav-shape', 'bottom-nav-plus', 'bottom-nav-side is-r'].map((c) => nav.indexOf(`"${c}`));
+  const order = ['bottom-nav-ind', 'bottom-nav-side is-l', 'bottom-nav-mid', 'bottom-nav-plus', 'bottom-nav-side is-r'].map((c) => nav.indexOf(`"${c}`));
   assert.ok(order.every((at) => at > 0), 'every part is drawn');
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in the order left, middle, right');
   assert.match(nav, /PLACE_ITEMS\.filter\(\(p\) => p\.side === 'l'\)\.map\(item\)/);
@@ -35,9 +36,18 @@ test('the + opens Plan, carries its word, and says when a draft waits', () => {
   assert.match(plus, /\{planInProgress && <span className="bottom-nav-draft" aria-hidden="true" \/>\}/);
   assert.match(plus, /\{planInProgress && <span className="sr-only">\{`, \$\{t\('nav\.planInProgress'\)\}`\}<\/span>\}/);
   assert.match(plus, /<span className="bottom-nav-rip" aria-hidden="true" \/>/);
-  // The rise: shape A of the approved comp, in the middle's 88 x 98 box.
-  assert.match(nav, /'M0 34 C 18 34, 20 0, 44 0 C 68 0, 70 34, 88 34 V98 H0 Z'/);
-  assert.match(nav, /viewBox="0 0 88 98" preserveAspectRatio="none"/);
+});
+
+test('the bar is flat: no paper rises round the + (owner, note 12 on checkpoint F)', () => {
+  assert.doesNotMatch(nav, /bottom-nav-shape|RISE_PATH|<svg/);
+  assert.doesNotMatch(shell, /bottom-nav-shape/);
+  // The middle's paper starts at the bar's top edge, level with the sides.
+  assert.match(shell, /\.bottom-nav-mid::before \{[^}]*top: var\(--dock-rise\);\s*bottom: 0;\s*background: var\(--surface\);/);
+  // The bar's shadow follows the bar, the disc casts its own.
+  const bar = shell.match(/\n\.bottom-nav \{([^}]*)\}/)[1];
+  assert.doesNotMatch(bar, /filter:/);
+  assert.match(shell, /\.bottom-nav::before \{[^}]*inset: var\(--dock-rise\) 0 0;[^}]*box-shadow: var\(--elev-dock\);/);
+  assert.match(shell, /\.bottom-nav-plus-disc \{[^}]*box-shadow: var\(--elev-plus\);/);
 });
 
 test('the capsule is the place showing, placed by the nav marker', () => {
@@ -58,10 +68,9 @@ test('a press ticks once, on click and never on pointerdown; the ripple restarts
   assert.doesNotMatch(nav, /aria-pressed|role="tab"|role="switch"/);
 });
 
-test('flush on the bottom edge; the strip it reserves leaves the rise out', () => {
+test('flush on the bottom edge; the strip it reserves leaves the + out', () => {
   const bar = shell.match(/\n\.bottom-nav \{([^}]*)\}/)[1];
   assert.match(bar, /position: fixed;\s*left: 0;\s*right: 0;\s*bottom: 0;/);
-  assert.match(bar, /filter: drop-shadow\(var\(--elev-dock\)\);/);
   assert.match(bar, /pointer-events: none;/);
   assert.match(shell, /\.bottom-nav-side,\n\.bottom-nav-mid \{ pointer-events: auto; \}/);
   assert.match(shell, /\.bottom-nav-side \{[^}]*height: calc\(var\(--dock-h\) \+ var\(--safe-bottom\)\);\s*padding-bottom: var\(--safe-bottom\);\s*background: var\(--surface\);/);

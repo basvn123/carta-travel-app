@@ -1,5 +1,5 @@
-// Headless verify for the dock (K1, reel tabs v2, checkpoint B shape A; it
-// replaces the T496 bar of three). Below 1024 px: Home, Explore | + | Friends,
+// Headless verify for the dock (K1, reel tabs v2; a flat bar since the
+// owner's note 12 on checkpoint F; it replaces the T496 bar of three). Below 1024 px: Home, Explore | + | Friends,
 // My trips, flush on the bottom edge, the + opening Plan, the place showing in
 // a capsule, no header, Account through the page face. From 1024 px: the
 // header, no dock.
@@ -86,6 +86,26 @@ check('the + is labelled "Plan"', /^plan$/i.test((await page.locator('.bottom-na
 check('the + is a link to Plan', /[?&]tab=plan/.test(await page.locator('.bottom-nav-plus').getAttribute('href') || ''));
 const disc = await page.locator('.bottom-nav-plus-disc').evaluate((e) => { const r = e.getBoundingClientRect(); const n = e.closest('.bottom-nav').querySelector('.bottom-nav-side').getBoundingClientRect(); return { w: r.width, h: r.height, rise: n.top - r.top }; });
 check('the + is a 64 px disc that rises over the bar', Math.round(disc.w) === 64 && Math.round(disc.h) === 64 && disc.rise >= 30 && disc.rise <= 34, JSON.stringify(disc));
+// The owner's note 12 on checkpoint F: the bar is flat, no paper stands above
+// its straight top edge or round the +.
+const flat = await page.evaluate(() => {
+  const nav = document.querySelector('.bottom-nav');
+  const r = (e) => e.getBoundingClientRect();
+  const mid = nav.querySelector('.bottom-nav-mid');
+  const side = r(nav.querySelector('.bottom-nav-side'));
+  const paper = getComputedStyle(mid, '::before');
+  const painted = (e) => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none'; };
+  return {
+    shape: nav.querySelectorAll('.bottom-nav-shape, .bottom-nav-mid > svg').length,
+    midPaperTop: r(mid).top + parseFloat(paper.top), sideTop: side.top,
+    midOwnPaint: painted(mid) || painted(nav) || painted(nav.querySelector('.bottom-nav-plus')),
+    navFilter: getComputedStyle(nav).filter,
+    discShadow: getComputedStyle(nav.querySelector('.bottom-nav-plus-disc')).boxShadow,
+  };
+});
+check('the bar is flat: the middle\'s paper starts at the sides\' top edge, nothing painted above it',
+  flat.shape === 0 && Math.abs(flat.midPaperTop - flat.sideTop) <= 0.5 && !flat.midOwnPaint, JSON.stringify(flat));
+check('the + casts its own shadow, the bar\'s shadow does not follow it', flat.discShadow !== 'none' && flat.navFilter === 'none', JSON.stringify(flat));
 const slotHeights = await page.locator('.bottom-nav-item').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
 check('every place is at least 48 px tall (--tap-main)', slotHeights.every((h) => h >= 48), slotHeights.join(', '));
 const slotWidths = await page.locator('.bottom-nav-item').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));

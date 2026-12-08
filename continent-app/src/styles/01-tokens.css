@@ -417,10 +417,10 @@
      env() itself, so a check can set an inset a headless browser cannot. */
   --safe-bottom:  env(safe-area-inset-bottom, 0px);
   --safe-top:     env(safe-area-inset-top, 0px);
-  /* The dock (K1, reel tabs v2, checkpoint B shape A): a bar flush on the
-     bottom edge that rises around the +. --bottom-nav-h is the strip every
-     layout keeps free: the bar and the home indicator, without the rise.
-     The + stands --dock-rise above it, inside the middle --dock-mid-w only. */
+  /* The dock (K1, reel tabs v2; flat since the owner's note 12 on checkpoint
+     F): a flat bar flush on the bottom edge. --bottom-nav-h is the strip every
+     layout keeps free: the bar and the home indicator. The + stands
+     --dock-rise above the bar's edge, inside the middle --dock-mid-w only. */
   --dock-h:       64px;
   --bottom-nav-h: calc(var(--dock-h) + var(--safe-bottom));
   --dock-rise:    34px;

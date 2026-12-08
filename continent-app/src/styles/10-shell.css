@@ -523,9 +523,11 @@
      the viewport, not a dropdown hung off the left edge of the pill. */
 }
 
-/* ───────── The dock (K1, reel tabs v2, checkpoint B shape A): navigation
-   below the header's width. One paper bar, flush on the bottom edge, that
-   rises around the +: Home and Explore, the +, Friends and My trips. The
+/* ───────── The dock (K1, reel tabs v2; the owner's note 12 on checkpoint
+   F replaced shape A's rise): navigation below the header's width. One flat
+   paper bar, flush on the bottom edge, its top edge straight from corner to
+   corner: Home and Explore, the +, Friends and My trips. The + is a disc
+   that stands half above that edge on its own, with no paper round it. The
    place showing stands in terracotta on a tinted capsule (.bottom-nav-ind,
    placed by useNavMarker) that holds its icon and its word and slides to
    the next place. This is the dock's one source: no later layer restyles
@@ -550,10 +552,20 @@
   z-index: calc(var(--z-shell) + 2);
   display: flex;
   align-items: flex-end;
-  /* A drop shadow, not a box shadow: it follows the rise. */
-  filter: drop-shadow(var(--elev-dock));
-  /* The box is as tall as the rise, the bar is not: what shows beside the
-     rise stays the page's to press. */
+  /* The box is as tall as the +, the bar is not: what shows beside the
+     + stays the page's to press. */
+  pointer-events: none;
+}
+/* The bar's own shadow, on a layer under the three pieces of paper so it
+   follows the straight edge and the corners and never the disc (the disc
+   casts its own, --elev-plus). */
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--dock-rise) 0 0;
+  border-radius: var(--radius-dock) var(--radius-dock) 0 0;
+  box-shadow: var(--elev-dock);
   pointer-events: none;
 }
 .bottom-nav-side,
@@ -581,21 +593,14 @@
   height: calc(var(--dock-h) + var(--dock-rise) + var(--safe-bottom));
   margin: 0 -1px;
 }
-.bottom-nav-shape {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: block;
-  width: 100%;
-  height: calc(var(--dock-h) + var(--dock-rise));
-}
-.bottom-nav-shape path { fill: var(--surface); }
-.bottom-nav-mid::after {
+/* The middle's paper starts at the bar's top edge, level with both sides:
+   nothing white stands above that line. */
+.bottom-nav-mid::before {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--dock-h) + var(--dock-rise) - 1px);
+  top: var(--dock-rise);
   bottom: 0;
   background: var(--surface);
 }
@@ -666,8 +671,8 @@
   outline: 2px solid var(--icon-cut);
 }
 
-/* The +: one link over the whole rise, a terracotta disc at its top and its
-   word on the line of the places' words. On Plan the word turns terracotta;
+/* The +: one link, a terracotta disc that stands half above the bar's edge
+   and its word on the line of the places' words. On Plan the word turns terracotta;
    no capsule stands behind it. */
 .bottom-nav-plus {
   position: absolute;

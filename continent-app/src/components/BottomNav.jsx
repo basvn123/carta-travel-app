@@ -4,15 +4,12 @@ import { SectionLink, PLACE_ITEMS, PLAN_ITEM, useWaiting } from './AppHeader.jsx
 import { useNavMarker } from '../lib/motion.js';
 import { haptic } from '../lib/haptics.js';
 
-// The bar's rise around the + (checkpoint B, shape A): flat at the bar's
-// top on both edges, lifting 34 px in the middle. Drawn in an 88 x 98 box,
-// the middle's width and the bar's height plus the rise.
-const RISE_PATH = 'M0 34 C 18 34, 20 0, 44 0 C 68 0, 70 34, 88 34 V98 H0 Z';
-
 /**
  * The dock (K1, reel tabs v2, checkpoint B): navigation below the header's
- * width (CSS hides it where AppHeader shows). Flush on the bottom edge: Home
- * and Explore, the + that plans a trip, Friends and My trips. The place
+ * width (CSS hides it where AppHeader shows). A flat bar flush on the bottom
+ * edge (the owner's note 12 on checkpoint F: no paper rises round the +): Home
+ * and Explore, the + that plans a trip, standing half above the bar's edge on
+ * its own, Friends and My trips. The place
  * showing stands in a tinted capsule that holds its icon and its word and
  * slides to the next place. Every slot is a link to its place's address.
  */
@@ -82,11 +79,8 @@ export function BottomNav({
         {PLACE_ITEMS.filter((p) => p.side === 'l').map(item)}
       </div>
       <div className="bottom-nav-mid">
-        <svg className="bottom-nav-shape" viewBox="0 0 88 98" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d={RISE_PATH} />
-        </svg>
         {/* One link holds the disc and its word, so the word is the name a
-            screen reader says and the whole rise is the target. */}
+            screen reader says and the disc with its word is one target. */}
         <SectionLink
           tab="plan"
           data-nav="plan"
