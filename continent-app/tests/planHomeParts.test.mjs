@@ -13,10 +13,14 @@ test('the Style tab opens the Studio through its one door and is never white', (
   assert.match(src, /haptic="tick"/);
   assert.doesNotMatch(src, /tick-badge|HouseIcon\.check/, 'no tick badge');
   const css = read('src/styles/05-house.css');
+  // The owner's note 15 on checkpoint F: one floating capsule with icon and
+  // word, not a half circle cut by the screen's edge. Cream with no style,
+  // terracotta with one.
   const rule = css.slice(css.indexOf('.style-tab {'), css.indexOf('.style-tab-word'));
-  assert.match(rule, /background: var\(--style-tab-tint\);/);
-  assert.match(rule, /\.style-tab\.is-set \{ background: var\(--primary\); color: var\(--plan-sand\);/);
-  assert.doesNotMatch(rule, /var\(--surface\)|#fff/i);
+  assert.match(rule, /\.style-tab \{[^}]*width: calc\(var\(--style-tab-w\) - var\(--space-2\)\);\s*min-height: var\(--style-tab-h\);\s*margin-right: var\(--space-2\);/);
+  assert.match(rule, /\.style-tab \{[^}]*border-radius: var\(--radius-pill\);\s*background: var\(--plan-cream\);[^}]*box-shadow: var\(--elev-soft\);/);
+  assert.match(rule, /\.style-tab\.is-set \{ background: var\(--primary\); color: var\(--plan-cream\);/);
+  assert.doesNotMatch(rule, /var\(--surface\)|#fff|border-radius: var\(--style-tab-w\)/i);
 });
 
 test('the plate never waits: three states, no busy state, one haptic', () => {

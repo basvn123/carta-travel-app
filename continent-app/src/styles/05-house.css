@@ -713,28 +713,35 @@ p.hs-warn { display: flex; margin: 0; }
 .field.is-unsure .field-control input,
 .field.is-unsure .field-control select { border-color: var(--text); }
 
-/* The Style tab (K1, reel tabs v2; owner 2026-12-01): a half circle out of
-   the right edge of a positioned page, the door to the Style Studio. A soft
-   tint with an ink icon when no style is chosen; all terracotta, its glyph
-   and word in the page's ground colour, with one. Never white. The page sets
-   --style-tab-top so it sits as high as it goes. */
+/* The Style button (K1, reel tabs v2; the owner's note 15 on checkpoint F
+   replaced the half circle cut by the screen's edge, "the UI really needs to
+   be better"): one floating capsule that holds the icon and its word, in the
+   family of the dock and the cream pills, at the right of a positioned page;
+   the door to the Style Studio. Cream with ink when no style is chosen;
+   terracotta with the style's own glyph and the word in cream with one
+   (owner, 2026-12-01: terracotta as its ground). Never white. The word is
+   inside the capsule, so it reads on a photo as on the sand. The capsule and
+   its --space-2 from the edge take the old tab's width, so every page's room
+   for it holds. The page sets --style-tab-top so it sits as high as it goes. */
 .style-tab {
   position: absolute;
   top: var(--style-tab-top, var(--space-4));
   right: 0;
   z-index: 4;
+  box-sizing: border-box;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: var(--space-1);
-  width: var(--style-tab-w);
-  height: var(--style-tab-h);
-  padding: 0 0 0 var(--space-2);
+  width: calc(var(--style-tab-w) - var(--space-2));
+  min-height: var(--style-tab-h);
+  margin-right: var(--space-2);
+  padding: var(--space-2) 0;
   border: 0;
-  border-radius: var(--style-tab-w) 0 0 var(--style-tab-w);
-  background: var(--style-tab-tint);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
   color: var(--text);
-  --icon-cut: var(--style-tab-tint);
+  --icon-cut: var(--plan-cream);
   box-shadow: var(--elev-soft);
   font-family: var(--font);
   font-size: var(--text-caption);
@@ -742,11 +749,14 @@ p.hs-warn { display: flex; margin: 0; }
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: translate var(--dur-3) var(--ease-settle);
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
 }
-.style-tab.is-set { background: var(--primary); color: var(--plan-sand); --icon-cut: var(--primary); box-shadow: var(--elev-style-tab); }
-.style-tab:active { translate: var(--space-1) 0; }
+.style-tab.is-set { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); box-shadow: var(--elev-style-tab); }
+@media (hover: hover) {
+  .style-tab.is-set:hover { background: var(--primary-hover); }
+}
+.style-tab:active { scale: var(--press-scale-sm); }
 .style-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .style-tab-icon { display: grid; place-items: center; }
 .style-tab-word { max-width: 100%; }
-@media (prefers-reduced-motion: reduce) { .style-tab { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .style-tab { transition: none; } .style-tab:active { scale: none; } }

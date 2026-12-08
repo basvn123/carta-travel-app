@@ -7,13 +7,14 @@ import { openStudio } from '../browse/styles/studioDoors.js';
 import { styleGlyph, styleName } from '../browse/styles/styleBits.jsx';
 
 /**
- * The Style tab (K1, reel tabs v2; owner 2026-12-01 after checkpoint D1): a
- * half circle out of the right edge of a page, the one door to the Style
- * Studio there. With a style chosen the whole tab is terracotta and shows
- * that style's own glyph in the page's ground colour; with none it is a soft
- * tint with an ink icon. Never white, no tick badge. Always the same size
- * and place, whatever the style is called: the name is in the accessible
- * name and one tap away in the Studio.
+ * The Style button (K1, reel tabs v2; owner 2026-12-01 after checkpoint D1,
+ * and his note 15 on checkpoint F, which replaced the half circle at the
+ * screen's edge): one floating capsule that holds the icon and the word,
+ * at the right of a page; the one door to the Style Studio there. With a
+ * style chosen the capsule is terracotta and shows that style's own glyph
+ * in cream; with none it is cream with an ink icon. Never white, no
+ * tick badge. Always the same size and place, whatever the style is called:
+ * the name is in the accessible name and one tap away in the Studio.
  *
  * The page that mounts it is positioned, and sets --style-tab-top so the tab
  * sits as high as it goes without touching what stands above it.

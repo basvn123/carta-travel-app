@@ -122,6 +122,8 @@ const measure = (p) => p.evaluate(() => {
     plate: (document.querySelector('.pfx-loc-name')?.textContent || '').trim(),
     tabSet: document.querySelector('.style-tab')?.classList.contains('is-set') || false,
     tabBg: document.querySelector('.style-tab') ? getComputedStyle(document.querySelector('.style-tab')).backgroundColor : '',
+    // The owner's note 15 on checkpoint F: one floating capsule, whole, clear of the screen's edge.
+    tabCap: (() => { const b = document.querySelector('.style-tab'); if (!b) return null; const r = b.getBoundingClientRect(); const cs = getComputedStyle(b); const w = b.querySelector('.style-tab-word').getBoundingClientRect(); return { w: r.width, h: r.height, round: parseFloat(cs.borderTopLeftRadius) >= r.width / 2 && parseFloat(cs.borderBottomRightRadius) >= r.width / 2, shadow: cs.boxShadow !== 'none', fromEdge: document.documentElement.clientWidth - r.right, wordIn: w.left >= r.left && w.right <= r.right && w.top >= r.top && w.bottom <= r.bottom }; })(),
   };
 });
 const meets = (a, b) => Boolean(a && b) && !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top);
@@ -138,6 +140,8 @@ for (const lang of LANGS) {
     m.q && m.tab ? `q top ${Math.round(m.q.top)}, tab ${Math.round(m.tab.top)} to ${Math.round(m.tab.bottom)}` : 'missing');
   if (!DESK) check(`${lang} 1: the question starts under the tab`, Boolean(m.q && m.tab) && m.q.top >= m.tab.bottom - 0.5, m.q && m.tab ? `${Math.round(m.q.top)} vs ${Math.round(m.tab.bottom)}` : '');
   if (!DESK && m.face) check(`${lang} 1: the tab does not touch the face`, !meets(m.tab, m.face), `face bottom ${Math.round(m.face.bottom)}, tab top ${Math.round(m.tab.top)}`);
+  check(`${lang} 1: the Style button is one whole capsule with a shadow, 8 px or more from the screen's edge, its word inside, a 44 px target`,
+    Boolean(m.tabCap) && m.tabCap.w >= 44 && m.tabCap.h >= 44 && m.tabCap.round && m.tabCap.shadow && m.tabCap.fromEdge >= 8 - 0.5 && m.tabCap.wordIn, JSON.stringify(m.tabCap));
   check(`${lang} 1: the tab is never white`, !/^rgba?\(255, 255, 255(, 1)?\)$/.test(m.tabBg) && m.tabBg !== '', m.tabBg);
   check(`${lang} 2: no text cut`, m.cut.length === 0, m.cut.slice(0, 5).join('; '));
   check(`${lang} 2: no sideways scroll`, m.overflow <= 1, `${m.overflow}px`);

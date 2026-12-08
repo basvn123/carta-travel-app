@@ -828,9 +828,8 @@
   --plan-disc:        56px;      /* a quick start disc */
   --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */
   --plan-stroke:      #d9825a;   /* the brush under one word of the question: a mark */
-  --style-tab-w:      54px;
-  --style-tab-h:      108px;
-  --style-tab-tint:   #f0d9c6;   /* the tab with no style chosen */
+  --style-tab-w:      54px;      /* the room the Style button takes: a 46 px capsule 8 px in from the edge */
+  --style-tab-h:      62px;      /* the capsule: its icon and its word */
   --elev-style-tab:   0 10px 22px rgb(165 74 38 / 0.34);
   --cf-w-0:           132px;     /* the cover-flow: the open sliver, its neighbours, the rest */
   --cf-w-1:           54px;

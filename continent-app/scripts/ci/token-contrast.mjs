@@ -144,7 +144,7 @@ const PAIRS = [
   ['--text-3', '--plan-cream', 4.5, 'metadata on cream'],
   ['--primary', '--plan-cream', 4.5, 'the cheaper mark and the arrow on cream'],
   ['--action-hover', '--plan-sand', 4.5, 'the Photo credits link on the sand ground'],
-  ['--text', '--style-tab-tint', 4.5, 'the Style tab with no style'],
+  ['--text', '--plan-cream', 4.5, 'the Style button with no style'],
   ['--plan-sand', '--primary', 4.5, 'the Style tab with a style: ground colour on terracotta'],
   ['--primary-press', '--dock-tint', 4.5, 'an understood chip in the typed sheet'],
   ['--primary', '--plan-sand', 4.5, 'the cheaper mark under a quick start'],
