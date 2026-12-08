@@ -73,10 +73,12 @@ test('flush on the bottom edge; the strip it reserves leaves the + out', () => {
   assert.match(bar, /position: fixed;\s*left: 0;\s*right: 0;\s*bottom: 0;/);
   assert.match(bar, /pointer-events: none;/);
   assert.match(shell, /\.bottom-nav-side,\n\.bottom-nav-mid \{ pointer-events: auto; \}/);
-  assert.match(shell, /\.bottom-nav-side \{[^}]*height: calc\(var\(--dock-h\) \+ var\(--safe-bottom\)\);\s*padding-bottom: var\(--safe-bottom\);\s*background: var\(--surface\);/);
-  assert.match(shell, /\.bottom-nav-mid \{[^}]*width: var\(--dock-mid-w\);\s*height: calc\(var\(--dock-h\) \+ var\(--dock-rise\) \+ var\(--safe-bottom\)\);/);
+  assert.match(shell, /\.bottom-nav-side \{[^}]*height: calc\(var\(--dock-h\) \+ var\(--dock-safe\)\);\s*padding-bottom: var\(--dock-safe\);\s*background: var\(--surface\);/);
+  assert.match(shell, /\.bottom-nav-mid \{[^}]*width: var\(--dock-mid-w\);\s*height: calc\(var\(--dock-h\) \+ var\(--dock-rise\) \+ var\(--dock-safe\)\);/);
   assert.match(tokens, /--dock-h:\s+64px;/);
-  assert.match(tokens, /--bottom-nav-h: calc\(var\(--dock-h\) \+ var\(--safe-bottom\)\);/);
+  assert.match(tokens, /--bottom-nav-h: calc\(var\(--dock-h\) \+ var\(--dock-safe\)\);/);
+  // Owner 2026-12-08: the places sit 20 px into the home indicator's inset.
+  assert.match(tokens, /--dock-safe:\s+max\(0px, calc\(var\(--safe-bottom\) - 20px\)\);/);
   assert.match(tokens, /--safe-bottom:\s+env\(safe-area-inset-bottom, 0px\);/);
   assert.match(tokens, /--dock-rise:\s+34px;/);
   assert.match(tokens, /--dock-plus:\s+64px;/);

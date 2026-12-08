@@ -11,7 +11,8 @@
 //   2. Symmetric: two places each side, equal sides, the + on the centre line
 //      (360, 390, 820, 1023).
 //   3. Flush: the bar touches left, right and bottom; with a 34 px bottom
-//      inset its paper still reaches the edge and every item stays above it.
+//      inset its paper still reaches the edge and every item stays 14 px
+//      clear of it.
 //   4. No header below 1024; at 1024 the header shows and the dock is gone.
 //   5. The face: on Home, Explore, Plan, My trips and Friends (390 and 820),
 //      44 px, top right, covered by nothing; signed out it is the Sign in
@@ -227,8 +228,9 @@ for (const [width, height] of [[360, 780], [390, 844], [820, 1180], [1023, 800]]
     };
   });
   check(`${width}, 34 px inset: the paper still reaches the bottom edge`, Math.abs(inset.bottom - inset.ih) <= 0.5 && inset.inside && /255, 255, 255/.test(inset.paper), JSON.stringify(inset));
-  check(`${width}, 34 px inset: every item stays above the inset`, inset.items <= inset.ih - 34 + 0.5, String(inset.items));
-  check(`${width}, 34 px inset: --bottom-nav-h is 98 px`, Math.round(inset.navH) === 98, String(inset.navH));
+  // Owner 2026-12-08: the places sit 20 px into the inset (--dock-safe), still 14 px clear of the edge.
+  check(`${width}, 34 px inset: every item stays 14 px clear of the edge`, inset.items <= inset.ih - 14 + 0.5, String(inset.items));
+  check(`${width}, 34 px inset: --bottom-nav-h is 78 px`, Math.round(inset.navH) === 78, String(inset.navH));
   await page.context().close();
 }
 

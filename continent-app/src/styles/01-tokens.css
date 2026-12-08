@@ -422,7 +422,11 @@
      layout keeps free: the bar and the home indicator. The + stands
      --dock-rise above the bar's edge, inside the middle --dock-mid-w only. */
   --dock-h:       64px;
-  --bottom-nav-h: calc(var(--dock-h) + var(--safe-bottom));
+  /* The part of the home indicator's inset the dock keeps under its places
+     (owner 2026-12-08: the full 34 px left empty paper under the words).
+     The places sit 20 px lower, still clear of the indicator itself. */
+  --dock-safe:    max(0px, calc(var(--safe-bottom) - 20px));
+  --bottom-nav-h: calc(var(--dock-h) + var(--dock-safe));
   --dock-rise:    34px;
   /* What a bar that floats centred over the dock keeps free above it: the +
      stands that far over the bar's top. 0 where there is no dock. */

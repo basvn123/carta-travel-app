@@ -924,6 +924,12 @@ html.kbd-open .settings-done { display: none; }
   /* as specific as the rule above and after it, so Friends' wash wins */
   :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
 }
+/* Below 1024 px the bar is bare (only the top inset): on Plan home it goes
+   clear, so the place photo runs up under the status bar (owner 2026-12-08;
+   90-plan-home.css starts the page at the top edge). */
+@media (max-width: 1023px) {
+  :root:has(.pf > .pfx) .top-bar { background: transparent; border-bottom-color: transparent; }
+}
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
 /* K1: the Viantra arch is 5:6, so it is sized by height and keeps its shape.
    It takes the name's font-size token and stands 1.15em tall, the lockup's

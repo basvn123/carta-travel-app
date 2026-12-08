@@ -410,6 +410,19 @@
   mask-image: var(--plan-photo-melt);
 }
 .pfx-photo .pfx-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 42%; filter: var(--photo-grade); }
+/* Below 1024 px the photo runs up under the status bar (owner 2026-12-08:
+   a strip of stone stood between the photo and the top edge). The page
+   starts at the top edge instead of under the bare top bar (cleared in
+   60-v6-shell.css), and the page's own top, the photo and the Style tab
+   each take the top inset. */
+@media (max-width: 1023px) {
+  .pf:has(> .pfx) { top: 0; }
+  .pfx {
+    padding-top: calc(var(--safe-top) + var(--space-3));
+    --style-tab-top: calc(var(--safe-top) + var(--space-3) + var(--tap) + var(--space-2));
+  }
+  .pfx-photo { height: calc(var(--plan-photo-h) + var(--safe-top)); }
+}
 .pfx-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2); min-height: var(--tap-main); }
 .pfx-loc {
   display: inline-flex;

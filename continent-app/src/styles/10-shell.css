@@ -578,8 +578,8 @@
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: calc(var(--dock-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  height: calc(var(--dock-h) + var(--dock-safe));
+  padding-bottom: var(--dock-safe);
   background: var(--surface);
 }
 .bottom-nav-side.is-l { border-top-left-radius: var(--radius-dock); padding-left: env(safe-area-inset-left, 0px); }
@@ -590,7 +590,7 @@
   position: relative;
   flex: none;
   width: var(--dock-mid-w);
-  height: calc(var(--dock-h) + var(--dock-rise) + var(--safe-bottom));
+  height: calc(var(--dock-h) + var(--dock-rise) + var(--dock-safe));
   margin: 0 -1px;
 }
 /* The middle's paper starts at the bar's top edge, level with both sides:
@@ -677,7 +677,7 @@
 .bottom-nav-plus {
   position: absolute;
   z-index: 3;
-  inset: 0 0 var(--safe-bottom);
+  inset: 0 0 var(--dock-safe);
   display: block;
   color: var(--text);
   font-family: var(--ui);
