@@ -917,6 +917,28 @@ async function europeChecks(browser, v, w) {
     if (!(await page.locator(S).count())) { bad('no map'); return { w: `${w} europe ${v}`, fails }; }
     const parts = await page.locator(`${S} .mte-ring path`).count();
     if (parts < 40) bad(`${parts} parts on the ring`);
+    // The owner's note 8 on checkpoint F ("the map feels cut off"): every
+    // country whole inside the frame, none under the ring, and the land
+    // around Europe faded by an SVG mask before the plate's edges.
+    const whole = await page.evaluate((s) => {
+      const svg = document.querySelector(`${s} svg.mt-eumap`);
+      const [vx, vy, vw, vh] = svg.getAttribute('viewBox').split(' ').map(Number);
+      const ring = svg.querySelector('.mte-ring').getBBox();
+      const lands = [...svg.querySelectorAll('path.mt-eumap-land')].map((p) => ({ cc: p.dataset.cc, b: p.getBBox() }));
+      const ctx = svg.querySelector('.mt-eumap-context');
+      const id = (ctx.getAttribute('mask') || '').match(/#([^)]+)/)?.[1];
+      const mask = id ? svg.querySelector(`#${CSS.escape(id)}`) : null;
+      return {
+        cut: lands.filter(({ b }) => b.x < vx || b.y < vy || b.x + b.width > vx + vw || b.y + b.height > vy + vh).map((l) => l.cc),
+        under: lands.filter(({ b }) => b.x < ring.x + ring.width && ring.x < b.x + b.width && b.y < ring.y + ring.height && ring.y < b.y + b.height).map((l) => l.cc),
+        mask: !!mask && mask.tagName.toLowerCase() === 'mask', clearing: !!mask?.querySelector('circle'),
+        ringIn: ring.x >= vx && ring.x + ring.width <= vx + vw && ring.y >= vy,
+      };
+    }, S);
+    if (whole.cut.length) bad(`countries cut by the map's frame: ${whole.cut.join(', ')}`);
+    if (whole.under.length) bad(`countries under the ring: ${whole.under.join(', ')}`);
+    if (!whole.mask || !whole.clearing) bad(`the land around Europe has no fade (${JSON.stringify(whole)})`);
+    if (!whole.ringIn) bad('the ring runs out of the map');
     const f0 = await fig();
     if ((await onParts()) !== f0) bad(`ring ${await onParts()} parts on, figure ${f0}`);
     if (v === 'empty') {

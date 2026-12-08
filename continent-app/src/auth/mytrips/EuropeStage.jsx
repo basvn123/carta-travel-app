@@ -12,11 +12,18 @@ import { fillStep, stampTilt } from './atlas/pastBeside.js';
 // K1 (the Fable judge of My trips, fix 6): the frame is a step wider than the
 // comp's (1130 by 995), so the ring stands east of Finland on clear ground
 // and no country cuts it.
-const VB = [-20, 75, 1250, 1100];
+// The owner's note 8 on checkpoint F ("the map feels cut off"): the frame
+// starts above Norway's north cape, so Europe shows to its natural extent.
+const VB = [-20, 10, 1250, 1100];
 // The ring of the catalogue's countries, one part each, in the frame's own
 // units (the comp's ring43): drawn after the land around Europe and before
 // the countries, so the land in front of it cuts it.
 const RING = { cx: 1004, cy: 311, r: 196 };
+// The land around Europe (Russia, Africa, Turkey) fades out before the
+// plate's edges and round the ring: no straight cut at the east and the
+// bottom, and the ring stands on clear ground (note 8). The clearing is the
+// ring's outer edge (r plus half its 26 stroke) plus two blurs of room.
+const SOFT = { inset: 56, blur: 28, clear: { cx: RING.cx, cy: RING.cy, r: RING.r + 13 + 56 } };
 const FILL_KEY = 'mt-eu-filled';
 const EMPTY = new Set();
 const NO_LAYER = {};
@@ -117,6 +124,7 @@ export const EuropeStage = forwardRef(function EuropeStage({
           hatchW={9}
           dotR={11}
           className="is-tappable"
+          soft={SOFT}
           mid={total > 0 ? <Ring43 n={n} total={total} words={t('mte.ofCountries', { n: total })} /> : null}
         />
         {geo && stamps.length > 0 && (

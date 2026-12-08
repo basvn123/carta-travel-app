@@ -20,10 +20,15 @@ import { HeroImage } from '../../../components/HeroImage.jsx';
  *   className, preserveAspectRatio, children (drawn over the countries)
  *   mid          drawn after the land around Europe and before the countries,
  *                so the countries cut it (Your Europe's ring, K1 commit 9)
+ *   soft         { inset, blur, clear: { cx, cy, r } } in plate units: the land
+ *                around Europe fades out before the plate's edges and round
+ *                `clear`, so it never ends in a straight cut or runs under
+ *                the ring (the owner's note 8 on checkpoint F). An SVG mask
+ *                on the path, counting light and dark (SOFT_MASK).
  */
 export function EuropeMap({
   geo, been, next, saved, label, picked, onPick,
-  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, flat = false, mid = null, children,
+  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, flat = false, mid = null, soft = null, children,
 }) {
   // flat (Saved's plate, K1 `mytrips-saved-map.png`): no hatch anywhere; a
   // country with a save takes one flat tone from the style sheet.
@@ -53,8 +58,21 @@ export function EuropeMap({
         <pattern id={`${pid}-wishline`} width={hatchW} height={hatchW} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={hatchW * 0.25} height={hatchW} className="mt-eumap-wish" />
         </pattern>
+        {soft && (
+          <>
+            <filter id={`${pid}-feather`} filterUnits="userSpaceOnUse" x={-300} y={-300} width={geo.w + 600} height={geo.h + 600}>
+              <feGaussianBlur stdDeviation={soft.blur} />
+            </filter>
+            <mask id={`${pid}-soft`} style={SOFT_MASK} maskUnits="userSpaceOnUse" x={-300} y={-300} width={geo.w + 600} height={geo.h + 600}>
+              <g filter={`url(#${pid}-feather)`}>
+                <rect x={soft.inset} y={soft.inset} width={geo.w - 2 * soft.inset} height={geo.h - 2 * soft.inset} fill="#fff" />
+                {soft.clear && <circle cx={soft.clear.cx} cy={soft.clear.cy} r={soft.clear.r} fill="#000" />}
+              </g>
+            </mask>
+          </>
+        )}
       </defs>
-      <path className="mt-eumap-context" d={geo.context} />
+      <path className="mt-eumap-context" d={geo.context} mask={soft ? `url(#${pid}-soft)` : undefined} />
       {mid}
       {geo.countries.map((c) => {
         const st = stateOf(c.cc, been, next, saved);
@@ -90,6 +108,11 @@ const pct = (vb, x, y) => ({ left: `${(((x - vb.x) / vb.w) * 100).toFixed(2)}%`,
 const pathOf = (pts) => `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}`;
 const EMPTY = new Set();
 const WHOLE_LAYER = { whole: true };
+// The soft mask counts light and dark: white shows, black hides. Said here,
+// on the mask itself, because the style sheet sets every mask in a plate to
+// count alpha (the routes' draw-on masks), and by alpha a black clearing
+// shows the land instead of hiding it.
+const SOFT_MASK = { maskType: 'luminance' };
 
 /**
  * The light plate My trips draws on (G12, Phase B): Explore's land, sea and
