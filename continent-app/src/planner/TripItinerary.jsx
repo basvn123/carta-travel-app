@@ -1212,7 +1212,7 @@ export function TripItinerary({
                       <Button variant="quiet" size="sm" onClick={() => setAdding(false)}>{t('tp.stop.addDone')}</Button>
                     </div>
                   ) : (
-                    <Button variant="quiet" className="itin-add-btn" haptic="tick" iconStart={<PlusIcon size={16} />} onClick={() => setAdding(true)}>{t('tp.stop.add')}</Button>
+                    <Button variant="quiet" className="itin-add-btn" haptic="tick" iconStart={<PlusIcon size={16} />} onClick={() => setAdding(true)}>{t(onPlanDay ? 'dayws.addCityMenu' : 'tp.stop.add')}</Button>
                   )}
                 </li>
               )}

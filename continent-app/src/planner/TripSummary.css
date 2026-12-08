@@ -2365,7 +2365,9 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
   border: var(--plan-edge) dashed var(--plan-mark);
   border-radius: var(--radius-card);
 }
-.tpg .itin-empty-town-text { flex: 1 1 12em; min-width: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
+/* The words give way before the button drops (answers-rome-1440-comp.png: the
+   button beside the words); on a phone's narrow box it still wraps under them. */
+.tpg .itin-empty-town-text { flex: 1 1 8em; min-width: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
 .tpg .itin-empty-town-add.btn { flex: none; min-height: var(--tap); padding-inline: 0; color: var(--action-hover); font-size: var(--text-lead); font-weight: 800; }
 
 /* A stay's own controls, in its menu's sheet above the moves: the two ends
@@ -2412,11 +2414,15 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
     gap: var(--space-4);
     padding: 26px 20px calc(26px + var(--safe-bottom));
     border-radius: 0;
-    background: linear-gradient(180deg, transparent, var(--surface-page) 30%);
+    /* The melt ends above the pill (the last open faults, item 2): a control
+       that scrolls under the bar is never seen through it beside the price. */
+    background: linear-gradient(180deg, transparent, var(--surface-page) var(--space-4));
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow: none;
   }
+  /* A control brought into view stops clear of the whole bar (26, the 62 pill, 26). */
+  .pf.is-trip-page:has(.tpg-reel .tpg-dock) { scroll-padding-bottom: calc(var(--plan-go-h) + var(--space-8) + var(--safe-bottom)); }
   .tpg-reel .tpg-dock-fig { max-width: 45%; gap: 5px; }
   .tpg-reel .tpg-dock-fig small { color: var(--text-3); line-height: 1; }
   .tpg-reel .tpg-dock .tpg-dock-go.btn-go { min-height: var(--plan-go-h); box-shadow: var(--elev-plus); }

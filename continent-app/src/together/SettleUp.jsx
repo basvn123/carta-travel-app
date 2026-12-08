@@ -142,6 +142,19 @@ export function SettleView({ headRef, groupId, onView }) {
     [...document.querySelectorAll('.fr-rcp-pay')].find((el) => el.dataset.transfer === last)
       ?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }, [paidKeys]);
+  // A long receipt opens with its own pill whole above the pinned "Add a
+  // cost" (the last open faults, item 1): the page starts where the pill is
+  // clear of the shelf, once, and never moves again under the reader's hand.
+  const placed = useRef(false);
+  useEffect(() => {
+    if (placed.current || !transfers.length) return;
+    const go = document.querySelector('.fr-rcp .fr-rcp-go');
+    if (!go) return;
+    placed.current = true;
+    // After the panel's own effects: a view that opens resets its scroll to the top.
+    const id = setTimeout(() => go.isConnected && go.scrollIntoView({ block: 'nearest', behavior: 'instant' }), 0);
+    return () => clearTimeout(id);
+  }, [transfers.length]);
   useEffect(() => {
     if (!toast) return undefined;
     const id = setTimeout(() => setToast(null), UNDO_MS);

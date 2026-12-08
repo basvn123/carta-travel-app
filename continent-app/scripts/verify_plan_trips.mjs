@@ -586,7 +586,28 @@ if (await planBtn.count()) {
         return { text: li.innerText.replace(/\s+/g, ' ').trim(), btnH: Math.round(b.height), inside: box.left >= 0 && box.right <= window.innerWidth && b.right <= box.right + 0.5 };
       }),
       addTown: document.querySelectorAll('.tpg-reel .itin-add .itin-add-btn').length,
+      // The last open faults, item 2: the box's button is the one "Add a stop"
+      // (the route's own line adds a city and says so); from 1024 px it stands
+      // beside the words; brought into view it stops clear of the pinned price bar.
+      addTownWords: [...document.querySelectorAll('.tpg-reel .itin-add .itin-add-btn')].map((b) => b.textContent.trim()).join('|'),
+      beside: [...document.querySelectorAll('.tpg-reel .itin-empty-town')].every((li) => {
+        const b = li.querySelector('.itin-empty-town-add').getBoundingClientRect();
+        const w = li.querySelector('.itin-empty-town-text').getBoundingClientRect();
+        return b.left >= w.right - 0.5 && b.top < w.bottom;
+      }),
+      clear: [...document.querySelectorAll('.tpg-reel .itin-empty-town-add')].map((b) => {
+        const dock = [...document.querySelectorAll('.tpg-reel .tpg-dock')].find((d) => d.getClientRects().length && getComputedStyle(d).position === 'fixed');
+        const sc = document.querySelector('.pf.is-trip-page');
+        const rest = sc ? sc.scrollTop : 0;
+        b.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const out = dock ? Math.round(b.getBoundingClientRect().bottom - dock.getBoundingClientRect().top) : -1;
+        if (sc) sc.scrollTop = rest;
+        return out;
+      }),
     }));
+    check('trip page: one Add a stop a town, the route\'s line adds a city', LANG !== 'en' || (emptyTown.addTownWords === 'Add a city'), emptyTown.addTownWords);
+    if (W >= 1024) check('trip page: the empty town\'s button stands beside its words', emptyTown.beside, JSON.stringify(emptyTown.boxes).slice(0, 200));
+    else check('trip page: the empty town\'s button, brought into view, is clear of the pinned price bar', emptyTown.clear.length > 0 && emptyTown.clear.every((n) => n <= 0), JSON.stringify(emptyTown.clear));
     check('trip page: each town with no stops has its dashed box and one Add a stop for it, in the screen',
       emptyTown.towns > 0 && emptyTown.boxes.length === emptyTown.towns && emptyTown.boxes.every((b) => b.btnH >= 44 && b.inside)
       && (LANG !== 'en' || emptyTown.boxes.every((b) => /^(.+) has no stops yet Add a stop in \1$/.test(b.text))) && emptyTown.addTown === 1,
@@ -1031,6 +1052,23 @@ if (await daysBtn.count()) {
     // The Fable judgement of the days (fix 3): the picture's dark "<name> added, Undo" line after an add.
     const addedLine = await page.evaluate(() => { const e = document.querySelector('.day-undo'); return e ? { text: e.textContent.trim(), bg: getComputedStyle(e).backgroundColor, undo: e.querySelectorAll('button').length } : null; });
     check('Add a stop: the dark line says what was added, with Undo', Boolean(addedLine) && addedLine.undo === 1 && addedLine.bg !== 'rgb(255, 255, 255)' && (LANG !== 'en' || /^.+ added/.test(addedLine.text)), JSON.stringify(addedLine));
+    // The last open faults, item 3: in the sheet the line stands at the sheet's
+    // foot and no row or its + lies under it; the last row still scrolls clear.
+    if (W < 1024 && addedLine) {
+      const under = await page.evaluate(() => {
+        const lr = document.querySelector('.day-undo').getBoundingClientRect();
+        // What the list's own scroller cuts off is not on screen: a row counts by its seen part.
+        const port = document.querySelector('.daya-sheet .fsheet-body').getBoundingClientRect();
+        const hit = (e) => { const b = e.getBoundingClientRect(); return Math.min(b.bottom, port.bottom) > lr.top + 0.5 && Math.max(b.top, port.top) < lr.bottom - 0.5; };
+        const cards = [...document.querySelectorAll('.daya-sheet .daya-card, .daya-sheet .daya-sugg-row, .daya-sheet .daya-add')];
+        const n = cards.filter(hit).length;
+        const last = cards[cards.length - 1];
+        last?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        return { n, lastUnder: last ? hit(last) : false, gap: Math.round(innerHeight - lr.bottom) };
+      });
+      check('Add a stop: the added line at the sheet\'s foot, no row under it', under.n === 0 && !under.lastUnder && under.gap <= 40, JSON.stringify(under));
+      await page.evaluate(() => { const b = document.querySelector('.daya-sheet .fsheet-body'); if (b) b.scrollTop = 0; });
+    }
     // Judgement plan B2: below 1024 px Add a stop is a sheet, a photo or the kind's mark leading every row.
     const addRows = await page.evaluate(() => [...document.querySelectorAll('.daya .daya-sugg-row, .daya .daya-card')].map((r) => Boolean(r.querySelector('.daya-shot img, .daya-shot svg'))));
     check('Add a stop: a sheet under 1024 px, every row led by its photo or mark', (W >= 1024 || (await page.locator('.daya-sheet .daya').count()) === 1) && addRows.length > 0 && addRows.every(Boolean), JSON.stringify(addRows.slice(0, 8)));

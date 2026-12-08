@@ -859,6 +859,10 @@ async function footClear(page, v) {
         if (!vis(m) || bar.contains(m)) continue;
         const r = m.getBoundingClientRect();
         if (r.bottom > b.top && r.top < b.bottom) out.push(`"${word(m)}" not whole above "${word(el)}" (${Math.round(r.bottom)} > ${Math.round(b.top)})`);
+        // The last open faults, item 1: whole above the pill is not enough. The
+        // shelf's fade starts higher, and a pill half in it reads as covered
+        // ("Mark as paid" under "Add a cost" on a long receipt passed the rule above).
+        else if (m.matches('.btn-go') && r.bottom > shelf.top + 0.5 && r.top < shelf.bottom) out.push(`"${word(m)}" under the shelf of "${word(el)}" (${Math.round(r.bottom)} > ${Math.round(shelf.top)})`);
       }
     }
     if (['settle', 'owed', 'vote', 'vote080', 'votetie'].includes(variant) && !document.querySelector('.fr-circle-foot .btn-go, .fr-settle-foot .btn-go')) out.push(`${variant}: no pinned pill`);
