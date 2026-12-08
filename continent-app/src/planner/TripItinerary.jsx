@@ -1158,7 +1158,7 @@ export function TripItinerary({
                           <div className="itin-empty-town-box">
                             <span className="itin-empty-town-text">{t('tp.stop.emptyTown', { city: town })}</span>
                             <Button variant="quiet" size="sm" className="itin-empty-town-add" haptic="tick"
-                              iconAfter={<ChevronRightIcon size={14} />} onClick={() => onPlanDay(first)}>
+                              iconEnd={<ChevronRightIcon size={14} />} onClick={() => onPlanDay(first)}>
                               {t('tp.stop.emptyTownAdd', { city: town })}
                             </Button>
                           </div>

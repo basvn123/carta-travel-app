@@ -2361,7 +2361,8 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
   justify-content: space-between;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-2) var(--space-4);
-  border: var(--plan-edge) dashed var(--plan-line);
+  /* The Fable judgement of the days (fix 13): the picture's dash is the unchosen mark's grey, not a faint line. */
+  border: var(--plan-edge) dashed var(--plan-mark);
   border-radius: var(--radius-card);
 }
 .tpg .itin-empty-town-text { flex: 1 1 12em; min-width: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
