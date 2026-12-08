@@ -1694,8 +1694,7 @@
 .mytrips.mte .ink-frame.mte-sort > button { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
 .mytrips.mte .ink-frame.mte-sort > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
 .mte-past { gap: var(--space-2); }
-.mte-pyear-h { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-ui); font-weight: 900; line-height: 1.1; }
-.mte-pyear-h small { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.mte-pyear-h { margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-ui); font-weight: 900; line-height: 1.1; }
 .mte-europe .mt-sliv { gap: var(--space-2); height: var(--mt-sliver-h); margin-top: var(--space-1); padding-bottom: 0; }
 .mte-europe .mt-sliv-s { flex: 0 0 var(--tap); border-radius: var(--radius-mt-sliver); box-shadow: none; }
 .mte-europe .mt-sliv-s::after { background: var(--mt-sliver-veil); }

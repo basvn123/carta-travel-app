@@ -354,7 +354,6 @@ export function PastYear({
   const nameRef = useRef(null);
   const moved = useRef(false);
   useEffect(() => { if (moved.current) { moved.current = false; nameRef.current?.focus(); } }, [pick]);
-  const nights = rows.reduce((n, x) => n + (x.nights > 0 ? x.nights : 0), 0);
   const lift = (x) => (onLift ? {
     onMouseEnter: () => onLift(x.id), onMouseLeave: () => onLift(''), onFocus: () => onLift(x.id), onBlur: () => onLift(''),
   } : {});
@@ -368,11 +367,8 @@ export function PastYear({
   const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
   return (
     <div className="atlas-pyear mt-pyear" data-mte="past-year">
-      {/* K1 checkpoint E: the year and its count on one line, no rule under it. */}
-      <h4 className="mte-pyear-h">
-        {year}
-        <small>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</small>
-      </h4>
+      {/* K1 checkpoint E: no rule under the year. Note 10 on checkpoint F: the year alone, no "2 trips, 11 nights" beside it. */}
+      <h4 className="mte-pyear-h">{year}</h4>
       <div className="mt-sliv">
         {rows.map((x) => {
           if (x.id !== wide.id) {
