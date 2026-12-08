@@ -4,7 +4,7 @@
  * one can be tapped. Pure, so the rules are tested without a browser.
  */
 
-// A stamp on screen: the paper (--mt-stamp-w) and its photo with the name under it.
+// A stamp on screen: the paper (--mt-save-stamp-w) and its photo with the name under it.
 export const STAMP = Object.freeze({ w: 70, h: 71 });
 
 /**

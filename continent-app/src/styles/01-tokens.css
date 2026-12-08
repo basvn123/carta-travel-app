@@ -598,6 +598,9 @@
   --mt-hero-h-wide:   340px;
   --radius-mt-hero:   34px;
   --text-mt-name:     32px;      /* the trip's name on its photo */
+  --text-mt-name-wide: 36px;     /* from 1024 px (mytrips-desktop.png) */
+  --mt-pill-h-wide:   56px;      /* "Plan the days" beside the steps from 1024 px */
+  --text-mt-pill-wide: 17px;
   --mt-stub-w:        118px;     /* the ticket stub over the photo's foot */
   --mt-stub-hang:     26px;      /* how far it hangs under the photo */
   --mt-stub-turn:     3deg;
@@ -659,14 +662,16 @@
   --mt-list-tile:     74px;      /* a list on Saved: its photo as a tile, the name under it */
   --radius-mt-tile:   22px;
   --mt-tile-w:        78px;
+  --mt-tile-face:     24px;      /* a face on a shared list's tile */
   --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
   --mt-map-h:         290px;     /* Saved on the map, on a phone */
   --mt-smap-sea:      #e6ddcf;   /* Saved's plate: warm sand, no sea tone (mytrips-saved-map.png) */
   --mt-smap-land:     #f3e9da;
   --mt-smap-wish:     #ecdcc6;   /* a country that holds a save: one flat tone, no hatch */
-  --mt-stamp-w:       70px;      /* a photo stamp on Saved's plate: paper, the photo, the name (the picture's 58 cuts "Innsbruck") */
+  --mt-save-stamp-w:  70px;      /* a photo stamp on Saved's plate: paper, the photo, the name (the picture's 58 cuts "Innsbruck") */
   --mt-stamp-pic:     50px;
   --radius-mt-stamp:  10px;
+  --radius-mt-stamp-pic: 8px;    /* its photo */
   --mt-stamp-shadow:  0 8px 16px rgb(30 36 33 / 0.22);
   --mt-stamp-on:      0 0 0 3px var(--action), 0 10px 20px rgb(165 74 38 / 0.3);   /* the chosen stamp */
   --mt-follow-w:      262px;     /* a followed price's card; the next one peeks */

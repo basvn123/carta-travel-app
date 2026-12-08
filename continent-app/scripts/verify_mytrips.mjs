@@ -219,7 +219,10 @@ async function flowPlacement(browser, v, tab, height) {
     if (document.querySelector('.mt-panel.is-saved')) {
       const list = box('.mt-split-list');
       const map = box('.mt-split-map [data-mte="saved-map"]');
-      return { hero: !!list, beside: !!(list && map && map.l >= list.r - 1 && Math.abs(map.t - list.t) < 2), under: true, pastInSlot: !!document.querySelector('.atlas-slot'), log: false };
+      // The Fable judge of My trips, fix 10: the map is the right pane from the
+      // top (beside the head, not under it), so the first screen's right half is never empty.
+      const seg = box('.mt-header .mte-seg');
+      return { hero: !!list, beside: !!(list && map && seg && map.l >= list.r - 1 && map.l >= seg.r - 1 && map.t < seg.b), under: true, pastInSlot: !!document.querySelector('.atlas-slot'), log: false };
     }
     const slot = box('.atlas-slot');
     const rest = box('.atlas-rest') || box('.atlas-main');

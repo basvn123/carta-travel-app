@@ -185,7 +185,8 @@ export function TodayCard({
       ) : (
         <div className="mte-tl-empty">
           <p>{t('mt.todayNothing')}</p>
-          <Button variant="secondary" haptic="tick" onClick={openToday}>{t('mt.planToday')}</Button>
+          {/* The tab's quiet button, the cream pill (as Adjust on the year card), not a square outlined box. */}
+          <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={openToday}>{t('mt.planToday')}</Button>
         </div>
       )}
 

@@ -122,23 +122,24 @@ export function TripsTab({
                   <TripSteps readiness={next.readiness} onStep={next.onStep} />
                   <CoplanLine who={next.coplanBy} />
                   <TripPin onPlanDays={next.onPlanDays} onOpen={next.onOpen} />
-                </div>
-              )}
-              {next && (
-                <div className="mte-under">
-                  {next.nudge && (
-                    <p className="mt-nudge">
-                      <span className="mt-nudge-dot" aria-hidden="true" />
-                      <span>
-                        {next.nudge.plan
-                          ? t('mt2.nudgePlan', { city: next.nudge.city, pct: next.nudge.pct })
-                          : t('mt.nudgeBeds', { price: formatMoney(next.nudge.eur), date: next.nudge.since })}
-                      </span>
-                    </p>
-                  )}
-                  <JoinsLine planId={next.id} />
-                  {next.below}
-                  {next.onEurope && <AfterTrip title={next.title} country={next.countryLabel} nights={next.nights} onEurope={next.onEurope} />}
+                  {/* The Fable judge of My trips, fix 4: the price line and "After {trip}" belong
+                      to the ticket, so they stand under it (from 1024 px in the right pane),
+                      never as the first lines of the list of trips to come. */}
+                  <div className="mte-under">
+                    {next.nudge && (
+                      <p className="mt-nudge">
+                        <span className="mt-nudge-dot" aria-hidden="true" />
+                        <span>
+                          {next.nudge.plan
+                            ? t('mt2.nudgePlan', { city: next.nudge.city, pct: next.nudge.pct })
+                            : t('mt.nudgeBeds', { price: formatMoney(next.nudge.eur), date: next.nudge.since })}
+                        </span>
+                      </p>
+                    )}
+                    <JoinsLine planId={next.id} />
+                    {next.below}
+                    {next.onEurope && <AfterTrip title={next.title} country={next.countryLabel} nights={next.nights} onEurope={next.onEurope} />}
+                  </div>
                 </div>
               )}
             </div>
@@ -148,12 +149,15 @@ export function TripsTab({
             <div className="mt-two">
               {coming.length > 0 && (
                 // The unit is set on the ticket's stub; while a trip runs (no
-                // ticket yet) its button stays in this head.
-                <Section id="mt-coming" title={t('mt.comingUp')} count={coming.length} action={today && priced(coming) ? unit : null}>
+                // ticket, so no stub) its button stands quietly under these
+                // cards. The head is the words and the count, as the picture
+                // (the Fable judge of My trips, fix 5).
+                <Section id="mt-coming" title={t('mt.comingUp')} count={coming.length}>
                   <PhotoCards
                     items={coming}
                     render={(r, size) => <PhotoCard key={r.id} {...r} size={size}><JoinsLine planId={r.id} />{r.below}</PhotoCard>}
                   />
+                  {today && priced(coming) ? <div className="mte-unit-foot" data-mte="unit-foot">{unit}</div> : null}
                 </Section>
               )}
               {planning.length > 0 && (

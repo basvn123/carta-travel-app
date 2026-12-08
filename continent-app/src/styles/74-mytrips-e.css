@@ -1177,6 +1177,21 @@
 .mte-tile.is-on .mte-tile-name { color: var(--umber-800); }
 .mte-tile.is-new .mte-tile-im { border: 2px dashed var(--mt-step-wait); background: none; }
 .mte-tile-im .mt-faces { position: absolute; right: var(--space-1); bottom: var(--space-1); }
+/* K1 (the Fable judge of My trips, fix 7; mytrips-saved.png): two overlapping round faces at the tile's corner, the ticket's discs, no white pill. The rest of the people are in the tile's spoken name. */
+.mte-tile-im .mt-faces { padding: 0; background: none; box-shadow: none; }
+.mte-tile-im .mt-face { width: var(--mt-tile-face); height: var(--mt-tile-face); margin-inline-start: -8px; border: 0; border-radius: var(--radius-pill); background: var(--face-a); box-shadow: var(--mt-ring-photo); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; }
+.mte-tile-im .mt-face:first-child { margin-inline-start: 0; }
+.mte-tile-im .mt-face:nth-child(2) { background: var(--face-b); color: var(--text); }
+.mte-tile-im .mt-face.is-more { display: none; }
+/* Fix 8 (mytrips-add-booking.png): about 25 px between the title and the three ways, not an empty band. */
+.fsheet.mte-book .fsheet-head { padding-bottom: var(--space-1); }
+.fsheet.mte-book .fsheet-body { padding-top: var(--space-2); }
+/* The price unit while a trip runs: quiet, under the cards to come (fix 5). */
+.mte-unit-foot { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
+/* Fix 9: while the dark Undo line shows, the pinned pill steps aside, so the line stands alone (as Friends' feet, 867d6399d4). Below 1024 px only: from there the pill stands beside the steps, clear of the line. */
+@media (max-width: 1023px) {
+  body:has(.bottom-slot > .dark-line) .mytrips.mte .mte-pin { visibility: hidden; }
+}
 .mte-tile-name { overflow-wrap: anywhere; }
 .mte-tile-n { margin-top: -4px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
 .mte-tile:active .mte-tile-im { scale: var(--press-scale); }
@@ -1509,9 +1524,9 @@
 .mte-smap .atlas-plate .mt-eumap .mt-eumap-land.is-wish { fill: var(--mt-smap-wish); }
 .mte-smap .atlas-plate .mt-eumap .mt-eumap-land.is-picked { stroke: var(--action); }
 /* A save as the picture's stamp: paper, the photo, the name, a slight turn. Its place comes from stampLayout.js, so no two overlap. */
-.mte-smap .atlas-pin-photo { width: var(--mt-stamp-w); height: auto; padding: 3px 3px 0; border: 0; border-radius: var(--radius-mt-stamp); background: var(--plan-cream); box-shadow: var(--mt-stamp-shadow); transform: translate(-50%, -50%) rotate(var(--r, -4deg)); color: var(--text); font: 800 var(--text-caption) / 18px var(--ui); text-align: center; }
+.mte-smap .atlas-pin-photo { width: var(--mt-save-stamp-w); height: auto; padding: 3px 3px 0; border: 0; border-radius: var(--radius-mt-stamp); background: var(--plan-cream); box-shadow: var(--mt-stamp-shadow); transform: translate(-50%, -50%) rotate(var(--r, -4deg)); color: var(--text); font: 800 var(--text-caption) / 18px var(--ui); text-align: center; }
 .mte-smap .atlas-pin-photo .atlas-pin-img,
-.mte-smap .atlas-pin-photo img { height: var(--mt-stamp-pic); border-radius: calc(var(--radius-mt-stamp) - 2px); }
+.mte-smap .atlas-pin-photo img { height: var(--mt-stamp-pic); border-radius: var(--radius-mt-stamp-pic); }
 .mte-smap .atlas-pin-name { display: block; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mte-smap .atlas-pin-photo.is-on { z-index: 2; box-shadow: var(--mt-stamp-on); }
 .mte-smap .atlas-pin-dot { width: 7px; height: 7px; border-color: var(--plan-cream); background: var(--action); }
@@ -1789,4 +1804,30 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   .mytrips.mte .saved-trips-panel .mte-europe > :is(.mt-exbar, .mte-eu-main, .mte-eu-charts) { float: left; clear: left; width: var(--mt-pane-w); margin-top: var(--space-6); }
   .mytrips.mte .saved-trips-panel .mte-europe > .mte-eu-charts { margin-top: var(--space-7); padding-bottom: var(--space-8); }
   .mytrips.mte .saved-trips-panel .mte-europe > .mte-eu .mte-eu-stage.atlas-plate { max-width: none; }
+
+  /* K1 (the Fable judge of My trips, fix 2; mytrips-desktop.png measured at 1180):
+     the trip's name at 36 px and the pill 56 px high with 17 px words. The photo
+     (340 px), the stub and the 44 px step discs already stand at the picture's sizes. */
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next .mte-hero-name button { font-size: var(--text-mt-name-wide); }
+  .mytrips.mte .saved-trips-panel .mt-panel.is-trips .mte-next > .mte-pin .btn { min-height: var(--mt-pill-h-wide); height: var(--mt-pill-h-wide); font-size: var(--text-mt-pill-wide); }
+
+  /* K1 (the Fable judge of My trips, fix 10): Saved in the same two panes. The head,
+     the lists, the followed prices, the filters and the cards on the left; the map
+     on the right from the top, where it stays while the cards scroll. A grid, not
+     floats: the map comes last in the page's order, and a float cannot stand above
+     an earlier one. The map spans every row; the rows carry no gap, so the empty
+     ones it spans take no room. */
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) { display: grid; grid-template-columns: var(--mt-pane-w) minmax(0, 1fr); column-gap: var(--mt-pane-gap); row-gap: 0; align-items: start; align-content: start; padding-inline: var(--page-gutter); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) :is(.mt-panel, .atlas-body, .atlas-content, .atlas-col, .mte-saved, .mt-saved-main, .mt-split) { display: contents; }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) > .mt-header { grid-column: 1; width: auto; max-width: none; min-height: auto; margin: 0; padding-inline: 0; }
+  /* A row takes its item's least height: a scrolling chip row would count as none, so here it wraps. */
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mte-filters { flex-wrap: wrap; overflow: visible; }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) :is(.mte-saved > *, .mt-saved-main > *, .mt-split > *) { grid-column: 1; grid-row: auto; min-width: 0; }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mte-saved > .mt-saved-lead { display: block; margin-top: var(--space-6); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-saved-lead > * + * { margin-top: var(--space-6); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-saved-main > * { margin-top: var(--space-5); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-split > .mt-split-list { padding-bottom: var(--space-8); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-split > .mt-split-map { grid-column: 2; grid-row: 1 / span 24; position: sticky; top: var(--space-5); margin-top: var(--space-5); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-split-map .mte-smap { height: max(420px, calc(100dvh - var(--header-h) - 190px)); }
+  .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) > :is(.site-footer, .install-hint) { grid-column: 1 / -1; }
 }

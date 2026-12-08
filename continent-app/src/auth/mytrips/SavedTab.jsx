@@ -480,7 +480,7 @@ export function SavedTab({
               const cover = sharedRowsOf(l);
               return (
                 <ListTile key={`sh:${l.id}`} rows={cover} name={l.name} count={n(cover.length)} on={list === `sh:${l.id}`}
-                  onClick={() => setList(`sh:${l.id}`)} faces={<Faces people={facesOf(l.members)} max={3} />}
+                  onClick={() => setList(`sh:${l.id}`)} faces={<Faces people={facesOf(l.members)} max={2} />}
                   people={l.members.map((m) => m.name).join(', ')} />
               );
             })}

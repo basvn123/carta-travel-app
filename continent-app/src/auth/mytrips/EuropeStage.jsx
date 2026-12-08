@@ -9,11 +9,14 @@ import { fillStep, stampTilt } from './atlas/pastBeside.js';
 
 // The comp's frame of europe_map.json (`comp/e/e1.js` VB0): all of the
 // catalogue with sea to the east, where the ring stands.
-const VB = [-20, 95, 1130, 995];
+// K1 (the Fable judge of My trips, fix 6): the frame is a step wider than the
+// comp's (1130 by 995), so the ring stands east of Finland on clear ground
+// and no country cuts it.
+const VB = [-20, 75, 1250, 1100];
 // The ring of the catalogue's countries, one part each, in the frame's own
 // units (the comp's ring43): drawn after the land around Europe and before
 // the countries, so the land in front of it cuts it.
-const RING = { cx: 872, cy: 322, r: 196 };
+const RING = { cx: 1004, cy: 311, r: 196 };
 const FILL_KEY = 'mt-eu-filled';
 const EMPTY = new Set();
 const NO_LAYER = {};
