@@ -335,3 +335,4 @@ Given on the final review page, next to the built screens. These override the ap
 7. Past trips: swipe through full photo cards per year (the next one peeking in, dots under), never tap a thin sliver to open one.
 8. Charts must feel top notch and insightful: each on its own cream stage, a loud lead figure with the whole record beside it, summary figures before the rows (average, cheapest, priciest), the bars rising once. "Your extremes" is gone.
 9. Trips tab: a little air (not much) between the tabs and the example bar; a hero photo never crosses the screen's edges, it sits in the gutter with its corners; no "After {trip}" row; no counts after section heads like "Coming up".
+10. More compact, "not too much space between sections, look at how other apps do it": 12 px between the parts of one block, 16 px to its action, 24 px between sections.

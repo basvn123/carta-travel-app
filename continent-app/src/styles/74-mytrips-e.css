@@ -417,6 +417,21 @@
 
 @media (min-width: 1024px) { .mte-pin { bottom: var(--space-5); } }
 
+/* Owner note 10 (2026-12-08): "more compact, not too much space between
+   sections, look at how other apps do it". Phone and tablet keep the common
+   rhythm: 12 px between parts of one block (tabs, example bar, photo, steps),
+   16 px to the pill, 24 px between sections. Was 48, 50, 32 and 32 px.
+   The stub still hangs 26 px under the photo, so the steps start 16 px
+   under the stub. Desktop keeps its two-pane spacing. */
+@media (max-width: 1023px) {
+  .mytrips.mte .mt-panel.is-trips .atlas-col { gap: var(--space-5); }
+  .mytrips.mte .mt-panel.is-trips .atlas-col > .mte-exbar { margin-bottom: calc(-1 * var(--space-5)); }
+  .mytrips.mte .mt-panel.is-trips .mte-hero { margin-top: var(--space-3); }
+  .mytrips.mte .mt-panel.is-trips .mte-steps { margin-top: var(--space-3); }
+  .mytrips.mte .mt-panel.is-trips .mte-pin { margin-top: var(--space-4); }
+  .mytrips.mte .mt-panel.is-trips .mt-two { display: grid; gap: var(--space-5); }
+}
+
 .mte-under { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
 .mte-under:empty { display: none; }
 
