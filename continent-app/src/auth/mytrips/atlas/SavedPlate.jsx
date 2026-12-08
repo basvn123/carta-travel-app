@@ -3,10 +3,9 @@ import { useI18n } from '../../../i18n/index.jsx';
 import { PlusIcon } from '../../../components/Icons.jsx';
 import { HeroImage } from '../../../components/HeroImage.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
-import { formatMoney } from '../../../lib/money.js';
 import { AtlasPlate } from './AtlasPlate.jsx';
 import { project } from './project.js';
-import { pickStamps, fanOut, stampRoom, apart } from './stampLayout.js';
+import { pickStamps, fanOut, stampRoom, apart, gather, mergePins, nearHome } from './stampLayout.js';
 
 const MAX_Z = 8;
 // From this zoom every place in view with a photo shows as a stamp.
@@ -16,6 +15,8 @@ const PHOTO_Z = 2;
 const FEW = 10;
 // The stamps' turns, as the picture's six.
 const TILTS = [-5, 4, -3, 5, -4, 3];
+// The air between two stamps: their turned corners never touch.
+const STAMP_GAP = 14;
 // The zoom discs' corner (two 44 px discs, 12 px in): no stamp under them.
 const ZOOM_CORNER = { w: 64, h: 116 };
 const pct = (vb, x, y) => ({ left: `${(((x - vb.x) / vb.w) * 100).toFixed(2)}%`, top: `${(((y - vb.y) / vb.h) * 100).toFixed(2)}%` });
@@ -30,12 +31,14 @@ function MinusIcon({ size = 20 }) {
 }
 
 /**
- * The Saved tab's map (G12; K1 `mytrips-saved-map.png`): the real plate of
- * Europe on warm sand with the saved places on it as tilted photo stamps.
- * No trip routes, no hatch and no count pills: the stamps are the subject
- * and the chips under the map carry the counts.
+ * The Saved tab's map (G12; K1 `mytrips-saved-map.png`; the owner's note 6
+ * on checkpoint F: "make the map cleaner, real"): the real plate of Europe,
+ * sand land with hairline borders on a quiet stone sea, with the saved
+ * places on it as tilted photo stamps. No trip routes and no hatch.
  *
- * The plate opens on one stamp a country (the rest are dots); a tap on a
+ * The plate opens on one stamp a country, which carries the number of saves
+ * it stands for; a save no stamp stands for is one clean pin, never a
+ * scatter of dots. No stamp covers another. A tap on a
  * country filters the list to it and shows all its saves as stamps. Zoom
  * (the +/- control, the wheel, a double click or tap, a pinch) redraws the
  * plate's own viewBox up to 8x, so hairlines keep their screen size; drag
@@ -47,9 +50,10 @@ function MinusIcon({ size = 20 }) {
  *   cc       the country filter (ISO2) or ''
  *   onCountry(iso or '')   a country or pill tap
  *   onPin(point)           a pin tap
- *   hot      the hovered card's key: its pin shows the name and price plate
- *   chosen   the picked pin's key: rung, no plate (K1, `mytrips-saved-map.png`:
- *            the ringed card under the map already names it and its price)
+ *   hot      the hovered card's key: its stamp or pin is rung lightly
+ *   chosen   the picked pin's key: rung. Neither gets a name plate: a plate
+ *            covered other stamps, and the card already names the place and
+ *            its price (K1, `mytrips-saved-map.png`; the owner's note 6)
  */
 export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = '', sweepKey = '', onCountry, onPin }) {
   const { t } = useI18n();
@@ -189,49 +193,58 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = ''
     const r = box.current?.getBoundingClientRect();
     const wpx = r?.width || vb.w / k;
     const hpx = r?.height || vb.h / k;
-    // Places in one spot fan out a few pixels, as in the prototype.
-    const off = (p) => [((p.j % 5) - 2) * 3 * k, ((Math.floor(p.j / 5) % 3) - 1) * 3 * k];
     const px = (p) => ({ x: (p.x - vb.x) / k, y: (p.y - vb.y) / k });
     // K1 (the Fable judge of My trips, fix 1; `mytrips-saved-map.png`): the
     // plate opens on photo stamps, one a country; a picked country, a few
     // saves or a closer zoom show every save in view as a stamp. Stamps that
-    // would overlap fan out, so each can be tapped; the rest stay dots.
+    // would overlap fan out, so each can be tapped. The rest join the stamp
+    // that stands for them (its number says how many); what no stamp takes
+    // is one clean pin a spot (the owner's note 6 on checkpoint F).
     const all = !!pick || pins.length <= FEW || mz.z >= PHOTO_Z;
     const inView = (p) => { const s = px(p); return s.x >= 0 && s.y >= 0 && s.x <= wpx && s.y <= hpx; };
     const want = pickStamps(pins.filter((p) => inView(p) && !(pick && p.cc !== pick)), { all, first: chosen })
       // The opening view stays light (the picture draws six on a phone); a picked country or a zoom may fill the plate.
       .slice(0, Math.max(1, Math.round(stampRoom(wpx, hpx) * (all ? 1 : 0.75))));
-    const fanned = fanOut(want.map(px), { w: wpx, h: hpx }, { keep: ZOOM_CORNER });
+    const fanned = fanOut(want.map(px), { w: wpx, h: hpx }, { keep: ZOOM_CORNER, gap: STAMP_GAP });
     // A stamp the plate's edge left no room for stays a dot.
-    const clear = apart(fanned);
+    // ...and so does one the fan pushed far from its own place: a stamp
+    // names a spot on the map, so it stands on or beside it.
+    const homes = want.map(px);
+    const home = new Set(nearHome(fanned, homes, { keep: want.findIndex((p) => p.key === chosen) }));
+    const clear = apart(fanned).filter((i) => home.has(i));
     const stamps = clear.map((i) => want[i]);
     const spots = clear.map((i) => fanned[i]);
     const stampAt = new Map(stamps.map((p, i) => [p.key, i]));
+    const loose = pins.filter((p) => !stampAt.has(p.key));
+    // The chosen save keeps a pin of its own, so its ring has something to stand on.
+    const own = loose.filter((p) => p.key === chosen);
+    const near = loose.filter((p) => p.key !== chosen && !(pick && p.cc !== pick));
+    const far = loose.filter((p) => p.key !== chosen && pick && p.cc !== pick);
+    const { counts, rest } = gather(near.map((p) => ({ ...px(p), cc: p.cc })), stamps.map((p, i) => ({ ...spots[i], tx: px(p).x, ty: px(p).y, cc: p.cc })), { byCountry: !all });
+    const pinsOf = (list, dim) => mergePins(list.map(px)).map((m) => ({ ...m, p: list[m.lead], dim }));
+    const dots = [...pinsOf(rest.map((i) => near[i]), false), ...pinsOf(far, true), ...own.map((p) => ({ ...px(p), n: 1, p, dim: false }))];
+    const hotLoose = hot && hot !== chosen && !stampAt.has(hot) ? pins.find((p) => p.key === hot) : null;
     return (
       <div className="atlas-pins">
-        {pins.filter((p) => !stampAt.has(p.key)).map((p) => {
-          const [jx, jy] = off(p);
-          const dim = pick && p.cc !== pick ? ' is-dim' : '';
-          const on = p.key === chosen ? ' is-on' : '';
-          return <span key={p.key} className={`atlas-pin-dot${dim}${on}`} style={pct(vb, p.x + jx, p.y + jy)} onClick={() => onPin?.(p)} aria-hidden="true" />;
-        })}
+        {dots.map((d) => (
+          <span key={d.p.key} className={`atlas-pin-dot${d.dim ? ' is-dim' : ''}${d.p.key === chosen ? ' is-on' : ''}${d.n > 1 ? ' has-n' : ''}`}
+            style={{ left: `${d.x.toFixed(1)}px`, top: `${d.y.toFixed(1)}px` }} data-n={d.n} onClick={() => onPin?.(d.p)} aria-hidden="true">
+            {d.n > 1 ? d.n : null}
+          </span>
+        ))}
+        {hotLoose && <span className="atlas-pin-dot is-hot" style={pct(vb, hotLoose.x, hotLoose.y)} aria-hidden="true" />}
         {stamps.map((p, i) => (
           <span
             key={p.key}
-            className={`atlas-pin-photo${p.key === chosen ? ' is-on' : ''}`}
+            className={`atlas-pin-photo${p.key === chosen ? ' is-on' : ''}${p.key === hot && p.key !== chosen ? ' is-hot' : ''}`}
+            data-n={counts[i]}
             style={{ left: `${spots[i].x.toFixed(1)}px`, top: `${spots[i].y.toFixed(1)}px`, '--r': `${TILTS[i % TILTS.length]}deg` }}
             onClick={() => onPin?.(p)}
             aria-hidden="true"
           >
             <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pin-img" maxWidth={120} ratio={[1, 1]} sizes="58px" />
             <b className="atlas-pin-name">{p.name}</b>
-          </span>
-        ))}
-        {pins.filter((p) => p.key === hot && p.key !== chosen).map((p) => (
-          <span key={`hot-${p.key}`} className="atlas-pinplate" style={pct(vb, p.x, p.y)} aria-hidden="true">
-            {p.img && <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pinplate-img" maxWidth={120} ratio={[1, 1]} sizes="28px" />}
-            <b>{p.name}</b>
-            <span>{Number.isFinite(p.fig) ? formatMoney(p.fig) : t('saved.factNoPrice')}</span>
+            {counts[i] > 1 && <i className="atlas-pin-count">{counts[i]}</i>}
           </span>
         ))}
       </div>

@@ -46,6 +46,56 @@ export function apart(spots) {
 }
 
 /**
+ * The stamps that still stand near their own place after fanning out, as
+ * indexes: one pushed further than `far` px would name the wrong spot on the
+ * map, so it gives way (its save joins a neighbour's number). `keep` is an
+ * index that always stays (the chosen one).
+ */
+export function nearHome(spots, homes, { far = STAMP.w * 0.8, keep = -1 } = {}) {
+  return spots.map((s, i) => i).filter((i) => i === keep || Math.hypot(spots[i].x - homes[i].x, spots[i].y - homes[i].y) <= far);
+}
+
+/**
+ * The saves without a stamp of their own join the stamp that stands for
+ * them, so the plate has no stray dots (the owner's note 6 on checkpoint F).
+ *   loose   [{ x, y, cc }] in px
+ *   stamps  [{ x, y, tx, ty, cc }] where each stands (x, y) and where its
+ *           place really is (tx, ty)
+ *   byCountry  the opening view: a stamp stands for its whole country
+ *   reach   else a save joins the nearest stamp this close, in px
+ * Returns { counts } the saves each stamp stands for, itself included, and
+ * { rest } the indexes of the saves no stamp took.
+ */
+export function gather(loose, stamps, { byCountry = false, reach = STAMP.w * 1.2 } = {}) {
+  const counts = stamps.map(() => 1);
+  const rest = [];
+  loose.forEach((p, i) => {
+    let best = -1;
+    let bestD = Infinity;
+    stamps.forEach((s, j) => {
+      const d = Math.min(Math.hypot(s.x - p.x, s.y - p.y), Math.hypot(s.tx - p.x, s.ty - p.y));
+      const mine = byCountry && p.cc && s.cc === p.cc;
+      if ((mine || d <= reach) && (mine ? d - 1e6 : d) < bestD) { best = j; bestD = mine ? d - 1e6 : d; }
+    });
+    if (best < 0) rest.push(i); else counts[best] += 1;
+  });
+  return { counts, rest };
+}
+
+/**
+ * Saves that stand on nearly one spot show as one pin with their number.
+ *   pts  [{ x, y }] in px.  Returns [{ x, y, n, lead }] (lead: the first one's index).
+ */
+export function mergePins(pts, gap = 18) {
+  const out = [];
+  pts.forEach((p, i) => {
+    const g = out.find((o) => Math.hypot(o.x - p.x, o.y - p.y) < gap);
+    if (g) g.n += 1; else out.push({ x: p.x, y: p.y, n: 1, lead: i });
+  });
+  return out;
+}
+
+/**
  * Pushes overlapping stamps apart and keeps each inside the box.
  *   spots  [{ x, y }] the centres in px
  *   box    { w, h } the plate in px

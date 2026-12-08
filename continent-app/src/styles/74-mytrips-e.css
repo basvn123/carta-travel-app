@@ -1522,11 +1522,12 @@
 .mte-smap .atlas-zoomctl button:focus-visible { outline-offset: 2px; }
 /* K1 (the Fable judge of My trips, fix 1; mytrips-saved-map.png): warm sand for sea and land, a country that holds a save in one flat tone, no hatch and no count pills. */
 .mytrips .mte-smap.atlas-map,
-.mytrips .mte-smap .atlas-plate { --atlas-sea: var(--mt-smap-sea); --atlas-land: var(--mt-smap-land); --atlas-border: var(--mt-smap-sea); }
+.mytrips .mte-smap .atlas-plate { --atlas-sea: var(--mt-smap-sea); --atlas-land: var(--mt-smap-land); --atlas-border: var(--mt-smap-border); }
+.mte-smap .atlas-plate .mt-eumap .mt-eumap-context { fill: var(--mt-smap-far); opacity: 1; }
 /* The picture's plate ends in a clean edge: no fade into the page. */
 .mytrips .mte-smap.atlas-map { -webkit-mask-image: none; mask-image: none; }
 .mte-smap .atlas-plate .mt-eumap .mt-eumap-land,
-.mte-smap .atlas-plate .mt-eumap .mt-eumap-dot { fill: var(--mt-smap-land); stroke: var(--mt-smap-sea); }
+.mte-smap .atlas-plate .mt-eumap .mt-eumap-dot { fill: var(--mt-smap-land); stroke: var(--mt-smap-border); }
 .mte-smap .atlas-plate .mt-eumap .mt-eumap-land.is-wish { fill: var(--mt-smap-wish); }
 .mte-smap .atlas-plate .mt-eumap .mt-eumap-land.is-picked { stroke: var(--action); }
 /* A save as the picture's stamp: paper, the photo, the name, a slight turn. Its place comes from stampLayout.js, so no two overlap. */
@@ -1534,8 +1535,19 @@
 .mte-smap .atlas-pin-photo .atlas-pin-img,
 .mte-smap .atlas-pin-photo img { height: var(--mt-stamp-pic); border-radius: var(--radius-mt-stamp-pic); }
 .mte-smap .atlas-pin-name { display: block; padding: 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mte-smap .atlas-pin-photo { overflow: visible; }
 .mte-smap .atlas-pin-photo.is-on { z-index: 2; box-shadow: var(--mt-stamp-on); }
-.mte-smap .atlas-pin-dot { width: 7px; height: 7px; border-color: var(--plan-cream); background: var(--action); }
+/* The saves a stamp stands for, on its corner, upright whatever the stamp's turn. */
+.mte-smap .atlas-pin-count { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 var(--space-1); box-sizing: border-box; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-caption); font-style: normal; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; outline: 2px solid var(--plan-cream); rotate: calc(-1 * var(--r, 0deg)); }
+/* A save no stamp stands for: one clean pin, with its number when several share the spot. */
+.mte-smap .atlas-pin-dot { display: grid; place-items: center; width: 10px; height: 10px; border: 2px solid var(--plan-cream); background: var(--action); box-shadow: var(--elev-1); color: var(--action-text); font-size: var(--text-caption); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.mte-smap .atlas-pin-dot.has-n { width: 20px; height: 20px; }
+/* The card under the pointer rings its stamp or pin: only where there is a pointer to hover with. */
+.mte-smap .atlas-pin-dot.is-hot { display: none; }
+@media (hover: hover) {
+  .mte-smap .atlas-pin-photo.is-hot { z-index: 2; box-shadow: var(--mt-stamp-hot); }
+  .mte-smap .atlas-pin-dot.is-hot { display: grid; z-index: 2; box-shadow: var(--mt-pin-halo); pointer-events: none; }
+}
 /* The countries under the map wrap, the chosen one first. */
 .mte-smap-cc { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .mte-smap .atlas-pinplate { z-index: 3; max-width: 70%; }
@@ -1543,7 +1555,8 @@
 .mte-smap-n { margin-left: var(--space-1); font-weight: 700; color: var(--text-2); }
 .mte-smap-cc .is-selected .mte-smap-n { color: inherit; }
 @media (min-width: 768px) {
-  .mte-smap { margin-inline: 0; border-radius: var(--radius-mt-card); height: 380px; }
+  /* Tall enough that the first view holds every save from Tromso to Athens (note 6: a wide, low pane cut the south). */
+  .mte-smap { margin-inline: 0; border-radius: var(--radius-mt-card); height: clamp(380px, 68vw, 560px); }
 }
 @media (min-width: 1024px) {
   .mt-split-map .mte-smap { height: max(420px, calc(100dvh - var(--header-h) - 220px)); }

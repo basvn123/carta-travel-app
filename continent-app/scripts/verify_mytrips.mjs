@@ -788,6 +788,12 @@ async function savedMapChecks(browser, w) {
         pills: document.querySelectorAll(`${m} .atlas-pill`).length,
         hatched: [...document.querySelectorAll(`${m} path.mt-eumap-land, ${m} path.mt-eumap-wishover`)].filter((e) => /url\(/.test(e.style.fill || '') || /url\(/.test(getComputedStyle(e).fill)).length,
         dots: document.querySelectorAll(`${m} .atlas-pin-dot`).length,
+        // The owner's note 6 on checkpoint F: no stray dots, no dark plate, a real map.
+        saves: [...document.querySelectorAll(`${m} .atlas-pin-photo, ${m} .atlas-pin-dot:not(.is-hot)`)].reduce((s, e) => s + Number(e.dataset.n || 1), 0),
+        dotBoxes: [...document.querySelectorAll(`${m} .atlas-pin-dot`)].map((e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; }),
+        plates: document.querySelectorAll(`${m} .atlas-pinplate`).length,
+        land: getComputedStyle(document.querySelector(`${m} path.mt-eumap-land:not(.is-wish)`)).fill,
+        edge: getComputedStyle(document.querySelector(`${m} path.mt-eumap-land`)).stroke,
         sea: getComputedStyle(document.querySelector(`${m} svg.mt-eumap`)).backgroundColor,
         cx: st.length ? st.reduce((s, x) => s + (x.l + x.r) / 2, 0) / st.length - box.left : 0, w: box.width,
       };
@@ -797,7 +803,14 @@ async function savedMapChecks(browser, w) {
     if (open0.over || open0.out) bad(`stamps: ${open0.over} overlap, ${open0.out} outside the plate`);
     if (open0.pills) bad(`${open0.pills} count pills on the plate`);
     if (open0.hatched) bad(`${open0.hatched} hatched countries`);
-    if (open0.sea !== 'rgb(230, 221, 207)') bad(`the plate's ground is ${open0.sea}, not the picture's sand`);
+    if (open0.sea !== 'rgb(223, 228, 221)') bad(`the plate's sea is ${open0.sea}, not the quiet stone`);
+    if (open0.land === open0.sea || open0.edge === open0.sea || open0.edge === open0.land) bad(`the map does not read as land, sea and borders: land ${open0.land}, sea ${open0.sea}, borders ${open0.edge}`);
+    if (open0.plates) bad(`${open0.plates} dark name plates on the map`);
+    const total = await page.locator(`${P} .mte-saved-cards .mte-card`).count();
+    if (open0.saves !== total && open0.saves > total) bad(`the stamps and pins stand for ${open0.saves} saves, the list has ${total}`);
+    const close = open0.dotBoxes.flatMap((a, i) => open0.dotBoxes.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 16));
+    if (close.length) bad(`${close.length} pins stand on one another (stray dots)`);
+    if (open0.dotBoxes.some((d) => d.w < 10)) bad('a pin is smaller than 10 px');
     // A country on the plate, a chip under it, Show all: one filter.
     await page.locator(`${M} path.mt-eumap-land.is-wish`).first().dispatchEvent('click');
     await page.waitForTimeout(700);

@@ -670,15 +670,18 @@
   --mt-tile-face:     24px;      /* a face on a shared list's tile */
   --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
   --mt-map-h:         290px;     /* Saved on the map, on a phone */
-  --mt-smap-sea:      #e6ddcf;   /* Saved's plate: warm sand, no sea tone (mytrips-saved-map.png) */
-  --mt-smap-land:     #f3e9da;
-  --mt-smap-wish:     #ecdcc6;   /* a country that holds a save: one flat tone, no hatch */
+  --mt-smap-sea:      #dfe4dd;   /* Saved's plate (the owner's note 6 on checkpoint F, "cleaner, real"): a quiet stone sea */
+  --mt-smap-land:     #f6eee0;   /* sand land */
+  --mt-smap-far:      #ebe6da;   /* the land beyond Europe, quieter than Europe's */
+  --mt-smap-border:   #d3c4ab;   /* hairline borders and coasts */
+  --mt-smap-wish:     #ecd9bd;   /* a country that holds a save: one flat tone, no hatch */
   --mt-save-stamp-w:  70px;      /* a photo stamp on Saved's plate: paper, the photo, the name (the picture's 58 cuts "Innsbruck") */
   --mt-stamp-pic:     50px;
   --radius-mt-stamp:  10px;
   --radius-mt-stamp-pic: 8px;    /* its photo */
   --mt-stamp-shadow:  0 8px 16px rgb(30 36 33 / 0.22);
   --mt-stamp-on:      0 0 0 3px var(--action), 0 10px 20px rgb(165 74 38 / 0.3);   /* the chosen stamp */
+  --mt-stamp-hot:     0 0 0 2px var(--action), 0 8px 16px rgb(165 74 38 / 0.22);   /* the stamp of the card under the pointer */
   --mt-follow-w:      262px;     /* a followed price's card; the next one peeks */
   --mt-follow-ground: #efe3d2;   /* its sand */
   --text-mt-follow:   44px;      /* the change on a card */

@@ -3,7 +3,7 @@
 // and no two overlapping, so each can be tapped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAMP, pickStamps, fanOut, stampRoom, apart } from '../src/auth/mytrips/atlas/stampLayout.js';
+import { STAMP, pickStamps, fanOut, stampRoom, apart, gather, mergePins, nearHome } from '../src/auth/mytrips/atlas/stampLayout.js';
 
 const pins = [
   { key: 'a', cc: 'PT', img: 'a.jpg' },
@@ -58,4 +58,31 @@ test('a stamp with no room left stays out: only the spots clear of the earlier o
 test('a phone plate holds about eight stamps', () => {
   const n = stampRoom(390, 290);
   assert.ok(n >= 7 && n <= 10, String(n));
+});
+
+// The owner's note 6 on checkpoint F ("make the map cleaner, real"): no stray
+// dots, a stamp stays near its place.
+test('a save without a stamp joins the stamp that stands for it', () => {
+  const stamps = [{ x: 100, y: 100, tx: 100, ty: 100, cc: 'IT' }, { x: 400, y: 100, tx: 380, ty: 100, cc: 'FR' }];
+  const loose = [{ x: 120, y: 110, cc: 'IT' }, { x: 300, y: 300, cc: 'IT' }, { x: 390, y: 120, cc: 'BE' }, { x: 250, y: 400, cc: 'PT' }];
+  const open = gather(loose, stamps, { byCountry: true });
+  assert.deepEqual(open.counts, [3, 2], 'the opening view: a stamp stands for its country, and for a neighbour beside it');
+  assert.deepEqual(open.rest, [3], 'a save far from every stamp is left for a pin');
+  const near = gather(loose, stamps);
+  assert.deepEqual(near.counts, [2, 2], 'zoomed in or a country picked: only the saves beside a stamp');
+  assert.deepEqual(near.rest, [1, 3]);
+  assert.equal(open.counts.reduce((a, b) => a + b, 0) + open.rest.length, stamps.length + loose.length, 'every save is counted once');
+});
+
+test('saves on one spot are one pin with their number', () => {
+  const pins = mergePins([{ x: 10, y: 10 }, { x: 14, y: 12 }, { x: 80, y: 10 }, { x: 12, y: 20 }]);
+  assert.deepEqual(pins.map((p) => [p.n, p.lead]), [[3, 0], [1, 2]]);
+  assert.deepEqual(mergePins([]), []);
+});
+
+test('a stamp the fan pushed far from its place gives way, the chosen one stays', () => {
+  const homes = [{ x: 100, y: 100 }, { x: 100, y: 100 }, { x: 100, y: 100 }];
+  const spots = [{ x: 100, y: 100 }, { x: 140, y: 100 }, { x: 100, y: 100 + STAMP.w }];
+  assert.deepEqual(nearHome(spots, homes), [0, 1]);
+  assert.deepEqual(nearHome(spots, homes, { keep: 2 }), [0, 1, 2]);
 });
