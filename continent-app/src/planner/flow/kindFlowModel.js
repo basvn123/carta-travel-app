@@ -9,6 +9,8 @@
 
 /** How many slivers stand on each side of the open one. */
 export const KF_SIDE = 2;
+/** From 1024 px the row spans the page's content width, so five stand on each side (K1 note 14). */
+export const KF_SIDE_WIDE = 5;
 /** A drag shorter than this is a tap, not a swipe. */
 export const KF_SWIPE_PX = 40;
 

@@ -159,7 +159,18 @@ for (const lang of LANGS) {
   await p.waitForSelector('.kf-sl[aria-current="true"]', { timeout: 30000 }).catch(() => {});
   const cur = () => p.locator('.kf-sl[aria-current="true"]');
   const kind = async () => (await cur().first().getAttribute('data-kind').catch(() => '')) || '';
-  check('4: exactly one sliver in focus, five drawn', (await cur().count()) === 1 && (await p.locator('.kf-sl').count()) === 5, `${await p.locator('.kf-sl').count()} drawn`);
+  // K1 note 14: from 1024 px eleven slivers span the row's full width; below it five.
+  const drawn = W >= 1024 ? 11 : 5;
+  check(`4: exactly one sliver in focus, ${drawn} drawn`, (await cur().count()) === 1 && (await p.locator('.kf-sl').count()) === drawn, `${await p.locator('.kf-sl').count()} drawn`);
+  if (W >= 1024) {
+    const span = await p.evaluate(() => {
+      const row = document.querySelector('.kf-row').getBoundingClientRect();
+      const s = [...document.querySelectorAll('.kf-sl')].map((e) => e.getBoundingClientRect());
+      const open = document.querySelector('.kf-sl[aria-current="true"]').getBoundingClientRect();
+      return { fill: (s[s.length - 1].right - s[0].left) / row.width, thin: Math.min(...s.map((r) => r.width)), openW: open.width, openH: open.height };
+    });
+    check('4: the row fills its width, the open sliver large, no sliver under 44 px', span.fill > 0.97 && span.thin >= 44 && span.openW >= 200 && span.openH >= 280, JSON.stringify(span));
+  }
   const first = await kind();
   await p.locator('.kf-sl:not([aria-current])').last().click();
   await p.waitForTimeout(700);

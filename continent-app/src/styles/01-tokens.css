@@ -835,7 +835,10 @@
   --cf-h-0:           190px;
   --cf-h-1:           160px;
   --cf-h-2:           132px;
-  --radius-flow:      26px;      /* the open sliver and the next trip's card */
+  --cf-h-0-wide:      300px;     /* from 1024 px the row spans the page: taller slivers to match (K1 note 14) */
+  --cf-h-1-wide:      264px;
+  --cf-h-2-wide:      228px;
+  --radius-flow:     26px;      /* the open sliver and the next trip's card */
   /* The Plan question flow (K1, reel tabs v2, checkpoint D1). */
   --plan-disc-bg:     #ecdfcd;   /* an answer's icon disc on the sand ground */
   --plan-hair:        rgb(30 36 33 / 0.1);   /* the hairline between answer rows, the dash track */

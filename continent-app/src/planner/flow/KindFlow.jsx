@@ -5,7 +5,8 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { IconButton } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { haptic } from '../../lib/haptics.js';
-import { sliverLevel, stepFocus, swipeDir, windowOf } from './kindFlowModel.js';
+import { useHasHeader } from '../../hooks/useIsDesktop.js';
+import { KF_SIDE, KF_SIDE_WIDE, sliverLevel, stepFocus, swipeDir, windowOf } from './kindFlowModel.js';
 
 /**
  * "Viantra's Custom Trips" on Plan home (K1, reel tabs v2, checkpoint C): a
@@ -30,6 +31,7 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   const refocus = useRef(false);
   const drag = useRef({ id: null, x: 0, swiped: false });
   const rowRef = useRef(null);
+  const wide = useHasHeader();
   const n = kinds.length;
 
   // The index arrives after the first paint: follow its start until the
@@ -85,7 +87,7 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
       </div>
       <div className="kf-row" ref={rowRef} role="group" aria-labelledby="kf-h" onKeyDown={onKeyDown}
         onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { drag.current = { id: null, x: 0, swiped: false }; }}>
-        {windowOf(n, at).map((i) => {
+        {windowOf(n, at, wide ? KF_SIDE_WIDE : KF_SIDE).map((i) => {
           const k = kinds[i];
           const on = i === at;
           return (
