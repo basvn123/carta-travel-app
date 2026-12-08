@@ -814,11 +814,80 @@ def country_water_default(lakes):
     return statistics.median(values)
 
 
+# D25 (2026-12-08): sea beaches on the lake tab. The OSM spine keeps a small
+# named water area when a beach is on its shore (osm_water.keepable), and at
+# the coast mappers draw such an area named after the beach itself: Praia do
+# Magoito, 2.8 ha, came in as a lake. The EEA bathing site beside it says what
+# water it is: `Lake` at a lake, `Coastal` or `Transitional` at the sea. A row
+# is the sea when that site is coastal and either its name says beach, marina
+# or campsite (within SEA_NAMED_KM), or it is small, close to the site and has
+# no real article (within SEA_NEAR_KM). A lake word in the name, a seed or a
+# size of SEA_MAX_KM2 keeps it whatever the site says (Lille Vejleso, Butrint).
+# Measured on the box's caches: 2,566 of 22,394 rows, nearly all beaches,
+# campsites and marinas.
+SEA_TYPES = ("Coastal", "Transitional")
+SEA_NAMED_KM = 3.0
+SEA_NEAR_KM = 1.0
+SEA_MAX_KM2 = 0.5
+SEA_MAX_SITELINKS = 5
+LAKE_WORDS = re.compile(
+    r"\b(lake|lakes|loch|lough|llyn|tarn|pond|reservoir|lago|laghetto|lac|"
+    r"etang|see|weiher|teich|meer|plas|so|soen|sjo|sjon|tjern|vatn|vatnet|"
+    r"vann|vannet|jarvi|jarv|ezers|ezeras|jezero|jazero|jezioro|liqeni|"
+    r"liqen|lagoa|lagoon|laguna|lagune|limni|embalse|estany|albufera|barragem|"
+    r"albufeira|ezer|lacul|salt lake|salina)\b"
+    # Compounds (Vejleso, Bodensee, Lohjanjarvi): the ending after a stem of
+    # three letters or more.
+    r"|\b\w{3,}(soen|so|sjon|sjo|see|meer|weiher|teich|jarvi|vatnet|vatn|"
+    r"vannet|tjern|tjarn)\b")
+LAKE_WORDS_RAW = re.compile(r"λίμνη|λιμνη|λιμνοθάλασσα|езеро|озеро|язовир|блато")
+SEA_WORDS = re.compile(
+    r"\b(beach|praia|playa|platja|plage|spiaggia|spaggia|plazhi|plaza|plaz|"
+    r"paralia|strand|stranden|plaj|plaja|cala|caleta|marina|havn|havnebad|"
+    r"porto|porticciolo|port|portua|harbour|harbor|camping|campsite|campismo|"
+    r"agricampeggio|lido|bagno|badezone|badestrand|kamp|parking|car park|"
+    r"carpark|estacionamento|aparcamiento|parcare|parkplatz)\b")
+SEA_WORDS_RAW = re.compile(r"παραλία|παραλια|πλαζ|плаж|пляж|марина|къмпинг")
+# A sea inlet is the sea whatever its size or fame (Ria de Betanzos): these
+# need only the coastal site, not the small-and-near test.
+SEA_INLET_WORDS = re.compile(
+    r"\b(ria|fjord|fjorden|fiord|bay|baia|baie|bahia|golfo|gulf|kolpos)\b")
+SEA_INLET_RAW = re.compile(r"κόλπος|κολπος|залив")
+
+
+def sea_beach(lake):
+    """True when this row is a sea beach, a marina or a campsite at the coast,
+    not a lake (see SEA_TYPES above)."""
+    water = lake.get("water") or {}
+    if water.get("type") not in SEA_TYPES or lake.get("seed"):
+        return False
+    raw = (lake.get("name") or "").lower()
+    folded = fold(lake.get("name"))
+    if LAKE_WORDS.search(folded) or LAKE_WORDS_RAW.search(raw):
+        return False
+    km = water.get("km")
+    km = 99.0 if km is None else float(km)
+    if km <= SEA_NAMED_KM and (SEA_INLET_WORDS.search(folded) or SEA_INLET_RAW.search(raw)):
+        return True
+    if (lake.get("area_km2") or 0) >= SEA_MAX_KM2:
+        return False
+    if km <= SEA_NAMED_KM and (SEA_WORDS.search(folded) or SEA_WORDS_RAW.search(raw)):
+        return True
+    return km <= SEA_NEAR_KM and (lake.get("sitelinks") or 0) < SEA_MAX_SITELINKS
+
+
 def score_country(cc):
     rich = load_cache("rich", cc)
     if not rich or not rich.get("lakes"):
         return []
-    lakes = rich["lakes"]
+    sea = [lake for lake in rich["lakes"] if sea_beach(lake)]
+    lakes = [lake for lake in rich["lakes"] if not sea_beach(lake)]
+    if sea:
+        print(f"  {cc}: {len(sea)} sea beach(es), marina(s) or campsite(s) at the coast "
+              f"left out (EEA site Coastal), e.g. "
+              + ", ".join(str(lake.get("name")) for lake in sea[:3]))
+    if not lakes:
+        return []
     water_default = country_water_default(lakes)
     fames = [li.fame_raw(b) for b in lakes] or [1.0]
     country_max = max(fames) or 1.0
