@@ -149,9 +149,20 @@ export function UnitSheet({ choices, setChoices, onClose }) {
           <Frame2 className="mt-unit-span" label={t('mt.spanGroup')}
             options={[['day', t('mt.perDay')], ['trip', t('mt.wholeTrip')]]} value={u.span} onChange={(v) => set(setSpan(v))} />
         </div>
+        {/* The party (owner 2026-12-08: the dropdown left the screen and was
+            white): one row in the card, minus and plus round the count, the
+            same 1 to MAX_PEOPLE the dropdown offered. */}
         <div className="mt-unit-row">
           <i aria-hidden="true">{u.n === 1 ? <PersonIcon size={18} /> : <FriendsIcon size={18} />}</i>
-          <PeopleButton choices={choices} setChoices={setChoices} />
+          <span className="mt-unit-name" id="mt-unit-people" aria-live="polite">
+            {u.n === 1 ? t('mt.forOne') : t('mt.forN', { n: u.n })}
+            <small>{t(u.n === 1 ? 'mt.unitEach' : 'mt.unitGroup')}</small>
+          </span>
+          <span className="mt-unit-step" role="group" aria-labelledby="mt-unit-people">
+            <Pressable aria-label={t('mt.oneLess')} haptic="tick" disabled={u.n <= 1} onClick={() => set(setPeople(u.n - 1))}><span className="atlas-minus" aria-hidden="true" /></Pressable>
+            <b aria-hidden="true">{u.n}</b>
+            <Pressable aria-label={t('mt.oneMore')} haptic="tick" disabled={u.n >= MAX_PEOPLE} onClick={() => set(setPeople(u.n + 1))}><PlusIcon size={16} /></Pressable>
+          </span>
         </div>
         {u.span === 'trip' && (
           <div className="mt-unit-row">

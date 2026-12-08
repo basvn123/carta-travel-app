@@ -26,11 +26,13 @@ import { CardMenu } from './parts.jsx';
  * the figure, `on` (the terracotta ring of a chosen or picked card) and
  * `wrap` (props for the outer box: the ref a map pin scrolls to, hover).
  * Without `onOpen` (a save whose place is gone) the name is plain words.
+ * `note` (owner 2026-12-08) is a disc top left that opens the traveller's
+ * own note, in place of the line that stood under the card.
  */
 export function PhotoCard({
   id = '', size = 'half', img, title, iso2, cap = '', tag = '', fig = null, priced = false, figure = null,
   onOpen, menuActions = [], onRemove, removeLabel, children = null,
-  discs = null, chip = null, on = false, wrap = null,
+  discs = null, chip = null, on = false, wrap = null, note = null,
 }) {
   const { t } = useI18n();
   const wide = size === 'lead';
@@ -42,6 +44,7 @@ export function PhotoCard({
             sizes={wide ? '(min-width: 1024px) 620px, 100vw' : '(min-width: 1024px) 300px, 50vw'} />
         </div>
         {tag && <span className="mte-pill mte-card-tag">{tag}</span>}
+        {note && <span className="mte-card-tl">{note}</span>}
         {(discs || menuActions.length > 0 || onRemove) && (
           <span className="mte-card-tr">
             {discs}

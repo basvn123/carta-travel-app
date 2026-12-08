@@ -9,8 +9,10 @@
   --icon-cut: var(--plan-cream);
 }
 
+/* Owner 2026-12-08 ("a nicer colour, not white"): the warm sand runs the
+   whole page; it no longer melts into the pale stone under the first 640 px. */
 .mytrips.mte .saved-trips-panel {
-  background: var(--plan-ground-melt) top / 100% 640px no-repeat, var(--surface-page);
+  background: var(--plan-sand);
 }
 
 /* ==== The head: the plate, the face, the title, the tabs ==== */
@@ -639,6 +641,9 @@
 
 .mte-card.is-lead .mte-card-fg b { font-size: var(--text-mt-card); }
 .mte-card-fg small { margin-inline-start: var(--space-1); font-size: var(--text-mt-note); font-weight: 700; }
+/* On a card two a row the unit takes its own line under the figure, so a
+   long unit ("per dag, per persoon") never runs past the card's edge. */
+.mte-card:not(.is-lead) .mte-card-fg small { display: block; margin: 2px 0 0; white-space: normal; }
 .mte-card-fg.is-none { font-size: var(--text-lead); font-weight: 900; }
 .mte-card.is-lead .mte-card-fg.is-none { font-size: var(--text-mt-card-ny); }
 .mte-card-fg.is-node * { color: inherit; font-size: inherit; font-weight: inherit; }
@@ -1343,24 +1348,24 @@
 .mte-card-chg { flex-basis: 100%; margin: 0; font-size: var(--text-mt-note); font-weight: 800; line-height: 1; }
 .mte-card-chg > span[aria-hidden] { display: inline-flex; align-items: center; gap: 3px; }
 
-/* The traveller's own note under the card: it opens the note again. */
-.mte-card-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  min-height: var(--tap);
+/* The traveller's own note (owner 2026-12-08): a cream disc top left on the
+   photo with the note glyph; it opens the note. */
+.mte-card-tl { position: absolute; z-index: 3; top: 10px; left: 10px; }
+.mte-card-notebtn {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
   padding: 0;
   border: 0;
-  background: none;
-  color: var(--text-2);
-  font-family: var(--font);
-  font-size: var(--text-label);
-  font-weight: 700;
-  text-align: start;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
   cursor: pointer;
 }
-.mte-card-note:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.mte-card-notebtn:active { scale: var(--press-scale-sm); }
+.mte-card-notebtn:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
 .mte-menu-sheet .mt-note-form,
 .mte-menu-sheet .mt-pick-lists { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
 .mte-menu-sheet .mt-pick-lists { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -1931,7 +1936,9 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   background: var(--plan-disc-bg);
   color: var(--text);
 }
-.mt-unit-name { flex: 1; color: var(--text); font-size: var(--text-body); font-weight: 800; }
+.mt-unit-name { display: grid; flex: 1; min-width: 0; color: var(--text); font-size: var(--text-body); font-weight: 800; }
+.mt-unit-name small { color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.mt-unit-step button:disabled { opacity: 0.4; cursor: default; }
 /* The span: the tabs' track, the chosen one lifted on cream. */
 .mt-unit-sheet .ink-frame.mt-unit-span { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
 .mt-unit-sheet .ink-frame.mt-unit-span > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }

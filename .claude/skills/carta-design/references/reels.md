@@ -329,3 +329,6 @@ Given on the final review page, next to the built screens. These override the ap
 1. The new-list form ("a white field, a grey button and Cancel under the tiles") is not reel level: naming a list is its own sheet, the field a cream pill, one full pill to make it.
 2. The space between the lists and the content must be really minimal, with a clearer structure: tiles, filters, the list's head on one line, the cards.
 3. A sheet is never white (the price sheet read as "that white screen"): sand ground, the rows together on one cream card, the name in the body size over its value, the tick centred at the row's end.
+4. Switching a view (List or Map) must be clean: what sits above the switch never moves; only what is under it changes.
+5. A note on a saved thing is a mark on its photo (a note disc) that opens the note, never a loose line under the card.
+6. Dropdowns must never leave the screen; prefer a control inside the sheet (a stepper) over a popover. Grounds are the warm sand, never white or pale stone.

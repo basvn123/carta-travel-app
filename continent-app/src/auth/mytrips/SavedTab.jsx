@@ -180,17 +180,18 @@ function SavedCard({
       ]}
       onRemove={choosing ? undefined : () => onRemove(row)}
       removeLabel={t('saved.removeItem', { name })}
-    >
-      {meta?.note && (
-        <Pressable className="mte-card-note" haptic="tick" onClick={() => { setDraft(meta.note); setEditing(true); }}>
-          <PencilIcon size={14} />{meta.note}
+      note={meta?.note ? (
+        <Pressable className="mte-card-notebtn" haptic="tick" aria-label={`${t('mt.note')}: ${meta.note}`}
+          onClick={() => { setDraft(meta.note); setEditing(true); }}>
+          <HouseIcon.note size={18} />
         </Pressable>
-      )}
+      ) : null}
+    >
       {editing && (
-        <SheetShell title={t('mt.note')} onClose={() => setEditing(false)} labelId="mte-note-title" width={420} className="mte-menu-sheet">
+        <SheetShell title={t('mt.note')} onClose={() => setEditing(false)} labelId="mte-note-title" width={420} className="mte-menu-sheet mte-name-sheet">
           <form className="mt-note-form" onSubmit={(e) => { e.preventDefault(); setNote(k, draft); setEditing(false); }}>
             <Field label={name} value={draft} maxLength={MAX_NOTE} onChange={(e) => setDraft(e.target.value)} autoFocus />
-            <Button variant="primary" type="submit">{t('saved.done')}</Button>
+            <Button variant="primary" block type="submit" haptic="confirm">{t('saved.done')}</Button>
           </form>
         </SheetShell>
       )}
@@ -464,11 +465,9 @@ export function SavedTab({
   ) : null;
   const slot = typeof document !== 'undefined' ? document.querySelector('.bottom-slot') : null;
 
-  // Below 1024 px with Map chosen the map leads (`mytrips-fix2-saved-map-comp.png`,
-  // the last open faults, item 5): the list's head and the map right under the
-  // tabs, the chosen country's cards next, then the filters, the lists and the
-  // followed prices. The same blocks in another order, so no function moves away.
-  const mapFirst = !wide && view === 'map';
+  // List or Map changes only what is under the list's head (owner 2026-12-08,
+  // replacing item 5's map-first order): the lists, the filters and the head
+  // stand in the same place in both, so the switch is clean.
   const lead = (
     <>
       {/* The lead (the lists, then the followed prices) spans the width above
@@ -554,9 +553,9 @@ export function SavedTab({
   return (
     <div className="mt-saved mte-saved">
       {example && <ExampleBar onClose={onExampleClose} />}
-      {!mapFirst && lead}
+      {lead}
       <div className="atlas-main mt-saved-main">
-        {!mapFirst && filters}
+        {filters}
 
         {/* One head for the list (P36): its name, Show all for a country, List or Map below 1024 px, one Select, the list's own controls. */}
         <div className="mte-lhead">
@@ -706,8 +705,6 @@ export function SavedTab({
           </div>
           {wide && <div className="mt-split-map">{mapBlock}</div>}
         </div>
-        {mapFirst && filters}
-        {mapFirst && lead}
         {/* With picks, one dark line over the dock: what they cost from, and Plan with these. Done clears them. */}
         {selLine && (slot ? createPortal(selLine, slot) : selLine)}
       </div>
