@@ -22,13 +22,15 @@
 }
 
 /* The tabs: words on one sunken track, the chosen one lifted on cream. */
-.mte-seg { margin-top: var(--mte-g); }
+/* Owner 2026-12-08: the title went, so the tabs come up under the plate,
+   a size smaller. */
+.mte-seg { margin-top: var(--space-3); }
 
 .mytrips.mte .mte-seg .ui-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
-  padding: var(--space-1);
+  padding: 3px;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--mt-seg-track);
@@ -42,7 +44,7 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-pill);
   color: var(--text-2);
-  font-size: var(--text-mt-ui);
+  font-size: var(--text-label);
   font-weight: 700;
   transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
 }
@@ -1618,6 +1620,10 @@
 .mte-yline-y[aria-pressed="true"] i { width: var(--mt-year-on); height: var(--mt-year-on); margin-top: 0; background: var(--surface-page); box-shadow: var(--elev-mt-year-on); }
 /* The link keeps its full tap height, but its empty lower half gives the space back, so the
    section after it ("Past trips") starts at the tab's section rhythm from the words (K1 note 9). */
+/* Owner 2026-12-08: "Countries as a list" left the page; it stays the
+   keyboard's and a screen reader's way to the countries, out of sight until
+   it has focus (as the skip link). */
+.mte-eu-list:not(:focus-visible) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mte-eu-list { justify-self: end; min-height: var(--tap); margin-bottom: calc(-1 * var(--space-3)); padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .mte-ring path { transition: stroke var(--dur-2) var(--ease-out); }
@@ -1796,8 +1802,7 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   .mytrips.mte .mt-header > .mte-tp { grid-column: 2; grid-row: 1; }
   .mytrips.mte .mt-header > .mte-tp .mte-sp,
   .mytrips.mte .mt-header > .mte-tp .page-face { display: none; }
-  .mytrips.mte .mt-header > .mte-title { grid-column: 1; grid-row: 1; margin: 0; }
-  .mytrips.mte .mt-header > .mte-seg { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+  .mytrips.mte .mt-header > .mte-seg { grid-column: 1; grid-row: 1; width: 100%; margin-top: 0; }
 
   /* Two panes as floats: the head and the left parts float left, each under
      the one before (clear: left); the right part floats right from the top

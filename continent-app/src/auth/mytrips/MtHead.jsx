@@ -4,13 +4,11 @@ import { Tabs } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { PageFace } from '../../components/PageFace.jsx';
-import { StrokeText } from '../../planner/flow/PlanStage.jsx';
 
 /**
  * The head of My trips on every tab (K1, reel tabs v2, checkpoint E round 4,
  * `mytrips-trips.png`): "Add a booking" as a cream plate with its word, the
- * way to Account at the right (your face, or Sign in), "My trips" with the
- * drawn stroke under its last word, then the three tabs as words on one
+ * way to Account at the right (your face, or Sign in), then the three tabs as words on one
  * sunken track. No count under a tab (owner, round 1).
  *
  * "New trip" left the head: the dock's + and the header's "Plan a trip" are
@@ -36,7 +34,10 @@ export function MtHead({ tab, onTab, onAddBooking }) {
         <span className="mte-sp" />
         <PageFace />
       </div>
-      <h1 className="mte-title"><StrokeText text={t('saved.title')} /></h1>
+      {/* Owner 2026-12-08: no visible title; the dock marks the place, and
+          the tabs come up under the plate. The page keeps its name for a
+          screen reader. */}
+      <h1 className="sr-only">{t('saved.title')}</h1>
       <div className="mte-seg">
         <Tabs label={t('saved.title')} tabs={tabs} value={tab} onChange={onTab} panelId="mytrips-panel" className="mte-seg-row" />
       </div>

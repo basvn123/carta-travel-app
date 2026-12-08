@@ -74,7 +74,9 @@ export function YourEurope({
         {/* K1 checkpoint E: Your Europe empty as the state screen's pattern; the
             pale map above is its picture, so one line, one pill, one quiet way. */}
         <div className="mte-eu-empty" data-mte="europe-empty">
-          <p className="mte-eu-empty-l" role="status">{t('mt.whereBeen')}</p>
+          {/* Owner 2026-12-08: the question went; the pill says it. A screen
+              reader still hears it. */}
+          <p className="sr-only" role="status">{t('mt.whereBeen')}</p>
           <Button variant="primary" go block haptic="confirm" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
           {onExample && <Button variant="quiet" block haptic="tick" onClick={onExample}>{t('mt.seeExample')}</Button>}
         </div>

@@ -601,7 +601,7 @@
   /* My trips as approved (K1, reel tabs v2, checkpoint E round 4): the
      comp's own sizes. Colours are the Plan tab's cream, disc and sand. */
   --mt-plate-h:       48px;      /* "Add a booking" in the head, and the face beside it */
-  --mt-seg-h:         46px;      /* a tab on its sunken track */
+  --mt-seg-h:         var(--tap); /* a tab on its sunken track (owner 2026-12-08: a size smaller, never under the tap target) */
   --mt-seg-track:     rgb(30 36 33 / 0.07);
   --mt-hero-h:        300px;     /* the next trip's photo on a phone */
   --mt-hero-h-wide:   340px;
