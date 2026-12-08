@@ -93,6 +93,27 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = ''
     return () => el.removeEventListener('wheel', onWheel);
   }, [zoomBy]);
 
+  // A pinch on a phone zooms the plate, never the page (owner 2026-12-08:
+  // "the zoom must fully work"). With touch-action pan-y on the unzoomed
+  // plate the browser took a two-finger move as a scroll and cancelled the
+  // pointers; iOS Safari also starts its own page zoom. A touchmove with two
+  // fingers, or any drag once zoomed, is kept from the page here.
+  const zoomed = mz.z > 1;
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const onTouchMove = (e) => { if (e.touches.length > 1 || zoomed) e.preventDefault(); };
+    const onGesture = (e) => e.preventDefault();
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('gesturestart', onGesture);
+    el.addEventListener('gesturechange', onGesture);
+    return () => {
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('gesturestart', onGesture);
+      el.removeEventListener('gesturechange', onGesture);
+    };
+  }, [zoomed]);
+
   const plateEl = () => box.current?.querySelector('.atlas-plate');
   const dist = (m) => { const [a, b] = [...m.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   const onPointerDown = (e) => {

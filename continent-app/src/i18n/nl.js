@@ -11387,6 +11387,7 @@ export const nl = {
   "mte.exampleLine": "Dit is een voorbeeld. Er wordt niets bewaard.",
   "mte.sinceSaved": "{price} sinds je het bewaarde",
   "mte.more": "Meer",
+  "mte.filter": "Filter",
   "mte.country": "Land",
   "mte.allCountries": "Alle landen",
   "mte.howPrices": "Hoe prijzen tonen",

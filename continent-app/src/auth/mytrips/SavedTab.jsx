@@ -88,7 +88,7 @@ function ListTile({ rows, name, count, on, onClick, faces = null, people = '', i
       aria-expanded={expanded} haptic="tick" onClick={onClick}>
       <span className="mte-tile-im" aria-hidden="true">
         {isNew ? <PlusIcon size={24} /> : first
-          ? <HeroImage url={first.img} city={first.name || first.id} iso2={first.cc} className="mte-tile-img" maxWidth={240} ratio={[1, 1]} sizes="74px" />
+          ? <HeroImage url={first.img} city={first.name || first.id} iso2={first.cc} className="mte-tile-img" maxWidth={240} ratio={[1, 1]} sizes="88px" />
           : <BookmarkIcon size={22} />}
         {faces}
       </span>
@@ -132,7 +132,9 @@ function SavedCard({
   const place = row.kind === 'dest' ? country : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
   // The card a pin picked says so over its name (N11); the country is then the list's head.
   const cap = chosen ? t('mte.chosenOnMap') : place;
-  const open = row.missing ? undefined : () => onOpen(row);
+  // In Select a tap on the card picks it, as the tick does; it no longer
+  // opens the place underneath (owner 2026-12-08: "selecteren werkt niet").
+  const open = row.missing ? undefined : choosing ? () => onSelect(k) : () => onOpen(row);
   const hot = onHot ? {
     // G12 atlas: pointing at a card raises its pin on the map as a small plate.
     onMouseEnter: () => onHot(k),
@@ -416,6 +418,7 @@ export function SavedTab({
   // the tab, the countries as chips under it; the cards follow below. Beside
   // the list from 1024 px, else by the List or Map track.
   const mapOn = wide || view === 'map';
+  const n = (k) => t(k === 1 ? 'mt.saves1' : 'mt.savesN', { n: k });
   const mapBlock = mapOn ? (
     <div className="mte-smap-wrap" data-mte="saved-map">
       <div className="atlas-map mte-smap">
@@ -427,7 +430,8 @@ export function SavedTab({
               Five show (two rows on a phone, as drawn); More opens the rest in place. */}
           {[...countries].sort((a, b) => (b[0] === cc) - (a[0] === cc) || b[2] - a[2]).slice(0, ccAll ? countries.length : CC_FIRST).map(([c, nm, k]) => (
             <Chip key={c} kind="filter" selected={cc === c} onClick={() => pickCc(cc === c ? '' : c)}>
-              {nm} <span className="mte-smap-n">{k}</span>
+              {/* No count after the name (owner 2026-12-08); the map's stamps say how many. */}
+              {nm}<span className="sr-only">, {n(k)}</span>
             </Chip>
           ))}
           {countries.length > CC_FIRST && (
@@ -442,7 +446,6 @@ export function SavedTab({
   // The head keeps the list's name; a chosen country is its own line over the
   // cards, with Show all as underlined text (K1, `mytrips-saved-map.png`).
   const title = current?.name || currentShared?.name || t('mt.allSaved');
-  const n = (k) => t(k === 1 ? 'mt.saves1' : 'mt.savesN', { n: k });
   const moreKind = kindNow !== 'all' && !inRow.includes(kindNow) ? kindNow : '';
   // The first card leads the full width; then two a row, a last one alone runs full.
   const sizeAt = (i) => (i === 0 || (i === shown.length - 1 && i % 2 === 1) ? 'lead' : 'half');
@@ -517,11 +520,13 @@ export function SavedTab({
       </div>
     </>
   );
+  // The kinds as one row of chips (All and two kinds); a filter chosen in
+  // Filter shows here as a chip that clears it. Filter itself stands in the
+  // list's head (owner 2026-12-08), so with no chip to show there is no row.
+  const chipRow = inRow.length > 0 || moreKind || (cc && !mapOn) || fell;
   const filters = (
     <>
-        {list === 'all' && top}
-
-        {/* The filters as one row: All, two kinds and More; a filter chosen in More shows here as a chip that clears it. */}
+        {chipRow && (
         <div className="mte-filters" data-mte="filters">
           {inRow.length > 0 && (
             <ChipGroup label={t('saved.kindLabel')} className="mte-chips">
@@ -536,10 +541,8 @@ export function SavedTab({
           {/* With the map on, the chips under it show the country: no second filled chip here. */}
           {cc && !mapOn && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => pickCc('')}>{ccName}</Chip>}
           {fell && <Chip kind="filter" selected onClick={() => setFell(false)}>{t('mt.priceFell')}</Chip>}
-          <Pressable className="mte-chip-more" data-mte="more" haptic="tick" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
-            {t('mte.more')}<ChevronDownIcon size={14} />
-          </Pressable>
         </div>
+        )}
         {moreOpen && (
           <SavedMore kinds={moreKinds} kind={kindNow} countries={countries} cc={cc}
             fell={{ on: fell, n: fellN, show: fellN > 0 || fell }} unit={unitShort(t, choices)}
@@ -555,11 +558,16 @@ export function SavedTab({
       {example && <ExampleBar onClose={onExampleClose} />}
       {lead}
       <div className="atlas-main mt-saved-main">
-        {filters}
+        {list === 'all' && top}
 
-        {/* One head for the list (P36): its name, Show all for a country, List or Map below 1024 px, one Select, the list's own controls. */}
+        {/* One head for the list (P36): Filter, List or Map below 1024 px, one
+            Select, the list's own controls. The list's name is the ringed tile
+            above, so it is read to a screen reader only (owner 2026-12-08). */}
         <div className="mte-lhead">
-          <h2 id="mt-saved-h" className="mte-lhead-t">{title}</h2>
+          <h2 id="mt-saved-h" className="sr-only">{title}</h2>
+          <Pressable className="mte-chip-more mte-filter-btn" data-mte="more" haptic="tick" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
+            {t('mte.filter')}<ChevronDownIcon size={14} />
+          </Pressable>
           <span className="mte-sp" />
           {!wide && (
             <Segmented className="mte-lview" size="sm" label={t('mte.view')} value={view} onChange={setView}
@@ -613,6 +621,7 @@ export function SavedTab({
             </span>
           )}
         </div>
+        {filters}
         {current && people === current.id && (
           <PeoplePicker
             friends={friends}

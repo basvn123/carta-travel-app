@@ -11387,6 +11387,7 @@ export const fr = {
   "mte.exampleLine": "Ceci est un exemple. Rien n'est enregistré.",
   "mte.sinceSaved": "{price} depuis que tu l'as gardé",
   "mte.more": "Plus",
+  "mte.filter": "Filtres",
   "mte.country": "Pays",
   "mte.allCountries": "Tous les pays",
   "mte.howPrices": "Affichage des prix",

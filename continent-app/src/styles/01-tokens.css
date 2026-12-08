@@ -670,9 +670,9 @@
   --mt-menu-row:      56px;      /* a row of a menu sheet */
   --mt-menu-disc:     40px;
   --mt-head-h:        200px;     /* the plate, the title and the tabs on a phone: a state screen fills below it */
-  --mt-list-tile:     74px;      /* a list on Saved: its photo as a tile, the name under it */
+  --mt-list-tile:     88px;      /* a list on Saved: its photo as a tile, the name under it (owner 2026-12-08: a bit bigger) */
   --radius-mt-tile:   22px;
-  --mt-tile-w:        78px;
+  --mt-tile-w:        94px;
   --mt-tile-face:     24px;      /* a face on a shared list's tile */
   --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
   --mt-map-h:         290px;     /* Saved on the map, on a phone */

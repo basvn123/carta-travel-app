@@ -58,13 +58,14 @@ export function SharedItem({
           <label htmlFor={cbId} className="sr-only">{t('mt.selectItem', { name })}</label>
         </span>
       )}
-      <span className="mt-item-media" onClick={() => !row.missing && onOpen(row)} aria-hidden="true">
+      {/* In Select a tap on the photo picks it, as the checkbox does (owner 2026-12-08). */}
+      <span className="mt-item-media" onClick={() => { if (row.missing) return; if (choosing) onSelect(k); else onOpen(row); }} aria-hidden="true">
         <HeroImage url={row.img || item.img} city={name} iso2={cc} className="mt-item-img" maxWidth={480} ratio={[4, 3]} sizes="(min-width: 1100px) 33vw, 120px" />
       </span>
       <div className="mt-scard-tx">
         <span className="mt-scard-top">
           <span className="mt-item-title">
-            <Button variant="quiet" className="mt-item-name" onClick={() => onOpen(row)} disabled={row.missing}>{name}</Button>
+            <Button variant="quiet" className="mt-item-name" onClick={() => (choosing ? onSelect(k) : onOpen(row))} disabled={row.missing}>{name}</Button>
             {cc && <CountryFlag country={cc} size={16} />}
           </span>
           {Number.isFinite(fig) && <b className="mt-item-fig num">{formatMoney(fig)}</b>}

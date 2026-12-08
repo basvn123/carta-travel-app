@@ -929,6 +929,11 @@ html.kbd-open .settings-done { display: none; }
    90-plan-home.css starts the page at the top edge). */
 @media (max-width: 1023px) {
   :root:has(.pf > .pfx) .top-bar { background: transparent; border-bottom-color: transparent; }
+  /* My trips and Friends start on the sand: the strip under the status bar
+     takes it too, so the top of the screen is one colour (owner 2026-12-08:
+     "the colour is not aligned"). */
+  :root:not([data-home-film]):has(.mytrips.mte .saved-trips-panel.open) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+  :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
 }
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
 /* K1: the Viantra arch is 5:6, so it is sized by height and keeps its shape.

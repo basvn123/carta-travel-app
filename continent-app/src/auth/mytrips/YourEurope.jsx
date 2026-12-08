@@ -128,11 +128,18 @@ export function YourEurope({
       full
       className="mte-past"
       title={t('mt.pastTrips')}
-      action={!example && !pastForm ? (
-        <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}><HouseIcon.plus size={16} />{t('saved.addPastTrip')}</Pressable>
+      // Owner 2026-12-08: no visible "Past trips" title (the tab says it); By
+      // year or By grade takes the head's row, right under the map, with Add
+      // a past trip at its end. The title stays for a screen reader.
+      action={sortSeg || (!example && !pastForm) ? (
+        <div className="mte-past-tools">
+          {sortSeg}
+          {!example && !pastForm && (
+            <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}><HouseIcon.plus size={16} />{t('saved.addPastTrip')}</Pressable>
+          )}
+        </div>
       ) : null}
     >
-      {sortSeg}
       {pastForm}
       {error && <p className="mt-error" role="alert">{error}</p>}
       {rate}

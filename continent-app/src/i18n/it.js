@@ -11387,6 +11387,7 @@ export const it = {
   "mte.exampleLine": "Questo è un esempio. Non viene salvato nulla.",
   "mte.sinceSaved": "{price} da quando l'hai salvato",
   "mte.more": "Altro",
+  "mte.filter": "Filtri",
   "mte.country": "Paese",
   "mte.allCountries": "Tutti i paesi",
   "mte.howPrices": "Come si vedono i prezzi",

@@ -2075,3 +2075,33 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
 .mytrips.mte .ink-frame.mt-cost-seg { display: inline-grid; grid-auto-flow: column; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
 .mytrips.mte .ink-frame.mt-cost-seg > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
 .mytrips.mte .ink-frame.mt-cost-seg > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+
+/* ==== Owner notes 2026-12-08, round 3: Saved's head, Your Europe's top ==== */
+
+/* Saved: Filter (was More) opens the head's row, List or Map and Select at
+   its end, right under the tiles; the list's name is the ringed tile. */
+.mytrips.mte .mte-saved .mte-lhead { margin: var(--space-4) 0 var(--space-3); }
+.mytrips.mte .mte-saved .mte-lhead .mte-filter-btn { padding: 0 var(--space-3) 0 var(--space-4); font-size: var(--text-label); font-weight: 800; }
+/* The kind chips, when there are any, follow the head. */
+.mytrips.mte .mte-saved .mte-filters { margin: calc(-1 * var(--space-1)) calc(-1 * var(--mte-g)) var(--space-3); }
+/* Air between the country chips under the map and the first card. */
+.mytrips.mte .mte-saved .mte-smap-wrap { margin-bottom: var(--space-4); }
+.mytrips.mte .mte-saved .mte-cchead { margin-top: 0; }
+
+/* Your Europe: By year or By grade leads the past trips, right under the
+   map, Add a past trip at the row's end; no visible title. */
+.mytrips.mte .mte-europe .mte-past > .ink-sh { align-items: center; }
+.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-act { flex: 1 1 auto; margin-inline-start: 0; }
+.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-act { justify-content: flex-start; }
+.mte-past-tools { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.mte-past-tools > .mte-add:only-child { margin-inline-start: auto; }
+/* The swiped cards sit on the ground with no band under them: their shadow
+   was cut by the row's scroll box and read as a strip of its own. */
+.mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s { box-shadow: none; }
+.mytrips.mte .mte-europe .mt-sliv.mt-pcar { padding-bottom: 0; }/* By year or By grade comes right up under the year line (owner: "much
+   more up"): 12 px, not the column's 32. Phone and tablet; the desktop
+   panes keep their own spacing. */
+@media (max-width: 1023px) {
+  .mytrips.mte .mte-europe > .mte-eu + .mte-eu-main { margin-top: calc(var(--space-3) - var(--space-6)); }
+}

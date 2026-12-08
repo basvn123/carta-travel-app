@@ -859,12 +859,14 @@ async function savedMapChecks(browser, w) {
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
     if (!ring.first) bad('the ringed card is not the first card');
     // Owner 2026-12-08 (replaces item 5's map-first order): with Map chosen the
-    // lists, the filters and the head stay where List has them; the map comes
-    // under the head, then the cards.
+    // lists, the head and the filters stay where List has them; the map comes
+    // under them, then the cards. Owner 2026-12-09: Filter sits in the head, so
+    // the chip row comes after it and is left out when it has nothing to show.
     if (w < 1024) {
       const ord = await page.evaluate(() => {
-        const seq = ['.mt-saved-lists', '[data-mte="filters"]', '.mte-lhead', '[data-mte="saved-map"]', '.mte-saved-cards']
-          .map((q) => document.querySelector(`.saved-trips-panel ${q}`));
+        const seq = ['.mt-saved-lists', '.mte-lhead', '[data-mte="filters"]', '[data-mte="saved-map"]', '.mte-saved-cards']
+          .map((q) => document.querySelector(`.saved-trips-panel ${q}`))
+          .filter((e, i) => e || i !== 2);
         return { found: seq.map(Boolean), inOrder: seq.every((e, i) => e && (!i || Boolean(seq[i - 1].compareDocumentPosition(e) & 4))) };
       });
       if (!ord.inOrder) bad(`Map chosen: the lists, filters and head moved (${JSON.stringify(ord)})`);
