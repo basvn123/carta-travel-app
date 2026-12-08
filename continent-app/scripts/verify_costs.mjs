@@ -338,7 +338,31 @@ await sheetGone();
 await page.waitForTimeout(800);
 check('move: one firm haptic for the share', (await page.evaluate(() => window.__vib)) - vibM === 1, String((await page.evaluate(() => window.__vib)) - vibM));
 check('move: the tab reads the group', (await page.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'group');
+// Owner, checkpoint F note 5: the picker shows its value whole (it read "Pick a ..." at 390 px).
+const pickRoom = () => page.evaluate(() => {
+  const s = document.querySelector('.cst-mp:not([data-person="me"]) select');
+  if (!s) return { ok: false };
+  const cs = getComputedStyle(s);
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const text = s.options[s.selectedIndex]?.textContent || '';
+  const need = Math.ceil(c.measureText(text).width);
+  const room = Math.floor(s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+  return { ok: need <= room, text, need, room };
+});
+const room0 = await pickRoom();
+check('move: the picker has room for its words', room0.ok, JSON.stringify(room0));
+check('move: who is who, the two sides named once and a row a person', await page.evaluate(() => {
+  const h = document.querySelectorAll('.cst-mp-h span').length;
+  const rows = [...document.querySelectorAll('.cst-mp')];
+  const lefts = rows.map((r) => Math.round(r.children[1].getBoundingClientRect().left));
+  const cf = [...document.querySelectorAll('.cst-mp .cst-cf')].map((e) => e.getBoundingClientRect());
+  return h === 2 && rows.length >= 2 && lefts.every((x) => x === lefts[0]) && cf.every((r) => r.width >= 44 && r.height >= 44)
+    && document.querySelector('.cst-share').scrollWidth <= document.querySelector('.cst-share').clientWidth + 1;
+}));
 check('move: Shared with the group, Take back offered', (await page.locator('[data-testid="cst-shared"] .cst-takeback').count()) === 1);
+const room1 = await pickRoom();
+check('move: the picker has room for the chosen name', room1.ok, JSON.stringify(room1));
 check('move: the cost moved once, Paid so far kept', (await page.locator('.cst .sp-row').count()) === 1 && (await paidHead()) === head0 + 4000, String(await paidHead()));
 const moved = await page.evaluate(() => Object.entries(localStorage).map(([, v]) => v).find((v) => v.includes('"moved"')) || '');
 check('move: the phone copy kept and marked moved', /"moved":\{"backend":"group"/.test(moved) && /"done":true/.test(moved));

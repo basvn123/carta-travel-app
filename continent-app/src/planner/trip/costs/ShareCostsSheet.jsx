@@ -1,8 +1,10 @@
 /*
  * "Share these costs" with a Friends group (K1 reel tabs v2, G15 phase 2,
  * build-plan-costs.md section B; the approved comp's "With my group"). Pick
- * a group, then "Who is who": each person on this phone beside the group
- * member they are, confirmed with one tap; nobody is matched without it.
+ * a group, then "Who is who": two columns said once (on this phone, in the
+ * group), a row a person with the group member they are beside them and a
+ * round tick to confirm; nobody is matched without it (owner, checkpoint F
+ * note 5: the picker has room for its value at 390 px).
  * Then "Share with <group>" sends the costs (useTripCosts.share). What stays
  * on this phone is said with its count. Sharing by link (ShareLinkSheet) is
  * the second choice, drawn only once migration 079 answered (`costs.links`);
@@ -21,7 +23,7 @@ import { ME } from '../../../lib/spend/model.js';
 import { suggestMember } from '../../../lib/costs/move.js';
 import { openVrienden } from '../../../together/openVrienden.js';
 import { Face, personName } from '../../../auth/mytrips/spend/parts.jsx';
-import { CheckGlyph, PlusGlyph, ChevGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { CheckGlyph, PlusGlyph, ChevGlyph, DownGlyph } from '../../../auth/mytrips/spend/icons.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { LinkIcon } from '../../../components/Icons.jsx';
 import { ShareLinkSheet } from './ShareLinkSheet.jsx';
@@ -93,29 +95,35 @@ function GroupShare({ costs, people, faces = {}, onDone, onFailed }) {
       {g && (
         <>
           <p className="cst-share-lab">{t('cst.whoIsWho')}</p>
+          {/* The two sides are named once, above the rows; each row repeats them for a screen reader. */}
+          <div className="cst-mp-h" aria-hidden="true"><span>{t('cst.onPhone')}</span><span>{t('cst.inGroup')}</span></div>
           <div className="cst-mp" data-person={ME}>
-            <Face person={people.find((p) => p.id === ME)} people={people} faces={faces} size="md" />
-            <span>{personName(t, people.find((p) => p.id === ME), people)}<small>{t('cst.onPhone')}</small></span>
-            <i className="cst-eq">{t('cst.is')}</i>
-            <span>{meMember?.name || ''}<small>{t('cst.inGroup')}</small></span>
-            <span className="cst-cf is-ok" role="img" aria-label={t('cst.confirmed')}><CheckGlyph size={16} /></span>
+            <span className="cst-mp-who">
+              <Face person={people.find((p) => p.id === ME)} people={people} faces={faces} size="md" />
+              <b>{personName(t, people.find((p) => p.id === ME), people)}</b>
+              <span className="sr-only">{` ${t('cst.onPhone')} ${t('cst.is')} `}</span>
+            </span>
+            <span className="cst-mp-as">{meMember?.name || ''}<span className="sr-only">{` ${t('cst.inGroup')}`}</span></span>
+            <span className="cst-cf is-ok" role="img" aria-label={t('cst.confirmed')}><CheckGlyph size={18} /></span>
           </div>
           {needs.map((p) => {
             const name = personName(t, p, people);
             const uid = picked(p);
             return (
               <div key={p.id} className="cst-mp" data-person={p.id}>
-                <Face person={p} people={people} faces={faces} size="md" />
-                <span>{name}<small>{t('cst.onPhone')}</small></span>
-                <i className="cst-eq">{t('cst.is')}</i>
+                <span className="cst-mp-who">
+                  <Face person={p} people={people} faces={faces} size="md" />
+                  <b>{name}</b>
+                  <span className="sr-only">{` ${t('cst.onPhone')} ${t('cst.is')} `}</span>
+                </span>
                 {members.length ? (
-                  <label className="cst-mp-pick">
+                  <label className={`cst-mp-pick${uid ? '' : ' is-none'}`}>
                     <span className="sr-only">{t('cst.pickWho', { name })}</span>
                     <select value={uid} onChange={(e) => { setPick((m) => ({ ...m, [p.id]: e.target.value })); setOk((m) => ({ ...m, [p.id]: false })); haptic('tick'); }}>
                       <option value="">{t('cst.pickOne')}</option>
                       {members.map((m) => <option key={m.userId} value={m.userId}>{m.name}</option>)}
                     </select>
-                    <small>{t('cst.inGroup')}</small>
+                    <DownGlyph size={16} />
                   </label>
                 ) : (
                   <span className="cst-mp-none">{t('cst.notMember', { name })}</span>
@@ -124,10 +132,10 @@ function GroupShare({ costs, people, faces = {}, onDone, onFailed }) {
                   <Pressable type="button" className={`cst-cf${ok[p.id] ? ' is-ok' : ''}`} haptic="tick" disabled={!uid}
                     aria-pressed={Boolean(ok[p.id])} aria-label={ok[p.id] ? t('cst.confirmed') : `${t('cst.confirm')}: ${name}`}
                     onClick={() => setOk((m) => ({ ...m, [p.id]: !m[p.id] }))}>
-                    {ok[p.id] ? <CheckGlyph size={16} /> : t('cst.confirm')}
+                    <CheckGlyph size={18} />
                   </Pressable>
                 ) : (
-                  <Pressable type="button" className="cst-cf" haptic="tick" onClick={() => openVrienden('group', g.id)}>{t('cst.invite')}</Pressable>
+                  <Pressable type="button" className="cst-cf is-word" haptic="tick" onClick={() => openVrienden('group', g.id)}>{t('cst.invite')}</Pressable>
                 )}
               </div>
             );

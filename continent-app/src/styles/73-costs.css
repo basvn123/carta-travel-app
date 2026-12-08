@@ -216,15 +216,30 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 .cst-share-lab { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
 .cst-share-groups { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .cst-share-new { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-2); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
-.cst-mp { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-2); min-height: 64px; border-bottom: 1px solid var(--border-soft); font-weight: 800; }
-.cst-mp small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
-.cst-mp > span, .cst-mp-pick { min-width: 0; overflow-wrap: anywhere; }
-.cst-mp-pick select { width: 100%; min-height: var(--tap); padding: 0 var(--space-1); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; }
-.cst-mp-none { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
-.cst-eq { color: var(--text-2); font-style: normal; font-weight: 900; }
-.cst-cf { display: grid; place-items: center; min-width: var(--tap); min-height: var(--tap); padding: 0 var(--space-3); border: 2px solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); font: inherit; font-size: var(--text-label); font-weight: 800; cursor: pointer; }
-.cst-cf.is-ok { padding: 0; border-color: var(--text); background: var(--text); color: var(--surface); }
-.cst-cf:disabled { opacity: .5; cursor: default; }
+/* Who is who (owner, checkpoint F note 5): the two sides named once, then a
+   row a person: who on this phone on the left, who in the group on the
+   right with room for the value at 390 px, and a round tick that confirms
+   (a ring until tapped, filled once confirmed; never colour alone). */
+.cst-mp-h, .cst-mp { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) auto; align-items: center; gap: 0 var(--space-3); }
+.cst-mp-h { padding-right: calc(var(--tap) + var(--space-3)); grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); color: var(--text-3); font-size: var(--text-label); font-weight: 700; line-height: 1; }
+.cst-mp-h { margin-top: var(--space-1); }
+.cst-mp-h span { display: inline-block; }
+.cst-mp-h span::first-letter { text-transform: uppercase; }
+.cst-mp { min-height: 64px; border-bottom: 1px solid var(--plan-hair); font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); }
+.cst-mp-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2); min-width: 0; }
+.cst-mp-who b, .cst-mp-as { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.cst-mp-as { padding-left: var(--space-3); }
+.cst-mp-pick { position: relative; display: block; min-width: 0; }
+.cst-mp-pick select { width: 100%; min-height: var(--tap); padding: 0 var(--space-6) 0 var(--space-3); border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-card); background: var(--plan-cream); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; text-overflow: ellipsis; appearance: none; cursor: pointer; }
+.cst-mp-pick.is-none select { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-mp-pick select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-mp-pick > svg { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; color: var(--text-2); pointer-events: none; }
+.cst-mp-none { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-cf { display: grid; place-items: center; box-sizing: border-box; width: var(--tap); height: var(--tap); padding: 0; border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); font: inherit; font-size: var(--text-label); font-weight: 800; cursor: pointer; }
+.cst-cf.is-word { width: auto; padding: 0 14px; }
+.cst-cf.is-ok { border-color: var(--text); background: var(--text); color: var(--surface); }
+.cst-cf:disabled { border-color: var(--plan-mark); color: var(--plan-mark); cursor: default; }
+.cst-cf:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cst-share-note { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
 .cst-share-go { margin-top: var(--space-2); }
 
@@ -280,12 +295,6 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 .cst-share-groups .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
 .cst-share-groups .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
 .cst-share-new { min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; }
-.cst-mp { grid-template-columns: 40px minmax(0, 1fr) auto minmax(0, 1fr) auto; border-bottom-color: var(--plan-hair); font-size: var(--text-body); line-height: var(--leading-tight); }
-.cst-mp small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
-.cst-eq { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
-.cst-mp-pick select { padding: 0 var(--space-2); font-size: var(--text-label); text-overflow: ellipsis; border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-card); background: var(--plan-cream); }
-.cst-cf { height: var(--tap); padding: 0 14px; border-width: var(--plan-edge); }
-.cst-cf.is-ok { width: var(--tap); padding: 0; justify-self: end; }
 .cst-share-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 .cst-share-go.btn { margin-top: var(--space-4); }
 
