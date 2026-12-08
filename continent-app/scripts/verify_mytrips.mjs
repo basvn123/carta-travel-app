@@ -996,7 +996,8 @@ async function europeChecks(browser, v, w) {
     if (!lower.yearOnly) bad('a past trips year heading carries more than the year');
     // Owner 2026-12-08: "Countries as a list" is out of sight until focused, so its gap to
     // "Past trips" is no longer measured at rest (lower.lift stays for the log).
-    if (!lower.years || lower.open !== lower.years || !lower.openText || lower.thinWords || !lower.thinNamed || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
+    // Owner 2026-12-08: each year swipes through full cards (no thin slivers left), at least one a year.
+    if (!lower.years || lower.open < lower.years || !lower.openText || lower.thinWords || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
     if (!/^Badges/.test(lower.badge) || !/\d+ of \d+/.test(lower.badge) || !/See them/.test(lower.badge)) bad(`badges row: "${lower.badge}"`);
     if (lower.yc.join('|') !== 'Adjust|Share') bad(`year card row: ${lower.yc.join('|')}`);
     if (lower.white) bad(`${lower.white} charts on a card, not the ground`);

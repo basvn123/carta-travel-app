@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { MiniRoute } from './atlas/MiniRoute.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -9,6 +9,7 @@ import { BadgesSheet } from './BadgesSheet.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
+import { scrollBehavior } from '../../lib/motion.js';
 import { EuropeMap } from './atlas/AtlasPlate.jsx';
 import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
@@ -63,10 +64,19 @@ export function YearBars({ data, year, onYear }) {
   return (
     <Sect id="mt-npy-h" className="mt-chart" title={t('mt.nightsPerYear')} action={chip || all ? <>{chip}{all}</> : null}>
       {at && (
-        <p className="mt-chart-big">
-          <b>{at.nights}</b>
-          <small>{t('mt.nightsInYear', { year: at.year })}{most ? `, ${t('mt.yourMost')}` : ''}</small>
-        </p>
+        <div className="mt-chart-hero">
+          <p className="mt-chart-big">
+            <b>{at.nights}</b>
+            <small>{t('mt.nightsInYear', { year: at.year })}{most ? `, ${t('mt.yourMost')}` : ''}</small>
+          </p>
+          {/* Owner 2026-12-08 ("insightful"): the whole record beside the year, from the same bars. */}
+          {data.length > 1 && (
+            <p className="mt-chart-sum">
+              <b>{t('mt.statTotalNights', { n: data.reduce((n, d) => n + d.nights, 0) })}</b>
+              <small>{t('mt.statYears', { n: data.length })}</small>
+            </p>
+          )}
+        </div>
       )}
       <div className="mt-ybars" style={cols} role="group" aria-label={t('mt.nightsPerYear')}>
         {avg != null && (
@@ -95,7 +105,7 @@ export function YearBars({ data, year, onYear }) {
   );
 }
 
-const BAR_MAX = 86;
+const BAR_MAX = 132;
 const CLOCK = { c: 75, r0: 36, r1: 66 };
 
 /** One month's wedge on the clock, January at the top, clockwise. */
@@ -170,22 +180,33 @@ export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
   const rows = trips.map((x) => ({ x, v: per === 'day' ? x.spendPP / Math.max(1, x.nights) : x.spendPP }));
   const max = Math.max(1, ...rows.map((r) => r.v));
   const avg = rows.length ? rows.reduce((s, r) => s + r.v, 0) / rows.length : null;
+  const hi = rows.reduce((m, r) => (!m || r.v > m.v ? r : m), null);
+  const lo = rows.reduce((m, r) => (!m || r.v < m.v ? r : m), null);
   const seg = (
-    <Frame2 label={t('mt.costTitle')} options={[['day', t('mt.costPerDay')], ['trip', t('mt.costPerTrip')]]} value={per} onChange={onPer} />
+    <Frame2 className="mt-cost-seg" label={t('mt.costTitle')} options={[['day', t('mt.costPerDay')], ['trip', t('mt.costPerTrip')]]} value={per} onChange={onPer} />
   );
   return (
-    <Sect id="mt-cost-h" full title={t('mt.costTitle')} action={rows.length ? seg : null}>
+    <Sect id="mt-cost-h" full className="mt-cost" title={t('mt.costTitle')} action={rows.length ? seg : null}>
       {!rows.length ? (
         <Pressable className="atlas-softbtn" onClick={onFill}>{t('mt.costFill')}</Pressable>
       ) : (
         <>
+          {/* Owner 2026-12-08 ("insightful, a wow feeling"): the average, the
+              cheapest and the priciest trip as three figures before the rows. */}
+          {rows.length > 1 && (
+            <ul className="mt-cost-tiles">
+              <li className="is-avg"><span>{t('mt.costAvgLabel')}</span><b>{formatMoney(avg)}</b></li>
+              <li><span>{t('mt.costCheapest')}</span><b>{formatMoney(lo.v)}</b><small>{lo.x.title}</small></li>
+              <li><span>{t('mt.costPriciest')}</span><b>{formatMoney(hi.v)}</b><small>{hi.x.title}</small></li>
+            </ul>
+          )}
           <div className="atlas-costkey">
             <span>{t('mt.costKey')}</span>
             {avg != null && <b><i aria-hidden="true" />{t('mt.costAvg', { price: formatMoney(avg) })}</b>}
           </div>
           <ul className="atlas-cost">
             {rows.map((r) => (
-              <li key={r.x.id} className="atlas-crow">
+              <li key={r.x.id} className={`atlas-crow${r === hi ? ' is-hi' : ''}${r === lo ? ' is-lo' : ''}`}>
                 <span className="atlas-cname">{r.x.title} <small>{r.x.year}</small></span>
                 <span className="atlas-cval">{formatMoney(r.v)}</span>
                 <span className="atlas-ctrack" aria-hidden="true">
@@ -203,33 +224,6 @@ export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
     </Sect>
   );
 }
-
-/** Je uitersten: the furthest north, south, east and west stop, with degrees. */
-export function Extremes({ ex }) {
-  const { t } = useI18n();
-  const cells = [
-    ['n', 'N', ex.n, t('mt.degN', { n: nf(Math.abs(ex.n.lat), 1) })],
-    ['e', t('mt.compassE'), ex.e, t(ex.e.lon < 0 ? 'mt.degW' : 'mt.degE', { n: nf(Math.abs(ex.e.lon), 1) })],
-    ['s', t('mt.compassS'), ex.s, t(ex.s.lat < 0 ? 'mt.degS' : 'mt.degN', { n: nf(Math.abs(ex.s.lat), 1) })],
-    ['w', t('mt.compassW'), ex.w, t(ex.w.lon < 0 ? 'mt.degW' : 'mt.degE', { n: nf(Math.abs(ex.w.lon), 1) })],
-  ];
-  return (
-    <Sect id="mt-ext-h" title={t('mt.extremes')}>
-      <div className="atlas-extremes">
-        {/* G16 (owner 2026-11-23): the house style bans a compass rose, so
-            the four extremes are ruled rows, N, E, S, W, each a framed
-            letter tile, the place and its degrees. */}
-        {cells.map(([k, letter, s, deg]) => (
-          <div className={`atlas-ext is-${k}`} key={k}>
-            <b><i aria-hidden="true">{letter}</i>{s.city}</b>
-            <span>{deg}</span>
-          </div>
-        ))}
-      </div>
-    </Sect>
-  );
-}
-
 
 /**
  * The badges as one door row (K1, reel tabs v2, checkpoint E, P37): the
@@ -336,68 +330,70 @@ export function PastRow({ x, top = false, withYear = false, rating = false, onRa
 }
 
 /**
- * One year of past trips as photo slivers (K1, the approved comp after
- * zeepalm's month accordion): one trip open wide with its name, nights,
- * month and grade (or Give a grade) on the photo; the others thin, the name
- * written up the photo. A tap on a thin sliver opens it wide; the open one's
- * name and photo open its memory, as the card did. The rate taps, the move
- * against Viantra's estimate and each trip's memory and panels follow under
- * the row. The newest trip of the year starts open.
+ * One year of past trips (owner 2026-12-08: "I want to really be able to
+ * swipe"; it replaces the sliver accordion): every trip a full photo card
+ * with its name, nights, month and grade (or Give a grade) on the photo, in
+ * a row that swipes and snaps, the next card peeking in, dots under it. The
+ * card's name and photo open its memory, as the open sliver's did. The rate
+ * box, the move against Viantra's estimate and each trip's memory follow
+ * under the row, for the card in view. The newest trip comes first.
  */
 export function PastYear({
   year, rows, rateId = '', onRateOpen, onRate, onLift = null, geo = null, trips = [], bestGrade = -1,
 }) {
   const { t } = useI18n();
-  const newest = rows.reduce((a, b) => (String(b.start || '') > String(a.start || '') ? b : a), rows[0]);
-  const [pick, setPick] = useState('');
-  const wide = rows.find((x) => x.id === pick) || rows.find((x) => x.open) || newest;
-  const nameRef = useRef(null);
-  const moved = useRef(false);
-  useEffect(() => { if (moved.current) { moved.current = false; nameRef.current?.focus(); } }, [pick]);
+  const cards = [...rows].sort((a, b) => String(b.start || '').localeCompare(String(a.start || '')));
+  const [at, setAt] = useState(0);
+  const track = useRef(null);
+  const onScroll = () => {
+    const el = track.current;
+    const first = el?.firstElementChild;
+    if (!el || !first) return;
+    const step = first.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap || '0');
+    const i = Math.max(0, Math.min(cards.length - 1, Math.round(el.scrollLeft / Math.max(1, step))));
+    if (i !== at) setAt(i);
+  };
+  const go = (i) => {
+    const el = track.current?.children[i];
+    if (el) el.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest', inline: 'start' });
+  };
   const lift = (x) => (onLift ? {
     onMouseEnter: () => onLift(x.id), onMouseLeave: () => onLift(''), onFocus: () => onLift(x.id), onBlur: () => onLift(''),
   } : {});
   const photo = (x) => {
     const trip = trips.find((tr) => tr.id === x.id);
     return !x.img && geo && trip?.stops?.length ? <MiniRoute geo={geo} trip={trip} /> : (
-      <HeroImage url={x.img} city={x.title} iso2={x.iso2} className="mt-sliv-imgel" maxWidth={640} ratio={[3, 4]} sizes="(min-width: 768px) 320px, 70vw" />
+      <HeroImage url={x.img} city={x.title} iso2={x.iso2} className="mt-sliv-imgel" maxWidth={960} ratio={[4, 3]} sizes="(min-width: 768px) 480px, 86vw" />
     );
   };
-  const rating = rateId === wide.id && wide.grade == null && onRate;
-  const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
+  const shown = cards[at] || cards[0];
+  const rateRow = cards.find((x) => x.id === rateId && x.grade == null);
+  const rating = rateRow && onRate;
+  const moved = shown.open && shown.vs != null && Math.round(shown.vs) !== 0;
   return (
     <div className="atlas-pyear mt-pyear" data-mte="past-year">
-      {/* K1 checkpoint E: no rule under the year. Note 10 on checkpoint F: the year alone, no "2 trips, 11 nights" beside it. */}
+      {/* K1 checkpoint E: no rule under the year. Note 10 on checkpoint F: the year alone. */}
       <h4 className="mte-pyear-h">{year}</h4>
-      <div className="mt-sliv">
-        {rows.map((x) => {
-          if (x.id !== wide.id) {
-            // A thin sliver is the photo only (the picture); its name and month are its accessible name.
-            const words = [x.title, monthShort(x.start)].filter(Boolean).join(', ');
-            return (
-              <Pressable key={x.id} className="mt-sliv-s" aria-label={words} onClick={() => { moved.current = true; setPick(x.id); }} {...lift(x)}>
-                <span className="mt-sliv-img" aria-hidden="true">{photo(x)}</span>
-              </Pressable>
-            );
-          }
-          // One line under the name: nights, the month in full, the grade in words (the picture).
+      <div className={`mt-sliv mt-pcar${cards.length === 1 ? ' is-one' : ''}`} ref={track} onScroll={onScroll}>
+        {cards.map((x, i) => {
+          // One line under the name: nights, the month in full, the grade in words.
           const meta = [
             x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '',
             monthLong(x.start),
             x.grade != null ? t('mte.outOf10', { n: x.grade }) : '',
           ].filter(Boolean).join(', ');
           return (
-            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}${x.grade != null && x.grade === bestGrade ? ' is-best' : ''}`} {...lift(x)}>
+            <div key={x.id} className={`mt-sliv-s is-open${i === at ? ' is-at' : ''}${x.open ? ' is-memory' : ''}${x.grade != null && x.grade === bestGrade ? ' is-best' : ''}`} {...lift(x)}>
               <span className="mt-sliv-img" onClick={x.onOpen} aria-hidden="true">{photo(x)}</span>
               {(x.menuActions?.length > 0 || x.onRemove) && (
                 <CardMenu actions={x.menuActions || []} onRemove={x.onRemove} removeLabel={x.removeLabel} />
               )}
               <span className="mt-sliv-info">
-                <Pressable ref={nameRef} className="mt-sliv-name" onClick={x.onOpen} aria-expanded={x.open}><span>{x.title}</span></Pressable>
+                <Pressable className="mt-sliv-name" onClick={x.onOpen} onFocus={() => { if (i !== at) setAt(i); }} aria-expanded={x.open}><span>{x.title}</span></Pressable>
                 {meta && <span className="mt-sliv-meta"><span>{meta}</span></span>}
                 {x.grade != null ? null : onRate ? (
                   <GradeEmpty>
-                    <Pressable className="ink-give" aria-expanded={rating} onClick={() => onRateOpen?.(wide.id)}>{t('mt.giveGrade')}</Pressable>
+                    <Pressable className="ink-give" aria-expanded={rateId === x.id} onClick={() => onRateOpen?.(x.id)}>{t('mt.giveGrade')}</Pressable>
                   </GradeEmpty>
                 ) : null}
               </span>
@@ -405,13 +401,20 @@ export function PastYear({
           );
         })}
       </div>
-      {rating && <div className="mt-pgrid-open atlas-ratebox"><RateTrip title={wide.title} onRate={onRate} /></div>}
-      {wideMoved && (
-        <div className="mt-pgrid-open">
-          <MoveInk delta={wide.vs} className="mt-past-est">{t(wide.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(wide.vs)) })}</MoveInk>
+      {/* Where the row is: a dot per trip, the one in view a terracotta bar.
+          The cards themselves are the keyboard's way along the row. */}
+      {cards.length > 1 && (
+        <div className="mt-pcar-dots" aria-hidden="true">
+          {cards.map((x, i) => <Pressable tabIndex={-1} key={x.id} className={i === at ? 'is-at' : ''} onClick={() => go(i)} />)}
         </div>
       )}
-      {rows.map((x) => (x.below ? <div key={`b-${x.id}`} className="mt-pgrid-open">{x.below}</div> : null))}
+      {rating && <div className="mt-pgrid-open atlas-ratebox"><RateTrip title={rateRow.title} onRate={onRate} /></div>}
+      {moved && (
+        <div className="mt-pgrid-open">
+          <MoveInk delta={shown.vs} className="mt-past-est">{t(shown.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(shown.vs)) })}</MoveInk>
+        </div>
+      )}
+      {cards.map((x) => (x.below ? <div key={`b-${x.id}`} className="mt-pgrid-open">{x.below}</div> : null))}
     </div>
   );
 }

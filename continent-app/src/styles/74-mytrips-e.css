@@ -1958,3 +1958,104 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
 .mt-unit-sheet .ink-frame.mt-unit-span > button:focus-visible,
 .mt-unit-sheet .mt-whobtn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .btn.mt-unit-done { min-height: var(--tap-main); margin-top: var(--space-4); border-radius: var(--radius-pill); }
+
+/* ==== Your Europe, owner 2026-12-08: swipe the trips, charts with a stage ==== */
+
+/* A year of trips: full photo cards that swipe and snap, the next one
+   peeking in (86 %), dots under the row. One trip alone takes the width. */
+.mytrips.mte .mte-europe .mt-sliv.mt-pcar {
+  display: flex;
+  gap: var(--space-3);
+  height: auto;
+  margin: var(--space-2) calc(-1 * var(--mte-g)) 0;
+  padding: 0 var(--mte-g) var(--space-2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--mte-g);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.mytrips.mte .mte-europe .mt-pcar::-webkit-scrollbar { display: none; }
+.mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s {
+  flex: 0 0 86%;
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  border-radius: var(--radius-mt-lead);
+  box-shadow: var(--elev-mt-card);
+  scroll-snap-align: start;
+}
+.mytrips.mte .mte-europe .mt-pcar.is-one > .mt-sliv-s { flex-basis: 100%; }
+.mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s::after { background: var(--mt-photo-fade); }
+.mytrips.mte .mte-europe .mt-pcar .mt-sliv-info { left: var(--space-4); right: var(--space-4); bottom: var(--space-4); gap: var(--space-1); }
+.mytrips.mte .mte-europe .mt-pcar .mt-sliv-name { font-size: var(--text-headline); }
+.mytrips.mte .mte-europe .mt-pcar .mt-sliv-meta { font-size: var(--text-label); }
+.mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s > .mt-menu { top: var(--space-2); right: var(--space-2); }
+.mt-pcar-dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-1); }
+.mt-pcar-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-line);
+  cursor: pointer;
+  transition: width var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+.mt-pcar-dots button.is-at { width: 22px; background: var(--action); }
+@media (min-width: 768px) {
+  .mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s { flex-basis: min(440px, 70%); }
+}
+
+/* Nights per year and What your trips cost: each on a cream stage of its
+   own (a card, not the white paper), the figure loud, the bars taller. */
+.mt-panel .mte-europe .atlas-sect.mt-chart,
+.mt-panel .mte-europe .atlas-sect.mt-cost {
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  border-radius: var(--radius-mt-lead);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+}
+.mte-europe .mt-chart-hero { display: grid; gap: var(--space-2); }
+.mte-europe .mt-chart-big b { font-size: var(--text-display); }
+.mte-europe .mt-chart-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); justify-self: start; margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--plan-sand); }
+.mte-europe .mt-chart-sum b { color: var(--text); font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; }
+.mte-europe .mt-chart-sum small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.mte-europe .mt-ybars { height: 168px; margin-top: var(--space-5); }
+.mte-europe .mt-ybar i { border-radius: var(--radius-panel) var(--radius-panel) var(--radius-cell) var(--radius-cell); background: var(--dock-tint); box-shadow: none; transform-origin: bottom; }
+.mte-europe .mt-ybar.is-lead i { background: var(--action); }
+.mte-europe .mt-ybar em { color: var(--text-2); }
+.mte-europe .mt-ybar.is-lead em { color: var(--umber-800); font-size: var(--text-body); }
+.mte-europe .mt-ybars-avg { z-index: 2; }
+.mte-europe .mt-ybars-avg span { padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.mte-europe .mt-ylab span.is-lead { color: var(--text); font-weight: 900; }
+/* The bars rise once, from the floor, when the chart comes in. */
+@keyframes mt-bar-rise { from { transform: scaleY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-europe .mt-ybar i { animation: mt-bar-rise var(--dur-arrival) var(--ease-settle) both; }
+  .mte-europe .mt-ybar:nth-child(3) i { animation-delay: var(--stagger-step); }
+  .mte-europe .mt-ybar:nth-child(4) i { animation-delay: calc(2 * var(--stagger-step)); }
+  .mte-europe .mt-ybar:nth-child(5) i { animation-delay: calc(3 * var(--stagger-step)); }
+  .mte-europe .mt-ybar:nth-child(6) i { animation-delay: calc(4 * var(--stagger-step)); }
+  .mte-europe .mt-ybar:nth-child(n+7) i { animation-delay: var(--stagger-cap); }
+}
+
+/* What your trips cost: three figures first, then each trip on its own
+   track, the dearest and the cheapest in full terracotta, the rest a tint. */
+.mt-cost-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; }
+.mt-cost-tiles li { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-3); border-radius: var(--radius-card); background: var(--plan-sand); }
+.mt-cost-tiles span { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.mt-cost-tiles b { color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mt-cost-tiles li.is-avg b { color: var(--umber-800); }
+.mt-cost-tiles small { overflow: hidden; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.mt-panel .mte-europe .atlas-cost { display: grid; gap: var(--space-3); }
+.mt-panel .mte-europe .atlas-crow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); min-height: 0; padding: 0; border: 0; }
+.mt-panel .mte-europe .atlas-crow .atlas-cval { grid-column: 2; grid-row: 1; font-weight: 900; }
+.mt-panel .mte-europe .atlas-crow .atlas-ctrack { grid-column: 1 / -1; grid-row: 2; height: 10px; border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); }
+.mt-panel .mte-europe .atlas-crow .atlas-cbar { border-radius: var(--radius-pill); background: var(--umber-300); }
+.mt-panel .mte-europe .atlas-crow.is-hi .atlas-cbar,
+.mt-panel .mte-europe .atlas-crow.is-lo .atlas-cbar { background: var(--action); }
+.mt-panel .mte-europe .atlas-crow .atlas-cavg { top: -3px; bottom: -3px; width: 2px; background: var(--text); }
+/* Per day or Per trip: the tabs' track. */
+.mytrips.mte .ink-frame.mt-cost-seg { display: inline-grid; grid-auto-flow: column; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
+.mytrips.mte .ink-frame.mt-cost-seg > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.mytrips.mte .ink-frame.mt-cost-seg > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }

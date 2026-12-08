@@ -568,6 +568,8 @@
   --text-count-hero:  96px;      /* the ranking moment's count of trips priced, in the plate face: 96, 128 (K1, the flow comp) */
   --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
   --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
+  --stagger-step:     60ms;      /* one bar after the next in a chart's rise (owner 2026-12-08) */
+  --stagger-cap:      300ms;     /* the latest any of them starts */
   /* My trips at reel level (K1) */
   /* The map stage (approved comp 2026-11-28): warm paper land, a cool haze
      for the sea, white borders; the countries been in a warm sand, deeper

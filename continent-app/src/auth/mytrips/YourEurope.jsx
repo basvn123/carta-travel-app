@@ -9,7 +9,7 @@ import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import {
-  BadgesRow, CostChart, Extremes, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
+  BadgesRow, CostChart, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
 } from './EuropeParts.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
@@ -187,7 +187,6 @@ export function YourEurope({
       <div className="mte-eu-charts" data-mte="europe-charts">
         {!first && <YearBars data={bars} year={year} onYear={onYear} />}
         {!first && <MonthsChart months={months} ex={ex} />}
-        {!first && ex && <Extremes ex={ex} />}
         {cost}
       </div>
     </div>

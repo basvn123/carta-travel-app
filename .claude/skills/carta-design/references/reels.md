@@ -332,3 +332,5 @@ Given on the final review page, next to the built screens. These override the ap
 4. Switching a view (List or Map) must be clean: what sits above the switch never moves; only what is under it changes.
 5. A note on a saved thing is a mark on its photo (a note disc) that opens the note, never a loose line under the card.
 6. Dropdowns must never leave the screen; prefer a control inside the sheet (a stepper) over a popover. Grounds are the warm sand, never white or pale stone.
+7. Past trips: swipe through full photo cards per year (the next one peeking in, dots under), never tap a thin sliver to open one.
+8. Charts must feel top notch and insightful: each on its own cream stage, a loud lead figure with the whole record beside it, summary figures before the rows (average, cheapest, priciest), the bars rising once. "Your extremes" is gone.
