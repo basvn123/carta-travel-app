@@ -910,6 +910,20 @@ html.kbd-open .settings-done { display: none; }
      desktop 1280 up   one row; places with icon and word
    ========================================================================== */
 .top-bar { background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
+/* K1 note 13 on checkpoint F: the header has no ground of its own. It takes the ground the tab
+   starts on, so header and page read as one surface with no edge: stone on Explore, Plan's sand
+   where Plan, My trips and Friends start on the melt, Friends' wash carried up. Home's film keeps
+   its own bar (61-v6-home.css). (:has cannot nest, so each melt screen is named by what it holds.) */
+@media (min-width: 1024px) {
+  .top-bar { border-bottom-color: transparent; }
+  :root:not([data-home-film]):has(.pf :is(.pfx, .pf-q, .tff-wait, .tff-trips, .tff-tp), .mytrips.mte .saved-trips-panel.open, .vr-panel .vr-wash) .top-bar {
+    background: var(--plan-sand);
+  }
+  /* the cut-paper icons cut to the ground they stand on */
+  :root:not([data-home-film]):has(.pf :is(.pfx, .pf-q, .tff-wait, .tff-trips, .tff-tp), .mytrips.mte .saved-trips-panel.open, .vr-panel .vr-wash) .top-bar .app-header { --icon-cut: var(--plan-sand); }
+  /* as specific as the rule above and after it, so Friends' wash wins */
+  :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
+}
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
 /* K1: the Viantra arch is 5:6, so it is sized by height and keeps its shape.
    It takes the name's font-size token and stands 1.15em tall, the lockup's
