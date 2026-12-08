@@ -21,6 +21,7 @@
 //      the ripple; the keyboard class hides the bar at 820.
 //   8. Navigation by [data-nav], each place marked and addressed; Back
 //      closes Account.
+//   9. Explore's map: the List pill clear of the raised +.
 // Not covered here: the signed-in face (needs an account) and the Friends
 // badge (needs a signed-in state); tests/dockNav.test.mjs and
 // tests/pageFace.test.mjs read both from source.
@@ -314,6 +315,22 @@ await page.evaluate(() => document.documentElement.classList.add('kbd-open'));
 const kbd = await page.evaluate(() => getComputedStyle(document.querySelector('.bottom-nav')).display);
 check('820: kbd-open hides the dock', kbd === 'none', kbd);
 await page.context().close();
+
+// Explore's map: the List pill stands clear of the raised + (it touched it, 0 px).
+for (const [w, h] of [[390, 844], [820, 1180]]) {
+  page = await open({ width: w, height: h, query: '?tab=map&xw=map' });
+  const pill = page.locator('.xmap-listpill').first();
+  if (await pill.isVisible().catch(() => false)) {
+    const gap = await page.evaluate(() => {
+      const p = document.querySelector('.xmap-listpill').getBoundingClientRect();
+      const d = document.querySelector('.bottom-nav-plus-disc').getBoundingClientRect();
+      const side = p.right <= d.left || p.left >= d.right;
+      return side ? 99 : Math.round(d.top - p.bottom);
+    });
+    check(`${w}: the map's List pill is 8 px or more above the +`, gap >= 8, `${gap} px`);
+  } else if (w === 390) check('390: the map shows its List pill', false, 'no .xmap-listpill');
+  await page.context().close();
+}
 
 const failed = checks.filter((c) => !c.ok);
 console.log('=== dock verify ===  target:', URL);

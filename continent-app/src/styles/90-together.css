@@ -270,9 +270,12 @@
    checkpoint B's own pictures. Signed out, "Sign in" is an ink pill where the
    face sits (the picture's .signin), so a page keeps one terracotta action;
    the person face inside it still opens Account. ---- */
-:is(.app-header, .page-face) .acct-split { border-color: var(--text); background: var(--text); }
-:is(.app-header, .page-face) .acct-split .account-door-disc { background: var(--text-2); }
+/* The plate roles, not --text: over Home's hero --text is white, and the
+   pill drew white on white at 1440 (the Fable judge's shell item 12). */
+:is(.app-header, .page-face) .acct-split { border-color: var(--plate); background: var(--plate); color: var(--on-plate); }
+:is(.app-header, .page-face) .acct-split .btn.hdr-pill.signin-pill { color: var(--on-plate); }
+:is(.app-header, .page-face) .acct-split .account-door-disc { background: var(--neutral-700); color: var(--on-plate); }
 @media (hover: hover) {
-  :is(.app-header, .page-face) .acct-split:hover { border-color: var(--text-2); background: var(--text-2); }
-  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--text-3); }
+  :is(.app-header, .page-face) .acct-split:hover { border-color: var(--plate-hover); background: var(--plate-hover); }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--neutral-600); }
 }

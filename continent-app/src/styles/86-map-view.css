@@ -144,7 +144,9 @@
   .explore-shell .xmap-listpill {
     position: absolute;
     left: 50%;
-    bottom: var(--space-6);
+    /* K1: clear of the dock's raised + by the tap card's own gap; at
+       --space-6 the pill's foot met the + (0 px, the Fable judge's shell item 13). */
+    bottom: max(var(--space-6), calc(var(--dock-clear) + var(--space-3)));
     z-index: 3;
     display: inline-flex;
     align-items: center;
@@ -166,6 +168,11 @@
     transition: transform var(--dur-press) var(--ease-tick);
   }
   .explore-shell .xmap-listpill:active { transform: translateX(-50%) scale(var(--press-scale)); }
+  /* A tablet's map frame does not end at one distance from the dock, so the pill is set from the screen's foot there.
+     Above a picked card it keeps the card's own rule (.is-above-card, below). */
+  @media (min-width: 769px) {
+    .explore-shell .xmap-listpill:not(.is-above-card) { position: fixed; bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)); }
+  }
   .explore-shell .xmap-listpill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
   /* In the full list, "Map" comes back on paper over the rows. */
   .explore-shell .xmap-listpill.is-map {

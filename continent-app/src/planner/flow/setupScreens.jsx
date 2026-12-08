@@ -713,15 +713,23 @@ export function PickScreen({ settings, commit, doneLabel }) {
 
 // ---- Create trip (after the Polarsteps "new trip" screen) ----
 
-/** Twelve well rated places with a photograph, the cover choices. */
-function useCoverChoices(data) {
+/** The cover choices: the trip's own places first (where you are now, the
+ *  places picked), then well rated places with a photograph, twelve in all.
+ *  A Lisbon trip was offered a harbour, the Eiffel Tower and a castle
+ *  (the Fable judge's shell item 14). */
+function useCoverChoices(data, settings) {
+  const ownKey = [settings?.now?.name || '', ...(settings?.places || []).map((p) => p?.id || '')].join('|');
   return useMemo(() => {
     const seen = new Set();
+    const all = data?.destinations || {};
+    const [nowName, ...ids] = ownKey.split('|');
+    const here = nowName ? Object.values(all).find((d) => d?.image?.url && d.city && d.city.toLowerCase() === nowName.toLowerCase()) : null;
+    const own = [here, ...ids.map((id) => all[id])].filter((d) => d?.image?.url && d.city);
     const rows = Object.values(data?.destinations || {})
       .filter((d) => d?.image?.url && d.city && (d.rating?.score || 0) >= 8.5)
       .sort((a, b) => (b.rating?.fame || 0) - (a.rating?.fame || 0));
     const out = [];
-    for (const d of rows) {
+    for (const d of [...own, ...rows]) {
       if (seen.has(d.image.url) || seen.has(d.city)) continue;
       seen.add(d.image.url);
       seen.add(d.city);
@@ -729,7 +737,7 @@ function useCoverChoices(data) {
       if (out.length >= 12) break;
     }
     return out;
-  }, [data?.destinations]);
+  }, [data?.destinations, ownKey]);
 }
 
 /**
@@ -755,7 +763,7 @@ export function CreateScreen({ settings, save, onDone, onEditWhen }) {
   const app = useSettings();
   const months = useMonths();
   const bcp47 = useBcp47();
-  const covers = useCoverChoices(app?.data);
+  const covers = useCoverChoices(app?.data, settings);
   const [name, setName] = useState(settings.trip.name);
   const [cover, setCover] = useState(settings.trip.cover);
   const [visibility, setVisibility] = useState(settings.trip.visibility);

@@ -268,6 +268,9 @@ if (process.argv.includes('--ontrip')) {
       check('create: name, covers, the dates and buddies card, who can see it, then the pill', [parts.name, parts.covers, parts.card, parts.vis, parts.foot].every((v, i, a) => v != null && (i === 0 || v > a[i - 1])), JSON.stringify(parts));
       check('create: covers are radios, three in view', parts.radios >= 3 && parts.inView === 3, `${parts.radios} radios, ${parts.inView} in view`);
       check('create: who can see it has three answers', parts.visRadios === 3);
+      // The trip's own place first (it was a harbour, the Eiffel Tower and a castle for Lisbon).
+      const firstCover = await p.locator(`${Q} .pf-covers [role="radio"]`).first().getAttribute('aria-label');
+      check('create: the first cover is the place you are in', firstCover === 'Lisbon', String(firstCover));
       // "Change" opens When, as each date cell did; the walk comes back to Create.
       await p.locator(`${Q} .pf-dates-line`).click();
       await p.waitForTimeout(600);
