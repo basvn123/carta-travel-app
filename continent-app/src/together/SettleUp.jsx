@@ -320,10 +320,28 @@ export function SettleView({ headRef, groupId, onView }) {
           </Pressable>
         ))}
         {line(t('fr.together'), eur(spent), 'is-tot')}
-        {line(t(people.length === 2 ? 'fr.yourHalf' : 'fr.yourPart'), eur(mine.partCents))}
-        {mine.paidCents > 0 && line(t('fr.youPaid'), `−${eur(mine.paidCents)}`)}
-        {mine.sentCents > 0 && line(t('cst.sent'), `−${eur(mine.sentCents)}`)}
-        {mine.gotCents > 0 && line(t('cst.got'), eur(mine.gotCents))}
+        {/* The sum, apart from the list (owner, checkpoint F note 11): what you paid
+            and your part side by side with the minus between them, each said in
+            a word, then the equals rule and the result big under it. The same
+            figures as before, no new one; what you paid shows at zero too. */}
+        <div className="fr-calc" data-testid="fr-calc">
+          <div className="fr-calc-terms">
+            <p className="fr-calc-t" data-term="paid" data-cents={mine.paidCents}>
+              <span>{t('fr.youPaid')}</span><b className="num">{eur(mine.paidCents)}</b><small>{t('fr.paidGloss')}</small>
+            </p>
+            <i className="fr-calc-op">−</i>
+            <p className="fr-calc-t" data-term="part" data-cents={mine.partCents}>
+              <span>{t(people.length === 2 ? 'fr.yourHalf' : 'fr.yourPart')}</span><b className="num">{eur(mine.partCents)}</b><small>{t('fr.partGloss', { eur: eur(spent) })}</small>
+            </p>
+          </div>
+          {mine.sentCents > 0 && (
+            <p className="fr-calc-x" data-term="sent" data-cents={mine.sentCents}><i className="fr-calc-op">+</i><span>{t('cst.sent')}</span><b className="num">{eur(mine.sentCents)}</b></p>
+          )}
+          {mine.gotCents > 0 && (
+            <p className="fr-calc-x" data-term="got" data-cents={mine.gotCents}><i className="fr-calc-op">−</i><span>{t('cst.got')}</span><b className="num">{eur(mine.gotCents)}</b></p>
+          )}
+          <div className="fr-calc-eq"><i className="fr-calc-op">=</i></div>
+        </div>
         {pays.length > 0 ? pays.map(stub) : (
           <div className="fr-rl is-big is-square"><span>{t('sp.allSquare')}</span><HouseIcon.check size={22} /></div>
         )}

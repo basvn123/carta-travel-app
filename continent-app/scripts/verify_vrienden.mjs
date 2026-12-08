@@ -547,6 +547,25 @@ async function stateRules(page, v) {
       if (!costs.length) out.push(variant + ': no cost lines on the receipt');
       const tot = c(q('.fr-rcp .fr-rl.is-tot b'));
       if (tot !== costs.reduce((n, el) => n + c(el.querySelector('b')), 0)) out.push(variant + ': Together is not the sum of the lines');
+      // Owner, checkpoint F note 11: the sum stands apart from the list, what you
+      // paid and your part side by side, and the result under them is the sum's
+      // own answer in cents: paid, minus your part, plus paid back, minus got back.
+      const term = (k) => { const el = q(`.fr-rcp [data-testid="fr-calc"] [data-term="${k}"]`); return el ? { cents: Number(el.dataset.cents), shown: c(el.querySelector('b')), box: el.getBoundingClientRect() } : null; };
+      const paidT = term('paid');
+      const partT = term('part');
+      if (!paidT || !partT) out.push(variant + ': no sum block with You paid and Your part');
+      else {
+        if (paidT.shown !== paidT.cents || partT.shown !== partT.cents) out.push(variant + ': the sum prints other figures than it holds');
+        if (Math.abs(paidT.box.top - partT.box.top) > 1 || partT.box.left <= paidT.box.right) out.push(variant + ': You paid and Your part do not stand side by side');
+        const ops = [...document.querySelectorAll('.fr-rcp .fr-calc-op')].map((el) => el.textContent.trim()).join('');
+        if (!/^−.*=$/.test(ops)) out.push(variant + ': no minus and equals in the sum (' + ops + ')');
+        const totEl = q('.fr-rcp .fr-rl.is-tot');
+        if (!(totEl && totEl.getBoundingClientRect().bottom <= q('.fr-rcp [data-testid="fr-calc"]').getBoundingClientRect().top + 1)) out.push(variant + ': the sum does not stand under the list');
+        const net = paidT.cents - partT.cents + (term('sent')?.cents || 0) - (term('got')?.cents || 0);
+        const said = [...document.querySelectorAll('.fr-rcp .fr-rcp-pay .cst-sg')].reduce((n, el) => n + (el.dataset.side === 'minus' ? -1 : 1) * c(el.querySelector('.cst-sg-n')), 0);
+        if (variant !== 'settled' && net !== said) out.push(variant + ': the result is not the sum\'s answer (' + net + ' vs ' + said + ')');
+        if (variant === 'settled' && net !== 0) out.push('settled: the sum does not come to zero (' + net + ')');
+      }
       if (!q('.fr-settle-foot .btn-go')) out.push(variant + ': no Add a cost pill');
       if (!q('.fr-back')) out.push(variant + ': no back disc');
       const big = [...document.querySelectorAll('.fr-rcp .fr-rcp-pay .cst-sg')];

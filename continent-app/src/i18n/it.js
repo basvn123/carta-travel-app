@@ -11473,6 +11473,8 @@ export const it = {
   "fr.together": "Insieme",
   "fr.yourHalf": "La tua metà",
   "fr.yourPart": "La tua parte",
+  "fr.paidGloss": "per il gruppo",
+  "fr.partGloss": "su {eur}",
   "fr.youOweName": "Devi a {name}",
   "fr.owesYou": "{name} ti deve",
   "fr.payNameWith": "Paga {name} con {site}",

@@ -11560,6 +11560,8 @@ export const en = {
   "fr.together": "Together",
   "fr.yourHalf": "Your half",
   "fr.yourPart": "Your part",
+  "fr.paidGloss": "for the group",
+  "fr.partGloss": "of {eur}",
   "fr.youOweName": "You owe {name}",
   "fr.owesYou": "{name} owes you",
   "fr.payNameWith": "Pay {name} with {site}",

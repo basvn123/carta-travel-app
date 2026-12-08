@@ -1258,7 +1258,23 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-rl > b { flex: none; font-size: var(--text-lead); font-weight: 800; font-variant-numeric: tabular-nums; }
 .fr-rl.is-cost { cursor: pointer; }
 .fr-rl.is-cost:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.fr-rl.is-tot { border-bottom: 2px solid var(--text); }
+/* Together closes the list: the rule stands over it, as under a column of figures. */
+.fr-rl.is-tot { margin-top: -1px; border-top: 2px solid var(--text); border-bottom: 0; }
+/* The sum, apart from the list (owner, checkpoint F note 11): two sand tiles
+   side by side, what you paid and your part, a dark disc with the minus
+   between them, the equals on its rule, then the result line, the loudest. */
+.fr-calc { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fr-calc-terms { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.fr-calc-t { display: grid; gap: var(--space-1); min-width: 0; margin: 0; padding: var(--space-3); border-radius: var(--radius-card); background: var(--plan-disc-bg); line-height: 1; }
+.fr-calc-t span { color: var(--text); font-size: var(--text-fr-small); font-weight: 800; overflow-wrap: anywhere; }
+.fr-calc-t b { font-size: var(--text-fr-label); font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr-calc-t small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fr-calc-op { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--text); color: var(--plan-cream); font-style: normal; font-size: var(--text-lead); font-weight: 900; line-height: 1; }
+.fr-calc-x { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin: 0; padding: 0 var(--space-3); font-size: var(--text-fr-req); font-weight: 700; line-height: var(--leading-tight); }
+.fr-calc-x span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fr-calc-x b { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fr-calc-eq { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+.fr-calc-eq::before, .fr-calc-eq::after { content: ""; height: 2px; border-radius: var(--radius-pill); background: var(--text); }
 .fr-rl.is-tot > b { font-weight: 900; }
 .fr-rl.is-big { align-items: center; padding-top: var(--space-3); border-bottom: 0; font-size: var(--text-fr-label); font-weight: 900; }
 .fr-rl.is-big .cst-sg { font-size: var(--text-fr-owe); }

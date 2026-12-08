@@ -11473,6 +11473,8 @@ export const nl = {
   "fr.together": "Samen",
   "fr.yourHalf": "Jouw helft",
   "fr.yourPart": "Jouw deel",
+  "fr.paidGloss": "voor de groep",
+  "fr.partGloss": "van {eur}",
   "fr.youOweName": "Jij moet {name} nog",
   "fr.owesYou": "{name} moet jou nog",
   "fr.payNameWith": "Betaal {name} met {site}",
