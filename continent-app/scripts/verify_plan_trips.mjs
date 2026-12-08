@@ -228,6 +228,24 @@ if ((await ticks.count()) >= 2) {
       return { photo: Math.round(ph.height), oneRow: tot.top < nm.bottom && nm.top < tot.bottom, when: Boolean(pc.querySelector('.tff-cmp-when')) };
     }));
     check('compare: short postcards, name and total on one row, no dates line on them', pcs.every((p) => p.photo <= 96 && p.oneRow && !p.when), JSON.stringify(pcs));
+    // Owner, checkpoint F note 1 (after): "Rom e". Each word of a name is measured on its
+    // own: a word broken over two lines has two line boxes. The postcards are tilted, so
+    // boxes are counted, not compared by height, and the lines come from the untilted layout.
+    const words = await page.evaluate(() => [...document.querySelectorAll('.tff-cmp-cards .tff-cmp-name > span')].map((s) => {
+      const node = s.firstChild;
+      if (!node || node.nodeType !== 3) return { split: [], one: true };
+      const split = [];
+      for (const m of node.data.matchAll(/\S+/g)) {
+        const r = document.createRange();
+        r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length);
+        if ([...r.getClientRects()].filter((b) => b.width > 0).length > 1) split.push(m[0]);
+      }
+      const lh = parseFloat(getComputedStyle(s).lineHeight);
+      const lines = lh > 0 ? Math.round(s.offsetHeight / lh) : 0;
+      return { split, words: node.data.trim().split(/\s+/).length, lines };
+    }));
+    check('compare: a postcard name never breaks inside a word', words.every((w) => w.split.length === 0), JSON.stringify(words));
+    check('compare: a one-word postcard name takes one line', words.every((w) => w.words > 1 || w.lines === 1), JSON.stringify(words));
     check('compare: the dates and nights shown, once for both or on each postcard', j5.line || j5.whens.every(Boolean), JSON.stringify(j5.whens));
     check('compare: the nights in one sentence, not one a trip', !j5.nightsSay || LANG !== 'en' || (j5.nightsSay.match(/night/g) || []).length === 1, j5.nightsSay);
     check('compare: a small party in words, never "the 2 of you"', LANG !== 'en' || !/the \d of you|\bfor \d\b/i.test(j5.text), j5.text.match(/the \d of you|\bfor \d\b/i)?.[0] || '');

@@ -2355,9 +2355,11 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .tff-cmp-cards.is-2 .tff-cmp-photo { height: var(--cmp-photo-h); aspect-ratio: auto; border-radius: var(--radius-panel); }
 .tff-cmp-cards.is-2 .tff-cmp-tick { width: 26px; height: 26px; }
 .tff-cmp-cards.is-2 .tff-cmp-cap { flex-wrap: nowrap; align-items: center; gap: var(--space-2); padding: 0 var(--space-1); }
-.tff-cmp-cards.is-2 .tff-cmp-id { flex: 1 1 auto; }
-.tff-cmp-cards.is-2 .tff-cmp-name { line-height: var(--leading-tight); overflow-wrap: anywhere; }
-.tff-cmp-cards.is-2 .tff-cmp-total { flex: none; font-size: var(--text-figure); letter-spacing: -0.02em; text-align: right; }
+/* Owner, checkpoint F note 1 (after): a name never breaks inside a word ("Rom e"); it
+   wraps between words and its column never shrinks below its longest word, so the
+   total keeps its place beside it. */
+.tff-cmp-cards.is-2 .tff-cmp-id { flex: 1 1 auto; min-width: min-content; }
+.tff-cmp-cards.is-2 .tff-cmp-name { line-height: var(--leading-tight); overflow-wrap: normal; word-break: normal; hyphens: manual; text-wrap: balance; }.tff-cmp-cards.is-2 .tff-cmp-total { flex: none; font-size: var(--text-figure); letter-spacing: -0.02em; text-align: right; }
 .tff-cmp-cards.is-2 .tff-cmp-total small { font-size: var(--text-caption); }
 
 .tff-cmp-row { gap: var(--space-3); min-height: 58px; }
