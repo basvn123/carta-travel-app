@@ -6,7 +6,7 @@ import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { formatMoney } from '../../../lib/money.js';
 import { AtlasPlate } from './AtlasPlate.jsx';
 import { project } from './project.js';
-import { pickStamps, fanOut, stampRoom } from './stampLayout.js';
+import { pickStamps, fanOut, stampRoom, apart } from './stampLayout.js';
 
 const MAX_Z = 8;
 // From this zoom every place in view with a photo shows as a stamp.
@@ -198,10 +198,14 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = ''
     // would overlap fan out, so each can be tapped; the rest stay dots.
     const all = !!pick || pins.length <= FEW || mz.z >= PHOTO_Z;
     const inView = (p) => { const s = px(p); return s.x >= 0 && s.y >= 0 && s.x <= wpx && s.y <= hpx; };
-    const stamps = pickStamps(pins.filter((p) => inView(p) && !(pick && p.cc !== pick)), { all, first: chosen })
+    const want = pickStamps(pins.filter((p) => inView(p) && !(pick && p.cc !== pick)), { all, first: chosen })
       // The opening view stays light (the picture draws six on a phone); a picked country or a zoom may fill the plate.
       .slice(0, Math.max(1, Math.round(stampRoom(wpx, hpx) * (all ? 1 : 0.75))));
-    const spots = fanOut(stamps.map(px), { w: wpx, h: hpx }, { keep: ZOOM_CORNER });
+    const fanned = fanOut(want.map(px), { w: wpx, h: hpx }, { keep: ZOOM_CORNER });
+    // A stamp the plate's edge left no room for stays a dot.
+    const clear = apart(fanned);
+    const stamps = clear.map((i) => want[i]);
+    const spots = clear.map((i) => fanned[i]);
     const stampAt = new Map(stamps.map((p, i) => [p.key, i]));
     return (
       <div className="atlas-pins">

@@ -3,7 +3,7 @@
 // and no two overlapping, so each can be tapped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAMP, pickStamps, fanOut, stampRoom } from '../src/auth/mytrips/atlas/stampLayout.js';
+import { STAMP, pickStamps, fanOut, stampRoom, apart } from '../src/auth/mytrips/atlas/stampLayout.js';
 
 const pins = [
   { key: 'a', cc: 'PT', img: 'a.jpg' },
@@ -49,6 +49,10 @@ test('a stamp at the edge is brought inside, and stays clear of the zoom corner'
   const [a, b] = fanOut([{ x: -20, y: 400 }, { x: 380, y: 20 }], { w: 390, h: 290 }, { keep: { w: 64, h: 116 } });
   assert.ok(a.x >= STAMP.w / 2 && a.y <= 290 - STAMP.h / 2);
   assert.ok(b.x + STAMP.w / 2 <= 390 - 64);
+});
+
+test('a stamp with no room left stays out: only the spots clear of the earlier ones are kept', () => {
+  assert.deepEqual(apart([{ x: 50, y: 50 }, { x: 60, y: 55 }, { x: 200, y: 50 }, { x: 50, y: 50 + STAMP.h }]), [0, 2, 3]);
 });
 
 test('a phone plate holds about eight stamps', () => {

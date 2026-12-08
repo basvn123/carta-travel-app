@@ -34,6 +34,18 @@ export function pickStamps(pins, { all = false, first = '' } = {}) {
 export const stampRoom = (w, h, gap = 6) => Math.max(1, Math.floor(((w * h) / ((STAMP.w + gap) * (STAMP.h + gap))) * 0.45));
 
 /**
+ * The spots that stand clear of every earlier kept one, as indexes. Where
+ * the plate's edge leaves no room to fan out, the later stamp stays a dot.
+ */
+export function apart(spots) {
+  const kept = [];
+  spots.forEach((s, i) => {
+    if (!kept.some((j) => Math.abs(spots[j].x - s.x) < STAMP.w && Math.abs(spots[j].y - s.y) < STAMP.h)) kept.push(i);
+  });
+  return kept;
+}
+
+/**
  * Pushes overlapping stamps apart and keeps each inside the box.
  *   spots  [{ x, y }] the centres in px
  *   box    { w, h } the plate in px
@@ -50,7 +62,7 @@ export function fanOut(spots, box, { gap = 10, keep = null } = {}) {
     s.x = Math.min(Math.max(s.x, hw + gap), Math.max(hw + gap, right - hw - gap));
   };
   out.forEach(clamp);
-  for (let pass = 0; pass < 60; pass += 1) {
+  for (let pass = 0; pass < 200; pass += 1) {
     let moved = false;
     for (let i = 0; i < out.length; i += 1) {
       for (let j = i + 1; j < out.length; j += 1) {
