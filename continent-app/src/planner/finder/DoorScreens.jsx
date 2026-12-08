@@ -249,7 +249,7 @@ export function FlightFirstScreen({ ui, settings, onBack, onPick, onChange, head
  * The found trip prices its levers (G12 L13) and alternatives (R3) on the
  * door run's own input.
  */
-export function KnowBuildScreen({ settings, onBack, onLand, ui = null, bar = null, onList = null }) {
+export function KnowBuildScreen({ settings, onBack, onLand, ui = null, onSettings = null, onList = null }) {
   const { t, lang } = useI18n();
   const titleRef = useRef(null);
   const run = useDoorRun(settings, 'know');
@@ -281,7 +281,9 @@ export function KnowBuildScreen({ settings, onBack, onLand, ui = null, bar = nul
           destinations={run.data?.destinations}
           ui={ui}
           keepWith={keepWith}
-          bar={bar}
+          onSettings={onSettings}
+          // K1 (checkpoint D2+D3): Compare countries is a row in the dots' sheet (P64).
+          menuExtra={countries.length >= 2 ? [{ label: t('cmp.open'), onClick: () => setComparing(true) }] : []}
           others={[]}
           input={run.input}
           onSearchMore={run.input ? () => landerPool(trip, run.input) : null}
@@ -290,11 +292,6 @@ export function KnowBuildScreen({ settings, onBack, onLand, ui = null, bar = nul
           onPlan={(x) => onLand(planOf(x))}
           onEdit={setEdited}
         />
-        {countries.length >= 2 && (
-          <div className="tff-compare">
-            <Button variant="secondary" size="sm" onClick={() => setComparing(true)}>{t('cmp.open')}</Button>
-          </div>
-        )}
         {comparing && (
           <CountryCompare names={countries.slice(0, MAX_COMPARE)} data={run.data} input={run.input} trip={trip}
             onClose={() => setComparing(false)} />

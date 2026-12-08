@@ -8,15 +8,18 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
+import { Button } from '../../../components/ui/index.js';
 import { useI18n } from '../../../i18n/index.jsx';
 import { useFocusTrap } from '../../../hooks/useFocusTrap.js';
 import { prefersReducedMotion } from '../../../lib/motion.js';
 import { CURRENCIES, EUR_RATES } from '../../../lib/currency.js';
 import { DAY_CATS, ME, splitEqual, splitFromAmounts, makeSpend, draftRateOf } from '../../../lib/spend/model.js';
 import { Face, SpendRow, eur, formatIn, personName } from './parts.jsx';
+import { HouseIcon } from '../../../components/HouseIcons.jsx';
+import { PencilIcon } from '../../../components/Icons.jsx';
 import {
-  CAT_GLYPH, CamGlyph, CheckGlyph, ChatGlyph, CopyGlyph, DelGlyph, LinkGlyph, LockGlyph, MicGlyph,
-  PhotoGlyph, ShareGlyph, SmsGlyph,
+  CamGlyph, CheckGlyph, ChatGlyph, ChevGlyph, CopyGlyph, DownGlyph, KeysGlyph, LinkGlyph, LockGlyph, MicGlyph,
+  ShareGlyph, SmsGlyph,
 } from './icons.jsx';
 
 const SHEET_MS = 420;
@@ -26,6 +29,7 @@ const SHEET_MS = 420;
  * not re-mount, so the rise plays once. `onClose` runs after the way down.
  */
 export function Sheet({ kind, dark = false, label, onClose, closeRef, children }) {
+  const { t } = useI18n();
   const panelRef = useRef(null);
   const [leaving, setLeaving] = useState(false);
   const timer = useRef(0);
@@ -46,7 +50,7 @@ export function Sheet({ kind, dark = false, label, onClose, closeRef, children }
   const onPointerDown = (e) => {
     if (e.pointerType === 'mouse') return;
     if (panelRef.current && panelRef.current.scrollTop > 0 && !e.target.closest('.sp-grip')) return;
-    if (e.target.closest('input, textarea, .sp-keys, .sp-chips')) return;
+    if (e.target.closest('input, textarea, .sp-chips')) return;
     drag.current = { id: e.pointerId, y0: e.clientY, dy: 0 };
   };
   const onPointerMove = (e) => {
@@ -74,6 +78,9 @@ export function Sheet({ kind, dark = false, label, onClose, closeRef, children }
         aria-label={label} data-kind={kind}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
         <span className="sp-grip" aria-hidden="true" />
+        {kind !== 'done' && (
+          <Pressable type="button" className="sp-x" aria-label={t('a11y.close')} haptic="tick" onClick={close}><HouseIcon.close size={20} /></Pressable>
+        )}
         <div className="sp-sheet-body" key={kind}>{children}</div>
       </div>
     </div>
@@ -127,38 +134,77 @@ export function draftRow(d, people, { id, date }) {
 /** Per persoon amounts as typed text in the reader's notation. */
 export const asText = (n, lang) => (Number.isFinite(n) && n > 0 ? String(Math.round(n * 100) / 100).replace('.', decimalSep(lang)) : '');
 
-export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext }) {
+/** The one loud pill of a sheet: its word, and its mark in a round disc (the comp's "go"). */
+export function Go({ children, icon = 'arrow', className = '', ...rest }) {
+  const end = icon === 'check' ? <HouseIcon.check size={20} /> : icon === 'plus' ? <HouseIcon.plus size={20} /> : undefined;
+  return <Button variant="primary" go block className={`sp-go ${className}`.trim()} iconEnd={end} {...rest}>{children}</Button>;
+}
+
+/** The three ways to add a cost, inside the sheet: the one shown is dark. */
+export function Ways({ on, onType = null, onSay = null, onScan = null }) {
+  const { t } = useI18n();
+  const ways = [
+    ['type', t('sp.typeIt'), KeysGlyph, onType],
+    ['say', t('cst.sayIt'), MicGlyph, onSay],
+    ['scan', t('cst.scanIt'), CamGlyph, onScan],
+  ].filter((w) => w[0] === on || w[3]);
+  if (ways.length < 2) return null;
+  return (
+    <div className="sp-waysw" role="group" aria-label={t('cst.howAdd')} style={{ '--ways': ways.length }}>
+      {ways.map(([k, label, G, go]) => (
+        <Pressable key={k} type="button" className={k === on ? 'is-on' : undefined} aria-pressed={k === on} haptic={k === on ? null : 'tick'}
+          onClick={k === on ? undefined : go}><G size={20} />{label}</Pressable>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The add sheet, as the approved picture draws it: the title, the three ways
+ * (Type it, Say it, Scan it), the amount in its field with the currency, What
+ * for, the kind as chips, who paid and who shares as faces, and one button.
+ * "Change the split" opens the split inside the sheet: Everyone, Per person
+ * (an amount each, with what is left to share) or Only me.
+ *
+ * title     the sheet's name ("Add a cost")
+ * goLabel   the main button once ready
+ * heard     { text, onAgain }: what was said, shown above the form with Say it again
+ * photoUrl  the scanned receipt, shown above the form
+ * busy      a save is on its way (a shared ledger)
+ * onSay, onScan   the other two ways in (absent while a cost is changed)
+ */
+export function AddSheet({
+  draft, setDraft, people, faces, last, onAgain, onNext, goLabel = null, heard = null, photoUrl = null, busy = false,
+  title = '', onSay = null, onScan = null,
+}) {
   const { t, lang } = useI18n();
   const [curOpen, setCurOpen] = useState(false);
+  const [splitOpen, setSplitOpen] = useState(false);
+  const amtRef = useRef(null);
   const amount = draftAmount(draft);
   const ready = draftReady(draft, people);
   const shared = people.length > 1;
   const sep = decimalSep(lang);
-  const press = (k) => setDraft((d) => {
-    let s = String(d.amount || '');
-    if (k === 'del') s = s.slice(0, -1);
-    else if (k === 'dec') { if (!s.includes('.')) s = `${s || '0'}.`; } else {
-      if (s.includes('.') && s.split('.')[1].length >= 2) return d;
-      if (s.replace('.', '').length >= 7) return d;
-      s = (s === '0' ? '' : s) + k;
-    }
+  // The euro sign as formatMoney writes it, for the fields the traveller types in.
+  const euroSign = eur(0).replace(/[\d\s.,]/g, '');
+  // The amount is typed on the device's own keyboard: digits and one
+  // separator, two decimals, seven digits at most (as the keypad allowed).
+  const typeAmount = (raw) => setDraft((d) => {
+    let s = String(raw).replace(/,/g, '.').replace(/[^\d.]/g, '');
+    const dot = s.indexOf('.');
+    if (dot >= 0) s = `${s.slice(0, dot)}.${s.slice(dot + 1).replace(/\./g, '').slice(0, 2)}`;
+    s = s.replace(/^0+(?=\d)/, '');
+    if (s.startsWith('.')) s = `0${s}`;
+    if (s.replace('.', '').length > 7) return d;
     return { ...d, amount: s };
   });
-  // A keyboard types into the amount too (desktop), unless a field has focus.
+  // A keyboard types at once (desktop); a touch screen waits for a tap on the
+  // field, so the sheet shows whole. After the shell's own focus.
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.target.closest?.('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (/^\d$/.test(e.key)) { press(e.key); e.preventDefault(); } else if (e.key === ',' || e.key === '.') { press('dec'); e.preventDefault(); } else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- press only calls setDraft, which is stable
-  const keyProps = (k) => ({
-    // The key answers on pointerdown, like a real keypad; a keyboard press
-    // (click with detail 0) still works. preventDefault keeps focus put.
-    onPointerDown: (e) => { e.preventDefault(); press(k); },
-    onClick: (e) => { if (e.detail === 0) press(k); },
-  });
+    if (typeof window === 'undefined' || !window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return undefined;
+    const id = window.setTimeout(() => amtRef.current?.focus({ preventScroll: true }), 60);
+    return () => window.clearTimeout(id);
+  }, []);
   const setMode = (mode) => setDraft((d) => {
     if (mode !== 'each' || Object.keys(d.shares || {}).length) return { ...d, mode };
     const even = splitEqual(Math.round(draftAmount(d) * 100), people.map((p) => p.id), d.payer);
@@ -173,131 +219,154 @@ export function AddSheet({ draft, setDraft, people, faces, last, onAgain, onNext
     return { ...d, shares };
   });
   const left = leftToShare(draft);
-  const shown = draft.amount ? String(draft.amount).replace('.', sep) : '0';
+  const shown = draft.amount ? String(draft.amount).replace('.', sep) : '';
+  const split = draftSplit(draft, people);
+  const sharers = draft.mode === 'me' ? people.filter((p) => p.me) : draft.mode === 'each' ? people.filter((p) => split[p.id] > 0) : people;
+  const eachWord = !amount ? '' : draft.mode === 'all'
+    ? t('cst.each', { eur: formatIn(Math.floor((amount * 100) / people.length) / 100, draft.currency) })
+    : draft.mode === 'each' ? t('sp.forEach') : t('sp.forMe');
+
+  if (splitOpen && shared) {
+    return (
+      <div className="sp-split" data-testid="cst-split">
+        <h2 className="sp-ctitle">{t('cst.splitOf', { eur: formatIn(amount, draft.currency) })}</h2>
+        <div className="sp-seg sp-voor" role="group" aria-label={t('sp.split')}>
+          <Pressable type="button" aria-pressed={draft.mode === 'all'} haptic="tick" onClick={() => setMode('all')}>{t('sp.everyone')}</Pressable>
+          <Pressable type="button" aria-pressed={draft.mode === 'each'} haptic="tick" onClick={() => setMode('each')}>{t('sp.forEach')}</Pressable>
+          <Pressable type="button" aria-pressed={draft.mode === 'me'} haptic="tick" onClick={() => setMode('me')}><LockGlyph size={14} />{t('sp.forMe')}</Pressable>
+        </div>
+        {draft.mode === 'each' ? (
+          <>
+            <div className="sp-per">
+              {people.map((p) => (
+                <label key={p.id} className="sp-prow">
+                  <Face person={p} people={people} faces={faces} size="lg" />
+                  <span>{personName(t, p, people)}</span>
+                  <span className="sp-af">
+                    {draft.currency === 'EUR' && <i aria-hidden="true">{euroSign}</i>}
+                    <input inputMode="decimal" placeholder="0" value={draft.shares?.[p.id] ?? ''} aria-label={t('sp.shareFor', { name: personName(t, p, people) })}
+                      onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, ''); setDraft((d) => ({ ...d, shares: { ...d.shares, [p.id]: v } })); }} />
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div className={`sp-left${Math.abs(left) < 0.005 ? ' is-done' : ''}`} aria-live="polite">
+              {Math.abs(left) < 0.005
+                ? <span><CheckGlyph size={16} />{t('sp.allShared')}</span>
+                : <span>{t(left > 0 ? 'sp.left' : 'sp.over', { amount: formatIn(Math.abs(left), draft.currency) })}</span>}
+              <Pressable type="button" className="sp-tl" haptic="tick" onClick={shareEvenly}>{t('sp.even')}</Pressable>
+            </div>
+          </>
+        ) : (
+          <div className="sp-per">
+            {sharers.map((p) => (
+              <div key={p.id} className="sp-prow">
+                <Face person={p} people={people} faces={faces} size="lg" />
+                <span>{personName(t, p, people)}</span>
+                <b>{split[p.id] > 0 ? eur(split[p.id]) : ''}</b>
+              </div>
+            ))}
+            {draft.mode === 'me' && <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>}
+          </div>
+        )}
+        <Go icon="check" haptic="tick" onClick={() => setSplitOpen(false)}>{t('mt.done')}</Go>
+      </div>
+    );
+  }
 
   return (
     <>
-      <div className="sp-amt">
-        <output className={`sp-amt-fig${amount ? '' : ' is-zero'}`} aria-live="polite" aria-label={t('sp.amount')}>
-          {shown}<span className="sp-caret" aria-hidden="true" />
-        </output>
-        <Pressable type="button" className="sp-cur" aria-expanded={curOpen} aria-label={t('sp.currency', { c: draft.currency })}
-          onClick={() => setCurOpen((v) => !v)}>{draft.currency}</Pressable>
+      <h2 className="sp-ctitle">{title || t('cst.add')}</h2>
+      {/* After Say it or Scan the form shows what was heard or read in their place (the comp). */}
+      {draft.src !== 'mic' && draft.src !== 'scan' && <Ways on="type" onSay={onSay} onScan={onScan} />}
+      {heard?.text && (
+        <Pressable type="button" className="sp-heard" haptic="tick" onClick={heard.onAgain}>
+          <MicGlyph size={18} /><span>{heard.text}</span><b>{t('cst.sayAgain')}</b>
+        </Pressable>
+      )}
+      <ReceiptThumb url={photoUrl} label={t('sp.receiptWith')} />
+      {last && !amount && (
+        <Pressable type="button" className="sp-tl sp-again" haptic="tick" onClick={onAgain}>
+          {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
+        </Pressable>
+      )}
+      <div className={`sp-amt${draft.amount ? '' : ' is-empty'}`}>
+        {draft.currency === 'EUR' && <span className="sp-amt-cur" aria-hidden="true">{euroSign}</span>}
+        <input ref={amtRef} className="sp-amt-in" type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done"
+          placeholder={`0${sep}00`} aria-label={t('sp.amount')} value={shown} onChange={(e) => typeAmount(e.target.value)} />
+        <Pressable type="button" className="sp-cur" aria-expanded={curOpen} aria-label={t('sp.currency', { c: draft.currency })} haptic="tick"
+          onClick={() => setCurOpen((v) => !v)}>{draft.currency}<DownGlyph size={14} /></Pressable>
       </div>
       {curOpen && (
         <div className="sp-chips" role="group" aria-label={t('sp.currency', { c: '' }).trim()}>
           {CURRENCIES.map((c) => (
-            <Pressable key={c} type="button" aria-pressed={draft.currency === c}
+            <Pressable key={c} type="button" aria-pressed={draft.currency === c} haptic="tick"
               onClick={() => { setDraft((d) => ({ ...d, currency: c })); setCurOpen(false); }}>{c}</Pressable>
           ))}
         </div>
       )}
+      <label className="sp-fld">
+        <small>{t('cst.whatFor')}</small>
+        <input className="sp-what" type="text" value={draft.desc || ''} maxLength={80} enterKeyHint="done"
+          onChange={(e) => setDraft((d) => ({ ...d, desc: e.target.value }))} />
+      </label>
       <div className="sp-chips sp-cats" role="group" aria-label={t('sp.kind')}>
-        {DAY_CATS.map((c) => {
-          const G = CAT_GLYPH[c];
-          return (
-            <Pressable key={c} type="button" aria-pressed={draft.cat === c} onClick={() => setDraft((d) => ({ ...d, cat: c }))}>
-              <G size={18} />{t(`sp.cat_${c}`)}
-            </Pressable>
-          );
-        })}
+        {DAY_CATS.map((c) => (
+          <Pressable key={c} type="button" aria-pressed={draft.cat === c} haptic="tick" onClick={() => setDraft((d) => ({ ...d, cat: c }))}>
+            {t(`sp.cat_${c}`)}
+          </Pressable>
+        ))}
       </div>
       {shared && (
         <>
-          {/* Alleen ik is always paid by you, so the payer row steps aside. */}
+          {/* Only me is always paid by you, so the payer row steps aside. */}
           {draft.mode !== 'me' && (
             <>
               <p className="sp-lbl" id="sp-payer-l">{t('sp.paidBy')}</p>
-              <div className="sp-chips" role="group" aria-labelledby="sp-payer-l">
+              <div className="sp-pk" role="group" aria-labelledby="sp-payer-l">
                 {people.map((p) => (
-                  <Pressable key={p.id} type="button" aria-pressed={draft.payer === p.id} onClick={() => setDraft((d) => ({ ...d, payer: p.id }))}>
-                    <Face person={p} people={people} faces={faces} size="xs" />{personName(t, p, people)}
+                  <Pressable key={p.id} type="button" aria-pressed={draft.payer === p.id} haptic="tick" onClick={() => setDraft((d) => ({ ...d, payer: p.id }))}>
+                    <Face person={p} people={people} faces={faces} size="lg" />{personName(t, p, people)}
                   </Pressable>
                 ))}
               </div>
             </>
           )}
-          <p className="sp-lbl" id="sp-for-l">{t('sp.forWho')}</p>
-          <div className="sp-chips sp-voor" role="group" aria-labelledby="sp-for-l">
-            <Pressable type="button" aria-pressed={draft.mode === 'all'} onClick={() => setMode('all')}>{t('sp.everyone')}</Pressable>
-            <Pressable type="button" aria-pressed={draft.mode === 'each'} onClick={() => setMode('each')}>{t('sp.forEach')}</Pressable>
-            <Pressable type="button" aria-pressed={draft.mode === 'me'} onClick={() => setMode('me')}><LockGlyph size={14} />{t('sp.forMe')}</Pressable>
+          <p className="sp-lbl" id="sp-for-l">{t('cst.splitBetween')}</p>
+          <div className="sp-pk is-split">
+            <span className="sp-pk-who" role="img" aria-label={sharers.map((p) => personName(t, p, people)).join(', ')}>
+              {sharers.map((p) => (
+                <span key={p.id} className="is-on"><Face person={p} people={people} faces={faces} size="lg" />{personName(t, p, people)}</span>
+              ))}
+            </span>
+            <Pressable type="button" className="sp-eq" haptic="tick" onClick={() => setSplitOpen(true)} data-testid="cst-split-open">
+              {eachWord && <span>{draft.mode === 'me' && <LockGlyph size={13} />}{eachWord}</span>}
+              <small>{t('cst.changeSplit')}<ChevGlyph size={14} /></small>
+            </Pressable>
           </div>
-          {draft.mode === 'each' && (
-            <>
-              <div className="sp-per">
-                {people.map((p) => (
-                  <label key={p.id} className="sp-prow">
-                    <Face person={p} people={people} faces={faces} size="xs" />
-                    <span>{personName(t, p, people)}</span>
-                    <input inputMode="decimal" placeholder="0" value={draft.shares?.[p.id] ?? ''} aria-label={t('sp.shareFor', { name: personName(t, p, people) })}
-                      onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, ''); setDraft((d) => ({ ...d, shares: { ...d.shares, [p.id]: v } })); }} />
-                  </label>
-                ))}
-              </div>
-              <div className={`sp-left${Math.abs(left) < 0.005 ? ' is-done' : ''}`} aria-live="polite">
-                {Math.abs(left) < 0.005
-                  ? <><CheckGlyph size={16} /><span>{t('sp.allShared')}</span></>
-                  : <span>{t(left > 0 ? 'sp.left' : 'sp.over', { amount: formatIn(Math.abs(left), draft.currency) })}</span>}
-                <Pressable type="button" className="sp-link" onClick={shareEvenly}>{t('sp.even')}</Pressable>
-              </div>
-            </>
-          )}
         </>
       )}
-      {draft.noteOpen ? (
-        <input className="sp-what" autoFocus placeholder={t('sp.what')} aria-label={t('sp.what')} value={draft.desc} maxLength={80}
-          onChange={(e) => setDraft((d) => ({ ...d, desc: e.target.value }))} />
-      ) : (
-        <Pressable type="button" className="sp-link sp-note" onClick={() => setDraft((d) => ({ ...d, noteOpen: true }))}>{t('sp.note')}</Pressable>
-      )}
-      {draft.mode !== 'each' && (
-        <div className="sp-keys">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'dec', '0', 'del'].map((k) => (
-            <Pressable key={k} type="button" {...keyProps(k)}
-              aria-label={k === 'del' ? t('sp.delKey') : k === 'dec' ? t('sp.decimal') : k}>
-              {k === 'del' ? <DelGlyph size={22} /> : k === 'dec' ? sep : k}
-            </Pressable>
-          ))}
-        </div>
-      )}
-      {last && !amount && (
-        <Pressable type="button" className="sp-pill sp-again" onClick={onAgain}>
-          {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
-        </Pressable>
-      )}
-      <Pressable type="button" className="sp-go" disabled={!ready} onClick={onNext}>
-        {!amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : t('sp.next')}
-      </Pressable>
+      <Go disabled={!ready || busy} aria-busy={busy || undefined} onClick={onNext}>
+        {!amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : (goLabel || t('sp.next'))}
+      </Go>
     </>
   );
 }
 
 /* ───────────── Klopt dit? and the detail ───────────── */
 
-function Summary({ cat, name, sub, amount }) {
-  const G = CAT_GLYPH[cat] || CAT_GLYPH.other;
-  return (
-    <div className="sp-csum">
-      <span className="sp-csum-cat"><G size={22} /></span>
-      <div className="sp-csum-t"><b>{name}</b><span>{sub}</span></div>
-      <b className="sp-csum-big">{amount}</b>
-    </div>
-  );
-}
-
 function SplitLines({ split, people, faces }) {
   const { t } = useI18n();
   return (
-    <div className="sp-cl">
+    <span className="sp-cl">
       {people.filter((p) => split[p.id] > 0).map((p) => (
-        <div key={p.id} className="sp-cline">
+        <span key={p.id} className="sp-cline">
           <Face person={p} people={people} faces={faces} size="xs" />
           <span>{personName(t, p, people)}</span>
           <b>{eur(split[p.id])}</b>
-        </div>
+        </span>
       ))}
-    </div>
+    </span>
   );
 }
 
@@ -305,11 +374,16 @@ function ReceiptThumb({ url, label }) {
   const [big, setBig] = useState(false);
   if (!url) return null;
   return (
-    <Pressable type="button" className={`sp-cph${big ? ' is-big' : ''}`} aria-expanded={big} onClick={() => setBig((v) => !v)}>
+    <Pressable type="button" className={`sp-cph${big ? ' is-big' : ''}`} aria-expanded={big} haptic="tick" onClick={() => setBig((v) => !v)}>
       <img src={url} alt="" />
       <span>{label}</span>
     </Pressable>
   );
+}
+
+/** A label and its value on one hairline row (the comp's cost sheet). */
+function Dl({ label, children }) {
+  return <div className="sp-dl"><span>{label}</span><span>{children}</span></div>;
 }
 
 export function ConfirmSheet({ draft, people, faces, photoUrl, onEdit, onSave }) {
@@ -318,64 +392,61 @@ export function ConfirmSheet({ draft, people, faces, photoUrl, onEdit, onSave })
   const payer = people.find((p) => p.id === (draft.mode === 'me' ? ME : draft.payer)) || people[0];
   const cents = Math.round(draftAmount(draft) * draftRate(draft) * 100);
   const SrcG = draft.src === 'mic' ? MicGlyph : draft.src === 'scan' ? CamGlyph : null;
-  const sub = (
-    <>{SrcG && <SrcG size={13} />}{t(draft.src === 'mic' ? 'sp.srcMic' : draft.src === 'scan' ? 'sp.srcScan' : 'sp.srcHand')}</>
-  );
   return (
     <>
       <h2 className="sp-ctitle">{t('sp.check')}</h2>
-      <Summary cat={draft.cat} name={draft.desc || t(`sp.cat_${draft.cat}`)} sub={sub} amount={formatIn(draftAmount(draft), draft.currency)} />
+      <p className="sp-big">{formatIn(draftAmount(draft), draft.currency)}</p>
       {draft.currency !== 'EUR' && <p className="sp-hint">{eur(cents)}</p>}
+      <div className="sp-dls">
+        <Dl label={t('cst.whatFor')}>
+          {draft.desc || t(`sp.cat_${draft.cat}`)}
+          <small className="sp-src">{SrcG && <SrcG size={13} />}{t(draft.src === 'mic' ? 'sp.srcMic' : draft.src === 'scan' ? 'sp.srcScan' : 'sp.srcHand')}</small>
+        </Dl>
+        {people.length > 1 && (
+          <>
+            <Dl label={t('sp.paidBy')}>
+              <span className="sp-fp"><Face person={payer} people={people} faces={faces} size="xs" />{personName(t, payer, people)}</span>
+            </Dl>
+            <Dl label={t('cst.splitBetween')}><SplitLines split={split} people={people} faces={faces} /></Dl>
+          </>
+        )}
+      </div>
       <ReceiptThumb url={photoUrl} label={t('sp.receiptWith')} />
-      {people.length > 1 && (
-        <>
-          <p className="sp-lbl">{t('sp.paidBy')}</p>
-          <div className="sp-cline">
-            <Face person={payer} people={people} faces={faces} size="xs" />
-            <span>{personName(t, payer, people)}</span>
-            <b>{eur(cents)}</b>
-          </div>
-          <p className="sp-lbl">{t('sp.split')}</p>
-          <SplitLines split={split} people={people} faces={faces} />
-        </>
-      )}
       {draft.mode === 'me' && people.length > 1 && <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>}
       <div className="sp-two">
-        <Pressable type="button" className="sp-pill is-big" onClick={onEdit}>{t('sp.edit')}</Pressable>
-        <Pressable type="button" className="sp-go" onClick={onSave}><CheckGlyph size={18} />{t('sp.confirm')}</Pressable>
+        <Pressable type="button" className="sp-ob" haptic="tick" onClick={onEdit}><PencilIcon size={16} />{t('sp.edit')}</Pressable>
+        <Go icon="check" onClick={onSave}>{t('sp.confirm')}</Go>
       </div>
     </>
   );
 }
 
+/** A cost, tapped: its amount, who paid, who shares it and for how much, its receipt, Edit and Delete. */
 export function DetailSheet({ row, people, faces, photoUrl, dayLabel, onDelete, onEdit }) {
   const { t } = useI18n();
   if (!row) return null;
   const payer = people.find((p) => p.id === row.payer);
   return (
     <>
-      <Summary cat={row.cat} name={row.desc || t(`sp.cat_${row.cat}`)} sub={dayLabel} amount={formatIn(row.amount, row.currency)} />
-      <ReceiptThumb url={photoUrl} label={t('sp.receipt')} />
-      {payer && people.length > 1 && !row.priv && (
-        <>
-          <p className="sp-lbl">{t('sp.paidBy')}</p>
-          <div className="sp-cline">
-            <Face person={payer} people={people} faces={faces} size="xs" />
-            <span>{personName(t, payer, people)}</span>
-            <b>{eur(row.cents)}</b>
-          </div>
-        </>
-      )}
-      {row.priv ? <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p> : (
-        <>
-          <p className="sp-lbl">{t('sp.whoWhat')}</p>
-          <SplitLines split={row.split} people={people} faces={faces} />
-        </>
-      )}
-      <div className="sp-two">
-        <Pressable type="button" className="sp-pill is-big" onClick={onDelete}>{t('sp.delete')}</Pressable>
-        <Pressable type="button" className="sp-go" onClick={onEdit}>{t('sp.edit')}</Pressable>
+      <h2 className="sp-ctitle">{row.desc || t(`sp.cat_${row.cat}`)}</h2>
+      <p className="sp-big">{formatIn(row.amount, row.currency)}</p>
+      <div className="sp-dls">
+        {payer && people.length > 1 && !row.priv && (
+          <Dl label={t('sp.paidBy')}>
+            <span className="sp-fp"><Face person={payer} people={people} faces={faces} size="xs" />{personName(t, payer, people)}</span>
+          </Dl>
+        )}
+        {!row.priv && <Dl label={t('cst.splitBetween')}><SplitLines split={row.split} people={people} faces={faces} /></Dl>}
+        {dayLabel && <Dl label={t('cst.when')}>{dayLabel}</Dl>}
       </div>
+      {row.priv && <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>}
+      <ReceiptThumb url={photoUrl} label={t('sp.receipt')} />
+      {(onEdit || onDelete) && (
+        <div className="sp-two is-even">
+          {onEdit && <Pressable type="button" className="sp-ob" haptic="tick" onClick={onEdit} data-testid="cst-edit"><PencilIcon size={16} />{t('sp.edit')}</Pressable>}
+          {onDelete && <Pressable type="button" className="sp-ob is-quiet" onClick={onDelete} data-testid="cst-delete"><HouseIcon.bin size={16} />{t('sp.delete')}</Pressable>}
+        </div>
+      )}
     </>
   );
 }
@@ -399,7 +470,7 @@ export function AllSheet({ rows, people, faces, dayLabel, onOpen }) {
       {days.map(([day, list]) => (
         <section key={day || 'none'} className="sp-allday">
           <h3 className="sp-dayh"><span>{dayLabel(day)}</span><span>{eur(list.reduce((s, r) => s + r.cents, 0))}</span></h3>
-          <div className="sp-list">
+          <div className="cst-lines">
             {list.map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={onOpen} />)}
           </div>
         </section>
@@ -468,33 +539,39 @@ export function NudgeSheet({ list, people, faces, trip, payLink, onDone }) {
 
 /* ───────────── Speech ───────────── */
 
-export function ListenSheet({ notice, heard, state, exampleName, onStart, onStop, onRetry, onType }) {
+export function ListenSheet({ notice, heard, state, exampleName, onStart, onStop, onRetry, onType, onScan = null }) {
   const { t } = useI18n();
   if (notice) {
     return (
-      <div className="sp-listen">
-        <span className="sp-listen-mic"><MicGlyph size={28} /></span>
+      <div className="sp-listen is-notice">
+        <h2 className="sp-ctitle">{t('cst.sayIt')}</h2>
+        <span className="sp-listen-mic"><MicGlyph size={30} /></span>
         <p className="sp-notice">{t('sp.speechNotice')}</p>
-        <Pressable type="button" className="sp-go" onClick={onStart}>{t('sp.speechOk')}</Pressable>
+        <Go onClick={onStart}>{t('sp.speechOk')}</Go>
       </div>
     );
   }
   return (
     <div className="sp-listen">
-      {state === 'listening' && (
-        <span className="sp-wave" aria-hidden="true"><i /><i /><i /><i /><i /></span>
-      )}
-      <p className="sp-heard" aria-live="polite">{state === 'empty' ? t('sp.heardNothing') : heard || t('sp.sayIt')}</p>
+      <h2 className="sp-ctitle">{t('cst.sayIt')}</h2>
+      <Ways on="say" onType={onType} onScan={onScan} />
+      <div className="sp-mic">
+        <span className={`sp-listen-mic${state === 'listening' ? ' is-live' : ''}`}><MicGlyph size={30} /></span>
+        {state === 'listening' && (
+          <span className="sp-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
+        )}
+      </div>
+      <p className="sp-said" aria-live="polite">{state === 'empty' ? t('sp.heardNothing') : heard || t('sp.sayIt')}</p>
       {state === 'listening' && (
         <>
           <p className="sp-hint">{exampleName ? t('sp.sayHint', { name: exampleName }) : t('sp.sayHintSolo')}</p>
-          <Pressable type="button" className="sp-pill" onClick={onStop}>{t('sp.stop')}</Pressable>
+          <Pressable type="button" className="sp-quiet" haptic="tick" onClick={onStop}>{t('sp.stop')}</Pressable>
         </>
       )}
       {state === 'empty' && (
         <div className="sp-two">
-          <Pressable type="button" className="sp-pill is-big" onClick={onType}>{t('sp.typeIt')}</Pressable>
-          <Pressable type="button" className="sp-go" onClick={onRetry}><MicGlyph size={18} />{t('sp.tryAgain')}</Pressable>
+          <Pressable type="button" className="sp-ob" haptic="tick" onClick={onType}>{t('sp.typeIt')}</Pressable>
+          <Go onClick={onRetry}>{t('sp.tryAgain')}</Go>
         </div>
       )}
     </div>
@@ -508,9 +585,9 @@ export function WhichSheet({ heard, which, currency, onPick, onType }) {
       <h2 className="sp-ctitle">{t('sp.which')}</h2>
       <p className="sp-heardq">&ldquo;{heard}&rdquo;</p>
       <div className="sp-which">
-        {which.map((a) => <Pressable key={a} type="button" onClick={() => onPick(a)}>{formatIn(a, currency)}</Pressable>)}
+        {which.map((a) => <Pressable key={a} type="button" haptic="tick" onClick={() => onPick(a)}>{formatIn(a, currency)}</Pressable>)}
       </div>
-      <Pressable type="button" className="sp-link sp-center" onClick={onType}>{t('sp.typeIt')}</Pressable>
+      <Pressable type="button" className="sp-quiet" haptic="tick" onClick={onType}>{t('sp.typeIt')}</Pressable>
     </>
   );
 }
@@ -545,6 +622,7 @@ export function ScanSheet({ onShot, onFile }) {
   };
   return (
     <>
+      <h2 className="sp-ctitle">{t('sp.cam')}</h2>
       <div className="sp-vf" role="img" aria-label={t('sp.camera')}>
         <video ref={videoRef} muted playsInline className={live ? 'is-on' : ''} />
         {!live && <span className="sp-vf-paper" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>}
@@ -552,19 +630,20 @@ export function ScanSheet({ onShot, onFile }) {
         <span className="sp-scanline" aria-hidden="true" />
       </div>
       <p className="sp-vfhint">{live === false ? t('sp.camOff') : t('sp.scanHint')}</p>
-      <div className="sp-two">
-        <label className="sp-pill is-big sp-upl">
-          <PhotoGlyph size={18} />{t('sp.fromPhotos')}
+      <div className="sp-camb">
+        <label className="sp-quiet sp-upl">
+          {t('sp.fromPhotos')}
           <input type="file" accept="image/*" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
         </label>
         {live ? (
-          <Pressable type="button" className="sp-go" onClick={shoot}><CamGlyph size={18} />{t('sp.scan')}</Pressable>
+          <Pressable type="button" className="sp-shut" aria-label={t('cst.takePhoto')} haptic="tick" onClick={shoot} />
         ) : (
-          <label className="sp-go sp-upl">
-            <CamGlyph size={18} />{t('sp.scan')}
+          <label className="sp-shut sp-upl">
+            <span className="sr-only">{t('sp.scan')}</span>
             <input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onFile(f); }} />
           </label>
         )}
+        <span className="sp-camb-sp" aria-hidden="true" />
       </div>
     </>
   );
@@ -577,7 +656,7 @@ export function ReceiptSheet({ scan, photoUrl, onPick, onNext }) {
     return (
       <div className="sp-listen">
         {photoUrl && <img className="sp-rthumb" src={photoUrl} alt="" />}
-        <p className="sp-heard" aria-live="polite">{t('sp.reading')}</p>
+        <p className="sp-said" aria-live="polite">{t('sp.reading')}</p>
         <span className="sp-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((scan.progress || 0) * 100)} aria-label={t('sp.reading')}>
           <i style={{ transform: `scaleX(${scan.progress || 0})` }} />
         </span>
@@ -588,8 +667,8 @@ export function ReceiptSheet({ scan, photoUrl, onPick, onNext }) {
     return (
       <>
         {photoUrl && <img className="sp-rthumb" src={photoUrl} alt="" />}
-        <p className="sp-heard">{t('sp.readFailed')}</p>
-        <Pressable type="button" className="sp-go" onClick={() => onNext(null)}>{t('sp.next')}</Pressable>
+        <p className="sp-said">{t('sp.readFailed')}</p>
+        <Go onClick={() => onNext(null)}>{t('sp.next')}</Go>
       </>
     );
   }
@@ -604,7 +683,7 @@ export function ReceiptSheet({ scan, photoUrl, onPick, onNext }) {
         <div className="sp-lines">
           {scan.lines.map((l, i) => (
             <Pressable key={`${i}-${l.cents}`} type="button" className={`sp-ln${i === scan.total ? ' is-tot' : ''}${i === scan.pick ? ' is-on' : ''}`}
-              aria-pressed={i === scan.pick}
+              aria-pressed={i === scan.pick} haptic="tick"
               onClick={() => onPick(i)}>
               <span>{l.label}</span>
               <b className="sp-amtc">{i === scan.pick && <CheckGlyph size={14} />}{formatIn(l.cents / 100, cur)}</b>
@@ -612,9 +691,9 @@ export function ReceiptSheet({ scan, photoUrl, onPick, onNext }) {
           ))}
         </div>
       </div>
-      <Pressable type="button" className="sp-go" disabled={!picked} onClick={() => onNext(picked)}>
+      <Go disabled={!picked} onClick={() => onNext(picked)}>
         {t('sp.nextWith', { amount: picked ? formatIn(picked.cents / 100, cur) : '' })}
-      </Pressable>
+      </Go>
     </>
   );
 }

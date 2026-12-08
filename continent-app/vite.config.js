@@ -79,6 +79,11 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    // The node tests start this server only to load modules. Its watcher
+    // walked public/ (thousands of synced data files, one fs.watch each on
+    // Windows) and every module load queued behind that walk until Vite's
+    // 60 s transport timeout (K1 reel tabs v2). Dev keeps watching public/.
+    ...(process.env.NODE_TEST_CONTEXT ? { watch: { ignored: ['**/public/**'] } } : {}),
     proxy: {
       '/api/ask': { target: process.env.ASK_PROXY || 'https://preview.carta-app.pages.dev', changeOrigin: true },
       // T576: live bed prices (Xotelo via /api/stays, read-only, cached 12 h

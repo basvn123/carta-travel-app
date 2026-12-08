@@ -1453,11 +1453,6 @@
   border-radius: var(--radius-card);
   background: var(--surface);
 }
-.day-ws.is-page .days-head { flex-direction: column; gap: var(--space-2); }
-.days-facts { display: flex; flex-wrap: wrap; column-gap: var(--space-3); row-gap: 2px; font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.days-route { display: flex; align-items: center; gap: var(--space-1); margin: 0; font-size: var(--text-label); color: var(--text-2); }
-.days-route.is-checked { color: var(--text); }
-.days-route.is-flagged { color: var(--amber-ink); font-weight: 600; }
 .dayb-seg {
   position: absolute;
   top: 0;
@@ -1722,8 +1717,6 @@
   background: var(--surface);
   border-bottom: 1px solid var(--border-soft);
 }
-.day-strip-cost.btn { flex: none; height: auto; min-height: var(--tap-main); padding: var(--space-1) var(--space-2); color: var(--text); }
-.day-strip-cost .btn-label { display: flex; }
 .day-cost-bar .dcb-part.btn {
   flex: 1 1 0;
   min-width: 0;
@@ -1736,15 +1729,12 @@
 }
 .day-cost-bar .dcb-part .btn-label { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-width: 0; text-align: left; }
 .dcb-n .money-est { font-size: var(--text-caption); font-weight: 500; color: var(--text-2); }
-.dayp-detail-pop { right: 0; left: auto; }
 .dayp-menu-item.is-on { color: var(--select-ink); }
 .dayt-band-add.btn { flex: none; }
 @media (pointer: coarse) {
   .dayt-band-add.btn { min-height: var(--tap-main); }
 }
 .dayt.is-untimed .dayt-leg-text { grid-column: 2 / 3; }
-.dayp-empty-line p { margin: 0; font-size: var(--text-body); color: var(--text-2); }
-.dayp-carta.btn { align-self: stretch; min-height: var(--tap-main); }
 .dayp-ask p { margin: 0; font-size: var(--text-body); color: var(--text); max-width: var(--measure); }
 .day-ws .daya-add {
   height: auto;
@@ -1945,10 +1935,8 @@
 .itin-days-list .itin-day-row-meta b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .party-label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .trip-transport-chips .ui-chip svg { color: currentColor; }
-.day-ws.is-page .days-time > b { font-size: var(--text-title); }
 .day-wizard .day-ideas-row-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-wizard .day-ideas-chip-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.days-route.is-checked svg { color: var(--status-success); }
 .dayt-rail.is-end > svg { color: var(--text); }
 .dayw-manual .dayex-card-name b { font-size: var(--text-body); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
 .trip-planner-screen .pf { top: 0; bottom: 0; }
@@ -2772,25 +2760,6 @@ color: var(--ink-soft);
 .wstays { display: flex; flex-direction: column; gap: var(--space-4); }
 .wstay-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .itin-airport-hop { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-3); padding: var(--space-2) 0 var(--space-2) var(--space-6); }
-.trip-more { position: relative; flex: none; }
-.trip-more-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + var(--space-2));
-  z-index: var(--z-popover);
-  min-width: 200px;
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-1) 0;
-  background: var(--bg-card);
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  box-shadow: var(--shadow-2);
-  animation: wiz-more-in var(--dur-2) var(--ease-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .trip-more-menu { animation: none; }
-}
 .mcard-check {
   position: static;
   display: inline-flex;
@@ -2962,18 +2931,8 @@ color: var(--ink-soft);
 .daychat-fail { display: flex; flex-direction: column; gap: var(--space-4); }
 .daychat-fail-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayws-cities { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.days-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
 .dayp { display: flex; flex-direction: column; gap: var(--space-4); }
 .dayt { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.dayt-links { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-3); }
 .dayt-menu { position: relative; display: inline-flex; }
 .dayp-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayk-import { display: flex; flex-direction: column; gap: var(--space-3); }
@@ -3091,23 +3050,6 @@ color: var(--ink-soft);
   .day-sw-btn { transition: none; }
 }
 .daytrip-reco-main b svg { color: var(--ink-soft); }
-@media (pointer: coarse) {
-  .day-undo-btn { min-height: var(--tap); }
-}
-.day-undo-btn {
-  flex: none;
-  min-height: 36px;
-  padding: 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--on-fill);
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 .dayw-hit-ico { flex: none; color: var(--text-2); display: inline-flex; }
 .dayw-hit-text { display: flex; flex-direction: column; min-width: 0; }
 .dayw-chosen-text { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; }
@@ -3124,7 +3066,6 @@ color: var(--ink-soft);
   font: inherit;
   font-size: var(--text-label);
 }
-.days-time { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 .dayt-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-block: var(--space-2); }
 .dayr-carta { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); border-top: 1px solid var(--border-soft); padding-top: var(--space-4); }
 .dayx-gmaps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0; }
@@ -3149,7 +3090,6 @@ color: var(--ink-soft);
 .dcb-fig { display: flex; flex-direction: column; min-width: 0; }
 .day-receipt { display: flex; flex-direction: column; gap: var(--space-4); }
 .day-receipt-trip-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dayp-detail { position: relative; flex: none; }
 .dayp-ask { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .dayp-ask-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .dayws-add { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -3215,21 +3155,6 @@ color: var(--ink-soft);
 .dtg-q-icon { display: flex; color: var(--text-2); flex: none; }
 .dtg-q-text { flex: 1; min-width: 0; }
 .dtg-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
-.dayc { display: flex; align-items: center; min-height: 52px; }
-.dayc-path { flex: 1; min-width: 0; }
-.dayc-path ol { display: flex; align-items: center; min-width: 0; margin: 0; padding: 0 var(--space-2); list-style: none; }
-.dayc-path li { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
-.btn.dayc-link {
-  min-width: 0;
-  max-width: 100%;
-  min-height: 36px;
-  padding: 0 var(--space-1);
-  color: var(--action);
-  font-size: var(--text-label);
-  font-weight: 600;
-}
-.dayc-link .btn-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dayc-acts { display: flex; align-items: center; gap: var(--space-1); }
 .pdh-body { display: flex; flex-direction: column; gap: var(--space-5); }
 .btn.pdh-way {
   position: relative;
@@ -3288,11 +3213,6 @@ color: var(--ink-soft);
 .icon-btn.dbot-send:disabled { background: var(--surface-sunken); color: var(--text-3); }
 .dbot-out { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-label); }
 .dbot-out p { margin: 0; color: var(--text-2); }
-.dpl-row li { flex: none; }
-.btn.dpl-pill { min-height: 40px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); }
-.dpl-pill .btn-label { display: inline-flex; align-items: center; gap: var(--space-1); }
-.btn.dpl-pill.is-now { border-color: var(--text); background: var(--text); color: var(--surface); }
-.btn.dpl-pill.is-all { color: var(--action); }
 .dst { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .dst-txt dt { font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
 .dst-txt dd { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
@@ -3360,11 +3280,8 @@ color: var(--ink-soft);
 .pfh-row-img { display: block; width: 56px; height: 56px; overflow: hidden; border-radius: var(--radius-control); object-fit: cover; }
 .pfh-row-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pfh-row-cloud { flex: none; color: var(--text-3); }
-.pfh-row-end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
 @media (hover: hover) { .pfh-row:hover { background: var(--surface-hover); } }
 
-.pfh-clear { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); font-size: var(--text-label); color: var(--text-2); }
-.btn.pfh-clear-btn { color: var(--text-2); }
 .carta-route.rec { border-color: var(--accent); }
 .bgo-track .bgo-card { height: 232px; }
 @media (hover: hover) {
@@ -3406,35 +3323,29 @@ color: var(--ink-soft);
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
-.day-undo {
+/* The day's dark line (DarkLine, 04-ui.css): the column's width, clear of
+   the dock's + (K1 checkpoint E), never lower than it stood before. */
+.day-undo.dark-line {
   position: fixed;
   left: 50%;
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  bottom: max(calc(84px + var(--safe-bottom)), calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)));
   transform: translateX(-50%);
   z-index: calc(var(--z-modal) + 1);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: max-content;
-  max-width: min(92vw, 440px);
-  padding: 0 var(--space-1) 0 var(--space-4);
-  background: var(--ink-fill);
-  color: var(--on-fill);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-2);
-  font: 600 13px/1.3 var(--ui);
-  animation: day-undo-in var(--dur-2) var(--ease-out);
+  width: min(calc(100vw - 2 * var(--space-4)), var(--w-form));
 }
-@media (hover: hover) {
-  .day-undo-btn:hover { background: color-mix(in srgb, var(--on-fill) 14%, transparent); }
+/* The day's foot is Ask Viantra's bar (DayFlow.css: 12 above, the 62 pill,
+   24 and the safe area under it): the line stands a space-3 clear above it,
+   as it stands above the dock on My trips (session 4 saw it touching). */
+body:has(.day-ask) .day-undo.dark-line {
+  bottom: max(calc(84px + var(--safe-bottom)), calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)), calc(var(--space-3) + 62px + var(--space-5) + var(--safe-bottom) + var(--space-3)));
 }
-.day-undo-btn:focus-visible { outline: 2px solid var(--on-fill); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .day-undo { animation: none; }
-}
+/* In Add a stop's sheet the line stands at the sheet's foot (fable-days-add-comp.png)
+   and the list ends above it, so no row or its + lies under the line (the last
+   open faults, item 3). The sheet keeps its ground behind the line. */
+body:has(.daya-sheet) .day-undo.dark-line { bottom: calc(var(--space-4) + var(--safe-bottom)); }
+body:has(.day-undo) .fsheet.daya-sheet { padding-bottom: calc(var(--plan-go-h) + var(--space-4) + var(--space-3) + var(--safe-bottom)); }
 .dayex-row.is-picked { border-color: var(--select-border); background: var(--select-bg); }
 .dayp-summary { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface-sunken); font-size: var(--text-body); color: var(--text-2); }
-.dayt-time .dayt-est { display: block; font-weight: 400; }
 .dayt-time { padding-top: 14px; font-size: var(--text-label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
 .dayt-start { min-height: 48px; }
 .dayt-end { min-height: 48px; }
@@ -3466,7 +3377,6 @@ color: var(--ink-soft);
 }
 @media (pointer: coarse) { .dayt-link { min-height: var(--tap); } }
 @media (hover: hover) { .dayt-link:hover { text-decoration: underline; } }
-.dayt-link-quiet { color: var(--text-2); font-weight: 400; }
 .dayt-flag { font-size: var(--text-label); font-weight: 600; color: var(--amber-ink); }
 .dayt-est { font-size: var(--text-caption); color: var(--text-3); }
 .dayt-mark { position: relative; padding-top: var(--space-2); }
@@ -3482,7 +3392,6 @@ color: var(--ink-soft);
   .dayt { animation-delay: 60ms; }
 }
 .dayw-manual .dayex-more.btn { color: var(--action); }
-.day-undo-text { min-width: 0; padding: var(--space-2) 0; overflow-wrap: anywhere; }
 .dayt-rail::before {
   content: '';
   position: absolute;
@@ -3512,10 +3421,6 @@ color: var(--ink-soft);
 }
 .dayt-leg > .dayt-link { grid-column: 4 / 5; align-self: center; padding-right: var(--space-2); }
 .dayt-link { min-width: var(--tap); justify-content: center; }
-.dayp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.dayp-h { margin: 0; font-size: var(--text-title); font-weight: 600; color: var(--text); }
-.dayp-detail-lbl { color: var(--text-2); font-weight: 400; }
-.dayp-menu-gap { display: inline-block; width: 16px; }
 .dayt-band-h { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 .dayt-band-range { font-weight: 400; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .dayt.is-bands .dayt-meal .dayt-name { font-size: var(--text-label); color: var(--text-2); }
@@ -3524,9 +3429,6 @@ color: var(--ink-soft);
 .dayt.is-untimed .dayt-start .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-end .dayt-body { padding-top: var(--space-3); }
 .dayt.is-untimed .dayt-lunch .dayt-body { padding-top: var(--space-3); }
-.dayt-ticket { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.dayp-empty-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-soft); }
-.dayp-head .dayp-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); width: 100%; }
 .pdh-way-sub { font-size: var(--text-label); font-weight: 400; line-height: var(--leading-ui); color: var(--text-2); white-space: normal; }
 @media (min-width: 600px) { .btn.pdh-way { min-height: 0; padding-block: var(--space-4); } }
 
@@ -4479,24 +4381,6 @@ color: var(--ink-soft);
 @media (hover: hover) {
   .wtrip-choose:hover { border-color: var(--ink-soft); }
 }
-.trip-more-item {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--ui);
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-}
-.trip-more-item.is-danger { color: var(--danger); }
-.trip-more-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-@media (hover: hover) {
-  .trip-more-item:hover { background: var(--paper-dim); }
-}
 @media (max-width: 768px) {
   .trip-wizard-modal .guide-foot-inner { flex-wrap: nowrap; gap: var(--space-2); }
   .trip-wizard-modal .guide-head { padding: var(--space-2) var(--space-4) var(--space-2); }
@@ -4924,7 +4808,6 @@ color: var(--ink-soft);
   background: var(--select-bg);
   color: var(--select-ink);
 }
-.trip-more.is-down .trip-more-menu { top: calc(100% + var(--space-2)); bottom: auto; }
 @media (max-width: 768px) {
   .trip-wizard-modal .guide-foot-summary {
     flex: 1 1 0;

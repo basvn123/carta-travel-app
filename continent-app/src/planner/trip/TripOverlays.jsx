@@ -7,6 +7,7 @@ import { DayTripPicker } from './DayTripPicker.jsx';
 import { NO_DESTINATIONS } from './tripPlannerConsts.js';
 import { SwapCity } from './SwapCity.jsx';
 import { ChangeFlight } from './ChangeFlight.jsx';
+import { PAID_OPEN_EVENT } from '../PlanTotal.jsx';
 import { TripUndoToast } from './TripUndoToast.jsx';
 import { TripSettingsSheet } from '../flow/TripSettingsSheet.jsx';
 import { DaysPrompt } from '../flow/DaysPrompt.jsx';
@@ -18,7 +19,7 @@ export function TripOverlays({
   saveNotice, saveTripSet, setAskDays, setChipOpen, setDayTripAt, setFlightSheet, setKeepChoice,
   setSelectedStop, setSettingsOpen, setShareOpen, setSwapAt, setToast, setTripTab,
   settingsGearRef, settingsOpen, shareOpen, sharePayload, swapAt, t, toast, tp, tripName,
-  tripSet,
+  tripSet, shareExports = null,
 }) {
   return (
     <>
@@ -51,12 +52,7 @@ export function TripOverlays({
           }}
           sharePayload={sharePayload}
           onPdf={downloadPdf}
-          onMore={() => {
-            setTripTab('itinerary');
-            window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-              document.getElementById('itin-export-h')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
-            }));
-          }}
+          exports={shareExports}
           onClose={() => { const el = shareOpen.ref?.current; setShareOpen(null); el?.focus?.(); }}
         />
       )}
@@ -100,6 +96,8 @@ export function TripOverlays({
           onOwnFare={(dir) => {
             setFlightSheet(null);
             setTripTab('itinerary');
+            // The route shows no Own fare row beside a pass until it is asked for: ask.
+            window.dispatchEvent(new CustomEvent(PAID_OPEN_EVENT, { detail: { id: dir === 'back' ? 'paid-back' : 'paid-out' } }));
             window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
               const el = document.getElementById(dir === 'back' ? 'paid-back' : 'paid-out');
               el?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });

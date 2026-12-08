@@ -592,17 +592,13 @@
 .day-ws .day-sw { margin: 0; }
 .day-ws .dayws-daybar { padding: 0; border: none; background: none; }
 .day-ws .dayws-city-add { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
-.day-ws.is-page .days-card { padding: var(--space-4); }
-.days-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .day-ws.is-page .days-cost.btn { margin: 0; padding-inline: 0; }
 .day-ws.is-page .days-cost .btn-label { flex-direction: row; align-items: baseline; gap: var(--space-2); }
 .day-ws.is-page .dayt > li { grid-template-columns: 44px 44px minmax(0, 1fr) auto; column-gap: var(--space-2); }
 .day-ws.is-page .dayt-mark .day-thumb { width: 44px; height: 44px; }
 .day-ws .dayws-stay-btn { box-shadow: none; border: 1px solid var(--border-soft); background: var(--surface); min-height: var(--tap); }
 .dayk-sheet .dayws-tips-body { max-height: none; padding: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .days-card { animation: dayt-in var(--dur-3) var(--ease-out) both; }
-}
+
 .day-wizard .dayw-step,
 .day-wizard .daychat,
 .dayw-manual .dayex { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -946,10 +942,8 @@
 
 /* The drawer's strip: the day and its figure, a tap from the receipt; since
    the house style a signpost plate (planner/days/DayHouse.css). */
-.day-strip-title,
-.day-strip-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.day-strip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .day-strip-title { font-size: var(--text-lead); font-weight: 600; color: var(--text); }
-.day-strip-sub { font-size: var(--text-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
 
 /* The cost bar at the foot of the day (desktop): the trip first inside a
    trip (owner T492-f), then the day; each part opens what it holds. */

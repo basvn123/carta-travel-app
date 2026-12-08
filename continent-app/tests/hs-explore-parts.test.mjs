@@ -120,7 +120,7 @@ test('save wears the bookmark with one fixed name; the ticket is My trips', () =
   assert.doesNotMatch(cards, /unsaveNamed/);
   assert.match(cards, /pressed=\{fav\}/);
   assert.match(cards, /if \(!fav\) bumpTripsOnce\(\)/);
-  assert.match(read('src/components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', Icon: HouseIcon\.ticket/);
+  assert.match(read('src/components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', dockLabelKey: 'nav\.dockTrips', Icon: HouseIcon\.dockTrips/);
   for (const f of ['src/components/AppHeader.jsx', 'src/components/BottomNav.jsx']) assert.match(read(f), /data-nav=\{key\}/, f);
   // G12 round 2: Saved is the applied row's toggle (filters/AppliedRow.jsx).
   const bar = read('src/browse/filters/AppliedRow.jsx');

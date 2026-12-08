@@ -13,6 +13,8 @@
  * the day reads correctly without it.
  */
 export const DETAIL_LEVELS = ['list', 'parts', 'hour'];
+/** Each level's name, as the day's More sheet shows it. */
+export const DETAIL_LABEL_KEYS = { list: 'dayws.detailList', parts: 'dayws.detailParts', hour: 'dayws.detailHour' };
 export const DETAIL_STORE_KEY = 'carta.dayDetail.v1';
 
 /** The store to use; reading window.localStorage can itself throw, so this

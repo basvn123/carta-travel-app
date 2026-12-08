@@ -57,9 +57,9 @@ const READ = () => {
   // planners. Explore is the default place, so its address carries no tab.
   return {
     explore: shown('.explore-tab'),
-    // T1089: Plan's first page is PlanHome (.pf-open-start is its door); a trip or day
+    // T1089: Plan's first page is PlanHome (.pfx-go is its main action); a trip or day
     // being planned shows .trip-planner-screen.
-    plan: shown('.pf-open-start'),
+    plan: shown('.pfx-go'),
     trip: shown('.trip-planner-screen:not(.day-flow-screen)'),
     day: shown('.day-flow-screen'),
     // T1089: Account, My trips and Together all borrow .saved-trips-panel; the
@@ -111,7 +111,10 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   const page = await open({ width: 1440, height: 900 });
   const read = () => page.evaluate(READ);
   // T502: the header items carry no title now; the label is the name.
-  const nav = (name) => page.locator('.header-nav-item').filter({ has: page.locator('.header-nav-label', { hasText: new RegExp(`^${name}$`) }) }).click();
+  // K1 (reel tabs v2): Plan left the row of places for the header's one
+  // filled action, "Plan a trip"; every door carries data-nav.
+  const KEY = { Home: 'home', Explore: 'explore', Plan: 'plan', Friends: 'together', 'My trips': 'trips' };
+  const nav = (name) => page.locator(`.app-header [data-nav="${KEY[name]}"]`).click();
     const TABS = [
     ['Explore', 'explore', 'explore'],
     ['Plan', 'plan', 'plan'],
@@ -122,8 +125,8 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   // T502: three places (T473 decision, built T496-T501); Account is the icon.
   const labels = await page.locator('.header-nav-item .header-nav-label').evaluateAll((els) => els.map((e) => e.textContent.trim()));
-  check('header lists the three places',
-    labels.join('|') === 'Explore|Plan|My trips', labels.join('|'));
+  check('header lists the four places, and Plan a trip beside them',
+    labels.join('|') === 'Home|Explore|Friends|My trips' && await page.locator('.app-header .header-plan').count() === 1, labels.join('|'));
   check('the header has no Home tab, strapline or pass button',
     await page.evaluate(() => !document.querySelector('.brand-sub, .shell-pass-btn, .header-pricing-btn')));
 
@@ -148,7 +151,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   // one-question flow (mode=new); the day planner is reached by ?mode=day.
   await nav('Plan');
   await page.waitForTimeout(1500);
-  await page.locator('.pf-open-start').first().click();
+  await page.locator('.pfx-go').first().click();
   await page.waitForTimeout(2600);
   const onStart = await read();
   check('Plan -> Start planning opens the question flow and writes mode=new',
@@ -265,10 +268,14 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 {
   const page = await open({ width: 390, height: 844 });
   const read = () => page.evaluate(READ);
-  // T1089: 0 Explore, 1 Plan, 2 My trips; Account is the header avatar.
-  const item = (i) => page.locator('nav.bottom-nav[aria-label="Sections"] .bottom-nav-item').nth(i).click();
-  check('phone: the bottom nav carries three links',
-    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 3);
+  // K1 (reel tabs v2): the dock is Home, Explore | + | Friends, My trips;
+  // Account is the page face. The old slot numbers map to their places:
+  // 0 Explore, 1 Plan (the +), 2 My trips.
+  const SLOT = ['explore', 'plan', 'trips'];
+  const item = (i) => page.locator(`nav.bottom-nav[aria-label="Sections"] [data-nav="${SLOT[i]}"]`).click();
+  check('phone: the dock carries four places and the +',
+    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 4
+    && await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-plus').count() === 1);
 
   await openAccount(page);
   await page.waitForTimeout(1100);
@@ -312,7 +319,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   // T1089: Plan home's Start planning is the door; the question flow is a focus
   // screen (the desktop header steps aside), the system back leaves it.
-  await page.locator('.pf-open-start').first().click();
+  await page.locator('.pfx-go').first().click();
   await page.waitForTimeout(2600);
   check('phone: Start planning opens the question flow', await page.locator('h2.pf-title').first().isVisible());
   // T1089: Start planning replaces Plan home's history entry, so one system

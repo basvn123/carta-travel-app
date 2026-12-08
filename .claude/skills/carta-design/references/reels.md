@@ -48,6 +48,53 @@ The saved list is mostly AI tooling; the design ones and what each adds:
 - **uiux.build, Travello profile screen** (post [DgPKwezt7Xb](https://www.instagram.com/p/DgPKwezt7Xb/), last screen): a round photo face centred, the name, the email small, a tinted "Premium member" pill, then rows (My trips, Saved places, Notifications, Payment methods, Settings, Help) with an icon, a label and a chevron. The figures are the profile.
 - **zeepalm.labs, Paywall** ([Df1X9mIouyL](https://www.instagram.com/reel/Df1X9mIouyL/)): a near-black ground with one coloured glow behind a product picture, a small pill label, a two-line headline ending in a full stop, one grey line, a glass panel of perks (icon disc, bold name, grey line), one wide pill button with an arrow. The rewards reel ([Df6oT2LoWuN](https://www.instagram.com/reel/Df6oT2LoWuN/)) is the same world with a warm orange glow rising from the foot, a tracked caps label, a big white headline and a white pill "Continue": a premium moment is dark with one warm light. Not in Viantra: the owner rejected a dark umber ground with an orange glow as AI slop (2026-11-29, see the round 3 notes); a premium moment stays on the stone and the wash.
 
+## Reference accounts the owner added 2026-11-29 (reel tabs round 2, K1)
+The owner named one account per part. Frame ids (`R..` saved posts, `A..` these accounts) and what each frame shows are in the run folder `.work/2026-11-29-reel-tabs-v2/refs-*.md`; the frames the redesign uses are listed under "Reference board, round 2" below once checkpoint A is approved.
+
+| Account | The owner uses it for |
+|---|---|
+| uiux_magicvibes | The dock: a footer with a raised centre button |
+| flutteryourway, flutter.deviser | My trips: the segmented tabs at the top |
+| bricklay.design | Plan home: the photo header with "Your location" and the current place |
+| tegadesigns1 | Plan home: the "weekly discovery" section, the model for one hero card |
+| ui_motion_prompts | Buttons: loading and success states, the ripple |
+| startuxdesign | Empty states |
+
+Owner rules for this round (2026-11-29): every visual change names one frame from a saved reel or one of these accounts (link, frame, what is taken), no source no change; the phone has no header; the dock sits flush on the screen bottom; base screens stay simple with related functions behind one button; every control must explain itself from its icon, label and place; nothing stock.
+
+### Reference board, round 2 (approved by the owner 2026-12-01, checkpoint A: "I like everything from the proposal")
+Frames are in the run folder's `frames/`; ids are `R` (a saved post), `A` (a named account), `G` (the gap search). Links are `https://www.instagram.com/p/<code>/`.
+- **Dock:** R13 DbplTWUNMYu (uiux_magicvibes: style 03 the bar bumps up to hold the +, style 06 the bar cut around a floating +); A2 DetjjWsDSu8 (flutteryourway travel app, white and terracotta: bar flush on the bottom, raised terracotta centre disc, the active place solid terracotta with its label); R33 Dff1mjbSs9V @0:01 (guhmp4: the disc rises out of the bar's top edge, the active place in a soft capsule); G3 DfR87ptoUs- @0:04 (zeepalm.labs: the + in the bar with a soft ring); R42 DgJ93-9IByd @0:12 (custom solid icons, the sliding capsule).
+- **No header:** R20 DgPcjPmIed1 @0:04 (zeepalm.labs ride app: the greeting starts under the status bar); R42 @0:02.
+- **Plan home:** A4 DW8x4YojOq6 (brickclay.design, the account the owner meant by "bricklay.design": the "Your Location" label over the place, a round search button; on a plain ground there); R20 @0:04 (picture melting into a sand ground, one long pill with a terracotta arrow disc, solid-icon quick picks); R36 DfJxyPgpH5e @0:14 (dailyflutterui_2001: picture header, the main card overlapping its foot); A5 DeJziP4MeK2 and DefPTXdt023 (tegadesigns1: the "Weekly Discovery" hero card, a "Featured stay" hero in off-white and terracotta).
+- **Style edge tab:** R20 @0:06 and @0:08 (a terracotta half disc out of the right edge; decoration in the reel, the Style tab here). No other reference shows an edge tab.
+- **Question step:** R03 DgXt7-ggcjb @0:07 (pendevhq "Wayfare": dash progress with a count, answer cards with a tick disc); R20 @0:08 (back disc top left, rows, the chosen row outlined, one pinned pill).
+- **Buttons:** G4 DgKKMy8ne4r (ui_motion_prompts: ripple crosses in about 0.4 s; pill to circle 0.2 s, spin, tick draws in 0.2 s); A1 Dd8f2FntGCG (uiux_magicvibes: six states of one button and a success toast); R44 Df1X9mIouyL @0:09 to 0:11; R20 @0:12 (pill becomes a tick circle).
+- **My trips:** A2 DehTG1RsTma (flutteryourway: one segmented control right under the title; layout only); R36 @0:16 (next trip as hero, segments with counts, ticket cards).
+- **Friends:** R42 @0:12 (photo stamps with a face stack, a moment on a route line); G3 DfR87ptoUs- @0:04 and @0:06 (zeepalm.labs: the group as a ring of faces, one person's page).
+- **Empty states:** R33 @0:01 (one line, one pill, one drawing on a soft shape); A7 DZAOuqVE6zi (startuxdesign: a dashed card in the live screen; the anatomy).
+- **Sheets:** R31 DfuqEHWJa8h @0:10 (mutazdotdev: grabber, short title, big figure, one action, quiet Cancel); R44 @0:07; G6 DfWBEVCggI9 (ui_motion_prompts: six sheet behaviours).
+- **Home, phone:** G2 DfR87ptoUs- @0:02 (zeepalm.labs: a picture built from the product, a two-line claim, one wide pill, one text link); G2 Dd5xKC_NrSn. **Home, desktop:** G1 DfSa8apMoV6 (tegadesigns1: a whole travel landing page, hero to footer); R34 Dfc-Q-0yy0W @0:03; R28 DezxScEuE0I @0:17.
+- **Icons (approved style):** solid "cut-paper" glyphs on discs, a second tone at 32 % for depth, cuts in the ground colour; idle is ink on a warm disc, chosen is white on terracotta. Source A2 DetjjWsDSu8, R20 @0:04, R42 @0:12.
+- **Flow ground (approved):** Sand for the steps (the reel's flat warm sand at the top, R20 @0:08, settling into our stone at the foot); Photo melt for Plan home (a licensed photo melting into the sand from the top right, R20 @0:04). No dark ground, no glow.
+
+Owner note on the dock (2026-12-01, on a sketch with three places left of the + and two right): "you can't put 3 icons on the left and 2 on the right, must be symmetric". The dock always has the same number of places on each side of the centre +. With five places besides the +, one of them lives outside the dock (the traveller's face at the top right of a page, as in A4, R20 and A2).
+
+The dock the owner approved (2026-12-01, checkpoint B, "accepted"): one white bar flush on the bottom edge that rises around a raised terracotta + (64 px, the word "Plan" under it, "Continue" with a white dot when an unfinished trip waits); Home and Explore on the left, Friends (with its count) and My trips on the right; the active place in a sliding tinted capsule that holds icon and word; Profile as the traveller's face at the top right of every page (a "Sign in" pill when signed out); no header below 1024 px, the same places in the header from 1024 px. Comp: `.work/2026-11-29-reel-tabs-v2/comp/checkpoint-b.html`.
+
+Owner notes on the Plan home comp, round 1 (2026-12-01, checkpoint C):
+- No licence or credit text on the photo itself. The credit stays reachable (attribution is owed), off the picture.
+- A second way to start (the typed field) must earn its place: if it stays it must be impossible to break and the difference with "Plan with Viantra" must be clear at a glance. Typing a place shows recommendations (the owner typed "Lisbon" as the example).
+- "Viantra's Custom Trips" needs a designed image, not one photo with a title on it: "try to really be creative here".
+- Quick picks must not sit under the trips list ("it confuses me that the tabs are under upcoming"): give them a better place, a structure, alignment and even sizes.
+- In general: "try to really look at the reels, and really enhance the design, UI UX must be really elevated here".
+
+Plan home as the owner approved it (2026-12-01, checkpoint C version 2, "remove the white background, then start building"): a licensed photo of the traveller's place melting into the sand; "Your location" and the place on a paper plate, the face top right, the Style tab as a paper half circle under the face (a chosen style shows its icon in terracotta with a tick); the question "Where to next?" with a hand-drawn stroke under one word; one terracotta pill "Plan with Viantra" with its arrow on a white disc; a quiet line "Or type it: Lisbon in May" that opens a sheet with recommended places and what was understood as removable chips; quick starts as an even row of paper discs on a drawn dashed line (Surprise me, With friends, From saved, Like {trip}); "Your trips" as one segmented control with counts and the next trip as a photo card; "Viantra's Custom Trips" as a cover-flow of tall photo slivers, one per kind of trip, the name along each, the one in focus wide, on the page's own ground with no card behind it; photo credits as a link at the page foot. Comp: `.work/2026-11-29-reel-tabs-v2/comp/checkpoint-c.html`.
+
+Owner note on the Style edge tab and the title (2026-12-01, on a Plan home sketch where the tab with a style name ran into "Where do you start?"): "make sure the title and the style doesn't overlap, style as high as possible". The Style tab sits as high as the screen allows (right under the traveller's face on a page that has one, at the very top on a question step), and a page's title always starts below the tab's foot, at every width and in every language.
+
+Owner note on the Style edge tab (2026-12-01, on the first sketch: a shifted full disc with a gradient, a shadow and an unclear flag icon): "make sure this is also better and more clean". The tab is a true half circle flush on the edge, flat terracotta, no gradient and no heavy shadow, one clear icon centred over the word, clear of the headline.
+
 ## Screen recipe for an account page (2026-11-28)
 Opens on the traveller, not on settings: the next trip's photo as a cover fading into the wash (the wash alone when there is none), the face over its foot, the name big with the stroke, the handle small; the counts as figure tiles that each carry their proof (owner 2026-11-28: a plain number strip is too flat): Countries on the Europe plate with the visited countries filled and their codes, Trips with three trip photos as tilted polaroids, Friends with the face stack; only the known ones, never a 0, and no line explaining a missing one; "Your travel" as a ticket (the home airport code huge in the plate face, the travellers as person glyphs, a perforation, the stay with a photo, the price view); a data page's counts as picture tiles (photo tiles for trips and photos, the route for day plans, faces for friends); then every other setting as soft paper groups of rows (icon tile, label, value in ink, chevron). Inner views: a big title with the stroke, the one figure that matters (the day price, the plans left) as the hero. Comp: `.work/2026-11-28-account-reel-redesign/comp/`.
 
@@ -111,6 +158,54 @@ The owner loved the comps and then flagged every small part that was drawn as a 
 | Saffron in a moment (none in the reels) | Saffron stays the one "together" mark per screen (decision 0017) on the soonest overlap | A second colour only for one meaning, once |
 | Serif headline (Uber) | Overpass 800 by default; a display face only if the owner picks one for a surface | The serif-plus-terracotta look is a known AI tell |
 
+## Owner notes on the questions comp (2026-12-01, reel tabs round 2, checkpoint D1)
+- On the Style half circle with a small tick badge: "this needs to have really better UI". Then, on a version with a terracotta disc inside a white half circle: "I would do the terracotta colour as background (instead of the white), and then the leaf in the background colour of the main section. But no terracotta in the white background." So: with a style chosen, the whole half circle is terracotta and its icon and word take the page's ground colour (sand). With no style it is a soft tint with an ink icon. Never a white half circle, never a badge. This replaces the paper half circle approved at checkpoint C, on Plan home too.
+- "Avoid as much as possible the plain white background." Applies everywhere from here: answer rows sit straight on the ground with a hairline between them (as R20 at 0:08) and only the chosen one lifts; cards, fields, tiles and sheets use warm cream or a tint, not `#ffffff`. This goes further than the "paper for sheets and cards" default in the skill's section 2, which gives way.
+
+- Approval of the questions (checkpoint D1, 2026-12-01), with two changes: "style a button a bit below. the x at the top must be as much to the right as possible" (the Style half circle sits just under the top row, beside the title, which keeps clear of it; the cross is the right-most thing in the top row), and "make sure you optimize spacing ... a big gap between who's going and the actual content" (content follows its title directly; never a stretch of empty ground between a heading and what it heads; spare room goes above the main button). "All the other things are perfect."
+
+## Owner notes on the trips and trip page comp (2026-12-01, checkpoint D2+D3, round 1)
+Fourteen notes on the first page; the general lessons first, then each.
+- General: photos carry these screens and must be large, full width and well cropped; every message (empty, error, nothing found) is designed, never a bare sentence, on every step; give the traveller the rich facts they need to choose, but keep it simple and clean; "custom, professional, insightful".
+1. The cover-flow of photos on the wait: the sizing must be better, each photo must fit its frame.
+2. "No flight from Brussels fits 12 to 19 May within your budget." as plain text: show messages in a visually designed way. Holds for every step.
+3. The answers line on the trips list ("2 people, 12 to 19 May, Brussels", "1 answer guessed", "Trip settings"): better structured and nicer.
+4. The best-fit card: more insight into why it is the best fit, still simple and clean.
+5. The other trips: bigger photos, the full width, a richer UI with the facts people use to choose. "This is really important."
+6. Compare: really complete, custom and professional, exactly what people need to decide.
+7. The price card: "for the bed and food" needs a nicer way to be said. "Google Flights, seen 28 Nov" must go: "this can't be mentioned!!!"
+8. That whole price section needs a much better UI.
+9. "Saved" and "In 32 days" on the trip photo need a nicer UI.
+10. The town names under the day strip ("Porto", "Pinhão") must be tied visually to the days they cover. The flight block: show the airline's own mark, no "seen 28 Nov", as professional as the flight cards in the reels.
+11. "Metro to the centre, 30 min": find a nicer place and shape for it.
+12. Costs: people must be able to change their costs. Combine the estimated trip cost with entering what you really paid, and put the existing shared-costs (Tricount-like) function to real use here.
+13. "Plan your days": the first two choices ("Viantra plans them", "Plan them with Ask") are not clear; make the difference much clearer, and do not use the "AI" logo.
+14. The day plan: much cleaner. The walk lines, the plus buttons and the chosen stop overlap; "really make this super clean".
+Rules loosened for these notes (in `SKILL.md`): the flight price's source and checked time no longer print on cards (they move into the flight's own detail); no boxed "AI" tag on a choice.
+
+## Owner notes on the trips and trip page comp, round 2 (2026-12-01): "everything else is perfect"
+Round 2 is approved except for five notes:
+1. Compare: "must be cleaner, less cluttered, modern, better UI. Base on the reels! It's a lot of info which is not well structured."
+2. The price card: "let people choose how they see it, a day or total", and make it cleaner.
+3. The price card: remove the white (cream) card background behind it, "this makes it more ugly". Same lesson as the Custom Trips block on Plan home: a made object sits on the ground, not in a pale box.
+4. Airlines: use the real airline logos ("I have them, if not find them").
+5. Costs: it feels busy, make it more space efficient. The shared-costs function (add a cost, divide it, assign it to people, like Tricount) must be fully integrated here, and reachable while on the trip itself. "Really important": professional, simple, efficient, easy, not complex, top UI.
+
+## Owner notes on the trips and trip page comp, round 3 (2026-12-02)
+1. The flight detail sheet's foot line "Price found on Google Flights, checked 28 Nov. Prices may have changed. See it there": "remove this". After being told twice, the source line is gone from every screen, the flight's own detail included. "Book" is the door to the live price.
+2. The price card in the day view: "the €66, it is not clear with what this belongs". The big figure must carry its own label and visibly own the parts that make it up; what is not part of it is clearly apart.
+3. "Rounding, in the estimate €0.40": "what does it mean, can you remove it?" No "Rounding" line. Printed lines are rounded so that they add up to the total exactly (the cent that is left goes to the largest line).
+4. Shared costs (the Tricount-like part): the receipt upload and the voice entry exist and must be in the design, prominent and easy; tie the whole thing to the reels and their quality; "it needs to be really easy to use"; and "one thing you need to enhance is the colour use" (the settle-up sheet read flat). Use the house colours with more life: terracotta, its tints, saffron as the "together" colour, warm neutrals for faces; no new hues such as teal.
+Rules changed for these notes (in `SKILL.md` section 1): no flight price source line anywhere; no "Rounding" line, lines are made to add up.
+
+## Owner notes on the trips and trip page comp, round 4 (2026-12-02)
+The price card passed without a note. Two notes:
+1. Compare: "needs to be human, language, more custom, it can be more simple, try to enhance this UI". A table of labels and values reads like a spreadsheet. Say it the way a friend would ("Lagos is €170 cheaper", "Dubrovnik gets you there 45 minutes sooner"), fewer rows, a made look.
+2. Costs and balances: "use green for in the plus and red for in the minus"; "everything with these costs must be as simple as possible, UI must be clear, professional, modern and easy to quickly grasp an overview"; "enhance the colours, make it more professional"; "every functionality must be clear".
+Rule loosened for note 2 (in `SKILL.md` section 2): in money balances only, green means you get money back and red means you owe, always with a plus or minus sign and a word; terracotta stays the one accent everywhere else.
+
+- Round 5 (2026-12-02): "perfect, start". The trips, the trip page and the days are approved in full: compare as plain sentences under two postcards with the figures one tap behind each sentence; Costs with green for "gets back" and red for "owes", one chip, one row a person, "Add a cost" with "Say it" and "Scan" beside it.
+
 ## The level check (run on every comp before the owner sees it)
 Hold the comp next to the matching frames above at the same size. Each "no" is fixed first.
 1. Does one photo carry the screen, in the shared grade?
@@ -130,3 +225,101 @@ Hold the comp next to the matching frames above at the same size. Each "no" is f
 - **A detail page:** the photo fills the top 40 %, paper discs on it; a sheet rises with the name, the Score plate, the figure huge with its unit, then highlights as icons, then one main action pinned at the foot.
 - **A flow step:** one question, big; answers as rows or tiles with photos where the answer is a place or a style; the route of steps as waymarks; Continue pinned.
 - **A confirmation:** one drawn mark arriving (the blaze painting in), one line, one action.
+
+
+## Owner notes on checkpoint E, round 1 (My trips and Friends, 2026-12-02)
+
+On version 1 of https://claude.ai/artifact/3C9s5m3GK3jDRp41njFQLR, twelve notes with screenshots. Everything not named was not objected to.
+
+1. My trips top bar: "must be more professional, look how I did this with the plan tab". The counts under the tabs ("4", "42", "17") go.
+2. The step circles under the next-trip ticket (Dates, Travel, Beds, Days): remove the white (cream card) background behind them.
+3. Coming up list: "I want the image to have the total width of the screen". Full-width photos, not thumbnails in rows.
+4. Followed prices ("Hostel Celica, a bed in Ljubljana, 44"): "check if this is possible, because do I have specific hotel/hostel data??" Only show what the data really holds. "also make this UI better, tie this really to reels!! quality must be more nice".
+5. Saved grid: "the white tabs on the image, I'm not convinced" (the cream price plate on the photo). Look at the reels for a much nicer way.
+6. Saved by country rows (Porto, Lagos): "the images need to be better, feel more custom".
+7. Your Europe: "here I need a map, I don't like the tiles at all!" A real map of Europe, no tile grid.
+8. Your Europe first section (17 of 43, the ring, the region counts): "can be more enhanced, look at the reels, maybe some different ones, level up, more visually top".
+9. Country sheet: show the country's flag (Portugal). Remove the line "Trips stay on this device until you sign in."
+10. Empty state: title and picture formatted as in the Plan tab's empty state.
+11. The circle's vote: "make sure this is really connected with everything my app has to offer!! also now I see flights, but what if they wanna go by car, ensure every possible choice can be covered here". The third tab must cover every way of getting there the app has, not only flights.
+12. "You both saved" and a friend's next trip: images wider.
+
+Rules that follow, for every later screen: photos run the full width of the screen wherever a list is about places or trips; no count numbers under tab names; no cream card behind a row of icons; no plate on a photo unless a reel frame shows a better way; a country is shown with its flag; a map of Europe is a map.
+
+13. On the whole of checkpoint E (owner, 2026-12-02, right after the twelve notes): "in general UI must be enhanced, I really want that wow feeling". Fixing the twelve points is not enough: every screen of My trips and Friends must reach the level of the strongest reel frames (imagery that carries the screen, depth, one hand-made element, one staged arrival, confident type), not a tidy list.
+
+
+## Owner notes on checkpoint E, round 2 (My trips and Friends, 2026-12-02)
+
+On version 2 of the same page, seven notes with screenshots, and a general one that outranks the rest.
+
+General: "I know I said images to be full width but, I want you in depth to go over all these things, and maybe also the previous things I mentioned, try to tie them to reels, you can look up reels again, and really make it visually top notch, wow feeling, UI must really better. for the user everything must be clear and professional". And: "I really like graphical enhancements, visual things, animations, you can try out with gemini to find inspiration". So full width is not a rule to apply mechanically: each screen is designed from a reel frame, in depth.
+
+1. Coming up trips (photo, then a line of dates and a price under it): "enhance UI, the text below and price, must have better UI, maybe on the image".
+2. Saved list (photo, then the price under it): the same; "investigate my reels and really level this up".
+3. Prices you follow: "do something different with this, this doesn't work, show it mostly visually, not too much text, but the visual should be clear".
+4. A circle's vote: "more interactive, look at reels and enhance this. here you need to provide all the information that is needed to be able to make a nice vote". The line under a place ("4 for") is "just ugly", "not graphically top".
+5. More space between "Dubrovnik leads" and "4 of 5 voted. Lea has not yet." "this entire tab must be more complete. every functionality need to be clear, more that wow feeling, if you feel things need different do this."
+6. Who is free when: "you have some idea, but not necessarily all the details. for every functionality think about which details users need, want and include this cleanly."
+7. What happens next: "try to make this as simple as possible". "go over these aspects again, and try to really get structure, logic, and a more nicer app. I feel that the together with a group planning should be thought about in depth, to ensure you cover everything smoothly, also this UI must be clear. research what each group discusses about".
+
+Rules that follow: for each function, first list what a person needs to know to use it, then draw it; information is shown as a picture before it is shown as words (a trend, a tally, an overlap); the group planning flow is designed from research into what a group really has to settle, in the order they settle it.
+
+Owner, 2026-12-02, on the gaps in the saved reels (no group vote, no who-is-free overlap, no price history card): "you can search my instagram with some terms" and "full flexibility". A read-only Instagram search fills those gaps (frames E3-*, notes in the run folder refs-e-instagram.md), and a structure may change where a better one serves the function.
+
+
+## Owner notes on checkpoint E, round 3 (My trips and Friends, 2026-12-02 evening)
+
+On version 3 of the same page, seven notes with screenshots. Goal in his words: "really go to reel level with the design". Everything not named was not objected to.
+
+1. The travelling screen's money block ("811.40 paid of 1,240 estimate", the "You owe" pill, the bar): "make this better, UI needs to be enhanced".
+2. Prices you follow (the strip of three small line pictures): "more professional, more simple but effective, maybe a carrousel where you can swipe! enhance".
+3. The followed price sheet ("A bed in Hallstatt, Down 28", the line, the explaining paragraph): "completely redesign! limit text, let the visual speak".
+4. Your Europe's "17 of 43 countries": "enhance please the UI of this, make it more appealing".
+5. The circle's When step: remove "Darker: more of you are free. The small number says how many." and "3 nights, all five. Free of your own trips." "keep the text to a minimum, let the visual speak".
+6. The circle's Where step, the block under each photo ("All in, for you, 3 nights", "Your flight, return", "A day there, a person", weather, flight time): "try to really enhance this more! completely redesign this, think about what users value here. only this where screen, put a lot of effort into making this clean, more simple, more natural, and more clear what it does".
+7. The Travel step: remove "Each from their own town, their own way."
+
+Rules that follow: no explaining sentence under a picture: if a picture needs a sentence to be read, redraw the picture; helper lines and legends are cut unless a person cannot act without them; a set of like things that does not fit is a swipe carousel, not a shrunken row.
+
+Owner on checkpoint E round 4 (2026-12-02, late evening): "3 A" and "go on". Read as: round 4 of My trips and Friends is approved for building, and the circle Where step is variant A (photo cards with a For button), not B (the photos as the tally). Not answered: which of the 16 new-logic items may be built; they stay unbuilt until he says.
+
+Owner's answers on the new logic in a circle (2026-12-03, pasted from the decision page https://claude.ai/artifact/4DVypMHYLEqJfYeojzdNzx):
+NO: "A tie: Bas decides"; the best days ranked with who cannot; "Free of your own trips" and "None of these work for me".
+YES: "About 447 all in, for you"; weather that month on a place; "See them side by side"; flight time on a place and in Travel (where the data has it); "Cheapest days to fly"; Plan opening with the circle's answers filled in; in, maybe, out on each face; "Reply by" and "Vote by" dates; "My limit", private; "Nudge"; a way and a town per person (plane, train, car); "Costs, shared" from a circle.
+LATER: train and car with time and price, and "2 seats free".
+The yes rows that need a database change (in/maybe/out, the dates, the private limit, a way and town per person, costs shared from a circle) are written as a migration with a down file and a test, as files only; applying is the owner's step. Not asked yet: the three small extras the build plan found (storing that a circle is decided, a money nudge in a group, leaving a circle).
+
+Owner, 2026-12-03, on the built followed price sheet ("A bed in Hallstatt", 146 to 118 joined by a curved line, as drawn in checkpoint E round 4): "why no clean graph here with x axis time, optimize this please". This overrides the round 4 drawing: the sheet shows a clean time graph (time on the x axis from the day followed to today, the real measured points only, straight segments, the change as the headline above it). Also found: the bed was labelled "a day, each"; a bed's unit is "a night".
+
+Owner's answers on the open questions page (2026-12-04, https://claude.ai/artifact/JE6xjy3waKKYuEPGtNybaf):
+1. Empty town box on the desktop trip page: B, add the box with true words, "Rome has no stops yet", and a button that opens Add a stop for that town.
+2. A booking the app read from a confirmation ticks its row in Bookings; a typed price does not.
+3. Desktop header: keep the filled "Plan a trip" pill. 4. Keep the brand's serif wordmark. 5. Photo credits stay a link under the photo.
+6. Your Europe colours a country by the year you were LAST there, as the picture.
+7. The circle's When step: only the best window. 8. The question count may change (honest count).
+9. Undo after "Stop following" a price, on the dark line like every other remove.
+10. Add a stop gets the picture's three filters: Saved, Nearby, Ideas.
+11. Of the unasked extras: build "Decided remembered after a reload" and "leaving a circle"; the stop times and the exact "Add a stop here" insert wait.
+12 to 18. Confirmed as built: New trip on the dock's +; Saved's one Select; the day's doors; price rows as sheets and the logo in the pass; the stay's controls and Check guesses; Costs; Friends' menus and Undo.
+19, 20. All days and the group trip look right as built.
+
+## Owner's notes on checkpoint F (8 Dec 2026)
+
+Given on the final review page, next to the built screens. These override the approved pictures where they differ.
+
+1. Compare: the small text under the title ("Rome: 12 to 19 Jan, 7 nights. Salzburg and Hallstatt: ...") and the small note lines need a cleaner look and a nicer feel.
+2. Costs tab: a cost that is not paid yet is left out of the Costs list. It stays in the estimate ("of EUR 1,956 estimate").
+3. Balances: "Tap a person for who paid what" and "Add who came along" must look cleaner and nicer.
+4. "1 payment settles the trip" (the count line on Settle up) goes.
+5. "With my group" sheet: the dropdown for Traveller 2 is cut off. Fix it and make the section cleaner.
+6. My trips, Saved on the map: make the map cleaner and real.
+7. A followed price ("A bed in Hallstatt"): the graph must be much better: clean, insightful, clear axes. Remove "Scale from ...".
+8. Your Europe: the map feels cut off.
+9. Your Europe: less gap between "Countries as a list" and "Past trips".
+10. Past trips: remove "2 trips, 11 nights" next to the year.
+11. Settle up receipt: make the difference between "Your part" and "You paid" clearer, with more structure.
+12. The dock: the white part rises above the + button. This cannot be. It must be really better.
+13. The desktop header needs the same background as the main section.
+14. Desktop: the "Viantra's Custom Trips" row needs more width (it sits as a narrow strip in the middle of the page).
+15. The "Style" button (the pale half circle with sliders at the screen's edge): its look really needs to be better.

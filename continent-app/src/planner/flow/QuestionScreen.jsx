@@ -1,23 +1,23 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFirstRun } from '../../lib/firstRunContext.js';
-import { usePaywall } from '../../hooks/usePaywall.jsx';
-import { filesToPayload, requestBookingImport, IMPORT_ACCEPT } from '../bookingImport.js';
+import { IMPORT_ACCEPT } from '../bookingImport.js';
 import { Button, Chip, ChoiceRows } from '../../components/ui/index.js';
-import { PlusIcon, UploadIcon } from '../../components/Icons.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { PlusIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { QUESTIONS, toggleValue } from './questions.js';
 import { answer, markAnswered, normalizeSettings, fromImports } from './tripSettings.js';
-import { parseTrip, placeCountries, tripVocab } from '../../lib/plan/parseTrip.js';
-import { loadSearchIndex } from '../../lib/searchIndex.js';
-import { loadAskLexicon } from '../../lib/ask/data.js';
+import { parseTrip, placeCountries } from '../../lib/plan/parseTrip.js';
 import { formatMoney } from '../../lib/money.js';
+import { tokenMs } from '../../lib/motion.js';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { tellChips, tellSettings } from './tellChips.js';
-import { useBcp47, useMonths } from './flowHooks.js';
+import { useBcp47, useBookingRead, useMonths, useTripVocab } from './flowHooks.js';
 import { syncParty, syncWhen } from './appSync.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
-import { FootNext } from './PlanStage.jsx';
+import { StepFoot } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
 import {
   WhoScreen, AgesScreen, SleepScreen, StayScreen, WhenScreen, FromScreen, WayScreen, AirportsScreen, LikesScreen, BudgetScreen, PickScreen,
@@ -42,53 +42,150 @@ const CUSTOM = {
  * footer's button ("Continue" in the flow, "Save" in the sheet).
  *
  *   commit(s)   store the answer and move on
+ *   store(s)    store without moving (a booking read on "What have you
+ *               booked already?"); the flow passes it, a sheet does not
  */
-export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true }) {
+export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true, store = null }) {
   const { t } = useI18n();
   const q = QUESTIONS[id];
   const [picked, setPicked] = useState(() => (q?.read ? q.read(settings) : []));
   // A new question starts from its stored answer.
   useEffect(() => { setPicked(q?.read ? q.read(settings) : []); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- reset on a new question only, not on every save
+  const next = useContext(StepNextContext);
   if (!q) return null;
   const Custom = CUSTOM[id] || (id === 'tell' ? TellBody : null);
-  const label = doneLabel || t('pf.continue');
+  const offered = Custom ? [] : q.options.filter((o) => !q.offered || q.offered(settings, o.value));
+  // K1 (checkpoint D1): a short rows question shows the picture of its
+  // answer, the first chosen one's own glyph on a tint shape (the first
+  // answer's, quiet, until one is chosen, so nothing jumps). Not in a sheet,
+  // and hidden where the answers stand as tiles (from 1024 px).
+  const picOf = !doneLabel && offered.length && offered.length <= 4 ? (offered.find((o) => picked.includes(o.value)) || offered[0]) : null;
+  const Pic = picOf?.icon ? HouseIcon[picOf.icon] || null : null;
   const body = (
     <>
-      {/* T900 (owner, plan days board 2026-10-30): no help line under a
-          question; the question and its answers say it. A question may still
-          carry helpKey for a screen that wants one. */}
+      {/* K1 (checkpoint D1, approved 2026-12-01): a question that takes
+          several answers, sets every price or needs a word says so in one
+          line under its title (helpKey); the others carry none (T900). */}
       {showHelp && q.helpKey && <p className="pf-help">{t(q.helpKey)}</p>}
       {Custom ? (
         <Custom id={id} settings={settings} commit={commit} doneLabel={doneLabel} />
       ) : (
         <>
+          {Pic && (
+            // Keyed by the answer it draws, so a new choice pops it in (CSS pf-pop).
+            <div key={picOf.value} className={`pf-pic${picked.length ? '' : ' is-empty'}`} aria-hidden="true"><Pic size={64} /></div>
+          )}
           <ChoiceRows
             label={t(q.titleKey)}
             multi={!!q.multi}
-            options={q.options.filter((o) => !q.offered || q.offered(settings, o.value)).map((o) => ({ value: o.value, icon: o.icon, label: t(o.labelKey), sub: o.subKey ? t(o.subKey) : '' }))}
+            tiles
+            options={offered.map((o) => ({ value: o.value, icon: o.icon, label: t(o.labelKey), sub: o.subKey ? t(o.subKey) : '' }))}
             value={picked}
             onPick={(v) => setPicked((cur) => toggleValue(q, cur, v))}
+            // "What have you booked already?": a confirmation read here ticks
+            // what it booked and stores its dates, so When or From may drop out.
+            end={id === 'booked' && store ? (
+              <BookedRead settings={settings} onStored={(next) => { store(next); setPicked(q.read(next)); }} />
+            ) : null}
           />
-          <div className="pf-foot">
-            <FootNext />
-            <Button
-              variant="primary"
-              block
-              disabled={!picked.length}
-              onClick={() => commit(answer(settings, id, q.write(settings, picked)))}
-            >
-              {label}
-            </Button>
-            {q.skippable && !doneLabel && (
-              <Button variant="secondary" block onClick={() => commit(markAnswered(settings, id))}>{t('pf.skip')}</Button>
-            )}
-          </div>
+          {/* K1 (checkpoint D1): no Skip beside the button; a skippable
+              rows question carries its own "nothing" answer (g:avoid's
+              "Nothing in particular" writes the same empty list). */}
+          <StepFoot
+            onGo={() => commit(answer(settings, id, q.write(settings, picked)))}
+            disabled={!picked.length}
+            label={doneLabel || (id === 'g:how' && picked[0] === 'flight' && next?.flightsLabel) || ''}
+          />
         </>
       )}
     </>
   );
   // In a sheet (Save, not Continue) the foot names no next step.
   return doneLabel ? <StepNextContext.Provider value={null}>{body}</StepNextContext.Provider> : body;
+}
+
+/** The booking row on "What have you booked already?": what is read is stored at once. */
+function BookedRead({ settings, onStored }) {
+  const reader = useBookingRead((bookings) => {
+    const s = fromImports(settings, bookings);
+    onStored(bookings.length ? markAnswered(s, 'booked') : s);
+  });
+  return <BookingRow reader={reader} />;
+}
+
+/**
+ * "Add a booking" (K1, reel tabs v2, checkpoint D1): one row that opens a
+ * sheet with "Choose a file"; the row then says what happened: reading,
+ * read (how many bookings), or could not read, with "Try again" in the
+ * sheet. The reading itself is flowHooks useBookingRead (the pass first,
+ * then parse-booking), the same on Tell and on Booked.
+ *
+ *   reader   useBookingRead()'s result, held by the screen that stores the read
+ */
+export function BookingRow({ reader }) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const rowRef = useRef(null);
+  const fileRef = useRef(null);
+  const { state, onFiles, error } = reader;
+  const busy = state.phase === 'busy';
+  const done = state.phase === 'done';
+  const failed = state.phase === 'error';
+  // A finished read shows the pill's tick for --dur-save, then closes the
+  // sheet: the row says what was read.
+  useEffect(() => {
+    if (!done) return undefined;
+    const ms = tokenMs('--dur-save', 240);
+    const id = setTimeout(() => setOpen(false), ms);
+    return () => clearTimeout(id);
+  }, [done]);
+  const label = failed ? t('pf.book.failed') : done && state.n ? t('pf.book.read', { n: state.n }) : t('pf.tell.attach');
+  const sub = busy ? t('pf.tell.reading')
+    : failed ? error || t('pf.book.failedSub')
+      : done ? (state.n ? t('pf.book.readSub') : t('extras.importNothing'))
+        : t('pf.book.sub');
+  return (
+    <>
+      <Pressable ref={rowRef} className={`pf-book-row is-${state.phase}`} haptic="tick" aria-haspopup="dialog" aria-busy={busy || undefined} onClick={() => setOpen(true)}>
+        <span className="pf-book-disc" aria-hidden="true">{done && state.n ? <HouseIcon.check size={22} /> : <HouseIcon.upload size={22} />}</span>
+        <span className="pf-book-text">
+          <span className="pf-book-label">{label}</span>
+          <span className="pf-book-sub">{sub}</span>
+        </span>
+        <HouseIcon.next size={16} className="pf-book-chev" aria-hidden="true" />
+      </Pressable>
+      <span className="sr-only" role="status">{state.phase === 'idle' ? '' : `${label}. ${sub}`}</span>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={IMPORT_ACCEPT}
+        multiple
+        hidden
+        onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }}
+      />
+      {open && (
+        <SheetShell title={t('pf.tell.attach')} onClose={() => setOpen(false)} anchorRef={rowRef} width={440} className="pf-settings pf-book-sheet">
+          <div className="pf-set-edit pf-q">
+            <p className="pf-help">{t('pf.book.help')}</p>
+            {(busy || failed) && (
+              <p className="pf-note pf-book-state">
+                <b>{busy ? t('pf.tell.reading') : t('pf.book.failed')}</b>
+                {failed && <span>{error || t('pf.book.failedSub')}</span>}
+              </p>
+            )}
+            <div className="pf-foot">
+              {/* The loud pill's real states: a circle while the file is read,
+                  the tick when it was, ink "Try again" when it could not be. */}
+              <Button variant="primary" go block loading={busy} state={failed ? 'failed' : done ? 'done' : null} haptic="tick"
+                iconEnd={failed || done ? null : <HouseIcon.upload size={22} />} onClick={() => fileRef.current?.click()}>
+                {failed ? t('pf.go.retry') : t('pf.book.choose')}
+              </Button>
+            </div>
+          </div>
+        </SheetShell>
+      )}
+    </>
+  );
 }
 
 /**
@@ -101,15 +198,19 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true 
  * dates. Continue asks only the questions still open.
  */
 function TellBody({ settings, commit }) {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const ctx = useFirstRun();
   const app = useSettings();
-  const paywall = usePaywall();
   const months = useMonths();
   const bcp47 = useBcp47();
   const [text, setText] = useState(settings.note || '');
-  const [state, setState] = useState({ phase: 'idle' }); // idle | busy | done | error
   const [read, setRead] = useState(settings);
+  // A booking read fills what it booked and its dates (flowHooks useBookingRead).
+  const reader = useBookingRead((bookings) => setRead((cur) => {
+    const s = fromImports(cur, bookings);
+    return bookings.length ? markAnswered(s, 'booked') : s;
+  }));
+  const state = reader.state;
   // What a popover saved, by question id: the traveller's own, kept over the words.
   const [overrides, setOverrides] = useState({});
   const [open, setOpen] = useState('');
@@ -118,25 +219,9 @@ function TellBody({ settings, commit }) {
   const [popBody, setPopBody] = useState('');
   // The chip a popover hangs from on a pointer screen.
   const anchorRef = useRef(null);
-  const fileRef = useRef(null);
 
-  // The catalogue's vocabulary: towns and countries at once, the search
-  // index's aliases ("Roma") and the lexicon's exonyms when they arrive.
-  const destinations = ctx?.data?.destinations;
-  const origins = ctx?.data?.meta?.origins;
-  const [extra, setExtra] = useState({ index: null, lexicon: null });
-  useEffect(() => {
-    let live = true;
-    Promise.all([loadSearchIndex(), loadAskLexicon()]).then(([index, lexicon]) => {
-      if (live) setExtra({ index: index || null, lexicon: lexicon || null });
-    }).catch(() => {});
-    return () => { live = false; };
-  }, []);
-  const vocab = useMemo(
-    () => (destinations ? tripVocab({ destinations, lang, index: extra.index, lexicon: extra.lexicon }) : null),
-    [destinations, lang, extra],
-  );
-  const parseCtx = useMemo(() => ({ vocab, lang, destinations, origins }), [vocab, lang, destinations, origins]);
+  // The catalogue's vocabulary (flowHooks useTripVocab, shared with Plan home's typed sheet).
+  const parseCtx = useTripVocab();
   const [parsed, setParsed] = useState(() => parseTrip(settings.note || '', parseCtx));
   // Read again a beat after the last key, and when the vocabulary grows.
   useEffect(() => {
@@ -156,22 +241,6 @@ function TellBody({ settings, commit }) {
     choices: now.choices,
     airports: app?.airportHours ? app.airports : null,
   }), [now, parsed, t, months, dayFmt, stayTier, app?.airportHours, app?.airports]);
-
-  const onFiles = async (fileList) => {
-    if (!fileList?.length || state.phase === 'busy') return;
-    // The pass is asked the moment a file lands, before a byte is read
-    // (MagicImportZone's rule, T488-h).
-    if (!paywall.require('import')) return;
-    setState({ phase: 'busy' });
-    const payload = await filesToPayload(fileList);
-    if (payload.error) { setState({ phase: 'error', code: `file_${payload.error}`, name: payload.name || '' }); return; }
-    const res = await requestBookingImport({ files: payload.files, text: '', context: {}, lang });
-    if (!res.ok) { setState({ phase: 'error', code: res.code }); return; }
-    const bookings = res.result?.bookings || [];
-    const s = fromImports(read, bookings);
-    setRead(bookings.length ? markAnswered(s, 'booked') : s);
-    setState({ phase: 'done', n: bookings.length });
-  };
 
   /** The words' stay and way, written app-wide (they are the app's own choices). */
   const writeChoices = (choices) => {
@@ -214,14 +283,6 @@ function TellBody({ settings, commit }) {
     commit(s);
   };
 
-  const errorText = (code, name) => {
-    if (code === 'file_type') return t('extras.importBadType', { name });
-    if (code === 'file_size' || code === 'file_total') return t('extras.importTooBig', { name: name || '' });
-    if (code === 'auth') return t('extras.importSignIn');
-    if (code === 'nothing_found' || code === 'nothing_to_parse') return t('extras.importNothing');
-    return t('extras.importError');
-  };
-
   const anchor = open ? anchorRef : null;
   const q = open && open !== 'places' ? QUESTIONS[popBody || open] : null;
 
@@ -238,25 +299,6 @@ function TellBody({ settings, commit }) {
           placeholder={t('pf.tell.placeholder')}
           onChange={(e) => setText(e.target.value)}
         />
-        <div className="pf-prompt-row">
-          <Button
-            variant="secondary"
-            size="sm"
-            iconStart={<UploadIcon size={16} />}
-            loading={state.phase === 'busy'}
-            onClick={() => fileRef.current?.click()}
-          >
-            {t('pf.tell.attach')}
-          </Button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept={IMPORT_ACCEPT}
-            multiple
-            hidden
-            onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }}
-          />
-        </div>
       </div>
       <div className="pf-read">
         <p className="pf-label" id="pf-read-label">{t('pf.tell.understood')}</p>
@@ -274,20 +316,16 @@ function TellBody({ settings, commit }) {
                 onClick={(e) => openChip(c.screen, e.currentTarget, c.key)}
               >
                 {c.text}
+                {/* Understood: an arrow says a tap changes it; open: the plus. */}
+                {!c.missing && <HouseIcon.next size={12} className="pf-read-arrow" aria-hidden="true" />}
               </Chip>
             </li>
           ))}
         </ul>
       </div>
-      <p className="pf-note" role="status">
-        {state.phase === 'busy' && t('pf.tell.reading')}
-        {state.phase === 'done' && (state.n ? t('pf.tell.read', { n: state.n }) : t('extras.importNothing'))}
-        {state.phase === 'error' && errorText(state.code, state.name)}
-      </p>
-      <div className="pf-foot">
-        <FootNext />
-        <Button variant="primary" block onClick={go}>{text.trim() || state.phase === 'done' ? t('pf.continue') : t('pf.tell.skip')}</Button>
-      </div>
+      {/* The booking row closes the step, under what was understood (the approved picture). */}
+      <BookingRow reader={reader} />
+      <StepFoot onGo={go} label={text.trim() || state.phase === 'done' ? '' : t('pf.tell.skip')} />
       {open && (
         <SheetShell
           title={open === 'places' ? t('pf.places.title') : t(q?.titleKey || 'pf.q.tell')}
@@ -296,7 +334,7 @@ function TellBody({ settings, commit }) {
           width={440}
           className="pf-settings pf-read-pop"
         >
-          <div className="pf-set-edit">
+          <div className="pf-set-edit pf-q">
             {open === 'places' ? (
               <PlacesBody places={now.settings.places} onSave={(places) => savePopover('places', { ...now.settings, places })} />
             ) : (

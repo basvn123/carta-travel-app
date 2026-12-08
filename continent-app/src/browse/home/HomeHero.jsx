@@ -9,6 +9,7 @@ import { loadGuidedData } from '../../lib/guidedData.js';
 import { FILM } from '../../lib/homeDemo.js';
 import { useAutoAdvance, useInView, usePageVisible, useReducedMotion } from './useHome.js';
 import AiTag from '../../components/AiTag.jsx';
+import { PageFace } from '../../components/PageFace.jsx';
 
 /**
  * The hero (T620 and T621, owner 2026-10-23, after Mindtrip and Komoot): the
@@ -49,6 +50,7 @@ export function HomeHero({ onSearch, titleAs = 'h1', flightFor, origin }) {
     <section className="hv-hero" aria-labelledby="hv-title">
       <div className="hv-hero-stage">
         <HomeFilm onShot={setShot} />
+        <PageFace variant="photo" />
         <div className="hv-hero-copy">
           <Title id="hv-title" className="hv-slogan" aria-label={t('home.title')}>
             {[...lead.map((w) => [w, false]), ...accent.map((w) => [w, true])].map(([w, em], i) => (

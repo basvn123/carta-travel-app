@@ -32,6 +32,14 @@ export function joinList(items, lang = 'en') {
   }
 }
 
+/**
+ * A small party as a person says it: "two", "three", "four" (judgement
+ * trips 5: "for the two of you", "For two"); larger parties as figures.
+ */
+export function countWord(t, n) {
+  return Number.isInteger(n) && n >= 2 && n <= 4 ? t(`tf.n.${n}`) : String(n);
+}
+
 /** The trip's name: its places, joined the way the app joins place names. */
 export function tripName(trip, destinations, lang = 'en') {
   return joinList(trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')), lang);
@@ -157,11 +165,37 @@ export function dayPrice(trip) {
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
+/**
+ * Whole-euro parts that add up to the whole-euro total (carta-design 1,
+ * owner 2026-12-02: no "Rounding" line). Each part is rounded; what the
+ * rounding leaves goes to the largest part, so the printed lines sum to the
+ * total exactly. A part without a figure stays null and out of the sum.
+ *   parts   [number | null], the engine's own amounts
+ *   total   the engine's total of the parts that have a figure
+ *   -> [number | null]
+ */
+export function wholeParts(parts, total) {
+  const out = parts.map((v) => (Number.isFinite(v) ? Math.round(v) : null));
+  if (!Number.isFinite(total)) return out;
+  const known = out.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+  if (!known.length) return out;
+  const left = Math.round(total) - known.reduce((s, i) => s + out[i], 0);
+  const big = known.reduce((a, i) => (parts[i] > parts[a] ? i : a), known[0]);
+  out[big] += left;
+  return out;
+}
+
 /** A signed whole-euro difference, the way the plan total writes one: "+€24", "-€24". */
 export function signedMoney(delta, { precision = 'whole', locale } = {}) {
   if (!Number.isFinite(delta)) return '';
   const abs = formatMoney(Math.abs(delta), { precision, locale });
   return `${delta < 0 ? '-' : '+'}${abs}`;
+}
+
+/** A difference in words, as the comp writes it: "€90 less", "€40 more" (K1 judge, trips 1). */
+export function lessMore(t, delta, { locale } = {}) {
+  if (!Number.isFinite(delta) || Math.round(delta) === 0) return '';
+  return t(delta < 0 ? 'tp.cx.less' : 'tp.cx.more', { eur: formatMoney(Math.abs(delta), { precision: 'whole', locale }) });
 }
 
 /** A like's own label, the one question 2 shows. */
@@ -265,16 +299,6 @@ export function withSlot(trip, next, sumSlots = slotTotals) {
   });
 }
 
-/** "Google Flights, checked 14:05" or "... checked 26 Oct": the flight row's own words. */
-export function checkedText(t, checked, lang = 'en', now = Date.now()) {
-  if (!Number.isFinite(checked)) return '';
-  const at = new Date(checked);
-  const today = new Date(now).toDateString() === at.toDateString();
-  return today
-    ? t('flight.checked', { time: at.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })
-    : t('flight.checkedDay', { date: at.toLocaleDateString(lang, { day: 'numeric', month: 'short' }) });
-}
-
 /** A flight's stops in words: "Direct", "1 stop", "2 stops". */
 export const stopsText = (t, n) => (n == null ? '' : n === 0 ? t('flight.direct') : n === 1 ? t('flight.stop1') : t('flight.stops', { n }));
 
@@ -289,27 +313,6 @@ export function pickLine(slot, { t, airline = (c) => c }) {
     return o.dep && o.arr ? t('tf.rc.flightPick', { airline: name, dep: o.dep, arr: o.arr }) : name || t(p.labelKey);
   }
   return t(p.labelKey);
-}
-
-/** "Why this price": one plain line per slot on where its figure comes from. */
-export function whyLine(slot, trip, { t, lang = 'en', destinations = {} }) {
-  if (slot.eur == null) return t(slot.id === 'activities' ? 'tf.why.activities' : 'tf.why.missing');
-  if (slot.owner === 'you') return t('tf.why.typical');
-  const p = slot.pick || {};
-  switch (slot.id) {
-    case 'flight':
-      if (p.id === 'yours') return t('tf.why.flightYours');
-      if (p.id === 'drive') return t('tf.why.drive');
-      return checkedText(t, p.facts?.checked, lang) || t('tf.why.flightSwept');
-    case 'stay':
-      return t('tf.why.stay', { tier: t(p.labelKey), n: trip.nights, places: tripName(trip, destinations, lang) });
-    case 'food':
-      return t(`tf.why.food.${['cook', 'mix', 'out'].includes(p.id) ? p.id : 'custom'}`);
-    case 'local':
-      return t(`tf.why.local.${['public', 'car', 'owncar'].includes(p.id) ? p.id : 'public'}`);
-    default:
-      return '';
-  }
 }
 
 /**
@@ -385,6 +388,20 @@ export function thereMinutes(trip) {
   if (dep != null && arr != null) return ((arr - dep + 1440) % 1440) + (transfer || 0);
   if (!out && flight?.pick?.id === 'drive' && transfer != null) return transfer;
   return null;
+}
+
+/**
+ * A flight leg's length in minutes for its pass: the leg's own minutes where
+ * it carries them, else its clock times, the way thereMinutes reads them
+ * (local times, so a time zone crossed reads an hour off); null when neither
+ * is known.
+ */
+export function legMinutes(leg) {
+  if (Number.isFinite(leg?.minutes) && leg.minutes > 0) return leg.minutes;
+  if (Number.isFinite(leg?.min) && leg.min > 0) return leg.min;
+  const dep = clock(leg?.dep);
+  const arr = clock(leg?.arr);
+  return dep != null && arr != null ? (arr - dep + 1440) % 1440 || null : null;
 }
 
 /** A short duration for a card (T879): "2u 50", "45 min"; '' when unknown. */

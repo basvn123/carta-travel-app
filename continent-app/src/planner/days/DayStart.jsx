@@ -1,136 +1,131 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useId, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip, Money } from '../../components/ui/index.js';
-import { BedIcon, ClockIcon, MapPinIcon, PlusIcon, SparkIcon, SunIcon, TicketIcon, PiggyIcon } from '../../components/Icons.jsx';
+import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { BedIcon, CheckIcon, ClockIcon, PlusIcon, ShoeIcon, SunIcon, TicketIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { fmtClockLoose } from '../daySchedule.js';
+import { fmtKm } from '../dayFormat.js';
+import { formatSteps, kmToSteps } from '../../lib/steps.js';
+import { formatMoney } from '../../lib/money.js';
 
 /**
- * Start your day (T898, the owner's plan days board 2026-10-30): what a
- * traveller needs before they leave, on top of the day (TripIt's "Go now",
- * Gemini planning around travel times). Only facts Viantra has: when to
- * leave the bed, the first stop and when it is reached, the town's usual
- * high that month, the tickets the day holds, what the day costs a person
- * and the bed it ends at. An empty day says so and offers the two ways to
- * fill it.
+ * Start your day (T898; K1, judgement trips 3): one row of sand pills under
+ * the day's name, as the comp's "22° sunny, 6.4 km on foot": the stops, the
+ * walking and its steps, the hours, the town's usual high that month, the
+ * tickets the day holds and the bed it ends at. Only facts Viantra has; no
+ * white card and no day price (owner, stage 7). Judgement trips 4: the
+ * usual high, "about n steps", the day's end and the walk check's state
+ * came back from the old card and summary. A checked walk carries a tick; a
+ * walk too long shows as a pill while flagged; checking and offline say so
+ * on a quiet line, so an unchecked day never looks like a checked one. An
+ * empty day says so and offers the two ways to fill it.
  *
- *   leaveMin, first { name, arriveMin }, highC, tickets { n, perPerson }
- *   dayCost { eur, est }, stayLabel, onPlan, onAdd
+ *   stops, walkKm, flagged, route ('checking' | 'checked' | 'flagged' |
+ *   'offline'), leaveMin, endMin, highC, tickets { known, unknown, perPerson },
+ *   stayLabel, onPlan, onAdd
  */
-export function DayStart({ leaveMin = null, first = null, highC = null, tickets = null, dayCost = null, stayLabel = '', onPlan = null, onAdd = null }) {
-  const { t } = useI18n();
-  if (!first) {
+export function DayStart({
+  stops = 0, walkKm = 0, flagged = 0, route = null, leaveMin = null, endMin = null, highC = null,
+  tickets = null, stayLabel = '', onPlan = null, weekday = '',
+}) {
+  const { t, lang } = useI18n();
+  const [more, setMore] = useState(false);
+  const restId = useId();
+  if (!stops) {
+    // Judgement plan B (the approved "An empty day"): the picture and one
+    // line; "Add a stop" ends the dashed stops under it (DayPlanPanel) and
+    // Ask Viantra is the pinned door.
     return (
       <section className="dst is-empty" aria-labelledby="dst-h">
-        <h2 className="dst-h" id="dst-h">{t('dst.empty')}</h2>
-        <div className="dst-acts">
-          {onPlan && <Button variant="primary" size="sm" iconStart={<SparkIcon size={16} />} onClick={onPlan}>{t('dst.plan')}</Button>}
-          {onAdd && <Button variant="secondary" size="sm" iconStart={<PlusIcon size={16} />} onClick={onAdd}>{t('dst.add')}</Button>}
-        </div>
+        {/* Judgement plan B2 days 7: the comp's small scene, a tinted blob
+            with a dashed arc, a dot and a leaf, the building as a solid
+            mark and the plus on its own paper disc. */}
+        <span className="dst-scene" aria-hidden="true">
+          <span className="dst-scene-blob" />
+          <svg className="dst-scene-arc" viewBox="0 0 196 150" focusable="false">
+            <path d="M18 124 C 44 62, 118 22, 182 40" fill="none" stroke="currentColor" strokeOpacity=".26" strokeWidth="2" strokeDasharray="3 6" strokeLinecap="round" />
+          </svg>
+          <b className="dst-scene-dot" />
+          <b className="dst-scene-leaf" />
+          <span className="dst-scene-mark"><HouseIcon.goalCulture size={60} /></span>
+          <i><PlusIcon size={18} /></i>
+        </span>
+        <h2 className="dst-h" id="dst-h">{weekday ? t('day.emptyFor', { weekday }) : t('dst.empty')}</h2>
+        {onPlan && (
+          <div className="dst-acts">
+            <Button variant="quiet" size="sm" iconStart={<HouseIcon.fillDays size={16} />} haptic="tick" onClick={onPlan}>{t('dst.plan')}</Button>
+          </div>
+        )}
       </section>
     );
   }
-  const facts = [
-    { k: 'first', Icon: MapPinIcon, label: t('dst.first'), value: first.arriveMin != null ? t('dst.firstAt', { name: first.name, time: fmtClockLoose(first.arriveMin) }) : first.name },
-    highC != null && { k: 'high', Icon: SunIcon, label: t('dst.high'), value: t('dst.highC', { n: Math.round(highC) }) },
-    tickets?.known > 0 && { k: 'tickets', Icon: TicketIcon, label: t('dst.tickets'), value: tickets.perPerson > 0 ? <Money value={tickets.perPerson} precision="whole" /> : t('dst.ticketsN', { n: tickets.known }) },
-    dayCost && { k: 'cost', Icon: PiggyIcon, label: t('dst.cost'), value: <Money value={dayCost.eur} est={dayCost.est} precision="whole" /> },
-    stayLabel && { k: 'bed', Icon: BedIcon, label: t('dst.bed'), value: stayLabel },
+  // The walk check only speaks for a day with a walk between two stops (as
+  // the old summary did).
+  const walkState = stops > 1 ? route : null;
+  const steps = walkKm > 0 ? kmToSteps(walkKm) : 0;
+  const chips = [
+    { k: 'stops', Icon: HouseIcon.pin, text: t(stops === 1 ? 'day.statStop' : 'day.statStops', { n: stops }) },
+    walkKm > 0 && {
+      // The walker leads, as the picture draws it; a checked walk keeps its small tick after the words.
+      k: 'walk', Icon: HouseIcon.walker, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
+      tick: walkState === 'checked',
+      srAfter: walkState === 'checked' ? t('dayws.routeChecked') : '',
+    },
+    steps > 0 && { k: 'steps', Icon: ShoeIcon, text: t('dayws.aboutSteps', { n: formatSteps(steps, lang) }) },
+    leaveMin != null && {
+      k: 'leave', Icon: ClockIcon,
+      // The span says when the day starts and when it ends, as the old
+      // summary's "09:30 to 17:00"; "Leave" alone lost the end.
+      text: endMin != null ? t('dayws.timeSpan', { from: fmtClockLoose(leaveMin), to: fmtClockLoose(endMin) }) : t('dst.leave', { time: fmtClockLoose(leaveMin) }),
+    },
+    highC != null && { k: 'high', Icon: SunIcon, sr: t('dst.high'), text: t('dst.highC', { n: Math.round(highC) }) },
+    // Judgement trips 4: with some tickets "Not yet" the known sum is not
+    // the day's tickets; it says "so far" and how many are not priced.
+    (tickets?.known > 0 || tickets?.unknown > 0) && {
+      k: 'tickets', Icon: TicketIcon, sr: t('dst.tickets'),
+      // The bar's third cell only when every ticket is priced (the comp's
+      // "planned"); with one "Not yet" the longer honest line sits below.
+      bar: !(tickets.unknown > 0) && tickets.perPerson > 0,
+      text: tickets.unknown > 0
+        ? (tickets.perPerson > 0
+          ? t('dst.ticketsSoFar', { price: formatMoney(tickets.perPerson, { locale: lang }), n: tickets.unknown })
+          : t('dst.ticketsNotYet', { n: tickets.unknown }))
+        : tickets.perPerson > 0 ? t('dst.planned', { price: formatMoney(tickets.perPerson, { locale: lang }) }) : t('dst.ticketsN', { n: tickets.known }),
+    },
+    stayLabel && { k: 'bed', Icon: BedIcon, sr: t('dst.bed'), text: stayLabel },
+    flagged > 0 && { k: 'flag', Icon: HouseIcon.walker, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },
   ].filter(Boolean);
+  const note = walkState === 'offline' ? t('dayws.routeOffline') : walkState === 'checking' ? t('dayws.routeChecking') : '';
+  // Judgement plan B (the comp's facts row): one cream bar of three cells
+  // (the stops, the walking, then the priced tickets or the day's hours);
+  // every other fact the day holds follows as one quiet line under it.
+  const third = chips.find((c) => c.bar) || chips.find((c) => c.k === 'leave');
+  const bar = chips.filter((c) => c.k === 'stops' || c.k === 'walk' || c === third);
+  const rest = chips.filter((c) => !bar.includes(c));
+  const cell = ({ k, Icon, text, sr, srAfter, warn, tick }) => (
+    <li key={k} className={`dst-chip${warn ? ' is-warn' : ''}`} data-k={k}>
+      <Icon size={16} aria-hidden="true" />
+      {sr && <span className="sr-only">{sr} </span>}
+      <span className="dst-chip-t">{text}</span>
+      {tick && <CheckIcon size={12} className="dst-chip-tick" aria-hidden="true" />}
+      {srAfter && <span className="sr-only">, {srAfter}</span>}
+    </li>
+  );
   return (
-    <section className="dst" aria-labelledby="dst-h">
-      <div className="dst-top">
-        <h2 className="dst-h" id="dst-h">{t('dst.title')}</h2>
-        {leaveMin != null && (
-          <Chip kind="status" tone="neutral" icon={<ClockIcon size={12} />}>{t('dst.leave', { time: fmtClockLoose(leaveMin) })}</Chip>
+    <div className="dst-facts-row">
+      {/* Judgement plan B2: one facts row as the picture. A tap on it shows
+          the day's other facts (the steps, the usual high, the tickets, the
+          bed, a long walk) on the quiet line under it. */}
+      <div className="dst-bar-wrap">
+        <ul className="dst-chips is-bar" aria-label={t('dayws.summaryAria')}>{bar.map(cell)}</ul>
+        {rest.length > 0 && (
+          <Pressable type="button" className="dst-bar-more" haptic="tick" aria-expanded={more} aria-controls={restId}
+            aria-label={`${t('dayws.summaryAria')}, ${t(more ? 'detail.showLess' : 'budget.showMore')}`} onClick={() => setMore((v) => !v)} />
         )}
       </div>
-      <dl className="dst-facts">
-        {facts.map(({ k, Icon, label, value }) => (
-          <div key={k} className="dst-fact" data-k={k}>
-            <dt><span className="dst-ic" aria-hidden="true"><Icon size={16} /></span>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+      {rest.length > 0 && <ul className="dst-chips is-rest" id={restId} hidden={!more}>{rest.map(cell)}</ul>}
+      {note && <p className={`dst-note is-${walkState}`} role="status">{note}</p>}
+    </div>
   );
-}
-
-/**
- * The days as chips (T898): All days first (inside a trip), then every day
- * with its date; the day in hand dark, an empty day marked with a ring. A
- * row that scrolls on a phone (Wanderlog's and Stippl's day pills).
- *
- *   days [{ k, label, date, iso, empty }], current, onPick(k), onAll
- *
- * With an `iso` date the pill reads the weekday over the date (K1 stage 7,
- * the approved comp); the day's number stays first in its text for screen
- * readers and the verify scripts.
- *
- * K1 open points (no text cut off): the rail rests on whole pills. All
- * days stands outside the scroller; when the days do not fit, each pill is
- * sized so a whole number fills the rail (never under its widest label)
- * and the rail snaps to them, so no pill sits half out at the edge.
- */
-export function DayPills({ days, current, onPick, onAll = null }) {
-  const { t, lang } = useI18n();
-  const rowRef = useRef(null);
-  const [pillW, setPillW] = useState(null);
-  useLayoutEffect(() => {
-    const ul = rowRef.current;
-    if (!ul) return undefined;
-    const fit = () => {
-      const cs = getComputedStyle(ul);
-      const gap = parseFloat(cs.columnGap) || 0;
-      const room = ul.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-      const pills = [...ul.querySelectorAll('.dpl-pill')];
-      if (!pills.length || room <= 0) return;
-      // The widest label with the pill's own padding: no pill is sized under it.
-      const need = Math.max(...pills.map((b) => {
-        const bs = getComputedStyle(b);
-        const label = Math.max(0, ...[...b.querySelectorAll('.btn-label > *:not(.sr-only)')].map((x) => x.getBoundingClientRect().width));
-        return Math.max(parseFloat(bs.minWidth) || 0, label + (parseFloat(bs.paddingLeft) || 0) + (parseFloat(bs.paddingRight) || 0));
-      }));
-      const n = Math.max(1, Math.floor((room + gap) / (need + gap)));
-      setPillW(n >= pills.length ? null : (room - (n - 1) * gap) / n);
-    };
-    fit();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(fit);
-    ro.observe(ul);
-    return () => ro.disconnect();
-  }, [days.length, lang]);
-  return (
-    <nav className={`dpl${pillW ? ' is-fit' : ''}`} aria-label={t('dayws.daySwitchAria')}>
-      {onAll && (
-        <Button variant="secondary" size="sm" className="dpl-pill is-all" onClick={onAll}>{t('days.allDays')}</Button>
-      )}
-      <ul className="dpl-row" ref={rowRef} style={pillW ? { '--dpl-w': `${pillW}px` } : undefined}>
-        {days.map((d) => (
-          <li key={d.k}>
-            <Button variant="secondary" size="sm" className={`dpl-pill${d.k === current ? ' is-now' : ''}${d.empty ? ' is-empty' : ''}`}
-              aria-current={d.k === current ? 'date' : undefined} onClick={() => onPick(d.k)}>
-              {d.iso ? (
-                <>
-                  <span className="sr-only">{d.label}, </span>
-                  <span className="dpl-wd">{pillWeekday(d.iso, lang)}</span>
-                  <b className="dpl-n">{Number(d.iso.slice(8, 10))}</b>
-                </>
-              ) : (
-                <>
-                  <span className="dpl-day">{d.label}</span>
-                  {d.date && <span className="dpl-date">{d.date}</span>}
-                </>
-              )}
-            </Button>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-function pillWeekday(iso, lang) {
-  // Noon UTC so no time zone moves the day.
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString(lang || 'en', { weekday: 'short', timeZone: 'UTC' });
 }

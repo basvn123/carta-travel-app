@@ -272,9 +272,6 @@
   text-align: start;
 }
 .country-picker-pop .origin-search { min-height: var(--tap); }
-/* The header field gets its width back where the head's near-me door
-   replaces the crosshair (T457). */
-.header-search-slot .places-search:not(:has(.places-locate)) input { padding-right: var(--space-3); }
 
 /* The By country track is one of the rails (T457): the rails' 4:3 photo,
    not the gallery's 3:2, so the four strips share one aspect. */

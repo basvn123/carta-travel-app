@@ -58,9 +58,13 @@ export function assumptionChips(settings, { t, when = null, fromName = '' } = {}
   // time", so only exact dates read as a range ("May to 7 nights" before).
   const range = s.when?.mode === 'exact' && when?.end;
   const dates = when?.start ? (range ? t('plan.dateRange', { a: when.start, b: when.end }) : when.start) : t('pf.when.unsure');
+  // `short` is what a narrow cell prints (K1, the trips' fact bar: the dates
+  // without the nights, which the cards say); `label` stays the whole answer.
+  const who = partyText(t, { adults: p.adults, children: p.kids, babies: p.babies });
+  const from = s.from?.name || fromName || t('pf.home.starts');
   return [
-    { id: 'who', label: partyText(t, { adults: p.adults, children: p.kids, babies: p.babies }), assumed: assumed(s, 'who') },
-    { id: 'from', label: s.from?.name || fromName || t('pf.home.starts'), assumed: assumed(s, 'from') },
-    { id: 'when', label: nights ? `${dates}, ${t('tf.keep.nights', { n: nights })}` : dates, assumed: assumed(s, 'when') },
+    { id: 'who', label: who, short: who, assumed: assumed(s, 'who') },
+    { id: 'from', label: from, short: from, assumed: assumed(s, 'from') },
+    { id: 'when', label: nights ? `${dates}, ${t('tf.keep.nights', { n: nights })}` : dates, short: dates, assumed: assumed(s, 'when') },
   ];
 }

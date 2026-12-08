@@ -86,7 +86,7 @@ const DAY = link({
 
 // Toasts and notices are moments, not the step.
 const QUIET_CSS = `
-  .bottom-slot, .confirm-toast, .undo-toast, .trip-save-toast, .tpage-toast,
+  .bottom-slot, .confirm-toast, .dark-line, .trip-save-toast, .tpage-toast,
   .maplibregl-ctrl-attrib-inner { visibility: hidden !important; }
   *, *::before, *::after { caret-color: transparent !important; }
 `;

@@ -1,29 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import '../../styles/planners.css';
 import { useI18n } from '../../i18n/index.jsx';
-import { loadTripDraft } from '../tripDraftStore.js';
-import { Button, ChoiceRows, IconButton } from '../../components/ui/index.js';
-import { ArrowRightIcon, ClockIcon, SettingsIcon } from '../../components/Icons.jsx';
+import { Button, ChoiceRows } from '../../components/ui/index.js';
+import { ClockIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+import { StyleTab } from '../../components/StyleTab.jsx';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
-import { StepNextContext, StyleDoorContext } from './stepNext.js';
+import { StepNextContext } from './stepNext.js';
 import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
-import { askedSetup, askOpen, firstAsked, nextAfterAnswer, tripUnderWay, prevScreen, progressOf, quickStop } from './flowGraph.js';
+import { askedSetup, askOpen, basicsOf, createCount, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
 import { exploreAnswers, seedToSettings } from '../../lib/plan/seed.js';
 import { bookedLanding } from '../../lib/plan/doors.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { markQuickStart } from './quickStart.js';
-import { recallPlace, rememberPlace } from './flowMemory.js';
+import { onResumeAsked, recallPlace, rememberPlace, takeResume } from './flowMemory.js';
 import { todayISO } from '../../lib/dates.js';
+import { tokenMs } from '../../lib/motion.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
 import { FlowRail } from './FlowRail.jsx';
 import { stepAnswer } from './stepText.js';
 import { CreateScreen } from './setupScreens.jsx';
-import { StyleSwitch } from './StyleBar.jsx';
+import { StyleHeld, useTripStyleDoor } from './StyleBar.jsx';
 import { TripSettingsSheet } from './TripSettingsSheet.jsx';
 import { PlanHome } from './PlanHome.jsx';
 import { showKeptNext } from '../../lib/recommend/keptStore.js';
@@ -69,7 +72,12 @@ export function PlanFlow({
   // opening, whose Start planning would begin another trip.
   const [kept] = useState(() => (settings.trip.created ? null
     : recallPlace('opening', tripsStore.getActiveId(), ['tell', ...askedSetup(settings), 'create', 'kind', 'now'])));
-  const [screen, setScreen] = useState(kept?.screen || 'home');
+  // K1 (reel tabs v2, checkpoint D1): the cross on a question leaves for
+  // Plan home with the place kept as paused; a reload then lands on Plan
+  // home too, and the + ("Continue") or the toast picks the run up again.
+  const [screen, setScreen] = useState(kept?.paused ? 'home' : kept?.screen || 'home');
+  const [pausedAt, setPausedAt] = useState(kept?.paused ? kept.screen : null);
+  const [toast, setToast] = useState(false);
   // House style: the question settles in when the step changes (presentation only).
   const stepRef = useRef(null);
   useStepIn(stepRef, screen);
@@ -88,27 +96,36 @@ export function PlanFlow({
   const [kindAsked, setKindAsked] = useState(Boolean(kept?.kindAsked));
   useEffect(() => {
     const keep = screen !== 'home' && screen !== 'carta';
-    rememberPlace('opening', tripsStore.getActiveId(), keep ? { screen, kindAsked } : null);
-  }, [screen, kindAsked]);
+    rememberPlace('opening', tripsStore.getActiveId(), keep ? { screen, kindAsked } : pausedAt ? { screen: pausedAt, kindAsked, paused: true } : null);
+  }, [screen, kindAsked, pausedAt]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const gearRef = useRef(null);
   const sheetRef = useRef(null);
   const Title = pageOver ? 'div' : 'h1';
 
-  // T1037 (owner): past the Plan opening the app's own head (the mark,
-  // together, account) gives way to the page bar on the page's ground,
-  // "Plan" as the way back, like every other inner page.
-  useEffect(() => { onInnerChange?.(screen !== 'home'); }, [screen, onInnerChange]);
+  // T1037 (owner): Viantra's own trips are an inner page with the page bar.
+  // K1 (checkpoint D1): a question has no page bar; its cross is the way
+  // back to Plan, so the app's own head stays (it shows from 1024 px).
+  useEffect(() => { onInnerChange?.(screen === 'carta'); }, [screen, onInnerChange]);
   useEffect(() => () => onInnerChange?.(false), [onInnerChange]);
   const pageBar = (
     <PageBar t={t} className="pf-bar" backLabel={t('dayws.crumbPlan')} onBack={() => setScreen('home')}
-      name={screen === 'carta' ? t('pf.carta.title') : ''} nameOn={screen === 'carta'} />
+      name={t('pf.carta.title')} nameOn />
   );
+  // The toast after the cross stays for --dur-note, shown once.
+  useEffect(() => {
+    if (!toast) return undefined;
+    // Read from the token, not durationMs(): a note stays to be read under reduced motion too.
+    const ms = tokenMs('--dur-note', 4000);
+    const id = setTimeout(() => setToast(false), ms);
+    return () => clearTimeout(id);
+  }, [toast]);
 
   // Every move lands at the top of the sheet, focus on its heading, so a
   // screen reader hears the new question and a phone shows its start.
   useEffect(() => {
-    if (screen === 'home') return;
+    // Plan home, and the two sheets over it (a sheet takes the focus itself).
+    if (screen === 'home' || screen === 'kind' || screen === 'now') return;
     const el = sheetRef.current?.querySelector('.pf-title');
     if (el) el.focus({ preventScroll: true });
     sheetRef.current?.scrollIntoView?.({ block: 'start' });
@@ -121,6 +138,27 @@ export function PlanFlow({
   // walks the help-me-choose questions the style leaves open.
   const list = useMemo(() => ['tell', ...askedSetup(settings), 'create'], [settings]);
   const go = (id) => setScreen(id);
+  /** The cross: out to Plan home, every answer kept, the place paused. */
+  const closeOut = () => { setPausedAt(screen); setToast(true); go('home'); };
+  /** "Continue": back to the question the cross left, or the first one still open. */
+  const resume = () => {
+    const at = pausedAt;
+    setPausedAt(null);
+    setToast(false);
+    if (!at) return;
+    go([...list, 'kind', 'now'].includes(at) ? at : firstAsked(settings) || 'create');
+  };
+  const resumeRef = useRef(resume);
+  resumeRef.current = resume;
+  useEffect(() => {
+    if (takeResume()) resumeRef.current();
+    return onResumeAsked(() => { takeResume(); resumeRef.current(); });
+  }, []);
+  // While a question shows, a Studio pick is for this trip (not for a trip under way).
+  const onQuestion = Boolean(QUESTIONS[screen]);
+  useTripStyleDoor(onQuestion && settings.kind !== 'now', settings, save);
+  // "Fine-tune first" runs the body's own commit; this says which button did.
+  const viaQuiet = useRef(false);
   /** The trip made with its defaults (no name, cover or buddies yet; the
    *  trip settings hold them). `mode` 'ask' opens the planner on the
    *  questions still open, 'trips' (Show the trips now) on the priced trips. */
@@ -165,6 +203,7 @@ export function PlanFlow({
     save(s);
     setKind('new');
     setKindAsked(false);
+    setPausedAt(null);
     if (!nothingBooked(s) && landBooked(s)) return;
     const first = firstAsked(s);
     if (first) go(first); else quickCreate(s);
@@ -176,7 +215,14 @@ export function PlanFlow({
    * Tell with it, where the words are read and shown as chips.
    */
   const tellNext = useRef(false);
-  const startTrip = ({ text = '', seed = null, tell = false } = {}) => {
+  // K1 (control audit P19): "Surprise me" is the fast path, straight to the
+  // priced trips; quickStop and the trip-kind sheet still guard it.
+  const fastNext = useRef(false);
+  const startTrip = ({ text = '', seed = null, tell = false, fast = false } = {}) => {
+    fastNext.current = Boolean(fast) && !text && !tell;
+    // Another trip drops a paused run (its answers stay in that trip's draft).
+    setPausedAt(null);
+    setToast(false);
     // The booked chip opens Tell (its upload and typed sentence) even with no line.
     tellNext.current = Boolean(tell);
     tripsStore.startNew();
@@ -194,7 +240,8 @@ export function PlanFlow({
   };
   /** After the kind sheet: Tell with a typed line, else the first open question. */
   const afterKind = (s) => {
-    if ((s.note || '').trim() || tellNext.current) { tellNext.current = false; go('tell'); return; }
+    if ((s.note || '').trim() || tellNext.current) { tellNext.current = false; fastNext.current = false; go('tell'); return; }
+    if (fastNext.current) { fastNext.current = false; quickCreate(s, 'trips'); return; }
     const first = firstAsked(s);
     if (first) go(first); else quickCreate(s);
   };
@@ -219,17 +266,10 @@ export function PlanFlow({
     go(k || (kindAsked ? 'kind' : 'home'));
   };
 
-  const draft = loadTripDraft();
-  const hasTrip = Boolean(settings.trip.created || draft?.stops?.length || draft?.planId);
-
-  const bar = hasTrip ? (
-    <IconButton ref={gearRef} tone="surface" label={t('pf.settings')} onClick={() => setSettingsOpen(true)}>
-      <SettingsIcon size={20} />
-    </IconButton>
-  ) : null;
-
   // The opening is a page of its own on warm paper (T743): no map, no sheet.
-  if (screen === 'home') {
+  // K1 (checkpoint D1): "What do you want to plan?" and "On a trip now" are
+  // sheets over it, not steps of their own.
+  if (screen === 'home' || screen === 'kind' || screen === 'now') {
     return (
       <div className="pf is-opening" ref={sheetRef}>
         <PlanHome
@@ -249,9 +289,44 @@ export function PlanFlow({
             if (trip.device) tripsStore.remove(trip.id);
             if (trip.planId) removePlan(trip.planId);
           }}
-          onOpenTrips={() => go('carta')}
+          // K1: the cover-flow's open sliver lands on that kind; its arrow on all of them.
+          onOpenTrips={(slug) => { setCartaStart(slug ? { style: slug, cc: null, n: Date.now() } : null); go('carta'); }}
           onOpenKept={() => { showKeptNext(); onNavigate('trips'); }}
         />
+        {/* After the cross: the answers are kept, and where to pick them up. */}
+        {toast && pausedAt && (
+          <div className="hs-toast pf-kept" role="status">
+            <span className="pf-kept-text is-phone">{t('pf.kept')}</span>
+            <span className="pf-kept-text is-wide">{t('pf.keptWide')}</span>
+            <Button variant="quiet" size="sm" className="pf-kept-go" haptic="tick" onClick={resume}>{t('pf.continue')}</Button>
+          </div>
+        )}
+        {screen === 'kind' && (
+          <KindSheet
+            value={kind}
+            onPick={setKind}
+            onClose={() => go('home')}
+            onContinue={() => {
+              if (kind === 'now') { go('now'); return; }
+              const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
+              if (s !== settings) save(s);
+              afterKind(s);
+            }}
+            onPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
+          />
+        )}
+        {screen === 'now' && (
+          <OnTripSheet
+            onBack={() => go('kind')}
+            onClose={() => go('home')}
+            onPick={(v) => {
+              if (v !== 'add') { onNavigate('day'); return; }
+              // T675: adding a trip under way asks where you are and until when.
+              if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
+              go('tell');
+            }}
+          />
+        )}
       </div>
     );
   }
@@ -276,77 +351,41 @@ export function PlanFlow({
   let body;
   let rail = null;
   let side = null;
-  if (screen === 'kind') {
-    body = (
-      <KindSheet
-        value={kind}
-        onPick={setKind}
-        onClose={() => go('home')}
-        onContinue={() => {
-          if (kind === 'now') { go('now'); return; }
-          const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
-          if (s !== settings) save(s);
-          afterKind(s);
-        }}
-        onPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
-      />
-    );
-  } else if (screen === 'now') {
-    body = (
-      <OnTripSheet
-        onBack={() => go('kind')}
-        onPick={(v) => {
-          if (v !== 'add') { onNavigate('day'); return; }
-          // T675: adding a trip under way asks where you are and until when.
-          if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
-          go('tell');
-        }}
-      />
-    );
-  } else if (screen === 'create') {
-    body = (
-      <CreateScreen
-        settings={settings}
-        save={save}
-        onBack={back}
-        onEditWhen={() => go('when')}
-        onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
-      />
-    );
-  } else {
+  {
     const q = QUESTIONS[screen];
-    const pos = progressOf(list, screen);
-    // T893: from 1100 px the setup questions stand beside their step list.
+    // T893: from 1024 px the setup questions stand beside their step list.
     const whenWords = whenText(t, settings.when, months, bcp47);
     const steps = list.filter((id) => id !== 'create');
+    const tell = screen === 'tell' || Boolean((settings.note || '').trim());
+    // K1 (checkpoint D1): two groups, as the count reads: the basics, then
+    // the fine-tune questions (the rest of the setup and the guide questions
+    // the trip will ask). A trip under way has one list and no fork.
+    const now = settings.kind === 'now';
+    const railItem = (id, i) => {
+      const done = settings.answered.includes(id);
+      return {
+        id,
+        n: i + 1,
+        label: t(`pf.step.${id}`),
+        answer: done ? stepAnswer(t, id, settings, { when: whenWords, locale: lang }) : '',
+        done,
+        now: id === screen,
+        // Only a setup step is a way back here; the guide questions open in the trip.
+        onClick: done && id !== screen && steps.includes(id) ? () => go(id) : null,
+      };
+    };
+    const basicIds = now ? steps : basicsOf(settings, { tell });
+    const fineIds = now ? [] : fineOf(settings);
     rail = (
       <FlowRail
         label={t('pf.groups')}
-        groups={[{
-          key: 'trip',
-          label: t('pf.group.trip'),
-          items: steps.map((id, i) => {
-            const done = settings.answered.includes(id);
-            return {
-              id,
-              n: i + 1,
-              label: t(`pf.step.${id}`),
-              answer: done ? stepAnswer(t, id, settings, { when: whenWords, locale: lang }) : '',
-              done,
-              now: id === screen,
-              onClick: done && id !== screen ? () => go(id) : null,
-            };
-          }),
-        }]}
+        groups={[
+          { key: 'basics', label: now ? '' : t('pf.group.basics'), items: basicIds.map(railItem) },
+          ...(fineIds.length ? [{ key: 'fine', label: t('pf.group.fine'), items: fineIds.map(railItem) }] : []),
+        ]}
       />
     );
-    // K1 step D (the flow comp): the head names this step and the one after
-    // it, the next one the walk would ask (Back's rule: what the style, the
-    // words or the page hold is passed over); the glass bar says it again.
-    let after = steps[pos.index + 1] || null;
-    while (after && !askOpen(settings, after)) after = steps[steps.indexOf(after) + 1] || null;
-    const nextName = after ? t(`pf.step.${after}`) : '';
-    // Your trip so far beside the question from 1100 px (as on the guide
+    // Your trip so far beside the question from 1024 px (as on the guide
     // questions): every step's answer, each done one a way back to it.
     side = (
       <FlowSide
@@ -361,48 +400,97 @@ export function PlanFlow({
           };
         })}
         fit={fit}
+        onSettings={() => setSettingsOpen(true)}
       />
     );
+    // K1 (checkpoint D1): the count and the foot come from one place
+    // (flowGraph stepCount, footOf), shared with the guide questions.
+    if (screen === 'create') {
+      // "On a trip: create" (checkpoint D1): the last question step, in the
+      // same dress, counted as the last of its run ("On a trip, 7 of 7"); no
+      // Style tab (a trip under way has none), the loud pill "Create trip".
+      const at = createCount(settings, { tell });
+      body = (
+        <div className="pf-step pf-q pf-create" ref={stepRef} data-step="create" data-group={at?.group || ''}>
+          <SheetHead
+            onBack={back}
+            backLabel={t('pf.backOne')}
+            onClose={closeOut}
+            closeLabel={t('pf.exit')}
+            dashes={at ? { x: at.x, n: at.n } : null}
+            count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
+            onSettings={() => setSettingsOpen(true)}
+            settingsRef={gearRef}
+          />
+          <StepTitle text={t('pf.create.ask')} />
+          <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
+            <CreateScreen
+              settings={settings}
+              save={save}
+              onEditWhen={() => go('when')}
+              onDone={() => { rememberPlace('opening', tripsStore.getActiveId(), null); if (onCreated) onCreated(); }}
+            />
+          </StepNextContext.Provider>
+        </div>
+      );
+    } else {
+    const at = stepCount(settings, screen, { tell });
+    const foot = footOf(settings, screen, { tell, resume: stopResume.current });
+    const footCtx = {
+      main: foot.main,
+      label: foot.main === 'show' ? t('pf.go.show')
+        : foot.nextId === 'nowUntil' ? t('pf.go.nextNowUntil')
+        // The picture's words for the one step whose name is a label, not a question ("Away until").
+        : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) })
+          // A trip under way: the last question leads to Create (checkpoint D1's "Next: Create trip").
+          : foot.main === 'create' ? t('pf.go.next', { name: t('pf.create.go') }) : t('pf.continue'),
+      flightsLabel: t('pf.go.flights'),
+      quiet: foot.quiet === 'fine'
+        // Fine-tune first: store this answer, then walk on (today's next()).
+        ? { label: t('pf.go.fine'), withAnswer: true, onClick: (run) => { viaQuiet.current = true; try { run(); } finally { viaQuiet.current = false; } } }
+        // The quiet way past the rest (G12 §12): what was not answered keeps
+        // its default and shows dashed in the assumption bar.
+        : foot.quiet === 'show' ? { label: t('pf.go.show'), withAnswer: false, onClick: () => quickCreate(settings, 'trips') }
+          : null,
+    };
+    const showAfter = foot.main === 'show' && foot.group === 'basics' && !stopResume.current;
     body = (
-      <div className="pf-step pf-q" ref={stepRef}>
+      <div className="pf-step pf-q" ref={stepRef} data-step={screen} data-group={at?.group || ''}>
         <SheetHead
           onBack={back}
-          backLabel={t('pf.back')}
-          position={t('pf.position', { x: pos.index + 1, n: steps.length })}
-          marks={steps.map((id) => ({ key: id, now: id === screen, done: settings.answered.includes(id) }))}
-          here={t(`pf.step.${screen}`)}
-          next={nextName}
-          end={bar}
+          backLabel={t('pf.backOne')}
+          onClose={closeOut}
+          closeLabel={t('pf.exit')}
+          dashes={at ? { x: at.x, n: at.n } : null}
+          count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
+          onSettings={() => setSettingsOpen(true)}
+          settingsRef={gearRef}
         />
+        {/* The trip's style: the tab opens the Studio, where a pick is for this trip. */}
+        {settings.kind !== 'now' && <StyleTab styleId={settings.style || ''} />}
         <StepTitle text={q ? t(q.titleKey) : ''} />
-        {/* G12: the trip's style, switchable for this trip, on every step;
-            K1 step D puts it as a pill under the question (the comp). */}
-        {settings.kind !== 'now' && <StyleSwitch settings={settings} save={save} pill createDoor={screen === 'who'} />}
-        <StyleDoorContext.Provider value={settings.kind !== 'now'}>
-        <StepNextContext.Provider value={nextName || null}>
+        {settings.kind !== 'now' && <StyleHeld settings={settings} save={save} />}
+        <StepNextContext.Provider value={footCtx}>
           <QuestionBody
             id={screen}
             settings={settings}
-            commit={(s) => { save(s); next(screen, s); }}
+            store={save}
+            commit={(s) => {
+              save(s);
+              // The last basic's main button shows the trips; its quiet one walks on.
+              if (showAfter && !viaQuiet.current) quickCreate(s, 'trips');
+              else next(screen, s);
+            }}
           />
         </StepNextContext.Provider>
-        </StyleDoorContext.Provider>
-        {/* G12 §12: a quiet way past the rest; what was not answered keeps
-            its default and shows dashed in the assumption bar. */}
-        {settings.kind !== 'now' && screen !== 'tell' && (
-          <Button variant="quiet" size="sm" className="pf-show-now" iconEnd={<ArrowRightIcon size={15} />} onClick={() => quickCreate(settings, 'trips')}>
-            {t('pf.showNow')}
-          </Button>
-        )}
       </div>
     );
+    }
   }
 
   return (
     <div className="pf" ref={sheetRef}>
-      {pageBar}
-      {/* The gear stands in a question's own head (as on the guide questions). */}
-      <PlanStage bar={rail ? null : bar} rail={rail} side={side} sheetLabel={t('pf.sheet')}>
+      <PlanStage rail={rail} side={side} sheetLabel={t('pf.sheet')}>
         {body}
       </PlanStage>
       {settingsOpen && (
@@ -514,48 +602,52 @@ function useHomeTrips(destinations) {
  * where you are. The first and last open the day planner, whose start offers
  * the saved trips and "Use my location"; the middle runs the setup questions.
  */
-function OnTripSheet({ onBack, onPick }) {
+function OnTripSheet({ onBack, onClose, onPick }) {
   const { t } = useI18n();
   const [pick, setPick] = useState('day');
   return (
-    <div className="pf-step">
-      <SheetHead onBack={onBack} backLabel={t('pf.back')} />
-      <h2 className="pf-title" tabIndex={-1}>{t('pf.now.title')}</h2>
-      <ChoiceRows
-        label={t('pf.now.title')}
-        options={[
-          { value: 'day', icon: 'ListDayIcon', label: t('pf.now.day'), sub: t('pf.now.daySub') },
-          { value: 'add', icon: 'UploadIcon', label: t('pf.now.add'), sub: t('pf.now.addSub') },
-          { value: 'today', icon: 'CrosshairIcon', label: t('pf.now.today'), sub: t('pf.now.todaySub') },
-        ]}
-        value={[pick]}
-        onPick={setPick}
-      />
-      <div className="pf-foot">
-        <Button variant="primary" block onClick={() => onPick(pick)}>{t('pf.continue')}</Button>
+    <SheetShell title={t('pf.now.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet is-now">
+      <div className="pf-set-edit pf-q">
+        <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<HouseIcon.back size={16} />} onClick={onBack}>
+          {t('pf.back')}
+        </Button>
+        <ChoiceRows
+          label={t('pf.now.title')}
+          options={[
+            { value: 'day', icon: 'nowDay', label: t('pf.now.day'), sub: t('pf.now.daySub') },
+            { value: 'add', icon: 'nowAdd', label: t('pf.now.add'), sub: t('pf.now.addSub') },
+            { value: 'today', icon: 'nowHere', label: t('pf.now.today'), sub: t('pf.now.todaySub') },
+          ]}
+          value={[pick]}
+          onPick={setPick}
+        />
+        <div className="pf-foot">
+          <Button variant="primary" block haptic="tick" onClick={() => onPick(pick)}>{t('pf.continue')}</Button>
+        </div>
       </div>
-    </div>
+    </SheetShell>
   );
 }
 
-/** "What do you want to plan?", the Polarsteps trip-kind sheet. */
+/** "What do you want to plan?", the Polarsteps trip-kind sheet, over Plan home (close = Cancel). */
 function KindSheet({ value, onPick, onClose, onContinue, onPast }) {
   const { t } = useI18n();
   const options = [
-    { value: 'new', icon: 'CalendarIcon', label: t('pf.kind.new') },
-    { value: 'now', icon: 'ShoeIcon', label: t('pf.kind.now') },
+    { value: 'new', icon: 'kindNew', label: t('pf.kind.new') },
+    { value: 'now', icon: 'kindNow', label: t('pf.kind.now') },
   ];
   return (
-    <div className="pf-step">
-      <h2 className="pf-title" tabIndex={-1}>{t('pf.kind.title')}</h2>
-      <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
-      <div className="pf-foot">
-        <Button variant="primary" block onClick={onContinue}>{t('pf.continue')}</Button>
-        <Button variant="secondary" block onClick={onClose}>{t('pf.cancel')}</Button>
+    <SheetShell title={t('pf.kind.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet">
+      <div className="pf-set-edit pf-q">
+        <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
+        <div className="pf-foot">
+          <Button variant="primary" block haptic="tick" onClick={onContinue}>{t('pf.continue')}</Button>
+          <Button variant="secondary" block onClick={onClose}>{t('pf.cancel')}</Button>
+        </div>
+        <Button variant="quiet" size="sm" className="pf-past" iconStart={<ClockIcon size={16} />} onClick={onPast}>
+          {t('pf.kind.past')}
+        </Button>
       </div>
-      <Button variant="quiet" size="sm" className="pf-past" iconStart={<ClockIcon size={16} />} onClick={onPast}>
-        {t('pf.kind.past')}
-      </Button>
-    </div>
+    </SheetShell>
   );
 }

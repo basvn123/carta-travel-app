@@ -8,7 +8,7 @@ import { partyText } from '../lib/party.js';
 import { useSettledFigure } from '../lib/figureChange.js';
 import { formatMoney, formatEst } from '../lib/money.js';
 import { tripLines } from '../lib/tripTotal.js';
-import { costTiles, tileOfLine } from '../lib/price/tiles.js';
+import { costTiles, tileNotYet, tileOfLine } from '../lib/price/tiles.js';
 import { useLifestyleLabel, useTotalDelta } from './planHooks.js';
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '../components/Icons.jsx';
 import { AirlineMark } from '../components/flights/Flights.jsx';
@@ -262,13 +262,14 @@ export function PlanTotal({
                       type="button"
                       className="plan-total-group-btn"
                       aria-expanded={isOpen}
-                      aria-controls={`${uid}-gl-${tile.key}`}
+                      // Only while the list is drawn: an id that names nothing is an axe error.
+                      aria-controls={mine.length > 0 && isOpen ? `${uid}-gl-${tile.key}` : undefined}
                       onClick={() => setFolded((f) => ({ ...f, [tile.key]: isOpen }))}
                     >
                       <span className="plan-total-dot" aria-hidden="true" />
                       <span className="plan-total-group-name">{t(head)}</span>
                       {/* A group the engine has no figure for says Not yet, never "0.00" (house style, honest numbers; the same flag the cost post reads). */}
-                      <span className="plan-total-group-n">{tile.empty ? t('tp.tile.notNeeded') : tile.missing ? <NotYet /> : <Money value={tile.eur} est precision="cents" />}</span>
+                      <span className="plan-total-group-n">{tileNotYet(tile) ? <NotYet /> : tile.empty ? t('tp.tile.notNeeded') : <Money value={tile.eur} est precision="cents" />}</span>
                       <ChevronDownIcon size={16} className={isOpen ? 'plan-chev is-open' : 'plan-chev'} />
                     </button>
                   </h3>
@@ -336,8 +337,10 @@ export function PlanTotal({
  * leg, a bed, the way there. A blank field means "use Viantra's estimate".
  */
 const PAID_MAX = 1000000;
+/** Ask a folded PaidField to open: window event, detail { id }. */
+export const PAID_OPEN_EVENT = 'viantra:paid-open';
 
-export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null }) {
+export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null, door = true }) {
   const { t, lang } = useI18n();
   const auto = useId();
   const id = idProp || auto;
@@ -355,8 +358,18 @@ export function PaidField({ value, onChange, label, estimate = null, id: idProp,
     setText(show(v));
     onChange(v);
   };
+  // Another door may open a folded field (the flight sheet's "Add your own
+  // fare"): it asks by the field's id.
+  useEffect(() => {
+    if (!folded || typeof window === 'undefined') return undefined;
+    const onAsk = (e) => { if (e.detail?.id === id) setOpen(true); };
+    window.addEventListener(PAID_OPEN_EVENT, onAsk);
+    return () => window.removeEventListener(PAID_OPEN_EVENT, onAsk);
+  }, [folded, id]);
   // Folded, the field is one quiet offer until it is used: the planned trip
   // carries a dozen of them and an open box on each read as a form to fill.
+  // `door` false leaves the offer to that other door.
+  if (folded && !open && !(value > 0) && !door) return null;
   if (folded && !open && !(value > 0)) {
     return (
       <Button variant="quiet" size="sm" className="plan-paid-add" onClick={() => setOpen(true)} iconStart={<PlusIcon size={16} />}>

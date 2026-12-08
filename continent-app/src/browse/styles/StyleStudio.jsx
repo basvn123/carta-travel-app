@@ -57,7 +57,7 @@ export function StyleStudio({ onClose }) {
       const seen = (el) => el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
       const now = document.activeElement;
       if (now && now !== document.body && now.isConnected) return;
-      const to = [opener, document.querySelector('.dock--corner .dock-trigger'), document.querySelector('.trip-dock .dock-trigger')].find(seen);
+      const to = [opener, document.querySelector('.dock--corner .dock-trigger')].find(seen);
       to?.focus();
     };
     requestAnimationFrame(() => requestAnimationFrame(back));

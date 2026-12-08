@@ -73,7 +73,6 @@
   background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-page) 40%, var(--surface-sunken) 80%);
   background-size: 200% 100%;
 }
-.tdo .tdo-fill.btn { justify-self: start; min-height: var(--tap); margin-left: 54px; color: var(--action-hover); font-weight: 700; }
 .tdo .tpi { margin-top: var(--space-6); }
 .tdo.is-running { padding-bottom: 140px; }
 
@@ -134,49 +133,25 @@
    only a little before the name, so the name sits tight on the stops. */
 .day-ws .dayws-titlebar { margin: var(--space-1) 0 var(--space-2); }
 .day-ws .dayws-titlebar h1.dayws-title { margin: 0; font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; overflow-wrap: anywhere; }
-/* The drawer used to hide the name (the dark strip said it); now the name
-   leads the sheet and the strip is a quiet line. */
-.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
-.day-ws.is-drawer .dayws-titlebar h1.dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+/* Judgement trips 4: under 1024 px the drawer's handle says the name, so
+   the half sheet opens on the name, the pills and the first stop; the h1
+   stays for screen readers (DayHouse.css). */
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; margin: 0; }
 .day-ws .dayws-title .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
 .day-ws .dayws-title .pf-stroke svg { position: absolute; left: 50%; bottom: -10px; width: max(calc(100% + 5px), 28px); transform: translateX(-50%); height: 12px; overflow: visible; pointer-events: none; }
 .day-ws .dayws-title .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
 
-.day-ws .dpl { gap: 6px; }
-.day-ws .dpl > .dpl-pill.is-all { margin-bottom: var(--space-2); }
-.day-ws .dpl-row { gap: 6px; padding: var(--space-1) var(--space-1) var(--space-2); }
-.day-ws .dpl.is-fit .dpl-row .dpl-pill.btn { width: var(--dpl-w); }
-.day-ws .dpl-pill.btn { min-height: 60px; min-width: 56px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
-.day-ws .dpl-pill.btn .btn-label { display: grid; justify-items: center; align-content: center; gap: 3px; }
-.day-ws .dpl-wd { font-size: var(--text-micro); font-weight: 700; line-height: 1; color: var(--text-2); }
-.day-ws .dpl-n { font-size: var(--text-figure); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); }
-.day-ws .dpl-pill.is-empty .dpl-n::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 3px; border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.5; vertical-align: middle; }
-.day-ws .dpl-pill.btn.is-now, .day-ws .dpl-pill.btn[aria-current] { background: var(--action); color: var(--action-text); box-shadow: none; }
-.day-ws .dpl-pill.btn.is-now .dpl-date,
-.day-ws .dpl-pill.btn.is-now .dpl-wd,
-.day-ws .dpl-pill.btn.is-now .dpl-n { color: var(--action-text); }
+/* Judgement trips 3 (the comp's "4 stops, 6.4 km on foot"): the day's
+   facts as one row of pills under its name, on the sand, no white card. */
+.dst-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.dst-chip { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dst-chip svg { flex: none; color: var(--text-2); }
+.dst-chip.is-warn { background: none; outline: var(--stroke-hair) dashed var(--plan-mark); outline-offset: -1px; }
+/* Judgement trips 4: the walk check's checking and offline states, a quiet line under the pills. */
+.dst-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 
-/* Start your day and the hours: one compact row. */
-.day-ws .dayws-glance { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); }
-.day-ws .dayws-glance .dst { display: flex; flex-wrap: wrap; align-items: center; flex: 1 1 18rem; min-width: 0; gap: var(--space-2) var(--space-4); padding: 0; border: 0; background: none; box-shadow: none; }
-.day-ws .dayws-glance .dst { flex-direction: row; justify-content: flex-start; margin: 0; }
-.day-ws .dayws-glance .dst.is-empty { flex-basis: 100%; }
-.day-ws .dayws-glance .dst-top { justify-content: flex-start; }
-.day-ws .dayws-glance .dst-h { font-size: var(--text-body); }
-.day-ws .dayws-glance .dst-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-.day-ws .dayws-glance .dst-fact dd { font-size: var(--text-label); }
-.day-ws .dayws-glance .days-card,
-.day-ws.is-page .dayws-glance .days-card { flex: 0 1 auto; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-.day-ws .dayws-glance .days-time > b,
-.day-ws.is-page .dayws-glance .days-time > b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
-.day-ws .dayws-glance .days-route { margin: 0; font-size: var(--text-label); }
-
-/* The panel's own heading repeats the day's name: kept for screen readers,
-   its tools on one line, so the stops follow the head. */
 .day-ws .dayp { padding-top: 0; gap: var(--space-2); }
-.day-ws .dayp.is-head-after .dayp-head { margin-top: var(--space-3); }
-@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } .day-ws .dayp.is-head-after { padding-top: 0; } }
-.day-ws .dayp-head .dayp-h { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 0 0 calc(-1 * var(--space-2)); } }
 
 /* A stop: the comp's card. */
 .day-ws .dayp .dayt > li.dayt-stop {
@@ -196,7 +171,6 @@
 .day-ws .dayp .dayt-stop .dayt-body { grid-area: body; min-width: 0; padding: 0; }
 .day-ws .dayp .dayt-stop .dayt-tools { grid-area: tools; padding: 0; }
 .day-ws .dayp .dayt-stop .dayt-name { font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; }
-.day-ws .dayp .dayt-stop .dayt-ticket { color: var(--text); font-weight: 700; }
 
 /* The day ends in two buttons: the day in Google Maps (ghost) and Change
    this day (primary). */
@@ -215,12 +189,568 @@
 
 /* The phone strip on a day: a quiet line, never the dark plate. */
 .day-ws .day-strip-lite { display: grid; gap: 2px; min-width: 0; }
-.day-ws .day-strip-lite .day-strip-title,
-.day-ws .day-strip-lite .day-strip-sub { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
-.day-ws .day-strip-lite .day-strip-title { font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
-.day-ws .map-drawer:not(.is-strip) .day-strip-lite .day-strip-title { display: none; }
+.day-ws .day-strip-lite .day-strip-title { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
+/* A day's handle is its name, big and tight as the comp's day head. */
+.day-ws .day-strip-lite.is-day .day-strip-title { font-size: var(--text-headline); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; }
 
 /* ---- A day: its receipt, a quiet row at the end of the day ---- */
 .day-ws .btn.dayws-costs-row { display: flex; width: 100%; min-height: var(--tap); margin: var(--space-3) 0 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-soft); color: var(--text); font-weight: 700; }
 .day-ws .btn.dayws-costs-row .btn-label { flex: 1; text-align: left; white-space: normal; }
 .day-ws .btn.dayws-costs-row .btn-icon { color: var(--text-3); }
+
+/* ---- K1, reel tabs v2, checkpoint D2+D3 (approved 2026-12-02): Plan your
+   days and one day. The three ways as rows on the sheet's cream, the chosen
+   one lifted with the terracotta edge, each with a "Next:" line; the day's
+   head (back, the trip, "Day 2 of 8, all days", Share, dots), the day strip
+   with its brackets, an empty day ringed, and one pinned door to Ask
+   Viantra. No dock under a day below 1024 px. ---- */
+.pdh.is-how .btn.pdh-way { border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-row); background: none; box-shadow: none; }
+.pdh.is-how .btn.pdh-way.is-on { border-bottom-color: transparent; background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
+.pdh.is-how .pdh-way-ic { background: var(--plan-disc-bg); }
+.pdh-way-next { margin-top: 2px; color: var(--text); font-size: var(--text-caption); font-weight: 800; }
+.pdh.is-how .pdh-way.is-on .pdh-way-next { color: var(--action-hover); }
+.pdh-foot .btn-go { width: 100%; }
+
+.dayh { display: flex; align-items: center; gap: var(--space-2); min-height: calc(var(--tap) + var(--space-4)); padding: var(--space-2) var(--gutter); background: var(--plan-sand); }
+.dayh .tpg-disc.icon-btn { flex: none; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.dayh-mid { display: grid; flex: 1 1 auto; justify-items: center; min-width: 0; text-align: center; }
+.dayh-trip { margin: 0; overflow: hidden; max-width: 100%; color: var(--text); font-size: var(--text-body); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.dayh .dayh-of { margin: 0; min-height: var(--tap); padding: 0 var(--space-2); color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.day-ws .daystrip-wrap { flex: none; margin: 0; padding: var(--space-2) 0 var(--space-1); }
+.daystrip-day.is-empty:not(.is-on) { outline: var(--stroke-hair) dashed var(--plan-mark); outline-offset: -2px; background: none; }
+.daystrip-day.btn { min-width: 0; padding: 0; border-radius: var(--radius-pill); }
+.daystrip-day.btn .btn-label { display: grid; justify-items: center; gap: 0; }
+
+/* Judgement trips 3: the door is the pane's foot (the drawer's footer on a
+   phone and a tablet, under the scrolling column from 1024 px), so the
+   list ends above it and nothing scrolls beneath it. */
+.day-ask { flex: none; margin: 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); border-top: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-sand); }
+.day-ws.is-drawer .map-drawer-foot .day-ask { padding-inline: var(--gutter); }
+
+/* The blank white under the sheet (judgement trips 3): a row's
+   scrollIntoView after a stop was added also scrolled the screen, which
+   was overflow: hidden and so a scroll container, lifting the stage and
+   showing the drawer's off-screen part. Clipped boxes never scroll. */
+.day-ws.is-drawer, .day-ws.is-drawer .dayws-stage { overflow: hidden; overflow: clip; }
+/* The sheet is the sand, as the day is in the comp; the strip a hairline. */
+.day-ws .map-drawer { background: var(--plan-sand); }
+.day-ws .map-drawer-strip { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.day-ws .map-drawer-map.btn { border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+
+/* The day's More: "This day", the detail and the pace as choices over the rows. */
+.dayh-this { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-3); border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dayh-this-h { margin: 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.dayh-choice { display: grid; gap: var(--space-1); justify-items: start; }
+.dayh-cap { color: var(--text); font-size: var(--text-caption); font-weight: 700; }
+.dayh-this .seg { justify-self: start; border: 0; background: var(--plan-disc-bg); }
+.day-ask .day-ask-go { width: 100%; }
+.day-ask-t { display: grid; gap: 2px; text-align: start; line-height: 1.15; }
+.day-ask-t small { font-size: var(--text-caption); font-weight: 700; opacity: 0.9; }
+@media (max-width: 1023px) {
+  body:has(.day-ws:not(.tab-keep-hidden .day-ws)) .bottom-nav { display: none; }
+  html:has(.day-ws:not(.tab-keep-hidden .day-ws)) { --bottom-nav-h: 0px; }
+}
+
+/* ---- K1, reel tabs v2, commit 5b: a day with stops on a strict grid (the
+   comp's "One day"; owner note 14, "super clean"). Rows on the sand, no
+   cards: the time, one line with one mark a stop, the name and one line,
+   the cost in its own right-hand column, one menu. The walks are small
+   marks on the line that touch nothing; the tapped stop sits on a cream
+   plate with the terracotta edge; one "Add a stop" ends the line. ---- */
+.day-ws .dayp .dayt.is-grid > li { column-gap: var(--space-2); }
+/* Every row on the same three columns: time, the line, the rest. */
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) { grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: var(--tap); }
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-body { grid-column: 3 / -1; padding: 0; }
+.day-ws .dayp .dayt.is-grid > li:is(.dayt-start, .dayt-end, .dayt-meal, .dayt-lunch) .dayt-time { padding: 0 0 0 var(--space-1); color: var(--text-2); font-size: var(--text-label); }
+.day-ws .dayp .dayt.is-grid .dayt-time { display: block; }
+.day-ws .dayp .dayt.is-grid .dayt-rail > svg { border: 0; background: var(--plan-sand); outline-color: var(--plan-sand); color: var(--text-2); }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop {
+  grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr) var(--day-cost-col) var(--tap);
+  grid-template-areas: "time mark body cost tools";
+  align-items: center;
+  margin: 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-row);
+  background: none;
+  box-shadow: none;
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.flash { background: none; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on { background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { grid-area: time; align-self: center; padding: 0 0 0 var(--space-1); text-align: start; color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark { position: relative; grid-area: mark; display: grid; place-items: center; align-self: stretch; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark::before { content: ""; position: absolute; top: calc(-1 * var(--space-1)); bottom: calc(-1 * var(--space-1)); left: calc(50% - var(--stroke-hair)); border-left: calc(2 * var(--stroke-hair)) solid var(--plan-hair); }
+.day-ws .dayp .dayt.is-grid .dayt-stop:first-child .dayt-mark::before { top: 50%; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark .day-thumb { position: relative; width: 32px; height: 32px; border-radius: var(--radius-pill); outline: 3px solid var(--plan-sand); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-mark .day-thumb { outline-color: var(--plan-cream); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-no { position: absolute; top: auto; left: auto; right: 0; bottom: 2px; z-index: 1; min-width: 18px; height: 18px; padding: 0 3px; outline: var(--stroke-focus) solid var(--plan-sand); font-size: var(--text-micro); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-no { outline-color: var(--plan-cream); }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-body { grid-area: body; display: grid; gap: 2px; min-width: 0; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick { display: flex; justify-content: flex-start; width: 100%; min-height: var(--tap); height: auto; padding: var(--space-1) 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--text); text-align: start; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick .btn-label { display: grid; justify-items: start; width: 100%; gap: 2px; min-width: 0; white-space: normal; text-align: start; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-name { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-meta { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.day-ws .dayp .dayt.is-grid .dayt-cost { grid-area: cost; justify-self: end; color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; text-align: end; white-space: nowrap; }
+.day-ws .dayp .dayt.is-grid .dayt-cost.is-none { color: var(--text-2); font-weight: 600; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { grid-area: tools; display: grid; place-items: center; padding: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-tools .icon-btn.dayt-more { width: var(--tap); height: var(--tap); border: 0; background: none; box-shadow: none; color: var(--text-2); }
+
+/* A walk: a small mark on the line and its minutes, a tap opens its sheet. */
+.day-ws .dayp .dayt.is-grid > li.dayt-leg { grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: 0; margin: 0; padding: 0; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail { align-self: stretch; display: grid; place-items: center; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail > svg { position: relative; z-index: 1; width: 22px; height: 22px; padding: 3px; border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); outline-color: var(--plan-sand); color: var(--text-2); }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-leg-text { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-width: 0; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn { justify-content: flex-start; min-height: var(--tap); height: auto; padding: 0; border: 0; background: none; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; text-align: start; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn .btn-label { white-space: normal; }
+.day-ws .dayp .dayt.is-grid .dayt-leg .dayt-flag { font-size: var(--text-caption); }
+
+/* "Add a stop" ends the line, its dashed disc on the line's column. */
+.day-ws .dayp .dayp-tools { display: grid; grid-template-columns: var(--day-time-col) minmax(0, 1fr); column-gap: var(--space-2); margin: 0; padding: 0; border: 0; background: none; }
+.day-ws .dayp .dayp-tools .btn.dayt-add { grid-column: 2; justify-self: start; min-height: var(--tap); padding: 0; border: 0; background: none; box-shadow: none; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
+.dayt-add-disc { display: grid; place-items: center; width: 32px; height: 32px; margin-inline: 4px var(--space-1); border: calc(2 * var(--stroke-hair)) dashed var(--primary); border-radius: var(--radius-pill); color: var(--primary); }
+
+/* The walk's sheet and a stop's menu: the trip page's More rows. */
+.dayt-walk-why { margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); }
+.trip-more-item.is-out .trip-more-out { margin-inline-start: auto; color: var(--text-2); }
+.trip-more-item.is-out, .trip-more-item.is-out:hover { text-decoration: none; }
+.trip-more-menu .dayt-menu-up .tff-menu-disc svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .day-ws .dayp .dayt.is-grid > li.dayt-stop { transition: background var(--dur-2) var(--ease-settle), box-shadow var(--dur-2) var(--ease-settle); }
+}
+
+/* ---- K1, reel tabs v2, commit 5c: the Ask Viantra sheet on the cream with
+   the head's round close, the asks and the plan as rows with a hairline (no
+   white cards), the field as a cream pill with the round send; the auto plan
+   line inside the sheet. All days as rows on the sand with "Fill all empty
+   days" pinned. ---- */
+.dbot { background: var(--plan-cream); }
+.dbot .dbot-head { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-head .dbot-name b { font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; }
+.dbot .dbot-mark { border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.dbot .dbot-head .icon-btn { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.dbot .dbot-user { background: var(--select-bg); color: var(--text); }
+.dbot .dbot-card { border: 0; border-radius: 0; background: none; }
+.dbot .dbot-card-h { padding-inline: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-row { padding-inline: 0; border-top: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-card-f { padding-inline: 0; border-top: 0; }
+.dbot .dbot-card-f .btn { min-height: var(--tap); border-radius: var(--radius-pill); }
+.dbot .dbot-asks .btn, .dbot .dbot-nudge.btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.dbot .dbot-comp { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.dbot .dbot-form { border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); }
+.dbot .icon-btn.dbot-send { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.dbot .autoplan { position: static; transform: none; width: auto; margin: var(--space-3) var(--space-4) 0; box-shadow: none; background: var(--plan-sand); }
+
+.tdo .tdo-daylist { gap: 0; }
+.tdo .tdo-dayrow .tdo-day.btn { min-height: calc(var(--tap) + var(--space-4)); padding: var(--space-2) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; }
+@media (hover: hover) { .tdo .tdo-dayrow .tdo-day.btn:hover { background: var(--plan-cream); box-shadow: none; } }
+.tdo .tdo-dn { border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.tdo .is-work .tdo-dn { background: var(--plan-cream); }
+.tdo .tdo-day-photos img { border-color: var(--plan-sand); }
+.tdo-foot { position: sticky; bottom: 0; z-index: var(--z-sticky); margin: var(--space-4) calc(-1 * var(--space-4)) 0; padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+.tdo-foot .btn.tdo-fill-all { width: 100%; }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: a day matches its approved
+   picture ("One day", "An empty day"). Below 1024 px the day is a page: the
+   head, the day strip, the name with its stroke, one cream bar of facts and
+   the stops on one line; the map lies under it and opens from More. The
+   stops carry one mark each (no photo), the cost in its own column, the
+   tapped stop on a cream plate that starts after the line. ---- */
+.day-ws.is-drawer .map-drawer.is-full { background: var(--plan-ground-melt); box-shadow: none; }
+.day-ws.is-drawer .map-drawer.is-full .map-drawer-strip { display: none; }
+.day-ws.is-drawer .map-drawer.is-full .map-drawer-body { height: var(--md-visible, 100%); }
+.day-ws.is-drawer .dayws-drawer-body { gap: 0; padding: 0 var(--gutter) var(--space-5); }
+.day-ws.is-drawer .map-drawer:not(.is-full) .dayws-drawer-body { padding-top: var(--space-3); }
+.day-ws.is-drawer .map-drawer.is-full .dayws-title { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; }
+.day-ws.is-drawer .map-drawer:not(.is-full) .dayws-titlebar { margin: 0; }
+.day-ws.is-drawer div.dayws-titlebar { justify-content: flex-start; }
+
+/* The head: the trip's name over "Day 2 of 8, all days", three cream discs. */
+.dayh { min-height: calc(var(--tap) + var(--space-3)); padding-block: var(--space-2) var(--space-1); }
+.dayh .tpg-disc.icon-btn { box-shadow: var(--elev-chip); }
+.dayh-mid { position: relative; }
+.dayh-trip { font-size: var(--text-lead); line-height: 1.15; }
+.dayh .btn.dayh-of { position: static; min-height: 0; height: auto; padding: 0 var(--space-1); color: var(--text-3); line-height: 1.3; }
+/* The whole middle is the button's target, as the picture's one button. */
+.dayh .btn.dayh-of::after { content: ""; position: absolute; inset: calc(-1 * var(--space-1)) 0; }
+.dayh p.dayh-of { min-height: 0; color: var(--text-3); line-height: 1.3; }
+
+/* The day strip: the trip page's cream pills and close brackets; an empty
+   day is a pill like the others (the approved picture rings none). */
+.day-ws .daystrip-wrap { margin: 0; padding: var(--space-2) 0 0; overflow: visible; }
+.day-ws .daystrip { row-gap: 3px; }
+.day-ws .daystrip-day { box-shadow: var(--elev-chip); }
+.day-ws .daystrip-day.is-empty:not(.is-on) { outline-color: transparent; background: var(--plan-cream); }
+.day-ws .daystrip-week { color: var(--text-3); line-height: 1; }
+.day-ws .daystrip-num { margin-top: var(--space-1); font-weight: 800; line-height: 1; }
+.day-ws .daystrip-day.is-on { box-shadow: var(--elev-style-tab); }
+.day-ws .daystrip-day.is-on .daystrip-week { color: var(--action-text); }
+.day-ws .daystrip-bracket { min-height: 27px; margin: 0 2px; padding: 0 var(--space-1) 3px; border: var(--plan-edge) solid var(--plan-line); border-top: 0; border-radius: 0 0 var(--radius-action) var(--radius-action); font-weight: 700; }
+.day-ws .daystrip-bracket b { color: var(--text-2); }
+.day-ws .daystrip-bracket.is-on { border-color: var(--primary); background: linear-gradient(180deg, transparent, var(--dock-tint)); }
+.day-ws .daystrip-bracket.is-on b { color: var(--action-hover); }
+@media (max-width: 768px) { .day-ws .daystrip:not(.is-long) { column-gap: var(--space-2); } }
+
+/* The name: 28 px, tight, the stroke under its last word. */
+.day-ws .dayws-titlebar { margin: 14px 0 0; }
+.day-ws .dayws-titlebar h1.dayws-title { font-size: var(--text-day-title); line-height: 1.06; letter-spacing: -0.03em; }
+@media (max-width: 768px) { .day-ws .dayws-titlebar { margin: 14px 0 0; } }
+
+/* The facts: one cream bar of three cells with a hairline between, then
+   every other fact as one quiet line. */
+.dst-facts-row { display: grid; gap: var(--space-2); margin: 14px 0 0; }
+.dst-chips.is-bar { flex-wrap: nowrap; gap: 0; min-height: 40px; border-radius: var(--radius-action); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.dst-chips.is-bar .dst-chip { position: relative; flex: 1 1 auto; justify-content: center; gap: 6px; min-width: 0; min-height: 40px; padding: 0 var(--space-2); border-radius: 0; background: none; }
+.dst-chips.is-bar .dst-chip + .dst-chip::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; border-left: var(--stroke-hair) solid var(--plan-line); }
+.dst-chips.is-bar .dst-chip-t { overflow: hidden; text-overflow: ellipsis; }
+.dst-chips.is-rest { gap: var(--space-1) var(--space-3); padding: 0 var(--space-1); }
+.dst-chips.is-rest .dst-chip { min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.dst-chips.is-rest .dst-chip svg { width: 14px; height: 14px; color: var(--text-3); }
+.dst-chips.is-rest .dst-chip.is-warn { outline-color: transparent; color: var(--text); }
+.dst-facts-row .dst-note { margin: 0; padding: 0 var(--space-1); font-size: var(--text-caption); }
+
+/* The grid: time, one mark on one line, the name and one line, the cost,
+   one menu. No gap between the columns: the text keeps its own 14 px. */
+.day-ws .dayp { gap: 0; margin-top: var(--space-2); }
+.day-ws .dayp .dayt.is-grid > li { column-gap: 0; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop {
+  grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr) var(--day-cost-col) 30px;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 0;
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on { background: none; outline-color: transparent; box-shadow: none; }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-on::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--day-time-col) + var(--day-mark-col) + 6px);
+  right: calc(-1 * var(--space-3));
+  top: 3px;
+  bottom: 3px;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  outline: var(--plan-edge) solid var(--primary);
+  box-shadow: var(--elev-chip);
+}
+.day-ws .dayp .dayt.is-grid > li.dayt-stop > * { position: relative; z-index: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { padding: 0; color: var(--text-2); line-height: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-on .dayt-time { color: var(--action-hover); }
+/* The line: two px of quiet ink through every mark, from the first stop to "Add a stop". */
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark::before { top: 0; bottom: 0; left: calc(50% - var(--stroke-hair)); border-left: var(--plan-edge) solid var(--plan-line); }
+.day-ws .dayp .dayt.is-grid .dayt-stop:first-child .dayt-mark::before { top: 50%; }
+.day-ws .dayp .dayt.is-grid .dayt-rail::before,
+.day-ws .dayp .dayt.is-grid .dayt-leg:not(.is-ride) .dayt-rail::before,
+.day-ws .dayp .dayt.is-grid .dayt-leg.is-ride .dayt-rail::before { left: calc(50% - var(--stroke-hair)); border-left: var(--plan-edge) solid var(--plan-line); }
+.dayt-disc { position: relative; display: grid; place-items: center; width: var(--day-mark-col); height: var(--day-mark-col); border-radius: var(--radius-pill); background: var(--plan-disc-bg); outline: var(--space-1) solid var(--plan-sand-mid); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.dayt-stop.is-on .dayt-disc { background: var(--primary); color: var(--action-text); --icon-cut: var(--primary); }
+/* A stop's number is its pin on the map: shown where the map sits beside
+   the day (from 1024 px), read out everywhere. */
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-no { right: -5px; bottom: 8px; min-width: 16px; height: 16px; padding: 0 3px; outline: var(--plan-edge) solid var(--plan-sand-mid); }
+.day-ws.is-drawer .dayp .dayt.is-grid .dayt-stop .dayt-no { width: 1px; min-width: 0; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); outline-color: transparent; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-body { padding: 0 0 0 14px; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .btn.dayt-pick { min-height: 56px; padding: var(--space-2) 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-name { font-size: var(--text-lead); line-height: 1.2; letter-spacing: 0; overflow-wrap: break-word; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-must { margin-left: 0; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-meta { color: var(--text-3); font-weight: 400; line-height: 1.25; }
+.day-ws .dayp .dayt.is-grid .dayt-cost { font-size: var(--text-body); line-height: 1; }
+.day-ws .dayp .dayt.is-grid .dayt-cost.is-none { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { justify-items: start; }
+
+/* A walk: 30 px of the line, a small mark, its minutes; the tap target is 44 px. */
+.day-ws .dayp .dayt.is-grid > li.dayt-leg { min-height: 30px; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail > svg { background: var(--plan-sand-mid); outline-color: transparent; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-leg-text { padding-left: 14px; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn { position: relative; min-height: 30px; color: var(--text-3); line-height: 1.2; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn::after { content: ""; position: absolute; inset: -7px 0; }
+
+/* "Add a stop" ends the line: a dashed terracotta disc on the line's column. */
+.day-ws .dayp .dayp-tools { grid-template-columns: var(--day-time-col) minmax(0, 1fr); column-gap: 0; min-height: 52px; align-items: center; }
+.day-ws .dayp .dayp-tools .btn.dayt-add { gap: 14px; font-size: var(--text-body); }
+.dayt-add-disc { width: var(--day-mark-col); height: var(--day-mark-col); margin: 0; background: var(--plan-sand-mid); }
+/* The cost column keeps its width when a stop has no ticket to print. */
+.day-ws .dayp .dayt.is-grid .dayt-cost { justify-self: stretch; }
+
+/* An empty day: the picture, one line, two stops to come as dashed outlines. */
+.day-ws .dst.is-empty { display: grid; justify-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; text-align: center; }
+/* Judgement plan B2 days 7: the comp's small scene (132 by 100), drawn as its parts. */
+.dst-scene { position: relative; display: block; width: 132px; height: 100px; color: var(--text); }
+.dst-scene-blob { position: absolute; inset: 5px 11px 4px; border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%; background: var(--dock-tint); }
+.dst-scene-arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dst-scene-dot { position: absolute; left: 12px; top: 12px; width: 16px; height: 16px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.dst-scene-leaf { position: absolute; left: 18px; bottom: 8px; width: 22px; height: 11px; border-radius: var(--radius-pill) var(--radius-mark); background: var(--plan-stroke); transform: rotate(-24deg); }
+.dst-scene-mark { position: absolute; left: 50%; top: 50%; display: grid; color: var(--primary); --icon-cut: var(--dock-tint); transform: translate(-54%, -50%) rotate(-5deg); }
+.dst-scene i { position: absolute; right: 8px; bottom: 6px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); transform: rotate(8deg); }
+.day-ws .dst.is-empty .dst-h { margin: 0; font-size: var(--text-lead); font-weight: 800; }
+.dayt-ghosts { position: relative; display: grid; margin-top: var(--space-4); }
+.dayt-ghosts::before { content: ""; position: absolute; left: calc(var(--day-time-col) + var(--day-mark-col) / 2 - var(--stroke-hair)); top: 26px; bottom: -22px; border-left: var(--plan-edge) solid var(--plan-line); }
+.dayt-ghost { display: grid; grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr); align-items: center; min-height: 52px; }
+.dayt-ghost i { position: relative; grid-column: 2; justify-self: center; width: 24px; height: 24px; border: var(--plan-edge) dashed var(--plan-mark); border-radius: var(--radius-pill); background: var(--plan-sand-mid); }
+.dayt-ghost b { grid-column: 3; height: 44px; margin-left: 14px; border: var(--plan-edge) dashed var(--plan-mark); border-radius: var(--radius-card); }
+
+/* The pinned door: no rule over it, the ground runs on under it. */
+.day-ask { padding: var(--space-3) var(--gutter) calc(var(--space-5) + var(--safe-bottom)); border-top: 0; background: var(--surface-page); }
+.day-ask .btn.day-ask-go { min-height: 62px; border-radius: var(--radius-pill); box-shadow: var(--elev-style-tab); }
+.day-ask-t { font-size: var(--text-title); font-weight: 800; }
+.day-ask-t small { font-size: var(--text-caption); }
+.trip-more-item .tff-menu-t small { font-weight: 600; }
+/* second pass */
+.day-ws.is-drawer .map-drawer.is-full div.dayws-titlebar { margin: 14px 0 0; }
+.dst-chip-tick { flex: none; }
+.dayt-ghost i, .dayt-ghost b { border-color: var(--plan-line); }
+.day-ws .btn.dayws-costs-row { background: var(--plan-cream); box-shadow: var(--elev-chip); }
+/* The speech mark stands bare on the door, as the picture draws it. */
+.day-ask .btn.day-ask-go > .btn-icon:first-child { width: auto; height: auto; background: none; box-shadow: none; color: var(--action-text); }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: the Ask Viantra sheet
+   matches its approved picture. On a phone a stone sheet rises over the
+   day (the day's name stays in view above it): the speech mark and the
+   name, a round close, one line, the conversation as bubbles, "Or try"
+   chips and the field with a round send. Signed out the same sheet, with
+   the account line under the field. ---- */
+.dbot.is-sheet { justify-content: flex-end; background: var(--scrim); }
+.dbot.is-sheet > * { background: var(--surface-page); }
+.dbot.is-sheet .dbot-head { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+.dbot.is-sheet .dbot-msgs { flex: 0 1 auto; min-height: 96px; }
+.dbot.is-docked { background: var(--surface-page); }
+.dbot .dbot-head { position: relative; gap: var(--space-2); padding: 30px var(--gutter) var(--space-2); border-bottom: 0; }
+.dbot-grab { position: absolute; top: var(--space-3); left: calc(50% - 22px); width: 44px; height: 5px; border-radius: var(--radius-pill); background: var(--plan-line); }
+.dbot.is-docked .dbot-grab { display: none; }
+.dbot.is-docked .dbot-head { padding-top: var(--space-4); }
+.dbot .dbot-mark { width: auto; height: auto; border-radius: 0; background: none; color: var(--text); }
+.dbot .dbot-head .dbot-name b { font-size: var(--text-headline); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.dbot .dbot-head .icon-btn { background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dbot-intro { margin: 0; padding: 0 var(--gutter) var(--space-2); color: var(--text-2); font-size: var(--text-body); line-height: 1.4; }
+.dbot .dbot-msgs { gap: 10px; padding: var(--space-1) var(--gutter) var(--space-2); }
+/* What Viantra says is a cream bubble, what you said a tinted one. */
+.dbot .dbot-hello-p,
+.dbot .dbot-bot > p { align-self: flex-start; max-width: 84%; margin: 0; padding: 10px 14px; border-radius: var(--radius-row) var(--radius-row) var(--radius-row) var(--radius-sm); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); line-height: 1.35; }
+.dbot .dbot-user { max-width: 84%; padding: 10px 14px; border-radius: var(--radius-row) var(--radius-row) var(--radius-sm) var(--radius-row); background: var(--dock-tint); color: var(--text); font-size: var(--text-body); line-height: 1.35; }
+.dbot .dbot-comp { display: grid; gap: var(--space-2); padding: var(--space-1) var(--gutter) calc(var(--space-5) + var(--safe-bottom)); border-top: 0; }
+.dbot-try { display: grid; gap: var(--space-2); }
+.dbot-try-h { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--text-label); font-weight: 800; line-height: 1; }
+.dbot .dbot-asks { flex-direction: row; flex-wrap: wrap; gap: var(--space-2); }
+.dbot .dbot-asks .btn.dbot-ask, .dbot .dbot-nudge.btn { justify-content: center; width: auto; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; text-align: start; }
+.dbot .dbot-asks .btn.dbot-ask .btn-label { white-space: normal; }
+.dbot .dbot-form { align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding: 0; border: 0; border-radius: 0; background: none; }
+.dbot .dbot-form:focus-within { border: 0; outline-color: transparent; }
+.dbot .dbot-input { min-height: 54px; padding: 15px var(--space-4); border: 1.5px solid var(--plan-mark); border-radius: var(--radius-pill); background: var(--plan-cream); font-size: var(--text-lead); line-height: 1.3; }
+/* Judgement plan B2 days 6: the field is focused as the sheet opens, so its
+   focus is one terracotta edge on the cream pill, not a second ring outside it. */
+.dbot .dbot-input:focus-visible { border-color: var(--primary); border-width: var(--plan-edge); outline-color: transparent; }
+.dbot .icon-btn.dbot-send { width: 54px; height: 54px; }
+.dbot .icon-btn.dbot-send:disabled { background: var(--action); color: var(--action-text); opacity: 1; }
+/* Signed out: what it needs and the two ways on, one quiet line at the field. */
+.dbot .dbot-out { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); color: var(--text-2); }
+.dbot .dbot-out p { color: var(--text-2); }
+.dbot .dbot-out.is-asked p { color: var(--text); font-weight: 700; }
+.dbot .dbot-out .dbot-acts { gap: 0 var(--space-3); }
+.dbot .dbot-out .btn { min-height: var(--tap); padding: 0; color: var(--action-hover); font-weight: 800; }
+/* The plan's second button sits on the cream, not on white. */
+.dbot .dbot-card-f .btn.btn-secondary { border: 0; background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: "Plan your days" matches
+   its approved picture: a stone sheet with the round cream close, the
+   chosen way on a cream plate with the terracotta edge, the pace as cream
+   pills, the chosen one terracotta. The best order's ask sits on the same
+   stone. ---- */
+.fsheet.pdh, .fsheet.dayp-ask-sheet.tff-card-sheet { background: var(--surface-page); }
+.fsheet.pdh .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
+.fsheet.pdh .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
+.fsheet.pdh .fsheet-title { font-size: var(--text-headline); }
+.fsheet.pdh .fsheet-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.pdh.is-how .pdh-body { padding-top: var(--space-3); }
+.pdh.is-how .pdh-ways { gap: 0; }
+.pdh.is-how .btn.pdh-way { padding: var(--space-3) 14px; }
+.pdh.is-how .pdh-way .btn-label { grid-template-columns: var(--plan-disc) minmax(0, 1fr) 24px; gap: var(--space-3); }
+.pdh.is-how .pdh-way-ic { width: var(--plan-disc); height: var(--plan-disc); border-radius: var(--radius-pill); }
+.pdh.is-how .pdh-way-sub { color: var(--text-2); }
+.pdh .pdh-q { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.pdh .pdh-chips .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
+.pdh .pdh-chips .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+@media (min-width: 769px) { .pdh.is-how .pdh-ways { gap: var(--space-2); } .pdh.is-how .pdh-way .btn-label { grid-template-columns: minmax(0, 1fr) 24px; } }
+
+/* ---- K1, reel tabs v2, judgement plan B part 2: All days in the day's
+   family (the approved comp draws no All days of its own; the judge asked
+   for the day strip pattern without a link a row). The trip's strip leads,
+   then "Your days" at the day name's size with one quiet line, then one
+   row a day: its number on a cream disc on one line, the town and date,
+   what it holds. No white, no link under a row. ---- */
+.tdo .daystrip-wrap { margin: 0; padding: var(--space-2) 0 0; overflow: visible; }
+.tdo .tdo-head { margin: 14px 0 0; }
+.tdo .tdo-title { font-size: var(--text-day-title); line-height: 1.06; letter-spacing: -0.03em; }
+.tdo .pf-stroke svg { bottom: -10px; height: 12px; }
+.tdo .pf-stroke path { stroke-width: 5; }
+.tdo .tdo-sub { margin: var(--space-2) 0 0; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.tdo .tdo-daylist { position: relative; margin: var(--space-3) 0 0; }
+.tdo .tdo-daylist::before { content: ""; position: absolute; left: calc(var(--tap) / 2 - var(--stroke-hair)); top: 28px; bottom: 28px; border-left: var(--plan-edge) solid var(--plan-line); }
+.tdo .tdo-dayrow { position: relative; }
+.tdo .tdo-dayrow .tdo-day.btn { min-height: 56px; padding: var(--space-1) 0; border-bottom: 0; }
+@media (hover: hover) { .tdo .tdo-dayrow .tdo-day.btn:hover { background: none; } .tdo .tdo-dayrow .tdo-day.btn:hover .tdo-day-when { color: var(--action-hover); } }
+.tdo .tdo-day .btn-label { grid-template-columns: var(--tap) minmax(0, 1fr) auto; gap: 14px; }
+.tdo .tdo-dn { position: relative; justify-self: center; width: var(--day-mark-col); height: var(--day-mark-col); border-radius: var(--radius-pill); background: var(--plan-disc-bg); outline: var(--space-1) solid var(--plan-sand-mid); font-size: var(--text-label); font-weight: 800; }
+.tdo .is-work .tdo-dn { background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; }
+.tdo .tdo-day-when { font-size: var(--text-lead); line-height: 1.2; }
+.tdo .tdo-day-n { color: var(--text-3); font-size: var(--text-caption); font-weight: 400; line-height: 1.25; }
+.tdo .tdo-day .btn-icon { color: var(--text-3); }
+.tdo .tdo-day-photos img { border-color: var(--plan-sand-mid); border-radius: var(--radius-pill); }
+/* Judgement plan B2 days 8: the fade's clear top let the ideas' cards show
+   through as a band over the pill; the page's ground is stone down here, so
+   the foot is stone from its top. */
+.tdo-foot { padding: var(--space-3) 0 calc(var(--space-5) + var(--safe-bottom)); margin-inline: 0; background: var(--surface-page); }
+.tdo-foot::before { content: ""; position: absolute; inset-inline: 0; bottom: 100%; height: var(--space-6); background: linear-gradient(180deg, transparent, var(--surface-page)); pointer-events: none; }
+.tdo-foot .btn.tdo-fill-all { min-height: 62px; box-shadow: var(--elev-style-tab); }
+
+/* ---- K1 reel tabs v2, the leftover of the days: the "Add a stop" list
+   matches its approved picture (match/day-add-comp.png): the title with the
+   round cream close, a cream search pill, cream pills for the picks (the
+   chosen one terracotta), one row a place on a hairline (photo, name, what
+   it is, a round plus that turns into a filled tick). No white card, no
+   outlined chip. Same actions: show on the map, What is this?, add, remove. ---- */
+.dayws-add { margin-top: var(--space-4); }
+.dayws-add .dayws-add-head { align-items: center; }
+.dayws-add .dayws-add-h { font-size: var(--text-headline); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.dayws-add .dayws-add-done.btn { flex: none; width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dayws-add .daya { padding-top: var(--space-3); }
+.dayws-add .daya-search { height: 54px; gap: 10px; margin-bottom: var(--space-3); padding: 0 var(--space-2) 0 var(--space-4); border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-field); background: var(--plan-cream); color: var(--text-2); }
+.dayws-add .daya-search input { font-size: var(--text-lead); }
+.dayws-add .daya-search:focus-within { border-color: var(--action); }
+.dayws-add .daya-picks { gap: var(--space-2); margin-bottom: var(--space-2); padding: 0 2px 6px; }
+.dayws-add .daya-picks .ui-chip { flex: none; min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
+.dayws-add .daya-picks .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.dayws-add .daya-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); margin: 0; border: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; overflow: visible; }
+.dayws-add .daya-card.added { background: none; }
+.dayws-add .daya-card.focused { outline-color: transparent; border-radius: var(--radius-card); background: var(--plan-cream); }
+.dayws-add .daya-card-main { align-items: center; gap: var(--space-3); min-width: 0; padding: 10px 0; border: 0; background: none; color: var(--text); }
+.dayws-add .daya-shot { flex: none; width: 52px; height: 52px; border-radius: var(--radius-card); overflow: hidden; }
+.dayws-add .daya-shot > * { width: 100%; height: 100%; object-fit: cover; }
+.dayws-add .daya-text { display: grid; gap: 2px; min-width: 0; }
+.dayws-add .daya-name { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.dayws-add .daya-kind { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+.dayws-add .daya-blurb { display: block; overflow: hidden; color: var(--text-3); font-size: var(--text-label); text-overflow: ellipsis; white-space: nowrap; }
+.dayws-add .daya-note { color: var(--text-2); font-size: var(--text-label); }
+.dayws-add .daya-card-foot { gap: var(--space-1); padding: 0; }
+.dayws-add .daya-more { display: grid; place-items: center; width: var(--tap); height: var(--tap); margin: 0; color: var(--text-3); }
+.dayws-add .daya-add { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); padding: 0; border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); }
+.dayws-add .daya-add.on { background: var(--action); color: var(--action-text); }
+.dayws-add .daya-sugg, .dayws-add .daya-far { margin: var(--space-4) 0 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.dayws-add .daya-sugg-title, .dayws-add .daya-far-title { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.dayws-add .daya-sugg-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--text); text-align: left; }
+.dayws-add .daya-sugg-text { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: var(--text-lead); }
+.dayws-add .daya-sugg-text small { color: var(--text-2); font-size: var(--text-label); }
+.dayws-add .daya-sugg-add { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); }
+.dayws-add .daya-more-btn, .dayws-add .daya-custom-add { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: var(--tap); margin-top: var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--action); font-size: var(--text-body); font-weight: 800; }
+.dayws-add .daya-tip, .dayws-add .daya-thin, .dayws-add .daya-empty { color: var(--text-3); font-size: var(--text-label); }
+
+/* fix2:day K1, reel tabs v2, judgement plan B2: a stop's must-see star shows
+   on its plate only (it is read out everywhere); one facts bar, the day's
+   other facts behind a tap on it; Add a stop as a sheet with one row shape:
+   the photo or the kind's mark, the name, one line, the round plus. */
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-must { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dst-bar-wrap { position: relative; }
+.dst-bar-more { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; border-radius: var(--radius-action); background: none; cursor: pointer; }
+.dst-bar-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.dst-chips.is-rest[hidden] { display: none; }
+.dayws-add.is-sheet { margin-top: 0; }
+.dayws-add.is-sheet .daya { padding-top: var(--space-1); }
+.dayws-add .daya-picks { flex-wrap: wrap; overflow: visible; }
+.dayws-add .daya-must,
+.dayws-add .daya-blurb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dayws-add .daya-card-main { position: relative; }
+.dayws-add .daya-sugg-row .daya-shot { display: block; }
+.dayws-add .daya-sugg-text b { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+/* An empty day: the quiet row has nothing left in it, so no rule under Add a stop. */
+.day-ws .dayws-quiet:not(:has(.btn, .day-save-status, .tpd-note, .tpd-note-form)) { display: none; }
+/* fix2:day end */
+
+/* fix3:day K1, reel tabs v2, judgement plan B2 days 5 and 8: Ask Viantra's
+   answer as the picture's place rows (the photo, the name, one line); Copy
+   and Try again as quiet words; All days' pinned pill over the page's own
+   ground, so no lighter band shows behind it. */
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: var(--space-3); min-height: 68px; padding-block: var(--space-2); }
+.dbot .dbot-shot { width: 52px; height: 52px; overflow: hidden; border-radius: var(--radius-card); }
+.dbot .dbot-shot > * { width: 100%; height: 100%; border-radius: 0; object-fit: cover; }
+.dbot .dbot-row-txt b { color: var(--text); font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); }
+.dbot .dbot-row-txt small { margin-top: 2px; color: var(--text-3); font-size: var(--text-label); }
+.dbot .dbot-tools { gap: var(--space-3); }
+.dbot .dbot-tools .btn.dbot-tool { min-height: var(--tap); padding: 0; color: var(--text-2); font-weight: 700; }
+/* fix3:day end */
+/* fix4:day K1, reel tabs v2, judgement plan B3: Add a stop's rows as the
+   picture (no info mark; a tapped row opens its blurb and the place's page
+   under it; an added idea keeps its row with the filled tick); Ask Viantra's
+   sheet at the height it opened at, the newest answer's two buttons pinned
+   over one quiet sideways row of changes; the kit and the note opened from
+   More come into view clear of the pinned pill. */
+.dayws-add .daya-card.focused .daya-blurb { position: static; width: auto; height: auto; margin-top: 2px; overflow: visible; clip-path: none; white-space: normal; color: var(--text-2); }
+.dayws-add .daya-card .daya-more { grid-column: 1 / -1; grid-row: 2; display: inline-flex; align-items: center; justify-self: start; gap: 6px; width: auto; min-height: var(--tap); margin: calc(-1 * var(--space-2)) 0 var(--space-1) calc(52px + var(--space-3)); color: var(--action-hover); font-size: var(--text-label); font-weight: 800; text-decoration: none; }
+.dayws-add .daya-card .daya-more:hover { text-decoration: underline; }
+.dayws-add .daya-sugg-add[data-on] { background: var(--action); color: var(--action-text); }
+
+/* Never lower than the picture's sheet, whose top sits under the day's name. */
+.dbot.is-sheet.is-held { padding-top: min(var(--dbot-top), 32dvh); }
+.day-ws .dayws-costs-row + .dayws-aside { margin-top: var(--space-5); }
+.dbot.is-sheet.is-held .dbot-msgs { flex: 1 1 auto; min-height: 0; }
+.dbot .ai-mark.dbot-ai { margin: 0; color: var(--text-3); font-size: var(--text-caption); }
+.dbot .dbot-pin { display: flex; gap: var(--space-2); }
+.dbot .dbot-pin .btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; }
+.dbot .dbot-pin .btn.dbot-pin-add { flex: 1 1 auto; }
+.dbot .dbot-pin .btn.dbot-pin-change { flex: none; border: 0; background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
+.dbot .dbot-try.is-row { gap: var(--space-1); }
+.dbot .dbot-try.is-row .dbot-try-h { margin: 0; }
+.dbot .dbot-nudges { display: flex; flex-wrap: nowrap; gap: var(--space-2); margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter) var(--space-1); overflow-x: auto; scrollbar-width: none; }
+.dbot .dbot-nudges::-webkit-scrollbar { display: none; }
+.dbot .dbot-nudges .btn { flex: none; white-space: nowrap; }
+.dbot .dbot-nudges .btn.dbot-tool { min-height: var(--tap); padding-inline: var(--space-2); color: var(--text-2); font-weight: 700; }
+
+.day-ws .dayws-aside,
+.day-ws .tpd-note-form { scroll-margin-bottom: calc(62px + var(--space-6) + var(--safe-bottom)); }
+/* fix4:day end */
+/* fix5:day K1, reel tabs v2, judgement plan B4: Ask Viantra's answer as the
+   picture (the request at the top, a state mark per place, one Add under the
+   places, "Or try" with two pills and More); Add a stop at the picture's
+   height under the day's name, a place without a photo drawn with the day's
+   own stop mark. */
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr) 40px; }
+.dbot .dbot-row-state { display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--plan-mark); border-radius: var(--radius-pill); color: var(--action-text); }
+.dbot .dbot-row-state[data-on] { border-color: var(--action); background: var(--action); }
+.dbot .dbot-card-f { justify-content: flex-start; padding-block: var(--space-2) 0; }
+.dbot .dbot-card-f .btn.dbot-add { font-weight: 800; }
+.dbot .dbot-comp > .dbot-try.is-row { padding-top: var(--space-3); }
+.dbot .dbot-nudges.is-more { flex-wrap: wrap; padding-top: 0; overflow: visible; }
+.dbot .dbot-nudges .btn.dbot-more[aria-expanded="true"] { background: var(--plan-sand); }
+
+@media (max-width: 768px) {
+  .fsheet.daya-sheet:not(.is-anchored) { height: 68dvh; max-height: 68dvh; }
+}
+.dayws-add .daya-shot .day-thumb-empty { background: var(--primary); box-shadow: none; color: var(--action-text); --icon-cut: var(--primary); }
+.dayws-add .daya-shot .day-thumb-empty svg { width: 28px; height: 28px; }
+/* fix5:day end */
+/* fable-days:day K1, reel tabs v2, the Fable judgement of the days
+   (2026-12-08). Ask Viantra: the newest answer's Add pinned over "Or try",
+   no place cut at the fold (the held sheet gives the half row's strip back),
+   a tick on a place that is on the day and nothing drawn when it is not.
+   Add a stop: the picture's 14 px pills, Saved's way on as a cream pill.
+   The day's costs sheet and the note field on the sand and cream, never
+   white. Stop marks: solid ink glyphs on the sand disc. */
+.dbot.is-sheet.is-held { padding-top: calc(min(var(--dbot-top), 32dvh) + var(--dbot-fold, 0px)); }
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr) var(--tap); }
+.dbot .dbot-row-state { width: var(--tap); height: var(--tap); }
+.dbot .dbot-row-state:not([data-on]) { border-color: transparent; }
+.dbot .dbot-comp > .dbot-pin { display: block; }
+.dbot .dbot-comp > .dbot-pin + .dbot-try.is-row { padding-top: 0; }
+.day-ws .dayp .dayp-summary { background: var(--plan-cream); }
+
+.dayws-add .daya-picks .ui-chip { font-size: var(--text-body); }
+.dayws-add .daya-empty .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); font-size: var(--text-body); font-weight: 700; }
+
+.fsheet.day-receipt-sheet { background: var(--surface-page); --costbar-fill-0: var(--action-hover); --costbar-fill-1: var(--action); --costbar-fill-2: var(--plan-mark); --costbar-fill-3: var(--text-3); }
+.day-receipt-sheet .frr-card { border-color: var(--plan-hair); background: var(--plan-cream); }
+.day-receipt-sheet .frr-head { border-bottom-color: var(--plan-hair); background: var(--plan-sand); }
+.day-receipt-sheet .frr-foot { background: var(--plan-sand); }
+
+.day-ws .tpd-note-form { margin-bottom: var(--space-6); }
+.day-ws .tpd-note-form textarea { border: var(--stroke-hair) solid var(--plan-line); border-radius: var(--radius-card); background: var(--plan-cream); }
+.day-ws .tpd-note-form textarea:focus-visible { border-color: var(--action); }
+.day-ws .tpd-note-form .btn.btn-secondary { min-height: var(--tap); padding-inline: var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-weight: 800; }
+.day-ws .tpd-note-form .btn.btn-quiet { min-height: var(--tap); }
+
+.dayt-stop:not(.is-on) .dayt-disc { color: var(--text); --icon-cut: var(--plan-disc-bg); }
+/* fable-days:day end */

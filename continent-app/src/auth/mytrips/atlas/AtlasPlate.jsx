@@ -1,9 +1,5 @@
 import React, { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useI18n } from '../../../i18n/index.jsx';
-import { NAME_OF, stateOf } from './plateData.js';
-import { Pressable } from '../../../components/ui/Pressable.jsx';
-import { CountryFlag } from '../../../components/CountryFlag.jsx';
-import { countryName } from '../../../lib/countryName.js';
+import { stateOf } from './plateData.js';
 import { clampFrame, frame, keepMarks, viewBoxOf } from './project.js';
 import { WHOLE } from './layers.js';
 import { wishDraw } from './wish.js';
@@ -22,11 +18,20 @@ import { HeroImage } from '../../../components/HeroImage.jsx';
  *   dotR         the radius of a small country's dot in plate units
  *   showSaved    false leaves out the saved-country pins
  *   className, preserveAspectRatio, children (drawn over the countries)
+ *   mid          drawn after the land around Europe and before the countries,
+ *                so the countries cut it (Your Europe's ring, K1 commit 9)
+ *   soft         { inset, blur, clear: { cx, cy, r } } in plate units: the land
+ *                around Europe fades out before the plate's edges and round
+ *                `clear`, so it never ends in a straight cut or runs under
+ *                the ring (the owner's note 8 on checkpoint F). An SVG mask
+ *                on the path, counting light and dark (SOFT_MASK).
  */
 export function EuropeMap({
   geo, been, next, saved, label, picked, onPick,
-  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, children,
+  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, flat = false, mid = null, soft = null, children,
 }) {
+  // flat (Saved's plate, K1 `mytrips-saved-map.png`): no hatch anywhere; a
+  // country with a save takes one flat tone from the style sheet.
   const pid = useId().replace(/:/g, '');
   if (!geo) return <div className={`mt-eumap is-loading ${className}`} aria-hidden="true" />;
   const pick = (cc) => (e) => { e.stopPropagation(); onPick?.(cc === picked ? '' : cc); };
@@ -53,28 +58,43 @@ export function EuropeMap({
         <pattern id={`${pid}-wishline`} width={hatchW} height={hatchW} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width={hatchW * 0.25} height={hatchW} className="mt-eumap-wish" />
         </pattern>
+        {soft && (
+          <>
+            <filter id={`${pid}-feather`} filterUnits="userSpaceOnUse" x={-300} y={-300} width={geo.w + 600} height={geo.h + 600}>
+              <feGaussianBlur stdDeviation={soft.blur} />
+            </filter>
+            <mask id={`${pid}-soft`} style={SOFT_MASK} maskUnits="userSpaceOnUse" x={-300} y={-300} width={geo.w + 600} height={geo.h + 600}>
+              <g filter={`url(#${pid}-feather)`}>
+                <rect x={soft.inset} y={soft.inset} width={geo.w - 2 * soft.inset} height={geo.h - 2 * soft.inset} fill="white" />
+                {soft.clear && <circle cx={soft.clear.cx} cy={soft.clear.cy} r={soft.clear.r} fill="black" />}
+              </g>
+            </mask>
+          </>
+        )}
       </defs>
-      <path className="mt-eumap-context" d={geo.context} />
+      <path className="mt-eumap-context" d={geo.context} mask={soft ? `url(#${pid}-soft)` : undefined} />
+      {mid}
       {geo.countries.map((c) => {
         const st = stateOf(c.cc, been, next, saved);
         const w = wishDraw(st, !!wish?.has(c.cc));
         return (
           <path
             key={c.cc}
-            className={`mt-eumap-land is-${st}${picked === c.cc ? ' is-picked' : ''}${cls(c)}${w === 'fill' ? ' is-wish' : ''}`}
+            className={`mt-eumap-land is-${st}${picked === c.cc ? ' is-picked' : ''}${cls(c)}${(flat ? wish?.has(c.cc) : w === 'fill') ? ' is-wish' : ''}`}
             d={c.d}
-            style={w === 'next' ? { fill: `url(#${pid}-hatch)` } : w === 'fill' ? { fill: `url(#${pid}-wish)` } : undefined}
+            data-cc={c.cc}
+            style={flat ? undefined : w === 'next' ? { fill: `url(#${pid}-hatch)` } : w === 'fill' ? { fill: `url(#${pid}-wish)` } : undefined}
             onClick={pick(c.cc)}
           />
         );
       })}
       {/* Been and wanted: the been fill stays, the hatch lies over it. */}
-      {wish && geo.countries.filter((c) => wishDraw(stateOf(c.cc, been, next, saved), wish.has(c.cc)) === 'over').map((c) => (
+      {wish && !flat && geo.countries.filter((c) => wishDraw(stateOf(c.cc, been, next, saved), wish.has(c.cc)) === 'over').map((c) => (
         <path key={`wish-${c.cc}`} className="mt-eumap-wishover is-wish" d={c.d} style={{ fill: `url(#${pid}-wishline)` }} pointerEvents="none" />
       ))}
       {geo.countries.filter((c) => c.dot).map((c) => (
         <circle key={`dot-${c.cc}`} className={`mt-eumap-dot is-${stateOf(c.cc, been, next, saved)}${picked === c.cc ? ' is-picked' : ''}${cls(c)}`}
-          cx={c.x} cy={c.y} r={dotR} onClick={pick(c.cc)} />
+          cx={c.x} cy={c.y} r={dotR} data-cc={c.cc} onClick={pick(c.cc)} />
       ))}
       {showSaved && geo.countries.filter((c) => !c.dot && stateOf(c.cc, been, next, saved) === 'saved').map((c) => (
         <circle key={`saved-${c.cc}`} className="mt-eumap-pin" cx={c.x} cy={c.y} r="11" onClick={pick(c.cc)} />
@@ -84,38 +104,20 @@ export function EuropeMap({
   );
 }
 
-/** The picked country under the map: its name, and the hand mark (T972)
- *  unless a finished trip put it on the record. */
-export function CountryPick({ picked, state, canToggle, onToggle }) {
-  const { t } = useI18n();
-  return (
-    <p className="mt-atlas-pick" aria-live="polite">
-      {picked && (
-        <span className="mt-atlas-pill">
-          <CountryFlag country={NAME_OF[picked] || picked} size={14} />
-          <b>{countryName(picked, NAME_OF[picked] || picked)}</b>
-          {canToggle ? (
-            <Pressable haptic="tick" className={`mt-atlas-toggle${state === 'been' ? ' is-on' : ''}`} onClick={() => onToggle(picked)}>
-              {state === 'been' ? t('mt.unmarkCountry') : t('mt.markBeen')}
-            </Pressable>
-          ) : (
-            <span className={`is-${state}`}>{t(`mt.state.${state}`)}</span>
-          )}
-        </span>
-      )}
-    </p>
-  );
-}
-
 const pct = (vb, x, y) => ({ left: `${(((x - vb.x) / vb.w) * 100).toFixed(2)}%`, top: `${(((y - vb.y) / vb.h) * 100).toFixed(2)}%` });
 const pathOf = (pts) => `M${pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join('L')}`;
 const EMPTY = new Set();
 const WHOLE_LAYER = { whole: true };
+// The soft mask counts light and dark: white shows, black hides. Said here,
+// on the mask itself, because the style sheet sets every mask in a plate to
+// count alpha (the routes' draw-on masks), and by alpha a black clearing
+// shows the land instead of hiding it.
+const SOFT_MASK = { maskType: 'luminance' };
 
 /**
  * The light plate My trips draws on (G12, Phase B): Explore's land, sea and
  * borders (BASEMAP_COLOURS), the countries been to on an umber ramp by
- * first-visit year, the next country hatched, routes with a white casing,
+ * last-visit year, the next country hatched, routes with a white casing,
  * stops, the blaze for "here", the four corners and HTML labels (never SVG
  * text, so they stay 12 px at every size). It fills its slot and frames
  * itself to the slot's own shape, never closer than about four countries.
@@ -132,7 +134,7 @@ const WHOLE_LAYER = { whole: true };
  *   overlay(vb, k)  HTML drawn over the plate on the shown frame (Saved pins)
  */
 export function AtlasPlate({
-  geo, layer, been = EMPTY, next = EMPTY, label, year = null, drawKey = 0, fill = false, picked, onPick, cornerT = {}, zoom = null, overlay = null, wish = null, children,
+  geo, layer, been = EMPTY, next = EMPTY, label, year = null, drawKey = 0, fill = false, picked, onPick, cornerT = {}, zoom = null, overlay = null, wish = null, flat = false, children,
 }) {
   const box = useRef(null);
   const [size, setSize] = useState(null);
@@ -180,13 +182,13 @@ export function AtlasPlate({
   }, [base, zoom]);
   const k = vb.w / w;
   const ramp = L.ramp || {};
-  // G12 atlas, the fill by year: each first-visit year is one step, oldest first.
-  const fillYears = useMemo(() => [...new Set(Object.values(L.firstYear || {}))].sort((a, b) => a - b), [L]);
+  // G12 atlas, the fill by year: each last-visit year is one step, oldest first.
+  const fillYears = useMemo(() => [...new Set(Object.values(L.lastYear || {}))].sort((a, b) => a - b), [L]);
   const classOf = (cc) => {
     if (L.hand?.has(cc)) return 'is-hand';
-    const y = L.firstYear?.[cc];
+    const y = L.lastYear?.[cc];
     if (y == null) return '';
-    if (year != null && !L.visits?.[cc]?.has(year)) return 'is-off';
+    if (year != null && y !== year) return 'is-off';
     return `is-r${ramp[y] ?? 0}${fill ? ` is-f${Math.min(9, fillYears.indexOf(y))}` : ''}`;
   };
   const dimmed = (y) => year != null && y != null && y !== year;
@@ -214,6 +216,7 @@ export function AtlasPlate({
         dotR={3.4 * k}
         className={onPick ? 'is-tappable' : ''}
         wish={wish}
+        flat={flat}
       >
         {size && (
           <g key={drawKey} className="atlas-overlay">

@@ -156,8 +156,6 @@
 
 /* The Who step's door into the studio (G12): a quiet button, one 44 px
    target, at the start of its line under the style cards. */
-.btn.pf-style-door { justify-self: start; min-height: var(--tap); margin-bottom: var(--space-4); }
-.pf-style .btn.pf-style-door { margin-bottom: 0; }
 
 /* The row into the Style Studio (Style Studio, G12): icon, label, the
    style in use, chevron, one 44 px target. */
@@ -700,21 +698,7 @@
    rest wait as rings; a hairline joins them. The "x of n" text stays,
    small, beside the path on a phone; where the trail pane shows (769 px
    up) the path and the text step back, the trail says it once. */
-.pf-marks { position: relative; display: flex; justify-content: center; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-1); padding: 0; list-style: none; }
-.pf-marks::before { content: ""; position: absolute; left: var(--space-2); right: var(--space-2); top: 50%; height: var(--stroke-hair); background: var(--border); }
-.pf-mark {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  border: var(--stroke-edge) solid var(--edge);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--surface);
-}
-.pf-mark.is-done { border-color: var(--action); background: var(--action); }
-.pf-mark.is-now { width: auto; height: auto; border: 0; background: none; }
+
 .pf-head-pos .pf-pos-text { display: block; margin-top: var(--space-1); font-size: var(--text-caption); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .pf-read-chips > li { animation: none; }
@@ -797,14 +781,13 @@
   .pf-stage.is-studio > .pf-sheet > .pf-step { flex: 1 0 auto; width: min(100%, var(--w-read)); }
   .pf-stage.is-studio.is-wide > .pf-sheet > .pf-step { width: min(100%, var(--w-detail)); }
   .pf-stage.is-studio > .pf-bar { right: var(--space-4); }
-  .pf-stage.is-studio .pf-marks,
   .pf-stage.is-studio .pf-head-pos .pf-pos-text { display: none; }
   .pf-stage.is-studio .pf-step > .pf-title { font-size: var(--text-headline); }
 }
 @media (min-width: 1024px) { .pf-stage { --pf-trail-w: 272px; } }
 /* The month grid keeps rows a hand high in the wide pane, so a whole month sits above Continue. */
 @media (min-width: 1024px) { .pf-stage.is-studio .pf-step .cal-inline .cal-day { aspect-ratio: auto; height: var(--tap-main); } }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .pf-stage.is-studio:has(> .pf-side) { grid-template-columns: var(--pf-trail-w) minmax(0, 1fr) 320px; }
   .pf-stage.is-studio > .pf-side { display: block; grid-column: 3; grid-row: 1; align-self: stretch; min-width: 0; border-left: var(--stroke-hair) solid var(--border); background: var(--surface-page); }
 }
@@ -954,23 +937,6 @@
 .pf-fit-txt small { overflow: hidden; font-size: var(--text-caption); color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
 @keyframes pf-fit-in { from { opacity: 0.3; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-.pf-fold { display: flex; flex-direction: column; gap: var(--space-2); }
-.btn.pf-fold-btn {
-  justify-content: space-between;
-  width: 100%;
-  height: auto;
-  min-height: 48px;
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-card);
-  text-align: left;
-}
-.pf-fold-btn .btn-label { display: flex; flex: 1; align-items: baseline; min-width: 0; }
-.pf-fold-t { font-size: var(--text-label); font-weight: 700; color: var(--text); }
-.pf-fold-s { flex: 1; min-width: 0; margin-left: var(--space-2); overflow: hidden; font-size: var(--text-caption); font-weight: 500; color: var(--text-3); white-space: nowrap; text-overflow: ellipsis; }
-.pf-fold-btn[aria-expanded="true"] .btn-icon { transform: rotate(180deg); }
-.pf-fold-body { padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); }
-.pf-fold-body .pf-side-in { position: static; max-height: none; padding: 0; overflow: visible; }
-@media (min-width: 1100px) { .pf-fold { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pf-fit-place { animation: none; } }
 
 /* T1103 (G12): the refine card on the trips after the short setup. One
@@ -1022,9 +988,6 @@
 /* ---- Polish round 1 (plan lane, orchestrator's judges) ---- */
 
 /* When: each segment reads its word over its value. */
-.pf-when-seg { display: inline-grid; justify-items: center; line-height: var(--leading-tight); }
-.pf-when-seg > span { font-size: var(--text-caption); font-weight: 600; opacity: 0.85; }
-.pf-when-seg > b { font-weight: 800; }
 
 /* Step change: the question settles in (opacity and a short rise on the
    settle curve, no overshoot), only when the step really changed; reduced
@@ -1095,14 +1058,9 @@
    now", and the shared assumption bar (Who, From, When, Style, More).
    Solid = the traveller gave it; dashed = Viantra assumed it. Plain house
    parts; the owner polishes the look later. */
-.pf-stylebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); }
-.pf-stylebar-btn.is-none { border-style: dashed; }
-.pf-stylebar-held { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--text-label); }
-.pf-stylebar-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.pf-show-now { display: block; margin: var(--space-3) auto 0; }
+
 .pf-abar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); padding: 0; list-style: none; }
 .pf-abar-chip.is-assumed { border-style: dashed; color: var(--text-2); }
-.pf-abar .pf-stylebar { margin: 0; }
 /* G12 browser pass: on the trip page the bar sits above .tpg, outside its
    gutter, so it ran flush to the screen edge; it takes the page's box. */
 .is-trip-page > .pf-abar-wrap { width: 100%; max-width: calc(var(--w-detail) + 2 * var(--page-gutter)); margin: 0 auto; padding: var(--space-2) var(--page-gutter) 0; }
@@ -1126,15 +1084,7 @@
    so far as a glass card right. Only the look changes: every control,
    class name and handler stays. */
 
-.pf:has(.pf-q) {
-  background-color: var(--plan-ground);
-  background-image: var(--wash-ground);
-  background-repeat: no-repeat;
-  background-size: 100% 460px;
-  background-attachment: local;
-}
-
-/* The head: back and the gear as glass discs, the path between them. */
+/* The head: back and the cross as cream discs, the dashes between them. */
 .pf-step.pf-q > .pf-head {
   grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
   column-gap: var(--space-3);
@@ -1146,59 +1096,13 @@
   height: var(--tap);
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
+  background: var(--plan-cream);
   box-shadow: var(--elev-soft);
   color: var(--text);
 }
-.pf-q .pf-marks {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  justify-content: stretch;
-  align-items: center;
-  gap: 0;
-  margin: 0;
-}
-.pf-q .pf-marks::before { display: none; }
-.pf-q .pf-seg { flex: 1 1 0; min-width: 4px; height: 2px; background: var(--border); }
-.pf-q .pf-seg.is-done { background: var(--action); }
-.pf-q .pf-mark {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--edge);
-  background: var(--surface-page);
-}
-.pf-q .pf-mark.is-done { border-color: var(--action); background: var(--action); color: var(--action-text); }
-.pf-q .pf-mark.is-now {
-  width: 26px;
-  height: 26px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.pf-q .pf-pos-line {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px var(--space-3);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  color: var(--text-3);
-}
-.pf-q .pf-pos-line:empty { display: none; }
-.pf-q .pf-pos-line .pf-pos-text { display: block; margin: 0; font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
-.pf-q .pf-pos-next { text-align: end; }
 
 /* The question: big, tight, its last word on the painted stroke. */
 .pf-stage .pf-step.pf-q > .pf-title {
-  margin: var(--space-4) 0 0;
   font-size: var(--text-step-q);
   font-weight: 900;
   line-height: var(--leading-hero-q);
@@ -1211,77 +1115,24 @@
 .pf-q .pf-stroke svg { position: absolute; left: -4px; bottom: -11px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
 .pf-q .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
 
-/* The style: one glass pill with room under the question (owner, round 1). */
-.pf-step.pf-q > .pf-stylebar { margin: var(--space-4) 0 0; }
-.pf-stylebar.is-pill .pf-stylebar-btn.btn {
-  height: auto;
-  min-height: 40px;
-  max-width: 100%;
-  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--glass-quiet);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-  font-size: var(--text-body);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  white-space: normal;
-  text-align: start;
-}
-.pf-stylebar.is-pill .btn.pf-stylebar-btn .btn-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 7px; min-width: 0; }
-.pf-stylebar-icon { flex: none; color: var(--action); }
-.pf-stylebar-go { color: var(--action-hover); font-weight: 800; }
-.pf-stylebar-arrow { flex: none; color: var(--action-hover); }
-@media (pointer: coarse) { .pf-stylebar.is-pill .pf-stylebar-btn.btn { min-height: var(--tap); } }
-@media (hover: hover) { .pf-stylebar.is-pill .pf-stylebar-btn.btn:hover { background: var(--surface); } }
-
-/* The answers: paper cards, an icon tile, the label over a human line, the
-   round mark on the right. Chosen: a terracotta ring, the tile filled, the
-   mark ticked (never colour alone). */
-.pf-q .ui-crows { gap: 10px; margin-top: var(--space-2); border: 0; }
-.pf-q .ui-crow {
-  gap: 14px;
-  min-height: 70px;
-  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
-  border-radius: var(--radius-field);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-  transition: box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
-}
+/* The answers' text and marks (the rows themselves are the D1 block's). */
+.pf-q .ui-crows { gap: 0; margin-top: var(--space-2); border: 0; }
 .pf-q .ui-crow + .ui-crow::before { display: none; }
 .pf-q .ui-crow:active:not(:disabled) { transform: scale(var(--press-scale-lg)); }
-.pf-q .ui-crow.is-on {
-  background: var(--surface);
-  color: var(--text);
-  outline: 0;
-  box-shadow: var(--elev-soft), 0 0 0 2.5px var(--select-border);
-}
 .pf-q .ui-crow:focus-visible,
 .pf-q .ui-crow.is-on:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.pf-q .ui-crow-icon {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: var(--radius-action);
-  background: var(--surface-sunken);
-  color: var(--text);
-}
-.pf-q .ui-crow.is-on .ui-crow-icon { background: var(--action); color: var(--action-text); }
 .pf-q .ui-crow-text { flex: 1; gap: 2px; }
 .pf-q .ui-crow-label { font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; line-height: var(--leading-tight); }
 .pf-q .ui-crow-sub,
 .pf-q .ui-crow.is-on .ui-crow-sub { font-size: var(--text-body); line-height: var(--leading-ui); color: var(--text-2); }
-.pf-q .ui-crow-mark { order: 3; width: 24px; height: 24px; margin: 0 0 0 auto; border: 2px solid var(--edge); }
+.pf-q .ui-crow-mark { order: 3; width: 24px; height: 24px; margin: 0 0 0 auto; border: var(--plan-edge) solid var(--plan-mark); background: none; }
 .pf-q .ui-crow.is-on .ui-crow-mark.is-dot {
   width: 24px;
   height: 24px;
   border: 0;
   border-radius: var(--radius-pill);
   outline-color: transparent;
-  background: var(--action);
+  background: var(--primary);
 }
 .pf-q .ui-crow.is-on .ui-crow-mark.is-dot::before { content: none; }
 .pf-q .ui-crow.is-on .ui-crow-mark.is-dot::after,
@@ -1297,24 +1148,13 @@
   background: none;
   transform: rotate(-45deg);
 }
-.pf-q .ui-crow.is-on .ui-crow-mark.is-box { border: 0; background: var(--action); }
+.pf-q .ui-crow.is-on .ui-crow-mark.is-box { border: 0; background: var(--primary); }
 
 /* Likes: photo tiles, the name on the dark fade, a glass disc that ticks. */
 .pf-q .pf-like.btn { position: relative; gap: 0; border-radius: var(--radius-field); }
 .pf-q .pf-like-media { border-radius: var(--radius-field); box-shadow: var(--elev-soft); }
 .pf-q .pf-like-img { filter: var(--photo-grade); }
 .pf-q .pf-like-media::after { content: ""; position: absolute; inset: auto 0 0; height: 60%; background: var(--photo-fade); pointer-events: none; }
-.pf-q .pf-like-media::before {
-  content: "";
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  z-index: 1;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-}
 .pf-q .pf-like.is-on .pf-like-media { outline-color: transparent; box-shadow: var(--elev-soft), 0 0 0 3px var(--select-border); }
 .pf-q .pf-like-tick { z-index: 2; background: var(--action); color: var(--action-text); box-shadow: none; }
 .pf-q .pf-like-name,
@@ -1331,62 +1171,10 @@
   text-shadow: var(--text-on-photo-shadow);
 }
 
-/* The Who step's door into the studio sits under the pill, left, not centred. */
-.pf-step.pf-q .btn.pf-style-door { align-self: flex-start; margin: 0; padding-inline: 0; }
-.pf-stylebar.is-pill .btn.pf-style-door { min-height: var(--tap); padding-inline: var(--space-2); }
-
-/* Show the trips now: a terracotta text link with its arrow. */
-.pf-step.pf-q > .pf-show-now.btn {
-  display: inline-flex;
-  align-self: flex-start;
-  margin: var(--space-1) 0 0;
-  padding-inline: 0;
-  background: none;
-  color: var(--action-hover);
-  font-size: var(--text-body);
-  font-weight: 700;
-}
-@media (hover: hover) { .pf-step.pf-q > .pf-show-now.btn:hover { background: none; text-decoration: underline; text-underline-offset: 3px; } }
-
-/* Continue in a glass bar: the next step's name, then the button. Pinned
-   above the dock on a phone and at the pane's foot from 769 px; it stays at
-   the end of the step, so Show the trips now reads above it. */
-.pf-step.pf-q > .pf-foot,
-.pf-stage.is-studio .pf-step.pf-q > .pf-foot {
-  position: sticky;
-  bottom: var(--space-3);
-  z-index: var(--z-sticky);
-  order: 1;
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-  margin: auto calc(var(--dock-inset) - var(--gutter)) 0;
-  padding: 10px 10px 10px 18px;
-  border: 0;
-  border-radius: var(--radius-hero);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-lift);
-}
 /* A control reached by keyboard scrolls clear of the glass bar (focus not
    hidden under it): the scroller keeps the bar's height free at its foot. */
 html:has(.pf-q),
 .pf:has(.pf-q) { scroll-padding-bottom: calc(var(--tap) * 2 + var(--space-5)); }
-.pf-q > .pf-foot > .btn { flex: none; width: auto; min-height: 50px; padding-inline: var(--space-5); border-radius: var(--radius-card); font-size: var(--text-lead); font-weight: 800; }
-.pf-q > .pf-foot > .btn-primary { box-shadow: var(--elev-action); }
-.pf-q > .pf-foot > .btn-primary:disabled { box-shadow: none; }
-.pf-q > .pf-foot > .btn-primary:only-child { flex: 1 1 auto; }
-.pf-foot-next { display: flex; flex: 1 1 8rem; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
-.pf-foot-next small { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
-.pf-foot-next b { font-size: var(--text-figure); font-weight: 900; letter-spacing: -0.02em; line-height: var(--leading-tight); color: var(--text); }
-@media (min-width: 769px) {
-  .pf-stage.is-studio .pf-step.pf-q > .pf-foot { bottom: var(--space-5); margin: auto 0 var(--space-5); }
-}
-
 /* On a phone the question fills the screen above the dock, so the glass
    bar rests at its foot even when the answers are few (the comp). */
 @media (max-width: 768px) {
@@ -1400,10 +1188,8 @@ html:has(.pf-q),
    question has no paper pane of its own. */
 @media (min-width: 769px) {
   .pf-stage.is-studio:has(.pf-q) > .pf-sheet { border-left: 0; background: none; }
-  .pf-stage.is-studio .pf-q .pf-marks,
-  .pf-stage.is-studio .pf-q .pf-pos-next { display: none; }
-  .pf-stage.is-studio .pf-q .pf-head-pos .pf-pos-text,
-  .pf-stage.is-studio .pf-q .pf-pos-line .pf-pos-text {
+
+  .pf-stage.is-studio .pf-q .pf-head-pos .pf-pos-text {
     display: block;
     font-size: var(--text-caption);
     font-weight: 800;
@@ -1416,7 +1202,7 @@ html:has(.pf-q),
 @media (min-width: 1024px) {
   .pf-stage.is-studio .pf-q .ui-crows:not(.pf-reach .ui-crows) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .pf-stage.is-studio:has(.pf-q) > .pf-side { border-left: 0; background: none; }
 }
 
@@ -1455,8 +1241,7 @@ html:has(.pf-q),
 .pf-stage:has(.pf-q) .pf-side-val { font-size: var(--text-body); font-weight: 800; }
 .pf-stage:has(.pf-q) .btn.pf-side-val { justify-content: flex-end; margin: 0 calc(-1 * var(--space-2)) 0 0; text-align: end; }
 .pf-stage:has(.pf-q) .pf-fit { padding: 0; background: none; }
-.pf-stage:has(.pf-q) .pf-fit-txt small,
-.pf-q .pf-fold-s { overflow: visible; white-space: normal; text-overflow: clip; }
+.pf-stage:has(.pf-q) .pf-fit-txt small { overflow: visible; white-space: normal; text-overflow: clip; }
 
 /* One arrival a question, when the step changes (useStepIn): the stroke
    paints, the answers lift in turn. Reduced motion: the end state. */
@@ -1475,3 +1260,1000 @@ html:has(.pf-q),
   .pf-q.pl-step-in .ui-crow:nth-child(n + 5),
   .pf-q.pl-step-in .pf-like:nth-child(n + 5) { animation-delay: 320ms; }
 }
+
+/* ---- K1, reel tabs v2, checkpoint D1 (owner approved 2026-12-01): the
+   question step. It stands on the block above (K1 step D) and changes what
+   the approved picture changes: the sand ground; a head of back disc,
+   dashes and the cross as the right-most control; the count and the pill
+   "Trip settings" under it; the Style tab just under the head row, out of
+   the right edge, with the title kept clear of it; the content right under
+   its title, the spare room above the button; answers as rows with a disc
+   and a mark, no card; one loud pill and at most one quiet line as the
+   foot; no dock under 1024 px. Cream and tint, never plain white. ---- */
+
+.pf:has(.pf-q) {
+  background-color: var(--plan-sand);
+  background-image: var(--plan-ground-melt);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  /* The melt spans the screen, not the scrolled content (the comp: sand at
+     the top, stone at the foot), so the sticky foot always sits on the stone
+     its fade ends in, with no lighter band over the sand. */
+  background-attachment: scroll;
+}
+.pf-step.pf-q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  /* How far the step's box stands from the screen's right edge, and the
+     room the tab takes from the lines beside it. */
+  --pf-edge: var(--page-gutter);
+  --pf-tab-room: calc(var(--style-tab-w) - var(--pf-edge) + var(--space-2));
+}
+
+/* The head: one dash a question, the one asked now wider. */
+.pf-q > .pf-head .pf-pos-text:empty { display: none; }
+.pf-q .pf-dashes {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.pf-dash { flex: 1 1 0; min-width: 0; height: var(--plan-dash-h); border-radius: var(--radius-pill); background: var(--plan-hair); }
+.pf-dash.is-done,
+.pf-dash.is-now { background: var(--primary); }
+.pf-dash.is-now { flex-grow: 2; }
+
+.pf-q > .pf-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  margin: var(--space-2) var(--pf-tab-room) 0 0;
+}
+.pf-count { min-width: 0; font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); }
+.pf-meta .pf-settings-pill.btn {
+  flex: none;
+  min-height: var(--tap);
+  padding-inline: var(--space-4) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+
+/* The Style tab: just under the head row, out of the right edge. */
+.pf-q > .style-tab {
+  top: calc(var(--tap) + var(--space-3));
+  right: calc(-1 * var(--pf-edge));
+}
+.pf-stage .pf-step.pf-q > .pf-title { margin: var(--space-2) var(--pf-tab-room) var(--space-2) 0; }
+
+/* A style held for this trip: who it is, Keep, Undo. */
+.pf-held {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  margin: var(--space-4) 0 var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-row);
+  background: var(--dock-tint);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.pf-held-name { min-width: 0; overflow-wrap: anywhere; }
+.pf-held-acts { display: inline-flex; flex-wrap: wrap; }
+.pf-held .btn { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+
+/* The content follows its title with no gap of its own; the room left on
+   the screen sits above the foot (margin-top: auto there). The 8 px on top
+   of the step's own row gap (20 px in all) is the title's and the held
+   strip's own bottom margin: a rule on "whatever follows" (+ *) is refused
+   by the css-routes gate, it could override the route sheets. */
+/* Every control of a question is a full target under a thumb (the credits link too). */
+@media (max-width: 768px) { .pf-q .btn { min-height: var(--tap); } }
+.pf-q > .pf-title + .pf-held { margin-top: var(--space-2); }
+/* The answer rows bring 8 px of their own: under a title or the strip that is the title's. */
+.pf-q > .pf-title + .ui-crows,
+.pf-q > .pf-held + .ui-crows { margin-top: 0; }
+/* From 1024 px the picture is not drawn, so the rows after it are the first content. */
+@media (min-width: 1024px) { .pf-q > .pf-pic + .ui-crows { margin-top: 0; } }
+
+/* Answers: rows on the ground, a hairline between, the glyph in a disc, the
+   mark at the end. Chosen: a terracotta edge, cream fill, the disc filled,
+   the mark ticked (never colour alone). */
+.pf-q .ui-crow {
+  position: relative;
+  overflow: hidden;
+  gap: var(--space-3);
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-row);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.pf-q .ui-crow.is-on {
+  border-bottom-color: transparent;
+  background: var(--plan-cream);
+  box-shadow: none;
+  color: var(--text);
+  outline: var(--plan-edge) solid var(--primary);
+  outline-offset: calc(-1 * var(--plan-edge));
+}
+.pf-q .ui-crow-icon {
+  display: grid;
+  place-items: center;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-q .ui-crow.is-on .ui-crow-icon { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .ui-crow-ripple {
+  position: absolute;
+  left: var(--rip-x, 50%);
+  top: var(--rip-y, 50%);
+  width: var(--space-3);
+  height: var(--space-3);
+  margin: calc(-1 * var(--space-3) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes pf-rip { from { opacity: 0.2; transform: scale(1); } to { opacity: 0; transform: scale(44); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pf-q .ui-crow-ripple { display: block; }
+  .pf-q .ui-crow[data-rip] .ui-crow-ripple { animation: pf-rip var(--dur-answer) var(--ease-out) both; }
+  .pf-q.pl-step-in > .pf-title { animation: pf-q-lift var(--dur-step) var(--ease-settle) both; }
+  .pf-q.pl-step-in > .pf-pic { animation: pf-q-lift var(--dur-step) var(--ease-settle) var(--dur-step-gap) both; }
+  .pf-q > .pf-pic > svg { animation: pf-pop var(--dur-answer) var(--ease-settle); }
+}
+@keyframes pf-pop { from { opacity: 0.4; transform: scale(0.7); } }
+
+/* Who: five discs on a drawn line, the same radio group. */
+.pf-q .ui-crows.pf-who-discs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.pf-q .pf-who-discs::before {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: calc(var(--plan-disc) / 2);
+  border-top: var(--plan-edge) dashed var(--plan-line);
+}
+.pf-q .pf-who-discs .ui-crow {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 0 var(--space-1);
+  border: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+  text-align: center;
+  min-width: 0;
+}
+/* The chosen one is the filled disc and its underlined word, not a boxed row. */
+.pf-q .pf-who-discs .ui-crow.is-on:not(:focus-visible) { outline-color: transparent; }
+.pf-q .pf-who-discs .ui-crow.is-on { background: none; }
+.pf-q .pf-who-discs .ui-crow-text { width: 100%; padding-inline: var(--space-1); text-wrap: balance; }
+.pf-q .pf-who-discs .ui-crow-mark,
+.pf-q .pf-who-discs .ui-crow-sub,
+.pf-q .pf-who-discs .ui-crow-ripple { display: none; }
+.pf-q .pf-who-discs .ui-crow-icon {
+  position: relative;
+  width: var(--plan-disc);
+  height: var(--plan-disc);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  --icon-cut: var(--plan-cream);
+}
+.pf-q .pf-who-discs .ui-crow.is-on .ui-crow-icon { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .pf-who-discs .ui-crow-text { flex: none; align-items: center; }
+.pf-q .pf-who-discs .ui-crow-label { font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); letter-spacing: 0; color: var(--text-2); overflow-wrap: anywhere; }
+.pf-q .pf-who-discs .ui-crow.is-on .ui-crow-label { font-weight: 800; color: var(--action-hover); text-decoration: underline; text-underline-offset: 3px; }
+.pf-q .pf-group { margin-top: var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); }
+
+/* The foot: one loud pill, at most one quiet line under it, on the ground. */
+.pf-step.pf-q > .pf-foot.is-step,
+.pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step {
+  position: sticky;
+  bottom: var(--space-3);
+  z-index: var(--z-sticky);
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin: auto 0 0;
+  padding: var(--space-5) 0 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, transparent 0, var(--surface-page) var(--space-5));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+@media (min-width: 769px) {
+  .pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: var(--space-5); }
+}
+/* Judgement plan A2: the ground runs on under the pinned foot to the
+   screen's edge, so no photo shows in the gap below "Show my trips". */
+.pf-step.pf-q > .pf-foot.is-step,
+.pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: 0; padding-bottom: var(--space-3); }
+@media (min-width: 769px) {
+  .pf-stage.is-studio .pf-step.pf-q > .pf-foot.is-step { bottom: 0; padding-bottom: var(--space-5); }
+}
+/* The phone rule above gives every control 44 px; the pill keeps its own height. */
+.pf-q > .pf-foot.is-step > .btn.btn-go { flex: none; min-height: var(--plan-go-h); }
+.pf-q > .pf-foot.is-step > .btn.pf-foot-quiet {
+  flex: none;
+  align-self: center;
+  width: auto;
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 800;
+}
+
+/* No dock on a question below the header's width: the foot is the screen's
+   last thing, and the cross is the way out. */
+/* A tab kept alive but hidden (.tab-keep-hidden, App.jsx) may still hold a
+   question: only one on screen hides the dock (seen in a browser: the cross
+   on a guide question left Plan home without its dock). */
+@media (max-width: 1023px) {
+  body:has(.pf:not(.tab-keep-hidden .pf) .pf-step.pf-q) .bottom-nav { display: none; }
+}
+@media (min-width: 1024px) {
+  .pf-stage.is-studio .pf-step.pf-q { --pf-edge: 0px; }
+  .pf-stage.is-studio .pf-q .ui-crows.pf-who-discs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+}
+
+/* The toast on Plan home after the cross. */
+.pf-kept {
+  position: fixed;
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  bottom: calc(var(--tap) * 2 + var(--space-5) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-sticky);
+  justify-content: space-between;
+}
+.pf-kept-text.is-wide { display: none; }
+.pf-kept .pf-kept-go.btn { flex: none; min-height: var(--tap); color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1024px) {
+  .pf-kept { left: auto; right: var(--space-5); bottom: var(--space-5); }
+  .pf-kept-text.is-phone { display: none; }
+  .pf-kept-text.is-wide { display: inline; }
+}
+
+/* ---- K1, checkpoint D1, the bodies: the picture of the chosen answer, When
+   as four tiles over one range calendar, the booking row, the loud budget
+   field, profile tiles and the two rows under them, the ring on a photo
+   tile. Cream and tint only. ---- */
+
+/* The picture: the chosen answer's own glyph on a tint shape. It gives way
+   first when the screen is short, and is gone where answers are tiles. */
+.pf-q > .pf-pic {
+  flex: 0 1 var(--plan-hero-h);
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: var(--plan-hero-w);
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 46% 54% 52% 48% / 55% 48% 52% 45%;
+  background: var(--dock-tint);
+  color: var(--primary);
+  --icon-cut: var(--dock-tint);
+}
+.pf-q > .pf-pic.is-empty { color: var(--plan-mark); }
+@media (min-width: 1024px) { .pf-q > .pf-pic { display: none; } }
+
+/* When: four tiles in one row, a short word each. */
+.pf-q .ui-crows.pf-when-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.pf-q .pf-when-tiles .ui-crow {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-1);
+  border: 0;
+  background: var(--plan-cream);
+  text-align: center;
+}
+.pf-q .pf-when-tiles .ui-crow-mark,
+.pf-q .pf-when-tiles .ui-crow-sub { display: none; }
+.pf-q .pf-when-tiles .ui-crow-text { flex: none; width: 100%; align-items: center; }
+.pf-q .pf-when-tiles .ui-crow-label {
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.pf-q .pf-when-tiles .ui-crow.is-on .ui-crow-label { font-weight: 800; color: var(--action-hover); }
+.pf-when-full { margin: var(--space-3) 0 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); text-align: center; }
+.pf-q .pf-group.pf-when-cal { padding: var(--space-3); }
+.pf-when-range { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 800; text-align: center; }
+.pf-all-note { margin: var(--space-3) 0 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
+
+/* Add a booking: a dashed row until a confirmation is read, then a kept one. */
+.pf-book-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--plan-row-h);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: var(--stroke-hair) dashed var(--plan-mark);
+  border-radius: var(--radius-row);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pf-book-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pf-book-disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-book-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pf-book-label { font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.pf-book-sub { font-size: var(--text-caption); font-weight: 600; line-height: var(--leading-tight); color: var(--text-2); overflow-wrap: anywhere; }
+.pf-book-chev { flex: none; color: var(--text-2); }
+.pf-book-row.is-done { border-style: solid; border-color: var(--primary); background: var(--plan-cream); }
+.pf-book-row.is-done .pf-book-disc { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-book-row.is-error { border-style: solid; }
+.pf-book-state { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* Tell: what was understood is an outlined chip with an arrow, what is open a dashed one with a plus. */
+.pf-q .pf-read-chip.ui-chip { border: var(--stroke-hair) solid var(--primary); background: var(--plan-cream); color: var(--text); }
+.pf-q .pf-read-chip.is-missing.ui-chip { border: var(--stroke-hair) dashed var(--plan-mark); background: none; }
+.pf-read-arrow { flex: none; margin-left: var(--space-1); }
+
+/* Budget: the amount is the loudest thing on the screen. */
+.pf-q .pf-budget-field {
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.pf-q .pf-budget-cur { font-size: var(--text-headline); font-weight: 800; color: var(--text-2); }
+.pf-step.pf-q .pf-budget .pf-budget-input { min-height: var(--tap); font-size: var(--text-display); font-weight: 800; line-height: var(--leading-tight); }
+.pf-step.pf-q .pf-budget .pf-budget-input::placeholder { font-weight: 800; }
+.pf-q .pf-budget-per { margin: 0; }
+
+/* Eat and sleep: six profile tiles, then two rows that open sheets. */
+.pf-q .pf-ls-tiles .ui-tile:not(.is-selected),
+.pf-q .pf-stay-tiles .ui-tile:not(.is-selected),
+.pf-ls-sheet .pf-stay-tiles .ui-tile:not(.is-selected) { background: var(--plan-cream); }
+.pf-ls-rows { display: flex; flex-direction: column; margin-top: var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); }
+.pf-ls-rows > .btn.pf-style-row { min-height: var(--plan-row-h); background: none; box-shadow: none; }
+.pf-ls-rows > .btn.pf-style-row + .btn.pf-style-row { border-top: var(--stroke-hair) solid var(--plan-hair); border-radius: 0 0 var(--radius-row) var(--radius-row); }
+
+/* Likes: a ring on every photo, filled with the tick when chosen (the name
+   already lies on --photo-fade, measured against --photo-fade-worst). */
+.pf-like-tick.is-ring,
+.pf-q .pf-like-tick.is-ring { border: var(--plan-edge) solid var(--action-text); background: var(--scrim); box-shadow: none; }
+
+/* Create trip: the flow's loud pill. */
+.pf-create > .pf-foot.is-step { display: flex; flex-direction: column; align-items: stretch; }
+
+/* ---- K1, checkpoint D1, "On a trip: create": the last question step. The
+   name in a cream field, the covers as a row of photo tiles (three in view,
+   the rest a swipe away), one cream card with the dates and the buddies,
+   who can see it as the question's sand track. ---- */
+.pf-q.pf-create { gap: var(--space-2); }
+.pf-q.pf-create .pf-create-name .field-control input {
+  min-height: var(--plan-line-h);
+  padding-inline: var(--space-4);
+  border: var(--stroke-hair) solid var(--plan-mark);
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-q.pf-create > .pf-label { margin: var(--space-3) 0 0; }
+.pf-q.pf-create > .pf-covers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc((100% - 2 * var(--space-2)) / 3);
+  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.pf-q.pf-create > .pf-covers::-webkit-scrollbar { display: none; }
+.pf-q.pf-create .pf-cover.btn { min-height: 0; scroll-snap-align: start; border-radius: var(--radius-card); }
+/* No drop shadow on a tile: the row scrolls, and its box would cut a shadow
+   into a band; the chosen one wears the terracotta ring, inside the padding. */
+.pf-q.pf-create .pf-cover-img { aspect-ratio: 16 / 10; filter: var(--photo-grade); outline: 0; box-shadow: none; }
+.pf-q.pf-create .pf-cover.is-on .pf-cover-img { outline: var(--plan-edge) solid var(--primary); outline-offset: var(--stroke-hair); }
+.pf-q.pf-create .pf-cover.btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.pf-q.pf-create > .pf-group.pf-create-card { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; margin-top: var(--space-2); padding: 0 var(--space-4); box-shadow: var(--elev-soft); }
+.pf-q.pf-create .pf-create-line.btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--plan-line-h);
+  height: auto;
+  padding: var(--space-3) 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  white-space: normal;
+  text-align: left;
+}
+.pf-q.pf-create .pf-create-line .btn-label { display: contents; }
+.pf-q.pf-create .pf-create-line + .pf-create-line { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q.pf-create .pf-create-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-q.pf-create .pf-create-k { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.pf-q.pf-create .pf-create-v { font-size: var(--text-body); font-weight: 400; color: var(--text-2); overflow-wrap: anywhere; }
+.pf-q.pf-create .pf-create-end { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); color: var(--action-hover); font-size: var(--text-body); font-weight: 800; }
+.pf-q.pf-create .pf-buddies { padding: 0 0 var(--space-3); }
+.pf-q.pf-create .seg.pf-vis-seg { margin-top: var(--space-1); }
+.pf-q.pf-create .seg.pf-vis-seg .seg-item { flex: 1 1 0; min-width: 0; }
+.pf-create-fail { margin: var(--space-2) 0 0; font-size: var(--text-body); font-weight: 700; color: var(--text); }
+
+/* ---- K1, checkpoint D1: a question takes the dock's room on a phone and a
+   tablet (the dock is hidden there), so the button sits low and the spare
+   room is above it, as in the approved picture. The safe area stays under
+   the button. ---- */
+@media (max-width: 1023px) {
+  body .pf:has(> .pf-stage .pf-step.pf-q) { bottom: 0; }
+  body .pf:has(> .pf-stage .pf-step.pf-q) .pf-sheet { padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+}
+/* Trip settings: "Without a style" under the style row, a full target. */
+.pf-set-nostyle.btn { min-height: var(--tap); align-self: flex-start; }
+
+/* ---- K1, checkpoint D1, tablet and desktop: the studio (step list,
+   question, Your trip so far) starts at 1024 px with the app's header; the
+   answers of a rows question stand as tiles there, and in two columns on a
+   tablet (769 to 1023 px). ---- */
+@media (min-width: 769px) and (max-width: 1023px) {
+  .pf-step.pf-q > .ui-crows:not(.pf-who-discs):not(.pf-when-tiles) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-4);
+  }
+  .pf-step.pf-q > .ui-crows > .pf-book-row { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  .pf-step.pf-q > .ui-crows.is-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--plan-hero-w), 1fr));
+    gap: var(--space-3);
+  }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-height: var(--plan-hero-h);
+    padding: var(--space-4);
+    border: 0;
+    background: var(--plan-cream);
+  }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow > .ui-crow-mark { position: absolute; top: var(--space-4); right: var(--space-4); }
+  .pf-step.pf-q > .ui-crows.is-tiles > .ui-crow > .ui-crow-text { flex: none; width: 100%; }
+  .pf-step.pf-q > .ui-crows.is-tiles > .pf-book-row { grid-column: 1 / -1; margin-top: 0; }
+}
+
+/* The step list: a ring for the step in hand, the later ones on one line. */
+.pf-stage:has(.pf-q) .pf-rail-step.is-now .pf-rail-dot {
+  border: var(--plan-edge) solid var(--primary);
+  background: var(--plan-cream);
+  box-shadow: none;
+}
+.pf-rail-more {
+  padding: var(--space-1) var(--space-3) var(--space-2) calc(var(--space-3) + var(--space-6) + var(--space-3));
+  font-size: var(--text-caption);
+  font-weight: 700;
+  color: var(--text-2);
+  list-style: none;
+}
+
+/* Your trip so far: the last row opens Trip settings. */
+.btn.pf-side-settings {
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--tap);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  color: var(--text);
+  text-align: left;
+}
+.pf-side-set { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.pf-side-set-t { font-size: var(--text-body); font-weight: 800; }
+.pf-side-set-s { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
+
+/* ---- K1, checkpoint D1, fix round B: From, where you are now and the
+   on-trip day home in the other bodies' look. The search field is a cream
+   field with a mark edge; the places are rows on the ground with a hairline,
+   the chosen one cream with the terracotta edge; the day home sits in the
+   When step's cream calendar card. Look only. ---- */
+.pf-q .pf-from { min-height: 0; }
+.pf-q .from-input {
+  min-height: var(--plan-row-h);
+  border: var(--stroke-edge) solid var(--plan-mark);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  font-weight: 600;
+}
+.pf-q .from-input:focus { border-color: var(--primary); background: var(--plan-cream); }
+.pf-q .from-input:focus-visible { outline: var(--stroke-focus) solid var(--focus); }
+.pf-q .from-field-icon { left: var(--space-4); color: var(--text-2); }
+.pf-q .btn.from-locate { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+.pf-q .from-list { max-height: none; overflow: visible; margin: 0; padding: 0; }
+.pf-q .from-ul + .from-ul { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q .from-row {
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-row);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-q .from-row.is-on {
+  border-bottom-color: transparent;
+  background: var(--plan-cream);
+  color: var(--text);
+  outline: var(--plan-edge) solid var(--primary);
+  outline-offset: calc(-1 * var(--plan-edge));
+}
+.pf-q .from-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+.pf-q .from-row-flag { width: var(--space-6); }
+.pf-q .from-row-icon,
+.pf-q .from-row-chev { color: var(--text-2); }
+.pf-q .from-row.is-on .from-row-icon,
+.pf-q .from-row-tick { color: var(--primary); }
+.pf-q .from-row-sub { font-weight: 600; color: var(--text-2); }
+.pf-q .from-h { margin: var(--space-3) 0 var(--space-1); font-size: var(--text-caption); font-weight: 800; color: var(--text-2); }
+.pf-q .pf-until { margin-top: 0; }
+
+/* ---- K1, reel tabs v2, build to match (2026-12-03): the questions set next
+   to their approved phones (checkpoint D1) and brought to the picture's
+   sizes. The title at 32 px (40 and 46 on the wider screens) on a thin
+   stroke; a help line where the picture has one; rows 6 px apart; the
+   booking as a plain row; Who's counters and switch in one cream card; the
+   ages as rows; the calendar right under the four tiles with the chosen
+   days as its head; the start, the locate row and the countries as chips on
+   From; the profile tiles with a disc; the airports by travel time as chips
+   and one card; six photo tiles on one screen; the budget's amount in an
+   ink edge with pills and a card under it. Look only: every control and
+   handler is the one that was there. ---- */
+
+/* The title and the lines around it. */
+.pf-stage .pf-step.pf-q > .pf-title,
+.pf-stage.is-studio .pf-step.pf-q > .pf-title {
+  margin: var(--space-3) var(--pf-tab-room) var(--space-1) 0;
+  font-size: var(--text-flow-q);
+  line-height: var(--leading-flow-q);
+  letter-spacing: var(--tracking-flow-q);
+}
+.pf-q .pf-stroke svg { bottom: -8px; height: 12px; }
+.pf-q .pf-stroke path { stroke: var(--plan-stroke); stroke-width: 4; }
+.pf-q > .pf-meta { margin-top: var(--space-3); }
+.pf-q > .pf-help { max-width: none; margin: calc(-1 * var(--space-1)) var(--pf-tab-room) 0 0; font-size: var(--text-body); line-height: var(--leading-ui); color: var(--text-2); text-align: left; }
+.pf-q > .pf-title + .pf-help + .ui-crows { margin-top: 0; }
+
+/* Rows: 6 px apart, the chosen one lifted on its terracotta edge. */
+@media (max-width: 1023px) {
+  .pf-q .ui-crows:not(.pf-who-discs):not(.pf-when-tiles) { row-gap: calc(var(--space-1) + var(--plan-edge)); }
+}
+.pf-q .ui-crow-sub,
+.pf-q .ui-crow.is-on .ui-crow-sub { font-size: var(--text-label); font-weight: 400; }
+
+/* Add a booking: a row like the others, its arrow in terracotta. */
+.pf-q .pf-book-row { margin-top: 0; border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q .pf-book-label { font-size: var(--text-lead); letter-spacing: -0.01em; }
+.pf-q .pf-book-sub { font-size: var(--text-label); font-weight: 400; }
+.pf-q .pf-book-chev { margin-right: var(--space-1); color: var(--primary); }
+/* A booking that could not be read stays a plain row: its words say so (a rule on its state ties with the route sheets, the css-routes gate). */
+.pf-q .pf-book-row.is-done { border: 0; outline: var(--plan-edge) solid var(--primary); outline-offset: calc(-1 * var(--plan-edge)); }
+.pf-q .pf-prompt + .pf-book-row { margin-top: var(--space-3); }
+
+/* Who: the chosen disc and its word, no underline; the counters and the
+   switch as lines of one cream card. */
+.pf-q .pf-who-discs .ui-crow.is-on .ui-crow-label { text-decoration: none; }
+.pf-q .pf-group { margin-top: var(--space-4); padding: var(--space-1) var(--space-4); box-shadow: var(--elev-soft); }
+.pf-q .pf-group .party { gap: 0; }
+.pf-q .pf-group .party-row { display: flex; padding: 0; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--plan-line-h); }
+.pf-q .pf-group .party-row + .party-row,
+.pf-q .pf-group .party + .ui-switch { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.pf-q .pf-group .party-label b { font-size: var(--text-lead); font-weight: 800; }
+/* The age bands are read out; the next question asks each child's age. */
+.pf-q .pf-group .party-label small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pf-q .pf-group .party-rule { margin: 0 0 var(--space-2); font-size: var(--text-label); color: var(--text-2); }
+.pf-q .fstepper { gap: var(--space-1); }
+.pf-q .fstepper-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+}
+.pf-q .fstepper-btn:disabled { background: var(--plan-hair); color: var(--text-2); }
+.pf-q .fstepper-value { min-width: 26px; font-size: var(--text-figure); font-weight: 800; text-align: center; }
+.pf-q .pf-group.pf-line { min-height: var(--plan-line-h); padding-block: var(--space-1); }
+.pf-q .pf-line-label { font-weight: 800; }
+
+/* The switch: a filled track, grey until it is on. */
+.pf-q .pf-group > .ui-switch { min-height: var(--plan-line-h); }
+.pf-q .ui-switch-label { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.pf-q .ui-switch-hint { font-size: var(--text-label); color: var(--text-2); }
+.pf-q .ui-switch-track { width: 52px; height: 32px; border: 0; background: var(--plan-mark); }
+.pf-q .ui-switch-thumb { left: 3px; width: 26px; height: 26px; margin-top: -13px; background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.pf-q .ui-switch.is-on .ui-switch-track { background: var(--primary); }
+.pf-q .ui-switch.is-on .ui-switch-thumb { background: var(--plan-cream); transform: translateX(20px); }
+
+/* Ages: one row a child, the age at its end. */
+.pf-q .pf-ages-row { display: flex; flex-direction: column; gap: var(--space-3); }
+.pf-q .pf-ages-row .field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--plan-row-h);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border: var(--stroke-edge) solid var(--plan-mark);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+}
+.pf-q .pf-ages-row .field-label { margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--text); }
+.pf-q .pf-ages-row .field-control { flex: 0 1 auto; width: auto; }
+.pf-q .pf-ages-row .field-control select {
+  min-height: var(--tap);
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  font-size: var(--text-lead);
+  font-weight: 700;
+  text-align: right;
+}
+
+/* When: the calendar right under the tiles, the chosen days as its head. */
+.pf-q .pf-group.pf-when-cal { margin-top: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-3); }
+.pf-q .pf-when-cal > .pf-when-range { margin: var(--space-2) var(--space-2) 0; font-size: var(--text-lead); text-align: left; }
+
+/* From: the start as the chosen row, the locate row, the countries as chips. */
+.pf-q .from-start { display: flex; align-items: center; gap: var(--space-3); width: 100%; margin-top: var(--space-2); padding-left: var(--space-2); text-align: left; box-shadow: var(--elev-soft); }
+.pf-q .from-start-disc,
+.pf-q .from-locate-disc {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-q .from-start-disc { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .from-start .from-row-tick {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--action-text);
+}
+.pf-q .btn.from-locate {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-row);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+/* Where are you now? (final-ontrip-comp-s5.png): each row's icon on a round
+   disc, the chosen town's disc and tick filled. The icon is the svg itself, so
+   the disc is its padding box. */
+.pf-q[data-step="nowWhere"] .from-row { gap: var(--space-3); padding-left: var(--space-2); }
+.pf-q[data-step="nowWhere"] .from-row-icon,
+.pf-q[data-step="nowWhere"] .from-locate svg {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  padding: calc((var(--plan-row-disc) - 20px) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+}
+.pf-q[data-step="nowWhere"] .from-row.is-on .from-row-icon { background: var(--primary); color: var(--plan-cream); }
+.pf-q[data-step="nowWhere"] .from-row-tick {
+  box-sizing: border-box;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--action-text);
+}
+.pf-q .from-or { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-label); }
+.pf-q .from-ul.is-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pf-q .from-ul.is-chips .from-row {
+  width: auto;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: var(--plan-edge) solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.pf-q .from-ul.is-chips .from-row.is-on { border-color: var(--primary); outline: 0; color: var(--action-hover); font-weight: 800; }
+.pf-q .from-ul.is-chips .from-row-flag { width: auto; }
+
+/* How do you like to travel: profile tiles with a disc, then one card of two lines. */
+.pf-q .pf-ls-tiles.ui-tile-group { gap: var(--space-3); }
+.pf-q .pf-ls-tiles .ui-tile,
+.pf-q .pf-stay-tiles .ui-tile {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  min-height: var(--plan-row-h);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: var(--plan-edge) solid transparent;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: left;
+}
+.pf-q .pf-ls-tiles .ui-tile.is-selected,
+.pf-q .pf-stay-tiles .ui-tile.is-selected { border-color: var(--primary); background: var(--plan-cream); color: var(--text); }
+.pf-q .pf-ls-tiles .ui-tile-icon,
+.pf-q .pf-stay-tiles .ui-tile-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.pf-q .pf-ls-tiles .ui-tile.is-selected .ui-tile-icon,
+.pf-q .pf-stay-tiles .ui-tile.is-selected .ui-tile-icon { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); }
+.pf-q .pf-ls-tiles .ui-tile-icon svg,
+.pf-q .pf-stay-tiles .ui-tile-icon svg { width: 22px; height: 22px; }
+.pf-q .pf-ls-tiles .ui-tile-label,
+.pf-q .pf-stay-tiles .ui-tile-label { font-weight: 800; }
+/* Judgement plan A2: the style tiles' names at the picture's 14.5 px. */
+.pf-q .pf-ls-tiles.is-spend .ui-tile-label { font-size: var(--text-body); line-height: var(--leading-tight); }
+.pf-q .pf-ls-tiles .ui-tile-tick,
+.pf-q .pf-stay-tiles .ui-tile-tick { display: none; }
+.pf-q .pf-ls-rows { padding: var(--space-1) var(--space-4); box-shadow: var(--elev-soft); }
+.pf-q .pf-ls-rows > .btn.pf-style-row {
+  display: grid;
+  border: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px var(--space-3);
+  min-height: var(--plan-line-h);
+  padding: var(--space-2) 0;
+  border-radius: 0;
+  text-align: left;
+}
+.pf-q .pf-ls-rows > .btn.pf-style-row .pf-style-row-icon { display: none; }
+.pf-q .pf-ls-rows > .btn.pf-style-row .pf-style-row-label { grid-column: 1; grid-row: 1; align-self: end; font-size: var(--text-lead); font-weight: 800; }
+.pf-q .pf-ls-rows > .btn.pf-style-row .pf-style-row-v { grid-column: 1; grid-row: 2; align-self: start; margin: 0; font-size: var(--text-label); font-weight: 400; color: var(--text-2); text-align: left; }
+.pf-q .pf-ls-rows > .btn.pf-style-row .pf-style-row-v:empty { display: none; }
+.pf-q .pf-ls-rows > .btn.pf-style-row .pf-style-row-chev { grid-column: 2; grid-row: 1 / span 2; color: var(--primary); }
+/* The picture ends at the card: the line about Trip settings is the pill in the head. */
+.pf-q > .pf-ls > .pf-ls-later { display: none; }
+
+/* The two-way switch of a question: a sand track, the chosen half cream. */
+.pf-q .seg.pf-fill-seg { gap: 0; padding: var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--plan-hair); }
+.pf-q .seg.pf-fill-seg .seg-item {
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.pf-q .seg.pf-fill-seg .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+
+/* Chips of a question: cream pills, the chosen one filled. */
+.pf-q .pf-label { margin: var(--space-2) 0 0; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.pf-q .ui-chip-choice,
+.pf-q .pf-chips .ui-chip {
+  min-height: var(--tap);
+  padding-inline: var(--space-4);
+  border: var(--plan-edge) solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+.pf-q .ui-chip-choice.is-selected,
+.pf-q .pf-chips .ui-chip.is-selected { border-color: var(--primary); background: var(--primary); box-shadow: none; color: var(--action-text); font-weight: 800; }
+.pf-q .pf-reach-hours,
+.pf-q .pf-budget-steps.ui-chip-group { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Airports by travel time: what the reach holds, in one card. */
+.pf-q .pf-reach.is-split { gap: var(--space-2); }
+.pf-q .pf-reach-from { font-size: var(--text-label); color: var(--text-2); }
+.pf-q .pf-group.pf-reach-card { margin-top: var(--space-2); padding-block: var(--space-3); }
+.pf-reach-sum { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.pf-reach-sum b { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.pf-reach-sum span,
+.pf-reach-note { font-size: var(--text-label); line-height: var(--leading-ui); color: var(--text-2); }
+.pf-reach-note { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: var(--stroke-hair) solid var(--plan-hair); }
+
+/* What are you up for: six photo tiles on one screen. */
+@media (max-width: 768px) {
+  .pf-q .pf-likes { gap: var(--space-2) var(--space-3); }
+  .pf-q .pf-like-media { height: var(--plan-like-h); }
+  .pf-q .pf-like-media .pf-like-img { width: 100%; height: 100%; aspect-ratio: auto; }
+}
+
+/* Budget: the amount in an ink edge, the loudest thing on the screen. */
+.pf-q .pf-budget-field { min-height: var(--plan-money-h); padding: 0 var(--space-4); border: var(--plan-edge) solid var(--text); box-shadow: none; }
+.pf-q .pf-budget-cur { font-size: var(--text-display); font-weight: 900; color: var(--text); }
+.pf-step.pf-q .pf-budget .pf-budget-input { font-weight: 900; letter-spacing: var(--tracking-flow-q); }
+.pf-q .pf-budget-other:empty { display: none; }
+.pf-q .pf-group.pf-budget-capbox { margin-top: var(--space-2); }
+
+/* The flow's sheets (Trip settings, Add a booking, a chip's answer, the
+   counts): on the stone with a round cream cross, the answers as lines of a
+   cream card, the name loud and its value under it. */
+.fsheet.pf-settings { background: var(--surface-page); }
+.fsheet.pf-settings .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
+.fsheet.pf-settings .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
+.fsheet.pf-settings .fsheet-title { font-size: var(--text-trip-fig); font-weight: 900; letter-spacing: -0.02em; }
+.fsheet.pf-settings .fsheet-close { margin-right: calc(-1 * var(--space-1)); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.fsheet.pf-settings .fsheet-body { padding: var(--space-2) 20px 28px; }
+@media (max-width: 768px) {
+  .fsheet.pf-settings { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+}
+.pf-settings .pf-help { max-width: none; margin: 0; text-align: left; }
+.pf-settings .pf-set-rows { padding: var(--space-1) var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.pf-settings .pf-set-rows li + li { border-top-color: var(--plan-hair); }
+.pf-settings .pf-set-row.btn { min-height: var(--plan-line-h); }
+.pf-settings .pf-set-label { font-size: var(--text-lead); font-weight: 800; color: var(--text); }
+.pf-settings .pf-set-value,
+.pf-settings .pf-set-value.is-empty { font-size: var(--text-label); font-weight: 400; color: var(--text-2); }
+.pf-settings .pf-set-row .pf-ico { color: var(--primary); }
+.pf-settings .pf-set-group > .pf-label { margin: var(--space-3) 0 var(--space-1); font-weight: 800; color: var(--text-2); }
+.pf-settings .pf-set-input { border-radius: var(--radius-row); background: var(--plan-cream); }
+/* Judgement plan A2: the short sheet as the picture: an icon, the answer in
+   two lines, "Change" in the accent at the row's end; All settings under it. */
+.pf-settings.is-short .pf-set { display: grid; gap: var(--space-3); }
+.pf-settings .pf-set-row.is-short.btn { justify-content: flex-start; gap: var(--space-3); }
+.pf-set-main { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; }
+.pf-set-icon { display: grid; flex: none; place-items: center; width: var(--space-5); color: var(--text); --icon-cut: var(--plan-cream); }
+.pf-set-change { color: var(--primary); font-size: var(--text-body); font-weight: 800; }
+
+/* A month or two: the months on the ground, as the picture has them. */
+.pf-q .pf-group.pf-months { padding: 0; background: none; box-shadow: none; }
+
+/* The fine-tune questions stand in the trip planner's screen, which keeps
+   the dock's room at its foot: the dock is hidden on a question, so the
+   screen takes that room and the button sits low, as on the basics. */
+@media (max-width: 1023px) {
+  body .trip-planner-screen:has(> .pf > .pf-stage .pf-step.pf-q) { bottom: 0; }
+}
+/* The amount typed or picked reads at the figure's size (the field's own 16 px rule sat later). */
+.pf-stage .pf-step.pf-q .pf-budget .pf-budget-field .pf-budget-input,
+/* Judgement plan A2: on a touch phone the shell's 16 px rule for every input
+   (60-v6-shell.css, seven :not() parts, against the iOS zoom) still won;
+   the figure stays far over 16 px, so it outranks that rule here. */
+.pf-step.pf-q .pf-budget .pf-budget-field input.pf-budget-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) { font-size: var(--text-display); }
+
+/* A question inside a sheet (a chip's answer, Trip settings' editor, the
+   counts, new trip or on a trip): the same rows, cards, pills and switch as
+   on its own screen (.pf-set-edit.pf-q), and the sheet's one button as the
+   flow's pill. */
+.pf-settings .pf-set-edit.pf-q { gap: var(--space-3); }
+.pf-settings .pf-set-edit.pf-q > .pf-group { margin-top: 0; }
+.pf-settings .pf-set-edit.pf-q .pf-foot > .btn-primary {
+  min-height: var(--plan-go-h);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+.pf-settings .pf-set-edit.pf-q .pf-ls-count { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--plan-line-h); }
+.pf-settings .pf-set-edit.pf-q .pf-ls-count-label { font-size: var(--text-lead); font-weight: 800; }
+.pf-settings .pf-set-edit.pf-q .seg { padding: var(--space-1); border: 0; border-radius: var(--radius-pill); background: var(--plan-hair); }
+.pf-settings .pf-set-edit.pf-q .seg .seg-item { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-weight: 700; }
+.pf-settings .pf-set-edit.pf-q .seg .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); font-weight: 800; }
+
+/* The typed step: the words in a cream field with a mark edge, what was
+   understood under it, the booking row last. */
+.pf-q .pf-prompt { padding: 0; border: 0; background: none; box-shadow: none; }
+.pf-q .pf-prompt-field {
+  min-height: 104px;
+  padding: var(--space-3) var(--space-4);
+  border: var(--stroke-edge) solid var(--plan-mark);
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  font-size: var(--text-lead);
+}
+.pf-q .pf-prompt-field:focus { border-color: var(--primary); }
+.pf-q .pf-read .pf-label { margin-top: 0; }
+.pf-q .pf-read + .pf-book-row { margin-top: var(--space-2); }
+
+/* The kept toast after the cross: a dark pill, Continue as its own pill. */
+.pf-kept { min-height: var(--plan-line-h); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-pill); }
+.pf-kept .pf-kept-go.btn { padding-inline: var(--space-4); border-radius: var(--radius-pill); background: var(--text-2); font-weight: 800; text-decoration: none; }
+
+/* Counters inside a sheet: lines of the card, not boxes of their own. */
+.pf-q .pf-group .party-row { border: 0; border-radius: 0; background: none; }
+.pf-settings .pf-set-edit.pf-q .pf-ls-counts { padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.pf-settings .pf-set-edit.pf-q > .btn.pf-style-row { min-height: var(--plan-line-h); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-soft); }

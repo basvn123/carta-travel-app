@@ -3,11 +3,14 @@ import { useI18n } from '../../i18n/index.jsx';
 import { usePaywall } from '../../hooks/usePaywall.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { Button, Chip, ChipGroup, Field, WarnLine } from '../../components/ui/index.js';
-import { UploadIcon, CameraIcon, PencilIcon, BedIcon, PlaneIcon, TicketIcon } from '../../components/Icons.jsx';
-import { AiTag } from '../../components/AiTag.jsx';
+import { BedIcon, PlaneIcon, TicketIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { CamGlyph } from './spend/icons.jsx';
+import { AiMark } from '../../components/AiMark.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { filesToPayload, requestBookingImport, IMPORT_ACCEPT, MAX_IMPORT_FILES } from '../../planner/bookingImport.js';
-import { matchBookingRow } from '../../planner/bookingImportLogic.js';
+import { matchBookingRow, readTick } from '../../planner/bookingImportLogic.js';
 import { loadTripExtras, persistTripExtras } from '../../planner/dayPlanStore.js';
 import { daysUntil } from '../../lib/myTrips.js';
 
@@ -155,6 +158,8 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
       if ((cur.price == null || cur.price === '') && Number(b.eur) > 0) next.price = String(Number(b.eur));
       if (!cur.url && b.link) next.url = b.link;
       if (rowKey.startsWith('custom:')) Object.assign(next, { label: [b.title, b.city].filter(Boolean).join(', '), kind: b.kind, date: b.date || null });
+      // Owner's answer 2: a read that matched a trip row ticks it as booked.
+      Object.assign(next, readTick(cur, rowKey));
       bookings[rowKey] = next;
       if (b.kind === 'activity' && b.date && plan.start) {
         const day = daysUntil(b.date, plan.start) + 1;
@@ -175,28 +180,34 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
   const kindLabel = (k) => (['flight_out', 'flight_home', 'flight', 'stay'].includes(k) ? t(`bk.kind.${k}`) : t(`mt.bkKind.${k}`));
 
   return (
-    <SheetShell title={t('mt.addBooking')} onClose={onClose} labelId="mt-book-title" width={640} className="mt-book">
+    <SheetShell title={t('mt.addBooking')} onClose={onClose} labelId="mt-book-title" width={640} className="mt-book mte-book">
       {(phase === 'idle' || phase === 'busy' || phase === 'error') && (
         <>
+          {/* K1, checkpoint E: three tinted marks with one word each, as the
+              picture. The three ways are the whole view, so a dropped file
+              lands anywhere on it; the drop line shows only while one is held
+              over it. */}
           <div
-            className={`mt-drop${over ? ' is-over' : ''}`}
+            className={`mt-drop mte-ways${over ? ' is-over' : ''}`}
             onDragOver={(e) => { e.preventDefault(); setOver(true); }}
             onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files); }}
           >
-            <UploadIcon size={28} />
-            <p className="mt-drop-title">{t('mt.dropTitle')}</p>
-            <Button variant="primary" loading={phase === 'busy'} onClick={() => fileRef.current?.click()}>{t('mt.chooseFile')}</Button>
+            <Pressable className="mte-way" data-way="file" haptic="tick" onClick={() => fileRef.current?.click()} disabled={phase === 'busy'} aria-busy={phase === 'busy' || undefined}>
+              <span className="mte-way-mark" aria-hidden="true"><HouseIcon.upload size={30} /></span>
+              <span className="mte-way-t">{t('mt.chooseFile')}</span>
+            </Pressable>
             <input ref={fileRef} type="file" accept={IMPORT_ACCEPT} multiple hidden onChange={(e) => { read(e.target.files); e.target.value = ''; }} />
-          </div>
-          <div className="mt-ways">
-            <Button className="mt-qk" onClick={() => camRef.current?.click()} disabled={phase === 'busy'}>
-              <CameraIcon size={20} /><span className="mt-qk-t">{t('mt.takePhoto')}</span>
-            </Button>
+            <Pressable className="mte-way" data-way="photo" haptic="tick" onClick={() => camRef.current?.click()} disabled={phase === 'busy'}>
+              <span className="mte-way-mark" aria-hidden="true"><CamGlyph size={30} /></span>
+              <span className="mte-way-t">{t('mt.takePhoto')}</span>
+            </Pressable>
             <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { read(e.target.files); e.target.value = ''; }} />
-            <Button className="mt-qk" onClick={() => onTypeIn?.(target || plans[0]?.id || '')} disabled={!plans.length}>
-              <PencilIcon size={20} /><span className="mt-qk-t">{t('mt.typeIn')}</span>
-            </Button>
+            <Pressable className="mte-way" data-way="type" haptic="tick" onClick={() => onTypeIn?.(target || plans[0]?.id || '')} disabled={!plans.length}>
+              <span className="mte-way-mark" aria-hidden="true"><HouseIcon.edit size={28} /></span>
+              <span className="mte-way-t">{t('mt.typeIn')}</span>
+            </Pressable>
+            {over && <p className="mte-drop-line">{t('mt.dropTitle')}</p>}
           </div>
           <p className="mt-book-note" role="status">
             {phase === 'busy' && t('pf.tell.reading')}
@@ -207,7 +218,7 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
 
       {phase === 'review' && (
         <div className="mt-read">
-          <p className="mt-read-head"><AiTag />{fileName ? t('mt.readFrom', { name: fileName }) : t('mt.readDone')}</p>
+          <p className="mt-read-head">{fileName ? t('mt.readFrom', { name: fileName }) : t('mt.readDone')}</p>
           {rows.map((b) => {
             const Icon = ICON[b.kind] || PlaneIcon;
             const unsure = (f) => b.unsure.includes(f);
@@ -254,6 +265,9 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
             <Button variant="quiet" onClick={() => { setRows([]); setPhase('idle'); }}>{t('mt.readAnother')}</Button>
           </div>
           <p className="mt-book-note">{t('mt.readerNote')}</p>
+          {/* Decision 7: no "AI" tag; the fields were read by a model, so the
+              disclosure (EU AI Act Article 50, F8) stays as the house words. */}
+          <AiMark plain className="mt-read-ai" />
         </div>
       )}
 

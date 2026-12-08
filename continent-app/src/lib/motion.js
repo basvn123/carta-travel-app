@@ -49,6 +49,23 @@ export function durationMs(token) {
 }
 
 /**
+ * Milliseconds for any time token, read from :root with its unit, not
+ * scaled for reduced motion (a note stays to be read either way). The built
+ * CSS is minified, so '4000ms' arrives as '4s': a bare parseFloat would read
+ * 4 ms (K1, the kept toast that vanished at once).
+ */
+export function tokenMs(token, fallback = 0) {
+  try {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    const n = parseFloat(raw);
+    if (!raw || Number.isNaN(n)) return fallback;
+    return /ms$/.test(raw) ? n : /s$/.test(raw) ? n * 1000 : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/**
  * Keep a surface mounted while it leaves (T391, design direction v6 part
  * 2.3: a sheet, panel or dialog leaves in --dur-2). Pass whether the surface
  * should be open; get back whether to render it and whether it is on its way

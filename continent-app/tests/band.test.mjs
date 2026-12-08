@@ -92,10 +92,10 @@ test('every chip word is trimmed to its capitals and padded back to one line', (
   const css = read('src/styles/03-button.css');
   const block = css.match(/@supports \(text-box: trim-both cap alphabetic\) \{([\s\S]*?)\n\}/)[1];
   const [list] = block.split('{');
-  // Judgement-10: Settings, the List/Map switch, Together and the applied
-  // row's Clear all joined the list.
+  // Judgement-10: Settings, the List/Map switch and the applied row's Clear
+  // all joined the list (Together's door word left with the door, K1).
   for (const sel of ['.band-chip-text', '.band-filters-word', '.band-ask-word', '.band-settings-word', '.xquick-word', '.xap-text',
-    '.xap-clear > .btn-label', '.seg-icon + .seg-word', '.tg-door-word']) assert.ok(list.includes(sel), sel);
+    '.xap-clear > .btn-label', '.seg-icon + .seg-word']) assert.ok(list.includes(sel), sel);
   assert.match(block, /^\s*text-box: trim-both cap alphabetic;\s*padding-block: calc\(\(1lh - 1cap\) \/ 2\);/m);
   // The tabs and the header nav only where the icon stands beside the word.
   assert.match(block, /@media \(min-width: 769px\) \{\s*\.xcats-tab-label \{\s*text-box: trim-both cap alphabetic;\s*padding-block: calc\(\(1lh - 1cap\) \/ 2\);/);

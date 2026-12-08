@@ -46,6 +46,18 @@ export function costTiles(priced) {
   ];
 }
 
+/**
+ * Whether a tile reads "Not yet" (K1, reel tabs v2, judgement trips 2): its
+ * way there or home has no price, or Getting around is empty on a trip that
+ * does not drive. Nothing in getting around there means no fare was found
+ * for the buses and trains, not that none is needed, so the trip page says
+ * what the found trip says. Display only: the tiles and their sums stay.
+ */
+export function tileNotYet(tile) {
+  if (!tile) return false;
+  return Boolean(tile.missing || (tile.key === 'around' && tile.empty && !tile.driving));
+}
+
 /** Which tile a receipt line (tripLines' key) belongs to. */
 export function tileOfLine(lineKey, driving = false) {
   if (lineKey === 'out' || lineKey === 'back' || lineKey === 'travel' || lineKey === 'airport') return 'travel';

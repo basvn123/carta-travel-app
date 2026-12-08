@@ -2,33 +2,39 @@ import React, { useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, IconButton, Tabs } from '../components/ui/index.js';
+import { Button, IconButton, Money, Segmented } from '../components/ui/index.js';
 import {
-  ArrowLeftIcon, ArrowRightIcon, BedIcon, CalendarIcon, MoonIcon, PersonIcon, PencilIcon, SparkIcon, ShareIcon,
-  ExpandIcon, ShrinkIcon, UndoIcon, RedoIcon, RouteIcon,
+  CalendarIcon, MoonIcon, PersonIcon, PencilIcon, ExpandIcon, ShrinkIcon, RouteIcon, CarIcon,
 } from '../components/Icons.jsx';
-import { PlaneIcon } from '../components/TransportIcons.jsx';
+import { HouseIcon } from '../components/HouseIcons.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
-import { CountryFlag } from '../components/CountryFlag.jsx';
-import { useAirlines } from '../lib/flights/useAirlines.js';
 import { fmtDate } from '../lib/dates.js';
-import { nightsBetween } from '../lib/tripDates.js';
 import { partyText } from '../lib/party.js';
 import { cityLabel } from '../lib/placeName.js';
+import { formatMoney } from '../lib/money.js';
 import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
-import { CostCard } from './trip/CostCard.jsx';
+import { BookedSplit, CostCard, readVariant } from './trip/CostCard.jsx';
+import { TripPrice } from './trip/TripPrice.jsx';
+import { CostsTab } from './trip/costs/CostsTab.jsx';
+import { useTripCosts } from './trip/costs/useTripCosts.js';
+import { OpenJawToggle } from './trip/OpenJawToggle.jsx';
+import { PriceNotes } from '../components/PriceNotes.jsx';
+import { PencilIcon as PaidPencil } from '../components/Icons.jsx';
 import { ChangeTripSheet } from './trip/ChangeTripSheet.jsx';
-import { bookRows } from './trip/ReadyToBook.jsx';
-import { BookPasses } from './trip/BookPasses.jsx';
-import { Journey } from './trip/Journey.jsx';
-import { JourneyLine } from './trip/JourneyLine.jsx';
 import { PassMoment } from '../pass/PassMoment.jsx';
 import { TripTrace } from './trip/TripTrace.jsx';
 import { useSettings } from '../components/SettingsLine.jsx';
 import { useLifestyleParts } from './planHooks.js';
 import { scrollBehavior } from '../lib/motion.js';
-import { bookedCount, countdownText, shownTripName } from './trip/tripHead.js';
+import { countdownParts, shownTripName } from './trip/tripHead.js';
+import { DayStrip } from './trip/DayStrip.jsx';
+import { MoreMenu } from './trip/MoreMenu.jsx';
+import { StartOverSheet } from './trip/StartOverSheet.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
+import { PlusGlyph } from '../auth/mytrips/spend/icons.jsx';
+import { creditFor, creditLine } from '../lib/imageCredit.js';
+import { countWord } from './finder/finderText.js';
 
 
 /**
@@ -142,116 +148,86 @@ function MapCard({ map, mapFull, title, trace, headId }) {
 }
 
 /**
- * The trip page (T819-T821, owner 2026-10-29): one page for a planned trip,
- * in tabs. Overview leads with what it costs (the total and four tiles),
- * then the route; Itinerary is the planner's detail (stays, hops, fares,
- * tools, export); Costs is the receipt; Days are the days. From 1024 px the
- * map and the trip's tools sit in a column beside the tabs, in view while
- * the page scrolls; narrower, the map is a card in the Overview.
+ * The trip page (T819-T821; K1, reel tabs v2, checkpoint D2+D3 approved
+ * 2026-12-02). The photo carries the name, the one line "dates, people,
+ * from" with its pencil (Change your trip), the countdown stub and the
+ * discs: back, the heart (save, with its word for two seconds), Share and
+ * the dots (More). Three tabs as one control, each with its count:
+ * Itinerary (the day strip with the towns bracketed, what to book, the
+ * route with the flight as a pass), Costs (the cost card and the receipt)
+ * and Notes. Plan your days is pinned with the total beside it below
+ * 1024 px; from 1024 px it is the cost card's primary in the side column.
+ * A stored 'overview' tab opens the Itinerary (TripPlannerTab).
  *
- *   tab, onTab           'overview' | 'itinerary' | 'costs' | 'days' | 'notes' (T889)
- *   panels               { itinerary, costs, days, notes }: the other tabs' bodies
- *   map, mapFull         the map for the card, and for full size
- *   onPlanHome()         All trips
+ *   tab, onTab           'itinerary' | 'costs' | 'notes'
+ *   panels               { itinerary, costs, notes }: the tabs' bodies (costs: the receipt, under the Costs tab's estimate)
+ *   planKey              the trip's plan key: the Costs tab's ledger, faces and receipts
+ *   map, mapFull         the map for the side card, and for full size
+ *   onPlanHome()         All trips (the back disc)
  *   onPlanDays()         the day questions; absent hides Plan your days
- *   onSettings()         the trip settings (dates, people, from), from the More menu (T885)
- *   onChip(key, ref)     T836: a chip's own editor ('dates', 'people', 'from'),
- *                        hung from the chip; absent, those chips open the settings
- *   onRename(name)       the name in place (T836): a tap on it or its pencil
- *   onStyleSpend()        the Lifestyle sheet; absent hides the chip
- *   onExport()           Share and export (the Itinerary's export block)
- *   history              { canUndo, canRedo, undo, redo } (T835): from 1024 px
- *                        Undo and Redo at the end of the tab row
- *   onAddPaid()          T839: put in what was paid (the route's own fields)
- *   onPlanRest()         T863: a flight-first or booked trip's "Plan the rest"
- *   booked               T866: { flights, stays: [destinationId] } marked Booked on the route
- *   book                 T873: Ready to book's Add what you paid handlers
- *                        { onTravelPaid, onOwnStay, onOwnLeg }; absent hides the list
- *   carTip               T873: lib/transport.js carAdvice for the route's one car row
- *   budgetCard           T846: the total against the budget, inside the
- *                        cost card since T886 (BudgetCard compact)
- *   onChangeFlight(dir)  T1003: the flight sheet, from the cost card's Flights row
- *                        and (T1005) the route's flight cards
- *   trace                T1005: the trip's points for the drawn map (TripTrace)
- *   bar                  round buttons on the top row (save)
+ *   onSettings()         the trip settings
+ *   onChip(key, ref)     a chip's own editor ('dates', 'people', 'from'), from Change your trip
+ *   onRename(name)       the name in place, from More's Rename
+ *   onExport(ref)        the Share sheet
+ *   history              { canUndo, canRedo, undo, redo }: More's first rows
+ *   onAddPaid()          put in what was paid (the route's own fields)
+ *   onPlanRest()         a flight-first or booked trip's "Plan the rest"
+ *   booked               what is booked (the flights' Booked state)
+ *   carTip, onCar, carDelta   the hire car advice, its button and its delta
+ *   budgetCard           the total against the budget, inside the cost card
+ *   onChangeFlight(dir)  the flight sheet, from the cost card's Flights row
+ *   trace                the trip's points for the drawn map (TripTrace)
+ *   save                 { saved, saving, label, onClick }: the heart
+ *   moreItems            More's rows (MoreMenu), after Rename
  *   footer               the saved line under the page
- *   assume               K1 step D, stage 5: the assumption bar's foot (the
- *                        guesses with Check, the style switch), inside the
- *                        "What the price depends on" card
- *
- * K1 step D, stage 5 (the approved flow comp, simpler 2 and 9): the cover
- * photo carries the name, the countdown and the booked pills; "What the
- * price depends on" is the page's one settings door (each value opens its
- * own editor, Change opens Change your trip); the price card is figure
- * first; Plan your days is pinned in a glass bar up to 1023 px and the
- * price card's primary from 1024 px, where the side column starts at the
- * top of the content.
+ *   assume               the assumption bar's foot (what a change did to the total)
+ *   guesses, onCheck     the guessed answers and the way to check them
  */
 export function TripSummary({
-  name, tripStart, tripEnd, party, stopDetails, stayCosts = [], stayTier = 'home',
-  priced, flight = null, ownFlight = null, driveLegs = null, origin = '',
-  tab = 'overview', onTab, panels = {}, map = null, mapFull = null,
+  name, tripStart, tripEnd, party, stopDetails,
+  priced, flight = null, origin = '',
+  tab = 'itinerary', onTab, panels = {}, map = null, mapFull = null,
   onPlanDays = null, onPlanHome = null, onSettings = null,
-  onExport = null, bar = null, footer = null, history = null, onChip = null, onAddPaid = null, budgetCard = null, onChangeFlight = null, trace = null,
-  onPlanRest = null, booked = null, book = null, carTip = null,
-  // T838: no edit mode. Every fact is changed where it is shown (the chips,
-  // the name, the route's stops), so the page has one layout.
+  onExport = null, footer = null, history = null, onChip = null, onAddPaid = null, budgetCard = null, onChangeFlight = null, trace = null,
+  onPlanRest = null, booked = null, carTip = null,
   onRename = null,
-  // T888: Change your trip: what a patch does to the total, new dates, the flights.
   quoteDelta = null, onDates = null, onFlights = null,
-  // T887: add the hire car the advice names, and what it does to the total.
   onCar = null, carDelta = null,
-  // G12 L11: the open-jaw choice for the cost card (useTripPlanner openJaw + names, onPick).
   openJaw = null,
   assume = null, guesses = [], onCheck = null,
+  save = null, moreItems = [], planKey = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
-  const countdown = countdownText(t, tripStart, tripEnd);
-  const airlinesAll = useAirlines();
-  const rows = bookRows({ tripStart, tripEnd, stopDetails, stayCosts, stayTier, priced, flight, ownFlight, party, booked, book }, { t, lang, airlines: airlinesAll });
-  const bookedNow = bookedCount(rows);
-  // The Lifestyle sets what the days cost (one .lifestyle-btn door): a chip
-  // with the trip's own, opening the same sheet as everywhere else.
+  const stub = countdownParts(tripStart, tripEnd);
   const settings = useSettings();
   const lifestyle = useLifestyleParts();
   const onStyleSpend = settings?.openStyleSpend || null;
   const uid = useId();
   const wide = useMedia('(min-width: 1024px)');
+  const phone = useMedia('(max-width: 768px)');
   const [per, setPer] = useState('group');
   // House style (G1, DESIGN.md "Numbers that move honestly"): the total rolls
-  // only within a moment of the traveller's own act on this page (the hire
-  // car, Apply in Change your trip); any other change swaps in place. A
-  // presentation flag only: it never changes what is priced.
+  // only within a moment of the traveller's own act on this page.
   const [mineAt, setMineAt] = useState(0);
   const markMine = () => setMineAt(Date.now());
   const mine = mineAt > 0 && Date.now() - mineAt < 1000;
   const people = partyText(t, party);
   const n = Math.max(1, (party.adults || 0) + (party.children || 0) + (party.babies || 0));
-  const div = per === 'person' ? n : 1;
-  const dates = tripStart && tripEnd
-    ? t('plan.dateRange', { a: fmtDate(tripStart, true), b: fmtDate(tripEnd, true) })
-    : '';
-  const planned = stopDetails.reduce((x, s) => x + (s.nights || 0), 0);
-  const windowN = nightsBetween(tripStart, tripEnd);
-  const nightsNote = windowN > 0 && planned !== windowN ? t('pf.home.nightsPlanned', { x: planned, n: windowN }) : '';
-  // T1001: the When cell on two lines, so nothing is cut off: the days
-  // ("5 Jun to 12 Jun"), then the weekdays and the nights ("Sat to Sat, 7 nights").
   const dayFmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)); } catch { return ''; }
   };
+  // "12 to 19 May" within one month (the approved picture), "28 Apr to 5 May" across two.
+  const oneMonth = Boolean(tripStart && tripEnd && tripStart.slice(0, 7) === tripEnd.slice(0, 7));
   const datesShort = tripStart && tripEnd
-    ? t('plan.dateRange', { a: dayFmt(tripStart, { day: 'numeric', month: 'short' }), b: dayFmt(tripEnd, { day: 'numeric', month: 'short' }) })
+    ? t('plan.dateRange', { a: dayFmt(tripStart, oneMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' }), b: dayFmt(tripEnd, { day: 'numeric', month: 'short' }) })
     : '';
-  const datesSub = tripStart && tripEnd
-    ? [t('plan.dateRange', { a: dayFmt(tripStart, { weekday: 'short' }), b: dayFmt(tripEnd, { weekday: 'short' }) }),
-      nightsNote || (windowN > 0 ? t('pf.nightsN', { n: windowN }) : '')].filter(Boolean).join(', ')
-    : '';
-  // T836: the chips' own editors hang from the chip that opened them.
-  const chipEls = useRef({});
-  const shareRef = useRef(null);
-  const openChip = (key) => (onChip ? () => onChip(key, { current: chipEls.current[key] }) : onSettings);
-  // The name in place (T836): a field while it is being renamed.
+  const dates = datesShort || (tripStart && tripEnd ? t('plan.dateRange', { a: fmtDate(tripStart, true), b: fmtDate(tripEnd, true) }) : '');
+  // The one line on the photo (comp): the dates, the people, where from.
+  // The airport's code is on the pass; the line names the town.
+  const fromTown = origin.replace(/\s*\([A-Z]{3}\)\s*$/, '') || origin;
+  const headLine = [dates || t('pf.when.unsure'), people, origin ? t('tp.head.from', { from: fromTown }) : ''].filter(Boolean).join(', ');
+  // The name in place (T836), opened from More's Rename.
   const [naming, setNaming] = useState(null);
   const commitName = () => {
     if (naming != null && naming.trim() && naming.trim() !== name) onRename?.(naming.trim());
@@ -259,10 +235,10 @@ export function TripSummary({
   };
   const photos = stopDetails
     .filter((s) => s.dest?.image?.url)
-    .map((s) => ({ url: s.dest.image.url, city: cityLabel(s.dest.city) }))
+    .map((s) => ({ url: s.dest.image.url, city: cityLabel(s.dest.city), credit: s.dest.image }))
     .filter((p, i, a) => a.findIndex((q) => q.url === p.url) === i)
     .slice(0, 3);
-  // The white name and the fade paint only once the cover photo has loaded;
+  // The white name and the scrim paint only once the cover photo has loaded;
   // until then the cover is the shimmer and the name ink (stage 4 review).
   const photoRef = useRef(null);
   const [photoOn, setPhotoOn] = useState('');
@@ -277,162 +253,225 @@ export function TripSummary({
     return () => el.removeEventListener('load', onLoad, true);
   }, [coverUrl]);
   const coverOn = Boolean(coverUrl) && photoOn === coverUrl;
-  const places = [...new Set(stopDetails.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean))];
-  const lead = stopDetails.find((s) => s.dest)?.dest || null;
-  // The country in the reader's language ("Griekenland", not the wire's "Greece").
-  const leadCountry = (() => {
-    try { return lead?.iso2 ? new Intl.DisplayNames([lang], { type: 'region' }).of(lead.iso2.toUpperCase()) : lead?.country; } catch { return lead?.country; }
-  })();
+  // More's Photo credits: the cover's author and licence, a link to its file
+  // page; the row is absent until the credit is known.
+  const [credit, setCredit] = useState(null);
+  useEffect(() => {
+    let live = true;
+    setCredit(null);
+    if (!coverUrl) return undefined;
+    creditFor(coverUrl).then((c) => { if (live) setCredit(c || null); }).catch(() => {});
+    return () => { live = false; };
+  }, [coverUrl]);
 
-  const go = (id, anchor = null) => {
+  // The heart's word (comp "Saving and the countdown"): "Saved" for two
+  // seconds after a save lands, then the filled heart alone.
+  const [savedWord, setSavedWord] = useState(false);
+  const wasSaving = useRef(false);
+  useEffect(() => {
+    if (save?.saving) { wasSaving.current = true; return undefined; }
+    if (!wasSaving.current || !save?.saved) return undefined;
+    wasSaving.current = false;
+    setSavedWord(true);
+    const id = window.setTimeout(() => setSavedWord(false), 2000);
+    return () => window.clearTimeout(id);
+  }, [save?.saving, save?.saved]);
+
+  const shareRef = useRef(null);
+  const [changing, setChanging] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
+  const [over, setOver] = useState(null);
+  // The pinned bar's Add a cost on a trip day: the Costs tab opens with its add sheet.
+  const [addReq, setAddReq] = useState(0);
+  // More's Share these costs (on the Costs tab, signed in, the costs still on this phone).
+  const [shareReq, setShareReq] = useState(0);
+
+  const go = (id) => {
     onTab?.(id);
     window.requestAnimationFrame(() => {
-      const el = anchor ? document.getElementById(anchor) : document.getElementById(`${uid}-tabs`);
-      el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+      document.getElementById(`${uid}-tabs`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     });
   };
 
+  const total = Number.isFinite(priced?.grandTotal) && priced.grandTotal > 0 ? priced.grandTotal : null;
+  // Judgement trips 4: the days the planner plans, one a night (DayPlannerTab
+  // planDays), so the tab, "Day 1 of n" and All days say one number; the
+  // strip's last disc is the way home, not a day to plan.
+  const nDays = stopDetails.reduce((n, s) => n + (s.nights || 0), 0);
   const tabs = [
-    { id: 'overview', label: t('tp.tab.overview') },
-    { id: 'itinerary', label: t('tp.tab.itinerary') },
-    { id: 'costs', label: t('tp.tab.costs') },
-    // K1 step D, stage 6 (simpler 6): the Days tab folded into the one day
-    // overview, reached by Plan your days.
-    // T889: the bookings, notes and packing list, in their own tab.
-    panels.notes && { id: 'notes', label: t('tp.tab.notes') },
+    { value: 'itinerary', label: t('tp.tab.itinerary'), sub: nDays ? t(nDays === 1 ? 'tp.tab.day1' : 'tp.tab.daysN', { n: nDays }) : '' },
+    { value: 'costs', label: t('tp.tab.costs'), sub: total != null ? formatMoney(total, { precision: 'whole', locale: lang }) : t('money.onRequest') },
+    panels.notes && { value: 'notes', label: t('tp.tab.notes') },
   ].filter(Boolean);
 
-  // T885: the trip bar, every input of the price as a label over its value,
-  // one tap each to its own editor (T836's chip editors, the Lifestyle sheet).
-  const cells = [
-    { key: 'dates', Icon: CalendarIcon, label: t('tp.bar.when'), text: datesShort || dates || t('pf.when.unsure'), sub: datesShort ? datesSub : nightsNote, onClick: openChip('dates'), dialog: Boolean(onChip) },
-    { key: 'people', Icon: PersonIcon, label: t('tp.bar.who'), text: people, onClick: openChip('people'), dialog: Boolean(onChip) },
-    origin && { key: 'from', Icon: PlaneIcon, label: t('tp.bar.from'), text: origin, onClick: openChip('from'), dialog: Boolean(onChip) },
-    onStyleSpend && lifestyle && { key: 'lifestyle', Icon: BedIcon, label: t('tp.bar.stay'), text: lifestyle.bed, sub: lifestyle.vibe, onClick: onStyleSpend, dialog: true },
-  ].filter(Boolean);
+  // The trip's costs: one ledger and the one Paid so far for the tab and the card (K1, G15 phase 2).
+  const costs = useTripCosts({ planKey, head: n, priced, per });
 
-  // T886, T888: one primary, then the trip's two doors: Change your trip
-  // (one sheet for every input of the price) and Share.
-  const [changing, setChanging] = useState(false);
-  const change = () => setChanging(true);
-  const tools = (
-    <div className="tpg-tools" role="group" aria-label={t('plan.toolsTitle')}>
-      {/* House style (G1): from 1024 px Plan your days is the top row's
-          primary, beside Change your trip (same handler, one place). */}
+  const mapCard = <MapCard map={map} mapFull={mapFull} title={title} trace={trace} headId={`${uid}-map`} />;
+  const canMap = Boolean(map || mapFull || trace?.stops?.length);
+
+  // T1122's umber card stays behind its flag; everything else gets the
+  // approved price column (judgement plan B2).
+  const [umber] = useState(() => readVariant() === 'umber');
+  const planCta = wide && onPlanDays ? (
+    <Button variant="primary" go className="tpg-tool is-primary tpg-plan" haptic="confirm" onClick={onPlanDays}>
+      {t('trip.planYourDays')}
+    </Button>
+  ) : null;
+  const toPart = (k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); };
+  const aroundNote = carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : '';
+  const priceCol = (
+    <TripPrice priced={priced} people={n} nights={nDays} per={per} onPer={setPer} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
+      aroundNote={aroundNote} onOpen={toPart} lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} cta={planCta} />
+  );
+  const costCard = !umber ? null : (
+    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
+      aroundNote={aroundNote} onOpen={toPart}
+      onAll={() => go('costs')} onAddPaid={onAddPaid}
+      lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} openJaw={openJaw}
+      cta={planCta} />
+  );
+
+  // The car advice (T873) left the Overview's route for the Itinerary's
+  // head: the same words, the same button and what it does to the total.
+  const carRow = carTip && carTip.verdict !== 'no' && !flight?.driving ? (
+    <div className="tpg-row tpg-car" data-testid="ts-car">
+      <span className="tpg-row-disc" aria-hidden="true"><CarIcon size={18} /></span>
+      <span className="tpg-row-t">
+        <b>{t(carTip.verdict === 'yes' ? 'wizard.carAdviceYes' : 'wizard.carAdviceMaybe')}</b>
+        {carTip.carStops?.length > 0 && <small>{t('tp.car.where', { places: carTip.carStops.map((c) => cityLabel(c)).join(', ') })}</small>}
+      </span>
+      {onCar && (
+        <Button variant="secondary" size="sm" className="ts-car-add" haptic="confirm" onClick={() => { markMine(); onCar(); }}>
+          {Number.isFinite(carDelta) && Math.abs(carDelta) >= 1
+            ? t('tp.car.addFor', { delta: `${carDelta > 0 ? '+' : '-'}${formatMoney(Math.abs(carDelta), { precision: 'whole', locale: lang })}` })
+            : t('tp.car.add')}
+        </Button>
+      )}
+    </div>
+  ) : null;
+
+  const chosenDay = stub?.state === 'on' ? stub.n : 1;
+  const itinerary = (
+    <div className="tpg-itin">
+      <DayStrip stopDetails={stopDetails} tripStart={tripStart} chosen={chosenDay} onMap={!wide && canMap ? () => setMapOpen(true) : null} />
       {onPlanRest && (
-        <Button variant="secondary" className="tpg-tool tpg-rest" iconStart={<RouteIcon size={18} />} onClick={onPlanRest}>
+        <Button variant="secondary" block className="tpg-rest" iconStart={<RouteIcon size={18} />} onClick={onPlanRest}>
           {t('pf.doors.rest')}
         </Button>
       )}
-      {/* T1011 (owner: "just one Change your trip"): it is the dock's on a
-          phone and the top row's from 1024 px, never a tool as well. */}
-      {onExport && (
-        <Button variant="secondary" className="tpg-tool" iconStart={<ShareIcon size={18} />} onClick={() => onExport(null)}>
-          {t('export.exportAndShare')}
-        </Button>
-      )}
-    </div>
-  );
-
-  const mapCard = <MapCard map={map} mapFull={mapFull} title={title} trace={trace} headId={`${uid}-map`} />;
-
-  // T886: what the trip costs, once: the side column from 1024 px (every
-  // tab), the Overview on a phone. The budget lives inside it.
-  const costCard = (
-    <CostCard priced={priced} people={n} per={per} onPer={setPer} budget={budgetCard} mine={mine}
-      aroundNote={carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : ''}
-      onOpen={(k) => go('costs', `tp-cost-${k}`)} onAll={() => go('costs')} onAddPaid={onAddPaid}
-      lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} openJaw={openJaw}
-      // From 1024 px Plan your days is the price card's primary (the comp's
-      // desktop frame); below that it is pinned in the glass bar.
-      cta={wide && onPlanDays ? (
-        <Button variant="primary" className="tpg-tool is-primary tpg-plan" iconEnd={<ArrowRightIcon size={18} />} onClick={onPlanDays}>
-          {t('trip.planYourDays')}
-        </Button>
-      ) : null} />
-  );
-
-  // House style (G1): below 1024 px the cost post leads the Overview (a
-  // phone reads it first; at 769 to 1023 it stands in the right column
-  // beside the route); the map follows the route at every width.
-  const overview = (
-    <div className="tpg-overview">
-      {!wide && <div className="tpg-post">{costCard}</div>}
-
-      {bookedNow.of > 0 && <BookPasses rows={rows} headId={`${uid}-next`} />}
-
-      <section className="tpg-route" aria-labelledby={`${uid}-route`}>
-        <div className="tpg-route-top">
-          <h2 className="tpg-h" id={`${uid}-route`}>{t('plan.yourRoute')}</h2>
-          {onAddPaid && (
-            <Button variant="quiet" size="sm" className="tpg-route-paid" iconStart={<PencilIcon size={14} />} onClick={onAddPaid}>
-              {t('tp.addPaid')}
-            </Button>
-          )}
-        </div>
-        <Journey
-          tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} stayCosts={stayCosts} stayTier={stayTier}
-          priced={priced} flight={flight} ownFlight={ownFlight} driveLegs={driveLegs} origin={origin} div={div}
-          carTip={carTip} rows={rows} onCar={onCar ? () => { markMine(); onCar(); } : null} carDelta={carDelta} onChangeFlight={onChangeFlight}
-        />
-      </section>
-
-      {!wide && mapCard}
-
+      {/* Judgement trips 2: the flights and the beds show once, in the
+          route (the pass and each stay keep their Book doors); the
+          Bookings row counts the rows of its own sheet. */}
+      {carRow}
+      {panels.itinerary || null}
       {/* T1171 (I14): the Pass moment, behind its flag; renders nothing when off. */}
       <PassMoment priced={priced?.grandTotal > 0} />
-
-      {!wide && tools}
     </div>
   );
 
-  // T1007: on a phone the Costs tab opens on the cost card (from 1024 px it
-  // is in the side column already); the receipt under it is the detail.
-  const body = tab === 'overview' ? overview
-    : tab === 'costs' && !wide ? <div className="tpg-costs">{costCard}{panels.costs || null}</div>
-      : (panels[tab] || null);
+  // The Costs tab (K1, G15 phase 2): Paid so far against the estimate, the
+  // lines and the costs added on the trip, Balances and Settle up. A plan
+  // line opens what the cost card's row opened; the estimate's own
+  // controls and the receipt line by line sit under the list.
+  const toReceipt = (k) => window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
+  const onCostLine = (k) => {
+    const cf = priced?.cartaFlight || {};
+    if (k === 'travel' && onChangeFlight && !flight?.driving && (cf.out?.airline || cf.back?.airline)) { onChangeFlight('out'); return; }
+    if ((k === 'stay' || k === 'food') && onStyleSpend) { onStyleSpend(); return; }
+    toReceipt(k);
+  };
+  const estimate = (
+    <div className="tpg-costs">
+      {/* Below 1024 px the price column is not drawn: its Paid and
+          Still to plan chips stand here (they were out of reach on a phone). */}
+      {!wide && <BookedSplit priced={priced} paidCents={costs.psf.paidCents} div={per === 'person' ? n : 1} />}
+      {budgetCard && <div className="ccard-budget">{budgetCard}</div>}
+      {openJaw && <OpenJawToggle jaw={openJaw} names={openJaw.names} div={per === 'person' ? n : 1} onPick={openJaw.onPick} />}
+      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+      {onAddPaid && (
+        <Button variant="quiet" size="sm" className="ccard-paid cst-addpaid" iconStart={<PaidPencil size={16} />} onClick={onAddPaid}>
+          {t('tp.addPaid')}
+        </Button>
+      )}
+      {panels.costs || null}
+    </div>
+  );
+  const costsTab = (
+    <CostsTab costs={costs} priced={priced} head={n} per={per} onPer={setPer} planKey={planKey} title={title}
+      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate}
+      addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)} />
+  );
+  const body = tab === 'costs'
+    ? costsTab
+    : tab === 'notes' ? (panels.notes || null)
+      : itinerary;
 
-  const whereLine = [leadCountry, t(places.length === 1 ? 'tp.places1' : 'tp.placesN', { n: places.length })].filter(Boolean).join(', ');
-  const dock = !wide && onPlanDays;
+  // On Costs the tab pins its own Add a cost; Plan your days waits on the Itinerary.
+  // On the trip's own days the bar leads with Paid so far and Add a cost
+  // (K1, G15 phase 2: the costs within reach while you travel).
+  const onTrip = stub?.state === 'on';
+  const dock = !wide && tab !== 'costs' && Boolean(onPlanDays || onTrip);
+  const lastRow = moreItems.find((it) => it?.key === 'over');
+  // The approved order: Undo, Redo, Trip settings, Replan the route, Photo
+  // credits, Start over. Judgement plan B3: every other row (all functions)
+  // follows under a divider, at the picture's row size.
+  const pictureRows = [
+    ...moreItems.filter((it) => it && it.key !== 'over'),
+    credit?.page && { key: 'credits', className: 'trip-credits-item', label: t('tp.more.credits'), sub: creditLine(credit) || t('tf.tp.commons'), Icon: HouseIcon.search, href: credit.page },
+    lastRow && { ...lastRow, onClick: () => setOver(true) },
+  ].filter(Boolean);
+  const laterRows = [
+    // The Costs tab's slim head has no room for the heart and the paper plane: the same two actions, as rows.
+    tab === 'costs' && !wide && save && { key: 'save', className: 'trip-save-item', label: save.label, Icon: HouseIcon.heartSolid, disabled: save.saving, onClick: save.onClick },
+    tab === 'costs' && !wide && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
+    // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
+    guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
+    onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
+    // On a phone the strip's map disc gave its room to the days, and from
+    // 1024 px the price column has no map card (the picture): the map is a row here.
+    (phone || (wide && !umber)) && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
+    // K1 (G15 phase 2): once a trip, so in the menu, not on the bar (the comp).
+    // Sharing by link (079) adds the link ledger's own sheet and needs no costs yet; it is absent until 079 answers.
+    tab === 'costs' && ((costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0)
+      || (costs.links && (costs.kind === 'phone' || (costs.kind === 'link' && costs.ledger.info?.owner)))) && {
+      key: 'share-costs', className: 'trip-share-costs-item', label: t('cst.share'), sub: t(costs.links ? 'cst.shareSub' : 'cst.withGroupSub'), Icon: HouseIcon.share, onClick: () => setShareReq((x) => x + 1),
+    },
+  ].filter(Boolean);
+  const moreRows = [...pictureRows, ...laterRows.map((row, k) => (k === 0 && pictureRows.length ? { ...row, divider: true } : row))];
+  const overItem = moreItems.find((it) => it?.key === 'over');
   return (
-    <div className={`tpg is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}`}>
-      {/* K1 step D, stage 5: Change your trip left the top row for the
-          settings card's Change, and Plan your days for the price card (from
-          1024 px) or the pinned bar; the round buttons are glass on the cover. */}
-      <div className="tpg-top">
-        {onPlanHome ? (
-          <Button variant="quiet" size="sm" className="ts-back" iconStart={<ArrowLeftIcon size={18} />} onClick={onPlanHome}>
-            <span className="tpg-back-t">{t('trip.sum.allTrips')}</span>
-          </Button>
-        ) : <span />}
-        <span className="tpg-bar">
-          {bar}
-          {onExport && (
-            // T847: Share this trip, beside Save and the settings.
-            <IconButton ref={shareRef} tone="surface" label={t('tp.sh.title')} onClick={() => onExport(shareRef)} data-testid="tpg-share">
-              <ShareIcon size={20} />
-            </IconButton>
-          )}
-        </span>
-      </div>
-
-      {/* House style (G1): the name, its places and where it stands sit on
-          the page; the photo beside it (under it on a phone) carries no text
-          (DESIGN.md "Signature graphics"). Without a photo the same head stands
-          alone. */}
-      <header className={`tpg-head${photos.length ? ' has-photo' : ''}${coverOn ? ' is-photo' : ''}`}>
+    <div className={`tpg tpg-reel is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}`}>
+      <header className={`tpg-hero${photos.length ? ' has-photo' : ''}${coverOn ? ' is-photo' : ''}`}>
         {photos.length > 0 && (
           <div className="tpg-photo" ref={photoRef}>
             <HeroImage url={photos[0].url} city={photos[0].city} className="tpg-photo-img" ratio={[3, 2]} maxWidth={1280} sizes="(max-width: 1023px) 100vw, 820px" eager />
           </div>
         )}
-        <div className="tpg-ov">
-          {(countdown || bookedNow.of > 0) && (
-            <p className="tpg-pills">
-              {countdown && <span className="tpg-pill"><CalendarIcon size={14} aria-hidden="true" />{countdown}</span>}
-              {bookedNow.of > 0 && <span className={`tpg-pill${bookedNow.n ? ' is-some' : ''}`}><span className="tpg-pill-dot" aria-hidden="true" />{t('tp.bookedOf', { n: bookedNow.n, of: bookedNow.of })}</span>}
-            </p>
+        <div className="tpg-top">
+          {onPlanHome && (
+            <IconButton tone="surface" className="tpg-disc ts-back" label={t('trip.sum.allTrips')} haptic="tick" onClick={onPlanHome}>
+              <HouseIcon.back size={20} />
+            </IconButton>
           )}
+          <span className="tpg-top-sp" />
+          {save && (
+            <span className="tpg-save">
+              {(savedWord || save.saving) && <span className="tpg-save-word" role="status">{save.saving ? t('trip.saving') : t('tp.save.saved')}</span>}
+              <IconButton tone="surface" className={`tpg-disc ts-save${save.saved ? ' is-saved' : ''}`} pressed={save.saved}
+                label={save.label} disabled={save.saving} haptic="confirm" onClick={save.onClick}>
+                <HouseIcon.heartSolid size={18} />
+              </IconButton>
+            </span>
+          )}
+          {onExport && (
+            <IconButton ref={shareRef} tone="surface" className="tpg-disc" label={t('tp.sh.title')} haptic="tick" onClick={() => onExport(shareRef)} data-testid="tpg-share">
+              <HouseIcon.sharePlane size={20} />
+            </IconButton>
+          )}
+          <MoreMenu items={moreRows} />
+        </div>
+        <div className="tpg-ov">
           {naming != null ? (
             <>
               <h1 className="sr-only">{title}</h1>
@@ -451,96 +490,51 @@ export function TripSummary({
               />
             </>
           ) : (
-            <div className="tpg-name-row">
-              <h1 className="pf-title tpg-name" tabIndex={-1}>{title}</h1>
-              {onRename && (
-                <IconButton tone="plain" className="tpg-rename" label={t('tp.rename')} onClick={() => setNaming(shownTripName(name, stopDetails, lang))}>
-                  <PencilIcon size={16} />
-                </IconButton>
-              )}
-            </div>
+            <h1 className="pf-title tpg-name" tabIndex={-1}>{title}</h1>
           )}
-          {/* Named from its visible line first, then the towns and where it
-              goes (T1128, WCAG 2.5.3). */}
-          <Button variant="quiet" size="sm" className="tpg-where" onClick={() => go('itinerary')} aria-label={`${whereLine}: ${places.join(', ')}. ${t('tp.tab.itinerary')}`}>
-            {lead?.iso2 && <CountryFlag country={lead.iso2} size={13} />}
-            <span>{whereLine}</span>
+          <Button variant="quiet" className="tpg-line" aria-haspopup="dialog" aria-label={`${headLine}. ${t('tp.change')}`} haptic="tick" onClick={() => setChanging(true)}>
+            {/* The pencil stays glued to the last word, never alone on a row (judgement trips 2). */}
+            {(() => {
+              const cut = headLine.lastIndexOf(' ');
+              return (
+                <span className="tpg-line-full">
+                  {cut > 0 ? `${headLine.slice(0, cut)} ` : ''}
+                  <span className="tpg-line-end">{cut > 0 ? headLine.slice(cut + 1) : headLine}<PencilIcon size={14} aria-hidden="true" /></span>
+                </span>
+              );
+            })()}
+            {/* The Costs tab's slim head: the dates and the party; where from is on the other tabs' photo. */}
+            <span className="tpg-line-short" aria-hidden="true">{[dates || t('pf.when.unsure'), people].filter(Boolean).join(', ')}</span>
           </Button>
         </div>
+        {stub && stub.state !== 'past' && (
+          <p className={`tpg-stub is-${stub.state}`}>
+            {stub.state === 'before' ? (
+              <><b>{stub.n}</b><span>{t(stub.n === 1 ? 'tp.stub.day' : 'tp.stub.days')}</span></>
+            ) : (
+              <span className="tpg-stub-on">{t('tp.stub.on', { x: stub.n, n: stub.of })}</span>
+            )}
+          </p>
+        )}
       </header>
 
-      <JourneyLine
-        stops={stopDetails}
-        legs={stopDetails.slice(1).map((_, i) => rows.find((r) => r.key === `leg-${i}`)?.pass?.mode || '')}
-        way={flight?.driving ? 'car' : (flight?.own ? (flight?.mode || ownFlight?.mode || 'fly') : (flight || priced?.cartaFlight ? 'fly' : ''))}
-        home={Boolean(origin)}
-      />
-
-      {/* K1 step D, stage 5 (simpler 2): the one settings door. Each value
-          still opens its own editor; Change opens Change your trip, whose
-          menu reaches every input and All trip settings. */}
-      <section className="tpg-setc" aria-labelledby={`${uid}-setc`}>
-        <div className="tpg-setc-h">
-          <h2 className="tpg-setc-k" id={`${uid}-setc`}>{t('tp.bar.label')}</h2>
-          {/* Stage 5 review: one Check for every guess, beside Change; the
-              guessed cells carry their own dashed mark. */}
-          {guesses.length > 0 && onCheck && (
-            <Button variant="secondary" size="sm" className="tpg-setc-check pf-abar-check" aria-label={t('pf.abar.check')} onClick={onCheck}>
-              {t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length })}
-            </Button>
-          )}
-          <Button variant="primary" size="sm" className="tpg-setc-change tpg-change" iconStart={<PencilIcon size={14} />} aria-label={t('tp.change')} aria-haspopup="dialog" onClick={change}>
-            {t('tp.cost.change')}
-          </Button>
-        </div>
-      <div className="tpg-tripbar" role="group" aria-label={t('tp.bar.label')}>
-        {cells.map(({ key, Icon, label, text, sub, onClick, dialog }) => {
-          const guessed = guesses.includes(key);
-          return (
-          <Button key={key} variant="quiet" className={`tpg-cell${guessed ? ' pf-abar-chip is-assumed' : ''}`} onClick={onClick} data-chip={key}
-            aria-label={`${t('tp.bar.edit', { what: label, value: [text, sub].filter(Boolean).join(', ') })}${guessed ? `. ${t('tp.bar.guessed')}` : ''}`} aria-haspopup={dialog ? 'dialog' : undefined}
-            ref={(el) => { chipEls.current[key] = el; }}>
-            {/* Each part ends in a space inside its own box: a bare space
-                between grid items has no box, so the visible text read as
-                "When6 Nov" (T1128, WCAG 2.5.3). */}
-            <span className="tpg-cell-k">{Icon && <Icon size={14} aria-hidden="true" />}{`${label} `}</span>
-            <span className="tpg-cell-v">{sub ? `${text} ` : text}</span>
-            {sub && <span className="tpg-cell-sub">{sub}</span>}
-            {guessed && <span className="tpg-cell-guess" aria-hidden="true">{t('tp.bar.guessed')}</span>}
-          </Button>
-          );
-        })}
-      </div>
-        {assume}
-      </section>
 
       <div className="tpg-tabs" id={`${uid}-tabs`}>
-        <Tabs label={t('tp.tabsLabel')} tabs={tabs} value={tab} onChange={(id) => onTab?.(id)} panelId={`${uid}-panel`} />
-        {history && wide && (
-          <span className="tpg-history">
-            <IconButton tone="plain" label={t('tp.undo.undoAria')} disabled={!history.canUndo} onClick={history.undo} data-testid="tpg-undo">
-              <UndoIcon size={20} />
-            </IconButton>
-            <IconButton tone="plain" label={t('tp.undo.redoAria')} disabled={!history.canRedo} onClick={history.redo} data-testid="tpg-redo">
-              <RedoIcon size={20} />
-            </IconButton>
-          </span>
-        )}
+        <Segmented label={t('tp.tabsLabel')} options={tabs} value={tab} onChange={(id) => onTab?.(id)} block className="tpg-seg" />
       </div>
 
       <div className="tpg-body">
-        <div className="tpg-main" role="tabpanel" id={`${uid}-panel`} aria-label={tabs.find((x) => x.id === tab)?.label}>
+        <section className="tpg-main" id={`${uid}-panel`} aria-label={tabs.find((x) => x.value === tab)?.label}>
+          {/* What a change did to the total (the assumption bar's foot). */}
+          {assume}
           {body}
           {footer}
-        </div>
+        </section>
       </div>
-      {/* From 1024 px the side column starts at the top of the content,
-          beside the cover (the page is a grid there). */}
       {wide && (
         <aside className="tpg-side" aria-label={t('tp.sideLabel')}>
-          {costCard}
-          {tools}
-          {mapCard}
+          {umber ? costCard : priceCol}
+          {umber && mapCard}
         </aside>
       )}
 
@@ -555,8 +549,8 @@ export function TripSummary({
           history={history}
           onClose={() => setChanging(false)}
           open={{
-            people: onChip ? openChip('people') : null,
-            from: onChip && origin ? openChip('from') : null,
+            people: onChip ? () => onChip('people', shareRef) : null,
+            from: onChip && origin ? () => onChip('from', shareRef) : null,
             flights: onFlights,
             stay: onStyleSpend,
             places: () => go('itinerary'),
@@ -565,17 +559,48 @@ export function TripSummary({
         />
       )}
 
-      {/* T829, T886; K1 step D, stage 5 (simpler 9): below 1024 px Plan
-          your days stays in view in a glass bar above the dock, beside what
-          it plans (your days and when). Change your trip is the settings
-          card's Change. The total is the cost card's alone. */}
-      {dock && (
+      {mapOpen && createPortal(
+        <RecordMapDialog title={title} onClose={() => setMapOpen(false)}>
+          <div className="savedmap-full-map">{mapFull || map}</div>
+          <div className="savedmap-full-bar">
+            <span className="savedmap-full-title">{title}</span>
+            <Button size="sm" iconStart={<ShrinkIcon size={16} />} onClick={() => setMapOpen(false)}>{t('saved.mapShrink')}</Button>
+          </div>
+        </RecordMapDialog>,
+        document.body,
+      )}
+
+      {over && overItem && <StartOverSheet onStart={overItem.onClick} onClose={() => setOver(null)} />}
+
+      {/* Plan your days pinned below 1024 px, the trip's total beside it
+          (the comp); the total is the engine's own, or nothing. */}
+      {dock && onTrip && (
+        <div className="tpg-dock is-trip" data-testid="tpg-dock">
+          <Pressable type="button" className="tpg-dock-fig tpg-dock-paid" haptic="tick" onClick={() => go('costs')} data-paid-cents={costs.psf.paidCents}
+            aria-label={`${t('cst.paidSoFar')} ${formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}`}>
+            <b>{formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}</b>
+            <small>{t('cst.paidSoFar')}</small>
+          </Pressable>
+          {onPlanDays && (
+            <IconButton tone="surface" className="tpg-dock-days" label={t('trip.planYourDays')} haptic="tick" onClick={onPlanDays}>
+              <CalendarIcon size={20} />
+            </IconButton>
+          )}
+          <Button variant="primary" className="tpg-dock-go tpg-dock-add" data-foot="main" iconEnd={<PlusGlyph size={20} />} haptic="tick"
+            onClick={() => { onTab?.('costs'); setAddReq((x) => x + 1); }}>
+            {t('cst.add')}
+          </Button>
+        </div>
+      )}
+      {dock && !onTrip && (
         <div className="tpg-dock" data-testid="tpg-dock">
-          <p className="tpg-dock-fig">
-            {(datesShort || dates) && <small>{datesShort || dates}</small>}
-            <b>{t('pf.set.days')}</b>
-          </p>
-          <Button variant="primary" className="tpg-dock-go" iconEnd={<ArrowRightIcon size={18} />} onClick={onPlanDays}>
+          {total != null && (
+            <p className="tpg-dock-fig">
+              <Money value={total} />
+              <small>{t(n === 1 ? 'tp.dock.forOne' : 'tp.dock.for', { n: countWord(t, n) })}</small>
+            </p>
+          )}
+          <Button variant="primary" go className="tpg-dock-go" data-foot="main" haptic="confirm" onClick={onPlanDays}>
             {t('trip.planYourDays')}
           </Button>
         </div>

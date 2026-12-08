@@ -8,17 +8,18 @@ import { BedIcon, CarIcon, CheckIcon, ChevronRightIcon, DiningIcon, PencilIcon, 
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
-import { costTiles } from '../../lib/price/tiles.js';
+import { costTiles, tileNotYet } from '../../lib/price/tiles.js';
 import { formatMoney } from '../../lib/money.js';
 import { bookedSplit } from '../../lib/plan/bookedReceipt.js';
 import { OpenJawToggle } from './OpenJawToggle.jsx';
 import { CostRow } from '../../components/CostCardKit.jsx';
 import { barSegments, costCardVariant, SHARE_MIN } from './costCardVariant.js';
+import { costLines } from '../../lib/costs/costsView.js';
 
 const LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
 
 // T1122: the umber variant's flag, behind ?cc=umber until the owner approves (costCardVariant.js).
-function readVariant() {
+export function readVariant() {
   if (typeof window === 'undefined') return costCardVariant('', null);
   let store = null;
   try { store = window.sessionStorage; } catch { store = null; }
@@ -57,6 +58,37 @@ export function CostBar({ tiles, lang = 'en' }) {
 }
 
 /**
+ * What is paid and what is still to plan (G12 B2, lane L4): a trip with
+ * booked parts says both as two chips, paid in ink with a tick; a part with
+ * no price yet is named, never counted. A cost added in the Costs tab shows
+ * here too, booked parts or not: the chip is the one Paid so far. Drawn on
+ * the cost card and, below 1024 px where the card is not drawn on the Costs
+ * tab, in the tab's estimate (TripSummary).
+ *
+ *   priced      the priced plan
+ *   paidCents   the Costs tab's Paid so far, in cents (null: the booked parts' own sum)
+ *   div         the divisor of the unit shown (the party for "a person", else 1)
+ */
+export function BookedSplit({ priced, paidCents = null, div = 1 }) {
+  const { t, lang } = useI18n();
+  const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
+  const split = bookedSplit(priced);
+  const splitMiss = split ? [...new Set([...split.unpriced, ...split.notYet])].map((k) => t(LABEL[k])).join(', ') : '';
+  const paidChip = paidCents != null ? paidCents > 0 : Boolean(split && split.paid > 0);
+  if (!split && !paidChip) return null;
+  return (
+    <div className="ccard-booked" data-booked-split={split ? '' : undefined}>
+      <p className="ccard-chips">
+        {/* The one Paid so far (paidSoFar), the same figure as the Costs tab. */}
+        {paidChip && <span className="ccard-chip is-paid" data-paid-cents={paidCents ?? ''}><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: paidCents != null ? formatMoney(paidCents / 100, { precision: 'cents', locale: lang }) : money(split.paid / div) })}</span>}
+        {split && <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>}
+      </p>
+      {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
+    </div>
+  );
+}
+
+/**
  * What the trip costs (T1003, owner 2026-11-02: "fully redesign it: too busy,
  * no white card, another visual than the two line bars, Viantra colours,
  * modern; the breakdown's icons are generic; Stay and Food reach the
@@ -88,14 +120,18 @@ export function CostBar({ tiles, lang = 'en' }) {
  *   onStyleSpend    opens the Lifestyle panel
  *   onChangeFlight(dir)  opens the flight sheet
  *   cta            K1 step D, stage 5: the page's primary at the card's foot
+ *   paidCents      the trip's one Paid so far in the card's unit (useTripCosts), for the paid chip
  *                  (Plan your days from 1024 px), or null
  *   mine           the traveller changed something a moment ago (house
  *                  style): the total rolls with its delta note; otherwise
  *                  a new total swaps in place without motion
+ *   slim           the Costs tab is open beside the card (from 1024 px): the
+ *                  tab holds the rows and the Group / Per person switch, so
+ *                  the card shows each of them nowhere else (judgement costs 1)
  */
 export function CostCard({
   priced, people = 1, per = 'group', onPer, budget = null, onOpen = null, onAll = null, onAddPaid = null, aroundNote = '',
-  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null, cta = null,
+  lifestyle = null, onStyleSpend = null, onChangeFlight = null, mine = false, openJaw = null, cta = null, paidCents = null, slim = false,
 }) {
   const { t, lang } = useI18n();
   const [variant] = useState(readVariant);
@@ -107,21 +143,16 @@ export function CostCard({
   const div = per === 'person' ? Math.max(1, people) : 1;
   const tiles = costTiles(priced);
   const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
+  // The rows in cents from the Costs tab's own costLines, so a line reads the
+  // same on the card and in the tab: they add up to the total, the leftover
+  // cent on the largest row, no Rounding line (owner, 2026-12-02).
+  const estOf = new Map(costLines(priced, null, { div }).map((l) => [l.key, l.estCents]));
+  const fitOf = (k) => (estOf.get(k) != null ? estOf.get(k) / 100 : null);
 
   // G12 B2 (lane L4): a trip with booked parts says what is paid and what
   // is still to plan; a part with no price yet is named, never counted.
   const split = bookedSplit(priced);
-  const splitMiss = split ? [...new Set([...split.unpriced, ...split.notYet])].map((k) => t(LABEL[k])).join(', ') : '';
-  // K1 step D, stage 5: the split as two chips, paid in ink with a tick.
-  const splitLine = split ? (
-    <div className="ccard-booked" data-booked-split="">
-      <p className="ccard-chips">
-        {split.paid > 0 && <span className="ccard-chip is-paid"><CheckIcon size={13} aria-hidden="true" />{t('tp.booked.paidChip', { eur: money(split.paid / div) })}</span>}
-        <span className="ccard-chip">{t('tp.booked.restChip', { eur: money(split.toPlan / div) })}</span>
-      </p>
-      {splitMiss && <p className="ccard-booked-miss">{t('tp.booked.notYet', { lines: splitMiss })}</p>}
-    </div>
-  ) : null;
+  const splitLine = <BookedSplit priced={priced} paidCents={paidCents} div={div} />;
 
   // G12 L11: fly home from the last stop, both totals in the card's unit.
   const jawLine = openJaw ? <OpenJawToggle jaw={openJaw} names={openJaw.names} div={div} onPick={openJaw.onPick} /> : null;
@@ -158,10 +189,14 @@ export function CostCard({
     if (!act && onOpen) { act = () => onOpen(k); actLabel = t('tp.breakdown'); }
     // A leading space inside the figure's own box, so the row's visible
     // words read "Flights Not yet", not "FlightsNot yet" (WCAG 2.5.3).
-    const fig = tile.missing ? <>{' '}<NotYet /></> : tile.empty
-      ? <span className="ccard-none">{` ${k === 'around' && aroundNote ? aroundNote : t('tp.tile.notNeeded')}`}</span>
-      : <>{' '}<Money value={tile.eur / div} est precision="whole" /></>;
-    const figText = tile.missing ? t('price.notMeasured') : tile.empty ? '' : money(tile.eur / div);
+    // The car advice still names an empty Getting around (T887); else an
+    // empty one on a flying trip is Not yet, as on the found trip.
+    const note = k === 'around' && tile.empty && aroundNote;
+    const notYet = !note && tileNotYet(tile);
+    const fig = notYet ? <>{' '}<NotYet /></> : tile.empty
+      ? <span className="ccard-none">{` ${note || t('tp.tile.notNeeded')}`}</span>
+      : <>{' '}<Money value={fitOf(k) ?? tile.eur / div} est precision="cents" /></>;
+    const figText = notYet ? t('price.notMeasured') : tile.empty ? '' : formatMoney(fitOf(k) ?? tile.eur / div, { precision: 'cents', locale: lang });
     const edits = act && (k === 'stay' || k === 'food' || (k === 'travel' && onChangeFlight && carriers.length));
     return (
       <CostRow key={k} k={k} className={tile.empty ? ' is-empty' : ''} data-tile={k} data-eur={tile.eur}
@@ -170,7 +205,9 @@ export function CostCard({
     );
   };
 
-  const unit = per === 'person' ? t('tp.totalAPerson') : t('receipt.total', { people: people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people }) });
+  const unitAll = per === 'person' ? t('tp.totalAPerson') : t('receipt.total', { people: people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people }) });
+  // While a line is Not yet the total is what is known so far, never "all in".
+  const unit = t(tiles.some(tileNotYet) ? 'tp.unitEstSoFar' : 'tp.unitEst', { unit: unitAll });
 
   if (umber) {
     // The direction's bands: the total and its per person line, the bar,
@@ -182,7 +219,7 @@ export function CostCard({
         <div className="ccu-head">
           <div className="ccard-top">
             <h2 className="ccard-h" id={headId}>{t('tf.tp.price')}</h2>
-            {people > 1 && (
+            {people > 1 && !slim && (
               <Segmented size="sm" className="ccard-per" label={t('tp.showFor')} value={per} onChange={onPer}
                 options={[{ value: 'group', label: t('tp.forGroup') }, { value: 'person', label: t('tp.forPerson') }]} />
             )}
@@ -196,18 +233,18 @@ export function CostCard({
             <span className="ccard-unit">{unit}</span>
             {perLine && <span className="ccu-per">{perLine}</span>}
           </p>
-          {budget && <div className="ccard-budget">{budget}</div>}
+          {budget && !slim && <div className="ccard-budget">{budget}</div>}
           {splitLine}
-          {jawLine}
+          {!slim && jawLine}
           {tiles.length > 0 && <CostBar tiles={tiles} lang={lang} />}
         </div>
 
         <div className="ccu-band">
-          <ul className="ccard-rows">{tiles.map(rowOf)}</ul>
-          <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" />
+          {!slim && <ul className="ccard-rows">{tiles.map(rowOf)}</ul>}
+          {!slim && <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" />}
         </div>
 
-        {(onAll || onAddPaid) && (
+        {!slim && (onAll || onAddPaid) && (
           <div className="ccard-foot ccu-foot">
             {onAddPaid && (
               <Button variant="quiet" size="sm" className="ccard-paid" iconStart={<PencilIcon size={16} />} onClick={onAddPaid}>
@@ -230,20 +267,18 @@ export function CostCard({
   // the total is for, the total huge in whole euros (it rolls only after the
   // traveller's own act), a person's share, the paid and still to plan
   // chips, then every part as a row with its icon, its words and its amount
-  // (Paid on the traveller's own parts, Not yet outside every sum, a
-  // Rounding line when the rounded rows do not add up), the budget as a
+  // (Paid on the traveller's own parts, Not yet outside every sum; the
+  // rounded rows add up to the total, no Rounding line), the budget as a
   // ring and one line, and the page's primary when the card carries it. The
   // icon-only train is gone: the rows carry the same parts in words.
   const perLine = per === 'group' && people > 1 && Number.isFinite(priced?.perPerson)
     ? t('plan.aPerson', { price: money(priced.perPerson) }) : '';
-  const printed = tiles.filter((x) => !x.missing && !x.empty).reduce((n, x) => n + Math.round(x.eur / div), 0);
-  const rounding = Number.isFinite(shown) && printed > 0 ? Math.round(shown) - printed : 0;
   return (
     <section className="ccard" aria-labelledby={headId} data-testid="ts-total">
       <h2 className="sr-only" id={headId}>{t('tf.tp.price')}</h2>
       <div className="ccard-top">
         <p className="ccard-plbl ccard-unit">{unit}</p>
-        {people > 1 && (
+        {people > 1 && !slim && (
           <Segmented size="sm" className="ccard-per" label={t('tp.showFor')} value={per} onChange={onPer}
             options={[{ value: 'group', label: t('tp.forGroup') }, { value: 'person', label: t('tp.forPerson') }]} />
         )}
@@ -258,19 +293,20 @@ export function CostCard({
       {perLine && <p className="ccard-pp">{perLine}</p>}
       {splitLine}
 
-      <ul className="ccard-rows">
-        {tiles.map(rowOf)}
-        {rounding !== 0 && (
-          <CostRow k="rounding" className=" is-rounding" lead={<span className="ccard-ico" aria-hidden="true" />} label={t('place.rounding')}
-            fig={<>{' '}<span className="money">{`${rounding > 0 ? '+' : '−'}${money(Math.abs(rounding))}`}</span></>} />
-        )}
-      </ul>
-      {budget && <div className="ccard-budget">{budget}</div>}
-      {jawLine}
-      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+      {/* Beside the open Costs tab the rows, budget, open jaw and notes are the tab's. */}
+      {!slim && (
+        <>
+          <ul className="ccard-rows">
+            {tiles.map(rowOf)}
+          </ul>
+          {budget && <div className="ccard-budget">{budget}</div>}
+          {jawLine}
+          <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
+        </>
+      )}
       {cta && <div className="ccard-cta">{cta}</div>}
 
-      {(onAll || onAddPaid) && (
+      {!slim && (onAll || onAddPaid) && (
         <div className="ccard-foot">
           {onAll && (
             <Button variant="quiet" size="sm" className="ccard-all" iconEnd={<ChevronRightIcon size={16} />} onClick={onAll}>

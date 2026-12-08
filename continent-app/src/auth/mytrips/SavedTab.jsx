@@ -1,20 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { StrokeTitle, GhostGrid, GhostCaption } from './Waiting.jsx';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip, ChipGroup, Field, ScorePlate } from '../../components/ui/index.js';
+import { Button, Chip, ChipGroup, Field, Segmented } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
-import { CountryFlag } from '../../components/CountryFlag.jsx';
-import { UnitButton, UnitSheet, ExampleBar } from './TripParts.jsx';
-import { WatchRail, WatchSheet, useWatched } from './Watch.jsx';
-import { SectHead, MoveInk, NoPrice, Silhouette } from './atlas/Ink.jsx';
+import { StateScreen } from '../../components/StatePicture.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+import { UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
+import { useWatched } from './Watch.jsx';
+import { FollowCarousel } from './FollowCarousel.jsx';
+import { FollowSheet } from './FollowSheet.jsx';
 import { NAME_OF } from './atlas/plateData.js';
 import { countryName } from '../../lib/countryName.js';
-import { inUnit, moveInUnit, basisOf, sameBasis, priceUnit } from '../../lib/price/priceView.js';
+import { inUnit, moveInUnit, basisOf, sameBasis } from '../../lib/price/priceView.js';
 import {
-  PlusIcon, ArrowDownIcon, RouteIcon, EyeIcon, CloseIcon, PencilIcon, ArrowLeftIcon, ArrowRightIcon, BookmarkIcon, CheckIcon, FriendsIcon, ShareIcon,
-  MapIcon, ListIcon,
+  PlusIcon, ArrowDownIcon, ArrowUpIcon, RouteIcon, PencilIcon, BookmarkIcon, CheckIcon, FriendsIcon, ShareIcon,
+  ArrowLeftIcon, ChevronDownIcon,
 } from '../../components/Icons.jsx';
 import { FAV_KIND_LABEL } from '../../lib/favorites.js';
 import { formatMoney } from '../../lib/money.js';
@@ -26,13 +28,16 @@ import {
 import { byVotes, canRemoveItem, friendsToAdd } from '../../lib/sharedListModel.js';
 import { planFromSaves, cheapestStopDay } from '../../lib/savedPlan.js';
 import { CardMenu, Faces } from './parts.jsx';
-import { Empty } from './MyTripsTabs.jsx';
 import { scrollBehavior } from '../../lib/motion.js';
 import { SharedItem, PeoplePicker, facesOf } from './SharedList.jsx';
 import { takeSavedList } from './openList.js';
+import { PhotoCard } from './PhotoCard.jsx';
+import { SavedMore, rowKinds } from './SavedMore.jsx';
 
 import { SavedPlate } from './atlas/SavedPlate.jsx';
-// The top holds the folded credit button (24 px) clear of the northern pins.
+
+// How many country chips show under the map before More (`mytrips-saved-map.png` draws four in two rows).
+const CC_FIRST = 5;
 const WIDE = '(min-width: 1024px)';
 
 /** Whether the map stands beside the list (1024 px and up). */
@@ -73,26 +78,37 @@ const monthName = (m, style = 'long') => {
 const KIND_ONE = new Set(['dest', 'trip', 'journey', 'region', 'trail', 'beach', 'lake', 'mountain', 'cycle']);
 const kindOne = (t, kind) => (KIND_ONE.has(kind) ? t(`mt.kindOne.${kind}`) : FAV_KIND_LABEL[kind] ? t(FAV_KIND_LABEL[kind]) : '');
 
-/** A list's cover: its first four photos as a 2 x 2 mosaic. */
-function Mosaic({ rows }) {
-  const four = rows.slice(0, 4);
+/** A list as a photo tile (commit 6): its first save's photo, the name and
+ *  the count under it; the chosen list ringed. */
+function ListTile({ rows, name, count, on, onClick, faces = null, people = '', isNew = false, expanded }) {
+  const { t } = useI18n();
+  const first = rows[0];
   return (
-    <span className={`mt-mosaic is-${Math.max(1, four.length)}`} aria-hidden="true">
-      {four.length ? four.map((r) => (
-        <HeroImage key={r.key} url={r.img} city={r.name || r.id} iso2={r.cc} className="mt-mosaic-img" maxWidth={240} ratio={[1, 1]} sizes="64px" />
-      )) : <span className="mt-mosaic-none"><BookmarkIcon size={22} /></span>}
-    </span>
+    <Pressable className={`mte-tile${on ? ' is-on' : ''}${isNew ? ' is-new' : ''}`} aria-pressed={isNew ? undefined : on}
+      aria-expanded={expanded} haptic="tick" onClick={onClick}>
+      <span className="mte-tile-im" aria-hidden="true">
+        {isNew ? <PlusIcon size={24} /> : first
+          ? <HeroImage url={first.img} city={first.name || first.id} iso2={first.cc} className="mte-tile-img" maxWidth={240} ratio={[1, 1]} sizes="74px" />
+          : <BookmarkIcon size={22} />}
+        {faces}
+      </span>
+      <span className="mte-tile-name">{name}</span>
+      {count && <small className="mte-tile-n">{count}</small>}
+      {/* Who it is shared with, read after the visible name: an aria-label would hide the count the tile shows
+          (axe label-content-name-mismatch). Every language's key starts with "{name}, ". */}
+      {people && <span className="sr-only">{t('mt2.sharedListLabel', { name: '', people })}</span>}
+    </Pressable>
   );
 }
 
-/** One saved thing as a photo card (decision 0016): a 4:3 photo with the
- *  menu as a paper disc and, in Kiezen, the select disc; the name and flag
- *  (two lines at most), the Score and kind, today's figure with its unit or
- *  the empty cell, the move since the save in ink, and the traveller's note.
- *  The cheapest month, the lists and the note sit in the menu. */
-function SavedItem({
+/** One saved thing as a photo card (commit 6, `mytrips-saved.png`): the
+ *  country over the name and today's figure with its unit, on the photo; the
+ *  heart (remove, with Undo) and "..." as discs, or the tick in Select; the
+ *  move since the save as a small line. The cheapest month, the lists, the
+ *  note and Remove sit in "..."; a list or the note opens its own sheet. */
+function SavedCard({
   row, meta, cost, choices, basis, dest, lists, shared = [], me = null, onShared = null, choosing = false, selected, onSelect, onOpen, onRemove, active, itemRef,
-  onHot = null,
+  onHot = null, size = 'half', chosen = false,
 }) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
@@ -107,107 +123,107 @@ function SavedItem({
   const whenMonth = Number(String(basis || '').slice(5, 7)) || null;
   const cheapMonth = months?.length > 0 && months[0] !== whenMonth ? months[0] : null;
   const k = metaKey(row);
-  const name = row.name || row.id;
+  const name = row.missing ? t('fav.missing') : (row.name || row.id);
   const inShared = (l) => l.items.find((it) => it.key === k) || null;
   const inLists = [...lists.filter((l) => l.keys.includes(k)), ...shared.filter(inShared)];
-  // A place's sub is its country, which the flag already says.
-  const kind = [kindOne(t, row.kind), row.kind === 'dest' ? '' : row.sub].filter(Boolean).join(', ');
+  // The line over the name: a place's country; another kind says its word.
+  const country = row.cc ? countryName(row.cc, NAME_OF[row.cc] || row.cc) : '';
+  // The flag left the card (owner: no plate on the photo), so the country is always in words.
+  const place = row.kind === 'dest' ? country : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
+  // The card a pin picked says so over its name (N11); the country is then the list's head.
+  const cap = chosen ? t('mte.chosenOnMap') : place;
+  const open = row.missing ? undefined : () => onOpen(row);
+  const hot = onHot ? {
+    // G12 atlas: pointing at a card raises its pin on the map as a small plate.
+    onMouseEnter: () => onHot(k),
+    onMouseLeave: () => onHot(''),
+    onFocus: () => onHot(k),
+    onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) onHot(''); },
+  } : {};
+  const Arrow = move < 0 ? ArrowDownIcon : ArrowUpIcon;
   return (
-    <li
-      className={`mt-pcard${choosing ? ' is-choosing' : ''}${selected ? ' is-selected' : ''}${active ? ' is-active' : ''}`}
-      ref={itemRef}
-      // G12 atlas: pointing at a card raises its pin on the map as a small plate.
-      onMouseEnter={onHot ? () => onHot(k) : undefined}
-      onMouseLeave={onHot ? () => onHot('') : undefined}
-      onFocus={onHot ? () => onHot(k) : undefined}
-      onBlur={onHot ? (e) => { if (!e.currentTarget.contains(e.relatedTarget)) onHot(''); } : undefined}
-    >
-      <span className="mt-pcard-ph">
-        {/* The photo opens the thing for a pointer; the keyboard has its name. */}
-        <span className="mt-pcard-img" onClick={() => !row.missing && onOpen(row)} aria-hidden="true">
-          <HeroImage url={row.img} city={name} iso2={row.cc} className="mt-pcard-imgel" maxWidth={480} ratio={[4, 3]} sizes="(min-width: 768px) 220px, 50vw" />
-        </span>
-        {/* Kiezen (G12 polish): a select disc on the photo, the same function behind one tap. */}
-        {choosing && (
-          <Pressable className="mt-pcard-sel" haptic="tick" aria-pressed={selected} disabled={row.missing}
-            aria-label={t('mt.selectItem', { name })} onClick={() => onSelect(k)}>
-            {selected && <CheckIcon size={16} />}
-          </Pressable>
-        )}
-        <CardMenu
-          label={t('mt.itemMenu', { name })}
-          actions={[
-            // The lists this place is in: the picker shows them chosen, the menu line counts them.
-            ...(lists.length || shared.length ? [{ key: 'lists', label: inLists.length ? `${t('mt.addToList')} (${inLists.length})` : t('mt.addToList'), icon: <PlusIcon size={16} />, onClick: () => setPicking(true) }] : []),
-            // The cheapest month is news only when it is not the month the figures
-            // use; it sits in the menu so the card stays one figure and a name.
-            ...(cheapMonth ? [{ key: 'cheap', label: t('mt.cheapestTag', { month: monthName(cheapMonth, 'long') }), icon: <ArrowDownIcon size={16} />, onClick: () => onOpen(row) }] : []),
-            { key: 'note', label: t(meta?.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={16} />, onClick: () => { setDraft(meta?.note || ''); setEditing(true); } },
-          ]}
-          onRemove={() => onRemove(row)}
-          removeLabel={t('saved.removeItem', { name })}
-        />
-      </span>
-      {row.missing ? (
-        <span className="mt-pcard-name is-missing">{t('fav.missing')}</span>
+    <PhotoCard
+      id={`sv-${k.replace(/[^\w-]/g, '_')}`}
+      size={size}
+      img={row.img}
+      title={name}
+      iso2={row.cc}
+      cap={cap}
+      onOpen={open}
+      priced
+      fig={Number.isFinite(fig) ? { value: fig, unit: unitShort(t, choices) } : null}
+      on={selected || active}
+      wrap={{ ref: itemRef, ...hot }}
+      chip={move ? (
+        <p className="mte-card-chg">
+          <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
+          <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
+        </p>
+      ) : null}
+      discs={choosing ? (
+        // Select (P36): the tick disc on the photo, the same function behind one tap.
+        <Pressable className="mte-card-tick" haptic="tick" aria-pressed={selected} disabled={row.missing}
+          aria-label={t('mt.selectItem', { name })} onClick={() => onSelect(k)}>
+          {selected && <HouseIcon.check size={20} />}
+        </Pressable>
       ) : (
-        <Button variant="quiet" className="mt-pcard-name" onClick={() => onOpen(row)}>
-          {name}{row.cc && <>{' '}<CountryFlag country={row.cc} size={14} /></>}
-        </Button>
+        <Pressable className="mte-card-heart" haptic="confirm" aria-label={t('saved.removeItem', { name })} onClick={() => onRemove(row)}>
+          <HouseIcon.heartSolid size={20} />
+        </Pressable>
       )}
-      {/* A place is said by its Score (and the chips); another kind says its word. */}
-      {row.kind !== 'dest' && kind && <span className="mt-pcard-kind">{kind}</span>}
-      {/* The Score and today's figure share one line, so 42 saves stay a short scroll on a phone. */}
-      <span className="mt-pcard-fig">
-        {dest?.rating && <ScorePlate rating={dest.rating} />}
-        {Number.isFinite(fig) ? (
-          <span className="mt-pcard-sum"><b className="num">{formatMoney(fig)}</b><small>{t(priceUnit(choices).span === 'trip' ? 'mt.unitWhole' : 'card.unitDay')}</small></span>
-        ) : <NoPrice>{t('saved.factNoPrice')}</NoPrice>}
-      </span>
-      {move ? (
-        <MoveInk delta={move}>
-          {t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}
-        </MoveInk>
-      ) : null}
-      {editing ? (
-        <form className="mt-note-form" onSubmit={(e) => { e.preventDefault(); setNote(k, draft); setEditing(false); }}>
-          <Field label={t('mt.note')} value={draft} maxLength={MAX_NOTE} onChange={(e) => setDraft(e.target.value)} autoFocus />
-          <Button size="sm" type="submit">{t('saved.done')}</Button>
-        </form>
-      ) : meta?.note ? (
-        <Button variant="quiet" size="sm" className="mt-pcard-note" iconStart={<PencilIcon size={14} />} onClick={() => { setDraft(meta.note); setEditing(true); }}>
-          {meta.note}
-        </Button>
-      ) : null}
+      menuActions={choosing ? [] : [
+        // The lists this place is in: the picker shows them chosen, the menu line counts them.
+        ...(lists.length || shared.length ? [{ key: 'lists', label: inLists.length ? `${t('mt.addToList')} (${inLists.length})` : t('mt.addToList'), icon: <PlusIcon size={18} />, onClick: () => setPicking(true) }] : []),
+        // The cheapest month is news only when it is not the month the figures use.
+        ...(cheapMonth ? [{ key: 'cheap', label: t('mt.cheapestTag', { month: monthName(cheapMonth, 'long') }), icon: <HouseIcon.whenDates size={20} />, onClick: () => onOpen(row) }] : []),
+        { key: 'note', label: t(meta?.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={18} />, onClick: () => { setDraft(meta?.note || ''); setEditing(true); } },
+      ]}
+      onRemove={choosing ? undefined : () => onRemove(row)}
+      removeLabel={t('saved.removeItem', { name })}
+    >
+      {meta?.note && (
+        <Pressable className="mte-card-note" haptic="tick" onClick={() => { setDraft(meta.note); setEditing(true); }}>
+          <PencilIcon size={14} />{meta.note}
+        </Pressable>
+      )}
+      {editing && (
+        <SheetShell title={t('mt.note')} onClose={() => setEditing(false)} labelId="mte-note-title" width={420} className="mte-menu-sheet">
+          <form className="mt-note-form" onSubmit={(e) => { e.preventDefault(); setNote(k, draft); setEditing(false); }}>
+            <Field label={name} value={draft} maxLength={MAX_NOTE} onChange={(e) => setDraft(e.target.value)} autoFocus />
+            <Button variant="primary" type="submit">{t('saved.done')}</Button>
+          </form>
+        </SheetShell>
+      )}
       {picking && (
-        <div className="mt-pick-lists" role="group" aria-label={t('mt.inLists')}>
-          {lists.map((l) => (
-            <Chip key={l.id} kind="filter" selected={l.keys.includes(k)} onClick={() => toggleInList(l.id, k)}>{l.name}</Chip>
-          ))}
-          {shared.map((l) => {
-            const it = inShared(l);
-            return (
-              <Chip key={`sh:${l.id}`} kind="filter" selected={!!it} icon={<FriendsIcon size={16} />}
-                disabled={!!it && !canRemoveItem(l, it, me)}
-                onClick={() => onShared?.(l, it, { key: k, name: row.name, cc: row.cc, img: row.img })}>
-                {l.name}
-              </Chip>
-            );
-          })}
-          <Button size="sm" variant="quiet" onClick={() => setPicking(false)}>{t('saved.done')}</Button>
-        </div>
+        <SheetShell title={t('mt.addToList')} onClose={() => setPicking(false)} labelId="mte-lists-title" width={420} className="mte-menu-sheet">
+          <div className="mt-pick-lists" role="group" aria-label={t('mt.inLists')}>
+            {lists.map((l) => (
+              <Chip key={l.id} kind="filter" selected={l.keys.includes(k)} onClick={() => toggleInList(l.id, k)}>{l.name}</Chip>
+            ))}
+            {shared.map((l) => {
+              const it = inShared(l);
+              return (
+                <Chip key={`sh:${l.id}`} kind="filter" selected={!!it} icon={<FriendsIcon size={16} />}
+                  disabled={!!it && !canRemoveItem(l, it, me)}
+                  onClick={() => onShared?.(l, it, { key: k, name: row.name, cc: row.cc, img: row.img })}>
+                  {l.name}
+                </Chip>
+              );
+            })}
+          </div>
+          <Button variant="primary" onClick={() => setPicking(false)}>{t('saved.done')}</Button>
+        </SheetShell>
       )}
-    </li>
+    </PhotoCard>
   );
 }
 
 /**
- * Saved (T925): "All saved" and the traveller's own lists as cards with a
- * 2 x 2 photo cover; kind filters and Price fell; the saved things as rows
- * with today's price, the move since the save (only where a price was
- * recorded when it was saved), the cheapest month and a note; select boxes
- * and one bar, Plan a trip with these. A map beside the list from 1024 px, a
- * List or Map pill below that.
+ * Saved (T925; K1, reel tabs v2, checkpoint E, commit 6): the lists as photo
+ * tiles, the prices followed, the filters as one chip row with "More", one
+ * head with List or Map and one "Select", the saved things as photo cards;
+ * with picks, one dark line to plan with them. A map beside the list from
+ * 1024 px, List or Map below that.
  *
  *   rows        every saved thing, resolved (useFavoriteItems + account saves)
  *   saved       lib/savedLists state { lists, meta }
@@ -217,11 +233,10 @@ function SavedItem({
 export function SavedTab({
   rows: ownRows, saved, costs, destinations = {}, loading, onOpen, onRemove, onPlan, onBrowse, onUndo, top = null, geo = null, europe = null,
   shared = null, friends = [], sharedRows = null, heldKey = '',
-  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], mapHost = null, initialCc = '', onCcUsed = null,
+  choices = null, setChoices = null, example = false, onExample = null, onExampleClose = null, exampleRows = [], initialCc = '', onCcUsed = null, onSignIn = null,
 }) {
   const { t } = useI18n();
-  // The rows' figures follow the traveller's price view, so their unit must too:
-  // the house string in the day view, the view's own unit ("for 2 people, 7 nights") in a total view.
+  // The rows' figures follow the traveller's price view, so their unit must too.
   const basis = basisOf(choices);
   const watched = useWatched({ sync: !example });
   const [watchOpen, setWatchOpen] = useState(null);
@@ -234,15 +249,20 @@ export function SavedTab({
   const [fell, setFell] = useState(false);
   const [view, setView] = useState('list');
   const [sel, setSel] = useState([]);
-  // Choose mode (G12 polish): Kiezen shows the select boxes, Klaar hides them and lets the picks go.
+  // Select (P36): one switch shows the tick discs; Done hides them and lets the picks go.
   const [choosing, setChoosing] = useState(false);
   const [naming, setNaming] = useState(null); // null, 'new' or a list id
   const [name, setName] = useState('');
   const [active, setActive] = useState('');
+  // The card a pin picked (rings it, "Chosen on the map"); a filter change lets it go.
+  const [chosen, setChosen] = useState('');
+  // The country chips under the map: the first few, or all of them after More.
+  const [ccAll, setCcAll] = useState(false);
   const [people, setPeople] = useState(null); // null, or the list id whose people are open
   const [shareFailed, setShareFailed] = useState(false);
-  // K1 round 2: the price entry is the one pill that opens Show prices, as on Trips.
+  // How prices show (P33) and the other filters live in More.
   const [unitOpen, setUnitOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const itemRefs = useRef(new Map());
   // The map is drawn only where it shows: beside the list, or when asked for.
   const wide = useWide();
@@ -275,13 +295,26 @@ export function SavedTab({
     return [...by.entries()];
   }, [inList]);
   const kindNow = kinds.some(([k]) => k === kind) ? kind : 'all';
-  const anyFell = inList.some(fellOf);
+  const fellN = inList.filter(fellOf).length;
   const shown = inList.filter((r) => (kindNow === 'all' || r.kind === kindNow) && (!fell || fellOf(r)) && (!cc || r.cc === cc));
+  // The chip row holds All and two kinds; the rest, Country, Price fell and the price view are in More.
+  const inRow = kinds.length > 1 ? rowKinds(kinds) : [];
+  const moreKinds = kinds.length > 1 ? kinds.filter(([k]) => !inRow.includes(k)) : [];
+  const countries = useMemo(() => {
+    const by = new Map();
+    inList.forEach((r) => { if (r.cc) by.set(r.cc, (by.get(r.cc) || 0) + 1); });
+    return [...by.entries()].map(([c, n]) => [c, countryName(c, NAME_OF[c] || c), n])
+      .sort((a, b) => a[1].localeCompare(b[1], activeLocale()));
+  }, [inList]);
   const exWatch = useMemo(() => (example ? exampleRows.slice(0, 2).map((r) => {
     const eur = costs?.get?.(r.id)?.dayEur;
     return Number.isFinite(eur) ? { id: `day:${r.id}`, kind: 'day', ref: r.id, label: r.name, placeKey: `dest:${r.id}`, unitNote: 'day, each', source: t('watch.srcDay'), alert: false, pts: [{ at: new Date().toISOString(), eur: Math.round(eur) }] } : null;
   }).filter(Boolean) : []), [example, exampleRows, costs, t]);
-  const watchItems = example ? exWatch : watched;
+  // A price whose Stop following is still on the dark line is hidden, not gone.
+  const watchItems = example ? exWatch : watched.filter((w) => heldKey !== `watch:${w.id}`);
+  // A followed price's place: its saved row (following saves it), for the photo and Open.
+  const placeRowOf = (w) => { const id = String(w?.placeKey || '').replace(/^dest:/, ''); return id ? rows.find((x) => x.kind === 'dest' && x.id === id) || null : null; };
+  const followImg = (w) => { const r = placeRowOf(w); return r?.img ? { url: r.img, city: r.name || r.id, cc: r.cc } : null; };
 
   const toggleSel = (k) => setSel((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k]));
   const allRows = [...rows, ...(currentShared ? inList.filter((r) => !rows.some((x) => metaKey(x) === metaKey(r))) : [])];
@@ -345,218 +378,272 @@ export function SavedTab({
     return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: r.name || '', img: r.img, key: metaKey(r), cc: r.cc, fig } : null;
   }).filter(Boolean), [shown, destinations, costs, choices]); // eslint-disable-line react-hooks/exhaustive-deps -- costOf reads costs
   const [hot, setHot] = useState('');
-  // A picked country names the list head: its silhouette from the plate, its name.
-  const ccShape = cc ? geo?.countries?.find((c) => c.cc === cc)?.d || '' : '';
   const ccName = cc ? countryName(cc, NAME_OF[cc] || cc) : '';
-  // A pin opens its row: the list filters to the pin's country (a removable
-  // chip) and scrolls the row into view.
+  // A pin rings its card: the list filters to the pin's country (a removable
+  // chip) and scrolls the card into view under the map (K1 commit 8: the
+  // list stays under the map, so the view no longer switches to List).
   const pickPin = (pin) => {
     setActive(pin.key);
+    setChosen(pin.key);
     if (pin.cc) setCc(pin.cc);
-    setView('list');
     requestAnimationFrame(() => itemRefs.current.get(pin.key)?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }));
   };
+  // One country filter for the plate, the chips under it, More and the head's chip.
+  const pickCc = (c) => { setCc(c); setChosen(''); };
+  const toggleChoosing = () => { if (choosing) setSel([]); setChoosing((v) => !v); };
 
   if (!rows.length && !loading) {
     return (
       <>
         {top}
-        <div className="atlas-empty">
-          <StrokeTitle as="h2" className="atlas-empty-h" text={t('mt.savedEmptyTitle')} />
-          <div className="atlas-empty-acts">
-            <Button variant="primary" iconStart={<BookmarkIcon size={18} />} onClick={onBrowse}>{t('mt.discoverPlaces')}</Button>
-            {onExample && <Button variant="secondary" className="mt-soft" iconStart={<EyeIcon size={18} />} onClick={onExample}>{t('mt.seeExample')}</Button>}
-          </div>
-          <GhostGrid />
-          <GhostCaption>{t('mt.ghostSaved')}</GhostCaption>
-        </div>
+        {/* K1 commit 6: Saved empty is the house state screen, one line and Discover places. */}
+        <StateScreen
+          className="mte-state mte-saved-empty"
+          picture={{ main: HouseIcon.heartSolid, small: HouseIcon.plus }}
+          line={t('mt.savedEmptyTitle')}
+          action={{ label: t('mt.discoverPlaces'), onClick: onBrowse, haptic: 'tick' }}
+          quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample } : null}
+        />
       </>
     );
   }
   // G12 round 4: the Your Europe plate with the saved places, not a street map.
   const liveMap = points.length > 0 && geo ? (
-    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot} sweepKey={list} onCountry={setCc} onPin={pickPin} />
+    <SavedPlate geo={geo} europe={europe} points={points} cc={cc} hot={hot} chosen={chosen} sweepKey={list} onCountry={pickCc} onPin={pickPin} />
   ) : null;
+  // K1 commit 8 (`mytrips-saved-map.png`, decision 6b): the light plate in
+  // the tab, the countries as chips under it; the cards follow below. Beside
+  // the list from 1024 px, else by the List or Map track.
+  const mapOn = wide || view === 'map';
+  const mapBlock = mapOn ? (
+    <div className="mte-smap-wrap" data-mte="saved-map">
+      <div className="atlas-map mte-smap">
+        {liveMap || <p className="mt-muted mte-smap-none">{t('mt.noMapPoints')}</p>}
+      </div>
+      {countries.length > 1 && (
+        <div className="mte-smap-cc" role="group" aria-label={t('mte.country')}>
+          {/* As the picture: the chosen country first, then the ones with the most saves; the row wraps.
+              Five show (two rows on a phone, as drawn); More opens the rest in place. */}
+          {[...countries].sort((a, b) => (b[0] === cc) - (a[0] === cc) || b[2] - a[2]).slice(0, ccAll ? countries.length : CC_FIRST).map(([c, nm, k]) => (
+            <Chip key={c} kind="filter" selected={cc === c} onClick={() => pickCc(cc === c ? '' : c)}>
+              {nm} <span className="mte-smap-n">{k}</span>
+            </Chip>
+          ))}
+          {countries.length > CC_FIRST && (
+            <Pressable className="mte-chip-more" data-mte="cc-more" haptic="tick" aria-expanded={ccAll} onClick={() => setCcAll((v) => !v)}>
+              {t('mte.more')}<ChevronDownIcon size={14} />
+            </Pressable>
+          )}
+        </div>
+      )}
+    </div>
+  ) : null;
+  // The head keeps the list's name; a chosen country is its own line over the
+  // cards, with Show all as underlined text (K1, `mytrips-saved-map.png`).
+  const title = current?.name || currentShared?.name || t('mt.allSaved');
+  const n = (k) => t(k === 1 ? 'mt.saves1' : 'mt.savesN', { n: k });
+  const moreKind = kindNow !== 'all' && !inRow.includes(kindNow) ? kindNow : '';
+  // The first card leads the full width; then two a row, a last one alone runs full.
+  const sizeAt = (i) => (i === 0 || (i === shown.length - 1 && i % 2 === 1) ? 'lead' : 'half');
+  // The card a pin picked leads the list, ringed (K1, `mytrips-saved-map.png`).
+  const ordered = chosen ? [...shown].sort((a, b) => (metaKey(b) === chosen) - (metaKey(a) === chosen)) : shown;
+  const selLine = choosing && sel.length > 0 ? (
+    <div className="dark-line mte-selline" role="region" aria-label={t('mt.selection')}>
+      <span className="dark-line-text">
+        {Number.isFinite(fromEur)
+          ? t('mt.selectedFrom', { n: sel.length, price: formatMoney(fromEur) })
+          : t('mt.selectedN', { n: sel.length })}
+        {plan.unplaced.length > 0 && plan.stops.length > 0 && (
+          <small className="mt-selbar-note">{t('mt2.notPlanned', { n: plan.unplaced.length })}</small>
+        )}
+      </span>
+      <Pressable className="dark-line-undo mte-selline-go" haptic="confirm" disabled={!plan.stops.length} onClick={() => onPlan(plan.stops)}>
+        <span>{t('mt.planWithThese')}</span><RouteIcon size={16} />
+      </Pressable>
+    </div>
+  ) : null;
+  const slot = typeof document !== 'undefined' ? document.querySelector('.bottom-slot') : null;
+
+  // Below 1024 px with Map chosen the map leads (`mytrips-fix2-saved-map-comp.png`,
+  // the last open faults, item 5): the list's head and the map right under the
+  // tabs, the chosen country's cards next, then the filters, the lists and the
+  // followed prices. The same blocks in another order, so no function moves away.
+  const mapFirst = !wide && view === 'map';
+  const lead = (
+    <>
+      {/* The lead (the lists, then the followed prices) spans the width above
+          the rows and the map from 1100 px (72-atlas.css "flow"). */}
+      <div className="atlas-lead mt-saved-lead">
+        <div className="mt-saved-lists">
+          <div className="mte-tiles" role="group" aria-label={t('mt.lists')}>
+            <ListTile rows={rows} name={t('mt.allSaved')} count={n(rows.length)} on={list === 'all'} onClick={() => setList('all')} />
+            {lists.map((l) => (
+              <ListTile key={l.id} rows={coverRows(l)} name={l.name} count={n(coverRows(l).length)} on={list === l.id} onClick={() => setList(l.id)} />
+            ))}
+            {sharedLists.map((l) => {
+              const cover = sharedRowsOf(l);
+              return (
+                <ListTile key={`sh:${l.id}`} rows={cover} name={l.name} count={n(cover.length)} on={list === `sh:${l.id}`}
+                  onClick={() => setList(`sh:${l.id}`)} faces={<Faces people={facesOf(l.members)} max={2} />}
+                  people={l.members.map((m) => m.name).join(', ')} />
+              );
+            })}
+            <ListTile rows={[]} isNew name={t('mt.newList')} count={sel.length ? t('mt.newListWith', { n: sel.length }) : ''}
+              expanded={naming === 'new'} onClick={() => startName('new')} />
+          </div>
+          {naming && (
+            <form className="mt-name-form" onSubmit={submitName}>
+              <Field label={t(naming === 'new' ? 'mt.listName' : 'mt.renameList')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus />
+              <Button type="submit" disabled={!name.trim()}>{t(naming === 'new' ? 'mt.createList' : 'saved.done')}</Button>
+              <Button variant="quiet" onClick={() => setNaming(null)}>{t('pf.cancel')}</Button>
+            </form>
+          )}
+        </div>
+        {watchItems.length > 0 && <div className="mt-saved-watch"><FollowCarousel items={watchItems} imgOf={followImg} onOpen={setWatchOpen} /></div>}
+        {watchOpen && (
+          <FollowSheet item={watchOpen} example={example} img={followImg(watchOpen)} placeName={placeRowOf(watchOpen)?.name || ''}
+            dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
+            onOpenPlace={(w) => { const row = placeRowOf(w); if (row) onOpen(row); }}
+            onSignIn={onSignIn}
+            // Owner's answer 9 (2026-12-04, replaces N6's no Undo): the store
+            // write waits for the dark line to end, so Undo keeps every point.
+            onStopped={({ text, commit }) => onUndo({ key: `watch:${watchOpen.id}`, label: '', text, commit, restore: () => {} })}
+            onClose={() => setWatchOpen(null)} />
+        )}
+      </div>
+    </>
+  );
+  const filters = (
+    <>
+        {list === 'all' && top}
+
+        {/* The filters as one row: All, two kinds and More; a filter chosen in More shows here as a chip that clears it. */}
+        <div className="mte-filters" data-mte="filters">
+          {inRow.length > 0 && (
+            <ChipGroup label={t('saved.kindLabel')} className="mte-chips">
+              {/* All is on only when nothing narrows the list: with a country picked it is off, and a tap on it lets the country go. */}
+              <Chip kind="choice" selected={kindNow === 'all' && !cc} onClick={() => { setKind('all'); if (cc) pickCc(''); }}>{t('mt.kindAll')}</Chip>
+              {inRow.map((k) => (
+                <Chip key={k} kind="choice" selected={kindNow === k} onClick={() => setKind(k)}>{t(FAV_KIND_LABEL[k])}</Chip>
+              ))}
+            </ChipGroup>
+          )}
+          {moreKind && <Chip kind="filter" selected onClick={() => setKind('all')}>{t(FAV_KIND_LABEL[moreKind])}</Chip>}
+          {/* With the map on, the chips under it show the country: no second filled chip here. */}
+          {cc && !mapOn && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => pickCc('')}>{ccName}</Chip>}
+          {fell && <Chip kind="filter" selected onClick={() => setFell(false)}>{t('mt.priceFell')}</Chip>}
+          <Pressable className="mte-chip-more" data-mte="more" haptic="tick" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
+            {t('mte.more')}<ChevronDownIcon size={14} />
+          </Pressable>
+        </div>
+        {moreOpen && (
+          <SavedMore kinds={moreKinds} kind={kindNow} countries={countries} cc={cc}
+            fell={{ on: fell, n: fellN, show: fellN > 0 || fell }} unit={unitShort(t, choices)}
+            onKind={setKind} onCc={pickCc} onFell={() => setFell((v) => !v)} onUnit={() => setUnitOpen(true)}
+            onClose={() => setMoreOpen(false)} />
+        )}
+        {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
+    </>
+  );
 
   return (
-    <div className="mt-saved">
+    <div className="mt-saved mte-saved">
       {example && <ExampleBar onClose={onExampleClose} />}
-      {mapHost && liveMap && createPortal(liveMap, mapHost)}
-      {/* The lead (followed prices, then the lists) spans the width above the
-          rows and the map from 1100 px; the rows stand beside the map
-          (owner review 2026-11-22, 72-atlas.css "flow"). */}
-      <div className="atlas-lead mt-saved-lead">
-      {watchItems.length > 0 && <div className="mt-saved-watch"><WatchRail items={watchItems} onOpen={setWatchOpen} /></div>}
-      {watchOpen && (
-        <WatchSheet item={watchOpen} example={example} dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
-          onOpenPlace={(w) => { const id = String(w.placeKey || '').replace(/^dest:/, ''); const row = rows.find((x) => x.kind === 'dest' && x.id === id); if (row) onOpen(row); }}
-          onClose={() => setWatchOpen(null)} />
-      )}
-      <div className="mt-saved-lists">
-      <SectHead id="mt-lists-h" title={t('mt.lists')} />
-      <div className="mt-lists atlas-rail" role="group" aria-labelledby="mt-lists-h">
-        <Button className="mt-lcard" aria-pressed={list === 'all'} onClick={() => setList('all')}>
-          <Mosaic rows={rows} />
-          <span className="mt-lcard-name">{list === 'all' && <CheckIcon size={14} />}{t('mt.allSaved')}</span>
-          <span className="mt-lcard-n">{t(rows.length === 1 ? 'mt.saves1' : 'mt.savesN', { n: rows.length })}</span>
-        </Button>
-        {lists.map((l) => (
-          <Button key={l.id} className="mt-lcard" aria-pressed={list === l.id} onClick={() => setList(l.id)}>
-            <Mosaic rows={coverRows(l)} />
-            <span className="mt-lcard-name">{list === l.id && <CheckIcon size={14} />}{l.name}</span>
-            <span className="mt-lcard-n">{t(coverRows(l).length === 1 ? 'mt.saves1' : 'mt.savesN', { n: coverRows(l).length })}</span>
-          </Button>
-        ))}
-        {sharedLists.map((l) => {
-          const cover = sharedRowsOf(l);
-          return (
-            <Button key={`sh:${l.id}`} className="mt-lcard" aria-pressed={list === `sh:${l.id}`} onClick={() => setList(`sh:${l.id}`)}>
-              <Mosaic rows={cover} />
-              <span className="mt-lcard-name">{list === `sh:${l.id}` && <CheckIcon size={14} />}{l.name}</span>
-              {/* Who it is shared with, read after the visible name: an aria-label would hide the count the card shows
-                  (axe label-content-name-mismatch). Every language's key starts with "{name}, ". */}
-              <span className="sr-only">{t('mt2.sharedListLabel', { name: '', people: l.members.map((m) => m.name).join(', ') })}</span>
-              <span className="mt-lcard-n mt-lcard-shared">
-                <Faces people={facesOf(l.members)} max={3} />
-                {t(cover.length === 1 ? 'mt.saves1' : 'mt.savesN', { n: cover.length })}
-              </span>
-            </Button>
-          );
-        })}
-        <Button className="mt-lcard is-new" onClick={() => startName('new')} aria-expanded={naming === 'new'}>
-          <span className="mt-mosaic is-new" aria-hidden="true"><PlusIcon size={24} /></span>
-          <span className="mt-lcard-name">{t('mt.newList')}</span>
-          <span className="mt-lcard-n">{sel.length ? t('mt.newListWith', { n: sel.length }) : t('mt.newListLine')}</span>
-        </Button>
-      </div>
-
-      {naming && (
-        <form className="mt-name-form" onSubmit={submitName}>
-          <Field label={t(naming === 'new' ? 'mt.listName' : 'mt.renameList')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus />
-          <Button type="submit" disabled={!name.trim()}>{t(naming === 'new' ? 'mt.createList' : 'saved.done')}</Button>
-          <Button variant="quiet" onClick={() => setNaming(null)}>{t('pf.cancel')}</Button>
-        </form>
-      )}
-      </div>
-      </div>
+      {!mapFirst && lead}
       <div className="atlas-main mt-saved-main">
-      {list === 'all' && top}
+        {!mapFirst && filters}
 
-      {/* One compact row (owner review): the price control; Kiezen at its end from 1100 px. */}
-      <div className="mt-saved-tools">
-        <UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />
-        {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
-        {/* G12 atlas: from 1100 px Kiezen ends the tools row; a phone keeps it in the list head. */}
-        {shown.length > 0 && (
-          <Pressable className="mt-kies is-tools" aria-pressed={choosing}
-            onClick={() => { if (choosing) setSel([]); setChoosing((v) => !v); }}>
-            {t(choosing ? 'saved.done' : 'mt.choose')}
-          </Pressable>
-        )}
-      </div>
-      {(kinds.length > 1 || anyFell || fell) && <div className="mt-saved-filters atlas-chips-scroll">
-        {kinds.length > 1 && (
-          <ChipGroup label={t('saved.kindLabel')} className="mt-chips">
-            <Chip kind="choice" selected={kindNow === 'all'} onClick={() => setKind('all')}>{t('mt.kindAll')}</Chip>
-            {kinds.map(([k, n]) => (
-              <Chip key={k} kind="choice" selected={kindNow === k} onClick={() => setKind(k)}>
-                {t(FAV_KIND_LABEL[k])} <span className="ink-chip-n num">{n}</span>
-              </Chip>
-            ))}
-          </ChipGroup>
-        )}
-        {(anyFell || fell) && (
-          <Chip kind="filter" selected={fell} onClick={() => setFell((v) => !v)}>{t('mt.priceFell')}</Chip>
-        )}
-      </div>}
-
-      {/* One head for the list (decision 0016): its name and count, Kiezen and the
-          list's own controls; a picked country shows its silhouette and Toon alles. */}
-      <SectHead
-        id="mt-saved-h"
-        className={`mt-saved-head${cc ? ' is-country' : ''}`}
-        icon={cc ? <Silhouette d={ccShape} className="ink-sh-icon" /> : null}
-        title={cc ? ccName : (current?.name || currentShared?.name || t('mt.allSaved'))}
-        count={shown.length}
-        action={(
-          <>
-            {cc && <Pressable className="mt-kies is-clear" onClick={() => setCc('')}>{t('mt.showAll')}</Pressable>}
-            {/* Below 1024 px List or Map, as an icon frame at the head of the list it switches. */}
-            <Pressable className="mt-view-toggle" aria-label={t(view === 'map' ? 'mt.viewList' : 'mt.viewMap')}
-              onClick={() => setView((v) => (v === 'map' ? 'list' : 'map'))}>
-              {view === 'map' ? <ListIcon size={20} /> : <MapIcon size={20} />}
+        {/* One head for the list (P36): its name, Show all for a country, List or Map below 1024 px, one Select, the list's own controls. */}
+        <div className="mte-lhead">
+          <h2 id="mt-saved-h" className="mte-lhead-t">{title}</h2>
+          <span className="mte-sp" />
+          {!wide && (
+            <Segmented className="mte-lview" size="sm" label={t('mte.view')} value={view} onChange={setView}
+              options={[
+                { value: 'list', label: t('mt.viewList'), icon: <HouseIcon.list size={15} /> },
+                { value: 'map', label: t('mt.viewMap'), icon: <HouseIcon.map size={15} /> },
+              ]} />
+          )}
+          {shown.length > 0 && (
+            <Pressable className="mte-mini is-quiet" data-mte="select" haptic="tick" aria-pressed={choosing} onClick={toggleChoosing}>
+              {t(choosing ? 'saved.done' : 'mte.select')}
             </Pressable>
-            {shown.length > 0 && (
-              <Pressable className="mt-kies is-head" aria-pressed={choosing}
-                onClick={() => { if (choosing) setSel([]); setChoosing((v) => !v); }}>
-                {t(choosing ? 'saved.done' : 'mt.choose')}
-              </Pressable>
-            )}
-            {currentShared && (
-              <Button size="sm" className="mt-people-btn" aria-expanded={people === currentShared.id}
-                aria-label={t('mt2.peopleIn', { name: currentShared.name })}
-                onClick={() => setPeople((p) => (p === currentShared.id ? null : currentShared.id))}>
-                <Faces people={facesOf(currentShared.members)} max={4} />
-              </Button>
-            )}
-            {current && (
+          )}
+          {currentShared && (
+            <Button size="sm" className="mt-people-btn" aria-expanded={people === currentShared.id}
+              aria-label={t('mt2.peopleIn', { name: currentShared.name })}
+              onClick={() => setPeople((p) => (p === currentShared.id ? null : currentShared.id))}>
+              <Faces people={facesOf(currentShared.members)} max={4} />
+            </Button>
+          )}
+          {current && (
+            <span className="mte-lhead-menu">
               <CardMenu
                 label={t('mt.listMenu', { name: current.name })}
+                title={current.name}
                 actions={[
-                  { key: 'rename', label: t('mt.renameList'), icon: <PencilIcon size={16} />, onClick: () => startName(current.id) },
-                  ...(canShare ? [{ key: 'share', label: t('mt2.share'), icon: <ShareIcon size={16} />, onClick: () => { setShareFailed(false); setPeople(current.id); } }] : []),
-                  ...(lists[0]?.id !== current.id ? [{ key: 'up', label: t('mt.moveEarlier'), icon: <ArrowLeftIcon size={16} />, onClick: () => moveList(current.id, -1) }] : []),
-                  ...(lists[lists.length - 1]?.id !== current.id ? [{ key: 'down', label: t('mt.moveLater'), icon: <ArrowRightIcon size={16} />, onClick: () => moveList(current.id, 1) }] : []),
+                  { key: 'rename', label: t('mt.renameList'), icon: <PencilIcon size={18} />, onClick: () => startName(current.id) },
+                  ...(canShare ? [{ key: 'share', label: t('mt2.share'), icon: <ShareIcon size={18} />, onClick: () => { setShareFailed(false); setPeople(current.id); } }] : []),
+                  ...(lists[0]?.id !== current.id ? [{ key: 'up', label: t('mt.moveEarlier'), icon: <ArrowUpIcon size={18} />, onClick: () => moveList(current.id, -1) }] : []),
+                  ...(lists[lists.length - 1]?.id !== current.id ? [{ key: 'down', label: t('mt.moveLater'), icon: <ArrowDownIcon size={18} />, onClick: () => moveList(current.id, 1) }] : []),
                 ]}
                 onRemove={() => removeList(current)}
                 removeLabel={t('mt.deleteList', { name: current.name })}
               />
-            )}
-            {currentShared && (
+            </span>
+          )}
+          {currentShared && (
+            <span className="mte-lhead-menu">
               <CardMenu
                 label={t('mt.listMenu', { name: currentShared.name })}
+                title={currentShared.name}
                 actions={currentShared.mine ? [
-                  { key: 'rename', label: t('mt.renameList'), icon: <PencilIcon size={16} />, onClick: () => { setNaming(`sh:${currentShared.id}`); setName(currentShared.name); } },
-                  { key: 'people', label: t('mt2.addPeople'), icon: <FriendsIcon size={16} />, onClick: () => setPeople(currentShared.id) },
+                  { key: 'rename', label: t('mt.renameList'), icon: <PencilIcon size={18} />, onClick: () => { setNaming(`sh:${currentShared.id}`); setName(currentShared.name); } },
+                  { key: 'people', label: t('mt2.addPeople'), icon: <FriendsIcon size={18} />, onClick: () => setPeople(currentShared.id) },
                 ] : [
-                  { key: 'leave', label: t('mt2.leaveList'), icon: <ArrowLeftIcon size={16} />, onClick: () => leaveShared(currentShared) },
+                  { key: 'leave', label: t('mt2.leaveList'), icon: <ArrowLeftIcon size={18} />, onClick: () => leaveShared(currentShared) },
                 ]}
                 onRemove={currentShared.mine ? () => removeSharedList(currentShared) : undefined}
                 removeLabel={t('mt.deleteList', { name: currentShared.name })}
               />
-            )}
-          </>
+            </span>
+          )}
+        </div>
+        {current && people === current.id && (
+          <PeoplePicker
+            friends={friends}
+            me={me}
+            submitLabel={(k) => (k ? t('mt2.shareWithN', { n: k }) : t('mt2.share'))}
+            onSubmit={(ids) => shareList(current, ids)}
+            onClose={() => setPeople(null)}
+          />
         )}
-      />
-      {current && people === current.id && (
-        <PeoplePicker
-          friends={friends}
-          me={me}
-          submitLabel={(n) => (n ? t('mt2.shareWithN', { n }) : t('mt2.share'))}
-          onSubmit={(ids) => shareList(current, ids)}
-          onClose={() => setPeople(null)}
-        />
-      )}
-      {currentShared && people === currentShared.id && (
-        <PeoplePicker
-          friends={friendsToAdd(friends, currentShared)}
-          members={currentShared.members}
-          me={me}
-          owner={currentShared.mine}
-          submitLabel={(n) => (n ? t('mt2.addN', { n }) : t('mt2.addPeople'))}
-          onSubmit={(ids) => ids.forEach((u) => act.addMember(currentShared.id, u).catch(() => {}))}
-          onRemoveMember={(m) => act.removeMember(currentShared.id, m.userId).catch(() => {})}
-          onClose={() => setPeople(null)}
-        />
-      )}
-      {shareFailed && <p className="mt-muted" role="alert">{t('mt2.shareFailed')}</p>}
-      <div className={`mt-split is-${view}${mapHost ? ' is-hosted' : ''}`}>
-        <div className="mt-split-list">
-          {shown.length ? (
-            <ul className={`mt-items${currentShared ? ' is-shared-grid' : ' mt-pgrid'}`}>
-              {shown.map((r) => {
-                const k = metaKey(r);
-                if (r.shared) {
+        {currentShared && people === currentShared.id && (
+          <PeoplePicker
+            friends={friendsToAdd(friends, currentShared)}
+            members={currentShared.members}
+            me={me}
+            owner={currentShared.mine}
+            submitLabel={(k) => (k ? t('mt2.addN', { n: k }) : t('mt2.addPeople'))}
+            onSubmit={(ids) => ids.forEach((u) => act.addMember(currentShared.id, u).catch(() => {}))}
+            onRemoveMember={(m) => act.removeMember(currentShared.id, m.userId).catch(() => {})}
+            onClose={() => setPeople(null)}
+          />
+        )}
+        {shareFailed && <p className="mt-muted" role="alert">{t('mt2.shareFailed')}</p>}
+        {!wide && mapBlock}
+        <div className={`mt-split${wide ? ' is-wide' : ''}`}>
+          <div className="mt-split-list">
+            {cc && (
+              <div className="mte-cchead" data-mte="cc-head">
+                <h3 id="mte-cc-h" className="mte-cchead-t">{ccName}<small>{n(shown.length)}</small></h3>
+                <Pressable className="mte-link" data-mte="show-all" haptic="tick" onClick={() => pickCc('')}>{t('mt.showAll')}</Pressable>
+              </div>
+            )}
+            {shown.length ? (currentShared ? (
+              <ul className="mt-items is-shared-grid">
+                {shown.map((r) => {
+                  const k = metaKey(r);
                   return (
                     <SharedItem
                       key={r.shared.id}
@@ -574,61 +661,50 @@ export function SavedTab({
                       onRemove={removeShared}
                     />
                   );
-                }
-                return (
-                  <SavedItem
-                    key={r.key}
-                    row={r}
-                    meta={saved.meta[k]}
-                    cost={costOf(r)}
-                    choices={choices}
-                    basis={basis}
-                    dest={r.kind === 'dest' ? destinations[r.id] : null}
-                    lists={lists}
-                    shared={act ? sharedLists : []}
-                    me={me}
-                    onShared={onShared}
-                    choosing={choosing}
-                    selected={sel.includes(k)}
-                    active={active === k}
-                    onHot={setHot}
-                    onSelect={toggleSel}
-                    onOpen={onOpen}
-                    onRemove={onRemove}
-                    itemRef={(el) => { if (el) itemRefs.current.set(k, el); else itemRefs.current.delete(k); }}
-                  />
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="mt-muted">{t((current && !current.keys.length) || (currentShared && !currentShared.items.length) ? 'mt.listEmpty' : 'mt.nothingMatches')}</p>
-          )}
+                })}
+              </ul>
+            ) : (
+              <div className="mte-cards mte-saved-cards" aria-labelledby={cc ? 'mt-saved-h mte-cc-h' : 'mt-saved-h'} role="list">
+                {ordered.map((r, i) => {
+                  const k = metaKey(r);
+                  return (
+                    <div role="listitem" className={`mte-saved-li is-${sizeAt(i)}`} key={r.key}>
+                      <SavedCard
+                        row={r}
+                        size={sizeAt(i)}
+                        meta={saved.meta[k]}
+                        cost={costOf(r)}
+                        choices={choices}
+                        basis={basis}
+                        dest={r.kind === 'dest' ? destinations[r.id] : null}
+                        lists={lists}
+                        shared={act ? sharedLists : []}
+                        me={me}
+                        onShared={onShared}
+                        choosing={choosing}
+                        selected={sel.includes(k)}
+                        active={active === k}
+                        chosen={chosen === k}
+                        onHot={setHot}
+                        onSelect={toggleSel}
+                        onOpen={onOpen}
+                        onRemove={onRemove}
+                        itemRef={(el) => { if (el) itemRefs.current.set(k, el); else itemRefs.current.delete(k); }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )) : (
+              <p className="mt-muted">{t((current && !current.keys.length) || (currentShared && !currentShared.items.length) ? 'mt.listEmpty' : 'mt.nothingMatches')}</p>
+            )}
+          </div>
+          {wide && <div className="mt-split-map">{mapBlock}</div>}
         </div>
-        <div className="mt-split-map">
-          {mapHost || !(wide || view === 'map') ? null : liveMap || (
-            <p className="mt-muted">{t('mt.noMapPoints')}</p>
-          )}
-        </div>
-      </div>
-
-      {choosing && sel.length > 0 && (
-        <div className="mt-selbar" role="region" aria-label={t('mt.selection')}>
-          <span className="mt-selbar-text">
-            <CheckIcon size={16} />
-            {Number.isFinite(fromEur)
-              ? t('mt.selectedFrom', { n: sel.length, price: formatMoney(fromEur) })
-              : t('mt.selectedN', { n: sel.length })}
-          </span>
-          {plan.unplaced.length > 0 && plan.stops.length > 0 && (
-            <span className="mt-selbar-note">{t('mt2.notPlanned', { n: plan.unplaced.length })}</span>
-          )}
-          <Button variant="quiet" size="sm" onClick={() => setSel([])}>{t('mt.clearSelection')}</Button>
-          <Button variant="primary" iconStart={<RouteIcon size={18} />} disabled={!plan.stops.length}
-            onClick={() => onPlan(plan.stops)}>
-            {t('mt.planWithThese')}
-          </Button>
-        </div>
-      )}
+        {mapFirst && filters}
+        {mapFirst && lead}
+        {/* With picks, one dark line over the dock: what they cost from, and Plan with these. Done clears them. */}
+        {selLine && (slot ? createPortal(selLine, slot) : selLine)}
       </div>
     </div>
   );

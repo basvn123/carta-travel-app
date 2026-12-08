@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useSyncExternalStore, Suspense, startTransition, useDeferredValue } from 'react';
 import { AppHeader } from './components/AppHeader.jsx';
+import { ShellFaceContext } from './shell/ShellFaceContext.js';
+import { useHasHeader } from './hooks/useIsDesktop.js';
 import { setFooterNavigate } from './components/SiteFooter.jsx';
 import { AnnouncementBar, PassExpiryBanner, BottomSlot } from './components/AnnouncementBar.jsx';
 import { SettingsContext } from './components/SettingsLine.jsx';
@@ -78,6 +80,7 @@ import { readCycleFromUrl } from './lib/cycling.js';
 import { readTripFromUrl } from './lib/trips.js';
 import { loadTripDraft } from './planner/tripDraftStore.js';
 import { tripsStore } from './planner/tripsStore.js';
+import { askResume, onPausedChange, pausedRun } from './planner/flow/flowMemory.js';
 import { loadDeviceTrip } from './planner/deviceTripStore.js';
 import { bindDayPlanCloud } from './planner/dayPlanSync.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
@@ -94,7 +97,7 @@ import { loadSweptOrigins } from './lib/flights/flightData.js';
 import { useAppData } from './hooks/useAppData.js';
 import { Button } from './components/Button.jsx';
 import { CATALOGUE_MODE, loadFullCatalogue } from './lib/appData.js';
-import { readFirstVisit, markHomeSeen, HOME_OFF } from './lib/homeVisit.js';
+import { readFirstVisit, markHomeSeen, FIRST_VISIT_OPENS_HOME } from './lib/homeVisit.js';
 import { PASSES_ON } from './lib/pricing.js';
 import { useDestinationSearch } from './hooks/useDestinationSearch.js';
 import { useAccountSync } from './hooks/useAccountSync.js';
@@ -124,12 +127,13 @@ import { markArrival } from './auth/mytrips/arrival.js';
 // Once someone picks "continue without an account" on the entry gate, don't
 // ask again on this device, only a fresh sign-in should bring accounts back.
 const GUEST_KEY = 'continent.guestMode.v1';
-// A first visit with no link opens on the home page (T194, lib/homeVisit.js).
+// A first visit with no link can open on the home page (T194); for now it
+// opens on Explore (lib/homeVisit.js FIRST_VISIT_OPENS_HOME).
 // Read here, once, at module load: a component initializer runs twice under
 // StrictMode and the dossier reader strips the hash between the two passes,
 // so a hash link would read as a first visit on the second pass.
 const FIRST_VISIT = (() => {
-  if (HOME_OFF) return false;
+  if (!FIRST_VISIT_OPENS_HOME) return false;
   try { return readFirstVisit(window.localStorage, window.location.search, window.location.hash); } catch { return false; }
 })();
 
@@ -483,7 +487,6 @@ function TravelApp() {
   // press on the section already showing change nothing on screen, so they
   // commit at once.
   const goToTab = useCallback((key, opts = {}) => {
-    if (HOME_OFF && key === 'home') key = 'map';
     if (!PASSES_ON && key === 'pricing') key = 'map'; // no pricing page while the app is free
     const from = activeTabRef.current;
     const commit = () => {
@@ -558,8 +561,7 @@ function TravelApp() {
   // (owner decision 2026-10-07); a first visit with no link opens on it (T194).
   // T496: the places are Explore, Plan, My trips and Account; Explore opens
   // on Places (owner T489-h), so a return visit with no link lands there.
-  // While the home page is off (lib/homeVisit.js HOME_OFF) a link to it opens Explore.
-  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? ((HOME_OFF && bootRoute.view === 'home') || (!PASSES_ON && bootRoute.view === 'pricing') ? 'map' : bootRoute.view) : null;
+  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? (!PASSES_ON && bootRoute.view === 'pricing' ? 'map' : bootRoute.view) : null;
   const [activeTab, setActiveTab] = useState(urlTab || (firstVisit ? 'home' : 'map'));
   if (activeTabRef.current === null) activeTabRef.current = activeTab;
 
@@ -592,6 +594,9 @@ function TravelApp() {
     if (planId && typeof planId === 'object' && planId.device) {
       const key = loadDeviceTrip()?.key;
       tripsStore.openOrStart((m) => Boolean(key) && m.deviceKey === key);
+    } else if (planId && typeof planId === 'object' && planId.tab) {
+      // K1 (G15 phase 2): a door to one tab of the trip, Costs from Today.
+      tripsStore.openOrStart((m) => m.planId === planId.id);
     } else if (planId) {
       tripsStore.openOrStart((m) => m.planId === planId);
     }
@@ -600,7 +605,8 @@ function TravelApp() {
   }, [goToTab]);
 
   // The one door for a place or a view, whatever pressed it: the header, the
-  // bottom nav, the logo, Account's "How Viantra works" and the home page.
+  // dock, the page face, the logo, Account's "How Viantra works" and the
+  // home page.
   // A view key (map, places, trip, day) passes straight to goToTab.
   const goTo = (key) => {
     if (key === 'trips') { openSaved(); return; }
@@ -614,7 +620,15 @@ function TravelApp() {
     if (key === 'explore') { goToTab('map'); return; }
     // T895 (owner, plan days board 2026-10-30): Plan always opens the Plan
     // overview, from inside a trip or a day too, so it is never a dead end.
-    if (key === 'plan') { goToTab('planstart'); return; }
+    if (key === 'plan') {
+      // K1 (reel tabs v2): with a question run paused by its cross, the +
+      // ("Continue") picks it up: in the trip, or on the Plan question.
+      const run = pausedRun(tripsStore.getActiveId());
+      if (run?.where === 'trip') { goToTab('trip'); return; }
+      if (run) askResume();
+      goToTab('planstart');
+      return;
+    }
     goToTab(key);
   };
   // The site footer's links (T594) go through this same door: a place or view
@@ -1586,29 +1600,38 @@ function TravelApp() {
       // Who step (T432), so the shell's line would only repeat it.
       : null;
 
-  // The two nav badges (carta-design, count chip): the shortlist's size after
-  // My trips, and a dot on the planner door while an unsaved trip plan with
-  // stops is on this device. Re-read when the traveller moves between
-  // sections, which is when the planner has just written its draft.
-  const savedCount = favorites.size;
+  // The Plan door's state: an unsaved trip plan with stops is on this device
+  // (the dot on the dock's + and on the header's "Plan a trip"). Re-read
+  // when the traveller moves between sections, which is when the planner has
+  // just written its draft.
   // The place on screen, which the header and the bottom nav mark.
   const place = accountOpen ? 'account' : savedTripsOpen ? 'trips' : togetherOpen ? 'together' : placeOf(activeTab);
+  // K1 (reel tabs v2): a question run paused by its cross counts too.
+  const [pausedTick, setPausedTick] = useState(0);
+  useEffect(() => onPausedChange(() => setPausedTick((n) => n + 1)), []);
   const planInProgress = useMemo(() => {
     const d = loadTripDraft();
-    return !!(d && !d.planId && d.stops?.length);
+    return !!(d && !d.planId && d.stops?.length) || !!pausedRun(tripsStore.getActiveId());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a localStorage read, refreshed on a section change and when a page over the tab closes
-  }, [activeTab, savedTripsOpen, accountOpen]);
+  }, [activeTab, savedTripsOpen, accountOpen, pausedTick]);
 
-  const appHeader = (
+  // The header carries the places from 1024 px; below it the dock and the
+  // page face do, and no header is drawn at all (K1, reel tabs v2).
+  const hasHeader = useHasHeader();
+  const appHeader = !hasHeader ? null : (
     <AppHeader
       user={user}
       place={place}
       onNavigate={goTo}
-      savedCount={savedCount}
       planInProgress={planInProgress}
       onSignIn={requestAuth}
     />
   );
+
+  // What the page face reads (components/PageFace.jsx): the same four
+  // things the header's account door gets. A new object each render, like
+  // the header's props: goTo is this render's own closure.
+  const shellFace = { user, place, onNavigate: goTo, onSignIn: requestAuth };
 
   if (recoveryMode) {
     return <ResetPasswordScreen />;
@@ -1684,6 +1707,7 @@ function TravelApp() {
     >
     <FirstRunContext.Provider value={firstRun}>
     <SettingsContext.Provider value={settingsValue}>
+    <ShellFaceContext.Provider value={shellFace}>
     <div className="app" onClick={() => setSelectedId(null)}>
       {/* The one way past the chrome for a keyboard (T496, 1.3a): first in
           the tab order, out of sight until it has focus. */}
@@ -1698,11 +1722,14 @@ function TravelApp() {
       >
         {t('a11y.skipToContent')}
       </a>
-      <header className={`top-bar${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
+      {/* Below 1024 px the bar is bare: no header in it, only Explore's
+          band. The element stays, because it is what --filter-h measures
+          and it carries the top inset. */}
+      <header className={`top-bar${hasHeader ? '' : ' is-bare'}${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
         {/* G12 (Explore top, decision.md APPROVED 2026-11-18): on Explore
             and its five layers the band under the header holds the search,
             Settings and the settings in one line, on every width, so it
-            never scrolls away; on a phone the header folds into it. */}
+            never scrolls away. */}
         {settingsParts === undefined ? (
           <ExploreBand head={appHeader} places={activeTab === 'map'} onSearch={dockSearch}
             onPickCategory={openExploreSection} />
@@ -2065,7 +2092,7 @@ function TravelApp() {
         openPlan={openPlan} planChoice={planChoice} resolvePlanChoice={resolvePlanChoice}
         pastAtOpen={pastAtOpen} pendingFriend={pendingFriend} pendingGuide={pendingGuide}
         pendingRegion={pendingRegion} place={place} placeRows={placeRows}
-        planInProgress={planInProgress} savedCount={savedCount} savedTripsOpen={savedTripsOpen}
+        planInProgress={planInProgress} savedTripsOpen={savedTripsOpen}
         selectedDest={selectedDest} selectedId={selectedId} setAdminOpen={setAdminOpen}
         requestAuth={requestAuth} setAuthModalOpen={setAuthModalOpen}
         setCountryPage={setCountryPage} setGuidesOpen={setGuidesOpen}
@@ -2075,7 +2102,6 @@ function TravelApp() {
         setSavedTripsOpen={setSavedTripsOpen} setSelectedId={setSelectedId}
         setTogetherCode={setTogetherCode} togetherCode={togetherCode}
         togetherOpen={togetherOpen} togetherView={togetherView} toggleFav={toggleFav}
-        user={user}
       />
 
       {/* One bottom slot for every transient message (T381, carta-design
@@ -2120,6 +2146,7 @@ function TravelApp() {
         )}
       </BottomSlot>
     </div>
+    </ShellFaceContext.Provider>
     </SettingsContext.Provider>
     </FirstRunContext.Provider>
     {/* ?legal=terms|privacy|imprint opens the matching text on load; the

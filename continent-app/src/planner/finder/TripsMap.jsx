@@ -148,12 +148,12 @@ export default function TripsMap({ trips, destinations, pickedId, cheapestId = n
         img.src = fallbackSrc(photo, 120);
         btn.appendChild(img);
       }
-      if (fig) {
-        const b = document.createElement('span');
-        b.className = 'tff-pin-eur';
-        b.textContent = fig;
-        btn.appendChild(b);
-      }
+      // K1 (checkpoint D2+D3): a photo stamp with its total on a pill; a
+      // trip with no total says "Not yet" on the same pill.
+      const b = document.createElement('span');
+      b.className = `tff-pin-eur${fig ? '' : ' is-none'}`;
+      b.textContent = fig || t('price.notMeasured');
+      btn.appendChild(b);
       const n = document.createElement('span');
       n.className = 'tff-pin-name';
       n.textContent = at.city;

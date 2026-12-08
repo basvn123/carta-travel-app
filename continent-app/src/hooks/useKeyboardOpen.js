@@ -36,7 +36,7 @@ function isTextEntry(el) {
 export function useKeyboardOpen() {
   useEffect(() => {
     const root = document.documentElement;
-    const phone = window.matchMedia('(max-width: 768px) and (pointer: coarse)');
+    const phone = window.matchMedia('(max-width: 1023px) and (pointer: coarse)');
     const set = (on) => root.classList.toggle('kbd-open', on && phone.matches);
     let gesture = { at: -Infinity, target: null, key: false };
     const onPointer = (e) => { gesture = { at: performance.now(), target: e.target, key: false }; };

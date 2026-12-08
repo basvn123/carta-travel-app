@@ -3,18 +3,22 @@ import { useI18n } from '../../../i18n/index.jsx';
 import { PlusIcon } from '../../../components/Icons.jsx';
 import { HeroImage } from '../../../components/HeroImage.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
-import { formatMoney } from '../../../lib/money.js';
-import { countryName } from '../../../lib/countryName.js';
 import { AtlasPlate } from './AtlasPlate.jsx';
-import { NAME_OF } from './plateData.js';
 import { project } from './project.js';
+import { pickStamps, fanOut, stampRoom, apart, gather, mergePins, nearHome } from './stampLayout.js';
 
 const MAX_Z = 8;
-// From these zooms a place with a photo shows as a photo pin, then a big
-// one, then with its name (the prototype's mapHTML, run 2026-11-21-my-trips-tab).
+// From this zoom every place in view with a photo shows as a stamp.
 const PHOTO_Z = 2;
-const BIG_Z = 3.4;
-const NAME_Z = 2.6;
+// K1 commit 8 (`mytrips-saved-map.png`): a few places all show as photo
+// stamps from the start; more than this many start with one a country.
+const FEW = 10;
+// The stamps' turns, as the picture's six.
+const TILTS = [-5, 4, -3, 5, -4, 3];
+// The air between two stamps: their turned corners never touch.
+const STAMP_GAP = 14;
+// The zoom discs' corner (two 44 px discs, 12 px in): no stamp under them.
+const ZOOM_CORNER = { w: 64, h: 116 };
 const pct = (vb, x, y) => ({ left: `${(((x - vb.x) / vb.w) * 100).toFixed(2)}%`, top: `${(((y - vb.y) / vb.h) * 100).toFixed(2)}%` });
 const NO_TRIPS = { routes: [], stops: [], corners: [], labels: [], here: null };
 
@@ -27,25 +31,31 @@ function MinusIcon({ size = 20 }) {
 }
 
 /**
- * The Saved tab's map (G12, owner fixes round 4): the Your Europe plate in
- * Explore's colours (been on the umber year ramp, the next country hatched)
- * with the saved places on it, so Saved and Your Europe read as one atlas.
- * No trip routes here: the pins are the subject.
+ * The Saved tab's map (G12; K1 `mytrips-saved-map.png`; the owner's note 6
+ * on checkpoint F: "make the map cleaner, real"): the real plate of Europe,
+ * sand land with hairline borders on a quiet stone sea, with the saved
+ * places on it as tilted photo stamps. No trip routes and no hatch.
  *
- * Zoomed out a count pill names each country with two or more saves; a tap
- * on it or on the country filters the list to it. Zoom (the +/- control,
- * the wheel, a double click or tap, a pinch) redraws the plate's own
- * viewBox up to 8x, so hairlines and labels keep their screen size; drag
- * pans once zoomed. From zoom 2 the places with a photo show as photo pins
- * (40 px, 54 px from 3.4) with their name from 2.6. The list stays the main
- * path for the keyboard; the pins are a pointer shortcut to a row.
+ * The plate opens on one stamp a country, which carries the number of saves
+ * it stands for; a save no stamp stands for is one clean pin, never a
+ * scatter of dots. No stamp covers another. A tap on a
+ * country filters the list to it and shows all its saves as stamps. Zoom
+ * (the +/- control, the wheel, a double click or tap, a pinch) redraws the
+ * plate's own viewBox up to 8x, so hairlines keep their screen size; drag
+ * pans once zoomed. From zoom 2 every place in view with a photo is a
+ * stamp. The list stays the main path for the keyboard; the stamps are a
+ * pointer shortcut to a card.
  *
  *   points   [{ lat, lon, name, img, key, cc }]
  *   cc       the country filter (ISO2) or ''
  *   onCountry(iso or '')   a country or pill tap
  *   onPin(point)           a pin tap
+ *   hot      the hovered card's key: its stamp or pin is rung lightly
+ *   chosen   the picked pin's key: rung. Neither gets a name plate: a plate
+ *            covered other stamps, and the card already names the place and
+ *            its price (K1, `mytrips-saved-map.png`; the owner's note 6)
  */
-export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = '', onCountry, onPin }) {
+export function SavedPlate({ geo, europe, points, cc = '', hot = '', chosen = '', sweepKey = '', onCountry, onPin }) {
   const { t } = useI18n();
   const box = useRef(null);
   const vbRef = useRef(null);
@@ -171,72 +181,78 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
     pins.forEach((p) => { if (p.cc) out[p.cc] = (out[p.cc] || 0) + 1; });
     return out;
   }, [pins]);
-  const centre = useMemo(() => Object.fromEntries((geo?.countries || []).map((c) => [c.cc, c])), [geo]);
   const pick = cc.toUpperCase();
-  const name = (c) => countryName(c, NAME_OF[c] || c);
-  const layer = useMemo(() => ({ ...europe, ...NO_TRIPS, whole: true }), [europe]);
+  // K1 commit 8 (`mytrips-saved-map.png`): the plate frames the places shown, so a country filter brings them close.
+  // With a country picked the frame is tighter and padded wide, so its stamps stand in the middle with room to fan out.
+  const layer = useMemo(() => ({
+    ...europe, ...NO_TRIPS, whole: !pins.length, focus: pins.map((p) => [p.x, p.y]), pad: pick ? 0.6 : 0.35, minW: pick ? 200 : 320,
+  }), [europe, pins, pick]);
 
   const overlay = (vb, k) => {
     vbRef.current = vb;
-    const photos = mz.z >= PHOTO_Z;
     const r = box.current?.getBoundingClientRect();
     const wpx = r?.width || vb.w / k;
     const hpx = r?.height || vb.h / k;
-    // Places in one spot fan out a few pixels, as in the prototype.
-    const off = (p) => [((p.j % 5) - 2) * 3 * k, ((Math.floor(p.j / 5) % 3) - 1) * 3 * k];
-    const placed = [];
-    const pills = photos ? [] : Object.entries(per).filter(([c, n]) => n >= 2 && centre[c]).sort((a, b) => b[1] - a[1]).filter(([c]) => {
-      const sx = (centre[c].x - vb.x) / k;
-      const sy = (centre[c].y - vb.y) / k;
-      if (sx < 24 || sy < 14 || sx > wpx - 24 || sy > hpx * 0.84) return false;
-      if (placed.some((q) => Math.abs(q[0] - sx) < 72 && Math.abs(q[1] - sy) < 30)) return false;
-      placed.push([sx, sy]);
-      return true;
-    });
+    const px = (p) => ({ x: (p.x - vb.x) / k, y: (p.y - vb.y) / k });
+    // K1 (the Fable judge of My trips, fix 1; `mytrips-saved-map.png`): the
+    // plate opens on photo stamps, one a country; a picked country, a few
+    // saves or a closer zoom show every save in view as a stamp. Stamps that
+    // would overlap fan out, so each can be tapped. The rest join the stamp
+    // that stands for them (its number says how many); what no stamp takes
+    // is one clean pin a spot (the owner's note 6 on checkpoint F).
+    const all = !!pick || pins.length <= FEW || mz.z >= PHOTO_Z;
+    const inView = (p) => { const s = px(p); return s.x >= 0 && s.y >= 0 && s.x <= wpx && s.y <= hpx; };
+    const want = pickStamps(pins.filter((p) => inView(p) && !(pick && p.cc !== pick)), { all, first: chosen })
+      // The opening view stays light (the picture draws six on a phone); a picked country or a zoom may fill the plate.
+      .slice(0, Math.max(1, Math.round(stampRoom(wpx, hpx) * (all ? 1 : 0.75))));
+    const fanned = fanOut(want.map(px), { w: wpx, h: hpx }, { keep: ZOOM_CORNER, gap: STAMP_GAP });
+    // A stamp the plate's edge left no room for stays a dot.
+    // ...and so does one the fan pushed far from its own place: a stamp
+    // names a spot on the map, so it stands on or beside it.
+    const homes = want.map(px);
+    const home = new Set(nearHome(fanned, homes, { keep: want.findIndex((p) => p.key === chosen) }));
+    const clear = apart(fanned).filter((i) => home.has(i));
+    const stamps = clear.map((i) => want[i]);
+    const spots = clear.map((i) => fanned[i]);
+    const stampAt = new Map(stamps.map((p, i) => [p.key, i]));
+    const loose = pins.filter((p) => !stampAt.has(p.key));
+    // The chosen save keeps a pin of its own, so its ring has something to stand on.
+    const own = loose.filter((p) => p.key === chosen);
+    const near = loose.filter((p) => p.key !== chosen && !(pick && p.cc !== pick));
+    const far = loose.filter((p) => p.key !== chosen && pick && p.cc !== pick);
+    const { counts, rest } = gather(near.map((p) => ({ ...px(p), cc: p.cc })), stamps.map((p, i) => ({ ...spots[i], tx: px(p).x, ty: px(p).y, cc: p.cc })), { byCountry: !all });
+    const pinsOf = (list, dim) => mergePins(list.map(px)).map((m) => ({ ...m, p: list[m.lead], dim }));
+    const dots = [...pinsOf(rest.map((i) => near[i]), false), ...pinsOf(far, true), ...own.map((p) => ({ ...px(p), n: 1, p, dim: false }))];
+    const hotLoose = hot && hot !== chosen && !stampAt.has(hot) ? pins.find((p) => p.key === hot) : null;
     return (
       <div className="atlas-pins">
-        {pins.map((p) => {
-          const [jx, jy] = off(p);
-          const dim = pick && p.cc !== pick ? ' is-dim' : '';
-          const at = pct(vb, p.x + jx, p.y + jy);
-          if (photos && p.img && !dim) {
-            return (
-              <React.Fragment key={p.key}>
-                <span className={`atlas-pin-photo${mz.z >= BIG_Z ? ' is-big' : ''}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true">
-                  <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pin-img" maxWidth={120} ratio={[1, 1]} sizes="54px" />
-                </span>
-                {mz.z >= NAME_Z && <span className="atlas-pin-cap" style={at} aria-hidden="true">{p.name}</span>}
-              </React.Fragment>
-            );
-          }
-          return <span key={p.key} className={`atlas-pin-dot${dim}`} style={at} onClick={() => onPin?.(p)} aria-hidden="true" />;
-        })}
-        {pins.filter((p) => p.key === hot).map((p) => (
-          <span key={`hot-${p.key}`} className="atlas-pinplate" style={pct(vb, p.x, p.y)} aria-hidden="true">
-            {p.img && <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pinplate-img" maxWidth={120} ratio={[1, 1]} sizes="28px" />}
-            <b>{p.name}</b>
-            <span>{Number.isFinite(p.fig) ? formatMoney(p.fig) : t('saved.factNoPrice')}</span>
+        {dots.map((d) => (
+          <span key={d.p.key} className={`atlas-pin-dot${d.dim ? ' is-dim' : ''}${d.p.key === chosen ? ' is-on' : ''}${d.n > 1 ? ' has-n' : ''}`}
+            style={{ left: `${d.x.toFixed(1)}px`, top: `${d.y.toFixed(1)}px` }} data-n={d.n} onClick={() => onPin?.(d.p)} aria-hidden="true">
+            {d.n > 1 ? d.n : null}
           </span>
         ))}
-        {pills.map(([c, n]) => (
-          <Pressable
-            key={c}
-            haptic="tick"
-            className="atlas-pill"
-            style={pct(vb, centre[c].x, centre[c].y)}
-            aria-pressed={pick === c}
-            aria-label={t('mt.mapSavedPill', { country: name(c), n })}
-            onClick={(e) => { e.stopPropagation(); onCountry?.(pick === c ? '' : c); }}
+        {hotLoose && <span className="atlas-pin-dot is-hot" style={pct(vb, hotLoose.x, hotLoose.y)} aria-hidden="true" />}
+        {stamps.map((p, i) => (
+          <span
+            key={p.key}
+            className={`atlas-pin-photo${p.key === chosen ? ' is-on' : ''}${p.key === hot && p.key !== chosen ? ' is-hot' : ''}`}
+            data-n={counts[i]}
+            style={{ left: `${spots[i].x.toFixed(1)}px`, top: `${spots[i].y.toFixed(1)}px`, '--r': `${TILTS[i % TILTS.length]}deg` }}
+            onClick={() => onPin?.(p)}
+            aria-hidden="true"
           >
-            {name(c)} <b>{n}</b>
-          </Pressable>
+            <HeroImage url={p.img} city={p.name} iso2={p.cc} className="atlas-pin-img" maxWidth={120} ratio={[1, 1]} sizes="58px" />
+            <b className="atlas-pin-name">{p.name}</b>
+            {counts[i] > 1 && <i className="atlas-pin-count">{counts[i]}</i>}
+          </span>
         ))}
       </div>
     );
   };
 
   const nCountries = Object.keys(per).length;
-  // The countries that hold a saved place are hatched: hatched is "want", filled is "been".
+  // The countries that hold a saved place take one flat sand tone; no hatch on this plate.
   const wish = useMemo(() => new Set(Object.keys(per)), [per]);
   return (
     <div
@@ -260,9 +276,8 @@ export function SavedPlate({ geo, europe, points, cc = '', hot = '', sweepKey = 
         zoom={mz}
         overlay={overlay}
         wish={wish}
+        flat
       >
-        {/* G12 atlas: the count is counted from the list, places and their countries. */}
-        <span className="atlas-floatchip is-wish"><b>{t('mt.wishCount', { p: pins.length, c: nCountries })}</b></span>
       </AtlasPlate>
       <div className="atlas-zoomctl">
         <Pressable haptic="tick" aria-label={t('mt.zoomIn')} disabled={mz.z >= MAX_Z} onClick={() => zoomBy(1.7)}><PlusIcon size={20} /></Pressable>

@@ -148,6 +148,18 @@ export function firstVisitYear(trips = []) {
   return out;
 }
 
+/** The year each country was last visited: { [code]: year }. Your Europe
+ *  colours by it (K1 owner's answer 6, 2026-12-04: "Last there in"). */
+export function lastVisitYear(trips = []) {
+  const out = {};
+  trips.forEach((t) => {
+    const y = tripYear(t);
+    if (y == null) return;
+    (t.countries || []).forEach((c) => { if (c && (out[c] == null || y > out[c])) out[c] = y; });
+  });
+  return out;
+}
+
 const gradeOf = (t, grades) => {
   const g = grades && t.id in grades ? grades[t.id] : t.grade;
   return Number.isFinite(g) ? g : null;

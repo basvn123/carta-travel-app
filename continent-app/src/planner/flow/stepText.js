@@ -1,6 +1,6 @@
 /**
  * The plan flow's steps as words (T893, the owner's plan flow studio board
- * 2026-10-30): the groups the step list shows on a wide screen, and each
+ * 2026-10-30): each
  * step's answer as one short line for the list and Your trip so far.
  * Pure and node-runnable.
  */
@@ -8,20 +8,6 @@ import { QUESTIONS } from './questions.js';
 import { formatMoney } from '../../lib/money.js';
 import { partyText } from '../../lib/party.js';
 import { personasOfRaw } from './tripSettings.js';
-
-/** The help-me-choose questions in their groups, in order. */
-export const GUIDE_GROUPS = [
-  ['like', ['g:shape', 'g:likes', 'g:weather']],
-  ['practical', ['g:reach', 'g:around', 'g:avoid', 'g:budget']],
-  ['last', ['g:pick', 'g:how']],
-];
-
-/** The groups that hold any of `ids`, each with its ids in the flow's order. */
-export function groupsOf(ids) {
-  return GUIDE_GROUPS
-    .map(([key, list]) => ({ key, ids: ids.filter((id) => list.includes(id)) }))
-    .filter((g) => g.ids.length);
-}
 
 /**
  * One step's answer as a short line, or '' when there is none to say.

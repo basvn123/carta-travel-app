@@ -9,6 +9,9 @@
  *
  *   <Segmented label="View" value={v} onChange={setV}
  *     options={[{ value: 'list', label: 'List', icon: <ListIcon /> }, ...]} />
+ *
+ * An option may carry `sub`, a short second line under its word (a count:
+ * "Upcoming" over "1 trip", K1 reel tabs v2); it is part of the radio's name.
  */
 import React, { useRef } from 'react';
 import { haptic } from '../../lib/haptics.js';
@@ -38,11 +41,12 @@ export function Segmented({ label, options, value, onChange, size = 'md', block 
             aria-checked={on}
             tabIndex={on ? 0 : -1}
             disabled={o.disabled}
-            className={`seg-item${on ? ' is-selected' : ''}`}
+            className={`seg-item${on ? ' is-selected' : ''}${o.sub ? ' has-sub' : ''}`}
             onClick={() => { onChange?.(o.value); if (!on) haptic('tick'); }}
           >
             {o.icon && <span className="seg-icon" aria-hidden="true">{o.icon}</span>}
             <span className="seg-word">{o.label}</span>
+            {o.sub && <span className="seg-sub">{o.sub}</span>}
           </button>
         );
       })}

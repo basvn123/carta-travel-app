@@ -47,6 +47,8 @@ import { DayPrice } from '../browse/ExploreCards.jsx';
 import '../styles/70-mytrips.css';
 // K1 reel level: after the page's own sheet, so its ties go to the new look.
 import '../styles/73-mytrips-reel.css';
+// K1 (reel tabs v2, checkpoint E): the approved pictures, after both.
+import '../styles/74-mytrips-e.css';
 import { InstallHint } from './InstallHint.jsx';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
@@ -54,24 +56,26 @@ import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
 import {
   localToday, addDaysIso, classifyTrips, whenParts, dayPlanEndDate, orderedUnique, daysUntil,
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
-  isHappening, tripToday, europeMilestones, planBedNudge,
+  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
+import { requestCostSheet } from '../planner/trip/costs/costSheetRequest.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
-import { UNDO_MS, UndoToast, CrewBar, TripPrice, whenText } from './mytrips/parts.jsx';
+import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
-import { MyTripsHead, TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
+import { TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
+import { MtHead } from './mytrips/MtHead.jsx';
 import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
-import { AtlasSlot } from './mytrips/atlas/AtlasSlot.jsx';
-import { NoPrice } from './mytrips/atlas/Ink.jsx';
+import { EuropeStage } from './mytrips/EuropeStage.jsx';
+import { CountriesCard } from './mytrips/CountriesCard.jsx';
 import { useEuropeMap, NAME_OF, landShare } from './mytrips/atlas/plateData.js';
-import { tripsLayer, europeLayer } from './mytrips/atlas/layers.js';
+import { tripsLayer, europeLayer, europeStamps } from './mytrips/atlas/layers.js';
 import { exportYearCard } from './mytrips/YearRecap.jsx';
 import { YearStudio } from './mytrips/YearStudio.jsx';
 import { defaultStudio, yearCardModel } from './mytrips/yearCardModel.js';
 import { CountrySheet } from './mytrips/EuropeParts.jsx';
-import { nightsPerYear, tripYear, yearCard } from '../lib/atlasFacts.js';
-import { FiguresStrip } from './mytrips/FiguresStrip.jsx';
+import { tripYear, yearCard } from '../lib/atlasFacts.js';
+import { EuropeTeaser } from './mytrips/EuropeTeaser.jsx';
 import { publishTasteInputs } from './mytrips/tasteInputs.js';
 import { AddBookingSheet } from './mytrips/AddBookingSheet.jsx';
 import { SavedTab } from './mytrips/SavedTab.jsx';
@@ -80,7 +84,7 @@ import { sharedKeys } from '../lib/sharedListModel.js';
 import { useSavedLists, loadSavedLists, noteSaved, createList, setNote } from '../lib/savedLists.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { TodayCard } from './mytrips/TodayCard.jsx';
-import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitWords } from './mytrips/TripParts.jsx';
+import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrips/TripParts.jsx';
 import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
@@ -297,11 +301,6 @@ export function SavedTripsPanel({
   const [tab, setTab] = useState(readTab);
   const pickedRef = useRef(false);
   const pickTab = (v) => { pickedRef.current = true; setTab(v); writeStored(TAB_KEY, v); };
-  // G12 atlas: the tab's one authored moment plays after a tab change, never
-  // at first paint; the tab bodies mount fresh on each change and read this.
-  const [drawnTab, setDrawnTab] = useState(tab);
-  const [tabDraw, setTabDraw] = useState(false);
-  if (drawnTab !== tab) { setDrawnTab(tab); setTabDraw(true); }
   // K1: the staged arrival, decided once at mount (see mytrips/arrival.js);
   // the class comes off when it has played so a later render never replays it.
   const [arriving, setArriving] = useState(() => shouldArrive());
@@ -382,10 +381,7 @@ export function SavedTripsPanel({
   // and the route a hovered or focused row lifts on the map.
   const [unitOpen, setUnitOpen] = useState(false);
   // G12 Phase D: the slot's host for Saved's live map.
-  const [savedMapEl, setSavedMapEl] = useState(null);
-  const [euLift, setEuLift] = useState('');
   const [example, setExample] = useState(false);
-  const [lift, setLift] = useState('');
   const [friends, setFriends] = useState([]);
   const [friendTrips, setFriendTrips] = useState(SAVED_MOCK && !MOCK_BARE ? MOCK_FRIEND_TRIPS : []);
   const [visById, setVisById] = useState({});
@@ -417,11 +413,13 @@ export function SavedTripsPanel({
     setUndo(null);
     u.commit?.();
   }, []);
-  const removeWithUndo = useCallback(({ key, label, text, commit, restore }) => {
+  // `noUndo`: the same dark line, words only, for what cannot be taken back
+  // (Stop following: following again starts a new history, plan N6).
+  const removeWithUndo = useCallback(({ key, label, text, commit, restore, noUndo = false }) => {
     flushUndo();
     const timer = window.setTimeout(flushUndo, UNDO_MS);
     undoRef.current = { key, commit, restore, timer };
-    setUndo({ key, label, text });
+    setUndo({ key, label, text, noUndo });
   }, [flushUndo]);
   const undoRemoval = () => {
     const u = undoRef.current;
@@ -508,6 +506,19 @@ export function SavedTripsPanel({
     if (!a) return '';
     if (!b || a === b) return fmtDay(a);
     return t('saved.dateRange', { from: fmtDay(a), to: fmtDay(b) });
+  };
+
+  // On a photo the dates are short: "12 to 19 May", "28 Dec to 3 Jan"
+  // (K1, reel tabs v2, checkpoint E). The reader's own day and month forms.
+  const fmtSpan = (a, b) => {
+    if (!a) return '';
+    const at = (s) => new Date(`${s}T00:00:00Z`);
+    const same = b && a.slice(0, 7) === b.slice(0, 7);
+    const f = new Intl.DateTimeFormat(activeLocale(), { day: 'numeric', month: same || !b ? 'long' : 'short', timeZone: 'UTC' });
+    if (!b || a === b) return f.format(at(a));
+    if (!same) return t('saved.dateRange', { from: f.format(at(a)), to: f.format(at(b)) });
+    const month = f.formatToParts(at(a)).find((x) => x.type === 'month')?.value || '';
+    return t('saved.dateRange', { from: f.format(at(a)).replace(month, '').trim(), to: f.format(at(b)) });
   };
 
   // ── What is on show: the lists without the one removal Undo holds. ──
@@ -793,7 +804,7 @@ export function SavedTripsPanel({
         routeStart: p.start_date || null,
         legModes: figure?.legModes || [],
         when,
-        dates: fmtRange(p.start_date, p.end_date),
+        dates: fmtSpan(p.start_date, p.end_date),
         nights,
         figure,
         people: local.crew,
@@ -807,10 +818,11 @@ export function SavedTripsPanel({
         // A day plan and a share link belong to a trip in an account; the
         // device trip opens in Plan, where its days begin.
         onPlanDays: device ? null : () => onOpenDayPlan?.({ planId: p.id, stopIndex: 0, dayIndex: 0 }),
-        menuActions: planMenu(p, parts, device),
+        // Share and the receipt image live in the Share sheet (the paper plane).
+        menuActions: planMenu(p, parts, device).filter((a) => a.key !== 'share' && a.key !== 'receipt'),
+        onReceipt: !device && receiptFlag && figure ? () => setReceiptFor(p.id) : null,
+        unitShort: figure ? unitShort(t, choices, figure.party) : '',
         plateValue: tripInUnit(figure, choices),
-        plateLabel: figure ? t('mt.unitPlateAria', { unit: unitWords(t, choices, figure.party), price: formatMoney(tripInUnit(figure, choices) || 0) }) : '',
-        plateUnit: figure ? unitWords(t, choices, figure.party) : '',
         onUnit: () => setUnitOpen(true),
         onStep: (key) => stepDoor(p, key, device),
         onImage: () => shareRoute(p, figure),
@@ -821,8 +833,11 @@ export function SavedTripsPanel({
     }
     return {
       ...common,
-      meta: [whenText(t, when), fmtRange(p.start_date, p.end_date)].filter(Boolean).join(', '),
-      figure: figure ? <TripPrice figure={figure} unitValue={tripInUnit(figure, choices)} /> : <NoPrice>{t('saved.factNoPrice')}</NoPrice>,
+      // On the photo: the dates and nights over the name, the figure in the
+      // chosen unit with its unit beside it, "Not yet" without one.
+      cap: [fmtSpan(p.start_date, p.end_date), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      fig: figure && tripInUnit(figure, choices) != null ? { value: tripInUnit(figure, choices), est: figure.est, unit: unitShort(t, choices, figure.party) } : null,
+      priced: true,
       menuActions: planMenu(p, parts, device),
     };
   };
@@ -851,8 +866,8 @@ export function SavedTripsPanel({
       title: parts.title,
       img: resolveImage({ ids: p.destination_ids || [], cities: planCities(p), countries: parts.countries }),
       iso2: isoFor(parts.countries),
-      meta: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
-      chip: <span className="ink-tag">{t('mt.draft')}</span>,
+      cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      tag: t('mt.draft'),
       onOpen: p.device ? () => onOpenDeviceTrip?.() : () => onLoadTripPlan?.(p.id),
     };
   };
@@ -865,8 +880,8 @@ export function SavedTripsPanel({
       title: x.meta.name || towns || t('pf.home.newTripName'),
       img: x.meta.cover || resolveImage({ ids }),
       iso2: destinations[ids[0]]?.iso2 || '',
-      meta: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
-      chip: <span className="ink-tag">{t('mt.draft')}</span>,
+      cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
+      tag: t('mt.draft'),
       onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip'); },
     };
   };
@@ -888,7 +903,7 @@ export function SavedTripsPanel({
       title: sp.label || parts.title,
       img: resolveImage({ ids: (sp.stops || []).map((s) => s.destinationId), cities: dayPlanCities(sp), countries: parts.countries }),
       iso2: isoFor(parts.countries),
-      meta: dayPlanMeta(sp),
+      cap: dayPlanMeta(sp),
       figure: cost ? <DayPrice cost={cost} t={t} /> : null,
       onOpen: () => onOpenDayPlan?.(sp.id),
       onRemove: () => removeWithUndo({ key: `day:${sp.id}`, label, commit: () => setDayPlans(deleteStandalonePlan(sp.id)) }),
@@ -903,6 +918,14 @@ export function SavedTripsPanel({
   const ahead = happening ? datedPlans.filter((p) => p !== happening) : datedPlans;
   const nextModel = !todayAt && ahead.length ? planModel(ahead[0], true) : null;
   const comingModels = (todayAt ? ahead : ahead.slice(1)).map((p) => planModel(p, false));
+  // The money block hands the Costs tab's hook the quote the trip page makes from this plan, and its party.
+  const happeningId = happening?.id || '';
+  const happeningPriced = useMemo(
+    () => (happening ? tripPriced(happening, { data, stayTier, lifestyle }) : null),
+    [happeningId, data, stayTier, lifestyle], // eslint-disable-line react-hooks/exhaustive-deps -- the plan row is rebuilt each render; its id names it
+  );
+  const happeningState = happening ? plannerStateFromPlan(happening, { stayTier, lifestyle }) : null;
+  const happeningHead = happeningState ? Math.max(1, (happeningState.groupSize || 0) + (happeningState.children || 0) + (happeningState.babies || 0)) : 1;
   const todayNode = todayAt ? (
     <div className="mt-next">
       <TodayCard
@@ -910,16 +933,15 @@ export function SavedTripsPanel({
         plan={happening}
         today={todayAt}
         destinations={destinations}
-        figure={figures[happening.id] || null}
         todayIso={todayIso}
-        draw={tabDraw}
+        ticket={planModel(happening, true)}
+        priced={happeningPriced}
+        head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
         spendLabels={spendLabels}
-        title={journeyParts(happening).title}
-        img={resolveImage({ ids: happening.destination_ids || [], cities: planCities(happening), countries: journeyParts(happening).countries })}
-        userId={user?.id || null}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
+        onOpenCosts={onLoadTripPlan ? (kind) => { requestCostSheet(happening.id, kind); onLoadTripPlan({ id: happening.id, tab: 'costs' }); } : null}
         onCrew={() => toggleShare(happening.id)}
         onPhotoAdded={() => setMemTick((n) => n + 1)}
       />
@@ -1182,18 +1204,18 @@ export function SavedTripsPanel({
     if (!focal) {
       return {
         ...base,
-        meta: [fmtRange(p.start_date, p.end_date), t('saved.nightsN', { n: nightsBetween(p.start_date, p.end_date) })].join(', '),
-        figure: fig ? <TripPrice figure={fig} unitValue={val} /> : null,
+        cap: [fmtSpan(p.start_date, p.end_date), t('saved.nightsN', { n: nightsBetween(p.start_date, p.end_date) })].join(', '),
+        fig: fig && val != null ? { value: val, est: fig.est, unit: unitShort(t, choices, fig.party) } : null,
+        priced: true,
       };
     }
     return {
       ...base, example: true, countries: parts.countries,
       countdown: { n: daysUntil(p.start_date, todayIso), place: firstTown(p) },
-      dates: fmtRange(p.start_date, p.end_date), nights: nightsBetween(p.start_date, p.end_date),
+      dates: fmtSpan(p.start_date, p.end_date), nights: nightsBetween(p.start_date, p.end_date),
       figure: fig, party: fig?.party || 2, readiness: readinessSteps(p, { assignments: {}, extras: {} }),
       plateValue: val,
-      plateLabel: fig ? t('mt.unitPlateAria', { unit: unitWords(t, choices, fig.party), price: formatMoney(val || 0) }) : '',
-      plateUnit: fig ? unitWords(t, choices, fig.party) : '',
+      unitShort: fig ? unitShort(t, choices, fig.party) : '', tag: t('mt.example'),
       onUnit: () => setUnitOpen(true), onStep: toPlan, onPlanDays: toPlan,
       onEurope: () => pickTab('europe'), countryLabel: countryName('SI', 'Slovenia'),
     };
@@ -1214,12 +1236,21 @@ export function SavedTripsPanel({
   // "Hoe was {trip}?" (decision 8): the latest ended trip without a grade,
   // until it is graded; the grade is memory.rating, Je cijfer.
   const toRate = pastTrips.find((x) => x.kind === 'plan' && (x.mem?.rating ?? null) == null) || null;
-  const rateIso = toRate ? journeyParts(toRate.item).countries.map(isoOf).filter(Boolean)[0] || '' : '';
+  // "Last month": when the trip ended, in the reader's own words (no key).
+  const endedWord = (iso) => {
+    const days = iso ? Math.max(0, Math.round((Date.parse(`${todayIso}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / 86400000)) : null;
+    if (days == null || Number.isNaN(days)) return '';
+    try {
+      const rtf = new Intl.RelativeTimeFormat(activeLocale(), { numeric: 'auto' });
+      const s = days < 14 ? rtf.format(-days, 'day') : days < 320 ? rtf.format(-Math.max(1, Math.round(days / 30.4)), 'month') : rtf.format(-Math.max(1, Math.round(days / 365)), 'year');
+      return s.charAt(0).toLocaleUpperCase(activeLocale()) + s.slice(1);
+    } catch { return ''; }
+  };
   const rateNode = toRate && !showExample ? (
     <RateTrip
       title={toRate.title}
       img={resolveImage({ ids: toRate.ids, cities: toRate.kind === 'plan' ? planCities(toRate.item) : [], countries: journeyParts(toRate.item).countries })}
-      shape={rateIso ? atlasGeo?.countries?.find((c) => c.cc === rateIso)?.d || '' : ''}
+      when={endedWord(toRate.end)}
       onRate={(n) => {
         const before = loadMemory(toRate.id) || emptyMemory();
         saveMemory(toRate.id, { ...before, rating: n }, spendLabels);
@@ -1227,7 +1258,7 @@ export function SavedTripsPanel({
         // One tap saves the grade, so it gets the house undo like a removal.
         removeWithUndo({
           key: `rate:${toRate.id}`,
-          text: t('mt.ratedUndo', { trip: toRate.title, n }),
+          text: t('mt.ratedUndo', { trip: toRate.title, n, a: enArticle(n) }),
           restore: () => { saveMemory(toRate.id, before, spendLabels); setMemTick((k) => k + 1); },
         });
       }}
@@ -1261,7 +1292,6 @@ export function SavedTripsPanel({
   });
   tripsMap.nextIso = new Set(showExample ? ['SI'] : happening ? [] : nextIsoAll);
   tripsMap.been = tripsMap.state === 'past' ? beenIso : undefined;
-  tripsMap.lift = lift;
   // Example mode on Your Europe: a record of real catalogue places, marked
   // Voorbeeld, held only here (never saved, counted or shared as a record).
   const [exGrades, setExGrades] = useState({});
@@ -1376,6 +1406,11 @@ export function SavedTripsPanel({
         ) : row.below && !mem ? row.below : null,
       };
     });
+  // Your Europe's stamps (N12): the newest past trips with a place and a photo, and the next trip.
+  // A row's id is the record's ("p" + id); rows and euTrips both follow pastTrips (or the example), so they pair by place.
+  const euStamps = europeStamps({
+    past: pastRows.map((r, i) => ({ ...r, id: euTrips[i]?.id ?? r.id, start: euTrips[i]?.start || r.start })), trips: euTrips, next: euExample ? null : tripsMap.pins?.[0] || null, nextWord: t('mte.next'),
+  });
   const gradeTrip = (id, n) => {
     if (euExample) { setExGrades((g) => ({ ...g, [id]: n })); return; }
     const before = loadMemory(id) || emptyMemory();
@@ -1385,7 +1420,7 @@ export function SavedTripsPanel({
     const title = pastTrips.find((v) => v.id === id)?.title || '';
     removeWithUndo({
       key: `rate:${id}`,
-      text: t('mt.ratedUndo', { trip: title, n }),
+      text: t('mt.ratedUndo', { trip: title, n, a: enArticle(n) }),
       restore: () => { saveMemory(id, before, spendLabels); setMemTick((k) => k + 1); },
     });
   };
@@ -1436,6 +1471,8 @@ export function SavedTripsPanel({
       dayYou: nightsSpent ? spent.reduce((n, x) => n + x.spendPP, 0) / nightsSpent : null,
       dayNow: days.length ? days[Math.floor(days.length / 2)] : null,
       canToggle: !euExample && !viaTripIso.has(country),
+      // The shape's tone: the year you were last there, as on the map (owner's answer 6).
+      tone: europeMap.hand?.has(country) ? 'is-hand' : europeMap.lastYear?.[country] != null ? `is-r${europeMap.ramp?.[europeMap.lastYear[country]] ?? 0}` : '',
     };
   }, [country, euTrips, euBeen, destinations, costs, shortRows]); // eslint-disable-line react-hooks/exhaustive-deps -- viaTripIso follows the record
   const nextLine = nextPlan && nextIso.size ? t('mt.nextAfter', {
@@ -1488,23 +1525,27 @@ export function SavedTripsPanel({
 
   // K1 round 2: Your figures on Trips, from the record Your Europe shows;
   // left out while the record is empty and in example mode.
-  const figYears = useMemo(() => nightsPerYear(atlasPast), [atlasPast]);
-  const figsOf = (where) => (!showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
-    <FiguresStrip
-      className={where}
+  const europeTeaser = !showExample && (beenIso.size > 0 || atlasPast.length > 0) ? (
+    <EuropeTeaser
+      geo={atlasGeo}
+      been={beenIso}
+      ramp={europeMap.ramp}
+      lastYear={europeMap.lastYear}
+      hand={europeMap.hand}
       countries={beenIso.size}
       total={catalogueCountries}
-      years={figYears}
-      trips={atlasPast.length}
-      covers={pastTrips.slice(0, 3).map((x) => resolveImage({ ids: x.ids })).filter(Boolean)}
       onOpen={() => pickTab('europe')}
     />
-  ) : null);
+  ) : null;
+  // The fan: a photo of up to three of the trips friends showed you.
+  const friendPhotos = useMemo(() => [...new Set(friendTrips
+    .map((ft) => resolveImage({ ids: ft.destinationIds || [], cities: ft.cities || [], countries: ft.countries || [] }))
+    .filter(Boolean))].slice(0, 3), [friendTrips, resolveImage]);
 
   const receiptPlan = receiptFor ? datedPlans.find((p) => p.id === receiptFor) : null;
 
   return (
-    <div className="saved-shell mytrips">
+    <div className="saved-shell mytrips mte">
       {receiptPlan && (
         <Suspense fallback={null}>
           <ShareReceiptSheet plan={receiptPlan} data={data} stayTier={stayTier} lifestyle={lifestyle} onClose={() => setReceiptFor('')} />
@@ -1512,11 +1553,11 @@ export function SavedTripsPanel({
       )}
       <div className={`panel open account-panel saved-trips-panel${arriving ? ' is-arriving' : ''}`}>
         <header className="panel-header saved-panel-header mt-header">
-          <MyTripsHead
+          {/* From Trips the next trip is preselected, as its card's own link did. */}
+          <MtHead
             tab={tab}
             onTab={pickTab}
-            onNewTrip={() => onGoToTab?.('planstart')}
-            onAddBooking={() => setBook({ planId: '' })}
+            onAddBooking={() => setBook({ planId: tab === 'trips' && !showExample ? bookPlans.find((b) => b.id === (happening || nextPlan)?.id)?.id || '' : '' })}
           />
         </header>
 
@@ -1527,32 +1568,9 @@ export function SavedTripsPanel({
               tab above already shows it. */}
           <h2 className="sr-only" id="mytrips-panel-title">{t(tab === 'trips' ? 'mt.tabTrips' : tab === 'saved' ? 'mt.tabSaved' : 'mt.tabEurope')}</h2>
           <div className={`atlas-body is-${tab}`}>
-          {/* G12 atlas: with the past trips under the map, the slot follows the
-              content in the DOM, so a screen reader meets the left column first;
-              keys keep both mounted when they swap. */}
-          {[
-            <React.Fragment key="slot">
-          <AtlasSlot
-            tab={tab}
-            geo={atlasGeo}
-            trips={tripsMap}
-            europe={{
-              ...europeMap, lift: euLift, been: euBeen, next: euExample ? new Set() : nextIso, viaTrip: viaTripIso, total: catalogueCountries,
-              nextLine: euExample ? '' : nextLine, example: euExample,
-            }}
-            onCountry={setCountry}
-            year={atlasYear}
-            onYear={setAtlasYear}
-            onToggleCountry={toggleIso}
-            onList={() => setCountriesOpen(true)}
-            listRef={countriesRef}
-            savedEmpty={!shortRows.length && !example}
-            savedHost={setSavedMapEl}
-          >
-            {tab === 'trips' ? figsOf('is-in-map') : null}
-          </AtlasSlot>
-            </React.Fragment>,
-            <React.Fragment key="content">
+          {/* K1 (reel tabs v2, checkpoint E): no map stage on any tab. Trips
+              opens on the next trip's photo; Saved (commit 8) and Your Europe
+              (commit 9, EuropeStage) draw their maps in the tab. */}
           <div className="atlas-content"><div className="atlas-full atlas-col">
           {tab === 'trips' && (
             <TripsTab
@@ -1570,11 +1588,11 @@ export function SavedTripsPanel({
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
               rate={rateNode}
-              figures={figsOf('is-in-col')}
+              figures={europeTeaser}
               hasPast={pastTrips.length > 0}
               unit={<UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />}
-              onLift={setLift}
               friendsShared={friendTrips.length}
+              friendPhotos={friendPhotos}
               friendFaces={ownersOf(friendTrips)}
               onOpenFriends={onOpenFriends}
               // G12 L5: with past trips, plan again somewhere new (the
@@ -1615,7 +1633,7 @@ export function SavedTripsPanel({
               exampleRows={exampleSaved}
               initialCc={savedCc}
               onCcUsed={() => setSavedCc('')}
-              mapHost={savedMapEl}
+              onSignIn={onOpenAuth}
               top={(
                 <>
                   {/* Kept trips from the trip finder (T806): planning one hands
@@ -1635,15 +1653,12 @@ export function SavedTripsPanel({
               ramp={europeMap.ramp}
               geo={atlasGeo}
               milestones={euExample ? exMilestones : milestones}
-              been={euBeen}
-              total={catalogueCountries}
-              share={landShare(atlasGeo, euBeen)}
-              onList={() => setCountriesOpen(true)}
               countries={euBeen.size}
               past={pastRows}
               onGrade={gradeTrip}
               onFill={fillSpend}
               ycModel={ycModel}
+              ycYear={ycCard.year}
               ycExample={ycExample}
               onRecap={() => { setYcNote(''); setStudioOpen(true); }}
               onShare={() => ycExport(!ycExample)}
@@ -1652,21 +1667,37 @@ export function SavedTripsPanel({
               pastForm={pastForm}
               error={tripPlansError}
               fmtMonth={fmtMonth}
-              onLift={setEuLift}
+              stage={(
+                <EuropeStage
+                  ref={countriesRef}
+                  geo={atlasGeo}
+                  layer={europeMap}
+                  been={euBeen}
+                  next={euExample ? new Set() : nextIso}
+                  total={catalogueCountries}
+                  year={atlasYear}
+                  onYear={setAtlasYear}
+                  picked={country}
+                  onCountry={setCountry}
+                  onToggle={toggleIso}
+                  onList={() => setCountriesOpen(true)}
+                  stamps={euStamps}
+                  nextLine={euExample ? '' : nextLine}
+                />
+              )}
               example={euExample}
               onExample={() => setExample(true)}
               onExampleClose={() => setExample(false)}
             />
           )}
           </div></div>
-            </React.Fragment>,
-          ]}
           </div>
         </div>
 
         {countryInfo && (
           <CountrySheet
             info={countryInfo}
+            geo={atlasGeo}
             onClose={() => setCountry('')}
             onToggle={(cc) => { toggleIso(cc); setCountry(''); }}
             onShowSaved={() => { setSavedCc(countryInfo.cc); setCountry(''); pickTab('saved'); }}
@@ -1708,6 +1739,9 @@ export function SavedTripsPanel({
             fromTrips={allRecord.fromTrips}
             manual={manualCountries}
             onToggle={(c) => toggleVisitedCountry(c)}
+            // A trip's country opens its sheet (the map's tap, for the keyboard and the small countries).
+            onOpen={(iso) => { setCountriesOpen(false); setCountry(iso); }}
+            top={euBeen.size > 0 ? <CountriesCard been={euBeen} total={catalogueCountries} share={landShare(atlasGeo, euBeen)} /> : null}
             onClose={() => { setCountriesOpen(false); countriesRef.current?.focus(); }}
           />
         )}
@@ -1721,7 +1755,7 @@ export function SavedTripsPanel({
             mockRead={SAVED_MOCK ? mockRead : null}
           />
         )}
-        {undo && <UndoToast key={undo.key} label={undo.label} text={undo.text} onUndo={undoRemoval} onClose={flushUndo} />}
+        {undo && <UndoToast key={undo.key} label={undo.label} text={undo.text} onUndo={undo.noUndo ? null : undoRemoval} onClose={flushUndo} />}
         <SiteFooter />
       </div>
     </div>

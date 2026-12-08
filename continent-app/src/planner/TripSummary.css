@@ -54,7 +54,6 @@
    the name's line and the where line tucks up under the name. */
 @media (max-width: 768px) {
   .tpg-name-row .tpg-rename { margin-block: calc(-1 * var(--space-2)); }
-  .tpg-ov > .tpg-where.btn { margin-top: calc(-1 * var(--space-2)); }
 }
 .tpg-ov { grid-area: ov; display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: var(--space-1) var(--space-3); min-width: 0; }
 .tpg-ov > .tpg-name-row, .tpg-ov > .tpg-name-input { flex: 1 0 100%; }
@@ -68,7 +67,6 @@
   .tpg-photo { aspect-ratio: auto; min-height: 7.5rem; }
 }
 @media (min-width: 1280px) { .tpg-head.has-photo { grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); } }
-.tpg-pills { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 .tpg-pill {
   display: inline-flex;
   align-items: center;
@@ -99,28 +97,6 @@
   overflow-wrap: anywhere;
 }
 .tpg-name:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-.tpg-where.btn {
-  justify-self: start;
-  height: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  margin-left: calc(-1 * var(--space-1));
-  padding: 0 var(--space-1);
-  border: 0;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--text-label);
-  font-weight: 600;
-  cursor: pointer;
-}
-.tpg-where.btn:hover { background: none; }
-.tpg-where .btn-label { display: contents; }
-@media (hover: hover) { .tpg-where:hover span { color: var(--text); text-decoration: underline; text-underline-offset: 3px; } }
-.tpg-where:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-@media (pointer: coarse) { .tpg-where.btn { min-height: var(--tap); } }
 
 /* The journey line (DESIGN.md "Journey line", built by this lane): the trip
    on one line. Stops are umber pills as long as their nights, legs a short
@@ -161,44 +137,10 @@
 
 /* The trip bar (T885): every input of the price, label over value, a pencil
    each; two by two on a phone, one row from 600 px. */
-.tpg-tripbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); overflow: hidden; }
-@media (min-width: 600px) { .tpg-tripbar { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; } }
-.tpg-cell.btn {
-  position: relative;
-  height: auto;
-  justify-content: stretch;
-  border-radius: 0;
-  display: grid;
-  align-content: center;
-  gap: 1px;
-  min-width: 0;
-  min-height: 58px;
-  padding: var(--space-2) calc(var(--space-6) + var(--space-1)) var(--space-2) var(--space-4);
-  border: 0;
-  border-top: 1px solid var(--border-soft);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-out);
-}
-.tpg-cell:nth-child(-n+2) { border-top: 0; }
-.tpg-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.tpg-cell:nth-child(even) { border-left: 1px solid var(--border-soft); }
-@media (min-width: 600px) { .tpg-cell { border-top: 0; } .tpg-cell + .tpg-cell { border-left: 1px solid var(--border-soft); } .tpg-cell:last-child:nth-child(odd) { grid-column: auto; } }
-.tpg-cell .btn-label { display: contents; }
-@media (hover: hover) { .tpg-cell.btn:hover { background: var(--surface-hover); } }
-.tpg-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
-.tpg-cell-k { font-size: var(--text-micro); font-weight: 600; color: var(--text-3); }
+
 /* T1001: a value never ends in an ellipsis. A long one is split by the cell
    into a value and a quiet second line (When: the days, then weekdays and
    nights; Stay: the bed, then the way of travelling), and either may wrap. */
-.tpg-tripbar { align-items: stretch; }
-.tpg-cell.btn { align-content: start; }
-.tpg-cell-v { font-size: var(--text-body); font-weight: 600; line-height: var(--leading-tight); overflow-wrap: anywhere; text-wrap: balance; font-variant-numeric: tabular-nums; }
-.tpg-cell-sub { font-size: var(--text-micro); font-weight: 500; line-height: var(--leading-tight); color: var(--text-2); overflow-wrap: anywhere; }
-.tpg-cell-pen { position: absolute; right: var(--space-3); top: 50%; margin-top: -7px; color: var(--text-3); }
 
 /* T1009: the tabs come up flush under the top bar, so the trip bar above
    them does not peek out as a line, and they draw no rule of their own. */
@@ -207,15 +149,12 @@
 .tpg-tabs .ui-tabs { overflow-x: auto; scrollbar-width: none; }
 /* T835: Undo and Redo at the end of the tab row from 1024 px, on the tabs'
    own hairline. Below that they are in the top row's More menu. */
-.tpg-tabs:has(.tpg-history) { display: flex; align-items: flex-end; gap: var(--space-3); }
-.tpg-tabs:has(.tpg-history) .ui-tabs { flex: 1; min-width: 0; }
-.tpg-history { display: flex; gap: var(--space-1); flex: none; padding-bottom: var(--space-1); }
 
 /* T835: the Undo message clears the dock (a tap high, with its padding and
    its rule) under 1024 px, where the dock sits over the bottom nav. */
 @media (max-width: 1023px) {
   body:has(.tpg-dock) .bottom-slot {
-    bottom: calc(var(--bottom-nav-h) + var(--tap) + 2 * var(--space-2) + 1px + var(--space-3));
+    bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--tap) + 2 * var(--space-2) + 1px + var(--space-3));
   }
 }
 
@@ -237,18 +176,9 @@
 .tpg-h { margin: 0 0 var(--space-3); font-size: var(--text-lead); font-weight: 700; color: var(--text); }
 
 /* ---- The Overview: the cost post, what is still to book, the route ---- */
-.tpg-overview { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; }
 /* A tablet (769 to 1023 px) is its own layout: the route in the left column,
    the cost post standing beside it in the right one, in view while the route
    scrolls when the screen is tall enough to hold it. */
-@media (min-width: 769px) and (max-width: 1023px) {
-  .tpg-overview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 19rem); align-items: start; column-gap: var(--space-5); row-gap: var(--space-6); }
-  .tpg-overview > * { grid-column: 1; min-width: 0; }
-  .tpg-overview > .tpg-post { grid-column: 2; grid-row: 1 / span 8; }
-}
-@media (min-width: 769px) and (max-width: 1023px) and (min-height: 900px) {
-  .tpg-overview > .tpg-post { position: sticky; top: var(--space-4); }
-}
 
 /* The four tiles (concept C): 4 across, 2 by 2 on a phone. */
 .ct {
@@ -344,7 +274,7 @@
   border-top: 0;
   box-shadow: none;
 }
-body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: none; }
+body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-dock .btn { box-shadow: var(--elev-2); }
 .tpg-dock-change.btn { flex: none; }
 /* On a phone the two share one line; a long label (fr "Planifiez vos
@@ -431,17 +361,7 @@ body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: non
   background: var(--surface-sunken);
 }
 .itin-balance-acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.itin-stop-acts {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--border-soft);
-}
-.itin-stop-acts-gap { flex: 1; }
 .itin-move.is-up svg { transform: rotate(180deg); }
-.itin-stop-remove.btn { color: var(--danger); }
 .itin-add { display: flex; flex-direction: column; gap: var(--space-3); }
 .itin-add-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .itin-add-body > .btn { align-self: flex-start; }
@@ -449,9 +369,6 @@ body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: non
 /* The route named by its airports (owner board panel 8). */
 .rcodes { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; letter-spacing: 0; }
 .rcodes svg { color: var(--text-2); }
-@media (max-width: 480px) {
-  .itin-stop-acts .btn { padding-inline: var(--space-2); }
-}
 
 /* ---- T840: Change flight ----
    The flight row's head carries the route and one secondary Change flight.
@@ -692,23 +609,6 @@ body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: non
    part, when and what, the figure on the right), hairlines between them,
    each with its one link out and Add what you paid under the words. No
    timeline line: this is a list to work through, not the route. */
-.tpg-book { display: flex; flex-direction: column; gap: var(--space-2); }
-.tpg-book-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.tpg-book-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border-soft);
-}
-.tpg-book-row:first-child { border-top: 1px solid var(--border-soft); }
-.tpg-book-row .ts-mark { box-shadow: none; }
-.tpg-book-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tpg-book-main .ts-booked { align-self: flex-start; margin-top: var(--space-1); }
-.tpg-book-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: var(--space-1) 0 0 calc(-1 * var(--space-2)); }
-.tpg-book-acts .plan-paid { margin-left: var(--space-2); }
-.tpg-book-row .ts-node-fig { padding-top: 10px; }
 
 /* ---- T887: the route carries its bookings; what is still to book ---- */
 .ts-node-fig { display: grid; justify-items: end; align-content: start; }
@@ -720,81 +620,12 @@ body:has(.tpg-dock) .bottom-nav { border-top-color: transparent; box-shadow: non
    dashed line). The segments above are the count and the pager in one: the
    booked ones filled in ink, the one in view painted. */
 .tbp { display: grid; gap: var(--space-2); min-width: 0; }
-.tbp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
-.tbp-h { margin: 0; font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; }
-.tbp-n { margin-left: auto; font-size: var(--text-label); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 /* T1004: Previous and Next for a mouse or a trackpad; a finger swipes. */
-.tbp-steps { display: none; gap: var(--space-1); align-self: center; }
-@media (hover: hover) and (pointer: fine) { .tbp-steps { display: inline-flex; } }
-.tbp-prev { transform: rotate(180deg); }
-.tbp-pager { display: flex; gap: var(--space-1); }
-.tbp-seg {
-  flex: 1;
-  min-width: 0;
-  height: 24px;
-  padding: 9px 0;
-  border: 0;
-  background: var(--border) content-box;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: background-color var(--dur-paint) var(--ease-out);
-}
-span.tbp-seg { cursor: default; }
-.tbp-seg.is-booked { background-color: var(--text-2); }
-.tbp-seg.is-at { background-color: var(--action); }
-.tbp-seg:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 1px; }
-.tbp-track {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 84%;
-  gap: var(--space-3);
-  margin: 0 calc(-1 * var(--space-2));
-  padding: var(--space-1) var(--space-2) var(--space-3);
-  list-style: none;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--space-2);
-  scrollbar-width: none;
-}
-.tbp-track::-webkit-scrollbar { display: none; }
-.tbp-track:has(> :only-child) { grid-auto-columns: 100%; }
+
 /* Integration (T2): from 600 px two whole cards fill the track, so no card
    is cut through its Book button; the pager scrolls by card. */
-@media (min-width: 600px) { .tbp-track { grid-auto-columns: calc((100% - var(--space-3)) / 2); } }
-.tbp-card { display: flex; min-width: 0; scroll-snap-align: start; }
-.tbp-pass {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--space-3);
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-}
-.tbp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-width: 0; }
-.tbp-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--text-label); font-weight: 700; color: var(--text); }
-.tbp-brand-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tbp-glyph { display: grid; flex: none; place-items: center; width: 20px; height: 20px; color: var(--umber-700); }
-.tbp-when { flex: none; font-size: var(--text-label); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tbp-place { font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; line-height: var(--leading-tight); }
-.tbp-ends { display: grid; grid-template-columns: auto minmax(var(--space-5), 1fr) auto; align-items: center; gap: var(--space-3); }
-.tbp-end { display: grid; gap: 2px; min-width: 0; }
-.tbp-end.is-to { text-align: right; }
-.tbp-code { font-size: var(--text-headline); font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--text); }
-.tbp-time { font-size: var(--text-label); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tbp-town { font-size: var(--text-lead); font-weight: 700; line-height: var(--leading-tight); overflow-wrap: anywhere; }
-.tbp-k { font-size: var(--text-micro); font-weight: 600; color: var(--text-3); }
-.tbp-date { font-size: var(--text-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* The way between the two ends: one plain hairline. */
-.tbp-line { position: relative; height: var(--stroke-hair); background: var(--border); }
-.tbp-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-top: var(--space-3); border-top: var(--stroke-hair) solid var(--border-soft); }
-.tbp-fig { display: inline-flex; align-items: baseline; gap: var(--space-1); font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.tbp-fig small { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); letter-spacing: 0; }
-.tbp-book.btn { flex: none; min-width: 6rem; text-decoration: none; }
-@media (prefers-reduced-motion: reduce) { .tbp-seg { transition: none; } }
 
 /* ---- Change your trip (T888): one sheet for every input of the price ---- */
 .tpg-change.btn { border-radius: var(--radius-pill); }
@@ -948,60 +779,10 @@ span.tbp-seg { cursor: default; }
    path keeps a clear column of its own, so it is a route, never a stripe on
    a panel. */
 .tpg .jr { position: relative; display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.tpg .jr-step { --jr-stamp: 36px; --jr-node: 24px; --jr-gap: var(--space-2); position: relative; display: grid; grid-template-columns: var(--jr-stamp) var(--jr-node) minmax(0, 1fr); column-gap: var(--jr-gap); align-items: start; }
-@media (min-width: 420px) { .tpg .jr-step { --jr-stamp: 44px; --jr-node: 28px; --jr-gap: var(--space-3); } }
-.tpg .jr-step::before {
-  content: '';
-  position: absolute;
-  top: var(--space-5);
-  bottom: calc(-1 * var(--space-3) - var(--space-5));
-  left: calc(var(--jr-stamp) + var(--jr-gap) + var(--jr-node) / 2 - 1px);
-  width: 0;
-  border-left: 2px solid var(--text);
-}
-.tpg .jr-step.is-stay::before { left: calc(var(--jr-stamp) + var(--jr-gap) + var(--jr-node) / 2 - 1.5px); border-left: var(--stroke-route) solid var(--map-route); }
-.tpg .jr-step.is-way::before { border-left-style: dashed; }
-.tpg .jr-step.is-car::before { border-left: 2px dotted var(--wagon-none-edge); }
-.tpg .jr-step.is-home.is-end::before { display: none; }
-.tpg .jr-stamp {
-  grid-column: 1;
-  display: grid;
-  justify-items: center;
-  gap: 1px;
-  padding-top: var(--space-2);
-  line-height: 1;
-  text-align: center;
-}
-.tpg .jr-stamp-wd, .tpg .jr-stamp-m { font-size: var(--text-micro); font-weight: 700; color: var(--text-2); }
-.tpg .jr-stamp-d { font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
-.tpg .jr-stamp.is-empty { visibility: hidden; }
+
 /* The node on the path: a stay's number on the umber paint (the same number
    as its pill on the journey line), a leg's mode on paper, home in ink. */
-.tpg .jr-node {
-  position: relative;
-  z-index: 1;
-  grid-column: 2;
-  justify-self: center;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  margin-top: var(--space-3);
-  border-radius: var(--radius-pill);
-  border: var(--stroke-edge) solid var(--edge);
-  background: var(--surface);
-  outline: 3px solid var(--surface-page);
-  color: var(--text);
-}
-.tpg .jr-node.is-stay { margin-top: 14px; border-color: var(--action); background: var(--action); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; font-variant-numeric: tabular-nums; }
-.tpg .jr-node.is-home { width: 14px; height: 14px; margin-top: 17px; border-color: var(--plate); background: var(--plate); }
-.tpg .jr-node.is-tip { border-style: dashed; border-color: var(--wagon-none-edge); color: var(--text-2); }
 .tpg .jr-card { grid-column: 3; display: grid; gap: var(--space-1); min-width: 0; max-width: 38rem; }
-.tpg .jr-plate.hs-plate { width: 100%; }
-.tpg .jr-plate .hs-plate-lead { display: grid; place-items: center; color: var(--text-2); }
-.tpg .jr-photo { display: block; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-sunken); }
-.tpg .jr-photo-img, .tpg .jr-photo .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tpg .jr-city { overflow-wrap: anywhere; }
 /* A flight's plate: the two ends on one line, joined by a plain hairline. */
 .tpg .jr-ends { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); min-width: 0; }
 .tpg .jr-end { display: inline-flex; align-items: baseline; gap: var(--space-1); }
@@ -1010,27 +791,15 @@ span.tbp-seg { cursor: default; }
 .tpg .jr-ends .jr-line::before { content: none; }
 .tpg .jr-ends .jr-line { display: block; min-height: 0; flex: 1 1 var(--space-4); min-width: var(--space-3); max-width: var(--space-8); height: 0; align-self: center; border-top: var(--stroke-hair) solid var(--border); }
 /* The quiet row under a plate: the carrier, where it stands, Book. */
-.tpg .jr-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--tap); padding: 0 var(--space-1); }
-.tpg .jr-foot:not(:has(> *:not(:empty))) { display: none; }
 .tpg .jr-brand { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
 .tpg .jr-brand .flt-mark { flex: none; }
-.tpg .jr-glyph { display: grid; flex: none; place-items: center; color: var(--text-2); }
 .tpg .jr-name { color: var(--text); font-weight: 700; }
-.tpg .jr-line-note { color: var(--text-3); font-weight: 500; }
-.tpg .jr-change.btn { flex: none; white-space: nowrap; }
-.tpg .jr-status { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
-.tpg .jr-status:empty { display: none; }
 .tpg .jr-book.btn { margin-left: auto; }
-.tpg .jr-home { grid-column: 3; display: flex; align-items: center; gap: var(--space-2); min-height: 48px; }
-.tpg .jr-home-mark { display: grid; flex: none; place-items: center; color: var(--text-2); }
-.tpg .jr-home-name { font-size: var(--text-body); font-weight: 700; color: var(--text); }
 /* The car advice: a branch off the path, words and one action, no box. */
 .tpg .jr-card.is-tip { gap: var(--space-2); padding: var(--space-2) 0; }
-.tpg .jr-card.is-tip .jr-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .tpg .jr-card.is-tip .jr-brand { color: var(--text); }
 .tpg .jr-card.is-tip .jr-name, .tpg .jr-card.is-tip .jr-meta { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 .tpg .jr-brand-text { display: grid; gap: 2px; }
-.tpg .jr-card.is-tip .jr-glyph { display: none; }
 .tpg .jr-card.is-tip .jr-meta { font-size: var(--text-label); font-weight: 500; color: var(--text-2); }
 
 /* T1006: Your route's head carries the one Add what you paid. */
@@ -1051,7 +820,6 @@ span.tbp-seg { cursor: default; }
 .tpf-delta-pill.is-up { background: var(--danger-bg); color: var(--danger); }
 .tpf-delta-pill.is-down { background: var(--select-bg); color: var(--select-ink); }
 
-
 /* ---- The Itinerary and Costs tabs in the Overview's language (T1007) ----
    The Itinerary's flights are passes (the airline and Change flight in the
    head, the airports large, the ticket and bag, one foot with Book). The
@@ -1060,7 +828,6 @@ span.tbp-seg { cursor: default; }
    card says those once. Its groups carry the card's four colours. */
 .itin-end-head .jr-brand { min-width: 0; }
 .itin-flight.is-pass { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
-.itin-flight.is-pass .jr-status { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 .tpg-costs { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .tpg.is-costs .plan-total-head,
 .tpg.is-costs .plan-total-note,
@@ -1144,9 +911,6 @@ span.tbp-seg { cursor: default; }
 .tpg .itin-bed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0 var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--border-soft); }
 .tpg .itin-bed-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .tpg .itin-bed-acts .itin-find.btn { min-height: 32px; border: 1px solid var(--border); border-radius: var(--radius-control); }
-.tpg .itin-stop-acts { gap: 0; padding: var(--space-1) var(--space-2); }
-.tpg .itin-stop-acts .icon-btn { width: 36px; height: 36px; color: var(--text-2); }
-.tpg .itin-stop-acts .itin-stop-remove { color: var(--danger); }
 /* T1008, second pass: the head is the photo, the town and its dates; Where
    you sleep and the nights share the row under it; the price row carries
    the providers by name; a hop is a slim row. */
@@ -1162,14 +926,12 @@ span.tbp-seg { cursor: default; }
 .tpg .itin-find.btn { gap: 5px; min-height: 32px; padding-inline: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font-size: var(--text-label); }
 .tpg .itin-find.btn svg { opacity: 0.6; }
 .tpg .itin-stopcard .itin-daytrips { padding-block: var(--space-1); }
-.tpg .itin-stop-acts { border-top: 0; }
 .tpg .itin-hop { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-1) var(--space-4) var(--space-1) var(--space-6); }
 .tpg .itin-hop > .itin-leg { flex: 1 1 100%; }
 .tpg .itin-hop-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .tpg .itin-hop-acts .plan-paid-add.btn { min-height: 32px; padding-inline: 10px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface); font-size: var(--text-label); }
 /* The day trips and the stop's tools close the card in one tight band. */
 .tpg .itin-stopcard .itin-daytrips { gap: var(--space-1); padding: var(--space-1) var(--space-4) 0; }
-.tpg .itin-stopcard .itin-stop-acts { padding: 0 var(--space-2) var(--space-1); }
 
 /* T1009: Own fare is as big as Book, and every small action on the
    Itinerary is one size: 40 px, the touch target on a phone. */
@@ -1412,48 +1174,12 @@ span.tbp-seg { cursor: default; }
 @media (hover: hover) { .tpg .itin-tool.btn:hover { box-shadow: var(--elev-2); } }
 
 /* Export & share: the umber card, Share trip and the PDF, then the chips. */
-.tpg .itin-export-card {
-  position: relative;
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  overflow: hidden;
-  border-radius: var(--radius-sheet);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-  color: var(--text);
-}
-.tpg .itin-export-h { margin: 0; font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; color: var(--umber-50); }
 .tpg .itin-export-share.btn { background: var(--umber-50); color: var(--umber-800); }
 @media (hover: hover) {
   .tpg .itin-export-share.btn:hover { background: var(--surface); }
 }
-.tpg .itin-export-chip:focus-visible { outline: 2px solid var(--umber-50); outline-offset: 2px; }
-.tpg .itin-export-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tpg .itin-export-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  padding: 0 var(--space-3) 0 4px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--umber-50) 12%, transparent);
-  color: var(--umber-50);
-  font: inherit;
-  font-size: var(--text-label);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-@media (hover: hover) { .tpg .itin-export-chip:hover { background: color-mix(in srgb, var(--umber-50) 22%, transparent); } }
-.tpg .itin-export-chip-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: var(--umber-800); }
-.tpg .itin-export-chip.is-lagoon .itin-export-chip-ic { background: var(--umber-100); color: var(--umber-700); }
-.tpg .itin-export-chip.is-sun .itin-export-chip-ic { background: var(--umber-100); color: var(--umber-700); }
-.tpg .itin-export-chip.is-terra .itin-export-chip-ic { background: var(--umber-100); color: var(--umber-700); }
-.tpg .itin-export-chip.is-sand .itin-export-chip-ic { background: var(--umber-100); color: var(--umber-700); }
-.tpg .itin-export-note { margin: var(--space-2) 0 0; font-size: var(--text-caption); color: var(--text-2); }
 
+.tpg .itin-export-note { margin: var(--space-2) 0 0; font-size: var(--text-caption); color: var(--text-2); }
 
 /* Before you go: short cards that swipe, each topic its colour. */
 .bgo { display: grid; gap: var(--space-3); }
@@ -1516,21 +1242,13 @@ span.tbp-seg { cursor: default; }
    Export & share is a white card (owner: "the brown feels busy"): Share trip
    is its one umber button, the PDF a quiet one beside it, and the other ways
    out are light chips whose small coloured marks carry the colour. */
-.tpg .itin-export-card { background: var(--surface); box-shadow: var(--elev-1); color: var(--text); }
-.tpg .itin-export-h { font-size: var(--text-lead); font-weight: 700; letter-spacing: -0.01em; color: var(--text); }
 .tpg .itin-export-share.btn { background: var(--action); color: var(--action-text); }
 @media (hover: hover) {
   .tpg .itin-export-share.btn:hover { background: var(--action-hover); }
-  .tpg .itin-export-chip:hover { background: var(--surface-hover); }
 }
-.tpg .itin-export-chip:focus-visible { outline-color: var(--focus); }
-.tpg .itin-export-chip { background: var(--surface-sunken); color: var(--text); }
-.tpg .itin-export-chip-ic { width: 26px; height: 26px; }
 
 /* Prices: larger and heavier wherever the trip page names one, so the
    figure is the first thing read on each card. */
-.tpg .jr-fig { font-size: var(--text-title); font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
-.tpg .tbp-fig { font-size: 22px; }
 .tpg .itin-pass-fig .money { font-size: var(--text-title); letter-spacing: -0.02em; }
 .itin-lodging-fig { font-size: var(--text-lead); letter-spacing: -0.01em; }
 .tpg .itin-hop-card .itin-leg-fig { font-size: var(--text-lead); letter-spacing: -0.01em; }
@@ -1541,29 +1259,7 @@ span.tbp-seg { cursor: default; }
    Export & share: the title and a compact Share trip on one row, then the
    PDF and every other way out as an even two-column grid of tiles, each a
    coloured mark and its words on one centre line. */
-.tpg .itin-export-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.tpg .itin-export-top .itin-export-h { margin: 0; }
 .tpg .itin-export-share.btn { flex: none; min-height: 36px; height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-label); font-weight: 700; }
-.tpg .itin-export-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.tpg .itin-export-chip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--umber-100);
-  border-radius: var(--radius-control);
-  background: var(--umber-50);
-  color: var(--text);
-  font-size: var(--text-label);
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: left;
-  white-space: normal;
-}
-@media (hover: hover) { .tpg .itin-export-chip:hover { border-color: var(--umber-200); background: var(--umber-100); } }
-.tpg .itin-export-chip-ic { flex: none; width: 32px; height: 32px; }
-.tpg .itin-export-chip.is-umber .itin-export-chip-ic { background: var(--umber-100); color: var(--umber-700); }
 
 /* The Costs receipt: every line's words and figure on one centre line, the
    figures right-aligned in one column, Viantra's umber for the totals and the
@@ -1577,9 +1273,10 @@ span.tbp-seg { cursor: default; }
 .tpg.is-costs .plan-total-group .plan-total-dot { width: 10px; height: 10px; }
 .tpg.is-costs .plan-total-group-name { font-size: var(--text-lead); font-weight: 700; }
 .tpg.is-costs .plan-total-group-n { color: var(--umber-800); }
+/* 44 px at every width (verify_spend): a laptop can have a touch screen. */
 .tpg.is-costs .plan-line-edit.btn {
-  min-height: 32px;
-  height: 32px;
+  min-height: var(--tap);
+  height: var(--tap);
   padding: 0 var(--space-3);
   border: 1px solid var(--umber-200);
   border-radius: var(--radius-pill);
@@ -1593,10 +1290,6 @@ span.tbp-seg { cursor: default; }
 
 /* T1014 (owner: "remove that border, and the white background"): the
    section sits on the page ground; its tiles are white, no rule. */
-.tpg .itin-export-card { padding: 0; overflow: visible; border-radius: 0; background: none; box-shadow: none; }
-.tpg .itin-export-chip { border: 0; background: var(--surface); }
-@media (hover: hover) { .tpg .itin-export-chip:hover { border: 0; background: var(--umber-50); } }
-.tpg .itin-export-top .itin-export-h { font-size: var(--text-title); font-weight: 600; letter-spacing: 0; }
 
 /* ---- The Notes tab (T1015): notes, then documents ----
    One field for the notes, then the documents: one Add, a list of files
@@ -1667,10 +1360,6 @@ span.tbp-seg { cursor: default; }
    trip page that share .ccard, .jr and .itin keep their own look. */
 
 /* ---- The trip bar: one paper bar, label over value, the pencil a quiet cue */
-.tpg-tripbar { border-radius: var(--radius-panel); }
-.tpg-cell-k { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
-.tpg-cell-v { font-size: var(--text-body); font-weight: 700; }
-.tpg-cell:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
 
 /* ---- Tabs: the kit's paint bar, on the page's own hairline ---- */
 .tpg-tabs { border-bottom: var(--stroke-hair) solid var(--border-soft); }
@@ -1893,7 +1582,6 @@ span.tbp-seg { cursor: default; }
   gap: var(--space-2);
   padding: calc(var(--tap) + var(--space-6)) var(--space-5) var(--space-5);
 }
-.tpg-head.has-photo .tpg-ov > .tpg-where.btn { margin-top: 0; }
 .tpg-head.has-photo .tpg-name-row { width: 100%; align-items: flex-end; gap: var(--space-2); }
 .tpg-head.has-photo .tpg-name {
   font-size: var(--text-hero-name);
@@ -1903,7 +1591,6 @@ span.tbp-seg { cursor: default; }
 }
 .tpg-head.has-photo.is-photo .tpg-name,
 .tpg-head.has-photo.is-photo .tpg-where span { color: var(--action-text); text-shadow: var(--text-on-photo-shadow); }
-.tpg-head.has-photo .tpg-where.btn { color: var(--text); font-weight: 700; }
 .tpg-head.has-photo .tpg-rename.icon-btn,
 .tpg-head.has-photo .tpg-pill {
   background: var(--glass);
@@ -1937,18 +1624,6 @@ span.tbp-seg { cursor: default; }
 }
 
 /* What the price depends on: one card, one Change. */
-.tpg-setc { overflow: hidden; border-radius: var(--radius-hero); background: var(--surface); box-shadow: var(--elev-soft); }
-.tpg-setc-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4); }
-.tpg-setc-k { margin: 0; font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
-.tpg-setc .tpg-setc-change.btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; white-space: nowrap; }
-.tpg-setc .tpg-tripbar { border-radius: 0; background: none; box-shadow: none; }
-.tpg-setc .tpg-cell.btn { gap: 5px; min-height: var(--tap); padding: var(--space-3) var(--space-4) var(--space-3); border-top: var(--stroke-hair) solid var(--border-soft); }
-.tpg-setc .tpg-cell-k { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
-.tpg-setc .tpg-cell-k svg { flex: none; color: var(--action); }
-.tpg-setc .tpg-cell-v { font-size: var(--text-lead); font-weight: 900; letter-spacing: -0.02em; }
-@media (min-width: 600px) { .tpg-setc .tpg-cell.btn { border-top: var(--stroke-hair) solid var(--border-soft); } }
-.tpg-setc .tpg-asum.tff-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
-.tpg-setc .tpg-asum .tff-asum-a2 { border-top: var(--stroke-hair) dashed var(--edge); }
 
 /* The price card, the figure first (the trip you open's card). */
 .tpg .ccard:not(.is-umber) {
@@ -1997,13 +1672,10 @@ span.tbp-seg { cursor: default; }
 .tpg .ccard:not(.is-umber) .ccard-hit { min-height: 64px; padding: var(--space-3) 0; gap: var(--space-3); }
 .tpg .ccard:not(.is-umber) .ccard-ico { width: 40px; height: 40px; border-radius: var(--radius-panel); background: var(--select-bg); color: var(--action); }
 .tpg .ccard:not(.is-umber) .ccard-ico.is-marks { width: auto; padding: 0 4px; }
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-ico { background: none; }
 .tpg .ccard:not(.is-umber) .ccard-what { gap: 3px; }
 .tpg .ccard:not(.is-umber) .ccard-label { font-weight: 800; }
 .tpg .ccard:not(.is-umber) .ccard-sub { white-space: normal; overflow-wrap: anywhere; }
 .tpg .ccard:not(.is-umber) .ccard-fig { font-size: var(--text-lead); font-weight: 900; }
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-label,
-.tpg .ccard:not(.is-umber) .ccard-row.is-rounding .ccard-fig { font-size: var(--text-body); font-weight: 600; color: var(--text-2); }
 .tpg .ccard-mark {
   justify-self: start;
   display: inline-flex;
@@ -2058,7 +1730,8 @@ span.tbp-seg { cursor: default; }
 .tpg-dock {
   left: var(--page-gutter);
   right: var(--page-gutter);
-  bottom: calc(var(--bottom-nav-h) + var(--space-2));
+  /* Clear of the +, which rises over the bar's top in the middle (K1, reel tabs v2). */
+  bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-2));
   justify-content: space-between;
   padding: 10px 10px 10px var(--space-4);
   border-radius: var(--radius-hero);
@@ -2087,18 +1760,15 @@ span.tbp-seg { cursor: default; }
   .tpg > .tpg-top { grid-area: top; }
   .tpg > .tpg-head { grid-area: head; }
   .tpg > .tpg-line { grid-area: line; }
-  .tpg > .tpg-setc { grid-area: setc; }
   .tpg > .tpg-tabs { grid-area: tabs; }
   .tpg > .tpg-body { grid-area: body; display: block; }
   .tpg > .tpg-side { grid-area: side; }
-  .tpg-setc .tpg-tripbar { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
 }
 @media (min-width: 1280px) { .tpg { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: var(--space-7); } }
 
 /* The arrival on one clock: the cover settles, the cards lift. */
 @keyframes tpg-lift { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .tpg-setc { animation: tpg-lift var(--dur-3) var(--ease-settle) both var(--dur-2); }
   .tpg .ccard:not(.is-umber) { animation: tpg-lift var(--dur-3) var(--ease-settle) both var(--dur-3); }
 }
 
@@ -2107,20 +1777,902 @@ span.tbp-seg { cursor: default; }
 .tpg-head.has-photo .tpg-photo, .tpg-head.has-photo .tpg-ov { grid-area: auto; }
 .tpg-head.has-photo .tpg-photo .ladder-pic { position: absolute; inset: 0; }
 /* The guesses at the card's foot (the stage 3 card's look, here on its own sheet). */
-.tpg-setc .tpg-asum .tff-asum-a2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px var(--space-2); padding: 10px var(--space-3) 10px var(--space-4); background: var(--surface-page); }
-.tpg-setc .tpg-asum .tff-asum-gk { margin: 0; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
-.tpg-setc .tpg-asum .pf-abar { flex: 0 1 auto; gap: 6px; min-width: 0; margin: 0; }
-.tpg-setc .tpg-asum .pf-abar-chip.btn, .tpg-setc .tpg-asum .pf-stylebar-btn.btn { min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 700; }
-.tpg-setc .tpg-asum .pf-abar-chip.is-assumed.btn { border: var(--stroke-hair) dashed var(--edge); background: transparent; color: var(--text); }
-.tpg-setc .tpg-asum .pf-abar-check.btn { margin-left: auto; min-height: var(--tap); color: var(--action-hover); font-weight: 800; text-decoration: none; white-space: nowrap; }
-.tpg-setc .tpg-asum .pf-abar-delta { margin: 0; padding: var(--space-2) var(--space-4); }
 
 /* Stage 5 review: a guessed value is marked on its own cell (a dashed
    inset and a small Guessed tag); one Check sits in the card head. */
-.tpg-setc .tpg-cell.is-assumed.btn { position: relative; border-style: solid; color: var(--text); }
-.tpg-setc .tpg-cell.is-assumed.btn::after { content: ""; position: absolute; inset: 6px; border: var(--stroke-hair) dashed var(--edge); border-radius: var(--radius-panel); pointer-events: none; }
-.tpg-setc .tpg-cell-guess { justify-self: start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-page); font-size: var(--text-micro); font-weight: 700; color: var(--text-2); }
-.tpg-setc-h { gap: var(--space-2); }
-.tpg-setc-k { flex: 1 1 auto; }
-.tpg-setc .tpg-setc-check.btn { min-height: var(--tap); border-radius: var(--radius-pill); font-weight: 800; white-space: nowrap; text-decoration: none; }
-.tpg-setc .tpg-asum .tff-asum-a2 { border-top-style: solid; }
+
+/* ---- K1, reel tabs v2, checkpoint D2+D3 (approved 2026-12-02): the trip
+   page. The sand ground; the photo across the top with cream discs (back,
+   heart, Share, dots), the name and one line with its pencil on a scrim at
+   the foot, the countdown as a ticket stub; the tabs as one cream control
+   with counts on a sheet that rises over the photo's foot; the day strip
+   with the towns bracketed under their days; the flight as a pass; Plan
+   your days pinned on the sand with the total beside it. No dock below
+   1024 px (its room given back). ---- */
+.pf:has(.tpg-reel) { background-color: var(--plan-sand); background-image: var(--plan-ground-melt); background-size: 100% 100%; }
+.tpg-reel { gap: var(--space-4); padding-top: 0; }
+.tpg-reel .tpg-hero { position: relative; display: block; margin: 0 calc(-1 * var(--page-gutter)); min-height: var(--trip-head-photo-h); }
+.tpg-reel .tpg-hero .tpg-photo { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
+.tpg-reel .tpg-hero .tpg-photo-img { filter: var(--photo-grade); }
+.tpg-reel .tpg-hero.is-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(16 20 18 / 0.22) 0%, rgb(16 20 18 / 0) 22%, rgb(16 20 18 / 0.5) 42%, var(--photo-scrim) 62%);
+  pointer-events: none;
+}
+.tpg-reel .tpg-top { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--page-gutter) 0; }
+.tpg-top-sp { flex: 1 1 auto; }
+.tpg-reel .tpg-disc.icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+}
+.tpg-reel .ts-save.is-saved { color: var(--primary); }
+.tpg-save { display: inline-flex; align-items: center; gap: var(--space-2); }
+.tpg-save-word {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  animation: tpg-word-in var(--dur-2) var(--ease-settle) both;
+}
+@keyframes tpg-word-in { from { opacity: 0; translate: 6px 0; } to { opacity: 1; translate: 0 0; } }
+.tpg-reel .tpg-ov {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: calc(var(--stub-w) + var(--page-gutter) + var(--space-3));
+  bottom: calc(var(--radius-hero) + var(--space-3));
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 0 0 var(--page-gutter);
+}
+.tpg-reel .tpg-name { margin: 0; color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; }
+.tpg-reel .tpg-hero.is-photo .tpg-name { color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.tpg-reel .tpg-line.btn {
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+  text-align: start;
+  white-space: normal;
+}
+.tpg-reel .tpg-hero.is-photo .tpg-line.btn { color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.tpg-stub {
+  position: absolute;
+  z-index: 2;
+  right: var(--page-gutter);
+  bottom: calc(var(--radius-hero) + var(--space-2));
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: var(--stub-w);
+  min-height: var(--stub-w);
+  margin: 0;
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-2);
+  border-left: 6px dotted var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-lift);
+  rotate: var(--stub-tilt);
+  color: var(--text);
+  text-align: center;
+  line-height: 1.05;
+}
+.tpg-stub b { font-size: var(--text-headline); font-weight: 900; font-variant-numeric: tabular-nums; }
+.tpg-stub span { font-size: var(--text-caption); font-weight: 800; }
+.tpg-stub-on { font-size: var(--text-label); }
+/* Without a photo the head is the plain name on the sand. */
+.tpg-reel .tpg-hero:not(.has-photo) { min-height: 0; padding-bottom: var(--space-3); }
+.tpg-reel .tpg-hero:not(.has-photo) .tpg-ov { position: static; padding: var(--space-4) var(--page-gutter) 0; }
+.tpg-reel .tpg-hero:not(.has-photo) .tpg-stub { position: static; margin: var(--space-3) var(--page-gutter) 0; }
+
+/* The sheet that rises over the photo's foot: the tabs. */
+.tpg-reel .tpg-tabs {
+  position: relative;
+  z-index: 3;
+  margin: calc(-1 * var(--radius-hero) - var(--space-4)) calc(-1 * var(--page-gutter)) 0;
+  padding: var(--space-4) var(--page-gutter) 0;
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  background: var(--plan-sand);
+}
+.tpg-reel .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; }
+.tpg-seg.seg { padding: var(--space-1); border: 0; background: var(--plan-disc-bg); }
+.tpg-seg .seg-item { flex-direction: column; gap: 0; min-height: calc(var(--tap) + var(--space-3)); color: var(--text-2); }
+.tpg-seg .seg-item .seg-word { color: var(--text); font-weight: 800; }
+.tpg-seg .seg-sub { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tpg-seg .seg-item.is-selected { background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.tpg-reel .tpg-main > .tpg-asum:not(:has(.pf-abar-delta)) { display: none; }
+.tpg-reel .tpg-main > .tpg-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
+
+/* The day strip: a column a day; the brackets under the days they cover. */
+.daystrip-wrap { flex: none; overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; }
+.daystrip {
+  display: grid;
+  grid-template-columns: repeat(var(--days), var(--day-disc)) auto;
+  grid-auto-rows: auto;
+  column-gap: var(--space-2);
+  row-gap: var(--space-1);
+  width: max-content;
+  min-width: 100%;
+}
+.daystrip-day {
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: var(--day-disc);
+  height: var(--day-disc-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font: inherit;
+}
+.daystrip-day.btn { min-height: 0; }
+.daystrip-week { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.daystrip-num { font-size: var(--text-lead); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.daystrip-day.is-on { background: var(--primary); color: var(--action-text); box-shadow: var(--elev-soft); }
+.daystrip-day.is-on .daystrip-week { color: var(--action-text); }
+.daystrip-bracket {
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 var(--space-2);
+  border: var(--stroke-hair) solid var(--plan-mark);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.daystrip-bracket b { color: var(--text); font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+.daystrip-bracket.is-on { border: var(--plan-edge) solid var(--primary); border-top: 0; color: var(--action-hover); }
+.daystrip-bracket.is-on b,
+.daystrip-bracket.is-on svg { color: var(--primary); }
+.daystrip-bracket.is-home { padding: 0; }
+.daystrip-map { grid-row: 1 / span 2; align-self: center; justify-self: start; display: grid; place-items: center; padding-left: var(--space-1); }
+/* K1, judgement trips 2: on a phone the whole trip fits one row, the way
+   home and both bracket ends inside the screen (the comp's 8 days in 358 px).
+   A column a day shares the width up to a disc; the map moves to More. */
+@media (max-width: 768px) {
+  .daystrip:not(.is-long) {
+    grid-template-columns: repeat(var(--days), minmax(0, var(--day-disc)));
+    justify-content: space-between;
+    column-gap: var(--space-1);
+    width: 100%;
+  }
+  .daystrip:not(.is-long) .daystrip-day { width: 100%; }
+  .daystrip.is-long { grid-template-columns: repeat(var(--days), var(--day-disc-min)) auto; column-gap: var(--space-1); }
+  .daystrip.is-long .daystrip-day { width: var(--day-disc-min); }
+  .daystrip-bracket { padding: 0 var(--space-1); }
+  .daystrip-map { display: none; }
+}
+
+/* What sat on the Overview, on the Itinerary now: one row each on the sand. */
+.tpg-reel .tpg-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tpg-row-disc { display: grid; flex: none; place-items: center; width: var(--plan-row-disc); height: var(--plan-row-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tpg-row-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.tpg-row-t b { font-weight: 800; }
+.tpg-row-t small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-itin { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+
+/* The flight as one cream pass (judgement trips 2): the route's item is the
+   pass, no white card around a box; the head, the ends, then the tear line
+   across the whole pass with its notches, the figure, "Change" and "Book". */
+.tpg-reel .itin-steps > li.itin-end:has(.itin-flight.is-pass) {
+  border: 0;
+  border-radius: var(--radius-trip-card);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpg-reel .itin-flight.is-pass { position: static; margin-top: var(--space-1); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg-reel .itin-flight.is-pass .jr-ends { padding-block: var(--space-2); }
+.tpg-reel .itin-pass-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-inline: calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) 0;
+  border-top: 2px dashed var(--plan-hair);
+}
+.tpg-reel .itin-pass-fig { display: grid; flex: 1 1 8rem; gap: 2px; }
+.tpg-reel .itin-pass-acts { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+.tpg-reel .itin-pass-acts > .btn { width: auto; }
+.tpg-reel .itin-pass-acts .btn.itin-change-flight { min-height: var(--tap); padding-inline: var(--space-2); border: 0; background: none; color: var(--action-hover); font-weight: 800; }
+.tpg-reel .itin-pass-acts .btn.jr-book { min-height: var(--tap); padding-inline: var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); font-weight: 800; }
+.tpg-reel .itin-pass-own { display: flex; justify-content: flex-end; padding-top: var(--space-1); }
+.tpg-reel .itin-pass-own .plan-paid-add.btn { min-height: var(--tap); padding-inline: var(--space-2); border: 0; background: none; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .itin-pass-own .plan-paid-add .btn-icon { display: none; }
+.tpg-reel .itin-pass-own .plan-paid { flex: 1 1 100%; }
+.tpg-reel .itin-pass-foot::before,
+.tpg-reel .itin-pass-foot::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--pass-notch) / 2 - 1px);
+  width: var(--pass-notch);
+  height: var(--pass-notch);
+  border-radius: var(--radius-pill);
+  background: var(--plan-sand);
+}
+.tpg-reel .itin-pass-foot::before { left: calc(-1 * var(--pass-notch) / 2); }
+.tpg-reel .itin-pass-foot::after { right: calc(-1 * var(--pass-notch) / 2); }
+.tpg-reel .itin-pass-fig .money { font-size: var(--text-headline); font-weight: 900; line-height: 1; }
+.itin-pass-makeup { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.itin-pass-one { margin-left: auto; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .itin-end-book.btn { min-height: var(--tap); color: var(--action-hover); font-weight: 800; }
+
+/* The trip kit and Before you go as rows on the sand, a hairline under
+   each, no white tiles (judgement trips 2, plan M). */
+.tpg-reel .itin-tool-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.tpg-reel .itin-tool.btn { border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; padding-inline: 0; }
+.tpg-reel .itin-tool-icon { border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tpg-reel .itin-tool-bar { background: var(--plan-hair); }
+@media (hover: hover) { .tpg-reel .itin-tool.btn:hover { box-shadow: none; background: var(--plan-disc-bg); } }
+.tpg-reel .bgo-card { border: 0; background: var(--plan-cream); box-shadow: none; }
+
+/* The pencil glued to the line's last word. */
+.tpg-line-end { white-space: nowrap; }
+.tpg-line-end svg { margin-inline-start: var(--space-1); vertical-align: -1px; }
+
+/* Share: the export rows continue Copy link's list, no band between. */
+.tpsh > .tpsh-rows + .tpsh-rows { margin-top: calc(-1 * var(--space-4)); border-top: 0; }
+
+/* The way from the airport on the timeline's own line, no card. */
+.tpg-reel .itin-airport-hop { background: none; border: 0; box-shadow: none; }
+.tpg-reel .itin-airport-hop-icon { border-radius: var(--radius-pill); background: var(--plan-cream); }
+
+/* What to book: cream passes with soft depth, not white cards. */
+
+/* Share and More: rows on the sheet's cream with a hairline. */
+.tpsh .tpsh-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.tpsh .itin-export.tpsh-rows { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpsh .tpsh-rows > li { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tpsh .tpsh-row.btn { justify-content: flex-start; width: 100%; min-height: var(--plan-row-h); padding: 0; background: none; color: var(--text); font-weight: 800; text-align: start; text-decoration: none; }
+.tpsh .tpsh-row .btn-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.trip-more-sheet .trip-more-menu { display: grid; margin: 0; padding: 0; list-style: none; }
+.trip-more-item.is-danger .tff-menu-t { color: var(--text); }
+.trip-more-item:disabled { opacity: 0.55; }
+.tpg-flip { display: inline-grid; scale: -1 1; }
+.tpg-over-lost { margin: 0 0 var(--space-4); color: var(--text-2); }
+.tpg-over-acts { display: grid; gap: var(--space-3); }
+
+
+/* Plan your days pinned on the sand, the total beside it. */
+.tpg-reel .tpg-dock {
+  bottom: 0;
+  padding-bottom: calc(var(--space-3) + var(--safe-bottom));
+  padding-top: var(--space-3);
+  background: var(--plan-sand);
+}
+.tpg-dock-fig { display: grid; flex: none; gap: 2px; margin: 0; max-width: 40%; }
+.tpg-dock-fig .money { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.tpg-dock-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.tpg-reel .tpg-dock-go.btn-go { flex: 1 1 auto; min-width: 0; }
+.tpg-reel .tpg-dock .btn { box-shadow: var(--elev-soft); }
+@media (max-width: 1023px) {
+  body:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) .bottom-nav { display: none; }
+  html:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) { --bottom-nav-h: 0px; }
+}
+@media (min-width: 769px) {
+  .tpg-reel .tpg-hero { margin: 0; min-height: calc(var(--trip-head-photo-h) + var(--space-8)); border-radius: var(--radius-hero); overflow: hidden; }
+  .tpg-reel .tpg-top { padding-inline: var(--space-4); }
+  .tpg-reel .tpg-ov { padding-left: var(--space-5); bottom: var(--space-5); }
+  .tpg-reel .tpg-stub { right: var(--space-5); bottom: var(--space-5); }
+  .tpg-reel .tpg-tabs { margin: 0; padding: 0; border-radius: 0; background: none; }
+  .tpg-reel .tpg-seg { max-width: 560px; }
+}
+@media (min-width: 1024px) {
+  .tpg-reel .tpg-name { font-size: var(--text-display); }
+  /* K1 commit 6: two panes. The head, the tabs and the body on the left; the
+     price column beside them from the head's top, on the sand (no white
+     card, no dark label), with Plan your days pinned at its foot. */
+  .tpg.tpg-reel {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "hero side" "tabs side" "body side";
+    row-gap: var(--space-5);
+  }
+  .tpg-reel > .tpg-hero { grid-area: hero; }
+  .tpg-reel > .tpg-tabs { grid-area: tabs; }
+  .tpg-reel > .tpg-body { grid-area: body; }
+  /* The price column stays beside the route while it scrolls; past the
+     screen's height the column scrolls on its own, Plan your days pinned. */
+  .tpg-reel > .tpg-side {
+    grid-area: side;
+    position: sticky;
+    top: var(--space-4);
+    align-self: start;
+    max-height: calc(100dvh - var(--header-h) - var(--space-6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .tpg-reel .tpg-seg { max-width: none; }
+  .tpg-reel .tpg-side .ccard:not(.is-umber) { overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
+  .tpg-reel .tpg-side .ccard:not(.is-umber) .ccard-plbl { min-height: 0; padding: 0; border-radius: 0; background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+  .tpg-reel .tpg-side .ccard-cta {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--z-sticky);
+    padding: var(--space-3) 0 calc(var(--space-3) + var(--safe-bottom));
+    background: var(--plan-sand);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .tpg-save-word { animation: none; } }
+
+/* K1, reel tabs v2, commit 5b (P51): a town on the itinerary has one menu
+   (Move up, Move down, Swap city, Remove) and the drag handle as six dots
+   on a fine pointer; Move up and Move down in the menu are the keyboard path. */
+.tpg .itin-stop-top .icon-btn.itin-stop-more { flex: none; width: var(--tap); height: var(--tap); margin-inline-start: auto; border: 0; background: none; box-shadow: none; color: var(--text-2); }
+@media (hover: hover) and (pointer: fine) {
+  .tpg .itin-grip { width: var(--space-6); height: var(--tap); margin-inline-start: calc(-1 * var(--space-2)); border-radius: var(--radius-control); color: var(--plan-mark); }
+  .tpg .itin-grip:hover { background: var(--plan-disc-bg); color: var(--text); }
+}
+
+/* ---- K1, reel tabs v2, judgement plan B part 1: the trip page built to its
+   approved picture (checkpoint D2+D3, round 5). Look only; every control
+   does what it did. The photo is 206 px with the pane rising 24 px over it
+   and carries the name, the one line and the stub; the tabs are one pill
+   track; the towns hang under their days as brackets; the flight is a whole
+   pass (sand band, codes, times, towns, tear, figure, "Change", "Book"); the
+   way from the airport, each stay and Add a stop are rows on one drawn
+   line, a stay's own controls behind its dots; the total and Plan your days
+   sit over the ground's melt; More and Share are sheets on the stone. ---- */
+.tpg-reel .tpg-tabs { margin-top: calc(-1 * var(--space-5)); padding-top: var(--space-3); border-bottom: 0; border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+.tpg-reel .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; }
+.tpg-reel .tpg-ov { bottom: calc(var(--space-5) + 10px); gap: 0; }
+.tpg-reel .tpg-stub {
+  bottom: calc(var(--space-5) + var(--space-2));
+  overflow: hidden;
+  width: 66px;
+  min-height: 0;
+  padding: var(--space-2) 6px 7px var(--space-4);
+  border-left: 0;
+  border-radius: var(--radius-panel);
+  rotate: 5deg;
+  text-wrap: balance;
+}
+.tpg-reel .tpg-stub::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 11px; background: var(--primary); }
+.tpg-reel .tpg-stub::after { content: ""; position: absolute; left: 9px; top: 5px; bottom: 5px; border-left: 3px dotted var(--plan-cream); }
+.tpg-reel .tpg-stub b { font-size: var(--text-figure-lg); line-height: 0.95; letter-spacing: -0.03em; }
+.tpg-reel .tpg-stub span { margin-top: 3px; line-height: 1.05; }
+
+.tpg-reel .tpg-dock-fig .money { font-size: var(--text-trip-fig); }
+/* The tabs: one pill track, the chosen tab a cream pill. */
+.tpg-reel .tpg-seg.seg { padding: var(--space-1); border-radius: var(--radius-pill); background: var(--plan-hair); }
+.tpg-reel .tpg-seg .seg-item { min-height: 52px; border-radius: var(--radius-pill); }
+.tpg-reel .tpg-seg .seg-item .seg-word { color: var(--text-2); font-size: var(--text-body); font-weight: 700; line-height: 1.1; }
+.tpg-reel .tpg-seg .seg-item.is-selected .seg-word { color: var(--text); font-weight: 800; }
+.tpg-reel .tpg-seg .seg-sub { margin-top: 3px; color: var(--text-3); line-height: 1.2; }
+.tpg-reel .tpg-seg .seg-item.is-selected { box-shadow: var(--elev-chip); }
+
+/* The day strip: cream pills, the towns as brackets close under them. */
+.tpg-reel .daystrip { row-gap: 3px; }
+.tpg-reel .daystrip-day { box-shadow: var(--elev-chip); }
+.tpg-reel .daystrip-week { color: var(--text-3); line-height: 1; }
+.tpg-reel .daystrip-num { margin-top: var(--space-1); font-weight: 800; line-height: 1; }
+.tpg-reel .daystrip-day.is-on { box-shadow: var(--elev-style-tab); }
+.tpg-reel .daystrip-bracket {
+  min-height: 27px;
+  margin: 0 2px;
+  padding: 0 var(--space-1) 3px;
+  border: var(--plan-edge) solid var(--plan-line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-action) var(--radius-action);
+  font-weight: 700;
+  --icon-cut: var(--plan-sand-mid);
+}
+.tpg-reel .daystrip-bracket b { color: var(--text-2); }
+.tpg-reel .daystrip-bracket.is-on { border-color: var(--primary); background: linear-gradient(180deg, transparent, var(--dock-tint)); }
+.tpg-reel .daystrip-bracket.is-on b { color: var(--action-hover); }
+@media (max-width: 768px) {
+  .tpg-reel .daystrip:not(.is-long) { column-gap: var(--space-2); }
+}
+
+/* The route: the passes are whole cards; between them one drawn line. */
+.tpg.tpg-reel .tpg-itin { gap: var(--space-3); }
+.tpg.tpg-reel .itin-steps { gap: 0; padding: 0; }
+.tpg.tpg-reel .itin-steps::before { top: var(--space-5); bottom: var(--space-5); left: 58px; border-left: var(--plan-edge) solid var(--plan-line); }
+.tpg.tpg-reel .itin-steps > li { z-index: 1; }
+.tpg.tpg-reel .itin-steps > li::before,
+.tpg.tpg-reel .itin-steps > li::after { content: none; }
+.tpg.tpg-reel .itin-steps > li.itin-end.is-pass { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg.tpg-reel .itin-end.is-pass > .itin-end-main { display: block; }
+.tpg.tpg-reel .itin-flight.is-pass {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pass);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpass-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 46px;
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pass) var(--radius-pass) 0 0;
+  background: var(--plan-disc-bg);
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+}
+.tpass-head .flt-mark { flex: none; width: 30px; height: 30px; border-radius: var(--radius-control); }
+.tpass-head b { overflow: hidden; min-width: 0; color: var(--text); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.tpass-head .itin-pass-one { margin-left: auto; font-size: var(--text-label); white-space: nowrap; }
+.tpass-leg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "day day no" "from mid to";
+  align-items: start;
+  gap: 7px 10px;
+  padding: 10px 0;
+}
+.tpass-day,
+.tpass-no { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1; }
+.tpass-day { grid-area: day; }
+.tpass-no { grid-area: no; text-align: end; font-variant-numeric: tabular-nums; }
+.tpass-end { grid-area: from; display: grid; }
+.tpass-end.is-to { grid-area: to; text-align: end; }
+.tpass-end b { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.tpass-end span { margin-top: 5px; font-size: var(--text-lead); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tpass-end small { margin-top: var(--space-1); color: var(--text-3); font-size: var(--text-caption); font-weight: 400; line-height: 1; }
+.tpass-mid { grid-area: mid; display: grid; justify-items: center; gap: 5px; padding-top: 6px; }
+.tpass-mid i { position: relative; display: grid; place-items: center; width: 100%; height: 18px; color: var(--primary); --icon-cut: var(--plan-cream); }
+.tpass-mid i::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; border-top: var(--plan-edge) dashed var(--plan-line); }
+.tpass-mid i::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 5px;
+  height: 8px;
+  background: radial-gradient(circle at 4px 50%, var(--text) 3.5px, transparent 4px), radial-gradient(circle at calc(100% - 4px) 50%, var(--text) 3.5px, transparent 4px);
+}
+.tpass-mid i svg { position: relative; z-index: 1; box-sizing: content-box; padding: 0 var(--space-1); background: var(--plan-cream); }
+.tpass-mid small { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1; }
+.tpg.tpg-reel .itin-pass-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 54px;
+  margin: 22px 0 0;
+  padding: 0 0 6px;
+  border-top: 0;
+}
+/* The tear: a dashed line across the pass, a bite out of each edge. */
+.tpg.tpg-reel .itin-pass-foot::before { content: ""; position: absolute; left: -2px; right: -2px; top: -12px; width: auto; height: 0; border-top: var(--plan-edge) dashed var(--plan-line); border-radius: 0; background: none; }
+.tpg.tpg-reel .itin-pass-foot::after {
+  content: "";
+  position: absolute;
+  left: -20px;
+  right: -20px;
+  top: -20px;
+  width: auto;
+  height: 18px;
+  border-radius: 0;
+  background: radial-gradient(circle at 0 50%, var(--plan-sand-mid) 9px, transparent 9.5px), radial-gradient(circle at 100% 50%, var(--plan-sand-mid) 9px, transparent 9.5px);
+}
+.tpg.tpg-reel .itin-pass-fig { display: grid; flex: 1 1 auto; gap: var(--space-1); min-width: 0; }
+.tpg.tpg-reel .itin-pass-fig .money { font-size: var(--text-trip-fig); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.itin-pass-for { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1; white-space: nowrap; }
+.tpg.tpg-reel .itin-pass-acts { display: flex; flex: none; align-items: center; gap: 6px; }
+.tpg.tpg-reel .itin-pass-acts .btn.itin-change-flight { width: auto; min-height: var(--tap); padding: 0 var(--space-1); font-size: var(--text-body); }
+.tpg.tpg-reel .itin-pass-acts .btn.jr-book { width: auto; min-height: var(--tap); margin: 0; padding: 0 var(--space-4); gap: 6px; font-size: var(--text-body); }
+
+/* A quiet row on the line: the traveller's own fare, beside its pass. */
+.tpg.tpg-reel .itin-pass-own { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr); align-items: center; justify-content: stretch; min-height: var(--tap); padding: 0; }
+.itin-pass-own-dot { grid-column: 2; justify-self: center; display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--plan-sand-mid); color: var(--text-2); }
+.tpg.tpg-reel .itin-pass-own > .btn,
+.tpg.tpg-reel .itin-pass-own > .plan-paid { grid-column: 3; justify-self: start; }
+.tpg.tpg-reel .itin-pass-own .plan-paid-add.btn { min-height: var(--tap); padding: 0 0 0 14px; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tpg.tpg-reel .itin-pass-own > .plan-paid { box-sizing: border-box; flex: none; justify-self: stretch; width: auto; min-width: 0; padding: var(--space-2) 0 var(--space-2) 14px; }
+.tpg.tpg-reel .itin-pass-own .plan-paid-box { max-width: 100%; }
+
+/* The rows on the line: when, a mark, what and one line under it, the figure, the dots. */
+.tpg.tpg-reel .itin-steps > li.itin-stopcard { display: block; overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg.tpg-reel .itin-stop-top { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr) auto 30px; flex-wrap: nowrap; align-items: center; gap: 0; min-height: 56px; padding: 0; }
+.itin-stop-when { color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tpg.tpg-reel .itin-stop-disc,
+.tpg.tpg-reel .itin-stop-disc.itin-grip {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  outline: var(--space-1) solid var(--plan-sand-mid);
+  color: var(--text);
+  --icon-cut: var(--plan-disc-bg);
+}
+.tpg.tpg-reel .itin-stop-disc.itin-grip { cursor: grab; }
+.tpg.tpg-reel .itin-stopcard .itin-stop.btn { display: block; flex: none; min-width: 0; min-height: var(--tap); padding: 6px 0 6px 14px; border: 0; border-radius: 0; background: none; text-align: start; }
+.tpg.tpg-reel .itin-stop-main { display: grid; gap: 2px; min-width: 0; }
+.tpg.tpg-reel .itin-stop-city { font-size: var(--text-lead); font-weight: 800; line-height: 1.2; }
+.tpg.tpg-reel .itin-stop-sub { color: var(--text-3); font-size: var(--text-label); font-weight: 400; line-height: 1.25; }
+.tpg.tpg-reel .itin-stop-top > .itin-lodging-fig { padding-left: var(--space-2); font-size: var(--text-body); font-weight: 800; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more { justify-self: start; margin: 0; }
+.tpg.tpg-reel .itin-steps > li.itin-airport-hop { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr) auto; align-items: center; gap: 0; min-height: 52px; padding: 0; }
+.tpg.tpg-reel .itin-airport-hop-icon { grid-column: 2; display: grid; place-items: center; width: 30px; height: 30px; border-radius: var(--radius-pill); background: var(--plan-cream); outline: var(--space-1) solid var(--plan-sand-mid); box-shadow: var(--elev-chip); color: var(--text); }
+.tpg.tpg-reel .itin-airport-hop-main { grid-column: 3; display: grid; gap: 2px; min-width: 0; padding-left: 14px; }
+.tpg.tpg-reel .itin-airport-hop-main b { font-size: var(--text-body); font-weight: 800; line-height: 1.2; }
+.tpg.tpg-reel .itin-airport-hop-main small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; line-height: 1.2; }
+.tpg.tpg-reel .itin-airport-hop-eur { grid-column: 4; font-size: var(--text-body); font-weight: 800; }
+.tpg.tpg-reel .itin-steps > li.itin-hop:not(.itin-airport-hop) { display: block; padding: var(--space-1) 0 var(--space-1) 88px; }
+.tpg.tpg-reel .itin-steps > li.itin-add { display: block; padding: 0; }
+.tpg.tpg-reel .itin-add > .btn.itin-add-btn {
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 0 0 44px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--action-hover);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-align: start;
+}
+.tpg.tpg-reel .itin-add-btn .btn-icon { box-sizing: border-box; display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: var(--plan-edge) dashed var(--primary); border-radius: var(--radius-pill); background: var(--plan-sand-mid); outline: var(--space-1) solid var(--plan-sand-mid); color: var(--primary); }
+.tpg.tpg-reel .itin-add-btn .btn-label { padding-left: 14px; }
+.tpg.tpg-reel .itin-add-body { padding: var(--space-3) 0 var(--space-3) 44px; background: var(--plan-sand-mid); }
+/* Owner's answer 1 (2026-12-04): a town with no stops yet, as the comp's dashed
+   box under the stay; its button opens Add a stop on the town's first day. */
+.tpg .itin-steps > li.itin-empty-town { display: block; padding: var(--space-2) 0 var(--space-2) 88px; border: 0; background: none; }
+.tpg .itin-empty-town-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  /* The Fable judgement of the days (fix 13): the picture's dash is the unchosen mark's grey, not a faint line. */
+  border: var(--plan-edge) dashed var(--plan-mark);
+  border-radius: var(--radius-card);
+}
+/* The words give way before the button drops (answers-rome-1440-comp.png: the
+   button beside the words); on a phone's narrow box it still wraps under them. */
+.tpg .itin-empty-town-text { flex: 1 1 8em; min-width: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
+.tpg .itin-empty-town-add.btn { flex: none; min-height: var(--tap); padding-inline: 0; color: var(--action-hover); font-size: var(--text-lead); font-weight: 800; }
+
+/* A stay's own controls, in its menu's sheet above the moves: the two ends
+   with the nights between them, the bed and where to book it, a day trip. */
+.trip-more-sheet .itin-stay { display: grid; gap: var(--space-3); padding: var(--space-2) 0 var(--space-3); border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.trip-more-sheet .itin-io-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+.trip-more-sheet .itin-io-row.is-nights { grid-template-columns: auto; justify-content: center; }
+.trip-more-sheet .itin-io-row > .itin-balance { grid-column: 1 / -1; grid-row: 2; }
+.trip-more-sheet .itin-io-row:not(.is-nights) > .itin-io-end.is-to { grid-column: 3; grid-row: 1; }
+.trip-more-sheet .itin-io-row .itin-nights { display: grid; justify-items: center; gap: 2px; margin: 0; }
+.trip-more-sheet .itin-io-k { color: var(--text-3); }
+.trip-more-sheet .itin-stay .itin-lodging { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) 0 0; border: 0; border-top: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; }
+.trip-more-sheet .itin-stay .itin-bed-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.trip-more-sheet .itin-stay .itin-lodging-kind,
+.trip-more-sheet .itin-stay .itin-find.btn,
+.trip-more-sheet .itin-stay .plan-paid-add.btn,
+.trip-more-sheet .itin-stay .itin-daytrips > .btn {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: 800;
+  text-decoration: none;
+}
+.trip-more-sheet .itin-stay .itin-bed,
+.trip-more-sheet .itin-stay .itin-bed-acts { margin: 0; padding: 0; }
+.trip-more-sheet .itin-stay .itin-daytrips { display: grid; justify-items: start; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: none; }
+.trip-more-sheet .itin-stay .itin-daytrips > .btn { margin: 0; }
+.trip-more-sheet .itin-stay .plan-paid { flex: 1 1 100%; }
+
+/* The kit under the route: a small label, rows on the ground. */
+.tpg-reel .itin-tools .itin-h { margin: var(--space-3) 0 0; color: var(--text-3); font-size: var(--text-label); font-weight: 800; letter-spacing: 0; }
+
+/* Plan your days over the ground's melt, the total beside it. */
+@media (max-width: 1023px) {
+  .tpg-reel .tpg-dock {
+    left: 0;
+    right: 0;
+    width: auto;
+    gap: var(--space-4);
+    padding: 26px 20px calc(26px + var(--safe-bottom));
+    border-radius: 0;
+    /* The melt ends above the pill (the last open faults, item 2): a control
+       that scrolls under the bar is never seen through it beside the price. */
+    background: linear-gradient(180deg, transparent, var(--surface-page) var(--space-4));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  /* A control brought into view stops clear of the whole bar (26, the 62 pill, 26). */
+  .pf.is-trip-page:has(.tpg-reel .tpg-dock) { scroll-padding-bottom: calc(var(--plan-go-h) + var(--space-8) + var(--safe-bottom)); }
+  .tpg-reel .tpg-dock-fig { max-width: 45%; gap: 5px; }
+  .tpg-reel .tpg-dock-fig small { color: var(--text-3); line-height: 1; }
+  .tpg-reel .tpg-dock .tpg-dock-go.btn-go { min-height: var(--plan-go-h); box-shadow: var(--elev-plus); }
+}
+
+/* More and Share: sheets on the stone, a round cream cross, rows with a disc. */
+.fsheet.trip-more-sheet.tff-card-sheet,
+.fsheet.tpsh-sheet { background: var(--surface-page); }
+.fsheet.trip-more-sheet .fsheet-head,
+.fsheet.tpsh-sheet .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
+.fsheet.trip-more-sheet .fsheet-grab,
+.fsheet.tpsh-sheet .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
+.fsheet.trip-more-sheet .fsheet-title,
+.fsheet.tpsh-sheet .fsheet-title { font-size: var(--text-trip-fig); font-weight: 900; letter-spacing: -0.02em; }
+.fsheet.trip-more-sheet .fsheet-close,
+.fsheet.tpsh-sheet .fsheet-close { margin-right: calc(-1 * var(--space-1)); background: var(--plan-cream); box-shadow: var(--elev-soft); color: var(--text); }
+.fsheet.trip-more-sheet .fsheet-body,
+.fsheet.tpsh-sheet .fsheet-body { padding: var(--space-2) 20px 28px; }
+@media (max-width: 768px) {
+  .fsheet.trip-more-sheet,
+  .fsheet.tpsh-sheet { border-radius: var(--radius-pane) var(--radius-pane) 0 0; }
+}
+.trip-more-sheet .tff-menu-rows .tff-card-item.btn { min-height: 56px; padding: var(--space-1) 0; }
+.trip-more-sheet .tff-menu-rows .tff-card-item .btn-label { flex: 1 1 auto; }
+.trip-more-sheet .tff-menu-disc { width: 40px; height: 40px; }
+.trip-more-sheet .tff-menu-t { gap: 2px; line-height: 1.2; }
+.trip-more-sheet .tff-menu-t small { color: var(--text-3); line-height: 1.25; }
+/* A row that opens something ends on a small chevron, as the picture draws it. */
+.trip-more-sheet .trip-more-item:not(:disabled):not(.is-out) .btn-label::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 0 auto;
+  border-top: var(--plan-edge) solid var(--primary);
+  border-right: var(--plan-edge) solid var(--primary);
+  rotate: 45deg;
+}
+.trip-more-sheet .trip-more-out { margin-left: auto; color: var(--primary); }
+.tpsh-sheet .tpsh { gap: var(--space-2); }
+.tpsh-sheet .tpsh-h { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
+.tpsh-sheet .tpsh-vis.pf-vis { gap: 0; padding: var(--space-1); border-radius: var(--radius-pill); background: var(--plan-hair); }
+.tpsh-sheet .tpsh-vis .ui-chip {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: var(--tap);
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  box-shadow: none;
+  color: var(--text-2);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+}
+.tpsh-sheet .tpsh-vis .ui-chip.is-selected { background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-weight: 800; }
+.tpsh-sheet .tpsh-vis .ui-chip-tick { display: none; }
+.tpsh-sheet .tpsh-rows > li { position: relative; }
+.tpsh-sheet .tpsh .tpsh-row.btn { min-height: 56px; font-size: var(--text-lead); }
+.tpsh-sheet .tpsh .tpsh-row .btn-label { flex: 1 1 auto; }
+.tpsh-sheet .tpsh .tpsh-row .btn-icon:first-child { flex: none; --icon-cut: var(--plan-disc-bg); }
+.tpsh-sheet .tpsh .tpsh-row .btn-icon:last-child:not(:first-child) { width: auto; height: auto; margin-right: var(--space-1); background: none; color: var(--primary); }
+.tpsh-sheet .tpsh-out { flex: none; margin-right: var(--space-1); color: var(--primary); }
+.tpsh-end { position: absolute; top: 0; right: var(--space-1); display: inline-flex; align-items: center; gap: var(--space-1); height: 56px; color: var(--action-hover); font-size: var(--text-label); font-weight: 800; pointer-events: none; }
+/* The files continue Copy link's list: the block that holds them takes no room of its own. */
+.tpsh-sheet .tpsh > .itin,
+.tpsh-sheet .tpsh > .itin > .itin-overview { display: contents; }
+.tpsh-sheet .tpsh .itin-export.tpsh-rows { margin-top: calc(-1 * var(--space-2)); }
+
+/* From 1024 px the photo is a short banner (the approved desktop picture). */
+@media (min-width: 1024px) {
+  .tpg-reel .tpg-hero.has-photo { min-height: 150px; border-radius: var(--radius-pane); }
+  .tpg.tpg-reel .tpg-hero.has-photo h1.tpg-name,
+  .tpg.tpg-reel .tpg-hero.has-photo .tpg-name-input { font-size: var(--text-trip-fig); }
+  .tpg-reel .tpg-hero.has-photo .tpg-top { position: absolute; top: 0; right: 0; left: 0; padding-top: var(--space-3); }
+  .tpg-reel .tpg-hero.has-photo .tpg-ov { bottom: var(--space-3); }
+  .tpg-reel .tpg-hero.has-photo .tpg-line.btn { min-height: 36px; }
+  .tpg.tpg-reel .itin-flight.is-pass .itin-pass-fig .money { font-size: var(--text-trip-fig); }
+  .tpg-reel .tpg-hero.has-photo .tpg-stub { right: var(--space-5); bottom: var(--space-3); }
+  .tpg-reel .tpg-tabs { margin-top: 0; padding-top: 0; }
+}
+/* From 1280 px the Itinerary is the picture's three columns: the tabs and the
+   day strip at the left, the route in the middle, the price at the right.
+   The body spans the first two columns under the banner; the tabs lie over
+   its first column and the strip starts under them. */
+@media (min-width: 1280px) {
+  .tpg.tpg-reel.is-itinerary { grid-template-columns: 320px minmax(0, 1fr) minmax(0, 24rem); grid-template-areas: "hero hero side" "tabs body side" "body body side"; column-gap: 28px; row-gap: var(--space-4); }
+  .tpg-reel.is-itinerary > .tpg-hero { grid-area: auto; grid-column: 1 / 3; grid-row: 1; }
+  .tpg-reel.is-itinerary > .tpg-tabs { grid-area: auto; grid-column: 1; grid-row: 2; z-index: 3; align-self: start; }
+  .tpg-reel.is-itinerary > .tpg-body { grid-area: auto; grid-column: 1 / 3; grid-row: 2 / 4; }
+  .tpg-reel.is-itinerary > .tpg-side { grid-area: auto; grid-column: 3; grid-row: 1 / 4; }
+  .tpg-reel.is-itinerary .tpg-itin { display: grid; grid-template-columns: 320px minmax(0, 1fr); align-items: start; column-gap: 28px; }
+  .tpg-reel.is-itinerary .tpg-itin > * { grid-column: 2; }
+  .tpg-reel.is-itinerary .tpg-itin > .daystrip-wrap { grid-column: 1; grid-row: 1 / span 12; margin: 70px 0 0; padding: 0 0 var(--space-1); }
+  .tpg-reel.is-itinerary .daystrip { grid-template-columns: repeat(var(--days), minmax(0, 1fr)); column-gap: var(--space-1); width: 100%; }
+  .tpg-reel.is-itinerary .daystrip-day { width: 100%; }
+}
+
+/* ---- K1 reel tabs v2, judgement plan B part 4: on the Costs tab below
+   1024 px the head is slim, as its approved picture: back, the trip's name
+   over its dates and party, More. The photo, the heart, the paper plane and
+   the stub belong to the other tabs (Save and Share are rows of More here).
+   The line stays the door to "Change your trip": its target is the whole
+   middle of the head. ---- */
+.tpg-line-short { display: none; }
+@media (max-width: 1023px) {
+  .tpg-reel.is-costs .tpg-hero,
+  .tpg-reel.is-costs .tpg-hero.has-photo { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: 10px; min-height: 0; margin: 0; padding: var(--space-3) 0 0; }
+  .tpg-reel.is-costs .tpg-photo,
+  .tpg-reel.is-costs .tpg-hero::after,
+  .tpg-reel.is-costs .tpg-save,
+  .tpg-reel.is-costs [data-testid="tpg-share"],
+  .tpg-reel.is-costs .tpg-stub,
+  .tpg-reel.is-costs .tpg-top-sp,
+  .tpg-reel.is-costs .tpg-line-full { display: none; }
+  .tpg-reel.is-costs .tpg-line-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tpg-reel.is-costs .tpg-top { display: contents; }
+  .tpg-reel.is-costs .tpg-top .ts-back { grid-column: 1; grid-row: 1; }
+  .tpg-reel.is-costs .tpg-top .trip-more-btn { grid-column: 3; grid-row: 1; }
+  .tpg-reel.is-costs .tpg-ov { position: relative; inset: auto; grid-column: 2; grid-row: 1; display: grid; justify-items: center; align-content: start; gap: 0; min-height: var(--tap); padding: 4px 0 0; text-align: center; }
+  .tpg-reel.is-costs .tpg-hero .tpg-name,
+  .tpg-reel.is-costs .tpg-hero.is-photo .tpg-name { position: relative; z-index: 1; max-width: 100%; overflow: hidden; color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: 1.15; letter-spacing: 0; text-overflow: ellipsis; text-shadow: none; white-space: nowrap; pointer-events: none; }
+  .tpg-reel.is-costs .tpg-hero .tpg-name-input { width: 100%; pointer-events: auto; text-align: center; }
+  .tpg-reel.is-costs .tpg-hero .tpg-line.btn,
+  .tpg-reel.is-costs .tpg-hero.is-photo .tpg-line.btn { position: absolute; inset: 0; align-items: flex-end; justify-content: center; min-height: var(--tap); padding: 0 0 5px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1.2; text-align: center; text-shadow: none; }
+  .tpg-reel.is-costs .tpg-tabs,
+  .tpg-reel.is-costs .tpg-hero:not(.has-photo) + .tpg-tabs { margin-top: 0; padding-top: 10px; border-radius: 0; background: none; }
+}
+
+/* fix2:price K1, reel tabs v2, judgement plan B2: the price column from
+   1024 px as the approved picture (the found trip's price): two small
+   switches at the two edges, the figure under its words, the parts on one
+   bracket with "=" and "+", what is not priced yet apart, Plan your days.
+   No card ground. */
+.tpc { display: grid; gap: 0; min-width: 0; }
+.tpc-ctl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.tpc-seg.seg { padding: 0; border: 0; background: var(--plan-hair); }
+.tpc-seg .seg-item {
+  position: relative;
+  isolation: isolate;
+  min-height: var(--tap);
+  padding: 0 calc(var(--space-3) + 3px);
+  background: none;
+  color: var(--text-2);
+  font-size: var(--text-label);
+}
+.tpc-seg .seg-item.is-selected { background: none; color: var(--text); font-weight: 800; }
+.tpc-seg .seg-item.is-selected::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpc-lbl { margin: var(--space-4) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: var(--leading-ui); }
+.tpc.is-slim .tpc-lbl { margin-top: 0; }
+.tpc-total { margin: var(--space-1) 0 0; }
+.tpc-n { color: var(--text); font-size: var(--text-found-total); font-weight: 900; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.tpc-n .not-yet { font-size: var(--text-headline); letter-spacing: 0; }
+.tpg .tpc .ccard-booked { justify-items: start; gap: var(--space-2); margin-top: var(--space-3); }
+.tpg .tpc .ccard-booked-miss { margin: 0; color: var(--text-2); font-size: var(--text-label); }
+.tpc-lines { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+.tpc-lines.is-sum { position: relative; padding-left: calc(var(--space-6) + var(--space-1)); border-bottom: var(--stroke-edge) solid var(--plan-hair); border-bottom-left-radius: var(--radius-panel); }
+.tpc-lines.is-sum::before {
+  content: "";
+  position: absolute;
+  top: var(--space-5);
+  bottom: 0;
+  left: calc(var(--space-3) - 1px);
+  width: var(--space-4);
+  border-left: var(--stroke-edge) solid var(--plan-hair);
+  border-bottom-left-radius: var(--radius-panel);
+}
+.tpc-line { position: relative; }
+.tpc-lines.is-sum > .tpc-line + .tpc-line { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tpc-op {
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--space-6) + var(--space-1)));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--space-5);
+  border: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 900;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.tpc-lines.is-sum > .tpc-line + .tpc-line > .tpc-op { top: 0; }
+.tpc-op.is-eq { border-color: var(--primary); background: var(--primary); color: var(--plan-cream); }
+.tpc-row.btn, .tpc-row.is-static {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) auto var(--space-4);
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--space-8);
+  padding: var(--space-1) 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  text-align: start;
+}
+.tpc-row .btn-label { display: contents; }
+.tpc-row .btn-icon { grid-column: 4; grid-row: 1; color: var(--text-3); }
+@media (hover: hover) { .tpc-row.btn:hover { background: var(--plan-hair); } }
+.tpc-ic { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); --icon-cut: var(--plan-disc-bg); }
+.tpc-name { display: grid; gap: 2px; min-width: 0; line-height: var(--leading-ui); }
+.tpc-name b { font-size: var(--text-lead); font-weight: 800; }
+.tpc-name small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+.tpc-fig { font-size: var(--text-lead); font-weight: 900; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tpc-fig .not-yet, .tpc-none { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.tpc-h { margin: var(--space-4) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.tpc-lines.is-apart, .tpc-lines.is-once { margin-top: 0; }
+.tpc-lines.is-apart .tpc-ic { width: var(--space-7); height: var(--space-7); margin-left: 2px; border: var(--stroke-edge) dashed var(--text-3); background: none; color: var(--text-2); }
+.tpc-lines.is-apart .tpc-name b { color: var(--text-2); }
+.tpc-cta { margin-top: var(--space-4); }
+.tpg .tpc-cta .tpg-plan.btn { width: 100%; min-height: var(--tap-main); }
+/* fix2:price end */
+
+/* fix2:trip K1, reel tabs v2, judgement plan B2 and A2: the flight's length
+   over the pass's line; no Own fare row beside a pass until it is asked for
+   or set; the stay's date clear of its mark; Before you go as one kit row
+   whose sheet holds the tips on cream. */
+.tpass-mid:has(.tpass-len) { gap: 3px; padding-top: 0; }
+.tpass-mid .tpass-len { color: var(--text); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.tpg.tpg-reel .itin-pass-own:not(:has(.plan-paid)) { display: none; }
+.tpg.tpg-reel .itin-stop-when { padding-right: var(--space-2); font-size: var(--text-caption); letter-spacing: -0.01em; white-space: nowrap; }
+.tpg-reel .bgo.is-door { display: block; }
+/* The row joins the kit's list: no section gap between them. */
+.tpg-main .itin-tools + .bgo.is-door { margin-top: calc(-1 * var(--space-6)); }
+.tpg-reel .bgo-door.itin-tool.btn { width: 100%; }
+.bgo-sheet .bgo { gap: var(--space-3); padding-bottom: var(--space-4); }
+.bgo-sheet .bgo-head { justify-content: flex-end; }
+.bgo-sheet .bgo-card { border: 0; background: var(--plan-cream); box-shadow: none; }
+/* fix2:trip end */
+/* fix4:trip K1, reel tabs v2, judgement plan B3: from 1024 px the photo head
+   keeps the picture's air under the site header; More's rows past the
+   picture's six (all functions) sit under a hairline. */
+@media (min-width: 1024px) { .tpg.tpg-reel { padding-top: var(--space-5); } }
+.trip-more-sheet .trip-more-menu > li.trip-more-later { margin-top: var(--space-3); padding-top: var(--space-1); border-top: var(--plan-edge) solid var(--plan-hair); }
+/* fix4:trip end */

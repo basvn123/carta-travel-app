@@ -5,8 +5,21 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   appendPoint, deltaSinceStart, lowest, latest, watch, unwatch, recordPrice, setWatchAlert,
-  listWatched, readWatchState, seedWatch, mergeWatch, syncWatch, resetWatchSyncForTests, watchId, MAX_POINTS,
+  listWatched, readWatchState, seedWatch, mergeWatch, syncWatch, resetWatchSyncForTests, watchId, MAX_POINTS, followOrder,
 } from '../src/lib/watchStore.js';
+
+test('the carousel leads with a line and the biggest move; one-point prices last', () => {
+  const p = (...eur) => eur.map((e, i) => ({ at: `2026-11-0${i + 1}T08:00:00Z`, eur: e }));
+  const one = { id: 'one', pts: p(94) };
+  const steady = { id: 'steady', pts: p(80, 80) };
+  const small = { id: 'small', pts: p(100, 104) };
+  const big = { id: 'big', pts: p(146, 141, 130, 118) };
+  const out = followOrder([one, steady, small, big]);
+  assert.deepEqual(out.map((x) => x.id), ['big', 'small', 'steady', 'one']);
+  assert.equal(out.length, 4, 'order only, nothing dropped');
+  assert.deepEqual(followOrder([{ id: 'a', pts: p(1) }, { id: 'b', pts: p(2) }]).map((x) => x.id), ['a', 'b'], 'ties keep the store order');
+  assert.deepEqual(followOrder(null), []);
+});
 
 const mem = () => {
   const m = new Map();

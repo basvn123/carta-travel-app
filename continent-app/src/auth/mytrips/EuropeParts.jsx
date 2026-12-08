@@ -1,13 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { stampTilt } from './atlas/pastBeside.js';
 import { MiniRoute } from './atlas/MiniRoute.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
-import {
-  CalendarIcon, ChevronRightIcon, GlobeIcon, MountainIcon, PencilIcon, ShareIcon, TrainIcon,
-} from '../../components/Icons.jsx';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { BadgesSheet } from './BadgesSheet.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
@@ -15,8 +13,9 @@ import { EuropeMap } from './atlas/AtlasPlate.jsx';
 import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { YearCard } from './YearStudio.jsx';
-import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty } from './atlas/Ink.jsx';
+import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty, Silhouette } from './atlas/Ink.jsx';
+import { Button } from '../../components/ui/index.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 
 /**
  * The parts of Your Europe with a record (G12 Phase E), drawn as the
@@ -231,82 +230,45 @@ export function Extremes({ ex }) {
   );
 }
 
-/** The traveller's own grade (owner review): "8" and a small "/10" on one
- *  baseline, a blaze-style meter under it painted to the grade; the best
- *  trip's number in umber 700 and its meter in umber 800. No pill, so it
- *  reads as Viantra's mark and not a stock badge. */
-export function GradeBadge({ n, top = false, stamp = '' }) {
+
+/**
+ * The badges as one door row (K1, reel tabs v2, checkpoint E, P37): the
+ * name, how many are earned, "See them"; the sheet holds every badge with
+ * its fact line (before: round stamps, a tap showed the line under them).
+ */
+export function BadgesRow({ items }) {
   const { t } = useI18n();
-  // In a past row the grade is an ink stamp (G12 atlas): a stable tilt from the trip's id, a 10 filled.
-  if (stamp) {
-    return (
-      <span className={`atlas-gstamp${n >= 10 ? ' is-ten' : ''}`} role="img" aria-label={t('mt.gradeAria', { n })}
-        style={{ '--tilt': `${stampTilt(stamp)}deg` }}>
-        <b aria-hidden="true">{n}</b>
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  return (
+    <>
+      <Pressable ref={ref} className="mte-door" data-mte="badges" haptic="tick" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <i className="mte-door-ic" aria-hidden="true"><HouseIcon.medal size={20} /></i>
+        <span className="mte-door-t">{t('mte.badges')}<small>{t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}</small></span>
+        <span className="mte-door-end">{t('mte.seeThem')}<ChevronRightIcon size={16} /></span>
+      </Pressable>
+      {open && <BadgesSheet items={items} anchorRef={ref} onClose={() => { setOpen(false); ref.current?.focus(); }} />}
+    </>
+  );
+}
+
+/** The year card as one row (K1, checkpoint E): "Your {year} card", Adjust
+ *  opens the studio, Share shares it. The example card offers Download only
+ *  (it is not the traveller's year). The preview lives in the studio. */
+export function YearCardRow({ year = null, onEdit, onShare, busy = false, example = '' }) {
+  const { t } = useI18n();
+  return (
+    <div className="mte-door is-yc" data-mte="year-card" role="group" aria-labelledby="mte-yc-t">
+      <i className="mte-door-ic" aria-hidden="true"><HouseIcon.picture size={20} /></i>
+      <span className="mte-door-t" id="mte-yc-t">{year != null ? t('mte.yearCardN', { year }) : t('mt.yearCard')}</span>
+      <span className="mte-door-two">
+        <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={onEdit}>{t('mte.adjust')}</Button>
+        <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={onShare} aria-busy={busy}
+          iconStart={example ? null : <HouseIcon.sharePlane size={16} />}>
+          {example ? t('mt.download') : t('mt.share')}
+        </Button>
       </span>
-    );
-  }
-  return (
-    <span className={`atlas-grade${top ? ' is-top' : ''}`} role="img" aria-label={t('mt.gradeAria', { n })}>
-      <span className="atlas-grade-n" aria-hidden="true"><b>{n}</b><small>/10</small></span>
-      <span className="atlas-grade-m" aria-hidden="true"><i style={{ width: top ? '100%' : `${Math.max(0, Math.min(10, n)) * 10}%` }} /></span>
-    </span>
-  );
-}
-
-const BADGE_ICON = { region: GlobeIcon, next: GlobeIcon, nightTrain: TrainIcon, longest: CalendarIcon, north: MountainIcon, ten: GlobeIcon };
-
-/** Mijlpalen as round badges: earned in umber, the ones still ahead outlined.
- *  A tap shows the badge's fact line under the row. */
-export function Badges({ items }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState('');
-  const picked = items.find((b) => b.id === open);
-  return (
-    <Sect id="mt-badges-h" full title={t('mt.milestones')} count={t('mt.nOf', { n: items.filter((b) => b.earned).length, total: items.length })}>
-      <div className="atlas-badges">
-        {items.map((b) => {
-          const Icon = BADGE_ICON[b.key] || GlobeIcon;
-          return (
-            <Pressable
-              key={b.id}
-              className={`atlas-badge${b.earned ? '' : ' is-locked'}`}
-              // An earned stamp sits at a fixed tilt from its id, like ink pressed by hand.
-              style={b.earned ? { '--tilt': `${stampTilt(b.id)}deg` } : undefined}
-              aria-label={b.earned ? b.label : t('mt.badgeNotYet', { name: b.label })}
-              aria-pressed={open === b.id}
-              onClick={() => setOpen(open === b.id ? '' : b.id)}
-            >
-              <i aria-hidden="true"><Icon size={24} /></i><span className="atlas-badge-l">{b.label}</span>
-            </Pressable>
-          );
-        })}
-      </div>
-      {picked?.sub && <p className="atlas-badge-sub" role="status">{picked.sub}</p>}
-    </Sect>
-  );
-}
-
-/** Jouw jaarkaart: the studio's card as a live preview, Aanpassen and Delen.
- *  The example card offers Download only (it is not the traveller's year). */
-export function YearCardSection({ model, geo, onEdit, onShare, busy = false, example = '' }) {
-  const { t } = useI18n();
-  return (
-    <Sect id="mt-yc-h" full title={t('mt.yearCard')}>
-      <div className="atlas-yc-wrap">
-        {/* The preview is a mouse and touch shortcut to Aanpassen, which is the named control beside it;
-            hidden from the keyboard and screen readers so the card's many words never have to fit a name. */}
-        <Pressable className="atlas-ycbtn" tabIndex={-1} aria-hidden="true" onClick={onEdit}>
-          <YearCard model={model} geo={geo} width={210} example={example} />
-        </Pressable>
-        <div className="atlas-yc-acts">
-          <Pressable className="atlas-btn is-soft" onClick={onEdit}><PencilIcon size={16} />{t('mt.adjust')}</Pressable>
-          <Pressable className="atlas-btn is-primary" onClick={onShare} aria-busy={busy}>
-            {example ? t('mt.download') : <><ShareIcon size={16} />{t('mt.share')}</>}
-          </Pressable>
-        </div>
-      </div>
-    </Sect>
+    </div>
   );
 }
 
@@ -392,7 +354,6 @@ export function PastYear({
   const nameRef = useRef(null);
   const moved = useRef(false);
   useEffect(() => { if (moved.current) { moved.current = false; nameRef.current?.focus(); } }, [pick]);
-  const nights = rows.reduce((n, x) => n + (x.nights > 0 ? x.nights : 0), 0);
   const lift = (x) => (onLift ? {
     onMouseEnter: () => onLift(x.id), onMouseLeave: () => onLift(''), onFocus: () => onLift(x.id), onBlur: () => onLift(''),
   } : {});
@@ -405,39 +366,36 @@ export function PastYear({
   const rating = rateId === wide.id && wide.grade == null && onRate;
   const wideMoved = wide.open && wide.vs != null && Math.round(wide.vs) !== 0;
   return (
-    <div className="atlas-pyear mt-pyear">
-      <h4 className="atlas-pyear-h">
-        {year}
-        <span>{[t(rows.length === 1 ? 'mt.trips1' : 'mt.tripsN', { n: rows.length }), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', ')}</span>
-      </h4>
+    <div className="atlas-pyear mt-pyear" data-mte="past-year">
+      {/* K1 checkpoint E: no rule under the year. Note 10 on checkpoint F: the year alone, no "2 trips, 11 nights" beside it. */}
+      <h4 className="mte-pyear-h">{year}</h4>
       <div className="mt-sliv">
         {rows.map((x) => {
-          const month = monthShort(x.start);
           if (x.id !== wide.id) {
-            const words = [x.title, month].filter(Boolean).join(', ');
+            // A thin sliver is the photo only (the picture); its name and month are its accessible name.
+            const words = [x.title, monthShort(x.start)].filter(Boolean).join(', ');
             return (
               <Pressable key={x.id} className="mt-sliv-s" aria-label={words} onClick={() => { moved.current = true; setPick(x.id); }} {...lift(x)}>
                 <span className="mt-sliv-img" aria-hidden="true">{photo(x)}</span>
-                <span className="mt-sliv-v" aria-hidden="true">{words}</span>
               </Pressable>
             );
           }
-          const meta = [x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '', month].filter(Boolean).join(', ');
+          // One line under the name: nights, the month in full, the grade in words (the picture).
+          const meta = [
+            x.nights > 0 ? t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights }) : '',
+            monthLong(x.start),
+            x.grade != null ? t('mte.outOf10', { n: x.grade }) : '',
+          ].filter(Boolean).join(', ');
           return (
-            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}`} {...lift(x)}>
+            <div key={x.id} className={`mt-sliv-s is-open${x.open ? ' is-memory' : ''}${x.grade != null && x.grade === bestGrade ? ' is-best' : ''}`} {...lift(x)}>
               <span className="mt-sliv-img" onClick={x.onOpen} aria-hidden="true">{photo(x)}</span>
               {(x.menuActions?.length > 0 || x.onRemove) && (
                 <CardMenu actions={x.menuActions || []} onRemove={x.onRemove} removeLabel={x.removeLabel} />
               )}
               <span className="mt-sliv-info">
                 <Pressable ref={nameRef} className="mt-sliv-name" onClick={x.onOpen} aria-expanded={x.open}><span>{x.title}</span></Pressable>
-                <span className="mt-sliv-meta">
-                  {(x.flags || []).map((c) => <CountryFlag key={c} country={c} size={14} />)}
-                  <span>{meta}</span>
-                </span>
-                {x.grade != null ? (
-                  <GradeCells n={x.grade} top={x.grade === bestGrade} label={t('mt.gradeAria', { n: x.grade })} />
-                ) : onRate ? (
+                {meta && <span className="mt-sliv-meta"><span>{meta}</span></span>}
+                {x.grade != null ? null : onRate ? (
                   <GradeEmpty>
                     <Pressable className="ink-give" aria-expanded={rating} onClick={() => onRateOpen?.(wide.id)}>{t('mt.giveGrade')}</Pressable>
                   </GradeEmpty>
@@ -464,36 +422,69 @@ const monthShort = (iso) => {
   try { return new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).toLocaleDateString(activeLocale(), { month: 'short', timeZone: 'UTC' }).replace(/\.$/, ''); } catch { return ''; }
 };
 
+/** "September": the open trip's month in full, as the picture writes it. */
+const monthLong = (iso) => {
+  if (!iso) return '';
+  try { return new Intl.DateTimeFormat(activeLocale(), { month: 'long', timeZone: 'UTC' }).format(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`)); } catch { return ''; }
+};
+
 /**
- * The country sheet (tap a country on the plate): the years and the nights
- * there, what is saved in it, a day as the traveller logged it and as Viantra
- * prices it now, with Show saved and Plan a trip. A hand mark is set or
- * taken off here too, unless a trip put the country on the map.
- *   info { cc, name, years, trips, nights, hand, saved, dayYou, dayNow, canToggle, been }
+ * The country sheet (K1 commit 9, `mytrips-country.png`; a tap on a country
+ * on Your Europe's map, or its name in Countries as a list): the shape in
+ * its year's tone, the flag, the name and the last year there; three
+ * figures (trips, nights, saved places); a day as the traveller logged it
+ * and as Viantra prices it now, each "Not yet" when unknown; Plan a trip
+ * to it as the one pill, Show my saved places as the quiet line. A hand
+ * mark is set or taken off here too, unless a trip put the country on the map.
+ *   info { cc, name, years, trips, nights, hand, saved, dayYou, dayNow, canToggle, been, tone }
  */
-export function CountrySheet({ info, onClose, onToggle, onShowSaved, onPlan }) {
+export function CountrySheet({ info, geo = null, onClose, onToggle, onShowSaved, onPlan }) {
   const { t } = useI18n();
-  const been = info.years.length ? info.years.join(', ') : info.hand ? t('mt.ctyByHand') : t('mt.ctyNotYet');
+  const shape = geo?.countries?.find((c) => c.cc === info.cc)?.d || '';
+  const last = info.years.length ? t('mte.lastThere', { year: info.years[info.years.length - 1] }) : info.hand ? t('mt.ctyByHand') : '';
+  const perDay = (v) => (Number.isFinite(v) ? `${formatMoney(v)} ${t('mt.aPerson')}` : t('mt.ctyNotYet'));
+  const fig = (v, one, many, key) => (
+    <div className="mte-cty-f" data-mte={key}><b>{v}</b><small>{t(v === 1 ? one : many)}</small></div>
+  );
   return (
-    <SheetShell title={info.name} onClose={onClose} labelId="mt-cty-title" width={480}>
-      <div className="atlas-cty">
-        <dl className="atlas-kv">
-          <div><dt>{t('mt.ctyBeen')}</dt><dd>{been}</dd></div>
-          {info.trips > 0 && <div><dt>{t('mt.ctyTripsNights')}</dt><dd>{info.trips}, {info.nights}</dd></div>}
-          <div><dt>{t('mt.ctySaved')}</dt><dd>{info.saved}</dd></div>
-          {Number.isFinite(info.dayYou) && <div><dt>{t('mt.ctyDayYou')}</dt><dd>{formatMoney(info.dayYou)}</dd></div>}
-          <div><dt>{t('mt.ctyDayNow')}</dt><dd>{Number.isFinite(info.dayNow) ? formatMoney(info.dayNow) : t('mt.ctyNotYet')}</dd></div>
-        </dl>
-        {info.canToggle && (
-          <Pressable className="atlas-lnk is-start" onClick={() => onToggle?.(info.cc)}>
-            {t(info.been ? 'mt.ctyUnmark' : 'mt.ctyMark')}
-          </Pressable>
-        )}
-        <div className="atlas-two">
-          <Pressable className="atlas-btn is-soft" onClick={onShowSaved}>{t('mt.ctyShowSaved')}</Pressable>
-          <Pressable className="atlas-btn is-primary" onClick={onPlan}>{t('mt.ctyPlan')}</Pressable>
+    <SheetShell
+      title={(
+        <>
+          {shape && <Silhouette d={shape} className={`mte-cty-shape${info.tone ? ` ${info.tone}` : ''}`} />}
+          <CountryFlag country={info.cc} size={40} className="mte-cty-flag" />
+          <span className="mte-cty-name">{info.name}</span>
+          {last && <small className="mte-cty-last">{last}</small>}
+        </>
+      )}
+      onClose={onClose}
+      labelId="mt-cty-title"
+      width={480}
+      className="mte-menu-sheet mte-cty"
+    >
+      <div className="mte-cty-f3">
+        {fig(info.trips, 'mte.fTrip1', 'mte.fTripN', 'trips')}
+        {fig(info.nights, 'mte.fNight1', 'mte.fNightN', 'nights')}
+        {fig(info.saved, 'mte.fSaved1', 'mte.fSavedN', 'saved')}
+      </div>
+      <div className="mte-cty-facts">
+        <div className="mte-cty-row">
+          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.coin size={20} /></span>
+          <span>{t('mte.dayThere')}</span><b>{perDay(info.dayYou)}</b>
+        </div>
+        <div className="mte-cty-row">
+          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.wayFly size={20} /></span>
+          <span>{t('mte.dayNow')}</span><b>{perDay(info.dayNow)}</b>
         </div>
       </div>
+      <Button variant="primary" go block haptic="confirm" className="mte-cty-plan" onClick={onPlan}>{t('mte.planTo', { country: info.name })}</Button>
+      <Pressable className="mte-quiet mte-cty-saved" haptic="tick" onClick={onShowSaved}>
+        {info.saved > 0 ? t(info.saved === 1 ? 'mte.showSaved1' : 'mte.showSavedN', { n: info.saved }) : t('mt.ctyShowSaved')}
+      </Pressable>
+      {info.canToggle && (
+        <Pressable className="mte-quiet mte-cty-mark" haptic="tick" onClick={() => onToggle?.(info.cc)}>
+          {t(info.been ? 'mt.ctyUnmark' : 'mt.ctyMark')}
+        </Pressable>
+      )}
     </SheetShell>
   );
 }

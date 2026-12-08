@@ -1,5 +1,5 @@
-/* Together (T928 to T932, owner-approved spec v2): the friends page behind
-   the header's people door, its sub-screens, and the one-line friend
+/* Together (T928 to T932, owner-approved spec v2): the Friends page, its
+   sub-screens, and the one-line friend
    signals across Viantra. Class prefix .tg-. Loaded by src/together/parts.jsx.
 
    House style (account lane, 2026-11): no dark slab outside the plates and
@@ -13,33 +13,11 @@
    - the "You and Sam" map: both ink, you paper with an ink edge, them the
      control grey, each carried by a legend word and a count. */
 
-/* ── The header door ─────────────────────────────────────────────────── */
+/* ── The header's pills ──────────────────────────────────────────────── */
 
-.tg-door { position: relative; }
-.tg-door svg, .tg-door.on svg { color: var(--action-text); }
-.tg-door-n {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
-  border: 2px solid var(--surface);
-  font-size: var(--text-micro);
-  font-weight: 700;
-  line-height: 14px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* G12 (decision.md step 10): the header's two pills, 44 px tall. Together
-   wears the people glyph and its word on a phone and from 1100 px, the
-   glyph alone (with its tooltip) from 769 to 1099 px, where the places
-   need the room. Signed out, Sign in is the second pill. */
-.app-header .hdr-pill {
+/* G12 (decision.md step 10): a header pill is 44 px tall. Signed out, Sign
+   in is one (Friends is a place in the row and in the dock now, K1). */
+:is(.app-header, .page-face) .hdr-pill {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -65,12 +43,6 @@
   .hdr-pill:hover { border-color: var(--edge); }
 }
 .hdr-pill.on { background: var(--select-bg); border-color: var(--select-border); color: var(--select-ink); }
-/* The header doors are solid terracotta (owner, 2026-11-28). Kept at the
-   base pill's weight (0,2,0, :where() for the states) and placed after it,
-   so they win by order without outranking the route sheets (css-routes). */
-.app-header .tg-door { background: var(--action); border-color: var(--action); color: var(--action-text); }
-.app-header :where(.tg-door).on { background: var(--action-press); border-color: var(--action-press); color: var(--action-text); }
-@media (hover: hover) { .app-header :where(.tg-door):hover { background: var(--action-hover); border-color: var(--action-hover); } }
 /* The kit Button draws Sign in; this keeps it the pill's size and shape. */
 .btn.hdr-pill.signin-pill {
   min-height: var(--tap);
@@ -83,11 +55,13 @@
   font-weight: 600;
 }
 .app-header-account:has(.hdr-pill) { gap: var(--space-2); }
-/* The guest's split pill (Explore rails, owner 2026-11-18): one outline
+/* These pills also stand in the page face (components/PageFace.jsx), the
+   header's account door on a page that has no header above it.
+   The guest's split pill (Explore rails, owner 2026-11-18): one outline
    around the person face (Account) and "Sign in" (the dialog), so the
    header holds two shapes instead of three. Each half is its own 44 px
    control with its own focus ring; the outline darkens on either's hover. */
-.app-header .acct-split {
+:is(.app-header, .page-face) .acct-split {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -98,15 +72,15 @@
   color: var(--action-text);
   transition: background-color var(--dur-1) var(--ease-out);
 }
-.app-header .acct-split .account-door { width: calc(var(--tap) - 2px); height: calc(var(--tap) - 2px); }
-.app-header .acct-split .account-door-disc {
+:is(.app-header, .page-face) .acct-split .account-door { width: calc(var(--tap) - 2px); height: calc(var(--tap) - 2px); }
+:is(.app-header, .page-face) .acct-split .account-door-disc {
   width: 32px;
   height: 32px;
   background: var(--action-hover);
   color: var(--action-text);
   box-shadow: none;
 }
-.app-header .acct-split .btn.hdr-pill.signin-pill {
+:is(.app-header, .page-face) .acct-split .btn.hdr-pill.signin-pill {
   min-height: calc(var(--tap) - 2px);
   padding: 0 var(--space-4) 0 var(--space-1);
   border: 0;
@@ -115,34 +89,25 @@
   font-weight: 700;
 }
 @media (hover: hover) {
-  .app-header .acct-split:hover { background: var(--action-hover); border-color: var(--action-hover); }
-  .app-header .acct-split .account-door:not(.on):hover { background: transparent; }
-  .app-header .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--action-press); }
+  :is(.app-header, .page-face) .acct-split:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover { background: transparent; }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--action-press); }
 }
 /* Signed in, the avatar is the initial on beige with a thin umber ring,
    so it reads as a person, not as an empty button. */
-.app-header .account-door-disc.has-initial {
+:is(.app-header, .page-face) .account-door-disc.has-initial {
   background: var(--action);
   color: var(--action-text);
   font-weight: 700;
 }
-/* G16 (decision 0017): the glyph and the badge on every width, the word
-   "Vrienden" from 1100 px. */
-@media (max-width: 1099px) {
-  .tg-door.hdr-pill { width: var(--tap); padding: 0; justify-content: center; }
-  .tg-door-word { display: none; }
-}
-/* Signed out the row is Together, Sign in and the 44 px account icon (a
-   guest's way to Account, fixes round 1). Measured 2026-11-18: at 390 the
-   widest set, fr "Ensemble" and "Se connecter" plus the icon, no longer
-   fits beside the logo with the word, so under 400 px Together is its
-   glyph alone (its name and tooltip stay). */
-@media (max-width: 399px) {
-  .app-header-account:has(.signin-pill) .tg-door.hdr-pill { width: var(--tap); padding: 0; justify-content: center; }
-  .app-header-account:has(.signin-pill) .tg-door-word { display: none; }
-}
+/* In the header the split pill's halves are 42 px inside its 1 px edge; in
+   the page face, under a thumb, each half is a full 44 px target. After the
+   rules above (same weight), so it wins by order. */
+.page-face .acct-split { height: calc(var(--tap) + 2px); }
+.page-face .acct-split .account-door { width: var(--tap); height: var(--tap); }
+.page-face .acct-split .btn.hdr-pill.signin-pill { min-height: var(--tap); }
 @media (prefers-reduced-motion: reduce) {
-  .hdr-pill, .app-header .acct-split { transition: none; }
+  .hdr-pill, :is(.app-header, .page-face) .acct-split { transition: none; }
 }
 
 /* ── Faces in four tones ─────────────────────────────────────────────── */
@@ -175,9 +140,7 @@
 .tg-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
 .tg-head.is-sub { gap: var(--space-1); }
 .tg-head.is-home { align-items: stretch; }
-.tg-head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .tg-head.is-home > .btn { align-self: flex-start; }
-.tg-privacy { color: var(--text-2); margin-right: calc(var(--space-2) * -1); }
 .tg-h1 {
   margin: 0;
   font-size: var(--text-headline);
@@ -190,237 +153,19 @@
 .tg-h2 { margin: 0; font-size: var(--text-title); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
 .tg-block { display: grid; gap: var(--space-3); min-width: 0; }
 .tg-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); }
-.tg-muted { margin: 0; font-size: var(--text-body); color: var(--text-2); }
 .tg-label { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
 
 /* Phone: one column in the page's own order. Desktop: two columns. */
-.tg-grid { display: grid; gap: var(--space-5); }
-.tg-col { display: contents; }
-.tg-o-meet { order: 2; }
-.tg-o-groups { order: 3; }
-.tg-o-plans { order: 4; }
-.tg-o-people { order: 5; }
-.tg-o-badges { order: 6; }
-.tg-o-guides { order: 7; }
 @media (min-width: 769px) and (max-width: 1023px) {
   .tg-page { max-width: 760px; }
 }
 @media (min-width: 1024px) {
   .tg-page { padding: var(--space-4) var(--page-gutter) var(--space-8); }
-  .tg-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: var(--space-6); }
-  .tg-col { display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
-  .tg-col > * { order: 0; }
-}
-
-/* ── To answer ───────────────────────────────────────────────────────── */
-
-.tg-wait { display: grid; gap: var(--space-2); }
-.tg-wr, .tg-found {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-1);
-}
-.tg-wr-tx { display: grid; gap: 2px; min-width: 0; }
-.tg-wr-tx b { font-size: var(--text-body); font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
-.tg-wr-tx span { font-size: var(--text-label); color: var(--text-2); }
-.tg-wr-acts { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
-@media (max-width: 420px) {
-  .tg-wr { grid-template-columns: auto minmax(0, 1fr); }
-  .tg-wr-acts { grid-column: 1 / -1; justify-content: flex-start; }
-}
-
-/* T986: To answer is one card of rows split by hairlines, as Friends is, and a
-   row keeps its answer beside it on a phone too (the tick icon steps aside). */
-.tg-wait.tg-list { gap: 0; padding: 0 var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-wait.tg-list .tg-wr { padding: var(--space-3) 0; background: none; border-radius: 0; box-shadow: none; }
-.tg-wait.tg-list .tg-wr + .tg-wr { border-top: 1px solid var(--border-soft); }
-.tg-wait.tg-list .tg-wr-acts { flex-wrap: nowrap; gap: var(--space-1); }
-@media (max-width: 420px) {
-  .tg-wait.tg-list .tg-wr { grid-template-columns: auto minmax(0, 1fr) auto; }
-  .tg-wait.tg-list .tg-wr-acts { grid-column: auto; }
-  .tg-wait.tg-list .tg-wr-acts .btn-icon { display: none; }
-}
-.tg-invite { display: grid; gap: var(--space-4); }
-
-/* ── Plans that meet: a paper card, the shared days outlined ─────────── */
-
-.tg-meet {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-  color: var(--text);
-}
-.tg-meet h3 {
-  margin: 0;
-  max-width: 24ch;
-  font-size: var(--text-title);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.tg-meet .tg-faces .frn-face { border-color: var(--surface); }
-.tg-lanes {
-  position: relative;
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-panel);
-  background: var(--surface-page);
-}
-.tg-scale {
-  display: grid;
-  margin-left: 34px;
-  font-size: var(--text-micro);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-2);
-}
-.tg-scale span { text-align: center; }
-.tg-lane { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: var(--space-2); align-items: center; }
-.tg-track { position: relative; height: 24px; }
-.tg-bar {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-  white-space: nowrap;
-  font-size: var(--text-micro);
-  font-weight: 700;
-}
-.tg-bar.is-you { background: var(--surface); color: var(--text); outline: var(--stroke-edge) solid var(--text); outline-offset: calc(-1 * var(--stroke-edge)); }
-.tg-bar.is-them { background: var(--neutral-200); color: var(--text); }
-.tg-over {
-  position: absolute;
-  top: calc(var(--space-3) + 18px);
-  bottom: var(--space-2);
-  border: 2px dashed var(--action);
-  border-radius: var(--radius-control);
-  pointer-events: none;
-}
-.tg-meet-acts { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-/* "Hide" on paper is the kit's quiet button (the class name stays). */
-.tg-meet .btn.tg-on-dark-quiet { background: transparent; color: var(--action-hover); border-color: transparent; }
-@media (hover: hover) {
-  .tg-meet .btn.tg-on-dark-quiet:hover { background: var(--surface-hover); }
 }
 
 /* ── Group trips ─────────────────────────────────────────────────────── */
 
-.tg-gp {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface);
-  border-radius: var(--radius-sheet);
-  box-shadow: var(--elev-1);
-}
-.tg-gp-hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
-.tg-gp-hd b { display: block; font-size: var(--text-lead); font-weight: 600; color: var(--text); }
-.tg-gp-hd span { font-size: var(--text-label); color: var(--text-2); }
-.tg-fit {
-  display: grid;
-  gap: var(--space-2);
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-}
-/* Inside a group card the budget line is a section of the card, not a
-   card in a card. */
-.tg-gp .tg-fit { padding: var(--space-3) 0 0; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--border-soft); }
-.tg-fit-row { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); color: var(--text-2); }
-.tg-fit-row b { color: var(--text); font-size: var(--text-body); font-variant-numeric: tabular-nums; }
-.tg-fitbar { position: relative; height: 26px; margin-bottom: 18px; border-radius: var(--radius-control); background: var(--surface-sunken); }
-.tg-fitbar-ok { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: var(--radius-sm); background: var(--umber-200); }
-.tg-fitbar-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: var(--radius-sm); background: var(--text); }
-.tg-fitbar-tick.is-mine { background: var(--action); }
-.tg-fitbar-lbl {
-  position: absolute;
-  bottom: -18px;
-  transform: translateX(-50%);
-  font-size: var(--text-micro);
-  font-weight: 600;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-/* A poll is a list of hairline rows inside the card (the one row language),
-   not boxes in a card; the vote share is the beige fill behind each row. */
-.tg-poll { display: grid; gap: 0; }
-.tg-poll-q { font-size: var(--text-caption); font-weight: 600; color: var(--text-2); }
-.tg-opt.btn {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: auto;
-  min-height: var(--tap);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  border-bottom: 1px solid var(--border-soft);
-  border-radius: 0;
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  overflow: hidden;
-  font-weight: 400;
-}
-.tg-opt-fill { position: absolute; inset: 0; background: var(--umber-50); transition: transform var(--dur-2) var(--ease-out); transform-origin: left; }
-.tg-opt > .btn-label {
-  position: static;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-}
-.tg-opt > .btn-label > :not(.tg-opt-fill) { position: relative; }
-.tg-opt b { display: block; font-size: var(--text-body); font-weight: 600; }
-.tg-opt small { display: block; font-size: var(--text-caption); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-opt small.is-over { color: var(--text-2); }
-.tg-poll-q + .tg-opt.btn { border-top: 1px solid var(--border-soft); }
-.tg-opt[aria-pressed="true"] { border-color: var(--border-soft); background: var(--select-row); }
-.tg-opt[aria-pressed="true"] b { color: var(--select-ink); }
-.tg-opt-ck {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border);
-  color: var(--action-text);
-}
-.tg-opt[aria-pressed="true"] .tg-opt-ck { background: var(--action); border-color: var(--action); }
-/* The group's figure is the total plate (kit); this only places it. */
-.tg-money2.hs-plate { margin: var(--space-2) 0; }
 /* Sentence case for the plate name: the key is a unit line that starts lower case. */
-.tg-money2 .hs-plate-name::first-letter { text-transform: uppercase; }
-.tg-budget { display: flex; align-items: flex-end; gap: var(--space-2); flex-wrap: wrap; }
-.tg-budget input {
-  width: 8ch;
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  font: inherit;
-  font-size: var(--text-lead);
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-.tg-budget input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--action); }
 .tg-new { display: grid; gap: var(--space-3); }
 .tg-new input[type="text"] {
   min-height: var(--tap);
@@ -434,165 +179,14 @@
 }
 .tg-new input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-color: var(--action); }
 .tg-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.tg-addopt { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; }
-.tg-addopt input, .tg-addopt select {
-  min-height: var(--tap);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  font: inherit;
-  font-size: var(--text-lead);
-  color: var(--text);
-  max-width: 100%;
-}
-
-/* ── Friends' plans: the shelf ───────────────────────────────────────── */
-
-.tg-shelf {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(200px, 62%);
-  gap: var(--space-3);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding-bottom: var(--space-1);
-}
-.tg-shelf::-webkit-scrollbar { display: none; }
-@media (min-width: 769px) { .tg-shelf { grid-auto-columns: minmax(180px, calc((100% - 2 * var(--space-3)) / 3)); } }
-.tg-shelf.is-all { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); overflow: visible; }
-.tg-fp { scroll-snap-align: start; display: grid; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); overflow: hidden; }
-.tg-fp.is-open { outline: 2px solid var(--select-border); outline-offset: -2px; }
-.tg-fp-ph { position: relative; aspect-ratio: 4 / 3; background: var(--surface-sunken); }
-.tg-fp-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tg-fp-ph .frn-face { position: absolute; left: var(--space-3); bottom: -14px; box-sizing: content-box; border: 2px solid var(--surface); }
-.tg-fp-bd.btn > .btn-label { display: grid; justify-items: start; gap: 2px; width: 100%; }
-.tg-fp-bd.btn {
-  display: flex;
-  padding: var(--space-5) var(--space-3) var(--space-3);
-  border-radius: 0;
-  color: var(--text);
-  text-align: left;
-  font-weight: 400;
-  height: auto;
-}
-.tg-fp-bd b { font-size: var(--text-body); font-weight: 600; }
-.tg-fp-bd span { font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-fp-who { color: var(--text-3); }
-
-/* ── Friends: rows ───────────────────────────────────────────────────── */
-
-/* G16: the friends rows (.tg-people) left with the Vrienden photo cards. */
-.tg-pr.btn > .btn-label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; width: 100%; }
-.tg-pr.is-static { display: grid; }
-.tg-pr.btn, .tg-pr.is-static {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  width: 100%;
-  min-height: 60px;
-  padding: var(--space-3) 0;
-  border-radius: 0;
-  border-top: 1px solid var(--border-soft);
-  color: var(--text);
-  text-align: left;
-  font-weight: 400;
-  height: auto;
-}
-.tg-pr-tx { display: grid; gap: 2px; min-width: 0; }
-.tg-pr-tx b { font-size: var(--text-body); font-weight: 600; overflow-wrap: anywhere; }
-.tg-pr-tx span { font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-pr-go { color: var(--text-3); }
 
 /* ── Add a friend and Friends see ────────────────────────────────────── */
 
-.tg-addw { display: grid; gap: var(--space-4); align-content: start; }
-@media (max-width: 1023px) { .tg-addw { display: grid; } }
 .tg-hand { display: grid; gap: var(--space-2); padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-hand .tg-found { padding: var(--space-3) 0 0; background: none; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border-soft); }
-.tg-in { display: flex; gap: var(--space-2); align-items: stretch; }
-.tg-in .acct-handle-row { flex: 1 1 auto; min-width: 0; }
-.tg-sharecard {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding: var(--space-4);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-1);
-}
-.tg-share-tx { display: grid; gap: var(--space-1); min-width: 0; }
-.tg-share-tx b { font-size: var(--text-lead); font-weight: 600; }
-.tg-share-acts { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-2); }
 .tg-qr { width: 112px; height: 112px; padding: var(--space-1); background: var(--surface); border-radius: var(--radius-control); }
 .tg-qr svg { display: block; width: 100%; height: 100%; }
 .tg-qr rect { fill: var(--text); }
 .tg-qr-wait { display: block; width: 112px; height: 112px; border-radius: var(--radius-control); background: var(--surface-sunken); }
-@media (max-width: 420px) { .tg-sharecard { grid-template-columns: minmax(0, 1fr); } }
-.tg-toggles { display: grid; background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); padding: 0 var(--space-4); }
-.tg-toggles > * + * { border-top: 1px solid var(--border-soft); }
-.tg-toggles .ui-switch { padding: var(--space-3) 0; }
-.tg-trow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 56px; }
-.tg-trow b { font-size: var(--text-body); font-weight: 500; }
-
-/* ── A friend's page ─────────────────────────────────────────────────── */
-
-.tg-fhead { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3) var(--space-4); align-items: center; }
-.tg-fhead-tx { display: grid; gap: 2px; min-width: 0; }
-/* T986: Invite to a trip and More sit under the name on every width, like
-   Add a friend under Together; their menus open to the right so they stay
-   on screen. */
-.tg-fhead-acts { grid-column: 1 / -1; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; justify-content: flex-start; }
-.tg-menu { position: relative; }
-.tg-menu-list {
-  position: absolute;
-  left: 0;
-  top: calc(100% + var(--space-1));
-  z-index: var(--z-popover);
-  display: grid;
-  min-width: 200px;
-  padding: var(--space-1);
-  background: var(--surface);
-  border-radius: var(--radius-control);
-  box-shadow: var(--elev-2);
-}
-.tg-menu-item.btn { justify-content: flex-start; width: 100%; color: var(--text); }
-.tg-menu-item.is-danger { color: var(--danger); }
-.tg-duo svg { display: block; width: 100%; height: auto; max-width: 560px; }
-.tg-duo .is-both { fill: var(--text); }
-.tg-duo .is-you { fill: var(--surface); stroke: var(--text); stroke-width: 1.5; }
-.tg-duo .is-them { fill: var(--edge); }
-.tg-duo .is-none { fill: var(--surface-sunken); }
-.tg-duo text { font-family: var(--font); font-size: var(--text-lead); font-weight: 700; fill: var(--text-3); }
-.tg-duo text.is-on { fill: var(--surface); }
-.tg-leg { display: flex; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-2); font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-leg i { display: inline-block; width: 10px; height: 10px; margin-right: var(--space-2); border-radius: var(--radius-sm); }
-.tg-leg .is-both { background: var(--text); }
-.tg-leg .is-you { background: var(--surface); outline: var(--stroke-edge) solid var(--text); outline-offset: calc(-1 * var(--stroke-edge)); }
-.tg-leg .is-them { background: var(--edge); }
-.tg-tip, .tg-bi {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  box-shadow: var(--elev-1);
-}
-.tg-tip { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
-.tg-tip b, .tg-bi b { font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tg-tip q { display: block; margin-top: var(--space-1); font-size: var(--text-body); line-height: var(--leading-body); color: var(--text-2); quotes: none; }
-.tg-bi-img { width: 56px; height: 56px; border-radius: var(--radius-control); object-fit: cover; display: block; }
-.tg-bi-tx { display: grid; gap: 2px; min-width: 0; }
-.tg-bi-tx span { font-size: var(--text-label); color: var(--text-2); font-variant-numeric: tabular-nums; }
-.tg-list { display: grid; gap: var(--space-2); }
-@media (max-width: 420px) {
-  .tg-bi { grid-template-columns: auto minmax(0, 1fr); }
-  .tg-bi > .btn { grid-column: 1 / -1; justify-self: start; }
-}
 
 /* ── The one-line signals across Viantra ───────────────────────────────── */
 
@@ -630,156 +224,28 @@
 .tg-planq .btn { grid-column: 2; justify-self: start; }
 .tg-joins { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0 0; font-size: var(--text-label); color: var(--text-2); }
 
-@media (prefers-reduced-motion: reduce) {
-  .tg-opt-fill { transition: none; }
-}
-
-/* ── Ask to join (T939) ──────────────────────────────────────────────── */
-
-.tg-askjoin { display: inline-grid; gap: var(--space-1); justify-items: start; }
-.tg-fp-act { padding: 0 var(--space-3) var(--space-3); }
-.tg-askjoin-err { font-size: var(--text-caption); color: var(--danger); }
-@media (max-width: 420px) {
-  .tg-bi > .tg-askjoin { grid-column: 1 / -1; justify-self: start; }
-}
-
 /* ── Settle up (T940) ────────────────────────────────────────────────── */
-
-.tg-amount { font-variant-numeric: tabular-nums; color: var(--text); }
-.tg-wr-tx .tg-amount { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.tg-block-head > .tg-amount { font-size: var(--text-lead); font-weight: 600; }
-.tg-wr-acts a.btn { text-decoration: none; }
-.tg-addcost-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); }
-.tg-addcost .tg-pick { align-items: center; }
-.tg-addcost .tg-pick .tg-label { flex-basis: 100%; }
-.tg-ledger { list-style: none; margin: 0; padding: 0; display: grid; }
-.tg-ledger li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto var(--tap);
-  gap: var(--space-3);
-  align-items: center;
-  min-height: var(--tap);
-  border-top: 1px solid var(--border-soft);
-}
-.tg-ledger-tx { display: grid; gap: 2px; min-width: 0; padding: var(--space-2) 0; }
-.tg-ledger-tx span { font-size: var(--text-body); color: var(--text); overflow-wrap: anywhere; }
-.tg-ledger li > .tg-amount { font-size: var(--text-body); text-align: right; }
-.tg-ledger-gap { width: var(--tap); }
-@media (max-width: 420px) {
-  .tg-addcost-row { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* T986: Guides as two photo cards, the duo map in a card, the poll's add
-   button, as in the proposal. */
-.tg-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.tg-gd.btn { display: block; align-self: start; height: auto; padding: 0; text-align: left; background: none; border: 0; border-radius: var(--radius-card); }
-.tg-gd.btn > .btn-label { display: grid; gap: 2px; justify-items: start; width: 100%; white-space: normal; }
-.tg-gd-ph { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-card); background: var(--surface-sunken); margin-bottom: var(--space-2); }
-.tg-gd-img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.tg-gd b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.tg-gd-by { font-size: var(--text-label); color: var(--text-2); font-weight: 400; }
-.tg-guides { align-items: start; }
-.tg-gd-ph .hero-blank { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tg-cardblock { padding: var(--space-4); background: var(--surface); border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-cardblock .tg-block-head { min-height: 0; }
-.tg-addopt-open.btn { justify-self: start; }
 
 /* T987: the title as on My trips; an empty Group trips is one row that starts
    one; Milestones wears the same heading and card as every other block. */
 .tg-h1 { letter-spacing: -0.01em; }
-.tg-start.btn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; height: auto; min-height: 72px; padding: var(--space-3) var(--space-4); text-align: left; background: var(--surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--elev-1); }
-.tg-start.btn > .btn-label { display: contents; }
-.tg-start-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--select-bg); color: var(--select-ink); }
-.tg-start .tg-pr-tx span { white-space: normal; }
-.tg-o-badges .panel-section { padding: 0; border: 0; }
-.tg-o-badges .frn-head { min-height: var(--tap); }
-.tg-o-badges .frn-h { font-size: var(--text-title); font-weight: 600; line-height: var(--leading-tight); color: var(--text); }
-.tg-o-badges .fbadge-row { padding: var(--space-3) var(--space-2); border: 0; background: var(--surface); box-shadow: var(--elev-1); }
-
-/* T987: on a desktop with nothing for the wide column (no plans that meet,
-   no friends' plans), the blocks share two equal columns instead of leaving
-   the left half empty. */
-/* The empty first column is a class from TogetherPage.jsx (G12, D10, lane 1
-   round 4): as :has(> .tg-col:first-child:empty) it made any insertion on a
-   desktop page restyle the whole document. */
-@media (min-width: 1024px) {
-  .tg-grid.is-wide-empty { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tg-grid.is-wide-empty > .tg-col:first-child { display: none; }
-  .tg-grid.is-wide-empty > .tg-col:last-child { display: contents; }
-  .tg-grid.is-wide-empty > .tg-col:last-child > * { order: initial; }
-}
-
-/* T991: signed out, one card: TripArt with the Together mark, the title,
-   the line and Sign in (full width on a phone). */
-.tg-out {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-width: 520px;
-  border-radius: var(--radius-sheet);
-  background: var(--surface);
-  box-shadow: var(--elev-1);
-}
-.tg-out-art { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-5) 0; color: var(--text-2); }
-.tg-out-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-3); padding: var(--space-4) var(--space-5) var(--space-5); }
-.tg-out-body .tg-h1 { margin: 0; }
-.tg-out-line { margin: 0; font-size: var(--text-body); line-height: var(--leading-body); color: var(--text-2); }
-.tg-out-go.btn { margin-top: var(--space-2); }
-@media (min-width: 600px) { .tg-out-go.btn { align-self: flex-start; } }
 
 /* ── Motion from the interaction kit (account lane, 2026-11) ──
    A view arrives like a pushed view; menus, inline forms, notices and errors
    reveal; nothing moves at first paint beyond the view's own arrival, and
    reduced motion shows the end state. */
 .tg-route { animation: hs-route-in var(--dur-2) var(--ease-out) both; }
-.tg-menu-list, .tg-addopt, .tg-found, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
-.tg-askjoin-err { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
-.tg-opt-ck { transition: scale var(--dur-tick) var(--ease-tick), background var(--dur-1) var(--ease-out); }
+.tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
-  .tg-route, .tg-menu-list, .tg-addopt, .tg-found, .tg-panel .auth-error, .tg-panel .auth-notice-inline,
-  .tg-askjoin-err { animation: none; }
+  .tg-route, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
 }
-
-/* Settle up: the add-a-cost form is a paper panel like the ledger beside it. */
-.tg-new.tg-addcost { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); }
 
 /* ── One panel grammar (account lane, design pass 1) ─────────────────────
    Every panel in this area is the house panel, as the place and trip pages
    draw it: paper, a 1 px soft hairline, the card radius, no shadow. Only
    what floats (sheets, menus, toasts) casts a shadow; plates stay plates. */
-.tg-wait.tg-list,
-.tg-meet,
-.tg-gp,
-.tg-fit,
-.tg-fp,
-.tg-people,
 .tg-hand,
-.tg-sharecard,
-.tg-toggles,
-.tg-tip,
-.tg-bi,
-.tg-planq,
-.tg-cardblock,
-.tg-start.btn,
-.tg-out,
-.tg-new.tg-addcost { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
-.tg-gp .tg-fit { padding: var(--space-3) 0 0; border: 0; border-top: 1px solid var(--border-soft); border-radius: 0; background: none; }
-
-/* ── To answer as a ledger (polish lane, final judges) ───────────────────
-   The rows that wait for the traveller are ruled onto the ground under
-   their head, as Account's lists are: a rule above and below, a hairline
-   between, no white panel. Accept stays the one filled answer. */
-.tg-wait.tg-list {
-  padding: 0;
-  background: none;
-  border: 0;
-  border-top: var(--stroke-hair) solid var(--border);
-  border-bottom: var(--stroke-hair) solid var(--border);
-  border-radius: 0;
-}
-.tg-wait.tg-list .tg-wr { padding: var(--space-3) 0; transition: background-color var(--dur-1) var(--ease-out); }
-.tg-wait.tg-list .tg-wr + .tg-wr { border-top-color: var(--border-soft); }
-@media (prefers-reduced-motion: reduce) { .tg-wait.tg-list .tg-wr { transition: none; } }
+.tg-planq { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius-card); box-shadow: none; }
 
 /* ── The rest of Together as a ledger (polish lane, round 2) ─────────────
    Plans that meet, group trips, the fit lines, friends, the hand-over and
@@ -788,12 +254,7 @@
    its section head. The shared-days chart keeps a paper ground of its own
    so its lanes still read as a chart. The trip photo cards follow
    Explore's rail cards: the photo rounded, the words on the ground. */
-.tg-meet,
-.tg-gp,
-.tg-fit,
-.tg-people,
-.tg-hand,
-.tg-cardblock {
+.tg-hand {
   padding-inline: 0;
   background: none;
   border: 0;
@@ -803,15 +264,18 @@
   box-shadow: none;
 }
 /* Two ruled blocks in a row share one rule. */
-:is(.tg-meet, .tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) + :is(.tg-meet, .tg-gp, .tg-fit, .tg-people, .tg-hand, .tg-cardblock) { border-top: 0; }
-.tg-gp .tg-fit { border-bottom: 0; }
-.tg-meet .tg-faces .frn-face { border-color: var(--surface-page); }
-.tg-meet .tg-lanes { background: var(--surface); outline: var(--stroke-hair) solid var(--border-soft); outline-offset: -1px; }
-.tg-fp { background: none; border: 0; box-shadow: none; }
-.tg-fp-img { border-radius: var(--radius-card); }
+:is(.tg-hand) + :is(.tg-hand) { border-top: 0; }
 
-/* Below 1024 px the group page's two columns stack: the second column's
-   first ruled block meets the first column's last rule, so it drops its own. */
-@media (max-width: 1023px) {
-  .tg-col:has(> :is(.tg-gp, .tg-fit, .tg-cardblock):last-child) + .tg-col > :is(.tg-gp, .tg-fit, .tg-cardblock):first-child { border-top: 0; }
+/* ---- K1, reel tabs v2, build to match (2026-12-03): the shell next to
+   checkpoint B's own pictures. Signed out, "Sign in" is an ink pill where the
+   face sits (the picture's .signin), so a page keeps one terracotta action;
+   the person face inside it still opens Account. ---- */
+/* The plate roles, not --text: over Home's hero --text is white, and the
+   pill drew white on white at 1440 (the Fable judge's shell item 12). */
+:is(.app-header, .page-face) .acct-split { border-color: var(--plate); background: var(--plate); color: var(--on-plate); }
+:is(.app-header, .page-face) .acct-split .btn.hdr-pill.signin-pill { color: var(--on-plate); }
+:is(.app-header, .page-face) .acct-split .account-door-disc { background: var(--neutral-700); color: var(--on-plate); }
+@media (hover: hover) {
+  :is(.app-header, .page-face) .acct-split:hover { border-color: var(--plate-hover); background: var(--plate-hover); }
+  :is(.app-header, .page-face) .acct-split .account-door:not(.on):hover .account-door-disc { background: var(--neutral-600); }
 }

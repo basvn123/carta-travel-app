@@ -15,13 +15,13 @@ const opt = (value, icon, extra = {}) => ({ value, icon, labelKey: null, ...extr
 export const QUESTIONS = {
   tell: { titleKey: 'pf.q.tell', custom: true, skippable: true },
   booked: {
-    titleKey: 'pf.q.booked', multi: true, none: 'nothing',
+    titleKey: 'pf.q.booked', helpKey: 'pf.q.bookedHelp', multi: true, none: 'nothing',
     options: [
-      opt('nothing', 'SparkIcon', { labelKey: 'pf.o.nothing' }),
-      opt('flights', 'PlaneIcon', { labelKey: 'pf.o.flights' }),
-      opt('stays', 'BedIcon', { labelKey: 'pf.o.stays' }),
-      opt('car', 'CarIcon', { labelKey: 'pf.o.car' }),
-      opt('tickets', 'TicketIcon', { labelKey: 'pf.o.tickets' }),
+      opt('nothing', 'bookedNothing', { labelKey: 'pf.o.nothing' }),
+      opt('flights', 'bookedTravel', { labelKey: 'pf.o.flights' }),
+      opt('stays', 'bookedSleep', { labelKey: 'pf.o.stays' }),
+      opt('car', 'bookedCar', { labelKey: 'pf.o.car' }),
+      opt('tickets', 'bookedTickets', { labelKey: 'pf.o.tickets' }),
     ],
     read: (s) => {
       const on = Object.entries(s.booked).filter(([, v]) => v).map(([k]) => k);
@@ -35,15 +35,15 @@ export const QUESTIONS = {
   who: { titleKey: 'pf.q.who', custom: true },
   // G12 §12: the children's ages, asked whenever children come (a style holds the count only).
   ages: { titleKey: 'pf.q.ages', custom: true },
-  sleep: { titleKey: 'pf.q.sleep', custom: true },
+  sleep: { titleKey: 'pf.q.sleep', helpKey: 'pf.q.sleepHelp', custom: true },
   // T862: where to sleep alone (Tell Viantra's stay chip); it answers sleep.
   stay: { titleKey: 'pf.q.stay', custom: true },
   priority: {
     titleKey: 'pf.q.priority',
     options: [
-      opt('price', 'PiggyIcon', { labelKey: 'pf.o.price', subKey: 'pf.o.priceSub' }),
-      opt('balance', 'ScaleIcon', { labelKey: 'pf.o.balance', subKey: 'pf.o.balanceSub' }),
-      opt('comfort', 'DiamondIcon', { labelKey: 'pf.o.comfort', subKey: 'pf.o.comfortSub' }),
+      opt('price', 'prioPrice', { labelKey: 'pf.o.price', subKey: 'pf.o.priceSub' }),
+      opt('balance', 'prioBalance', { labelKey: 'pf.o.balance', subKey: 'pf.o.balanceSub' }),
+      opt('comfort', 'prioComfort', { labelKey: 'pf.o.comfort', subKey: 'pf.o.comfortSub' }),
     ],
     read: (s) => [s.priority],
     write: (s, [v]) => ({ priority: v }),
@@ -53,24 +53,26 @@ export const QUESTIONS = {
   // T860: the way there, then (when it may fly) the airports in reach.
   way: { titleKey: 'pf.q.way', custom: true },
   airports: { titleKey: 'pf.q.airports', custom: true },
-  nowWhere: { titleKey: 'pf.q.nowWhere', custom: true },
-  nowUntil: { titleKey: 'pf.q.nowUntil', custom: true },
+  // K1 (checkpoint D1): the on-trip questions say what they need in one line,
+  // as the approved picture draws them (the keys were there, unread).
+  nowWhere: { titleKey: 'pf.q.nowWhere', helpKey: 'pf.q.nowWhereHelp', custom: true },
+  nowUntil: { titleKey: 'pf.q.nowUntil', helpKey: 'pf.q.nowUntilHelp', custom: true },
 
   // ---- Help me choose ----
   // G12: no persona question; the personas follow from the trip's other
   // answers (tripSettings tripPersonas), and pf.persona.* only names them.
   // T753: as many shapes as fit, or no preference.
   'g:shape': {
-    titleKey: 'pf.q.shape', multi: true, none: 'any',
+    titleKey: 'pf.q.shape', helpKey: 'pf.q.bookedHelp', multi: true, none: 'any',
     options: [
-      opt('one', 'MapPinIcon', { labelKey: 'pf.o.shapeOne' }),
-      opt('towns', 'RouteIcon', { labelKey: 'pf.o.shapeTowns' }),
-      opt('road', 'CarIcon', { labelKey: 'pf.o.shapeRoad' }),
-      opt('countries', 'GlobeIcon', { labelKey: 'pf.o.shapeCountries' }),
+      opt('one', 'shapeOne', { labelKey: 'pf.o.shapeOne' }),
+      opt('towns', 'shapeTowns', { labelKey: 'pf.o.shapeTowns' }),
+      opt('road', 'shapeRoad', { labelKey: 'pf.o.shapeRoad' }),
+      opt('countries', 'shapeCountries', { labelKey: 'pf.o.shapeCountries' }),
       // 'oneway' left the list (owner, plan flow walk 2026-10-30): it read as
       // "one place" and the finder only built it as towns (config
       // recommend.json fallbackShapes); a trip saved with it still loads.
-      opt('any', 'SparkIcon', { labelKey: 'pf.o.shapeAny' }),
+      opt('any', 'shapeAny', { labelKey: 'pf.o.shapeAny' }),
     ],
     read: (s) => (s.guide.shapes.length ? s.guide.shapes : ['any']),
     write: (s, values) => {
@@ -79,7 +81,7 @@ export const QUESTIONS = {
     },
   },
   'g:likes': {
-    titleKey: 'pf.q.likes', multi: true, max: 3, photos: true,
+    titleKey: 'pf.q.likes', helpKey: 'pf.q.likesHelp', multi: true, max: 3, photos: true,
     options: LIKES.map((k) => opt(k, null, { labelKey: `pf.like.${k}`, photo: k })),
     read: (s) => s.guide.likes,
     write: (s, values) => ({ guide: { ...s.guide, likes: values.slice(0, 3) } }),
@@ -87,10 +89,10 @@ export const QUESTIONS = {
   'g:weather': {
     titleKey: 'pf.q.weather',
     options: [
-      opt('warm', 'SunIcon', { labelKey: 'pf.o.warm' }),
-      opt('mild', 'PartSunIcon', { labelKey: 'pf.o.mild' }),
-      opt('snow', 'SnowIcon', { labelKey: 'pf.o.snow' }),
-      opt('any', 'CloudIcon', { labelKey: 'pf.o.anyWeather' }),
+      opt('warm', 'weatherWarm', { labelKey: 'pf.o.warm' }),
+      opt('mild', 'weatherMild', { labelKey: 'pf.o.mild' }),
+      opt('snow', 'weatherSnow', { labelKey: 'pf.o.snow' }),
+      opt('any', 'weatherAny', { labelKey: 'pf.o.anyWeather' }),
     ],
     read: (s) => (s.guide.weather ? [s.guide.weather] : []),
     write: (s, [v]) => ({ guide: { ...s.guide, weather: v } }),
@@ -98,9 +100,9 @@ export const QUESTIONS = {
   'g:reach': {
     titleKey: 'pf.q.reach',
     options: [
-      opt('short', 'PlaneIcon', { labelKey: 'pf.o.reachShort', subKey: 'pf.o.reachShortSub' }),
-      opt('any', 'GlobeIcon', { labelKey: 'pf.o.reachAny' }),
-      opt('overland', 'TrainIcon', { labelKey: 'pf.o.reachOverland', subKey: 'pf.o.reachOverlandSub' }),
+      opt('short', 'reachShort', { labelKey: 'pf.o.reachShort', subKey: 'pf.o.reachShortSub' }),
+      opt('any', 'reachEurope', { labelKey: 'pf.o.reachAny' }),
+      opt('overland', 'reachNoFly', { labelKey: 'pf.o.reachOverland', subKey: 'pf.o.reachOverlandSub' }),
     ],
     // T874: with Fly as the way there, "No flying" is not offered again.
     offered: (s, v) => !(v === 'overland' && s.way === 'plane'),
@@ -113,45 +115,47 @@ export const QUESTIONS = {
   'g:around': {
     titleKey: 'pf.q.aroundTrip',
     options: [
-      opt('public', 'BusIcon', { labelKey: 'pf.o.transit' }),
-      opt('taxi', 'CarIcon', { labelKey: 'pf.o.taxi' }),
-      opt('car', 'RoadIcon', { labelKey: 'pf.o.aroundCar' }),
-      opt('mix', 'SparkIcon', { labelKey: 'pf.o.aroundMix' }),
+      opt('public', 'aroundTransit', { labelKey: 'pf.o.transit' }),
+      opt('taxi', 'aroundTaxi', { labelKey: 'pf.o.taxi' }),
+      opt('car', 'aroundRent', { labelKey: 'pf.o.aroundCar' }),
+      opt('mix', 'aroundAny', { labelKey: 'pf.o.aroundMix' }),
     ],
     read: (s) => (s.guide.around ? [s.guide.around] : []),
     write: (s, [v]) => ({ guide: { ...s.guide, around: v } }),
   },
   'g:avoid': {
-    titleKey: 'pf.q.avoid', multi: true, none: 'none', skippable: true,
+    titleKey: 'pf.q.avoid', helpKey: 'pf.q.bookedHelp', multi: true, none: 'none', skippable: true,
     // "A car" is answered by How you get around now; an older answer still counts.
     offered: (s, v) => v !== 'car',
     options: [
-      opt('none', 'CheckIcon', { labelKey: 'pf.o.avoidNone' }),
-      opt('crowds', 'FriendsIcon', { labelKey: 'pf.o.avoidCrowds' }),
-      opt('transfers', 'ClockIcon', { labelKey: 'pf.o.avoidTransfers' }),
-      opt('car', 'CarIcon', { labelKey: 'pf.o.avoidCar' }),
-      opt('heat', 'SunIcon', { labelKey: 'pf.o.avoidHeat' }),
+      opt('none', 'avoidNothing', { labelKey: 'pf.o.avoidNone' }),
+      opt('crowds', 'avoidCrowds', { labelKey: 'pf.o.avoidCrowds' }),
+      opt('transfers', 'avoidLongDays', { labelKey: 'pf.o.avoidTransfers' }),
+      opt('car', 'avoidCar', { labelKey: 'pf.o.avoidCar' }),
+      opt('heat', 'avoidHeat', { labelKey: 'pf.o.avoidHeat' }),
     ],
     read: (s) => (s.guide.avoid.length ? s.guide.avoid : ['none']),
     write: (s, values) => ({ guide: { ...s.guide, avoid: values.filter((v) => v !== 'none') } }),
   },
   'g:budget': { titleKey: 'pf.q.budget', custom: true, skippable: true },
   // T796: what Viantra picks for the traveller; the rows come from config/slots.json.
-  'g:pick': { titleKey: 'pf.q.pick', custom: true },
+  'g:pick': { titleKey: 'pf.q.pick', helpKey: 'pf.q.pickHelp', custom: true },
   // The last help-me-choose question (owner, plan flow walk 2026-10-30, in
   // place of the four doors): the whole trip at once (the trips for you) or
   // the flights decided first (the flight-first screen). It is the trip's door.
   'g:how': {
     titleKey: 'pf.q.how',
     options: [
-      opt('guide', 'RouteIcon', { labelKey: 'pf.o.howWhole' }),
-      opt('flight', 'PlaneIcon', { labelKey: 'pf.o.howFlight' }),
+      opt('guide', 'howWhole', { labelKey: 'pf.o.howWhole' }),
+      opt('flight', 'howFlights', { labelKey: 'pf.o.howFlight' }),
     ],
     read: (s) => [s.door === 'flight' ? 'flight' : 'guide'],
     write: (s, [v]) => ({ door: v === 'flight' ? 'flight' : 'guide' }),
   },
 
   // ---- The days ----
+  // K1 (reel tabs v2): the day questions keep their stock icon names until
+  // their own stage (D3); the kit's answer rows resolve both sets.
   daysAsk: {
     titleKey: 'pf.q.daysAsk',
     options: [

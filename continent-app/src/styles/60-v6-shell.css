@@ -25,34 +25,12 @@
    phone chrome in 24-destination-workspace.css). */
 .app-header-brand,
 .header-nav-item,
+.header-plan,
 .bottom-nav-item { text-decoration: none; }
 .app-header-brand { color: var(--text); min-height: var(--tap); }
 
-/* The count chip (carta-design "Count chip"): the shortlist's size after
-   My trips, a figure on --surface-sunken at the 12 px figure floor, never teal. */
-.nav-count {
-  display: inline-block;
-  min-width: 18px;
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--surface-sunken);
-  color: var(--text);
-  font-family: var(--font);
-  font-size: var(--text-caption);
-  font-weight: 600;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.bottom-nav-item .nav-count {
-  position: absolute;
-  top: 0;
-  left: calc(50% + var(--space-2));
-}
-
-/* The state dot: a plan in progress, 6 px of --text. On the plus it sits on
-   the ring's edge with a white border so it reads on the ring. On the active
-   (tinted) desktop item it takes the selected ink. */
+/* The state dot: a plan in progress, 6 px. The header's "Plan a trip"
+   carries it (the dock's + has its own, .bottom-nav-draft). */
 .nav-dot {
   display: inline-block;
   flex: none;
@@ -61,17 +39,6 @@
   border-radius: var(--radius-pill);
   background: var(--text);
 }
-.header-nav-item.active .nav-dot { background: var(--select-ink); }
-/* On the phone's Plan icon the dot sits on the glyph's corner with a white
-   ring so it reads over the selected pill too. */
-.bottom-nav-icon .nav-dot {
-  position: absolute;
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-1));
-  box-sizing: content-box;
-  border: 2px solid var(--surface);
-}
-.bottom-nav-item.active .bottom-nav-icon .nav-dot { background: var(--select-ink); }
 
 /* The settings line (carta-design "Settings line"): one band under the
    header on Explore, Destinations and the Trip planner. A timetable row:
@@ -250,7 +217,9 @@
   left: 50%;
   /* The nav grows by the home-bar inset (10-shell.css pads it), so the slot
      clears that too. */
-  bottom: calc(var(--bottom-nav-h) + var(--space-3));
+  /* K1 checkpoint E: the dock's + stands --dock-clear over the bar, so a
+     message keeps clear of it too (0 where there is no dock). */
+  bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3));
   /* Above the My trips and Account pages (z 56) so a message is never hidden
      behind them (row T400-c), under every dialog and sheet: the Lifestyle
      scrim and panel are 58 and 59 below, the filter sheets 60 (T401). */
@@ -274,7 +243,14 @@
   transform: none;
   max-width: 100%;
 }
-@media (min-width: 769px) {
+/* The dark line is the column's width (16 px each side on a phone). */
+.bottom-slot:has(> .dark-line) {
+  align-items: stretch;
+  width: min(calc(100vw - 2 * var(--space-4) - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)), var(--w-form));
+}
+/* From 1024 px there is no dock: the slot sits near the foot. Between 769
+   and 1023 the dock is still there, so the rule above stands. */
+@media (min-width: 1024px) {
   .bottom-slot { bottom: var(--space-5); }
 }
 .confirm-toast-close,
@@ -326,11 +302,11 @@
 }
 .lifestyle-btn:active { background: var(--surface-sunken); }
 
-/* The active section (rules R4 and R5): one --select-bg pill per navigation
-   row, placed and slid by useNavMarker() (src/lib/motion.js). The pill is
-   what moves; the active desktop tab takes the same fill, and its words or
-   the phone icon turn --select-ink, only as the pill arrives (the fill and
-   the colour wait out most of the slide). */
+/* The active section (rules R4 and R5): one pill behind the place showing
+   in the header, placed and slid by useNavMarker() (src/lib/motion.js). The
+   pill is what moves; the place's words change colour only as it arrives
+   (the colour waits out most of the slide). The dock has its own capsule
+   (10-shell.css). */
 .header-nav { position: relative; }
 .nav-marker {
   position: absolute;
@@ -344,22 +320,9 @@
 }
 .nav-marker[data-on="true"] { opacity: 1; }
 .nav-marker[data-slide="true"] { transition: transform var(--dur-2) var(--ease-in-out); }
-.header-nav-item,
-.bottom-nav-item { z-index: 1; }
-.header-nav-item.active,
-.bottom-nav-item.active .bottom-nav-icon { transition-delay: calc(var(--dur-2) - var(--dur-1)); }
+.header-nav-item { z-index: 1; }
+.header-nav-item.active { transition-delay: calc(var(--dur-2) - var(--dur-1)); }
 .header-nav-item.active { background: var(--select-bg); color: var(--select-ink); }
-.bottom-nav-item.active .bottom-nav-label { font-weight: 600; color: var(--select-ink); }
-/* 24-destination-workspace.css still marks the phone tab in the accent (and
-   turns a hovered one accent); the pill is the mark now, the words are ink. */
-.bottom-nav-item.active { color: var(--select-ink); }
-/* Not wrapped, for the same reason: they cancel the unguarded accent hover. */
-@media (hover: hover) {
-  .bottom-nav-item:hover { color: var(--text-2); }
-}
-@media (hover: hover) {
-  .bottom-nav-item.active:hover { color: var(--text); }
-}
 @media (min-width: 769px) {
   /* The accent underline goes; the pill is the active state on both widths. */
   .header-nav-item.active::after { display: none; }
@@ -372,8 +335,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .nav-marker[data-slide="true"] { transition: none; }
-  .header-nav-item.active,
-  .bottom-nav-item.active .bottom-nav-icon { transition-delay: 0s; }
+  .header-nav-item.active { transition-delay: 0s; }
 }
 
 /* A section change (rule R5): the View Transition crossTab() starts
@@ -540,58 +502,26 @@ html [data-focus-quiet]:focus-visible { outline-color: transparent; }
   .account-signin-btn { min-height: var(--tap); }
 }
 
-/* Safe areas (brief V5-4). The header takes the top and side insets, the bar
-   the side insets (the home-bar inset is in 10-shell.css), so a notch or a
-   rounded landscape corner never clips a tab. */
+/* Safe areas (brief V5-4). The header takes the top and side insets (the
+   dock takes its own in 10-shell.css), so a notch or a rounded landscape
+   corner never clips a tab. */
 .top-bar {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: var(--safe-top);
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: max(var(--sbw, 0px), env(safe-area-inset-right, 0px));
-}
-.bottom-nav {
-  padding-left: max(10px, env(safe-area-inset-left, 0px));
-  padding-right: max(10px, env(safe-area-inset-right, 0px));
-}
-@media (max-width: 360px) {
-  .bottom-nav {
-    padding-left: max(2px, env(safe-area-inset-left, 0px));
-    padding-right: max(2px, env(safe-area-inset-right, 0px));
-  }
-}
-
-/* The bar keeps its names while a list scrolls (G12 round 2, owner O2: the
-   ROADMAP I7 fold to icons is gone), so its height and --bottom-nav-h never
-   change under the reader; only the selected item's colour eases. */
-@media (max-width: 768px) {
-  .bottom-nav-item { transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out); }
-}
-@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
-  .bottom-nav-item { transition: none; }
 }
 
 /* The on-screen keyboard (row T390-d, DIRECTION.md part 7): while a text
    field has focus on a phone, useKeyboardOpen() sets .kbd-open, the bar steps
    aside and every layout that follows --bottom-nav-h gives the room back. */
-html.kbd-open { --bottom-nav-h: 0px; }
+html.kbd-open { --bottom-nav-h: 0px; --dock-clear: 0px; }
 html.kbd-open .bottom-nav { display: none; }
 
-/* Inside a planner's step flow on a phone (T468, roadmap 1.9): while a
-   wizard step with its Back and Next footer is the screen, the bar steps
-   aside as it does for the keyboard. The flow's fixed chrome was about 30
-   percent of an iPhone 13 and a Pixel 5 (header, the step's footer and the
-   86 px bar), against the quarter carta-design allows a multi-step flow;
-   without the bar it is under a fifth. The footer's Back, the header's brand
-   mark and the system back still leave the flow. A planner tab kept mounted
-   behind another tab (.tab-keep-hidden) or under My trips or Account
-   ([inert]) does not count, so the bar is back everywhere else. */
-@media (max-width: 768px) {
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) { --bottom-nav-h: 0px; }
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .bottom-nav { display: none; }
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .trip-wizard-modal.wiz-inline .guide-foot,
-  html:has(.guide-foot:not(.tab-keep-hidden .guide-foot):not([inert] .guide-foot)) .guide-foot {
-    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  }
-}
+/* Inside a planner's step flow the dock stays (K1, reel tabs v2). It used to
+   step aside there (T468), when a header stood above the step and its brand
+   mark was the way out; below 1024 px there is no header now, so the dock is
+   the way out of a step that has no Back. Chrome is the step's footer and
+   the 64 px bar, under the quarter carta-design allows a multi-step flow. */
 
 /* A short landscape screen (844 x 390 on a phone): one compact header row, so
    the header and the settings line leave the page more than a quarter of the
@@ -738,7 +668,6 @@ html.kbd-open .bottom-nav { display: none; }
   .header-nav-item.active { color: var(--select-ink); background: var(--select-bg); }
   .header-nav-icon { display: inline-block; }
   .header-nav-label { display: inline; }
-  .header-nav-item .nav-count { margin-left: var(--space-1); }
 }
 @media (min-width: 769px) and (hover: hover) {
   .header-nav-item:not(.active):hover { color: var(--text); background: var(--surface-sunken); }
@@ -788,6 +717,46 @@ html.kbd-open .bottom-nav { display: none; }
 .account-door.on .account-door-disc { background: var(--surface); color: var(--select-ink); }
 .account-door:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
+/* The page face (K1, reel tabs v2; components/PageFace.jsx): the account
+   door in the head of a root page, where no header shows (below 1024 px).
+   In the page's flow: it scrolls away with the page and covers nothing.
+   Signed in it is the initial on a 44 px disc with a paper ring; signed out
+   the header's split pill (90-together.css). */
+.page-face { display: none; }
+@media (max-width: 1023px) {
+  .page-face { display: inline-flex; flex: none; align-items: center; }
+  .page-face .account-door-disc.has-initial {
+    width: var(--tap);
+    height: var(--tap);
+    font-size: var(--text-lead);
+    font-weight: 800;
+    outline: 3px solid var(--surface);
+    outline-offset: -3px;
+    box-shadow: var(--elev-soft);
+  }
+  .page-face .account-door.on { background: none; }
+  /* Pinned to the top right of a head that has no row of its own for it
+     (Plan home), or of the home film. */
+  .page-face.is-corner,
+  .page-face.is-photo {
+    position: absolute;
+    top: 0;
+    right: max(var(--page-gutter), env(safe-area-inset-right, 0px));
+    z-index: 4;
+  }
+  .page-face.is-photo { top: calc(var(--safe-top) + var(--space-3)); }
+  /* Plan home: the face stands in the top's corner. */
+  .pfx-top:has(> .page-face) { position: relative; }
+  /* Friends, signed out: the headline alone pushes nothing, so the face
+     takes the far end itself. */
+}
+/* Explore on a narrow phone, signed out: the split pill is 106 px, so Ask
+   keeps its glyph and its name and drops its word; the search field keeps
+   room for its hint. */
+@media (max-width: 430px) {
+  .band-row:has(> .page-face[data-face="guest"]) .band-ask-word { display: none; }
+}
+
 /* The skip link (1.3a, landmarks): first in the tab order, out of sight
    until it has focus, then a kit secondary in the top corner. */
 .skip-link {
@@ -805,15 +774,9 @@ html.kbd-open .bottom-nav { display: none; }
    T999 (owner): at every width, a bar with no settings band under it has no
    rule; it stands on the page's own colour. */
 .top-bar:not(:has(.settings-line)) { border-bottom: 0; }
-
-/* The bottom nav's slots: the icon in a box the selected pill fits, the
-   initial in a 24 px disc when signed in. */
-.bottom-nav-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-.bottom-nav-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+/* Below 1024 px the bar holds no header (K1, reel tabs v2): on Explore it is
+   the band, elsewhere only the top inset, and it draws no rule. */
+.top-bar.is-bare { border-bottom: 0; }
 
 /* The settings line on a phone (T622, owner 2026-10-23): four equal
    buttons, an icon over one short word (When, From, Stay, Transport), so
@@ -933,29 +896,6 @@ html.kbd-open .settings-done { display: none; }
   color: var(--text-2);
 }
 
-/* T905 (owner 2026-10-30, the Plan home board's phone frame): on a phone the
-   header comes back as one slim row, the logo on the left and the account
-   door on the right, on every place; the places themselves stay in the
-   bottom nav, which drops its Account slot (Explore, Plan, My trips). The
-   top bar is measured into --filter-h, so every page below moves with it. */
-@media (max-width: 768px) {
-  .app-header {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    min-height: 56px;
-    padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) 0 max(var(--space-4), env(safe-area-inset-left, 0px));
-    background: var(--surface);
-    border-bottom: 1px solid var(--border-soft);
-  }
-  .app-header .header-nav,
-  .app-header .header-search-slot { display: none; }
-  .app-header .app-header-brand .brand-name { font-size: var(--text-title); }
-  .app-header .app-header-account { height: auto; min-height: 0; margin-left: auto; }
-}
-
 /* ==========================================================================
    The house shell (G1, house style 2026-11, DESIGN.md "Shell and the three
    angles"). The chrome lies on the stone ground with one hairline; the
@@ -963,20 +903,33 @@ html.kbd-open .settings-done { display: none; }
    are in is marked by the umber paint bar under it (desktop and tablet) or
    a blaze over its icon (phone), both gliding on the nav marker. Each angle
    is its own layout:
-     phone   to 768    a slim row (wordmark, travel style as an icon, rings,
-                       account) and the bottom nav of three
-     tablet  769-1279  one row; the three places stack icon over word in
-                       short columns, the travel style shows its icon only
-     desktop 1280 up   one row; places with icon and word, the travel style
-                       door with its label
+     phone and small tablet  to 1023    no header: the dock at the bottom
+                       (10-shell.css) and the page face in each page's head
+     tablet  1024-1279 one row; the places stack icon over word in short
+                       columns
+     desktop 1280 up   one row; places with icon and word
    ========================================================================== */
 .top-bar { background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
+/* K1 note 13 on checkpoint F: the header has no ground of its own. It takes the ground the tab
+   starts on, so header and page read as one surface with no edge: stone on Explore, Plan's sand
+   where Plan, My trips and Friends start on the melt, Friends' wash carried up. Home's film keeps
+   its own bar (61-v6-home.css). (:has cannot nest, so each melt screen is named by what it holds.) */
+@media (min-width: 1024px) {
+  .top-bar { border-bottom-color: transparent; }
+  :root:not([data-home-film]):has(.pf :is(.pfx, .pf-q, .tff-wait, .tff-trips, .tff-tp), .mytrips.mte .saved-trips-panel.open, .vr-panel .vr-wash) .top-bar {
+    background: var(--plan-sand);
+  }
+  /* the cut-paper icons cut to the ground they stand on */
+  :root:not([data-home-film]):has(.pf :is(.pfx, .pf-q, .tff-wait, .tff-trips, .tff-tp), .mytrips.mte .saved-trips-panel.open, .vr-panel .vr-wash) .top-bar .app-header { --icon-cut: var(--plan-sand); }
+  /* as specific as the rule above and after it, so Friends' wash wins */
+  :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
+}
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
 /* K1: the Viantra arch is 5:6, so it is sized by height and keeps its shape.
    It takes the name's font-size token and stands 1.15em tall, the lockup's
    ratio of arch to capitals, so it follows the name at every angle. */
 .app-header .app-header-brand .brand-mark { width: auto; font-size: var(--text-headline); height: 1.15em; }
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .app-header .app-header-brand .brand-mark { font-size: var(--text-title); }
 }
 .app-header-brand .brand-name {
@@ -986,78 +939,69 @@ html.kbd-open .settings-done { display: none; }
   letter-spacing: 0.01em;
   color: var(--text);
 }
-.header-nav-item { color: var(--text-2); font-weight: 700; border-radius: var(--radius-control); }
+/* K1, reel tabs v2 (checkpoint B): the header carries the dock's places with
+   the dock's look. Each place is a pill; the one showing stands in
+   terracotta on the capsule's tint, and the capsule glides between them.
+   --icon-cut is the ground under a cut-paper icon, so its cuts stay cuts. */
+.app-header { --icon-cut: var(--surface-page); }
+.header-nav-item { position: relative; color: var(--text-2); font-weight: 700; border-radius: var(--radius-pill); }
 .header-nav-item.active,
-.header-nav-item.active:hover { background: none; color: var(--text); }
+.header-nav-item.active:hover { background: none; color: var(--action); --icon-cut: var(--dock-tint); }
 @media (hover: hover) {
-  .header-nav-item:hover { background: var(--surface-hover); color: var(--text); }
+  .header-nav-item:hover { background: var(--surface-hover); color: var(--text); --icon-cut: var(--surface-hover); }
 }
-/* The marker is the paint bar now: transparent box, a 3 px umber bar at
-   its foot, gliding (and stretching) to the chosen place. */
-.header-nav .nav-marker { background: none; border-radius: 0; }
-.header-nav .nav-marker::after {
-  content: '';
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  bottom: -9px;
-  height: var(--stroke-route);
+.header-nav .nav-marker { background: var(--dock-tint); border-radius: var(--radius-pill); }
+.header-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-dock) var(--ease-out), width var(--dur-dock) var(--ease-out); }
+/* What waits on you in Friends: a count on terracotta, ringed by its ground. */
+.nav-badge {
+  flex: none;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
   background: var(--action);
+  color: var(--action-text);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.header-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-3) var(--ease-settle), width var(--dur-3) var(--ease-settle); }
-/* The bottom nav: the marker is a blaze over the chosen icon. */
-.bottom-nav { background: var(--surface); border-top: var(--stroke-hair) solid var(--border); }
-.bottom-nav .nav-marker { background: none; border-radius: 0; }
-.bottom-nav .nav-marker::after {
-  content: '';
-  position: absolute;
-  right: 6px;
-  top: -4px;
-  width: 16px;
-  height: 10px;
-  border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
-  outline: 1px solid var(--blaze-edge);
-  outline-offset: -1px;
+/* "Plan a trip": the one filled action in the header, the dock's + with its
+   word beside it. */
+.header-plan {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: var(--text-body);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color var(--dur-1) var(--ease-out), scale var(--dur-press) var(--ease-tick);
 }
-.bottom-nav .nav-marker::before {
-  content: '';
-  position: absolute;
-  right: 8px;
-  top: -2px;
-  width: 12px;
-  height: 4px;
-  z-index: 1;
-  background: var(--action);
+@media (hover: hover) {
+  .header-plan:hover { background: var(--primary-hover); }
 }
-.bottom-nav .nav-marker[data-slide="true"] { transition: transform var(--dur-3) var(--ease-settle); }
-.bottom-nav-item { color: var(--text-2); }
-.bottom-nav-item.active,
-.bottom-nav-item.active .bottom-nav-icon { color: var(--text); }
-.bottom-nav-item.active .bottom-nav-label { color: var(--text); font-weight: 800; }
-.bottom-nav-label { font-size: var(--text-caption); }
+.header-plan:active { background: var(--primary-press); scale: var(--press-scale); }
+.header-plan:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.header-plan .nav-dot { background: var(--primary-text); }
 /* Account and Together doors: plain ink icons; the chosen one takes the wash. */
 .account-door.on { background: var(--select-bg); color: var(--select-ink); }
 
-/* Phone: one slim row that always fits. */
-@media (max-width: 768px) {
-  /* No rule under the header: the search below stands on the same ground
-     (G12, place-prices 4, owner shot 14). */
-  .app-header { background: var(--surface-page); border-bottom: 0; gap: var(--space-2); }
-  .app-header .app-header-brand .brand-name { font-size: var(--text-headline); }
-  .app-header .app-header-account { gap: 0; flex: none; }
-}
-@media (max-width: 360px) {
-  .app-header .app-header-brand .brand-name { font-size: var(--text-title); }
-}
-
 /* Tablet: places stack icon over word. */
-@media (min-width: 769px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .app-header { gap: var(--space-4); padding: 0 var(--page-gutter); min-height: var(--header-h); }
   .header-nav { gap: var(--space-1); }
   .header-nav .header-nav-item { flex-direction: column; gap: 2px; min-height: 56px; padding: 6px 12px; }
   .header-nav .header-nav-label { display: inline; font-size: var(--text-caption); }
-  .header-nav .nav-marker::after { bottom: -4px; }
+  .header-nav .nav-marker { border-radius: var(--radius-dock-cap); }
+  .header-nav .nav-badge { position: absolute; top: 2px; left: calc(50% + 6px); }
   .app-header .app-header-brand .brand-name { display: inline; font-size: var(--text-title); }
 }
 /* Desktop: icon and word in one line. */
@@ -1067,5 +1011,6 @@ html.kbd-open .settings-done { display: none; }
   .header-nav .header-nav-item { min-height: var(--tap); padding: 8px 12px; font-size: var(--text-body); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .header-nav .nav-marker[data-slide="true"], .bottom-nav .nav-marker[data-slide="true"] { transition: none; }
+  .header-plan { transition: none; }
+  .header-nav .nav-marker[data-slide="true"] { transition: none; }
 }

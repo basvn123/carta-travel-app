@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { tipsForTrip } from '../lib/cheapTips.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
+import { SheetShell } from '../browse/SheetShell.jsx';
 import { scrollBehavior } from '../lib/motion.js';
 import { monthName } from '../lib/dates.js';
 import { stripDashes } from '../lib/format.js';
 import {
-  CalendarIcon, TrainIcon, CarIcon, DiningIcon, StarIcon, InfoIcon, BulbIcon,
+  CalendarIcon, TrainIcon, CarIcon, DiningIcon, StarIcon, InfoIcon, BulbIcon, ChevronRightIcon,
 } from '../components/Icons.jsx';
 
 // i18n keys for the tip categories. The tip texts themselves are English data
@@ -63,7 +64,9 @@ function countryCards(country, rec, t, lang) {
  */
 export function CheapTipsSection({ stopDetails = [], tripStart = null, transportPref = null, groupSize = 1, intelRecs = [] }) {
   const { t, lang } = useI18n();
-  const [all, setAll] = useState(false);
+  // In its sheet the tips open as the list; the cards stay one tap away.
+  const [all, setAll] = useState(true);
+  const [sheet, setSheet] = useState(false);
   const [at, setAt] = useState(0);
   const trackRef = useRef(null);
 
@@ -135,10 +138,26 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
     </article>
   );
 
+  // The approved picture: one row at the foot of the trip's kit that opens
+  // the tips in a sheet (judgement plan B2: no white carousel on the page).
+  // Inside, everything the block had: every tip, the list or the cards.
+  const door = (
+      <section className="bgo is-door">
+        <Button variant="secondary" className="itin-tool is-sun bgo-door" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet(true)} data-testid="bgo-door">
+          <span className="itin-tool-icon" aria-hidden="true"><BulbIcon size={20} /></span>
+          <span className="itin-tool-name">{t('plan.beforeYouGo')}</span>
+          <span className="itin-tool-state">{t('dayws.kitTipsN', { n: cards.length })}</span>
+          <ChevronRightIcon size={16} className="itin-tool-go" aria-hidden="true" />
+        </Button>
+      </section>
+  );
+  if (!sheet) return door;
   return (
+    <>
+    {door}
+    <SheetShell title={t('plan.beforeYouGo')} onClose={() => setSheet(false)} width={520} className="tpsh-sheet bgo-sheet" labelId="bgo-h">
     <section className="bgo" aria-labelledby="bgo-h">
       <div className="bgo-head">
-        <h2 className="bgo-h" id="bgo-h">{t('plan.beforeYouGo')}</h2>
         {cards.length > 1 && (
           <Button variant="quiet" size="sm" className="bgo-all" onClick={() => setAll((v) => !v)} aria-expanded={all}>
             {all ? t('plan.showAsTrack') : t('plan.showAll')}
@@ -184,5 +203,7 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
         </>
       )}
     </section>
+    </SheetShell>
+    </>
   );
 }

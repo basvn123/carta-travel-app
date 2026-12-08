@@ -79,6 +79,8 @@
 @import './styles/90-together.css';
 /* G16, decision 0017: Vrienden and the kring tool in ink and photo. */
 @import './styles/91-vrienden.css';
+/* K1, reel tabs v2, checkpoint E: Friends at reel level (prefix fr-). */
+@import './styles/91-friends-reel.css';
 @import './styles/86-plan-flow.css';
 /* T1019: the umber cost card and the flight pass, shared by the plan tab and
    the place page. */

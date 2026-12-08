@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   nightDates, nightsPerYear, nightsPerMonth, extremes, straightKm, routeKm,
-  savedPerCountry, firstVisitYear, tripLogOrder, yearCard, tripsPerMonth, travelSeason, leadYear,
+  savedPerCountry, firstVisitYear, lastVisitYear, tripLogOrder, yearCard, tripsPerMonth, travelSeason, leadYear,
 } from '../src/lib/atlasFacts.js';
 
 const stop = (city, lat, lon, country) => ({ id: city, city, lat, lon, country });
@@ -73,6 +73,16 @@ test('saved per country and the first-visit year', () => {
   ]);
   const fv = firstVisitYear([...trips, { id: 'e', start: '2023-03-01', end: '2023-03-04', countries: ['PT', 'ES'] }]);
   assert.deepEqual(fv, { PT: 2022, ES: 2023, BE: 2024, NO: 2025, GR: 2026 });
+});
+
+test('the last-visit year (owner\'s answer 6: Your Europe colours by it)', () => {
+  const lv = lastVisitYear([
+    { id: 'a', start: '2022-05-01', countries: ['PT'] },
+    { id: 'b', start: '2025-06-01', countries: ['PT', 'ES'] },
+    { id: 'c', start: '2023-03-01', countries: ['ES'] },
+    { id: 'd', start: '', countries: ['NO'] },
+  ]);
+  assert.deepEqual(lv, { PT: 2025, ES: 2025 });
 });
 
 test('the trip log ranks by grade, newer first on a tie, grades given in place count', () => {

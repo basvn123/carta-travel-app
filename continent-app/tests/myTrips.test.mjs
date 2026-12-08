@@ -10,8 +10,18 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import {
   classifyTrips, whenParts, dayPlanEndDate, daysUntil, visitedRecord,
-  plannerStateFromPlan, tripFigure, nightsBetween, yearOf, deviceTripAsPlan, DEVICE_PLAN_ID,
+  plannerStateFromPlan, tripFigure, tripPriced, nightsBetween, yearOf, deviceTripAsPlan, DEVICE_PLAN_ID,
+  enArticle,
 } from '../src/lib/myTrips.js';
+import { en } from '../src/i18n/en.js';
+
+test('enArticle: the grade line reads "an 8" and "a 10" (K1)', () => {
+  const said = (n) => en['mt.ratedUndo'].replace('{trip}', 'Germany').replace('{a}', enArticle(n)).replace('{n}', n);
+  assert.equal(said(8), 'You gave Germany an 8');
+  assert.equal(said(10), 'You gave Germany a 10');
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 9]) assert.equal(enArticle(n), 'a', String(n));
+  for (const n of [8, 11, 18, 80, 86]) assert.equal(enArticle(n), 'an', String(n));
+});
 
 const TODAY = '2026-10-16';
 
@@ -109,6 +119,10 @@ test('tripFigure prices a saved trip the way the planner does', { skip: have ? f
   assert.equal(fig.nights, 5);
   assert.ok(Math.abs(fig.perPersonDay - direct.perPerson / 5) < 1e-9);
   assert.equal(tripFigure({ stops: [{ destination_id: 'nope', arrive_date: '2026-11-01', depart_date: '2026-11-02' }] }, { data }), null);
+  // K1 (reel tabs v2): the money block hands tripPriced() to the Costs hook; it totals what tripFigure totals.
+  const whole = tripPriced(plan, { data, stayTier: 'home' });
+  assert.equal(whole.grandTotal, fig.total);
+  assert.equal(tripPriced({ stops: [{ destination_id: 'nope', arrive_date: '2026-11-01', depart_date: '2026-11-02' }] }, { data }), null);
 });
 
 // T503 (owner T500-a): the trip kept on this device reads as a trip row, so

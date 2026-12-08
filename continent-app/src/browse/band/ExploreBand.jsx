@@ -19,6 +19,7 @@ import { QuickChips } from '../filters/QuickChips.jsx';
 const SearchPanel = React.lazy(() => import('../search/SearchPanel.jsx').then((m) => ({ default: m.SearchPanel })));
 import { SummaryChips, useSummaryItems } from './SummaryChips.jsx';
 import { useQuickReturn } from './useQuickReturn.js';
+import { PageFace } from '../../components/PageFace.jsx';
 import '../../styles/80-band.css';
 
 /** The one country the list is narrowed to, read from the address the tab
@@ -78,6 +79,8 @@ function usePresence(open, token = '--dur-1') {
  *   onPickCategory(key, cc)  App's door to a tab, the country travelling
  */
 export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
+  // The bar is re-measured when the header comes or goes (1024 px).
+  const hasHead = Boolean(head);
   const { t } = useI18n();
   const isDesktop = useIsDesktop();
   // From 769 to 1023 px the settings line says the short words (judgement-6).
@@ -252,7 +255,7 @@ export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
   React.useLayoutEffect(() => {
     const bar = bandRef.current?.closest('.top-bar');
     if (bar) document.documentElement.style.setProperty('--filter-h', `${bar.offsetHeight}px`);
-  }, [kind, showChips, isDesktop, mapView]);
+  }, [kind, showChips, isDesktop, mapView, hasHead]);
   // On a phone the lists scroll under the band from the screen's top
   // (80-band.css), so the band can slide away over them; the page says so.
   React.useLayoutEffect(() => {
@@ -302,7 +305,7 @@ export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
 
   return (
     <>
-    {isDesktop && head}
+    {head}
     <div ref={bandRef}
       onBlur={(e) => {
         // Focus that leaves the band and its panel (a Tab past the field)
@@ -313,7 +316,6 @@ export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
       className={`band${places ? ' is-places' : ''}${tucked ? ' is-tucked' : ''}${instant ? ' is-instant' : ''}${open ? ' is-searching' : ''}${isDesktop ? ' is-desk' : ' is-phone'}${mapView ? ' is-map' : ''}`}>
       <div className="band-fold" inert={tucked || undefined}>
         <div className="band-fold-in">
-          {!isDesktop && head}
           <div className="band-row">
             <div className="band-field">
               <form className={`band-search${results ? ' is-results' : ''}`} role="search"
@@ -376,6 +378,8 @@ export function ExploreBand({ head = null, places, onSearch, onPickCategory }) {
                 <span className="band-settings-word">{t('band.settings')}</span>
               </Pressable>
             )}
+            {/* Where no header shows, the way to Account ends the row. */}
+            <PageFace />
           </div>
         </div>
       </div>

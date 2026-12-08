@@ -71,7 +71,7 @@ const overflow = () => page.evaluate(() => document.documentElement.scrollWidth 
 
 /** Visible tap targets in the plan flow under 44 px on either side. */
 const smallTargets = () => page.evaluate(() => {
-  const root = document.querySelector('.pf') || document.querySelector('.pf-door')?.closest('main') || document.body;
+  const root = document.querySelector('.pf') || document.querySelector('.pfx')?.closest('main') || document.body;
   const els = root.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], input[type=checkbox], select');
   const out = [];
   for (const el of els) {
@@ -99,21 +99,39 @@ const tapCheck = async (where) => {
 
 // ---- The door ----
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
 await page.waitForTimeout(400);
 await shot('1-door');
-check('door: one line and three chips', (await page.locator('.pf-door textarea').count()) === 1 && (await page.locator('.pf-door-chips li').count()) === 3);
+check('door: one action, one typed line, three or four quick starts, no pills', (await page.locator('.pfx-words > .pfx-go').count()) === 1 && (await page.locator('.pfx-line').count()) === 1 && [3, 4].includes(await page.locator('.pfq-btn').count()) && (await page.locator('.pf-door-chips li, .pf-door-pick').count()) === 0);
 // With no style the door opens the Style Studio from its style line; with one
 // it names it (B3: the door has no trip yet to hold a style for).
-const doorStyle = (await page.locator('.pf-door .pf-stylebar, .pf-door-knows, .pf-door-style').count()) > 0;
+const doorStyle = (await page.locator('.pfx > .style-tab').count()) === 1;
 check('door: a style control', doorStyle);
 check('door: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-check('door: signed out, no Friends card', (await page.locator('.pf-door-cards').getByText(/^Plan with /).count()) === 0);
+check('door: signed out, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').count()) === 1 && (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
 await tapCheck('door');
 
 // ---- The short way to the trips ----
-await page.locator('.pf-door .btn-primary').first().click();
+await page.locator('.pfx-words > .pfx-go').first().click();
 const steps = { questions: 0, styleBar: 0 };
+// K1 (reel tabs v2, checkpoint D1): a question's style control is the Style
+// tab; "Show my trips" is the main button on the last basic and the quiet
+// one after it; "Fine-tune first" is the quiet one on the last basic.
+const styleTab = () => page.locator('.pf-step.pf-q > .style-tab');
+const footBtn = (re) => page.locator('.pf-step.pf-q [data-foot]').filter({ hasText: re }).first();
+/** Give the question on screen an answer when its button still waits for one. */
+const wake = async () => {
+  const btn = page.locator('.pf-foot [data-foot="main"]').first();
+  if (!(await btn.count()) || !(await btn.isDisabled())) return;
+  const opts = page.locator('.pf [role=radio]:visible, .pf [role=checkbox]:visible, .pf button[aria-pressed]:visible');
+  const n = Math.min(await opts.count(), 8);
+  for (let k = 0; k < n && (await btn.isDisabled()); k++) {
+    const o = opts.nth(k);
+    if ((await o.getAttribute('aria-checked')) === 'true' || (await o.getAttribute('aria-pressed')) === 'true') continue;
+    await o.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  }
+};
 let last = '';
 let priced = false;
 for (let i = 0; i < 80 && !priced; i++) {
@@ -128,15 +146,18 @@ for (let i = 0; i < 80 && !priced; i++) {
   if (tt !== last) {
     last = tt;
     steps.questions += 1;
-    if (await page.locator('.pf-stylebar').count()) steps.styleBar += 1;
+    if (await styleTab().count()) steps.styleBar += 1;
     await shot(`2-q${steps.questions}`);
     check(`question "${tt}": no sideways scroll`, (await overflow()) <= 1);
     await tapCheck(`question "${tt}"`);
   }
-  if (await page.locator('.pf-show-now').count()) { await page.locator('.pf-show-now').first().click(); continue; }
+  await wake();
+  const show = footBtn(/^Show my trips$/);
+  if ((await show.count()) && !(await show.isDisabled())) { await show.click(); continue; }
   const btn = page.locator('.pf-foot .btn-primary').first();
   if ((await btn.count()) && !(await btn.isDisabled())) await btn.click();
 }
+check('no old way past the questions (.pf-show-now, the style pill)', (await page.locator('.pf-show-now, .pf-stylebar.is-pill').count()) === 0);
 check('a priced list is reached', priced);
 check('the style control on every question', steps.styleBar === steps.questions, `${steps.styleBar}/${steps.questions}`);
 // G12 early results: the cards shown while the rest is priced keep their
@@ -160,11 +181,13 @@ await shot('3-trips');
 
 // ---- The list ----
 const listChecks = async (where) => {
-  check(`${where}: the style control`, (await page.locator('.pf-stylebar').count()) >= 1);
+  // K1 (checkpoint D2+D3): the style is the Style tab's below 1024 px (the
+  // bar's switch went); a guessed fact cell says so and dashes its value.
+  if (W < 1024) check(`${where}: the Style tab`, (await page.locator('.tff-trips > .style-tab').count()) === 1);
   check(`${where}: the assumption bar`, (await page.locator('.pf-abar').count()) >= 1);
-  const chips = await page.locator('.pf-abar-chip').evaluateAll((els) => els.map((el) => ({ assumed: el.classList.contains('is-assumed'), style: getComputedStyle(el).borderTopStyle })));
-  const bad = chips.filter((c) => (c.assumed ? c.style !== 'dashed' : c.style === 'dashed'));
-  check(`${where}: assumed chips dashed, given chips solid`, chips.length > 0 && bad.length === 0, `${chips.filter((c) => c.assumed).length} dashed of ${chips.length}${bad.length ? `, wrong: ${bad.map((b) => b.style).join(',')}` : ''}`);
+  const chips = await page.locator('.pf-abar-chip').evaluateAll((els) => els.map((el) => ({ assumed: el.classList.contains('is-assumed'), style: getComputedStyle(el.querySelector('.tff-fact-v') || el).textDecorationStyle, line: getComputedStyle(el.querySelector('.tff-fact-v') || el).textDecorationLine })));
+  const bad = chips.filter((c) => (c.assumed ? !(c.line.includes('underline') && c.style === 'dashed') : c.line.includes('underline')));
+  check(`${where}: guessed cells dashed, given cells plain`, chips.length > 0 && bad.length === 0, `${chips.filter((c) => c.assumed).length} guessed of ${chips.length}${bad.length ? `, wrong: ${bad.length}` : ''}`);
   check(`${where}: no sideways scroll`, (await overflow()) <= 1, `${await overflow()}px`);
 };
 await listChecks('list');
@@ -287,10 +310,13 @@ const walkTo = async (answer = async () => {}) => {
     if (tt !== lastT) {
       lastT = tt;
       seen.push(tt);
-      check(`"${tt}": the style control`, (await page.locator('.pf-stylebar').count()) >= 1);
+      check(`"${tt}": the style control`, (await styleTab().count()) === 1);
       await answer(tt);
       await page.waitForTimeout(250);
     }
+    // At the fork "Fine-tune first" walks on, so every question is still seen.
+    const fine = footBtn(/^Fine-tune first$/);
+    if ((await fine.count()) && !(await fine.isDisabled())) { await fine.click(); continue; }
     const btn = page.locator('.pf-foot .btn-primary').first();
     if ((await btn.count()) && !(await btn.isDisabled())) { await btn.click(); continue; }
     const opt = page.locator('.pf-sheet [role=radio]').first();
@@ -300,7 +326,8 @@ const walkTo = async (answer = async () => {}) => {
 };
 const inSheet = (re) => page.locator('.pf-sheet').getByText(re).first();
 const pickMonth = async (name) => {
-  await inSheet(/In a month or two/).click();
+  // K1 (checkpoint D1): When is four tiles; the short word shows, the full answer is in the name.
+  await page.locator('.pf-sheet').getByRole('radio', { name: /month or two/i }).first().click();
   await page.waitForTimeout(250);
   await page.locator('.pf-sheet').getByRole('button', { name, exact: true }).first().click();
 };
@@ -309,10 +336,10 @@ const pickMonth = async (name) => {
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
-await page.locator('.pf-door').getByText('A place').first().click();
-await page.locator('#pf-door-field').fill('Porto and Lisbon');
-await page.locator('.pf-door .btn-primary').first().click();
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.locator('.pfx-line').first().click();
+await page.locator('#pf-type-field').fill('Porto and Lisbon');
+await page.locator('.tsh-go').first().click();
 const landerSeen = await walkTo(async (tt) => {
   if (/^When/.test(tt)) await pickMonth('June');
   if (/budget\?/.test(tt)) await inSheet('No set budget').click();
@@ -343,19 +370,35 @@ if (landed) {
   await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(3000);
   await shot('7-lander-trip');
+  // K1, reel tabs v2: the cost card (with the open-jaw choice) is the Costs
+  // tab's below 1024 px; the settings card left for the line on the photo.
+  if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
+  await page.waitForTimeout(600);
+  await openEstimate();
   check('lander trip page: the open-jaw toggle (two towns)', (await page.locator('[data-open-jaw]').count()) === 1);
-  // The bar takes the page's gutter (it ran flush to the screen edge before).
-  // K1 step D, stage 5: the bar is the foot of the "What the price depends
-  // on" card, so the card is what lines up with the page (the tabs' edge);
-  // the name now lies on the cover photo with its own inset.
+  // It still works where it now lives: the other way of flying can be chosen, and chosen back.
+  const jawRadios = page.locator('[data-open-jaw] input[type="radio"]');
+  const jawWas = await jawRadios.evaluateAll((els) => els.findIndex((e) => e.checked));
+  const jawOther = await jawRadios.evaluateAll((els) => els.findIndex((e) => !e.checked && !e.disabled));
+  if (jawOther >= 0) {
+    // The radio is drawn by its label: tap that, as a traveller does.
+    await page.locator('[data-open-jaw] label').nth(jawOther).click().catch(() => {});
+    await page.waitForTimeout(600);
+    await openEstimate();
+    const now = await page.locator('[data-open-jaw] input[type="radio"]').evaluateAll((els) => els.findIndex((e) => e.checked));
+    check('lander trip page: the open-jaw choice switches', now === jawOther, `${jawWas} to ${now}`);
+    if (jawWas >= 0) await page.locator('[data-open-jaw] label').nth(jawWas).click().catch(() => {});
+    await page.waitForTimeout(400);
+  } else {
+    check('lander trip page: the open-jaw choice switches', true, 'one way priced only');
+  }
+  // The tabs and the tab's body share the page's edge.
   const gap = await page.evaluate(() => {
-    const card = document.querySelector('.is-trip-page .tpg-setc');
-    const bar = card?.querySelector('.pf-abar-wrap');
-    const tabs = document.querySelector('.is-trip-page .tpg-tabs')?.getBoundingClientRect();
-    const c = card?.getBoundingClientRect();
-    return bar && c && tabs ? Math.round(c.x - tabs.x) : null;
+    const tabs = document.querySelector('.is-trip-page .tpg-seg')?.getBoundingClientRect();
+    const main = document.querySelector('.is-trip-page .tpg-main')?.getBoundingClientRect();
+    return tabs && main ? Math.round(tabs.x - main.x) : null;
   });
-  check('lander trip page: the assumption bar lines up with the page', gap === 0, `${gap}px`);
+  check('lander trip page: the tabs line up with the page', gap === 0, `${gap}px`);
   check('lander trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
 }
 
@@ -376,21 +419,24 @@ const HELD = [/^Who's going/, /^How do you like to travel/, /^What matters most/
 await page.context().close();
 page = await openPage(STYLES);
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
 await page.waitForTimeout(400);
-check('styled: the door names the style', /Food weekends/.test(await page.locator('.pf-door').innerText()));
-await page.locator('.pf-door .btn-primary').first().click();
+check('styled: the Style tab names the style and takes the terracotta', /Food weekends/.test((await page.locator('.style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
+await page.locator('.pfx-words > .pfx-go').first().click();
 let switchedAt = '';
 const styledSeen = await walkTo(async (tt) => {
-  check(`styled "${tt}": the bar names the style`, /Food weekends|City sprint/.test(await page.locator('.pf-stylebar').first().innerText().catch(() => '')));
+  check(`styled "${tt}": the Style tab names the style`, /Food weekends|City sprint/.test((await page.locator('.pf-step.pf-q > .style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
   if (/^When/.test(tt) && !switchedAt) {
     await pickMonth('May');
-    await page.locator('.pf-stylebar-btn').first().click();
+    // The Style tab opens the Studio; a pick there is for this trip.
+    await styleTab().first().click();
     await page.waitForTimeout(500);
-    await page.locator('[role=dialog]').last().getByText('City sprint').first().click();
+    await page.locator('.sst-card-hit').filter({ hasText: 'City sprint' }).first().click();
+    await page.waitForTimeout(400);
+    await page.locator('.sst-close').first().click().catch(() => {});
     await page.waitForTimeout(800);
     switchedAt = tt;
-    check('styled: the switch says "Changed for now"', (await page.locator('.pf-stylebar-held').count()) === 1);
+    check('styled: the held strip says "for this trip" with Keep and Undo', (await page.locator('.pf-step.pf-q .pf-held').count()) === 1 && (await page.locator('.pf-held button').count()) === 2, (await page.locator('.pf-held').first().innerText().catch(() => '')).replace(/\s+/g, ' '));
     await shot('8-styled-switch');
   }
   if (/budget\?/.test(tt)) await inSheet('No set budget').click();
@@ -404,12 +450,22 @@ check('styled: When still asked', asked.some((x) => /^When/.test(x)));
 check('styled: From still asked', asked.some((x) => /^Where do you leave from/.test(x)));
 check('styled: no question asked twice', new Set(asked).size === asked.length, asked.join(' > '));
 check('styled: a priced list is reached', styledSeen.includes('LIST'));
-const barStyle = await page.locator('.pf-stylebar').first().innerText().catch(() => '');
-check('styled: the switch holds for the trip (the list names it)', /City sprint/.test(barStyle), barStyle.replace(/\s+/g, ' ').slice(0, 60));
+// K1 (checkpoint D2+D3): the list's Style tab names the trip's style (the bar's switch went).
+const barStyle = await page.locator('.style-tab').first().getAttribute('aria-label').catch(() => '') || '';
+if (W < 1024) check('styled: the style holds for the trip (the Style tab names it)', /City sprint/.test(barStyle), barStyle.slice(0, 60));
 const active = await page.evaluate(() => JSON.parse(localStorage.getItem('carta.travelStyles.v1') || '{}').active);
 check('styled: the app-wide style is unchanged until Keep', active === 'v1', active);
 check('styled: no sideways scroll on the list', (await overflow()) <= 1, `${await overflow()}px`);
 await tapCheck('styled list');
+
+// K1 (reel tabs v2, the Costs match f3e91338c2): below 1024 px the cost card
+// (the booked split, the money left, the open-jaw choice) stands behind the
+// Costs tab's row "The estimate, line by line". Open it when it is there.
+async function openEstimate() {
+  const door = page.locator('[data-testid="cst-est-door"]').first();
+  if ((await door.count()) && (await door.getAttribute('aria-expanded')) !== 'true') await door.click().catch(() => {});
+  await page.waitForTimeout(500);
+}
 
 // ---- G12 browser pass 2: a typed booking sentence with prices ----
 // Each booked part keeps its own price (never the budget), the trip page
@@ -419,9 +475,12 @@ await tapCheck('styled list');
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-door', { timeout: 90000 });
-await page.locator('#pf-door-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
-await page.locator('.pf-door').getByText("I've booked something").first().click();
+await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.locator('.pfx-line').first().click();
+await page.locator('#pf-type-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
+// K1 (checkpoint D1): the interim "I've booked something" row is gone; a typed
+// line goes to Tell through the sheet's own button, as it always did.
+await page.locator('.tsh-go').first().click();
 for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) {
   await page.waitForTimeout(400);
   const btn = page.locator('.pf-foot .btn-primary').first();
@@ -429,6 +488,14 @@ for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) 
   const opt = page.locator('.pf-sheet [role=radio]').first();
   if (await opt.count()) await opt.click();
 }
+// K1, reel tabs v2: the trip page opens on the Itinerary; the cost card
+// (the split, the budget) is the Costs tab's below 1024 px.
+await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
+// Judgement trips 2: Still to book left the Itinerary; its count is the Bookings row's.
+const listBooked = await page.locator('.itin-tool[data-tool="bookings"] .itin-tool-state').first().innerText().catch(() => '');
+if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
+await page.waitForTimeout(600);
+await openEstimate();
 await page.waitForSelector('[data-booked-split]', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
 await shot('10-booked-trip');
@@ -436,10 +503,9 @@ const said = async (sel) => ((await page.locator(sel).first().innerText().catch(
 check('booked: the sentence lands on its trip page', (await page.locator('.is-trip-page').count()) === 1);
 const split = await said('[data-booked-split]');
 // K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
-check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180 paid €\s?[\d,]+ still to plan/.test(split), split);
-const head = (await page.locator('.tpg-pill').allInnerTexts()).map((s) => s.trim()).find((s) => /booked/.test(s)) || '';
-const list = await said('.tbp-n');
-check('booked: the head and Still to book count alike', Boolean(head) && head === list, `${head} | ${list}`);
+check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180\.00 paid €\s?[\d,]+ still to plan/.test(split), split);
+// The head's booked pill went (K1, reel tabs v2); the Bookings row keeps the count.
+check('booked: the Bookings row counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
 check('booked: no typed price became a budget', !/over your budget|€\s?280 a person|€\s?140/.test(await page.locator('.is-trip-page').innerText()));
 const leftLine = await said('[data-testid=tp-budget-left]');
 check('booked: the budget it fits shows the money left', /^€\s?[\d,]+ left for the group$/.test(leftLine), leftLine);
@@ -450,24 +516,26 @@ if (FRIENDS) {
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock=empty`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pf-door', { timeout: 90000 });
+  await page.waitForSelector('.pfx-go', { timeout: 90000 });
   await page.waitForTimeout(800);
-  check('friends: no groups, no card', (await page.locator('.pf-door-cards').getByText(/^Plan with /).count()) === 0);
+  check('friends: no groups, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pf-door', { timeout: 90000 });
-  const card = page.locator('.pf-door-cards button').filter({ hasText: /^Plan with / });
+  await page.waitForSelector('.pfx-go', { timeout: 90000 });
+  await page.locator('[data-quick="friends"][aria-haspopup="dialog"]').waitFor({ timeout: 10000 }).catch(() => {});
+  await tapCheck('friends door');
+  await page.locator('[data-quick="friends"]').click();
+  const card = page.locator('.pfq-sheet .pfq-group');
   await card.first().waitFor({ timeout: 10000 }).catch(() => {});
   await shot('11-friends-door');
   const cardText = ((await card.first().innerText().catch(() => '')) || '').trim();
-  check('friends: one "Plan with <group>" card', (await card.count()) === 1 && /^Plan with \S/.test(cardText), cardText);
-  check('friends: All groups beside it (two groups in play)', (await page.locator('.pf-door-cards').getByText('All groups', { exact: true }).count()) === 1);
+  check('friends: the two fixture groups are listed', (await card.count()) === 2 && cardText.length > 0, `${await card.count()}: ${cardText}`);
+  check('friends: All friends at the foot of the list', (await page.locator('.pfq-sheet .pfq-all').getByText('All friends', { exact: true }).count()) === 1);
   check('friends: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-  await tapCheck('friends door');
   await card.first().click();
   let left = false;
-  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pf-door').count()) === 0; }
+  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pfx-go').count()) === 0; }
   await shot('12-friends-plan');
   check('friends: the card opens Plan with the group', left);
 }

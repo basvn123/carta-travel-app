@@ -5,7 +5,10 @@
    Write max-width as boundary minus 1 for 600, 1024 and 1280 (599, 1023, 1279),
    min-width as the boundary, and keep the old 768 pair (max-width 768,
    min-width 769). The three angles of the house style: phone up to 768,
-   tablet 769 to 1279 (portrait 820, landscape 1180), desktop 1280 and up. */
+   tablet 769 to 1279 (portrait 820, landscape 1180), desktop 1280 and up.
+   Two splits, not one (K1, reel tabs v2): the LAYOUT splits at 768 (one
+   column below, panes from 769); the SHELL splits at 1024 (the dock and the
+   page face below, the header from 1024). */
 /* ==========================================================================
    Design tokens: the house style (G1, 2026-11-15, decision 0012, DESIGN.md).
 
@@ -410,11 +413,25 @@
   --page-gutter:  var(--gutter);
   --page-inset:   max(var(--page-gutter), calc((100vw - var(--w-browse)) / 2));
   --header-h:     64px;
-  /* The floating dock (K1 step D): its height, the gap around it, and the
-     strip it reserves (dock, the gap under it and the home indicator). */
-  --dock-h:       66px;
-  --dock-inset:   14px;
-  --bottom-nav-h: calc(var(--dock-h) + var(--dock-inset) + env(safe-area-inset-bottom, 0px));
+  /* The device insets as tokens (K1, reel tabs v2): rules read these, never
+     env() itself, so a check can set an inset a headless browser cannot. */
+  --safe-bottom:  env(safe-area-inset-bottom, 0px);
+  --safe-top:     env(safe-area-inset-top, 0px);
+  /* The dock (K1, reel tabs v2; flat since the owner's note 12 on checkpoint
+     F): a flat bar flush on the bottom edge. --bottom-nav-h is the strip every
+     layout keeps free: the bar and the home indicator. The + stands
+     --dock-rise above the bar's edge, inside the middle --dock-mid-w only. */
+  --dock-h:       64px;
+  --bottom-nav-h: calc(var(--dock-h) + var(--safe-bottom));
+  --dock-rise:    34px;
+  /* What a bar that floats centred over the dock keeps free above it: the +
+     stands that far over the bar's top. 0 where there is no dock. */
+  --dock-clear:   var(--dock-rise);
+  --dock-mid-w:   88px;
+  --dock-plus:    64px;
+  --dock-cap-h:   52px;      /* the capsule behind the place showing, and each place's target */
+  --dock-item-min: 64px;     /* a place is as wide as its word, never under this */
+  --dock-gap:     28px;      /* tablet: the places stay next to the + */
   --drawer-strip: 72px;
 
   /* Motion (DESIGN.md "Motion & Micro-interaction"): one vocabulary. --dur-1 to --dur-4 and
@@ -502,6 +519,11 @@
   --wash-ground:      radial-gradient(90% 70% at 85% 0%, var(--wash-1) 0%, rgb(243 220 203 / 0) 70%),
                       radial-gradient(70% 60% at 0% 10%, var(--wash-2) 0%, rgb(233 227 214 / 0) 70%),
                       linear-gradient(180deg, rgb(243 228 214 / 0.55) 0%, rgb(238 240 234 / 0) 100%);
+  /* The same wash mirrored up into the desktop header, for a wash 560 px tall that starts under it:
+     its two glows centred on the header's foot, so header and page meet without a seam (K1 note 13). */
+  --wash-ground-above: radial-gradient(90% 392px at 85% 100%, var(--wash-1) 0%, rgb(243 220 203 / 0) 70%),
+                      radial-gradient(70% 336px at 0% calc(100% + 56px), var(--wash-2) 0%, rgb(233 227 214 / 0) 70%),
+                      linear-gradient(rgb(243 228 214 / 0.55), rgb(243 228 214 / 0.55));
   --elev-soft:        0 1px 2px rgb(30 36 33 / 0.06), 0 10px 28px -10px rgb(30 36 33 / 0.22);
   --elev-lift:        0 2px 4px rgb(30 36 33 / 0.06), 0 24px 48px -18px rgb(30 36 33 / 0.38);
   --elev-action:      0 8px 18px -8px rgb(165 74 38 / 0.7);   /* the one primary inside a lifted field */
@@ -514,6 +536,16 @@
   --radius-field:     18px;      /* the lifted question field */
   --radius-tile:      16px;      /* a photo tile on a rail */
   --radius-dock:      24px;
+  --radius-dock-cap:  18px;      /* the capsule behind the place showing */
+  /* The dock (K1, reel tabs v2): the capsule's tint, the bar's shadow (read
+     through drop-shadow, so it follows the rise), the +'s own glow and the
+     ripple under the finger. */
+  --dock-tint:        #f6e4d8;
+  --elev-dock:        0 -6px 14px rgb(30 36 33 / 0.10);
+  --elev-plus:        0 10px 22px rgb(165 74 38 / 0.36);
+  --ripple-ink:       rgb(255 255 255 / 0.45);
+  --dur-dock:         380ms;     /* the capsule slides to the next place */
+  --dur-ripple:       700ms;     /* the ripple grows for 400 ms, then fades */
   --radius-action:    13px;      /* the primary inside the lifted field */
   --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */
   --glass:            rgb(255 255 255 / 0.84);   /* with --glass-blur; solid --surface where blur is off */
@@ -526,6 +558,9 @@
   --text-hero-name:   34px;      /* the name on the hero card: 34, 40, 44 */
   --tracking-hero-name: -0.035em;
   --text-step-q:      40px;      /* a Plan flow question beside its stroke: 40, 48, 56; Overpass 900 (K1, the flow comp) */
+  --text-flow-q:      32px;      /* a question of the Plan flow as approved (checkpoint D1): 32, 40, 46; Overpass 900 */
+  --leading-flow-q:   1.06;
+  --tracking-flow-q:  -0.03em;
   --text-count-hero:  96px;      /* the ranking moment's count of trips priced, in the plate face: 96, 128 (K1, the flow comp) */
   --dur-arrival:      700ms;     /* one staged arrival: each part's rise */
   --dur-arrival-long: 1000ms;    /* the hero photo settling, slower than its card */
@@ -557,14 +592,204 @@
   --radius-sliver:    16px;
   --radius-mark:      2px;       /* a tiny bar in a figure */
   --radius-cell:      4px;       /* a country square in a region row */
-  --text-mt-title:    38px;      /* "My trips" over the map: 38, 64 from 1100 px */
-  --text-mt-title-wide: 64px;
+  --text-mt-title:    38px;      /* "My trips" with its stroke: 38, 40 from 1024 px (checkpoint E) */
+  --text-mt-title-wide: 40px;
+  /* My trips as approved (K1, reel tabs v2, checkpoint E round 4): the
+     comp's own sizes. Colours are the Plan tab's cream, disc and sand. */
+  --mt-plate-h:       48px;      /* "Add a booking" in the head, and the face beside it */
+  --mt-seg-h:         46px;      /* a tab on its sunken track */
+  --mt-seg-track:     rgb(30 36 33 / 0.07);
+  --mt-hero-h:        300px;     /* the next trip's photo on a phone */
+  --mt-hero-h-wide:   340px;
+  --radius-mt-hero:   34px;
+  --text-mt-name:     32px;      /* the trip's name on its photo */
+  --text-mt-name-wide: 36px;     /* from 1024 px (mytrips-desktop.png) */
+  --mt-pill-h-wide:   56px;      /* "Plan the days" beside the steps from 1024 px */
+  --text-mt-pill-wide: 17px;
+  --mt-stub-w:        118px;     /* the ticket stub over the photo's foot */
+  --mt-stub-hang:     26px;      /* how far it hangs under the photo */
+  --mt-stub-turn:     3deg;
+  --mt-stub-edge:     11px;      /* its terracotta edge */
+  --radius-mt-stub:   16px;
+  --text-mt-stub:     44px;      /* the days to go */
+  --text-mt-stub-price: 21px;
+  --mt-step-disc:     44px;      /* one of the four steps */
+  --mt-step-tick:     24px;      /* a done step's tick */
+  --mt-step-wait:     #8f968d;   /* a waiting step's dashed ring: 3.0 on the sand */
+  --text-mt-ui:       14.5px;    /* the plate, a tab, who is going */
+  --text-mt-cap:      13.5px;    /* a line on a photo over its name */
+  --text-mt-note:     12.5px;    /* a step's name, a unit beside a figure */
+  --radius-mt-card:   28px;      /* a photo card */
+  --mt-card-h:        230px;
+  --mt-card-h-half:   200px;
+  --mt-card-h-draft:  150px;
+  --text-mt-card:     28px;      /* name and figure on a photo card */
+  --text-mt-card-half: 21px;
+  --text-mt-card-ny:  17px;      /* "Not yet" in the figure's place */
+  --mt-photo-ink:     #1e1610;   /* the fade's ink: white on it at 64% over a white photo is 5.4 */
+  --mt-photo-fade:    linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.64) 32%, rgb(30 22 16 / 0.9) 100%);
+  --mt-photo-fade-worst: #6f6a66;   /* its 0.64 stop over a white sky: no words stand higher on a card */
+  --mt-card-fade:     linear-gradient(180deg, rgb(30 22 16 / 0) 0%, rgb(30 22 16 / 0.66) 42%, rgb(30 22 16 / 0.92) 100%);
+  --elev-mt-card:     0 14px 24px rgb(30 36 33 / 0.13);
+  --elev-mt-disc:     0 4px 12px rgb(20 24 22 / 0.22);
+  --elev-mt-plate:    0 6px 16px rgb(30 36 33 / 0.10);
+  --elev-mt-stub:     0 16px 28px rgb(20 24 22 / 0.32);
+  --mt-rate-h:        250px;     /* "How was it?" on the trip's photo */
+  --mt-rate-step-h:   44px;
+  --mt-rate-step:     rgb(255 255 255 / 0.22);
+  --mt-rate-edge:     inset 0 0 0 1.5px rgb(255 255 255 / 0.7);
+  --mt-teaser-h:      150px;     /* Your Europe as a door on Trips */
+  --mt-teaser-ground: #e4dccb;
+  --mt-teaser-veil:   linear-gradient(90deg, #e4dccb 35%, rgb(228 220 203 / 0));
+  --text-mt-teaser:   54px;
+  --mt-fan-w:         124px;     /* three photos fanned: what friends showed you */
+  --mt-fan-h:         78px;
+  --mt-hero-h-today:  250px;     /* the running trip's photo: its rows and money come next */
+  --mt-money-ring:    92px;      /* what is paid of the estimate, as a ring */
+  --text-mt-money:    34px;      /* paid so far, beside the ring */
+  --mt-tick:          26px;      /* a row's done tick, in a 44 px target */
+  --mt-door-h:        64px;      /* a door row */
+  --mt-eu-band:       linear-gradient(180deg, rgb(224 220 208 / 0), rgb(224 220 208 / 0.8) 12%, rgb(224 220 208 / 0.8) 88%, rgb(224 220 208 / 0));   /* the band Your Europe's map stands on */
+  --mt-ring-track:    rgb(30 36 33 / 0.16);   /* a country not yet on the ring */
+  --mt-stamp-w:       54px;      /* a trip's photo stamp on the map */
+  --mt-year-dot:      14px;      /* a year on the year line */
+  --mt-year-on:       26px;      /* the chosen year */
+  --elev-mt-year:     0 0 0 3px var(--surface-page);   /* a year's dot cut out of the line */
+  --elev-mt-year-on:  inset 0 0 0 6px var(--action), 0 4px 12px rgb(20 24 22 / 0.22);   /* the chosen year's ring */
+  --elev-mt-flag:     0 0 0 1px var(--border-soft);    /* a flag's edge on the sand */
+  --mt-cty-shape-w:   74px;      /* the country's shape in its sheet */
+  --mt-cty-shape-h:   110px;
+  --text-mt-f3:       34px;      /* the three figures in the country sheet */
+  --mt-fact-h:        56px;      /* a fact row in the country sheet */
+  --mt-menu-row:      56px;      /* a row of a menu sheet */
+  --mt-menu-disc:     40px;
+  --mt-head-h:        200px;     /* the plate, the title and the tabs on a phone: a state screen fills below it */
+  --mt-list-tile:     74px;      /* a list on Saved: its photo as a tile, the name under it */
+  --radius-mt-tile:   22px;
+  --mt-tile-w:        78px;
+  --mt-tile-face:     24px;      /* a face on a shared list's tile */
+  --mt-ring-on:       0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a chosen list or card */
+  --mt-map-h:         290px;     /* Saved on the map, on a phone */
+  --mt-smap-sea:      #dfe4dd;   /* Saved's plate (the owner's note 6 on checkpoint F, "cleaner, real"): a quiet stone sea */
+  --mt-smap-land:     #f6eee0;   /* sand land */
+  --mt-smap-far:      #ebe6da;   /* the land beyond Europe, quieter than Europe's */
+  --mt-smap-border:   #d3c4ab;   /* hairline borders and coasts */
+  --mt-smap-wish:     #ecd9bd;   /* a country that holds a save: one flat tone, no hatch */
+  --mt-save-stamp-w:  70px;      /* a photo stamp on Saved's plate: paper, the photo, the name (the picture's 58 cuts "Innsbruck") */
+  --mt-stamp-pic:     50px;
+  --radius-mt-stamp:  10px;
+  --radius-mt-stamp-pic: 8px;    /* its photo */
+  --mt-stamp-shadow:  0 8px 16px rgb(30 36 33 / 0.22);
+  --mt-stamp-on:      0 0 0 3px var(--action), 0 10px 20px rgb(165 74 38 / 0.3);   /* the chosen stamp */
+  --mt-stamp-hot:     0 0 0 2px var(--action), 0 8px 16px rgb(165 74 38 / 0.22);   /* the stamp of the card under the pointer */
+  --mt-follow-w:      262px;     /* a followed price's card; the next one peeks */
+  --mt-follow-ground: #efe3d2;   /* its sand */
+  --text-mt-follow:   44px;      /* the change on a card */
+  --text-mt-follow-lg: 46px;     /* was and is, in the sheet */
+  --mt-follow-halo:   rgb(165 74 38 / 0.22);   /* round the price now */
+  --mt-close-disc:    46px;      /* a sheet's close as a raised cream disc (country, followed price) */
+  --mt-pin-halo:      0 0 0 10px var(--mt-follow-halo);   /* the chosen stamp on Saved's map */
+  --mt-way:           84px;     /* a way in Add a booking: a tinted square, one word under it */
+  --radius-mt-way:    30px;
+  --mt-ring-photo:    0 0 0 2px var(--action-text);            /* a face on a photo */
+  --mt-ring-ground:   0 0 0 2px var(--plan-sand-mid);          /* a tick cut out of the sand */
+  --mt-ring-todo:     inset 0 0 0 2px var(--action);           /* the open step */
+  --mt-ring-quiet:    inset 0 0 0 1.5px var(--plan-line);      /* a quiet arrow disc */
+  --mt-ring-fan:      0 0 0 3px var(--plan-sand-mid), 0 6px 12px rgb(30 36 33 / 0.16);
   --text-mt-empty:    34px;      /* an empty tab's question */
   --text-mt-fig:      26px;      /* a figure tile and the day plate */
   --text-mt-hero-fig: 72px;      /* Your Europe's count */
   --text-mt-chart:    30px;      /* a chart card's lead figure */
   --text-mt-sliver:   24px;
+  --mt-sliver-h:      150px;     /* a year's row of past trips (checkpoint E) */
+  --radius-mt-lead:   24px;      /* its open trip */
+  --radius-mt-sliver: 18px;      /* a thin trip beside it */
+  --mt-sliver-veil:   rgb(30 22 16 / 0.18);
+  --mt-pane-w:        clamp(400px, 37vw, 540px); /* from 1024 px: the left pane of My trips (524 at 1440 in mytrips-desktop.png) */
+  --mt-pane-gap:      44px;
+  --mt-pill-side:     250px;     /* the pinned pill beside the steps from 1024 px */
   --mt-arrive-step:   60ms;      /* the staged arrival: one part to the next */
+
+  /* Friends as approved (K1, reel tabs v2, checkpoint E round 4,
+     shots-e-final/friends-*.png): the comp's sizes, measured on it. The
+     head, the dark line, the go pill and the menu sheet are My trips'. */
+  --fr-face-xl:       124px;     /* a friend's own page */
+  --fr-face-l:        62px;      /* the duo on a photo, settle up */
+  --fr-face-m:        58px;      /* the strip; 60 in the ring */
+  --fr-face-tally:    44px;
+  --fr-face-s:        34px;      /* on a request's photo, a tally */
+  --fr-face-xs:       28px;      /* a ribbon's row, a fact */
+  --fr-face-ring:     3px;       /* the ground cut round a face */
+  --fr-tone-you:      #6e4b36;   /* you: white on it 8.0 */
+  --fr-tone-0:        #dcc59a;   /* ink on the tones below: 9.6, 5.4, 6.3, 8.4 */
+  --fr-tone-1:        #8c9484;
+  --fr-tone-2:        #b99878;
+  --fr-tone-3:        #c9b7a3;
+  --fr-wait-ring:     0 0 0 3px var(--surface-page), 0 0 0 5.5px var(--action);   /* a face with something waiting */
+  --fr-badge:         20px;      /* the count on a face */
+  --text-fr-face-tally: 15px;    /* the initial on a face, by its size */
+  --text-fr-face-m:   18px;
+  --text-fr-face-l:   20px;
+  --text-fr-face-xl:  40px;
+  --fr-cut:           0 0 0 2px var(--surface-page);      /* a badge or a small face cut out of the ground */
+  --fr-cut-disc:      0 0 0 2px var(--plan-disc-bg);      /* a face in a circle's sand disc */
+  --fr-cut-ring:      0 0 0 var(--fr-face-ring) var(--surface-page);
+  --fr-cut-cream:     0 0 0 4px var(--plan-cream);        /* the face in a waiting card's tinted shape */
+  --fr-rule:          0 1px 0 var(--plan-hair);           /* the hairline under a waiting card */
+  --fr-req-pic:       92px;      /* a waiting card's picture */
+  --fr-req-face:      68px;      /* the face in its tinted shape */
+  --fr-req-blob:      #f4e1d6;   /* the tinted shape behind a person */
+  --radius-fr-req:    26px;      /* a waiting card's photo */
+  --text-fr-req:      15.5px;    /* a waiting card's sentence */
+  --text-fr-label:    19px;      /* a section's name: "Waiting for you", "May" */
+  --text-fr-small:    13px;      /* a section's count, a quiet line */
+  --fr-mini-h:        44px;      /* the small button; closes to a 44 circle */
+  --fr-mini-quiet:    inset 0 0 0 1.5px rgb(30 36 33 / 0.18);   /* Later, Try again, the "..." disc */
+  --elev-fr-mini:     0 8px 16px rgb(165 74 38 / 0.22);
+  --fr-meet-photo-h:  290px;     /* days together; 250 from 1024 px */
+  --fr-meet-photo-h-wide: 250px;
+  --radius-meet:      34px;
+  --fr-card-radius:   28px;
+  --fr-later-photo-h: 180px;
+  --fr-later-photo-h-wide: 130px;   /* a later moment from 1024 px, beside the days together */
+  --text-fr-meet:     28px;      /* "You and Sam in Porto" on its photo */
+  --text-fr-later:    26px;      /* a later moment's title on its photo */
+  --text-fr-group:    17px;      /* a group's name under its ring */
+  --fr-tab-col:       640px;     /* the moments' column on a tablet: a 1280 px photo at 2x */
+  --fr-duo-cut:       0 0 0 4px var(--surface-page), 0 10px 20px rgb(30 36 33 / 0.18);   /* the large faces over a photo's foot */
+  --fr-rib-h:         14px;
+  --fr-rib-col-radius: 14px;
+  --fr-group-ring:    164px;     /* 144 from 1024 px */
+  --fr-group-ring-wide: 144px;
+  --fr-step-dot:      28px;
+  --fr-step-ring:     5px;
+  --fr-step-wait:     #c9cdc4;   /* a circle's step not reached: its dot and its line */
+  --fr-ring-d:        290px;
+  --fr-ring-ctr:      93px;
+  --text-fr-count:    54px;
+  --fr-fact-disc:     44px;
+  --text-fr-answer:   38px;
+  --fr-cal-cell-h:    46px;
+  --fr-cal-t1:        #f6e4d8;   /* a day half or more of the circle is free (ink 15.1) */
+  --fr-cal-t2:        #efd3c2;   /* a day three in four or more are free (ink 13.5) */
+  --fr-win-h:         60px;
+  --text-fr-q:        36px;
+  --fr-vote-photo-h:  236px;
+  --text-fr-figure:   34px;
+  --fr-for-h:         52px;
+  --fr-place-gap:     26px;
+  --fr-fan-h:         190px;
+  --fr-way-row-h:     58px;
+  --fr-fan-mark:      30px;
+  --text-fr-decided:  40px;
+  --dur-flood:        550ms;     /* Make the trip floods the screen */
+  --fr-receipt-radius: 18px;
+  --text-fr-owe:      26px;
+  --fr-qr:            190px;
+  --fr-found-ring:    136px;
+  --fr-toast-h:       60px;
+  --fr-desk-left:     400px;     /* from 1024 px: the left pane of Friends */
+  --fr-desk-gap:      36px;
 
   /* Account at reel level (K1, the approved comp of 2026-11-28): the Plan
      view as the one dark screen, umber with one warm glow (zeepalm's
@@ -583,9 +808,104 @@
   --map-sea-soft:     #e3e9e6;
   --text-ticket:      64px;      /* the home airport code on the Your travel ticket, plate face */
   --text-proof:       72px;      /* the day figure on Your travel's photo */
+
+  /* Plan home at reel level (K1, reel tabs v2, checkpoint C approved
+     2026-12-01): the photo of the traveller's place melting into a sand
+     ground, one loud action, discs on a drawn line, the cover-flow of
+     ready-made kinds, the Style tab on the edge. Cream stands where paper
+     white stood (owner: as little plain white as possible). */
+  --plan-photo-h:     262px;     /* the place photo on a phone */
+  --plan-photo-desk:  470px;     /* the same photo as a card from 1024 px */
+  --plan-photo-melt:  linear-gradient(180deg, var(--mask-solid) 0%, var(--mask-solid) 52%, rgb(0 0 0 / 0.5) 76%, transparent 100%);
+  --plan-sand:        #f4ebdf;
+  --plan-sand-mid:    #f2ece3;
+  --plan-ground-melt: linear-gradient(180deg, var(--plan-sand) 0%, var(--plan-sand-mid) 46%, var(--surface-page) 100%);
+  --plan-cream:       #fbf5ec;   /* plates, discs, rows and sheets: warm, never white */
+  --plan-q-top:       150px;     /* the question starts under the Style tab */
+  --plan-go-h:        62px;      /* the one loud pill */
+  --plan-go-disc:     46px;      /* its arrow disc */
+  --plan-edge:        2px;       /* a chosen row's edge, a mark's ring, the drawn line */
+  --plan-disc:        56px;      /* a quick start disc */
+  --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */
+  --plan-stroke:      #d9825a;   /* the brush under one word of the question: a mark */
+  --style-tab-w:      54px;      /* the room the Style button takes: a 46 px capsule 8 px in from the edge */
+  --style-tab-h:      62px;      /* the capsule: its icon and its word */
+  --elev-style-tab:   0 10px 22px rgb(165 74 38 / 0.34);
+  --cf-w-0:           132px;     /* the cover-flow: the open sliver, its neighbours, the rest */
+  --cf-w-1:           54px;
+  --cf-w-2:           44px;      /* a thin sliver is still a 44 px target */
+  --cf-h-0:           190px;
+  --cf-h-1:           160px;
+  --cf-h-2:           132px;
+  --cf-h-0-wide:      300px;     /* from 1024 px the row spans the page: taller slivers to match (K1 note 14) */
+  --cf-h-1-wide:      264px;
+  --cf-h-2-wide:      228px;
+  --radius-flow:     26px;      /* the open sliver and the next trip's card */
+  /* The Plan question flow (K1, reel tabs v2, checkpoint D1). */
+  --plan-disc-bg:     #ecdfcd;   /* an answer's icon disc on the sand ground */
+  --plan-hair:        rgb(30 36 33 / 0.1);   /* the hairline between answer rows, the dash track */
+  --plan-mark:        #7b8379;   /* an unchosen answer's mark: 3:1 on sand and cream */
+  --plan-row-h:       64px;      /* an answer row */
+  --plan-row-disc:    48px;      /* its icon disc */
+  --radius-row:       20px;
+  --plan-hero-w:      132px;     /* the picture of the chosen answer */
+  --plan-hero-h:      116px;
+  --plan-dash-h:      5px;       /* the progress dashes */
+  --plan-like-h:      104px;     /* a photo tile of What are you up for: six on one phone screen */
+  --cmp-photo-h:      84px;      /* a Compare postcard's photo: two short postcards over the sentences */
+  --plan-money-h:     76px;      /* the budget's amount field */
+  --plan-line-h:      56px;      /* a line inside a cream card (a counter, a switch) */
+  --dur-answer:       400ms;     /* the ripple from the tap point of an answer */
+  --dur-step:         500ms;     /* a step change: title, picture, body at 0, 60, 120 ms */
+  --dur-step-gap:     60ms;      /* the picture starts this long after the title */
+  /* The trips, a found trip and the trip page (K1, reel tabs v2, checkpoint
+     D2+D3, approved 2026-12-02). The day tokens come with the days' commit. */
+  --trip-card-photo-h: 150px;    /* a trip card's photo in the list */
+  --trip-best-photo-h: 132px;    /* the best fit's photo, shorter: its reasons sit under it */
+  --trip-head-photo-h: 206px;    /* the trip page's photo head on a phone; its pane rises 24 px over it */
+  --found-photo-h:    238px;     /* a found trip's photo on a phone; its sheet rises 40 px over it */
+  --text-found-name:  30px;      /* a found trip's name on its sheet (phone) */
+  --text-found-total: 46px;      /* its figure, the loudest thing on the first screen */
+  --radius-trip-card:  26px;
+  --wait-card-w-0:    98px;      /* the wait's side cards */
+  --wait-card-h-0:    180px;
+  --wait-card-w-1:    162px;     /* its middle card, the one that slides */
+  --wait-card-h-1:    224px;
+  --text-wait-count:  52px;      /* the wait's count of trips priced, beside its two short lines */
+  --line-dark:        var(--neutral-900);  /* the dark line: "2 trips ticked, Compare", "Lagos hidden, Undo" */
+  --line-dark-pill:   #434845;   /* the action inside the dark line */
+  --dur-slide:        3400ms;    /* the wait's middle card: one photo slides over the last */
+  --day-disc:         46px;      /* a day in the trip page's strip and the day head */
+  --day-disc-h:       58px;      /* its height: weekday over the date */
+  --day-disc-min:     36px;      /* the narrowest day on a phone; past it the strip scrolls */
+  --day-time-col:     44px;      /* a day grid's time column */
+  --day-mark-col:     30px;      /* its line, with one mark a stop: the mark's disc */
+  --day-cost-col:     68px;      /* its cost column, right-aligned */
+  --text-day-title:   28px;      /* a day's name over its stops ("Wednesday in Porto") */
+  --stub-w:           70px;      /* the countdown stub on the trip photo */
+  --stub-tilt:        4deg;      /* the stub sits a little turned, a ticket put down */
+  --pass-notch:       12px;      /* the half circles cut at a boarding pass's tear line */
+  --radius-pane:      30px;      /* the pane that rises over the trip photo, and a sheet's top on a phone */
+  --radius-pass:      24px;      /* a boarding pass */
+  --elev-chip:        0 3px 8px rgb(30 36 33 / 0.06);   /* a day pill, a chosen segment: barely lifted */
+  --radius-pane:      30px;      /* the pane that rises over the trip photo, and a sheet's top on a phone */
+  --radius-pass:      24px;      /* a boarding pass */
+  --text-trip-fig:    24px;      /* the trip name on its photo, a pass figure, the pinned total: one size at every width */
+  --elev-chip:        0 3px 8px rgb(30 36 33 / 0.06);   /* a day pill, a chosen segment: barely lifted */
+  /* Money between people, the Costs tab's balances only (owner 2026-12-02):
+     green gets money back, red owes, always with a sign and a word. */
+  --money-plus:       #2f6b4f;
+  --money-plus-wash:  #e2efe6;
+  --money-minus:      #b02a37;
+  --money-minus-wash: #f7dfe0;
+  /* A person's face without a photo, by their place in the list: an initial on
+     umber (white letter), wheat or sage (ink letter). The approved Costs comp. */
+  --face-a:           #6e4b36;
+  --face-b:           #dcc59a;
+  --face-c:           #8c9484;
 }
 
 /* The three angles (DESIGN.md "Layout"): gutters and the type that grows. */
-@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-rail-head: 26px; } }
-@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-count-hero: 128px; --text-rail-head: 30px; } }
+@media (min-width: 769px)  { :root { --page-gutter: var(--space-5); --text-headline: 30px; --text-title: 21px; --text-display: 48px; --text-plate: 22px; --text-signpost: 38px; --text-hero-q: 60px; --text-hero-name: 40px; --text-step-q: 48px; --text-flow-q: 40px; --text-rail-head: 26px; } }
+@media (min-width: 1024px) { :root { --page-gutter: var(--space-6); --text-headline: 36px; --text-title: 22px; --text-display: 54px; --text-figure: 19px; --text-signpost: 44px; --text-hero-q: 78px; --text-hero-name: 44px; --text-step-q: 56px; --text-flow-q: 46px; --text-count-hero: 128px; --text-rail-head: 30px; } }
 @media (min-width: 1440px) { :root { --page-gutter: 48px; } }

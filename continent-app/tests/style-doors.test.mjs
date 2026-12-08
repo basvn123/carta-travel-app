@@ -62,13 +62,33 @@ test('every former style door leads into the studio', () => {
     /import\('\.\/styles\/StyleStudio\.jsx'\)\.then\(\(\) => \{\s*if \(!live \|\| !hereRef\.current[^\n]*\n\s*markStartSeen\(\);\s*stylesRef\.current\?\.setOpen\(\{ view: 'create' \}\)/,
     'the first-visit door opens the studio create view',
   );
-  for (const f of ['planner/flow/setupScreens.jsx', 'planner/flow/TripSettingsSheet.jsx']) {
-    assert.match(read(f), /<StyleCards\s+compact/, `${f} picks a style from the studio's cards`);
+  // K1 (checkpoint D1): one row opens the Studio, where a pick is for this trip; "Without a style" sits under it.
+  const sheet = read('planner/flow/TripSettingsSheet.jsx');
+  assert.doesNotMatch(sheet, /StyleCards/, 'the trip settings draw no style cards of their own');
+  assert.match(sheet, /openStudio\(ts\)/, 'the trip settings open the Style Studio');
+  assert.match(sheet, /setTripStyleDoor\(own\)/, 'a Studio pick from the trip settings is for this trip');
+  assert.match(sheet, /holdForTrip\(s, 'style', null, holdApp\)/, '"Without a style" holds the trip without one');
+  // K1 (reel tabs v2, checkpoint D1): on a question the style is picked in the
+  // Studio itself, through the Style tab, for this trip: the Who screen has no
+  // cards of its own, the flows set the trip door, the Studio asks for it, and
+  // the held strip keeps Keep and Undo.
+  assert.doesNotMatch(read('planner/flow/setupScreens.jsx'), /StyleCards/);
+  for (const f of ['planner/flow/PlanFlow.jsx', 'planner/flow/TripFlow.jsx']) {
+    assert.match(read(f), /useTripStyleDoor\(/, `${f} sets the trip's style door while a question shows`);
+    assert.match(read(f), /<StyleTab styleId=\{settings\.style \|\| ''\} \/>/, `${f} mounts the Style tab with the trip's style`);
+    assert.match(read(f), /<StyleHeld settings=\{settings\} save=\{save\} \/>/, `${f} shows the held strip`);
   }
+  assert.match(read('browse/styles/StyleOverview.jsx'), /if \(door\) door\.pick\(id\); else ts\.switchTo\(id\)/);
+  const bar = read('planner/flow/StyleBar.jsx');
+  assert.match(bar, /holdForTrip\(cur\.settings, 'style', id, cur\.app\)/, 'a Studio pick is held for the trip');
+  assert.match(bar, /export function StyleHeld[\s\S]*ts\.revert\?\.\(\);\s*save\(restyleTrip\(settings, ts\.active \|\| null\)\)[\s\S]*ts\.keep\?\.\(\)/, 'the held strip keeps Keep and Undo');
+  assert.match(bar, /return \(\) => setTripStyleDoor\(null\)/, 'the door closes when the question leaves');
 });
 
 test('My trips wears the ticket', () => {
   assert.match(read('components/HouseIcons.jsx'), /ticket: glyph\('ticket'/);
   assert.doesNotMatch(read('components/HouseIcons.jsx'), /cairn: glyph/);
-  assert.match(read('components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', Icon: HouseIcon\.ticket/);
+  // K1 (reel tabs v2): in the header and the dock it is the cut-paper ticket.
+  assert.match(read('components/HouseIcons.jsx'), /dockTrips: solid\('dockTrips'/);
+  assert.match(read('components/AppHeader.jsx'), /key: 'trips', labelKey: 'nav\.myTrips', dockLabelKey: 'nav\.dockTrips', Icon: HouseIcon\.dockTrips/);
 });

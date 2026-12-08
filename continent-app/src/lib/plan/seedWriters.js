@@ -250,12 +250,18 @@ export function friendsSeed(group, { destId = null, iso2 = '', name = '', start 
   const joined = (group.members || []).filter((m) => m?.status === 'joined' && m.userId).map((m) => m.userId);
   const iso = /^\d{4}-\d{2}-\d{2}$/;
   const when = iso.test(String(start)) && iso.test(String(end)) && end > start ? { mode: 'exact', start, end } : null;
+  // K1: who goes reaches Plan's Who as the joined head count, a prefill (not
+  // pinned) so a child or a guest can still be added; the members are
+  // accounts, so no kids are invented.
+  const n = joined.length;
+  const party = n ? { kind: n === 1 ? 'solo' : n >= 6 ? 'group' : 'friends', adults: n, kids: 0 } : null;
   return makeSeed({
     source: 'friends',
     ref: { kind: group.kind === 'circle' ? 'circle' : 'group', id: String(group.id) },
     label: group.title || '',
     groupId: group.kind === 'circle' ? null : String(group.id),
     coplanners: joined,
+    party,
     places,
     when,
     budget: band,

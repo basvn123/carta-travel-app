@@ -16,7 +16,7 @@
  * friend merely did is counted.
  */
 import { useEffect, useSyncExternalStore } from 'react';
-import { useAuth } from '../auth/AuthContext.jsx';
+import { useOptionalAuth } from '../auth/AuthContext.jsx';
 import {
   fetchFriendLinks, sendFriendRequest, acceptFriendRequest, removeFriendLink, listFriendTrips,
 } from '../auth/friends.js';
@@ -37,7 +37,7 @@ import {
 } from '../auth/groupExpenses.js';
 import {
   listCircles, createCircle, respondCircleInvite, addProposal, deleteProposal, castCircleVote,
-  setMyAvailability, setMyHomeAirport, makeCircleTrip,
+  setMyAvailability, setMyHomeAirport, makeCircleTrip, leaveCircle,
 } from '../auth/circles.js';
 import { mockCircles } from './circle/circleMock.js';
 import { bandTopFrom } from './groupBand.js';
@@ -89,6 +89,8 @@ const settle = (p, fallback) => Promise.resolve().then(() => p).catch(() => fall
 
 async function load(userId) {
   if (IS_FRIENDS_MOCK) {
+    // ?friendsmock=loading never answers, so the loading shapes can be seen.
+    if (FRIENDS_MOCK === 'loading') return;
     const base = mockState();
     const none = !base.links.some((l) => l.kind === 'friend') || base.links.length < 2;
     emit({ ...EMPTY, ...base, circles: none ? [] : mockCircles(), circlesMissing: false, userId: MOCK_ME, loaded: true, hidden: readHidden() });
@@ -376,6 +378,11 @@ export const togetherActions = {
     await respondCircleInvite(circleId, state.userId, yes);
     return refreshTogether();
   },
+  async leaveCircle(circleId) {
+    if (IS_FRIENDS_MOCK) return mock((s) => ({ ...s, circles: s.circles.filter((c) => c.id !== circleId) }));
+    await leaveCircle(circleId, state.userId);
+    return refreshTogether();
+  },
   async propose(circleId, destId) {
     if (IS_FRIENDS_MOCK) {
       return mock((s) => mapCircle(s, circleId, (c) => (c.proposals.some((p) => p.destId === destId) ? c : {
@@ -450,7 +457,9 @@ export const togetherActions = {
  * on first use per account; signed out it is EMPTY with loaded true.
  */
 export function useTogether() {
-  const { user } = useAuth();
+  // Optional (K1, G15 phase 2): the trip's Costs read the groups too, and the
+  // trip page also renders where no account provider is mounted (signed out).
+  const user = useOptionalAuth()?.user || null;
   // ?friendsmock=guest is a signed-out visitor (the guest invite card).
   const userId = IS_FRIENDS_MOCK ? (FRIENDS_MOCK === 'guest' ? null : MOCK_ME) : (user?.id || null);
   const s = useSyncExternalStore(subscribe, snapshot, snapshot);

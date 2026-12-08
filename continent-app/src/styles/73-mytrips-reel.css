@@ -738,8 +738,6 @@
 .mt-wait-u svg { position: absolute; left: -3px; bottom: -10px; width: calc(100% + 6px); height: 14px; overflow: visible; pointer-events: none; }
 .mt-wait-u path { fill: none; stroke: var(--action); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.02 0.09; }
 
-.mytrips .mt-first,
-.mytrips .atlas-empty,
 .mytrips .mt-europe.atlas-eu.is-empty {
   display: grid;
   gap: var(--space-2);
@@ -748,30 +746,7 @@
   background: none;
   box-shadow: none;
 }
-.mytrips .mt-first .mt-wait-h,
-.mytrips .atlas-empty .mt-wait-h,
 .mytrips .atlas-eu.is-empty .mt-wait-h { margin-bottom: var(--space-4); }
-
-.mytrips .mt-first-acts,
-.mytrips .atlas-empty .atlas-empty-acts,
-.mytrips .atlas-eu.is-empty .atlas-empty-acts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-2);
-}
-.mytrips .mt-first-acts .btn,
-.mytrips .atlas-empty-acts .btn {
-  width: 100%;
-  min-height: 52px;
-  border-radius: var(--radius-action);
-  font-size: var(--text-lead);
-  font-weight: 800;
-}
-.mytrips .mt-first-acts .btn-primary,
-.mytrips .atlas-empty-acts .btn-primary { box-shadow: var(--elev-action); }
-.mytrips .mt-first-acts .btn-secondary,
-.mytrips .atlas-empty-acts .btn-secondary { min-height: 46px; }
-.mytrips .mt-first .mt-device-says { justify-content: center; text-align: center; font-size: var(--text-label); color: var(--text-2); }
 
 .mt-ghost-card {
   display: grid;
@@ -818,28 +793,9 @@
 .mt-ghost-sliv span { flex: 0 0 40px; border: 2px dashed var(--mt-ghost-edge); border-radius: var(--radius-sliver); }
 .mt-ghost-sliv span.is-open { flex: 1; display: grid; place-items: center; color: var(--text-3); }
 .mt-ghost-cap { margin: var(--space-2) 0 0; font-size: var(--text-caption); font-weight: 700; color: var(--text-3); text-align: center; }
-@media (min-width: 1100px) {
-  .mytrips .atlas-eu.is-empty .atlas-ghost { display: none; }
-}
 
 /* On the stage: three dashed frames and the dashed route, waiting. */
 .atlas-ghosts { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.atlas-ghost-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.atlas-ghost-route path { fill: none; stroke: var(--action); stroke-width: 1.1; stroke-linecap: round; stroke-dasharray: 0.05 2.6; }
-.atlas-ghost-pin {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 60px;
-  height: 60px;
-  border: 2px dashed var(--mt-ghost-edge);
-  border-radius: var(--radius-control);
-  background: var(--mt-ghost-fill);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  color: var(--text-2);
-  transform: translate(-50%, -50%) rotate(var(--tilt, 0deg));
-}
 
 /* Your Europe, empty: the hint as a dark chip on the map's foot. */
 .mytrips .atlas-floatchip.is-hint {
@@ -1210,141 +1166,24 @@
 }
 
 /* ==== Saved at reel level (K1, tSaved.png) ==== */
-/* The stage: the saved places as glass count pills on a calm plate; the want
-   countries keep their hatch, in sand so the pills lead. */
-.mytrips .atlas-slot.is-saved .mt-eumap-wish-bg { fill: var(--mt-map-land); }
-.mytrips .atlas-slot.is-saved .mt-eumap-wish { fill: var(--mt-map-been); }
-.mytrips .atlas-slot.is-saved .mt-eumap-land.is-wish { stroke: var(--mt-map-border); }
-.mytrips .atlas-slot.is-saved .mt-eumap-wishover { stroke: none; }
-.mytrips .atlas-slot.is-saved .mt-eumap .is-been,
-.mytrips .atlas-slot.is-saved .mt-eumap .is-hand,
-.mytrips .atlas-slot.is-saved .mt-eumap [class*="is-r"] { fill: var(--mt-map-been); }
-.mytrips .atlas-slot.is-saved .atlas-pill {
-  min-height: 30px;
-  padding: 0 var(--space-3);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft);
-  color: var(--text);
-  font-weight: 800;
-}
-.mytrips .atlas-slot.is-saved .atlas-pill b { color: var(--text); }
-.mytrips .atlas-slot.is-saved .atlas-pill[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
-.mytrips .atlas-slot.is-saved .atlas-pill[aria-pressed="true"] b { color: var(--action-text); }
-.mytrips .atlas-slot.is-saved .atlas-floatchip.is-wish {
-  top: auto;
-  bottom: 54px;
-  left: var(--page-gutter);
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--glass-quiet);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .atlas-slot.is-saved .atlas-floatchip.is-wish b { font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
-.mytrips .atlas-slot.is-saved .atlas-zoomctl {
-  top: auto;
-  bottom: 50px;
-  right: var(--page-gutter);
-  z-index: 3;
-  display: flex;
-  gap: var(--space-2);
-  overflow: visible;
-  background: none;
-  box-shadow: none;
-}
-.mytrips .atlas-slot.is-saved .atlas-zoomctl button {
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .atlas-slot.is-saved .atlas-zoomctl button + button { border-top: 0; }
-.mytrips .atlas-slot.is-saved .atlas-zoomctl button:focus-visible { outline-offset: 2px; }
-@media (min-width: 1100px) {
-  .mytrips .atlas-slot.is-saved .atlas-floatchip.is-wish { bottom: var(--space-5); left: var(--space-5); }
-  .mytrips .atlas-slot.is-saved .atlas-zoomctl { bottom: var(--space-4); right: var(--space-5); }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .mytrips .atlas-slot.is-saved .atlas-pill:not([aria-pressed="true"]),
-  .mytrips .atlas-slot.is-saved .atlas-floatchip.is-wish,
-  .mytrips .atlas-slot.is-saved .atlas-zoomctl button { background: var(--surface); }
-}
-
 /* Following: paper cards on the rail, no frame. */
-.mytrips .mt-saved .atlas-watch {
-  border: 0;
-  border-radius: var(--radius-tile);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .mt-saved .atlas-watch-k { text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--text-micro); }
-.mytrips .mt-saved .atlas-watch-n { font-size: var(--text-body); font-weight: 800; }
-.mytrips .mt-saved .atlas-watch-p b { font-size: var(--text-mt-fig); font-weight: 900; letter-spacing: -0.03em; }
-@media (hover: hover) { .mytrips .mt-saved .atlas-watch:hover { box-shadow: var(--elev-lift); } }
 
 /* Your lists: square 2x2 mosaics, lifted; the chosen list ringed in terracotta. */
-.mytrips .mt-panel .mt-saved .mt-mosaic { border-radius: var(--radius-tile); box-shadow: var(--elev-soft); }
-.mytrips .mt-panel .mt-saved .mt-mosaic.is-new { box-shadow: none; }
-.mytrips .mt-panel .mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-mosaic { outline: 0; box-shadow: var(--mt-ring), var(--elev-soft); }
-.mytrips .mt-panel .mt-saved .btn.mt-lcard[aria-pressed="true"] .mt-lcard-name { color: var(--text); }
 
 /* The kind chips: the chosen one solid terracotta. */
 .mytrips .mt-saved .mt-chips .ui-chip { min-height: var(--tap); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--elev-soft); border-color: transparent; }
 .mytrips .mt-saved .mt-chips .ui-chip.is-selected { background: var(--action); border-color: var(--action); color: var(--action-text); box-shadow: none; }
-.mytrips .mt-saved .mt-chips .ui-chip.is-selected .ink-chip-n { color: var(--action-text); }
+
 .mytrips .mt-saved .mt-chips .ui-chip.is-selected .ui-chip-tick { display: none; }
-.mytrips .mt-saved .mt-saved-filters > .ui-chip { min-height: var(--tap); border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--elev-soft); border-color: transparent; }
-.mytrips .mt-saved .mt-saved-filters > .ui-chip[aria-pressed="true"] { background: var(--action); border-color: var(--action); color: var(--action-text); box-shadow: none; }
 
 /* The grid: 4:3 photo cards, the Score plate top left and the figure on a
    paper pill bottom left, both laid over the photo (the figure block takes
    the photo's own box, so the reading order stays name first in the DOM). */
 .mytrips .mt-saved .mt-pcard-img { border-radius: var(--radius-tile); box-shadow: var(--elev-soft); }
 .mytrips .mt-saved .mt-pcard-imgel { filter: var(--photo-grade); }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 1;
-  aspect-ratio: 4 / 3;
-  display: flex;
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 10px;
-  pointer-events: none;
-}
-.mytrips .mt-saved .mt-pcard.is-choosing .mt-pcard-fig { padding-top: 48px; }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig > :only-child { margin-top: auto; }
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum,
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig > :last-child:not(.hs-score) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-}
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum > b { font-size: var(--text-figure); font-weight: 900; }
+
 /* The unit stays for a screen reader; the unit pill above the grid says it once. */
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-sum > small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.mytrips .mt-saved .mt-items.mt-pgrid .mt-pcard-fig .hs-score { box-shadow: var(--elev-soft); }
+
 .mytrips .mt-saved .mt-pcard-ph > .mt-menu > .icon-btn::before { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mytrips .mt-saved .mt-pcard-ph > .mt-menu > .icon-btn::before { background: var(--surface); }
@@ -1401,20 +1240,7 @@
 .mt-sliv-img img, .mt-sliv-img .mt-sliv-imgel, .mt-sliv-img svg { width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
 .mt-sliv-s::after { content: ""; position: absolute; inset: 0; background: var(--mt-scrim-sliver); pointer-events: none; }
 .mt-sliv-s.is-open::after { background: var(--photo-fade); }
-.mt-sliv-v {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 1;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  max-height: calc(100% - 28px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 800 var(--text-label) / 1 var(--ui);
-  text-shadow: var(--text-on-photo-shadow);
-}
+
 .mt-sliv-s:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .mt-sliv-s > .mt-menu { position: absolute; top: 8px; right: 8px; z-index: 2; }
 .mt-sliv-s > .mt-menu > .icon-btn::before { background: var(--glass); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--elev-soft); }
@@ -1456,7 +1282,7 @@
 .mt-sliv-info .ink-give { min-height: var(--tap); color: var(--neutral-0); }
 .mt-pyear { gap: 10px; }
 /* The hero column beside the map holds one stack: card, pills, years. */
-.mt-panel .atlas-eu-hero:not(.is-first) { grid-template-columns: minmax(0, 1fr); }
+
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mt-sliv-s > .mt-menu > .icon-btn::before { background: var(--surface); }
 }
@@ -1480,13 +1306,6 @@
 
 /* The year card: the studio's card exactly as it renders, tilted a few
    degrees on --elev-lift, Edit and Share beside it; nothing behind it. */
-.mt-panel .atlas-yc-wrap { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--space-5); }
-.mt-panel .atlas-ycbtn { rotate: -4deg; border-radius: var(--radius-card); }
-.mt-panel .atlas-ycbtn .atlas-ycbox { box-shadow: var(--elev-lift); }
-.mt-panel .atlas-yc-acts { grid-template-columns: 1fr; max-width: 200px; }
-@media (max-width: 359px) {
-  .mt-panel .atlas-yc-wrap { grid-template-columns: 1fr; justify-items: center; }
-}
 
 /* ==== The staged arrival (K1, handoff "Motion") ==== */
 /* Only while .is-arriving is on (opened from the tab, once a session; see

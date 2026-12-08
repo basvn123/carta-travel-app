@@ -23,8 +23,9 @@ export function useTripPlannerEffects({
     return () => window.removeEventListener('keydown', onKey);
   }, [tp.planned, histUndo, histRedo, setToast]);
 
+  // K1 (reel tabs v2): asked first in the trip page's Start over sheet
+  // (StartOverSheet), so this clears at once.
   const handleStartOver = () => {
-    if (!window.confirm(t('trip.confirmStartOver'))) return;
     tp.clearPlan();
     setSelectedStop(null);
     setSaveError('');
@@ -54,6 +55,8 @@ export function useTripPlannerEffects({
       // T838: one page, no edit mode; My trips' Edit opens the route.
       tp.setPlanned(true);
       if (editMode) setTripTab('itinerary');
+      // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
+      else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
       setSelectedStop(null);
       setView('summary');
     }).catch(() => {

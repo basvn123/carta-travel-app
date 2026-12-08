@@ -36,9 +36,9 @@ import '../days/DayFlow.css';
  *   onPlan(how)   'carta' | 'bot' | 'self'
  */
 const WAYS = [
-  { value: 'carta', Icon: DaysDrawn, name: 'pf.dh.forMe', sub: 'pf.dh.forMeSub' },
-  { value: 'bot', Icon: AskDrawn, name: 'pf.dh.together', sub: 'pf.dh.togetherSub' },
-  { value: 'self', Icon: SelfDrawn, name: 'pf.dh.self', sub: 'pf.dh.myselfSub' },
+  { value: 'carta', Icon: DaysDrawn, name: 'pf.dh.forMe', sub: 'pf.dh.forMeSub', next: 'pf.dh.nextForMe' },
+  { value: 'bot', Icon: AskDrawn, name: 'pf.dh.together', sub: 'pf.dh.togetherSub', next: 'pf.dh.nextBot' },
+  { value: 'self', Icon: SelfDrawn, name: 'pf.dh.self', sub: 'pf.dh.myselfSub', next: 'pf.dh.nextSelf' },
 ];
 // The trip's rhythm keeps 'slow'; the words are the one pace set (tp.pace).
 const PACES = [['slow', 'relaxed'], ['balanced', 'balanced'], ['packed', 'packed']];
@@ -80,19 +80,22 @@ export function DaysPrompt({ onClose, onPlan }) {
     onPlan(how);
   };
 
-  const goLabel = way === 'bot' ? t('pf.dh.goBot') : way === 'self' ? t('pf.dh.goSelf') : t('pf.continue');
+  // K1, reel tabs v2: the button takes the choice's name (Fill my days goes
+  // through the second screen, as Continue did).
+  const goLabel = way === 'bot' ? t('pf.dh.goBot') : way === 'self' ? t('pf.dh.goSelf') : t('pf.dh.goFill');
   return (
     <SheetShell title={view === 'how' ? <StrokeText text={t('pf.dh.title')} /> : t('pf.dh.prefsTitle')} onClose={onClose} width={760} className={`pf-days pdh is-${view}`}>
       {view === 'how' ? (
         <div className="pdh-body">
           <div className="pdh-ways" role="radiogroup" aria-label={t('pf.dh.title')}>
-            {WAYS.map(({ value, Icon, name, sub }) => (
+            {WAYS.map(({ value, Icon, name, sub, next }) => (
               <Button key={value} variant="quiet" role="radio" aria-checked={way === value}
-                className={`pdh-way${way === value ? ' is-on' : ''}`} onClick={() => setWay(value)}>
+                className={`pdh-way${way === value ? ' is-on' : ''}`} haptic="tick" onClick={() => setWay(value)}>
                 <span className="pdh-way-ic" aria-hidden="true"><Icon /></span>
                 <span className="pdh-way-txt">
                   <span className="pdh-way-name">{t(name)}</span>
                   <span className="pdh-way-sub">{t(sub)}</span>
+                  <span className="pdh-way-next">{t(next)}</span>
                 </span>
                 <span className="pdh-way-tick" aria-hidden="true" />
               </Button>
@@ -101,7 +104,7 @@ export function DaysPrompt({ onClose, onPlan }) {
           <OneChips id="pdh-pace" label={t('pf.dh.pace')} value={pace} onChange={setPace} styled={first.from.pace === 'style' && pace === first.pace}
             options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
           <div className="pdh-foot">
-            <Button variant="primary" iconEnd={<ArrowRightIcon size={16} />} onClick={() => (way === 'carta' ? setView('prefs') : finish(way))}>{goLabel}</Button>
+            <Button variant="primary" go block data-foot="main" haptic={way === 'carta' ? 'tick' : 'confirm'} onClick={() => (way === 'carta' ? setView('prefs') : finish(way))}>{goLabel}</Button>
           </div>
         </div>
       ) : (
@@ -135,7 +138,7 @@ export function DaysPrompt({ onClose, onPlan }) {
           </div>
           <div className="pdh-foot">
             <Button variant="secondary" onClick={() => setView('how')}>{t('pf.back')}</Button>
-            <Button variant="primary" disabled={!goals.length} onClick={() => finish('carta')}>{t('pf.dh.go')}</Button>
+            <Button variant="primary" go data-foot="main" haptic="confirm" disabled={!goals.length} onClick={() => finish('carta')}>{t('pf.dh.go')}</Button>
           </div>
         </div>
       )}
@@ -167,7 +170,7 @@ function OneChips({ id, label, value, onChange, options, styled = false }) {
 
 /* The three ways, drawn in the house icon style (32 grid, 2.2 stroke, round
    ends; the flow comp's icDays, icAsk and icSelf): a calendar with a tick,
-   a speech bubble holding a card, a list with a pen. */
+   a speech mark with two lines, a list with a pen. */
 const DRAWN = { viewBox: '0 0 32 32', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, focusable: 'false' };
 function DaysDrawn() {
   return (
@@ -180,11 +183,12 @@ function DaysDrawn() {
   );
 }
 function AskDrawn() {
+  // A speech mark with two lines (owner note 13: no "AI" logo; the name
+  // and the words say what Ask Viantra does).
   return (
     <svg {...DRAWN}>
       <path d="M6 8.5A3.5 3.5 0 0 1 9.5 5h13A3.5 3.5 0 0 1 26 8.5v9a3.5 3.5 0 0 1-3.5 3.5H14l-6 5v-5.2A3.5 3.5 0 0 1 6 17.5Z" />
-      <rect x="10.5" y="9.5" width="11" height="7" rx="1.5" strokeWidth="1.8" />
-      <path d="M13.3 14.6l1.3-3.4 1.3 3.4M13.8 13.5h1.7M18.4 11.2v3.4" strokeWidth="1.5" />
+      <path d="M11 11h10M11 15h6" />
     </svg>
   );
 }

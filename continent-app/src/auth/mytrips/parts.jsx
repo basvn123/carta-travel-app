@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
-import { Button, IconButton, Field, Money } from '../../components/ui/index.js';
+import { Button, IconButton, Field, Money, DarkLine } from '../../components/ui/index.js';
 import { MoreIcon, TrashIcon, PlusIcon, CloseIcon, PersonIcon } from '../../components/Icons.jsx';
 import { crewLabel, crewInitials, namedCrew, newCrewMember, MAX_CREW } from '../tripCrew.js';
 import { useSettledFigure } from '../../lib/figureChange.js';
+import { useHasHeader } from '../../hooks/useIsDesktop.js';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { MenuSheet, MenuRow } from './MenuSheet.jsx';
 
 /**
  * The small parts every My trips tab shares (T434). The tabs themselves are
@@ -19,11 +22,13 @@ export const UNDO_MS = 6000;
  * "More" for one trip or plan: a 44 px IconButton opening a menu with the
  * secondary actions and Remove last, in --danger. Remove runs at once and the
  * page offers Undo for six seconds. Arrow keys walk the menu, Escape closes
- * it and returns focus.
+ * it and returns focus. Below 1024 px the same menu is a sheet (MenuSheet;
+ * K1, reel tabs v2, checkpoint E), named after the thing it is for (`title`).
  */
-export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
+export function CardMenu({ actions = [], onRemove, removeLabel, label, title = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const sheet = !useHasHeader();
   const boxRef = useRef(null);
   const btnRef = useRef(null);
 
@@ -31,7 +36,8 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
     if (open) boxRef.current?.querySelector('[role="menuitem"]')?.focus();
   }, [open]);
   useEffect(() => {
-    if (!open) return undefined;
+    // The sheet closes itself (its scrim, its cross, Escape).
+    if (!open || sheet) return undefined;
     const onDown = (e) => { if (boxRef.current && !boxRef.current.contains(e.target)) setOpen(false); };
     // Capture phase, and the key stops here: App keeps its own Escape stack.
     const onKey = (e) => {
@@ -46,7 +52,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       document.removeEventListener('pointerdown', onDown);
       document.removeEventListener('keydown', onKey, true);
     };
-  }, [open]);
+  }, [open, sheet]);
   const onMenuKey = (e) => {
     const items = [...(boxRef.current?.querySelectorAll('[role="menuitem"]') || [])];
     if (!items.length) return;
@@ -62,7 +68,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       className="mt-menu"
       ref={boxRef}
       // Tabbing out of the menu closes it, as a menu does (T434 audit).
-      onBlur={(e) => { if (open && !boxRef.current?.contains(e.relatedTarget)) setOpen(false); }}
+      onBlur={(e) => { if (open && !sheet && !boxRef.current?.contains(e.relatedTarget)) setOpen(false); }}
     >
       <IconButton
         ref={btnRef}
@@ -73,7 +79,19 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
       >
         <MoreIcon size={18} />
       </IconButton>
-      {open && (
+      {open && sheet && (
+        <MenuSheet title={title || label || t('saved.actions')} labelId="mte-cardmenu-title" onClose={() => { setOpen(false); btnRef.current?.focus(); }}>
+          {actions.map((a) => (
+            <MenuRow key={a.key} icon={a.icon} onClick={() => { setOpen(false); a.onClick(); }}>{a.label}</MenuRow>
+          ))}
+          {onRemove && (
+            <MenuRow danger icon={<HouseIcon.bin size={20} />} aria-label={removeLabel} onClick={() => { setOpen(false); onRemove(); }}>
+              {t('saved.remove')}
+            </MenuRow>
+          )}
+        </MenuSheet>
+      )}
+      {open && !sheet && (
         <div className="mt-menu-pop" role="menu" onKeyDown={onMenuKey}>
           {actions.map((a) => (
             <Button
@@ -108,7 +126,7 @@ export function CardMenu({ actions = [], onRemove, removeLabel, label }) {
 /**
  * The Undo toast, portalled into the shell's one bottom slot so it stacks
  * with every other transient message. Undo takes focus when the removal took
- * the focused control away with it.
+ * the focused control away with it. The look is the app's one dark line.
  */
 export function UndoToast({ label, text = '', onUndo, onClose }) {
   const { t } = useI18n();
@@ -118,11 +136,9 @@ export function UndoToast({ label, text = '', onUndo, onClose }) {
     if (!a || a === document.body || !document.contains(a)) undoRef.current?.focus({ preventScroll: true });
   }, []);
   const node = (
-    <div className="undo-toast" role="status">
-      <span className="undo-toast-text">{text || t('saved.undoRemoved', { name: label })}</span>
-      <Button ref={undoRef} size="sm" onClick={onUndo}>{t('saved.undo')}</Button>
-      <IconButton label={t('a11y.close')} onClick={onClose}><CloseIcon size={16} /></IconButton>
-    </div>
+    <DarkLine className="mte-dline" data-mte="dline" undoRef={undoRef}
+      text={text || t('saved.undoRemoved', { name: label })}
+      undoLabel={t('saved.undo')} onUndo={onUndo} onClose={onClose} />
   );
   const slot = typeof document !== 'undefined' ? document.querySelector('.bottom-slot') : null;
   return slot ? createPortal(node, slot) : node;

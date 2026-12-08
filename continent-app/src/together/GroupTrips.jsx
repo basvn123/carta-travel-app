@@ -1,16 +1,29 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Chip, Plate } from '../components/ui/index.js';
-import { CheckIcon, ChevronRightIcon, PlusIcon } from '../components/Icons.jsx';
+import { Button, Chip } from '../components/ui/index.js';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
+import { ChevronRightIcon } from '../components/Icons.jsx';
+import { HeroImage } from '../components/HeroImage.jsx';
+import { StateScreen } from '../components/StatePicture.jsx';
+import { SheetShell } from '../browse/SheetShell.jsx';
+import { StrokeText } from '../planner/flow/PlanStage.jsx';
+import { countWord } from '../planner/finder/finderText.js';
 import { formatMoney } from '../lib/money.js';
 import { priceRequest, priceDay } from '../lib/price/index.js';
 import { nightsBetween } from '../lib/tripDates.js';
-import { tally, leader, fitsBand, barScale, owesVote, tripTotal } from './groupBand.js';
+import { tally, leader, fitsBand, tripTotal } from './groupBand.js';
 import { useTogether, togetherActions } from './useTogether.js';
-import { Block, ToneFace, ToneFaces, fmtShort, nameOf } from './parts.jsx';
+import { firstName, fmtShort, nameOf } from './parts.jsx';
+import { placeOf } from './vrienden.js';
 import { GroupCosts } from './SettleUp.jsx';
 import { planGroupTrip } from './signals.jsx';
+import { Face } from './ui/Face.jsx';
+import { MiniButton, useSend } from './ui/MiniButton.jsx';
+import { UndoLine } from './ui/UndoLine.jsx';
+import { usePending } from './usePending.js';
+import { CircleRoute, GROUP_ROUTE } from './circle/CircleRoute.jsx';
+import { ProposeSheet } from './circle/StepWhere.jsx';
 
 /**
  * Group trips (T931, migration 055): a few accepted friends decide one trip.
@@ -19,11 +32,23 @@ import { planGroupTrip } from './signals.jsx';
  * TOTAL a person: the day price at the leading place or dates times that
  * window's nights (T938, the owner: "focus on the total trip budget"). It is
  * the bed and the food and drink; getting there is left out because every
- * member leaves from their own home, and the result says so. Each member may
+ * member leaves from their own home, and the figure says so. Each member may
  * set a private maximum for the whole trip; the band that fits everyone
  * comes back from the server as one number (group_trip_band), and the page
  * never sees another member's value. Shared costs and Settle up live in
  * SettleUp.jsx (T940, migration 058).
+ *
+ * K1 (reel tabs v2, decision 2): a group trip walks the circle's route line
+ * in four steps, each one view so every address opens the same place:
+ *
+ *   group       Who: the ring of faces, My limit and the group's band;
+ *               an invitation's "I am in" and "Not for me"
+ *   groupwhen   When: the date options, one vote each, Add dates
+ *   groupwhere  Where: a photo per place, one vote each, Add a place
+ *   groupdone   Done: the leading place and dates, Book for n, Plan it,
+ *               the shared costs
+ *
+ * It has no fare data, so there is no Travel step.
  */
 
 const money = (n) => formatMoney(n, { precision: 'whole' });
@@ -61,94 +86,30 @@ function usePricer(destinations, choices) {
   }, [destinations, choices]);
 }
 
-function peopleOf(g, ids) {
-  return ids.map((id) => {
-    const m = g.members.find((x) => x.userId === id);
-    return { id, name: m?.name || '', emoji: m?.emoji || '' };
-  });
-}
-
-/** What a group needs from you right now, for the hub's To answer. */
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function groupWaits(s) {
-  return s.groups.filter((g) => g.myStatus === 'invited'
-    || (g.myStatus === 'joined' && !g.bookedPlanId
-      && (owesVote(g.options, g.votes, s.userId, 'when') || owesVote(g.options, g.votes, s.userId, 'where'))));
-}
-
-/** The hub's card for one group trip. */
-export function GroupCard({ g, me, onOpen }) {
-  const { t } = useI18n();
-  const joined = g.members.filter((m) => m.status === 'joined');
-  const voted = new Set(g.votes.map((v) => v.userId));
-  return (
-    <article className="tg-gp">
-      <div className="tg-gp-hd">
-        <div>
-          <b>{g.title}</b>
-          <span>{g.bookedPlanId ? t('tg.booked') : t('tg.votedOf', { n: joined.filter((m) => voted.has(m.userId)).length, m: joined.length })}</span>
-        </div>
-        <ToneFaces me={me} people={joined.map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />
-      </div>
-      {g.band?.ready && (
-        <div className="tg-fit">
-          <div className="tg-fit-row"><span>{t('tg.fitsAll')}</span><b>{t('tg2.upToTrip', { price: money(g.band.top) })}</b></div>
-        </div>
-      )}
-      <Button variant="secondary" onClick={onOpen}>{t('tg.open')}</Button>
-    </article>
-  );
-}
-
-/** One option of a poll: a pressed toggle with its votes and price. */
-function Option({ o, title, sub, over, people, me, onVote }) {
-  return (
-    <Button className="tg-opt" aria-pressed={o.mine} onClick={onVote}>
-      <span className="tg-opt-fill" style={{ transform: `scaleX(${o.share})` }} aria-hidden="true" />
-      <span>
-        <b>{title}</b>
-        {sub && <small className={over ? 'is-over' : ''}>{sub}</small>}
-      </span>
-      <ToneFaces me={me} people={people} />
-      <span className="tg-opt-ck" aria-hidden="true">{o.mine && <CheckIcon size={14} />}</span>
-    </Button>
-  );
-}
-
-export function GroupView({ back, headRef, groupId, destinations, choices, onOpenTripPlan, onSettle }) {
+export function GroupView({ groupId, step = 'group', onView, headRef, destinations, choices, onOpenTripPlan, onSettle }) {
   const { t, lang } = useI18n();
   const s = useTogether();
   const g = s.groups.find((x) => x.id === groupId);
   const price = usePricer(destinations, choices);
-  const [error, setError] = useState('');
-  const [budget, setBudget] = useState('');
-  const [editBudget, setEditBudget] = useState(false);
-  const [addWhen, setAddWhen] = useState({ start: '', end: '' });
-  const [addWhere, setAddWhere] = useState('');
-  // Which poll's add form is open: the fields stay hidden until asked for.
+  const [fail, setFail] = useState('');
   const [adding, setAdding] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  const cityIndex = useMemo(() => {
-    const m = new Map();
-    for (const d of Object.values(destinations || {})) if (d?.city && !m.has(d.city)) m.set(d.city, d.id);
-    return m;
-  }, [destinations]);
+  const [bookState, runBook] = useSend();
+  const pending = usePending();
+  // Back: from Who to Friends, from any other step to Who (as a circle).
+  const onBack = () => onView(step === 'group' ? 'home' : 'group', step === 'group' ? '' : groupId);
 
   if (!g) {
     return (
-      <div className="tg-page">
-        <div className="tg-head is-sub">{back}<h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg.groupTrips')}</h1></div>
-        <p className="tg-muted">{t('tg.groupGone')}</p>
-      </div>
+      <CircleRoute c={{ id: groupId, name: t('tg.groupTrips'), members: [] }} step={step} route={GROUP_ROUTE} className="fr-gtrip"
+        onView={onView} headRef={headRef} onBack={onBack}>
+        <StateScreen className="fr-state" picture={{ main: HouseIcon.whoGroup }} line={t('tg.groupGone')} />
+      </CircleRoute>
     );
   }
   const me = s.userId;
-  const fail = () => setError(t('friends.unavailable'));
-  const whenOpts = g.options.filter((o) => o.kind === 'when');
-  const whereOpts = g.options.filter((o) => o.kind === 'where');
-  const whenT = tally(whenOpts, g.votes, me);
-  const whereT = tally(whereOpts, g.votes, me);
+  const failed = () => setFail(t('fr.failLine'));
+  const whenT = tally(g.options.filter((o) => o.kind === 'when'), g.votes, me);
+  const whereT = tally(g.options.filter((o) => o.kind === 'where'), g.votes, me);
   const lead = {
     where: leader(whereT, (o) => price(o.destId)),
     when: leader(whenT),
@@ -158,172 +119,339 @@ export function GroupView({ back, headRef, groupId, destinations, choices, onOpe
   // times that window's nights. A place is priced over the leading dates; a
   // window at the leading place. Without the other half there is no total.
   const totalAt = (destId, w) => (destId && w ? tripTotal(price(destId, w.start, w.end), nightsBetween(w.start, w.end)) : null);
-  const totalsWhere = whereT.map((o) => totalAt(o.destId, lead.when));
-  const totalsWhen = whenT.map((o) => totalAt(placeId, o));
   const joined = g.members.filter((m) => m.status === 'joined');
   const isOwner = g.ownerId === me;
-  const vote = (kind, o) => togetherActions.vote(g.id, kind, o.mine ? null : o.id).catch(fail);
-  const leadTotal = totalAt(placeId, lead.when);
-  const scale = barScale([...totalsWhere, ...totalsWhen, g.band?.top, g.myBudget].filter(Number.isFinite));
+  const open = !g.bookedPlanId;
+  // A vote shows at once in the store; a failed one says so under the list.
+  const vote = (kind, o) => { setFail(''); togetherActions.vote(g.id, kind, o.mine ? null : o.id).catch(failed); };
   const totalLine = (p) => {
-    if (!Number.isFinite(p)) return null;
+    if (!Number.isFinite(p)) return t('fr.notYet');
     return fitsBand(p, g.band) === false ? t('tg2.tripOver', { price: money(p) }) : t('tg2.forTrip', { price: money(p) });
   };
+  const voterFaces = (ids) => ids.map((u) => {
+    const m = g.members.find((x) => x.userId === u);
+    return <Face key={u} id={u} me={me} name={m?.name || ''} emoji={m?.emoji} size="tally" />;
+  });
 
-  const saveBudget = () => {
-    const n = Math.round(Number(budget));
-    if (!Number.isFinite(n) || n < 1 || n > 99999) return;
-    togetherActions.setBudget(g.id, n).then(() => { setEditBudget(false); setBudget(''); }).catch(fail);
-  };
-  const book = async () => {
-    const d = destinations?.[placeId];
-    if (!d || !lead.when) return;
-    setBusy(true);
-    try {
-      await togetherActions.book(g, { destId: placeId, city: d.city, country: d.country, start: lead.when.start, end: lead.when.end });
-    } catch { fail(); } finally { setBusy(false); }
-  };
-  const addOption = (opt) => togetherActions.addOption(g.id, opt).catch(fail);
-
-  if (g.myStatus === 'invited') {
-    const owner = g.members.find((m) => m.userId === g.ownerId);
-    return (
-      <div className="tg-page">
-        <div className="tg-head is-sub">{back}<h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{g.title}</h1></div>
-        <div className="tg-wr">
-          <ToneFace id={g.ownerId} name={owner?.name || ''} emoji={owner?.emoji} />
-          <span className="tg-wr-tx"><b>{g.title}</b><span>{t('tg.groupFrom', { who: owner?.name || '' })}</span></span>
-          <span className="tg-wr-acts">
-            <Button variant="primary" size="sm" onClick={() => togetherActions.respondGroup(g.id, true).catch(fail)}>{t('coplan.join')}</Button>
-            <Button variant="secondary" size="sm" onClick={() => togetherActions.respondGroup(g.id, false).catch(fail)}>{t('friends.decline')}</Button>
-          </span>
-        </div>
-        {error && <div className="auth-error" role="alert">{error}</div>}
-      </div>
+  let body;
+  if (step === 'groupwhen') {
+    body = (
+      <>
+        <h2 className="fr-when-h"><StrokeText text={t('fr.gWhenQ')} /></h2>
+        {whenT.length ? (
+          <ul className="fr-gopts" aria-label={t('tg.when')}>
+            {whenT.map((o) => {
+              const p = totalAt(placeId, o);
+              const nights = nightsBetween(o.start, o.end);
+              return (
+                <li key={o.id}>
+                  <Pressable className="fr-gopt" haptic="tick" aria-pressed={Boolean(o.mine)} disabled={!open} onClick={() => vote('when', o)}>
+                    <span className="fr-gopt-tx">
+                      <b className="num">{fmtShort(o.start, o.end, lang, t('friends.dateJoin'))}</b>
+                      <small>{Number.isFinite(p) ? totalLine(p) : t('tg.nightsN', { n: nights })}</small>
+                    </span>
+                    {lead.when?.id === o.id && <span className="fr-gopt-lead">{t('vr.leads')}</span>}
+                    <span className="fr-gopt-f" aria-hidden="true">{voterFaces(o.voters)}</span>
+                    <span className="fr-gopt-ck" aria-hidden="true">{o.mine && <HouseIcon.check size={16} />}</span>
+                    <span className="sr-only">{o.voters.map((u) => firstName(nameOf(g.members.find((m) => m.userId === u) || {}))).join(', ')}</span>
+                  </Pressable>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <StateScreen className="fr-state" picture={{ main: HouseIcon.whenDates, small: HouseIcon.plus }} line={t('fr.gNoDates')}
+            action={open ? { label: t('tg.addDates'), onClick: () => setAdding('when'), haptic: 'tick' } : null} />
+        )}
+        {open && whenT.length > 0 && adding !== 'when' && (
+          <div className="fr-where-acts">
+            <Pressable className="fr-quiet-pill" haptic="tick" onClick={() => setAdding('when')}>
+              <HouseIcon.plus size={18} />{t('tg.addDates')}
+            </Pressable>
+          </div>
+        )}
+        {open && adding === 'when' && <AddDates g={g} onDone={() => setAdding('')} />}
+      </>
     );
+  } else if (step === 'groupwhere') {
+    body = (
+      <>
+        <h2 className="fr-where-h"><StrokeText text={t('fr.whereQ')} /></h2>
+        {whereT.length ? whereT.map((o) => {
+          const d = destinations?.[o.destId] || null;
+          const { photo } = placeOf(destinations, [o.destId]);
+          const place = d?.city || o.destId;
+          const p = totalAt(o.destId, lead.when);
+          return (
+            <article key={o.id} className="fr-place" aria-labelledby={`fr-gp-${o.id}`}>
+              <div className="fr-place-ph">
+                <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="fr-place-img"
+                  maxWidth={1280} sizes="(min-width: 769px) 640px, 92vw" ratio={[16, 9]} />
+                {lead.where?.id === o.id && <span className="fr-place-chip">{t('vr.leads')}</span>}
+                <span className="fr-place-t">
+                  {d?.country && <small>{d.country}</small>}
+                  <b id={`fr-gp-${o.id}`}>{place}</b>
+                </span>
+              </div>
+              <div className="fr-tly">
+                <span className="fr-tly-f" aria-hidden="true">{voterFaces(o.voters)}</span>
+                <b className="num">{t('fr.nFor', { n: o.voters.length })}</b>
+              </div>
+              <div className="fr-place-row">
+                <span className="fr-fig">
+                  <b className="num">{Number.isFinite(p) ? money(p) : t('fr.notYet')}</b>
+                  <span>{Number.isFinite(p) && fitsBand(p, g.band) === false ? t('fr.gOver') : t('fr.gEachBedFood')}</span>
+                </span>
+                <span className="fr-vote">
+                  <Pressable className="fr-for" haptic="tick" aria-pressed={Boolean(o.mine)} disabled={!open}
+                    aria-label={t('fr.forPlace', { place })} onClick={() => vote('where', o)}>
+                    <HouseIcon.check size={18} /><span aria-hidden="true">{t('fr.for')}</span>
+                  </Pressable>
+                </span>
+              </div>
+            </article>
+          );
+        }) : (
+          <StateScreen className="fr-state" picture={{ main: HouseIcon.pin, small: HouseIcon.plus }} line={t('fr.noPlace')}
+            action={open ? { label: t('tg.addPlace'), onClick: () => setAdding('where'), haptic: 'tick' } : null} />
+        )}
+        {open && whereT.length > 0 && (
+          <div className="fr-where-acts">
+            <Pressable className="fr-quiet-pill" haptic="tick" aria-haspopup="dialog" onClick={() => setAdding('where')}>
+              <HouseIcon.plus size={18} />{t('tg.addPlace')}
+            </Pressable>
+          </div>
+        )}
+        {adding === 'where' && (
+          <ProposeSheet destinations={destinations} title={t('tg.addPlace')} taken={whereT.map((o) => o.destId)}
+            add={(destId) => togetherActions.addOption(g.id, { kind: 'where', destId })} onClose={() => setAdding('')} />
+        )}
+      </>
+    );
+  } else if (step === 'groupdone') {
+    const d = placeId ? destinations?.[placeId] : null;
+    if (!d || !lead.when) {
+      body = (
+        <StateScreen className="fr-state" picture={{ main: lead.when ? HouseIcon.pin : HouseIcon.whenDates, small: HouseIcon.check }} line={t('fr.gFirstLine')}
+          action={{ label: t(lead.when ? 'fr.gToWhere' : 'fr.gToWhen'), onClick: () => onView(lead.when ? 'groupwhere' : 'groupwhen', g.id), haptic: 'tick' }} />
+      );
+    } else {
+      const { photo } = placeOf(destinations, [placeId]);
+      const total = totalAt(placeId, lead.when);
+      const nights = nightsBetween(lead.when.start, lead.when.end);
+      // Book for n, then the trip it made (as before: Open trip once booked).
+      const book = () => runBook(() => togetherActions.book(g, {
+        destId: placeId, city: d.city, country: d.country, start: lead.when.start, end: lead.when.end,
+      }));
+      body = (
+        <>
+          <div className="fr-place-ph fr-done-ph">
+            <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d.city} iso2={d.iso2} className="fr-place-img"
+              maxWidth={1280} sizes="(min-width: 769px) 640px, 92vw" ratio={[4, 5]} />
+            <span className="fr-place-t">
+              {d.country && <small>{d.country}</small>}
+              <b>{d.city}</b>
+            </span>
+          </div>
+          <dl className="fr-sum3">
+            <div>
+              <dt className="sr-only">{t('fr.stepWhen')}</dt>
+              <dd><b className="num">{fmtShort(lead.when.start, lead.when.end, lang, t('friends.dateJoin'))}</b>
+                <small>{t('tg.nightsN', { n: nights })}</small></dd>
+            </div>
+            <div className="is-who">
+              <dt className="sr-only">{t('fr.stepWho')}</dt>
+              <dd><span className="fr-sum3-f" aria-hidden="true">
+                {joined.map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name} emoji={m.emoji} size="s" />)}
+              </span>
+                <small>{joined.length === g.members.length ? t('fr.allNIn', { n: countWord(t, joined.length) }) : t('fr.nOfMIn', { n: joined.length, m: g.members.length })}</small></dd>
+            </div>
+            <div className="is-eur">
+              <dt className="sr-only">{t('tg2.aPersonTrip')}</dt>
+              <dd><b className="num">{Number.isFinite(total) ? money(total) : t('fr.notYet')}</b>
+                <small>{Number.isFinite(total) && fitsBand(total, g.band) === false ? t('fr.gOver') : t('fr.gEachBedFood')}</small></dd>
+            </div>
+          </dl>
+          <ol className="fr-nxs">
+            {/* G12 L15 seam: the leading place and dates priced as whole
+                trips in Plan, the group's band as a guide. */}
+            {open && (
+              <li className="is-cur">
+                <Pressable className="fr-nx" haptic="tick" onClick={() => planGroupTrip(g, {
+                  destId: placeId, iso2: d.iso2 || '', name: d.city || '',
+                  start: lead.when.start, end: lead.when.end,
+                })}>
+                  <i aria-hidden="true" />
+                  <span className="fr-nx-t"><b>{t('tg.planIt')}</b><small>{t('fr.nxPlanLine')}</small></span>
+                  <span className="fr-nx-end">{t('fr.nxOpen')}<ChevronRightIcon size={14} /></span>
+                </Pressable>
+              </li>
+            )}
+            {onSettle && <GroupCosts g={g} onOpen={onSettle} />}
+          </ol>
+          {g.bookedPlanId ? (
+            <div className="fr-circle-foot fr-done-foot">
+              <Button variant="primary" go block haptic="tick" onClick={() => onOpenTripPlan?.(g.bookedPlanId)}>{t('saved.openTrip')}</Button>
+            </div>
+          ) : isOwner ? (
+            <div className="fr-circle-foot fr-done-foot">
+              <Button variant="primary" go block haptic="confirm" className="fr-gbook" loading={bookState === 'working'}
+                state={bookState === 'failed' ? 'failed' : null} onClick={book}>
+                {bookState === 'failed' ? t('fr.tryAgain') : t('tg.bookFor', { n: joined.length })}
+              </Button>
+              {bookState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+            </div>
+          ) : null}
+        </>
+      );
+    }
+  } else {
+    body = <GroupWho g={g} me={me} pending={pending} onGone={() => onView('home')} />;
   }
 
   return (
-    <div className="tg-page">
-      <div className="tg-head is-sub">
-        {back}
-        <h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{g.title}</h1>
-        <ToneFaces me={me} people={joined.map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />
-      </div>
-      {error && <div className="auth-error" role="alert">{error}</div>}
-      <div className="tg-grid">
-        <div className="tg-col">
-          <article className="tg-gp tg-o-meet">
-            <div className="tg-poll" role="group" aria-labelledby="tg-q-when">
-              <span className="tg-poll-q" id="tg-q-when">{t('tg.when')}</span>
-              {whenT.map((o, i) => {
-                const p = totalsWhen[i];
-                const sub = totalLine(p) || t('tg.nightsN', { n: nightsBetween(o.start, o.end) });
-                return (
-                  <Option key={o.id} o={o} me={me} title={fmtShort(o.start, o.end, lang, t('friends.dateJoin'))} sub={sub}
-                    over={fitsBand(p, g.band) === false} people={peopleOf(g, o.voters)} onVote={() => vote('when', o)} />
-                );
-              })}
-              {!g.bookedPlanId && adding !== 'when' && (
-                <Button variant="quiet" size="sm" className="tg-addopt-open" iconStart={<PlusIcon size={16} />} onClick={() => setAdding('when')}>{t('tg.addDates')}</Button>
-              )}
-              {!g.bookedPlanId && adding === 'when' && (
-                <form className="tg-addopt" onSubmit={(e) => { e.preventDefault(); if (addWhen.start && addWhen.end > addWhen.start) { addOption({ kind: 'when', start: addWhen.start, end: addWhen.end }); setAddWhen({ start: '', end: '' }); setAdding(''); } }}>
-                  <input type="date" autoFocus aria-label={t('tg.from')} value={addWhen.start} onChange={(e) => setAddWhen((w) => ({ ...w, start: e.target.value }))} />
-                  <input type="date" aria-label={t('tg.until')} value={addWhen.end} min={addWhen.start || undefined} onChange={(e) => setAddWhen((w) => ({ ...w, end: e.target.value }))} />
-                  <Button type="submit" variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} disabled={!addWhen.start || !(addWhen.end > addWhen.start)}>{t('tg.addDates')}</Button>
-                </form>
-              )}
-            </div>
-            <div className="tg-poll" role="group" aria-labelledby="tg-q-where">
-              <span className="tg-poll-q" id="tg-q-where">{t('tg.where')}</span>
-              {whereT.map((o, i) => {
-                const d = destinations?.[o.destId];
-                const p = totalsWhere[i];
-                return (
-                  <Option key={o.id} o={o} me={me} title={d?.city || o.destId} sub={totalLine(p)} over={fitsBand(p, g.band) === false}
-                    people={peopleOf(g, o.voters)} onVote={() => vote('where', o)} />
-                );
-              })}
-              {!g.bookedPlanId && adding !== 'where' && (
-                <Button variant="quiet" size="sm" className="tg-addopt-open" iconStart={<PlusIcon size={16} />} onClick={() => setAdding('where')}>{t('tg.addPlace')}</Button>
-              )}
-              {!g.bookedPlanId && adding === 'where' && (
-                <form className="tg-addopt" onSubmit={(e) => { e.preventDefault(); const id = cityIndex.get(addWhere.trim()); if (id) { addOption({ kind: 'where', destId: id }); setAddWhere(''); setAdding(''); } }}>
-                  <input type="text" autoFocus list="tg-cities" aria-label={t('tg.where')} value={addWhere} onChange={(e) => setAddWhere(e.target.value)} />
-                  <datalist id="tg-cities">
-                    {[...cityIndex.keys()].slice(0, 4000).map((c) => <option key={c} value={c} />)}
-                  </datalist>
-                  <Button type="submit" variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} disabled={!cityIndex.has(addWhere.trim())}>{t('tg.addPlace')}</Button>
-                </form>
-              )}
-            </div>
-          </article>
-        </div>
-        <div className="tg-col">
-          <div className="tg-fit tg-o-groups">
-            <div className="tg-fit-row">
-              <span>{t('tg.budget')}</span>
-              <b>{g.band?.ready ? t('tg2.upToTrip', { price: money(g.band.top) }) : t('tg.budgetsSet', { n: g.band?.set || 0, m: 3 })}</b>
-            </div>
-            {g.band?.ready && (
-              <div className="tg-fitbar" aria-hidden="true">
-                <i className="tg-fitbar-ok" style={{ width: `calc(${scale.pct(g.band.top)}% - 4px)` }} />
-                <span className="tg-fitbar-tick" style={{ left: `${scale.pct(g.band.top)}%` }} />
-                <span className="tg-fitbar-lbl" style={{ left: `${scale.pct(g.band.top)}%` }}>{money(g.band.top)}</span>
-                {Number.isFinite(g.myBudget) && g.myBudget !== g.band.top && (
-                  <>
-                    <span className="tg-fitbar-tick is-mine" style={{ left: `${scale.pct(g.myBudget)}%` }} />
-                    <span className="tg-fitbar-lbl" style={{ left: `${scale.pct(g.myBudget)}%` }}>{money(g.myBudget)}</span>
-                  </>
-                )}
-              </div>
-            )}
-            {editBudget || !Number.isFinite(g.myBudget) ? (
-              <form className="tg-budget" onSubmit={(e) => { e.preventDefault(); saveBudget(); }}>
-                <label className="tg-hand">
-                  <span className="tg-label">{t('tg2.yourMaxTrip')}</span>
-                  <input type="number" inputMode="numeric" min="1" max="99999" value={budget} onChange={(e) => setBudget(e.target.value)} />
-                </label>
-                <Button type="submit" variant="secondary" size="sm" disabled={!(Number(budget) >= 1 && Number(budget) <= 99999)}>{t('tg.save')}</Button>
-              </form>
-            ) : (
-              <div className="tg-fit-row">
-                <span>{t('tg.yoursPrivate', { price: money(g.myBudget) })}</span>
-                <Button variant="quiet" size="sm" onClick={() => { setBudget(String(g.myBudget)); setEditBudget(true); }}>{t('tg.change')}</Button>
-              </div>
-            )}
-          </div>
+    <CircleRoute c={{ id: g.id, name: g.title, members: g.members }} step={step} route={GROUP_ROUTE} className="fr-gtrip"
+      onView={onView} headRef={headRef} onBack={onBack}>
+      {body}
+      {fail && <p className="fr-line-fail" role="alert">{fail}</p>}
+      <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
+    </CircleRoute>
+  );
+}
 
-          {placeId && lead.when && (
-            <article className="tg-gp tg-o-plans">
-              <h2 className="tg-h2">{t('tg.resultTitle', { place: destinations?.[placeId]?.city || placeId, dates: fmtShort(lead.when.start, lead.when.end, lang, t('friends.dateJoin')) })}</h2>
-              {Number.isFinite(leadTotal) && (
-                <>
-                  {/* The group's figure on the total plate (house signature). */}
-                  <Plate variant="total" className="tg-money2" name={t('tg2.aPersonTrip')} fig={money(leadTotal)} />
-                  <p className="tg-muted">{t('tg2.bedAndFood')}</p>
-                </>
-              )}
-              {g.bookedPlanId ? (
-                <Button variant="secondary" onClick={() => onOpenTripPlan?.(g.bookedPlanId)}>{t('saved.openTrip')}</Button>
-              ) : isOwner ? (
-                <Button variant="primary" loading={busy} onClick={book}>{t('tg.bookFor', { n: joined.length })}</Button>
-              ) : null}
-              {/* G12 L15 seam: the leading place and dates priced as whole
-                  trips in Plan, the group's band as a guide. */}
-              {!g.bookedPlanId && (
-                <Button variant="secondary" onClick={() => planGroupTrip(g, {
-                  destId: placeId, iso2: destinations?.[placeId]?.iso2 || '', name: destinations?.[placeId]?.city || '',
-                  start: lead.when.start, end: lead.when.end,
-                })}>{t('tg.planIt')}</Button>
-              )}
-            </article>
-          )}
-          {onSettle && <GroupCosts g={g} onOpen={onSettle} />}
-        </div>
+/** Who: the ring of faces (joined ticked, invited open), My limit and the
+ *  group's band as two facts; an invitation's "I am in" and "Not for me". */
+function GroupWho({ g, me, pending, onGone }) {
+  const { t } = useI18n();
+  const [sheet, setSheet] = useState(false);
+  const limitRef = useRef(null);
+  const [joinState, runJoin] = useSend();
+  const mine = g.members.find((m) => m.userId === me) || null;
+  const people = [...(mine ? [mine] : []), ...g.members.filter((m) => m.userId !== me)];
+  const n = people.length;
+  const inN = people.filter((m) => m.status === 'joined').length;
+  const joined = mine?.status === 'joined';
+  const invited = mine?.status === 'invited';
+  const owner = g.members.find((m) => m.userId === g.ownerId) || null;
+  const band = g.band || {};
+  // "Not for me" leaves after the undo line (a delayed commit, as a circle).
+  const decline = () => pending.hold(`group:${g.id}`, () => togetherActions.respondGroup(g.id, false).then(() => onGone?.()),
+    t('fr.declinedInvite', { name: owner ? firstName(owner.name) : g.title }), t('fr.failLine'));
+  return (
+    <>
+      <div className="fr-who" style={{ '--who-n': n }}>
+        <span className="fr-who-line" aria-hidden="true" />
+        <p className="fr-who-ctr">
+          <b className="num">{inN}</b>
+          <span>{t('fr.ofIn', { total: n })}</span>
+        </p>
+        <ul className="fr-who-l" aria-label={t('fr.stepWho')}>
+          {people.map((m, i) => {
+            const a = (i / Math.max(n, 1)) * 2 * Math.PI - Math.PI / 2;
+            const at = { left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 40 * Math.sin(a)}%` };
+            const st = m.status === 'joined' ? 'in' : 'open';
+            return (
+              <li key={m.userId} className={`fr-who-p is-${st}`} style={at}>
+                <span className="fr-who-face">
+                  <Face id={m.userId} me={me} name={m.name} emoji={m.emoji} size="m" state={st === 'open' ? 'open' : ''} />
+                  {st === 'in' && <span className="fr-who-mark is-in" aria-hidden="true"><HouseIcon.check size={12} /></span>}
+                </span>
+                <b>{m.userId === me ? t('tg.you') : firstName(m.name)}</b>
+                <span className="sr-only">{st === 'in' ? t('fr.whoIn') : t('fr.whoAsked')}</span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-    </div>
+
+      {joined && (
+        <div className="fr-facts">
+          <Pressable ref={limitRef} className="fr-fact is-btn" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet(true)}>
+            <i aria-hidden="true"><HouseIcon.coin size={20} /></i>
+            <small>{t('fr.myLimit')}</small>
+            <b className="num">{Number.isFinite(g.myBudget) ? money(g.myBudget) : t('fr.set')}</b>
+          </Pressable>
+          <span className="fr-fact">
+            <i aria-hidden="true"><HouseIcon.whoGroup size={20} /></i>
+            <small>{t('fr.gBand')}</small>
+            <b className="num">{band.ready ? money(band.top) : t('tg.budgetsSet', { n: band.set || 0, m: 3 })}</b>
+          </span>
+        </div>
+      )}
+      {joined && <p className="fr-youin" role="status"><HouseIcon.check size={16} /><span>{t('fr.youIn')}</span></p>}
+
+      {invited && (
+        <div className="fr-circle-foot fr-join">
+          <p className="fr-youin" role="status">{t('fr.circleAsks', { name: owner ? firstName(owner.name) : g.title })}</p>
+          <Button variant="primary" go block haptic="confirm" loading={joinState === 'working'} state={joinState === 'failed' ? 'failed' : null}
+            onClick={() => runJoin(() => togetherActions.respondGroup(g.id, true))}>
+            {joinState === 'failed' ? t('fr.tryAgain') : t('fr.iAmIn')}
+          </Button>
+          <span className="fr-join-q">
+            <Pressable className="fr-quiet-btn" haptic="tick" onClick={decline}>{t('fr.notForMe')}</Pressable>
+          </span>
+          {joinState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+        </div>
+      )}
+      {sheet && <BudgetSheet g={g} onClose={() => { setSheet(false); limitRef.current?.focus?.(); }} />}
+    </>
+  );
+}
+
+/** My limit for a group trip: today's field (setBudget), private to you. */
+function BudgetSheet({ g, onClose }) {
+  const { t } = useI18n();
+  const [value, setValue] = useState(Number.isFinite(g.myBudget) ? String(g.myBudget) : '');
+  const [error, setError] = useState('');
+  const [state, run, reset] = useSend();
+  const save = async (e) => {
+    e?.preventDefault?.();
+    const v = Math.round(Number(value.replace(/[^0-9]/g, '')));
+    if (!(v >= 1 && v <= 99999)) { setError(t('fr.limitBad')); return; }
+    setError('');
+    if (!(await run(() => togetherActions.setBudget(g.id, v)))) setError(t('fr.failLine'));
+  };
+  return (
+    <SheetShell title={t('fr.myLimit')} labelId="fr-glimit-h" width={440} className="fr-limit" onClose={onClose}>
+      <form className="fr-pay" onSubmit={save} noValidate>
+        <p className="fr-limit-l" id="fr-glimit-d">{t('fr.limitLine')}</p>
+        <div className="fr-field">
+          <label className="sr-only" htmlFor="fr-glimit-in">{t('tg2.yourMaxTrip')}</label>
+          <input id="fr-glimit-in" type="text" inputMode="numeric" value={value} maxLength={6} placeholder={money(500)}
+            aria-describedby="fr-glimit-d" aria-invalid={error ? true : undefined}
+            onChange={(e) => { setValue(e.target.value); setError(''); if (state) reset(); }} />
+          <MiniButton state={state} doneLabel={t('fr.saved')} haptic="confirm" onClick={save}>{t('tg.save')}</MiniButton>
+        </div>
+        {error && <p className="fr-line-fail" role="alert">{error}</p>}
+      </form>
+    </SheetShell>
+  );
+}
+
+/** Add dates to the When poll: two days and Add (addOption, same call). */
+function AddDates({ g, onDone }) {
+  const { t } = useI18n();
+  const [w, setW] = useState({ start: '', end: '' });
+  const [state, run] = useSend();
+  const ok = w.start && w.end > w.start;
+  const add = async (e) => {
+    e?.preventDefault?.();
+    if (!ok) return;
+    if (await run(() => togetherActions.addOption(g.id, { kind: 'when', start: w.start, end: w.end }))) onDone();
+  };
+  return (
+    <form className="fr-gadd" onSubmit={add}>
+      <label className="fr-field">
+        <span className="fr-gadd-l">{t('tg.from')}</span>
+        <input type="date" autoFocus value={w.start} onChange={(e) => setW((x) => ({ ...x, start: e.target.value }))} />
+      </label>
+      <label className="fr-field">
+        <span className="fr-gadd-l">{t('tg.until')}</span>
+        <input type="date" value={w.end} min={w.start || undefined} onChange={(e) => setW((x) => ({ ...x, end: e.target.value }))} />
+      </label>
+      <MiniButton state={state} doneLabel={t('fr.saved')} haptic="confirm" disabled={!ok} onClick={add}>{t('tg.addDates')}</MiniButton>
+      {state === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+    </form>
   );
 }
 
@@ -360,30 +488,5 @@ export function NewGroup({ back, headRef, onCreated }) {
         <div><Button type="submit" variant="primary" loading={busy} disabled={!title.trim() || !picked.size}>{t('tg.create')}</Button></div>
       </form>
     </div>
-  );
-}
-
-export function GroupBlock({ s, onView }) {
-  const { t } = useI18n();
-  if (s.groupsMissing) return null;
-  const joined = s.groups.filter((g) => g.myStatus === 'joined');
-  const hasFriends = s.links.some((l) => l.kind === 'friend');
-  if (!joined.length && !hasFriends) return null;
-  return (
-    <Block
-      id="tg-groups-h"
-      title={t('tg.groupTrips')}
-      className="tg-o-groups"
-      action={hasFriends && joined.length > 0 ? <Button variant="quiet" size="sm" iconStart={<PlusIcon size={16} />} onClick={() => onView('newgroup')}>{t('tg.new')}</Button> : null}
-    >
-      {joined.map((g) => <GroupCard key={g.id} g={g} me={s.userId} onOpen={() => onView('group', g.id)} />)}
-      {!joined.length && (
-        <Button variant="quiet" block className="tg-start" onClick={() => onView('newgroup')}>
-          <span className="tg-start-ic" aria-hidden="true"><HouseIcon.people size={20} /></span>
-          <span className="tg-pr-tx"><b>{t('tg.newGroup')}</b><span>{t('tg.groupPitch')}</span></span>
-          <ChevronRightIcon size={16} className="tg-pr-go" />
-        </Button>
-      )}
-    </Block>
   );
 }

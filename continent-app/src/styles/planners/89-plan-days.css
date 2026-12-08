@@ -1,11 +1,5 @@
 /* ---- Plan your days (T895 to T900, the owner's plan days board 2026-10-30) ---- */
 
-/* T895: the breadcrumb bar of a day inside a trip: Plan / the trip / the day,
-   then previous and next day and Share. The trip's name gives way first. */
-.dayc-path li + li::before { content: "/"; margin: 0 var(--space-2); color: var(--text-3); }
-.dayc-path .dayc-trip { flex: 0 1 auto; overflow: hidden; }
-.dayc-here { font-size: var(--text-label); font-weight: 700; color: var(--text); }
-
 /* T896: Plan your days. How first: three ways as cards (a row of three from
    769 px), then, for Viantra plans, one screen of chips and two switches. */
 
@@ -40,28 +34,13 @@
 .dbot-dots i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dbot-blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 .dbot-comp { padding: var(--space-2) var(--space-4) var(--space-3); border-top: 1px solid var(--border-soft); }
-.dbot-foot { margin: var(--space-1) 0 0; font-size: var(--text-caption); color: var(--text-3); text-align: center; }
 
 /* T898: one day. The days as chips, Start your day on top, the town's
    guide folded at the end. */
-.dpl { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0 calc(-1 * var(--space-1)); }
 /* K1 open points: All days stands outside the scroller, which rests on whole pills (DayPills). */
-.dpl > .dpl-pill.is-all { flex: none; margin: var(--space-1) 0 var(--space-1) var(--space-1); }
-.dpl-row { display: flex; flex: 1 1 auto; min-width: 0; gap: var(--space-2); margin: 0; padding: var(--space-1); overflow-x: auto; list-style: none; scrollbar-width: none; scroll-snap-type: x mandatory; scroll-padding-inline: var(--space-1); }
-.dpl-row li { scroll-snap-align: start; }
-.dpl.is-fit .dpl-row .dpl-pill.btn { width: var(--dpl-w); }
-.dpl-row::-webkit-scrollbar { display: none; }
-.dpl-day { font-weight: 600; }
-.dpl-date { font-size: var(--text-caption); font-weight: 500; color: var(--text-3); }
-.btn.dpl-pill.is-now .dpl-date { color: var(--border-soft); }
-.dpl-pill.is-empty .dpl-day::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: var(--space-1); border: 1.5px solid currentColor; border-radius: var(--radius-pill); opacity: 0.5; vertical-align: middle; }
-.dst-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .dst-h { margin: 0; font-size: var(--text-lead); font-weight: 700; }
-.dst-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-4); margin: 0; }
-.dst-fact { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-2); align-items: start; }
-.dst-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-control); background: var(--surface-sunken); color: var(--text-2); }
 .dst.is-empty { align-items: flex-start; }
-@media (min-width: 1280px) { .day-ws:not(.has-bot) .dst-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 .dtg-fold-sum { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 48px; padding: var(--space-3) var(--space-4); font-weight: 700; list-style: none; cursor: pointer; }
 .dtg-fold-sum::-webkit-details-marker { display: none; }
 .dtg-fold[open] .dtg-q-chev { transform: rotate(180deg); }

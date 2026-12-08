@@ -404,9 +404,9 @@ Sentence case; no uppercase transforms, no eyebrow kickers. Headings balance. Pl
 
 | Angle | Widths | Shell | Layout |
 |---|---|---|---|
-| Phone | to 768 (390 x 844, 360 floor) | Slim header (wordmark, Friends, account), bottom nav of three (Explore, Plan, My trips) | One column; the main action in a sticky bottom bar where a page has one |
-| Tablet | 769 to 1279 (820 x 1180, 1180 x 820) | One header row; places stack icon over word | Two panes where content allows (list and map from 769; a side column on detail pages from 1024); extras move to More, nothing is cut |
-| Desktop | 1280 up (1440 x 900, 1920 checked) | One header row; places with icon and word | The price and its action in the first view; filters as a rail beside lists |
+| Phone | to 768 (390 x 844, 360 floor) | No header. The dock, flush on the bottom edge: Home, Explore, the + that plans a trip (a disc half above the flat bar's edge), Friends, My trips; the place showing stands in a tinted capsule that slides. Account is the page face, top right in each root page's head | One column; the main action in a sticky bottom bar where a page has one |
+| Tablet | 769 to 1279 (820 x 1180, 1180 x 820) | The shell splits at 1024, not 768: to 1023 the phone's shell (dock and page face, the places held next to the +); from 1024 one header row, places stack icon over word | Two panes where content allows (list and map from 769; a side column on detail pages from 1024); extras move to More, nothing is cut |
+| Desktop | 1280 up (1440 x 900, 1920 checked) | One header row: Home, Explore, Friends, My trips with icon and word, "Plan a trip" as the one filled action, the account door | The price and its action in the first view; filters as a rail beside lists |
 
 Breakpoints come from `scripts/ci/css-breakpoints.mjs` (360, 380, 420, 430, 480, 600, 700, 768, 1024, 1100, 1200, 1240, 1280, 1440, 1600, 1800). A sweep at 360, 390, 600, 768, 820, 1024, 1180, 1280, 1440 and 1920 shows no horizontal scroll.
 
@@ -447,7 +447,7 @@ Character: **painted and placed.** The state changes in the next frame; motion o
 - Press {motion.press}; a blaze or tab bar painting in {motion.paint}; a sheet rising {motion.sheet}; routine changes {motion.fast} to {motion.slow}. A view transition lasts at most {motion.surface}.
 - Figures move only right after the traveller changed them; a delta note ("+€328") stays four seconds.
 - At most one signature moment per screen. Interruptible: transitions and springs, not keyframes.
-- Haptics only on a touch commit, through `src/lib/haptics.js`, with a "Vibrate on tap" setting.
+- Haptics: a light tick on every tap that does something, navigation included (a dock place, the +), through `src/lib/haptics.js`, on the tap itself and never twice for one tap; with a "Vibrate on tap" setting (owner, 2026-12-01).
 - Reduced motion shows the end state at once (`02-base.css` zeroes every duration).
 
 Springs come from `src/lib/motionTokens.js` via `scripts/ci/spring-easings.mjs`. Primitives, haptics and what never moves: `@docs/design/components.md#motion-patterns`.

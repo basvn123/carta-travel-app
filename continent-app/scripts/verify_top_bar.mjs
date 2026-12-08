@@ -12,13 +12,15 @@
 //   1. One header row, and none of the map-era controls left behind in it.
 //   2. The Passes entry is labelled at both widths: "See pricing" on desktop,
 //      the short chip on a phone.
-//   3. Desktop: three places (T502), the active one marked, and clicking one
-//      really changes the tab.
+//   3. Desktop: four places (Home, Explore, Friends, My trips; K1 reel tabs
+//      v2), the active one on its capsule, "Plan a trip" as the one filled
+//      action, and clicking one really changes the tab.
 //   4. The bar is a full-bleed page frame: brand pinned to the left gutter,
 //      account cluster to the right, both gutters equal, and one single row
-//      at every desktop width down to 800px.
-//   5. A phone reaches the sections from the bottom bar, at 44px, and the
-//      header holds no section tabs of its own.
+//      at every width that has a header (from 1024px), in German too.
+//   5. A phone and a small tablet (390, 820, 1023) have no header at all:
+//      the sections come from the dock, at 44px, and Account from the page
+//      face.
 //   6. Language lives in the Account panel, not the header: six languages,
 //      picking one marks it and relabels the header.
 //   7. No horizontal overflow at 380px or 390px.
@@ -80,9 +82,15 @@ const rightEdge = async (page, sel) => {
   // settings line stands on top instead.
   // T1089: a phone header carries the brand and the doors again (Together,
   // Account); the search dock's pill replaced the phone settings line.
-  check('the phone header is brand and doors only', await page.locator('.app-header').isVisible()
-    && await page.locator('.app-header-brand').isVisible());
-  check('the search dock stands over the bar', await page.locator('.sdock-pill').isVisible());
+  // K1 (reel tabs v2): below 1024 px no header is drawn; the top bar is bare.
+  check('a phone draws no header', await page.locator('.app-header').count() === 0
+    && await page.locator('.top-bar.is-bare').count() === 1);
+  // K1 (reel tabs v2, checkpoint B): the search dock's pill left with the old
+  // shell (980d00b235); on a phone the places are the dock at the foot, with
+  // the + in its middle. This check read `.sdock-pill`, which no screen draws.
+  check('the dock with its + stands in for the header', await page.locator('.bottom-nav').isVisible()
+    && await page.locator('.bottom-nav .bottom-nav-plus').count() === 1
+    && await page.locator('.sdock-pill').count() === 0);
 
   // The map era, gone rather than merely hidden.
   for (const [what, sel] of [
@@ -98,7 +106,8 @@ const rightEdge = async (page, sel) => {
   const navVisible = await page.locator('.header-nav-item').locator('visible=true').count();
   check('no section tabs in the phone header', navVisible === 0, `${navVisible} visible`);
   const slots = page.locator('.bottom-nav-item');
-  check('the bottom bar carries the three sections', await slots.count() === 3, `${await slots.count()} items`);
+  check('the dock carries four places and the +', await slots.count() === 4
+    && await page.locator('.bottom-nav .bottom-nav-plus').count() === 1, `${await slots.count()} items`);
   const slotBox = await box(page, '.bottom-nav-item');
   check('bottom-bar slot >= 44px tall', !!slotBox && slotBox.height >= 43.5,
     slotBox ? `${Math.round(slotBox.width)}x${Math.round(slotBox.height)}` : 'missing');
@@ -112,7 +121,8 @@ const rightEdge = async (page, sel) => {
 
   // ── Language: in the Account panel, and it really switches. ──
   // T1089: Account is the header avatar on a phone now, not a bottom-bar item.
-  await page.locator('.account-door:not(.tg-door):visible').first().click();
+  // K1 (reel tabs v2): Account is the page face on a phone.
+  await page.locator('.page-face .account-door:visible').first().click();
   await page.waitForTimeout(900);
   // T1089: Account's overview lists Language and Currency as rows (.ac-row);
   // Language opens Preferences, whose Language row opens a radio list.
@@ -155,17 +165,22 @@ const rightEdge = async (page, sel) => {
 
   const tabs = page.locator('.header-nav-item');
   const labels = (await tabs.allInnerTexts()).map((s) => s.trim());
-  check('three places in the header', labels.join('|') === 'Explore|Plan|My trips', labels.join(' | '));
+  check('four places in the header', labels.join('|') === 'Home|Explore|Friends|My trips', labels.join(' | '));
+  check('"Plan a trip" is the one filled action in the header',
+    await page.locator('.app-header .header-plan').count() === 1
+    && /plan a trip/i.test(await page.locator('.app-header .header-plan').innerText())
+    && await page.locator('.app-header .header-plan').evaluate((el) => getComputedStyle(el).backgroundColor) === 'rgb(165, 74, 38)');
   check('the open section is marked', await page.locator('.header-nav-item.active').count() === 1);
 
   // The pass chip checks went with the chip (T496-T501: no pass, no Home
   // tab and no strapline in the header; the account icon is far right).
   check('no pass button, strapline or Home tab in the header',
     await page.locator('.header-pricing-btn, .shell-pass-btn, .brand-sub').count() === 0);
-  check('the account icon is the far right of the bar',
-    await page.locator('.app-header-account > .account-door:last-child').isVisible());
-  check('the active tab carries the underline',
-    (await page.locator('.header-nav-item.active').evaluate((el) => getComputedStyle(el, '::after').height)) === '3px');
+  check('the account door is the far right of the bar',
+    await page.locator('.app-header-account > .account-door:last-child, .app-header-account > :last-child .account-door').first().isVisible());
+  // K1 (reel tabs v2): the mark is the tinted capsule behind the place, not an underline.
+  check('the active place stands on the capsule',
+    await page.locator('.header-nav .nav-marker[data-on="true"]').evaluate((el) => getComputedStyle(el).backgroundColor).catch(() => '') === 'rgb(246, 228, 216)');
 
   // The bar is a page frame, so it belongs to the window, not to a content
   // column: full bleed, brand pinned to the left gutter, account cluster
@@ -191,20 +206,28 @@ const rightEdge = async (page, sel) => {
   // One line at every desktop width: the tabs give up their padding, then
   // their labels, rather than the row wrapping into two bands.
   let wrapped = [];
-  for (const w of [1400, 1200, 1100, 1040, 900, 800]) {
+  for (const w of [1400, 1200, 1100, 1040, 1024]) {
     await page.setViewportSize({ width: w, height: 800 });
     await page.waitForTimeout(220);
     const h = await box(page, '.app-header');
     if (!h || h.height > 80) wrapped.push(`${w}px`);
   }
-  check('the bar stays one row from 800px up', wrapped.length === 0, wrapped.join(', ') || 'no wrap at any width');
+  check('the bar stays one row from 1024px up', wrapped.length === 0, wrapped.join(', ') || 'no wrap at any width');
+  // Below 1024 px the header is gone and the dock is there (K1, reel tabs v2).
+  let headed = [];
+  for (const w of [1023, 900, 820]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.waitForTimeout(300);
+    if (await page.locator('.app-header').count() !== 0 || !(await page.locator('.bottom-nav').isVisible())) headed.push(`${w}px`);
+  }
+  check('no header and a dock at 1023, 900 and 820', headed.length === 0, headed.join(', '));
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.waitForTimeout(300);
 
   // Clicking a tab really moves: Plan is a different surface (T502).
-  await tabs.filter({ hasText: /^plan$/i }).first().click();
+  await page.locator('.app-header .header-plan').click();
   await page.waitForTimeout(1800);
-  check('a tab click changes the surface', await page.locator('.pf-open-start').isVisible());
+  check('"Plan a trip" changes the surface', await page.locator('.pfx-go').first().isVisible() && /[?&]tab=plan/.test(page.url()));
   await page.screenshot({ path: `${SHOTS}/top-bar-desktop.png` });
   await page.close();
 }

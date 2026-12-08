@@ -39,9 +39,37 @@ function writeAll(storage, all) {
 /** Keep (or with value null, forget) one place for this trip. */
 export function rememberPlace(where, tripId, value, storage = sessionStore()) {
   const all = { ...readAll(storage) };
+  const was = Boolean(all[where]?.paused);
   if (value == null || !tripId) delete all[where];
   else all[where] = { ...value, trip: String(tripId) };
   writeAll(storage, all);
+  // The dock's + reads "Continue" while a run is paused: tell it when that changes.
+  if (was !== Boolean(all[where]?.paused)) pausedListeners.forEach((fn) => fn());
+}
+
+const pausedListeners = new Set();
+/** Hear a run being paused or picked up again (App's "Continue" on the +). */
+export function onPausedChange(fn) {
+  pausedListeners.add(fn);
+  return () => pausedListeners.delete(fn);
+}
+
+// The + was tapped while a run is paused on Plan home: PlanFlow takes the
+// request when it mounts, or hears it when it is already on screen.
+let resumeAsked = false;
+const resumeListeners = new Set();
+export function askResume() {
+  resumeAsked = true;
+  resumeListeners.forEach((fn) => fn());
+}
+export function takeResume() {
+  const v = resumeAsked;
+  resumeAsked = false;
+  return v;
+}
+export function onResumeAsked(fn) {
+  resumeListeners.add(fn);
+  return () => resumeListeners.delete(fn);
 }
 
 /**
@@ -55,6 +83,20 @@ export function recallPlace(where, tripId, allowed, storage = sessionStore()) {
   const at = v.screen || v.phase;
   if (!at || (allowed && !allowed.includes(at))) return null;
   return v;
+}
+
+/**
+ * K1 (reel tabs v2): the cross on a question keeps the place with
+ * `paused: true`, so Plan home can offer "Continue". The paused run of this
+ * trip, { where: 'opening' | 'trip', at }, or null. Another trip's slot
+ * reads as nothing paused (starting a new trip drops the old run).
+ */
+export function pausedRun(tripId, storage = sessionStore()) {
+  for (const where of ['opening', 'trip']) {
+    const v = recallPlace(where, tripId, null, storage);
+    if (v?.paused) return { where, at: v.screen || v.phase };
+  }
+  return null;
 }
 
 /** Tests only: forget the memory fallback. */

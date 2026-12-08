@@ -3,7 +3,7 @@
 // "Skip, ask me"). stepToTitle presses it until the screen titled `re` shows.
 export async function startNewTrip(page, base) {
   await page.goto(`${base.replace(/\/$/, '')}/?tab=plan`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-  await page.locator('.pf-open-start').first().click({ timeout: 60000 });
+  await page.locator('.pfx-go').first().click({ timeout: 60000 });
   await page.locator('h2.pf-title').first().waitFor({ timeout: 30000 });
 }
 

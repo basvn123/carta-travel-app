@@ -27,7 +27,7 @@ import { bestWindow } from '../../lib/circles/window.js';
 import { tally, leader, owesVote } from '../groupBand.js';
 import { settleUp } from '../settle.js';
 
-export const NOW_CAP = 3;
+export const NOW_CAP = 2;
 export const BAND_CAP = 4;
 export const STRIP_CAP = 8;
 

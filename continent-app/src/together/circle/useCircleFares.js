@@ -3,6 +3,7 @@ import { loadFlightFile, loadSweptOrigins } from '../../lib/flights/flightData.j
 import { bestRoundTrip } from '../../browse/cartaFlight.js';
 import { IS_FRIENDS_MOCK } from '../friendsMock.js';
 import { airportsOf } from '../vrienden.js';
+import { legMinutes } from '../../planner/finder/finderText.js';
 
 /**
  * Each member's return fare to the top proposals (G16, decision 0017), at
@@ -14,7 +15,8 @@ import { airportsOf } from '../vrienden.js';
  *
  * Under ?friendsmock the kring's fixture fares stand in, by airport.
  *
- * Returns { loading, rows: [{ id, fares: { [userId]: number | null } }] }.
+ * Returns { loading, rows: [{ id, fares: { [userId]: number | null },
+ * mins: { [userId]: minutes of the way out | null } }] }.
  */
 export function useCircleFares(circle, win, proposals, destinations, enabled) {
   const airports = useMemo(() => [...new Set((circle?.members || []).map((m) => m.homeAirport).filter(Boolean))].sort(), [circle]);
@@ -34,18 +36,24 @@ export function useCircleFares(circle, win, proposals, destinations, enabled) {
     const loading = !IS_FRIENDS_MOCK && airports.some((a) => !(a in files));
     const rows = (proposals || []).map((p) => {
       const fares = {};
+      const mins = {};
       for (const m of joined) {
+        mins[m.userId] = null;
         if (!m.homeAirport) { fares[m.userId] = null; continue; }
         if (IS_FRIENDS_MOCK) {
           const v = circle.mockFares?.[p.id]?.[m.homeAirport];
           fares[m.userId] = v == null ? null : v;
+          mins[m.userId] = v == null ? null : (circle.mockMinutes?.[p.id]?.[m.homeAirport] ?? null);
           continue;
         }
         const codes = airportsOf(destinations?.[p.destId], p.destId);
         const rt = bestRoundTrip(files[m.homeAirport], codes, win.start, win.end, { paying: 1 });
         fares[m.userId] = rt && Number.isFinite(rt.total) ? Math.round(rt.total) : null;
+        // The way out's length, read off the leg's clock times as the trip
+        // finder does (legMinutes); none when the leg carries neither.
+        mins[m.userId] = rt ? legMinutes(rt.out) : null;
       }
-      return { id: p.id, fares };
+      return { id: p.id, fares, mins };
     });
     return { loading, rows };
   }, [enabled, circle, win, proposals, destinations, files, airports]);

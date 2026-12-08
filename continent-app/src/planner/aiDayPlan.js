@@ -13,6 +13,7 @@
  */
 import { getSupabase } from '../lib/supabaseClient.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
+import { cityLabel } from '../lib/placeName.js';
 import { reportEdgeFailure } from './edgeFailure.js';
 import { trackAiCall } from '../lib/launchEvents.js';
 import {
@@ -94,7 +95,7 @@ function mockAiDayPlan(payload) {
     if (failAt && mockCalls === failAt) { resolve({ ok: false, code: 'ai_busy' }); return; }
     const picks = (payload.candidates || []).slice(0, 4);
     resolve({ ok: true, plan: {
-      summary: `A mock day in ${payload.dest?.city || ''}.`,
+      summary: `A mock day in ${cityLabel(payload.dest?.city || '')}.`,
       stops: picks.map((c, i) => ({ id: c.id, name: c.name || `Stop ${i + 1}`, arrive: `${9 + i * 2}:00`, dwellMin: 60, why: '' })),
       totals: null, meta: { mock: true },
     } });

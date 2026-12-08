@@ -31,18 +31,9 @@ export function ToneFaces({ people = [], me, size = 'sm', max = 4 }) {
   );
 }
 
-/** "22 to 24 Nov", "28 Nov to 2 Dec": short months, the word for the joiner
- *  from the catalogue (no en dash, PRODUCT.md). */
+// Friends' dates, day first ("15 to 18 September"): src/together/dates.js.
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function fmtShort(startIso, endIso, lang, joiner = 'to') {
-  if (!startIso) return '';
-  const s = new Date(`${startIso}T12:00:00Z`);
-  if (Number.isNaN(s.getTime())) return '';
-  const fmt = new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const e = endIso ? new Date(`${endIso}T12:00:00Z`) : null;
-  if (!e || Number.isNaN(e.getTime()) || +e === +s) return fmt.format(s);
-  return fmt.formatRange(s, e).replace(/\s*[\u2013\u2014]\s*/g, ` ${joiner} `);
-}
+export { fmtShort, dateLocale } from './dates.js';
 
 /** A block of the page: its heading, an optional quiet action, the body. */
 export function Block({ id, title, action = null, children, className = '' }) {

@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
 import { ArrowLeftIcon } from '../components/Icons.jsx';
-import { LoadingBlock } from '../components/StateBlocks.jsx';
+import { Skeleton } from '../components/ui/index.js';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
 import { FriendView } from './FriendView.jsx';
-import { FriendsSee } from './Privacy.jsx';
 import { SettleView } from './SettleUp.jsx';
 import { GroupView, NewGroup } from './GroupTrips.jsx';
 import { useOverlaps } from './signals.jsx';
 import { MeView } from './MeView.jsx';
 import { GuestInvite } from './Invite.jsx';
-import { VriendenHome, FriendsHeadline, LooksLike } from './home/VriendenHome.jsx';
+import { VriendenHome, LooksLike } from './home/VriendenHome.jsx';
+import { FriendsHead } from './ui/FriendsHead.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
 import { drawAllowed } from './vrienden.js';
@@ -43,6 +43,8 @@ import { drawAllowed } from './vrienden.js';
  */
 
 const CIRCLE_VIEWS = ['circle', 'circlevote', 'circledates', 'circleflights', 'circlepick'];
+// K1 (decision 2): a group trip's four steps; Escape steps back to Who as in a circle.
+const GROUP_VIEWS = ['group', 'groupwhen', 'groupwhere', 'groupdone'];
 
 export function TogetherPage({
   view = 'home', viewId = '', onView, onClose, destinations, costs, pendingHandle,
@@ -51,7 +53,6 @@ export function TogetherPage({
   const { t } = useI18n();
   const s = useTogether();
   const headRef = useRef(null);
-  const [error, setError] = useState('');
   const [inviteOpen, setInviteOpen] = useState(view === 'invite');
   const [draw] = useState(drawAllowed);
   // Photos fade in as they load (judge 3 fix 2): a load event marks its img;
@@ -78,6 +79,7 @@ export function TogetherPage({
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[aria-modal="true"]')) return;
       if (CIRCLE_VIEWS.includes(v) && v !== 'circle') onView('circle', viewId);
+      else if (GROUP_VIEWS.includes(v) && v !== 'group') onView('group', viewId);
       else if (v !== 'home' && v !== 'invite') onView('home');
       else onClose?.();
     };
@@ -87,6 +89,15 @@ export function TogetherPage({
   // An invite link opens on the Add screen with the handle looked up.
   useEffect(() => { if (pendingHandle && s.signedIn) onView('add'); }, [pendingHandle, s.signedIn]); // eslint-disable-line react-hooks/exhaustive-deps -- once per link
 
+  // K1 (G15 phase 2): Settle up of a group that has its trip opens that
+  // trip's Costs tab, where the group's costs live with the trip's own;
+  // a group with no trip keeps its Settle up page.
+  const toView = (next, id) => {
+    const g = next === 'settle' ? s.groups.find((x) => x.id === id) : null;
+    if (g?.bookedPlanId && onOpenTripPlan) { onOpenTripPlan({ id: g.bookedPlanId, tab: 'costs' }); return; }
+    onView(next, id);
+  };
+
   const back = (
     <Button variant="quiet" size="sm" className="tg-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => onView('home')}>
       {t('tg.title')}
@@ -95,58 +106,77 @@ export function TogetherPage({
 
   let body;
   if (!s.signedIn && s.loaded) {
-    // Signed out (K1 comp eOut): the page's own frame, its wash and headline,
-    // the one line, "What it looks like" and Sign in; a held friend link adds
-    // "@bas invites you" with the three steps under it.
+    // Signed out (friends-signed-out.png): My trips' head with only Sign in
+    // where the face goes, the one line, "What it looks like" as the days
+    // together's photo and Sign in as the go pill; a held friend link adds
+    // "@bas invites you" with the three steps over the pill.
     body = (
-      <div className="tg-page vr-page vr-out">
+      <div className="tg-page vr-page fr-page fr-out">
         <div className="vr-wash" aria-hidden="true" />
-        <FriendsHeadline headRef={headRef} />
-        <p className="vr-purpose">{t('tg.signInLine')}</p>
+        <FriendsHead headRef={headRef} />
+        <p className="fr-out-line">{t('tg.signInLine')}</p>
         <LooksLike destinations={destinations} />
-        <Button variant="primary" block className="vr-out-go" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
         {pendingHandle && <GuestInvite handle={pendingHandle} />}
+        <div className="fr-out-foot">
+          <Button variant="primary" go block className="vr-out-go" haptic="tick" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
+        </div>
       </div>
     );
   } else if (!s.loaded) {
+    // Loading: the home in grey shapes (the strip, two waiting rows, a photo).
     body = (
-      <div className="tg-page vr-page vr-out">
+      <div className="tg-page vr-page fr-page fr-load">
         <div className="vr-wash" aria-hidden="true" />
-        <FriendsHeadline headRef={headRef} />
-        <LoadingBlock label={t('saved.loading')} rows={3} />
+        <FriendsHead headRef={headRef} />
+        <div className="fr-skel" role="status">
+          <span className="sr-only">{t('saved.loading')}</span>
+          <span className="fr-skel-strip">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="fr-skel-face" />)}</span>
+          {[0, 1].map((i) => (
+            <span key={i} className="fr-skel-row">
+              <Skeleton className="fr-skel-pic" />
+              <span className="fr-skel-lines"><Skeleton h={16} w="80%" /><Skeleton className="fr-skel-mini" /></span>
+            </span>
+          ))}
+          <Skeleton className="fr-skel-photo" />
+        </div>
       </div>
     );
   } else if (v === 'add') {
-    body = <AddFriend back={back} headRef={headRef} pendingHandle={pendingHandle} aside={<FriendsSee onOpenSaved={onOpenSaved} />} />;
+    // The four switches moved to You (plan P42): "Change what friends see".
+    body = (
+      <AddFriend headRef={headRef} onBack={() => onView('home')} onOpenMe={() => onView('me')} pendingHandle={pendingHandle}
+        favorites={favorites} destinations={destinations} />
+    );
   } else if (v === 'me') {
-    body = <MeView back={back} headRef={headRef} onOpenSaved={onOpenSaved} />;
+    body = (
+      <MeView headRef={headRef} onBack={() => onView('home')} onOpenSaved={onOpenSaved} favorites={favorites} destinations={destinations} />
+    );
   } else if (v === 'settle') {
     body = <SettleView headRef={headRef} groupId={viewId} onView={onView} />;
   } else if (v === 'friend') {
     body = (
-      <FriendView back={back} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
+      <FriendView onBack={() => onView('home')} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
         favorites={favorites} onPlanPlace={onPlanPlace} onGone={() => onView('home')} />
     );
-  } else if (v === 'group') {
+  } else if (GROUP_VIEWS.includes(v)) {
     body = (
-      <GroupView back={back} headRef={headRef} groupId={viewId} destinations={destinations} choices={choices}
-        onOpenTripPlan={onOpenTripPlan} onSettle={() => onView('settle', viewId)} />
+      <GroupView groupId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} choices={choices}
+        onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
   } else if (v === 'newgroup') {
     body = <NewGroup back={back} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle back={back} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
+    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
-      <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations}
+      <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}
         onOpenTripPlan={onOpenTripPlan} />
     );
   } else {
     body = (
-      <VriendenHome s={s} meets={meets} destinations={destinations} onView={onView} onPlanDay={onPlanDay}
+      <VriendenHome s={s} meets={meets} destinations={destinations} onView={toView} onPlanDay={onPlanDay}
         onOpenSaved={onOpenSaved} onOpenTripPlan={onOpenTripPlan} headRef={headRef}
-        inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }}
-        error={error} setError={setError} />
+        inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }} />
     );
   }
 

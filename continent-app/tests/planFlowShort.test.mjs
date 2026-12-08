@@ -41,7 +41,9 @@ const walk = (x) => {
 
 test("§12: no style, every setup question is asked once (Tell is the door's line)", () => {
   const x = s({});
-  assert.deepEqual(askedSetup(x), ["booked", "who", "sleep", "priority", "when", "from", "way", "airports"]);
+  // K1 (reel tabs v2, decision 1 A): the basics first, the same eight questions.
+  assert.deepEqual(askedSetup(x), ["booked", "who", "when", "from", "sleep", "priority", "way", "airports"]);
+  assert.deepEqual([...askedSetup(x)].sort(), ["airports", "booked", "from", "priority", "sleep", "way", "when", "who"]);
   assert.deepEqual(walk(x), askedSetup(x));
   assert.equal(firstAsked(x), "booked");
 });

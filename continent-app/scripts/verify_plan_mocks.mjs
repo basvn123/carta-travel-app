@@ -103,7 +103,7 @@ const ONLY = process.env.ONLY || 'UNS';
 if (ONLY.includes('U')) try {
   const page = await fresh();
   await page.goto(`${BASE}/?tab=plan&paymock`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pf-open', { timeout: 30000 });
+  await page.waitForSelector('.pfx-go', { timeout: 30000 });
   // T1103 (G12): Start planning opens on Tell Viantra (no trip under way, so
   // no "new trip or the one you are on" question first).
   await page.getByRole('button', { name: 'Start planning' }).click();
@@ -166,8 +166,8 @@ if (ONLY.includes('N')) try {
     } catch { /* none */ }
   });
   await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pfh-new', { timeout: 30000 });
-  await page.locator('.pfh-new').first().click();
+  await page.waitForSelector('.pfx-go', { timeout: 30000 });
+  await page.locator('.pfx-go').first().click();
   await page.getByRole('radio', { name: /on a trip/i }).click();
   await cont(page);
   await page.getByRole('radio', { name: /Add my trip as it is/ }).click();

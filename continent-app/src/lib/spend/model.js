@@ -40,6 +40,9 @@ export const DAY_CATS = ['food', 'transport', 'activities', 'other'];
 
 const int = (n) => (Number.isFinite(Number(n)) ? Math.round(Number(n)) : 0);
 
+/** The shape of an `about` key (lib/costs/ledger.js ABOUT: travel, stay:<id>, leg:<a>-<b>). */
+const ABOUT_KEY = /^(travel|stay:[A-Za-z0-9_.:-]{1,60}|leg:[A-Za-z0-9_.:-]{1,60}-[A-Za-z0-9_.:-]{1,60})$/;
+
 /** A euro figure as cents. */
 export const toCentsEur = (eur) => int(Number(eur) * 100);
 
@@ -165,6 +168,8 @@ export function makeSpend(draft, people, { id = `${Date.now()}`, date } = {}) {
     mineCents: int(split[ME]),
     priv,
     ...(draft.photoId ? { photoId: draft.photoId } : {}),
+    // G15 phase 2 (lib/costs/ledger.js): the plan line a cost pays for, only when given.
+    ...(typeof draft.about === 'string' && ABOUT_KEY.test(draft.about) ? { about: draft.about } : {}),
     paidBy,
     sharers: null,
   };
@@ -187,6 +192,9 @@ export function readSpend(row, people, toEur = (n) => n) {
     id: String(row.id), desc: row.desc || '', cat: DAY_CATS.includes(row.cat) ? row.cat : 'other',
     date: row.date || null, currency: row.currency || 'EUR', amount, cents,
     src: row.src || 'hand', photoId: row.photoId || null,
+    // G15 phase 2: the plan line it pays for, and a phone copy of a shared row (never in the kas).
+    about: typeof row.about === 'string' && ABOUT_KEY.test(row.about) ? row.about : null,
+    mirror: row.mirror === true,
   };
   if (row.split && typeof row.split === 'object' && splitSum(row.split) === cents) {
     const split = {};
@@ -235,7 +243,8 @@ export function kasBalances(rows, settled = [], people = []) {
   people.forEach((p) => { net[p.id] = 0; });
   const add = (id, v) => { net[id] = (net[id] || 0) + v; };
   (rows || []).forEach((r) => {
-    if (r.priv || r.legacy || !r.payer) return;
+    // A mirror row is the phone's copy of a shared ledger's row: that ledger balances it.
+    if (r.priv || r.legacy || r.mirror || !r.payer) return;
     add(r.payer, r.cents);
     Object.entries(r.split).forEach(([id, c]) => add(id, -c));
   });

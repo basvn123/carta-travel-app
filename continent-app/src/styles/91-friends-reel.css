@@ -1,0 +1,1901 @@
+/* Friends as approved (K1, reel tabs v2, checkpoint E round 4; the pictures
+   in .work/2026-11-29-reel-tabs-v2/shots-e-final/friends-*.png). Prefix fr-.
+   Tokens only (01-tokens.css, "Friends as approved"); cream and sand, never
+   the white paper. The head, the dark line, the go pill and the menu sheet
+   are My trips' and the kit's; this file only places them. Each commit moves
+   its screen here from 90-together.css and 91-vrienden.css. */
+
+/* ==== A face ==== */
+
+.fr-face {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-f);
+  height: var(--fr-f);
+  border-radius: 50%;
+  background: var(--fr-tone-0);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fr-fs);
+  font-weight: 800;
+  line-height: 1;
+  font-style: normal;
+}
+
+.fr-face-xs { --fr-f: var(--fr-face-xs); --fr-fs: var(--text-caption); }
+.fr-face-s { --fr-f: var(--fr-face-s); --fr-fs: var(--text-fr-small); }
+.fr-face-tally { --fr-f: var(--fr-face-tally); --fr-fs: var(--text-fr-face-tally); }
+.fr-face-m { --fr-f: var(--fr-face-m); --fr-fs: var(--text-fr-face-m); }
+.fr-face-l { --fr-f: var(--fr-face-l); --fr-fs: var(--text-fr-face-l); }
+.fr-face-xl { --fr-f: var(--fr-face-xl); --fr-fs: var(--text-fr-face-xl); }
+
+.fr-face.fr-tone-you { background: var(--fr-tone-you); color: var(--action-text); }
+.fr-rib-bar.fr-tone-you { background: var(--fr-tone-you); }
+.fr-face.fr-tone-0, .fr-rib-bar.fr-tone-0 { background: var(--fr-tone-0); }
+.fr-face.fr-tone-1, .fr-rib-bar.fr-tone-1 { background: var(--fr-tone-1); }
+.fr-face.fr-tone-2, .fr-rib-bar.fr-tone-2 { background: var(--fr-tone-2); }
+.fr-face.fr-tone-3, .fr-rib-bar.fr-tone-3 { background: var(--fr-tone-3); }
+
+/* Asked, not yet a friend: dashed, empty. */
+.fr-face.is-open {
+  background: transparent;
+  color: var(--text-2);
+  outline: 2px dashed var(--mt-step-wait);
+  outline-offset: -2px;
+}
+
+.fr-face.is-wait { box-shadow: var(--fr-wait-ring); }
+
+.fr-face-n {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: var(--fr-badge);
+  height: var(--fr-badge);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--fr-cut);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: var(--fr-badge);
+  text-align: center;
+}
+
+/* A circle's face: four members in one sand disc. */
+.fr-cluster {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--fr-face-m);
+  height: var(--fr-face-m);
+  border-radius: 50%;
+  background: var(--plan-disc-bg);
+}
+
+.fr-cluster.is-wait { box-shadow: var(--fr-wait-ring); }
+.fr-cluster .fr-face { --fr-f: calc(var(--fr-face-xs) - 2px); position: absolute; box-shadow: var(--fr-cut-disc); }
+.fr-cluster .fr-cl-0 { left: 2px; top: 2px; }
+.fr-cluster .fr-cl-1 { right: 2px; top: 2px; }
+.fr-cluster .fr-cl-2 { left: 2px; bottom: 2px; }
+.fr-cluster .fr-cl-3 { right: 2px; bottom: 2px; }
+
+/* Faces round a ring (a group card; step 1 of a circle later). */
+.fr-ring {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--ring);
+  height: var(--ring);
+}
+
+.fr-ring-line {
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--plan-hair);
+  border-radius: 50%;
+}
+
+.fr-ring-f.fr-face {
+  position: absolute;
+  translate: -50% -50%;
+  box-shadow: var(--fr-cut-ring);
+}
+
+.fr-ring-c {
+  position: absolute;
+  inset: 22%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* ==== The small button (friends-button-states.png) ==== */
+
+.fr-mini {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: var(--fr-mini-h);
+  min-width: var(--fr-mini-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-fr-mini);
+  color: var(--action-text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out), width var(--dur-2) var(--ease-out), padding var(--dur-2) var(--ease-out);
+}
+
+.fr-mini:active { scale: var(--press-scale); }
+.fr-mini:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.fr-mini.fr-mini-q {
+  background: var(--plan-cream);
+  box-shadow: var(--fr-mini-quiet);
+  color: var(--text);
+}
+
+.fr-mini.fr-mini-busy {
+  width: var(--fr-mini-h);
+  padding: 0;
+  cursor: progress;
+}
+
+.fr-mini-spin {
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid rgb(255 255 255 / 0.4);
+  border-top-color: var(--action-text);
+  border-radius: 50%;
+  animation: btn-spin var(--dur-spin) linear infinite;
+}
+
+.fr-mini.fr-mini-ok {
+  padding: 0 var(--space-3) 0 var(--space-2);
+  background: var(--plan-cream);
+  box-shadow: none;
+  color: var(--text);
+  cursor: default;
+}
+
+.fr-mini.fr-mini-ok svg { animation: fr-tick-in var(--dur-tick) var(--ease-tick) backwards; }
+@keyframes fr-tick-in { from { scale: 0.4; opacity: 0; } }
+
+/* The one line under a failed button. */
+.fr-fail {
+  margin: var(--space-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--text-fr-small);
+  font-weight: 700;
+}
+
+/* ==== Discs and the sub-screen head ==== */
+
+.fr-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-mini-h);
+  height: var(--fr-mini-h);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-disc.fr-disc-q { background: transparent; box-shadow: var(--fr-mini-quiet); }
+.fr-disc:active { scale: var(--press-scale-sm); }
+.fr-disc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.fr-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fr-sub-tx { display: grid; flex: 1; min-width: 0; }
+
+.fr-sub-h {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-label);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.fr-sub-l { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+
+/* ==== The confirm sheet (Block) ==== */
+
+.fr-confirm-l {
+  margin: 0 0 var(--space-4);
+  color: var(--text-2);
+  font-size: var(--text-fr-req);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.fr-confirm-no { margin-top: var(--space-2); }
+.vr-panel .fr-confirm .btn.fr-confirm-no, .fr-confirm .btn.fr-confirm-no { background: none; color: var(--text-2); font-weight: 800; }
+.fr-confirm-t { display: inline-flex; align-items: center; gap: var(--space-3); }
+
+/* ==== The dark line on Friends ==== */
+
+.dark-line.fr-dline { width: min(calc(100vw - 2 * var(--space-4)), var(--w-form)); }
+
+/* ==== Home, top (friends-home.png) ==== */
+
+.fr-page .mte-title { margin-top: var(--space-3); }
+
+/* The strip: you, your friends, a person asked, a circle. */
+.fr-strip {
+  position: relative;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding-inline: var(--page-gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--page-gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.fr-strip::-webkit-scrollbar { display: none; }
+
+.fr-strip ul {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-1);
+  list-style: none;
+}
+
+.fr-strip li { flex: none; scroll-snap-align: start; }
+
+/* No friends yet (friends-empty.png): the people mark is cut paper, filled,
+   and nothing stands under "See an example": your own month is on My trips. */
+.fr-first .state-pic-main svg { fill: currentColor; }
+.fr-page.is-zero:not(.is-example) > .vr-main { display: none; }
+
+.fr-sface {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  width: var(--fr-face-m);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-sface:active { scale: var(--press-scale-sm); }
+.fr-sface:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-control); }
+.fr-sface-d { display: grid; place-items: center; line-height: 0; }
+.fr-sface.is-me .fr-face { box-shadow: var(--fr-cut-ring), var(--elev-mt-plate); }
+
+.fr-sface-n {
+  width: max-content;
+  max-width: calc(var(--fr-face-m) + var(--space-4));
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.fr-sface-s { margin-top: calc(-1 * var(--space-1)); color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
+.fr-sface-more { background: var(--plan-cream); box-shadow: var(--elev-mt-plate); }
+
+/* A section's name: "Waiting for you 3", "All 3" at the right. */
+.fr-label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.fr-label-h {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-label);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+}
+
+.fr-label-n { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
+
+.fr-all {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  margin: calc(-1 * var(--space-3)) 0 calc(-1 * var(--space-3)) auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fr-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.fr-wait-l { display: grid; margin: 0; padding: 0; list-style: none; }
+.fr-wait .fr-label { margin-top: 0; }
+
+/* A waiting card: the picture, the sentence, the answer row; a hairline
+   under each. It folds once its answer is in. */
+.fr-req {
+  display: grid;
+  grid-template-rows: 1fr;
+  box-shadow: var(--fr-rule);
+  transition: grid-template-rows var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out);
+}
+
+.fr-req.is-folding { grid-template-rows: 0fr; opacity: 0; }
+
+.fr-req-in {
+  display: grid;
+  grid-template-columns: var(--fr-req-pic) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  min-height: 0;
+  padding: var(--space-3) 0;
+  overflow: hidden;
+}
+
+.fr-req-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--fr-req-pic);
+  height: var(--fr-req-pic);
+}
+
+.fr-req-pic.is-face {
+  border-radius: 46% 54% 58% 42% / 55% 45% 55% 45%;
+  background: var(--fr-req-blob);
+}
+
+.fr-req-pic.is-face .fr-face {
+  --fr-f: var(--fr-req-face);
+  box-shadow: var(--fr-cut-cream);
+}
+
+.fr-req-pic.is-photo .hero-image,
+.fr-req-pic.is-photo .fr-req-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-fr-req);
+  overflow: hidden;
+  object-fit: cover;
+}
+
+.fr-req-corner.fr-face { position: absolute; right: -6px; bottom: -6px; box-shadow: var(--fr-cut-ring); }
+.fr-req-tx { display: grid; gap: var(--space-2); min-width: 0; }
+
+.fr-req-t {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-req);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.fr-req-f { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-req-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fr-req-more { margin-left: auto; }
+
+.fr-req-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-2);
+  font-size: var(--text-fr-small);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+/* With nothing waiting: one quiet line under the strip. With no friends yet
+   the purpose line takes its place; it still speaks to a screen reader. */
+.fr-status { margin-top: var(--space-2); }
+.vr-v3.is-zero .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.fr-status-go {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fr-status-r { margin-left: auto; color: var(--text-2); font-weight: 700; white-space: nowrap; }
+.fr-status-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* ==== Home, the moments (friends-home.png lower half, friends-home-end.png) ==== */
+
+.fr-main { display: grid; min-width: 0; }
+.fr-cols, .fr-col { display: grid; align-content: start; min-width: 0; }
+.fr-mo-l { display: grid; gap: var(--fr-place-gap); margin: 0; padding: 0; list-style: none; }
+.fr-mo { min-width: 0; scroll-margin-top: var(--space-8); }
+.fr-mo-panel { margin-top: var(--space-3); min-width: 0; }
+
+/* A moment's photo fills its box; with no photo, sand and the face. */
+.fr-m-ph { position: relative; overflow: hidden; height: var(--fr-ph); background: var(--plan-sand); }
+.fr-m-ph::after { content: ""; position: absolute; inset: 15% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
+.fr-m-ph .fr-m-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.fr-m-none { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* The dates over the title, on the photo's foot; the title is the card's
+   one link and covers the photo, under the pill and the "..." disc. */
+.fr-m-t { position: absolute; inset: 0; z-index: 1; margin: 0; }
+
+.fr-m-go {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4) calc(var(--fr-face-l) + var(--space-6)) var(--space-4) var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--on-plate);
+  font: inherit;
+  text-align: start;
+  text-shadow: var(--text-on-photo-shadow);
+  cursor: pointer;
+}
+
+span.fr-m-go { cursor: default; }
+.fr-m-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+.fr-m-cap { font-size: var(--text-mt-cap); font-weight: 800; line-height: var(--leading-tight); }
+
+.fr-m-tt {
+  font-size: var(--text-fr-later);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* The large faces over a photo's foot. */
+.fr-duo {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--fr-ph) - var(--fr-face-l) + var(--space-5));
+  right: var(--space-5);
+  display: flex;
+  pointer-events: none;
+}
+
+.fr-duo .fr-face { box-shadow: var(--fr-duo-cut); }
+.fr-duo .fr-face + .fr-face { margin-left: calc(-1 * var(--space-3)); }
+
+/* The days together: the photo edge to edge, its pill and "...", the two
+   faces, the ribbons, Plan a day together. */
+.fr-meet { --fr-ph: var(--fr-meet-photo-h); position: relative; }
+
+.fr-meet-ph {
+  margin-inline: calc(var(--space-2) - var(--page-gutter));
+  border-radius: var(--radius-meet);
+  box-shadow: var(--elev-mt-card);
+}
+
+.fr-meet .fr-m-go { padding: var(--space-4) calc(2 * var(--fr-face-l) + var(--space-5)) var(--space-5) var(--space-5); }
+.fr-meet .fr-m-tt { font-size: var(--text-fr-meet); }
+
+.fr-meet-top {
+  position: absolute;
+  z-index: 2;
+  inset: var(--space-4) var(--space-4) auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.fr-meet-top > * { pointer-events: auto; }
+.fr-meet-more { margin-left: auto; }
+
+.fr-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(var(--fr-mini-h) - var(--space-3));
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* The ribbons: the days across, a row per person, one terracotta column
+   through both where the days are shared. */
+.fr-rib {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--fr-face-xs) + var(--space-2)) repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: auto var(--fr-face-xs) var(--fr-face-xs);
+  row-gap: var(--space-3);
+  align-items: center;
+  margin-top: calc(var(--space-6) + var(--space-2));
+}
+
+.fr-rib-col {
+  grid-row: 1 / 4;
+  align-self: stretch;
+  margin: calc(-1 * var(--space-2)) 0;
+  border-radius: var(--fr-rib-col-radius);
+  background: var(--action);
+}
+
+.fr-rib-d {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  color: var(--text-2);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.fr-rib-d b { color: var(--text); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-rib-d.is-on, .fr-rib-d.is-on b { color: var(--action-text); }
+.fr-rib-f.fr-face { position: relative; z-index: 1; grid-column: 1; }
+.fr-rib-f.is-you, .fr-rib-bar.is-you { grid-row: 2; }
+.fr-rib-f.is-them, .fr-rib-bar.is-them { grid-row: 3; }
+
+.fr-rib-bar {
+  position: relative;
+  z-index: 1;
+  height: var(--fr-rib-h);
+  border-radius: var(--radius-pill);
+}
+
+.fr-meet-acts { margin-top: var(--space-5); }
+
+/* A later moment: the photo card, its face on the corner. */
+.fr-later { --fr-ph: var(--fr-later-photo-h); position: relative; }
+.fr-later-ph { border-radius: var(--fr-card-radius); box-shadow: var(--elev-mt-card); }
+.fr-later.has-face { padding-bottom: var(--space-4); }
+.fr-later .fr-duo { right: var(--space-4); }
+.fr-later-acts { display: flex; margin-top: var(--space-3); }
+
+.fr-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fr-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* Groups: each circle and group trip as its ring of faces round a photo. */
+.fr-groups-sec { margin-top: var(--space-2); }
+@media (max-width: 1023.98px) { .fr-month + .fr-col > .fr-later-sec { margin-top: var(--space-5); } }
+
+/* A tablet is the phone's column, no wider than the largest photo file
+   draws sharp at 2x. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .fr-cols { max-width: var(--fr-tab-col); }
+  .fr-meet-ph { margin-inline: 0; }
+}
+.fr-later-sec + .fr-groups-sec { margin-top: var(--space-4); }
+
+.fr-groups {
+  --fr-ring-size: var(--fr-group-ring);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One group stands in the middle of the row, never half a row empty. */
+.fr-groups:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+
+.fr-gc {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+button.fr-gc:active { scale: var(--press-scale-lg); }
+.fr-gc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-gc-n { margin-top: var(--space-1); font-size: var(--text-fr-group); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-gc-s { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; line-height: var(--leading-tight); }
+.fr-ring .fr-ring-line { inset: 12%; border: 2px dashed var(--mt-step-wait); }
+.fr-ring .fr-ring-c { inset: 31%; background: var(--plan-sand); box-shadow: var(--fr-cut-cream), var(--elev-mt-card); }
+.fr-ring-c .fr-ring-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
+.fr-ring-none { width: 100%; height: 100%; }
+
+.fr-ring-tick {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--fr-badge);
+  height: var(--fr-badge);
+  translate: calc(-50% + var(--ring-f) * 0.36) calc(-50% + var(--ring-f) * 0.36);
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: var(--fr-cut);
+  color: var(--action-text);
+}
+
+/* The month chips: from 1024 px, over the right pane. */
+.fr-chips { display: none; }
+
+.fr-chip {
+  min-height: var(--fr-mini-h);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-chip:active { scale: var(--press-scale-sm); }
+.fr-chip.is-on { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-chip:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* From 1024 px (friends-desktop.png): the left pane holds the head, the
+   faces and what waits, sticky; the right pane the month chips, the days
+   together, and Later and Groups beside it. */
+@media (min-width: 1024px) {
+  .vr-panel .tg-page.fr-page.vr-v3 {
+    max-width: none;
+    grid-template-columns: var(--fr-desk-left) minmax(0, 1fr);
+    column-gap: var(--fr-desk-gap);
+    row-gap: var(--space-4);
+    align-items: start;
+  }
+
+  .fr-page.vr-v3 > .vr-left {
+    position: sticky;
+    top: var(--space-4);
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+    min-width: 0;
+    /* 25 friends outgrow the screen: the pane scrolls on its own; the
+       inline padding keeps the cards' shadows inside its clip. */
+    max-height: calc(100dvh - var(--space-9) * 2);
+    margin-inline: calc(-1 * var(--space-4));
+    padding: var(--space-1) var(--space-4) var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .fr-page.vr-v3 .vr-side { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
+  .fr-page.vr-v3 > .vr-main { grid-column: 2; grid-row: 1 / span 2; }
+  .fr-page.vr-v3.is-zero > .fr-first { grid-column: 2; grid-row: 1; }
+  .fr-page.vr-v3.is-zero > .vr-main { grid-row: 2; }
+  /* The pane is narrow: the faces wrap, so no name is cut at its edge. */
+  .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
+  /* The picture's one row (friends-fix1-desktop-comp.png): at space-2 apart you,
+     three friends and two groups fit the pane (six 58 px faces); more still wrap. */
+  .fr-page .fr-strip ul { flex-wrap: wrap; gap: var(--space-2); }
+  /* The title at the left, Invite a friend beside it (the face is in the top bar). */
+  .fr-page .fr-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--space-3); }
+  .fr-page .fr-head .mte-title { margin-top: 0; }
+  .fr-chips { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--space-2); padding-block: var(--space-1) var(--space-2); }
+  .fr-cols.has-now { grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }
+  .fr-meet { --fr-ph: var(--fr-meet-photo-h-wide); }
+  .fr-meet-ph { margin-inline: 0; }
+  .fr-later { --fr-ph: var(--fr-later-photo-h-wide); }
+  .fr-groups { --fr-ring-size: var(--fr-group-ring-wide); }
+}
+
+/* The arrival (once, through the door): the two large faces slide
+   together, the column drops through both ribbons; a tap on the photo
+   drops it again. */
+@keyframes fr-drop { from { clip-path: inset(0 0 100% 0); } }
+@keyframes fr-duo-a { from { translate: calc(-1 * var(--space-4)) 0; } }
+@keyframes fr-duo-b { from { translate: var(--space-4) 0; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vr-home.is-arriving .fr-rib-col { animation: fr-drop var(--dur-settle) var(--ease-settle) both; animation-delay: var(--dur-arrival); }
+  .fr-rib.is-draw .fr-rib-col { animation: fr-drop var(--dur-4) var(--ease-settle) both; }
+  .vr-home.is-arriving .fr-duo .fr-face:first-child { animation: fr-duo-a var(--dur-4) var(--ease-settle) both; animation-delay: var(--dur-4); }
+  .vr-home.is-arriving .fr-duo .fr-face + .fr-face { animation: fr-duo-b var(--dur-4) var(--ease-settle) both; animation-delay: var(--dur-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-gc, .fr-chip { transition: none; }
+  .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
+  .fr-mini.fr-mini-ok svg { animation: none; }
+  .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
+  .fr-new-row, .fr-inv-pill { transition: none; }
+}
+
+/* ==== The states (friends-empty.png, friends-signed-out.png, friends-invite.png) ==== */
+
+/* No friends yet, or nothing shared: the house state screen, its pill at the
+   foot above the dock; from 1024 px it follows the picture. */
+.fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--space-6)); padding-bottom: var(--space-2); }
+.fr-state .state-screen-body { padding-top: 0; margin-block: auto; }
+.fr-state.fr-quiet.state-screen { min-height: 0; padding-top: var(--space-6); }
+/* The state screen says it in words, so the status line stays for readers. */
+.vr-v3.is-quiet .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* With no friends You stand in the strip under the head: the room is that much shorter. */
+.fr-page.is-zero .fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--fr-face-m) - var(--space-9)); }
+
+.fr-new-rows { display: grid; flex: 1 1 100%; gap: var(--space-2); max-width: var(--w-form); margin-top: var(--space-2); }
+
+.fr-new-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--plan-go-h);
+  padding: 0 var(--space-5) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  text-align: start;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-new-row:active { scale: var(--press-scale-sm); }
+.fr-new-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-new-row span { flex: 1; }
+.fr-new-row i { display: grid; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: 50%; background: var(--plan-disc-bg); color: var(--action); }
+
+/* Signed out: the line under the title, the photo card, the pill. */
+.fr-out-line { margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-2); font-size: var(--text-body); line-height: var(--leading-ui); }
+.fr-looks { margin: 0; }
+.fr-looks .fr-m-go { cursor: default; }
+.fr-out-foot { padding-top: var(--space-3); }
+
+.fr-guest { display: grid; gap: var(--space-3); }
+.fr-guest-h { margin: 0; font-size: var(--text-fr-label); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-guest-steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-guest-steps li { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-size: var(--text-mt-ui); font-weight: 800; }
+
+.fr-guest-n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-step-dot);
+  height: var(--fr-step-dot);
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font-size: var(--text-caption);
+  font-weight: 900;
+}
+
+.fr-guest-steps li.is-done .fr-guest-n { background: var(--action); box-shadow: none; color: var(--action-text); }
+
+/* Loading: the home in grey shapes. */
+.fr-skel { display: grid; gap: var(--space-4); }
+/* Still shapes: a deep link onto Friends starts with nothing moving. */
+.fr-skel .hs-skeleton { animation: none; }
+.fr-skel-strip { display: flex; gap: var(--space-3); overflow: hidden; }
+.fr-skel .fr-skel-face { flex: none; width: var(--fr-face-m); height: var(--fr-face-m); border-radius: 50%; }
+.fr-skel-row { display: flex; align-items: center; gap: var(--space-4); }
+.fr-skel .fr-skel-pic { flex: none; width: var(--fr-req-pic); height: var(--fr-req-pic); border-radius: 50%; }
+.fr-skel-lines { display: grid; flex: 1; gap: var(--space-3); }
+.fr-skel .fr-skel-mini { width: calc(var(--fr-req-pic) * 1.2); height: var(--fr-mini-h); border-radius: var(--radius-pill); }
+.fr-skel .fr-skel-photo { height: var(--fr-meet-photo-h); border-radius: var(--radius-meet); }
+
+/* The Invite sheet: the QR code at once on a cream tile, your face in its
+   middle; Share my link; Copy link and Find by username as two cream pills. */
+.fr-inv .fsheet-body { display: grid; gap: var(--space-4); }
+
+.fr-inv-qr {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: calc(var(--fr-qr) + var(--space-6));
+  aspect-ratio: 1;
+  border-radius: var(--radius-pane);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-card);
+}
+
+.fr-inv-qr :is(.tg-qr, .tg-qr-wait) { width: var(--fr-qr); height: var(--fr-qr); padding: 0; background: none; }
+.fr-inv-qr .fr-inv-face { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; box-shadow: var(--fr-cut-cream); }
+.fr-inv-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+
+.fr-inv-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-inv-pill:active { scale: var(--press-scale-sm); }
+.fr-inv-pill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-inv-pill svg { flex: none; }
+.fr-inv-fail { margin: 0; color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; text-align: center; }
+
+@media (min-width: 1024px) {
+  .fr-state.state-screen { min-height: 0; max-width: var(--w-form); }
+  .fr-state .state-screen-body { padding-top: var(--space-7); }
+}
+
+/* Signed out and loading are one column, no wider than the photo draws sharp. */
+@media (min-width: 768px) {
+  .vr-panel .tg-page.fr-page:is(.fr-out, .fr-load) { max-width: var(--fr-tab-col); }
+}
+
+/* ==== Add a friend and You (friends-add-friend.png, friends-you.png) ==== */
+
+.vr-panel .tg-page.fr-sub-page { gap: var(--space-4); }
+.fr-sub.is-mid .fr-sub-tx { text-align: center; }
+.fr-sub.is-mid .fr-sub-h { font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-sub-end { flex: none; width: var(--fr-mini-h); }
+.fr-page .mte-title.fr-add-h { margin-top: 0; }
+
+/* The handle (and the pay link) in one cream pill, its button at the end. */
+.fr-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--fr-toast-h);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+}
+
+.fr-field input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.fr-field-at { color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+
+.fr-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+.fr-field input::placeholder { color: var(--text-2); font-weight: 700; opacity: 1; }
+.fr-add-form .fr-field-at + input { margin-left: calc(-1 * var(--space-2)); }
+
+.vr-panel .btn.fr-find {
+  flex: none;
+  width: var(--tap);
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border-radius: 50%;
+}
+
+.fr-line-fail { margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* The person found: large, in a cream ring. */
+.fr-found { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+.fr-found-ring { display: grid; padding: var(--space-2); border-radius: 50%; background: var(--plan-cream); box-shadow: var(--elev-mt-card); }
+.fr-found b { margin-top: var(--space-2); color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-found > span:last-child { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+
+/* What friends see of you: four pictures, one per switch. */
+.fr-see-sect { display: grid; gap: var(--space-2); min-width: 0; }
+.fr-see-h { margin: 0; color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+.fr-see { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-see li { display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; }
+
+.fr-see :is(.fr-see-map, .fr-see-stack, .fr-see-q) {
+  display: grid;
+  width: 100%;
+  height: var(--fr-face-l);
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-card);
+  background: var(--plan-disc-bg);
+}
+
+.fr-see-map path { fill: var(--plan-sand); stroke: var(--plan-disc-bg); stroke-width: 1.5; }
+.fr-see-map path.fr-see-ctx { fill: var(--plan-sand-mid); stroke: none; }
+.fr-see-map path.is-been { fill: var(--action); }
+.fr-see-q { place-items: center; background: var(--fr-req-blob); color: var(--action); font-style: normal; }
+.fr-see-stack { position: relative; background: none; }
+
+.fr-see-pic {
+  position: absolute;
+  top: var(--space-1);
+  width: var(--tap);
+  height: calc(var(--fr-face-l) - var(--space-2));
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  box-shadow: var(--fr-cut);
+}
+
+.fr-see-pic:nth-child(2) { top: 0; left: 30%; }
+.fr-see-pic:nth-child(3) { left: 60%; }
+.fr-see-stack img { width: 100%; height: 100%; object-fit: cover; }
+.fr-see b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 1; }
+.fr-see small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; line-height: var(--leading-tight); }
+.fr-see li.is-off .fr-see-q { box-sizing: border-box; border: var(--stroke-edge) solid var(--text-3); background: none; color: var(--text-2); }
+.fr-see li.is-off b { color: var(--text-2); font-size: var(--text-body); }
+
+/* A text link that opens another screen ("Change what friends see"). */
+.fr-tl {
+  justify-self: start;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.fr-tl:focus-visible, .fr-quiet-btn:focus-visible, .fr-door-end:focus-visible, .fr-door-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-add-foot { gap: var(--space-1); }
+/* Closer blocks than a sub page's, so the last link ends above the pinned foot on a phone. */
+.vr-panel .tg-page.fr-sub-page.fr-add { gap: var(--space-3); }
+.fr-add-note { margin: 0; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; text-align: center; }
+
+.fr-quiet-btn {
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Send request stands low, over the dock, as drawn. */
+.vr-panel .tg-page.fr-add { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - var(--space-9)); }
+.fr-add > .fr-tl { align-self: flex-start; }
+
+/* You: the face, the switches on rows with their marks, the doors. */
+.fr-you-top { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.fr-you-tx { display: grid; gap: var(--space-1); min-width: 0; }
+.fr-you-tx b { color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1; overflow-wrap: anywhere; }
+.fr-you-tx small { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; }
+.fr-sws { display: grid; }
+
+.vr-panel .fr-sws .ui-switch.fr-sw {
+  min-height: var(--fr-way-row-h);
+  padding: var(--space-2) 0;
+  box-shadow: var(--fr-rule);
+}
+
+.fr-sw .ui-switch-label { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-fr-req); font-weight: 800; }
+.fr-sw-i, .fr-door-i { display: grid; flex: none; place-items: center; width: var(--fr-face-s); height: var(--fr-face-s); border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); font-style: normal; }
+.fr-sw .ui-switch-track { width: 52px; height: 32px; border: 0; background: var(--plan-mark); }
+.fr-sw .ui-switch-thumb { left: 3px; width: 26px; height: 26px; margin-top: -13px; background: var(--plan-cream); box-shadow: var(--elev-soft); }
+.fr-sw.is-on .ui-switch-track { background: var(--action); }
+.fr-sw.is-on .ui-switch-thumb { background: var(--plan-cream); transform: translateX(20px); }
+
+.fr-door {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--fr-way-row-h);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  box-shadow: var(--fr-rule);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.fr-door-btn { cursor: pointer; box-shadow: none; }
+.fr-door .fr-door-i { width: var(--tap); height: var(--tap); }
+.fr-door-tx { display: grid; flex: 1; min-width: 0; font-size: var(--text-fr-req); font-weight: 800; }
+.fr-door-tx small { margin-top: 2px; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 400; }
+
+.fr-door-end {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fr-pay .fr-field { margin-top: var(--space-2); }
+/* The address is long: the field's words a size down so the hint reads whole. */
+.fr-pay .fr-field input { font-size: var(--text-body); }
+.fr-pay .fr-mini { flex: none; }
+.fr-ms .vr-stamps { padding-bottom: var(--space-2); }
+
+/* One column from a tablet up, no wider than the phone picture reads well. */
+@media (min-width: 768px) {
+  .vr-panel .tg-page.fr-sub-page { width: 100%; max-width: var(--fr-tab-col); margin-inline: auto; }
+  .fr-add { min-height: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-sw .ui-switch-thumb, .fr-sw .ui-switch-track { transition: none; }
+}
+
+/* ==== A friend (friends-friend.png, friends-block-confirm.png) ==== */
+
+/* The discs ride over the hero's top (as drawn) and stay tappable above it. */
+.fr-friend .fr-sub { position: relative; z-index: 1; margin-bottom: calc(-1 * var(--space-9)); pointer-events: none; }
+.fr-friend .fr-sub > .fr-disc { pointer-events: auto; }
+.fr-friend.is-leaving > :not(.vr-wash, .fr-sub) { opacity: 0.5; }
+
+/* The face in its cream ring over a soft blush, the name, the handle. */
+.fr-fhero { position: relative; display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
+
+.fr-fhero::before {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--space-3));
+  left: 50%;
+  width: calc(var(--fr-found-ring) * 2.6);
+  height: calc(var(--fr-found-ring) * 1.6);
+  border-radius: 50%;
+  background: var(--fr-req-blob);
+  content: "";
+  filter: blur(var(--space-2));
+  translate: -50% 0;
+}
+
+.fr-fhero-h { margin: var(--space-3) 0 0; color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-fhero-at { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.fr-fsect { display: grid; gap: var(--space-3); min-width: 0; }
+.fr-fsect-h { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-fr-label); font-weight: 900; }
+.fr-fsect-h small { margin-left: auto; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* Where you have both been: the Europe plate in three tones and the counts. */
+.fr-fmap { position: relative; }
+/* The plate's own proportion (europe_map.json, 1000 x 1034.5), held while it loads. */
+.fr-fmap svg, .fr-fmap-wait { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 1034.5; }
+.fr-fmap path { fill: var(--plan-disc-bg); stroke: var(--plan-cream); stroke-width: 1.2; }
+.fr-fmap path.fr-fmap-ctx { fill: var(--plan-sand); stroke: none; }
+.fr-fmap path.is-both, .fr-fmap-leg i.is-both { fill: var(--umber-700); background: var(--umber-700); }
+.fr-fmap path.is-you, .fr-fmap-leg i.is-you { fill: var(--umber-300); background: var(--umber-300); }
+.fr-fmap path.is-them, .fr-fmap-leg i.is-them { fill: var(--fr-tone-0); background: var(--fr-tone-0); }
+.fr-fmap-wait { border-radius: var(--radius-card); background: var(--plan-sand); }
+.fr-fmap-leg { position: absolute; top: var(--space-2); left: 0; display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-fmap-leg li { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-fmap-leg i { width: var(--space-5); height: var(--space-5); border-radius: var(--radius-control); }
+
+/* Their tip as a row. */
+.fr-tip { display: flex; align-items: flex-start; gap: var(--space-3); }
+.fr-tip q { color: var(--text); font-size: var(--text-fr-req); font-weight: 700; line-height: var(--leading-ui); quotes: none; }
+
+/* You both saved: photo cards, "Plan" on the photo. */
+.fr-saved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.fr-saved-card, .fr-next { position: relative; overflow: hidden; border-radius: var(--fr-card-radius); box-shadow: var(--elev-mt-card); isolation: isolate; }
+.fr-saved-card { height: calc(var(--fr-vote-photo-h) - var(--space-7)); }
+.fr-next { height: var(--fr-meet-photo-h); }
+.fr-saved-card .fr-saved-img, .fr-next .fr-next-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-saved-card img, .fr-next img { width: 100%; height: 100%; object-fit: cover; }
+.fr-saved-card::after, .fr-next::after { position: absolute; inset: 15% 0 0; z-index: 0; background: var(--mt-photo-fade); content: ""; pointer-events: none; }
+.fr-saved-tx, .fr-next-tx { position: absolute; z-index: 1; right: var(--space-4); bottom: var(--space-4); left: var(--space-4); display: grid; gap: 2px; color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.fr-saved-tx small { font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-saved-tx b { font-size: var(--text-mt-card-half); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+.fr-next-tx span { font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-next-tx b { font-size: var(--text-fr-meet); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+.fr-on-photo { position: absolute; z-index: 1; top: var(--space-3); right: var(--space-3); }
+.fr-askjoin { display: grid; justify-items: end; gap: var(--space-1); }
+.fr-askjoin-err { padding: var(--space-1) var(--space-2); border-radius: var(--radius-control); background: var(--plan-cream); color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; }
+
+/* Invite to a trip: your coming trips as photo rows. */
+.fr-invrow i.fr-invrow-ph { overflow: hidden; }
+.fr-invrow-ph img { width: 100%; height: 100%; object-fit: cover; }
+.fr-invrow-end { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-invrow.is-done .fr-invrow-end { color: var(--text); }
+.fr-invrow .fr-mini-spin { border-color: var(--action); border-top-color: transparent; }
+.fr-invrow-fail { margin: 0 0 var(--space-2); }
+.fr-gone { margin: 0; color: var(--text-2); font-size: var(--text-body); }
+
+/* The saved places' photos are 500 px files: a card stays 250 wide so they draw sharp at 2x. */
+@media (min-width: 768px) {
+  .fr-saved { grid-template-columns: repeat(2, calc(var(--fr-ring-d) - var(--space-7))); }
+  .fr-saved-card { height: var(--fr-vote-photo-h); }
+}
+
+/* ==== Settle up, a group with no trip (friends-settle-you-owe.png, friends-settle-you-are-owed.png) ==== */
+
+.vr-panel .tg-page.fr-settle { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - var(--space-9)); }
+
+/* Who pays whom: the payer's face, the dashed way with the coin, the payee's. */
+.fr-coin { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
+.fr-coin-p { display: grid; justify-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-coin-p small { font: inherit; }
+.fr-coin-tr { position: relative; height: 0; border-top: 2.5px dashed var(--mt-step-wait); }
+.fr-coin-tr i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--action);
+}
+
+/* The receipt: paper, a torn foot, lines that add up. */
+.fr-rcp {
+  position: relative;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-5);
+  border-radius: var(--fr-receipt-radius) var(--fr-receipt-radius) 0 0;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-card);
+}
+.fr-rcp::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background:
+    linear-gradient(135deg, var(--plan-cream) 50%, transparent 50%) 0 0 / 14px 10px repeat-x,
+    linear-gradient(225deg, var(--plan-cream) 50%, transparent 50%) 0 0 / 14px 10px repeat-x;
+}
+.fr-rl {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-bottom: 1px dashed var(--plan-hair);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-fr-req);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+}
+.fr-rl > span { min-width: 0; overflow-wrap: anywhere; }
+.fr-rl small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-rl > b { flex: none; font-size: var(--text-lead); font-weight: 800; font-variant-numeric: tabular-nums; }
+.fr-rl.is-cost { cursor: pointer; }
+.fr-rl.is-cost:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* Together closes the list: the rule stands over it, as under a column of figures. */
+.fr-rl.is-tot { margin-top: -1px; border-top: 2px solid var(--text); border-bottom: 0; }
+/* The sum, apart from the list (owner, checkpoint F note 11): two sand tiles
+   side by side, what you paid and your part, a dark disc with the minus
+   between them, the equals on its rule, then the result line, the loudest. */
+.fr-calc { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fr-calc-terms { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.fr-calc-t { display: grid; gap: var(--space-1); min-width: 0; margin: 0; padding: var(--space-3); border-radius: var(--radius-card); background: var(--plan-disc-bg); line-height: 1; }
+.fr-calc-t span { color: var(--text); font-size: var(--text-fr-small); font-weight: 800; overflow-wrap: anywhere; }
+.fr-calc-t b { font-size: var(--text-fr-label); font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fr-calc-t small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fr-calc-op { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: var(--radius-pill); background: var(--text); color: var(--plan-cream); font-style: normal; font-size: var(--text-lead); font-weight: 900; line-height: 1; }
+.fr-calc-x { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; margin: 0; padding: 0 var(--space-3); font-size: var(--text-fr-req); font-weight: 700; line-height: var(--leading-tight); }
+.fr-calc-x span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fr-calc-x b { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fr-calc-eq { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--space-2); margin-top: var(--space-1); }
+.fr-calc-eq::before, .fr-calc-eq::after { content: ""; height: 2px; border-radius: var(--radius-pill); background: var(--text); }
+.fr-rl.is-tot > b { font-weight: 900; }
+.fr-rl.is-big { align-items: center; padding-top: var(--space-3); border-bottom: 0; font-size: var(--text-fr-label); font-weight: 900; }
+.fr-rl.is-big .cst-sg { font-size: var(--text-fr-owe); }
+.fr-rl.is-big .cst-sg small { font-size: var(--text-label); }
+.fr-rl.is-square svg { flex: none; color: var(--text); }
+.fr-rcp-settled { flex: none; color: var(--text); font-size: var(--text-fr-label); font-weight: 900; }
+.fr-perf { margin: var(--space-2) calc(-1 * var(--space-4)) var(--space-3); border-top: 2px dashed var(--plan-hair); }
+.fr-rcp-pay + .fr-rcp-pay { margin-top: var(--space-3); }
+.fr-rcp-fail { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; text-align: center; }
+.fr-rcp-link { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); align-self: center; font-size: var(--text-body); text-decoration: none; }
+.fr-rcp-others { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.fr-rcp-others li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.fr-rcp-others b { color: var(--text); font-variant-numeric: tabular-nums; }
+.fr-rcp-made { display: grid; margin-top: var(--space-4); }
+/* A page's pinned foot (Settle up, a circle's step, Add a friend) is the
+   picture's bar, clear of the dock and its raised + (judge 2 fix 1), on a
+   shelf of the ground from edge to edge: what scrolls under it ends in a
+   fade and never shows through or beside the pill (Fable judge of Friends,
+   fixes 1, 2, 5 and 11). The shelf is the room the page keeps for the bar. */
+.fr-settle-foot, .fr-circle-foot, .fr-add-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: grid;
+  margin: auto calc(-1 * var(--page-gutter)) 0;
+  padding: var(--space-4) var(--page-gutter) calc(var(--dock-clear) + var(--space-3));
+  background: linear-gradient(to top, var(--surface-page) calc(100% - var(--space-4)), transparent);
+}
+.vr-panel .tg-page:has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { padding-bottom: 0; }
+/* Settle up's page ends a space above its shelf, so scrolled to its end the
+   receipt's own pill is whole above the fade (the last open faults, item 1). */
+.tg-page > :has(+ .fr-settle-foot) { margin-bottom: var(--space-5); }
+/* A sheet's own foot is not pinned: the sheet ends there. */
+[role="dialog"] :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { position: static; margin: auto 0 0; padding: var(--space-5) 0 0; background: none; }
+/* The dark undo line takes the bar's place while it shows (friends-undo-line.png: the line alone over the dock). */
+body:has([data-fr="dline"]) :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { visibility: hidden; }
+/* A control brought into view (a tap that opens a price, the keyboard's focus,
+   a long receipt's own pill as Settle up opens) stops above the bar's whole
+   shelf, its fade too: space-7 left "Mark as paid" 5 px in the fade (the last open faults, item 1). */
+:is(.vr-panel, .saved-trips-panel):has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--space-8)); }
+:is(.vr-panel, .saved-trips-panel):has(.fr-add-foot, .fr-circle-foot .fr-quiet-btn) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--tap) + var(--space-8)); }
+/* The Costs sheets and their line stand over the dock here (on a trip page there is none). */
+.cst-layer.fr-layer { z-index: var(--z-modal); }
+.cst-toast.fr-toast { z-index: calc(var(--z-modal) + 1); }
+
+/* ==== A circle (friends-circle-1-who.png and the steps after it) ==== */
+
+/* The page fills the panel over the dock, so the one pill stands at its foot. */
+.vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h)); }
+/* Every step's go pill is pinned as the picture's bar (comp .bar): the shared
+   foot rule above (.fr-settle-foot, .fr-circle-foot, .fr-add-foot). */
+/* From 1024 px there is no dock: the page fills the screen under the header. */
+@media (min-width: 1024px) {
+  .vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { min-height: calc(100dvh - var(--header-h) - var(--space-7)); }
+}
+
+/* A group trip's When (decision 2): one row a date option, one vote each,
+   the circle's window row with a pressed state. */
+.fr-gopts { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-gopt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--fr-win-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fr-gopt:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-gopt:disabled { cursor: default; }
+.fr-gopt-tx { display: grid; flex: 1; min-width: 0; }
+.fr-gopt-tx b { font-size: var(--text-mt-ui); font-weight: 900; }
+.fr-gopt-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-gopt-lead { flex: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-pill); background: var(--plan-sand); font-size: var(--text-fr-small); font-weight: 800; }
+.fr-gopt-f { display: flex; flex: none; }
+.fr-gopt-f .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); box-shadow: var(--fr-cut); }
+.fr-gopt-ck {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--fr-step-dot);
+  height: var(--fr-step-dot);
+  border-radius: 50%;
+  box-shadow: var(--mt-ring-line);
+}
+.fr-gopt[aria-pressed="true"] .fr-gopt-ck { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-gadd { display: grid; gap: var(--space-2); margin-top: var(--space-4); }
+.fr-gadd-l { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
+
+/* Propose in a circle on a place page (plan C14): the small button, a list
+   of circles' small buttons when you are in more than one. */
+.fr-propose-in { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
+.fr-propose-list { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fr-propose-in .fr-line-fail { flex-basis: 100%; margin: 0; }
+.fr-propose-done { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
+
+/* The route line: five steps on one drawn line. */
+.fr-route ol { display: flex; margin: 0; padding: 0; list-style: none; }
+.fr-route li { position: relative; flex: 1; min-width: 0; }
+
+.fr-route li + li::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--fr-step-dot) / 2 - 1px);
+  left: -50%;
+  right: 50%;
+  border-top: 2.5px solid var(--fr-step-wait);
+}
+
+.fr-route-b {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-mt-note);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.fr-route-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+.fr-route-b i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: calc(var(--fr-step-dot) - 6px);
+  height: calc(var(--fr-step-dot) - 6px);
+  margin: 3px 0;
+  border-radius: 50%;
+  background: var(--fr-step-wait);
+  color: var(--action-text);
+}
+
+.fr-route li.is-done i { background: var(--action); }
+.fr-route li.is-done::before, .fr-route li.is-on::before { border-color: var(--action); }
+.fr-route li.is-on i { width: var(--fr-step-dot); height: var(--fr-step-dot); margin: 0; box-sizing: border-box; border: var(--fr-step-ring) solid var(--action); background: var(--plan-sand); }
+.fr-route li.is-on .fr-route-b { color: var(--text); font-weight: 900; }
+
+/* Who: the faces on the dashed ring, the count in its middle. */
+.fr-who {
+  position: relative;
+  flex: none;
+  align-self: center;
+  width: var(--fr-ring-d);
+  height: var(--fr-ring-d);
+  margin: var(--space-4) 0 var(--space-7);
+}
+
+.fr-who-line { position: absolute; inset: 10%; border: 2px dashed var(--mt-step-wait); border-radius: 50%; }
+
+.fr-who-ctr {
+  position: absolute;
+  inset: 34%;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-card);
+  text-align: center;
+}
+
+.fr-who-ctr b { font-size: var(--text-fr-count); font-weight: 900; line-height: 0.9; letter-spacing: -0.04em; }
+.fr-who-ctr span { margin-top: var(--space-1); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; line-height: 1.1; }
+.fr-who-l { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+
+.fr-who-p {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  translate: -50% calc(var(--fr-face-m) / -2);
+  font-size: var(--text-fr-small);
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.fr-who-p b, .fr-who-p small { padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--plan-sand); }
+.fr-who-p b { margin-top: var(--space-1); }
+.fr-who-p small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-who-face { position: relative; display: block; }
+.fr-who-face .fr-face { box-shadow: var(--fr-cut-ring); }
+/* Asked, no answer yet: the dashed face on the ground, the ring's line behind it. */
+.fr-who-face .fr-face.is-open { background: var(--plan-sand); box-shadow: none; }
+
+.fr-who-mark {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: var(--fr-badge);
+  height: var(--fr-badge);
+  border-radius: 50%;
+  background: var(--action);
+  box-shadow: var(--fr-cut);
+  color: var(--action-text);
+  font-size: var(--text-caption);
+  font-weight: 900;
+  line-height: 1;
+}
+
+.fr-who-mark.is-maybe, .fr-who-mark.is-out { background: var(--plan-cream); box-shadow: var(--fr-cut), inset 0 0 0 2px var(--text); color: var(--text); }
+
+.fr-who-tap {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-who-tap:active { scale: var(--press-scale-sm); }
+.fr-who-tap:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+
+/* With 080: Reply by and My limit under the ring. */
+.fr-facts { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
+
+.fr-fact {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+}
+
+.fr-fact + .fr-fact { border-left: var(--stroke-hair) solid var(--plan-hair); }
+.fr-fact i { display: grid; place-items: center; order: -2; width: var(--fr-fact-disc); height: var(--fr-fact-disc); border-radius: 50%; background: var(--plan-disc-bg); }
+.fr-fact small { order: -1; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-fact b { font-size: var(--text-fr-group); font-weight: 900; line-height: 1.1; }
+.fr-fact.is-btn { cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fr-fact.is-btn:active { scale: var(--press-scale-sm); }
+.fr-fact.is-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+.fr-youin { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin: var(--space-4) 0 0; font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-youin .fr-tl { margin-left: var(--space-2); }
+
+/* Nudge one person: the message, then the ways to send it. */
+.fr-nudge-b { display: grid; gap: var(--space-4); }
+.fr-nudge-face { justify-self: center; }
+
+.fr-nudge-msg {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--fr-receipt-radius);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-line);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  resize: vertical;
+}
+
+.fr-nudge-msg:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-inv-row.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fr-inv-row a.fr-inv-pill { text-decoration: none; }
+.fr-nudge-line { margin: 0; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; text-align: center; }
+.fr-limit-l { margin: 0 0 var(--space-3); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-limit .fr-tl { margin-top: var(--space-2); }
+
+/* The invitation: who asks, I am in as the pill, the quiet answers under it. */
+.fr-join { gap: var(--space-3); }
+.fr-join .fr-youin { margin: 0; }
+.fr-join-q { display: flex; justify-content: center; gap: var(--space-4); }
+
+/* New circle: the name pill, then the friends as faces that switch on. */
+.fr-newc-form { display: flex; flex: 1; flex-direction: column; gap: var(--space-5); }
+.fr-newc-pick { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fr-newc-pick legend { padding: 0; margin-bottom: var(--space-3); }
+.fr-newc-faces { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
+
+.fr-newc-f {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: var(--fr-face-m);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-fr-small);
+  font-weight: 800;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+
+.fr-newc-f[aria-pressed="true"] { color: var(--text); }
+.fr-newc-f:active { scale: var(--press-scale-sm); }
+.fr-newc-f:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* When (friends-circle-2-when.png): the answer, the month, the best window's row. */
+.fr-when-h { margin: 0; font-size: var(--text-fr-answer); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.fr-when-h .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.fr-when-h .pf-stroke svg { position: absolute; left: -4px; bottom: -8px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
+.fr-when-h .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
+
+.fr-cal-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.fr-cal-m { font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--space-1); margin-top: var(--space-2); }
+/* A month of six weeks sets its rows close (44 px, a ground hair between tinted rows), so the best days row still
+   ends above the pinned pill on a phone (Fable judge of Friends, fix 5). */
+.fr-cal-g.is-tall { --fr-cal-cell-h: var(--tap); row-gap: 0; margin-top: 0; }
+.fr-cal-g.is-tall :is(.fr-day, .fr-win-shape) { border-block: 1px solid transparent; background-clip: padding-box; }
+.fr-wd { padding-bottom: var(--space-1); color: var(--text-2); font-size: var(--text-caption); font-weight: 800; text-align: center; }
+
+.fr-day {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: var(--fr-cal-cell-h);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+}
+
+.fr-day.t1 { background: var(--fr-cal-t1); }
+.fr-day.t2 { background: var(--fr-cal-t2); }
+.fr-day.is-win { background: none; color: var(--action-text); font-size: var(--text-lead); font-weight: 900; }
+.fr-win-shape { z-index: 0; height: var(--fr-cal-cell-h); background: var(--action); }
+.fr-win-shape.is-a { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.fr-win-shape.is-b { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.fr-win-shape.is-a.is-b { border-radius: var(--radius-pill); }
+button.fr-day { cursor: pointer; border-radius: var(--radius-control); }
+button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-day.is-mine { background: var(--action); color: var(--action-text); }
+.fr-day.is-start { outline: var(--stroke-focus) solid var(--action); outline-offset: -3px; }
+
+.fr-best { display: grid; gap: var(--space-2); }
+
+.fr-win {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--fr-win-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  /* The best days wear the accent's outline (friends-circle-2-when.png). */
+  box-shadow: var(--mt-ring-todo);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.fr-win:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-win-tx { display: grid; flex: 1; min-width: 0; }
+.fr-win-tx b { font-size: var(--text-mt-ui); font-weight: 900; }
+.fr-win-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-win-faces { display: flex; flex: none; }
+.fr-win-faces .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); box-shadow: var(--fr-cut); }
+.fr-lanes { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fr-lanes li { display: flex; align-items: center; gap: var(--space-2); }
+.fr-lane { position: relative; flex: 1; height: var(--fr-rib-h); }
+.fr-lane .fr-rib-bar { position: absolute; top: 0; bottom: 0; left: calc(var(--l) * 100%); width: calc(var(--w) * 100%); border-radius: var(--radius-pill); }
+.fr-mydays { display: grid; gap: var(--space-2); }
+.fr-ranges { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.fr-ranges li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-weight: 800; }
+.fr-circle-foot .fr-quiet-btn { justify-self: center; }
+
+/* ---- Where, variant A (friends-circle-3-where-a*.png) ---- */
+.fr-where-h { margin: 0; font-size: var(--text-fr-q); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.fr-where-h .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.fr-where-h .pf-stroke svg { position: absolute; left: -4px; bottom: -8px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
+.fr-where-h .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
+
+/* Who voted: every member's face on one line, the ones still to vote open. */
+.fr-voted { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.fr-voted-f { position: relative; display: flex; gap: var(--space-2); }
+.fr-voted-f::before { position: absolute; top: 50%; right: var(--space-3); left: var(--space-3); border-top: 2px solid var(--action); content: ""; }
+.fr-voted-f .fr-face { box-shadow: var(--fr-cut); }
+.fr-voted-f .fr-face.is-open { background: var(--surface-page); }
+.fr-voted b { color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+/* Vote by (080): one quiet line under the voters; the owner's opens the date. */
+.fr-voteby { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--space-2); min-height: var(--tap); margin: calc(-1 * var(--space-2)) 0 0; padding: 0; border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-voteby b { color: var(--text); font-weight: 900; }
+.fr-voteby.is-btn { cursor: pointer; }
+.fr-voteby.is-btn b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.fr-voteby:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* A place: photo, the tally on its edge, the figure with For and the cross, three facts. */
+/* The page's own gap stands between places already; this tops it up to the comp's. */
+.fr-place { margin-top: calc(var(--fr-place-gap) - var(--space-4)); }
+.fr-place-ph { position: relative; height: var(--fr-vote-photo-h); overflow: hidden; border-radius: var(--fr-card-radius); box-shadow: var(--elev-mt-card); isolation: isolate; }
+.fr-place-ph .fr-place-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fr-place-ph img { width: 100%; height: 100%; object-fit: cover; }
+.fr-place-ph::after { position: absolute; inset: 45% 0 0; z-index: 0; background: var(--mt-photo-fade); content: ""; pointer-events: none; }
+.fr-place-chip { position: absolute; z-index: 1; top: var(--space-3); left: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-mt-ui); font-weight: 900; line-height: 1; }
+.fr-place-t { position: absolute; z-index: 1; right: var(--space-4); bottom: var(--space-7); left: var(--space-4); display: grid; gap: 2px; color: var(--on-plate); text-shadow: var(--text-on-photo-shadow); }
+.fr-place-t small { font-size: var(--text-mt-cap); font-weight: 800; }
+.fr-place-t b { font-size: var(--text-fr-meet); font-weight: 900; line-height: 1.05; overflow-wrap: anywhere; }
+
+.fr-tly { position: relative; z-index: 1; display: flex; align-items: center; min-height: var(--fr-face-tally); margin: calc(-1 * var(--space-5)) 0 0 var(--space-3); }
+.fr-tly-f { display: flex; }
+.fr-tly-f .fr-face { box-shadow: var(--fr-cut-ring); }
+.fr-tly-f .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); }
+.fr-tly-f .fr-face.is-against { margin-left: var(--space-3); background: var(--surface-page); color: var(--text-2); outline: 2px solid var(--text-2); outline-offset: -2px; }
+.fr-tly-f .fr-face.is-against::after { position: absolute; top: 50%; right: 6px; left: 6px; border-top: 2px solid var(--text-2); content: ""; rotate: -35deg; }
+.fr-tly b { margin: var(--space-6) 0 0 var(--space-3); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
+.fr-tly-f:empty + b { margin-left: var(--space-6); }
+
+.fr-place-row { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
+.fr-fig { display: grid; gap: var(--space-1); min-width: 0; min-height: var(--fr-for-h); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.fr-fig b { font-size: var(--text-fr-figure); font-weight: 900; line-height: 1; letter-spacing: -0.03em; }
+.fr-fig span { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-fig[aria-expanded="true"] .fr-fig-chev { rotate: 180deg; }
+.fr-fig:focus-visible, .fr-for:focus-visible, .fr-against:focus-visible, .fr-quiet-pill:focus-visible, .fr-prop-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-vote { display: flex; flex: none; align-items: center; gap: var(--space-2); margin-left: auto; }
+.fr-for {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--fr-for-h);
+  padding: 0 var(--space-5) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-todo);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 900;
+  cursor: pointer;
+  transition: background var(--dur-3) var(--ease-out), color var(--dur-3) var(--ease-out), scale var(--dur-press) var(--ease-out);
+}
+.fr-for svg { opacity: 0.35; }
+.fr-for[aria-pressed="true"] { background: var(--action); box-shadow: var(--elev-mt-card); color: var(--action-text); }
+.fr-for[aria-pressed="true"] svg { opacity: 1; }
+.fr-against { display: grid; place-items: center; width: var(--fr-for-h); height: var(--fr-for-h); padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: var(--fr-mini-quiet); color: var(--text-2); cursor: pointer; transition: background var(--dur-3) var(--ease-out), scale var(--dur-press) var(--ease-out); }
+.fr-against[aria-pressed="true"] { background: var(--text); box-shadow: none; color: var(--plan-cream); }
+.fr-for:active, .fr-against:active { scale: var(--press-scale-sm); }
+
+.fr-f3 { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: var(--space-3) 0 0; padding: var(--space-3) 0 0; border-top: 1px solid var(--plan-hair); list-style: none; }
+.fr-f3:empty { display: none; }
+.fr-f3 li { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+.fr-f3 svg { color: var(--text-2); }
+.fr-f3 b { font-size: var(--text-mt-ui); font-weight: 800; }
+
+/* The figure opened: what it is made of. */
+.fr-dtl { margin: var(--space-3) 0 0; padding: var(--space-1) var(--space-4); border-radius: var(--radius-row); background: var(--fr-req-blob); }
+.fr-dtl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); border-bottom: 1px dashed var(--plan-hair); }
+.fr-dtl > div:last-child { border-bottom: 0; }
+.fr-dtl dt { font-size: var(--text-mt-ui); font-weight: 700; }
+.fr-dtl dd { margin: 0; font-size: var(--text-lead); font-weight: 800; white-space: nowrap; }
+.fr-dtl .is-sum dt { font-weight: 900; }
+.fr-dtl .is-sum dd { font-size: var(--text-fr-label); font-weight: 900; }
+.fr-dtl .is-q dt, .fr-dtl .is-q dd { color: var(--text-2); }
+
+.fr-where-acts { display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+/* Two quiet pills: side by side where they fit, stacked on a narrow phone. */
+.fr-where-acts.is-two { flex-wrap: wrap; }
+.fr-where-acts.is-two .fr-quiet-pill { flex: 1 1 auto; }
+.fr-quiet-pill { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--fr-mini-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--fr-mini-quiet); color: var(--text); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; }
+.fr-where-wait { display: grid; place-items: center; min-height: var(--plan-go-h); margin: 0; padding: 0 var(--space-5); border-radius: var(--radius-pill); background: var(--plan-sand); color: var(--text); font-size: var(--text-lead); font-weight: 900; text-align: center; }
+
+/* Propose a place: a search pill and photo rows. */
+.fr-search { display: flex; align-items: center; gap: var(--space-2); }.fr-prop-rows { display: grid; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.fr-prop-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--fr-way-row-h); padding: var(--space-1) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.fr-prop-row .fr-prop-img { flex: none; width: var(--fr-face-tally); height: var(--fr-face-tally); overflow: hidden; border-radius: var(--radius-control); }
+.fr-prop-row img { width: 100%; height: 100%; object-fit: cover; }
+.fr-prop-tx { display: grid; flex: 1; min-width: 0; }
+.fr-prop-tx b { font-size: var(--text-lead); font-weight: 900; }
+.fr-prop-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-prop-add { display: grid; flex: none; place-items: center; width: var(--fr-mini-h); height: var(--fr-mini-h); border-radius: 50%; background: var(--plan-cream); box-shadow: var(--fr-mini-quiet); }
+
+/* ---- Travel (friends-circle-4-travel.png) ---- */
+.fr-travel-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fr-travel-pick .fr-quiet-pill { flex: none; }
+.fr-travel-pick .fr-quiet-pill[aria-pressed="true"] { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-travel-pick small { font-size: var(--text-fr-small); font-weight: 700; }
+
+/* The fan: a line from each start to the place, a mark on each line. */
+.fr-fan { position: relative; height: var(--fr-fan-h); }
+.fr-fan svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fr-fan-l { fill: none; stroke: var(--action); stroke-width: 2.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.fr-fan-l.is-q { stroke: var(--fr-step-wait); stroke-dasharray: 2 7; }
+.fr-fan-tn { position: absolute; top: var(--y); left: 0; display: grid; gap: 2px; max-width: 30%; translate: 0 -50%; font-size: var(--text-fr-small); font-weight: 800; }
+.fr-fan-tn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-fan-faces { display: flex; }
+.fr-fan-faces .fr-face { box-shadow: var(--fr-cut); }
+.fr-fan-faces .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); }
+/* The mark sits on its curve at a third of the way (t 0.35 of the path's bezier), so marks never stack. */
+.fr-fan-mk { position: absolute; top: var(--y); left: 51.6%; display: grid; place-items: center; width: var(--fr-fan-mark); height: var(--fr-fan-mark); border-radius: 50%; background: var(--action); box-shadow: var(--fr-cut-ring); color: var(--action-text); translate: -50% -50%; }
+.fr-fan-mk.is-q { background: var(--surface-page); color: var(--text-2); outline: 2px solid var(--fr-step-wait); outline-offset: -2px; }
+.fr-fan-dst { position: absolute; top: 50%; right: 0; display: grid; justify-items: center; gap: var(--space-1); max-width: 30%; translate: 0 -50%; font-size: var(--text-mt-ui); font-weight: 900; text-align: center; }
+.fr-fan-dst .fr-fan-pic { width: var(--fr-req-pic); height: var(--fr-req-pic); overflow: hidden; border-radius: 50%; box-shadow: var(--fr-duo-cut); }
+
+/* Who and how: one row a person. */
+.fr-ways ul { margin: 0; padding: 0; border-top: 1px solid var(--plan-hair); list-style: none; }
+.fr-ways-head { display: flex; justify-content: space-between; margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-fr-small); font-weight: 800; }
+.fr-way-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); min-height: var(--fr-way-row-h); padding: var(--space-2) 0; border-bottom: 1px solid var(--plan-hair); }
+.fr-way-who { display: grid; min-width: 0; }
+.fr-way-who b { font-size: var(--text-lead); font-weight: 900; }
+.fr-way-who small, .fr-way-how small { display: block; color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-way-how { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-mt-ui); }
+.fr-way-how b { font-weight: 800; }
+.fr-way-fare { min-width: 4ch; font-size: var(--text-fr-label); font-weight: 900; text-align: end; }
+.fr-way-fare.is-q { color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+
+.fr-yourway-c { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.fr-way-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--fr-mini-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--fr-mini-quiet); color: var(--text); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; }
+.fr-way-chip[aria-pressed="true"] { background: var(--action); box-shadow: none; color: var(--action-text); }
+.fr-way-chip:focus-visible, .fr-leave:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+.fr-leave { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--fr-way-row-h); padding: var(--space-2) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.fr-leave-ic { display: grid; flex: none; place-items: center; width: var(--fr-mini-h); height: var(--fr-mini-h); border-radius: 50%; background: var(--plan-sand); }
+.fr-leave-tx { display: grid; flex: 1; min-width: 0; }
+.fr-leave-tx b { font-size: var(--text-lead); font-weight: 900; }
+.fr-leave-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fr-leave-end { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-ui); font-weight: 900; }
+.fr-field.is-row select { flex: 1; min-height: var(--tap); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-lead); font-weight: 800; }
+.fr-limit .fr-town { margin-top: var(--space-3); }
+.fr-limit .fr-town + .btn { margin-top: var(--space-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-who-tap, .fr-fact.is-btn, .fr-newc-f { transition: none; }
+  .fr-for, .fr-against { transition: none; }
+}
+
+/* C13: Done (friends-circle-5-done.png): the place large, three figures, the pill. */
+.fr-done-ph { height: calc(var(--fr-vote-photo-h) * 1.25); }
+.fr-done-ph .fr-place-t { bottom: var(--space-5); }
+/* The picture's bold sans (comp .tc b, .sum3 b, .dec > b), not the narrow plate face (judge 2 fix 3). */
+.fr-done-ph .fr-place-t b { font-size: var(--text-fr-meet); letter-spacing: -0.02em; }
+.fr-sum3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: var(--space-3); margin: var(--space-1) 0 0; }
+.fr-sum3 dd { display: grid; gap: 2px; margin: 0; }
+.fr-sum3 b { color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.fr-sum3 small { font-size: var(--text-mt-cap); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); }
+.fr-sum3 .is-who dd { justify-items: center; text-align: center; }
+.fr-sum3 .is-eur dd { justify-items: end; text-align: end; }
+.fr-sum3-f { display: flex; }
+.fr-sum3-f .fr-face { box-shadow: var(--fr-cut-ring); }
+.fr-sum3-f .fr-face + .fr-face { margin-inline-start: calc(var(--space-2) * -1); }
+/* The pill's circle floods the screen in terracotta (comp: R44, 0:09). */
+.fr-flood { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--action); clip-path: circle(150% at 50% 92%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fr-flood { animation: fr-flood var(--dur-flood) var(--ease-in-out) both; }
+  .fr-dec { animation: fr-dec-in var(--dur-settle) var(--ease-settle) both; }
+}
+@keyframes fr-flood { from { clip-path: circle(0% at 50% 92%); } to { clip-path: circle(150% at 50% 92%); } }
+@keyframes fr-dec-in { from { transform: translateY(calc(var(--space-5) * -1)); } }
+
+/* Decided (friends-circle-5-decided.png): terracotta with a curved foot, the stamp, the place, the faces. */
+.fr-dec { position: relative; display: grid; justify-items: center; gap: var(--space-2); margin: 0 calc(var(--space-4) * -1); padding: var(--space-6) var(--space-4) calc(var(--space-7) + var(--space-2)); border-radius: 0 0 50% 50% / 0 0 13% 13%; background: var(--action); color: var(--action-text); text-align: center; }
+.fr-dec-ph { position: relative; width: 160px; height: 160px; overflow: hidden; border-radius: var(--radius-pill); box-shadow: var(--fr-cut-ring), var(--elev-mt-card); }
+.fr-dec-ph .fr-dec-img, .fr-dec-ph img { width: 100%; height: 100%; object-fit: cover; }
+.fr-dec-stamp { position: absolute; z-index: 1; top: var(--space-4); left: 50%; margin-inline-start: var(--space-6); padding: var(--space-1) var(--space-3); border: var(--stroke-edge) solid var(--action-text); border-radius: var(--radius-panel); background: var(--action); font-size: var(--text-mt-ui); font-weight: 900; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(9deg); }
+.fr-dec-name { margin: var(--space-2) 0 0; font-size: var(--text-display); font-weight: 900; line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+
+/* Decided floods the whole top (judge 2 fix 2): the terracotta reaches up
+   under the frame, and the back disc, the name and the route line stay on it
+   in light marks, so back and every step still work. */
+.fr-circle:has(> .fr-dec) > :is(.fr-sub, .fr-route) { position: relative; z-index: 1; }
+/* The picture's flood carries the photo alone (friends-circle-5-decided.png; Fable judge of Friends, fix 7): the
+   title is read out, not drawn, and the route line shows only while the keyboard is in it. Back and "..." stay,
+   and back opens the steps with their route line. */
+.fr-circle:has(> .fr-dec) .fr-sub-tx { opacity: 0; }
+.fr-circle:has(> .fr-dec) > .fr-route:not(:focus-within) { height: 0; opacity: 0; pointer-events: none; }
+.fr-circle:has(> .fr-dec) > .fr-route:not(:focus-within) ~ .fr-dec { margin-top: calc(-1 * (var(--space-6) + var(--space-4))); }
+.fr-dec::before { position: absolute; right: 0; bottom: 100%; left: 0; height: 100vh; background: var(--action); content: ""; pointer-events: none; }
+.fr-circle:has(> .fr-dec) .fr-sub-h, .fr-circle:has(> .fr-dec) .fr-sub-l { color: var(--action-text); }
+.fr-circle:has(> .fr-dec) .fr-route-b { color: var(--action-text); }
+.fr-circle:has(> .fr-dec) .fr-route li.is-done i { background: var(--action-text); color: var(--action); }
+.fr-circle:has(> .fr-dec) .fr-route li + li::before { border-color: var(--action-text); }
+.fr-circle:has(> .fr-dec) .fr-route li.is-on i { border-color: var(--action-text); background: var(--action); }
+.fr-circle:has(> .fr-dec) .fr-route li.is-on .fr-route-b { color: var(--action-text); }
+
+/* Where's side by side (friends-circle-3-side-by-side.png): the sheet is as
+   tall as what it says, the dimmed vote above it (judge 2 fix 4); Plan's
+   Compare keeps its full screen on a phone. */
+@media (max-width: 768px) {
+  .fsheet.tff-cmp-sheet.fr-sbs { height: auto; max-height: 92dvh; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; }
+}
+.fsheet.tff-cmp-sheet.fr-sbs .fsheet-body { flex: 0 1 auto; }
+.fr-sbs .tff-cmp-foot { margin-top: var(--space-4); }
+.fr-dec-line { margin: 0; font-size: var(--text-mt-ui); font-weight: 700; }
+.fr-dec-faces { position: absolute; bottom: calc(var(--fr-face-tally) / -2); left: 50%; display: flex; transform: translateX(-50%); }
+.fr-dec-faces .fr-face { box-shadow: var(--fr-cut-ring); }
+.fr-dec-faces .fr-face + .fr-face { margin-inline-start: calc(var(--space-2) * -1); }
+/* The next steps, on one line: the first one live. */
+.fr-nxs { position: relative; display: grid; margin: calc(var(--fr-face-m) / 2 + var(--space-5)) 0 0; padding: 0; list-style: none; }
+.fr-nxs::before { position: absolute; top: var(--space-6); bottom: var(--space-6); left: 13px; width: 2px; background: var(--border-soft); content: ""; }
+.fr-nx { position: relative; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: var(--space-3); width: 100%; min-height: 72px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.fr-nx i { width: 28px; height: 28px; box-sizing: border-box; border: var(--stroke-edge) solid var(--text-3); border-radius: var(--radius-pill); background: var(--plan-sand); }
+.fr-nxs li.is-cur .fr-nx i { border: 0; background: var(--action); outline: var(--space-1) solid var(--border-soft); }
+.fr-nx-t { display: grid; gap: 2px; }
+.fr-nx-t b { font-size: var(--text-body); font-weight: 800; }
+.fr-nx-t small { font-size: var(--text-mt-cap); color: var(--text-2); }
+.fr-nx-end { display: inline-flex; align-items: center; gap: 2px; color: var(--action); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-nx:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }

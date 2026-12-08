@@ -10,7 +10,7 @@
  * Pure: no React, no i18n, no storage.
  */
 import { project } from './project.js';
-import { firstVisitYear, extremes, tripYear } from '../../../lib/atlasFacts.js';
+import { lastVisitYear, extremes, tripYear } from '../../../lib/atlasFacts.js';
 
 /** The whole catalogue in one frame (the plate's own corners, a little in). */
 export const WHOLE = Object.freeze([[70, 60], [960, 1000]]);
@@ -25,13 +25,13 @@ const located = (stops = []) => stops
 const xy = (s) => [s.x, s.y];
 
 /**
- * The umber ramp step per first-visit year: 4 is the newest year (umber
+ * The umber ramp step per last-visit year: 4 is the newest year (umber
  * 800), then 3, 2, 1 (700, 600, 500) and 0 (umber 300) for the fifth year
  * back and every year before it, so the oldest reads lightest.
  * @returns {{ [year]: 0|1|2|3|4 }}
  */
-export function rampOf(firstYear = {}) {
-  const ys = [...new Set(Object.values(firstYear))].filter(Number.isFinite).sort((a, b) => a - b);
+export function rampOf(yearOf = {}) {
+  const ys = [...new Set(Object.values(yearOf))].filter(Number.isFinite).sort((a, b) => a - b);
   const out = {};
   ys.forEach((y, i) => { out[y] = Math.max(0, 4 - (ys.length - 1 - i)); });
   return out;
@@ -107,8 +107,10 @@ export function tripsLayer({ today = null, todayAt = null, ahead = [], past = []
  * marks, ISO); a country without a trip year is a hand mark.
  */
 export function europeLayer({ trips = [], been = new Set() } = {}) {
-  const firstYear = firstVisitYear(trips);
-  const hand = new Set([...been].filter((c) => firstYear[c] == null));
+  // K1 owner's answer 6 (2026-12-04): a country takes the year you were last
+  // there ("Last there in"), for its colour, the year line and the filter.
+  const lastYear = lastVisitYear(trips);
+  const hand = new Set([...been].filter((c) => lastYear[c] == null));
   const visits = {};
   trips.forEach((t) => {
     const y = tripYear(t);
@@ -135,6 +137,24 @@ export function europeLayer({ trips = [], been = new Set() } = {}) {
         .filter(Boolean);
     }
   }
-  const years = [...new Set(trips.map(tripYear).filter((y) => y != null))].sort((a, b) => a - b);
-  return { state: been.size ? 'record' : 'empty', whole: true, firstYear, ramp: rampOf(firstYear), hand, visits, routes, stops, corners, years };
+  const years = [...new Set(Object.values(lastYear))].sort((a, b) => a - b);
+  return { state: been.size ? 'record' : 'empty', whole: true, lastYear, ramp: rampOf(lastYear), hand, visits, routes, stops, corners, years };
+}
+
+/** The stamps: the three newest past trips with a place and a photo, then the
+ *  next trip's first place ("Next"); fewer when fewer exist (N12). */
+export function europeStamps({ past = [], trips = [], next = null, nextWord = '' }) {
+  const out = [];
+  // The trip's own start and first placed stop; the photo is the row's, else that stop's.
+  const placed = past.map((x) => {
+    const tr = trips.find((v) => v.id === x.id);
+    const s = tr?.stops?.find((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+    return s ? { x, s, start: String(x.start || tr.start || ''), img: x.img || s.img || '' } : null;
+  }).filter((r) => r && r.img);
+  placed.sort((a, b) => b.start.localeCompare(a.start)).slice(0, 3).forEach(({ x, s, img }) => {
+    const xy = project(s.lat, s.lon);
+    if (xy) out.push({ key: x.id, img, name: s.city || x.title, x: xy[0], y: xy[1] });
+  });
+  if (next && next.img && Number.isFinite(next.x)) out.push({ key: 'next', img: next.img, name: nextWord, x: next.x, y: next.y, next: true });
+  return out;
 }

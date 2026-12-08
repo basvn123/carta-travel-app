@@ -18,11 +18,11 @@ export function AppOverlays({
   leaveRegionPage, onAccountView, openDayForDest, openDetail, openExploreSection, openFeature,
   openFeatureFrom, openGuides, openStyleSpend, openPlanInList, openRegionPage, openSaved,
   openTogether, openTripForCountry, openTripInPlanner, openTripStyles, pastAtOpen,
-  pendingFriend, pendingGuide, pendingRegion, place, placeRows, planInProgress, savedCount,
+  pendingFriend, pendingGuide, pendingRegion, place, placeRows, planInProgress,
   requestAuth, savedTripsOpen, selectedDest, selectedId, setAdminOpen, setAuthModalOpen,
   setChoices, setCountryPage, setGuidesOpen, setPastAtOpen, setPendingDayPlanId,
   setPendingGuide, setPendingRegion, setPendingTrip, setSavedTripsOpen, setSelectedId,
-  setTogetherCode, togetherCode, togetherOpen, togetherView, toggleFav, user,
+  setTogetherCode, togetherCode, togetherOpen, togetherView, toggleFav,
   openPlan = null, planChoice = null, resolvePlanChoice = null,
 }) {
   // S15 (G12 B2): a "Plan a trip here" answered while a trip is open closes
@@ -117,10 +117,8 @@ export function AppOverlays({
 
     <div onClick={(e) => e.stopPropagation()}>
       <BottomNav
-        user={user}
         place={place}
         onNavigate={goTo}
-        savedCount={savedCount}
         planInProgress={planInProgress}
       />
     </div>
@@ -218,7 +216,6 @@ export function AppOverlays({
             destinations={data?.destinations}
             costs={exploreIndices}
             pendingHandle={pendingFriend}
-            onOpenGuides={openGuides}
             onOpenSaved={openSaved}
             onOpenAuth={() => requestAuth('signin')}
             onPlanDay={(destId, date) => openDayForDest(destId, date)}

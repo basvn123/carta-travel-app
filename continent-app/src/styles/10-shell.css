@@ -264,13 +264,6 @@
   .kind-rail-chip { padding: 6px 4px; font-size: var(--text-micro); }
 }
 
-@media (max-width: 768px) {
-  /* No header row on a phone (T496, 1.3a): the logo, the places and Account
-     live in the bottom nav and in Account, and the pass left the bar, so
-     the settings band is the top of the screen. */
-  .app-header { display: none; }
-}
-
 /* ───────── Guidance tip: a compact, collapsible pill for first-time visitors.
    It floats at the bottom-right of the header (position: absolute inside
    .top-bar), so - unlike the old full-width strip - its height is NOT folded
@@ -530,93 +523,260 @@
      the viewport, not a dropdown hung off the left edge of the pill. */
 }
 
-/* ───────── Bottom nav, PHONE only: Explore | Plan | My trips | Account
-   (T496, roadmap 1.3a T1). Four equal slots of --tap-main; no plus. On
-   desktop the places live in the app header (.header-nav), so the bar hides
-   and its height variable zeroes out: every panel and map offset uses
-   var(--bottom-nav-h), so the layout reclaims the strip. ───────── */
-
-/* K1 step D (owner 2026-11-28, the Plan comp's dock): the bar floats. A
-   glass dock inset from the edges and the home indicator, --radius-dock,
-   lifted on --elev-lift; solid paper where blur is off. --bottom-nav-h
-   still reserves its whole height plus the gap under it, so no panel or
-   map offset changes and nothing hides behind it. */
+/* ───────── The dock (K1, reel tabs v2; the owner's note 12 on checkpoint
+   F replaced shape A's rise): navigation below the header's width. One flat
+   paper bar, flush on the bottom edge, its top edge straight from corner to
+   corner: Home and Explore, the +, Friends and My trips. The + is a disc
+   that stands half above that edge on its own, with no paper round it. The
+   place showing stands in terracotta on a tinted capsule (.bottom-nav-ind,
+   placed by useNavMarker) that holds its icon and its word and slides to
+   the next place. This is the dock's one source: no later layer restyles
+   it. --bottom-nav-h is the bar and the home indicator's inset, without the
+   rise: the + stands --dock-rise above it, in the middle --dock-mid-w only.
+   Where the header shows, the bar hides and the variable is 0, so every
+   panel and map offset that reads it gets the strip back. ───────── */
 .bottom-nav {
+  /* The glyph and the gap to its word: the + keeps its word on the same
+     line as the places' words by the same sum. */
+  --dock-icon: 24px;
+  --dock-stack-gap: 3px;
+  --dock-item-pad: 7px;
+  --icon-cut: var(--surface);
   position: fixed;
-  left: var(--dock-inset);
-  right: var(--dock-inset);
-  bottom: calc(var(--dock-inset) + env(safe-area-inset-bottom, 0px));
-  z-index: var(--z-nav);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* T905: Explore, Plan, My trips */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Above the pages that open over a tab (My trips, Friends, Account are
+     --z-shell + 1): they end at the bar's top, and the + rises 34 px over
+     that line, so it must not be cut. Dialogs (--z-modal) still cover it. */
+  z-index: calc(var(--z-shell) + 2);
+  display: flex;
+  align-items: flex-end;
+  /* The box is as tall as the +, the bar is not: what shows beside the
+     + stays the page's to press. */
+  pointer-events: none;
+}
+/* The bar's own shadow, on a layer under the three pieces of paper so it
+   follows the straight edge and the corners and never the disc (the disc
+   casts its own, --elev-plus). */
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--dock-rise) 0 0;
+  border-radius: var(--radius-dock) var(--radius-dock) 0 0;
+  box-shadow: var(--elev-dock);
+  pointer-events: none;
+}
+.bottom-nav-side,
+.bottom-nav-mid { pointer-events: auto; }
+.bottom-nav-side {
+  position: relative;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
   align-items: center;
-  height: var(--dock-h);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-dock);
-  background: var(--glass);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--elev-lift);
+  justify-content: space-around;
+  height: calc(var(--dock-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--surface);
 }
-@supports not (backdrop-filter: blur(1px)) {
-  .bottom-nav { background: var(--surface); }
+.bottom-nav-side.is-l { border-top-left-radius: var(--radius-dock); padding-left: env(safe-area-inset-left, 0px); }
+.bottom-nav-side.is-r { border-top-right-radius: var(--radius-dock); padding-right: env(safe-area-inset-right, 0px); }
+/* The middle overlaps both sides by a pixel, so no hairline of the page
+   shows through where three pieces of paper meet. */
+.bottom-nav-mid {
+  position: relative;
+  flex: none;
+  width: var(--dock-mid-w);
+  height: calc(var(--dock-h) + var(--dock-rise) + var(--safe-bottom));
+  margin: 0 -1px;
 }
-.bottom-nav .nav-marker { display: none; }
-.bottom-nav .bottom-nav-item.active .bottom-nav-icon { color: var(--action); }
-.bottom-nav .bottom-nav-item.active .bottom-nav-label { color: var(--text); font-weight: 700; }
+/* The middle's paper starts at the bar's top edge, level with both sides:
+   nothing white stands above that line. */
+.bottom-nav-mid::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--dock-rise);
+  bottom: 0;
+  background: var(--surface);
+}
 
+/* The capsule. Its size and place come from the place showing; only a
+   change of place slides it, the first placement and a resize do not. */
+.bottom-nav-ind {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  border-radius: var(--radius-dock-cap);
+  background: var(--dock-tint);
+  pointer-events: none;
+  opacity: 0;
+}
+.bottom-nav-ind[data-on="true"] { opacity: 1; }
+.bottom-nav-ind[data-slide="true"] { transition: transform var(--dur-dock) var(--ease-out), width var(--dur-dock) var(--ease-out); }
+
+/* A place: as wide as its word, never under --dock-item-min, the capsule's
+   height as its target. */
 .bottom-nav-item {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 0;
-  min-height: var(--tap-main);
-  border-radius: var(--radius-control);
+  z-index: 3;
+  box-sizing: border-box;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--dock-stack-gap);
+  flex: none;
+  min-width: var(--dock-item-min);
+  height: var(--dock-cap-h);
+  padding: 0 var(--dock-item-pad);
+  border-radius: var(--radius-dock-cap);
   color: var(--text-2);
-  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
-}
-.bottom-nav-item:active { transform: scale(0.97); }
-/* The section showing (T391, rule R4): a --select-bg pill behind its icon,
-   drawn by the sliding marker (60-v6-shell.css), the icon and label in
-   --select-ink. */
-.bottom-nav-item.active { color: var(--text); }
-.bottom-nav-icon { flex-shrink: 0; position: relative; z-index: 1; transition: color var(--dur-1) var(--ease-out); }
-.bottom-nav-item.active .bottom-nav-icon { color: var(--select-ink); }
-.bottom-nav-label {
-  max-width: 100%;
-  /* A tab name is a word, not a measured fact, so it is the sans in
-     sentence case (T186; it was uppercase mono). Five slots share the row:
-     10.5px keeps the longest labels (Destinations, Bestemmingen) whole
-     inside a 380px viewport. */
   font-family: var(--ui);
   font-size: var(--text-micro);
-  font-weight: 600;
-  /* Never wrap: a wrapped label grows the row and collides with its
-     neighbours instead of staying inside its own tab. */
+  font-weight: 700;
+  line-height: 1;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-tick) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.bottom-nav-item.active { color: var(--action); font-weight: 800; --icon-cut: var(--dock-tint); }
+.bottom-nav-item:active { transform: scale(var(--press-scale-sm)); }
+@media (hover: hover) {
+  .bottom-nav-item:not(.active):hover { color: var(--text); }
+}
+.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); }
+.bottom-nav-label { display: block; }
+/* What waits on you in Friends, ringed by the ground it sits on. */
+.bottom-nav-badge {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: 2px solid var(--icon-cut);
+}
+
+/* The +: one link, a terracotta disc that stands half above the bar's edge
+   and its word on the line of the places' words. On Plan the word turns terracotta;
+   no capsule stands behind it. */
+.bottom-nav-plus {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 var(--safe-bottom);
+  display: block;
+  color: var(--text);
+  font-family: var(--ui);
+  font-size: var(--text-micro);
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.bottom-nav-plus-disc {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: var(--dock-plus);
+  height: var(--dock-plus);
   overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--elev-plus);
+  transition: scale var(--dur-tick) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) {
+  .bottom-nav-plus:hover .bottom-nav-plus-disc { background: var(--primary-hover); }
+}
+.bottom-nav-plus:active .bottom-nav-plus-disc { scale: var(--press-scale-sm); background: var(--primary-press); }
+/* The ring goes round the disc and its word: one target, one ring. */
+.bottom-nav-plus:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); border-radius: var(--radius-dock); }
+.bottom-nav-plus-label {
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  right: calc(-1 * var(--space-3));
+  bottom: calc((var(--dock-h) - var(--dock-icon) - var(--dock-stack-gap) - var(--text-micro)) / 2);
+  display: block;
+  overflow: hidden;
+  text-align: center;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bottom-nav-plus.active .bottom-nav-plus-label { color: var(--action); }
+/* A plan waits on this device: a paper dot on the disc. */
+.bottom-nav-draft {
+  position: absolute;
+  right: 11px;
+  top: 11px;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-text);
+  outline: 2px solid var(--primary);
+}
+/* The ripple starts under the finger (--rx, --ry from BottomNav.jsx). */
+.bottom-nav-rip {
+  position: absolute;
+  left: var(--rx, 50%);
+  top: var(--ry, 50%);
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: var(--radius-pill);
+  background: var(--ripple-ink);
+  transform: scale(0);
+  pointer-events: none;
+}
+.bottom-nav-plus-disc.is-rip .bottom-nav-rip { animation: dock-rip var(--dur-ripple) var(--ease-out); }
+@keyframes dock-rip {
+  0% { transform: scale(0); opacity: 1; }
+  57% { transform: scale(10); opacity: 1; }
+  100% { transform: scale(10); opacity: 0; }
+}
+
+/* A wider bar: the places stay next to the +, so the thumb does not travel
+   to the corners. */
+@media (min-width: 600px) {
+  .bottom-nav-side.is-l { justify-content: flex-end; gap: var(--dock-gap); padding-right: var(--dock-gap); }
+  .bottom-nav-side.is-r { justify-content: flex-start; gap: var(--dock-gap); padding-left: var(--dock-gap); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item, .bottom-nav-icon, .header-nav-item { transition: none; }
+  .bottom-nav-item, .bottom-nav-plus-disc, .header-nav-item { transition: none; }
+  .bottom-nav-ind[data-slide="true"] { transition: none; }
   .bottom-nav-item:active { transform: none; }
+  .bottom-nav-plus:active .bottom-nav-plus-disc { scale: none; }
+  .bottom-nav-plus-disc.is-rip .bottom-nav-rip { animation: none; }
 }
 
-/* Narrow phones: a little less type before the longest translated labels
-   (Bestemmingen, Destinazioni) start truncating. */
-@media (max-width: 360px) {
-  .bottom-nav { padding-left: var(--space-1); padding-right: var(--space-1); }
-}
-
-/* Desktop: the header tabs replace the bar entirely. Must come after the base
-   .bottom-nav rule (same specificity) so display:none wins the cascade. */
-@media (min-width: 769px) {
-  :root { --bottom-nav-h: 0px; }
+/* The shell splits at 1024 px (the layout still splits at 768): from there
+   the header replaces the bar, below it there is no header, so the room a
+   layout keeps for one is 0. Must come after the base .bottom-nav rule (same
+   specificity) so display:none wins the cascade. */
+@media (min-width: 1024px) {
+  :root { --bottom-nav-h: 0px; --dock-clear: 0px; }
   .bottom-nav { display: none; }
+}
+@media (max-width: 1023px) {
+  :root { --header-h: 0px; }
 }
 
 /* ───────── Filter bar (Map tab only, sits below the app header) ───────── */

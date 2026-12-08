@@ -114,6 +114,9 @@
    2026-11-12: the shell header carries the brand and the account door on a
    phone too). */
 :root[data-home-film] .hv-page { top: 0; }
+/* The header lies on the film only where there is a header (from 1024 px);
+   below it the page face stands on the film instead. */
+@media (min-width: 1024px) {
 :root[data-home-film] .top-bar {
   transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
 }
@@ -139,6 +142,7 @@
    its white icon would vanish on it, so on the film it takes the bar's
    sunken white like the desktop's. */
 :root[data-home-film="under"] .top-bar .account-door-disc { background: var(--surface-sunken); box-shadow: none; }
+}
 
 .hv-hero-copy {
   position: relative;
@@ -150,7 +154,9 @@
   width: 100%;
   max-width: calc(var(--w-browse) + 2 * var(--page-gutter));
   margin: 0 auto;
-  padding: 0 var(--page-gutter) var(--space-6);
+  /* K1: the dock's + rises --dock-clear over the bar (0 from 1024 px), so the
+     primary keeps that much more room or the + sits on it. */
+  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--dock-clear));
   text-align: left;
   --focus: var(--home-ink-on-deep); /* a focus ring on the film is white */
   /* A soft shadow under the words only (not a scrim): it holds the line on a
@@ -421,7 +427,7 @@
 /* ── Wider screens ────────────────────────────────────────────────────── */
 
 @media (min-width: 769px) {
-  .hv-hero-copy { padding-bottom: clamp(var(--space-7), 10cqh, 120px); gap: var(--space-5); }
+  .hv-hero-copy { padding-bottom: calc(clamp(var(--space-7), 10cqh, 120px) + var(--dock-clear)); gap: var(--space-5); }
   .hv-sub { font-size: var(--text-title); }
   .hv-acts { max-width: 640px; }
 

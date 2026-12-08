@@ -4,7 +4,8 @@
 .autoplan {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--bottom-nav-h, 64px) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+  /* Centred, so it stands clear of the + that rises over the bar (K1, reel tabs v2). */
+  bottom: calc(var(--bottom-nav-h, 64px) + var(--dock-clear, 0px) + var(--space-3) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: calc(var(--z-float, 40) + 5);
   display: grid;

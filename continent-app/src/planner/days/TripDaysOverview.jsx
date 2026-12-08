@@ -5,7 +5,8 @@ import { HeroImage } from '../../components/HeroImage.jsx';
 import { ScoreChip } from '../../components/RatingBadge.jsx';
 import NotYet from '../../components/NotYet.jsx';
 import { Button, Card, Chip, ChipGroup, ChoiceRows, IconButton } from '../../components/ui/index.js';
-import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon, SparkIcon } from '../../components/Icons.jsx';
+import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { addDays, fmtDate } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { usePlannerStore } from '../plannerStore.js';
@@ -15,6 +16,7 @@ import { useStopIdeas } from './useStopIdeas.js';
 import { StrokeText } from '../flow/PlanStage.jsx';
 import { useTripDayStore } from '../trip/useTripDayStore.js';
 import { OwnIdeas } from '../trip/OwnIdeas.jsx';
+import { DayStrip } from '../trip/DayStrip.jsx';
 import { ideasOnDay } from '../trip/ownIdeas.js';
 import '../TripSummary.css';
 import './DayFlow.css';
@@ -52,9 +54,9 @@ const NAMED = 2;
  */
 export function TripDaysOverview({
   tripName, stops, planDays, assignments, prefs, itemsForStop, ensurePois, destinations,
-  onChange, onOpenDay, onFillDay = null, onFillEmpty = null, autoQueue = null, planKey = '',
+  onChange, onOpenDay, onFillEmpty = null, autoQueue = null, planKey = '',
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const draft = usePlannerStore();
   const settings = useMemo(() => fromDraft(draft), [draft]);
   const [si, setSi] = useState(0);
@@ -137,7 +139,15 @@ export function TripDaysOverview({
   const first = stops[0]?.arrive_date || '';
   const lastStop = stops[stops.length - 1];
   const end = lastStop?.arrive_date ? addDays(lastStop.arrive_date, lastStop.nights || 0) : '';
-  const range = first && end ? t('plan.dateRange', { a: fmtDate(first), b: fmtDate(end) }) : '';
+  // Judgement plan B2 days 8: the range as the trip page writes it (TripSummary
+  // datesShort): "12 to 19 Jan" in one month, "28 Apr to 5 May" across two.
+  const dayFmt = (iso, opts) => {
+    try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`)); } catch { return ''; }
+  };
+  const oneMonth = Boolean(first && end && first.slice(0, 7) === end.slice(0, 7));
+  const range = first && end
+    ? t('plan.dateRange', { a: dayFmt(first, oneMonth ? { day: 'numeric' } : { day: 'numeric', month: 'short' }), b: dayFmt(end, { day: 'numeric', month: 'short' }) })
+    : '';
 
   const metaOf = (r) => {
     const parts = [];
@@ -197,17 +207,21 @@ export function TripDaysOverview({
 
   return (
     <div className={`tdo${running ? ' is-running' : ''}`}>
+      {/* Judgement plan B (All days in the day's family): the trip's strip
+          with its towns leads, a day disc opens that day; then the name and
+          one quiet line. The trip's name is the head's. */}
+      <DayStrip
+        stopDetails={stops}
+        tripStart={stops[0]?.arrive_date || ''}
+        chosen={0}
+        home={false}
+        onDay={(d) => onOpenDay(d.n - 1)}
+      />
       <header className="tdo-head">
         <div className="tdo-head-txt">
           <h1 className="tdo-title"><StrokeText text={t('days.title')} /></h1>
-          <p className="tdo-sub">{[tripName, range].filter(Boolean).join(', ')}</p>
-          <p className="tdo-sub is-count">{t('days.headSub', { n: planDays.length, planned: plannedN })}</p>
+          <p className="tdo-sub"><span className="sr-only">{tripName ? `${tripName}, ` : ''}</span>{[range, t('days.headSub', { n: planDays.length, planned: plannedN })].filter(Boolean).join(', ')}</p>
         </div>
-        {onFillEmpty && emptyN > 0 && !running && (
-          <Button variant="primary" iconStart={<SparkIcon size={16} />} className="tdo-fill-all" onClick={onFillEmpty}>
-            {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
-          </Button>
-        )}
       </header>
 
       <section className="tdo-days" aria-labelledby="tdo-days-h">
@@ -215,7 +229,7 @@ export function TripDaysOverview({
         <ol className="tdo-daylist">
           {dayCards.map((d) => (
             <li key={d.k} className={`tdo-dayrow${d.state ? ` is-${d.state}` : ''}`} style={{ '--i': d.k }}>
-              <Button variant="quiet" className="tdo-day" onClick={() => onOpenDay(d.k)} iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}>
+              <Button variant="quiet" className="tdo-day" haptic="tick" onClick={() => onOpenDay(d.k)} iconEnd={<ChevronRightIcon size={18} className="pf-ico" />}>
                 <span className="tdo-dn" aria-hidden="true">{d.k + 1}</span>
                 <span className="tdo-day-text">
                   <span className="tdo-day-when">
@@ -232,11 +246,6 @@ export function TripDaysOverview({
                   </span>
                 )}
               </Button>
-              {!d.n && !d.state && onFillDay && !running && (
-                <Button variant="quiet" size="sm" className="tdo-fill" iconStart={<SparkIcon size={14} />} onClick={() => onFillDay(d.k)}>
-                  {t('days.fill')}
-                </Button>
-              )}
             </li>
           ))}
         </ol>
@@ -287,6 +296,16 @@ export function TripDaysOverview({
           </div>
         ))}
       </section>
+
+      {/* K1, reel tabs v2 (checkpoint D2+D3, All days): "Fill all empty days"
+          pinned at the foot, the same onFillEmpty the head's button ran. */}
+      {onFillEmpty && emptyN > 0 && !running && (
+        <div className="tdo-foot">
+          <Button variant="primary" go data-foot="main" haptic="confirm" className="tdo-fill-all" iconStart={<HouseIcon.fillDays size={22} />} onClick={onFillEmpty}>
+            {t(emptyN === 1 ? 'days.fillEmptyOne' : 'days.fillEmpty', { n: emptyN })}
+          </Button>
+        </div>
+      )}
 
       {picking && (
         <DayPickSheet

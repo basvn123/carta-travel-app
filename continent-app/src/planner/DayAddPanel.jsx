@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { PoiThumb } from './DayActivityRows.jsx';
+import { stopMarkFor } from './stopMarks.js';
 import { poiKind, poiMapCat, poiCategory, poiRating, orderByLikes } from './dayDraft.js';
 import { useTaste } from '../browse/WhyItMatches.jsx';
 import { useI18n } from '../i18n/index.jsx';
@@ -7,13 +8,18 @@ import { safeUrl } from '../lib/format.js';
 import {
   SearchIcon, PlusIcon, CheckIcon, StarIcon, RouteIcon, MapPinIcon, MountainIcon, InfoIcon, CloseIcon, ClockIcon,
 } from '../components/Icons.jsx';
-import { Chip } from '../components/ui/index.js';
+import { Button, Chip } from '../components/ui/index.js';
+import { nearbyRows, rowFacts } from './addStopFilters.js';
+import { formatMoney } from '../lib/money.js';
 
-// The picks the traveller actually thinks in. Deliberately five: a sixth chip
-// (food) turned the row into a scroller and buried "top rated", which is the
-// one filter that reliably shortens a 400-place town.
+// K1 owner's answer 10 (2026-12-04): the picture's three filters, Saved,
+// Nearby and Ideas (what "All" showed); the kinds, with Top rated, behind More.
 const PICKS = [
-  { key: 'all', labelKey: 'dayws.pickAll' },
+  { key: 'saved', labelKey: 'dayws.pickSaved' },
+  { key: 'nearby', labelKey: 'dayws.pickNearby' },
+  { key: 'all', labelKey: 'dayws.pickIdeas' },
+];
+const MORE_PICKS = [
   { key: 'sight', labelKey: 'dayws.pickSights' },
   { key: 'nature', labelKey: 'dayws.pickNature' },
   { key: 'active', labelKey: 'dayws.pickActive' },
@@ -21,6 +27,39 @@ const PICKS = [
 ];
 
 const PAGE = 12;
+
+/** Judgement plan B3 (the approved "Add a stop"): a place added while the
+ *  list is open keeps its row, with the filled tick, instead of leaving the
+ *  list under the finger. The parent's lists drop a planned place; this
+ *  keeps the rows first seen in their order and adds new ones after. */
+function useKeptRows(list, assignedIdx) {
+  const first = useRef(null);
+  if (first.current === null && list.length) first.current = list;
+  const seen = new Set();
+  const out = [];
+  const now = new Map(list.map((e) => [e.idx, e]));
+  for (const e of first.current || []) {
+    const cur = now.get(e.idx);
+    if (cur) out.push(cur);
+    else if (assignedIdx.includes(e.idx)) out.push(e);
+    else continue;
+    seen.add(e.idx);
+  }
+  for (const e of list) if (!seen.has(e.idx)) { out.push(e); seen.add(e.idx); }
+  return out;
+}
+
+/** One row a place: the same place found by two engines (an open-time
+ *  idea and a scenic detour) or in two lists shows once, first list wins. */
+// eslint-disable-next-line react-refresh/only-export-components -- a pure helper, tested on its own
+export function uniqueRows(lists) {
+  const seen = new Set();
+  return lists.map((list) => list.filter((e) => {
+    if (seen.has(e.idx)) return false;
+    seen.add(e.idx);
+    return true;
+  }));
+}
 
 /** The sentence a card gets to say what a place is. The catalogue description
  *  when there is one, trimmed on a word boundary; otherwise the honest short
@@ -56,18 +95,26 @@ export function placeBlurb(item, t) {
   return t('dayws.blurbPlain', { kind });
 }
 
-/** A browsable place: photo, what it is, why it is worth the walk, one add. */
-function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
+/** A browsable place: photo, what it is, why it is worth the walk, one add.
+ *  Judgement plan B3: the picture's row has no info mark, so the place's
+ *  page is a link under the row once the row is tapped (the same tap that
+ *  shows it on the map), with the blurb it explains. */
+function PlaceCard({ item, idx, added, focused, note, facts = null, km = null, onToggle, onFocus, t }) {
   const wiki = safeUrl(item.wiki);
+  // The Fable judgement of the days (fix 5): one line as the picture's
+  // "Bridge, free, 6 min walk": the kind, the price where the data has one,
+  // and the walk from the day's last stop (or the km).
+  const line = [poiKind(item), ...(facts ? facts(item, added) : [])].filter(Boolean).join(', ');
   return (
-    <div className={`daya-card${added ? ' added' : ''}${focused ? ' focused' : ''}`}>
+    <div className={`daya-card${added ? ' added' : ''}${focused ? ' focused' : ''}`} data-km={km != null ? km.toFixed(2) : undefined}>
       <button
         className="daya-card-main"
         onClick={() => onFocus(item, idx)}
         title={t('dayws.showOnMap')}
+        aria-expanded={wiki ? focused : undefined}
       >
         <span className="daya-shot">
-          <PoiThumb img={item.img} cat={poiMapCat(item)} name={item.name} />
+          <PoiThumb img={item.img} cat={poiMapCat(item)} Glyph={stopMarkFor(item)} name={item.name} />
         </span>
         <span className="daya-text">
           <span className="daya-name">
@@ -77,7 +124,7 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
             )}
           </span>
           <span className="daya-kind">
-            {poiKind(item)}
+            {line}
             {item.custom && (
               <span className="day-badge-custom">
                 {item.unmapped ? t('dayws.customApprox') : t('dayws.custom')}
@@ -88,19 +135,20 @@ function PlaceCard({ item, idx, added, focused, note, onToggle, onFocus, t }) {
           {note && <span className="daya-note">{note}</span>}
         </span>
       </button>
+      {focused && wiki && (
+        <a className="daya-more" href={wiki} target="_blank" rel="noreferrer">
+          <InfoIcon size={16} aria-hidden="true" />{t('dayws.readMore')}
+        </a>
+      )}
       <div className="daya-card-foot">
-        {wiki && (
-          <a className="daya-more" href={wiki} target="_blank" rel="noreferrer">
-            <InfoIcon size={11} /> {t('dayws.readMore')}
-          </a>
-        )}
         <button
           className={`daya-add${added ? ' on' : ''}`}
           onClick={() => onToggle(idx)}
           aria-pressed={added}
           title={added ? t('dayws.removeFromDay') : t('dayws.addToDay')}
         >
-          {added ? <><CheckIcon size={12} /> {t('dayws.added')}</> : <><PlusIcon size={12} /> {t('dayws.add')}</>}
+          {added ? <CheckIcon size={20} /> : <PlusIcon size={20} />}
+          <span className="sr-only">{added ? t('dayws.added') : t('dayws.add')}</span>
         </button>
       </div>
     </div>
@@ -126,8 +174,14 @@ export function DayAddPanel({
   // city, already resolved into the same {item, idx, km} deck shape as
   // everything else here (see DayPlannerTab's shortlistDeck).
   shortlist = [],
+  // Nearby's start (addStopFilters.nearFrom) and the km between two points.
+  near = null, distKm = null,
+  // Fix 5: whether `near` is a stop on the day (a walk can be timed from it),
+  // the day's own walk estimate for a km, and a place's ticket (lib/dayTickets.js).
+  nearIsStop = false, walkMin = null, ticketOf = null,
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [moreOpen, setMoreOpen] = useState(() => MORE_PICKS.some((p) => p.key === pick));
   // mode (ready / custom) and pick live in the parent: switching to the plan
   // and back must not drop a traveller who was three filters deep in the
   // catalogue back onto the ready-made list.
@@ -137,17 +191,47 @@ export function DayAddPanel({
   // The suggestions block sits above the deck and is drawn FROM the deck, so
   // without this a place Viantra is actively recommending is also listed twice
   // on the same screen.
-  const suggShown = pick === 'all' && suggestions.length > 0;
-  const suggIdx = useMemo(() => new Set(suggestions.map((x) => x.idx)), [suggestions]);
+  const keptSugg = useKeptRows(suggestions, assignedIdx);
+  const keptDeck = useKeptRows(deck, assignedIdx);
+  // The shortlist leads, then the ideas; a place already shown above is not
+  // shown again below (judgement plan B3: Trevi Fountain twice).
+  const [shortRows, suggRows] = uniqueRows([shortlist, keptSugg]);
+  const suggShown = pick === 'all' && suggRows.length > 0;
+  const suggIdx = useMemo(() => new Set([...shortRows, ...(suggShown ? suggRows : [])].map((x) => x.idx)), [shortRows, suggRows, suggShown]);
   // T766: within each label the traveller's likes come first.
   const likes = useTaste()?.likes;
-  const filtered = useMemo(() => orderByLikes(deck.filter(({ item, idx }) => {
-    if (suggShown && suggIdx.has(idx)) return false;
+  const filtered = useMemo(() => orderByLikes(keptDeck.filter(({ item, idx }) => {
+    if (suggIdx.has(idx)) return false;
     if (pick === 'all') return true;
     if (pick === 'top') return poiRating(item).tier >= 2;
     return poiCategory(item) === pick;
-  }), likes), [deck, pick, suggShown, suggIdx, likes]);
+  }), likes), [keptDeck, pick, suggIdx, likes]);
 
+  const nearRows = useMemo(
+    () => (pick === 'nearby' && distKm ? nearbyRows([shortlist, keptDeck], near, distKm) : []),
+    [pick, shortlist, keptDeck, near, distKm],
+  );
+  const kmText = (km) => t('dayws.nearKm', { km: km.toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: km < 10 ? 1 : 0 }) });
+  // What a row says after its kind. The km shows on Nearby (its order), and
+  // in place of a walk too long to time; no price word when the data has none.
+  // A place already on the day says no distance (it would be measured from itself).
+  const factsFor = (withKm) => (item, added) => {
+    const f = rowFacts(item, { from: near, fromStop: nearIsStop, distKm, walkMin, ticket: ticketOf ? ticketOf(item) : null });
+    const price = f.price?.free ? t('dayws.rowFree')
+      : f.price ? formatMoney(f.price.eur, { precision: Math.round(f.price.eur) === f.price.eur ? 'whole' : 'cents', locale: lang }) : null;
+    const far = added ? null : f.walkMin != null ? t('day.minWalk', { min: f.walkMin })
+      : f.km != null && (withKm || nearIsStop) ? kmText(f.km) : null;
+    return [price, far];
+  };
+  const facts = factsFor(false);
+  const nearFacts = factsFor(true);
+  const pickChip = ({ key, labelKey }) => (
+    <Chip key={key} selected={pick === key} data-pick={key} onClick={() => { setPick(key); setShown(PAGE); }}>{t(labelKey)}</Chip>
+  );
+
+  const listed = pick === 'saved' ? shortRows.length > 0
+    : pick === 'nearby' ? nearRows.length > 0
+      : shortRows.length > 0 || suggShown || filtered.length > 0 || (farDeck.length > 0 && pick !== 'active');
   const searching = query.trim().length >= 2;
   const exactHit = searchResults.some(({ item }) => item.name.trim().toLowerCase() === query.trim().toLowerCase());
 
@@ -156,7 +240,7 @@ export function DayAddPanel({
           {limited && <p className="daya-thin">{t('day.limitedData')}</p>}
 
           <div className="daya-search">
-            <SearchIcon size={14} />
+            <SearchIcon size={18} />
             <input
               type="text"
               value={query}
@@ -177,6 +261,7 @@ export function DayAddPanel({
                   item={item}
                   idx={idx}
                   note={note}
+                  facts={facts}
                   added={assignedIdx.includes(idx)}
                   focused={focusedIdx === idx}
                   onToggle={onToggle}
@@ -199,29 +284,60 @@ export function DayAddPanel({
           ) : (
             <>
               <div className="daya-picks" role="group" aria-label={t('dayws.picksAria')}>
-                {PICKS.map(({ key, labelKey }) => (
-                  <Chip
-                    key={key}
-                    selected={pick === key}
-                    onClick={() => { setPick(key); setShown(PAGE); }}
-                  >{t(labelKey)}</Chip>
-                ))}
+                {PICKS.map(pickChip)}
+                <Chip selected={moreOpen} aria-expanded={moreOpen} className="daya-pick-more" onClick={() => setMoreOpen((o) => !o)}>{t('dayws.pickMore')}</Chip>
+                {moreOpen && MORE_PICKS.map(pickChip)}
               </div>
 
+              {/* Saved: your saved places in reach of this town. */}
+              {pick === 'saved' && (
+                <div className="daya-sugg daya-shortlist" data-filter="saved">
+                  {shortRows.map(({ item, idx, note }) => (
+                    <PlaceCard key={`sv${idx}`} item={item} idx={idx} note={note} facts={facts} added={assignedIdx.includes(idx)}
+                      focused={focusedIdx === idx} onToggle={onToggle} onFocus={onFocus} t={t} />
+                  ))}
+                  {shortRows.length === 0 && (
+                    <div className="daya-empty empty-act">
+                      <p>{t('dayws.savedNone', { city: city || t('day.thisCity') })}</p>
+                      {/* Fix 6: the way on is a cream pill like the filters, not a white square. */}
+                      <Chip className="daya-empty-go" onClick={() => { setPick('all'); setShown(PAGE); }}>{t('dayws.pickIdeas')}</Chip>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Nearby: closest to the day's last stop (the town centre on an empty day). */}
+              {pick === 'nearby' && (
+                <div className="daya-sugg" data-filter="nearby">
+                  {nearRows.slice(0, shown).map(({ item, idx, km }) => (
+                    <PlaceCard key={`nb${idx}`} item={item} idx={idx} km={km} facts={nearFacts} added={assignedIdx.includes(idx)}
+                      focused={focusedIdx === idx} onToggle={onToggle} onFocus={onFocus} t={t} />
+                  ))}
+                  {nearRows.length === 0 && <p className="daya-empty">{t('dayws.pickNone', { city: city || t('day.thisCity') })}</p>}
+                  {shown < nearRows.length && (
+                    <Button variant="quiet" block className="daya-near-more" onClick={() => setShown((n) => n + PAGE)}>
+                      {t('dayws.showMore', { n: Math.min(PAGE, nearRows.length - shown) })}
+                    </Button>
+                  )}
+                </div>
+              )}
+
+              {pick !== 'saved' && pick !== 'nearby' && (<>
               {/* ── Your shortlist: the things you already starred that are
                   close enough to walk to from here. Above the app's own
                   suggestions, because your own wishes outrank them. ── */}
-              {shortlist.length > 0 && (
+              {shortRows.length > 0 && (
                 <div className="daya-sugg daya-shortlist">
                   <div className="daya-sugg-title">
                     <StarIcon size={11} /> {t('fav.shortlistTitle')}
                   </div>
-                  {shortlist.map(({ item, idx, note }) => (
+                  {shortRows.map(({ item, idx, note }) => (
                     <PlaceCard
                       key={`sl${idx}`}
                       item={item}
                       idx={idx}
                       note={note}
+                      facts={facts}
                       added={assignedIdx.includes(idx)}
                       focused={focusedIdx === idx}
                       onToggle={onToggle}
@@ -235,15 +351,22 @@ export function DayAddPanel({
               {suggShown && (
                 <div className="daya-sugg">
                   <div className="daya-sugg-title"><ClockIcon size={11} /> {t('dayws.suggTitle')}</div>
-                  {suggestions.map(({ item, idx, note }) => (
-                    <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
-                      <span className="daya-sugg-text">
-                        <b>{item.name}</b>
-                        <small>{note}</small>
-                      </span>
-                      <span className="daya-sugg-add"><PlusIcon size={12} /></span>
-                    </button>
-                  ))}
+                  {suggRows.map(({ item, idx, note }) => {
+                    const on = assignedIdx.includes(idx);
+                    // The added state rides on a data attribute and words read
+                    // out, so the row's class list stays as the route sheets know it.
+                    return (
+                      <button key={`s${idx}`} className="daya-sugg-row" onClick={() => onToggle(idx)}>
+                        <span className="daya-shot" aria-hidden="true"><PoiThumb img={item.img} cat={poiMapCat(item)} Glyph={stopMarkFor(item)} name="" /></span>
+                        <span className="daya-sugg-text">
+                          <b>{item.name}</b>
+                          <small>{note}</small>
+                        </span>
+                        <span className="daya-sugg-add" data-on={on || undefined}>{on ? <CheckIcon size={20} /> : <PlusIcon size={20} />}</span>
+                        <span className="sr-only">{on ? t('dayws.added') : t('dayws.add')}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
@@ -252,6 +375,7 @@ export function DayAddPanel({
                   key={idx}
                   item={item}
                   idx={idx}
+                  facts={facts}
                   added={assignedIdx.includes(idx)}
                   focused={focusedIdx === idx}
                   onToggle={onToggle}
@@ -296,10 +420,14 @@ export function DayAddPanel({
                   ))}
                 </div>
               )}
+              </>)}
 
-              <p className="daya-tip">
-                <MapPinIcon size={11} /> {t('dayws.mapTip')}
-              </p>
+              {/* Fix 6: the tip speaks of a card, so it shows only when one is listed. */}
+              {listed && (
+                <p className="daya-tip">
+                  <MapPinIcon size={11} /> {t('dayws.mapTip')}
+                </p>
+              )}
             </>
           )}
     </div>

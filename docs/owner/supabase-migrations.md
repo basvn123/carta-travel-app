@@ -69,3 +69,91 @@ The trip reminder, price drop, price alert and waitlist mails and their result p
 | ID | Step |
 |---|---|
 | K1-c-mail | The three functions were deployed on 2026-11-28. Left for you: send yourself one waitlist confirmation and check the arch shows; it loads from `https://carta-europetravel.com/icon-192.png`, so after the domain move (K1-a) change `MAIL.logo` in `supabase/functions/_shared/mailFrame.mjs` and deploy again. |
+
+## K1, G15 phase 2: migration 079, costs shared by link (written 2026-12-02, NOT applied)
+
+**State: `supabase/migrations/079_cost_ledgers.sql` is written and has NOT been applied to the live project.** It was run once, on 2026-12-02, on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test below ended with `T079 all passed` (079 twice in a row, the full scenario, the down file with nothing left behind, 079 again, down again). That run used stand-ins for `auth` and the older tables, not Supabase itself, so step K1-079-a is still worth doing; it is a second run, no longer the first. What the run found and what it does not prove: `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md`, sections 5 and 6. Link sharing stays hidden in the app until 079 is live: the link back end (`continent-app/src/costs/backends/link.js`) is switched off and no screen offers "Share by link".
+
+What 079 does, in plain words:
+
+- It adds a costs ledger that is shared by a link, like Tricount. Whoever has the link can read the trip's costs and add one under a name they pick. They need no account. The owner of the ledger needs one.
+- Seven new tables: `cost_ledgers`, `cost_ledger_people`, `cost_ledger_entries`, `cost_ledger_settlements`, `cost_ledger_links`, `cost_ledger_attempts`, `cost_ledger_salt`. All are closed: row level security is on, there is no policy and no grant, so nobody reads or writes them directly. Everything goes through checked functions.
+- The link's secret (the token) is stored only as a hash, so a copy of the database opens no ledger. The token is shown once, when the link is made.
+- A person in a ledger is a display name and nothing else: no email, no account. A network address is kept only as a salted hash, for 24 hours, for the rate limits.
+- The owner can lock a ledger, withdraw or replace a link, reset or remove a person, and delete the ledger.
+- It adds one nullable column, `about`, to `group_trip_expenses` (which plan line a group cost pays for). Nothing else that exists changes.
+
+The detail is in the header of the migration and in `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md` (function list, security decisions, what was not verified).
+
+| ID | Step |
+|---|---|
+| K1-079-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t079`. From the repo root: `psql -h 127.0.0.1 -p 55433 -U postgres -d postgres -f supabase/diagnostics/079_cost_ledgers_test.sql`. It must end with `T079 all passed`, after `cost ledgers self-check passed`, `T079 scenario passed`, `cost ledgers removed` and `down ok, group costs kept: 2`. If it stops with an error, do not apply 079 and give the error to a session. It passed on PostgreSQL 18.1 on 2026-12-02; the live project may run an older version, which is the main reason to repeat it. |
+| K1-079-b | **Apply it.** Paste the whole of `supabase/migrations/079_cost_ledgers.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `cost ledgers self-check passed`. Pasting twice is safe. |
+| K1-079-c | **Check it live.** From `continent-app/`: `node scripts/verify_live_policies.mjs`. Then in the SQL editor: `select public.costs_open(repeat('0', 64));` must answer `{"error": "gone"}`. The script does not probe the seven new tables yet; the migration's own self-check does (it fails the paste if a client role holds any grant on them). |
+| K1-079-d | **Tell a session "079 is live".** It then switches link sharing on in the app (the `LINK_LEDGERS` flag and the guest page) and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set: 079 uses no Edge Function. |
+| K1-079-e | **Before real use, add one line to the privacy register** (`docs/legal/`): a link ledger holds display names typed by guests, and a salted hash of a network address for 24 hours. |
+
+How to undo it:
+
+1. `git revert` the app commits that switched link sharing on, and ship. The app then hides link sharing again.
+2. If guests have written costs, export first: the down file deletes them and they exist nowhere else. In the SQL editor run `select * from public.cost_ledger_entries;`, then the same for `cost_ledger_people` and `cost_ledger_settlements`, and save each as CSV.
+3. Paste `supabase/migrations/079_cost_ledgers_down.sql`. Look for `cost ledgers removed`. It is one-way for the data of link ledgers. The owner's phone keeps the copy it made a ledger from, and group costs (058, 077) keep everything except the `about` value.
+
+Known limits, so they do not surprise you:
+
+- A link is a bearer secret (whoever holds it gets in). Anyone it is forwarded to can read and add. Lock and revoke are the answers.
+- The rate limits in SQL slow abuse and do not stop a determined sender. A hard limit per address belongs in Cloudflare.
+- A guest who loses their phone asks you to reset their name.
+
+## K1, Friends: migration 080, kring plans (written 2026-12-03, NOT applied)
+
+**State: `supabase/migrations/080_circle_plans.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-03 on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test ended with `T080 all passed` (080 twice in a row, the full scenario, the down file with nothing left behind, 080 again, down again). The run used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, and the real 055, 058, 077 and 078 on top of them, not Supabase itself, so step K1-080-a is still worth doing. Details and what the run does not prove: `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`.
+
+The app hides all five features until 080 is live. Once a session it calls `circle_budget_fit`; "function not found" means 080 is not there, and no face shows in, maybe or out, no date, no My limit, no way or town, and no "Costs, shared". Nothing is faked meanwhile.
+
+What 080 does, in plain words (the five things you said yes to on 2026-12-03):
+
+- **In, maybe, out.** Each member of a kring answers for themselves. Everyone in the kring sees the answers on the faces. Saying "in" to an invitation also joins the kring. An invited person may say "maybe" without joining.
+- **Reply by and Vote by.** Two dates on a kring. Only its owner sets them; everyone in it reads them.
+- **My limit, private.** Each member may set the most they want to spend on the whole trip. Nobody else can read that number: not the other members, not the owner of the kring. The kring only learns a count, such as "3 of 4 fit" for a price, and only once at least three members set a limit. With two, the answer would give away the other person's number.
+- **A way and a town per person.** Each member picks their way (any, plane, train or car, as in Plan) and their start town. The town's point is kept to about a kilometre. The kring reads them; only the member writes them.
+- **Costs, shared.** After "Make the trip", the kring's owner can open shared costs. This makes a Friends group trip tied to that trip, with the kring's people in it (not the ones who said "out"). It uses the group costs ledger that is already live (058, 077), so the trip's Costs tab and Settle up work as for any group. No third ledger, and it does not need 079.
+- It adds one table (`circle_budgets`), nine nullable columns on `circle_members` and `circles`, one nullable column on `group_trips` (`circle_id`), two guard triggers and three functions. Nothing that exists changes meaning.
+
+| ID | Step |
+|---|---|
+| K1-078-a | **Before 080: try "New circle" once on the live app.** Signed in, open Friends, then New group, then New circle, give it a name and save. Done when the circle opens. The test of 080 on a plain Postgres found that making a circle may be refused there (the app asks for the new row back and the read rule may say no); this was never checked on the live project. If it fails, tell a session "New circle fails live": the fix is one small migration and is not part of 080. Making a group trip has the same shape, so try that once too. |
+| K1-080-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t080`. From the repo root: `psql -h 127.0.0.1 -p 55434 -U postgres -d postgres -f supabase/diagnostics/080_circle_plans_test.sql`. It must end with `T080 all passed`, after `circle plans self-check passed` (twice), `T080 scenario passed`, `circle plans removed` and `down ok, kept: 1 kring, 2 group trips, 1 cost`. If it stops with an error, do not apply 080 and give the error to a session. |
+| K1-080-b | **Apply it.** 055, 058 and 078 must be live (they are). Paste the whole of `supabase/migrations/080_circle_plans.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `circle plans self-check passed`. Pasting twice is safe. |
+| K1-080-c | **Check it live.** In the SQL editor: `select * from public.circle_budget_fit('00000000-0000-0000-0000-000000000000', 100);` must answer no rows (you are no member of that kring). Then from `continent-app/`: `node scripts/verify_live_policies.mjs`. |
+| K1-080-d | **Tell a session "080 is live".** It then switches the five features on in the app and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set. |
+
+How to undo it:
+
+1. `git revert` the app commits that use 080, and ship. An app that probes first also hides the features by itself.
+2. Paste `supabase/migrations/080_circle_plans_down.sql`. Look for `circle plans removed`. It is one-way for this data: every in, maybe or out answer, both dates, every private limit, every way and town are deleted. Every kring, member, proposal, vote and date range stays. Group trips a kring made stay too, with their members and costs; they only lose their tie to the kring and show as ordinary group trips.
+
+Known limits, so they do not surprise you:
+
+- The limit count can be worked back a little: a member who asks for many prices learns the set of limits to 10 euros, without names, and one who compares the count before and after a change can tell whether that change fit. 055's group budget has the same edges. The floor of three limits is the defence.
+- A member removed from a kring stays in a group trip the kring already made, because costs may name them. The group's owner removes them there if needed.
+
+## K1, Friends: migration 081, a kring remembers its trip (written 2026-12-04, NOT applied)
+
+**State: `supabase/migrations/081_circle_decided_leave.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-04 on a throwaway local PostgreSQL 18 cluster on 127.0.0.1:55435 that was deleted afterwards: the test ended with `T081 all passed` (081 twice, the scenario, the down file with nothing left behind, 081 again, down again). Like 080's test it used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, with the real 055, 058, 077, 078 and 080 on top. 080 must be live first.
+
+What it does, in plain words (your answer 11, "Decided remembered after a reload"): when the kring's owner taps "Make the trip", the kring now keeps which trip it made and when. After a reload the kring opens on Decided with its next steps, for everyone in it, instead of step 5 again. Only the owner writes it, only with a trip of their own; a deleted trip makes the kring undecided again. Two nullable columns on `circles` (`trip_plan_id`, `decided_at`) and one guard trigger. Until it is live the app hides this by itself (a read of `circles.trip_plan_id` fails, so step 5 shows after a reload as today).
+
+Leaving a kring (the other half of answer 11) needs nothing new: a member could always delete their own row. It is in the app now, in the kring's "...", with the undo line; the kring's owner has no Leave, because there is no way to hand a kring over yet.
+
+| ID | Step |
+|---|---|
+| K1-081-a | **Test it on a scratch database first.** Never the live project: the test creates and drops a database named `t081`. From the repo root: `psql -h 127.0.0.1 -p 55435 -U postgres -d postgres -f supabase/diagnostics/081_circle_decided_leave_test.sql`. It must end with `T081 all passed`, after `T081 scenario passed` and `down ok`. If it stops with an error, do not apply 081 and give the error to a session. |
+| K1-081-b | **Apply it, after 080 (K1-080-b).** Paste the whole of `supabase/migrations/081_circle_decided_leave.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction. Pasting twice is safe. |
+| K1-081-c | **Check it live.** In the SQL editor: `select trip_plan_id, decided_at from public.circles limit 1;` must run without an error. |
+| K1-081-d | **Tell a session "081 is live"** and ship with `node scripts/ship.mjs` as usual. Nothing to deploy in Supabase, no secret. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 081 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/081_circle_decided_leave_down.sql`. One-way for this data: which trip each kring made, and when, is deleted. Every kring and every trip stays; the trips stay in their owner's trips.

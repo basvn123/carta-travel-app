@@ -158,6 +158,12 @@
 .seg-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 .seg-item:disabled { color: var(--text-3); cursor: not-allowed; }
 .seg-icon { display: inline-flex; }
+/* A segment with a second line (a count under its word): stacked, the track
+   squarer so two lines sit in it. */
+.seg:has(.has-sub) { border-radius: var(--radius-field); }
+.seg-item.has-sub { flex-direction: column; gap: 0; padding-block: var(--space-2); border-radius: var(--radius-card); white-space: normal; }
+.seg-sub { font-size: var(--text-caption); font-weight: 600; color: var(--text-3); }
+.seg-item.is-selected .seg-sub { color: inherit; }
 
 /* ---- Tabs --------------------------------------------------------------- */
 .ui-tabs {
@@ -635,3 +641,100 @@
 .ui-crow-label { font-size: var(--text-lead); font-weight: 500; line-height: var(--leading-ui); }
 .ui-crow-sub { font-size: var(--text-label); color: var(--text-2); line-height: var(--leading-ui); }
 .ui-crow.is-on .ui-crow-sub { color: var(--select-ink); }
+
+/* K1 (reel tabs v2): an answer row's ripple and the loud pill of a step.
+   The ripple is drawn only where a page styles it (the Plan questions). */
+.ui-crow-ripple { display: none; }
+
+/* Button `go`: the one loud pill, its arrow in a cream disc at the end.
+   `state`: the tick after a real result, or the failed edge. */
+.btn.btn-go {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  height: auto;
+  min-height: var(--plan-go-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-plus);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  text-align: start;
+}
+.btn.btn-go .btn-label { flex: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.btn.btn-go .btn-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--plan-go-disc);
+  height: var(--plan-go-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--primary);
+}
+.btn.btn-go:active:not(:disabled) { scale: var(--press-scale); background: var(--primary-press); }
+.btn.btn-go:disabled { background: var(--plan-disc-bg); color: var(--text-2); box-shadow: none; opacity: 1; }
+.btn.btn-go:disabled .btn-icon { color: var(--text-2); }
+/* Working and done: the pill draws in to a circle, a spinner, then the tick.
+   The label stays for a screen reader (clipped, not removed). */
+.btn.btn-go.is-loading,
+.btn.btn-go.is-done { width: var(--plan-go-h); padding: 0; justify-content: center; margin-inline: auto; }
+.btn.btn-go.is-loading .btn-label,
+.btn.btn-go.is-done .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn.btn-go.is-loading .btn-icon { display: none; }
+.btn.btn-go.is-loading .btn-spinner { width: var(--space-5); height: var(--space-5); border-width: var(--stroke-route); }
+.btn.btn-go.is-done .btn-icon { background: none; color: var(--plan-cream); }
+/* It did not work: ink, no glow, the cream disc keeps an ink arrow. */
+.btn.btn-go.is-failed { background: var(--text); box-shadow: none; }
+.btn.btn-go.is-failed .btn-icon { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  .btn.btn-go { transition: scale var(--dur-1) var(--ease-tick), background-color var(--dur-1) var(--ease-out), width var(--dur-2) var(--ease-settle); }
+}
+
+/* The dark line (DarkLine.jsx, K1 checkpoint E `mytrips-remove-undo.png`):
+   one ink line the width of the column, the words left, Undo with its back
+   arrow on a light pill at the end. Each screen places it; this is its look. */
+.dark-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-2) var(--space-2) 18px;
+  border-radius: var(--radius-pill);
+  background: var(--line-dark);
+  box-shadow: var(--elev-lift);
+  color: var(--action-text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dark-line-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dark-line-undo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  margin-inline-start: auto;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--line-dark-pill);
+  color: var(--action-text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dark-line-undo:active { scale: var(--press-scale-sm); }
+.dark-line-undo:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dark-line { animation: dark-line-in var(--dur-2) var(--ease-out) backwards; }
+}
+@keyframes dark-line-in { from { opacity: 0; translate: 0 8px; } }

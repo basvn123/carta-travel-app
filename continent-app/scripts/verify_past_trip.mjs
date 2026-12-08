@@ -34,6 +34,9 @@ const waitForServer = async () => {
   throw new Error('vite preview never came up');
 };
 
+// One past trip on Your Europe (K1 checkpoint E): a photo in its year's row.
+const TRIP = '.mt-pyear .mt-sliv-s';
+
 const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
 const ok = (msg) => console.log('  ok:', msg);
 
@@ -83,7 +86,7 @@ const run = async () => {
   const browser = await chromium.launch();
 
   // ── 1. Guest device: log a past trip and read it back ──
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`page error: ${e.message}`));
   await page.addInitScript(() => localStorage.setItem('continent.homeSeen.v1', '1'));
@@ -199,40 +202,49 @@ const run = async () => {
   await page.waitForTimeout(900);
 
   if (await page.locator('.pasttrip-form').count()) fail('form stayed open after saving');
-  const cards = page.locator('.mt-year .mt-row');
+  // K1 (reel tabs v2, checkpoint E, commit 10): a past trip is a photo in its
+  // year's row on Your Europe (`.mt-pyear .mt-sliv-s`); the open one carries
+  // its name and, under it, its nights, its month and the grade in words.
+  const cards = page.locator(TRIP);
   if (await cards.count() !== 1) fail(`expected 1 visited card, got ${await cards.count()}`);
   else {
     const text = await cards.first().innerText();
-    if (!/Salzburg/.test(text)) fail(`saved card does not name its cities: ${text}`);
-    // The small "Visited" label went with the caption band (T400): the card
-    // sits on the Visited tab and carries its dates in mono, so the check
-    // asks for the dates.
-    if (!(await cards.first().locator('.card-meta').count())) fail(`saved card carries no dates: ${text}`);
+    // The photo carries the trip's name: an unnamed trip is named after its
+    // countries (pastTrip.defaultPastLabel); its cities are in its memory (below).
+    if (!/Austria & Germany/.test(text)) fail(`saved card does not carry the trip's name: ${text}`);
+    // The card says when: its nights and its month, under the name.
+    const meta = await cards.first().locator('.mt-sliv-meta').innerText().catch(() => '');
+    const month = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 3)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
+    if (!/\d+ nights?/.test(meta) || !meta.includes(month)) fail(`saved card carries no dates: "${meta}" (want nights and ${month})`);
     else ok(`card reads: ${text.replace(/\n/g, ' | ')}`);
   }
-  // The cover is an img element inside .uptrip-photo (ShotPhoto), not a
-  // background-image on the span any more; this read the span's style
-  // attribute and failed on every run since that change (found by T390).
-  const cardPhoto = await page.locator('.mt-year .card-media img').first().getAttribute('src').catch(() => '');
+  // The cover is the traveller's own photo, downscaled to a jpeg.
+  const cardPhoto = await page.locator(`${TRIP} .mt-sliv-img img`).first().getAttribute('src').catch(() => '');
   if (!/data:image\/jpeg/.test(cardPhoto || '')) fail('the card did not take your own photo as its cover');
   else ok('the card wears your photograph');
 
-  const ledger = await page.locator('.mt-flags').innerText().catch(() => '');
-  if (!/Austria|Germany/.test(ledger)) fail(`ledger did not count the trip: ${ledger}`);
-  else ok('ledger counts the logged trip');
-  if (!await page.locator('.mt-map').count()) fail('no record map after logging a trip');
+  // The ledger is the ring's figure and the countries on the map (the flag
+  // strip went with G12): Austria and Germany are on it after the trip.
+  const stage = page.locator('[data-mte="europe-stage"]');
+  if (!await stage.count()) fail('no record map after logging a trip');
   else ok('record map is there');
+  const been = await page.evaluate(() => ['AT', 'DE'].filter((cc) => document.querySelector(`[data-mte="europe-stage"] path.mt-eumap-land.is-been[data-cc="${cc}"]`)));
+  const figure = Number(await stage.locator('.mte-ring-n').textContent().catch(() => '0'));
+  if (been.length !== 2 || figure < 2) fail(`ledger did not count the trip: ${been.join(', ')} on the map, figure ${figure}`);
+  else ok(`ledger counts the logged trip: ${been.join(', ')}, ${figure} countries`);
 
   // ── The card carries what was entered, and opens the trip back up ──
-  // T400 (row T390-f): the summary reads in the card's caption band; the
-  // footer button that repeated the card's own tap went, so the card opens it.
-  const summary = page.locator('.mt-year .mt-row .card-meta').first();
-  const footerText = await summary.innerText().catch(() => '');
-  if (!/8\/10/.test(footerText) || !/640/.test(footerText)) {
+  // The grade reads on the photo in words; the spend is in the memory's receipt.
+  const footerText = await page.locator(`${TRIP}.is-open .mt-sliv-meta`).first().innerText().catch(() => '');
+  if (!/8 out of 10/.test(footerText)) {
     fail(`card does not summarise the memory: "${footerText}"`);
   } else ok(`card summary reads: ${footerText.replace(/\n/g, ' ')}`);
-  await page.locator('.mt-year .mt-row .card-open').first().click();
+  await page.locator(`${TRIP}.is-open .mt-sliv-name`).first().click();
   await page.locator('.memo').waitFor({ timeout: 5000 });
+  if (!/640/.test(await page.locator('.memo').innerText())) fail('the memory does not carry the spend of 640');
+  else ok('the memory carries the spend of 640');
+  if (!/Salzburg/.test(await page.locator('.memo').innerText()) || !/Munich/.test(await page.locator('.memo').innerText())) fail('the opened trip does not name its cities');
+  else ok('the opened trip names its cities');
   // The receipt carries the cost bar above its lines (T400, brief V4-4).
   const segs = await page.locator('.memo .costbar-seg').count();
   const lines = await page.locator('.memo .memo-recline:not(.is-total):not(.is-each)').count();
@@ -264,10 +276,10 @@ const run = async () => {
   await editForm.locator('.pasttrip-input.is-plain').first().fill('Alpine summer');
   await editForm.locator('.pasttrip-save').click();
   await page.waitForTimeout(800);
-  if (await page.locator('.mt-year .mt-row').count() !== 1) {
+  if (await page.locator(TRIP).count() !== 1) {
     fail('editing a logged trip made a second one');
   } else {
-    const renamed = await page.locator('.mt-year .mt-row').first().innerText();
+    const renamed = await page.locator(TRIP).first().innerText();
     if (!/Alpine summer/.test(renamed)) fail(`the rename did not stick: ${renamed}`);
     else ok('editing rewrites the same trip');
   }
@@ -278,13 +290,13 @@ const run = async () => {
   await enterApp(page);
   await openSaved(page);
   await openVisited(page);
-  if (await page.locator('.mt-year .mt-row').count() !== 1) {
+  if (await page.locator(TRIP).count() !== 1) {
     fail('the logged trip did not survive a reload');
   } else ok('the logged trip survives a reload');
   await ctx.close();
 
   // ── 3. Phone width ──
-  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB' });
   const mpage = await mctx.newPage();
   mpage.on('pageerror', (e) => fail(`page error (mobile): ${e.message}`));
   await mpage.addInitScript(() => localStorage.setItem('continent.homeSeen.v1', '1'));
@@ -304,14 +316,14 @@ const run = async () => {
 
   // ── 4. The account shape, through the ?savedmock seam: a logged trip is a
   //      trip plan there, and must render as one more record card. ──
-  const actx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const actx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-GB' });
   const apage = await actx.newPage();
   apage.on('pageerror', (e) => fail(`page error (mock): ${e.message}`));
   await apage.goto(`${BASE}/?savedmock`, { waitUntil: 'domcontentloaded' });
   await enterApp(apage);
   await openSaved(apage);
   await openVisited(apage);
-  const before = await apage.locator('.mt-year .mt-row').count();
+  const before = await apage.locator(TRIP).count();
   await apage.locator('button:visible').filter({ hasText: /past trip/i }).first().click();
   const mform = apage.locator('.pasttrip-form');
   await mform.waitFor({ timeout: 5000 });
@@ -322,14 +334,17 @@ const run = async () => {
   await pickPastDate(apage, 1, 2, 9);
   await mform.locator('.pasttrip-save').click();
   await apage.waitForTimeout(700);
-  const after = await apage.locator('.mt-year .mt-row').count();
+  const after = await apage.locator(TRIP).count();
   if (after !== before + 1) fail(`mock account path: ${before} cards became ${after}`);
   else {
     // The record is sorted by end date, so the logged trip sits wherever its
-    // dates put it, not necessarily on top.
-    const card = apage.locator('.mt-year .mt-row').filter({ hasText: 'Portugal' }).first();
-    if (!await card.count()) fail('logged account trip is not named after its country');
-    else ok(`account-shaped card reads: ${(await card.innerText()).replace(/\n/g, ' | ')}`);
+    // dates put it, not necessarily on top. A thin sliver shows its photo
+    // only; its name is its accessible name.
+    const named = await apage.evaluate((sel) => [...document.querySelectorAll(sel)]
+      .map((e) => `${e.innerText} ${e.getAttribute('aria-label') || ''}`.replace(/\s+/g, ' ').trim())
+      .find((s) => /Portugal/.test(s)) || '', TRIP);
+    if (!named) fail('logged account trip is not named after its country');
+    else ok(`account-shaped card reads: ${named}`);
   }
   await apage.screenshot({ path: `${SHOTS}/past_trip_account.png`, fullPage: true });
   await actx.close();

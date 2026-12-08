@@ -8,18 +8,31 @@ import { PersonIcon } from './Icons.jsx';
 import { Button } from './ui/index.js';
 import { useTogether, waitingCount } from '../together/useTogether.js';
 
-/* The three places (T496, roadmap 1.3a and 1.15; owner T485-b): Explore,
-   Plan and My trips, in this order on both widths. Home is the logo and
-   Account the icon at the far right; neither is a tab, and the pass is not in
-   the bar (T473). BottomNav draws the same list with Account as a fourth
-   slot. */
+/* The places (K1, reel tabs v2, checkpoint B): Home, Explore, Friends and
+   My trips, in this order in the header and in the dock, where `side` says
+   which side of the + a place stands on. Plan is not in the list: it is the
+   one filled action (the + in the dock, "Plan a trip" in the header).
+   Account is the face at the far right, not a place in the row. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export const PLACE_ITEMS = [
-  // House icons (house style 2026-11): the signpost, the route, the ticket.
-  { key: 'explore', labelKey: 'nav.explore', Icon: HouseIcon.signpost },
-  { key: 'plan', labelKey: 'nav.plan', Icon: HouseIcon.route },
-  { key: 'trips', labelKey: 'nav.myTrips', Icon: HouseIcon.ticket },
+  { key: 'home', labelKey: 'nav.home', dockLabelKey: 'nav.dockHome', Icon: HouseIcon.dockHome, side: 'l' },
+  { key: 'explore', labelKey: 'nav.explore', dockLabelKey: 'nav.explore', Icon: HouseIcon.dockExplore, side: 'l' },
+  { key: 'together', labelKey: 'tg.title', dockLabelKey: 'tg.title', Icon: HouseIcon.dockFriends, side: 'r' },
+  { key: 'trips', labelKey: 'nav.myTrips', dockLabelKey: 'nav.dockTrips', Icon: HouseIcon.dockTrips, side: 'r' },
 ];
+// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
+export const PLAN_ITEM = { key: 'plan', labelKey: 'nav.planTrip', Icon: HouseIcon.dockPlus };
+
+/**
+ * How many things wait on the traveller in Friends (T928): friend requests,
+ * co-plan and group invitations, votes owed; never what a friend merely did.
+ * The badge on the Friends place reads it, in the header and in the dock.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- a hook beside the components that read it
+export function useWaiting() {
+  const s = useTogether();
+  return s.signedIn ? waitingCount(s) : 0;
+}
 
 /**
  * One door into a place, as a real link (T381, the navigation rule): the
@@ -54,22 +67,10 @@ export function SectionLink({ tab, onNavigate, className, current, title, childr
 }
 
 /**
- * The count chip and the state dot (carta-design, count chip). The chip is
- * the shortlist's size, stars only (owner T488-f); the dot says a plan is in
- * progress and not saved. Both are drawn for the eye only: the words ride
- * along for screen readers, so the item's name stays its label followed by
- * one plain sentence.
+ * The state dot: a trip plan is in progress and not saved. Drawn for the eye
+ * only; the words ride along for screen readers, so the item's name stays
+ * its label followed by one plain sentence.
  */
-export function NavCount({ n }) {
-  const { t } = useI18n();
-  if (!n) return null;
-  return (
-    <>
-      <span className="nav-count" aria-hidden="true">{n}</span>
-      <span className="sr-only">{`, ${t('nav.myTripsCount', { n })}`}</span>
-    </>
-  );
-}
 export function NavDot({ on }) {
   const { t } = useI18n();
   if (!on) return null;
@@ -93,7 +94,7 @@ export function accountInitial(user) {
  * the person glyph for a guest and the initial when signed in. A link to the
  * Account place; on Account it carries the selected tint.
  */
-function AccountLink({ user, current, onNavigate, onSignIn = null }) {
+export function AccountLink({ user, current, onNavigate, onSignIn = null }) {
   const { t } = useI18n();
   // G12 (decision.md step 10): signed out, a "Sign in" pill opens the
   // sign-in dialog at once (one requestAuth path in App.jsx), and the person
@@ -131,54 +132,25 @@ function AccountLink({ user, current, onNavigate, onSignIn = null }) {
   );
 }
 
-/**
- * The Together door (T928, owner-approved spec v2): a people icon beside the
- * account on every device, a link to the Together page. Its badge counts
- * only what is waiting on you (friend requests, co-plan and group
- * invitations, votes you owe), never anything a friend merely did.
- */
-function TogetherDoor({ current, onNavigate }) {
-  const { t } = useI18n();
-  const s = useTogether();
-  const n = s.signedIn ? waitingCount(s) : 0;
-  const label = n ? t('tg.doorWaiting', { n }) : t('tg.title');
-  return (
-    <SectionLink
-      tab="together"
-      className={`hdr-pill tg-door${current ? ' on' : ''}`}
-      current={current}
-      onNavigate={onNavigate}
-      title={t('tg.doorAria')}
-      aria-label={n ? label : t('tg.doorAria')}
-    >
-      {/* G12: the people glyph and the word, so the door says what it is;
-          from 769 to 1099 px CSS leaves the glyph alone, with the title. */}
-      <HouseIcon.people size={20} />
-      <span className="tg-door-word" aria-hidden="true">{t('tg.title')}</span>
-      {n > 0 && <span className="tg-door-n" aria-hidden="true">{n > 9 ? '9+' : n}</span>}
-    </SectionLink>
-  );
-}
-
-// The desktop header (CSS hides it below 769 px, where BottomNav and the
-// settings band take over): the logo, the three places after it, Explore's
-// search slot and the account icon at the far right. One row, 64 px.
+// The header: the logo, the four places after it, then "Plan a trip" as the
+// one filled action and the face at the far right. One row, 64 px.
 export function AppHeader({
   user,
-  // The place on screen ('explore' | 'plan' | 'trips' | 'account' | 'home'
-  // | 'pricing'): the bar marks what is actually showing.
+  // The place on screen ('home' | 'explore' | 'together' | 'trips' | 'plan'
+  // | 'account' | 'pricing'): the bar marks what is actually showing.
   place,
   onNavigate,
-  // The shortlist's size for the count chip after My trips, and whether an
-  // unsaved trip plan is in progress (the state dot on Plan).
-  savedCount = 0, planInProgress = false,
+  // Whether an unsaved trip plan is in progress: "Plan a trip" then reads
+  // "Continue" and carries the state dot.
+  planInProgress = false,
   // G12: the Sign in pill's one door, App's requestAuth.
   onSignIn = null,
 }) {
   const { t, lang } = useI18n();
   const navRef = useRef(null);
   const markerRef = useRef(null);
-  useNavMarker(navRef, markerRef, `${place}:${lang}:${savedCount}:${planInProgress}`, {
+  const waiting = useWaiting();
+  useNavMarker(navRef, markerRef, `${place}:${lang}:${waiting}`, {
     itemSelector: '.header-nav-item.active',
   });
   return (
@@ -187,7 +159,6 @@ export function AppHeader({
         tab="home"
         className="app-header-brand"
         onNavigate={onNavigate}
-        current={place === 'home'}
         title={t('nav.brandTitle')}
         aria-label={t('nav.brandTitle')}
       >
@@ -201,6 +172,7 @@ export function AppHeader({
         <span className="nav-marker" ref={markerRef} aria-hidden="true" />
         {PLACE_ITEMS.map(({ key, labelKey, Icon }) => {
           const on = place === key;
+          const n = key === 'together' ? waiting : 0;
           return (
             <SectionLink
               key={key}
@@ -209,24 +181,30 @@ export function AppHeader({
               className={`header-nav-item ${on ? 'active' : ''}`}
               current={on}
               onNavigate={onNavigate}
+              aria-label={n ? t('tg.doorWaiting', { n }) : undefined}
             >
-              <Icon size={16} className="header-nav-icon" />
+              <Icon size={20} className="header-nav-icon" />
               <span className="header-nav-label">{t(labelKey)}</span>
-              {key === 'plan' && <NavDot on={planInProgress} />}
-              {key === 'trips' && <NavCount n={savedCount} />}
+              {n > 0 && <span className="nav-badge" aria-hidden="true">{n > 9 ? '9+' : n}</span>}
             </SectionLink>
           );
         })}
       </nav>
 
       <div className="app-header-account">
-        {/* Explore's alone: that place portals its search field in here.
-            The slot collapses when empty (:empty), so every other place
-            leaves no hole in the row. */}
-        <div className="header-search-slot" id="header-search-slot" />
         {/* The travel style moved to the Style dock in the bottom-left
             corner (G12, components/dock/StyleDock.jsx). */}
-        <TogetherDoor current={place === 'together'} onNavigate={onNavigate} />
+        <SectionLink
+          tab="plan"
+          data-nav="plan"
+          className={`header-plan${place === 'plan' ? ' active' : ''}`}
+          current={place === 'plan'}
+          onNavigate={onNavigate}
+        >
+          <PLAN_ITEM.Icon size={20} />
+          <span className="header-plan-label">{t(planInProgress ? 'nav.continue' : PLAN_ITEM.labelKey)}</span>
+          <NavDot on={planInProgress} />
+        </SectionLink>
         <AccountLink user={user} current={place === 'account'} onNavigate={onNavigate} onSignIn={onSignIn} />
       </div>
     </div>
