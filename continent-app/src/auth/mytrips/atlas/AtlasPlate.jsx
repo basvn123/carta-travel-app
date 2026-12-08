@@ -65,8 +65,8 @@ export function EuropeMap({
             </filter>
             <mask id={`${pid}-soft`} style={SOFT_MASK} maskUnits="userSpaceOnUse" x={-300} y={-300} width={geo.w + 600} height={geo.h + 600}>
               <g filter={`url(#${pid}-feather)`}>
-                <rect x={soft.inset} y={soft.inset} width={geo.w - 2 * soft.inset} height={geo.h - 2 * soft.inset} fill="#fff" />
-                {soft.clear && <circle cx={soft.clear.cx} cy={soft.clear.cy} r={soft.clear.r} fill="#000" />}
+                <rect x={soft.inset} y={soft.inset} width={geo.w - 2 * soft.inset} height={geo.h - 2 * soft.inset} fill="white" />
+                {soft.clear && <circle cx={soft.clear.cx} cy={soft.clear.cy} r={soft.clear.r} fill="black" />}
               </g>
             </mask>
           </>
