@@ -143,7 +143,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
           </span>
           <h2 className="fr-dec-name" id="fr-dec-h">{place}</h2>
           <p className="fr-dec-line">{t('fr.decLine', { dates: fullSpan, n: countWord(t, n) })}</p>
-          <span className="fr-dec-faces" aria-hidden="true">{faces('m')}</span>
+          <span className="fr-dec-faces" aria-hidden="true">{faces('tally')}</span>
         </section>
         <ol className="fr-nxs">
           {steps.map((s, i) => (

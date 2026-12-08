@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../../lib/motion.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -57,6 +58,12 @@ export function StepWhere({ c, me, ranked, win, name, destinations, costs, fares
   const pending = usePending();
   const [voteBy, setVoteBy] = useState(false);
   const [open, setOpen] = useState('');
+  // The opened price lines come into view above the pinned pill (the page's
+  // scroll padding is the bar's height), never under it.
+  useEffect(() => {
+    if (!open) return;
+    document.getElementById(`fr-dtl-${open}`)?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [open]);
   const [menu, setMenu] = useState(null);
   const [propose, setPropose] = useState(false);
   const [live, setLive] = useState('');

@@ -10,7 +10,7 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
  *
  * `children` is the rows, or a function of `close` that returns them.
  */
-export function MenuSheet({ title, onClose, labelId = 'mte-menu-title', anchorRef = null, children }) {
+export function MenuSheet({ title, onClose, labelId = 'mte-menu-title', anchorRef = null, note = '', children }) {
   const box = useRef(null);
   const onKeyDown = (e) => {
     const items = [...(box.current?.querySelectorAll('[role="menuitem"]') || [])];
@@ -23,6 +23,8 @@ export function MenuSheet({ title, onClose, labelId = 'mte-menu-title', anchorRe
   };
   return (
     <SheetShell title={title} onClose={onClose} labelId={labelId} width={420} className="mte-menu-sheet" anchorRef={anchorRef}>
+      {/* One quiet line about the thing the menu is for (Friends: what joining a trip does not share). */}
+      {note && <p className="mte-menu-note">{note}</p>}
       <div className="mte-menu" role="menu" aria-labelledby={labelId} ref={box} onKeyDown={onKeyDown}>
         {typeof children === 'function' ? children(onClose) : children}
       </div>

@@ -7,7 +7,7 @@ import { SheetShell } from '../browse/SheetShell.jsx';
 import { BADGES, fetchAchievements } from '../auth/achievements.js';
 import { useTogether } from './useTogether.js';
 import { FriendsSee, PayLink, SeeCard } from './Privacy.jsx';
-import { nameOf } from './parts.jsx';
+import { nameOf, dateLocale } from './parts.jsx';
 import { Face } from './ui/Face.jsx';
 import { SubHead } from './ui/SubHead.jsx';
 
@@ -38,7 +38,7 @@ function Rings({ earned, friendCount }) {
   const [open, setOpen] = useState('');
   const picked = BADGES.find((b) => b.id === open);
   const when = (iso) => {
-    try { return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)); } catch { return ''; }
+    try { return new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso)); } catch { return ''; }
   };
   return (
     <>

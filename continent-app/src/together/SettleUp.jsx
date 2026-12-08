@@ -7,6 +7,7 @@ import { HouseIcon } from '../components/HouseIcons.jsx';
 import { ChevronRightIcon, ExternalIcon } from '../components/Icons.jsx';
 import { formatMoney } from '../lib/money.js';
 import { haptic } from '../lib/haptics.js';
+import { prefersReducedMotion } from '../lib/motion.js';
 import { payHost, putGroupExpense } from '../auth/groupExpenses.js';
 import { groupLedger } from '../costs/backends/group.js';
 import { clientIdOf } from '../lib/costs/ledger.js';
@@ -132,6 +133,15 @@ export function SettleView({ headRef, groupId, onView }) {
   const rows = (ledger ? ledger.rows : []).filter((r) => !pending.isHidden(`e:${r.id}`));
   const settled = (ledger ? ledger.settled : []).filter((x) => !pending.isHidden(`s:${x.id}`));
   const { transfers } = useBalances({ ledger: { settled, balances: () => kasBalances(rows, settled, people) }, rows, people });
+  // A payment just marked: its row grew the receipt by a line, so the tick
+  // is brought back above the pinned pill (the panel's scroll padding).
+  const paidKeys = Object.keys(marks).filter((k) => marks[k]?.state === 'done').join('|');
+  useEffect(() => {
+    const last = paidKeys.split('|').filter(Boolean).pop();
+    if (!last) return;
+    [...document.querySelectorAll('.fr-rcp-pay')].find((el) => el.dataset.transfer === last)
+      ?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [paidKeys]);
   useEffect(() => {
     if (!toast) return undefined;
     const id = setTimeout(() => setToast(null), UNDO_MS);

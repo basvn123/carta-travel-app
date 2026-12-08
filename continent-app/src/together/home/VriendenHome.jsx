@@ -186,12 +186,12 @@ function NuRow({ w, me, destinations, onView, state, onAnswer, onLater, laterOk,
     <>
       <RequestCard person={w.person} me={me} photo={photo} title={title} fact={fact}
         prefix={ex ? <span className="sr-only">{t('mt.example')}: </span> : null}
-        note={w.kind === 'coplanInvite' ? t('fr.coplanKeeps') : ''}
         ok={button} later={laterOk ? () => onLater(w.id) : null} laterLabel={t('vr.later')}
         onMore={no ? () => setMenu(true) : null} moreLabel={t('fr.moreFor', { name: w.person.name })}
         failLine={t('fr.failLine')} folding={state === 'folding'} />
       {menu && (
-        <MenuSheet title={title} labelId={`fr-m-${w.id}`} onClose={() => setMenu(false)}>
+        <MenuSheet title={title} labelId={`fr-m-${w.id}`} onClose={() => setMenu(false)}
+          note={w.kind === 'coplanInvite' ? t('fr.coplanKeeps') : ''}>
           {(close) => (
             <MenuRow danger icon={<HouseIcon.close size={20} />} onClick={() => { close(); onDecline(w, ex ? local : no, declined); }}>
               {t('friends.decline')}
@@ -225,7 +225,10 @@ function NuBand({ items, count, me, destinations, onView, onExDone, pending }) {
   // An answered card has left the data; it keeps its place until it folds.
   for (const [id, h] of Object.entries(held)) if (!order.some((w) => w.id === id)) order.splice(Math.min(h.at, order.length), 0, h.w);
   if (!order.length) return null;
-  const shown = all ? order : order.slice(0, NOW_CAP);
+  // A row that is folding away no longer counts: the next one takes its place
+  // as the fold starts, inside the half second a tap's layout change is allowed.
+  const folding = order.filter((w) => held[w.id]?.state === 'folding').length;
+  const shown = all ? order : order.slice(0, NOW_CAP + folding);
   const onAnswer = (w, fn) => {
     set(w.id, { w, at: order.findIndex((x) => x.id === w.id), state: 'working' });
     Promise.resolve().then(fn).then(() => {

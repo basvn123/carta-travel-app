@@ -193,15 +193,23 @@ try {
     if (await invite.count() && /btn-primary/.test(await invite.getAttribute('class'))) fail('Invite is filled while something waits');
     else ok('inviting stays quiet while something waits');
 
-    // 12. The co-plan invitation, answerable here.
+    // 12. The co-plan invitation, answerable here. The home shows two waiting
+    // rows (friends-home.png); the rest open with "All n".
+    const allN = page.locator('.tg-panel .fr-wait .fr-all').first();
+    if (await allN.count() && (await allN.getAttribute('aria-expanded')) !== 'true') { await allN.click(); await page.waitForTimeout(400); }
     const co = page.locator('.tg-panel .fr-req').filter({ hasText: /invites you to/ }).first();
     if (!(await co.count())) fail('no co-plan invitation on the rich home');
     else {
       const coText = await co.innerText();
       if (!/Jo/.test(coText) || !(await co.locator('button', { hasText: /^Join$/ }).count())) fail(`the co-plan invitation is not answerable: "${coText.replace(/\n/g, ' | ')}"`);
       else ok('an invitation to co-plan names who asked and has Join');
-      if (!/does not share/i.test(home)) fail('the co-plan invitation does not say what joining leaves with its owner');
+      // What joining leaves with its owner is one tap away, in the row's "..." sheet.
+      await co.locator('.fr-req-more').click();
+      const sheetText = await page.locator('.mte-menu-sheet').first().innerText({ timeout: 4000 }).catch(() => '');
+      if (!/does not share/i.test(sheetText)) fail('the co-plan invitation does not say what joining leaves with its owner');
       else ok('and it states what joining does NOT share');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(400);
     }
 
     // 5. Accepting Léa.

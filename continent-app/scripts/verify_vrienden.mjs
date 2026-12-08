@@ -90,6 +90,10 @@ const VARIANTS = {
   // reload on Who opens on Decided; and leaving Ana's circle from its "..." with the undo line.
   decided081: '?tab=together&friendsmock=circle081&tv=circlepick&tg=c-unif',
   leave081: '?tab=together&friendsmock=circle081&tv=circle&tg=c-family',
+  // Fable judge of Friends: the states a pinned bar covered. figure opens a place's price lines (the run taps
+  // the figure); settledel deletes a cost (the dark undo line). 'owed' presses Mark as paid at its end.
+  figure: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
+  settledel: '?tab=together&friendsmock&tv=settle&tg=g-summer',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
   // K1 decision 2: a group trip in the route line (Zuid 2027; GR 5 invites you).
   groupwho: '?tab=together&friendsmock&tv=group&tg=g-summer',
@@ -140,6 +144,17 @@ async function open(browser, v, w, lang) {
   if (v === 'sbs' || v === 'sbs080') {
     await page.locator('.fr-sbs-open').click();
     await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
+    await page.waitForTimeout(600);
+  }
+  if (v === 'figure') {
+    await page.locator('.fr-fig').first().click();
+    await page.locator('.fr-dtl').first().waitFor({ timeout: 5000 });
+    await page.waitForTimeout(900);
+  }
+  if (v === 'settledel') {
+    await page.locator('.fr-rcp [data-cost]').first().click();
+    await page.locator('[data-testid="cst-delete"]').first().click();
+    await page.locator('[data-fr="dline"]').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
   }
   if (v === 'decided' || v === 'decided080' || v === 'decided081') {
@@ -781,16 +796,70 @@ async function planHandOver(page) {
 async function footClear(page, v) {
   return page.evaluate((variant) => {
     const out = [];
-    const plus = [...document.querySelectorAll('.bottom-nav-plus-disc, .bottom-nav')].filter((e) => e.getClientRects().length);
-    for (const f of document.querySelectorAll('.fr-circle-foot, .fr-settle-foot')) {
-      if (!f.getClientRects().length || f.closest('[role="dialog"]')) continue;
-      const b = (f.querySelector('.btn-go') || f).getBoundingClientRect();
-      for (const p of plus) {
-        const r = p.getBoundingClientRect();
-        const hit = b.bottom > r.top && b.top < r.bottom && b.right > r.left && b.left < r.right;
-        if (hit) out.push(`"${f.textContent.trim().slice(0, 24)}" under the dock (${Math.round(b.bottom)} > ${Math.round(r.top)})`);
+    const vis = (e) => { const s = getComputedStyle(e); return e.getClientRects().length && s.visibility !== 'hidden' && Number(s.opacity) > 0.05; };
+    const hit = (a, b) => a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5 && a.right > b.left + 0.5 && a.left < b.right - 0.5;
+    const plus = [...document.querySelectorAll('.bottom-nav-plus-disc, .bottom-nav')].filter(vis);
+    const feet = [...document.querySelectorAll('.fr-circle-foot, .fr-settle-foot, .fr-add-foot')].filter((f) => vis(f) && !f.closest('[role="dialog"]'));
+    for (const f of feet) {
+      const name = `"${f.textContent.trim().slice(0, 24)}"`;
+      // Every control of the foot, the quiet link under the pill too.
+      const own = [...f.querySelectorAll('button, a[href]')].filter(vis);
+      for (const c of own.length ? own : [...f.children].filter(vis)) {
+        const b = c.getBoundingClientRect();
+        for (const p of plus) {
+          const r = p.getBoundingClientRect();
+          if (hit(b, r)) out.push(`${name} under the dock (${Math.round(b.bottom)} > ${Math.round(r.top)})`);
+        }
       }
-      if (b.bottom > innerHeight) out.push(`"${f.textContent.trim().slice(0, 24)}" below the first screen`);
+      const b = (f.querySelector('.btn-go') || f).getBoundingClientRect();
+      if (b.bottom > innerHeight) out.push(`${name} below the first screen`);
+    }
+    // Fable judge of Friends, fixes 1 to 5 and 11: nothing pinned lies over
+    // another control. (a) The dark line never crosses a foot's control or the
+    // dock. (b) A control that crosses a pinned control on the first screen
+    // is covered there by the foot's shelf (edge to edge, on the ground), so
+    // it is never seen through or beside the pill, and (c) brought into view
+    // it stops clear of the pill. (d) The screen's own main things are whole
+    // above the pill on the first screen: the best days row, an opened price,
+    // the receipt's own pill.
+    const pinned = feet.filter((f) => /sticky|fixed/.test(getComputedStyle(f).position))
+      .flatMap((f) => [...f.querySelectorAll('button, a[href]')].filter(vis).map((el) => ({ el, bar: f })));
+    const word = (e) => (e.textContent.trim() || e.getAttribute('aria-label') || String(e.className)).slice(0, 24);
+    for (const line of [...document.querySelectorAll('[data-fr="dline"]')].filter(vis)) {
+      const b = line.getBoundingClientRect();
+      for (const p of plus) if (hit(b, p.getBoundingClientRect())) out.push('the dark line on the dock');
+      for (const { el } of pinned) if (hit(b, el.getBoundingClientRect())) out.push(`the dark line over "${word(el)}"`);
+    }
+    const root = document.querySelector('.tg-panel');
+    const others = [...(root?.querySelectorAll('button, a[href], input, select, [role="switch"], .fr-dtl') || [])].filter(vis);
+    const seen = new Set();
+    // Where the app left the page (an opened price and a paid tick scroll themselves clear).
+    const scroller = [...document.querySelectorAll('.vr-panel, .tg-panel')].find((e) => e.scrollHeight > e.clientHeight + 1) || document.scrollingElement;
+    const rest = scroller.scrollTop;
+    for (const { el, bar } of pinned) {
+      const b = el.getBoundingClientRect();
+      const shelf = bar.getBoundingClientRect();
+      const ground = getComputedStyle(bar).backgroundImage !== 'none' || !/rgba\(.*, 0\)|transparent/.test(getComputedStyle(bar).backgroundColor);
+      for (const o of others) {
+        if (o === el || bar.contains(o) || o.contains(bar) || o.closest('[role="dialog"]')) continue;
+        const r = o.getBoundingClientRect();
+        if (!hit(b, r)) continue;
+        const key = `${word(el)}|${word(o)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const where = `(${Math.round(b.top)} to ${Math.round(b.bottom)}, ${Math.round(r.top)} to ${Math.round(r.bottom)})`;
+        if (!ground || shelf.left > r.left + 0.5 || shelf.right < r.right - 0.5) { out.push(`"${word(el)}" lies over "${word(o)}" with no shelf ${where}`); continue; }
+        o.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        const b2 = el.getBoundingClientRect();
+        const r2 = o.getBoundingClientRect();
+        if (hit(b2, r2)) out.push(`"${word(o)}" cannot be scrolled clear of "${word(el)}" (${Math.round(r2.top)} to ${Math.round(r2.bottom)}, pill ${Math.round(b2.top)})`);
+        scroller.scrollTop = rest;
+      }
+      for (const m of document.querySelectorAll('.tg-panel .fr-win, .tg-panel .fr-dtl, .tg-panel .fr-rcp .btn-go')) {
+        if (!vis(m) || bar.contains(m)) continue;
+        const r = m.getBoundingClientRect();
+        if (r.bottom > b.top && r.top < b.bottom) out.push(`"${word(m)}" not whole above "${word(el)}" (${Math.round(r.bottom)} > ${Math.round(b.top)})`);
+      }
     }
     if (['settle', 'owed', 'vote', 'vote080', 'votetie'].includes(variant) && !document.querySelector('.fr-circle-foot .btn-go, .fr-settle-foot .btn-go')) out.push(`${variant}: no pinned pill`);
     return out;
@@ -856,6 +925,14 @@ async function runOne(browser, v, w, lang) {
       const danger = await page.locator('.mte-menu .mte-mrow.is-danger').count();
       if (rows < 2 || danger) fails.push(`owner menu: ${rows} rows, ${danger} Leave`);
       await page.keyboard.press('Escape');
+    }
+    if (v === 'owed') {
+      // Mark as paid: the receipt grows a line and the tick stays whole above the pinned pill.
+      await page.locator('.fr-rcp .btn-go').first().click();
+      await page.waitForTimeout(1800);
+      const paid = await footClear(page, v);
+      if (paid.length) fails.push(`after Mark as paid: ${paid.join(' | ')}`);
+      if (!(await page.locator('.fr-rcp .btn-go.is-done').count())) fails.push('Mark as paid did not end as done');
     }
     if (v === 'leave081') {
       // A member leaves from the circle's menu: the undo line; Undo keeps the circle.

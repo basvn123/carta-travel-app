@@ -6,7 +6,7 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { StrokeText } from '../../planner/flow/PlanStage.jsx';
 import { dayCounts, dayNumber } from '../../lib/circles/window.js';
 import { togetherActions } from '../useTogether.js';
-import { fmtShort, firstName } from '../parts.jsx';
+import { fmtShort, firstName, dateLocale } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { useSend } from '../ui/MiniButton.jsx';
 
@@ -50,8 +50,8 @@ export function StepWhen({ c, ids, win, me }) {
   const y = Number(ym.slice(0, 4)); const m = Number(ym.slice(5, 7));
   const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
-  const monthLabel = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
-  const dayLabel = (iso) => new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  const monthLabel = new Intl.DateTimeFormat(dateLocale(lang), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15)));
+  const dayLabel = (iso) => new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
   const wd = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(lang, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2027, 1, 1 + i))).slice(0, 2));
   const w0 = win ? dayNumber(win.start) : null;
   const w1 = win ? dayNumber(win.end) : null;
@@ -113,7 +113,7 @@ export function StepWhen({ c, ids, win, me }) {
   return (
     <>
       <h2 className="fr-when-h">
-        {win ? <StrokeText text={winText} /> : t('fr.noWindow')}
+        {win ? <DaysStroke text={winText} /> : t('fr.noWindow')}
       </h2>
       <div className="fr-cal">
         <div className="fr-cal-h">
@@ -121,7 +121,7 @@ export function StepWhen({ c, ids, win, me }) {
           <b className="fr-cal-m">{monthLabel}</b>
           <Pressable className="fr-disc fr-disc-q" haptic="tick" aria-label={t('vr.nextMonth')} onClick={() => setYm((v) => addMonth(v, 1))}><HouseIcon.next size={18} /></Pressable>
         </div>
-        <div className="fr-cal-g" key={ym}>
+        <div className={`fr-cal-g${lead + days > 35 ? ' is-tall' : ''}`} key={ym}>
           {wd.map((w, i) => <span key={i} className="fr-wd" aria-hidden="true" style={{ gridRow: 1, gridColumn: i + 1 }}>{w}</span>)}
           {shapes}
           {cells}
@@ -172,6 +172,24 @@ export function StepWhen({ c, ids, win, me }) {
           <Button variant="primary" go block haptic="tick" iconEnd={<HouseIcon.whenDates size={22} />} onClick={startEdit}>{t('fr.editMyDays')}</Button>
         )}
       </div>
+    </>
+  );
+}
+
+/** The answer with the stroke under its days ("15 to 18" of "15 to 18 September", friends-circle-2-when.png);
+ *  a range that does not start that way (two months, two years) keeps the stroke under its last word. */
+function DaysStroke({ text }) {
+  const m = /^(\d+\.?\s+\S+\s+\d+\.?)(\s.+)$/.exec(text);
+  if (!m) return <StrokeText text={text} />;
+  return (
+    <>
+      <span className="pf-stroke">
+        {m[1]}
+        <svg viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path pathLength="1" d="M3 10 C 30 4, 70 3, 117 8" />
+        </svg>
+      </span>
+      {m[2]}
     </>
   );
 }

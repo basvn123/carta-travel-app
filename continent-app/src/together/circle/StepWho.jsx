@@ -218,7 +218,7 @@ function NudgeSheet({ c, person, me, onClose }) {
     try { await navigator.share({ text: msg }); } catch { /* cancelled */ }
   };
   return (
-    <SheetShell title={t('fr.nudgeWho', { who })} labelId="fr-nudge-h" width={440} className="fr-nudge" onClose={onClose}>
+    <SheetShell title={t('fr.nudgeWho', { who })} labelId="fr-nudge-h" width={440} className="mte-menu-sheet fr-nudge" onClose={onClose}>
       <div className="fr-nudge-b">
         <span className="fr-nudge-face"><Face id={person.userId} me={me} name={person.name} emoji={person.emoji} size="l" /></span>
         <label className="sr-only" htmlFor="fr-nudge-msg">{t('sp.message')}</label>

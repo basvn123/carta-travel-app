@@ -697,6 +697,7 @@
 }
 
 .mte-menu { display: grid; padding-bottom: var(--space-3); }
+.mte-menu-note { margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; }
 
 .mte-mrow {
   display: flex;

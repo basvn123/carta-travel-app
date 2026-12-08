@@ -70,12 +70,12 @@ test('timeline: a kring or group waiting on you sits in Nu, not on the line', ()
   assert.equal(tl2.undated[0].lead.destId, 'SPU');
 });
 
-test('timeline: Nu shows 3, a month 4, the rest behind its count', () => {
+test('timeline: Nu shows 2 (friends-home.png), a month 4, the rest behind its count', () => {
   const waiting = Array.from({ length: 6 }, (_, i) => ({ id: `f:${i}`, kind: 'request', person: { id: `p${i}`, name: '' } }));
   const trips = Array.from({ length: 7 }, (_, i) => trip(`f${i}`, `t${i}`, `X${i}`, 40 + i, 41 + i));
   const tl = buildTimeline({ me: ME, friendTrips: trips, waiting }, TODAY);
   assert.equal(tl.count, 6);
-  assert.equal(tl.nowShown.length, 3);
+  assert.equal(tl.nowShown.length, 2);
   const all = tl.bands.reduce((n, b) => n + b.moments.length + b.hidden.length, 0);
   assert.equal(all, 7);
   for (const b of tl.bands) assert.ok(b.moments.length <= 4);

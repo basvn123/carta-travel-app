@@ -954,9 +954,9 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-line-fail { margin: var(--space-2) 0 0; color: var(--text); font-size: var(--text-mt-cap); font-weight: 700; }
 
 /* The person found: large, in a cream ring. */
-.fr-found { display: grid; justify-items: center; gap: var(--space-1); margin-top: var(--space-3); text-align: center; }
+.fr-found { display: grid; justify-items: center; gap: var(--space-1); text-align: center; }
 .fr-found-ring { display: grid; padding: var(--space-2); border-radius: 50%; background: var(--plan-cream); box-shadow: var(--elev-mt-card); }
-.fr-found b { margin-top: var(--space-3); color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.fr-found b { margin-top: var(--space-2); color: var(--text); font-size: var(--text-fr-later); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
 .fr-found > span:last-child { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
 
 /* What friends see of you: four pictures, one per switch. */
@@ -1016,7 +1016,9 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 }
 
 .fr-tl:focus-visible, .fr-quiet-btn:focus-visible, .fr-door-end:focus-visible, .fr-door-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.fr-add-foot { display: grid; gap: var(--space-2); margin-top: auto; padding-top: var(--space-5); }
+.fr-add-foot { gap: var(--space-1); }
+/* Closer blocks than a sub page's, so the last link ends above the pinned foot on a phone. */
+.vr-panel .tg-page.fr-sub-page.fr-add { gap: var(--space-3); }
 .fr-add-note { margin: 0; color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; text-align: center; }
 
 .fr-quiet-btn {
@@ -1193,7 +1195,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .vr-panel .tg-page.fr-settle { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - var(--space-9)); }
 
 /* Who pays whom: the payer's face, the dashed way with the coin, the payee's. */
-.fr-coin { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+.fr-coin { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2); }
 .fr-coin-p { display: grid; justify-items: center; gap: var(--space-1); color: var(--text); font-size: var(--text-mt-cap); font-weight: 800; }
 .fr-coin-p small { font: inherit; }
 .fr-coin-tr { position: relative; height: 0; border-top: 2.5px dashed var(--mt-step-wait); }
@@ -1211,7 +1213,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 /* The receipt: paper, a torn foot, lines that add up. */
 .fr-rcp {
   position: relative;
-  margin: var(--space-4) 0 var(--space-3);
+  margin: 0 0 var(--space-3);
   padding: var(--space-2) var(--space-4) var(--space-5);
   border-radius: var(--fr-receipt-radius) var(--fr-receipt-radius) 0 0;
   background: var(--plan-cream);
@@ -1264,8 +1266,28 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-rcp-others li { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
 .fr-rcp-others b { color: var(--text); font-variant-numeric: tabular-nums; }
 .fr-rcp-made { display: grid; margin-top: var(--space-4); }
-/* Pinned as the picture's bar, clear of the dock and its raised + (judge 2 fix 1, the rule My trips' pinned pill uses). */
-.fr-settle-foot { position: sticky; z-index: 2; bottom: calc(var(--dock-clear) + var(--space-3)); display: grid; margin-top: auto; padding-top: var(--space-5); }
+/* A page's pinned foot (Settle up, a circle's step, Add a friend) is the
+   picture's bar, clear of the dock and its raised + (judge 2 fix 1), on a
+   shelf of the ground from edge to edge: what scrolls under it ends in a
+   fade and never shows through or beside the pill (Fable judge of Friends,
+   fixes 1, 2, 5 and 11). The shelf is the room the page keeps for the bar. */
+.fr-settle-foot, .fr-circle-foot, .fr-add-foot {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
+  display: grid;
+  margin: auto calc(-1 * var(--page-gutter)) 0;
+  padding: var(--space-4) var(--page-gutter) calc(var(--dock-clear) + var(--space-3));
+  background: linear-gradient(to top, var(--surface-page) calc(100% - var(--space-4)), transparent);
+}
+.vr-panel .tg-page:has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { padding-bottom: 0; }
+/* A sheet's own foot is not pinned: the sheet ends there. */
+[role="dialog"] :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { position: static; margin: auto 0 0; padding: var(--space-5) 0 0; background: none; }
+/* The dark undo line takes the bar's place while it shows (friends-undo-line.png: the line alone over the dock). */
+body:has([data-fr="dline"]) :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { visibility: hidden; }
+/* A control brought into view (a tap that opens a price, the keyboard's focus) stops above the bar. */
+:is(.vr-panel, .saved-trips-panel):has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--space-7)); }
+:is(.vr-panel, .saved-trips-panel):has(.fr-add-foot, .fr-circle-foot .fr-quiet-btn) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--tap) + var(--space-8)); }
 /* The Costs sheets and their line stand over the dock here (on a trip page there is none). */
 .cst-layer.fr-layer { z-index: var(--z-modal); }
 .cst-toast.fr-toast { z-index: calc(var(--z-modal) + 1); }
@@ -1274,10 +1296,8 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 
 /* The page fills the panel over the dock, so the one pill stands at its foot. */
 .vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h)); }
-/* Every step's go pill is pinned as the picture's bar (comp .bar), clear of
-   the dock and its raised + below 1024 px (judge 2 fix 1); the page's own
-   foot padding is the room it rests in at the end of the scroll. */
-.fr-circle-foot { position: sticky; z-index: 2; bottom: calc(var(--dock-clear) + var(--space-3)); display: grid; margin-top: auto; padding-top: var(--space-5); }
+/* Every step's go pill is pinned as the picture's bar (comp .bar): the shared
+   foot rule above (.fr-settle-foot, .fr-circle-foot, .fr-add-foot). */
 /* From 1024 px there is no dock: the page fills the screen under the header. */
 @media (min-width: 1024px) {
   .vr-panel .tg-page:is(.fr-circle, .fr-gtrip) { min-height: calc(100dvh - var(--header-h) - var(--space-7)); }
@@ -1546,7 +1566,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-newc-f:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 
 /* When (friends-circle-2-when.png): the answer, the month, the best window's row. */
-.fr-when-h { margin: var(--space-2) 0 0; font-size: var(--text-fr-answer); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.fr-when-h { margin: 0; font-size: var(--text-fr-answer); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
 .fr-when-h .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
 .fr-when-h .pf-stroke svg { position: absolute; left: -4px; bottom: -8px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
 .fr-when-h .pf-stroke path { fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
@@ -1554,6 +1574,10 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .fr-cal-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .fr-cal-m { font-size: var(--text-mt-ui); font-weight: 800; }
 .fr-cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--space-1); margin-top: var(--space-2); }
+/* A month of six weeks sets its rows close (44 px, a ground hair between tinted rows), so the best days row still
+   ends above the pinned pill on a phone (Fable judge of Friends, fix 5). */
+.fr-cal-g.is-tall { --fr-cal-cell-h: var(--tap); row-gap: 0; margin-top: 0; }
+.fr-cal-g.is-tall :is(.fr-day, .fr-win-shape) { border-block: 1px solid transparent; background-clip: padding-box; }
 .fr-wd { padding-bottom: var(--space-1); color: var(--text-2); font-size: var(--text-caption); font-weight: 800; text-align: center; }
 
 .fr-day {
@@ -1594,7 +1618,8 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
   border: 0;
   border-radius: var(--radius-row);
   background: var(--plan-cream);
-  box-shadow: var(--mt-ring-line);
+  /* The best days wear the accent's outline (friends-circle-2-when.png). */
+  box-shadow: var(--mt-ring-todo);
   color: var(--text);
   font: inherit;
   text-align: start;
@@ -1809,6 +1834,12 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
    under the frame, and the back disc, the name and the route line stay on it
    in light marks, so back and every step still work. */
 .fr-circle:has(> .fr-dec) > :is(.fr-sub, .fr-route) { position: relative; z-index: 1; }
+/* The picture's flood carries the photo alone (friends-circle-5-decided.png; Fable judge of Friends, fix 7): the
+   title is read out, not drawn, and the route line shows only while the keyboard is in it. Back and "..." stay,
+   and back opens the steps with their route line. */
+.fr-circle:has(> .fr-dec) .fr-sub-tx { opacity: 0; }
+.fr-circle:has(> .fr-dec) > .fr-route:not(:focus-within) { height: 0; opacity: 0; pointer-events: none; }
+.fr-circle:has(> .fr-dec) > .fr-route:not(:focus-within) ~ .fr-dec { margin-top: calc(-1 * (var(--space-6) + var(--space-4))); }
 .fr-dec::before { position: absolute; right: 0; bottom: 100%; left: 0; height: 100vh; background: var(--action); content: ""; pointer-events: none; }
 .fr-circle:has(> .fr-dec) .fr-sub-h, .fr-circle:has(> .fr-dec) .fr-sub-l { color: var(--action-text); }
 .fr-circle:has(> .fr-dec) .fr-route-b { color: var(--action-text); }
@@ -1826,7 +1857,7 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fsheet.tff-cmp-sheet.fr-sbs .fsheet-body { flex: 0 1 auto; }
 .fr-sbs .tff-cmp-foot { margin-top: var(--space-4); }
 .fr-dec-line { margin: 0; font-size: var(--text-mt-ui); font-weight: 700; }
-.fr-dec-faces { position: absolute; bottom: calc(var(--fr-face-m) / -2); left: 50%; display: flex; transform: translateX(-50%); }
+.fr-dec-faces { position: absolute; bottom: calc(var(--fr-face-tally) / -2); left: 50%; display: flex; transform: translateX(-50%); }
 .fr-dec-faces .fr-face { box-shadow: var(--fr-cut-ring); }
 .fr-dec-faces .fr-face + .fr-face { margin-inline-start: calc(var(--space-2) * -1); }
 /* The next steps, on one line: the first one live. */
