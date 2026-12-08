@@ -11599,4 +11599,8 @@ export const fr = {
   "dayws.addTitleWeekday": "Ajouter une étape {day}",
   "fr.leaveCircle": "Quitter ce cercle",
   "fr.leftCircle": "Vous avez quitté {name}",
+  "bot.replace": "Remplacer le jour {n} par ceci",
+  "bot.undoReplaced": "Jour {n} remplacé",
+  "dayws.stopAdded": "{name} ajouté",
+  "dayws.rowFree": "gratuit",
 };

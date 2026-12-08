@@ -1028,6 +1028,9 @@ if (await daysBtn.count()) {
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
     const adds = page.locator('.daya .daya-add:not(.on)');
     for (let k = 0; k < 3 && (await adds.count()); k++) { await adds.first().click().catch(() => {}); await page.waitForTimeout(500); }
+    // The Fable judgement of the days (fix 3): the picture's dark "<name> added, Undo" line after an add.
+    const addedLine = await page.evaluate(() => { const e = document.querySelector('.day-undo'); return e ? { text: e.textContent.trim(), bg: getComputedStyle(e).backgroundColor, undo: e.querySelectorAll('button').length } : null; });
+    check('Add a stop: the dark line says what was added, with Undo', Boolean(addedLine) && addedLine.undo === 1 && addedLine.bg !== 'rgb(255, 255, 255)' && (LANG !== 'en' || /^.+ added/.test(addedLine.text)), JSON.stringify(addedLine));
     // Judgement plan B2: below 1024 px Add a stop is a sheet, a photo or the kind's mark leading every row.
     const addRows = await page.evaluate(() => [...document.querySelectorAll('.daya .daya-sugg-row, .daya .daya-card')].map((r) => Boolean(r.querySelector('.daya-shot img, .daya-shot svg'))));
     check('Add a stop: a sheet under 1024 px, every row led by its photo or mark', (W >= 1024 || (await page.locator('.daya-sheet .daya').count()) === 1) && addRows.length > 0 && addRows.every(Boolean), JSON.stringify(addRows.slice(0, 8)));
@@ -1054,13 +1057,17 @@ if (await daysBtn.count()) {
         && (await pickChip('Ideas').getAttribute('aria-pressed')) === 'true', chips0.join('|'));
       await pickChip('Nearby').click();
       await page.waitForTimeout(500);
-      const near = await page.evaluate(() => [...document.querySelectorAll('.daya [data-filter="nearby"] .daya-card')].map((c) => c.querySelector('.daya-note')?.textContent || ''));
-      const kms = near.map((s) => Number((s.match(/[\d.,]+/) || ['NaN'])[0].replace(',', '')));
-      check('Add a stop, Nearby: places closest first, each with its km', near.length > 0 && near.every((s) => /^[\d.,]+ km away$/.test(s)) && kms.every((k, i) => i === 0 || k >= kms[i - 1]), near.slice(0, 5).join(' / '));
+      // The Fable judgement of the days (fix 5): one line a row, the kind, the price where the data has one, then the
+      // walk from the day's last stop or the km (a place already on the day says no distance); the order is the km's.
+      const near = await page.evaluate(() => [...document.querySelectorAll('.daya [data-filter="nearby"] .daya-card')].map((c) => ({ line: c.querySelector('.daya-kind')?.textContent.trim() || '', km: Number(c.dataset.km), on: c.classList.contains('added'), notes: c.querySelectorAll('.daya-note').length })));
+      check('Add a stop, Nearby: places closest first, each with its walk or km on the kind\'s line', near.length > 0 && near.every((r) => r.notes === 0 && (r.on || /, ([\d.,]+ km away|\d+ min walk)$/.test(r.line))) && near.every((r, i) => Number.isFinite(r.km) && (i === 0 || r.km >= near[i - 1].km)), near.slice(0, 5).map((r) => r.line).join(' / '));
       await pickChip('Saved').click();
       await page.waitForTimeout(500);
       const saved = await page.evaluate(() => ({ rows: document.querySelectorAll('.daya [data-filter="saved"] .daya-card').length, empty: document.querySelector('.daya [data-filter="saved"] .daya-empty')?.textContent || '', deck: document.querySelectorAll('.daya > .daya-card').length }));
       check('Add a stop, Saved: only your saved places in the town, or says there are none', saved.deck === 0 && (saved.rows > 0 || /^No saved places in .+ yet\./.test(saved.empty.trim())), JSON.stringify(saved));
+      // Fixes 6 and 7: the empty Saved names the town (no airport in brackets), its way on is a pill that is not white, and no tip speaks of a card that is not there.
+      const savedLook = await page.evaluate(() => { const b = document.querySelector('.daya [data-filter="saved"] .daya-empty .ui-chip, .daya [data-filter="saved"] .daya-empty .btn'); return { btn: b ? [getComputedStyle(b).backgroundColor, parseFloat(getComputedStyle(b).borderTopLeftRadius)] : null, tips: document.querySelectorAll('.daya .daya-tip').length, field: document.querySelector('.daya-search input')?.placeholder || '' }; });
+      check('Add a stop, Saved empty: a cream pill, no tip about a card, the town without its airport', saved.rows > 0 || (Boolean(savedLook.btn) && savedLook.btn[0] !== 'rgb(255, 255, 255)' && savedLook.btn[1] >= 20 && savedLook.tips === 0 && !/\(/.test(saved.empty) && !/\(/.test(savedLook.field)), JSON.stringify(savedLook));
       await pickChip('More').click();
       await page.waitForTimeout(300);
       const chips1 = await chipTexts();
@@ -1091,7 +1098,8 @@ if (await daysBtn.count()) {
         const p = parts[a]; const q = parts[b];
         if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hits += 1;
       }
-      const costs = stops.map((s) => s.querySelector('.dayt-cost [aria-hidden="true"]')?.textContent.trim() || '');
+      // The shown words: a price hides its read-out twin ("Ticket €12"); "Free" and a plain "Not yet" are read as they are.
+      const costs = stops.map((s) => (s.querySelector('.dayt-cost [aria-hidden="true"]') || s.querySelector('.dayt-cost'))?.textContent.trim() || '');
       return {
         n: stops.length,
         oneLeft: new Set(lefts).size <= 1,
@@ -1108,7 +1116,8 @@ if (await daysBtn.count()) {
     check('day grid: every time, name and cost in its own column', grid.oneLeft && grid.oneRight && grid.oneName, grid.names);
     check('day grid: stops, walks and Add a stop do not overlap', grid.hits === 0, String(grid.hits));
     check('day grid: one menu a stop, nothing else but the stop itself', grid.menus && grid.oldTools === 0, String(grid.oldTools));
-    check('day grid: a cost is money, "Not yet" or empty', grid.costs.every((c) => !c || /€|Not yet/.test(c)), grid.costs.join('|'));
+    // The Fable judgement of the days (fix 11): no stop's cost is empty; it is money, "Free" or "Not yet".
+    check('day grid: every cost is money, "Free" or "Not yet"', LANG !== 'en' ? grid.costs.every(Boolean) : grid.costs.every((c) => /€|^Not yet$|^Free$/.test(c)), grid.costs.join('|'));
     // Judgement plan B2: one facts row; the day's other facts (steps, the usual high) behind a tap on it; no star on a stop's line.
     const restBtn = page.locator('.day-ws .dst-bar-more').first();
     if (await restBtn.count()) {

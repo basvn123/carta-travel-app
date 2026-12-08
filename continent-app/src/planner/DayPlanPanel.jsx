@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { isMustSee, poiKind, poiCategory } from './dayDraft.js';
+import { isMustSee, poiKind } from './dayDraft.js';
 import { useI18n } from '../i18n/index.jsx';
 import {
   StarIcon, ChevronDownIcon, ShoeIcon, BusIcon, CarIcon,
@@ -17,7 +17,7 @@ import { isWalkable } from '../lib/dayRoute.js';
 import { AiMark } from '../components/AiMark.jsx';
 import { SheetShell } from '../browse/SheetShell.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
-import { STOP_MARKS } from './stopMarks.js';
+import { stopMarkFor } from './stopMarks.js';
 
 /**
  * Close a popover on outside click and on Escape.
@@ -143,7 +143,8 @@ function legView(leg, from, to, t, lang) {
 function LegRow({ leg, from, to, t, lang, stepFree, onOpen }) {
   if (!leg) return null;
   const v = legView(leg, from, to, t, lang);
-  const Icon = v.walk ? HouseIcon.walk : leg.mode === 'car' ? CarIcon : HouseIcon.bus;
+  // The picture's walker, not footprints (the Fable judgement of the days, fix 10).
+  const Icon = v.walk ? HouseIcon.walker : leg.mode === 'car' ? CarIcon : HouseIcon.bus;
   return (
     <li className={`dayt-leg${v.walk ? '' : ' is-ride'}${leg.status === 'long' ? ' is-long' : ''}`}>
       <span className="dayt-time" aria-hidden="true" />
@@ -165,7 +166,7 @@ const BAND_ADD_KEYS = { morning: 'dayws.addToMorning', afternoon: 'dayws.addToAf
 // Judgement plan B: the walk's row reads "Add a stop here" as the approved
 // picture does; the line under it says where the stop really lands.
 const BAND_HERE_KEYS = { morning: 'day.addHereMorning', afternoon: 'day.addHereAfternoon', evening: 'day.addHereEvening' };
-// One mark a stop on the line: what kind of place it is (STOP_MARKS, shared with Add a stop).
+// One mark a stop on the line: what kind of place it is (stopMarkFor, shared with Add a stop).
 
 /** The walk's sheet: adding a stop to the part of the day the walk is in
  *  (it lands at the end of that part, as the part's own Add does; an exact
@@ -217,15 +218,18 @@ function hoursUrl(item, city) {
 const UpIcon = ({ size }) => <ChevronDownIcon size={size} className="dayt-tool-up" />;
 
 /** A stop's cost column (K1, reel tabs v2): the ticket price Viantra knows,
- *  "Not yet" for a ticket without a known price, empty for no fee. The
- *  full sentence ("Ticket €12") is what a screen reader hears. */
+ *  "Free" where the map data says no fee, and "Not yet" for every other
+ *  stop, as the picture (the Fable judgement of the days, fix 11): a ticket
+ *  without a known price, or a place the data says nothing about. Never a
+ *  figure the data does not hold. The full sentence ("Ticket €12") is what a
+ *  screen reader hears. */
 function CostCell({ ticket, t, lang }) {
-  if (!ticket || (ticket.kind !== 'known' && ticket.kind !== 'unknown')) return <span className="dayt-cost" />;
-  if (ticket.kind === 'unknown') {
+  if (ticket?.kind === 'free') return <span className="dayt-cost is-none">{t('dest.doFree')}</span>;
+  if (ticket?.kind !== 'known') {
     return (
       <span className="dayt-cost is-none">
-        <span className="sr-only">{t('dayws.ticketUnknown')}</span>
-        <span aria-hidden="true">{t('day.costNotYet')}</span>
+        {ticket?.kind === 'unknown' && <span className="sr-only">{t('dayws.ticketUnknown')}</span>}
+        <span aria-hidden={ticket?.kind === 'unknown' || undefined}>{t('day.costNotYet')}</span>
       </span>
     );
   }
@@ -248,7 +252,7 @@ function StopRow({
   onHoverChange, offPathM, city, ticket, t, lang, onMenu = null,
 }) {
   const url = hoursUrl(item, city);
-  const Mark = STOP_MARKS[poiCategory(item)] || HouseIcon.places;
+  const Mark = stopMarkFor(item);
   return (
     <li
       className={`dayt-stop${flash ? ' flash' : ''}${on ? ' is-on' : ''}`}
@@ -262,7 +266,7 @@ function StopRow({
           number (its pin on the map) shows where the map sits beside the
           day, and is always read out. */}
       <span className="dayt-mark">
-        <span className="dayt-disc" aria-hidden="true"><Mark size={16} /></span>
+        <span className="dayt-disc" aria-hidden="true"><Mark size={18} /></span>
         <span className="dayt-no">{n}</span>
       </span>
       <span className="dayt-body">

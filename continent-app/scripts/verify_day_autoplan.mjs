@@ -154,6 +154,45 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
     const more = (await page.locator('#dbot-more-row .btn').allInnerTexts()).join('|');
     if (/Change something/.test(more) && /Copy/.test(more) && /Try again/.test(more)) pass('Ask Viantra: More holds Change something, Copy and Try again');
     else fail(`Ask Viantra: More holds "${more}"`);
+    await page.locator('.dbot .dbot-more').click();
+    await page.waitForTimeout(300);
+    // K1, the Fable judgement of the days (fixes 1 and 2): the newest
+    // answer's Add is pinned outside the scrolling list and in view, no
+    // place is cut at the list's fold, a place not on the day draws no empty
+    // ring, the button says "Replace" on a day that has stops, and the dark
+    // Undo line after it puts the day's stops back.
+    const pin = await page.evaluate(() => {
+      const add = document.querySelector('.dbot .dbot-add');
+      const a = add.getBoundingClientRect();
+      const list = document.querySelector('.dbot .dbot-msgs').getBoundingClientRect();
+      const held = Boolean(document.querySelector('.dbot.is-sheet.is-held'));
+      const bots = document.querySelectorAll('.dbot .dbot-bot');
+      const cut = [...bots[bots.length - 1].querySelectorAll('.dbot-row')].filter((r) => {
+        const b = r.getBoundingClientRect();
+        return b.top < list.bottom - 2 && b.bottom > list.bottom + 2;
+      }).length;
+      return {
+        pinned: !add.closest('.dbot-msgs'), inView: a.top >= 0 && a.bottom <= window.innerHeight, held, cut,
+        rings: [...document.querySelectorAll('.dbot .dbot-row-state:not([data-on])')].filter((s) => getComputedStyle(s).borderTopColor !== 'rgba(0, 0, 0, 0)').length,
+        label: add.textContent.trim(), stops: document.querySelectorAll('.dayt-stop').length,
+      };
+    });
+    if (pin.pinned && pin.inView && (!pin.held || pin.cut === 0) && pin.rings === 0) pass('Ask Viantra: Add is pinned in view, no place cut at the fold, no empty ring');
+    else fail(`Ask Viantra: Add or the fold ${JSON.stringify(pin)}`);
+    if (pin.stops > 0 ? /^Replace Day \d+ with this$/.test(pin.label) : /^Add to Day \d+$/.test(pin.label)) pass('Ask Viantra: the button says Replace on a day with stops, Add on an empty one');
+    else fail(`Ask Viantra: the button reads "${pin.label}" with ${pin.stops} stops on the day`);
+    const names = () => page.evaluate(() => [...document.querySelectorAll('.dayt-stop .dayt-name')].map((e) => e.firstChild?.textContent.trim()).join('|'));
+    const before = await names();
+    await page.locator('.dbot .dbot-add').click();
+    await page.locator('.day-undo').waitFor({ timeout: 10000 });
+    const lineText = (await page.locator('.day-undo').innerText()).replace(/\s+/g, ' ').trim();
+    await page.waitForTimeout(600);
+    const applied = await names();
+    await page.locator('.day-undo button').first().click();
+    await page.waitForTimeout(900);
+    const after = await names();
+    if ((pin.stops > 0 ? /^Day \d+ replaced/.test(lineText) : /^Added to Day \d+/.test(lineText)) && applied.length > 0 && after === before) pass('Ask Viantra: the dark line follows the Add, and Undo puts the day back as it was');
+    else fail(`Ask Viantra: Undo after Add: line "${lineText}", before "${before}", applied "${applied}", after Undo "${after}"`);
   } catch (e) {
     fail(`Ask Viantra answer: ${e.message.split('\n')[0]}`);
     if (process.env.SHOTS) {

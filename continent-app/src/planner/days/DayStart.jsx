@@ -68,7 +68,7 @@ export function DayStart({
     { k: 'stops', Icon: HouseIcon.pin, text: t(stops === 1 ? 'day.statStop' : 'day.statStops', { n: stops }) },
     walkKm > 0 && {
       // The walker leads, as the picture draws it; a checked walk keeps its small tick after the words.
-      k: 'walk', Icon: HouseIcon.walk, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
+      k: 'walk', Icon: HouseIcon.walker, text: t('dayws.kmOnFoot', { km: fmtKm(walkKm, lang) }),
       tick: walkState === 'checked',
       srAfter: walkState === 'checked' ? t('dayws.routeChecked') : '',
     },
@@ -94,7 +94,7 @@ export function DayStart({
         : tickets.perPerson > 0 ? t('dst.planned', { price: formatMoney(tickets.perPerson, { locale: lang }) }) : t('dst.ticketsN', { n: tickets.known }),
     },
     stayLabel && { k: 'bed', Icon: BedIcon, sr: t('dst.bed'), text: stayLabel },
-    flagged > 0 && { k: 'flag', Icon: HouseIcon.walk, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },
+    flagged > 0 && { k: 'flag', Icon: HouseIcon.walker, text: t(flagged === 1 ? 'day.chipLongWalk' : 'day.chipLongWalks', { n: flagged }), warn: true },
   ].filter(Boolean);
   const note = walkState === 'offline' ? t('dayws.routeOffline') : walkState === 'checking' ? t('dayws.routeChecking') : '';
   // Judgement plan B (the comp's facts row): one cream bar of three cells

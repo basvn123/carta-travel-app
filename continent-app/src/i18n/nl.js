@@ -11599,4 +11599,8 @@ export const nl = {
   "dayws.addTitleWeekday": "Stop toevoegen op {day}",
   "fr.leaveCircle": "Deze kring verlaten",
   "fr.leftCircle": "Je hebt {name} verlaten",
+  "bot.replace": "Vervang dag {n} hiermee",
+  "bot.undoReplaced": "Dag {n} vervangen",
+  "dayws.stopAdded": "{name} toegevoegd",
+  "dayws.rowFree": "gratis",
 };

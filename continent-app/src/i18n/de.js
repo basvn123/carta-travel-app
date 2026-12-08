@@ -11599,4 +11599,8 @@ export const de = {
   "dayws.addTitleWeekday": "Stopp am {day} hinzufügen",
   "fr.leaveCircle": "Diesen Kreis verlassen",
   "fr.leftCircle": "Du hast {name} verlassen",
+  "bot.replace": "Tag {n} hiermit ersetzen",
+  "bot.undoReplaced": "Tag {n} ersetzt",
+  "dayws.stopAdded": "{name} hinzugefügt",
+  "dayws.rowFree": "kostenlos",
 };

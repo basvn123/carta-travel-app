@@ -24,7 +24,8 @@ export function CostBar({ t, segments }) {
             aria-label={`${s.label}, ${s.figure}`}
             onClick={() => setSel(sel === i ? null : i)}
           >
-            <span className="costbar-fill" style={{ background: RAMP[i % RAMP.length] }} />
+            {/* A surface may tone the bar its own way (the day's costs sheet): --costbar-fill-<n>. */}
+            <span className="costbar-fill" style={{ background: `var(--costbar-fill-${i % RAMP.length}, ${RAMP[i % RAMP.length]})` }} />
           </button>
         ))}
       </div>

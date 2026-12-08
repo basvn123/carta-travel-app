@@ -16,6 +16,40 @@ export function nearFrom(assignedIdx, items, centre) {
   return Number.isFinite(centre?.lat) && Number.isFinite(centre?.lon) ? { lat: centre.lat, lon: centre.lon } : null;
 }
 
+/** Which filter Add a stop opens on (the Fable judgement of the days, fix 4):
+ *  Saved when this town has saved places, else Ideas. A pick the traveller
+ *  made stays theirs. */
+export function openingPick(chosen, savedCount) {
+  return chosen || (savedCount > 0 ? 'saved' : 'all');
+}
+
+// A walk longer than this reads as its km, not its minutes.
+export const ROW_WALK_MAX_KM = 3;
+
+/**
+ * What a row says after its kind, as the picture's "Bridge, free, 6 min
+ * walk" (fix 5): the ticket only where the data has one ({ free } or
+ * { eur }, else null), the straight-line km from `from`, and the walk in
+ * minutes only when `from` is a stop on the day (the day's own estimate for
+ * a walk it has not routed, `walkMin(km)`); from a town centre there is no
+ * walk to time.
+ */
+export function rowFacts(item, { from = null, fromStop = false, distKm = null, walkMin = null, ticket = null } = {}) {
+  const price = ticket?.kind === 'known' ? { eur: ticket.eur } : ticket?.kind === 'free' ? { free: true } : null;
+  let km = null;
+  if (from && distKm && Number.isFinite(item?.lat) && Number.isFinite(item?.lon)) {
+    const d = distKm(from.lat, from.lon, item.lat, item.lon);
+    if (Number.isFinite(d)) km = d;
+  }
+  const min = fromStop && walkMin && km != null && km <= ROW_WALK_MAX_KM ? walkMin(km) : null;
+  return { price, km, walkMin: Number.isFinite(min) && min > 0 ? min : null };
+}
+
+/** Whether the day's last stop (not the town centre) is where `nearFrom` measures from. */
+export function nearIsStop(assignedIdx, items) {
+  return (assignedIdx || []).some((i) => Number.isFinite(items?.[i]?.lat) && Number.isFinite(items?.[i]?.lon));
+}
+
 /** Nearby: the rows with coordinates, each once, closest first, with its
  *  straight-line km from `from` (data the app has; no walking time is made up). */
 export function nearbyRows(lists, from, distKm) {

@@ -11,7 +11,8 @@ import { HouseIcon } from '../components/HouseIcons.jsx';
 import { gatewayCity, isGateway } from '../lib/rating.js';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { tripDaysBetween, haversineKm, cityCoords } from '../lib/runtime_pricing.js';
-import { nearFrom } from './addStopFilters.js';
+import { nearFrom, nearIsStop, openingPick } from './addStopFilters.js';
+import { prefsAfterAiUndo } from './days/aiUndo.js';
 import { priceDay, atDates } from '../lib/price/index.js';
 import { cityLabel } from '../lib/placeName.js';
 import { shownTripName } from './trip/tripHead.js';
@@ -1156,6 +1157,57 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     });
   };
 
+  // K1, the Fable judgement of the days (fix 3): Add a stop's plus and tick,
+  // with the picture's dark "<name> added, Undo" line after an add. Taking a
+  // place off again from the list is its own way back, so only an add offers
+  // Undo; it puts the day's list back as it was.
+  const toggleStopWithUndo = (itemIdx) => {
+    const planId = plan?.id;
+    const s = stopIdx;
+    const d = dayIdx;
+    const before = assignments[s]?.[d] || [];
+    const adds = !before.includes(itemIdx);
+    toggleActivity(itemIdx);
+    if (!adds) return;
+    offerUndo(t('dayws.stopAdded', { name: activities.items[itemIdx]?.name || '' }), () => {
+      setAssignments((cur) => {
+        const next = { ...cur, [s]: { ...(cur[s] || {}), [d]: before } };
+        persistAssignments(planId, next);
+        return next;
+      });
+    });
+  };
+
+  // Fix 2: "Add to Day n" puts the whole answer on the day, in place of what
+  // was there (as it always did). It replaced stops added by hand with no way
+  // back, so it now offers Undo on the same dark line: the day's list, the
+  // answer's card and the route mode return to what they were.
+  const applyAiWithUndo = (result, opts) => {
+    const planId = plan?.id;
+    const s = stopIdx;
+    const d = dayIdx;
+    const key = aiKey;
+    const before = assignments[s]?.[d] || [];
+    const prefsBefore = prefs;
+    const modeBefore = routeMode;
+    const n = dayOffset + d + 1;
+    const placed = applyAiResult(result, opts);
+    offerUndo(t(before.length ? 'bot.undoReplaced' : 'bot.added', { n }), () => {
+      setAssignments((cur) => {
+        const next = { ...cur, [s]: { ...(cur[s] || {}), [d]: before } };
+        persistAssignments(planId, next);
+        return next;
+      });
+      setPrefs((cur) => {
+        const next = prefsAfterAiUndo(cur, prefsBefore, key);
+        persistPrefs(planId, next);
+        return next;
+      });
+      setRouteMode(modeBefore);
+    });
+    return placed;
+  };
+
   // The parts of the day a hypothetical order would put the stops in, for a
   // tap move: the real legs belong to the current order, so a reordered day
   // is timed with straight-line walks (a quarter hour when a place has no
@@ -1436,8 +1488,10 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // the cities already live.
   const [cityAddOpen, setCityAddOpen] = useState(false);
   // Which pick the Add places list was left on, kept across tab switches.
-  const [addPick, setAddPick] = useState('all');
-  useEffect(() => { setAddPick('all'); }, [stopIdx, plan?.id]);
+  // The Fable judgement of the days (fix 4): until the traveller picks one,
+  // the list opens on Saved when this town has saved places, else on Ideas.
+  const [addPick, setAddPick] = useState(null);
+  useEffect(() => { setAddPick(null); }, [stopIdx, plan?.id]);
 
   // Trip extras hold the one thing in the Files tab that SHOULD follow the
   // traveller between devices: the notes everyone on the trip needs. The
@@ -2078,7 +2132,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       onSignIn={onRequestAuth}
       preset={botPreset}
       onRun={runAi}
-      onApply={(r) => applyAiResult(r, { keepOpen: isDesk })}
+      onApply={(r) => applyAiWithUndo(r, { keepOpen: isDesk })}
       onFallback={fallbackAi}
       onClose={() => { setAiOpen(false); setBotPreset(null); }}
       entitlement={entitlement}
@@ -2176,11 +2230,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const addAsSheet = !isDesk;
   const addPanel = stop ? (
       <DayAddPanel
-        city={stop.dest?.city || ''}
+        // The town ("Rome"), not the airport's name ("Rome (Fiumicino)").
+        city={cityLabel(stop.dest?.city || '')}
         deck={browseDeck}
         farDeck={farSights}
         assignedIdx={dayAssignedIdx}
-        onToggle={toggleActivity}
+        onToggle={toggleStopWithUndo}
         onFocus={focusPlace}
         focusedIdx={flyPoi?.idx ?? null}
         query={poiQuery}
@@ -2190,8 +2245,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         customBusy={customBusy}
         suggestions={addSuggestions}
         limited={activities.limited}
-        pick={addPick}
+        pick={openingPick(addPick, shortlistDeck.length)}
         onPick={setAddPick}
+        nearIsStop={nearIsStop(dayAssignedIdx, activities.items)}
+        walkMin={(km) => estimateWalkMinutes(km * 1.3)}
+        ticketOf={ticketOf}
         shortlist={shortlistDeck}
         near={stop?.dest ? nearFrom(dayAssignedIdx, activities.items, cityCoords(stop.dest)) : null}
         distKm={haversineKm}

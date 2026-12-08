@@ -723,3 +723,34 @@
 .dayws-add .daya-shot .day-thumb-empty { background: var(--primary); box-shadow: none; color: var(--action-text); --icon-cut: var(--primary); }
 .dayws-add .daya-shot .day-thumb-empty svg { width: 28px; height: 28px; }
 /* fix5:day end */
+/* fable-days:day K1, reel tabs v2, the Fable judgement of the days
+   (2026-12-08). Ask Viantra: the newest answer's Add pinned over "Or try",
+   no place cut at the fold (the held sheet gives the half row's strip back),
+   a tick on a place that is on the day and nothing drawn when it is not.
+   Add a stop: the picture's 14 px pills, Saved's way on as a cream pill.
+   The day's costs sheet and the note field on the sand and cream, never
+   white. Stop marks: solid ink glyphs on the sand disc. */
+.dbot.is-sheet.is-held { padding-top: calc(min(var(--dbot-top), 32dvh) + var(--dbot-fold, 0px)); }
+.dbot .dbot-row { grid-template-columns: 52px minmax(0, 1fr) var(--tap); }
+.dbot .dbot-row-state { width: var(--tap); height: var(--tap); }
+.dbot .dbot-row-state:not([data-on]) { border-color: transparent; }
+.dbot .dbot-comp > .dbot-pin { display: block; }
+.dbot .dbot-comp > .dbot-pin + .dbot-try.is-row { padding-top: 0; }
+.day-ws .dayp .dayp-summary { background: var(--plan-cream); }
+
+.dayws-add .daya-picks .ui-chip { font-size: var(--text-body); }
+.dayws-add .daya-empty .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); font-size: var(--text-body); font-weight: 700; }
+
+.fsheet.day-receipt-sheet { background: var(--surface-page); --costbar-fill-0: var(--action-hover); --costbar-fill-1: var(--action); --costbar-fill-2: var(--plan-mark); --costbar-fill-3: var(--text-3); }
+.day-receipt-sheet .frr-card { border-color: var(--plan-hair); background: var(--plan-cream); }
+.day-receipt-sheet .frr-head { border-bottom-color: var(--plan-hair); background: var(--plan-sand); }
+.day-receipt-sheet .frr-foot { background: var(--plan-sand); }
+
+.day-ws .tpd-note-form { margin-bottom: var(--space-6); }
+.day-ws .tpd-note-form textarea { border: var(--stroke-hair) solid var(--plan-line); border-radius: var(--radius-card); background: var(--plan-cream); }
+.day-ws .tpd-note-form textarea:focus-visible { border-color: var(--action); }
+.day-ws .tpd-note-form .btn.btn-secondary { min-height: var(--tap); padding-inline: var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-weight: 800; }
+.day-ws .tpd-note-form .btn.btn-quiet { min-height: var(--tap); }
+
+.dayt-stop:not(.is-on) .dayt-disc { color: var(--text); --icon-cut: var(--plan-disc-bg); }
+/* fable-days:day end */

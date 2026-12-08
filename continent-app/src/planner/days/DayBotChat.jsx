@@ -39,6 +39,8 @@ const FAIL_KEY = {
   auth: 'ai.signIn', no_auth_config: 'ai.signIn', user_cap: PASSES_ON ? 'ai.quotaUser' : 'ai.quotaFree', global_cap: 'ai.quotaGlobal',
   no_ai: 'ai.unavailable', too_few: 'ai.tooFew',
 };
+// How far (px) the held sheet may grow to show a place whole instead of cutting it.
+const FOLD_GROW_MAX = 24;
 const NUDGES = ['ai.nudgeMore', 'ai.nudgeFewerSteps', 'ai.nudgeFood', 'ai.nudgeIndoor'];
 
 export function DayBotChat({
@@ -76,6 +78,10 @@ export function DayBotChat({
   // Judgement plan B4: the talk opens on the newest request, not the list's
   // end, so the request, the summary and the places read from the top as in
   // the picture; the rest of a long answer is a scroll below.
+  // The Fable judgement of the days (fix 1): no place is cut at the fold.
+  // The held sheet gives back the strip a half-shown place would take, so
+  // the list ends under a whole place and the rest is a scroll away.
+  const [fold, setFold] = useState(0);
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -84,7 +90,23 @@ export function DayBotChat({
     if (!newest) { el.scrollTop = el.scrollHeight; return; }
     const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
     el.scrollTop += newest.getBoundingClientRect().top - el.getBoundingClientRect().top - pad;
-  }, [msgs, busy]);
+    if (docked || heldTop == null) return;
+    // The list's height with nothing given back; the places are measured from its top.
+    const box = el.getBoundingClientRect();
+    const full = box.height + fold;
+    const bots = el.querySelectorAll('.dbot-bot');
+    const rows = [...(bots[bots.length - 1]?.querySelectorAll('.dbot-row') || [])].map((r) => {
+      const b = r.getBoundingClientRect();
+      return { top: b.top - box.top, bottom: b.bottom - box.top };
+    });
+    const cut = rows.find((r) => r.top < full && r.bottom > full);
+    const whole = rows.filter((r) => r.bottom <= full).pop();
+    // A place cut by a few px gets them (the sheet grows a little, as the
+    // picture's two whole places); otherwise the list ends under the last
+    // whole place. A list of one tall place keeps its room.
+    const need = cut ? Math.ceil(cut.bottom - full) : 0;
+    setFold(!cut ? 0 : need <= FOLD_GROW_MAX ? -need : whole ? Math.ceil(full - whole.bottom) : 0);
+  }, [msgs, busy, heldTop]); // eslint-disable-line react-hooks/exhaustive-deps -- fold is the effect's own result; the answer and the held height are what change it
   // The quiet row's "More": the other changes, Change something, Copy and Try again.
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -130,6 +152,15 @@ export function DayBotChat({
     send(t('bot.s.plan'));
   }, [preset, signedIn]); // eslint-disable-line react-hooks/exhaustive-deps -- one-shot, guarded by autoRan
   const add = (p, id) => { onApply(p); setApplied(id); };
+  // The answer goes on the day whole, in place of what is there; on a day
+  // that has stops the button says so ("Replace Day 1 with this"). The
+  // day's dark Undo line follows either way (DayPlannerTab's applyAiWithUndo).
+  const addButton = (p, id, pinned = false) => (
+    <Button size={pinned ? 'md' : 'sm'} variant="primary" block={pinned} className="dbot-add" data-replaces={stopsCount > 0 || undefined}
+      iconStart={stopsCount > 0 ? <RedoIcon size={15} /> : <PlusIcon size={15} />} onClick={() => add(p, id)}>
+      {t(stopsCount > 0 ? 'bot.replace' : 'bot.add', { n: dayNumber })}
+    </Button>
+  );
   const copy = (p) => {
     const lines = [`${t('bot.sub', { n: dayNumber, city })}`, ...p.stops.map((s) => `${s.arrive || ''} ${s.name}`.trim())];
     navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
@@ -145,7 +176,7 @@ export function DayBotChat({
     <aside
       ref={panelRef}
       className={`dbot${docked ? ' is-docked' : ' is-sheet'}${heldTop != null ? ' is-held' : ''}`}
-      style={heldTop != null ? { '--dbot-top': `${heldTop}px` } : undefined}
+      style={heldTop != null ? { '--dbot-top': `${heldTop}px`, '--dbot-fold': `${fold}px` } : undefined}
       aria-label={t('bot.title')}
       role={docked ? 'complementary' : 'dialog'}
       aria-modal={docked ? undefined : 'true'}
@@ -207,7 +238,9 @@ export function DayBotChat({
                   {p.stops.map((s, k) => {
                     // Judgement plan B4: the picture's tick per place. The
                     // planner adds the whole answer at once, so the mark is
-                    // the place's state (on the day or not), not a button.
+                    // the place's state (on the day or not), not a button:
+                    // a filled tick on the day, nothing drawn when not (an
+                    // empty ring read as a dead button, the Fable judgement).
                     const on = done || dayNames.includes(s.name);
                     return (
                       <li key={k} className="dbot-row">
@@ -225,13 +258,16 @@ export function DayBotChat({
                 </ol>
                 {/* Judgement plan B4: one "Add to Day n" under every answer's
                     places; Change something is a row of the quiet row's More. */}
-                <div className="dbot-card-f">
-                  {done ? (
-                    <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
-                  ) : (
-                    <Button size="sm" variant="primary" className="dbot-add" iconStart={<PlusIcon size={15} />} onClick={() => add(p, m.id)}>{t('bot.add', { n: dayNumber })}</Button>
-                  )}
-                </div>
+                {/* The Fable judgement of the days (fix 1): the newest
+                    answer's Add is pinned over "Or try", in view when the
+                    answer arrives; an older answer keeps its own here. */}
+                {(done || i !== last) && (
+                  <div className="dbot-card-f">
+                    {done ? (
+                      <Chip kind="status" tone="positive" icon={<CheckIcon size={12} />}>{t('bot.added', { n: dayNumber })}</Chip>
+                    ) : addButton(p, m.id)}
+                  </div>
+                )}
               </div>
               {/* T1215: the summary and the stops' reasons are the model's
                   words. Judgement plan B3: the line stays, small, at the
@@ -265,6 +301,9 @@ export function DayBotChat({
             changes as the picture's two pills, and a "More" pill that opens
             the rest in place: the other two changes, Change something, Copy
             and Try again. Add to Day n sits under the answer's places. */}
+        {lastPlan && !busy && applied !== lastPlan.id && (
+          <div className="dbot-pin">{addButton(lastPlan.plan, lastPlan.id, true)}</div>
+        )}
         {lastPlan && !busy && (
           <div className="dbot-try is-row">
             <p className="dbot-try-h" id="dbot-more-h">{t('bot.orTry')}</p>
