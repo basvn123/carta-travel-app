@@ -1,6 +1,6 @@
 # Report: Plan, My trips and Friends at reel level, round 2 (K1, "reel tabs v2")
 
-Status: built; the owner gave the go-ahead on 8 Dec to merge into main and deploy once his notes were built. Migrations 079, 080, 081 are his to apply.
+Status: merged into main on 8 Dec 2026 (merge commit `f37e3b1af6`, undo with `git revert -m 1 f37e3b1af6`) and deployed live the same evening on the owner's go-ahead (build, css, data, preview, main; production deployment `b15adb69.carta-app.pages.dev`). The prune was not run: it is the owner's step. The regenerated mountains data of another session was held back and did not ship. Migrations 079, 080, 081 are the owner's to apply; until then the parts that need them stay hidden.
 
 Branch: `p15-reel-tabs-v2` (worktree `wt/reeltabs-v2`), from `main` at `c71f0ae9cc`; 173 commits before this update of the report. ROADMAP: K1. Written 2026-12-08, updated the same day after the owner's notes on checkpoint F.
 
