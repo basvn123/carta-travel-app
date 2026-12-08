@@ -15,7 +15,11 @@
 .cst-unit:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 .cst-fig { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 2px 0 0; }
 .cst-paid { font-size: var(--text-display); font-weight: 900; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--text); }
-.cst-fig > span { color: var(--text-2); font-size: var(--text-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cst-fig > span, .cst-est-open { color: var(--text-2); font-size: var(--text-label); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The estimate's own door: the words by the figure, with a chevron; a 44 px target that takes no room. */
+.cst-est-open { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); margin: -14px -4px -14px 0; padding: 0 0 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; font: inherit; font-size: var(--text-label); font-weight: 700; line-height: 1; cursor: pointer; }
+.cst-est-open svg { color: var(--text-3); }
+.cst-est-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cst-bar { display: block; height: 6px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; }
 .cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
@@ -62,6 +66,14 @@ button.cst-line { cursor: pointer; }
 .cst-sech span { color: var(--text-2); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cst-empty, .cst-tap { margin: 0; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
 .cst-plan10 { margin: 0 0 var(--space-1); }
+/* Nothing paid yet: one line, the pinned Add a cost does the rest. */
+.cst-none { padding: var(--space-5) 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
+/* The estimate's sheet: the figure once, then a line for each part. */
+.cst-est { display: grid; }
+.cst-est-fig { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-est-fig b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cst-est .cst-line.is-ny { border-bottom-color: var(--plan-hair); }
+.cst-est .cst-est-more { border-bottom: 0; color: var(--text-2); font-size: var(--text-label); }
 
 /* The trip page's pinned bar on the trip's own days: Paid so far opens Costs,
    Plan your days as a disc, Add a cost the one main button (K1, G15 phase 2). */

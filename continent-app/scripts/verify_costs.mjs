@@ -69,6 +69,22 @@ const nets = () => page.evaluate(() => [...document.querySelectorAll('.cst-bw')]
 // The amount is typed in its own field (the device's keyboard), as the picture's sheet.
 const typeAmount = (v, p = page) => p.locator('.sp-sheet .sp-amt-in').fill(v);
 const sheetGone = () => page.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
+// The estimate's parts live in a sheet behind "of ... estimate" (owner, checkpoint F note 2):
+// open it, read each part, close it again.
+const estParts = async () => {
+  const door = page.locator('[data-testid="cst-est-open"]');
+  if (!(await door.count())) return { open: false, parts: [] };
+  await door.click();
+  const open = await page.waitForSelector('[data-testid="cst-est"]', { timeout: 5000 }).then(() => true).catch(() => false);
+  await page.waitForTimeout(300);
+  const parts = await page.evaluate(() => [...document.querySelectorAll('[data-testid="cst-est"] .cst-line')].map((e) => ({
+    key: e.dataset.line, cents: e.querySelector('.cst-amt')?.dataset.cents || null, paid: e.classList.contains('is-paid'), ny: e.classList.contains('is-ny'), button: e.tagName === 'BUTTON',
+  })));
+  await page.keyboard.press('Escape');
+  await sheetGone();
+  return { open, parts };
+};
+const estStay = async () => (await estParts()).parts.find((p) => p.key === 'stay')?.cents ?? null;
 
 // Plan a trip and land on its page.
 // The device clock is Playwright's, so the trip-day pass can move it into the trip.
@@ -110,21 +126,42 @@ check('costs: the unit is one small control and still switches', await (async ()
   const sel = page.locator('.cst-unit select');
   if (!(await sel.count())) return (await page.locator('.cst-per').count()) === 0;
   const h = await page.evaluate(() => document.querySelector('.cst-unit').getBoundingClientRect().width);
-  const lines0 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  const lines0 = await estStay();
   await sel.selectOption('person');
   await page.waitForTimeout(300);
-  const lines1 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  const lines1 = await estStay();
   await sel.selectOption('group');
   await page.waitForTimeout(300);
-  const lines2 = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  const lines2 = await estStay();
   return h < 140 && lines0 === lines2 && (lines0 == null || Number(lines1) < Number(lines0));
 })());
 check('costs: Add a cost pinned, one main button', (await page.locator('.cst-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
-const est = await page.evaluate(() => {
-  const lines = [...document.querySelectorAll('.cst-line:not(.is-ny):not(.is-paid) .cst-amt')].map((e) => Number(e.dataset.cents || 0));
-  const head = document.querySelector('.cst-fig > span')?.textContent || '';
-  return { lines, head };
-});
+const est0 = await estParts();
+const est = {
+  lines: est0.parts.filter((p) => !p.ny && !p.paid).map((p) => Number(p.cents || 0)),
+  head: await page.evaluate(() => document.querySelector('.cst-fig > span, .cst-est-open > span')?.textContent || ''),
+};
+// Owner, checkpoint F note 2: a cost that is not paid yet is not in the list; it stays in the estimate.
+check('costs: the list holds no part that is not paid yet', (await page.locator('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny').count()) === 0);
+check('costs: nothing paid, one line says so', (await page.locator('.cst-panel .sp-row, .cst-panel .cst-line').count()) > 0 || (await page.locator('[data-testid="cst-none"]:visible').count()) === 1);
+check('costs: "of ... estimate" opens the estimate with a line a part, each with its door', est0.open && est0.parts.length >= 3
+  && est0.parts.filter((p) => ['travel', 'stay', 'food', 'around'].includes(p.key)).every((p) => p.button), JSON.stringify(est0.parts));
+check('costs: the estimate\'s door is 44 px', await page.evaluate(() => { const r = document.querySelector('[data-testid="cst-est-open"]')?.getBoundingClientRect(); return !r || (r.height >= 44 && r.width >= 44); }));
+// A part's door still opens what the list's row opened: from the sheet, the receipt's fold opens on the page.
+check('costs: a part in the estimate opens its door and the sheet steps aside', await (async () => {
+  const door = page.locator('[data-testid="cst-est-open"]');
+  if (!(await door.count())) return true;
+  await door.click();
+  await page.waitForSelector('[data-testid="cst-est"]', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+  await page.locator('[data-testid="cst-est-lines"]').click();
+  await page.waitForTimeout(700);
+  const ok = (await page.locator('[data-testid="cst-est"]').count()) === 0 && (await page.locator('#cst-estimate').count()) === 1;
+  await page.locator('[data-testid="cst-est-door"]').click();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  return ok && (await page.locator('#cst-estimate').count()) === 0;
+})());
 const estHead = cents(est.head.replace(/[^\d.,]/g, '').replace(/[.,]\d{2}$/, ''));
 const estSum = est.lines.reduce((a, b) => a + b, 0);
 check('costs: the estimate lines add up to the estimate', !est.head || Math.abs(Math.round(estSum / 100) - estHead) <= 1, JSON.stringify({ estSum, head: est.head }));
@@ -135,7 +172,7 @@ if (W >= 1024) {
   // Each once: beside the tab the card drops its rows and its Group / Per person switch.
   check('costs: the price column shows, without the lines the tab holds', (await page.locator('.tpg-side .tpc').count()) === 1 && (await page.locator('.tpg-side .tpc-lines, .tpg-side .ccard-rows').count()) === 0);
   check('costs: one Group / Per person switch on the page', (await page.locator('.tpg-side .tpc-seg, .tpg-side .ccard-per').count()) === 0 && (await page.locator('.cst-per').count()) <= 1);
-  const tabStay = await page.locator('.cst-line[data-line="stay"] .cst-amt').getAttribute('data-cents').catch(() => null);
+  const tabStay = await estStay();
   // The column prints whole euros that add up to its whole total (the leftover euro on the largest part); the tab prints cents.
   check('costs: Stay reads the same on the column and in the tab, to the euro', Boolean(cardStay) && Boolean(tabStay) && Math.abs(Number(cardStay) - Number(tabStay) / 100) <= 1, `${cardStay} vs ${tabStay}`);
 }
@@ -456,7 +493,7 @@ await gp.locator('[data-testid="gc-name"]').fill('Sam');
 await gp.locator('[data-testid="gc-join"]').click();
 await gp.waitForSelector('[data-testid="cst"]', { timeout: 8000 }).catch(() => {});
 check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][data-ledger="link"]').count()) === 1 && (await gp.locator('.cst .sp-row').count()) === 1);
-check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-estimate').count()) === 0);
+check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-est-open, .cst-estimate').count()) === 0);
 await gp.locator('.cst-add').click();
 await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('60', gp);

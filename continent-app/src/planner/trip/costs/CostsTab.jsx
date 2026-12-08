@@ -7,10 +7,13 @@
  *   head      Paid so far (the one figure, lib/costs/paidSoFar.js), for the
  *             group or a person, against the estimate; your own balance
  *             with Settle up when you owe or get money back
- *   Costs     a line for each part of the plan with what is paid on it, then
- *             the costs added on the trip (Today and Yesterday under way),
- *             All spending; the estimate's own controls and line by line
- *             receipt under them
+ *   Costs     only what is paid (owner, checkpoint F note 2): the costs added
+ *             on the trip (Today and Yesterday under way) and a part of the
+ *             plan paid in the plan itself; All spending; the estimate's own
+ *             controls and line by line receipt under them
+ *   estimate  "of ... estimate" by the figure opens a sheet with a line for
+ *             each part of the plan (what the list's dashed rows were): its
+ *             estimate, what is paid on it, and the same door a tap opened
  *   Balances  a row a person: a signed figure and a word, green gets back,
  *             red owes (the one place those colours are used); a tap shows
  *             who paid what; Settle up opens the fewest payments
@@ -32,6 +35,7 @@ import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { countWord } from '../../finder/finderText.js';
 import { formatMoney } from '../../../lib/money.js';
 import { haptic } from '../../../lib/haptics.js';
+import { scrollBehavior } from '../../../lib/motion.js';
 import { JourneyLine } from '../../../auth/mytrips/atlas/JourneyLine.jsx';
 import { daysUntil } from '../../../lib/myTrips.js';
 import { parseSpeech, parseReceipt } from '../../../lib/spend/parse.js';
@@ -409,6 +413,8 @@ export function CostsTab({
   const photoUrl = useReceiptUrl(sheet ? photoId : null);
 
   /* ── The head ── */
+  // The estimate's parts live in a sheet behind the figure's own line.
+  const estParts = lines.some((l) => l.estCents != null || l.notYet || l.paidCents > 0);
   const estCents = psf.estimateCents;
   const pct = estCents > 0 ? Math.min(100, Math.round((psf.paidCents / estCents) * 1000) / 10) : 0;
   const estText = estCents != null ? formatMoney(estCents / 100, { precision: 'whole', locale: lang }) : '';
@@ -435,7 +441,11 @@ export function CostsTab({
       </div>
       <p className="cst-fig">
         <b className="cst-paid" data-paid-cents={psf.paidCents}>{eur(psf.paidCents)}</b>
-        {estText && <span>{t('cst.ofEstimate', { eur: estText })}</span>}
+        {estText && (estParts ? (
+          <Pressable type="button" className="cst-est-open" data-testid="cst-est-open" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet({ kind: 'estimate' })}>
+            <span>{t('cst.ofEstimate', { eur: estText })}</span><ChevronRightIcon size={14} />
+          </Pressable>
+        ) : <span>{t('cst.ofEstimate', { eur: estText })}</span>)}
       </p>
       {estCents > 0 && (
         <span className="cst-bar" role="img" aria-label={t('cst.barAria', { paid: eur(psf.paidCents), est: estText })}>
@@ -472,7 +482,8 @@ export function CostsTab({
     const sub = paid ? (l.payers.length === 1 ? (l.payers[0] === ME ? t('cst.youPaid') : t('cst.namePaid', { name: nameOf(l.payers[0]) })) : t('cst.paid'))
       : l.notYet ? t('cst.outside') : l.paidCents > 0 ? t('cst.paidLine', { eur: eur(l.paidCents) }) : t('cst.notPaid');
     const payer = paid && l.payers.length === 1 ? byId(l.payers[0]) : null;
-    const act = onLine && ['travel', 'stay', 'food', 'around'].includes(l.key) ? () => { setEstOpen(true); onLine(l.key); } : l.rowIds.length ? () => setSheet({ kind: 'all' }) : null;
+    // From the estimate's sheet the door opens on the page: the sheet steps aside first.
+    const act = onLine && ['travel', 'stay', 'food', 'around'].includes(l.key) ? () => { if (sheet?.kind === 'estimate') setSheet(null); setEstOpen(true); onLine(l.key); } : l.rowIds.length ? () => setSheet({ kind: 'all' }) : null;
     const Tag = act ? Pressable : 'div';
     return (
       <Tag key={l.key} {...(act ? { type: 'button', onClick: act, haptic: 'tick' } : {})} className={`cst-line${paid ? ' is-paid' : l.notYet ? ' is-ny' : ' is-est'}`} data-line={l.key}>
@@ -497,11 +508,14 @@ export function CostsTab({
           dayLabels={dayTotals.map((d, i) => (i + 1 > dayNum ? t('sp.dayN', { n: i + 1 }) : formatMoney(d.eur || 0)))}
           label={`${t('sp.perDayLabel')}: ${dayTotals.slice(0, dayNum).map((d, i) => `${t('sp.dayN', { n: i + 1 })} ${formatMoney(d.eur || 0)}`).join(', ')}`} /></div>
       )}
-      {/* One list (the comp): the costs added, then each part of the plan. */}
+      {/* Only what is paid (owner, checkpoint F note 2): the costs added, then a part
+          of the plan paid in the plan itself. What is not paid yet stays in the
+          estimate, behind the figure's "of ... estimate". */}
       <div className="cst-lines">
         {restRows.slice(0, 6).map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={fresh === r.id} />)}
-        {[...lines].sort((a, b) => lineRank(a) - lineRank(b)).map(lineRow)}
+        {lines.filter(planPaid).map(lineRow)}
       </div>
+      {!onTrip && rows.length === 0 && !lines.some(planPaid) && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
       {onTrip && (
         <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.tabToday'), amount: eur(mineOnDay(rows, todayIso).cents) })}>
           <div className="cst-sech"><h3>{t('sp.tabToday')}</h3><span>{eur(mineOnDay(rows, todayIso).cents)}</span></div>
@@ -708,6 +722,25 @@ export function CostsTab({
         <Pressable type="button" className="cst-facebtn" onClick={() => pickFace(p.id)}>{t('sp.facePhoto', { name })}</Pressable>
       </div>
     ) : null;
+  } else if (sheet?.kind === 'estimate') {
+    sheetLabel = t('cst.estTitle');
+    const toLines = () => {
+      setSheet(null);
+      setEstOpen(true);
+      window.requestAnimationFrame(() => document.querySelector('[data-testid="cst-est-door"]')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
+    };
+    body = (
+      <div className="cst-est" data-testid="cst-est">
+        <h2 className="sp-ctitle">{sheetLabel}</h2>
+        <p className="cst-est-fig"><b>{estText}</b><span>{per === 'person' ? t('tp.forPerson') : unitGroup}</span></p>
+        <div className="cst-lines">{[...lines].sort((a, b) => lineRank(a) - lineRank(b)).map(lineRow)}</div>
+        {estimate && (
+          <Pressable type="button" className="cst-all cst-est-more" haptic="tick" onClick={toLines} data-testid="cst-est-lines">
+            <span>{t('cst.estLines')}</span><ChevGlyph size={18} />
+          </Pressable>
+        )}
+      </div>
+    );
   } else if (sheet?.kind === 'settle') {
     sheetLabel = t('sp.settle');
     const canNudgeAll = ledger.caps.nudge && inbound.filter((x) => !nudgedRecently(x.from)).length > 1;

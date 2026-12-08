@@ -11420,6 +11420,8 @@ export const en = {
   "cst.when": "When",
   "cst.takePhoto": "Take the photo",
   "cst.estLines": "The estimate, line by line",
+  "cst.estTitle": "The estimate",
+  "cst.none": "No costs yet",
   "pf.reach.byTime": "By travel time",
   "pf.reach.pickAirports": "Pick airports",
   "pf.reach.upTo": "Up to",

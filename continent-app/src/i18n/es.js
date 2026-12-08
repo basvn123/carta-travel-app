@@ -11333,6 +11333,8 @@ export const es = {
   "cst.when": "Cuándo",
   "cst.takePhoto": "Hacer la foto",
   "cst.estLines": "La estimación, línea a línea",
+  "cst.estTitle": "La estimación",
+  "cst.none": "Aún no hay gastos",
   "pf.reach.byTime": "Por tiempo de viaje",
   "pf.reach.pickAirports": "Elegir aeropuertos",
   "pf.reach.upTo": "Hasta",

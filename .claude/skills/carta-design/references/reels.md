@@ -303,3 +303,23 @@ Owner's answers on the open questions page (2026-12-04, https://claude.ai/artifa
 11. Of the unasked extras: build "Decided remembered after a reload" and "leaving a circle"; the stop times and the exact "Add a stop here" insert wait.
 12 to 18. Confirmed as built: New trip on the dock's +; Saved's one Select; the day's doors; price rows as sheets and the logo in the pass; the stay's controls and Check guesses; Costs; Friends' menus and Undo.
 19, 20. All days and the group trip look right as built.
+
+## Owner's notes on checkpoint F (8 Dec 2026)
+
+Given on the final review page, next to the built screens. These override the approved pictures where they differ.
+
+1. Compare: the small text under the title ("Rome: 12 to 19 Jan, 7 nights. Salzburg and Hallstatt: ...") and the small note lines need a cleaner look and a nicer feel.
+2. Costs tab: a cost that is not paid yet is left out of the Costs list. It stays in the estimate ("of EUR 1,956 estimate").
+3. Balances: "Tap a person for who paid what" and "Add who came along" must look cleaner and nicer.
+4. "1 payment settles the trip" (the count line on Settle up) goes.
+5. "With my group" sheet: the dropdown for Traveller 2 is cut off. Fix it and make the section cleaner.
+6. My trips, Saved on the map: make the map cleaner and real.
+7. A followed price ("A bed in Hallstatt"): the graph must be much better: clean, insightful, clear axes. Remove "Scale from ...".
+8. Your Europe: the map feels cut off.
+9. Your Europe: less gap between "Countries as a list" and "Past trips".
+10. Past trips: remove "2 trips, 11 nights" next to the year.
+11. Settle up receipt: make the difference between "Your part" and "You paid" clearer, with more structure.
+12. The dock: the white part rises above the + button. This cannot be. It must be really better.
+13. The desktop header needs the same background as the main section.
+14. Desktop: the "Viantra's Custom Trips" row needs more width (it sits as a narrow strip in the middle of the page).
+15. The "Style" button (the pale half circle with sliders at the screen's edge): its look really needs to be better.

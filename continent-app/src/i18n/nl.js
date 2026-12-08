@@ -11333,6 +11333,8 @@ export const nl = {
   "cst.when": "Wanneer",
   "cst.takePhoto": "Maak de foto",
   "cst.estLines": "De schatting, regel voor regel",
+  "cst.estTitle": "De schatting",
+  "cst.none": "Nog geen kosten",
   "pf.reach.byTime": "Op reistijd",
   "pf.reach.pickAirports": "Kies luchthavens",
   "pf.reach.upTo": "Tot",
