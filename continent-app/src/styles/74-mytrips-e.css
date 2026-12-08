@@ -1597,7 +1597,9 @@
 .mte-yline-y i.is-r4 { background: var(--umber-800); }
 .mte-yline-y[aria-pressed="true"] { color: var(--text); }
 .mte-yline-y[aria-pressed="true"] i { width: var(--mt-year-on); height: var(--mt-year-on); margin-top: 0; background: var(--surface-page); box-shadow: var(--elev-mt-year-on); }
-.mte-eu-list { justify-self: end; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* The link keeps its full tap height, but its empty lower half gives the space back, so the
+   section after it ("Past trips") starts at the tab's section rhythm from the words (K1 note 9). */
+.mte-eu-list { justify-self: end; min-height: var(--tap); margin-bottom: calc(-1 * var(--space-3)); padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .mte-ring path { transition: stroke var(--dur-2) var(--ease-out); }
   .mte-ring path.is-on { animation: mte-ring-in var(--dur-2) var(--ease-out) both; animation-delay: calc(var(--i) * 12ms); }

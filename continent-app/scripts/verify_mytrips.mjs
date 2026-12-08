@@ -936,6 +936,16 @@ async function europeChecks(browser, v, w) {
       const top = (s) => q(s)?.getBoundingClientRect().top ?? -1;
       return {
         years: document.querySelectorAll('.mt-pyear').length,
+        // K1 note 10 on checkpoint F: each year heading is the year alone, no trips and nights count.
+        yearOnly: [...document.querySelectorAll('.mt-pyear .mte-pyear-h')].every((h) => /^\d{4}$/.test(h.innerText.trim())),
+        lift: (() => {
+          // K1 note 9: from the words of "Countries as a list" to "Past trips" no wider than the tab's section gap.
+          const a = q('[data-mte="countries-list"]'); const h = q('#mt-past-h');
+          if (!a || !h || a.getBoundingClientRect().left > h.getBoundingClientRect().right) return 0;
+          const r = document.createRange(); r.selectNodeContents(a);
+          const gap = parseFloat(getComputedStyle(q('.mte-europe')).rowGap) || 0;
+          return Math.round(h.getBoundingClientRect().top - r.getBoundingClientRect().bottom - gap);
+        })(),
         open: open.length,
         openText: open.every((e) => e.querySelector('.mt-sliv-name')?.innerText.trim() && /\d+ nights?|out of 10/.test(e.querySelector('.mt-sliv-meta')?.innerText || '')),
         thinWords: thin.filter((e) => e.innerText.trim()).length,
@@ -947,6 +957,8 @@ async function europeChecks(browser, v, w) {
         order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="europe-charts"]')],
       };
     });
+    if (!lower.yearOnly) bad('a past trips year heading carries more than the year');
+    if (lower.lift > 4) bad(`"Countries as a list" to "Past trips": ${lower.lift} px over the section gap`);
     if (!lower.years || lower.open !== lower.years || !lower.openText || lower.thinWords || !lower.thinNamed || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
     if (!/^Badges/.test(lower.badge) || !/\d+ of \d+/.test(lower.badge) || !/See them/.test(lower.badge)) bad(`badges row: "${lower.badge}"`);
     if (lower.yc.join('|') !== 'Adjust|Share') bad(`year card row: ${lower.yc.join('|')}`);
