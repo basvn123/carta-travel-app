@@ -189,6 +189,13 @@ if (await page.locator('.cst-nobody').count()) {
   await page.waitForTimeout(400);
 } else {
   check('balances: the crew is editable under the balances', (await page.locator('.cst-crew .mt-crew').count()) === 1);
+  // Owner, checkpoint F note 3: no helper line; who came along is a row in the people's own shape, its disc under their faces.
+  check('balances: no helper line, Add who came along is a row aligned with the people', await page.evaluate(() => {
+    const face = document.querySelector('.cst-bw .sp-face')?.getBoundingClientRect();
+    const disc = document.querySelector('.cst-crew .mt-crew-row .icon-btn')?.getBoundingClientRect();
+    const row = document.querySelector('.cst-crew .mt-crew-row')?.getBoundingClientRect();
+    return !document.querySelector('.cst-tap') && !!face && !!disc && !!row && Math.abs(face.left - disc.left) <= 1 && disc.width >= 44 && disc.height >= 44 && row.height >= 44;
+  }));
 }
 check('balances: two people', (await page.locator('.cst-bw').count()) === 2);
 
@@ -258,8 +265,10 @@ await page.locator('.cst-stand').click();
 await page.waitForSelector('.sp-sheet[data-kind="settle"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(600);
 await shot('settle');
-// One payment: the picture's one line says it ("1 payment settles the trip"); the n of m count shows from two payments.
-if (LANG === 'en') check('settle: the line takes its plural', /^1 payment settles the trip$/.test((await page.locator('.cst-one').innerText().catch(() => '')).trim()) && (await page.locator('.cst-prog').count()) === 0, await page.locator('.cst-one').innerText().catch(() => ''));
+// Owner, checkpoint F note 4: no "1 payment settles the trip" line; the card keeps who pays whom and how much. The n of m count shows from two payments.
+check('settle: no count line, the card says who pays whom and how much', (await page.locator('.cst-one').count()) === 0 && (await page.locator('.cst-prog').count()) === 0
+  && !/settles? the trip/i.test(await page.locator('.sp-sheet[data-kind="settle"]').innerText().catch(() => 'settles the trip'))
+  && (await page.locator('.cst-mom .cst-who').count()) === 2 && /\d/.test(await page.locator('.cst-mom .cst-mid b').innerText().catch(() => '')), await page.locator('.cst-one').innerText().catch(() => ''));
 check('settle: red and green under the faces, each with its sign and word', await page.evaluate(() => {
   const sg = [...document.querySelectorAll('.cst-mom .cst-who .cst-sg')].map((e) => ({ side: e.dataset.side, text: e.textContent, color: getComputedStyle(e).color }));
   return sg.length === 2 && sg[0].side === 'minus' && /^−/.test(sg[0].text) && sg[0].color === 'rgb(176, 42, 55)' && sg[1].side === 'plus' && /^\+/.test(sg[1].text) && sg[1].color === 'rgb(47, 107, 79)'
@@ -329,15 +338,6 @@ await shot('share');
 check('move: the group sheet, no link entry', (await page.locator('[data-testid="cst-share"]').count()) === 1 && !/link/i.test(await page.locator('[data-testid="cst-share"]').innerText()));
 check('move: not without a confirmed match', await page.locator('[data-testid="cst-share-go"]').isDisabled());
 const other = page.locator('.cst-mp:not([data-person="me"])').first();
-await other.locator('select').selectOption('u-sam');
-await other.locator('.cst-cf').click();
-check('move: Share once every match is confirmed', !(await page.locator('[data-testid="cst-share-go"]').isDisabled()));
-const vibM = await page.evaluate(() => window.__vib);
-await page.locator('[data-testid="cst-share-go"]').tap();
-await sheetGone();
-await page.waitForTimeout(800);
-check('move: one firm haptic for the share', (await page.evaluate(() => window.__vib)) - vibM === 1, String((await page.evaluate(() => window.__vib)) - vibM));
-check('move: the tab reads the group', (await page.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'group');
 // Owner, checkpoint F note 5: the picker shows its value whole (it read "Pick a ..." at 390 px).
 const pickRoom = () => page.evaluate(() => {
   const s = document.querySelector('.cst-mp:not([data-person="me"]) select');
@@ -360,9 +360,18 @@ check('move: who is who, the two sides named once and a row a person', await pag
   return h === 2 && rows.length >= 2 && lefts.every((x) => x === lefts[0]) && cf.every((r) => r.width >= 44 && r.height >= 44)
     && document.querySelector('.cst-share').scrollWidth <= document.querySelector('.cst-share').clientWidth + 1;
 }));
-check('move: Shared with the group, Take back offered', (await page.locator('[data-testid="cst-shared"] .cst-takeback').count()) === 1);
+await other.locator('select').selectOption('u-sam');
 const room1 = await pickRoom();
 check('move: the picker has room for the chosen name', room1.ok, JSON.stringify(room1));
+await other.locator('.cst-cf').click();
+check('move: Share once every match is confirmed', !(await page.locator('[data-testid="cst-share-go"]').isDisabled()));
+const vibM = await page.evaluate(() => window.__vib);
+await page.locator('[data-testid="cst-share-go"]').tap();
+await sheetGone();
+await page.waitForTimeout(800);
+check('move: one firm haptic for the share', (await page.evaluate(() => window.__vib)) - vibM === 1, String((await page.evaluate(() => window.__vib)) - vibM));
+check('move: the tab reads the group', (await page.locator('[data-testid="cst"]').getAttribute('data-ledger')) === 'group');
+check('move: Shared with the group, Take back offered', (await page.locator('[data-testid="cst-shared"] .cst-takeback').count()) === 1);
 check('move: the cost moved once, Paid so far kept', (await page.locator('.cst .sp-row').count()) === 1 && (await paidHead()) === head0 + 4000, String(await paidHead()));
 const moved = await page.evaluate(() => Object.entries(localStorage).map(([, v]) => v).find((v) => v.includes('"moved"')) || '');
 check('move: the phone copy kept and marked moved', /"moved":\{"backend":"group"/.test(moved) && /"done":true/.test(moved));

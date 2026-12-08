@@ -569,7 +569,7 @@ export function CostsTab({
   const balancesBody = others.length === 0 ? (
     <div className="cst-nobody">
       <p>{t('sp.nobody')}</p>
-      {crewBar}
+      <div className="cst-crew">{crewBar}</div>
     </div>
   ) : (
     <>
@@ -588,8 +588,9 @@ export function CostsTab({
             </Pressable>
           );
         })}
+        {/* Who came along is the list's last row, in the rows' own shape (owner, checkpoint F note 3). */}
+        {crewBar && <div className="cst-crew">{crewBar}</div>}
       </div>
-      <p className="cst-tap">{t('cst.tapPerson')}</p>
       {transfers.length > 0 ? (
         <Pressable type="button" className="cst-settle" haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
           <span>{t('sp.settle')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
@@ -614,7 +615,6 @@ export function CostsTab({
           })}
         </section>
       )}
-      {crewBar && <div className="cst-crew">{crewBar}</div>}
     </>
   );
 
@@ -640,7 +640,6 @@ export function CostsTab({
           </span>
           <span className="cst-who"><Face person={to} people={people} faces={faces} size="xl" />{nameOf(x.to)}<Signed cents={x.cents} word={t(to?.me ? 'cst.getBack' : 'cst.getsBack')} /></span>
         </div>
-        {transfers.length === 1 && <p className="cst-one"><CheckGlyph size={14} />{t('cst.settles1')}</p>}
         {canMark && (
           <Go icon="check" className="cst-mark" onClick={() => markPaid(x)}
             aria-label={t('sp.markPaid', { from: nameOf(x.from), to: nameOf(x.to), amount: eur(x.cents) })}>{t('cst.markPaid')}</Go>
@@ -749,7 +748,6 @@ export function CostsTab({
         <h2 className="sp-ctitle">{sheetLabel}</h2>
         {totalCount > 1 && <p className="cst-prog">{t(totalCount === 1 ? 'cst.progress1' : 'cst.progressN', { done: doneCount, n: totalCount })}</p>}
         {transfers.map(trow)}
-        {transfers.length > 1 && <p className="cst-one"><CheckGlyph size={14} />{t('cst.settlesN', { n: transfers.length })}</p>}
         {canNudgeAll && <Pressable type="button" className="sp-quiet" haptic="tick" onClick={() => setSheet({ kind: 'nudge', all: true })}>{t('sp.nudgeAll')}</Pressable>}
         {transfers.length === 0 && <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p>}
       </div>
