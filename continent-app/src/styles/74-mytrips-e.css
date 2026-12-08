@@ -1201,7 +1201,6 @@
 
 .mytrips.mte .mt-saved-lead { display: block; }
 .mytrips.mte .mt-saved-lists { margin: 0; }
-.mytrips.mte .mt-saved .mt-name-form { margin-top: var(--space-3); }
 /* From 1100 px the lead is a grid (72-atlas.css "flow"): the tiles first across it, the prices under them, as the picture's order. */
 .atlas-body.is-saved .mte-saved .mt-saved-lists { grid-column: 1 / -1; grid-row: 1; }
 .atlas-body.is-saved .mte-saved .mt-saved-watch { grid-column: 1; grid-row: 2; }
@@ -1856,3 +1855,99 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) .mt-split-map .mte-smap { height: max(420px, calc(100dvh - var(--header-h) - 190px)); }
   .mytrips.mte .saved-trips-panel:has(> .mt-panel.is-saved .mte-saved .mt-split-map) > :is(.site-footer, .install-hint) { grid-column: 1 / -1; }
 }
+
+/* ==== Saved, tightened (owner 2026-12-08: "spacing between the lists and
+   the content must be really minimal, structure must be better") ====
+   The column's own 16 px gap went: each block keeps one gap above it. The
+   tiles, 12 px, the filters, 20 px, the head on one line (the name, List or
+   Map as two glyphs, Select), 12 px, the cards. */
+.mytrips.mte .mt-saved.mte-saved { gap: 0; }
+.mytrips.mte .mte-saved .mte-exbar { margin-bottom: var(--space-3); }
+.mytrips.mte .mte-saved .mte-tiles { padding-bottom: 0; }
+.mytrips.mte .mte-saved .mte-filters { margin-top: var(--space-3); padding-block: var(--space-1); }
+.mytrips.mte .mte-saved .mte-lhead { flex-wrap: nowrap; gap: var(--space-2); margin: var(--space-4) 0 var(--space-3); }
+.mytrips.mte .mte-saved .mte-lhead-t { display: block; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* List or Map: the two glyphs on the track; each keeps its word for a
+   screen reader. */
+.mytrips.mte .mte-lhead .seg.mte-lview .seg-item { min-width: var(--tap); padding: 0 var(--space-3); }
+.mytrips.mte .mte-lhead .seg.mte-lview .seg-word { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mytrips.mte .mte-saved .mte-lhead .mte-mini { padding: 0 var(--space-3); font-size: var(--text-label); }
+/* A long list name takes its own line; the tools stay together. */
+@media (max-width: 359px) {
+  .mytrips.mte .mte-saved .mte-lhead { flex-wrap: wrap; }
+}
+
+/* Naming a list: its own sheet, the field a cream pill, one full pill to
+   make it (owner 2026-12-08: "more professional"). */
+.fsheet.mte-name-sheet .mt-name-form { display: grid; gap: var(--space-4); margin: 0; }
+.fsheet.mte-name-sheet .mt-name-form .field { flex: none; }
+.fsheet.mte-name-sheet .field-label { margin-bottom: var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.fsheet.mte-name-sheet .field-control input {
+  min-height: var(--tap-main);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--mt-ring-quiet);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+.fsheet.mte-name-sheet .field-control input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fsheet.mte-name-sheet .btn { min-height: var(--tap-main); border-radius: var(--radius-pill); }
+.fsheet.mte-name-sheet .btn:disabled { opacity: 0.45; }
+
+/* Show prices: the menu sheet's sand and rows, one setting a row. */
+.mt-unit-rows {
+  display: grid;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+}
+.mt-unit-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-3);
+}
+.mt-unit-row + .mt-unit-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--space-3) + var(--mt-menu-disc) + var(--space-3));
+  border-top: var(--stroke-hair) solid var(--plan-hair);
+}
+.mt-unit-row > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mt-menu-disc);
+  height: var(--mt-menu-disc);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+}
+.mt-unit-name { flex: 1; color: var(--text); font-size: var(--text-body); font-weight: 800; }
+/* The span: the tabs' track, the chosen one lifted on cream. */
+.mt-unit-sheet .ink-frame.mt-unit-span { display: grid; flex: 1; grid-template-columns: 1fr 1fr; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
+.mt-unit-sheet .ink-frame.mt-unit-span > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.mt-unit-sheet .ink-frame.mt-unit-span > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+/* The party: the whole row's width, its word in ink, the chevron at the end. */
+.mt-unit-sheet .mt-who { position: static; flex: 1; }
+.mt-unit-sheet .mt-whobtn { width: 100%; justify-content: flex-start; padding: 0; border: 0; border-radius: var(--radius-control); background: none; font-size: var(--text-body); font-weight: 800; }
+.mt-unit-sheet .mt-whobtn > svg:first-child { display: none; }
+.mt-unit-sheet .mt-whobtn b { flex: 1; color: var(--text); text-align: start; }
+.mt-unit-sheet .mt-who-menu { inset-inline: var(--space-3); top: calc(100% - var(--space-1)); }
+/* The nights: minus, the figure, plus, as round keys. */
+.mt-unit-step { display: inline-flex; align-items: center; gap: var(--space-2); }
+.mt-unit-step b { min-width: 2ch; font-size: var(--text-lead); font-weight: 900; font-variant-numeric: tabular-nums; text-align: center; }
+.mt-unit-step button { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); cursor: pointer; }
+.mt-unit-step button:active { scale: var(--press-scale-sm); }
+.mt-unit-step button:focus-visible,
+.mt-unit-sheet .ink-frame.mt-unit-span > button:focus-visible,
+.mt-unit-sheet .mt-whobtn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.btn.mt-unit-done { min-height: var(--tap-main); margin-top: var(--space-4); border-radius: var(--radius-pill); }

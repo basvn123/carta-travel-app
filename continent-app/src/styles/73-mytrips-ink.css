@@ -735,3 +735,32 @@
 .mte-mrow > span { display: flex; flex: 1; flex-wrap: wrap; align-items: center; min-width: 0; padding-inline-end: var(--space-2); }
 .mte-mrow > span small { flex-basis: 100%; margin-top: 2px; color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
 .mte-mrow > span > svg { margin-inline-start: auto; color: var(--action); }
+
+/* Owner 2026-12-08 (the Meer sheet: "spacing better, hierarchy better"):
+   the head sits on the sand with no rule under it, the rows stand together
+   on one cream card with hairlines that start after the disc, the name in
+   the body size over its value, and the tick centred at the row's end. */
+.fsheet.mte-menu-sheet .fsheet-head { padding-bottom: var(--space-1); border-bottom: 0; }
+.fsheet.mte-menu-sheet .fsheet-body { padding: var(--space-3) var(--space-4) var(--space-5); }
+.mte-menu {
+  gap: 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-chip);
+}
+.mte-mrow { position: relative; min-height: 64px; padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3); border-top: 0; font-size: var(--text-body); }
+.mte-mrow + .mte-mrow::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--space-3) + var(--mt-menu-disc) + var(--space-3));
+  border-top: var(--stroke-hair) solid var(--plan-hair);
+}
+.mte-mrow > span { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); padding: 0; }
+.mte-mrow > span small { grid-column: 1; margin-top: 2px; color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.mte-mrow > span > svg { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.mte-mrow[aria-current="true"] { color: var(--umber-800); }
+.mte-mrow:focus-visible { border-radius: var(--radius-card); }
+@media (hover: hover) { .mte-mrow:hover i { background: var(--dock-tint); } }

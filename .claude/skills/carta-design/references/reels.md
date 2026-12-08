@@ -323,3 +323,9 @@ Given on the final review page, next to the built screens. These override the ap
 13. The desktop header needs the same background as the main section.
 14. Desktop: the "Viantra's Custom Trips" row needs more width (it sits as a narrow strip in the middle of the page).
 15. The "Style" button (the pale half circle with sliders at the screen's edge): its look really needs to be better.
+
+### Owner notes 2026-12-08 (My trips, Saved)
+
+1. The new-list form ("a white field, a grey button and Cancel under the tiles") is not reel level: naming a list is its own sheet, the field a cream pill, one full pill to make it.
+2. The space between the lists and the content must be really minimal, with a clearer structure: tiles, filters, the list's head on one line, the cards.
+3. A sheet is never white (the price sheet read as "that white screen"): sand ground, the rows together on one cream card, the name in the body size over its value, the tick centred at the row's end.

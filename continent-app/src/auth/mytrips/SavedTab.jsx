@@ -491,12 +491,17 @@ export function SavedTab({
             <ListTile rows={[]} isNew name={t('mt.newList')} count={sel.length ? t('mt.newListWith', { n: sel.length }) : ''}
               expanded={naming === 'new'} onClick={() => startName('new')} />
           </div>
+          {/* Owner 2026-12-08: naming a list is a sheet of its own, as the
+              note is, no longer a bare field under the tiles. The cross,
+              Escape and a tap outside cancel, as Cancel did. */}
           {naming && (
-            <form className="mt-name-form" onSubmit={submitName}>
-              <Field label={t(naming === 'new' ? 'mt.listName' : 'mt.renameList')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus />
-              <Button type="submit" disabled={!name.trim()}>{t(naming === 'new' ? 'mt.createList' : 'saved.done')}</Button>
-              <Button variant="quiet" onClick={() => setNaming(null)}>{t('pf.cancel')}</Button>
-            </form>
+            <SheetShell title={t(naming === 'new' ? 'mt.newList' : 'mt.renameList')} onClose={() => setNaming(null)}
+              labelId="mte-name-title" width={420} className="mte-menu-sheet mte-name-sheet">
+              <form className="mt-name-form" onSubmit={submitName}>
+                <Field label={t('mt.listName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} autoFocus />
+                <Button variant="primary" block type="submit" haptic="confirm" disabled={!name.trim()}>{t(naming === 'new' ? 'mt.createList' : 'saved.done')}</Button>
+              </form>
+            </SheetShell>
           )}
         </div>
         {watchItems.length > 0 && <div className="mt-saved-watch"><FollowCarousel items={watchItems} imgOf={followImg} onOpen={setWatchOpen} /></div>}

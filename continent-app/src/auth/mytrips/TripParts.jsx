@@ -130,15 +130,42 @@ export function PriceControl({ choices, setChoices, withNights = true }) {
   );
 }
 
-/** "Prijzen tonen" as a sheet, opened from the plate or a unit button. */
+/**
+ * "Prijzen tonen" as a sheet, opened from the plate or a unit button. Owner
+ * 2026-12-08 ("what is that white screen"): the menu sheet's sand ground and
+ * its rows, one setting a row with its mark on a disc: the span as a track,
+ * the party, then the nights while the span is the whole trip. The same
+ * controls as PriceControl, so every setting does what it did.
+ */
 export function UnitSheet({ choices, setChoices, onClose }) {
   const { t } = useI18n();
+  const u = priceUnit(choices);
+  const set = (fn) => setChoices?.(fn);
   return (
-    <SheetShell title={t('ac.showPrices')} onClose={onClose} labelId="mt-unit-title" width={420} className="mt-unit-sheet">
-      <PriceControl choices={choices} setChoices={setChoices} />
-      <div className="mt-sheet-foot">
-        <Button variant="primary" onClick={onClose}>{t('saved.done')}</Button>
+    <SheetShell title={t('ac.showPrices')} onClose={onClose} labelId="mt-unit-title" width={420} className="mte-menu-sheet mt-unit-sheet">
+      <div className="mt-unit-rows" role="group" aria-label={t('ac.showPrices')}>
+        <div className="mt-unit-row">
+          <i aria-hidden="true"><EuroIcon size={18} /></i>
+          <Frame2 className="mt-unit-span" label={t('mt.spanGroup')}
+            options={[['day', t('mt.perDay')], ['trip', t('mt.wholeTrip')]]} value={u.span} onChange={(v) => set(setSpan(v))} />
+        </div>
+        <div className="mt-unit-row">
+          <i aria-hidden="true">{u.n === 1 ? <PersonIcon size={18} /> : <FriendsIcon size={18} />}</i>
+          <PeopleButton choices={choices} setChoices={setChoices} />
+        </div>
+        {u.span === 'trip' && (
+          <div className="mt-unit-row">
+            <i aria-hidden="true"><MoonIcon size={18} /></i>
+            <span className="mt-unit-name" id="mt-unit-nights">{t('mt.nightsGroup')}</span>
+            <span className="mt-unit-step" role="group" aria-labelledby="mt-unit-nights">
+              <Pressable aria-label={t('mt.nightLess')} haptic="tick" onClick={() => set(stepNights(-1))}><span className="atlas-minus" aria-hidden="true" /></Pressable>
+              <b aria-live="polite">{u.nights}</b>
+              <Pressable aria-label={t('mt.nightMore')} haptic="tick" onClick={() => set(stepNights(1))}><PlusIcon size={16} /></Pressable>
+            </span>
+          </div>
+        )}
       </div>
+      <Button variant="primary" block haptic="confirm" className="mt-unit-done" onClick={onClose}>{t('saved.done')}</Button>
     </SheetShell>
   );
 }
