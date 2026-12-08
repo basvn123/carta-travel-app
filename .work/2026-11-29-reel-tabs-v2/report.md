@@ -1,8 +1,8 @@
 # Report: Plan, My trips and Friends at reel level, round 2 (K1, "reel tabs v2")
 
-Status: built, waiting for the owner's yes on checkpoint F (https://claude.ai/artifact/SZHas8MaESbfhPVavQBom3). Not merged, not deployed, no migration applied.
+Status: built; the owner gave the go-ahead on 8 Dec to merge into main and deploy once his notes were built. Migrations 079, 080, 081 are his to apply.
 
-Branch: `p15-reel-tabs-v2` (worktree `wt/reeltabs-v2`), from `main` at `c71f0ae9cc`; 154 commits before this report. ROADMAP: K1. Written 2026-12-08.
+Branch: `p15-reel-tabs-v2` (worktree `wt/reeltabs-v2`), from `main` at `c71f0ae9cc`; 173 commits before this update of the report. ROADMAP: K1. Written 2026-12-08, updated the same day after the owner's notes on checkpoint F.
 
 The dock, the header, the whole Plan tab, My trips and Friends with circles are rebuilt to pictures you approved one by one. Home was left out on your word. The app works and every function is kept, but the last picture judges scored two of three areas 3 out of 5, the fixes made after them were looked at and not scored again, and `npm run ci` (the full check chain) is not green. Nothing is on `main` and nothing is live.
 
@@ -41,6 +41,28 @@ Three things changed along the way:
 
 The review page with every screen three ways (before, approved, built now) is checkpoint F: https://claude.ai/artifact/SZHas8MaESbfhPVavQBom3.
 
+## The owner's notes on checkpoint F (8 Dec)
+
+You gave 15 notes on the review page. They are kept at the end of `.claude/skills/carta-design/references/reels.md`. Each was built and looked at in the app at 390 px, and most at 1440 px too.
+
+1. **Compare: the small lines under the title and the note lines.** The dates stand a line a trip in three aligned columns, All the figures is a full row of the list, and the not priced line has its own dashed mark. The names on the postcards no longer break inside a word ("Rom e"). Commits `6e2a8c89e0`, `2199216f13`.
+2. **Costs: a cost not paid yet.** The Costs list holds only paid costs. The estimate keeps the rest behind "of ... estimate". Commit `fc60af3120`.
+3. **Balances: the helper line and "Add who came along".** The helper line is gone and "Add who came along" is a row. From 1024 px the Undo line sits under the header, clear of Settle up. Commits `b8acd2dd8c`, `7934786d8b`.
+4. **"1 payment settles the trip".** The line is gone. Commit `b8acd2dd8c`.
+5. **"With my group": Traveller 2 cut off.** Who is who has two named sides, the picker stands whole at 390 px, and Confirm is a round tick. Commit `6a990a6bb4`.
+6. **Saved on the map: cleaner and real.** Sand land, hairline borders, a stone sea, counts on the stamps, clean pins and no dark name plate. Commit `3e1cb8cd13`.
+7. **A followed price: the graph.** A time chart with clear axes, the lowest point and one insight line. "Scale from" is gone. Commit `ae39cbd8e7`.
+8. **Your Europe: the map feels cut off.** Europe shows whole, and the land around it fades before the plate's edges and round the ring. The mask's fills are named, not hex values. Commits `58a332c989`, `cf6101dc85`.
+9. **Your Europe: the gap above Past trips.** Past trips stands at the normal section gap under "Countries as a list". Commit `014a11b685`.
+10. **Past trips: "2 trips, 11 nights".** The year stands alone. Commit `07e09c094c`.
+11. **Settle up: Your part and You paid.** The receipt sets the list apart from the sum: You paid minus Your part, then the result large below. Commit `57b449e73f`.
+12. **The dock: the white part above the +.** The dock is a flat bar. The + is a disc half above its straight edge, with no paper rising round it. Commit `f020516f98`.
+13. **The desktop header's background.** The header takes its tab's ground, with no lighter bar and no edge. Home's film bar is unchanged. Commit `a6d01bff7f`.
+14. **Viantra's Custom Trips on desktop.** The row spans the page's width with eleven larger slivers. Commit `34df2ca91d`.
+15. **The Style button.** One cream capsule with its icon and word, 8 px clear of the screen's edge, in place of the half circle. Commit `24d344937d`.
+
+Not looked at after these notes: Compare with three or four trips, the Style button in its terracotta state (a style chosen), and languages other than English. A long postcard name ("Salzburg and Hallstatt") takes three lines at 390 px: it wraps between words only, beside the total.
+
 ## How it was judged
 
 Each area was scored by an independent picture judge: a separate agent that makes its own build, takes its own screenshots, puts them beside the approved picture at the same size, and trusts no builder's shot. The pass mark is 4 out of 5.
@@ -59,7 +81,6 @@ Earlier judges on the way are in the run folder (`judgement-plan-*.md`, `judgeme
 
 ## Still different from the pictures, and why
 
-- **Your Europe: Finland's edge under the ring.** The pale land east of Finland still runs under the ring. Not fixed: a soft fade was tried twice, did not show on screen, and was taken out again. The cause was not found.
 - **The trip page on a phone: the empty town box.** The box's button ("Add a stop" for that town) still stands under the price bar on the first screen. Freeing it means opening the page scrolled down, which pushes the photo out of the approved first screen. On desktop the button stands beside the words, as drawn.
 - **Settle up when you are owed opens slightly scrolled.** "Mark as paid" now stands whole above "Add a cost". The cost: the page opens about 32 px down, so the trip name and the back arrow are cut at the top until you scroll up.
 - **Prices per stop.** A stop shows a price only where our data has one. Most stops have none, so most days show no cost column and no planned total. The picture has a price on every stop.
@@ -87,13 +108,14 @@ The app asks the database once a session whether each migration is there, and sh
 
 ## Checks at the finish
 
-Run on 2026-12-08 in `continent-app/`, on the branch as it stands.
+Run on 2026-12-08 in `continent-app/`, on the branch at `2199216f13`, after the owner's notes were built.
 
 | Check | Result |
 |---|---|
 | `npm run lint` (code style) | 0 errors, 33 warnings |
-| `npm test` (unit tests) | 2,897 tests: 2,878 pass, 6 (13 skipped) fail |
-| `npm run ci` (the full chain) | Not green. Run once on 2026-12-08 (exit code 1, well inside the 900 s limit): lint passed with 0 errors, then the chain stopped at its second step, `npm test`, with 2,878 of 2,897 passing and the same 6 failing. No later step ran (verify, ci:routes, ci:contract, build, ci:css-routes, ci:smoke, build:pages). |
+| `npm test` (unit tests) | 2,907 tests: 2,888 pass, 6 fail, 13 skipped. `motion-tokens` passes. |
+| `verify_plan_trips` at 390 px (browser check, under `timeout 600`) | 236 checks pass, 0 fail |
+| `npm run ci` (the full chain) | Not green. Run once on 2026-12-08, before the owner's notes (exit code 1, well inside the 900 s limit): lint passed with 0 errors, then the chain stopped at its second step, `npm test`, with 2,878 of 2,897 passing and the same 6 failing. No later step ran (verify, ci:routes, ci:contract, build, ci:css-routes, ci:smoke, build:pages). Not run again. |
 | `python -I scripts/docs/check_entry_points.py` | OK, 356 paths |
 | `python -I scripts/docs/drift.py` | 0 drift |
 
@@ -106,7 +128,11 @@ Run on 2026-12-08 in `continent-app/`, on the branch as it stands.
 - `ci:smoke` cannot pass on this machine: the build reads data from the remote data host, which refuses requests from a local address (CORS).
 - `verify`, `build`, `ci:css-routes` and `build:pages` passed.
 
-Browser checks at the last fixes: `verify_vrienden` 126 of 126, `verify_mytrips` 0 failed, `verify_plan_trips` 0 failed at 390 and 1440, `verify_plan_flow --ontrip` 0 failed, `verify_bottom_nav` 141, `verify_map` round 2 717 of 717 (2026-12-04).
+Browser checks before the owner's notes: `verify_vrienden` 126 of 126, `verify_mytrips` 0 failed, `verify_plan_trips` 0 failed at 390 and 1440, `verify_plan_flow --ontrip` 0 failed, `verify_bottom_nav` 141, `verify_map` round 2 717 of 717 (2026-12-04).
+
+Browser checks after the owner's notes: `verify_costs` 0 failed at 390, 820, 1180 and 1440; `verify_spend` 88 cells, 0 failed; `verify_plan_trips` 0 failed at 390 (236 checks) and 1440 (217 checks); `verify_bottom_nav` 143 checks, 0 failed; `verify_mytrips` 0 failed for lots, years and next at 390 and 1440; `verify_vrienden` in English at 390, 42 of 42; `verify_plan_home` 0 failed at 390 and 1440.
+
+**`verify_home` fails 3 checks** ("0 plans, 0 lists", one at each of three widths). This is not from this branch: `HomePlans.jsx` returns nothing while `PASSES_ON` is false in `src/lib/pricing.js`, and this branch changes neither file. Not fixed here.
 
 **Stale verify scripts**, recorded as follow-ups in ROADMAP K1. They were stale before this run:
 - `verify_account_panel`, `verify_admin_panel` and `verify_data_export` stop at step 1 on the old account page.
@@ -115,11 +141,11 @@ Browser checks at the last fixes: `verify_vrienden` 126 of 126, `verify_mytrips`
 
 ## Owner steps
 
-1. **Look at checkpoint F** (https://claude.ai/artifact/SZHas8MaESbfhPVavQBom3) and say yes, or say what to change.
+1. **Checkpoint F.** Done: you gave 15 notes and the go-ahead on 8 Dec. The notes are built (see above).
 2. **Try "New circle" once on the live app** (step K1-078-a in `docs/owner/supabase-migrations.md`). A test found it may be refused by the live database. This is about today's live app, not this branch.
 3. **Apply the migrations, in this order:** 079 (steps K1-079-a to e), then 080 (K1-080-a to d), then 081 (K1-081-a to d), all in `docs/owner/supabase-migrations.md`. Each has a down file that takes it back. None was applied. Each was tested once on a throwaway database that was deleted after.
-4. **Decide on merging into `main`.** Not done.
-5. **Decide on deploying.** Not done.
+4. **Merging into `main`.** You said yes on 8 Dec, once the notes were built. Not merged yet.
+5. **Deploying.** You said yes on 8 Dec, once the notes were built. Not deployed yet.
 
 ## How to undo
 
@@ -127,8 +153,27 @@ Browser checks at the last fixes: `verify_vrienden` 126 of 126, `verify_mytrips`
 - To undo one change: `git revert <hash>` with a hash from the list below.
 - The migrations are files only (`supabase/migrations/079_cost_ledgers.sql`, `080_circle_plans.sql`, `081_circle_decided_leave.sql`, each with a `_down.sql`). Nothing was applied, so there is nothing to take back in the database. Once applied, the down file of 080 is one-way for its data: it deletes the answers, dates, limits, ways and towns.
 
-Every commit of the run, newest first (`git log --oneline c71f0ae9cc..HEAD`):
+Every commit of the run, newest first (`git log --oneline c71f0ae9cc..HEAD`), not counting this update of the report:
 
+- `2199216f13` K1: Compare's card names never break inside a word (reel tabs v2, the owner's notes on checkpoint F, note 1)
+- `cf6101dc85` K1: the soft mask's fills by name, no hex literal (reel tabs v2, the owner's notes on checkpoint F, note 8)
+- `24d344937d` K1: the Style button is one floating capsule with its icon and word, clear of the screen's edge, in place of the half circle (reel tabs v2, the owner's notes on checkpoint F, note 15)
+- `58a332c989` K1: Your Europe shows Europe whole, the land around it fading before the plate's edges and round the ring (reel tabs v2, the owner's notes on checkpoint F, note 8)
+- `3e1cb8cd13` K1: Saved's map reads as a real map: sand land, hairline borders, a stone sea, counts on the stamps, clean pins, no dark name plate (reel tabs v2, the owner's notes on checkpoint F, note 6)
+- `ae39cbd8e7` K1: a followed price's sheet draws a time chart with clear axes, the lowest point and one insight line, no "Scale from" (reel tabs v2, the owner's notes on checkpoint F, note 7)
+- `f020516f98` K1: the dock is a flat bar, the + a disc half above its straight edge, no paper rising round it (reel tabs v2, the owner's notes on checkpoint F, note 12)
+- `34df2ca91d` K1: Viantra's Custom Trips spans the page's width at desktop, eleven larger slivers (reel tabs v2, the owner's notes on checkpoint F, note 14)
+- `a6d01bff7f` K1: the desktop header takes its tab's ground, no lighter bar and no edge; Home's film bar unchanged (reel tabs v2, the owner's notes on checkpoint F, note 13)
+- `07e09c094c` K1: Past trips by year shows the year alone, no trips and nights count (reel tabs v2, the owner's notes on checkpoint F, note 10)
+- `014a11b685` K1: Past trips stands at the section gap under "Countries as a list" on Your Europe (reel tabs v2, the owner's notes on checkpoint F, note 9)
+- `7934786d8b` K1: the Undo line moves under the header on Balances from 1024 px, clear of Settle up (reel tabs v2, the owner's notes on checkpoint F, note 3)
+- `6e2a8c89e0` K1: Compare's dates a line a trip in aligned columns, All the figures a full row, the not priced line with its mark (reel tabs v2, the owner's notes on checkpoint F, note 1)
+- `57b449e73f` K1: Settle up's receipt separates the list from the sum, You paid minus Your part, the result big below (reel tabs v2, the owner's notes on checkpoint F, note 11)
+- `b8acd2dd8c` K1: Balances without its helper line, Add who came along as a row, no "1 payment settles the trip" (reel tabs v2, the owner's notes on checkpoint F, notes 3 and 4)
+- `6a990a6bb4` K1: Who is who in two named sides, the picker whole at 390 px, Confirm a round tick (reel tabs v2, the owner's notes on checkpoint F, note 5)
+- `fc60af3120` K1: the Costs list holds only paid costs, the estimate's parts behind "of ... estimate" (reel tabs v2, the owner's notes on checkpoint F, note 2)
+- `fcc80e1f00` K1: the result of the one npm run ci in the run report (reel tabs v2)
+- `6c0a349e14` K1: the run report, the run index and the final ROADMAP status (reel tabs v2)
 - `c0c3a6758d` K1: Saved's map leads on a phone, Friends' faces in one row, the empty Friends mark filled, round discs and Next: Until when on Where are you now (reel tabs v2, the last open faults, items 5 to 8)
 - `59750d5c4e` K1: nothing pinned lies over a control on Settle up, the trip page and Add a stop (reel tabs v2, the last open faults, items 1 to 3)
 - `7762804777` K1: a stamp the plate's edge leaves no room for stays a dot (reel tabs v2, the Fable judge of My trips, fix 1)
@@ -309,4 +354,4 @@ All in the run folder `.work/2026-11-29-reel-tabs-v2/`, not committed:
 
 ## Next step
 
-Open checkpoint F and answer yes or name the rows to change.
+Merge `p15-reel-tabs-v2` into `main` and deploy, as you agreed on 8 Dec.
