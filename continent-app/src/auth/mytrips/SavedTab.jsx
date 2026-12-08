@@ -11,7 +11,7 @@ import { UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
 import { useWatched } from './Watch.jsx';
 import { FollowCarousel } from './FollowCarousel.jsx';
 import { FollowSheet } from './FollowSheet.jsx';
-import { NAME_OF, plateColours } from './atlas/plateData.js';
+import { NAME_OF } from './atlas/plateData.js';
 import { countryName } from '../../lib/countryName.js';
 import { inUnit, moveInUnit, basisOf, sameBasis } from '../../lib/price/priceView.js';
 import {
@@ -35,6 +35,9 @@ import { PhotoCard } from './PhotoCard.jsx';
 import { SavedMore, rowKinds } from './SavedMore.jsx';
 
 import { SavedPlate } from './atlas/SavedPlate.jsx';
+
+// How many country chips show under the map before More (`mytrips-saved-map.png` draws four in two rows).
+const CC_FIRST = 5;
 const WIDE = '(min-width: 1024px)';
 
 /** Whether the map stands beside the list (1024 px and up). */
@@ -253,6 +256,8 @@ export function SavedTab({
   const [active, setActive] = useState('');
   // The card a pin picked (rings it, "Chosen on the map"); a filter change lets it go.
   const [chosen, setChosen] = useState('');
+  // The country chips under the map: the first few, or all of them after More.
+  const [ccAll, setCcAll] = useState(false);
   const [people, setPeople] = useState(null); // null, or the list id whose people are open
   const [shareFailed, setShareFailed] = useState(false);
   // How prices show (P33) and the other filters live in More.
@@ -412,16 +417,23 @@ export function SavedTab({
   const mapOn = wide || view === 'map';
   const mapBlock = mapOn ? (
     <div className="mte-smap-wrap" data-mte="saved-map">
-      <div className="atlas-map mte-smap" style={plateColours()}>
+      <div className="atlas-map mte-smap">
         {liveMap || <p className="mt-muted mte-smap-none">{t('mt.noMapPoints')}</p>}
       </div>
       {countries.length > 1 && (
         <div className="mte-smap-cc" role="group" aria-label={t('mte.country')}>
-          {countries.map(([c, nm, k]) => (
+          {/* As the picture: the chosen country first, then the ones with the most saves; the row wraps.
+              Five show (two rows on a phone, as drawn); More opens the rest in place. */}
+          {[...countries].sort((a, b) => (b[0] === cc) - (a[0] === cc) || b[2] - a[2]).slice(0, ccAll ? countries.length : CC_FIRST).map(([c, nm, k]) => (
             <Chip key={c} kind="filter" selected={cc === c} onClick={() => pickCc(cc === c ? '' : c)}>
               {nm} <span className="mte-smap-n">{k}</span>
             </Chip>
           ))}
+          {countries.length > CC_FIRST && (
+            <Pressable className="mte-chip-more" data-mte="cc-more" haptic="tick" aria-expanded={ccAll} onClick={() => setCcAll((v) => !v)}>
+              {t('mte.more')}<ChevronDownIcon size={14} />
+            </Pressable>
+          )}
         </div>
       )}
     </div>
@@ -433,6 +445,8 @@ export function SavedTab({
   const moreKind = kindNow !== 'all' && !inRow.includes(kindNow) ? kindNow : '';
   // The first card leads the full width; then two a row, a last one alone runs full.
   const sizeAt = (i) => (i === 0 || (i === shown.length - 1 && i % 2 === 1) ? 'lead' : 'half');
+  // The card a pin picked leads the list, ringed (K1, `mytrips-saved-map.png`).
+  const ordered = chosen ? [...shown].sort((a, b) => (metaKey(b) === chosen) - (metaKey(a) === chosen)) : shown;
   const selLine = choosing && sel.length > 0 ? (
     <div className="dark-line mte-selline" role="region" aria-label={t('mt.selection')}>
       <span className="dark-line-text">
@@ -500,14 +514,16 @@ export function SavedTab({
         <div className="mte-filters" data-mte="filters">
           {inRow.length > 0 && (
             <ChipGroup label={t('saved.kindLabel')} className="mte-chips">
-              <Chip kind="choice" selected={kindNow === 'all'} onClick={() => setKind('all')}>{t('mt.kindAll')}</Chip>
+              {/* All is on only when nothing narrows the list: with a country picked it is off, and a tap on it lets the country go. */}
+              <Chip kind="choice" selected={kindNow === 'all' && !cc} onClick={() => { setKind('all'); if (cc) pickCc(''); }}>{t('mt.kindAll')}</Chip>
               {inRow.map((k) => (
                 <Chip key={k} kind="choice" selected={kindNow === k} onClick={() => setKind(k)}>{t(FAV_KIND_LABEL[k])}</Chip>
               ))}
             </ChipGroup>
           )}
           {moreKind && <Chip kind="filter" selected onClick={() => setKind('all')}>{t(FAV_KIND_LABEL[moreKind])}</Chip>}
-          {cc && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => pickCc('')}>{ccName}</Chip>}
+          {/* With the map on, the chips under it show the country: no second filled chip here. */}
+          {cc && !mapOn && <Chip kind="filter" selected data-mte="cc-chip" onClick={() => pickCc('')}>{ccName}</Chip>}
           {fell && <Chip kind="filter" selected onClick={() => setFell(false)}>{t('mt.priceFell')}</Chip>}
           <Pressable className="mte-chip-more" data-mte="more" haptic="tick" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen(true)}>
             {t('mte.more')}<ChevronDownIcon size={14} />
@@ -633,7 +649,7 @@ export function SavedTab({
               </ul>
             ) : (
               <div className="mte-cards mte-saved-cards" aria-labelledby={cc ? 'mt-saved-h mte-cc-h' : 'mt-saved-h'} role="list">
-                {shown.map((r, i) => {
+                {ordered.map((r, i) => {
                   const k = metaKey(r);
                   return (
                     <div role="listitem" className={`mte-saved-li is-${sizeAt(i)}`} key={r.key}>

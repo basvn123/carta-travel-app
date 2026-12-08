@@ -7576,7 +7576,6 @@ export const nl = {
   "mt.savedEmptyTitle": "Bewaar plekken die je wilt zien",
   "mt.discoverPlaces": "Ontdek plekken",
   "mt.mapSaved": "Kaart: {n} bewaarde plekken in {c} landen.",
-  "mt.mapSavedPill": "Toon bewaard in {country}, {n}",
   "mt.zoomIn": "Inzoomen",
   "mt.zoomOut": "Uitzoomen",
   "mt.lowerSince": "{price} lager sinds {date}",

@@ -7565,7 +7565,6 @@ export const it = {
   "mt.savedEmptyTitle": "Salva i posti che vuoi vedere",
   "mt.discoverPlaces": "Scopri posti",
   "mt.mapSaved": "Mappa: {n} luoghi salvati in {c} paesi.",
-  "mt.mapSavedPill": "Mostra i salvati in {country}, {n}",
   "mt.zoomIn": "Ingrandisci",
   "mt.zoomOut": "Riduci",
   "mt.lowerSince": "{price} in meno dal {date}",

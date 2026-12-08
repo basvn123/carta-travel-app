@@ -23,8 +23,10 @@ import { HeroImage } from '../../../components/HeroImage.jsx';
  */
 export function EuropeMap({
   geo, been, next, saved, label, picked, onPick,
-  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, mid = null, children,
+  viewBox, classOf, hatchW = 9, dotR = 7, showSaved = true, className = '', preserveAspectRatio, wish = null, flat = false, mid = null, children,
 }) {
+  // flat (Saved's plate, K1 `mytrips-saved-map.png`): no hatch anywhere; a
+  // country with a save takes one flat tone from the style sheet.
   const pid = useId().replace(/:/g, '');
   if (!geo) return <div className={`mt-eumap is-loading ${className}`} aria-hidden="true" />;
   const pick = (cc) => (e) => { e.stopPropagation(); onPick?.(cc === picked ? '' : cc); };
@@ -60,16 +62,16 @@ export function EuropeMap({
         return (
           <path
             key={c.cc}
-            className={`mt-eumap-land is-${st}${picked === c.cc ? ' is-picked' : ''}${cls(c)}${w === 'fill' ? ' is-wish' : ''}`}
+            className={`mt-eumap-land is-${st}${picked === c.cc ? ' is-picked' : ''}${cls(c)}${(flat ? wish?.has(c.cc) : w === 'fill') ? ' is-wish' : ''}`}
             d={c.d}
             data-cc={c.cc}
-            style={w === 'next' ? { fill: `url(#${pid}-hatch)` } : w === 'fill' ? { fill: `url(#${pid}-wish)` } : undefined}
+            style={flat ? undefined : w === 'next' ? { fill: `url(#${pid}-hatch)` } : w === 'fill' ? { fill: `url(#${pid}-wish)` } : undefined}
             onClick={pick(c.cc)}
           />
         );
       })}
       {/* Been and wanted: the been fill stays, the hatch lies over it. */}
-      {wish && geo.countries.filter((c) => wishDraw(stateOf(c.cc, been, next, saved), wish.has(c.cc)) === 'over').map((c) => (
+      {wish && !flat && geo.countries.filter((c) => wishDraw(stateOf(c.cc, been, next, saved), wish.has(c.cc)) === 'over').map((c) => (
         <path key={`wish-${c.cc}`} className="mt-eumap-wishover is-wish" d={c.d} style={{ fill: `url(#${pid}-wishline)` }} pointerEvents="none" />
       ))}
       {geo.countries.filter((c) => c.dot).map((c) => (
@@ -109,7 +111,7 @@ const WHOLE_LAYER = { whole: true };
  *   overlay(vb, k)  HTML drawn over the plate on the shown frame (Saved pins)
  */
 export function AtlasPlate({
-  geo, layer, been = EMPTY, next = EMPTY, label, year = null, drawKey = 0, fill = false, picked, onPick, cornerT = {}, zoom = null, overlay = null, wish = null, children,
+  geo, layer, been = EMPTY, next = EMPTY, label, year = null, drawKey = 0, fill = false, picked, onPick, cornerT = {}, zoom = null, overlay = null, wish = null, flat = false, children,
 }) {
   const box = useRef(null);
   const [size, setSize] = useState(null);
@@ -191,6 +193,7 @@ export function AtlasPlate({
         dotR={3.4 * k}
         className={onPick ? 'is-tappable' : ''}
         wish={wish}
+        flat={flat}
       >
         {size && (
           <g key={drawKey} className="atlas-overlay">

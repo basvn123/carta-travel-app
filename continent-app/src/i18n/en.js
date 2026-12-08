@@ -8165,7 +8165,6 @@ export const en = {
   "mt.savedEmptyTitle": "Save places you want to see",
   "mt.discoverPlaces": "Discover places",
   "mt.mapSaved": "Map: {n} saved places in {c} countries.",
-  "mt.mapSavedPill": "Show saved in {country}, {n}",
   "mt.zoomIn": "Zoom in",
   "mt.zoomOut": "Zoom out",
   "mt.lowerSince": "{price} lower since {date}",

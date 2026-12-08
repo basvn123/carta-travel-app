@@ -664,13 +664,22 @@ async function savedChecks(browser, w) {
     const cname = (await first.innerText()).split('\n')[0].trim();
     await first.click();
     await page.waitForTimeout(600);
-    const chip = await page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+    // In List the head's chip names the country; with the map on (always from
+    // 1024 px) the chips under the map do, and the head shows no second one.
+    const chip = await ccShown(page);
     const n1 = await cards();
     if (!chip.includes(cname)) bad(`no chip for ${cname} ("${chip}")`);
+    const filled = await page.evaluate(() => {
+      const on = (s) => [...document.querySelectorAll(s)].filter((e) => e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-checked') === 'true' || e.classList.contains('is-selected')).map((e) => e.innerText.trim());
+      return { head: on('.saved-trips-panel [data-mte="filters"] .ui-chip'), map: on('.saved-trips-panel .mte-smap-cc .ui-chip') };
+    });
+    if (filled.head.some((x) => /^All$/.test(x))) bad(`All stays on with a country picked: ${JSON.stringify(filled)}`);
+    if (filled.head.length + filled.map.length !== 1) bad(`${filled.head.length + filled.map.length} filled chips with a country picked: ${JSON.stringify(filled)}`);
     if (!(n1 > 0 && n1 < n0)) bad(`country ${cname}: ${n1} of ${n0} cards`);
     const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
     if (caps.some((c) => !c.includes(cname))) bad(`a card outside ${cname}: ${JSON.stringify(caps)}`);
-    await page.locator(`${P} [data-mte="cc-chip"]`).click();
+    if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) await page.locator(`${P} [data-mte="cc-chip"]`).click();
+    else await page.locator(`${P} .mte-smap-cc button[aria-pressed="true"]`).click();
     await page.waitForTimeout(500);
     if ((await cards()) !== n0) bad('the chip does not clear the country');
     // A card's "...".
@@ -704,6 +713,15 @@ async function savedChecks(browser, w) {
   return { w: `${w} saved`, fails };
 }
 
+// The country Saved is narrowed to, as the screen shows it: the head's chip in
+// List, the filled chip under the map with the map on (never both).
+async function ccShown(page) {
+  const P = '.saved-trips-panel';
+  const head = await page.locator(`${P} [data-mte="cc-chip"]`).allInnerTexts();
+  const map = await page.locator(`${P} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
+  return [...head, ...map].join(' | ');
+}
+
 // K1 commit 8 (decision 6b, `mytrips-saved-map.png`): Saved's map in the
 // tab. List and Map below 1024 px (the map above the cards), always on from
 // 1024; the old stage never mounts; the plate draws the countries; zoom in
@@ -717,7 +735,7 @@ async function savedMapChecks(browser, w) {
   const P = '.saved-trips-panel';
   const M = `${P} [data-mte="saved-map"]`;
   const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
-  const ccChip = () => page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+  const ccChip = () => ccShown(page);
   try {
     await showTab(page, 1);
     await page.waitForTimeout(1500);
@@ -748,28 +766,70 @@ async function savedMapChecks(browser, w) {
     await page.locator(`${M} button[aria-label="Zoom out"]`).click();
     await page.waitForTimeout(400);
     if (Math.abs(wOf(await vb()) - wOf(vb0)) > 1) bad('zoom out does not restore the frame');
-    // A country on the plate (its count pill), a chip under it, Show all: one filter.
-    const pill = page.locator(`${M} .atlas-pill`).first();
-    const pname = ((await pill.innerText().catch(() => '')).replace(/\s*\d+\s*$/, '')).trim();
-    if (!pname) bad('no country on the plate');
+    // The Fable judge of My trips, fix 1 (`mytrips-saved-map.png`): the plate
+    // opens on photo stamps with their names, one a country, none over
+    // another and all inside the plate; no count pills, no hatch, warm sand.
+    const stampsOf = () => page.evaluate((m) => {
+      const box = document.querySelector(`${m} .mte-smap`).getBoundingClientRect();
+      const st = [...document.querySelectorAll(`${m} .atlas-pin-photo`)].map((e) => {
+        // The untilted box: offset sizes round the centre the layout gave.
+        const r = e.getBoundingClientRect();
+        const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
+        return { name: e.innerText.trim(), l: cx - e.offsetWidth / 2, r: cx + e.offsetWidth / 2, t: cy - e.offsetHeight / 2, b: cy + e.offsetHeight / 2 };
+      });
+      let over = 0;
+      st.forEach((a, i) => st.slice(i + 1).forEach((b) => { if (a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b) over += 1; }));
+      return {
+        n: st.length, named: st.filter((s) => s.name).length, over,
+        out: st.filter((s) => s.l < box.left - 1 || s.r > box.right + 1 || s.t < box.top - 1 || s.b > box.bottom + 1).length,
+        pills: document.querySelectorAll(`${m} .atlas-pill`).length,
+        hatched: [...document.querySelectorAll(`${m} path.mt-eumap-land, ${m} path.mt-eumap-wishover`)].filter((e) => /url\(/.test(e.style.fill || '') || /url\(/.test(getComputedStyle(e).fill)).length,
+        dots: document.querySelectorAll(`${m} .atlas-pin-dot`).length,
+        sea: getComputedStyle(document.querySelector(`${m} svg.mt-eumap`)).backgroundColor,
+        cx: st.length ? st.reduce((s, x) => s + (x.l + x.r) / 2, 0) / st.length - box.left : 0, w: box.width,
+      };
+    }, M);
+    const open0 = await stampsOf();
+    if (open0.n < 4 || open0.named !== open0.n) bad(`the plate opens on ${open0.n} stamps (${open0.named} named), ${open0.dots} dots`);
+    if (open0.over || open0.out) bad(`stamps: ${open0.over} overlap, ${open0.out} outside the plate`);
+    if (open0.pills) bad(`${open0.pills} count pills on the plate`);
+    if (open0.hatched) bad(`${open0.hatched} hatched countries`);
+    if (open0.sea !== 'rgb(230, 221, 207)') bad(`the plate's ground is ${open0.sea}, not the picture's sand`);
+    // A country on the plate, a chip under it, Show all: one filter.
+    await page.locator(`${M} path.mt-eumap-land.is-wish`).first().dispatchEvent('click');
+    await page.waitForTimeout(700);
+    const pressed = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
+    const pname = ((pressed[0] || '').replace(/\s*\d+\s*$/, '')).trim();
+    if (pressed.length !== 1 || !pname) bad(`a country tap on the plate: chips under the map ${JSON.stringify(pressed)}`);
     else {
-      await pill.click();
-      await page.waitForTimeout(600);
-      if (!(await ccChip()).includes(pname)) bad(`plate ${pname}: chip "${await ccChip()}"`);
       const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
       if (!caps.length || caps.some((c) => !c.includes(pname))) bad(`plate ${pname}: cards ${JSON.stringify(caps)}`);
-      const pressed = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
-      if (pressed.length !== 1 || !pressed[0].includes(pname)) bad(`plate ${pname}: chips under the map ${JSON.stringify(pressed)}`);
+      const firstChip = (await page.locator(`${M} .mte-smap-cc button`).first().innerText()).trim();
+      if (!firstChip.includes(pname)) bad(`the chosen chip ${pname} is not first ("${firstChip}")`);
+      if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) bad('a second country chip in the head with the map on');
+      const allOn = await page.locator(`${P} [data-mte="filters"] .ui-chip`, { hasText: /^All$/ }).first().evaluate((e) => e.getAttribute('aria-pressed') === 'true' || e.getAttribute('aria-checked') === 'true' || e.classList.contains('is-selected')).catch(() => false);
+      if (allOn) bad('All stays filled with a country picked');
+      // The picked country's stamps: all its cards with a photo, apart, inside, round the middle.
+      const st = await stampsOf();
+      if (!st.n || st.over || st.out) bad(`${pname}: ${st.n} stamps, ${st.over} overlap, ${st.out} outside`);
+      if (st.n && (st.cx < st.w * 0.2 || st.cx > st.w * 0.8)) bad(`${pname}: the stamps stand at ${Math.round(st.cx)} of ${Math.round(st.w)} px, at an edge`);
     }
+    // The chips wrap: none runs past the map's right edge and they take more than one row when they do not fit one.
+    const wrap = await page.evaluate((m) => {
+      const row = document.querySelector(`${m} .mte-smap-cc`);
+      const bs = [...row.querySelectorAll('button')].map((b) => b.getBoundingClientRect());
+      return { scroll: row.scrollWidth - row.clientWidth, right: Math.max(...bs.map((b) => b.right)) - row.getBoundingClientRect().right };
+    }, M);
+    if (wrap.scroll > 1 || wrap.right > 1) bad(`the country chips do not wrap: ${JSON.stringify(wrap)}`);
     const other = page.locator(`${M} .mte-smap-cc button[aria-pressed="false"]`).first();
     const oname = ((await other.innerText()).replace(/\s*\d+\s*$/, '')).trim();
     await other.click();
     await page.waitForTimeout(600);
     if (!(await ccChip()).includes(oname)) bad(`chip ${oname}: head chip "${await ccChip()}"`);
-    if ((await page.locator(`${M} .atlas-pill[aria-pressed="true"]`).count()) > 1) bad('two countries chosen on the plate');
+    if ((await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).count()) !== 1) bad('not one country chosen under the map');
     await page.locator(`${P} [data-mte="show-all"]`).click();
     await page.waitForTimeout(600);
-    if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) bad('Show all keeps the country');
+    if (await ccChip()) bad('Show all keeps the country');
     if ((await cards()) !== n0) bad(`Show all: ${await cards()} of ${n0} cards`);
     // A pin rings its card.
     await page.locator(`${M} .atlas-pin-dot, ${M} .atlas-pin-photo`).first().click({ force: true });
@@ -777,9 +837,11 @@ async function savedMapChecks(browser, w) {
     const ring = await page.evaluate(() => {
       const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-card.is-on')];
       const r = on[0]?.getBoundingClientRect();
-      return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0 };
+      const first = document.querySelector('.saved-trips-panel .mte-saved-cards .mte-card');
+      return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0, first: !!on[0] && on[0] === first };
     });
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
+    if (!ring.first) bad('the ringed card is not the first card');
     // As drawn: the chosen pin is rung, with no dark name plate over it; the
     // country stands over the cards with Show all as underlined text.
     const pinNow = await page.evaluate((m) => ({
@@ -919,7 +981,7 @@ async function europeChecks(browser, v, w) {
       await quiet.click();
       await page.waitForTimeout(1200);
       const onSaved = await page.locator(`${P} [role="tab"][aria-selected="true"]`).innerText().catch(() => '');
-      const chip = await page.locator(`${P} [data-mte="cc-chip"]`).innerText().catch(() => '');
+      const chip = await ccShown(page);
       if (!/Saved/.test(onSaved) || !chip.includes(name)) bad(`Show saved for ${name}: tab "${onSaved}", chip "${chip}"`);
       await showTab(page, 2);
       await page.waitForTimeout(1200);
