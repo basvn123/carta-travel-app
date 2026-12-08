@@ -1473,16 +1473,22 @@
 .mte-graph { position: relative; margin: var(--space-2) 0 var(--space-1); touch-action: pan-y; cursor: crosshair; }
 .mte-graph:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
 .mte-graph svg { display: block; overflow: visible; }
-.mte-graph-base { stroke: var(--plan-line); stroke-width: 1.5; stroke-dasharray: 4 5; }
-.mte-graph-axis { stroke: var(--plan-hair); stroke-width: 1; }
+.mte-graph-axis { stroke: var(--plan-line); stroke-width: 1; }
+.mte-graph-grid { stroke: var(--plan-hair); stroke-width: 1; }
 .mte-graph-guide { stroke: var(--plan-line); stroke-width: 1; }
-.mte-graph .mte-fline-p { fill: var(--plan-sand); stroke-width: 2.4; }
-.mte-graph .mte-fline-p.is-end { fill: var(--action); }
+/* The chart's line is the paint, with a soft fill of it down to the axis. */
+.mte-graph .mte-fline-l { stroke: var(--action); stroke-width: 2.5; }
+.mte-graph-a0 { stop-color: var(--action); stop-opacity: 0.2; }
+.mte-graph-a1 { stop-color: var(--action); stop-opacity: 0; }
+.mte-graph .mte-fline-p { fill: var(--plan-sand); stroke: var(--action); stroke-width: 2.2; }
+.mte-graph .mte-fline-p.is-end { fill: var(--action); stroke: none; }
+.mte-graph .mte-fline-p.is-low { stroke: var(--text); }
 .mte-graph .mte-fline-p.is-on { stroke-width: 3.4; }
-.mte-graph-v { fill: var(--text); font-family: var(--font); font-size: var(--text-title); font-weight: 900; font-variant-numeric: tabular-nums; }
-.mte-graph-v.is-now { fill: var(--umber-800); font-size: var(--text-mt-card); }
-.mte-graph-x { fill: var(--text-2); font-family: var(--font); font-size: var(--text-caption); font-weight: 700; }
-.mte-graph-note { position: absolute; top: 0; right: 0; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.mte-graph-v { fill: var(--text); font-family: var(--font); font-size: var(--text-body); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mte-graph-v.is-now { fill: var(--umber-800); font-size: var(--text-title); font-weight: 900; }
+.mte-graph-x, .mte-graph-y { fill: var(--text-2); font-family: var(--font); font-size: var(--text-caption); font-weight: 700; font-variant-numeric: tabular-nums; }
+.mte-graph-low { fill: var(--text); font-family: var(--font); font-size: var(--text-caption); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mte-fnote { margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
 .mte-graph-chip {
   position: absolute;
   top: calc(-1 * var(--space-2));

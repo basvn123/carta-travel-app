@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { useAuth } from '../AuthContext.jsx';
 import { Button, Switch } from '../../components/ui/index.js';
@@ -10,49 +10,31 @@ import { hapticDrag } from '../../lib/haptics.js';
 import { unwatch, setWatchAlert, deltaSinceStart, latest } from '../../lib/watchStore.js';
 import { alertsOn, listAlerts, saveAlert, deleteAlert, placeSpec, ALERTS_MOCK } from '../../lib/priceAlerts.js';
 import { followTitle, followUnit, FollowMark } from './FollowCarousel.jsx';
+import { graphGeometry, lowMark, followInsight } from './followGraph.js';
 
 /* A followed price, opened (K1, reel tabs v2, checkpoint E, commit 7; the
    owner on 2026-12-03 replaced the comp's two-figure drawing with "a clean
-   graph with x axis time"). The change is the headline; under it a time
-   graph from the day the price was followed to today: a dot on each stored
-   day at its real date (uneven gaps show uneven), straight lines between
-   them and nothing in between, the first price in ink and the current one in
-   terracotta by their dots, a faint dashed line at the start price. A tap or
-   a drag shows a point's date and price. Then the 10% mail, Open the place,
-   Stop following. */
+   graph with x axis time"; on checkpoint F, note 7, he asked for clear axes
+   and an insight, and for "Scale from" to go). The change is the headline,
+   with one line under it that the points themselves say (never lower, never
+   higher, or how far above the lowest). Under it a time chart from the day
+   the price was followed to today: three round price ticks with faint lines
+   (the ticks say where the axis starts, it need not be zero), a dot on each
+   stored day at its real date (uneven gaps show uneven), straight lines
+   between them and nothing in between, a soft fill under the line, the first
+   price by its dot, the price now right of its dot, and the lowest point
+   named when it is neither. A tap or a drag shows a point's date and price.
+   Then the 10% mail, Open the place, Stop following. */
 
-const DAY = 86400000;
 const dayLabel = (ms) => {
   try { return new Date(ms).toLocaleDateString(activeLocale(), { day: 'numeric', month: 'short' }); } catch { return ''; }
 };
-const toMs = (iso) => { const n = Date.parse(iso || ''); return Number.isFinite(n) ? n : 0; };
-const startOfDay = (ms) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
-
-/** The stored points on a w x h plot: x by date from the day followed to
- *  today, y by price on a scale padded around the prices. Pure, for the graph. */
-// eslint-disable-next-line react-refresh/only-export-components -- a pure helper of the graph
-export function graphGeometry(pts, w, h, { now = Date.now(), pad = { l: 10, r: 10, t: 40, b: 30 } } = {}) {
-  if (!pts?.length) return null;
-  const t0 = startOfDay(toMs(pts[0].at));
-  const t1 = Math.max(startOfDay(now) + DAY - 1, toMs(pts[pts.length - 1].at), t0 + DAY);
-  const vals = pts.map((p) => p.eur);
-  let lo = Math.min(...vals);
-  let hi = Math.max(...vals);
-  const room = hi === lo ? Math.max(hi * 0.1, 1) : (hi - lo) * 0.18;
-  lo = Math.max(0, lo - room);
-  hi += room;
-  const X = (ms) => pad.l + ((ms - t0) / (t1 - t0)) * (w - pad.l - pad.r);
-  const Y = (v) => pad.t + ((hi - v) / (hi - lo)) * (h - pad.t - pad.b);
-  return {
-    t0, t1, lo, hi, X, Y, pad,
-    dots: pts.map((p) => ({ x: X(toMs(p.at)), y: Y(p.eur), eur: p.eur, at: toMs(p.at) })),
-  };
-}
 
 function FollowGraph({ pts, unit, t }) {
   const box = useRef(null);
   const [w, setW] = useState(350);
   const [on, setOn] = useState(null);
+  const fill = useId();
   useEffect(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
@@ -60,13 +42,21 @@ function FollowGraph({ pts, unit, t }) {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const H = 190;
-  const g = graphGeometry(pts, w, H);
+  const H = 200;
+  // The room left of the plot holds the widest price tick, the room right of
+  // it the price now, so neither is ever cut or laid over the line.
+  const vals = pts.map((p) => p.eur);
+  const widest = formatMoney(Math.max(...vals, 0) * 1.5).length;
+  const nowText = pts.length ? formatMoney(pts[pts.length - 1].eur) : '';
+  const pad = { l: 12 + widest * 7, r: 20 + nowText.length * 12, t: 30, b: 30 };
+  const g = graphGeometry(pts, w, H, { pad });
   if (!g) return null;
-  const { dots, X, Y, t0, t1, lo, pad } = g;
+  const { dots, X, Y, t0, t1, ticks } = g;
   const first = dots[0];
   const last = dots[dots.length - 1];
   const one = dots.length === 1;
+  const lowAt = lowMark(pts);
+  const low = lowAt >= 0 ? dots[lowAt] : null;
   const pick = (clientX) => {
     const r = box.current.getBoundingClientRect();
     const x = clientX - r.left;
@@ -81,14 +71,20 @@ function FollowGraph({ pts, unit, t }) {
     setOn(Math.max(0, Math.min(dots.length - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))));
   };
   const midT = t0 + (t1 - t0) / 2;
+  const lowText = low ? t('mte.graphLow', { price: formatMoney(low.eur), date: dayLabel(low.at) }) : '';
   const sum = one
     ? t('mte.graphOne', { price: formatMoney(first.eur), date: dayLabel(first.at) })
-    : t('mte.graphSum', { from: formatMoney(first.eur), date: dayLabel(first.at), to: formatMoney(last.eur), n: dots.length });
+    : `${t('mte.graphSum', { from: formatMoney(first.eur), date: dayLabel(first.at), to: formatMoney(last.eur), n: dots.length })}${low ? `, ${lowText}` : ''}`;
   const chip = on != null ? dots[on] : null;
-  // The figures by their dots: the first over its dot, the current one beside its dot (left of it unless it stands at the start).
-  const endAnchor = last.x > 120 ? 'end' : 'start';
-  // Beside the dot only when the last stretch climbs or falls; on a flat one (or alone) the figure stands over the dot.
-  const beside = !one && Math.abs(dots[dots.length - 2].y - last.y) >= 8;
+  const right = w - pad.r;
+  const floor = Y(ticks[0]);
+  const line = dots.map((d, i) => `${i ? 'L' : 'M'}${d.x.toFixed(1)} ${d.y.toFixed(1)}`).join(' ');
+  // The first figure stands on the side of its dot the line leaves free:
+  // over it when the price then falls or holds, under it when it climbs.
+  const firstUnder = !one && dots[1].y < first.y;
+  // ...and never on a price tick's own row, where it would read as a tick.
+  let firstY = firstUnder ? first.y + 22 : first.y - 12;
+  for (const v of ticks) if (Math.abs(firstY - 4 - Y(v)) < 10) firstY = firstUnder ? Y(v) + 18 : Y(v) - 7;
   return (
     <div className="mte-graph" ref={box} data-mte="graph" tabIndex={0} role="group" aria-label={sum}
       onPointerDown={(e) => { box.current.setPointerCapture?.(e.pointerId); hapticDrag('start'); pick(e.clientX); }}
@@ -96,23 +92,33 @@ function FollowGraph({ pts, unit, t }) {
       onPointerUp={() => hapticDrag('end')}
       onKeyDown={onKey}>
       <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
-        <line className="mte-graph-base" x1={pad.l} x2={w - pad.r} y1={Y(first.eur)} y2={Y(first.eur)} />
-        <line className="mte-graph-axis" x1={pad.l} x2={w - pad.r} y1={H - pad.b + 6} y2={H - pad.b + 6} />
-        {!one && <path className="mte-fline-l" pathLength="1" d={dots.map((d, i) => `${i ? 'L' : 'M'}${d.x.toFixed(1)} ${d.y.toFixed(1)}`).join(' ')} />}
-        {chip && <line className="mte-graph-guide" x1={chip.x} x2={chip.x} y1={pad.t - 6} y2={H - pad.b + 6} />}
-        <circle className="mte-fline-halo" cx={last.x} cy={last.y} r="12" />
-        {dots.map((d, i) => (
-          <circle key={i} className={`mte-fline-p${i === dots.length - 1 ? ' is-end' : ''}${i === on ? ' is-on' : ''}`} cx={d.x} cy={d.y} r={i === dots.length - 1 ? 6 : 4} data-at={d.at} data-eur={d.eur} />
+        <defs>
+          <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+            <stop className="mte-graph-a0" offset="0" />
+            <stop className="mte-graph-a1" offset="1" />
+          </linearGradient>
+        </defs>
+        {ticks.map((v, i) => (
+          <g key={v} className="mte-graph-ytick" data-eur={v}>
+            <line className={i ? 'mte-graph-grid' : 'mte-graph-axis'} x1={pad.l} x2={right} y1={Y(v)} y2={Y(v)} />
+            <text className="mte-graph-y" x={pad.l - 8} y={Y(v) + 4} textAnchor="end">{formatMoney(v)}</text>
+          </g>
         ))}
-        {!one && <text className="mte-graph-v" x={first.x} y={first.y - 12} textAnchor="start">{formatMoney(first.eur)}</text>}
-        {/* Beside its dot at its height: the line comes in from the left above or below it, never through the figure. */}
-        <text className="mte-graph-v is-now" x={last.x + (beside ? (endAnchor === 'end' ? -16 : 16) : 0)} y={beside ? last.y + 9 : last.y - 16}
-          textAnchor={beside ? endAnchor : endAnchor === 'end' ? 'end' : 'middle'}>{formatMoney(last.eur)}</text>
-        <text className="mte-graph-x" x={pad.l} y={H - 4} textAnchor="start">{one ? t('mte.sinceDate', { date: dayLabel(first.at) }) : dayLabel(t0)}</text>
-        {w >= 300 && !one && <text className="mte-graph-x" x={X(midT)} y={H - 4} textAnchor="middle">{dayLabel(midT)}</text>}
-        <text className="mte-graph-x" x={w - pad.r} y={H - 4} textAnchor="end">{t('mte.today')}</text>
+        {!one && <path className="mte-graph-area" fill={`url(#${fill})`} d={`${line} L${last.x.toFixed(1)} ${floor} L${first.x.toFixed(1)} ${floor} Z`} />}
+        {!one && <path className="mte-fline-l" pathLength="1" d={line} />}
+        {chip && <line className="mte-graph-guide" x1={chip.x} x2={chip.x} y1={pad.t - 6} y2={floor} />}
+        <circle className="mte-fline-halo" cx={last.x} cy={last.y} r="11" />
+        {dots.map((d, i) => (
+          <circle key={i} className={`mte-fline-p${i === dots.length - 1 ? ' is-end' : ''}${i === lowAt ? ' is-low' : ''}${i === on ? ' is-on' : ''}`} cx={d.x} cy={d.y} r={i === dots.length - 1 ? 5.5 : 4} data-at={d.at} data-eur={d.eur} />
+        ))}
+        {!one && <text className="mte-graph-v" x={first.x - 4} y={firstY} textAnchor="start">{formatMoney(first.eur)}</text>}
+        {low && <text className="mte-graph-low" data-mte="graph-low" x={Math.min(Math.max(low.x, pad.l + 56), right - 40)} y={low.y + 22} textAnchor="middle">{lowText}</text>}
+        {/* Right of its dot, in the room kept for it: the line never runs through the price now. */}
+        <text className="mte-graph-v is-now" x={last.x + 14} y={last.y + 7} textAnchor="start">{nowText}</text>
+        <text className="mte-graph-x" x={pad.l} y={H - 6} textAnchor="start">{one ? t('mte.sinceDate', { date: dayLabel(first.at) }) : dayLabel(t0)}</text>
+        {w >= 300 && !one && <text className="mte-graph-x" x={X(midT)} y={H - 6} textAnchor="middle">{dayLabel(midT)}</text>}
+        <text className="mte-graph-x" x={right} y={H - 6} textAnchor="end">{t('mte.today')}</text>
       </svg>
-      {lo > 0 && <span className="mte-graph-note">{t('mte.scaleFrom', { price: formatMoney(Math.round(lo)) })}</span>}
       <span className="mte-graph-chip" aria-live="polite" data-mte="graph-chip" hidden={!chip}
         style={chip ? { left: `${Math.min(Math.max(chip.x, 60), w - 60)}px` } : undefined}>
         {chip ? `${dayLabel(chip.at)}, ${formatMoney(chip.eur)}${unit ? ` ${unit}` : ''}` : ''}
@@ -173,6 +179,9 @@ export function FollowSheet({ item, img = null, placeName = '', dest = null, exa
     else unwatch(item.id);
   };
   const Arrow = delta < 0 ? ArrowDownIcon : ArrowUpIcon;
+  // One line the stored points say themselves; nothing when they say nothing.
+  const seen = followInsight(pts);
+  const insight = !seen ? '' : seen.kind === 'lowNow' ? t('mte.lowSince') : seen.kind === 'highNow' ? t('mte.highSince') : t('mte.aboveLow', { price: formatMoney(seen.eur) });
   const place = placeName || item.label;
   return (
     <SheetShell title={<><FollowMark item={item} img={img} size={44} />{title}</>} onClose={onClose} labelId="mte-follow-title" width={460} className="mte-menu-sheet mte-follow-sheet">
@@ -191,6 +200,7 @@ export function FollowSheet({ item, img = null, placeName = '', dest = null, exa
             </>
           )}
         </p>
+        {insight && <p className="mte-fnote" data-mte="insight">{insight}</p>}
         <FollowGraph pts={pts} unit={unit} t={t} />
         <Switch className="mte-follow-mail" label={t('watch.mail10')} checked={alert} onChange={toggle} />
         {item.placeKey && (

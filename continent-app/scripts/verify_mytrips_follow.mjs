@@ -79,8 +79,32 @@ export async function followChecks(browser, w, { open, showTab, AxeBuilder }) {
           pts: Number(el.dataset.pts), dots, line: !!el.querySelector('.mte-graph .mte-fline-l'), change: el.querySelector('[data-mte="change"]')?.innerText || '',
           head: el.querySelector('.mte-fhead')?.innerText || '', xs: [...el.querySelectorAll('.mte-graph-x')].map((x) => x.textContent),
           h: g ? g.getBoundingClientRect().height : 0, gw: g ? g.getBoundingClientRect().width : 0, sw: el.getBoundingClientRect().width,
+          // The owner's note 7 on checkpoint F: clear axes, an insight, no "Scale from".
+          ticks: [...el.querySelectorAll('.mte-graph-ytick')].map((k) => ({ eur: Number(k.dataset.eur), text: k.querySelector('text')?.textContent || '', y: Number(k.querySelector('line')?.getAttribute('y1')) })),
+          dotYs: [...el.querySelectorAll('.mte-graph .mte-fline-p')].map((c) => Number(c.getAttribute('cy'))),
+          area: !!el.querySelector('.mte-graph-area'), text: el.innerText, name: g?.getAttribute('aria-label') || '',
+          insight: el.querySelector('[data-mte="insight"]')?.innerText || '',
+          labels: [...el.querySelectorAll('.mte-graph-v, .mte-graph-low, .mte-graph-y, .mte-graph-x')].map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent, l: r.left, r: r.right, top: r.top, b: r.bottom }; }),
+          box: g ? (({ left, right }) => ({ left, right }))(g.getBoundingClientRect()) : null,
         };
       });
+      if (/Scale from/i.test(s.text)) bad(`${n} points: "Scale from" is still on the sheet`);
+      if (s.ticks.length !== 3) bad(`${n} points: ${s.ticks.length} price ticks, not 3`);
+      else {
+        const [a, b, c] = s.ticks.map((k) => k.eur);
+        if (!(b - a === c - b && b > a)) bad(`${n} points: uneven price ticks ${a}, ${b}, ${c}`);
+        if (s.ticks.some((k) => !k.text.includes(String(k.eur)))) bad(`${n} points: a tick's label is not its value (${JSON.stringify(s.ticks)})`);
+        if (s.dots.some((d) => d.eur < a || d.eur > c)) bad(`${n} points: a price outside the axis ${a} to ${c}`);
+        if (s.dotYs.some((y) => y < s.ticks[2].y - 0.5 || y > s.ticks[0].y + 0.5)) bad(`${n} points: a dot outside the plot`);
+      }
+      for (const d of s.dots) if (!s.name.includes(`€${d.eur}`) && (d === s.dots[0] || d === s.dots[s.dots.length - 1])) bad(`${n} points: the graph's name lacks €${d.eur} ("${s.name}")`);
+      if (s.box && s.labels.some((l) => l.l < s.box.left - 1 || l.r > s.box.right + 1)) bad(`${n} points: a label runs out of the graph (${JSON.stringify(s.labels.filter((l) => l.l < s.box.left - 1 || l.r > s.box.right + 1).map((l) => l.t))})`);
+      const hit = (p, q) => p.l < q.r && q.l < p.r && p.top < q.b && q.top < p.b;
+      const clash = s.labels.flatMap((p, i) => s.labels.slice(i + 1).filter((q) => hit(p, q)).map((q) => `${p.t} / ${q.t}`));
+      if (clash.length) bad(`${n} points: labels overlap (${clash.join('; ')})`);
+      if (n === 1 && (s.area || s.insight)) bad('one point draws a fill or an insight');
+      if (n > 1 && !s.area) bad(`${n} points: no fill under the line`);
+      if (n === 4 && !/Lowest since you followed/.test(s.insight)) bad(`four falling points: the insight says "${s.insight}"`);
       if (s.dots.length !== s.pts) bad(`${n} points: ${s.dots.length} dots`);
       if (s.h < 160 || s.h > 230) bad(`${n} points: graph ${Math.round(s.h)} px high`);
       if (s.gw < s.sw * 0.8) bad(`${n} points: graph ${Math.round(s.gw)} of ${Math.round(s.sw)} px wide`);
