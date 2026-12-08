@@ -303,7 +303,6 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
   ].filter(Boolean).join(', ') : null;
   const nightsText = (n) => (Number.isFinite(n) ? t(n === 1 ? 'tf.cmp.same.night' : 'tf.cmp.same.nights', { n }) : '');
   const when = (v) => [v.dates ? dateSpan(t, v.dates.out, v.dates.back, lang) : '', nightsText(v.nights)].filter(Boolean).join(', ');
-  const whenLine = line ?? views.map((v, i) => (when(v) ? `${names[i]}: ${when(v)}` : '')).filter(Boolean).join('. ');
   const flightFigs = useMemo(() => flightFigures(trips, names, { t, ui, airlines }), [trips, names.join('|'), t, ui, airlines]); // eslint-disable-line react-hooks/exhaustive-deps -- names by value
   const same = sameItems(said.same, { t, lang });
   const npNames = (list) => joinList(list.map((i) => names[i]), lang);
@@ -311,7 +310,16 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
 
   return (
     <SheetShell title={sumText || t('tf.cmp.title')} onClose={onClose} className="tff-cmp-sheet" labelId={titleId} width={560} closeLabel={t('tf.cmp.close')}>
-      {whenLine && <p className="tff-cmp-line">{whenLine}</p>}
+      {/* Owner, checkpoint F note 1: one line when the trips share their dates; else a
+          quiet line a trip, the name, the dates and the nights each in its own column
+          (it was one run-on sentence). */}
+      {line ? <p className="tff-cmp-line">{line}</p> : views.some(when) && (
+        <ul className="tff-cmp-line tff-cmp-whens">
+          {views.map((v, i) => (when(v) ? (
+            <li key={trips[i].id}><b>{names[i]}</b><span>{v.dates ? dateSpan(t, v.dates.out, v.dates.back, lang) : ''}</span><span>{nightsText(v.nights)}</span></li>
+          ) : null))}
+        </ul>
+      )}
       <div className={`tff-cmp-cards is-${trips.length}`}>
         {trips.map((trip, i) => {
           const place = firstPlace(trip, destinations);
@@ -354,22 +362,31 @@ export function TripCompare({ trips, settings, destinations, ui, onClose, onRemo
           );
         })}
       </ul>
-      {(same.length > 0 || said.heldBack) && (
-        <p className="tff-cmp-same">
-          {same.length > 0 && <><b>{t(trips.length === 2 ? 'tf.cmp.sameBoth' : 'tf.cmp.sameAll')}</b> {joinList(same, lang)}. </>}
-          {said.notPriced.flight.length > 0 && <>{t('tf.cmp.np.flight', { names: npNames(said.notPriced.flight) })} </>}
-          {said.notPriced.around.length > 0 && <>{t('tf.cmp.np.around', { names: npNames(said.notPriced.around) })} </>}
-          {said.notPriced.other.length > 0 && <>{t('tf.cmp.np.other', { names: npNames(said.notPriced.other) })} </>}
-          {/* Judgement trips 5: a "so far" total is never set against another; say why in words. */}
-          {said.heldBack && !said.notPriced.flight.length && t('tf.cmp.np.price')}
-        </p>
-      )}
+      {/* Owner, checkpoint F note 1: All the figures is the list's last row, its chevron
+          where the sentences have theirs; what the trips share and what is not priced
+          yet follow as two quiet lines, the second with the dashed mark of a figure
+          that is not there yet. */}
       <div className={`tff-cmp-all${open === 'all' ? ' is-open' : ''}`}>
         <Pressable className="tff-cmp-row is-all" haptic="tick" aria-expanded={open === 'all'} onClick={toggle('all')}>
           <span className="tff-cmp-say">{t('tf.cmp.allFigures')}</span><ChevronDownIcon size={16} className="tff-cmp-chev" />
         </Pressable>
         {open === 'all' && <Figures every keys={said.rows.map((r) => r.key)} rows={said.rows} names={names} t={t} lang={lang} ui={ui} />}
       </div>
+      {same.length > 0 && (
+        <p className="tff-cmp-same"><b>{t(trips.length === 2 ? 'tf.cmp.sameBoth' : 'tf.cmp.sameAll')}</b> {joinList(same, lang)}.</p>
+      )}
+      {said.heldBack && (
+        <p className="tff-cmp-note">
+          <i aria-hidden="true" />
+          <span>
+            {said.notPriced.flight.length > 0 && <>{t('tf.cmp.np.flight', { names: npNames(said.notPriced.flight) })} </>}
+            {said.notPriced.around.length > 0 && <>{t('tf.cmp.np.around', { names: npNames(said.notPriced.around) })} </>}
+            {said.notPriced.other.length > 0 && <>{t('tf.cmp.np.other', { names: npNames(said.notPriced.other) })} </>}
+            {/* Judgement trips 5: a "so far" total is never set against another; say why in words. */}
+            {!said.notPriced.flight.length && t('tf.cmp.np.price')}
+          </span>
+        </p>
+      )}
       <div className="tff-cmp-foot">
         <Button variant="primary" go data-foot="main" haptic="confirm" className="tff-cmp-plan"
           onClick={() => onPlan(trips[at])}>

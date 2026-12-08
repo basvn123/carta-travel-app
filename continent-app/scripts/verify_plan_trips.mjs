@@ -197,6 +197,11 @@ if ((await ticks.count()) >= 2) {
         nightsSay: sh.querySelector('.tff-cmp-says [data-say="nights"]')?.textContent.trim() || '',
         title: sh.querySelector('.fsheet-title')?.textContent.trim() || '',
         same: sh.querySelector('.tff-cmp-same')?.textContent.trim() || '',
+        note: sh.querySelector('.tff-cmp-note')?.textContent.trim() || '',
+        noteMark: Boolean(sh.querySelector('.tff-cmp-note > i')),
+        whenCols: [...sh.querySelectorAll('.tff-cmp-whens li')].map((li) => [...li.children].map((c) => Math.round(c.getBoundingClientRect().left))),
+        whenOver: [...sh.querySelectorAll('.tff-cmp-whens li > *')].some((c) => c.scrollWidth > c.clientWidth + 1),
+        allRow: (() => { const r = sh.querySelector('.tff-cmp-row.is-all')?.getBoundingClientRect(); const c = sh.querySelector('.tff-cmp-row.is-all .tff-cmp-chev')?.getBoundingClientRect(); const o = sh.querySelector('.tff-cmp-says .tff-cmp-chev')?.getBoundingClientRect(); return r && c ? { h: Math.round(r.height), chev: Math.round(c.right), other: o ? Math.round(o.right) : null, w: Math.round(r.width), list: Math.round(sh.querySelector('.tff-cmp-says').getBoundingClientRect().width) } : null; })(),
         band: pcs.map((pc) => Math.round(pc.querySelector('.tff-cmp-cap').getBoundingClientRect().top - pc.querySelector('.tff-cmp-photo').getBoundingClientRect().bottom)),
         line: Boolean(sh.querySelector('.tff-cmp-line')),
         whens: pcs.map((pc) => pc.querySelector('.tff-cmp-when')?.textContent.trim() || ''),
@@ -206,7 +211,14 @@ if ((await ticks.count()) >= 2) {
     const soFar = j5.units.some(Boolean);
     check('compare: a postcard total that is not whole says so (so far / without the flight)', !soFar || j5.units.filter(Boolean).every((u) => u.length > 1), JSON.stringify(j5.units));
     check('compare: no price sentence and no cheaper in the title while a total is not whole', !soFar || (!j5.priceSay && (LANG !== 'en' || !/cheaper/i.test(j5.title))), `${j5.priceSay} / ${j5.title}`);
-    check('compare: a total held back is said in words', !soFar || j5.same.length > 0, j5.same);
+    // Owner, checkpoint F note 1: what is not priced yet is its own quiet line with its mark;
+    // the dates stand a line a trip in aligned columns; All the figures is a row of the list.
+    check('compare: a total held back is said in words', !soFar || j5.note.length > 0, j5.note);
+    check('compare: the held back line carries its mark', !j5.note || j5.noteMark);
+    check('compare: dates a line a trip, in aligned columns, nothing cut', j5.whenCols.length === 0
+      || (j5.whenCols.every((c) => c.length === 3 && c[1] === j5.whenCols[0][1] && c[2] >= c[1]) && !j5.whenOver), JSON.stringify(j5.whenCols));
+    check('compare: All the figures is a full row with its chevron at the row\'s end', Boolean(j5.allRow) && j5.allRow.h >= 44 && j5.allRow.w === j5.allRow.list
+      && (j5.allRow.other == null || Math.abs(j5.allRow.chev - j5.allRow.other) <= 1), JSON.stringify(j5.allRow));
     check('compare: no empty band between photo and name', j5.band.every((b) => b <= 12), JSON.stringify(j5.band));
     // Build to match: two short postcards, the name and the total on one row (the picture's 84 px photo).
     const pcs = await page.evaluate(() => [...document.querySelectorAll('.tff-cmp-cards.is-2 .tff-cmp-pc')].map((pc) => {

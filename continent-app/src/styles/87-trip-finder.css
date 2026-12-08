@@ -2379,8 +2379,19 @@ li.is-open > .tff-cmp-row .tff-cmp-chev { color: var(--action); }
 .tff-cmp-fig:last-child:not(.is-head) { font-weight: 800; }
 .tff-cmp-same { font-size: var(--text-label); }
 .tff-cmp-all { border-bottom: 0; }
-.tff-cmp-row.is-all { justify-content: flex-start; gap: var(--space-1); width: auto; min-height: var(--tap); padding: 0; }
-.tff-cmp-row.is-all .tff-cmp-say { flex: none; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+/* Owner, checkpoint F note 1: All the figures is a row of the list (its words on the
+   left, its chevron where the sentences have theirs, a hairline under it); the
+   dates are a line a trip in three columns; what is not priced yet is one quiet
+   line behind the dashed ring of a figure that is not there yet. */
+.tff-cmp-all { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tff-cmp-row.is-all { min-height: 52px; padding: 0; }
+.tff-cmp-row.is-all .tff-cmp-say { font-size: var(--text-body); font-weight: 700; color: var(--text); }
+.tff-cmp-whens { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--space-1) var(--space-4); padding: 0; list-style: none; color: var(--text-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tff-cmp-whens li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.tff-cmp-whens b { min-width: 0; color: var(--text); font-weight: 800; overflow-wrap: anywhere; }
+.tff-cmp-whens span:last-child { text-align: end; }
+.tff-cmp-note { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--space-2); margin: var(--space-3) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 600; line-height: var(--leading-ui); }
+.tff-cmp-note i { box-sizing: border-box; width: 14px; height: 14px; margin-top: 3px; border: var(--stroke-edge) dashed var(--plan-mark); border-radius: var(--radius-pill); }
 .tff-cmp-all .tff-cmp-figs { margin-top: var(--space-1); }
 /* A sentence that opens nothing keeps the chevron's column, so the small photos stand in one line. */
 .tff-cmp-row.is-static { padding-right: calc(16px + var(--space-3)); }
