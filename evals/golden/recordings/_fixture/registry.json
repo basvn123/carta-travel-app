@@ -1,0 +1,31 @@
+{
+  "schema": "carta-prompts/1",
+  "about": "Fixture registry: made-up versions and hashes so the fixture recordings match themselves. Never the real registry.",
+  "prompts": {
+    "plan-day": {
+      "version": 1,
+      "file": "prompts/plan-day/fixture.md",
+      "sha256": "7967394775dd7f4becbd386be6dccb0397bfb9f8d5033a3bd96693ffc9b0eb0a"
+    },
+    "parse-booking": {
+      "version": 1,
+      "file": "prompts/parse-booking/fixture.md",
+      "sha256": "5260bd40ef7a010e1b58b6487d38bd5e25263b84aef1608dbe21f9ac7cd15e80"
+    },
+    "suggest-city": {
+      "version": 1,
+      "file": "prompts/suggest-city/fixture.md",
+      "sha256": "1806047e5978a5f12d79fcebb3ff9032952efdf1bd8f3e1d09830c51aad283e3"
+    },
+    "security-rules": {
+      "version": 1,
+      "file": "prompts/security-rules/fixture.md",
+      "sha256": "2560e359cdb196dc783119c141536186f8708de25198f83a04aefb7cec7b97a2"
+    },
+    "travel-style": {
+      "version": 1,
+      "file": "prompts/travel-style/fixture.md",
+      "sha256": "5b430fa8ce832210c10904a30b61cbee911bf141678830e893946a6f3e6bb6e4"
+    }
+  }
+}

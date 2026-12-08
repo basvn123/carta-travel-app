@@ -1,0 +1,183 @@
+{
+  "_meta": {
+    "format": "viantra-recording/1",
+    "feature": "plan-day",
+    "prompt_id": "plan-day",
+    "prompt_version": 1,
+    "prompt_sha256": "7967394775dd7f4becbd386be6dccb0397bfb9f8d5033a3bd96693ffc9b0eb0a",
+    "prompt_sha12": "7967394775dd",
+    "prompt_file": "prompts/plan-day/fixture.md",
+    "prompt_deps": {
+      "security-rules": {
+        "version": 1,
+        "sha256": "2560e359cdb196dc783119c141536186f8708de25198f83a04aefb7cec7b97a2"
+      },
+      "travel-style": {
+        "version": 1,
+        "sha256": "5b430fa8ce832210c10904a30b61cbee911bf141678830e893946a6f3e6bb6e4"
+      }
+    },
+    "provider": "fixture",
+    "models": {
+      "fixture": 3
+    },
+    "date": "2026-12-07",
+    "at": "2026-12-07T00:00:00.000Z",
+    "url": null,
+    "set": "fixture",
+    "limit": 3,
+    "cases": {
+      "asked": 3,
+      "answered": 3
+    },
+    "failed": {},
+    "cached": [],
+    "grounded": 0,
+    "tokens": null,
+    "cost_usd": null,
+    "cost_note": "fixture: not a model run, no cost"
+  },
+  "answers": {
+    "pd01": {
+      "summary": "A balanced day in Barcelona built around its best-rated places, kept within 10 km of walking.",
+      "stops": [
+        {
+          "id": "h0",
+          "name": "Basilica and Expiatory Church of the Holy Family",
+          "dwellMin": 35,
+          "inCatalog": true,
+          "why": "Basilica and Expiatory Church of the Holy Family is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h3",
+          "name": "Cathedral of the Holy Cross and Saint Eulalia",
+          "dwellMin": 35,
+          "inCatalog": true,
+          "why": "Cathedral of the Holy Cross and Saint Eulalia is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h4",
+          "name": "Palau de la Música Catalana",
+          "dwellMin": 40,
+          "inCatalog": true,
+          "why": "Palau de la Música Catalana is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h5",
+          "name": "Ciutat Vella",
+          "dwellMin": 40,
+          "inCatalog": true,
+          "why": "Ciutat Vella is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h6",
+          "name": "Plaça de Catalunya",
+          "dwellMin": 40,
+          "inCatalog": true,
+          "why": "Plaça de Catalunya is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h7",
+          "name": "Palau Güell",
+          "dwellMin": 90,
+          "inCatalog": true,
+          "why": "Palau Güell is one of the best-rated places nearby, rated 9.8 by travellers."
+        }
+      ]
+    },
+    "pd02": {
+      "summary": "A relaxed day in Amsterdam built around its best-rated places, kept within 8 km of walking.",
+      "stops": [
+        {
+          "id": "h5",
+          "name": "Stedelijk Museum Amsterdam",
+          "dwellMin": 90,
+          "inCatalog": true,
+          "why": "You asked for Stedelijk Museum Amsterdam, so the day is built around it."
+        },
+        {
+          "id": "h0",
+          "name": "Rijksmuseum",
+          "dwellMin": 90,
+          "inCatalog": true,
+          "why": "Rijksmuseum is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h1",
+          "name": "Van Gogh Museum",
+          "dwellMin": 90,
+          "inCatalog": true,
+          "why": "Van Gogh Museum is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h4",
+          "name": "Concertgebouw",
+          "dwellMin": 40,
+          "inCatalog": true,
+          "why": "Concertgebouw is one of the best-rated places nearby, rated 10.0 by travellers."
+        }
+      ]
+    },
+    "pd03": {
+      "summary": "A packed day in Prague built around its best-rated places, kept within 12 km of walking.",
+      "stops": [
+        {
+          "id": "h1",
+          "name": "Charles Bridge",
+          "dwellMin": 25,
+          "inCatalog": true,
+          "why": "Charles Bridge is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h0",
+          "name": "Prague Castle",
+          "dwellMin": 45,
+          "inCatalog": true,
+          "why": "Prague Castle is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h3",
+          "name": "National Library of the Czech Republic",
+          "dwellMin": 40,
+          "inCatalog": true,
+          "why": "National Library of the Czech Republic is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h4",
+          "name": "Prague Astronomical Clock",
+          "dwellMin": 25,
+          "inCatalog": true,
+          "why": "Prague Astronomical Clock is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h9",
+          "name": "Old Town Square",
+          "dwellMin": 25,
+          "inCatalog": true,
+          "why": "Old Town Square is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h8",
+          "name": "Church of Our Lady before Týn",
+          "dwellMin": 35,
+          "inCatalog": true,
+          "why": "Church of Our Lady before Týn is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h6",
+          "name": "Wenceslas Square",
+          "dwellMin": 25,
+          "inCatalog": true,
+          "why": "Wenceslas Square is one of the best-rated places nearby, rated 10.0 by travellers."
+        },
+        {
+          "id": "h2",
+          "name": "St. Vitus Cathedral",
+          "dwellMin": 35,
+          "inCatalog": true,
+          "why": "St. Vitus Cathedral is one of the best-rated places nearby, rated 10.0 by travellers."
+        }
+      ]
+    }
+  }
+}

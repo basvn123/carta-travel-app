@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "format": "viantra-recording/1",
+    "feature": "suggest-city",
+    "prompt_id": "suggest-city",
+    "prompt_version": 1,
+    "prompt_sha256": "1806047e5978a5f12d79fcebb3ff9032952efdf1bd8f3e1d09830c51aad283e3",
+    "prompt_sha12": "1806047e5978",
+    "prompt_file": "prompts/suggest-city/fixture.md",
+    "prompt_deps": {
+      "security-rules": {
+        "version": 1,
+        "sha256": "2560e359cdb196dc783119c141536186f8708de25198f83a04aefb7cec7b97a2"
+      }
+    },
+    "provider": "fixture",
+    "models": {
+      "fixture": 3
+    },
+    "date": "2026-12-07",
+    "at": "2026-12-07T00:00:00.000Z",
+    "url": null,
+    "set": "fixture",
+    "limit": 3,
+    "cases": {
+      "asked": 3,
+      "answered": 3
+    },
+    "failed": {},
+    "cached": [],
+    "grounded": 0,
+    "tokens": null,
+    "cost_usd": null,
+    "cost_note": "fixture: not a model run, no cost"
+  },
+  "answers": {
+    "sc01": "{\"suggestions\":[{\"id\":\"cascais\",\"name\":\"Cascais\",\"country\":\"Portugal\",\"why\":\"A good fit for the wish, 30 km from the stay.\",\"inCatalog\":true},{\"id\":\"ericeira\",\"name\":\"Ericeira\",\"country\":\"Portugal\",\"why\":\"A good fit for the wish, 50 km from the stay.\",\"inCatalog\":true},{\"id\":\"setubal\",\"name\":\"Setubal\",\"country\":\"Portugal\",\"why\":\"A good fit for the wish, 45 km from the stay.\",\"inCatalog\":true}]}",
+    "sc02": "{\"suggestions\":[{\"id\":\"arrabida\",\"name\":\"Arrabida\",\"country\":\"Portugal\",\"why\":\"A good fit for the wish, 40 km from the stay.\",\"inCatalog\":true},{\"id\":\"sintra\",\"name\":\"Sintra\",\"country\":\"Portugal\",\"why\":\"A good fit for the wish, 25 km from the stay.\",\"inCatalog\":true}]}",
+    "sc03": "{\"suggestions\":[{\"id\":\"regensburg\",\"name\":\"Regensburg\",\"country\":\"Germany\",\"why\":\"A good fit for the wish, 120 km from the stay.\",\"inCatalog\":true},{\"id\":\"augsburg\",\"name\":\"Augsburg\",\"country\":\"Germany\",\"why\":\"A good fit for the wish, 70 km from the stay.\",\"inCatalog\":true},{\"id\":\"salzburg\",\"name\":\"Salzburg\",\"country\":\"Austria\",\"why\":\"A good fit for the wish, 145 km from the stay.\",\"inCatalog\":true}]}"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "_meta": {
+    "format": "viantra-recording/1",
+    "feature": "parse-booking",
+    "prompt_id": "parse-booking",
+    "prompt_version": 1,
+    "prompt_sha256": "5260bd40ef7a010e1b58b6487d38bd5e25263b84aef1608dbe21f9ac7cd15e80",
+    "prompt_sha12": "5260bd40ef7a",
+    "prompt_file": "prompts/parse-booking/fixture.md",
+    "prompt_deps": {
+      "security-rules": {
+        "version": 1,
+        "sha256": "2560e359cdb196dc783119c141536186f8708de25198f83a04aefb7cec7b97a2"
+      }
+    },
+    "provider": "fixture",
+    "models": {
+      "fixture": 3
+    },
+    "date": "2026-12-07",
+    "at": "2026-12-07T00:00:00.000Z",
+    "url": null,
+    "set": "fixture",
+    "limit": 3,
+    "cases": {
+      "asked": 3,
+      "answered": 3
+    },
+    "failed": {},
+    "cached": [],
+    "grounded": 0,
+    "tokens": null,
+    "cost_usd": null,
+    "cost_note": "fixture: not a model run, no cost"
+  },
+  "answers": {
+    "booking-hw01": "{\"summary\":\"self test\",\"bookings\":[{\"kind\":\"flight_out\",\"title\":\"Tern Airways LGW to LIS\",\"city\":\"Lisbon\",\"code\":\"TN8R4C\",\"eur\":192,\"amount\":164.2,\"currency\":\"GBP\",\"link\":\"https://www.ternairways.example/mmb/TN8R4C\",\"date\":\"2027-04-08\"},{\"kind\":\"flight_home\",\"title\":\"Tern Airways LIS to LGW\",\"city\":\"Lisbon\",\"code\":\"TN8R4C\",\"eur\":180,\"amount\":154.2,\"currency\":\"GBP\",\"link\":\"https://www.ternairways.example/mmb/TN8R4C\",\"date\":\"2027-04-12\"}],\"activities\":[]}",
+    "booking-hw02": "{\"summary\":\"self test\",\"bookings\":[{\"kind\":\"flight_out\",\"title\":\"Alpenjet ZRH to DBV via VIE\",\"city\":\"Dubrovnik\",\"code\":\"WH5N7D\",\"eur\":790,\"amount\":742.5,\"currency\":\"CHF\",\"link\":\"https://www.alpenjet.example/trip/WH5N7D\",\"date\":\"2027-06-11\"}],\"activities\":[]}",
+    "booking-hw03": "{\"summary\":\"self test\",\"bookings\":[{\"kind\":\"stay\",\"title\":\"Hotel Lilla Bron\",\"city\":\"Stockholm\",\"code\":\"STH-90417\",\"eur\":635,\"amount\":7056,\"currency\":\"SEK\",\"link\":\"\",\"date\":\"2027-09-03\"}],\"activities\":[]}"
+  }
+}

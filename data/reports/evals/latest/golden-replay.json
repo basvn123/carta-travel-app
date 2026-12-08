@@ -1,0 +1,204 @@
+{
+ "schema": "carta-eval/1",
+ "eval": "golden-replay",
+ "title": "Gemini recordings: replay of the recorded answers on the current prompts",
+ "kind": "llm-plan",
+ "at": "2026-12-08T02:07:58.463Z",
+ "git": "11835d70c6",
+ "status": "skipped",
+ "gated": false,
+ "headline": {
+  "key": "replay_score",
+  "value": null,
+  "label": "Replay score: mean over the features recorded on the current prompt (plan-day rules pass, parse-booking micro F1, suggest-city P@3)",
+  "higher_is_better": true
+ },
+ "metrics": {
+  "score": null,
+  "n.rows": 0,
+  "n.dev": 0,
+  "n.heldout": 0,
+  "n.scored": 0,
+  "verified_share": null,
+  "real_share": null,
+  "worst_slice_score": null,
+  "recorded.plan-day": 0,
+  "recorded.parse-booking": 0,
+  "recorded.suggest-city": 0,
+  "current.plan-day": 0,
+  "current.parse-booking": 0,
+  "current.suggest-city": 0,
+  "stale.plan-day": 0,
+  "stale.parse-booking": 0,
+  "stale.suggest-city": 0
+ },
+ "gate": {
+  "ok": true,
+  "rule": "a recording exists for the current prompt of every recorded feature (always); with scores gated: plan-day {\"rules_pass_min\":0.95}, parse-booking {\"micro_f1_min\":0.9,\"invented_links_max\":0}, suggest-city {\"p_at_3_min\":0.7,\"avoid_max\":0}",
+  "tolerance": null,
+  "baseline": null,
+  "failures": []
+ },
+ "cases": null,
+ "judge": null,
+ "inputs": {
+  "surface": "recordings",
+  "set_version": 1,
+  "set_sha256": "191879418b2770373eb66b71db54d8dbb8ddac0b020d38f2e57fbe1a59808129",
+  "recordings": "evals/golden/recordings",
+  "registry": "prompts/registry.json"
+ },
+ "notes": [
+  "recorded: nothing yet; missing: plan-day, parse-booking, suggest-city",
+  "proposed score gates (not gating until the owner's first recording is read): plan-day rules pass 0.95; parse-booking micro F1 0.9 and 0 invented links; suggest-city P@3 0.7 and 0 avoid picks. A stale recording (the prompt changed without a new recording) always fails.",
+  "plan-day: no recording of plan-day yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\"",
+  "parse-booking: no recording of parse-booking yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\"",
+  "suggest-city: no recording of suggest-city yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\""
+ ],
+ "golden": {
+  "format": "viantra-golden/1",
+  "surface": "recordings",
+  "set_version": 1,
+  "set_sha256": "191879418b2770373eb66b71db54d8dbb8ddac0b020d38f2e57fbe1a59808129",
+  "date": "2026-12-08",
+  "score": {
+   "key": "replay_score",
+   "value": null,
+   "label": "Replay score: mean over the features recorded on the current prompt (plan-day rules pass, parse-booking micro F1, suggest-city P@3)",
+   "higher_is_better": true
+  },
+  "n": {
+   "rows": 0,
+   "dev": 0,
+   "heldout": 0,
+   "scored": 0
+  },
+  "verified_share": null,
+  "real_share": null,
+  "provenance": {
+   "real": 0,
+   "drafted": 0,
+   "synthetic": 0
+  },
+  "relevance": {
+   "common": 0,
+   "hard": 0,
+   "edge": 0
+  },
+  "labels": {
+   "draft": 0,
+   "checked": 0,
+   "verified": 0,
+   "adjudicated": 0,
+   "unverifiable": 0
+  },
+  "slices": [],
+  "worst_slice": null,
+  "heldout_score": null,
+  "agreement": null,
+  "errors_file": "golden-errors/replay.md",
+  "failures": [],
+  "replay": {
+   "gated_scores": false,
+   "root_is_fixture": false,
+   "features": {
+    "plan-day": {
+     "feature": "plan-day",
+     "prompt": {
+      "id": "plan-day",
+      "version": 2,
+      "sha12": "29d4779e733a"
+     },
+     "gate_rule": {
+      "rules_pass_min": 0.95
+     },
+     "score_key": "rules_pass",
+     "score_label": "plans meeting every rule",
+     "recording": "missing",
+     "prompt_match": null,
+     "score": null,
+     "n": 0,
+     "slices": [],
+     "worst_slice": null,
+     "gate": {
+      "ok": true,
+      "failures": []
+     },
+     "bad": [],
+     "notes": [
+      "no recording of plan-day yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\""
+     ]
+    },
+    "parse-booking": {
+     "feature": "parse-booking",
+     "prompt": {
+      "id": "parse-booking",
+      "version": 2,
+      "sha12": "1615dc523201"
+     },
+     "gate_rule": {
+      "micro_f1_min": 0.9,
+      "invented_links_max": 0
+     },
+     "score_key": "micro_f1",
+     "score_label": "booking fields, micro F1 (dev documents)",
+     "recording": "missing",
+     "prompt_match": null,
+     "score": null,
+     "n": 0,
+     "slices": [],
+     "worst_slice": null,
+     "gate": {
+      "ok": true,
+      "failures": []
+     },
+     "bad": [],
+     "notes": [
+      "no recording of parse-booking yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\""
+     ]
+    },
+    "suggest-city": {
+     "feature": "suggest-city",
+     "prompt": {
+      "id": "suggest-city",
+      "version": 3,
+      "sha12": "048e96bb9e58"
+     },
+     "gate_rule": {
+      "p_at_3_min": 0.7,
+      "avoid_max": 0
+     },
+     "score_key": "p_at_3",
+     "score_label": "precision of the top 3 suggestions on the gold wish fit",
+     "recording": "missing",
+     "prompt_match": null,
+     "score": null,
+     "n": 0,
+     "slices": [],
+     "worst_slice": null,
+     "gate": {
+      "ok": true,
+      "failures": []
+     },
+     "bad": [],
+     "notes": [
+      "no recording of suggest-city yet: owner step in docs/owner/golden-labels.md, \"Paid recording run (t1)\""
+     ]
+    }
+   },
+   "proposed_gates": {
+    "plan-day": {
+     "rules_pass_min": 0.95
+    },
+    "parse-booking": {
+     "micro_f1_min": 0.9,
+     "invented_links_max": 0
+    },
+    "suggest-city": {
+     "p_at_3_min": 0.7,
+     "avoid_max": 0
+    }
+   }
+  }
+ }
+}
