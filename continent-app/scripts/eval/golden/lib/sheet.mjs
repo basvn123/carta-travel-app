@@ -109,11 +109,18 @@ function shuffle(list, rand) {
   return x;
 }
 
-/** Half random, half unsure (confidence low or disagrees_with_app), shuffled. */
-export function pickRows(pool, n, seed) {
+/**
+ * Half random, half unsure (confidence low or disagrees_with_app), shuffled. prefer is an
+ * optional set of row ids (a second rater disagreed with the draft): the unsure half takes
+ * those first, then the other unsure rows. It only orders the sample; it never edits a row.
+ * Without prefer the draw is the same as before.
+ */
+export function pickRows(pool, n, seed, prefer = null) {
   const rand = prng(seed);
   const want = Math.min(n, pool.length);
-  const unsure = shuffle(pool.filter((r) => r.confidence === 'low' || r.disagrees_with_app === true), rand);
+  const isUnsure = (r) => r.confidence === 'low' || r.disagrees_with_app === true;
+  const first = prefer?.size ? shuffle(pool.filter((r) => prefer.has(r.id)), rand) : [];
+  const unsure = [...first, ...shuffle(pool.filter((r) => isUnsure(r) && !(prefer?.size && prefer.has(r.id))), rand)];
   const picked = unsure.slice(0, Math.floor(want / 2));
   const taken = new Set(picked.map((r) => r.id));
   const rest = shuffle(pool.filter((r) => !taken.has(r.id)), rand);
@@ -129,11 +136,11 @@ function noteLine(mode, fields) {
 
 /**
  * Build a sheet. Returns { csv, key, rows }. opts: { n, mode, seed, heldout, date,
- * relabel }. relabel draws only rows the owner already labelled, for the blind
+ * relabel, prefer }. prefer: ids the unsure half takes first (see pickRows). relabel draws only rows the owner already labelled, for the blind
  * second pass behind the owner's self-agreement.
  */
 export function makeSheet(surface, opts = {}) {
-  const { n = 50, mode = 'blind', heldout = false, date = today(), relabel = false, dir = goldenDir(), sep = ';' } = opts;
+  const { n = 50, mode = 'blind', heldout = false, date = today(), relabel = false, dir = goldenDir(), sep = ';', prefer = null } = opts;
   if (![';', ','].includes(sep)) throw new Error(`sep must be ";" or ",", got ${sep}`);
   if (!['blind', 'verify'].includes(mode)) throw new Error(`mode must be blind or verify, got ${mode}`);
   if (relabel && mode !== 'blind') throw new Error('--relabel is a blind second pass: use --mode blind');
@@ -142,7 +149,7 @@ export function makeSheet(surface, opts = {}) {
   if (!s.set) throw new Error(`${surface}: no set.json`);
   let pool = [...s.set.rows, ...(heldout ? s.heldout?.rows || [] : [])];
   pool = relabel ? pool.filter((r) => r.owner?.values && !r.owner.relabel_values) : pool.filter((r) => !r.owner && !['verified', 'adjudicated', 'unverifiable'].includes(r.label));
-  const picked = pickRows(pool, n, seed);
+  const picked = pickRows(pool, n, seed, prefer);
   const fields = surfaceFields(surface, dir);
   const cols = mode === 'verify' ? VERIFY_COLUMNS : BLIND_COLUMNS;
   const key = { surface, mode, date, seed: String(seed), relabel, codes: {} };

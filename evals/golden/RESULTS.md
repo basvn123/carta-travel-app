@@ -8,7 +8,7 @@ Under `data/reports/evals/`, or `CARTA_EVAL_OUT`:
 
 | Path | What |
 |---|---|
-| `latest/golden-<surface>.json` | the last result of each golden eval (`golden-frame.json` for the self-test) |
+| `latest/golden-<surface>.json` | the last result of each golden eval (the `golden-frame` self-test writes `golden-frame.json` only when run with `--write`; none is committed, since it scores a fixture, not the product) |
 | `golden-errors/<surface>.md` | up to 50 failing rows with a `category` column, for error analysis |
 | `history.jsonl` | one small line per run, appended only by `node continent-app/scripts/eval/run.mjs <eval> --write` (the owner's runner). `writeGoldenResult` never writes it |
 

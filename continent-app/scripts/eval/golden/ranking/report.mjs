@@ -16,6 +16,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeGoldenResult } from '../lib/golden-results.mjs';
 import { goldenDir } from '../lib/rows.mjs';
+import { thirdRater } from './third-rater.mjs';
 import { BUCKETS, ECE_RULE, GATE, K, categoryOf, run } from '../adapters/golden-ranking.mjs';
 
 const pct = (x) => (x == null ? 'n/a' : `${(x * 100).toFixed(1)}%`);
@@ -65,6 +66,8 @@ export function findings(result) {
   const topAll = k.top10.flatMap((x) => x.top);
   const metroAll = topAll.filter((t) => t.cls === 'metro');
   if (metroAll.length) F.push(`**Metro and airport entries in the top ${K}.** ${metroAll.length} of ${topAll.length} top-${K} places (all personas) are class metro (${[...new Set(metroAll.map((t) => t.city))].join(', ')}), mean grade ${(metroAll.filter((t) => t.grade != null).reduce((s, t) => s + t.grade, 0) / metroAll.filter((t) => t.grade != null).length).toFixed(2)}. They were graded as the city (the FCO note in GUIDE), so a high grade there means "Rome is good", not "the airport town is a good stop".`);
+  const third = thirdRater(goldenDir());
+  if (third) F.push(`**Draft vs Gemini web, a stand-in until the owner's labels.** On the ${third.n} rows of the blind owner sheet (${third.by}, ${third.date ?? 'undated'}) Cohen's kappa between the draft grade and Gemini's grade is ${num(third.kappa)} (95% interval ${third.ci95 ? `${num(third.ci95[0])} to ${num(third.ci95[1])}` : 'n/a'}, ${third.band ?? 'no band'}); ${third.exact} of ${third.n} grades are equal and ${third.within1} are within one grade (${pct(third.within1_share)}). Gemini graded higher on ${third.gemini_higher} rows and lower on ${third.gemini_lower}. It is a comparison only: it changes no grade, it is not the owner's agreement, and with ${third.n} rows the interval is wide. Details: \`ranking/third-rater.mjs\`.`);
   F.push(`**Every grade is a draft.** ${g.labels.draft} of ${g.n.rows} rows are drafts and none is owner-verified; the numbers above are a first reading until the owner checks 4 personas (the blind sheet).`);
   return F;
 }

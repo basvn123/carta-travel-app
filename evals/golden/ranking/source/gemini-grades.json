@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "by": "gemini web (owner signed-in Chrome, Gemini Pro)",
+    "date": "2026-12-07",
+    "use": "stand-in comparison until the owner labels; never a label, never changes a grade",
+    "use_from_browser_lane": "third rater for kappa, never the label"
+  },
+  "grades": {
+    "Q001": {
+      "grade": 1,
+      "reason": "Cliffside region with steep stairs and tiny beaches, tough with kids in peak July crowds"
+    },
+    "Q002": {
+      "grade": 3,
+      "reason": "Island beach town with iconic Zlatni Rat shore and calm July waters ideal for families"
+    },
+    "Q003": {
+      "grade": 3,
+      "reason": "Greek island with sandy kid-friendly beaches and lively towns in prime July weather"
+    },
+    "Q004": {
+      "grade": 1,
+      "reason": "Subtropical island city but lacks natural sandy beaches and feels more urban than town-sized"
+    },
+    "Q005": {
+      "grade": 3,
+      "reason": "Relaxed Balearic island tailored to families with shallow sandy coves and charming towns"
+    },
+    "Q006": {
+      "grade": 2,
+      "reason": "Scenic Greek island with small harbor towns and great July beaches, though some coves are rugged"
+    },
+    "Q007": {
+      "grade": 2,
+      "reason": "Sicilian hilltop town with cable-car beach access in July, though steep and crowded for kids"
+    },
+    "Q008": {
+      "grade": 1,
+      "reason": "Bustling mainland port city rather than an island beach town, overly hectic in July"
+    },
+    "Q009": {
+      "grade": 0,
+      "reason": "Steep cliffside village with no real beach and intense July crowds unsuitable for families"
+    },
+    "Q010": {
+      "grade": 1,
+      "reason": "Cliffside hiking villages with scarce beach space and heavy July crowds for a family"
+    },
+    "Q011": {
+      "grade": 3,
+      "reason": "Small Wachau gateway on the Danube Cycle Path with ideal May vineyard riding for couples"
+    },
+    "Q012": {
+      "grade": 3,
+      "reason": "Peaceful Alpine lakeside village with scenic Salzkammergut bike routes in fresh May weather"
+    },
+    "Q013": {
+      "grade": 2,
+      "reason": "Scenic lakeside village on Salzkammergut bike routes in May, though crowded with day-trippers"
+    },
+    "Q014": {
+      "grade": 2,
+      "reason": "Historic forested mountain town with quiet May trails for gravel and mountain biking"
+    },
+    "Q015": {
+      "grade": 2,
+      "reason": "Picturesque Basque coastal town offering great May road cycling into the Pyrenees foothills"
+    },
+    "Q016": {
+      "grade": 1,
+      "reason": "Great base for flat May Flanders bike rides, but Bruges itself is a busy city rather than a village"
+    },
+    "Q017": {
+      "grade": 1,
+      "reason": "Prime Basque cycling terrain in May, yet a bustling coastal city rather than a quiet village"
+    },
+    "Q018": {
+      "grade": 1,
+      "reason": "Connected to scenic May river bike paths, but far too large and urban for a village preference"
+    },
+    "Q019": {
+      "grade": 1,
+      "reason": "World-class cycling infrastructure in May, though a major Dutch city rather than a village"
+    },
+    "Q020": {
+      "grade": 1,
+      "reason": "Notable Karst cave landmark in a quiet rural area, but not a dedicated cycling village destination"
+    },
+    "Q021": {
+      "grade": 3,
+      "reason": "Lively Spanish city famous for free tapas crawls, buzzing bars, and warm June nights"
+    },
+    "Q022": {
+      "grade": 1,
+      "reason": "Charming Georgian city in June, but far too quiet and sleepy for a nightlife-focused group"
+    },
+    "Q023": {
+      "grade": 3,
+      "reason": "Vibrant city with canal-side bars, diverse food, and buzzing nightlife in sunny June"
+    },
+    "Q024": {
+      "grade": 0,
+      "reason": "Quiet medieval hill town and rural valley lacking the lively city nightlife friends want"
+    },
+    "Q025": {
+      "grade": 3,
+      "reason": "Energetic city with stellar food, riverfront bars, and festive June street nightlife"
+    },
+    "Q026": {
+      "grade": 1,
+      "reason": "Scenic and relaxed Swiss capital in June, but too quiet and restrained for vibrant nightlife"
+    },
+    "Q027": {
+      "grade": 3,
+      "reason": "Unmatched club and bar scene paired with diverse street food and lively June beer gardens"
+    },
+    "Q028": {
+      "grade": 1,
+      "reason": "Scenic fjord city with good seafood in June, but small, pricey, and low-key for nightlife"
+    },
+    "Q029": {
+      "grade": 3,
+      "reason": "Renowned river-club nightlife, hearty food, and energetic city vibe in warm June"
+    },
+    "Q030": {
+      "grade": 3,
+      "reason": "Top-tier June city combining tapas culture, warm beaches, and late-night clubbing"
+    },
+    "Q031": {
+      "grade": 3,
+      "reason": "World-class tapas and markets paired with iconic architecture in mild, pre-summer April"
+    },
+    "Q032": {
+      "grade": 1,
+      "reason": "Historic lakeside town with decent Balkan fare, but small and quiet in cool April"
+    },
+    "Q033": {
+      "grade": 2,
+      "reason": "Atmospheric walled city with fresh Adriatic seafood and pleasant April weather before crowds"
+    },
+    "Q034": {
+      "grade": 2,
+      "reason": "Romantic medieval city with standout Belgian chocolate, beer, and fine dining in spring April"
+    },
+    "Q035": {
+      "grade": 1,
+      "reason": "Rich in Prussian palaces and spring gardens in April, but has a modest culinary scene"
+    },
+    "Q036": {
+      "grade": 3,
+      "reason": "Thriving dining scene, world-class museums, and vibrant spring tulip season in April"
+    },
+    "Q037": {
+      "grade": 2,
+      "reason": "Elegant Georgian city with rich Roman history and solid dining for a spring couple break"
+    },
+    "Q038": {
+      "grade": 3,
+      "reason": "Romantic city of art and cicchetti wine bars in comfortable April weather before summer crowds"
+    },
+    "Q039": {
+      "grade": 1,
+      "reason": "Charming UNESCO old town with classic Swiss fare, though small and understated for foodies"
+    },
+    "Q040": {
+      "grade": 3,
+      "reason": "Legendary street food and pizza capital rich in ancient history with warm, walkable April weather"
+    }
+  }
+}

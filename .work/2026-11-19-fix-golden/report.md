@@ -1,6 +1,8 @@
 # Golden program report (p15-fix-golden)
 
-Status: in progress (waves 1 to 5 of 6 judged and pushed)
+Status: done (7 waves judged PASS and pushed on p15-fix-golden, branch-only; the owner merges)
+
+All six planned golden sets exist with outside-sourced or synthetic labels, a pinned held-out part, an owner check sheet and a results file in `data/reports/evals/latest/golden-*.json`. No label has been checked by the owner yet: verified share is 0 everywhere, and the 8 check sheets (345 minutes, 255 ready now) are listed in `docs/owner/golden-labels.md`. The first scores already show real gaps: Ask is at 53.3% against the 95% target, measured bed prices are in range for 60.6% of rows, For you scores nDCG@10 0.497, and its match percent is overconfident (ECE 0.231).
 
 The golden program builds golden-label sets the owner can trust, plus their eval wiring, without touching app code (ROADMAP F6; owner picks t1 to t6, d9, a2, a3 in `round4/owner-notes.md`). Every set shares one row format, a pinned held-out part, a blind owner check sheet with Right, Wrong and Irrelevant, and one results file per run in `data/reports/evals/latest/golden-*.json` for the future admin page.
 
@@ -14,6 +16,7 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 | 4 ranking and ratings (t5, d9) | 369 graded places (0 to 3) for 12 personas from guides and verified pages (309 low confidence), 3 personas held out whole; `golden-ranking`: For you nDCG@10 0.497 dev, 0.368 held-out (gate 0.6 not met); match percent reliability table, ECE 0.231 on the app's top 20 (over the 0.1 rule; 0.099 over all graded places); 87 new sourced rating pairs, `golden-ratings` 91.3% dev (old unsourced 200 at 98.5%) | judgement-1 FAIL (3 unread rows at normal confidence), judgement-2 PASS | see git log |
 | 5 booking import (a12) | 200 synthetic booking documents (40 hand-written, 160 from a seeded generator with four layouts), six languages, nine currencies, email and PDF-as-text, fictional brands and `.example` links; `golden-booking` scores recorded answers through the shipped guard path (P, R, F1 per field, kind confusion, invented links, unanswered); `--self` 100%, the planted fault fails the gate; status `skipped` until the owner records answers. Finding: the input scrub masks numeric references starting with 00 or + (7 or more digits) and collapses line breaks | judgement-1 FAIL (flight_home gold, `--answers` crash, template sameness), judgement-2 PASS | see git log |
 | 6 Gemini recordings (t1) | `record.mjs` records plan-day (20), parse-booking (200) and suggest-city (6) answers through the project's own local functions per prompt version and sha, with prompt dependencies (`security-rules`, `travel-style`); `golden-replay` scores the recording for the current prompts through the existing scorers, `skipped` when none exists, fail when stale; fixtures prove the path; the paid run is an owner step with caps, keys, commands and a cost estimate (about USD 0.10 to 1.23 at the listed flash-lite prices; prices read by the builder on 2026-12-07, not re-verified by the judge); CI job proposed as text | judgement-1 FAIL (local quota caps would stop the run, shared prompts escaped the stale check), judgement-2 PASS | see git log |
+| 7 second raters (a3, d9) | Gemini web answers (80 low-confidence Ask rows) and grades (40 ranking sheet rows) from the owner's browser, kept as comparisons only: Ask second pass 45 agree, 29 partial, 1 disagree, 5 not comparable; the AI-11 sheet now draws differing rows into its unsure half; ranking draft vs Gemini kappa 0.499 (moderate, 40 of 40 within one grade) as a stand-in until owner labels | judgement-1 FAIL (owner doc total row misaligned, AI-11 claim overstated), judgement-2 PASS with a whole-branch check | see git log |
 
 ## Decisions
 - `.work/2026-11-19-fix-golden/w1-frame/decision.md`: Node tooling reusing `kappa.mjs`; golden evals in `GOLDEN_EVALS` (the pinned `EVALS` test stays green); results skip `history.jsonl`; sheets and key files committed; guideline sha stops at `## Irrelevant rows`.
@@ -58,9 +61,23 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 - New: `evals/golden/recordings/README.md`, `evals/golden/recordings/_fixture/`, `data/reports/evals/latest/golden-replay.json`, `data/reports/evals/golden-errors/replay.md`.
 - CI job text for `.github/workflows/` (protected): `.work/2026-11-19-fix-golden/w6-recordings/ci-request.md` and the recordings README.
 
+## Changed files (wave 7)
+- `continent-app/scripts/eval/golden/lib/sheet.mjs` (optional `prefer` input; default draw unchanged), `ranking/report.mjs`, `evals/golden/ranking/README.md`, `evals/golden/ask/sheets/2026-12-06-ai11-blind.{csv,key.json}`, `docs/owner/golden-labels.md` (total row, AI-11 and ranking notes), `evals/golden/RESULTS.md` (golden-frame note), `continent-app/scripts/eval/golden/booking/lang.mjs` (a newsletter line reworded so `promptRegistry.test.mjs` passes; booking set byte-identical).
+- New: `continent-app/scripts/eval/golden/ask/second-pass.mjs`, `ranking/third-rater.mjs`, `continent-app/tests/goldenSecondRaters.test.mjs`, `evals/golden/ask/second-pass.md`, `evals/golden/ask/source/{gemini-ask,second-pass}.json`, `evals/golden/ranking/source/gemini-grades.json`.
+
+## Final checks (2026-12-08)
+- Golden, evalPlatform and evalAdapters tests: 173 of 173; `promptRegistry` plus `goldenBooking`: 35 of 35; `cli.mjs check` ok; all 7 golden evals return valid results; `history.jsonl` unchanged.
+- Full `npm test` in this sparse worktree: 2,847 tests, 2,790 pass, 44 fail (before the lang.mjs fix). One was this branch (`promptRegistry`, fixed). The rest are environment: Vite "transport invoke timed out" in DOM tests, no `yaml` module for the taxonomy adapter, the partial `public/` (country covers, linking set check), and `worktree.test.mjs`. None of those files or their sources changed on this branch; that they also fail on origin/main is inferred, not verified.
+
 ## For the merge (outside this branch's allowed paths)
 - ROADMAP F6 status, HANDBOOK eval section and `docs/project-map.md` (`evals/golden/`, `scripts/eval/golden/`) need a line each when the owner merges.
+- `.work/INDEX.md` line for this run (outside this branch's allowed paths).
+- The CI job in `w6-recordings/ci-request.md` for `.github/workflows/` (protected).
+- ROADMAP E3 or ai follow-up: the parse-booking input scrub masks numeric references starting with 00 or + (in `RUN/requests.md`).
 - ROADMAP entries for two price findings (also in `RUN/requests.md`, 2026-12-07): leave fallback-tier beds out of the repair median in `continent-app/src/lib/costIndex.js` `countryStayMediansSteps` (logic); bed blocks marked measured are shared across hundreds of towns (data, l6).
 
 ## Undo
-`git revert` the branch's commits; every file is new except three lines of `continent-app/scripts/eval/run.mjs`. No data migration, no schema change.
+`git revert` the branch's commits; every file is new except the golden registration lines of `continent-app/scripts/eval/run.mjs`. No data migration, no schema change.
+
+## Next step
+The owner fills the AI-11 sheet first (60 minutes, `evals/golden/ask/sheets/2026-12-06-ai11-blind.csv`): it is the first ready sheet in the sprint order and the first that turns a draft set into a measured one.
