@@ -93,7 +93,7 @@ Run on 2026-12-08 in `continent-app/`, on the branch as it stands.
 |---|---|
 | `npm run lint` (code style) | 0 errors, 33 warnings |
 | `npm test` (unit tests) | 2,897 tests: 2,878 pass, 6 (13 skipped) fail |
-| `npm run ci` (the full chain) | Not green. The run of 2026-12-08 is recorded in the next commit; see the lines under this table. |
+| `npm run ci` (the full chain) | Not green. Run once on 2026-12-08 (exit code 1, well inside the 900 s limit): lint passed with 0 errors, then the chain stopped at its second step, `npm test`, with 2,878 of 2,897 passing and the same 6 failing. No later step ran (verify, ci:routes, ci:contract, build, ci:css-routes, ci:smoke, build:pages). |
 | `python -I scripts/docs/check_entry_points.py` | OK, 356 paths |
 | `python -I scripts/docs/drift.py` | 0 drift |
 
