@@ -1145,6 +1145,8 @@ def detail_item(t, stops, generated_at, hier=None):
     """One trip in full: the on-demand half. Full-resolution 3D geometry lives
     here and only here, one file per trip, so nothing serves the lab's
     geometry in bulk."""
+    if "full" not in t:   # parsed here, one trip at a time (see main)
+        t["full"] = json.loads(t["full_geom"])
     shown = names.wire_name(t["title"], t["country"])
     out = {
         "id": t["id"],
@@ -1462,9 +1464,13 @@ def main():
     trips = fetch_trips(conn, statuses, countries, args.tolerance)
     conn.commit()
 
+    # D24 (2026-12-05): the full-resolution line stays the GeoJSON text the
+    # lab sent until detail_item writes that trip's file, and is dropped
+    # after. Parsed up front, 18,800 lines of Python floats took the 4 GB box
+    # past its memory and the OOM killer stopped the chain (2026-12-07); the
+    # text is about a tenth of that. Only detail_item reads it.
     for t in trips:
-        t["wire"] = json.loads(t["wire_geom"])
-        t["full"] = json.loads(t["full_geom"])
+        t["wire"] = json.loads(t.pop("wire_geom"))
         t["n_wire"] = sum(len(part) for part in t["wire"]["coordinates"]) \
             if t["wire"]["type"].startswith("Multi") else len(t["wire"]["coordinates"])
         t["quality"] = float(t["quality"]) if t["quality"] is not None else None
@@ -1626,6 +1632,8 @@ def main():
         total_bytes += write_json(detail_dir / f"{t['id']}.json",
                                   detail_item(t, stops.get(t["id"], []),
                                               generated_at, hier))
+        t.pop("full", None)       # one trip's full line in memory at a time
+        t.pop("full_geom", None)
     # A held-back trip is published but deliberately absent from the wire, so
     # its detail file goes too: nothing is served that no country file lists.
     held_back = {t["id"] for t in no_summary} if args.require_summary else set()
