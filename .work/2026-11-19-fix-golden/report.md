@@ -93,6 +93,151 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 | `evals/golden/.gitignore`, `continent-app/scripts/eval/golden/booking/patch4.mjs`, `continent-app/scripts/eval/run.mjs.tmp.62320.1ae68bd48b00` | transient: the ignore file was removed in wave 1 (sheets are committed), the other two were builder scratch files, deleted; none is in git |
 | `.work/2026-11-19-fix-golden/report.md` | this report |
 
+Every file on the branch, one per row (git diff origin/main):
+
+| File | What and why |
+|---|---|
+| `continent-app/scripts/eval/golden/adapters/golden-ask.mjs` | eval adapter (ask, wave 2) |
+| `continent-app/scripts/eval/golden/adapters/golden-booking.mjs` | eval adapter (booking, wave 5) |
+| `continent-app/scripts/eval/golden/adapters/golden-frame.mjs` | eval adapter (frame, wave 1) |
+| `continent-app/scripts/eval/golden/adapters/golden-prices.mjs` | eval adapter (prices, wave 3) |
+| `continent-app/scripts/eval/golden/adapters/golden-ranking.mjs` | eval adapter (ranking, wave 4) |
+| `continent-app/scripts/eval/golden/adapters/golden-ratings.mjs` | eval adapter (ratings, wave 4) |
+| `continent-app/scripts/eval/golden/adapters/golden-replay.mjs` | eval adapter (replay, wave 6) |
+| `continent-app/scripts/eval/golden/ask/build.mjs` | script or data for the set (ask, wave 2) |
+| `continent-app/scripts/eval/golden/ask/claims-correct.mjs` | script or data for the set (ask, wave 2) |
+| `continent-app/scripts/eval/golden/ask/claims-lib.mjs` | script or data for the set (ask, wave 2) |
+| `continent-app/scripts/eval/golden/ask/claims.mjs` | script or data for the set (ask, wave 2) |
+| `continent-app/scripts/eval/golden/ask/report.mjs` | script or data for the set (ask, wave 2) |
+| `continent-app/scripts/eval/golden/ask/second-pass.mjs` | script or data for the set (ask, wave 2 and 7) |
+| `continent-app/scripts/eval/golden/booking/data.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/generate.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/handwritten.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/lang.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/lib.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/report.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/booking/sheet.mjs` | script or data for the set (booking, wave 5) |
+| `continent-app/scripts/eval/golden/cli.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/agreement.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/golden-results.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/recordings.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/rows.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/sheet.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/lib/split.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/prices/app-values.mjs` | script or data for the set (prices, wave 3) |
+| `continent-app/scripts/eval/golden/prices/build.mjs` | script or data for the set (prices, wave 3) |
+| `continent-app/scripts/eval/golden/prices/convert.mjs` | script or data for the set (prices, wave 3) |
+| `continent-app/scripts/eval/golden/prices/report.mjs` | script or data for the set (prices, wave 3) |
+| `continent-app/scripts/eval/golden/ranking/build.mjs` | script or data for the set (ranking, wave 4) |
+| `continent-app/scripts/eval/golden/ranking/report.mjs` | script or data for the set (ranking, wave 4) |
+| `continent-app/scripts/eval/golden/ranking/sheet.mjs` | script or data for the set (ranking, wave 4) |
+| `continent-app/scripts/eval/golden/ranking/third-rater.mjs` | script or data for the set (ranking, wave 4 and 7) |
+| `continent-app/scripts/eval/golden/ratings/build.mjs` | script or data for the set (ratings, wave 4) |
+| `continent-app/scripts/eval/golden/ratings/report.mjs` | script or data for the set (ratings, wave 4) |
+| `continent-app/scripts/eval/golden/ratings/sheet.mjs` | script or data for the set (ratings, wave 4) |
+| `continent-app/scripts/eval/golden/record.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/recording-rows.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/recordings-fixture.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/recordings-readme.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/golden/replay.mjs` | script or data for the set (frame, wave 1) |
+| `continent-app/scripts/eval/run.mjs` | golden eval registration (frame, wave 1) |
+| `continent-app/tests/goldenAsk.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenAskClaims.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenBooking.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenFrame.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenPrices.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenRanking.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenReplay.test.mjs` | tests (frame, wave 1) |
+| `continent-app/tests/goldenSecondRaters.test.mjs` | tests (frame, wave 1) |
+| `data/reports/evals/golden-errors/ask.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/golden-errors/booking.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/golden-errors/prices.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/golden-errors/ranking.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/golden-errors/ratings.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/golden-errors/replay.md` | error analysis (frame, wave 1) |
+| `data/reports/evals/latest/golden-ask.json` | results file for the admin page (ask, wave 2) |
+| `data/reports/evals/latest/golden-booking.json` | results file for the admin page (booking, wave 5) |
+| `data/reports/evals/latest/golden-prices.json` | results file for the admin page (prices, wave 3) |
+| `data/reports/evals/latest/golden-ranking.json` | results file for the admin page (ranking, wave 4) |
+| `data/reports/evals/latest/golden-ratings.json` | results file for the admin page (ratings, wave 4) |
+| `data/reports/evals/latest/golden-replay.json` | results file for the admin page (replay, wave 6) |
+| `docs/owner/golden-labels.md` | owner check sheets and paid run steps (frame, wave 1) |
+| `evals/golden/.gitattributes` | script or data for the set (frame, wave 1) |
+| `evals/golden/RESULTS.md` | script or data for the set (frame, wave 1) |
+| `evals/golden/SCHEMA.md` | script or data for the set (frame, wave 1) |
+| `evals/golden/_selftest/GUIDE.md` | labelling guide for the surface (_selftest, wave 1) |
+| `evals/golden/_selftest/heldout.json` | golden rows (dev or held-out) (_selftest, wave 1) |
+| `evals/golden/_selftest/set.json` | golden rows (dev or held-out) (_selftest, wave 1) |
+| `evals/golden/ask/GUIDE.md` | labelling guide for the surface (ask, wave 2) |
+| `evals/golden/ask/README.md` | generated report (ask, wave 2) |
+| `evals/golden/ask/baseline-p15.json` | script or data for the set (ask, wave 2) |
+| `evals/golden/ask/claims.json` | script or data for the set (ask, wave 2) |
+| `evals/golden/ask/fields.json` | owner label fields (ask, wave 2) |
+| `evals/golden/ask/heldout.json` | golden rows (dev or held-out) (ask, wave 2) |
+| `evals/golden/ask/second-pass.md` | script or data for the set (ask, wave 2 and 7) |
+| `evals/golden/ask/set.json` | golden rows (dev or held-out) (ask, wave 2) |
+| `evals/golden/ask/sheets/2026-12-06-ai11-blind.csv` | owner check sheet or its key (ask, wave 2) |
+| `evals/golden/ask/sheets/2026-12-06-ai11-blind.key.json` | owner check sheet or its key (ask, wave 2) |
+| `evals/golden/ask/sheets/2026-12-06-claims.csv` | owner check sheet or its key (ask, wave 2) |
+| `evals/golden/ask/sheets/2026-12-06-claims.key.json` | owner check sheet or its key (ask, wave 2) |
+| `evals/golden/ask/source/any-question-set.json` | input snapshot the set is built from (ask, wave 2) |
+| `evals/golden/ask/source/claims-correct.json` | input snapshot the set is built from (ask, wave 2) |
+| `evals/golden/ask/source/drafts.json` | input snapshot the set is built from (ask, wave 2) |
+| `evals/golden/ask/source/gemini-ask.json` | input snapshot the set is built from (ask, wave 2 and 7) |
+| `evals/golden/ask/source/second-pass.json` | input snapshot the set is built from (ask, wave 2 and 7) |
+| `evals/golden/booking/GUIDE.md` | labelling guide for the surface (booking, wave 5) |
+| `evals/golden/booking/README.md` | generated report (booking, wave 5) |
+| `evals/golden/booking/fields.json` | owner label fields (booking, wave 5) |
+| `evals/golden/booking/heldout.json` | golden rows (dev or held-out) (booking, wave 5) |
+| `evals/golden/booking/set.json` | golden rows (dev or held-out) (booking, wave 5) |
+| `evals/golden/booking/sheets/2026-12-07-verify.csv` | owner check sheet or its key (booking, wave 5) |
+| `evals/golden/booking/sheets/2026-12-07-verify.key.json` | owner check sheet or its key (booking, wave 5) |
+| `evals/golden/booking/source/generation.json` | input snapshot the set is built from (booking, wave 5) |
+| `evals/golden/booking/source/handwritten.json` | input snapshot the set is built from (booking, wave 5) |
+| `evals/golden/pins.json` | script or data for the set (frame, wave 1) |
+| `evals/golden/prices/GUIDE.md` | labelling guide for the surface (prices, wave 3) |
+| `evals/golden/prices/README.md` | generated report (prices, wave 3) |
+| `evals/golden/prices/fields.json` | owner label fields (prices, wave 3) |
+| `evals/golden/prices/heldout.json` | golden rows (dev or held-out) (prices, wave 3) |
+| `evals/golden/prices/set.json` | golden rows (dev or held-out) (prices, wave 3) |
+| `evals/golden/prices/sheets/2026-12-06-verify.csv` | owner check sheet or its key (prices, wave 3) |
+| `evals/golden/prices/sheets/2026-12-06-verify.key.json` | owner check sheet or its key (prices, wave 3) |
+| `evals/golden/prices/source/booking-quotes.json` | input snapshot the set is built from (prices, wave 3) |
+| `evals/golden/prices/source/quotes-0-29.json` | input snapshot the set is built from (prices, wave 3) |
+| `evals/golden/prices/source/quotes-30-59.json` | input snapshot the set is built from (prices, wave 3) |
+| `evals/golden/prices/source/quotes-fill.json` | input snapshot the set is built from (prices, wave 3) |
+| `evals/golden/prices/source/towns.json` | input snapshot the set is built from (prices, wave 3) |
+| `evals/golden/ranking/GUIDE.md` | labelling guide for the surface (ranking, wave 4) |
+| `evals/golden/ranking/README.md` | generated report (ranking, wave 4) |
+| `evals/golden/ranking/fields.json` | owner label fields (ranking, wave 4) |
+| `evals/golden/ranking/heldout.json` | golden rows (dev or held-out) (ranking, wave 4) |
+| `evals/golden/ranking/set.json` | golden rows (dev or held-out) (ranking, wave 4) |
+| `evals/golden/ranking/sheets/2026-12-06-blind.csv` | owner check sheet or its key (ranking, wave 4) |
+| `evals/golden/ranking/sheets/2026-12-06-blind.key.json` | owner check sheet or its key (ranking, wave 4) |
+| `evals/golden/ranking/source/catalogue.json` | input snapshot the set is built from (ranking, wave 4) |
+| `evals/golden/ranking/source/gemini-grades.json` | input snapshot the set is built from (ranking, wave 4 and 7) |
+| `evals/golden/ranking/source/grades-a-verified.json` | input snapshot the set is built from (ranking, wave 4) |
+| `evals/golden/ranking/source/grades-b-verified.json` | input snapshot the set is built from (ranking, wave 4) |
+| `evals/golden/ranking/source/pool.json` | input snapshot the set is built from (ranking, wave 4) |
+| `evals/golden/ratings/GUIDE.md` | labelling guide for the surface (ratings, wave 4) |
+| `evals/golden/ratings/README.md` | generated report (ratings, wave 4) |
+| `evals/golden/ratings/fields.json` | owner label fields (ratings, wave 4) |
+| `evals/golden/ratings/heldout.json` | golden rows (dev or held-out) (ratings, wave 4) |
+| `evals/golden/ratings/set.json` | golden rows (dev or held-out) (ratings, wave 4) |
+| `evals/golden/ratings/sheets/2026-12-06-verify.csv` | owner check sheet or its key (ratings, wave 4) |
+| `evals/golden/ratings/sheets/2026-12-06-verify.key.json` | owner check sheet or its key (ratings, wave 4) |
+| `evals/golden/ratings/source/catalogue.json` | input snapshot the set is built from (ratings, wave 4) |
+| `evals/golden/ratings/source/dropped.json` | input snapshot the set is built from (ratings, wave 4) |
+| `evals/golden/ratings/source/pairs-verified.json` | input snapshot the set is built from (ratings, wave 4) |
+| `evals/golden/recordings/GUIDE.md` | labelling guide for the surface (recordings, wave 6) |
+| `evals/golden/recordings/README.md` | generated report (recordings, wave 6) |
+| `evals/golden/recordings/_fixture/parse-booking/parse-booking@1-5260bd40ef7a/2026-12-07.json` | fake recording that tests replay (recordings, wave 6) |
+| `evals/golden/recordings/_fixture/plan-day/plan-day@1-7967394775dd/2026-12-07.json` | fake recording that tests replay (recordings, wave 6) |
+| `evals/golden/recordings/_fixture/registry.json` | fake recording that tests replay (recordings, wave 6) |
+| `evals/golden/recordings/_fixture/suggest-city/suggest-city@1-1806047e5978/2026-12-07.json` | fake recording that tests replay (recordings, wave 6) |
+| `evals/golden/recordings/heldout.json` | golden rows (dev or held-out) (recordings, wave 6) |
+| `evals/golden/recordings/set.json` | golden rows (dev or held-out) (recordings, wave 6) |
+
 ## Final checks (2026-12-08)
 - Golden, evalPlatform and evalAdapters tests: 173 of 173; `promptRegistry` plus `goldenBooking`: 35 of 35; `cli.mjs check` ok; all 7 golden evals return valid results; `history.jsonl` unchanged.
 - Full `npm test` in this sparse worktree: 2,847 tests, 2,790 pass, 44 fail (before the lang.mjs fix). One was this branch (`promptRegistry`, fixed). The rest are environment: Vite "transport invoke timed out" in DOM tests, no `yaml` module for the taxonomy adapter, the partial `public/` (country covers, linking set check), and `worktree.test.mjs`. None of those files or their sources changed on this branch; that they also fail on origin/main is inferred, not verified.
