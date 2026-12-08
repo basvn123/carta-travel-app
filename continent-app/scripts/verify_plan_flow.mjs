@@ -209,6 +209,23 @@ if (process.argv.includes('--ontrip')) {
         await p.locator('.pf-from input').first().fill('Lisbon');
         await p.waitForTimeout(1200);
         await p.locator('.pf-from [role=option], .pf-from li button, .pf-from button').filter({ hasText: /Lisbo/ }).first().click({ timeout: 10000 }).catch(() => {});
+        // The last open faults, item 8 (final-ontrip-comp-s5.png): the rows' icons stand on
+        // round discs, the chosen town's filled, and the button names the next question.
+        await p.waitForTimeout(500);
+        const now = await p.evaluate(() => {
+          const icons = [...document.querySelectorAll('.pf-q[data-step="nowWhere"] .from-row-icon')].map((i) => {
+            const r = i.getBoundingClientRect(); const c = getComputedStyle(i);
+            return { w: Math.round(r.width), h: Math.round(r.height), round: parseFloat(c.borderRadius) >= r.width / 2, bg: c.backgroundColor };
+          });
+          const on = document.querySelector('.pf-q[data-step="nowWhere"] .from-row.is-on .from-row-icon');
+          const go = [...document.querySelectorAll('.pf-q[data-step="nowWhere"] [data-foot="main"]')].find((b) => b.getClientRects().length);
+          return { icons, onBg: on ? getComputedStyle(on).backgroundColor : '', go: go ? go.innerText.replace(/\s+/g, ' ').trim() : '' };
+        });
+        check('on a trip, where: each row icon on a round disc, the chosen one filled',
+          now.icons.length > 0 && now.icons.every((i) => i.w >= 40 && i.w === i.h && i.round && !/rgba\(0, 0, 0, 0\)|transparent/.test(i.bg)) && now.onBg !== '' && now.onBg !== now.icons.find((i) => i.bg !== now.onBg)?.bg,
+          JSON.stringify(now).slice(0, 300));
+        check('on a trip, where: the button reads "Next: Until when"', LANG !== 'en' || now.go === 'Next: Until when', now.go);
+        await p.screenshot({ path: `${OUT}/ontrip-where-${W}-${LANG}.png` });
       } else if (s === 'nowUntil') {
         const home = new Date(); home.setDate(home.getDate() + 6);
         await p.locator('.pf-until button:not([disabled])').filter({ hasText: new RegExp(`^\\s*${home.getDate()}\\s*$`) }).first().click().catch(() => {});

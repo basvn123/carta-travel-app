@@ -8514,6 +8514,7 @@ export const nl = {
   "pf.abar.check": "Loop na wat Viantra invulde",
   "pf.dh.fromStyle": "Uit je stijl",
   "pf.go.next": "Volgende: {name}",
+  "pf.go.nextNowUntil": "Volgende: Tot wanneer",
   "pf.go.show": "Toon mijn reizen",
   "pf.go.fine": "Eerst verfijnen",
   "pf.go.flights": "Toon de vluchten",

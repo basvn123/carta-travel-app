@@ -317,6 +317,8 @@ export function TripFlow({ onLand = null, onExit = null }) {
     const footCtx = {
       main: foot.main,
       label: foot.main === 'show' ? t('pf.go.show')
+        : foot.nextId === 'nowUntil' ? t('pf.go.nextNowUntil')
+        // The picture's words for the one step whose name is a label, not a question ("Away until").
         : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) }) : t('pf.continue'),
       flightsLabel: t('pf.go.flights'),
       // G12 §12: a quiet way past the rest of the questions.

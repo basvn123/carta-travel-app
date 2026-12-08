@@ -9096,6 +9096,7 @@ export const en = {
   "pf.abar.check": "Check what Viantra filled in",
   "pf.dh.fromStyle": "From your style",
   "pf.go.next": "Next: {name}",
+  "pf.go.nextNowUntil": "Next: Until when",
   "pf.go.show": "Show my trips",
   "pf.go.fine": "Fine-tune first",
   "pf.go.flights": "Show the flights",

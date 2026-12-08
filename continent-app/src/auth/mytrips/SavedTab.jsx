@@ -464,9 +464,13 @@ export function SavedTab({
   ) : null;
   const slot = typeof document !== 'undefined' ? document.querySelector('.bottom-slot') : null;
 
-  return (
-    <div className="mt-saved mte-saved">
-      {example && <ExampleBar onClose={onExampleClose} />}
+  // Below 1024 px with Map chosen the map leads (`mytrips-fix2-saved-map-comp.png`,
+  // the last open faults, item 5): the list's head and the map right under the
+  // tabs, the chosen country's cards next, then the filters, the lists and the
+  // followed prices. The same blocks in another order, so no function moves away.
+  const mapFirst = !wide && view === 'map';
+  const lead = (
+    <>
       {/* The lead (the lists, then the followed prices) spans the width above
           the rows and the map from 1100 px (72-atlas.css "flow"). */}
       <div className="atlas-lead mt-saved-lead">
@@ -507,7 +511,10 @@ export function SavedTab({
             onClose={() => setWatchOpen(null)} />
         )}
       </div>
-      <div className="atlas-main mt-saved-main">
+    </>
+  );
+  const filters = (
+    <>
         {list === 'all' && top}
 
         {/* The filters as one row: All, two kinds and More; a filter chosen in More shows here as a chip that clears it. */}
@@ -536,6 +543,15 @@ export function SavedTab({
             onClose={() => setMoreOpen(false)} />
         )}
         {unitOpen && <UnitSheet choices={choices} setChoices={setChoices} onClose={() => setUnitOpen(false)} />}
+    </>
+  );
+
+  return (
+    <div className="mt-saved mte-saved">
+      {example && <ExampleBar onClose={onExampleClose} />}
+      {!mapFirst && lead}
+      <div className="atlas-main mt-saved-main">
+        {!mapFirst && filters}
 
         {/* One head for the list (P36): its name, Show all for a country, List or Map below 1024 px, one Select, the list's own controls. */}
         <div className="mte-lhead">
@@ -685,6 +701,8 @@ export function SavedTab({
           </div>
           {wide && <div className="mt-split-map">{mapBlock}</div>}
         </div>
+        {mapFirst && filters}
+        {mapFirst && lead}
         {/* With picks, one dark line over the dock: what they cost from, and Plan with these. Done clears them. */}
         {selLine && (slot ? createPortal(selLine, slot) : selLine)}
       </div>

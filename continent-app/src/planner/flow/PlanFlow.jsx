@@ -439,6 +439,8 @@ export function PlanFlow({
     const footCtx = {
       main: foot.main,
       label: foot.main === 'show' ? t('pf.go.show')
+        : foot.nextId === 'nowUntil' ? t('pf.go.nextNowUntil')
+        // The picture's words for the one step whose name is a label, not a question ("Away until").
         : foot.nextId ? t('pf.go.next', { name: t(`pf.step.${foot.nextId}`) })
           // A trip under way: the last question leads to Create (checkpoint D1's "Next: Create trip").
           : foot.main === 'create' ? t('pf.go.next', { name: t('pf.create.go') }) : t('pf.continue'),

@@ -845,6 +845,16 @@ async function savedMapChecks(browser, w) {
     });
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
     if (!ring.first) bad('the ringed card is not the first card');
+    // The last open faults, item 5: below 1024 px with Map chosen the map leads:
+    // the head and the map, the cards, then the filters and the lists.
+    if (w < 1024) {
+      const ord = await page.evaluate(() => {
+        const seq = ['.mte-lhead', '[data-mte="saved-map"]', '.mte-saved-cards', '[data-mte="filters"]', '.mt-saved-lists']
+          .map((q) => document.querySelector(`.saved-trips-panel ${q}`));
+        return { found: seq.map(Boolean), inOrder: seq.every((e, i) => e && (!i || Boolean(seq[i - 1].compareDocumentPosition(e) & 4))) };
+      });
+      if (!ord.inOrder) bad(`Map chosen: the map does not lead (${JSON.stringify(ord)})`);
+    }
     // As drawn: the chosen pin is rung, with no dark name plate over it; the
     // country stands over the cards with Show all as underlined text.
     const pinNow = await page.evaluate((m) => ({

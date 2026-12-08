@@ -8503,6 +8503,7 @@ export const es = {
   "pf.abar.check": "Revisar lo que Viantra rellenó",
   "pf.dh.fromStyle": "De tu estilo",
   "pf.go.next": "Siguiente: {name}",
+  "pf.go.nextNowUntil": "Siguiente: Hasta cuándo",
   "pf.go.show": "Ver mis viajes",
   "pf.go.fine": "Afinar primero",
   "pf.go.flights": "Ver los vuelos",

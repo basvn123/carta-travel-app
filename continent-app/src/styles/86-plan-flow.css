@@ -2009,6 +2009,33 @@ html:has(.pf-q),
   font-size: var(--text-lead);
   font-weight: 800;
 }
+/* Where are you now? (final-ontrip-comp-s5.png): each row's icon on a round
+   disc, the chosen town's disc and tick filled. The icon is the svg itself, so
+   the disc is its padding box. */
+.pf-q[data-step="nowWhere"] .from-row { gap: var(--space-3); padding-left: var(--space-2); }
+.pf-q[data-step="nowWhere"] .from-row-icon,
+.pf-q[data-step="nowWhere"] .from-locate svg {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--plan-row-disc);
+  height: var(--plan-row-disc);
+  padding: calc((var(--plan-row-disc) - 20px) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+}
+.pf-q[data-step="nowWhere"] .from-row.is-on .from-row-icon { background: var(--primary); color: var(--plan-cream); }
+.pf-q[data-step="nowWhere"] .from-row-tick {
+  box-sizing: border-box;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--action-text);
+}
 .pf-q .from-or { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-label); }
 .pf-q .from-ul.is-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .pf-q .from-ul.is-chips .from-row {

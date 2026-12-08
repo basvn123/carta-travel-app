@@ -269,6 +269,11 @@
 
 .fr-strip li { flex: none; scroll-snap-align: start; }
 
+/* No friends yet (friends-empty.png): the people mark is cut paper, filled,
+   and nothing stands under "See an example": your own month is on My trips. */
+.fr-first .state-pic-main svg { fill: currentColor; }
+.fr-page.is-zero:not(.is-example) > .vr-main { display: none; }
+
 .fr-sface {
   display: grid;
   justify-items: center;
@@ -736,7 +741,9 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-page.vr-v3.is-zero > .vr-main { grid-row: 2; }
   /* The pane is narrow: the faces wrap, so no name is cut at its edge. */
   .fr-page .fr-strip { margin-inline: 0; padding-inline: 0; overflow-x: visible; }
-  .fr-page .fr-strip ul { flex-wrap: wrap; }
+  /* The picture's one row (friends-fix1-desktop-comp.png): at space-2 apart you,
+     three friends and two groups fit the pane (six 58 px faces); more still wrap. */
+  .fr-page .fr-strip ul { flex-wrap: wrap; gap: var(--space-2); }
   /* The title at the left, Invite a friend beside it (the face is in the top bar). */
   .fr-page .fr-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .fr-page .fr-head .mte-title { margin-top: 0; }

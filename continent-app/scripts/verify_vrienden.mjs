@@ -486,7 +486,18 @@ async function stateRules(page, v) {
     const out = [];
     const q = (sel) => document.querySelector(sel);
     const n = (sel) => document.querySelectorAll(sel).length;
+    // The last open faults, item 6 (friends-fix1-desktop-comp.png): at desktop the
+    // faces of the mock (you, three friends, two groups) stand in one row.
+    if (variant === 'rich' && innerWidth >= 1280) {
+      const tops = new Set([...document.querySelectorAll('.fr-strip li')].map((e) => Math.round(e.getBoundingClientRect().top)));
+      if (tops.size > 1) out.push(`the faces wrap onto ${tops.size} rows`);
+    }
     if (variant === 'empty') {
+      // The last open faults, item 7 (friends-empty.png): nothing under "See an
+      // example" (your own month is on My trips), the people mark filled.
+      if ([...document.querySelectorAll('.fr-main, .fr-month, .fr-later-sec')].some((e) => e.getClientRects().length > 0)) out.push('no friends: a month shows under See an example');
+      const mark = q('.fr-first .state-pic-main svg');
+      if (!mark || getComputedStyle(mark).fill === 'none') out.push('no friends: the people mark is not filled');
       if (!q('.fr-first .state-screen-line')) out.push('no friends: no state line');
       if (!q('.fr-first [data-foot="main"]') || !q('.fr-first [data-foot="quiet"]')) out.push('no friends: Invite or See an example missing');
       if (!q('.fr-head .vr-invite-btn')) out.push('no friends: no Invite plate in the head');
