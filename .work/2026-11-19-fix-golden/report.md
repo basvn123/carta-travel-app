@@ -65,6 +65,34 @@ The golden program builds golden-label sets the owner can trust, plus their eval
 - `continent-app/scripts/eval/golden/lib/sheet.mjs` (optional `prefer` input; default draw unchanged), `ranking/report.mjs`, `evals/golden/ranking/README.md`, `evals/golden/ask/sheets/2026-12-06-ai11-blind.{csv,key.json}`, `docs/owner/golden-labels.md` (total row, AI-11 and ranking notes), `evals/golden/RESULTS.md` (golden-frame note), `continent-app/scripts/eval/golden/booking/lang.mjs` (a newsletter line reworded so `promptRegistry.test.mjs` passes; booking set byte-identical).
 - New: `continent-app/scripts/eval/golden/ask/second-pass.mjs`, `ranking/third-rater.mjs`, `continent-app/tests/goldenSecondRaters.test.mjs`, `evals/golden/ask/second-pass.md`, `evals/golden/ask/source/{gemini-ask,second-pass}.json`, `evals/golden/ranking/source/gemini-grades.json`.
 
+## Files changed
+
+| File | What changed and why |
+|---|---|
+| `continent-app/scripts/eval/run.mjs` | `GOLDEN_EVALS` list, `golden-` adapter path, kind map entries, name check: registers the golden evals without touching the pinned `EVALS` (wave 1 decision) |
+| `continent-app/scripts/eval/golden/cli.mjs`, `lib/rows.mjs`, `lib/split.mjs`, `lib/agreement.mjs`, `lib/sheet.mjs`, `lib/golden-results.mjs` | the frame: row validator, held-out split and pins, agreement with kappa, blind and verify sheets with apply, the `golden` results block (wave 1; rows and sheet extended in waves 2 and 7) |
+| `continent-app/scripts/eval/golden/adapters/golden-frame.mjs`, `evals/golden/_selftest/{GUIDE.md,set.json,heldout.json}` | self-test surface that proves the frame end to end (wave 1) |
+| `evals/golden/{SCHEMA.md,RESULTS.md,pins.json,.gitattributes}` | row schema doc, results format for the admin page, sha256 pins, LF for hashed files (wave 1) |
+| `evals/golden/{ask,prices,ranking,ratings,booking,recordings}/{GUIDE.md,set.json,heldout.json}` | one guide per surface and the dev and held-out rows each wave filled |
+| `evals/golden/ask/{fields.json,baseline-p15.json,claims.json,README.md,second-pass.md}`, `evals/golden/ask/source/{any-question-set,drafts,claims-correct,gemini-ask,second-pass}.json`, `evals/golden/ask/sheets/2026-12-06-{ai11-blind,claims}.{csv,key.json}` | Ask set inputs, p15 baseline, claim rows, generated reports, second-pass comparisons and the two owner sheets (waves 2 and 7) |
+| `continent-app/scripts/eval/golden/ask/{build,report,claims,claims-lib,claims-correct,second-pass}.mjs`, `adapters/golden-ask.mjs` | Ask set builder, report, claim sheet, sourced-verdict merge, second pass, adapter (waves 2 and 7) |
+| `evals/golden/prices/{fields.json,README.md}`, `evals/golden/prices/source/{quotes-0-29,quotes-30-59,quotes-fill,towns,booking-quotes}.json`, `evals/golden/prices/sheets/2026-12-06-verify.{csv,key.json}` | price set inputs (web quotes, Booking.com medians), generated report with findings, owner sheet (wave 3) |
+| `continent-app/scripts/eval/golden/prices/{build,app-values,convert,report}.mjs`, `adapters/golden-prices.mjs` | price builder, the app's shown figures, one FX rate and food formula, report, adapter (wave 3) |
+| `evals/golden/ranking/{fields.json,README.md}`, `evals/golden/ranking/source/{catalogue,grades-a-verified,grades-b-verified,pool,gemini-grades}.json`, `evals/golden/ranking/sheets/2026-12-06-blind.{csv,key.json}` | ranking inputs, generated report with ECE and the stand-in kappa, owner sheet (waves 4 and 7) |
+| `continent-app/scripts/eval/golden/ranking/{build,report,sheet,third-rater}.mjs`, `adapters/golden-ranking.mjs` | ranking builder, nDCG and calibration adapter, report, sheet, third rater (waves 4 and 7) |
+| `evals/golden/ratings/{fields.json,README.md}`, `evals/golden/ratings/source/{catalogue,dropped,pairs-verified}.json`, `evals/golden/ratings/sheets/2026-12-06-verify.{csv,key.json}` | ratings pairs inputs, dropped pairs, report, owner sheet (wave 4) |
+| `continent-app/scripts/eval/golden/ratings/{build,report,sheet}.mjs`, `adapters/golden-ratings.mjs` | ratings builder, report, sheet, adapter (wave 4) |
+| `evals/golden/booking/{fields.json,README.md}`, `evals/golden/booking/source/{handwritten,generation}.json`, `evals/golden/booking/sheets/2026-12-07-verify.{csv,key.json}` | booking set inputs, generated report with findings, owner sheet (wave 5) |
+| `continent-app/scripts/eval/golden/booking/{generate,handwritten,lib,data,lang,sheet,report}.mjs`, `adapters/golden-booking.mjs` | booking generator, hand-written loader, scorer adapter; `lang.mjs` newsletter line reworded in wave 7 (waves 5 and 7) |
+| `continent-app/scripts/eval/golden/{record,replay,recording-rows,recordings-fixture,recordings-readme}.mjs`, `lib/recordings.mjs`, `adapters/golden-replay.mjs` | recorder, replay with prompt dependencies, fixture builder, README generator (wave 6) |
+| `evals/golden/recordings/{README.md,GUIDE.md}`, `evals/golden/recordings/_fixture/{registry.json,plan-day/plan-day@1-7967394775dd/2026-12-07.json,parse-booking/parse-booking@1-5260bd40ef7a/2026-12-07.json,suggest-city/suggest-city@1-1806047e5978/2026-12-07.json}` | recordings recipe, CI snippet and fake recordings that test the replay path (wave 6) |
+| `continent-app/tests/golden{Frame,Ask,AskClaims,Prices,Ranking,Booking,Replay,SecondRaters}.test.mjs` | tests for every wave |
+| `data/reports/evals/latest/golden-{ask,prices,ranking,ratings,booking,replay}.json`, `data/reports/evals/golden-errors/{ask,prices,ranking,ratings,booking,replay}.md` | results files for the admin page and the error analysis per surface |
+| `docs/owner/golden-labels.md` | owner check sheets in first-sprint order with minutes, commands and status, plus the paid recording run (waves 1 to 7) |
+| `data/reports/evals/history.jsonl` | touched by a `--write` run in wave 6 and reverted; identical to origin/main |
+| `evals/golden/.gitignore`, `continent-app/scripts/eval/golden/booking/patch4.mjs`, `continent-app/scripts/eval/run.mjs.tmp.62320.1ae68bd48b00` | transient: the ignore file was removed in wave 1 (sheets are committed), the other two were builder scratch files, deleted; none is in git |
+| `.work/2026-11-19-fix-golden/report.md` | this report |
+
 ## Final checks (2026-12-08)
 - Golden, evalPlatform and evalAdapters tests: 173 of 173; `promptRegistry` plus `goldenBooking`: 35 of 35; `cli.mjs check` ok; all 7 golden evals return valid results; `history.jsonl` unchanged.
 - Full `npm test` in this sparse worktree: 2,847 tests, 2,790 pass, 44 fail (before the lang.mjs fix). One was this branch (`promptRegistry`, fixed). The rest are environment: Vite "transport invoke timed out" in DOM tests, no `yaml` module for the taxonomy adapter, the partial `public/` (country covers, linking set check), and `worktree.test.mjs`. None of those files or their sources changed on this branch; that they also fail on origin/main is inferred, not verified.
