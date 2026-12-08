@@ -6,7 +6,7 @@
 # (infra/hetzner/cax11/run_pipeline.sh, CARTA_BOX_ML):
 #
 #   # half 1, the Ask index, into the main environment (no torch):
-#   python -m pip install model2vec==0.10.0 -c constraints.txt
+#   python -m pip install model2vec==0.12.0 -c constraints.txt
 #   # half 2, guided search, into its own venv (CPU torch first, as on the box):
 #   python -m venv ~/venv-guided
 #   ~/venv-guided/bin/python -m pip install -r infra/hetzner/jobs/requirements-torch-cpu.txt
@@ -29,4 +29,4 @@ huggingface-hub>=0.34,<1.0
 # pipeline/ask_index_layer.py (T551), half 1: the Ask Carta index, embedded
 # with minishlab/potion-multilingual-128M (MIT) through model2vec (MIT), a
 # static model on the CPU.
-model2vec==0.10.0
+model2vec==0.12.0
