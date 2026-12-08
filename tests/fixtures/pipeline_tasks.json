@@ -170,7 +170,12 @@
      "pipeline/beaches/build_beaches.py",
      "--no-context",
      "--max-hours",
-     "24"
+     "24",
+     "::",
+     "<PY>",
+     "pipeline/outdoor/derive_outdoor_pages.py",
+     "--layers",
+     "beaches"
     ]
    ],
    "guard": "<fn guard_beaches>",
@@ -193,7 +198,12 @@
      "2",
      "--",
      "<PY>",
-     "pipeline/lakes/build_lakes.py"
+     "pipeline/lakes/build_lakes.py",
+     "::",
+     "<PY>",
+     "pipeline/outdoor/derive_outdoor_pages.py",
+     "--layers",
+     "lakes"
     ]
    ],
    "guard": "<fn guard_lakes>",

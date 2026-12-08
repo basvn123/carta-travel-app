@@ -176,9 +176,15 @@ TASKS = [
         # D25 i: photographs for the quota-sized shortlists, no Overpass
         # (beach_context fills the context), and a day's budget so a slow
         # Commons day cannot hold the box's queue; the gate judges the rest.
+        # D25 (2026-12-08): the outdoor pages pass runs inside the publish,
+        # as for mountains: it owns `access`, `sea_temp`, `step_free` and the
+        # rest of OWNED["beaches"], so the gate judged a bare build and
+        # failed 33 countries on `access.parking N -> 0` (2026-12-07).
         "cmds": [[PY, PUBLISH, "--layer", "beaches", *REBUILD_GATE, "--",
                   PY, "pipeline/beaches/build_beaches.py",
-                  "--no-context", "--max-hours", "24"]],
+                  "--no-context", "--max-hours", "24", "::",
+                  PY, "pipeline/outdoor/derive_outdoor_pages.py",
+                  "--layers", "beaches"]],
         "guard": guard_beaches,
         "note": ("the Beaches category on the Destinations tab. Three stages "
                  "in one command (harvest -> enrich -> export), each cached "
@@ -201,8 +207,13 @@ TASKS = [
         "writes_app_data": False,
         "writes_wire": True,
         "soft": True,
+        # D25 (2026-12-08): the outdoor pages pass inside the publish, as
+        # for mountains and beaches; it owns `alt_m` and `access` here, and
+        # the bare build failed 38 countries on `alt_m N -> 0` (2026-12-07).
         "cmds": [[PY, PUBLISH, "--layer", "lakes", *REBUILD_GATE, "--",
-                  PY, "pipeline/lakes/build_lakes.py"]],
+                  PY, "pipeline/lakes/build_lakes.py", "::",
+                  PY, "pipeline/outdoor/derive_outdoor_pages.py",
+                  "--layers", "lakes"]],
         "guard": guard_lakes,
         "note": ("the Lakes category on the Destinations tab: lakes, "
                  "reservoirs, lagoons, tarns and crater lakes, each with three "
