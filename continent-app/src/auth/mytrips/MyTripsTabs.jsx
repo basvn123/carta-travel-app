@@ -12,7 +12,7 @@ import { tabHref } from '../../lib/urlState.js';
 import { PhotoCard, PhotoCards } from './PhotoCard.jsx';
 import { FriendsFan } from './FriendsFan.jsx';
 import { TripTicket, TripSteps, TripPin, CoplanLine } from './TripTicket.jsx';
-import { ExampleBar, AfterTrip } from './TripParts.jsx';
+import { ExampleBar } from './TripParts.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
@@ -112,7 +112,8 @@ export function TripsTab({
           {example && <ExampleBar onClose={onExampleClose} />}
           {/* K1 (reel tabs v2, checkpoint E): the next trip is its ticket, the
               four steps on the ground and one pill pinned while they show;
-              then the door rows (who joined, a notice, After this trip). */}
+              then the door rows (who joined, a notice). "After this trip"
+              left at the owner's ask (2026-12-08); the Europe tab holds it. */}
           {(today || next) && (
             <div className="atlas-hero">
               {today}
@@ -138,7 +139,6 @@ export function TripsTab({
                     )}
                     <JoinsLine planId={next.id} />
                     {next.below}
-                    {next.onEurope && <AfterTrip title={next.title} country={next.countryLabel} nights={next.nights} onEurope={next.onEurope} />}
                   </div>
                 </div>
               )}
@@ -152,7 +152,7 @@ export function TripsTab({
                 // ticket, so no stub) its button stands quietly under these
                 // cards. The head is the words and the count, as the picture
                 // (the Fable judge of My trips, fix 5).
-                <Section id="mt-coming" title={t('mt.comingUp')} count={coming.length}>
+                <Section id="mt-coming" title={t('mt.comingUp')}>
                   <PhotoCards
                     items={coming}
                     render={(r, size) => <PhotoCard key={r.id} {...r} size={size}><JoinsLine planId={r.id} />{r.below}</PhotoCard>}
@@ -164,7 +164,6 @@ export function TripsTab({
                 <Section
                   id="mt-planning"
                   title={t('mt.beingPlanned')}
-                  count={planning.length}
                   action={(
                     <a className="mt-link" href={tabHref('planstart')} onClick={door(onAllInPlan)}>
                       {t('mt.allInPlan')}<ChevronRightIcon size={16} />
@@ -177,7 +176,7 @@ export function TripsTab({
             </div>
           )}
           {dayPlans.length > 0 && (
-            <Section id="mt-days" title={t('saved.dayPlans')} count={dayPlans.length}>
+            <Section id="mt-days" title={t('saved.dayPlans')}>
               <PhotoCards items={dayPlans} lead={false} render={(r, size) => <PhotoCard key={r.id} {...r} size={size} />} />
             </Section>
           )}

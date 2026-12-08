@@ -94,7 +94,9 @@
 
 .mte-hero {
   position: relative;
-  margin: var(--space-4) calc(-1 * var(--mte-g)) calc(var(--mt-stub-hang) + var(--space-1));
+  /* Owner note 9 (2026-12-08): the photo sits inside the page gutter on a
+     phone too, never past the screen edges. */
+  margin: var(--space-4) 0 calc(var(--mt-stub-hang) + var(--space-1));
   color: var(--action-text);
 }
 
@@ -492,10 +494,6 @@
 @keyframes mte-settle { from { scale: 1.06; } to { scale: 1; } }
 @keyframes mte-stub-drop { from { opacity: 0; translate: 0 -18px; rotate: 0deg; } to { opacity: 1; translate: 0 0; rotate: var(--mt-stub-turn); } }
 @keyframes mte-pop { from { opacity: 0; scale: 0.8; } to { opacity: 1; scale: 1; } }
-
-@media (min-width: 700px) {
-  .mte-hero { margin-inline: 0; }
-}
 
 @media (min-width: 1024px) {
   .mte-hero-ph { height: var(--mt-hero-h-wide); }
@@ -1868,6 +1866,9 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
    Map as two glyphs, Select), 12 px, the cards. */
 .mytrips.mte .mt-saved.mte-saved { gap: 0; }
 .mytrips.mte .mte-saved .mte-exbar { margin-bottom: var(--space-3); }
+/* Owner note 9 (2026-12-08): a little air between the tabs and the example
+   bar on Trips (Saved and Europe already have their own). */
+.mytrips.mte .mt-panel.is-trips .mte-exbar { margin-top: var(--space-3); }
 .mytrips.mte .mte-saved .mte-tiles { padding-bottom: 0; }
 .mytrips.mte .mte-saved .mte-filters { margin-top: var(--space-3); padding-block: var(--space-1); }
 .mytrips.mte .mte-saved .mte-lhead { flex-wrap: nowrap; gap: var(--space-2); margin: var(--space-4) 0 var(--space-3); }
