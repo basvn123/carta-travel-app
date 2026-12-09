@@ -42,5 +42,11 @@ Round 6 notes on the built cards (clearer hierarchy, better bed and food icons, 
 - Changed: `ListCard.jsx` wraps each flag in `.mte-lc-flag`, a 21 by 14 frame that rounds, clips and rings; the SVG fills it. `SavedTab.jsx` moves the price move into `mid`.
 - Checks: verify_mytrips 36 cells 0 fail (the old 820 Badges timeout stays), verify_past_trip PASS, hs-explore-parts 12 of 12, design-lint 0 new. Safari itself was not run here (no WebKit installed); the owner's phone is the check.
 
+## Round 12 (same day)
+- Asked: every fact inside the block "irrespective for which filter I choose". The owner's second picture (18:20) was taken before round 11 went live (18:43), so the move line still stood above the block there.
+- Checked: the Bewaard cards rendered under every price filter (a day for one, a day for the group of 3, the trip for 3, the trip a person), with a saved price on every place, and the owner's own case (one saved place, no rank, a note). Every fact is a child of the block; nothing stands between the unit and the block. The live site serves the round 11 build.
+- Changed: `74-mytrips-e.css`: in the block the move line's arrow sits in a 20 px slot with a 6 px gap, the bed and food icons' slot, so "€ 31" starts where "€ 25" does. A long move wraps under its own text; the column stays within the photo at 360 and 390 (12 and 19 px to spare with rank, track, move and split).
+- Checks: verify_mytrips 36 cells 0 fail (the old 820 Badges timeout stays), design-lint 0 new.
+
 ## Undo
 `git revert <commit>`. No data or schema change.

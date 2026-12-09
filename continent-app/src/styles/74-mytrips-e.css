@@ -2481,6 +2481,10 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-lc-mid .mte-lc-p, .mte-lc-mid .mte-lc-rank b { font-size: var(--text-body); }
 /* In the block the figures wrap close, so a narrow column (a tablet's two-up grid) stays within the photo. */
 .mte-lc-mid .mte-lc-parts { gap: 3px var(--space-3); }
+/* The move line's arrow takes the 20 px slot the bed and food icons take, so every figure in the block
+   starts on one line, whatever the price filter (owner 2026-12-09: "better aligned"). */
+.mte-lc-mid .mte-lc-chg > span[aria-hidden] { gap: 6px; }
+.mte-lc-mid .mte-lc-chg > span[aria-hidden] > svg { flex: none; margin-inline: 3.5px; }
 @media (max-width: 370px) { .mte-lc-mid { gap: 4px; padding: 6px 10px; } }
 .mte-lc-parts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
 .mte-lc-p { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lead); font-weight: 800; line-height: 1.2; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
