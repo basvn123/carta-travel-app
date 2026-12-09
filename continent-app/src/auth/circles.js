@@ -18,41 +18,20 @@ import { getSupabase } from '../lib/supabaseClient.js';
 import { isMissing } from './friendVisibility.js';
 import { createTripPlan, saveTripPlanStops } from './tripPlanStorage.js';
 import { inviteCoplanner } from './coplanners.js';
+import { groupLink } from './groupLinks.js';
 
 const MISSING = { missing: true, circles: [] };
 
-/* A kring link (#circle=<id>): in the hash like every link this app hands
- * out, held in this tab's session storage through a sign-in round trip. */
+/* A kring link (#circle=<id>, with 082 also &k=<token>): read, held and
+ * answered in groupLinks.js. */
 const CIRCLE_PARAM = 'circle';
-const CIRCLE_KEY = 'carta.pendingCircle';
 const CIRCLE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
-export function circleLink(id) {
+export function circleLink(id, token = null) {
+  // With 082's key anyone with the link can join (groupLinks.js).
+  if (token) { const keyed = groupLink('circle', id, token); if (keyed) return keyed; }
   if (typeof window === 'undefined' || !CIRCLE_ID.test(id || '')) return null;
   return `${window.location.origin}${window.location.pathname}#${CIRCLE_PARAM}=${id}`;
-}
-
-export function readCircleFromUrl() {
-  if (typeof window === 'undefined') return null;
-  const hash = (window.location.hash || '').replace(/^#/, '');
-  const fromHash = hash.includes(`${CIRCLE_PARAM}=`) ? new URLSearchParams(hash).get(CIRCLE_PARAM) : null;
-  let held = null;
-  try { held = sessionStorage.getItem(CIRCLE_KEY); } catch { /* private mode */ }
-  const id = fromHash || held;
-  return CIRCLE_ID.test(id || '') ? id : null;
-}
-
-export function holdCircle(id) {
-  try { if (id) sessionStorage.setItem(CIRCLE_KEY, id); else sessionStorage.removeItem(CIRCLE_KEY); } catch { /* private mode */ }
-}
-
-export function stripCircleFromUrl() {
-  if (typeof window === 'undefined') return;
-  const params = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
-  if (!params.has(CIRCLE_PARAM)) return;
-  params.delete(CIRCLE_PARAM);
-  const rest = params.toString();
-  window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${rest ? `#${rest}` : ''}`);
 }
 
 /** Your kringen with everything the screens draw. */
@@ -61,7 +40,7 @@ export async function listCircles(userId) {
   if (!supabase || !userId) return MISSING;
   const { data: rows, error } = await supabase
     .from('circles')
-    .select('id, owner_id, name, created_at')
+    .select('id, owner_id, name, created_at, invite_token')
     .order('created_at', { ascending: false });
   if (error) {
     if (!isMissing(error)) console.warn('[circles] could not read kringen:', error.message || error);
@@ -95,6 +74,7 @@ export async function listCircles(userId) {
       name: c.name,
       ownerId: c.owner_id,
       createdAt: c.created_at,
+      inviteToken: c.invite_token || null, // 082: the join link's key
       myStatus,
       members,
       proposals: (propBy.get(c.id) || []).map((p) => ({ id: p.id, destId: p.destination_id, createdBy: p.created_by, created_at: p.created_at })),
@@ -105,25 +85,33 @@ export async function listCircles(userId) {
   return { missing: false, circles };
 }
 
-/** A new kring with its first invitations. Returns the id. */
-export async function createCircle(userId, name, friendIds = []) {
+/** A new kring with its first invitations. Returns the id. `id` and
+ *  `token` may come from the screen, so its link can be shared in the same
+ *  tap that makes the kring (082; a tap's share sheet cannot wait). */
+export async function createCircle(userId, name, friendIds = [], { id: givenId = null, token = null } = {}) {
   const supabase = await getSupabase();
   // The id is made here and the insert asks nothing back: with RETURNING the
   // read rule asks circle_role(), whose snapshot cannot see the row being
   // inserted yet, so Postgres refused every new kring with 42501 (owner
   // 2026-12-09, "lukte niet"; K1-078-a predicted it). No migration needed.
-  const data = { id: crypto.randomUUID() };
-  const { error } = await supabase
-    .from('circles')
-    .insert({ id: data.id, owner_id: userId, name: String(name || '').trim().slice(0, 40) });
+  const data = { id: givenId || crypto.randomUUID() };
+  const row = { id: data.id, owner_id: userId, name: String(name || '').trim().slice(0, 40) };
+  if (token) row.invite_token = token;
+  const { error } = await supabase.from('circles').insert(row);
   if (error) throw error;
-  if (friendIds.length) {
-    const { error: mErr } = await supabase.from('circle_members').insert(
-      friendIds.map((id) => ({ circle_id: data.id, user_id: id, invited_by: userId, status: 'invited' })),
-    );
-    if (mErr) throw mErr;
-  }
+  await addCircleInvites(data.id, userId, friendIds);
   return data.id;
+}
+
+/** Invite more friends to your kring; one already there is left alone. */
+export async function addCircleInvites(circleId, userId, friendIds = []) {
+  if (!friendIds.length) return;
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('circle_members').upsert(
+    friendIds.map((id) => ({ circle_id: circleId, user_id: id, invited_by: userId, status: 'invited' })),
+    { onConflict: 'circle_id,user_id', ignoreDuplicates: true },
+  );
+  if (error) throw error;
 }
 
 export async function respondCircleInvite(circleId, userId, yes) {

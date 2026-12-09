@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
-import { ArrowLeftIcon } from '../components/Icons.jsx';
 import { Skeleton } from '../components/ui/index.js';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
@@ -113,12 +112,6 @@ export function TogetherPage({
     onView(next, id);
   };
 
-  const back = (
-    <Button variant="quiet" size="sm" className="tg-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => onView('home')}>
-      {t('tg.title')}
-    </Button>
-  );
-
   let body;
   if (!s.signedIn && s.loaded) {
     // Signed out (friends-signed-out.png): My trips' head with only Sign in
@@ -179,9 +172,9 @@ export function TogetherPage({
         onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
   } else if (v === 'newgroup') {
-    body = <NewGroup back={back} headRef={headRef} onCreated={(id) => onView('group', id)} />;
+    body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} onFind={() => onView('add')} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
+    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} onFind={() => onView('add')} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
       <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}

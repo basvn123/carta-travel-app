@@ -496,11 +496,14 @@ async function stateRules(page, v) {
       // The last open faults, item 7 (friends-empty.png): nothing under "See an
       // example" (your own month is on My trips), the people mark filled.
       if ([...document.querySelectorAll('.fr-main, .fr-month, .fr-later-sec')].some((e) => e.getClientRects().length > 0)) out.push('no friends: a month shows under See an example');
-      const mark = q('.fr-first .state-pic-main svg');
-      if (!mark || getComputedStyle(mark).fill === 'none') out.push('no friends: the people mark is not filled');
-      if (!q('.fr-first .state-screen-line')) out.push('no friends: no state line');
-      if (!q('.fr-first [data-foot="main"]') || !q('.fr-first [data-foot="quiet"]')) out.push('no friends: Invite or See an example missing');
-      if (!q('.fr-head .vr-invite-btn')) out.push('no friends: no Invite plate in the head');
+      // Friends round 1 (owner 2026-12-09, comp A and B): three example
+      // moments marked Example, Invite as the go pill and the whole example
+      // quiet; Invite as the dashed face after yours, New in the head.
+      if (n('.fr-zero .fr-ex-l > li') !== 3 || !q('.fr-zero .fr-ex-tag')) out.push('no friends: not three marked example moments');
+      if (!q('.fr-zero-foot .btn-go') || !q('.fr-zero-foot .fr-zero-ex')) out.push('no friends: Invite or See the whole example missing');
+      if (!q('.fr-strip .fr-sface.is-invite')) out.push('no friends: no Invite face in the strip');
+      if (!q('.fr-head .fr-head-new')) out.push('no friends: no New in the head');
+      if (q('.fr-head .vr-invite-btn')) out.push('no friends: the old Invite plate is back in the head');
       if (!q('.fr-sface.is-me')) out.push('no friends: no You face (What friends see)');
     }
     if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
@@ -587,9 +590,9 @@ async function stateRules(page, v) {
       if (q('.fr-nudge-go')) out.push('circleinvite: a Nudge pill before you are in');
     }
     if (variant === 'newcircle') {
-      if (!q('.fr-newc .fr-field input') || !q('.fr-newc .fr-back')) out.push('newcircle: no name pill or back disc');
-      if (!n('.fr-newc-f[aria-pressed]')) out.push('newcircle: no faces to switch on');
-      if (!q('.fr-newc .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
+      if (!q('.fr-ng .fr-ng-field input') || !q('.fr-ng .fr-back')) out.push('newcircle: no name pill or back disc');
+      if (!n('.fr-ng-face[aria-pressed]')) out.push('newcircle: no faces to switch on');
+      if (!q('.fr-ng .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
     }
     // C11: Where. Every place has the same structure; one loud figure with
     // its meaning at it; For and the cross; at most three facts; the tally in

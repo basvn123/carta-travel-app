@@ -3,7 +3,8 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
-import { ChevronDownIcon, EyeOffIcon } from '../../components/Icons.jsx';
+import { ChevronDownIcon, EyeOffIcon, EyeIcon } from '../../components/Icons.jsx';
+import { Button } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { FriendTripPanel } from '../../auth/FriendTripPanel.jsx';
@@ -15,7 +16,8 @@ import { openShared } from '../../lib/sharedElement.js';
 import { togetherActions } from '../useTogether.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { IS_FRIENDS_MOCK } from '../friendsMock.js';
-import { InviteButton } from '../Invite.jsx';
+import { InviteSheet } from '../Invite.jsx';
+import { ExampleCards } from './ExampleCards.jsx';
 import { firstName, nameOf } from '../parts.jsx';
 import { fmtWhere } from '../../auth/friendFacts.js';
 import { placeOf, daysUntil, drawAllowed } from '../vrienden.js';
@@ -293,7 +295,7 @@ const restOf = (full, first) => (full && full !== first && full.startsWith(first
 // The strip (friends-home.png): you, your friends with what waits from each
 // as a ring and a count, a person you asked (dashed, "Asked"), a circle's
 // four faces in one disc. One row at every width; it scrolls sideways.
-function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending, hidden }) {
+function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending, hidden, onInvite, inviteRef }) {
   const { t } = useI18n();
   const ex = useContext(ExCtx);
   const [all, setAll] = useState(false);
@@ -307,6 +309,21 @@ function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, on
       <ul>
         <li className="vr-a is-lift" style={{ '--t': 240 }}>
           <FaceButton kind="me" line={t('vr.you')} onPress={onMe} face={<Face id={me} me={me} name={meName} emoji={meEmoji} />} />
+        </li>
+        {/* Invite lives where the people are (owner 2026-12-09, comp B): a
+            dashed face right after yours, never a loose pill in the head. */}
+        <li className="vr-a is-lift" style={{ '--t': 260 }}>
+          {ex || !onInvite ? (
+            <span className="fr-sface is-invite">
+              <span className="fr-sface-d"><span className="fr-face fr-face-m fr-invite-ring" aria-hidden="true"><HouseIcon.plus size={24} /></span></span>
+              <span className="fr-sface-n">{t('ng.inviteFace')}</span>
+            </span>
+          ) : (
+            <Pressable ref={inviteRef} className="fr-sface is-invite" haptic="tick" aria-haspopup="dialog" onClick={onInvite}>
+              <span className="fr-sface-d"><span className="fr-face fr-face-m fr-invite-ring" aria-hidden="true"><HouseIcon.plus size={24} /></span></span>
+              <span className="fr-sface-n">{t('ng.inviteFace')}</span>
+            </Pressable>
+          )}
         </li>
         {shown.map((p, i) => {
           const n = waits?.get(p.id) || 0;
@@ -434,6 +451,7 @@ export function VriendenHome({
   const [meetMenu, setMeetMenu] = useState(null);
   const [hideLine, setHideLine] = useState(null);
   const newRef = useRef(null);
+  const inviteRef = useRef(null);
   const arriving = useArrival();
   const today = todayIso();
   const friends = s.links.filter((l) => l.kind === 'friend');
@@ -496,15 +514,19 @@ export function VriendenHome({
     else if (m.kind === 'group') onView('group', m.src.id);
     else if (m.kind === 'list') { requestSavedList(m.src.id); onOpenSaved?.(); }
   };
-  const canCircle = !ex && hasFriends && !s.circlesMissing;
-  const canGroup = !ex && hasFriends && !s.groupsMissing;
-  // "New group" in the Groups head: two rows, a new circle or a new group trip
-  // (a sheet on a phone, a menu under the button from 1024 px).
+  // A group needs only a name now; friends or a link come after (owner 2026-12-09).
+  const canCircle = !ex && !s.circlesMissing;
+  const canGroup = !ex && !s.groupsMissing;
+  // "New" in the head beside your face (owner 2026-12-09, comp B), always in
+  // one place: two rows, a new group or a new group trip (a sheet on a
+  // phone, a menu under the button from 1024 px).
   const newBtn = canCircle || canGroup ? (
-    <Pressable ref={newRef} className="fr-all fr-new" haptic="tick" aria-haspopup="menu" aria-expanded={newOpen} onClick={() => setNewOpen(true)}>
-      <HouseIcon.plus size={14} />{t('fr.newGroup')}
+    <Pressable ref={newRef} className="mte-plate fr-head-new" haptic="tick" aria-haspopup="menu" aria-expanded={newOpen} onClick={() => setNewOpen(true)}>
+      <HouseIcon.plus size={18} /><span>{t('ng.new')}</span>
     </Pressable>
   ) : null;
+  const invite = () => (s.me?.handle ? setInviteOpen(true) : onFind());
+  const wideInvite = useMedia('(min-width: 1024px)');
   const zero = !example && friends.length === 0;
   const meetCtx = ex
     ? { hidden: new Set(exHidden), hide: (k) => setExHidden((h) => [...h, k]), show: (k) => setExHidden((h) => h.filter((x) => x !== k)) }
@@ -578,16 +600,18 @@ export function VriendenHome({
         <div className="vr-wash" aria-hidden="true" />
         <div className="vr-left">
           <div className="vr-a" style={{ '--t': 60 }}>
-            {/* With no friends the invite is the body's pill, never two. */}
-            <FriendsHead headRef={headRef} plate={(
-              <InviteButton open={inviteOpen} onOpen={() => setInviteOpen(true)} onClose={() => setInviteOpen(false)} onFind={onFind} />
-            )} />
+            <FriendsHead headRef={headRef} end={newBtn} />
           </div>
           {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
           <ExCtx.Provider value={Boolean(ex)}>
           <MeetCtx.Provider value={meetCtx}>
             <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
-              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden} />
+              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden}
+              onInvite={invite} inviteRef={inviteRef} />
+            {inviteOpen && s.me?.handle && (
+              <InviteSheet anchorRef={wideInvite ? inviteRef : null} onFind={onFind}
+                onClose={() => { setInviteOpen(false); inviteRef.current?.focus?.(); }} />
+            )}
             {/* The status line is the role=status; with no friends the state
                 screen's line says it, so the line stays for readers only. */}
             {tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
@@ -608,18 +632,19 @@ export function VriendenHome({
           </MeetCtx.Provider>
           </ExCtx.Provider>
         </div>
-        {/* The My trips first-use block (MyTripsTabs): one line, a picture of
-            what comes, the primary, then "See an example" with the eye
-            (judge v3-1 fix 6; K1 comp fZero). */}
+        {/* No friends yet (owner 2026-12-09, comp A): what Friends holds as
+            three example moments on the page, then Invite as the go pill and
+            the whole example quiet, with the eye. */}
         {zero && (
-          // K1 (friends-empty.png): the drawn scene, one line and its second,
-          // "Invite a friend" as the go pill (the plate's sheet, or Add with
-          // no handle yet) and "See an example" quiet.
-          <StateScreen className="fr-state fr-first"
-            picture={{ main: HouseIcon.people, small: HouseIcon.plus }}
-            line={t('fr.emptyLine')} sub={t('vr.purpose')}
-            action={{ label: t('fr.inviteFriend'), onClick: () => (s.me?.handle ? setInviteOpen(true) : onFind()), haptic: 'tick' }}
-            quiet={{ label: t('mt.seeExample'), onClick: () => setExample(true) }} />
+          <div className="fr-first fr-zero">
+            <ExampleCards destinations={destinations} me={me} meName={meName} />
+            <div className="fr-zero-foot">
+              <Button variant="primary" go block haptic="tick" onClick={invite}>{t('fr.inviteFriend')}</Button>
+              <Pressable className="fr-zero-ex" haptic="tick" onClick={() => setExample(true)}>
+                <EyeIcon size={18} />{t('ng.seeWhole')}
+              </Pressable>
+            </div>
+          </div>
         )}
         <ExCtx.Provider value={Boolean(ex)}>
         <MeetCtx.Provider value={meetCtx}>
@@ -646,12 +671,11 @@ export function VriendenHome({
                     )}
                   </section>
                 )}
-                {(groups.length > 0 || (newBtn && !quiet)) && (
+                {groups.length > 0 && (
                   <section className="fr-groups-sec vr-a" style={{ '--t': 900 }} aria-labelledby="fr-groups-h">
                     <div className="fr-label">
                       <h2 className="fr-label-h" id="fr-groups-h" tabIndex={-1}>{t('fr.groups')}</h2>
                       {groups.length > 0 && <span className="fr-label-n num">{groups.length}</span>}
-                      {!quiet && newBtn}
                     </div>
                     {groups.length > 0 && (
                       <GroupCards items={groups} me={me} meName={meName} friendIds={friendIds} destinations={destinations} onOpen={onOpen} />

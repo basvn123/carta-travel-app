@@ -157,3 +157,13 @@ How to undo it:
 
 1. `git revert` the app commit that uses 081 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/081_circle_decided_leave_down.sql`. One-way for this data: which trip each kring made, and when, is deleted. Every kring and every trip stays; the trips stay in their owner's trips.
+
+## K1, Friends: migration 082, join a group by link (applied 2026-12-09)
+
+**State: applied to the live project on 2026-12-09 by a session, with the owner's leave ("you can run the supabase queries").** It adds a secret `invite_token` to `circles` and `group_trips`, and two functions, `join_circle_by_link` and `join_group_by_link`, that add a signed-in person to the group when the link's token matches. Tested in a rolled-back transaction on the live project before and after.
+
+| ID | Step |
+|---|---|
+| K1-082-a | **Done 2026-12-09.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/082_group_links_down.sql`. One-way for this data: the tokens are deleted, so links already shared stop working; everyone who joined stays a member.

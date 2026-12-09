@@ -204,7 +204,7 @@ function Fact({ icon, label, value, onClick }) {
 function NudgeSheet({ c, person, me, onClose }) {
   const { t } = useI18n();
   const who = firstName(person.name);
-  const url = circleLink(c.id) || '';
+  const url = circleLink(c.id, c.inviteToken) || '';
   const [msg, setMsg] = useState(() => t('fr.nudgeMsg', { who, circle: c.name, url }));
   const [line, setLine] = useState('');
   const enc = encodeURIComponent(msg);

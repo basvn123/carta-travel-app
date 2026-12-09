@@ -28,7 +28,7 @@ import {
   DEFAULT_VISIBILITY, fetchMyVisibility, saveMyVisibility, listFriendShares, blockFriendLink,
 } from '../auth/friendVisibility.js';
 import {
-  listGroupTrips, createGroupTrip, respondGroupInvite, addGroupOption, castGroupVote, setGroupBudget, bookGroupTrip,
+  listGroupTrips, createGroupTrip, addGroupInvites, respondGroupInvite, addGroupOption, castGroupVote, setGroupBudget, bookGroupTrip,
 } from '../auth/groupTrips.js';
 import { listJoinRequests, askToJoin, answerJoinRequest } from '../auth/joinRequests.js';
 import {
@@ -36,7 +36,7 @@ import {
   fetchMyPayLink, saveMyPayLink,
 } from '../auth/groupExpenses.js';
 import {
-  listCircles, createCircle, respondCircleInvite, addProposal, deleteProposal, castCircleVote,
+  listCircles, createCircle, addCircleInvites, respondCircleInvite, addProposal, deleteProposal, castCircleVote,
   setMyAvailability, setMyHomeAirport, makeCircleTrip, leaveCircle,
 } from '../auth/circles.js';
 import { mockCircles } from './circle/circleMock.js';
@@ -309,13 +309,15 @@ export const togetherActions = {
     await setGroupBudget(groupId, state.userId, maxTrip);
     return refreshTogether();
   },
-  async createGroup(title, friendIds) {
+  // opts { id, token }: made on the screen so the link can be shared in the
+  // tap that makes it (082).
+  async createGroup(title, friendIds, opts = {}) {
     if (IS_FRIENDS_MOCK) {
-      const id = `g-${Date.now()}`;
+      const id = opts.id || `g-${Date.now()}`;
       await mock((s) => ({
         ...s,
         groups: [{
-          id, title, ownerId: s.userId, bookedPlanId: null, myStatus: 'joined',
+          id, title, ownerId: s.userId, bookedPlanId: null, myStatus: 'joined', inviteToken: opts.token || null,
           members: [{ userId: s.userId, status: 'joined', handle: 'bas_v', name: 'You', emoji: '' },
             ...friendIds.map((fid) => {
               const l = s.links.find((x) => x.userId === fid);
@@ -326,9 +328,23 @@ export const togetherActions = {
       }));
       return id;
     }
-    const id = await createGroupTrip(state.userId, title, friendIds);
+    const id = await createGroupTrip(state.userId, title, friendIds, opts);
     await refreshTogether();
     return id;
+  },
+  async inviteToGroup(groupId, friendIds) {
+    if (!friendIds.length) return undefined;
+    if (IS_FRIENDS_MOCK) {
+      return mock((s) => mapGroup(s, groupId, (g) => ({
+        ...g,
+        members: [...g.members, ...friendIds.filter((fid) => !g.members.some((m) => m.userId === fid)).map((fid) => {
+          const l = s.links.find((x) => x.userId === fid);
+          return { userId: fid, status: 'invited', handle: l?.handle || '', name: l?.displayName || `@${l?.handle}`, emoji: '' };
+        })],
+      })));
+    }
+    await addGroupInvites(groupId, state.userId, friendIds);
+    return refreshTogether();
   },
   async addOption(groupId, option) {
     if (IS_FRIENDS_MOCK) {
@@ -348,13 +364,13 @@ export const togetherActions = {
   },
   // Kringen (G16, decision 0017). Each write reloads; under the seam the
   // fixture changes in memory.
-  async createCircle(name, friendIds) {
+  async createCircle(name, friendIds, opts = {}) {
     if (IS_FRIENDS_MOCK) {
-      const id = `c-${Date.now()}`;
+      const id = opts.id || `c-${Date.now()}`;
       await mock((s) => ({
         ...s,
         circles: [{
-          id, name, ownerId: s.userId, createdAt: new Date().toISOString(), myStatus: 'joined',
+          id, name, ownerId: s.userId, createdAt: new Date().toISOString(), myStatus: 'joined', inviteToken: opts.token || null,
           members: [{ userId: s.userId, status: 'joined', handle: s.me?.handle || '', name: s.me?.displayName || '', emoji: '', homeAirport: null },
             ...friendIds.map((fid) => {
               const l = s.links.find((x) => x.userId === fid);
@@ -365,9 +381,23 @@ export const togetherActions = {
       }));
       return id;
     }
-    const id = await createCircle(state.userId, name, friendIds);
+    const id = await createCircle(state.userId, name, friendIds, opts);
     await refreshTogether();
     return id;
+  },
+  async inviteToCircle(circleId, friendIds) {
+    if (!friendIds.length) return undefined;
+    if (IS_FRIENDS_MOCK) {
+      return mock((s) => mapCircle(s, circleId, (c) => ({
+        ...c,
+        members: [...c.members, ...friendIds.filter((fid) => !c.members.some((m) => m.userId === fid)).map((fid) => {
+          const l = s.links.find((x) => x.userId === fid);
+          return { userId: fid, status: 'invited', handle: l?.handle || '', name: l?.displayName || `@${l?.handle}`, emoji: '', homeAirport: null };
+        })],
+      })));
+    }
+    await addCircleInvites(circleId, state.userId, friendIds);
+    return refreshTogether();
   },
   async respondCircle(circleId, yes) {
     if (IS_FRIENDS_MOCK) {

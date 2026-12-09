@@ -10,13 +10,14 @@ import { StrokeText } from '../../planner/flow/PlanStage.jsx';
  * with the drawn stroke. The plate, the face and the title wear My trips'
  * classes (`mte-tp`, `mte-plate`, `mte-title`; 73-mytrips-ink.css).
  */
-export function FriendsHead({ headRef, plate = null }) {
+export function FriendsHead({ headRef, plate = null, end = null }) {
   const { t } = useI18n();
   return (
     <div className="fr-head">
       <div className="mte-tp">
         {plate}
         <span className="mte-sp" />
+        {end}
         <PageFace />
       </div>
       <h1 className="mte-title" ref={headRef} tabIndex={-1} data-focus-quiet=""><StrokeText text={t('tg.title')} /></h1>

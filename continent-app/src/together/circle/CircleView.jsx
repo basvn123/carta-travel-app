@@ -95,7 +95,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   // "Share with the circle" lives in "..." (plan section 3, moved into a menu).
   const share = async () => {
     setMenu(false);
-    const url = circleLink(c.id);
+    const url = circleLink(c.id, c.inviteToken);
     try {
       if (navigator.share) { await navigator.share({ title: c.name, url }); return; }
       await navigator.clipboard.writeText(url);

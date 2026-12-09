@@ -34,7 +34,7 @@ export async function listGroupTrips(userId) {
   if (!supabase || !userId) return MISSING;
   const { data: trips, error } = await supabase
     .from('group_trips')
-    .select('id, owner_id, title, booked_plan_id, created_at')
+    .select('id, owner_id, title, booked_plan_id, created_at, invite_token')
     .order('created_at', { ascending: false });
   if (error) {
     if (!isMissing(error)) console.warn('[groups] could not read group trips:', error.message || error);
@@ -73,6 +73,7 @@ export async function listGroupTrips(userId) {
       ownerId: g.owner_id,
       createdAt: g.created_at || null,
       bookedPlanId: g.booked_plan_id || null,
+      inviteToken: g.invite_token || null, // 082: the join link's key
       myStatus,
       members,
       options: (optBy.get(g.id) || []).map(optionFromRow),
@@ -84,25 +85,32 @@ export async function listGroupTrips(userId) {
   return { missing: false, groups };
 }
 
-/** A new group trip with its first invitations. Returns the id. */
-export async function createGroupTrip(userId, title, friendIds = []) {
+/** A new group trip with its first invitations. Returns the id. `id` and
+ *  `token` as createCircle (082). */
+export async function createGroupTrip(userId, title, friendIds = [], { id: givenId = null, token = null } = {}) {
   const supabase = await getSupabase();
   // The id is made here and the insert asks nothing back: with RETURNING the
   // read rule asks group_role(), whose snapshot cannot see the row being
   // inserted yet, so Postgres refused every new group trip with 42501
   // (owner 2026-12-09, "lukte niet"; K1-078-a). No migration needed.
-  const data = { id: crypto.randomUUID() };
-  const { error } = await supabase
-    .from('group_trips')
-    .insert({ id: data.id, owner_id: userId, title: String(title || '').trim().slice(0, 80) });
+  const data = { id: givenId || crypto.randomUUID() };
+  const row = { id: data.id, owner_id: userId, title: String(title || '').trim().slice(0, 80) };
+  if (token) row.invite_token = token;
+  const { error } = await supabase.from('group_trips').insert(row);
   if (error) throw error;
-  if (friendIds.length) {
-    const { error: mErr } = await supabase.from('group_trip_members').insert(
-      friendIds.map((id) => ({ group_id: data.id, user_id: id, invited_by: userId, status: 'invited' })),
-    );
-    if (mErr) throw mErr;
-  }
+  await addGroupInvites(data.id, userId, friendIds);
   return data.id;
+}
+
+/** Invite more friends to your group trip; one already there is left alone. */
+export async function addGroupInvites(groupId, userId, friendIds = []) {
+  if (!friendIds.length) return;
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('group_trip_members').upsert(
+    friendIds.map((id) => ({ group_id: groupId, user_id: id, invited_by: userId, status: 'invited' })),
+    { onConflict: 'group_id,user_id', ignoreDuplicates: true },
+  );
+  if (error) throw error;
 }
 
 export async function respondGroupInvite(groupId, userId, yes) {

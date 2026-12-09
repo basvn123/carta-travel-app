@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Chip } from '../components/ui/index.js';
+import { Button } from '../components/ui/index.js';
 import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { ChevronRightIcon } from '../components/Icons.jsx';
@@ -24,6 +24,7 @@ import { UndoLine } from './ui/UndoLine.jsx';
 import { usePending } from './usePending.js';
 import { CircleRoute, GROUP_ROUTE } from './circle/CircleRoute.jsx';
 import { ProposeSheet } from './circle/StepWhere.jsx';
+import { NewGroupForm, TripSteps } from './ui/NewGroupForm.jsx';
 
 /**
  * Group trips (T931, migration 055): a few accepted friends decide one trip.
@@ -455,38 +456,12 @@ function AddDates({ g, onDone }) {
   );
 }
 
-/** A new group trip: a title and the friends to ask. */
-export function NewGroup({ back, headRef, onCreated }) {
+/** A new group trip (K1, owner 2026-12-09, comp round 1 E): the shared new
+ *  screen with the trip's four steps on top and the link as a face. */
+export function NewGroup({ onBack, headRef, onCreated, onFind }) {
   const { t } = useI18n();
-  const s = useTogether();
-  const friends = s.links.filter((l) => l.kind === 'friend');
-  const [title, setTitle] = useState('');
-  const [picked, setPicked] = useState(() => new Set());
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const toggle = (id) => setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const create = async (e) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    setBusy(true);
-    try { onCreated(await togetherActions.createGroup(title.trim(), [...picked])); } catch { setError(t('friends.unavailable')); } finally { setBusy(false); }
-  };
   return (
-    <div className="tg-page">
-      <div className="tg-head is-sub">{back}<h1 className="tg-h1" ref={headRef} tabIndex={-1} data-focus-quiet="">{t('tg.newGroup')}</h1></div>
-      <form className="tg-new" onSubmit={create}>
-        <label className="tg-hand">
-          <span className="tg-label">{t('tg.groupName')}</span>
-          <input type="text" maxLength={80} value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-        <div className="tg-pick" role="group" aria-label={t('friends.title')}>
-          {friends.map((l) => (
-            <Chip key={l.userId} selected={picked.has(l.userId)} onClick={() => toggle(l.userId)}>{nameOf(l)}</Chip>
-          ))}
-        </div>
-        {error && <div className="auth-error" role="alert">{error}</div>}
-        <div><Button type="submit" variant="primary" loading={busy} disabled={!title.trim()}>{t('tg.create')}</Button></div>
-      </form>
-    </div>
+    <NewGroupForm kind="gtrip" title={t('tg.newGroup')} goLabel={t('tg.create')} headRef={headRef}
+      onBack={onBack} onCreated={onCreated} onFind={onFind} route={<TripSteps />} />
   );
 }
