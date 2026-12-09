@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Field } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -21,6 +21,36 @@ const nameSize = (v) => {
   if (word > 9 || s.length > 16) return ' is-mid';
   return '';
 };
+
+/** The words on the photo always fit it whole (owner 2026-12-09: "the flag of Oostenrijk gets cut off, the
+ *  image is not clean"). The size classes above are a first guess; this measures what the reader really
+ *  gets (the font, the width, the phone's text size) and steps the name and the line under it down,
+ *  through `--fit`, until no line runs wider than the photo. */
+function useFitOnPhoto(ref, key) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    let width = -1;
+    const fit = () => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      let s = 1;
+      el.style.setProperty('--fit', '1');
+      const over = () => [...el.children].some((c) => c.scrollWidth > c.clientWidth + 1);
+      while (s > 0.62 && over()) {
+        s = Math.round((s - 0.06) * 100) / 100;
+        el.style.setProperty('--fit', String(s));
+      }
+    };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    // A web font that arrives later is wider or narrower than the fallback: measure again.
+    let live = true;
+    document.fonts?.ready?.then(() => { if (live) { width = -1; fit(); } });
+    return () => { live = false; ro?.disconnect(); };
+  }, [ref, key]);
+}
 
 /**
  * One card for every list (K1, owner 2026-12-09, round 7 direction A,
@@ -56,6 +86,8 @@ export function ListCard({
     : iso2 ? <CountryFlag country={iso2} size={14} className="mte-lc-flag" /> : null;
   // The visible name keeps its words whole; a screen reader reads the plain title.
   const shown = <><span aria-hidden="true">{keepWhole(onPhoto)}</span><span className="sr-only">{onPhoto}</span></>;
+  const placeRef = useRef(null);
+  useFitOnPhoto(placeRef, `${onPhoto}|${sub}|${flags ? flags.join() : iso2 || ''}`);
   return (
     <div {...wrap} className={`mte-lc${on ? ' is-on' : ''}${short ? ' is-short' : ''}${className ? ` ${className}` : ''}`} data-mte="lcard">
       <article className="mte-lc-in" aria-labelledby={`mte-lc-${id}`}>
@@ -64,7 +96,7 @@ export function ListCard({
             {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="(min-width: 768px) 150px, 132px" />}
           </span>
           {corner && <span className="mte-lc-tl">{corner}</span>}
-          <div className="mte-lc-place">
+          <div className="mte-lc-place" ref={placeRef}>
             {photoTitle ? (
               <p className={`mte-lc-name${nameSize(onPhoto)}`}>{shown}</p>
             ) : (
@@ -98,6 +130,7 @@ export function ListCard({
             {pill && head}
             {children}
           </div>
+          {/* The facts block (round 9 C): one tinted panel for the card's facts; empty, it does not show. */}
           {mid && <div className="mte-lc-mid">{mid}</div>}
           {acts && (
             <div className="mte-lc-acts no-notes">
@@ -153,6 +186,9 @@ const LINE = {
   peak: <><path d="M3 19.5L10 8l3.5 5.8 2-3 5.5 8.7z" /><path d="M10 8V3.5l3.5 1.3L10 6" /></>,
   moon: <path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z" />,
   lake: <><path d="M4 13l4.5-6.5 3 4 2-2.5 4.5 5" /><path d="M3 17c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0M6 20.5c1-.6 2-.6 3 0s2 .6 3 0 2-.6 3 0" /></>,
+  // The notes: a speech bubble with two lines of text, or with a plus while there is none yet.
+  note: <><path d="M5.5 4.5h13a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-2A2.5 2.5 0 0 1 3 14.5V7a2.5 2.5 0 0 1 2.5-2.5z" /><path d="M7.5 9.2h9M7.5 12.4h5.5" /></>,
+  noteAdd: <><path d="M5.5 4.5h13a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-2A2.5 2.5 0 0 1 3 14.5V7a2.5 2.5 0 0 1 2.5-2.5z" /><path d="M12 7.8v5.4M9.3 10.5h5.4" /></>,
   people: <><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.7.6 2.7 2.2 3 4.7" /></>,
 };
 export function LineIcon({ name, size = 20 }) {
@@ -187,15 +223,17 @@ function ordinal(n, lang) {
  *
  *   rank  { pos, n, lo, hi, at, others } from priceRanks()
  */
-export function PriceRank({ rank, listName = '', unit = '' }) {
+export function PriceRank({ rank, listName = '', unit = '', part = 'both' }) {
   const { t, lang } = useI18n();
   // Without a rank (fewer than two figures) the line still says the unit, once.
-  // The unit is the column's first line, reading on from the figure in the notch; the rank under it.
-  if (!rank) return unit ? <p className="mte-lc-unit">{unit}</p> : null;
+  // The unit is the column's first line, reading on from the figure; the rank under it. Round 9 C (owner
+  // 2026-12-09) splits them: part "unit" heads the column under the figure, part "rank" opens the facts block.
+  const showUnit = unit && part !== 'rank';
+  if (!rank || part === 'unit') return showUnit ? <p className="mte-lc-unit">{unit}</p> : null;
   const line = rank.cheapest ? t('mt.rankCheapest') : rank.priciest ? t('mt.rankPriciest') : t('mt.rankNth', { nth: ordinal(rank.pos, lang) });
   return (
     <>
-      {unit && <p className="mte-lc-unit">{unit}</p>}
+      {showUnit && <p className="mte-lc-unit">{unit}</p>}
       <p className="mte-lc-rank">
         <b>{line}</b>
         <span className="sr-only">{listName ? t('mt.rankOfIn', { n: rank.n, list: listName }) : t('mt.rankOf', { n: rank.n })}</span>
@@ -302,9 +340,13 @@ export function TrailStats({ stats }) {
 /** The notes as one button with their number (owner 2026-12-09: "a button you tap and the notes open, to save space"). */
 export function NotesButton({ n = 0, onOpen, label }) {
   return (
-    <Pressable className={`mte-lc-notes${n ? '' : ' is-empty'}`} data-mte="notes" haptic="tick" aria-label={label} onClick={onOpen}>
-      <HouseIcon.note size={18} />
-      {n > 0 && <em className="num" aria-hidden="true">{n}</em>}
+    // Owner 2026-12-09 ("redesign its UI, way nicer, the same space"): a speech bubble; with notes, the bubble
+    // and the count share one small tinted chip, so they read as one; without, a quiet bubble with a plus.
+    <Pressable className={`mte-lc-notes${n ? ' has-n' : ' is-empty'}`} data-mte="notes" haptic="tick" aria-label={label} onClick={onOpen}>
+      <span className="mte-lc-nchip">
+        <LineIcon name={n ? 'note' : 'noteAdd'} size={18} />
+        {n > 0 && <b className="num" aria-hidden="true">{n}</b>}
+      </span>
     </Pressable>
   );
 }

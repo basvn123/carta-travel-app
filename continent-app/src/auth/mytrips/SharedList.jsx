@@ -76,8 +76,15 @@ export function SharedItem({
         // Who added it, as their face on the photo; the words for a screen reader.
         <span className="mte-lc-by mt-shared-by"><Faces people={facesOf([by])} max={1} me={me} /><span className="sr-only">{byText}</span></span>
       ) : null}
-      head={row.kind === 'dest' || cost ? <PriceRank rank={rank} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
-      mid={cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+      // Round 9 C, as on the saved cards: figure and unit on top, the facts in one tinted block.
+      head={row.kind === 'dest' || cost ? <PriceRank rank={rank} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} part="unit" /> : null}
+      mid={(
+        <>
+          {row.kind === 'dest' || cost ? <PriceRank rank={rank} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
+          <PriceMeter rank={rank} />
+          {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+        </>
+      )}
       acts={(
         <>
           <Pressable
@@ -107,9 +114,7 @@ export function SharedItem({
         <NotesSheet title={name} iso2={cc} img={row.img || item.img} listName={list.name} note={item.note || ''} mine={false} max={MAX_NOTE}
           onSave={(v) => act.note(list.id, item.id, v)} onClose={() => setNotesOpen(false)} />
       ) : null}
-    >
-      <PriceMeter rank={rank} />
-    </ListCard>
+    />
   );
 }
 

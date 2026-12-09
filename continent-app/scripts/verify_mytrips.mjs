@@ -45,6 +45,17 @@ async function open(browser, v, w, opts = {}) {
     window.__cls = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
       .observe({ type: 'layout-shift', buffered: true });
+    // Owner 2026-12-09 ("the flag of Oostenrijk gets cut off"): the words on a card's photo, the name and the
+    // flags with the country or month, must lie wholly inside the photo; returns the cards where they do not.
+    window.__mteClipped = (ins) => ins.filter((e) => {
+      const ph = e.querySelector('.mte-lc-ph')?.getBoundingClientRect();
+      const place = e.querySelector('.mte-lc-place');
+      if (!ph || !place) return false;
+      return [...place.querySelectorAll('.mte-lc-name, .mte-lc-sub, .mte-lc-flag')].some((c) => {
+        const b = c.getBoundingClientRect();
+        return c.scrollWidth > c.clientWidth + 1 || b.left < ph.left - 0.5 || b.right > ph.right + 0.5 || b.bottom > ph.bottom + 0.5;
+      });
+    }).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim());
   });
   await page.goto(url(v), { waitUntil: 'domcontentloaded' });
   await page.locator('.saved-trips-panel').waitFor({ timeout: 25000 });
@@ -659,10 +670,12 @@ async function savedChecks(browser, w) {
         widths: [...new Set(ins.map((e) => Math.round(e.querySelector('.mte-lc-ph').getBoundingClientRect().width)))],
         tall: ins.filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1)
           .map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
+        clipped: window.__mteClipped(ins),
       };
     }, P);
     if (shape.widths.length !== 1) bad(`photos of ${shape.widths.join(', ')} px wide`);
     if (shape.tall.length) bad(`column below its photo: ${shape.tall.join(', ')}`);
+    if (shape.clipped.length) bad(`words cut off on the photo: ${shape.clipped.join(', ')}`);
     // More.
     await page.locator(`${P} [data-mte="more"]`).click();
     await page.locator('.fsheet.mte-menu-sheet').waitFor({ timeout: 5000 });
@@ -1001,6 +1014,7 @@ async function europeChecks(browser, v, w) {
         add: /Add/.test(q('[data-mte="add-past"]')?.innerText || ''),
         // Round 8 (owner 2026-12-09): no card's column may run below its photo.
         tall: [...document.querySelectorAll('.mte-europe .mte-lc-in')].filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
+        clipped: window.__mteClipped([...document.querySelectorAll('.mte-europe .mte-lc-in')]),
         badge: q('[data-mte="badges"]')?.innerText || '',
         yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
         white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
@@ -1016,6 +1030,7 @@ async function europeChecks(browser, v, w) {
     // Owner 2026-12-09: the year card row went ("not convinced yet").
     if (lower.yc.length) bad(`year card row still shows: ${lower.yc.join('|')}`);
     if (lower.tall.length) bad(`past card column below its photo: ${lower.tall.join(', ')}`);
+    if (lower.clipped.length) bad(`words cut off on a past trip's photo: ${lower.clipped.join(', ')}`);
     if (lower.white) bad(`${lower.white} charts on a card, not the ground`);
     if (w < 1024 && !(lower.order[0] < lower.order[1] && lower.order[1] < lower.order[2])) bad(`order on a phone: ${lower.order.join(', ')}`);
     const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);

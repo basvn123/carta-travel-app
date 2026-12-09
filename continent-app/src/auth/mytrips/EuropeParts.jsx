@@ -373,7 +373,8 @@ export function PastCard({
       onRemove={x.onRemove}
       removeLabel={x.removeLabel}
       acts={pp == null ? (
-        x.onOpen ? <Button size="sm" variant="primary" haptic="tick" iconStart={<HouseIcon.plus size={14} />} onClick={x.onOpen}>{t('mt.pcAddCost')}</Button> : null
+        // As wide as the facts block above it, a little apart from it (owner 2026-12-09: "more aligned").
+        x.onOpen ? <Button className="mte-pc-addcost" block size="sm" variant="primary" haptic="tick" iconStart={<HouseIcon.plus size={14} />} onClick={x.onOpen}>{t('mt.pcAddCost')}</Button> : null
       ) : parts.length > 0 ? (
         // "Verdeling" without the white pill (owner 2026-12-09): a link with the parts' icons and a chevron.
         <Pressable className="mte-pc-splitbtn" haptic="tick" aria-expanded={split} aria-controls={splitId} onClick={() => setSplit((v) => !v)}>

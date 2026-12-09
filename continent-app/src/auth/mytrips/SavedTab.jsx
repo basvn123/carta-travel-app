@@ -174,9 +174,17 @@ function SavedCard({
       ) : (
         <PhotoButton kind="heart" label={t('saved.removeItem', { name })} onClick={() => onRemove(row)} />
       )}
-      head={row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} />
-        : stats?.level ? <TrailGrade level={stats.level} /> : bare ? <KindHead kind={row.kind} label={kindOne(t, row.kind)} /> : null}
-      mid={cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+      // Round 9 C (owner 2026-12-09): the figure and its unit head the column; the rank and its track, a walk's
+      // grade, and the split or the walk's figures stand together in the facts block under them.
+      head={row.kind === 'dest' ? <PriceRank rank={rank} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} part="unit" />
+        : bare ? <KindHead kind={row.kind} label={kindOne(t, row.kind)} /> : null}
+      mid={(
+        <>
+          {row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
+          <PriceMeter rank={rank} />
+          {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+        </>
+      )}
       notes={{ n: noteN, onOpen: () => setNotesOpen(true), label: noteN ? `${t('mt.notes')}: ${meta.note}` : t('mt.addNote') }}
       menuActions={choosing ? [] : [
         // The lists this place is in: the picker shows them chosen, the menu line counts them.
@@ -222,7 +230,6 @@ function SavedCard({
           <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
         </p>
       ) : null}
-      <PriceMeter rank={rank} />
     </ListCard>
   );
 }
