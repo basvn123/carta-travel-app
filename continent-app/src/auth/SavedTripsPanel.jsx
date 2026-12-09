@@ -16,6 +16,7 @@ const ShareReceiptSheet = lazy(() => import('../components/ShareReceiptSheet.jsx
 import { Button } from '../components/ui/index.js';
 import { loadDeviceTrip, clearDeviceTrip } from '../planner/deviceTripStore.js';
 import { PastTripForm } from './PastTripForm.jsx';
+import { SheetShell } from '../browse/SheetShell.jsx';
 import { TripMemoryView } from './TripMemoryView.jsx';
 import {
   savePastTripToAccount, savePastTripOnDevice, pastTripAsPlanRow, defaultPastLabel,
@@ -1511,19 +1512,30 @@ export function SavedTripsPanel({
     if (!pickedRef.current && tripsCount > 0 && tab !== 'trips') setTab('trips');
   }, [tripsCount]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the plans arrive
 
-  const pastForm = pastOpen ? (
-    <PastTripForm
-      friends={friends}
-      key={pastEdit?.id || 'new'}
-      destinations={destinations}
-      todayIso={todayIso}
-      busy={pastBusy}
-      error={pastError}
-      initial={pastEdit}
-      onCancel={() => { setPastOpen(false); setPastEdit(null); }}
-      onSave={handleSavePastTrip}
-    />
+  // Owner 2026-12-09: adding an earlier trip is its own sheet, no longer a
+  // form inside the page (which pulled the badges, the year card and an
+  // empty cost card into an empty record around it).
+  const pastSheet = pastOpen ? (
+    <SheetShell
+      title={pastEdit?.id ? (pastEdit.label || t('pt.title')) : t('pt.title')}
+      onClose={() => { setPastOpen(false); setPastEdit(null); }}
+      labelId="ptr-title"
+      width={520}
+      className="mte-menu-sheet ptr-sheet"
+    >
+      <PastTripForm
+        friends={friends}
+        key={pastEdit?.id || 'new'}
+        destinations={destinations}
+        todayIso={todayIso}
+        busy={pastBusy}
+        error={pastError}
+        initial={pastEdit}
+        onSave={handleSavePastTrip}
+      />
+    </SheetShell>
   ) : null;
+  const pastForm = null;
 
   // K1 round 2: Your figures on Trips, from the record Your Europe shows;
   // left out while the record is empty and in example mode.
@@ -1696,6 +1708,7 @@ export function SavedTripsPanel({
           </div>
         </div>
 
+        {pastSheet}
         {countryInfo && (
           <CountrySheet
             info={countryInfo}

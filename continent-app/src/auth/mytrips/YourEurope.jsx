@@ -166,7 +166,10 @@ export function YourEurope({
   const yc = ycModel ? (
     <YearCardRow year={ycYear} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
   ) : null;
-  const cost = (
+  // Owner 2026-12-09: with no trip's spending known the cost chart is not
+  // shown at all (an empty card asking to fill in spending read as out of
+  // place here); what a trip cost is filled in on that trip.
+  const cost = spent.length === 0 ? null : (
     <CostChart
       trips={spent}
       per={per}
@@ -191,11 +194,13 @@ export function YourEurope({
           {yc}
         </div>
       </div>
-      <div className="mte-eu-charts" data-mte="europe-charts">
-        {!first && <YearBars data={bars} year={year} onYear={onYear} />}
-        {/* Owner 2026-12-09: When you travel went ("I won't use it"). */}
-        {cost}
-      </div>
+      {(!first || cost) && (
+        <div className="mte-eu-charts" data-mte="europe-charts">
+          {!first && <YearBars data={bars} year={year} onYear={onYear} />}
+          {/* Owner 2026-12-09: When you travel went ("I won't use it"). */}
+          {cost}
+        </div>
+      )}
     </div>
   );
 }

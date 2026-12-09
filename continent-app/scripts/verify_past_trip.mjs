@@ -6,6 +6,8 @@
 //      appears as a visited card with its dates, and the ledger counts it.
 //   2. The card survives a reload (it lives on the device, not in state).
 //   3. Mobile width: the form fits, no sideways scroll.
+// K1 (owner 2026-12-09): the form is a sheet in three steps (places, dates,
+// the trip card) and six optional detail tiles, each its own screen.
 // Run from inside continent-app/:  node scripts/verify_past_trip.mjs
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -66,7 +68,7 @@ const openVisited = async (page) => {
 
 // Walk the calendar back to a month in the past and click a day in it.
 const pickPastDate = async (page, which, monthsBack, day) => {
-  const cell = page.locator('.pasttrip-datecell').nth(which);
+  const cell = page.locator('.ptr-range .ptr-range-c').nth(which);
   await cell.locator('.date-field-trigger').click();
   const cal = page.locator('.cal').last();
   await cal.waitFor({ timeout: 5000 });
@@ -101,83 +103,104 @@ const run = async () => {
     .filter({ hasText: /past trip/i }).first();
   if (!await addBtn.count()) fail('no "Add a past trip" button on the Visited tab');
   await addBtn.click();
-  const form = page.locator('.pasttrip-form');
+  const form = page.locator('.fsheet.ptr-sheet .ptr');
   await form.waitFor({ timeout: 5000 });
-  ok('form opens from the record heading');
+  ok('the sheet opens from the record');
+  const foot = form.locator('.ptr-foot button');
+  const step = () => form.getAttribute('data-step');
+  if (!await foot.isDisabled()) fail('Next is open before a place is chosen');
 
-  // Two cities, typed and picked out of the catalogue.
+  // Step 1: two cities, typed and picked out of the catalogue.
+  const search = form.locator('.pasttrip-search input');
   for (const city of ['Salzburg', 'Munich']) {
-    await form.locator('.pasttrip-input').first().fill(city);
+    await search.fill(city);
     await page.waitForTimeout(300);
     const hit = form.locator('.pasttrip-result').filter({ hasText: city }).first();
     if (!await hit.count()) { fail(`no catalogue match for ${city}`); continue; }
     await hit.click();
     await page.waitForTimeout(150);
   }
-  const chips = await form.locator('.pasttrip-place-name').allInnerTexts();
-  if (chips.length !== 2) fail(`expected 2 city chips, got ${chips.length}: ${chips.join(', ')}`);
-  else ok(`cities picked: ${chips.join(', ')}`);
+  const stops = await form.locator('.ptr-stop-t b').allInnerTexts();
+  if (stops.length !== 2) fail(`expected 2 places, got ${stops.length}: ${stops.join(', ')}`);
+  else ok(`places picked: ${stops.join(', ')}`);
+  // Anywhere off the catalogue is offered, without calling the geocoder here.
+  await search.fill('Lokeren');
+  await page.waitForTimeout(300);
+  if (!await form.locator('.pasttrip-ghost').filter({ hasText: 'Lokeren' }).count()) {
+    fail('no way to add a place the catalogue does not hold');
+  } else ok('a place off the catalogue can be looked up');
+  await search.fill('');
+  await foot.click();
+  await page.waitForTimeout(300);
+  if (await step() !== 'dates') fail(`Next did not lead to the dates (step ${await step()})`);
 
-  // A window that ended before today: last month, the 3rd to the 7th.
+  // Step 2: a window that ended before today, last month the 3rd to the 7th.
   await pickPastDate(page, 0, 1, 3);
   await pickPastDate(page, 1, 1, 7);
-  const note = await form.locator('.pasttrip-note').last().innerText().catch(() => '');
+  const note = await form.locator('.ptr-nights').innerText().catch(() => '');
   if (!/night/i.test(note)) fail(`no nights read-out after picking dates (saw "${note}")`);
-  else ok(`dates read back as "${note}"`);
-
-  // ── Everything a trip is, past where and when ──
-  // The detail folds sit behind "Add details" since T390 (brief V3-6): where
-  // and when is step one and a trip can be saved after it.
-  if (await form.locator('.pasttrip-fold-head').count()) fail('the detail folds show before "Add details" is pressed');
-  else ok('step one is where and when only');
-  await form.locator('.pasttrip-details').click();
-  await page.waitForTimeout(150);
-  const openFold = async (title) => {
-    await form.locator('.pasttrip-fold-head').filter({ hasText: title }).first().click();
-    await page.waitForTimeout(150);
-  };
-
+  else ok(`dates read back as "${note.replace(/\s+/g, ' ')}"`);
   // Nights: move one off the first city, the trip's own length must not change.
-  const nightsBefore = await form.locator('.pasttrip-stepper-val').allInnerTexts();
-  await form.locator('.pasttrip-place').first().locator('.pasttrip-stepper button').first().click();
-  const nightsAfter = await form.locator('.pasttrip-stepper-val').allInnerTexts();
+  const vals = form.locator('.ptr-split .pasttrip-stepper-val');
+  const nightsBefore = await vals.allInnerTexts();
+  await form.locator('.ptr-split-r').first().locator('.pasttrip-stepper button').first().click();
+  const nightsAfter = await vals.allInnerTexts();
   const sum = (l) => l.reduce((n, v) => n + Number(v), 0);
   if (sum(nightsBefore) !== sum(nightsAfter) || nightsBefore[0] === nightsAfter[0]) {
     fail(`nights stepper did not move a night between cities: ${nightsBefore} -> ${nightsAfter}`);
   } else ok(`nights per city: ${nightsAfter.join(' + ')}`);
+  await foot.click();
+  await page.waitForTimeout(300);
+  if (await step() !== 'trip') fail(`Next did not lead to the trip card (step ${await step()})`);
 
-  await openFold('Who came');
-  await form.locator('.pasttrip-fold-body .pasttrip-stepper').first().locator('button').last().click();
-  await form.locator('.pasttrip-ghost').filter({ hasText: 'Add a name' }).click();
-  await form.locator('.pasttrip-fold-body .pasttrip-input').last().fill('Anna');
+  // Step 3: the trip card, saveable as it is; the six details are tiles.
+  const tiles = form.locator('.ptr-tile');
+  if (await tiles.count() !== 6) fail(`expected 6 detail tiles, got ${await tiles.count()}`);
+  else ok('the trip card offers six optional details');
+  if (await foot.isDisabled()) fail('save stays disabled with places and past dates filled in');
+  const openTile = async (title) => {
+    await tiles.filter({ hasText: title }).first().click();
+    await page.waitForTimeout(200);
+  };
+  const doneTile = async () => { await foot.click(); await page.waitForTimeout(200); };
 
-  await openFold('How you travelled');
+  await openTile('Travel party');
+  await form.locator('.ptr-split-r').first().locator('.pasttrip-stepper button').last().click();
+  await form.locator('.pasttrip-ghost').filter({ hasText: /Add/ }).first().click();
+  await form.locator('.pasttrip-listrow .pasttrip-input').last().fill('Anna');
+  await doneTile();
+
+  await openTile('Getting around');
   await form.locator('.pasttrip-mode').first().click(); // by air to the first city
+  await doneTile();
 
-  await openFold('Where you slept');
-  await form.locator('.pasttrip-fold-body .pasttrip-input').first().fill('Hotel Elefant');
+  await openTile('Stays');
+  await form.locator('.pasttrip-stay .pasttrip-input').first().fill('Hotel Elefant');
   await form.locator('.pasttrip-select').first().selectOption('hotel');
+  await doneTile();
 
-  await openFold('What it cost');
-  const amounts = form.locator('.pasttrip-input.is-amount');
+  await openTile('Costs');
+  const amounts = form.locator('.ptr-amt');
   await amounts.nth(0).fill('180');
   await amounts.nth(1).fill('320');
   await amounts.nth(2).fill('140');
-  const total = await form.locator('.pasttrip-total b').innerText();
+  const total = await form.locator('.ptr-tot b').first().innerText();
   if (!/640/.test(total)) fail(`spend total should be 640, read "${total}"`);
   else ok(`spend totals to ${total}`);
+  await doneTile();
 
-  await openFold('How it was');
+  await openTile('Impression');
   await form.locator('.pasttrip-rate').nth(7).click(); // 8/10
   await form.locator('.pasttrip-textarea').fill('Rain every afternoon, and the best schnitzel of my life.');
   const hlRow = form.locator('.pasttrip-listrow').last();
   await hlRow.locator('input').fill('The fortress at dusk');
   await hlRow.locator('button').click();
-  if (await form.locator('.pasttrip-fold-body input[value="The fortress at dusk"]').count() !== 1) {
+  if (await form.locator('input[value="The fortress at dusk"]').count() !== 1) {
     fail('the highlight did not land in the list');
   } else ok('highlights, rating and story taken');
+  await doneTile();
 
-  await openFold('Photographs');
+  await openTile('Photos');
   await form.locator('.pasttrip-file').setInputFiles('scripts/fixtures/past_trip_photo.png');
   await page.waitForTimeout(400);
   if (await form.locator('.pasttrip-photo img').count() !== 1) fail('the photo did not attach');
@@ -186,22 +209,16 @@ const run = async () => {
     if (!/^data:image\/jpeg/.test(src || '')) fail('the photo was not downscaled to a jpeg data url');
     else ok('a photo attaches, downscaled, and becomes the cover');
   }
+  await doneTile();
 
-  // Anywhere off the catalogue is offered, without calling the geocoder here.
-  await form.locator('.pasttrip-input').first().fill('Lokeren');
-  await page.waitForTimeout(300);
-  if (!await form.locator('.pasttrip-ghost').filter({ hasText: 'Lokeren' }).count()) {
-    fail('no way to add a place the catalogue does not hold');
-  } else ok('a place off the catalogue can be looked up');
-  await form.locator('.pasttrip-input').first().fill('');
-
-  const save = form.locator('.pasttrip-save');
-  if (await save.isDisabled()) fail('save stays disabled with cities and past dates filled in');
+  const done = await form.locator('.ptr-tile.is-done').count();
+  if (done !== 6) fail(`${done} of 6 tiles read as filled after filling all six`);
+  else ok('every tile reads as filled');
   await page.screenshot({ path: `${SHOTS}/past_trip_form.png`, fullPage: false });
-  await save.click();
+  await foot.click();
   await page.waitForTimeout(900);
 
-  if (await page.locator('.pasttrip-form').count()) fail('form stayed open after saving');
+  if (await page.locator('.fsheet.ptr-sheet').count()) fail('the sheet stayed open after saving');
   // K1 (reel tabs v2, checkpoint E, commit 10): a past trip is a photo in its
   // year's row on Your Europe (`.mt-pyear .mt-sliv-s`); the open one carries
   // its name and, under it, its nights, its month and the grade in words.
@@ -223,7 +240,7 @@ const run = async () => {
   if (!/data:image\/jpeg/.test(cardPhoto || '')) fail('the card did not take your own photo as its cover');
   else ok('the card wears your photograph');
 
-  // The ledger is the ring's figure and the countries on the map (the flag
+  // The ledger is the counter's figure and the countries on the map (the flag
   // strip went with G12): Austria and Germany are on it after the trip.
   const stage = page.locator('[data-mte="europe-stage"]');
   if (!await stage.count()) fail('no record map after logging a trip');
@@ -269,13 +286,16 @@ const run = async () => {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${SHOTS}/past_trip_memory.png` });
 
-  // ── Editing it keeps the same trip ──
+  // ── Editing it keeps the same trip: it opens on the trip card ──
   await page.locator('.memo-edit').click();
-  await page.locator('.pasttrip-form').waitFor({ timeout: 5000 });
-  const editForm = page.locator('.pasttrip-form');
-  if (await editForm.locator('.pasttrip-place').count() !== 2) fail('edit did not prefill the cities');
-  await editForm.locator('.pasttrip-input.is-plain').first().fill('Alpine summer');
-  await editForm.locator('.pasttrip-save').click();
+  const editForm = page.locator('.fsheet.ptr-sheet .ptr');
+  await editForm.waitFor({ timeout: 5000 });
+  if (await editForm.getAttribute('data-step') !== 'trip') fail('edit did not open on the trip card');
+  if (await editForm.locator('.ptr-tile.is-done').count() !== 6) fail('edit did not prefill the details');
+  await editForm.locator('.ptr-pen').click();
+  await editForm.locator('.ptr-card-name').fill('Alpine summer');
+  await editForm.locator('.ptr-card-name').press('Enter');
+  await editForm.locator('.ptr-foot button').click();
   await page.waitForTimeout(800);
   if (await page.locator(TRIP).count() !== 1) {
     fail('editing a logged trip made a second one');
@@ -307,7 +327,7 @@ const run = async () => {
   await openVisited(mpage);
   // An empty record's one entry is the empty state's invitation (T390).
   await mpage.locator('button:visible').filter({ hasText: /past trip/i }).first().click();
-  await mpage.locator('.pasttrip-form').waitFor({ timeout: 5000 });
+  await mpage.locator('.fsheet.ptr-sheet .ptr').waitFor({ timeout: 5000 });
   await mpage.waitForTimeout(300);
   const overflow = await mpage.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   if (overflow > 1) fail(`sideways scroll of ${overflow}px with the form open`);
@@ -326,14 +346,17 @@ const run = async () => {
   await openVisited(apage);
   const before = await apage.locator(TRIP).count();
   await apage.locator('button:visible').filter({ hasText: /past trip/i }).first().click();
-  const mform = apage.locator('.pasttrip-form');
+  const mform = apage.locator('.fsheet.ptr-sheet .ptr');
   await mform.waitFor({ timeout: 5000 });
-  await mform.locator('.pasttrip-input').first().fill('Porto');
+  await mform.locator('.pasttrip-search input').fill('Porto');
   await apage.waitForTimeout(300);
   await mform.locator('.pasttrip-result').filter({ hasText: 'Porto' }).first().click();
+  await mform.locator('.ptr-foot button').click();
   await pickPastDate(apage, 0, 2, 4);
   await pickPastDate(apage, 1, 2, 9);
-  await mform.locator('.pasttrip-save').click();
+  await mform.locator('.ptr-foot button').click();
+  await apage.waitForTimeout(300);
+  await mform.locator('.ptr-foot button').click();
   await apage.waitForTimeout(700);
   const after = await apage.locator(TRIP).count();
   if (after !== before + 1) fail(`mock account path: ${before} cards became ${after}`);

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { usePaywall } from '../../hooks/usePaywall.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
@@ -84,20 +84,43 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
     stops: p.stops.map((s) => ({ city: s.city, country: s.country, arrive: s.arrive || '', nights: s.nights })),
   } : {});
 
+  // K1 (owner 2026-12-09): the read shows what it is reading, a ring that
+  // turns around it and the fields to come as skeletons; Stop drops the
+  // answer when it lands (the request itself cannot be called back).
+  const runRef = useRef(0);
+  const [stage, setStage] = useState('prep'); // prep, read
+  const [slow, setSlow] = useState(false);
+  const [preview, setPreview] = useState('');
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => {
+    if (phase !== 'busy') { setSlow(false); return undefined; }
+    const id = setTimeout(() => setSlow(true), 20000);
+    return () => clearTimeout(id);
+  }, [phase]);
+  const stop = () => { runRef.current += 1; setPhase('idle'); };
+
   const read = async (list) => {
     const files = [...(list || [])];
     if (!files.length || phase === 'busy') return;
     if (!mockRead && !paywall.require('import')) return;
+    const run = ++runRef.current;
+    const live = () => runRef.current === run;
     setPhase('busy');
+    setStage('prep');
     setError('');
     setFileName(files[0]?.name || '');
+    const img = files.find((f) => (f.type || '').startsWith('image/'));
+    try { setPreview(img ? URL.createObjectURL(img) : ''); } catch { setPreview(''); }
     let res;
-    if (mockRead) res = await mockRead(files);
+    if (mockRead) { setStage('read'); res = await mockRead(files); }
     else {
       const payload = await filesToPayload(files);
+      if (!live()) return;
       if (payload.error) { setError(errorText(FILE_CODE[payload.error] || 'x', payload.name)); setPhase('error'); return; }
+      setStage('read');
       res = await requestBookingImport({ files: payload.files, text: '', context: contextFor(plans.find((p) => p.id === planId)), lang });
     }
+    if (!live()) return;
     if (!res?.ok) { setError(errorText(res?.code)); setPhase('error'); return; }
     const got = (res.result?.bookings || []).map((b, i) => ({
       key: `b${i}`,
@@ -181,7 +204,31 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
 
   return (
     <SheetShell title={t('mt.addBooking')} onClose={onClose} labelId="mt-book-title" width={640} className="mt-book mte-book">
-      {(phase === 'idle' || phase === 'busy' || phase === 'error') && (
+      {phase === 'busy' && (
+        <div className="bkr" aria-busy="true">
+          <div className="bkr-mark" aria-hidden="true">
+            <span className="bkr-ring" />
+            <span className="bkr-doc">
+              {preview ? <img src={preview} alt="" /> : <HouseIcon.upload size={30} />}
+              <i className="bkr-scan" />
+            </span>
+          </div>
+          <p className="bkr-t" role="status">{stage === 'prep' ? t('mt.readPrep') : t('pf.tell.reading')}</p>
+          {fileName && <p className="bkr-name">{fileName}</p>}
+          <div className="bkr-skel" aria-hidden="true">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <span key={i} className="bkr-fld" style={{ '--i': i }}>
+                <i className="bkr-lbl" />
+                <i className="bkr-box" />
+              </span>
+            ))}
+          </div>
+          {slow && <p className="bkr-slow" role="status">{t('mt.readSlow')}</p>}
+          <Button variant="quiet" onClick={stop}>{t('mt.readStop')}</Button>
+        </div>
+      )}
+
+      {(phase === 'idle' || phase === 'error') && (
         <>
           {/* K1, checkpoint E: three tinted marks with one word each, as the
               picture. The three ways are the whole view, so a dropped file
@@ -210,7 +257,6 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
             {over && <p className="mte-drop-line">{t('mt.dropTitle')}</p>}
           </div>
           <p className="mt-book-note" role="status">
-            {phase === 'busy' && t('pf.tell.reading')}
             {phase === 'error' && <span className="mt-error">{error}</span>}
           </p>
         </>

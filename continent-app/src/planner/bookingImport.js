@@ -46,18 +46,60 @@ export async function filesToPayload(fileList) {
   let total = 0;
   const files = [];
   for (const f of list) {
-    const mime = importMime(f);
+    let mime = importMime(f);
     if (!mime) return { error: 'type', name: f.name };
-    if (f.size > MAX_IMPORT_BYTES) return { error: 'size', name: f.name };
-    total += f.size;
+    // K1 (owner 2026-12-09, "it took too long"): a phone photo is 3 to 8 MB
+    // and 12 megapixels; the model reads a booking just as well at 1600 px,
+    // and the upload and the model's image tiles shrink about tenfold. Done
+    // before the size check, so a big photo that shrinks under the cap reads.
+    let blob = f;
+    if (mime.startsWith('image/')) {
+      const small = await shrinkImage(f);
+      if (small) { blob = small; mime = 'image/jpeg'; }
+    }
+    if (blob.size > MAX_IMPORT_BYTES) return { error: 'size', name: f.name };
+    total += blob.size;
     if (total > MAX_IMPORT_TOTAL_BYTES) return { error: 'total' };
     try {
-      files.push({ mime, data: await fileToB64(f), name: f.name || '' });
+      files.push({ mime, data: await fileToB64(blob), name: f.name || '' });
     } catch {
       return { error: 'read', name: f.name };
     }
   }
   return { files };
+}
+
+const SHRINK_EDGE = 1600;
+const SHRINK_QUALITY = 0.85;
+
+/** A JPEG of the image at most SHRINK_EDGE px on its long side, or null to
+ *  send the original: one the browser cannot decode (HEIC in Chrome), one
+ *  already small, or a canvas that fails. Never throws. */
+async function shrinkImage(file) {
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return null;
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file);
+    const long = Math.max(bmp.width, bmp.height);
+    if (long <= SHRINK_EDGE && file.size <= 900 * 1024) return null;
+    const k = Math.min(1, SHRINK_EDGE / long);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * k);
+    canvas.height = Math.round(bmp.height * k);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    // A PNG screenshot with transparency would turn black as a JPEG.
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', SHRINK_QUALITY));
+    // Keep whichever is smaller: a tiny PNG screenshot can beat its JPEG.
+    return out && out.size < file.size ? out : null;
+  } catch {
+    return null;
+  } finally {
+    bmp?.close?.();
+  }
 }
 
 const fileToB64 = (file) => new Promise((resolve, reject) => {

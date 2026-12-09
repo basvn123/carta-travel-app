@@ -100,10 +100,11 @@ async function runOne(browser, v, w) {
         counts: [...p.querySelectorAll('[role="tab"]')].filter((t) => /\d/.test(t.innerText)).length,
         h1: p.querySelectorAll('h1').length,
         face: innerWidth >= 1024 || (!!face && fr.width >= 44 && !!face.querySelector('a, button')),
-        title: !!p.querySelector('h1 .pf-stroke svg'),
       };
     });
-    if (!head.plate || head.counts || head.h1 !== 1 || !head.face || !head.title) { row.head = head; row.ok = false; }
+    // The drawn title went with 38a0a20203 (owner 2026-12-08, "My trips without
+    // its title"); the h1 stays for screen readers, counted above.
+    if (!head.plate || head.counts || head.h1 !== 1 || !head.face) { row.head = head; row.ok = false; }
     // K1 commit 11 (`mytrips-desktop.png`): from 1024 px two panes, the next
     // trip (or today) and Your Europe's map on the right beside the head, the
     // next trip not repeated on the left; below 1024 one column under the head.
@@ -955,7 +956,8 @@ async function europeChecks(browser, v, w) {
         const e = document.querySelector('[data-mte="europe-empty"]');
         return e ? { lines: e.querySelectorAll('.mte-eu-empty-l').length, pills: e.querySelectorAll('.btn-primary').length, quiet: e.querySelectorAll('.btn-quiet').length, pill: e.querySelector('.btn-primary')?.innerText || '' } : null;
       });
-      if (!em || em.lines !== 1 || em.pills !== 1 || em.quiet > 1 || !/Add a past trip/.test(em.pill)) bad(`empty state: ${JSON.stringify(em)}`);
+      // The line (the question) went with 38a0a20203 (owner 2026-12-08).
+      if (!em || em.lines > 1 || em.pills !== 1 || em.quiet > 1 || !/Add a past trip/.test(em.pill)) bad(`empty state: ${JSON.stringify(em)}`);
       return { w: `${w} europe ${v}`, fails };
     }
     // K1 commit 10 (`mytrips-europe.png`, lower half): past trips by year as
