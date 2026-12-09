@@ -91,10 +91,16 @@
    stone only at its foot), so the lower page stays warm as the pictures
    draw it (judge friends 1, fix 6). */
 .vr-panel:has(.vr-wash) {
-  background-color: var(--surface-page); background-image: var(--wash-ground), var(--plan-ground-melt);
-  background-repeat: no-repeat; background-size: 100% 560px, 100% 100%; background-attachment: local, scroll;
+  background-color: var(--surface-page);
+  /* The first layer melts the wash's top edge into flat sand, the colour of
+     the status bar above it, so no seam shows there (owner 2026-12-09). */
+  background-image: linear-gradient(180deg, var(--plan-sand) 0, rgb(244 235 223 / 0) 56px), var(--wash-ground), var(--plan-ground-melt);
+  background-repeat: no-repeat; background-size: 100% 56px, 100% 560px, 100% 100%; background-attachment: local, local, scroll;
 }
 .vr-wash { display: none; }
+/* One colour to the very top (owner 2026-12-09, as My trips): the canvas
+   behind the status bar is sand while Friends is open. */
+html.is-friends-open, html.is-friends-open body { background: var(--plan-sand); }
 
 /* Faces wear the neutral ramp, all light so a face never reads as a slab. */
 .vr-panel .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }

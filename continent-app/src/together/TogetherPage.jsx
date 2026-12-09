@@ -67,6 +67,21 @@ export function TogetherPage({
     el.addEventListener('load', onLoad, true);
     return () => el.removeEventListener('load', onLoad, true);
   });
+  // Owner 2026-12-09 (as My trips): one colour to the very top. The phone
+  // paints the status bar from theme-color and the page canvas, both stone;
+  // while Friends is open they are its sand, and stone comes back on close.
+  useEffect(() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"][data-app]');
+    const sand = getComputedStyle(root).getPropertyValue('--plan-sand').trim();
+    if (!sand) return undefined;
+    meta?.setAttribute('content', sand);
+    root.classList.add('is-friends-open');
+    return () => {
+      root.classList.remove('is-friends-open');
+      if (meta) meta.setAttribute('content', meta.dataset.app);
+    };
+  }, []);
   const meets = useOverlaps(s);
   const v = view === 'privacy' ? 'me' : view;
 
