@@ -4,7 +4,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
-import { ChevronRightIcon, ChevronDownIcon } from '../../components/Icons.jsx';
+import { ChevronRightIcon, ChevronDownIcon, ArrowDownIcon, ArrowUpIcon } from '../../components/Icons.jsx';
 import { BadgesSheet } from './BadgesSheet.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
@@ -13,8 +13,8 @@ import { EuropeMap } from './atlas/AtlasPlate.jsx';
 import { leadYear } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { SectHead, Frame2, MoveInk, Silhouette } from './atlas/Ink.jsx';
-import { ListCard, Notch, Segs, Fig, LineIcon } from './ListCard.jsx';
+import { SectHead, Frame2, Silhouette } from './atlas/Ink.jsx';
+import { ListCard, Notch, Fig, LineIcon } from './ListCard.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 
@@ -275,14 +275,44 @@ function spendParts(byCat, total) {
   return rows.sort((a, b) => b.v - a.v);
 }
 
+/** A trip's grade as a ring beside its figure (owner 2026-12-09: "the rating
+ *  in the corner, with a circle, to save space"): the arc lit as far as the
+ *  grade goes out of ten, the number inside; the best trip's ring carries a
+ *  star. Without a grade, a dashed ring with a plus that opens the ten taps. */
+function GradeRing({ grade, best = false, open = false, onOpen = null }) {
+  const { t } = useI18n();
+  const r = 16;
+  const c = 2 * Math.PI * r;
+  if (grade == null) {
+    if (!onOpen) return null;
+    return (
+      <Pressable className="mte-pc-ring is-give" data-mte="give-grade" haptic="tick" aria-expanded={open} aria-label={t('mt.giveGrade')} onClick={onOpen}>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r={r} className="is-bg" /></svg>
+        <HouseIcon.plus size={16} />
+      </Pressable>
+    );
+  }
+  return (
+    <span className="mte-pc-ring" data-mte="grade" role="img" aria-label={t('mt.gradeAria', { n: grade })}>
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r={r} className="is-bg" />
+        <circle cx="20" cy="20" r={r} className="is-fg" style={{ strokeDasharray: `${(c * Math.min(grade, 10)) / 10} ${c}` }} />
+      </svg>
+      <b className="num" aria-hidden="true">{grade}</b>
+      {best && <i className="mte-pc-best" aria-hidden="true"><HouseIcon.star size={11} /></i>}
+    </span>
+  );
+}
+
 /**
- * One past trip as the list card (K1, owner 2026-12-09, round 6, direction A):
- * the photo with the places, flags and month, what it cost a person in the
- * notch (or Not yet); beside it the unit, the grade as a word over ten steps
- * (or Give a grade), then the nights, the cost a night, the estimate and who
- * came, each with its icon; at the foot "Verdeling" as a link with its icons
- * on no background, which opens the split as a plain list under the card that
- * adds up to the figure. A trip without its cost has one button to add it.
+ * One past trip as the list card (K1, owner 2026-12-09, round 8 on the round 7
+ * skeleton): the photo with the trip, its flags and month, who came along in
+ * its corner; beside it, never taller than the photo, what it cost a person
+ * with the grade ring on the same row (or Not yet), the nights, then the cost
+ * a night with the gap to the estimate on its right, and at the foot
+ * "Verdeling" as a link with its icons, which opens the split as a plain list
+ * under the card that adds up to the figure. A trip without its cost has one
+ * button to add it.
  */
 export function PastCard({
   x, top = false, withYear = false, rateOpen = false, onRateOpen, onRate, onLift = null, geo = null, trip = null,
@@ -300,6 +330,7 @@ export function PastCard({
   const moved = x.vs != null && Math.round(x.vs) !== 0;
   const splitId = `mte-pc-split-${String(x.id).replace(/[^\w-]/g, '_')}`;
   const graded = x.grade != null;
+  const faces = x.crewFaces || [];
   return (
     <ListCard
       id={`pc-${String(x.id).replace(/[^\w-]/g, '_')}`}
@@ -313,27 +344,29 @@ export function PastCard({
       onOpen={x.onOpen}
       wrap={lift}
       pill={pp != null ? <Notch><b className="num" data-mte="past-cost">{formatMoney(pp)}</b></Notch> : <Notch none>{t('mte.notYet')}</Notch>}
-      head={(
-        <>
-          {pp != null && <p className="mte-lc-unit">{t('mt.pcPerPerson')}</p>}
-          {graded ? (
-            <div className="mte-lc-grade mte-pc-grade" role="img" aria-label={t('mt.gradeAria', { n: x.grade })}>
-              <p className="mte-lc-rank" aria-hidden="true"><b>{t('mt.gradeN', { n: x.grade })}</b>{top && <HouseIcon.star size={14} />}</p>
-              <Segs n={10} on={Math.round(x.grade)} />
-            </div>
-          ) : onRate ? (
-            <Pressable className="ink-give mte-pc-give" aria-expanded={rateOpen} onClick={onRateOpen}>{t('mt.giveGrade')}</Pressable>
-          ) : null}
-        </>
-      )}
+      badge={<GradeRing grade={graded ? x.grade : null} best={top} open={rateOpen} onOpen={onRate ? onRateOpen : null} />}
+      corner={faces.length > 0 ? (
+        <span className="mte-pc-who" role="img" aria-label={t('mt.pcWith', { names: x.crewText || faces.map((f) => f.name).join(', ') })}>
+          {faces.map((f) => <i key={f.id || f.name} className="mt-face" aria-hidden="true">{f.initials}</i>)}
+        </span>
+      ) : null}
+      head={<p className="mte-lc-unit">{t(pp != null ? 'mt.pcPerPerson' : 'mt.pcCostPP')}</p>}
       mid={(
         <div className="mte-pc-figs">
           {x.nights > 0 && <Fig icon="moon"><b>{t(x.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: x.nights })}</b></Fig>}
-          {night != null && <p className="mte-pc-q">{t('mt.pcNight', { price: formatMoney(night) })}</p>}
-          {moved && (
-            <MoveInk delta={x.vs} className="mt-past-est mte-pc-vs">{t(x.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(x.vs)) })}</MoveInk>
+          {/* Owner 2026-12-09: the gap to the estimate stands right of the cost a night, so the column stays within the photo. */}
+          {night != null && (
+            <div className="mte-pc-pair" data-mte="past-night">
+              <p><b className="num">{formatMoney(night)}</b><small>{t('mt.pcNightL')}</small></p>
+              {moved && (
+                <p className={`mte-pc-vs${x.vs < 0 ? ' is-under' : ' is-over'}`}>
+                  <b className="num" aria-hidden="true">{x.vs < 0 ? <ArrowDownIcon size={12} /> : <ArrowUpIcon size={12} />}{formatMoney(Math.abs(x.vs))}</b>
+                  <small aria-hidden="true">{t(x.vs < 0 ? 'mt.vsUnderL' : 'mt.vsOverL')}</small>
+                  <span className="sr-only">{t(x.vs < 0 ? 'mt.vsUnder' : 'mt.vsOver', { price: formatMoney(Math.abs(x.vs)) })}</span>
+                </p>
+              )}
+            </div>
           )}
-          {x.crewText && <p className="mte-pc-q mte-pc-crew"><LineIcon name="people" size={16} />{t('mt.pcWith', { names: x.crewText })}</p>}
         </div>
       )}
       menuActions={x.menuActions || []}

@@ -1414,6 +1414,8 @@ export function SavedTripsPanel({
         spendPP: Number.isFinite(x.spendPP) ? x.spendPP : null,
         spendByCat: x.spendByCat || null,
         crewText: mem ? crewLabel(mem.crew, lang, 3) : '',
+        // Round 8 (owner 2026-12-09): who came along as faces in the photo's corner.
+        crewFaces: mem ? crewInitials(mem.crew || [], 3) : [],
         grade: Number.isFinite(mem?.rating) ? mem.rating : null,
         vs: day != null && Number.isFinite(x.estDayPP) ? day - x.estDayPP : null,
         open: false,
@@ -1690,12 +1692,6 @@ export function SavedTripsPanel({
               past={pastRows}
               onGrade={gradeTrip}
               onFill={fillSpend}
-              ycModel={ycModel}
-              ycYear={ycCard.year}
-              ycExample={ycExample}
-              onRecap={() => { setYcNote(''); setStudioOpen(true); }}
-              onShare={() => ycExport(!ycExample)}
-              sharing={!!ycBusy}
               onAddPast={() => openPastForm(null)}
               pastForm={pastForm}
               error={tripPlansError}

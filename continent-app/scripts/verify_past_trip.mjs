@@ -262,8 +262,8 @@ const run = async () => {
 
   // ── The card carries what was entered, and opens the trip back up ──
   // The grade reads on the photo in words; the spend is in the memory's receipt.
-  // Round 5: the grade is the ring beside the figure, named for a screen reader.
-  const footerText = await page.locator(`${TRIP} .mte-pc-grade, ${TRIP} .mte-pc-give`).first().getAttribute('aria-label').catch(() => '');
+  // Round 8: the grade is the ring beside the figure, named for a screen reader.
+  const footerText = await page.locator(`${TRIP} [data-mte="grade"], ${TRIP} [data-mte="give-grade"]`).first().getAttribute('aria-label').catch(() => '');
   if (!/8/.test(footerText || '')) {
     fail(`card does not summarise the memory: "${footerText}"`);
   } else ok(`card summary reads: ${footerText.replace(/\n/g, ' ')}`);

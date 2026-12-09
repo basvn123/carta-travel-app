@@ -10,7 +10,7 @@ import { REGIONS } from '../../lib/myTrips.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import {
-  BadgesRow, CostChart, PastCard, PastYear, Sect, YearBars, YearCardRow,
+  BadgesRow, CostChart, PastCard, PastYear, Sect, YearBars,
 } from './EuropeParts.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
@@ -37,7 +37,7 @@ function badgeOf(t, m, fmtMonth) {
  *
  * Empty: Add a past trip and See an example. With a record, in the
  * reference's order: the past trips, by year or by grade (the one list is
- * also the trip log), the milestone badges and the year card, then Nights
+ * also the trip log), the milestone badges, then Nights
  * per year (a tap filters the map and the cost chart) and What your trips
  * cost. When you travel went on 2026-12-09 (owner). A first record (under
  * three trips) shows what it cost only.
@@ -50,7 +50,7 @@ function badgeOf(t, m, fmtMonth) {
  */
 export function YourEurope({
   trips = [], year = null, onYear, geo, milestones = [], been = [], countries = 0, past = [],
-  onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycYear = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
+  onGrade, onFill, onAddPast, pastForm, error, fmtMonth,
   example = false, onExample, onExampleClose, onLift = null, stage = null,
 }) {
   const { t } = useI18n();
@@ -155,18 +155,15 @@ export function YourEurope({
       full
       className="mte-past"
       title={t('mt.pastTrips')}
-      // Owner 2026-12-08: no visible "Past trips" title (the tab says it); By
-      // year or By grade takes the head's row, right under the map, with Add
-      // a past trip at its end. The title stays for a screen reader.
-      action={sortSeg || (!example && !pastForm) ? (
-        <div className="mte-past-tools">
-          {sortSeg}
-          {!example && !pastForm && (
-            <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}><HouseIcon.plus size={16} />{t('saved.addPastTrip')}</Pressable>
-          )}
-        </div>
+      // Owner 2026-12-09 (comp round 8, A): the title shows with Add at its
+      // right, like a head with its action; By year or By grade under it.
+      action={!example && !pastForm ? (
+        <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}>
+          <HouseIcon.plus size={16} /><span aria-hidden="true">{t('mt.pastAdd')}</span><span className="sr-only">{t('saved.addPastTrip')}</span>
+        </Pressable>
       ) : null}
     >
+      {sortSeg && <div className="mte-past-tools">{sortSeg}</div>}
       {pastForm}
       {error && <p className="mt-error" role="alert">{error}</p>}
       {rate}
@@ -190,9 +187,6 @@ export function YourEurope({
     </Sect>
   );
   const first = trips.length < 3;
-  const yc = ycModel ? (
-    <YearCardRow year={ycYear} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
-  ) : null;
   // Owner 2026-12-09: with no trip's spending known the cost chart is not
   // shown at all (an empty card asking to fill in spending read as out of
   // place here); what a trip cost is filled in on that trip.
@@ -217,8 +211,8 @@ export function YourEurope({
       <div className="mte-eu-main" data-mte="europe-main">
         {pastSect}
         <div className="mte-doors">
+          {/* Owner 2026-12-09: the year card row went ("not convinced yet"); the studio code stays for later. */}
           <BadgesRow items={items} />
-          {yc}
         </div>
       </div>
       {(!first || cost) && (

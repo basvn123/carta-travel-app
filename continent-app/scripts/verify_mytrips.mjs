@@ -652,6 +652,17 @@ async function savedChecks(browser, w) {
     if (selects !== 1) bad(`${selects} Select buttons`);
     const n0 = await cards();
     if (n0 < 3) bad(`only ${n0} cards`);
+    // Round 7 A and 8 (owner 2026-12-09): one photo width on every card, and no column below its photo.
+    const shape = await page.evaluate((p) => {
+      const ins = [...document.querySelectorAll(`${p} .mte-saved-cards .mte-lc-in`)];
+      return {
+        widths: [...new Set(ins.map((e) => Math.round(e.querySelector('.mte-lc-ph').getBoundingClientRect().width)))],
+        tall: ins.filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1)
+          .map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
+      };
+    }, P);
+    if (shape.widths.length !== 1) bad(`photos of ${shape.widths.join(', ')} px wide`);
+    if (shape.tall.length) bad(`column below its photo: ${shape.tall.join(', ')}`);
     // More.
     await page.locator(`${P} [data-mte="more"]`).click();
     await page.locator('.fsheet.mte-menu-sheet').waitFor({ timeout: 5000 });
@@ -987,7 +998,9 @@ async function europeChecks(browser, v, w) {
         openText: open.every((e) => e.querySelector('.mte-lc-name')?.innerText.trim() && /\d+ nights?/.test(e.querySelector('.mte-pc-figs')?.innerText || '')),
         thinWords: thin.filter((e) => e.innerText.trim()).length,
         thinNamed: thin.every((e) => (e.getAttribute('aria-label') || '').trim().length > 2),
-        add: /Add a past trip/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        add: /Add/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        // Round 8 (owner 2026-12-09): no card's column may run below its photo.
+        tall: [...document.querySelectorAll('.mte-europe .mte-lc-in')].filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
         badge: q('[data-mte="badges"]')?.innerText || '',
         yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
         white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
@@ -1000,7 +1013,9 @@ async function europeChecks(browser, v, w) {
     // Owner 2026-12-08: each year swipes through full cards (no thin slivers left), at least one a year.
     if (!lower.years || lower.open < lower.years || !lower.openText || lower.thinWords || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
     if (!/^Badges/.test(lower.badge) || !/\d+ of \d+/.test(lower.badge) || !/See them/.test(lower.badge)) bad(`badges row: "${lower.badge}"`);
-    if (lower.yc.join('|') !== 'Adjust|Share') bad(`year card row: ${lower.yc.join('|')}`);
+    // Owner 2026-12-09: the year card row went ("not convinced yet").
+    if (lower.yc.length) bad(`year card row still shows: ${lower.yc.join('|')}`);
+    if (lower.tall.length) bad(`past card column below its photo: ${lower.tall.join(', ')}`);
     if (lower.white) bad(`${lower.white} charts on a card, not the ground`);
     if (w < 1024 && !(lower.order[0] < lower.order[1] && lower.order[1] < lower.order[2])) bad(`order on a phone: ${lower.order.join(', ')}`);
     const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);
@@ -1020,10 +1035,6 @@ async function europeChecks(browser, v, w) {
     await closeSheet();
     if (await page.locator('.fsheet.mte-badges').count()) bad('Escape does not close the badges sheet');
     if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'badges'))) bad('focus does not return to the Badges row');
-    await page.locator('[data-mte="year-card"] button', { hasText: 'Adjust' }).click();
-    await page.waitForTimeout(800);
-    if (!(await page.locator('.fsheet.atlas-studio-sheet').count())) bad('Adjust does not open the year card studio');
-    await closeSheet();
     // A country with a record opens its sheet.
     const been = await pickCc('been');
     await tapCc(been);

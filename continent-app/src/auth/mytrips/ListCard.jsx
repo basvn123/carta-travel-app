@@ -9,71 +9,99 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { CardMenu } from './parts.jsx';
 
+/** A name on the photo wraps between words only, never inside one (owner
+ *  2026-12-09: "never split"): hyphens become non-breaking, and the longest
+ *  word picks the size so it fits the photo's width whole. */
+const keepWhole = (v) => String(v || '').replace(/-/g, '‑');
+const nameSize = (v) => {
+  const s = String(v || '');
+  const word = Math.max(0, ...s.split(/\s+/).map((w) => w.length));
+  if (word > 13 || s.length > 34) return ' is-xs';
+  if (word > 11 || s.length > 26) return ' is-long';
+  if (word > 9 || s.length > 16) return ' is-mid';
+  return '';
+};
+
 /**
- * One card for every list (K1, owner 2026-12-09, round 6, direction A "no
- * containers", approved): shared, ordinary, trails and past trips alike.
+ * One card for every list (K1, owner 2026-12-09, round 7 direction A,
+ * approved): shared, ordinary, trails and past trips alike.
  *
- * The photo carries the place: its name (or a walk's area), flag and a second
- * line at its foot; the figure in a notch cut into its top right corner (the
- * page's own ground, no pill); the heart, the select tick or the adder's face
- * top left. The column beside it is type only, three groups spread over the
- * photo's full height: what the figure means (`head`), the figures with their
- * icons (`mid`), then the action row, whose last 44 px belong to the notes so
- * nothing can push them away.
+ * The photo is one fixed size on every card and stays whole: its name (or a
+ * walk's area) at its foot, the flags with the country or month under it,
+ * and one quiet control in its top right corner (the heart, the select tick,
+ * the adder's face or who came along). The column beside it is type only and
+ * never taller than the photo: the figure first (the loudest thing on the
+ * card) with an optional badge, the notes and the menu on its row, what it
+ * means and the insight (`head`, `children`), the figures with their icons
+ * (`mid`), then the action row (votes and faces) when there is one.
  *
- *   pill      the notch's content (Notch, PricePill)
- *   corner    a node for the photo's top left (heart, tick, adder's face)
- *   lead      a walk's own name: the photo then shows `photoTitle` and the name heads the column
+ *   pill      the figure at the column's top (Notch, PricePill, KmNotch)
+ *   badge     a node beside the figure (a past trip's grade ring)
+ *   corner    a node for the photo's top right (heart, tick, faces)
+ *   photoTitle a walk's area: the photo shows it and the walk's own name heads the column
  *   head, mid the column's top and middle groups
  *   notes     { n, onOpen, label } for the notes button
  */
 export function ListCard({
-  id, img, title, iso2, sub = '', onOpen, pill = null, corner = null, head = null, mid = null, children = null, acts = null,
+  id, img, title, iso2, sub = '', onOpen, pill = null, badge = null, corner = null, head = null, mid = null, children = null, acts = null,
   notes = null, menuActions = [], onRemove, removeLabel, on = false, wrap = null, after = null, media = null, className = '', flags = null,
   photoTitle = '', short = false,
 }) {
   const { t } = useI18n();
-  const nameNode = onOpen ? <Pressable onClick={onOpen}>{title}</Pressable> : <span>{title}</span>;
+  // A walk's own name heads the column; it too wraps between words only.
+  const leadText = <><span aria-hidden="true">{keepWhole(title)}</span><span className="sr-only">{title}</span></>;
+  const nameNode = onOpen ? <Pressable onClick={onOpen}>{leadText}</Pressable> : <span>{leadText}</span>;
   const onPhoto = photoTitle || title;
-  const size = (v) => (String(v || '').length > 30 ? ' is-long' : String(v || '').length > 18 ? ' is-mid' : '');
   const flagNodes = flags ? flags.map((c) => <CountryFlag key={c} country={c} size={14} className="mte-lc-flag" />)
     : iso2 ? <CountryFlag country={iso2} size={14} className="mte-lc-flag" /> : null;
+  // The visible name keeps its words whole; a screen reader reads the plain title.
+  const shown = <><span aria-hidden="true">{keepWhole(onPhoto)}</span><span className="sr-only">{onPhoto}</span></>;
   return (
     <div {...wrap} className={`mte-lc${on ? ' is-on' : ''}${short ? ' is-short' : ''}${className ? ` ${className}` : ''}`} data-mte="lcard">
       <article className="mte-lc-in" aria-labelledby={`mte-lc-${id}`}>
         <div className="mte-lc-ph">
           <span className="mte-lc-media" onClick={onOpen} aria-hidden="true">
-            {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="(min-width: 1024px) 220px, 46vw" />}
+            {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="(min-width: 768px) 150px, 132px" />}
           </span>
           {corner && <span className="mte-lc-tl">{corner}</span>}
-          {pill && <span className="mte-lc-notch">{pill}</span>}
           <div className="mte-lc-place">
             {photoTitle ? (
-              <p className={`mte-lc-name${size(onPhoto)}`}><span>{onPhoto}</span>{flagNodes}</p>
+              <p className={`mte-lc-name${nameSize(onPhoto)}`}>{shown}</p>
             ) : (
-              <h4 className={`mte-lc-name${size(onPhoto)}`} id={`mte-lc-${id}`}>{nameNode}{flagNodes}</h4>
+              <h4 className={`mte-lc-name${nameSize(onPhoto)}`} id={`mte-lc-${id}`}>
+                {onOpen ? <Pressable onClick={onOpen}>{shown}</Pressable> : shown}
+              </h4>
             )}
-            {sub && <p className="mte-lc-sub">{sub}</p>}
+            {(sub || flagNodes) && <p className="mte-lc-sub">{flagNodes}{sub && <span>{sub}</span>}</p>}
           </div>
         </div>
         <div className="mte-lc-tx">
           <div className="mte-lc-top">
             <div className="mte-lc-hd">
+              {/* With a figure, its row holds only the figure and the controls; the lines under it take the full width. */}
               <div className="mte-lc-head">
-                {photoTitle && <h4 className="mte-lc-lead" id={`mte-lc-${id}`}>{nameNode}</h4>}
-                {head}
+                {pill || (
+                  <>
+                    {photoTitle && <h4 className="mte-lc-lead" id={`mte-lc-${id}`}>{nameNode}</h4>}
+                    {head}
+                  </>
+                )}
               </div>
+              {badge}
+              {/* Round 8: the notes sit by the menu on the figure's row, so they are never pushed and the column stays within the photo. */}
+              {notes && <NotesButton {...notes} />}
               {(menuActions.length > 0 || onRemove) && (
                 <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} title={title} label={t('mte.moreFor', { name: title })} />
               )}
             </div>
+            {pill && photoTitle && <h4 className="mte-lc-lead" id={`mte-lc-${id}`}>{nameNode}</h4>}
+            {pill && head}
             {children}
           </div>
           {mid && <div className="mte-lc-mid">{mid}</div>}
-          {(acts || notes) && (
-            <div className={`mte-lc-acts${notes ? '' : ' no-notes'}`}>
+          {acts && (
+            <div className="mte-lc-acts no-notes">
               <div className="mte-lc-social">{acts}</div>
-              {notes && <NotesButton {...notes} />}
             </div>
           )}
         </div>
@@ -83,8 +111,8 @@ export function ListCard({
   );
 }
 
-/** The figure in the photo's notch: the page's own ground cut into the corner
- *  (owner 2026-12-09: the glass pill with a disc "looked made by AI"). */
+/** The card's figure, at the top of the column (round 7: the photo is never
+ *  cut for it; before, a notch cut into the photo's corner held it). */
 export function Notch({ children, none = false }) {
   return <span className={`mte-lc-fig${none ? ' is-none' : ''}`} data-mte="fig">{children}</span>;
 }

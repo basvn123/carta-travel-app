@@ -858,14 +858,13 @@
 .mte-hero.is-today .mte-hero-ph { height: var(--mt-hero-h-today); }
 .mte-sky { gap: var(--space-1); }
 
-/* The day's rows: the name, the tick in its 44 px target, a hairline under
-   each, inside one hairline box a step wider than the column (the picture). */
+/* The day's rows: the name, the tick in its 44 px target, a hairline between
+   them; no box around them (owner 2026-12-09: "skip the border here"). */
 .mte-tl {
   display: grid;
-  margin: var(--space-2) calc(-1 * var(--space-1)) 0;
-  padding: 0 0 0 var(--space-1);
-  border: 1px solid var(--plan-hair);
-  border-radius: var(--radius-sm);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  border: 0;
   list-style: none;
 }
 .mte-tl > .mte-ti:last-child { border-bottom: 0; }
@@ -933,11 +932,11 @@
   grid-template-columns: var(--mt-money-ring) minmax(0, 1fr) var(--tap);
   align-items: center;
   gap: var(--space-3);
-  /* The picture's hairline box, a step wider than the column like the rows. */
-  width: calc(100% + 2 * var(--space-1));
-  margin: var(--space-3) calc(-1 * var(--space-1)) 0;
-  padding: var(--space-3) 0 var(--space-3) var(--space-1);
-  border: 1px solid var(--plan-hair);
+  /* No box (owner 2026-12-09: "skip the border here"); the ring and the figure stand on the ground. */
+  width: 100%;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) 0;
+  border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--text);
@@ -2156,14 +2155,13 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
 .mytrips.mte .mte-saved .mte-smap-wrap { margin-bottom: var(--space-4); }
 .mytrips.mte .mte-saved .mte-cchead { margin-top: 0; }
 
-/* Your Europe: By year or By grade leads the past trips, right under the
-   map, Add a past trip at the row's end; no visible title. */
-.mytrips.mte .mte-europe .mte-past > .ink-sh { align-items: center; }
-.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-act { flex: 1 1 auto; margin-inline-start: 0; }
-.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-act { justify-content: flex-start; }
-.mte-past-tools { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.mte-past-tools > .mte-add:only-child { margin-inline-start: auto; }
+/* Your Europe (owner 2026-12-09, comp round 8 A): the past trips' title with
+   Add at its right, as a head with its action; By year or By grade under it. */
+.mytrips.mte .mte-europe .mte-past > .ink-sh { align-items: center; gap: var(--space-3); }
+.mytrips.mte .mte-europe .mte-past > .ink-sh > .ink-sh-act { margin-inline-start: auto; }
+.mte-past-tools { display: flex; align-items: center; margin-bottom: var(--space-2); }
+.mytrips.mte .mte-europe .mte-past .mte-add { flex: none; margin-block: 0; padding: 0 var(--space-4) 0 var(--space-3); background: var(--action); color: var(--action-text); box-shadow: var(--elev-chip); }
+.mytrips.mte .mte-europe .mte-past .mte-add svg { color: var(--action-text); }
 /* The swiped cards sit on the ground with no band under them: their shadow
    was cut by the row's scroll box and read as a strip of its own. */
 .mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s { box-shadow: none; }
@@ -2391,55 +2389,61 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 @media (min-width: 768px) {
   .mte-lcards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-6) var(--space-6); }
 }
-/* Round 6 (owner 2026-12-09, direction A "no containers"): the photo carries the place and, in a notch cut
-   into its top right corner, the figure; the column is type only, three groups spread over the photo's
-   full height (what the figure means, the figures with their icons, the actions with the notes last). */
-.mte-lc-in { display: grid; grid-template-columns: minmax(132px, 46%) minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
-.mte-lc-ph { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-sand-mid); box-shadow: var(--elev-mt-card); }
+/* Round 7 A and round 8 (owner 2026-12-09): one photo size on every card (132 wide on a phone, 120 on the
+   smallest, 150 from the tablet up), whole, never cut; the figure leads the column, which is type only and
+   never taller than the photo (the owner: nothing may run below the photo's foot). */
+.mte-lc-in { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+@media (max-width: 370px) { .mte-lc-in { grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-3); } }
+@media (min-width: 768px) { .mte-lc-in { grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-5); } }
+.mte-lc-ph { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-sand-mid); box-shadow: var(--elev-mt-card); }
 .mte-lc.is-short .mte-lc-ph { aspect-ratio: 4 / 3; }
 .mte-lc.is-on .mte-lc-ph { outline: var(--plan-edge) solid var(--action); outline-offset: 3px; }
 .mte-lc-media { position: absolute; inset: 0; cursor: pointer; }
 .mte-lc-img, .mte-lc-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mte-lc-media::after { content: ""; position: absolute; inset: 38% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
 .mte-lc-place { position: absolute; z-index: 2; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); color: var(--action-text); pointer-events: none; text-shadow: var(--text-on-photo-shadow); }
-.mte-lc-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--space-2); margin: 0; font-size: var(--text-figure); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); overflow-wrap: anywhere; hyphens: auto; }
+/* A name wraps between words only, never inside one (owner: "never split"); its longest word sets the size. */
+.mte-lc-name { margin: 0; font-size: var(--text-figure); font-weight: 900; line-height: 1.12; letter-spacing: var(--tracking-title); overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .mte-lc-name.is-mid { font-size: var(--text-lead); }
 .mte-lc-name.is-long { font-size: var(--text-body); line-height: 1.2; }
-.mte-lc-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; pointer-events: auto; }
+.mte-lc-name.is-xs { font-size: var(--text-label); line-height: 1.2; }
+.mte-lc-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; pointer-events: auto; }
 .mte-lc-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
 .mte-lc-flag { flex: none; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
-.mte-lc-sub { margin: 4px 0 0; font-size: var(--text-label); font-weight: 700; opacity: 0.92; }
-.mte-lc-tl { position: absolute; z-index: 3; top: 4px; left: 4px; }
+/* The flags lead the second line, before the country or the month. */
+.mte-lc-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 0; font-size: var(--text-label); font-weight: 700; line-height: 1.25; opacity: 0.92; }
+.mte-lc-sub > span { margin-inline-start: 2px; }
+/* The photo's one control sits in its top right corner, small and inside it. */
+.mte-lc-tl { position: absolute; z-index: 3; top: 2px; right: 2px; }
 .mte-lc-by { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
-.mte-lc-by .mt-face { width: 32px; height: 32px; box-shadow: var(--mt-ring-photo); }
-
-/* The notch: the page's own ground reaching into the photo with inverse corners, the figure on it.
-   No pill, no glass, no disc (owner: the old label "looked made by AI"). */
-.mte-lc-notch { position: absolute; z-index: 3; top: 0; right: 0; padding: 6px 0 8px 11px; border-bottom-left-radius: var(--radius-card); background: var(--plan-sand); }
-.mte-lc-notch::before, .mte-lc-notch::after { content: ""; position: absolute; width: 16px; height: 16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--plan-sand) 16px); }
-.mte-lc-notch::before { top: 0; left: -16px; }
-.mte-lc-notch::after { right: 0; bottom: -16px; }
+.mte-lc-by .mt-face { width: 30px; height: 30px; box-shadow: var(--mt-ring-photo); }
 .mte-lc-fig { display: inline-flex; align-items: baseline; gap: 3px; color: var(--text); font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mte-lc-fig b { font: inherit; }
 .mte-lc-fig small { font-size: var(--text-body); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
-.mte-lc-fig.is-none { padding-top: 4px; font-size: var(--text-body); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
+.mte-lc-fig.is-none { font-size: var(--text-title); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
 @media (max-width: 380px) { .mte-lc-fig { font-size: var(--text-mt-fig); } }
 
 /* The round button on the photo: the heart (remove), or the tick in Select. */
 .mte-lc-pbtn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--action-text); cursor: pointer; }
-.mte-lc-pbtn i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 42%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mte-lc-pbtn i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 42%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .mte-lc-pbtn.is-tick i { box-sizing: border-box; border: 2px solid var(--action-text); background: color-mix(in srgb, var(--text) 30%, transparent); }
 .mte-lc-pbtn.is-tick.is-on i { background: var(--action); box-shadow: var(--mt-ring-photo); }
 .mte-lc-pbtn:disabled { cursor: default; opacity: 0.55; }
 .mte-lc-pbtn:active i { scale: var(--press-scale-sm); }
 .mte-lc-pbtn:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: -2px; border-radius: var(--radius-pill); }
 
-/* The column: three groups, spread so it ends level with the photo. */
-.mte-lc-tx { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+/* The column: the groups stacked close with one gap (owner 2026-12-09: "nice and compact", no spreading
+   over the photo's height), and built to fit within the photo. The menu
+   and the notes keep their 44 px targets but hang into the gaps, so they add no height. */
+.mte-lc-tx { display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; min-width: 0; }
 .mte-lc-top { display: grid; gap: 6px; min-width: 0; }
-.mte-lc-hd { display: flex; align-items: flex-start; gap: var(--space-1); }
-.mte-lc-head { display: grid; gap: 6px; flex: 1 1 auto; min-width: 0; padding-top: 8px; }
-.mte-lc-hd .mt-menu { flex: none; margin: -4px -12px 0 0; }
+.mte-lc-hd { display: flex; align-items: flex-start; gap: var(--space-2); }
+.mte-lc-head { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.mte-lc-hd .mt-menu { flex: none; margin: -10px -12px -12px -4px; }
+.mte-lc-hd .mte-lc-notes { flex: none; margin: -10px -6px -12px 0; }
+/* A walk's grade: its word and its four steps on one line. */
+.mte-lc-tx .mte-lc-grade { display: flex; align-items: center; gap: var(--space-3); }
+.mte-lc-tx .mte-lc-grade .mte-lc-segs { flex: 0 0 64px; }
 .mte-lc-lead { margin: 0; font-size: var(--text-body); font-weight: 800; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 .mte-lc-lead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .mte-lc-lead button:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
@@ -2465,8 +2469,10 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-lc-p { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lead); font-weight: 800; line-height: 1.2; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mte-lc-p b { font: inherit; }
 .mte-lc-li { flex: none; color: var(--umber-800); }
+/* Overpass sets its letters high in the line box: lift the icon so it centres on the letters (owner 2026-12-09). */
+.mte-lc-p > .mte-lc-li { translate: 0 -2px; }
 /* The action row: the social part clips, the notes own the last 44 px and can never be pushed. */
-.mte-lc-acts { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); align-items: center; min-height: var(--tap); }
+.mte-lc-acts { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); align-items: center; min-height: var(--tap); margin-block: -4px -6px; }
 .mte-lc-acts.no-notes { grid-template-columns: minmax(0, 1fr); }
 .mte-lc-social { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow: hidden; }
 .mte-lc-social > * { flex: none; }
@@ -2482,13 +2488,49 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-lc-notes:active { scale: var(--press-scale-sm); }
 .mte-lc-notes:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: -2px; }
 
-/* A past trip as the same card: per person in the notch, the grade as a word over ten steps, the split behind a link. */
+/* A past trip as the same card (round 8): per person leads with the grade ring on its row, the nights, the
+   cost a night with the gap to the estimate on its right, the split behind a link; who came on the photo. */
 .mte-pyear { display: grid; gap: var(--space-3); }
 .mte-pyear + .mte-pyear { margin-top: var(--space-6); }
-.mte-pc-figs { display: grid; gap: 6px; }
-.mte-pc-q { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-label); font-weight: 700; line-height: 1.3; color: var(--text-2); }
-.mte-pc-vs { font-size: var(--text-label); }
-.mte-pc-give { justify-self: start; }
+/* The facts block (round 9 C, owner 2026-12-09 "I love C"): the trip's facts sit in one soft terracotta
+   tinted panel under the head, the nights with their moon on top, the cost a night and the estimate below. */
+.mte-pc-figs { display: grid; gap: 5px; padding: 7px 10px; border-radius: var(--radius-panel); background: color-mix(in srgb, var(--action) 8%, transparent); }
+.mte-pc-figs > .mte-lc-p { font-size: var(--text-body); }
+/* Tight under the panel too (owner: "minimize the spacing between the nights and Kosten toevoegen"); the unit
+   tucks under the figure, so the column stays within the photo down to 360. */
+.mte-pc .mte-lc-tx { gap: 8px; }
+.mte-pc .mte-lc-top { gap: 0; }
+.mte-pc .mte-lc-top > .mte-lc-unit { margin-top: -6px; }
+@media (max-width: 370px) {
+  .mte-pc .mte-lc-tx { gap: 6px; }
+  .mte-pc-figs { gap: 4px; padding: 6px 10px; }
+}
+.mte-pc-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+.mte-pc-pair p { display: grid; gap: 1px; margin: 0; min-width: 0; }
+.mte-pc-pair b { display: inline-flex; align-items: center; gap: 2px; font-size: var(--text-body); font-weight: 800; line-height: 1.2; color: var(--text); white-space: nowrap; }
+.mte-pc-pair small { font-size: var(--text-micro); font-weight: 700; line-height: 1.2; color: var(--text-3); }
+.mte-pc-vs b { color: var(--umber-800); }
+/* The grade ring: 36 px, the arc lit out of ten; it hangs into the row so the row stays the figure's height. */
+.mte-pc-ring { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-block: -4px; color: var(--text); }
+.mte-pc-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.mte-pc-ring circle { fill: none; stroke-width: 3.5; }
+.mte-pc-ring .is-bg { stroke: var(--umber-200); }
+.mte-pc-ring .is-fg { stroke: var(--action); stroke-linecap: round; }
+.mte-pc-ring b { position: relative; font-size: var(--text-body); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.mte-pc-best { position: absolute; top: -3px; right: -3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); outline: 2px solid var(--plan-sand); }
+.mte-pc-ring.is-give { width: var(--tap); height: var(--tap); margin: -8px -4px -8px -4px; padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
+.mte-pc-ring.is-give svg { inset: 4px; width: 36px; height: 36px; }
+.mte-pc-ring.is-give .is-bg { stroke: var(--umber-300); stroke-width: 2; stroke-dasharray: 3 3.2; }
+.mte-pc-ring.is-give:active { scale: var(--press-scale-sm); }
+.mte-pc-ring.is-give:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: -2px; border-radius: var(--radius-pill); }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-pc-ring .is-fg { animation: mte-ring var(--dur-settle) var(--ease-settle) both; }
+}
+/* Who came along, as faces in the photo's corner. */
+.mte-pc-who { display: flex; padding: 8px 6px; }
+.mte-pc-who .mt-face { display: grid; place-items: center; width: 28px; height: 28px; margin-inline-start: -8px; border-radius: var(--radius-pill); background: var(--face-a); color: var(--action-text); font-size: var(--text-micro); font-style: normal; font-weight: 800; box-shadow: var(--mt-ring-photo); }
+.mte-pc-who .mt-face:first-child { margin-inline-start: 0; }
+.mte-pc-who .mt-face:nth-child(2n) { background: var(--face-b); color: var(--text); }
 .mte-pc-splitbtn { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--umber-800); font: 800 var(--text-body) / 1 var(--ui); cursor: pointer; }
 .mte-pc-splitbtn > svg { flex: none; transition: rotate var(--dur-2) var(--ease-settle); }
 .mte-pc-splitbtn[aria-expanded="true"] > svg { rotate: 180deg; }

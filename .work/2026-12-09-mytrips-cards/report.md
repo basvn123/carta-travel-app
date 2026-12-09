@@ -23,5 +23,13 @@ Round 6 notes on the built cards (clearer hierarchy, better bed and food icons, 
 - `npm test`: 2,901 of 2,920 pass; 15 fail, a different set from run to run (slow DOM tests timing out), and css-routes fails on 72-atlas and 73-mytrips-ink, untouched here.
 - design-lint 0 new, eslint clean, docs drift and entry points OK.
 
+## Rounds 7 to 9 (same day, branch `p15-mytrips-round8`)
+- Asked: one photo size, the whole photo, no notch; a name never split inside a word; the column never taller than the photo; the grade as a ring in the corner; the gap to the estimate beside the cost a night; the year card row removed; compact spacing on every tab; no border on the today panels; the moon level with its text; then "a clean distinction between each part" for the past trip column.
+- Approved: round 7 and 8 version A (`publish/round8.html`); round 9 C, the facts block (`publish/round9.html`), with "pro Person" tight under the figure and Kosten toevoegen close under the block (reels.md notes 29 and 30).
+- Changed: `ListCard.jsx` (one photo size, the figure's row holds only figure and controls, names keep whole words, flags before the month), `EuropeParts.jsx` (`GradeRing`, faces on the photo, the facts block markup), `YourEurope.jsx` (Add beside the title, year card row gone), `SavedTripsPanel.jsx` (crew faces; year card props dropped), `74-mytrips-e.css`, six i18n files (`mt.pastAdd`, `mt.pcCostPP`, `mt.pcNightL`, `mt.vsUnderL`, `mt.vsOverL`), `verify_mytrips.mjs` (one photo width, no column taller than its photo, no year card), `verify_past_trip.mjs` (grade ring selectors).
+- Kept in code, unreached: `YearStudio`, `exportYearCard`, `YearCardRow` (the owner may bring the year card back).
+- Follow-up (ROADMAP K1): a past trip as a shared log that friends add to needs a backend.
+- Checks: past cards measured at 360, 390, 820 and 1440 in nl, de and fr: every column equals its photo's height. `verify_past_trip`: PASS. `verify_mytrips --variants lots,years,firstpast --widths 360,390,820,1440`: 36 cells 0 fail (one photo width, no column taller than its photo, no year card); still open, the same as before: the 820 Europe "years" Badges click times out. `npm test`: one failure in the visible part of the output, `worktree.test.mjs`, which compares the short temp path `GEBRUI~1` with the long one (environment, untouched here); the run's totals were cut off. Fast build and the css-routes gate green, design-lint 0 new, eslint 0 errors, docs drift and entry points OK.
+
 ## Undo
 `git revert <commit>`. No data or schema change.
