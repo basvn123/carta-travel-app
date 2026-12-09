@@ -2410,13 +2410,16 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-lc-name.is-xs { font-size: max(var(--text-micro), calc(var(--text-label) * var(--fit))); line-height: 1.2; }
 .mte-lc-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; pointer-events: auto; }
 .mte-lc-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
-.mte-lc-flag { flex: none; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
+/* The flag's frame: whole pixels (3:2), it rounds, clips and rings; the SVG inside only fills it, so Safari
+   cannot shift the drawing inside a rounded SVG box (owner 2026-12-09: the French flag lost its blue). */
+.mte-lc-flag { display: inline-block; flex: none; width: 21px; height: 14px; overflow: hidden; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
+.mte-lc-flag > .country-flag { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
 /* The flags lead the second line, before the country or the month. */
 /* The flags run inline before the country or the month; the words wrap between words only, and a single
    word too wide for the photo shrinks (never under 12 px). */
 .mte-lc-sub { margin: 5px 0 0; font-size: max(var(--text-micro), calc(var(--text-label) * var(--fit))); font-weight: 700; line-height: 1.35; overflow-wrap: normal; opacity: 0.92; }
-.mte-lc-sub > .mte-lc-flag { display: inline-block; margin-inline-end: 6px; vertical-align: -3px; }
-.mte-lc-sub > span { margin-inline-start: 2px; }
+.mte-lc-sub > .mte-lc-flag { margin-inline-end: 6px; vertical-align: -2px; }
+.mte-lc-sub > span:not(.mte-lc-flag) { margin-inline-start: 2px; }
 /* The photo's one control sits in its top right corner, small and inside it. */
 .mte-lc-tl { position: absolute; z-index: 3; top: 2px; right: 2px; }
 .mte-lc-by { display: grid; place-items: center; width: var(--tap); height: var(--tap); }

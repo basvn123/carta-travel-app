@@ -36,5 +36,11 @@ Round 6 notes on the built cards (clearer hierarchy, better bed and food icons, 
 - Changed: `ListCard.jsx` (`mid` is the facts block for every card, `PriceRank part`, `useFitOnPhoto` measures the words on the photo and steps them down, never under 12 px; the notes chip with a speech bubble), `SavedTab.jsx` and `SharedList.jsx` (rank, track and split in the block), `EuropeParts.jsx` (Add the cost full width), `74-mytrips-e.css` (block, chip, `--fit`, the grade ring's plus no longer stretched), `verify_mytrips.mjs` (fails on any word or flag outside its photo).
 - Checks: `verify_mytrips --variants lots,years,firstpast --widths 360,390,820,1440`: 36 cells 0 fail; still the old 820 Badges timeout. `verify_past_trip`: PASS. `npm test`: 2,906 of 2,920 pass, 10 fail outside My trips (ask, boot index, cost card DOM, season strip, country covers, set.json, adapter, worktree short path); `hs-explore-parts`, the test that imports the card files, passes. design-lint 0 new, eslint 0 errors, fast build and css-routes green.
 
+## Round 11 (same day)
+- Asked (reels.md note 32): the flag on the photo cut off on the owner's iPhone (the French flag without its blue); the price move since saving inside the facts block.
+- Found: cropping the owner's screenshots, Safari drew the flag about 2 px up and left inside its box: the left and top edges cut, a white band right and below. It was there at 16:49 too, before round 10. The SVG itself carried the radius, the ring and a fractional size (18.9 by 12.6).
+- Changed: `ListCard.jsx` wraps each flag in `.mte-lc-flag`, a 21 by 14 frame that rounds, clips and rings; the SVG fills it. `SavedTab.jsx` moves the price move into `mid`.
+- Checks: verify_mytrips 36 cells 0 fail (the old 820 Badges timeout stays), verify_past_trip PASS, hs-explore-parts 12 of 12, design-lint 0 new. Safari itself was not run here (no WebKit installed); the owner's phone is the check.
+
 ## Undo
 `git revert <commit>`. No data or schema change.

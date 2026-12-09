@@ -182,6 +182,13 @@ function SavedCard({
         <>
           {row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
           <PriceMeter rank={rank} />
+          {/* How the price moved since saving belongs with the facts (owner 2026-12-09: "inside the background"). */}
+          {move ? (
+            <p className="mte-card-chg mte-lc-chg">
+              <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
+              <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
+            </p>
+          ) : null}
           {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
         </>
       )}
@@ -223,14 +230,7 @@ function SavedCard({
           )}
         </>
       )}
-    >
-      {move ? (
-        <p className="mte-card-chg mte-lc-chg">
-          <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
-          <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
-        </p>
-      ) : null}
-    </ListCard>
+    />
   );
 }
 

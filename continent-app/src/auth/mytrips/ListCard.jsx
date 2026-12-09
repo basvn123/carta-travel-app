@@ -82,8 +82,11 @@ export function ListCard({
   const leadText = <><span aria-hidden="true">{keepWhole(title)}</span><span className="sr-only">{title}</span></>;
   const nameNode = onOpen ? <Pressable onClick={onOpen}>{leadText}</Pressable> : <span>{leadText}</span>;
   const onPhoto = photoTitle || title;
-  const flagNodes = flags ? flags.map((c) => <CountryFlag key={c} country={c} size={14} className="mte-lc-flag" />)
-    : iso2 ? <CountryFlag country={iso2} size={14} className="mte-lc-flag" /> : null;
+  // Each flag sits in a frame of whole pixels that rounds and rings it (owner 2026-12-09, iPhone: "the blue
+  // part of the French flag is not on it"). Safari drew a rounded, ringed SVG of fractional size about 2 px
+  // off inside its own box, cutting the left edge; the frame clips, the SVG only fills it.
+  const flagFrame = (c) => <span key={c} className="mte-lc-flag"><CountryFlag country={c} size={14} /></span>;
+  const flagNodes = flags ? flags.map(flagFrame) : iso2 ? flagFrame(iso2) : null;
   // The visible name keeps its words whole; a screen reader reads the plain title.
   const shown = <><span aria-hidden="true">{keepWhole(onPhoto)}</span><span className="sr-only">{onPhoto}</span></>;
   const placeRef = useRef(null);
