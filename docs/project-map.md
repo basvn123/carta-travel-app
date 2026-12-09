@@ -44,7 +44,7 @@ Hetzner box (infra/hetzner/): scheduled pipeline, stays scrape, backups (ops/)
 | Python dependencies | `requirements.txt`, `requirements-ml.txt`, `requirements-docs.txt`, `constraints.txt` | pipeline, ML extras, docs site; versions pinned by the constraints file | CI, the box |
 | Docs site | `mkdocs.yml`, `docs/assets/ask-docs/` | MkDocs site over `docs/` with "Ask the docs" search (built in CI; deploy is an owner step) | `docs/` |
 | Local state (not in git) | `logs/`, `cache/`, `.work/` run folders | Task Scheduler runners and pipeline state, harvest caches, crew working files | pipeline, sessions |
-| Claude config | `.claude/skills/carta-design/`, `.claude/skills/impeccable/`, `.claude/protected-paths.txt`, `.claude/launch.json` | design skill, protected files, dev-server launch | sessions |
+| Claude config | `.claude/skills/carta-design/`, `.claude/skills/owner-eye/`, `.claude/skills/impeccable/`, `.claude/protected-paths.txt`, `.claude/launch.json` | design skill, the owner's taste and way of working, protected files, dev-server launch | sessions |
 
 ## Product areas
 
