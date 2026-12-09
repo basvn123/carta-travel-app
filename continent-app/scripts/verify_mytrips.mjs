@@ -56,6 +56,19 @@ async function open(browser, v, w, opts = {}) {
         return c.scrollWidth > c.clientWidth + 1 || b.left < ph.left - 0.5 || b.right > ph.right + 0.5 || b.bottom > ph.bottom + 0.5;
       });
     }).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim());
+    // Owner 2026-12-09 (round 13, the Lisbon card): the unit's words under the figure ("per dag, per persoon")
+    // run under the notes chip and the menu when long; they must never touch them. Returns the cards where they do.
+    window.__mteUnitHits = (ins) => ins.filter((e) => {
+      const unit = e.querySelector('.mte-lc-top > .mte-lc-unit');
+      if (!unit) return false;
+      const rg = document.createRange();
+      rg.selectNodeContents(unit);
+      const w = rg.getBoundingClientRect();
+      return [...e.querySelectorAll('.mte-lc-nchip, .mte-lc-hd .mt-menu svg')].some((c) => {
+        const b = c.getBoundingClientRect();
+        return w.left < b.right && b.left < w.right && w.top < b.bottom && b.top < w.bottom;
+      });
+    }).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim());
   });
   await page.goto(url(v), { waitUntil: 'domcontentloaded' });
   await page.locator('.saved-trips-panel').waitFor({ timeout: 25000 });
@@ -671,8 +684,10 @@ async function savedChecks(browser, w) {
         tall: ins.filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1)
           .map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
         clipped: window.__mteClipped(ins),
+        unitHits: window.__mteUnitHits(ins),
       };
     }, P);
+    if (shape.unitHits.length) bad(`the unit under the figure touches the notes or the menu: ${shape.unitHits.join(', ')}`);
     if (shape.widths.length !== 1) bad(`photos of ${shape.widths.join(', ')} px wide`);
     if (shape.tall.length) bad(`column below its photo: ${shape.tall.join(', ')}`);
     if (shape.clipped.length) bad(`words cut off on the photo: ${shape.clipped.join(', ')}`);

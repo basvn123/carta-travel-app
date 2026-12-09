@@ -2444,13 +2444,15 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
    and the notes keep their 44 px targets but hang into the gaps, so they add no height. */
 .mte-lc-tx { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; min-width: 0; }
 .mte-lc-top { display: grid; gap: 6px; min-width: 0; }
-/* The unit sits tight under its figure on every card (owner 2026-12-09: "closer to the value, really important"). */
-.mte-lc-hd + .mte-lc-unit { margin-top: -12px; }
+/* The unit sits close under its figure on every card (owner 2026-12-09: "closer to the value, really important"),
+   a touch apart from it and always below the notes chip, which it runs under when it is long ("per dag, per
+   persoon"): owner 2026-12-09, round 13. verify_mytrips fails a card whose unit touches the chip or the menu. */
+.mte-lc-hd + .mte-lc-unit { margin-top: -6px; }
 @media (max-width: 370px) { .mte-lc-tx { gap: 6px; } }
 .mte-lc-hd { display: flex; align-items: flex-start; gap: var(--space-2); }
 .mte-lc-head { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.mte-lc-hd .mt-menu { flex: none; margin: -10px -12px -12px -4px; }
-.mte-lc-hd .mte-lc-notes { flex: none; margin: -10px -6px -12px 0; }
+.mte-lc-hd .mt-menu { flex: none; margin: -13px -12px -9px -4px; }
+.mte-lc-hd .mte-lc-notes { flex: none; margin: -13px -6px -9px 0; }
 /* A walk's grade: its word and its four steps on one line. */
 .mte-lc-tx .mte-lc-grade { display: flex; align-items: center; gap: var(--space-3); }
 .mte-lc-tx .mte-lc-grade .mte-lc-segs { flex: 0 0 64px; }

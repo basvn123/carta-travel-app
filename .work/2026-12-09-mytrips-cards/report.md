@@ -48,5 +48,11 @@ Round 6 notes on the built cards (clearer hierarchy, better bed and food icons, 
 - Changed: `74-mytrips-e.css`: in the block the move line's arrow sits in a 20 px slot with a 6 px gap, the bed and food icons' slot, so "€ 31" starts where "€ 25" does. A long move wraps under its own text; the column stays within the photo at 360 and 390 (12 and 19 px to spare with rank, track, move and split).
 - Checks: verify_mytrips 36 cells 0 fail (the old 820 Badges timeout stays), design-lint 0 new.
 
+## Round 13 (same day)
+- Asked (reels.md note 34): on the Lisbon card the notes chip overlapped "per dag, per persoon"; a little more space under the price.
+- Found: at 390 the unit's words started 5 px above the chip's bottom edge on every card whose unit ran under the chip (5 of 42 in the lots fixture; any "per dag, per persoon" card with a note).
+- Changed: `74-mytrips-e.css`: the unit's pull under the figure from -12 to -6 px; the notes chip and the menu 3 px higher (their margins, the 44 px targets kept). Now 2 px clear at 360 and 4 px at 390. `verify_mytrips.mjs`: `__mteUnitHits` fails a saved card whose unit words touch the chip or the menu.
+- Checks: verify_mytrips 36 cells 0 fail with the new check (the old 820 Badges timeout stays), design-lint 0 new.
+
 ## Undo
 `git revert <commit>`. No data or schema change.
