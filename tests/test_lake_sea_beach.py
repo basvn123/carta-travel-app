@@ -28,6 +28,9 @@ def test_sea_beaches_marinas_and_campsites_are_left_out():
                  row("Il Tridente", km=0.6, area_km2=0.107),
                  row("Platja de les Fonts", km=2.0, area_km2=0.01),
                  row("UCD Gym Members Car Park", km=2.5, area_km2=0.002),
+                 row("Meri-Rastilan venesatama", km=0.3, area_km2=0.02),
+                 row("Aurinkolahti", km=0.2, area_km2=0.05, sitelinks=6),
+                 row("Långholmens gasthamn", km=1.5, area_km2=0.01, sitelinks=6),
                  row("Ría de Betanzos", wtype="Transitional", km=1.5, area_km2=24.0,
                      sitelinks=12)):
         assert el.sea_beach(lake), lake["name"]
@@ -43,6 +46,10 @@ def test_real_lakes_and_lagoons_stay():
                  row("Tsoukalio Lagoon", km=0.4, area_km2=0.0),
                  row("Lagoa do Ilhéu de Vila Franca do Campo", km=0.2, area_km2=0.017),
                  row("Estany Pudent", km=0.9, area_km2=3.4, sitelinks=6),
+                 row("Salines de Calp", km=0.4, area_km2=0.3, sitelinks=6),
+                 row("Stagno Notteri", km=0.5, area_km2=0.4, sitelinks=6),
+                 row("Lohjanjärvi", km=0.5, area_km2=0.3, sitelinks=20),
+                 row("Kallavesi lahti", wtype="Lake", km=0.2),
                  row("Rokle", wtype="Lake", km=0.12),
                  row("Lagoa Rasa", wtype=None),
                  row("Strandbad Wannsee", wtype="Lake", km=0.1),

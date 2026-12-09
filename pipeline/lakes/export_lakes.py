@@ -835,7 +835,8 @@ LAKE_WORDS = re.compile(
     r"etang|see|weiher|teich|meer|plas|so|soen|sjo|sjon|tjern|vatn|vatnet|"
     r"vann|vannet|jarvi|jarv|ezers|ezeras|jezero|jazero|jezioro|liqeni|"
     r"liqen|lagoa|lagoon|laguna|lagune|limni|embalse|estany|albufera|barragem|"
-    r"albufeira|ezer|lacul|salt lake|salina)\b"
+    r"albufeira|ezer|lacul|salt lake|salina|salinas|saline|salines|salins|"
+    r"stagno|stagni|pantano)\b"
     # Compounds (Vejleso, Bodensee, Lohjanjarvi): the ending after a stem of
     # three letters or more.
     r"|\b\w{3,}(soen|so|sjon|sjo|see|meer|weiher|teich|jarvi|vatnet|vatn|"
@@ -847,6 +848,12 @@ SEA_WORDS = re.compile(
     r"porto|porticciolo|port|portua|harbour|harbor|camping|campsite|campismo|"
     r"agricampeggio|lido|bagno|badezone|badestrand|kamp|parking|car park|"
     r"carpark|estacionamento|aparcamiento|parcare|parkplatz)\b")
+# Nordic sea names are compounds (Meri-Rastilan venesatama, Aurinkolahti,
+# Gasthamnen): the ending after a stem of three letters or more. Only checked
+# beside a coastal site, so a lake bay named -lahti or -vik stays.
+SEA_COMPOUND = re.compile(
+    r"\b\w{3,}(satama|lahti|ranta|hamn|hamnen|vik|viken|havn|havnen|bugt|"
+    r"bucht|badet|stranda|stranden)\b")
 SEA_WORDS_RAW = re.compile(r"παραλία|παραλια|πλαζ|плаж|пляж|марина|къмпинг")
 # A sea inlet is the sea whatever its size or fame (Ria de Betanzos): these
 # need only the coastal site, not the small-and-near test.
@@ -871,7 +878,8 @@ def sea_beach(lake):
         return True
     if (lake.get("area_km2") or 0) >= SEA_MAX_KM2:
         return False
-    if km <= SEA_NAMED_KM and (SEA_WORDS.search(folded) or SEA_WORDS_RAW.search(raw)):
+    if km <= SEA_NAMED_KM and (SEA_WORDS.search(folded) or SEA_COMPOUND.search(folded)
+                               or SEA_WORDS_RAW.search(raw)):
         return True
     return km <= SEA_NEAR_KM and (lake.get("sitelinks") or 0) < SEA_MAX_SITELINKS
 
