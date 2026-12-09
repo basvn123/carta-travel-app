@@ -209,19 +209,31 @@ export function TripsTab({
  */
 export function VisitedCountriesSheet({ fromTrips, manual, onToggle, onOpen = null, onClose, top = null }) {
   const { t } = useI18n();
-  const all = useMemo(() => Object.keys(COUNTRY_ISO2)
-    .map((c) => ({ c, label: countryName(COUNTRY_ISO2[c], c) }))
-    .sort((a, b) => a.label.localeCompare(b.label)), []);
+  // One chip per country: COUNTRY_ISO2 holds more than one name for some
+  // (Czechia and Czech Republic), which showed Czechia twice (owner
+  // 2026-12-09). The chip answers for every name of its code.
+  const all = useMemo(() => {
+    const byIso = new Map();
+    Object.keys(COUNTRY_ISO2).forEach((name) => {
+      const iso = COUNTRY_ISO2[name];
+      if (byIso.has(iso)) byIso.get(iso).names.push(name);
+      else byIso.set(iso, { c: name, names: [name], label: countryName(iso, name) });
+    });
+    return [...byIso.values()].sort((a, b) => a.label.localeCompare(b.label));
+  }, []);
   return (
     <SheetShell title={t('saved.countriesSheetTitle')} onClose={onClose} labelId="mt-countries-title" width={560} className="mte-menu-sheet mte-countries">
       {top}
       <div className="mt-country-grid" role="group" aria-labelledby="mt-countries-title">
-        {all.map(({ c, label }) => {
-          const viaTrip = fromTrips.has(c);
-          const on = viaTrip || manual.includes(c);
+        {all.map(({ c: first, names, label }) => {
+          const viaTrip = names.some((n) => fromTrips.has(n));
+          const marked = names.find((n) => manual.includes(n));
+          const on = viaTrip || !!marked;
+          // A hand mark is taken off under the name it was set with.
+          const c = marked || first;
           return (
             <Chip
-              key={c}
+              key={first}
               kind="filter"
               selected={on}
               disabled={viaTrip && !onOpen}

@@ -22,7 +22,7 @@ import {
   updatePastTripInAccount, updatePastTripOnDevice,
 } from './pastTrip.js';
 import {
-  loadMemory, saveMemory, clearMemory, coverPhoto, memoryPoints, spendSummary, spendPerPerson, tripSpendPerPerson, emptyMemory, SPEND_CATS,
+  loadMemory, saveMemory, clearMemory, coverPhoto, memoryPoints, spendSummary, spendPerPerson, spendPerPersonByCat, tripSpendPerPerson, tripSpendPerPersonByCat, emptyMemory, SPEND_CATS,
 } from './pastTripMemory.js';
 import { COUNTRY_ISO2 } from '../components/CountryFlag.jsx';
 import { crewLabel, crewInitials, namedCrew, readCrew, writeCrew, MAX_CREW } from './tripCrew.js';
@@ -1155,7 +1155,7 @@ export function SavedTripsPanel({
     ];
     return rows.map((r) => {
       const mem = memories[r.id] || null;
-      return { ...r, mem, spendPP: tripSpendPerPerson(r.id, mem), estDayPP: r.est, score: scoreOf(r.ids) };
+      return { ...r, mem, spendPP: tripSpendPerPerson(r.id, mem), spendByCat: tripSpendPerPersonByCat(r.id, mem), estDayPP: r.est, score: scoreOf(r.ids) };
     }).sort((a, b) => ((a.end || '') < (b.end || '') ? 1 : -1));
   }, [pastPlans, pastDayPlans, memories, destinations, journeyParts, dayJourneyParts, priceFor]);
 
@@ -1280,6 +1280,7 @@ export function SavedTripsPanel({
         stops,
         grade: Number.isFinite(r.mem?.rating) ? r.mem.rating : null,
         spendPP: Number.isFinite(r.spendPP) ? r.spendPP : null,
+        spendByCat: r.spendByCat || null,
       };
     }), [pastTrips]); // eslint-disable-line react-hooks/exhaustive-deps -- the helpers follow destinations, which pastTrips already follows
   // With no trip ahead, the Trips plate shows the past routes and the
@@ -1309,6 +1310,7 @@ export function SavedTripsPanel({
       stops: places.map((x) => ({ id: x.id, city: x.city, lat: x.lat, lon: x.lon })),
       grade: exGrades[p.id] ?? (Number.isFinite(mem.rating) ? mem.rating : null),
       spendPP: spendPerPerson(mem),
+      spendByCat: spendPerPersonByCat(mem),
       ids: places.map((x) => x.id),
     };
   })), [euExample, exGrades]);

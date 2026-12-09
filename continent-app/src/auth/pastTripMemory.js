@@ -22,7 +22,7 @@
 import { loadTripExtras, persistTripExtras } from '../planner/dayPlanStore.js';
 import { readCrew, writeCrew } from './tripCrew.js';
 import { toEur } from '../lib/currency.js';
-import { kasPeople, roadSpendByCat, tripSpendPP } from '../lib/spend/model.js';
+import { kasPeople, roadSpendByCat, tripSpendPP, tripSpendPPByCat } from '../lib/spend/model.js';
 
 export const MEMORY_VERSION = 1;
 
@@ -128,6 +128,21 @@ export function tripSpendPerPerson(planId, memory) {
   const groupSize = Math.max(1, (Number(t.adults) || 0) + (Number(t.children) || 0));
   const road = roadSpendByCat(extras.expenses, kasPeople(extras, { groupSize }), toEur);
   return tripSpendPP(memory, road, toEur);
+}
+
+/** The same, split by category (lib/spend/model tripSpendPPByCat): the cost
+ *  chart's chosen trip shows its biggest parts. Null when nothing is held. */
+export function tripSpendPerPersonByCat(planId, memory) {
+  const extras = loadTripExtras(planId);
+  const t = memory?.travellers || {};
+  const groupSize = Math.max(1, (Number(t.adults) || 0) + (Number(t.children) || 0));
+  const road = roadSpendByCat(extras.expenses, kasPeople(extras, { groupSize }), toEur);
+  return tripSpendPPByCat(memory, road, toEur);
+}
+
+/** A memory's own typed spend per person by category, for the example record. */
+export function spendPerPersonByCat(memory) {
+  return tripSpendPPByCat(memory, {}, toEur);
 }
 
 /** The photograph the card wears, if the traveller supplied one. */

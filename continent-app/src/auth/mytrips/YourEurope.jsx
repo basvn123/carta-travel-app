@@ -4,12 +4,12 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { countryName } from '../../lib/countryName.js';
-import { extremes, nightsPerYear, tripLogOrder, tripsPerMonth, tripYear } from '../../lib/atlasFacts.js';
+import { nightsPerYear, tripLogOrder, tripYear } from '../../lib/atlasFacts.js';
 import { NAME_OF } from './atlas/plateData.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import {
-  BadgesRow, CostChart, MonthsChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
+  BadgesRow, CostChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
 } from './EuropeParts.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
@@ -35,11 +35,11 @@ function badgeOf(t, m, fmtMonth) {
  * (EuropeStage.jsx, K1 commit 9), on top of the tab in every state.
  *
  * Empty: Add a past trip and See an example. With a record, in the
- * reference's order: Nights per year (a tap filters the map and the other
- * charts), When you travel and Your extremes (the hero, beside the map from
- * 1100 px), then the past trips, by year or by grade (the one list is also
- * the trip log), beside What your trips cost, the milestone badges and the
- * year card. A first record (under three trips) leads with the past trips.
+ * reference's order: the past trips, by year or by grade (the one list is
+ * also the trip log), the milestone badges and the year card, then Nights
+ * per year (a tap filters the map and the cost chart) and What your trips
+ * cost. When you travel went on 2026-12-09 (owner). A first record (under
+ * three trips) shows what it cost only.
  *
  *   trips      past trips in lib/atlasFacts' plain shape (examples only in example mode)
  *   year, onYear   the year filter, shared with the map
@@ -63,8 +63,6 @@ export function YourEurope({
   const has = trips.length > 0;
   const tv = useMemo(() => (year == null ? trips : trips.filter((x) => tripYear(x) === year)), [trips, year]);
   const bars = useMemo(() => nightsPerYear(trips), [trips]);
-  const months = useMemo(() => tripsPerMonth(trips, { year }), [trips, year]);
-  const ex = useMemo(() => (tv.length > 1 ? extremes(tv) : null), [tv]);
   const log = useMemo(() => tripLogOrder(trips), [trips]);
 
   if (!has && !pastForm && !error) {
@@ -84,8 +82,10 @@ export function YourEurope({
     );
   }
 
+  // Each trip with what it cost, and the past row's photo for its column.
+  const rowOf = new Map(past.map((x) => [x.id, x]));
   const spent = tv.filter((x) => Number.isFinite(x.spendPP) && x.spendPP > 0 && x.nights > 0)
-    .map((x) => ({ ...x, year: tripYear(x) }));
+    .map((x) => ({ ...x, year: tripYear(x), img: rowOf.get(x.id)?.img || null, iso2: rowOf.get(x.id)?.iso2 || x.countries?.[0] || '' }));
   const missing = tv.length - spent.length;
   const ask = log.unrated.find((x) => x.id === askId) || (trips.length < 3 ? log.unrated[0] : null);
   const rate = ask ? (
@@ -193,7 +193,7 @@ export function YourEurope({
       </div>
       <div className="mte-eu-charts" data-mte="europe-charts">
         {!first && <YearBars data={bars} year={year} onYear={onYear} />}
-        {!first && <MonthsChart months={months} ex={ex} />}
+        {/* Owner 2026-12-09: When you travel went ("I won't use it"). */}
         {cost}
       </div>
     </div>

@@ -1586,15 +1586,32 @@
    the ring of countries in its own drawing order (land around, ring,
    countries); the newest trips as photo stamps; the years as one line. */
 .mte-eu { display: grid; gap: var(--space-3); min-width: 0; }
-.mte-eu-stage.atlas-plate { position: relative; inset: auto; aspect-ratio: 1130 / 995; margin-inline: calc(-1 * var(--space-4)); background: var(--mt-eu-band); }
+.mte-eu-stage.atlas-plate { position: relative; inset: auto; aspect-ratio: 1035 / 1100; margin-inline: calc(-1 * var(--space-4)); background: var(--mt-eu-band); }
 .mte-eu-stage .mt-eumap { display: block; width: 100%; height: 100%; background: none; }
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-land,
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-dot { cursor: pointer; }
 .mte-eu-stage .mt-eumap-land.is-picked { stroke: var(--text); stroke-width: 7; }
-.mte-ring path { fill: none; stroke: var(--mt-ring-track); stroke-width: 26; }
-.mte-ring path.is-on { stroke: var(--action); }
-.mte-ring text { font-family: var(--ui); font-weight: 900; fill: var(--text); font-variant-numeric: tabular-nums; }
-.mte-ring .mte-ring-o { font-weight: 800; }
+/* The countries counter (owner 2026-12-09): above the map, the whole of it the way to the list. */
+.mte-cnt { display: grid; gap: var(--space-2); width: 100%; padding: 0; border: 0; background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.mte-cnt-top { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.mte-cnt-big { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.mte-cnt-big b { font-size: var(--text-mt-hero-fig); font-weight: 900; line-height: 0.85; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.mte-cnt-big span { font-size: var(--text-lead); font-weight: 800; color: var(--text-2); }
+.mte-cnt-new { flex: none; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--umber-800); color: var(--action-text); font-size: var(--text-label); font-weight: 900; white-space: nowrap; }
+.mte-cnt-strip { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 14px; margin-top: var(--space-2); }
+.mte-cnt-strip i { border-radius: var(--radius-pill); background: var(--neutral-200); }
+.mte-cnt-strip i.is-hand { background: var(--umber-200); }
+.mte-cnt-strip i.is-r0 { background: var(--umber-300); }
+.mte-cnt-strip i.is-r1 { background: var(--umber-500); }
+.mte-cnt-strip i.is-r2 { background: var(--umber-600); }
+.mte-cnt-strip i.is-r3 { background: var(--umber-700); }
+.mte-cnt-strip i.is-r4 { background: var(--umber-800); }
+.mte-cnt-strip i.is-off { opacity: 0.25; }
+.mte-cnt-sub { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
+.mte-cnt-sub b { color: var(--text); font-weight: 900; }
+.mte-cnt-goal { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--border-soft); font-size: var(--text-body); font-weight: 700; color: var(--text-2); }
+.mte-cnt-goal b { color: var(--text); font-weight: 900; }
+.mte-cnt-goal img, .mte-cnt-goal svg { flex: none; }
 .mte-eu-stamps { position: absolute; inset: 0; pointer-events: none; }
 .mte-eu-stamp {
   position: absolute;
@@ -1643,12 +1660,12 @@
 .mte-eu-list:not(:focus-visible) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mte-eu-list { justify-self: end; min-height: var(--tap); margin-bottom: calc(-1 * var(--space-3)); padding: 0; border: 0; background: none; color: var(--text-2); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
-  .mte-ring path { transition: stroke var(--dur-2) var(--ease-out); }
-  .mte-ring path.is-on { animation: mte-ring-in var(--dur-2) var(--ease-out) both; animation-delay: calc(var(--i) * 12ms); }
+  .mte-cnt-strip i[style] { transform-origin: bottom; animation: mte-cnt-in var(--dur-2) var(--ease-settle) both; animation-delay: calc(var(--i) * 18ms); }
+  .mte-cnt-strip i { transition: opacity var(--dur-2) var(--ease-out); }
   .mte-eu-stamp { animation: mte-stamp-drop var(--dur-3) var(--ease-settle) both; animation-delay: var(--dur-arrival); }
   .mte-yline-y i { transition: width var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), margin var(--dur-2) var(--ease-out); }
 }
-@keyframes mte-ring-in { from { stroke: var(--mt-ring-track); } }
+@keyframes mte-cnt-in { from { transform: scaleY(0); } }
 @keyframes mte-stamp-drop { from { opacity: 0; transform: translate(-50%, -140%) rotate(var(--r, -4deg)); } }
 /* From 1100 px the map stands beside the past trips, where the stage stood. */
 @media (min-width: 1100px) {
@@ -1681,6 +1698,19 @@
 .mte-cty-row b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; }
 .mte-cty-disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); }
 .fsheet.mte-cty .mte-cty-plan { margin-top: var(--space-5); }
+/* Owner 2026-12-09: your day there is the third figure; a day there now is one line; two real buttons under the pill. */
+.mte-cty-f b.is-ny { font-size: var(--text-figure); line-height: 1.9; color: var(--text-2); }
+.mte-cty-now { display: flex; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); padding: var(--space-3) 0; border-block: 1px solid var(--border-soft); font-weight: 700; color: var(--text-2); }
+.mte-cty-now b { color: var(--text); font-weight: 900; font-variant-numeric: tabular-nums; text-align: right; }
+.mte-cty-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); margin-top: var(--space-3); }
+.mte-cty-act { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 50px; padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--neutral-200); color: var(--text); font: 800 var(--text-body) / 1.15 var(--ui); text-align: center; cursor: pointer; }
+.mte-cty-act svg { flex: none; }
+.mte-cty-act em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; }
+.mte-cty-act.is-on { background: var(--umber-200); color: var(--umber-800); }
+.mte-cty-act.is-fixed { background: none; border: 1.5px solid var(--border-soft); color: var(--text-2); cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-cty-act { transition: background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out); }
+}
 .mte-cty .mte-quiet { display: block; min-height: var(--tap); margin: var(--space-1) auto 0; padding: 0 var(--space-3); border: 0; background: none; color: var(--text-2); font-weight: 800; cursor: pointer; }
 
 /* ==== The second judge's fixes (K1, judgement mytrips 2) ==== */
@@ -2022,59 +2052,84 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   .mytrips.mte .mte-europe .mt-pcar > .mt-sliv-s { flex-basis: min(440px, 70%); }
 }
 
-/* Nights per year and What your trips cost: each on a cream stage of its
-   own (a card, not the white paper), the figure loud, the bars taller. */
+/* Nights per year and What your trips cost (owner 2026-12-09, the approved
+   comp): bare on the page's own ground, no card ("rather no white
+   background"). One big figure, soft columns on tracks, one lit. */
 .mt-panel .mte-europe .atlas-sect.mt-chart,
 .mt-panel .mte-europe .atlas-sect.mt-cost {
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border-radius: var(--radius-mt-lead);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-chip);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-.mte-europe .mt-chart-hero { display: grid; gap: var(--space-2); }
-.mte-europe .mt-chart-big b { font-size: var(--text-display); }
-.mte-europe .mt-chart-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); justify-self: start; margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--plan-sand); }
-.mte-europe .mt-chart-sum b { color: var(--text); font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; }
-.mte-europe .mt-chart-sum small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
-.mte-europe .mt-ybars { height: 168px; margin-top: var(--space-5); }
-.mte-europe .mt-ybar i { border-radius: var(--radius-panel) var(--radius-panel) var(--radius-cell) var(--radius-cell); background: var(--dock-tint); box-shadow: none; transform-origin: bottom; }
-.mte-europe .mt-ybar.is-lead i { background: var(--action); }
-.mte-europe .mt-ybar em { color: var(--text-2); }
-.mte-europe .mt-ybar.is-lead em { color: var(--umber-800); font-size: var(--text-body); }
-.mte-europe .mt-ybars-avg { z-index: 2; }
-.mte-europe .mt-ybars-avg span { padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); }
-.mte-europe .mt-ylab span.is-lead { color: var(--text); font-weight: 900; }
-/* The bars rise once, from the floor, when the chart comes in. */
-@keyframes mt-bar-rise { from { transform: scaleY(0); } }
-@media (prefers-reduced-motion: no-preference) {
-  .mte-europe .mt-ybar i { animation: mt-bar-rise var(--dur-arrival) var(--ease-settle) both; }
-  .mte-europe .mt-ybar:nth-child(3) i { animation-delay: var(--stagger-step); }
-  .mte-europe .mt-ybar:nth-child(4) i { animation-delay: calc(2 * var(--stagger-step)); }
-  .mte-europe .mt-ybar:nth-child(5) i { animation-delay: calc(3 * var(--stagger-step)); }
-  .mte-europe .mt-ybar:nth-child(6) i { animation-delay: calc(4 * var(--stagger-step)); }
-  .mte-europe .mt-ybar:nth-child(n+7) i { animation-delay: var(--stagger-cap); }
-}
+.mte-europe .mte-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); margin: 0; }
+.mte-europe .mte-big b { color: var(--text); font-size: var(--text-display); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
+.mte-europe .mte-big small { color: var(--text-2); font-size: var(--text-lead); font-weight: 700; }
 
-/* What your trips cost: three figures first, then each trip on its own
-   track, the dearest and the cheapest in full terracotta, the rest a tint. */
-.mt-cost-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); padding: 0; list-style: none; }
-.mt-cost-tiles li { display: grid; align-content: start; gap: 2px; min-width: 0; padding: var(--space-3); border-radius: var(--radius-card); background: var(--plan-sand); }
-.mt-cost-tiles span { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
-.mt-cost-tiles b { color: var(--text); font-size: var(--text-title); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.mt-cost-tiles li.is-avg b { color: var(--umber-800); }
-.mt-cost-tiles small { overflow: hidden; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-.mt-panel .mte-europe .atlas-cost { display: grid; gap: var(--space-3); }
-.mt-panel .mte-europe .atlas-crow { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-2); min-height: 0; padding: 0; border: 0; }
-.mt-panel .mte-europe .atlas-crow .atlas-cval { grid-column: 2; grid-row: 1; font-weight: 900; }
-.mt-panel .mte-europe .atlas-crow .atlas-ctrack { grid-column: 1 / -1; grid-row: 2; height: 10px; border: 0; border-radius: var(--radius-pill); background: var(--plan-sand); }
-.mt-panel .mte-europe .atlas-crow .atlas-cbar { border-radius: var(--radius-pill); background: var(--umber-300); }
-.mt-panel .mte-europe .atlas-crow.is-hi .atlas-cbar,
-.mt-panel .mte-europe .atlas-crow.is-lo .atlas-cbar { background: var(--action); }
-.mt-panel .mte-europe .atlas-crow .atlas-cavg { top: -3px; bottom: -3px; width: 2px; background: var(--text); }
-/* Per day or Per trip: the tabs' track. */
+/* Nights: each year a column on its own soft track, its nights over the fill. */
+.mte-nbars { display: grid; gap: var(--space-3); height: 190px; margin-top: var(--space-4); }
+.mte-nbar { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-2); min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mte-nbar-trk { position: relative; width: 100%; max-width: 48px; height: 100%; border-radius: var(--radius-card); background: var(--mt-seg-track); overflow: hidden; }
+.mte-nbar-trk i { position: absolute; inset: auto 0 0; border-radius: var(--radius-card); background: var(--umber-200); transform-origin: bottom; }
+.mte-nbar.is-lead .mte-nbar-trk i { background: var(--action); }
+.mte-nbar-trk em { position: absolute; left: 0; right: 0; margin-bottom: var(--space-1); color: var(--text-2); font-size: var(--text-label); font-style: normal; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.mte-nbar.is-lead .mte-nbar-trk em { color: var(--umber-800); font-weight: 900; }
+.mte-nbar-y { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.mte-nbar.is-lead .mte-nbar-y { color: var(--text); font-weight: 900; }
+.mte-nbar[aria-pressed="true"] .mte-nbar-trk { outline: var(--plan-edge) solid var(--action); outline-offset: 2px; }
+.mte-nbar:focus-visible .mte-nbar-trk { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* What your trips cost: a column a trip, dearest first, its photo under it. */
+.mte-cost .ink-sh { flex-wrap: wrap; row-gap: var(--space-2); }
+.mte-ccols {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(28px, 1fr);
+  gap: clamp(4px, 2vw, 10px);
+  height: 224px;
+  margin-top: 0;
+  /* Room over the tallest column for its label; many trips scroll sideways. */
+  padding-top: var(--space-7);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mte-ccols::-webkit-scrollbar { display: none; }
+.mte-ccol { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: var(--space-2); min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.mte-ccol-trk { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 100%; }
+.mte-ccol-trk > i { position: relative; width: 100%; max-width: 26px; min-height: 26px; border-radius: var(--radius-pill); background: var(--umber-200); transition: background var(--dur-paint) var(--ease-out); }
+.mte-ccol.is-on .mte-ccol-trk > i { background: linear-gradient(to top, var(--action) 0 var(--s, 100%), var(--umber-300) var(--s, 100%) 100%); }
+.mte-ccol-tip { position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 1; translate: -50% 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-panel); background: var(--line-dark); color: var(--plan-sand); font-size: var(--text-lead); font-style: normal; font-weight: 900; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-ccol-tip::after { content: ""; position: absolute; top: 100%; left: 50%; border: 5px solid transparent; border-top-color: var(--line-dark); translate: -50% 0; }
+.mte-ccol.is-start .mte-ccol-tip { left: 0; translate: 0 0; }
+.mte-ccol.is-start .mte-ccol-tip::after { left: 13px; }
+.mte-ccol.is-end .mte-ccol-tip { left: auto; right: 0; translate: 0 0; }
+.mte-ccol.is-end .mte-ccol-tip::after { left: auto; right: 13px; translate: 50% 0; }
+.mte-ccol-ph { display: block; width: min(30px, 100%); aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-pill); background: var(--umber-200); transition: outline-color var(--dur-paint) var(--ease-out), scale var(--dur-tick) var(--ease-tick); }
+.mte-ccol-ph .mte-ccol-img, .mte-ccol-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mte-ccol.is-on .mte-ccol-ph { outline: var(--plan-edge) solid var(--action); outline-offset: 2px; scale: 1.08; }
+.mte-ccol:focus-visible .mte-ccol-ph { outline: 3px solid var(--focus); outline-offset: 4px; }
+/* The chosen trip: its name, over or under the average, its parts and nights. */
+.mte-cdet { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--plan-hair); }
+.mte-cdet-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.mte-cdet-h > b { color: var(--text); font-size: var(--text-lead); font-weight: 900; }
+.mte-cdet-chip { flex: none; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill); background: var(--select-bg); color: var(--select-ink); font-size: var(--text-caption); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-cdet-chip.is-up { background: var(--line-dark); color: var(--plan-sand); }
+.mte-cdet-f { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-3); margin: var(--space-3) 0 0; }
+.mte-cdet-f > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; }
+.mte-cdet-f > div + div { padding-left: var(--space-3); border-left: 1px solid var(--plan-hair); }
+.mte-cdet-f dt { color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.mte-cdet-f dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); margin: 0; }
+.mte-cdet-f b { color: var(--text); font-size: var(--text-headline); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mte-cdet-f small { margin-left: var(--space-1); color: var(--text-3); font-size: var(--text-caption); font-weight: 800; font-variant-numeric: tabular-nums; }
+.mte-cdet-f dt small.is-lo { color: var(--umber-800); }
+@media (prefers-reduced-motion: no-preference) {
+  .mte-nbar-trk i { animation: mt-bar-rise var(--dur-arrival) var(--ease-settle) both; }
+}
+@keyframes mt-bar-rise { from { transform: scaleY(0); } }
+/* Per day or Per trip: the chosen side filled in the paint. */
 .mytrips.mte .ink-frame.mt-cost-seg { display: inline-grid; grid-auto-flow: column; gap: 0; padding: 3px; border: 0; outline: 0; border-radius: var(--radius-pill); background: var(--mt-seg-track); box-shadow: none; }
-.mytrips.mte .ink-frame.mt-cost-seg > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
-.mytrips.mte .ink-frame.mt-cost-seg > button[aria-pressed="true"] { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+.mytrips.mte .ink-frame.mt-cost-seg > button { min-height: calc(var(--tap) - 6px); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.mytrips.mte .ink-frame.mt-cost-seg > button[aria-pressed="true"] { background: var(--action); color: var(--action-text); box-shadow: none; }
 
 /* ==== Owner notes 2026-12-08, round 3: Saved's head, Your Europe's top ==== */
 

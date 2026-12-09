@@ -11,7 +11,7 @@ import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { EuropeMap } from './atlas/AtlasPlate.jsx';
-import { leadYear, travelSeason } from '../../lib/atlasFacts.js';
+import { leadYear } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { SectHead, Frame2, MoveInk, GradeCells, GradeEmpty, Silhouette } from './atlas/Ink.jsx';
@@ -40,185 +40,175 @@ export function Sect({ title, count = null, action = null, full = false, childre
 }
 
 /**
- * Nights per year (K1 round 2, owner approved 2026-11-28): a paper card with
- * the lead year's figure big (the picked year, else the latest full year),
- * the change on the year before when both exist, labelled bars and a dashed
- * average. Each bar is a button: a tap filters the map and the charts as the
- * year tap always did, a second tap clears it.
+ * Nights per year (owner 2026-12-09, the approved comp): the whole record as
+ * one big figure, each year a soft column on its own track with its nights
+ * over the fill, the lead year (the picked one, else the latest full year) in
+ * terracotta. No record line, no change chip, no average line. Each column is
+ * a button: a tap filters the map and the other charts by that year, a
+ * second tap clears it, All years too.
  */
 export function YearBars({ data, year, onYear }) {
   const { t } = useI18n();
   const lead = leadYear(data, year);
-  const at = data.find((d) => d.year === lead);
-  const prev = data.find((d) => d.year === lead - 1);
   const max = Math.max(1, ...data.map((d) => d.nights));
-  const diff = at && prev ? at.nights - prev.nights : 0;
-  const most = data.length > 1 && at && at.nights === max;
-  const avg = data.length > 1 ? data.reduce((s, d) => s + d.nights, 0) / data.length : null;
-  const px = (v) => Math.max(4, Math.round((v / max) * BAR_MAX));
+  const total = data.reduce((n, d) => n + d.nights, 0);
   const cols = { gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` };
-  const chip = diff !== 0 ? (
-    <span className="mt-chart-chip">{t(diff > 0 ? 'mt.deltaUp' : 'mt.deltaDown', { n: Math.abs(diff), year: prev.year })}</span>
-  ) : null;
   const all = year != null ? <Pressable className="atlas-lnk" onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable> : null;
   return (
-    <Sect id="mt-npy-h" className="mt-chart" title={t('mt.nightsPerYear')} action={chip || all ? <>{chip}{all}</> : null}>
-      {at && (
-        <div className="mt-chart-hero">
-          <p className="mt-chart-big">
-            <b>{at.nights}</b>
-            <small>{t('mt.nightsInYear', { year: at.year })}{most ? `, ${t('mt.yourMost')}` : ''}</small>
-          </p>
-          {/* Owner 2026-12-08 ("insightful"): the whole record beside the year, from the same bars. */}
-          {data.length > 1 && (
-            <p className="mt-chart-sum">
-              <b>{t('mt.statTotalNights', { n: data.reduce((n, d) => n + d.nights, 0) })}</b>
-              <small>{t('mt.statYears', { n: data.length })}</small>
-            </p>
-          )}
-        </div>
-      )}
-      <div className="mt-ybars" style={cols} role="group" aria-label={t('mt.nightsPerYear')}>
-        {avg != null && (
-          <span className="mt-ybars-avg" style={{ bottom: `${px(avg)}px` }} aria-hidden="true">
-            <span>{t('mt.avgN', { n: Math.round(avg) })}</span>
-          </span>
-        )}
-        {data.map((d) => (
-          <Pressable
-            key={d.year}
-            className={`mt-ybar${d.year === lead ? ' is-lead' : ''}`}
-            aria-pressed={year === d.year}
-            aria-label={t('mt.yearBarAria', { year: d.year, n: d.nights })}
-            onClick={() => onYear?.(year === d.year ? null : d.year)}
-          >
-            <em>{d.nights}</em>
-            <i style={{ height: `${px(d.nights)}px` }} />
-          </Pressable>
-        ))}
-      </div>
-      {/* The years under the bars; each bar's name already says its year. */}
-      <div className="mt-ylab" style={cols} aria-hidden="true">
-        {data.map((d) => <span key={d.year} className={d.year === lead ? 'is-lead' : ''}>{d.year}</span>)}
+    <Sect id="mt-npy-h" className="mt-chart mte-nights" title={t('mt.nightsPerYear')} action={all}>
+      <p className="mte-big">
+        <b>{nf(total)}</b>
+        <small>{t(data.length === 1 ? 'mt.nightsYears1' : 'mt.nightsYearsN', { n: data.length })}</small>
+      </p>
+      <div className="mte-nbars" style={cols} role="group" aria-label={t('mt.nightsPerYear')}>
+        {data.map((d) => {
+          // Room over the tallest fill for its figure.
+          const h = Math.max(8, Math.round((d.nights / max) * 82));
+          return (
+            <Pressable
+              key={d.year}
+              className={`mte-nbar${d.year === lead ? ' is-lead' : ''}`}
+              haptic="tick"
+              aria-pressed={year === d.year}
+              aria-label={t('mt.yearBarAria', { year: d.year, n: d.nights })}
+              onClick={() => onYear?.(year === d.year ? null : d.year)}
+            >
+              <span className="mte-nbar-trk" aria-hidden="true">
+                <i style={{ height: `${h}%` }} />
+                <em style={{ bottom: `${h}%` }}>{d.nights}</em>
+              </span>
+              <span className="mte-nbar-y" aria-hidden="true">{d.year}</span>
+            </Pressable>
+          );
+        })}
       </div>
     </Sect>
   );
 }
 
-const BAR_MAX = 132;
-const CLOCK = { c: 75, r0: 36, r1: 66 };
+/** The categories a memory and the road ledger hold; anything else is Other. */
+const COST_CATS = ['flights', 'stay', 'food', 'transport', 'activities', 'other'];
 
-/** One month's wedge on the clock, January at the top, clockwise. */
-function wedge(i, v, max) {
-  const { c, r0, r1 } = CLOCK;
-  const a0 = ((i * 30 - 90 + 2) * Math.PI) / 180;
-  const a1 = (((i + 1) * 30 - 90 - 2) * Math.PI) / 180;
-  const r = r0 + (r1 - r0) * (v ? v / max : 0.08);
-  const P = (a, rr) => `${(c + rr * Math.cos(a)).toFixed(1)} ${(c + rr * Math.sin(a)).toFixed(1)}`;
-  return `M${P(a0, r0)} L${P(a0, r)} A${r} ${r} 0 0 1 ${P(a1, r)} L${P(a1, r0)} A${r0} ${r0} 0 0 0 ${P(a0, r0)}Z`;
+/** Whole euros that add up to `total` exactly: each part rounded, the euro
+ *  left over goes to the largest part (honest numbers, no rounding line). */
+function wholeParts(parts, total) {
+  const out = parts.map((p) => ({ ...p, e: Math.round(p.v) }));
+  const left = total - out.reduce((n, p) => n + p.e, 0);
+  if (out.length && left) out.reduce((m, p) => (p.v > m.v ? p : m), out[0]).e += left;
+  return out;
 }
 
 /**
- * When you travel (K1 round 2): a month clock of trips by the month they
- * started, the top month in terracotta, empty months a pale sliver; beside
- * it up to three facts the record holds: the top month, the months never
- * travelled (left out when there are none) and the furthest north. A season
- * chip only when the trips cluster there (lib/atlasFacts.travelSeason).
- */
-export function MonthsChart({ months, ex = null }) {
-  const { t } = useI18n();
-  const loc = activeLocale();
-  const fmt = (style) => new Intl.DateTimeFormat(loc, { month: style, timeZone: 'UTC' });
-  const [narrow, short, long] = [fmt('narrow'), fmt('short'), fmt('long')];
-  const m = (f, i) => f.format(Date.UTC(2020, i, 1)).replace(/\.$/, '');
-  const total = months.reduce((a, b) => a + b, 0);
-  if (!total) return null;
-  const max = Math.max(...months);
-  const top = months.indexOf(max);
-  const trips = (n) => t(n === 1 ? 'mt.trips1' : 'mt.tripsN', { n });
-  const never = months.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-  let neverText = '';
-  if (never.length) {
-    const names = never.map((i) => m(never.length > 3 ? short : long, i));
-    try { neverText = new Intl.ListFormat(loc, { type: 'conjunction' }).format(names); } catch { neverText = names.join(', '); }
-  }
-  const season = travelSeason(months);
-  const list = months.map((v, i) => `${m(long, i)} ${v}`).join(', ');
-  const { c, r1 } = CLOCK;
-  return (
-    <Sect id="mt-months-h" className="mt-chart" title={t('mt.whenYouTravel')} action={season ? <span className="mt-chart-chip">{t(`ask.q.season.${season}`)}</span> : null}>
-      <div className="mt-clock-wrap">
-        <svg className="mt-clock" viewBox="-12 -12 174 174" role="img" aria-label={t('mt.clockAria', { month: m(long, top), list })}>
-          {months.map((v, i) => (
-            <path key={i} className={i === top ? 'is-top' : v ? 'is-on' : 'is-zero'} d={wedge(i, v, max)} />
-          ))}
-          {months.map((_, i) => {
-            const a = ((i * 30 - 75) * Math.PI) / 180;
-            return <text key={i} x={(c + (r1 + 10) * Math.cos(a)).toFixed(1)} y={(c + (r1 + 10) * Math.sin(a) + 4).toFixed(1)} textAnchor="middle">{m(narrow, i)}</text>;
-          })}
-          <text className="is-c1" x={c} y={c + 3} textAnchor="middle">{m(short, top)}</text>
-          <text className="is-c2" x={c} y={c + 18} textAnchor="middle">{trips(max)}</text>
-        </svg>
-        <div className="mt-clock-facts">
-          <div><b>{m(long, top)}</b><span>{t('mt.yourMonth')}, {trips(max)}</span></div>
-          {neverText && <div><b>{neverText}</b><span>{t('mt.neverAway')}</span></div>}
-          {ex?.n && <div><b>{t('mt.badgeNorth')}</b><span>{ex.n.city}, {t('mt.degN', { n: nf(Math.abs(ex.n.lat), 1) })}</span></div>}
-        </div>
-      </div>
-    </Sect>
-  );
-}
-
-/**
- * Wat je reizen kostten: what the traveller logged per person, a day or a
- * trip. Only the logged figure is drawn: the memory's spend holds every
- * category (flights too) while Viantra's estimate is a bed and a day, so a
- * tick beside it would not be like for like (build spec, honest numbers).
+ * What your trips cost (owner 2026-12-09, the approved comp, round 5): on the
+ * page's own ground, no card. One big figure, the average a day or a trip.
+ * One soft column per trip, dearest first, the trip's photo under it in
+ * place of a name; the chosen column (the dearest at first) is lit, its
+ * largest part dark and the rest light, with its figure in a dark label over
+ * it. Under the photos the chosen trip: its name, how far over or under the
+ * average, then its two largest parts (any further ones as Other) and its
+ * nights, each part with its difference from the average's same part.
+ * Only what the traveller logged is drawn (build spec, honest numbers).
  */
 export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
   const { t } = useI18n();
-  const rows = trips.map((x) => ({ x, v: per === 'day' ? x.spendPP / Math.max(1, x.nights) : x.spendPP }));
-  const max = Math.max(1, ...rows.map((r) => r.v));
-  const avg = rows.length ? rows.reduce((s, r) => s + r.v, 0) / rows.length : null;
-  const hi = rows.reduce((m, r) => (!m || r.v > m.v ? r : m), null);
-  const lo = rows.reduce((m, r) => (!m || r.v < m.v ? r : m), null);
+  const [pick, setPick] = useState('');
+  const rows = trips.map((x) => {
+    const d = per === 'day' ? Math.max(1, x.nights) : 1;
+    const by = {};
+    Object.entries(x.spendByCat || {}).forEach(([k, v]) => {
+      const cat = COST_CATS.includes(k) ? k : 'other';
+      if (Number(v) > 0) by[cat] = (by[cat] || 0) + Number(v) / d;
+    });
+    return { x, v: x.spendPP / d, by };
+  }).sort((a, b) => b.v - a.v);
   const seg = (
     <Frame2 className="mt-cost-seg" label={t('mt.costTitle')} options={[['day', t('mt.costPerDay')], ['trip', t('mt.costPerTrip')]]} value={per} onChange={onPer} />
   );
-  return (
-    <Sect id="mt-cost-h" full className="mt-cost" title={t('mt.costTitle')} action={rows.length ? seg : null}>
-      {!rows.length ? (
+  if (!rows.length) {
+    return (
+      <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')}>
         <Pressable className="atlas-softbtn" onClick={onFill}>{t('mt.costFill')}</Pressable>
-      ) : (
-        <>
-          {/* Owner 2026-12-08 ("insightful, a wow feeling"): the average, the
-              cheapest and the priciest trip as three figures before the rows. */}
-          {rows.length > 1 && (
-            <ul className="mt-cost-tiles">
-              <li className="is-avg"><span>{t('mt.costAvgLabel')}</span><b>{formatMoney(avg)}</b></li>
-              <li><span>{t('mt.costCheapest')}</span><b>{formatMoney(lo.v)}</b><small>{lo.x.title}</small></li>
-              <li><span>{t('mt.costPriciest')}</span><b>{formatMoney(hi.v)}</b><small>{hi.x.title}</small></li>
-            </ul>
-          )}
-          <div className="atlas-costkey">
-            <span>{t('mt.costKey')}</span>
-            {avg != null && <b><i aria-hidden="true" />{t('mt.costAvg', { price: formatMoney(avg) })}</b>}
+      </Sect>
+    );
+  }
+  const max = rows[0].v;
+  const avg = rows.reduce((s, r) => s + r.v, 0) / rows.length;
+  const avgE = Math.round(avg);
+  const sel = rows.find((r) => r.x.id === pick) || rows[0];
+  const selE = Math.round(sel.v);
+  const dv = selE - avgE;
+  // The chosen trip's parts, at most three: up to three as they are, else
+  // the two largest named ones and the rest as Other. Whole euros that add
+  // up to its figure.
+  const ranked = Object.entries(sel.by).map(([cat, v]) => ({ cat, v })).sort((a, b) => b.v - a.v);
+  let groups = ranked;
+  if (ranked.length > 3) {
+    const top = ranked.filter((p) => p.cat !== 'other').slice(0, 2);
+    const rest = ranked.filter((p) => !top.includes(p));
+    groups = [...top, { cat: 'other', v: rest.reduce((s, p) => s + p.v, 0), rest: rest.map((p) => p.cat) }];
+  }
+  const parts = wholeParts(groups, selE);
+  // The average trip's same part, for the small difference beside each figure.
+  const avgOf = (p) => {
+    const cats = p.rest || [p.cat];
+    return Math.round(rows.reduce((n, r) => n + cats.reduce((m, c) => m + (r.by[c] || 0), 0), 0) / rows.length);
+  };
+  const share = sel.v > 0 && ranked.length ? Math.round(((ranked[0].v / sel.v) * 100)) : 100;
+  const n = rows.length;
+  return (
+    <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')} action={seg}>
+      <p className="mte-big">
+        <b>{formatMoney(avg)}</b>
+        <small>{t(per === 'day' ? 'mt.costAvgDay' : 'mt.costAvgTrip')}</small>
+      </p>
+      <div className="mte-ccols" role="group" aria-label={t('mt.costTitle')} style={{ '--n': n }}>
+        {rows.map((r, i) => {
+          const on = r === sel;
+          return (
+            <Pressable
+              key={r.x.id}
+              className={`mte-ccol${on ? ' is-on' : ''}${i === 0 ? ' is-start' : ''}${i === n - 1 && n > 1 ? ' is-end' : ''}`}
+              haptic="tick"
+              aria-pressed={on}
+              aria-label={t('mt.costColAria', { title: r.x.title, price: formatMoney(r.v) })}
+              onClick={() => setPick(r.x.id)}
+            >
+              <span className="mte-ccol-trk" aria-hidden="true">
+                <i style={{ height: `${Math.max(14, Math.round((r.v / max) * 100))}%`, ...(on ? { '--s': `${share}%` } : null) }}>
+                  {on && <b className="mte-ccol-tip">{formatMoney(r.v)}</b>}
+                </i>
+              </span>
+              <span className="mte-ccol-ph" aria-hidden="true">
+                <HeroImage url={r.x.img} city={r.x.title} iso2={r.x.iso2} className="mte-ccol-img" maxWidth={120} ratio={[1, 1]} sizes="32px" />
+              </span>
+            </Pressable>
+          );
+        })}
+      </div>
+      <div className="mte-cdet" aria-live="polite">
+        <div className="mte-cdet-h">
+          <b>{sel.x.title}</b>
+          <span className={`mte-cdet-chip${dv > 0 ? ' is-up' : ''}`}>
+            {dv === 0 ? t('mt.costOnAvg') : t(dv > 0 ? 'mt.costAbove' : 'mt.costBelow', { price: formatMoney(Math.abs(dv)) })}
+          </span>
+        </div>
+        <dl className="mte-cdet-f">
+          {parts.map((p) => {
+            const d = p.e - avgOf(p);
+            return (
+              <div key={p.cat}>
+                <dt>{t(`mt.cat_${p.cat}`)}{d !== 0 && <small className={d < 0 ? 'is-lo' : ''}>{`${d > 0 ? '+' : '−'}${Math.abs(d)}`}</small>}</dt>
+                <dd><b>{formatMoney(p.e)}</b></dd>
+              </div>
+            );
+          })}
+          <div>
+            <dt>{sel.x.year}</dt>
+            <dd><b>{sel.x.nights}</b><small>{t(sel.x.nights === 1 ? 'mt.nightsWord1' : 'mt.nightsWord')}</small></dd>
           </div>
-          <ul className="atlas-cost">
-            {rows.map((r) => (
-              <li key={r.x.id} className={`atlas-crow${r === hi ? ' is-hi' : ''}${r === lo ? ' is-lo' : ''}`}>
-                <span className="atlas-cname">{r.x.title} <small>{r.x.year}</small></span>
-                <span className="atlas-cval">{formatMoney(r.v)}</span>
-                <span className="atlas-ctrack" aria-hidden="true">
-                  <span className="atlas-cbar" style={{ width: `${((r.v / max) * 100).toFixed(1)}%` }} />
-                  {avg != null && <i className="atlas-cavg" style={{ left: `${((avg / max) * 100).toFixed(1)}%` }} />}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {missing > 0 && rows.length > 0 && (
+        </dl>
+      </div>
+      {missing > 0 && (
         <Pressable className="atlas-lnk is-start" onClick={onFill}>{t(missing === 1 ? 'mt.costMissing1' : 'mt.costMissingN', { n: missing })}</Pressable>
       )}
     </Sect>
@@ -464,29 +454,44 @@ export function CountrySheet({ info, geo = null, onClose, onToggle, onShowSaved,
       width={480}
       className="mte-menu-sheet mte-cty"
     >
+      {/* Owner 2026-12-09: trips, nights and your day there as the three
+          figures; the saved count moved to its button. */}
       <div className="mte-cty-f3">
         {fig(info.trips, 'mte.fTrip1', 'mte.fTripN', 'trips')}
         {fig(info.nights, 'mte.fNight1', 'mte.fNightN', 'nights')}
-        {fig(info.saved, 'mte.fSaved1', 'mte.fSavedN', 'saved')}
+        <div className="mte-cty-f" data-mte="day">
+          {Number.isFinite(info.dayYou) ? <b>{formatMoney(info.dayYou)}</b> : <b className="is-ny">{t('mt.ctyNotYet')}</b>}
+          <small>{t('mte.fDayYou')}</small>
+        </div>
       </div>
-      <div className="mte-cty-facts">
-        <div className="mte-cty-row">
-          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.coin size={20} /></span>
-          <span>{t('mte.dayThere')}</span><b>{perDay(info.dayYou)}</b>
-        </div>
-        <div className="mte-cty-row">
-          <span className="mte-cty-disc" aria-hidden="true"><HouseIcon.wayFly size={20} /></span>
-          <span>{t('mte.dayNow')}</span><b>{perDay(info.dayNow)}</b>
-        </div>
+      <div className="mte-cty-now">
+        <span>{t('mte.dayNow')}</span><b>{perDay(info.dayNow)}</b>
       </div>
       <Button variant="primary" go block haptic="confirm" className="mte-cty-plan" onClick={onPlan}>{t('mte.planTo', { country: info.name })}</Button>
-      <Pressable className="mte-quiet mte-cty-saved" haptic="tick" onClick={onShowSaved}>
-        {info.saved > 0 ? t(info.saved === 1 ? 'mte.showSaved1' : 'mte.showSavedN', { n: info.saved }) : t('mt.ctyShowSaved')}
-      </Pressable>
-      {info.canToggle && (
-        <Pressable className="mte-quiet mte-cty-mark" haptic="tick" onClick={() => onToggle?.(info.cc)}>
-          {t(info.been ? 'mt.ctyUnmark' : 'mt.ctyMark')}
-        </Pressable>
+      {/* Two real buttons that say what they do (owner 2026-12-09): the map
+          mark (fixed when a trip put the country there), and the saved
+          places here, shown only when there are some. */}
+      {(info.canToggle || info.been || info.saved > 0) && (
+        <div className="mte-cty-acts">
+          {info.canToggle ? (
+            <Pressable
+              className={`mte-cty-act${info.been ? ' is-on' : ''}`}
+              haptic="tick"
+              aria-pressed={info.been}
+              onClick={() => onToggle?.(info.cc)}
+            >
+              {info.been ? <HouseIcon.check size={18} /> : <HouseIcon.pin size={18} />}
+              {t(info.been ? 'mte.onMap' : 'mte.beenHere')}
+            </Pressable>
+          ) : info.been ? (
+            <span className="mte-cty-act is-fixed"><HouseIcon.check size={18} />{t('mte.onMapTrip')}</span>
+          ) : null}
+          {info.saved > 0 && (
+            <Pressable className="mte-cty-act" haptic="tick" onClick={onShowSaved} aria-label={t(info.saved === 1 ? 'mte.showSaved1' : 'mte.showSavedN', { n: info.saved })}>
+              <HouseIcon.bookmark size={18} />{t('mte.savedHere')} <em>{info.saved}</em>
+            </Pressable>
+          )}
+        </div>
       )}
     </SheetShell>
   );

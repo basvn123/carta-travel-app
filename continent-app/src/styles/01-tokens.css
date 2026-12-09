@@ -828,8 +828,9 @@
   --plan-ground-melt: linear-gradient(180deg, var(--plan-sand) 0%, var(--plan-sand-mid) 46%, var(--surface-page) 100%);
   --plan-cream:       #fbf5ec;   /* plates, discs, rows and sheets: warm, never white */
   --plan-q-top:       150px;     /* the question starts under the Style tab */
-  --plan-go-h:        62px;      /* the one loud pill */
-  --plan-go-disc:     46px;      /* its arrow disc */
+  --plan-go-h:        56px;      /* the one loud pill (owner 2026-12-09: was 62, "not too big") */
+  --plan-go-disc:     40px;      /* its arrow disc */
+  --plan-go-text:     17px;      /* its label (was the 19 px title size) */
   --plan-edge:        2px;       /* a chosen row's edge, a mark's ring, the drawn line */
   --plan-disc:        56px;      /* a quick start disc */
   --plan-line:        rgb(30 36 33 / 0.16);   /* the drawn line joining the quick starts */

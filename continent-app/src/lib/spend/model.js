@@ -300,15 +300,26 @@ export function roadSpendByCat(expenses, people, toEur) {
  *   toEur    lib/currency toEur
  */
 export function tripSpendPP(memory, road = {}, toEur = (n) => n) {
+  const by = tripSpendPPByCat(memory, road, toEur);
+  const total = by ? Object.values(by).reduce((n, v) => n + v, 0) : 0;
+  return total > 0 ? total : null;
+}
+
+/**
+ * The same per-person figure split by category ({ stay: 37.1, food: 23.6 }),
+ * for the cost chart's chosen trip (K1, owner 2026-12-09). Its values add up
+ * to tripSpendPP. Null when neither the memory nor the road holds anything.
+ */
+export function tripSpendPPByCat(memory, road = {}, toEur = (n) => n) {
   const spend = memory?.spend || {};
   const t = memory?.travellers || {};
   const heads = Math.max(1, (Number(t.adults) || 0) + (Number(t.children) || 0));
   const cats = new Set([...Object.keys(spend).filter((k) => k !== 'currency'), ...Object.keys(road || {})]);
-  let total = 0;
+  const out = {};
   cats.forEach((cat) => {
     const typed = Number(spend[cat]);
-    if (Number.isFinite(typed) && typed > 0) total += toEur(typed, spend.currency || 'EUR') / heads;
-    else if (Number(road?.[cat]) > 0) total += Number(road[cat]);
+    if (Number.isFinite(typed) && typed > 0) out[cat] = toEur(typed, spend.currency || 'EUR') / heads;
+    else if (Number(road?.[cat]) > 0) out[cat] = Number(road[cat]);
   });
-  return total > 0 ? total : null;
+  return Object.keys(out).length ? out : null;
 }

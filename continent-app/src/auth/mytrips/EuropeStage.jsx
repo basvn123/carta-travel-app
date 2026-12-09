@@ -6,6 +6,11 @@ import { haptic } from '../../lib/haptics.js';
 import { EuropeMap } from './atlas/AtlasPlate.jsx';
 import { plateColours } from './atlas/plateData.js';
 import { fillStep, stampTilt } from './atlas/pastBeside.js';
+import { landShare, NAME_OF } from './atlas/plateData.js';
+import { REGIONS } from '../../lib/myTrips.js';
+import { activeLocale } from '../../lib/localeState.js';
+import { countryName } from '../../lib/countryName.js';
+import { CountryFlag } from '../../components/CountryFlag.jsx';
 
 // The comp's frame of europe_map.json (`comp/e/e1.js` VB0): all of the
 // catalogue with sea to the east, where the ring stands.
@@ -14,39 +19,74 @@ import { fillStep, stampTilt } from './atlas/pastBeside.js';
 // and no country cuts it.
 // The owner's note 8 on checkpoint F ("the map feels cut off"): the frame
 // starts above Norway's north cape, so Europe shows to its natural extent.
-const VB = [-20, 10, 1250, 1100];
-// The ring of the catalogue's countries, one part each, in the frame's own
-// units (the comp's ring43): drawn after the land around Europe and before
-// the countries, so the land in front of it cuts it.
-const RING = { cx: 1004, cy: 311, r: 196 };
+// Owner 2026-12-09: with the ring gone the frame ends just east of Cyprus,
+// the catalogue's easternmost country, so no empty sea shows.
+const VB = [-20, 10, 1035, 1100];
 // The land around Europe (Russia, Africa, Turkey) fades out before the
-// plate's edges and round the ring: no straight cut at the east and the
-// bottom, and the ring stands on clear ground (note 8). The clearing is the
-// ring's outer edge (r plus half its 26 stroke) plus two blurs of room.
-const SOFT = { inset: 56, blur: 28, clear: { cx: RING.cx, cy: RING.cy, r: RING.r + 13 + 56 } };
+// plate's edges: no straight cut at the east and the bottom (note 8).
+// Owner 2026-12-09: the ring of countries left the map (half hidden behind
+// the sheet, it said little); the count stands above the map as a counter.
+const SOFT = { inset: 56, blur: 28 };
 const FILL_KEY = 'mt-eu-filled';
 const EMPTY = new Set();
 const NO_LAYER = {};
 
-const arc = (i, n) => {
-  const { cx, cy, r } = RING;
-  const seg = (2 * Math.PI) / n;
-  const a0 = -Math.PI / 2 + i * seg;
-  const a1 = a0 + seg * 0.74;
-  const P = (a) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-  return `M${P(a0)} A${r} ${r} 0 0 1 ${P(a1)}`;
-};
-
-function Ring43({ n, total, words }) {
+/**
+ * The countries counter (owner approved 2026-12-09, comp "landen en
+ * landblad"): the count large with the catalogue's total, the countries new
+ * in the latest year as a chip, one strip with a part per catalogue country
+ * (lit in the tone of the year you were last there, as on the map), the
+ * share of Europe's land and how many are left, and the nearest region one
+ * or two countries from complete. The whole counter opens the countries list.
+ */
+function Counter({ geo, L, been, total, year, n, onList, listRef }) {
+  const { t } = useI18n();
+  const ramp = L.ramp || {};
+  const last = L.lastYear || {};
+  const years = L.years || [];
+  // New in the latest year: countries whose first trip falls in it.
+  const latest = years.length ? years[years.length - 1] : null;
+  const fresh = latest == null ? 0 : Object.entries(L.visits || {})
+    .filter(([cc, ys]) => been.has(cc) && Math.min(...ys) === latest).length;
+  // The lit parts, oldest year first, the hand marks last.
+  const lit = [...been].sort((a, b) => (last[a] ?? 9999) - (last[b] ?? 9999));
+  const share = Math.round(landShare(geo, been));
+  let pct = `${share}%`;
+  try { pct = new Intl.NumberFormat(activeLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(share / 100); } catch { /* the plain figure */ }
+  // The nearest region to complete: one you have started, fewest left.
+  const goal = REGIONS
+    .map((r) => ({ r, left: r.cc.filter((c) => !been.has(c)), on: r.cc.some((c) => been.has(c)) }))
+    .filter((g) => g.on && g.left.length > 0 && g.left.length <= 2)
+    .sort((a, b) => a.left.length - b.left.length)[0];
+  const names = goal ? goal.left.map((c) => countryName(c, NAME_OF[c] || c)).join(', ') : '';
   return (
-    <g className="mte-ring" aria-hidden="true">
-      {Array.from({ length: total }, (_, i) => (
-        <path key={i} className={i < n ? 'is-on' : ''} d={arc(i, total)} style={{ '--i': i }} />
-      ))}
-      {/* Sizes in the map's own units (the comp's), so the figure grows with the map. */}
-      <text className="mte-ring-n" x={RING.cx} y={RING.cy + 62} textAnchor="middle" fontSize={230} letterSpacing={-10}>{n}</text>
-      <text className="mte-ring-o" x={RING.cx} y={RING.cy + 122} textAnchor="middle" fontSize={40}>{words}</text>
-    </g>
+    <Pressable ref={listRef} className="mte-cnt" data-mte="countries-list" haptic="tick" onClick={onList}>
+      <span className="mte-cnt-top">
+        <span className="mte-cnt-big"><b>{n}</b><span>{t('mte.ofCountries', { n: total })}</span></span>
+        {year == null && fresh > 0 && <span className="mte-cnt-new">{t('mte.newIn', { n: fresh, year: latest })}</span>}
+      </span>
+      <span className="mte-cnt-strip" aria-hidden="true" style={{ '--n': total }}>
+        {Array.from({ length: total }, (_, i) => {
+          const cc = lit[i];
+          if (!cc) return <i key={i} />;
+          const y = last[cc];
+          const tone = y == null ? 'is-hand' : `is-r${ramp[y] ?? 0}`;
+          const off = year != null && y !== year;
+          return <i key={i} className={`${tone}${off ? ' is-off' : ''}`} style={{ '--i': i }} />;
+        })}
+      </span>
+      <span className="mte-cnt-sub">
+        <span><b>{pct}</b> {t('mt.ofEuropeLand')}</span>
+        {total > been.size && <span>{t('mte.toGo', { n: total - been.size })}</span>}
+      </span>
+      {goal && (
+        <span className="mte-cnt-goal">
+          <CountryFlag country={goal.left[0]} size={18} />
+          <span>{t(goal.left.length === 1 ? 'mte.goal1' : 'mte.goalN', { n: goal.left.length, region: t(`mt.region.${goal.r.key}`) })} <b>{names}</b></span>
+        </span>
+      )}
+      <span className="sr-only">{t('mt.countriesList')}</span>
+    </Pressable>
   );
 }
 
@@ -109,6 +149,7 @@ export const EuropeStage = forwardRef(function EuropeStage({
   const years = L.years || [];
   return (
     <section className="mte-eu" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
+      {!empty && total > 0 && <Counter geo={geo} L={L} been={been} total={total} year={year} n={n} onList={onList} listRef={listRef} />}
       <div className={`mte-eu-stage atlas-plate${fill ? ' is-fill' : ''}`} style={{ ...plateColours(), ...(fill ? { '--fill-step': `${fillStep(fillYears.length)}ms` } : {}) }}>
         <EuropeMap
           geo={geo}
@@ -125,7 +166,6 @@ export const EuropeStage = forwardRef(function EuropeStage({
           dotR={11}
           className="is-tappable"
           soft={SOFT}
-          mid={total > 0 ? <Ring43 n={n} total={total} words={t('mte.ofCountries', { n: total })} /> : null}
         />
         {geo && stamps.length > 0 && (
           <div className="mte-eu-stamps" aria-hidden="true">
@@ -152,7 +192,8 @@ export const EuropeStage = forwardRef(function EuropeStage({
           ))}
         </div>
       )}
-      <Pressable ref={listRef} className="mte-eu-list" data-mte="countries-list" haptic="tick" onClick={onList}>{t('mt.countriesList')}</Pressable>
+      {/* With an empty record there is no counter; the list stays the keyboard's way in. */}
+      {empty && <Pressable ref={listRef} className="mte-eu-list" data-mte="countries-list" haptic="tick" onClick={onList}>{t('mt.countriesList')}</Pressable>}
     </section>
   );
 });

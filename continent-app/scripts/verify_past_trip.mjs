@@ -229,7 +229,8 @@ const run = async () => {
   if (!await stage.count()) fail('no record map after logging a trip');
   else ok('record map is there');
   const been = await page.evaluate(() => ['AT', 'DE'].filter((cc) => document.querySelector(`[data-mte="europe-stage"] path.mt-eumap-land.is-been[data-cc="${cc}"]`)));
-  const figure = Number(await stage.locator('.mte-ring-n').textContent().catch(() => '0'));
+  // Owner 2026-12-09: the figure stands in the counter above the map.
+  const figure = Number(await stage.locator('.mte-cnt-big b').textContent().catch(() => '0'));
   if (been.length !== 2 || figure < 2) fail(`ledger did not count the trip: ${been.join(', ')} on the map, figure ${figure}`);
   else ok(`ledger counts the logged trip: ${been.join(', ')}, ${figure} countries`);
 

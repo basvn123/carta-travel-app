@@ -659,7 +659,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   box-shadow: var(--elev-plus);
-  font-size: var(--text-title);
+  font-size: var(--plan-go-text);
   font-weight: 800;
   line-height: var(--leading-tight);
   text-align: start;
