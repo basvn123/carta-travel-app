@@ -108,11 +108,14 @@ export async function listCircles(userId) {
 /** A new kring with its first invitations. Returns the id. */
 export async function createCircle(userId, name, friendIds = []) {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
+  // The id is made here and the insert asks nothing back: with RETURNING the
+  // read rule asks circle_role(), whose snapshot cannot see the row being
+  // inserted yet, so Postgres refused every new kring with 42501 (owner
+  // 2026-12-09, "lukte niet"; K1-078-a predicted it). No migration needed.
+  const data = { id: crypto.randomUUID() };
+  const { error } = await supabase
     .from('circles')
-    .insert({ owner_id: userId, name: String(name || '').trim().slice(0, 40) })
-    .select('id')
-    .single();
+    .insert({ id: data.id, owner_id: userId, name: String(name || '').trim().slice(0, 40) });
   if (error) throw error;
   if (friendIds.length) {
     const { error: mErr } = await supabase.from('circle_members').insert(

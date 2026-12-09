@@ -24,7 +24,9 @@ export function NewCircle({ onBack, headRef, onCreated }) {
     if (state) reset();
     setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   };
-  const ready = name.trim() && picked.size > 0;
+  // A name is enough (owner 2026-12-09): friends can be asked later from
+  // Who, and someone not on Viantra yet comes in through the invite link.
+  const ready = Boolean(name.trim());
   const create = async (e) => {
     e.preventDefault();
     if (!ready || state === 'working') return;

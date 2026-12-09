@@ -467,7 +467,7 @@ export function NewGroup({ back, headRef, onCreated }) {
   const toggle = (id) => setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const create = async (e) => {
     e.preventDefault();
-    if (!title.trim() || !picked.size) return;
+    if (!title.trim()) return;
     setBusy(true);
     try { onCreated(await togetherActions.createGroup(title.trim(), [...picked])); } catch { setError(t('friends.unavailable')); } finally { setBusy(false); }
   };
@@ -485,7 +485,7 @@ export function NewGroup({ back, headRef, onCreated }) {
           ))}
         </div>
         {error && <div className="auth-error" role="alert">{error}</div>}
-        <div><Button type="submit" variant="primary" loading={busy} disabled={!title.trim() || !picked.size}>{t('tg.create')}</Button></div>
+        <div><Button type="submit" variant="primary" loading={busy} disabled={!title.trim()}>{t('tg.create')}</Button></div>
       </form>
     </div>
   );

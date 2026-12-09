@@ -87,11 +87,14 @@ export async function listGroupTrips(userId) {
 /** A new group trip with its first invitations. Returns the id. */
 export async function createGroupTrip(userId, title, friendIds = []) {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
+  // The id is made here and the insert asks nothing back: with RETURNING the
+  // read rule asks group_role(), whose snapshot cannot see the row being
+  // inserted yet, so Postgres refused every new group trip with 42501
+  // (owner 2026-12-09, "lukte niet"; K1-078-a). No migration needed.
+  const data = { id: crypto.randomUUID() };
+  const { error } = await supabase
     .from('group_trips')
-    .insert({ owner_id: userId, title: String(title || '').trim().slice(0, 80) })
-    .select('id')
-    .single();
+    .insert({ id: data.id, owner_id: userId, title: String(title || '').trim().slice(0, 80) });
   if (error) throw error;
   if (friendIds.length) {
     const { error: mErr } = await supabase.from('group_trip_members').insert(
