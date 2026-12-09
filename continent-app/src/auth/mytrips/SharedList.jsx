@@ -2,14 +2,19 @@ import React, { useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Field } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
-import { HeroImage } from '../../components/HeroImage.jsx';
-import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { inUnit } from '../../lib/price/priceView.js';
-import { formatMoney } from '../../lib/money.js';
 import { PencilIcon, HeartIcon, CheckIcon } from '../../components/Icons.jsx';
 import { MAX_NOTE } from '../../lib/savedLists.js';
 import { voteState, memberOf, canRemoveItem } from '../../lib/sharedListModel.js';
-import { CardMenu, Faces } from './parts.jsx';
+import { Faces } from './parts.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { countryName } from '../../lib/countryName.js';
+import { NAME_OF } from './atlas/plateData.js';
+import { unitShort } from './TripParts.jsx';
+import {
+  ListCard, PricePill, KmNotch, PhotoButton, PriceRank, PriceMeter, DaySplit, TrailGrade, TrailStats, NotesSheet,
+} from './ListCard.jsx';
+import { useAreaName } from './useAreaName.js';
 import { openFriend } from '../../together/openVrienden.js';
 
 /** Two letters for a face: the first of the first two words. */
@@ -27,59 +32,54 @@ export const facesOf = (people = []) => people.map((p) => ({ id: p.userId, name:
 const whoName = (t, p, me) => (p?.userId === me ? t('mt2.you') : (p?.name || ''));
 
 /**
- * One thing in a shared list (T941, G12 polish): a 120 px photo and one
- * column beside it, the name, flag and today's figure in the traveller's
- * unit, bed and food under it, who added it, and at the photo's bottom edge
- * the heart vote with the voters' faces and the row menu. The shared note
- * runs full width under the row. The select box shows only in choose mode.
+ * One thing in a shared list (T941; K1, owner 2026-12-09, comp round 5b): the
+ * same card as every list. On the photo: the face of whoever added it (the
+ * tick in Select), the day figure as a pill, the name, flag and country. Beside
+ * it: where the figure stands in the list, bed and food, then the heart vote
+ * with the voters' faces and the notes button. The note opens in its sheet.
  */
 export function SharedItem({
-  list, item, row, cost, choices = null, me, choosing = false, selected, onSelect, onOpen, onRemove, act,
+  list, item, row, cost, choices = null, me, choosing = false, selected, onSelect, onOpen, onRemove, act, rank = null,
 }) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.note || '');
+  const [notesOpen, setNotesOpen] = useState(false);
   const vote = voteState(item, me);
   const by = memberOf(list, item.addedBy);
   const name = row.name || item.name || row.id;
   const k = item.key;
   const cc = row.cc || item.cc;
-  const cbId = `mt-sel-sh-${item.id.replace(/[^\w-]/g, '_')}`;
   const votedBy = list.members.filter((m) => item.votes.includes(m.userId));
   const voters = votedBy.map((m) => whoName(t, m, me));
   const fig = cost ? inUnit(cost.dayEur, choices) : null;
   const bed = cost && Number.isFinite(cost.stayEur) ? inUnit(cost.stayEur, choices) : null;
-  const food = Number.isFinite(bed) && Number.isFinite(cost?.dayEur) ? inUnit(cost.dayEur - cost.stayEur, choices) : null;
+  const byText = by ? (by.userId === me ? t('mt.byYou') : t('mt.byName', { name: String(by.name || '').split(/\s+/)[0] })) : '';
+  const country = cc ? countryName(cc, NAME_OF[cc] || cc) : '';
+  const stats = row.stats || null;
+  const walk = row.kind !== 'dest' && !cost && !!stats;
+  const area = useAreaName(walk ? row.area : '');
+  const pill = row.kind === 'dest' || cost ? <PricePill value={fig} unit={unitShort(t, choices)} /> : stats ? <KmNotch km={stats.km} /> : null;
+  const open = row.missing ? undefined : () => (choosing ? onSelect(k) : onOpen(row));
   return (
-    <li className={`mt-item is-shared${choosing ? ' is-choosing' : ''}${selected ? ' is-selected' : ''}`}>
-      {choosing && (
-        <span className="mt-item-check">
-          <input type="checkbox" id={cbId} checked={selected} onChange={() => onSelect(k)} disabled={row.missing} />
-          <label htmlFor={cbId} className="sr-only">{t('mt.selectItem', { name })}</label>
-        </span>
-      )}
-      {/* In Select a tap on the photo picks it, as the checkbox does (owner 2026-12-08). */}
-      <span className="mt-item-media" onClick={() => { if (row.missing) return; if (choosing) onSelect(k); else onOpen(row); }} aria-hidden="true">
-        <HeroImage url={row.img || item.img} city={name} iso2={cc} className="mt-item-img" maxWidth={480} ratio={[4, 3]} sizes="(min-width: 1100px) 33vw, 120px" />
-      </span>
-      <div className="mt-scard-tx">
-        <span className="mt-scard-top">
-          <span className="mt-item-title">
-            <Button variant="quiet" className="mt-item-name" onClick={() => (choosing ? onSelect(k) : onOpen(row))} disabled={row.missing}>{name}</Button>
-            {cc && <CountryFlag country={cc} size={16} />}
-          </span>
-          {Number.isFinite(fig) && <b className="mt-item-fig num">{formatMoney(fig)}</b>}
-        </span>
-        {Number.isFinite(bed) && Number.isFinite(food) && (
-          <span className="mt-scard-sub mt-scard-cost">{t('mt.bedFood', { bed: formatMoney(bed), food: formatMoney(food) })}</span>
-        )}
-        {by && (
-          <span className="mt-scard-sub mt-shared-by">
-            <Faces people={facesOf([by])} max={1} />
-            {by.userId === me ? t('mt.byYou') : t('mt.byName', { name: String(by.name || '').split(/\s+/)[0] })}
-          </span>
-        )}
-        <span className="mt-scard-acts">
+    <ListCard
+      id={`sh-${item.id.replace(/[^\w-]/g, '_')}`}
+      img={row.img || item.img}
+      title={name}
+      iso2={cc}
+      sub={walk && !area ? '' : country}
+      photoTitle={walk ? (area || country) : ''}
+      onOpen={open}
+      pill={pill}
+      on={selected}
+      corner={choosing ? (
+        <PhotoButton kind="tick" on={selected} disabled={row.missing} label={t('mt.selectItem', { name })} onClick={() => onSelect(k)} />
+      ) : by ? (
+        // Who added it, as their face on the photo; the words for a screen reader.
+        <span className="mte-lc-by mt-shared-by"><Faces people={facesOf([by])} max={1} me={me} /><span className="sr-only">{byText}</span></span>
+      ) : null}
+      head={row.kind === 'dest' || cost ? <PriceRank rank={rank} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
+      mid={cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+      acts={(
+        <>
           <Pressable
             className={`mt-vote${vote.mine ? ' is-on' : ''}`}
             haptic="tick"
@@ -87,34 +87,29 @@ export function SharedItem({
             onClick={() => act.vote(list.id, item.id, !vote.mine)}
             aria-label={t(vote.mine ? 'mt2.unvote' : 'mt2.vote', { name, n: vote.n })}
           >
-            <HeartIcon size={18} />{vote.n}
+            <HeartIcon size={16} />{vote.n}
           </Pressable>
           {votedBy.length > 0 && (
             <span className="mt-vfaces" role="img" aria-label={t('mt.votedBy', { names: voters.join(', ') })}>
-              <Faces people={facesOf(votedBy)} max={4} me={me} />
+              <Faces people={facesOf(votedBy)} max={3} me={me} />
             </span>
           )}
-          <CardMenu
-            label={t('mt.itemMenu', { name })}
-            actions={[
-              { key: 'note', label: t(item.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={16} />, onClick: () => { setDraft(item.note || ''); setEditing(true); } },
-            ]}
-            onRemove={canRemoveItem(list, item, me) ? () => onRemove(item, name) : undefined}
-            removeLabel={t('saved.removeItem', { name })}
-          />
-        </span>
-      </div>
-      {editing ? (
-        <form className="mt-note-form mt-scard-note" onSubmit={(e) => { e.preventDefault(); act.note(list.id, item.id, draft); setEditing(false); }}>
-          <Field label={t('mt.note')} value={draft} maxLength={MAX_NOTE} onChange={(e) => setDraft(e.target.value)} autoFocus />
-          <Button size="sm" type="submit">{t('saved.done')}</Button>
-        </form>
-      ) : item.note ? (
-        <Pressable className="mt-scard-note mt-item-note" onClick={() => { setDraft(item.note); setEditing(true); }}>
-          <PencilIcon size={14} /><span>{item.note}</span>
-        </Pressable>
+        </>
+      )}
+      notes={{ n: item.note ? 1 : 0, onOpen: () => setNotesOpen(true), label: item.note ? `${t('mt.notes')}: ${item.note}` : t('mt.addNote') }}
+      menuActions={[
+        { key: 'note', label: t(item.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={16} />, onClick: () => setNotesOpen(true) },
+      ]}
+      onRemove={canRemoveItem(list, item, me) ? () => onRemove(item, name) : undefined}
+      removeLabel={t('saved.removeItem', { name })}
+      after={notesOpen ? (
+        // One note per place, shared by the list; who wrote it is not kept (a thread per person is ROADMAP K1's follow-up).
+        <NotesSheet title={name} iso2={cc} img={row.img || item.img} listName={list.name} note={item.note || ''} mine={false} max={MAX_NOTE}
+          onSave={(v) => act.note(list.id, item.id, v)} onClose={() => setNotesOpen(false)} />
       ) : null}
-    </li>
+    >
+      <PriceMeter rank={rank} />
+    </ListCard>
   );
 }
 

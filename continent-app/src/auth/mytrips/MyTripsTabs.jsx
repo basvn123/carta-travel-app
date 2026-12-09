@@ -1,12 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Chip } from '../../components/ui/index.js';
+import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { activeLocale } from '../../lib/localeState.js';
+import { haptic } from '../../lib/haptics.js';
+import { REGIONS } from '../../lib/myTrips.js';
 import { CountryFlag, COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { Skeleton } from '../../components/ui/StateBlock.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { CheckIcon, ChevronRightIcon } from '../../components/Icons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { tabHref } from '../../lib/urlState.js';
 import { PhotoCard, PhotoCards } from './PhotoCard.jsx';
@@ -200,55 +204,119 @@ export function TripsTab({
 }
 
 /**
- * Every country in the catalogue as a chip; the ones a finished trip already
- * put on the record are ticked and open their country's sheet (K1 commit 9,
- * a new door: before, they were fixed); the rest toggle the hand-marked list
- * (Polarsteps' scratch map). Changes save as they are made. On top, with a
- * record, the share of Europe's land and the six regions (`top`). This is
+ * The countries as a passport (K1 round 6, owner approved 2026-12-09, comp
+ * `.work/2026-12-09-mytrips-cards/countries.html` A without the land strip).
+ * The count is the page's figure, the share of Europe's land under it, then
+ * the six REGIONS as pages of round stamps and the rest of Europe after
+ * them. A country a finished trip put on the record is a solid stamp with
+ * the month of that trip and opens its country's sheet (K1 commit 9); any
+ * other country toggles the hand-marked list (Polarsteps' scratch map) and
+ * lands as an inked ring with a tick. Changes save as they are made. This is
  * the keyboard's and the small countries' way to what the map does.
  */
-export function VisitedCountriesSheet({ fromTrips, manual, onToggle, onOpen = null, onClose, top = null }) {
+export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual, onToggle, onOpen = null, onClose, shareOf = null }) {
   const { t } = useI18n();
-  // One chip per country: COUNTRY_ISO2 holds more than one name for some
+  // One stamp per country: COUNTRY_ISO2 holds more than one name for some
   // (Czechia and Czech Republic), which showed Czechia twice (owner
-  // 2026-12-09). The chip answers for every name of its code.
+  // 2026-12-09). The stamp answers for every name of its code.
   const all = useMemo(() => {
     const byIso = new Map();
     Object.keys(COUNTRY_ISO2).forEach((name) => {
       const iso = COUNTRY_ISO2[name];
       if (byIso.has(iso)) byIso.get(iso).names.push(name);
-      else byIso.set(iso, { c: name, names: [name], label: countryName(iso, name) });
+      else byIso.set(iso, { iso, c: name, names: [name], label: countryName(iso, name) });
     });
-    return [...byIso.values()].sort((a, b) => a.label.localeCompare(b.label));
+    return byIso;
   }, []);
+  const [just, setJust] = useState(null);
+  useEffect(() => {
+    if (!just) return undefined;
+    const id = setTimeout(() => setJust(null), 900);
+    return () => clearTimeout(id);
+  }, [just]);
+
+  const stateOf = ({ names }) => {
+    if (names.some((n) => fromTrips.has(n))) return 'trip';
+    return names.some((n) => manual.includes(n)) ? 'hand' : 'off';
+  };
+  const items = [...all.values()];
+  const been = new Set(items.filter((x) => stateOf(x) !== 'off').map((x) => x.iso));
+  const inRegion = new Set(REGIONS.flatMap((r) => r.cc));
+  const pages = [
+    ...REGIONS.map((r) => ({ key: r.key, items: r.cc.map((cc) => all.get(cc)).filter(Boolean) })),
+    { key: 'rest', items: items.filter((x) => !inRegion.has(x.iso)).sort((a, b) => a.label.localeCompare(b.label)) },
+  ];
+  const share = shareOf ? Math.round(shareOf(been)) : null;
+  let pctText = `${share}%`;
+  try { pctText = new Intl.NumberFormat(activeLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(share / 100); } catch { /* the plain figure */ }
+  const monthOf = (names) => {
+    const day = names.map((n) => tripWhen.get(n)).filter(Boolean).sort().pop();
+    return day ? new Date(`${day.slice(0, 10)}T00:00:00Z`).toLocaleDateString(activeLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+  };
+
+  const stamp = (x) => {
+    const st = stateOf(x);
+    const trip = st === 'trip';
+    const month = trip ? monthOf(x.names) : '';
+    // A hand mark is taken off under the name it was set with.
+    const c = x.names.find((n) => manual.includes(n)) || x.c;
+    const tap = () => {
+      if (trip) { haptic('tick'); onOpen?.(x.iso); return; }
+      if (st === 'off') { setJust(x.iso); haptic('confirm'); } else haptic('tick');
+      onToggle(c);
+    };
+    return (
+      <Pressable
+        key={x.iso}
+        className={`mte-pp-st is-${st}${just === x.iso && st === 'hand' ? ' is-just' : ''}`}
+        onClick={tap}
+        disabled={trip && !onOpen}
+        aria-pressed={trip ? undefined : st === 'hand'}
+        aria-haspopup={trip && onOpen ? 'dialog' : undefined}
+        aria-label={trip && month ? t('mt.ccViaTrip', { name: x.label, month }) : undefined}
+      >
+        <span className="mte-pp-disc" aria-hidden="true">
+          <CountryFlag country={x.c} size={26} />
+          <i className="mte-pp-ink" />
+          {st === 'hand' && <span className="mte-pp-ck"><CheckIcon size={14} /></span>}
+        </span>
+        <span className="mte-pp-nm">{x.label}</span>
+        <span className="mte-pp-dt" aria-hidden="true">{month && <>{month}<ChevronRightIcon size={12} /></>}</span>
+      </Pressable>
+    );
+  };
+
   return (
-    <SheetShell title={t('saved.countriesSheetTitle')} onClose={onClose} labelId="mt-countries-title" width={560} className="mte-menu-sheet mte-countries">
-      {top}
-      <div className="mt-country-grid" role="group" aria-labelledby="mt-countries-title">
-        {all.map(({ c: first, names, label }) => {
-          const viaTrip = names.some((n) => fromTrips.has(n));
-          const marked = names.find((n) => manual.includes(n));
-          const on = viaTrip || !!marked;
-          // A hand mark is taken off under the name it was set with.
-          const c = marked || first;
-          return (
-            <Chip
-              key={first}
-              kind="filter"
-              selected={on}
-              disabled={viaTrip && !onOpen}
-              icon={<CountryFlag country={c} size={14} />}
-              onClick={() => (viaTrip ? onOpen?.(COUNTRY_ISO2[c]) : onToggle(c))}
-              aria-haspopup={viaTrip && onOpen ? 'dialog' : undefined}
-              aria-describedby={viaTrip ? 'mt-via-trip' : undefined}
-            >
-              {label}
-            </Chip>
-          );
-        })}
+    <SheetShell title={t('saved.countriesSheetTitle')} onClose={onClose} labelId="mt-countries-title" width={560} className="mte-menu-sheet mte-countries mte-pp">
+      <div className="mte-pp-hero">
+        <p className="mte-pp-big">
+          <span className="mte-pp-n" aria-hidden="true">
+            <b key={been.size} className={just ? 'is-roll' : ''}>{been.size}</b>
+            <small>/{all.size}</small>
+          </span>
+          <span className="sr-only">{t('mt.nOf', { n: been.size, total: all.size })} </span>
+          <span className="mte-pp-lbl">{t('mt.countriesInEurope')}</span>
+        </p>
+        {share != null && <p className="mte-pp-land"><b>{pctText}</b><span>{t('mt.ofEuropeLand')}</span></p>}
       </div>
-      <p className="mt-sheet-note" id="mt-via-trip">{t('saved.countryViaTrip')}</p>
-      <div className="mt-sheet-foot">
+      {pages.map((pg) => {
+        const on = pg.items.filter((x) => been.has(x.iso)).length;
+        const full = on === pg.items.length;
+        const bump = just && pg.items.some((x) => x.iso === just);
+        return (
+          <section key={pg.key} className="mte-pp-page" aria-labelledby={`mte-pp-${pg.key}`}>
+            <div className="mte-pp-rg">
+              <h3 id={`mte-pp-${pg.key}`}>{t(`mt.ccHead.${pg.key}`)}</h3>
+              <span key={on} className={`mte-pp-rc${on ? '' : ' is-zero'}${bump ? ' is-bump' : ''}`}>
+                {full && <span className="mte-pp-seal" aria-hidden="true"><CheckIcon size={13} /></span>}
+                {t('mt.nOf', { n: on, total: pg.items.length })}
+              </span>
+            </div>
+            <div className="mte-pp-grid">{pg.items.map(stamp)}</div>
+          </section>
+        );
+      })}
+      <div className="mt-sheet-foot mte-pp-foot">
         <Button variant="primary" onClick={onClose}>{t('saved.done')}</Button>
       </div>
     </SheetShell>

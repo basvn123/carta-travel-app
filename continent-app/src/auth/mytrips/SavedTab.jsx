@@ -31,7 +31,10 @@ import { CardMenu, Faces } from './parts.jsx';
 import { scrollBehavior } from '../../lib/motion.js';
 import { SharedItem, PeoplePicker, facesOf } from './SharedList.jsx';
 import { takeSavedList } from './openList.js';
-import { PhotoCard } from './PhotoCard.jsx';
+import {
+  ListCard, PricePill, KmNotch, PhotoButton, PriceRank, PriceMeter, DaySplit, TrailGrade, TrailStats, NotesSheet, KindHead, priceRanks,
+} from './ListCard.jsx';
+import { useAreaName } from './useAreaName.js';
 import { SavedMore, rowKinds } from './SavedMore.jsx';
 
 import { SavedPlate } from './atlas/SavedPlate.jsx';
@@ -101,23 +104,25 @@ function ListTile({ rows, name, count, on, onClick, faces = null, people = '', i
   );
 }
 
-/** One saved thing as a photo card (commit 6, `mytrips-saved.png`): the
- *  country over the name and today's figure with its unit, on the photo; the
- *  heart (remove, with Undo) and "..." as discs, or the tick in Select; the
- *  move since the save as a small line. The cheapest month, the lists, the
- *  note and Remove sit in "..."; a list or the note opens its own sheet. */
+/** One saved thing as a list card (K1, owner 2026-12-09, comp round 5b): the
+ *  photo with the name, flag and country at its foot and today's figure as a
+ *  pill (a trail: its walking time); beside it where the figure stands in the
+ *  list, the day split into bed and food, or a trail's own figures; the heart
+ *  (remove, with Undo) and the notes button under them. The tick sits on the
+ *  photo in Select. The cheapest month, the lists, the note and Remove stay
+ *  in "..."; a list or the notes open their own sheet. */
 function SavedCard({
   row, meta, cost, choices, basis, dest, lists, shared = [], me = null, onShared = null, choosing = false, selected, onSelect, onOpen, onRemove, active, itemRef,
-  onHot = null, size = 'half', chosen = false,
+  onHot = null, chosen = false, rank = null, listName = '',
 }) {
   const { t } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   const [picking, setPicking] = useState(false);
-  const [draft, setDraft] = useState(meta?.note || '');
   const change = priceChange(meta, cost?.dayEur);
   // The move in the chosen unit; hidden when the saved price stood on another month or stay style.
   const move = change ? moveInUnit(meta.eur, cost.dayEur, choices, { sameBasis: sameBasis(meta, basis) }) : null;
   const fig = cost ? inUnit(cost.dayEur, choices) : null;
+  const bed = cost && Number.isFinite(cost.stayEur) ? inUnit(cost.stayEur, choices) : null;
   const months = row.kind === 'dest' && dest ? cheapestStayMonths(dest) : null;
   // The When month, as the basis reads it ('YYYY-MM|...'); none in the any-time view.
   const whenMonth = Number(String(basis || '').slice(5, 7)) || null;
@@ -126,14 +131,18 @@ function SavedCard({
   const name = row.missing ? t('fav.missing') : (row.name || row.id);
   const inShared = (l) => l.items.find((it) => it.key === k) || null;
   const inLists = [...lists.filter((l) => l.keys.includes(k)), ...shared.filter(inShared)];
-  // The line over the name: a place's country; another kind says its word.
+  // The line under the name: a place's country; another kind says its word.
   const country = row.cc ? countryName(row.cc, NAME_OF[row.cc] || row.cc) : '';
-  // The flag left the card (owner: no plate on the photo), so the country is always in words.
-  const place = row.kind === 'dest' ? country : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
-  // The card a pin picked says so over its name (N11); the country is then the list's head.
-  const cap = chosen ? t('mte.chosenOnMap') : place;
-  // In Select a tap on the card picks it, as the tick does; it no longer
-  // opens the place underneath (owner 2026-12-08: "selecteren werkt niet").
+  // The kind heads the column beside the photo when the thing has no figure; then the photo says the country only.
+  const bare = row.kind !== 'dest' && !row.stats;
+  // A walk shows its area and country on the photo, like a place; its own name heads the column (owner 2026-12-09).
+  const walk = row.kind !== 'dest' && !!row.stats;
+  const area = useAreaName(walk ? row.area : '');
+  const place = row.kind === 'dest' || bare || walk ? (country || row.sub || '') : [kindOne(t, row.kind), country || row.sub].filter(Boolean).join(', ');
+  // The card a pin picked says so under its name (N11); the country is then the list's head.
+  // A walk with no known area shows its country as the photo's name, so not again under it.
+  const sub = chosen ? t('mte.chosenOnMap') : walk && !area ? '' : place;
+  // In Select a tap on the card picks it, as the tick does (owner 2026-12-08).
   const open = row.missing ? undefined : choosing ? () => onSelect(k) : () => onOpen(row);
   const hot = onHot ? {
     // G12 atlas: pointing at a card raises its pin on the map as a small plate.
@@ -143,81 +152,78 @@ function SavedCard({
     onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) onHot(''); },
   } : {};
   const Arrow = move < 0 ? ArrowDownIcon : ArrowUpIcon;
+  const stats = row.stats || null;
+  const pill = row.kind === 'dest' ? <PricePill value={fig} unit={unitShort(t, choices)} /> : stats ? <KmNotch km={stats.km} /> : null;
+  const noteN = meta?.note ? 1 : 0;
   return (
-    <PhotoCard
+    <ListCard
       id={`sv-${k.replace(/[^\w-]/g, '_')}`}
-      size={size}
       img={row.img}
       title={name}
       iso2={row.cc}
-      cap={cap}
+      sub={sub}
+      photoTitle={walk && !row.missing ? (area || country) : ''}
+      short={bare}
       onOpen={open}
-      priced
-      fig={Number.isFinite(fig) ? { value: fig, unit: unitShort(t, choices) } : null}
+      pill={pill}
       on={selected || active}
       wrap={{ ref: itemRef, ...hot }}
-      chip={move ? (
-        <p className="mte-card-chg">
-          <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
-          <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
-        </p>
-      ) : null}
-      discs={choosing ? (
-        // Select (P36): the tick disc on the photo, the same function behind one tap.
-        <Pressable className="mte-card-tick" haptic="tick" aria-pressed={selected} disabled={row.missing}
-          aria-label={t('mt.selectItem', { name })} onClick={() => onSelect(k)}>
-          {selected && <HouseIcon.check size={20} />}
-        </Pressable>
+      // The heart on the photo (owner 2026-12-09); in Select (P36) the tick takes its place.
+      corner={choosing ? (
+        <PhotoButton kind="tick" on={selected} disabled={row.missing} label={t('mt.selectItem', { name })} onClick={() => onSelect(k)} />
       ) : (
-        <Pressable className="mte-card-heart" haptic="confirm" aria-label={t('saved.removeItem', { name })} onClick={() => onRemove(row)}>
-          <HouseIcon.heartSolid size={20} />
-        </Pressable>
+        <PhotoButton kind="heart" label={t('saved.removeItem', { name })} onClick={() => onRemove(row)} />
       )}
+      head={row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} unit={Number.isFinite(fig) ? unitShort(t, choices) : ''} />
+        : stats?.level ? <TrailGrade level={stats.level} /> : bare ? <KindHead kind={row.kind} label={kindOne(t, row.kind)} /> : null}
+      mid={cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
+      notes={{ n: noteN, onOpen: () => setNotesOpen(true), label: noteN ? `${t('mt.notes')}: ${meta.note}` : t('mt.addNote') }}
       menuActions={choosing ? [] : [
         // The lists this place is in: the picker shows them chosen, the menu line counts them.
         ...(lists.length || shared.length ? [{ key: 'lists', label: inLists.length ? `${t('mt.addToList')} (${inLists.length})` : t('mt.addToList'), icon: <PlusIcon size={18} />, onClick: () => setPicking(true) }] : []),
         // The cheapest month is news only when it is not the month the figures use.
         ...(cheapMonth ? [{ key: 'cheap', label: t('mt.cheapestTag', { month: monthName(cheapMonth, 'long') }), icon: <HouseIcon.whenDates size={20} />, onClick: () => onOpen(row) }] : []),
-        { key: 'note', label: t(meta?.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={18} />, onClick: () => { setDraft(meta?.note || ''); setEditing(true); } },
+        { key: 'note', label: t(meta?.note ? 'mt.editNote' : 'mt.addNote'), icon: <PencilIcon size={18} />, onClick: () => setNotesOpen(true) },
       ]}
       onRemove={choosing ? undefined : () => onRemove(row)}
       removeLabel={t('saved.removeItem', { name })}
-      note={meta?.note ? (
-        <Pressable className="mte-card-notebtn" haptic="tick" aria-label={`${t('mt.note')}: ${meta.note}`}
-          onClick={() => { setDraft(meta.note); setEditing(true); }}>
-          <HouseIcon.note size={18} />
-        </Pressable>
-      ) : null}
+      after={(
+        <>
+          {notesOpen && (
+            <NotesSheet title={name} iso2={row.cc} img={row.img} listName={listName} note={meta?.note || ''} mine max={MAX_NOTE}
+              onSave={(v) => setNote(k, v)} onClose={() => setNotesOpen(false)} />
+          )}
+          {picking && (
+            <SheetShell title={t('mt.addToList')} onClose={() => setPicking(false)} labelId="mte-lists-title" width={420} className="mte-menu-sheet">
+              <div className="mt-pick-lists" role="group" aria-label={t('mt.inLists')}>
+                {lists.map((l) => (
+                  <Chip key={l.id} kind="filter" selected={l.keys.includes(k)} onClick={() => toggleInList(l.id, k)}>{l.name}</Chip>
+                ))}
+                {shared.map((l) => {
+                  const it = inShared(l);
+                  return (
+                    <Chip key={`sh:${l.id}`} kind="filter" selected={!!it} icon={<FriendsIcon size={16} />}
+                      disabled={!!it && !canRemoveItem(l, it, me)}
+                      onClick={() => onShared?.(l, it, { key: k, name: row.name, cc: row.cc, img: row.img })}>
+                      {l.name}
+                    </Chip>
+                  );
+                })}
+              </div>
+              <Button variant="primary" onClick={() => setPicking(false)}>{t('saved.done')}</Button>
+            </SheetShell>
+          )}
+        </>
+      )}
     >
-      {editing && (
-        <SheetShell title={t('mt.note')} onClose={() => setEditing(false)} labelId="mte-note-title" width={420} className="mte-menu-sheet mte-name-sheet">
-          <form className="mt-note-form" onSubmit={(e) => { e.preventDefault(); setNote(k, draft); setEditing(false); }}>
-            <Field label={name} value={draft} maxLength={MAX_NOTE} onChange={(e) => setDraft(e.target.value)} autoFocus />
-            <Button variant="primary" block type="submit" haptic="confirm">{t('saved.done')}</Button>
-          </form>
-        </SheetShell>
-      )}
-      {picking && (
-        <SheetShell title={t('mt.addToList')} onClose={() => setPicking(false)} labelId="mte-lists-title" width={420} className="mte-menu-sheet">
-          <div className="mt-pick-lists" role="group" aria-label={t('mt.inLists')}>
-            {lists.map((l) => (
-              <Chip key={l.id} kind="filter" selected={l.keys.includes(k)} onClick={() => toggleInList(l.id, k)}>{l.name}</Chip>
-            ))}
-            {shared.map((l) => {
-              const it = inShared(l);
-              return (
-                <Chip key={`sh:${l.id}`} kind="filter" selected={!!it} icon={<FriendsIcon size={16} />}
-                  disabled={!!it && !canRemoveItem(l, it, me)}
-                  onClick={() => onShared?.(l, it, { key: k, name: row.name, cc: row.cc, img: row.img })}>
-                  {l.name}
-                </Chip>
-              );
-            })}
-          </div>
-          <Button variant="primary" onClick={() => setPicking(false)}>{t('saved.done')}</Button>
-        </SheetShell>
-      )}
-    </PhotoCard>
+      {move ? (
+        <p className="mte-card-chg mte-lc-chg">
+          <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
+          <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
+        </p>
+      ) : null}
+      <PriceMeter rank={rank} />
+    </ListCard>
   );
 }
 
@@ -447,8 +453,12 @@ export function SavedTab({
   // cards, with Show all as underlined text (K1, `mytrips-saved-map.png`).
   const title = current?.name || currentShared?.name || t('mt.allSaved');
   const moreKind = kindNow !== 'all' && !inRow.includes(kindNow) ? kindNow : '';
-  // The first card leads the full width; then two a row, a last one alone runs full.
-  const sizeAt = (i) => (i === 0 || (i === shown.length - 1 && i % 2 === 1) ? 'lead' : 'half');
+  // Where each shown place's day figure stands among the shown ones (owner
+  // 2026-12-09: "make the price insightful"); in the traveller's own unit.
+  const ranks = priceRanks(shown.map((r) => {
+    const c = costOf(r);
+    return { key: metaKey(r), fig: c ? inUnit(c.dayEur, choices) : null };
+  }));
   // The card a pin picked leads the list, ringed (K1, `mytrips-saved-map.png`).
   const ordered = chosen ? [...shown].sort((a, b) => (metaKey(b) === chosen) - (metaKey(a) === chosen)) : shown;
   const selLine = choosing && sel.length > 0 ? (
@@ -478,14 +488,15 @@ export function SavedTab({
       <div className="atlas-lead mt-saved-lead">
         <div className="mt-saved-lists">
           <div className="mte-tiles" role="group" aria-label={t('mt.lists')}>
-            <ListTile rows={rows} name={t('mt.allSaved')} count={n(rows.length)} on={list === 'all'} onClick={() => setList('all')} />
+            {/* Owner 2026-12-09: no count under a list's name; the cards say it. */}
+            <ListTile rows={rows} name={t('mt.allSaved')} on={list === 'all'} onClick={() => setList('all')} />
             {lists.map((l) => (
-              <ListTile key={l.id} rows={coverRows(l)} name={l.name} count={n(coverRows(l).length)} on={list === l.id} onClick={() => setList(l.id)} />
+              <ListTile key={l.id} rows={coverRows(l)} name={l.name} on={list === l.id} onClick={() => setList(l.id)} />
             ))}
             {sharedLists.map((l) => {
               const cover = sharedRowsOf(l);
               return (
-                <ListTile key={`sh:${l.id}`} rows={cover} name={l.name} count={n(cover.length)} on={list === `sh:${l.id}`}
+                <ListTile key={`sh:${l.id}`} rows={cover} name={l.name} on={list === `sh:${l.id}`}
                   onClick={() => setList(`sh:${l.id}`)} faces={<Faces people={facesOf(l.members)} max={2} />}
                   people={l.members.map((m) => m.name).join(', ')} />
               );
@@ -569,6 +580,7 @@ export function SavedTab({
             {t('mte.filter')}<ChevronDownIcon size={14} />
           </Pressable>
           <span className="mte-sp" />
+          {/* Owner 2026-12-09: the track is wider and the chosen half says its word. */}
           {!wide && (
             <Segmented className="mte-lview" size="sm" label={t('mte.view')} value={view} onChange={setView}
               options={[
@@ -580,13 +592,6 @@ export function SavedTab({
             <Pressable className="mte-mini is-quiet" data-mte="select" haptic="tick" aria-pressed={choosing} onClick={toggleChoosing}>
               {t(choosing ? 'saved.done' : 'mte.select')}
             </Pressable>
-          )}
-          {currentShared && (
-            <Button size="sm" className="mt-people-btn" aria-expanded={people === currentShared.id}
-              aria-label={t('mt2.peopleIn', { name: currentShared.name })}
-              onClick={() => setPeople((p) => (p === currentShared.id ? null : currentShared.id))}>
-              <Faces people={facesOf(currentShared.members)} max={4} />
-            </Button>
           )}
           {current && (
             <span className="mte-lhead-menu">
@@ -609,10 +614,13 @@ export function SavedTab({
               <CardMenu
                 label={t('mt.listMenu', { name: currentShared.name })}
                 title={currentShared.name}
+                // The faces button left the head (owner 2026-12-09, "ugly"): the people
+                // open from here, first in the menu, for every member as before.
                 actions={currentShared.mine ? [
+                  { key: 'people', label: t('mt2.people'), icon: <FriendsIcon size={18} />, onClick: () => setPeople(currentShared.id) },
                   { key: 'rename', label: t('mt.renameList'), icon: <PencilIcon size={18} />, onClick: () => { setNaming(`sh:${currentShared.id}`); setName(currentShared.name); } },
-                  { key: 'people', label: t('mt2.addPeople'), icon: <FriendsIcon size={18} />, onClick: () => setPeople(currentShared.id) },
                 ] : [
+                  { key: 'people', label: t('mt2.people'), icon: <FriendsIcon size={18} />, onClick: () => setPeople(currentShared.id) },
                   { key: 'leave', label: t('mt2.leaveList'), icon: <ArrowLeftIcon size={18} />, onClick: () => leaveShared(currentShared) },
                 ]}
                 onRemove={currentShared.mine ? () => removeSharedList(currentShared) : undefined}
@@ -653,38 +661,42 @@ export function SavedTab({
                 <Pressable className="mte-link" data-mte="show-all" haptic="tick" onClick={() => pickCc('')}>{t('mt.showAll')}</Pressable>
               </div>
             )}
+            {/* One card for every list, shared or not (owner 2026-12-09, comp round 5b). */}
             {shown.length ? (currentShared ? (
-              <ul className="mt-items is-shared-grid">
+              <div className="mte-lcards is-shared" aria-labelledby="mt-saved-h" role="list">
                 {shown.map((r) => {
                   const k = metaKey(r);
                   return (
-                    <SharedItem
-                      key={r.shared.id}
-                      list={currentShared}
-                      item={r.shared}
-                      row={r}
-                      cost={costOf(r)}
-                      choices={choices}
-                      choosing={choosing}
-                      me={me}
-                      act={act}
-                      selected={sel.includes(k)}
-                      onSelect={toggleSel}
-                      onOpen={onOpen}
-                      onRemove={removeShared}
-                    />
+                    <div role="listitem" className="mte-lcards-li" key={r.shared.id}>
+                      <SharedItem
+                        list={currentShared}
+                        item={r.shared}
+                        row={r}
+                        cost={costOf(r)}
+                        choices={choices}
+                        choosing={choosing}
+                        me={me}
+                        act={act}
+                        rank={ranks.get(k) || null}
+                        selected={sel.includes(k)}
+                        onSelect={toggleSel}
+                        onOpen={onOpen}
+                        onRemove={removeShared}
+                      />
+                    </div>
                   );
                 })}
-              </ul>
+              </div>
             ) : (
-              <div className="mte-cards mte-saved-cards" aria-labelledby={cc ? 'mt-saved-h mte-cc-h' : 'mt-saved-h'} role="list">
-                {ordered.map((r, i) => {
+              <div className="mte-lcards mte-saved-cards" aria-labelledby={cc ? 'mt-saved-h mte-cc-h' : 'mt-saved-h'} role="list">
+                {ordered.map((r) => {
                   const k = metaKey(r);
                   return (
-                    <div role="listitem" className={`mte-saved-li is-${sizeAt(i)}`} key={r.key}>
+                    <div role="listitem" className="mte-lcards-li mte-saved-li" key={r.key}>
                       <SavedCard
                         row={r}
-                        size={sizeAt(i)}
+                        rank={ranks.get(k) || null}
+                        listName={current?.name || ''}
                         meta={saved.meta[k]}
                         cost={costOf(r)}
                         choices={choices}
@@ -709,7 +721,25 @@ export function SavedTab({
                 })}
               </div>
             )) : (
-              <p className="mt-muted">{t((current && !current.keys.length) || (currentShared && !currentShared.items.length) ? 'mt.listEmpty' : 'mt.nothingMatches')}</p>
+              // Owner 2026-12-09: the house state, not a bare line. A list is
+              // empty when none of its keys is still saved (as its tile shows);
+              // otherwise the filters hide everything, and Clear filters frees them.
+              !inList.length ? (
+                <StateScreen
+                  className="mte-state mte-list-empty"
+                  picture={{ main: HouseIcon.bookmark, small: HouseIcon.plus, size: 'sm' }}
+                  line={t('mt.listEmptyTitle')}
+                  sub={t('mt.listEmptySub')}
+                  action={list !== 'all' ? { label: t('mt.listEmptyGo'), onClick: () => setList('all'), haptic: 'tick' } : null}
+                />
+              ) : (
+                <StateScreen
+                  className="mte-state mte-list-empty"
+                  picture={{ main: HouseIcon.filter, size: 'sm' }}
+                  line={t('mt.nothingMatches')}
+                  action={{ label: t('mt.clearFilters'), onClick: () => { setKind('all'); setFell(false); setCc(''); }, haptic: 'tick' }}
+                />
+              )
             )}
           </div>
           {wide && <div className="mt-split-map">{mapBlock}</div>}

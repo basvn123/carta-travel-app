@@ -1,0 +1,359 @@
+import React, { useState } from 'react';
+import { useI18n } from '../../i18n/index.jsx';
+import { Button, Field } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { HeroImage } from '../../components/HeroImage.jsx';
+import { CountryFlag } from '../../components/CountryFlag.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+import { formatMoney } from '../../lib/money.js';
+import { CardMenu } from './parts.jsx';
+
+/**
+ * One card for every list (K1, owner 2026-12-09, round 6, direction A "no
+ * containers", approved): shared, ordinary, trails and past trips alike.
+ *
+ * The photo carries the place: its name (or a walk's area), flag and a second
+ * line at its foot; the figure in a notch cut into its top right corner (the
+ * page's own ground, no pill); the heart, the select tick or the adder's face
+ * top left. The column beside it is type only, three groups spread over the
+ * photo's full height: what the figure means (`head`), the figures with their
+ * icons (`mid`), then the action row, whose last 44 px belong to the notes so
+ * nothing can push them away.
+ *
+ *   pill      the notch's content (Notch, PricePill)
+ *   corner    a node for the photo's top left (heart, tick, adder's face)
+ *   lead      a walk's own name: the photo then shows `photoTitle` and the name heads the column
+ *   head, mid the column's top and middle groups
+ *   notes     { n, onOpen, label } for the notes button
+ */
+export function ListCard({
+  id, img, title, iso2, sub = '', onOpen, pill = null, corner = null, head = null, mid = null, children = null, acts = null,
+  notes = null, menuActions = [], onRemove, removeLabel, on = false, wrap = null, after = null, media = null, className = '', flags = null,
+  photoTitle = '', short = false,
+}) {
+  const { t } = useI18n();
+  const nameNode = onOpen ? <Pressable onClick={onOpen}>{title}</Pressable> : <span>{title}</span>;
+  const onPhoto = photoTitle || title;
+  const size = (v) => (String(v || '').length > 30 ? ' is-long' : String(v || '').length > 18 ? ' is-mid' : '');
+  const flagNodes = flags ? flags.map((c) => <CountryFlag key={c} country={c} size={14} className="mte-lc-flag" />)
+    : iso2 ? <CountryFlag country={iso2} size={14} className="mte-lc-flag" /> : null;
+  return (
+    <div {...wrap} className={`mte-lc${on ? ' is-on' : ''}${short ? ' is-short' : ''}${className ? ` ${className}` : ''}`} data-mte="lcard">
+      <article className="mte-lc-in" aria-labelledby={`mte-lc-${id}`}>
+        <div className="mte-lc-ph">
+          <span className="mte-lc-media" onClick={onOpen} aria-hidden="true">
+            {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="(min-width: 1024px) 220px, 46vw" />}
+          </span>
+          {corner && <span className="mte-lc-tl">{corner}</span>}
+          {pill && <span className="mte-lc-notch">{pill}</span>}
+          <div className="mte-lc-place">
+            {photoTitle ? (
+              <p className={`mte-lc-name${size(onPhoto)}`}><span>{onPhoto}</span>{flagNodes}</p>
+            ) : (
+              <h4 className={`mte-lc-name${size(onPhoto)}`} id={`mte-lc-${id}`}>{nameNode}{flagNodes}</h4>
+            )}
+            {sub && <p className="mte-lc-sub">{sub}</p>}
+          </div>
+        </div>
+        <div className="mte-lc-tx">
+          <div className="mte-lc-top">
+            <div className="mte-lc-hd">
+              <div className="mte-lc-head">
+                {photoTitle && <h4 className="mte-lc-lead" id={`mte-lc-${id}`}>{nameNode}</h4>}
+                {head}
+              </div>
+              {(menuActions.length > 0 || onRemove) && (
+                <CardMenu actions={menuActions} onRemove={onRemove} removeLabel={removeLabel} title={title} label={t('mte.moreFor', { name: title })} />
+              )}
+            </div>
+            {children}
+          </div>
+          {mid && <div className="mte-lc-mid">{mid}</div>}
+          {(acts || notes) && (
+            <div className={`mte-lc-acts${notes ? '' : ' no-notes'}`}>
+              <div className="mte-lc-social">{acts}</div>
+              {notes && <NotesButton {...notes} />}
+            </div>
+          )}
+        </div>
+      </article>
+      {after}
+    </div>
+  );
+}
+
+/** The figure in the photo's notch: the page's own ground cut into the corner
+ *  (owner 2026-12-09: the glass pill with a disc "looked made by AI"). */
+export function Notch({ children, none = false }) {
+  return <span className={`mte-lc-fig${none ? ' is-none' : ''}`} data-mte="fig">{children}</span>;
+}
+
+/** The day figure in the notch; "Not yet" when the place has none. */
+export function PricePill({ value, unit = '' }) {
+  const { t } = useI18n();
+  if (!Number.isFinite(value)) return <Notch none>{t('mte.notYet')}</Notch>;
+  return (
+    // The unit is said once, as the column's first line; here only for a screen reader.
+    <Notch><b className="num">{formatMoney(value)}</b>{unit && <span className="sr-only">{unit}</span>}</Notch>
+  );
+}
+
+/** A walk's distance in the notch. */
+export function KmNotch({ km }) {
+  const { t, lang } = useI18n();
+  if (!Number.isFinite(km)) return null;
+  return <Notch><b className="num">{fmtKm(km, lang)}</b><small>{t('mt.statKm')}</small></Notch>;
+}
+
+/** The round button on the photo's top left: the heart (remove), or the tick in Select. */
+export function PhotoButton({ kind = 'heart', on = false, disabled = false, label, onClick }) {
+  return (
+    <Pressable className={`mte-lc-pbtn is-${kind}${on ? ' is-on' : ''}`} haptic={kind === 'heart' ? 'confirm' : 'tick'}
+      aria-pressed={kind === 'tick' ? on : undefined} disabled={disabled} aria-label={label} onClick={onClick}>
+      <i aria-hidden="true">{kind === 'heart' ? <HouseIcon.heartSolid size={18} /> : on ? <HouseIcon.check size={18} /> : null}</i>
+    </Pressable>
+  );
+}
+
+/** Line icons drawn for the card (owner 2026-12-09: "better icons for bed and food"), 1.75 px on a 24 grid. */
+const LINE = {
+  bed: <><path d="M3.5 5v14M3.5 15.5h17V19M20.5 15.5v-3A2.5 2.5 0 0 0 18 10h-7v5.5" /><circle cx="7.2" cy="12" r="1.7" /></>,
+  food: <><path d="M6 3v5a2.5 2.5 0 0 0 5 0V3M8.5 3v18" /><path d="M18 21V3c-2.3 1.3-3.6 3.9-3.6 7.6V13H18" /></>,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  climb: <><path d="M3.5 18l5.5-5.5 4 4 7-7" /><path d="M15 9.5h5v5" /></>,
+  peak: <><path d="M3 19.5L10 8l3.5 5.8 2-3 5.5 8.7z" /><path d="M10 8V3.5l3.5 1.3L10 6" /></>,
+  moon: <path d="M19.5 14.6A7.8 7.8 0 1 1 9.4 4.5a6.3 6.3 0 0 0 10.1 10.1z" />,
+  lake: <><path d="M4 13l4.5-6.5 3 4 2-2.5 4.5 5" /><path d="M3 17c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0M6 20.5c1-.6 2-.6 3 0s2 .6 3 0 2-.6 3 0" /></>,
+  people: <><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.7.6 2.7 2.2 3 4.7" /></>,
+};
+export function LineIcon({ name, size = 20 }) {
+  return (
+    <svg className="mte-lc-li" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{LINE[name]}</svg>
+  );
+}
+
+/** One figure with its icon, the column's middle group: no tile, no label. */
+export function Fig({ icon, children, quiet = false }) {
+  return <span className={`mte-lc-p${quiet ? ' is-quiet' : ''}`}><LineIcon name={icon} />{children}</span>;
+}
+
+/** "2nd", "2e", "2." : the ordinal each language prints before "cheapest". */
+function ordinal(n, lang) {
+  if (lang === 'en') {
+    const r = n % 100;
+    const s = r >= 11 && r <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+    return `${n}${s}`;
+  }
+  if (lang === 'de') return `${n}.`;
+  if (lang === 'es' || lang === 'it') return `${n}º`;
+  return `${n}e`;
+}
+
+/**
+ * Where this place's day figure stands in its list (owner 2026-12-09: "make
+ * the price insightful"): cheapest, priciest or the nth cheapest of n, then a
+ * track from the list's lowest to its highest figure with every other place
+ * as a small dot and this one lit. Only places with a figure take part.
+ *
+ *   rank  { pos, n, lo, hi, at, others } from priceRanks()
+ */
+export function PriceRank({ rank, listName = '', unit = '' }) {
+  const { t, lang } = useI18n();
+  // Without a rank (fewer than two figures) the line still says the unit, once.
+  // The unit is the column's first line, reading on from the figure in the notch; the rank under it.
+  if (!rank) return unit ? <p className="mte-lc-unit">{unit}</p> : null;
+  const line = rank.cheapest ? t('mt.rankCheapest') : rank.priciest ? t('mt.rankPriciest') : t('mt.rankNth', { nth: ordinal(rank.pos, lang) });
+  return (
+    <>
+      {unit && <p className="mte-lc-unit">{unit}</p>}
+      <p className="mte-lc-rank">
+        <b>{line}</b>
+        <span className="sr-only">{listName ? t('mt.rankOfIn', { n: rank.n, list: listName }) : t('mt.rankOf', { n: rank.n })}</span>
+      </p>
+    </>
+  );
+}
+
+/** The track under the rank: lowest to highest, this place lit. */
+export function PriceMeter({ rank }) {
+  if (!rank) return null;
+  return (
+    <div className="mte-lc-meter" aria-hidden="true">
+      <span className="num">{formatMoney(rank.lo)}</span>
+      <span className="mte-lc-track">
+        {rank.others.map((f, i) => <i key={i} style={{ left: `${f * 100}%` }} />)}
+        <i className="is-me" style={{ left: `${rank.at * 100}%` }} />
+      </span>
+      <span className="num">{formatMoney(rank.hi)}</span>
+    </div>
+  );
+}
+
+/**
+ * The day split in two (owner 2026-12-09: "bed and food, a little icon each,
+ * in a custom style"): each part as an icon tile with its figure. The parts
+ * are whole units that add up to the day figure exactly.
+ */
+export function DaySplit({ day, bed }) {
+  const { t } = useI18n();
+  if (!Number.isFinite(day) || !Number.isFinite(bed)) return null;
+  const total = Math.round(day);
+  const b = Math.min(Math.max(Math.round(bed), 0), total);
+  const f = total - b;
+  return (
+    // No bar, no tiles (owner 2026-12-09): each figure with its icon says the part.
+    <p className="mte-lc-parts">
+      <Fig icon="bed"><b className="num">{formatMoney(b)}</b><span className="sr-only">{t('mt.partBed')}</span></Fig>
+      <Fig icon="food"><b className="num">{formatMoney(f)}</b><span className="sr-only">{t('mt.partFood')}</span></Fig>
+    </p>
+  );
+}
+
+const fmtKm = (km, locale) => new Intl.NumberFormat(locale, { maximumFractionDigits: km < 10 ? 1 : 0 }).format(km);
+
+/** A walk's time as "3 h 20" or "45 min". */
+// eslint-disable-next-line react-refresh/only-export-components -- a pure helper shared by the list cards
+export function walkTime(t, mins) {
+  if (!Number.isFinite(mins) || mins <= 0) return '';
+  const h = Math.floor(mins / 60);
+  const m = Math.round(mins % 60);
+  if (!h) return t('mt.mins', { m });
+  return m ? t('mt.hoursMins', { h, m: String(m).padStart(2, '0') }) : t('mt.hours', { h });
+}
+
+const KIND_ICON = { lake: 'lakes', beach: 'beaches', mountain: 'mountains', trail: 'trails', cycle: 'cycling', region: 'map', journey: 'route', trip: 'route' };
+
+/** A saved thing with no figure of its own says its kind, with its icon (no empty column). */
+export function KindHead({ kind, label }) {
+  if (!label) return null;
+  if (kind === 'lake') return <p className="mte-lc-kind"><LineIcon name="lake" size={22} />{label}</p>;
+  const I = HouseIcon[KIND_ICON[kind]] || HouseIcon.pin;
+  return <p className="mte-lc-kind"><I size={20} />{label}</p>;
+}
+
+/** A trail's grade: its word, then a line of four steps lit as far as it goes. */
+export function TrailGrade({ level }) {
+  const { t } = useI18n();
+  const step = { easy: 1, moderate: 2, hard: 3, very_hard: 4 }[level];
+  if (!step) return null;
+  const word = level === 'very_hard' ? t('dest.diff.hard') : t(`dest.diff.${level}`);
+  return (
+    <div className="mte-lc-grade">
+      <p className="mte-lc-rank"><b>{word}</b></p>
+      <Segs n={4} on={step} />
+    </div>
+  );
+}
+
+/** A line of short steps, the first `on` lit (a walk's grade of 4, a trip's of 10). */
+export function Segs({ n, on }) {
+  return <span className="mte-lc-segs" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < on ? 'is-on' : ''} />)}</span>;
+}
+
+/** A walk's own figures (the distance stands in the notch): its time, climb
+ *  and highest point, each with its icon, only those the layer measured. */
+export function TrailStats({ stats }) {
+  const { t, lang } = useI18n();
+  if (!stats) return null;
+  const n = (v) => new Intl.NumberFormat(lang).format(Math.round(v));
+  const figs = [
+    Number.isFinite(stats.mins) && stats.mins > 0 && { k: 'clock', v: walkTime(t, stats.mins), sr: '' },
+    Number.isFinite(stats.up) && { k: 'climb', v: `${n(stats.up)} m`, sr: t('mt.statUp') },
+    Number.isFinite(stats.top) && { k: 'peak', v: `${n(stats.top)} m`, sr: t('mt.statTop') },
+  ].filter(Boolean);
+  if (!figs.length) return null;
+  return (
+    <p className="mte-lc-parts">
+      {figs.map((f) => <Fig key={f.k} icon={f.k}><b className="num">{f.v}</b>{f.sr && <span className="sr-only">{f.sr}</span>}</Fig>)}
+    </p>
+  );
+}
+
+/** The notes as one button with their number (owner 2026-12-09: "a button you tap and the notes open, to save space"). */
+export function NotesButton({ n = 0, onOpen, label }) {
+  return (
+    <Pressable className={`mte-lc-notes${n ? '' : ' is-empty'}`} data-mte="notes" haptic="tick" aria-label={label} onClick={onOpen}>
+      <HouseIcon.note size={18} />
+      {n > 0 && <em className="num" aria-hidden="true">{n}</em>}
+    </Pressable>
+  );
+}
+
+/**
+ * The notes of one place, in a sheet of their own: the note as a bubble
+ * (the traveller's own in the terracotta), Edit to change it, and the
+ * writing line at the foot. Saving an empty line clears the note, as the
+ * old field did.
+ *
+ *   mine   the note is the traveller's own (a private list)
+ *   who    the name over a note that is not the traveller's own, if known
+ */
+export function NotesSheet({ title, iso2, img, listName = '', note = '', mine = true, who = '', max = 140, onSave, onClose }) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(!note);
+  const [draft, setDraft] = useState(note || '');
+  const save = (e) => {
+    e.preventDefault();
+    onSave(draft.trim());
+    if (draft.trim()) setEditing(false);
+    else onClose();
+  };
+  return (
+    <SheetShell title={t('mt.notes')} onClose={onClose} labelId="mte-notes-title" width={460} className="mte-menu-sheet mte-notes-sheet">
+      <div className="mte-notes-head">
+        <span className="mte-notes-th" aria-hidden="true"><HeroImage url={img} city={title} iso2={iso2} className="mte-notes-img" maxWidth={160} ratio={[1, 1]} sizes="48px" /></span>
+        <p className="mte-notes-where"><b>{title}</b>{iso2 && <CountryFlag country={iso2} size={12} />}{listName && <small>{listName}</small>}</p>
+      </div>
+      {note && !editing && (
+        <div className={`mte-notes-msg${mine ? ' is-mine' : ''}`}>
+          <p className="mte-notes-bub">
+            {(mine || who) && <small>{mine ? t('mt2.you') : who}</small>}
+            {note}
+          </p>
+          <Button variant="quiet" size="sm" iconStart={<HouseIcon.edit size={16} />} onClick={() => { setDraft(note); setEditing(true); }}>{t('mt.editNote')}</Button>
+        </div>
+      )}
+      {!note && !editing && <p className="mte-notes-none">{t('mt.notesNone')}</p>}
+      {editing && (
+        <form className="mte-notes-form" onSubmit={save}>
+          <Field label={t(note ? 'mt.editNote' : 'mt.writeNote')} hideLabel value={draft} maxLength={max}
+            placeholder={t('mt.writeNote')} onChange={(e) => setDraft(e.target.value)} autoFocus />
+          <Pressable type="submit" className="mte-notes-send" haptic="confirm" aria-label={t('mt.saveNote')} disabled={!draft.trim() && !note}>
+            <HouseIcon.send size={20} />
+          </Pressable>
+        </form>
+      )}
+    </SheetShell>
+  );
+}
+
+/**
+ * Each priced place's standing in its list: position from the cheapest, the
+ * count, the lowest and highest figure, its own spot on the track (0 to 1)
+ * and everyone else's. Places without a figure take no part; a list with
+ * fewer than two figures has no ranks.
+ *
+ *   items  [{ key, fig }]
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- a pure helper shared by the Saved tab
+export function priceRanks(items) {
+  const priced = items.filter((x) => Number.isFinite(x.fig)).sort((a, b) => a.fig - b.fig);
+  const out = new Map();
+  if (priced.length < 2) return out;
+  const lo = priced[0].fig;
+  const hi = priced[priced.length - 1].fig;
+  const span = hi - lo || 1;
+  const at = (v) => (hi === lo ? 0.5 : (v - lo) / span);
+  // Equal figures share a place: the position counts only the cheaper ones.
+  const pos = (v) => 1 + priced.filter((y) => Math.round(y.fig) < Math.round(v)).length;
+  priced.forEach((x) => {
+    out.set(x.key, {
+      pos: pos(x.fig), n: priced.length, lo, hi, at: at(x.fig),
+      cheapest: Math.round(x.fig) === Math.round(lo), priciest: Math.round(x.fig) === Math.round(hi) && Math.round(hi) !== Math.round(lo),
+      others: priced.filter((y) => y.key !== x.key).map((y) => at(y.fig)),
+    });
+  });
+  return out;
+}

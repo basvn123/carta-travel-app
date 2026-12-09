@@ -55,13 +55,14 @@ export function tripForDate(plans, iso) {
  *   costs      Explore's day prices (stayEur a person a night)
  *   mockRead   the seam's reader, in place of the network (dev only)
  */
-export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose, onAttached, onTypeIn, mockRead = null }) {
+export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose, onAttached, onTypeIn, onSignIn = null, mockRead = null }) {
   const { t, lang } = useI18n();
   const paywall = usePaywall();
   const fileRef = useRef(null);
   const camRef = useRef(null);
   const [phase, setPhase] = useState('idle'); // idle, busy, review, error, done
   const [error, setError] = useState('');
+  const [errCode, setErrCode] = useState('');
   const [over, setOver] = useState(false);
   const [rows, setRows] = useState([]);
   const [fileName, setFileName] = useState('');
@@ -69,6 +70,7 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
   const [doneTo, setDoneTo] = useState('');
 
   const errorText = (code, name) => {
+    setErrCode(code || '');
     if (code === 'file_type') return t('extras.importBadType', { name });
     if (code === 'file_size' || code === 'file_total') return t('extras.importTooBig', { name: name || '' });
     if (code === 'file_count') return t('extras.importTooMany', { n: MAX_IMPORT_FILES });
@@ -256,9 +258,22 @@ export function AddBookingSheet({ plans = [], planId = '', costs = null, onClose
             </Pressable>
             {over && <p className="mte-drop-line">{t('mt.dropTitle')}</p>}
           </div>
-          <p className="mt-book-note" role="status">
-            {phase === 'error' && <span className="mt-error">{error}</span>}
-          </p>
+          {/* K1 (owner 2026-12-09): a failed read is a notice that rises in,
+              not a loose line; signed out, it carries the way to sign in. */}
+          {phase === 'error' && (
+            <div className="bkr-alert" role="alert" data-code={errCode}>
+              <span className="bkr-alert-mark" aria-hidden="true">
+                {errCode === 'auth' ? <HouseIcon.profile size={22} /> : <span className="bkr-alert-bang">!</span>}
+              </span>
+              <p className="bkr-alert-t">{error}</p>
+              <div className="bkr-alert-acts">
+                {errCode === 'auth' && onSignIn && (
+                  <Button variant="primary" size="sm" onClick={() => { onClose?.(); onSignIn(); }}>{t('auth.signIn')}</Button>
+                )}
+                <Button variant="quiet" size="sm" onClick={() => { setError(''); setErrCode(''); setPhase('idle'); }}>{t('a11y.close')}</Button>
+              </div>
+            </div>
+          )}
         </>
       )}
 

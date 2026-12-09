@@ -642,7 +642,7 @@ async function savedChecks(browser, w) {
   const fails = [];
   const bad = (m) => fails.push(m);
   const P = '.saved-trips-panel';
-  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="lcard"]`).count();
   const sheetRows = () => page.locator('.fsheet.mte-menu-sheet .mte-mrow').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
   const closeSheet = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); };
   try {
@@ -680,14 +680,14 @@ async function savedChecks(browser, w) {
     if (filled.head.some((x) => /^All$/.test(x))) bad(`All stays on with a country picked: ${JSON.stringify(filled)}`);
     if (filled.head.length + filled.map.length !== 1) bad(`${filled.head.length + filled.map.length} filled chips with a country picked: ${JSON.stringify(filled)}`);
     if (!(n1 > 0 && n1 < n0)) bad(`country ${cname}: ${n1} of ${n0} cards`);
-    const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+    const caps = await page.locator(`${P} .mte-saved-cards .mte-lc-sub`).allInnerTexts();
     if (caps.some((c) => !c.includes(cname))) bad(`a card outside ${cname}: ${JSON.stringify(caps)}`);
     if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) await page.locator(`${P} [data-mte="cc-chip"]`).click();
     else await page.locator(`${P} .mte-smap-cc button[aria-pressed="true"]`).click();
     await page.waitForTimeout(500);
     if ((await cards()) !== n0) bad('the chip does not clear the country');
     // A card's "...".
-    await page.locator(`${P} .mte-saved-cards .mte-card .mt-menu button`).first().click();
+    await page.locator(`${P} .mte-saved-cards .mte-lc .mt-menu button`).first().click();
     // A sheet below 1024 px, the popover menu above it (CardMenu).
     await page.locator('.fsheet.mte-menu-sheet, .mt-menu-pop').first().waitFor({ timeout: 5000 });
     const menu = (await page.locator('.fsheet.mte-menu-sheet').count()) ? await sheetRows()
@@ -696,7 +696,7 @@ async function savedChecks(browser, w) {
     if (menu.some((r) => !/^(Add to a list|Cheapest in|Add a note|Edit note|Remove)/.test(r))) bad(`card menu has more: ${JSON.stringify(menu)}`);
     await closeSheet();
     // The heart removes with Undo.
-    await page.locator(`${P} .mte-saved-cards .mte-card-heart`).first().click();
+    await page.locator(`${P} .mte-saved-cards .mte-lc-pbtn.is-heart`).first().click();
     await page.waitForTimeout(500);
     if ((await cards()) !== n0 - 1) bad('the heart does not remove');
     const undo = page.locator('.bottom-slot .dark-line-undo');
@@ -705,11 +705,11 @@ async function savedChecks(browser, w) {
     // Select.
     await page.locator(`${P} [data-mte="select"]`).click();
     await page.waitForTimeout(300);
-    await page.locator(`${P} .mte-card-tick`).first().click();
+    await page.locator(`${P} .mte-lc-pbtn.is-tick`).first().click();
     await page.waitForTimeout(400);
     const line = await page.locator('.bottom-slot .mte-selline').innerText().catch(() => '');
     if (!/Plan a trip with these/.test(line)) bad(`no selection line ("${line}")`);
-    if (await page.locator(`${P} .mte-saved-cards .mte-card-heart`).count()) bad('hearts show in Select');
+    if (await page.locator(`${P} .mte-saved-cards .mte-lc-pbtn.is-heart`).count()) bad('hearts show in Select');
     await page.locator(`${P} [data-mte="select"]`).click();
     await page.waitForTimeout(400);
     if (await page.locator('.bottom-slot .mte-selline').count()) bad('Done keeps the selection line');
@@ -738,7 +738,7 @@ async function savedMapChecks(browser, w) {
   const bad = (m) => fails.push(m);
   const P = '.saved-trips-panel';
   const M = `${P} [data-mte="saved-map"]`;
-  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="lcard"]`).count();
   const ccChip = () => ccShown(page);
   try {
     await showTab(page, 1);
@@ -807,7 +807,7 @@ async function savedMapChecks(browser, w) {
     if (open0.sea !== 'rgb(223, 228, 221)') bad(`the plate's sea is ${open0.sea}, not the quiet stone`);
     if (open0.land === open0.sea || open0.edge === open0.sea || open0.edge === open0.land) bad(`the map does not read as land, sea and borders: land ${open0.land}, sea ${open0.sea}, borders ${open0.edge}`);
     if (open0.plates) bad(`${open0.plates} dark name plates on the map`);
-    const total = await page.locator(`${P} .mte-saved-cards .mte-card`).count();
+    const total = await page.locator(`${P} .mte-saved-cards .mte-lc`).count();
     if (open0.saves !== total && open0.saves > total) bad(`the stamps and pins stand for ${open0.saves} saves, the list has ${total}`);
     const close = open0.dotBoxes.flatMap((a, i) => open0.dotBoxes.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 16));
     if (close.length) bad(`${close.length} pins stand on one another (stray dots)`);
@@ -816,10 +816,11 @@ async function savedMapChecks(browser, w) {
     await page.locator(`${M} path.mt-eumap-land.is-wish`).first().dispatchEvent('click');
     await page.waitForTimeout(700);
     const pressed = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
-    const pname = ((pressed[0] || '').replace(/\s*\d+\s*$/, '')).trim();
+    // The chip's count is read to a screen reader only (", 5 saves"): the name is its first line.
+    const pname = ((pressed[0] || '').split('\n')[0].replace(/\s*\d+\s*$/, '')).trim();
     if (pressed.length !== 1 || !pname) bad(`a country tap on the plate: chips under the map ${JSON.stringify(pressed)}`);
     else {
-      const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+      const caps = await page.locator(`${P} .mte-saved-cards .mte-lc-sub`).allInnerTexts();
       if (!caps.length || caps.some((c) => !c.includes(pname))) bad(`plate ${pname}: cards ${JSON.stringify(caps)}`);
       const firstChip = (await page.locator(`${M} .mte-smap-cc button`).first().innerText()).trim();
       if (!firstChip.includes(pname)) bad(`the chosen chip ${pname} is not first ("${firstChip}")`);
@@ -852,10 +853,10 @@ async function savedMapChecks(browser, w) {
     await page.locator(`${M} .atlas-pin-dot, ${M} .atlas-pin-photo`).first().click({ force: true });
     await page.waitForTimeout(900);
     const ring = await page.evaluate(() => {
-      const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-card.is-on')];
+      const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-lc.is-on')];
       const r = on[0]?.getBoundingClientRect();
-      const first = document.querySelector('.saved-trips-panel .mte-saved-cards .mte-card');
-      return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0, first: !!on[0] && on[0] === first };
+      const first = document.querySelector('.saved-trips-panel .mte-saved-cards .mte-lc');
+      return { n: on.length, cap: on[0]?.querySelector('.mte-lc-sub')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0, first: !!on[0] && on[0] === first };
     });
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
     if (!ring.first) bad('the ringed card is not the first card');
@@ -966,8 +967,8 @@ async function europeChecks(browser, v, w) {
     // beside it, the charts stand on the ground, in that order on a phone.
     const lower = await page.evaluate(() => {
       const q = (s) => document.querySelector(s);
-      const open = [...document.querySelectorAll('.mt-pyear .mt-sliv-s.is-open')];
-      const thin = [...document.querySelectorAll('.mt-pyear .mt-sliv-s:not(.is-open)')];
+      const open = [...document.querySelectorAll('.mt-pyear .mte-pc')];
+      const thin = [];
       const bg = [...document.querySelectorAll('.mte-europe .mt-chart')].map((e) => getComputedStyle(e).backgroundColor);
       const top = (s) => q(s)?.getBoundingClientRect().top ?? -1;
       return {
@@ -983,7 +984,7 @@ async function europeChecks(browser, v, w) {
           return Math.round(h.getBoundingClientRect().top - r.getBoundingClientRect().bottom - gap);
         })(),
         open: open.length,
-        openText: open.every((e) => e.querySelector('.mt-sliv-name')?.innerText.trim() && /\d+ nights?|out of 10/.test(e.querySelector('.mt-sliv-meta')?.innerText || '')),
+        openText: open.every((e) => e.querySelector('.mte-lc-name')?.innerText.trim() && /\d+ nights?/.test(e.querySelector('.mte-pc-figs')?.innerText || '')),
         thinWords: thin.filter((e) => e.innerText.trim()).length,
         thinNamed: thin.every((e) => (e.getAttribute('aria-label') || '').trim().length > 2),
         add: /Add a past trip/.test(q('[data-mte="add-past"]')?.innerText || ''),
@@ -1005,12 +1006,14 @@ async function europeChecks(browser, v, w) {
     const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);
     await page.locator('[data-mte="badges"]').click();
     await page.waitForTimeout(700);
-    const rowsN = await page.locator('.fsheet.mte-badges .mte-badge-row').count();
-    if (rowsN !== total) bad(`badges sheet: ${rowsN} lines for ${total}`);
-    // The stamps' old rule in the new home: a badge's name never runs past its line.
-    const spill = await page.evaluate(() => [...document.querySelectorAll('.fsheet.mte-badges .mte-badge-row b')]
-      .filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > b.closest('.mte-badge-row').getBoundingClientRect().right + 1).map((b) => b.textContent));
+    // Owner 2026-12-09: one fixed set of ten, as rings; a tap says what one is.
+    const rowsN = await page.locator('.fsheet.mte-badges .vr-stamp').count();
+    if (rowsN !== total || total !== 10) bad(`badges sheet: ${rowsN} rings for ${total} (want 10)`);
+    const spill = await page.evaluate(() => [...document.querySelectorAll('.fsheet.mte-badges .vr-stamp-n')]
+      .filter((b) => b.getBoundingClientRect().right > b.closest('.mte-stamp-li').getBoundingClientRect().right + 1).map((b) => b.textContent));
     if (spill.length) bad(`badge names spill: ${spill.join(', ')}`);
+    await page.locator('.fsheet.mte-badges .vr-stamp').first().click();
+    if (!(await page.locator('.fsheet.mte-badges .mte-bd-name').count())) bad('a tapped badge says nothing');
     const axB = await new AxeBuilder({ page }).include('.fsheet.mte-badges').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     const seriousB = axB.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
     if (seriousB.length) bad(`axe on the badges sheet: ${seriousB.join(', ')}`);
@@ -1070,7 +1073,7 @@ async function europeChecks(browser, v, w) {
     await page.locator(`${S} [data-mte="countries-list"]`).focus();
     await page.keyboard.press('Enter');
     await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
-    const viaTrip = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-haspopup="dialog"]').first();
+    const viaTrip = page.locator('.fsheet.mte-countries .mte-pp-st[aria-haspopup="dialog"]').first();
     if (!(await viaTrip.count())) bad('the list has no trip country that opens its sheet');
     else {
       await viaTrip.focus();
@@ -1082,12 +1085,12 @@ async function europeChecks(browser, v, w) {
       await page.keyboard.press('Enter');
       await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
     }
-    const free = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-pressed="false"]').first();
+    const free = page.locator('.fsheet.mte-countries .mte-pp-st[aria-pressed="false"]').first();
     const fname = (await free.innerText()).trim();
     await free.focus();
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
-    const chip = page.locator('.fsheet.mte-countries .mt-country-grid button', { hasText: fname }).first();
+    const chip = page.locator('.fsheet.mte-countries .mte-pp-st', { hasText: fname }).first();
     if ((await chip.getAttribute('aria-pressed')) !== 'true') bad(`list: Enter does not mark ${fname}`);
     await chip.focus();
     await page.keyboard.press('Enter');

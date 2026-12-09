@@ -1625,6 +1625,10 @@
 }
 .mte-eu-stamp-img, .mte-eu-stamp img { display: block; width: 100%; height: 40px; border-radius: var(--radius-sm); object-fit: cover; overflow: hidden; }
 .mte-eu-stamp-n { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-caption); font-weight: 800; line-height: 1.5; color: var(--text); }
+/* K1 (owner 2026-12-09, note 21): a place's name on its stamp is never cut off with dots. The stamp grows with
+   its name up to twice its width, and a longer name wraps to a second line. */
+.mte-eu-stamp { width: max-content; min-width: var(--mt-stamp-w); max-width: calc(2 * var(--mt-stamp-w)); }
+.mte-eu-stamp-n { padding: 0 var(--space-1) 2px; overflow: visible; white-space: normal; text-overflow: clip; text-wrap: balance; overflow-wrap: anywhere; hyphens: auto; line-height: 1.25; }
 .mte-eu-hint { margin: 0; text-align: center; font-weight: 700; color: var(--text-2); }
 .mte-yline { position: relative; display: flex; }
 .mte-yline-trk { position: absolute; left: var(--space-5); right: var(--space-5); top: 13px; border-top: 2px solid var(--neutral-200); }
@@ -1814,15 +1818,21 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
 .mte-europe .pasttrip-form { padding: 0; border: 0; border-radius: 0; background: none; }
 /* Every badge as a line (P37). */
 .mte-badges-n { margin-inline-start: var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 800; letter-spacing: 0; }
-.mte-badge-list { display: grid; margin: 0; padding: 0 0 var(--space-3); list-style: none; }
-.mte-badge-list:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
-.mte-badge-row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--mt-menu-row); padding: var(--space-2) 0; border-top: 1px solid var(--plan-hair); }
-.mte-badge-row:first-child { border-top: 0; }
-.mte-badge-row > i { display: grid; flex: none; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--action); --icon-cut: var(--plan-disc-bg); }
-.mte-badge-row b { display: block; color: var(--text); font-size: var(--text-lead); font-weight: 800; }
-.mte-badge-row small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
-.mte-badge-row.is-ahead > i { background: none; box-shadow: var(--mt-ring-line); color: var(--text-3); }
-.mte-badge-row.is-ahead b { color: var(--text-2); }
+/* Owner 2026-12-09: the Friends milestones' rings (91-vrienden.css), five a
+   row, the tapped one lifted, and what it is in a panel under them. */
+.mte-stamps { row-gap: var(--space-4); padding-bottom: var(--space-3); }
+.mte-stamp-li { display: grid; min-width: 0; }
+.mte-stamps .vr-stamp { transition: scale var(--dur-press) var(--ease-tick); }
+.mte-stamps .vr-stamp:active { scale: var(--press-scale); }
+.mte-stamps .vr-stamp.is-picked .vr-stamp-track { stroke: var(--umber-600); stroke-width: 3; }
+.mte-stamps .vr-stamp.is-picked .vr-stamp-n { color: var(--umber-800); }
+.mte-stamp-info { display: grid; gap: var(--space-1); margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-1); animation: bkr-rise var(--dur-pop) var(--ease-pop) both; }
+.mte-stamp-info b { color: var(--text); font-size: var(--text-lead); font-weight: 800; }
+.mte-stamp-state { justify-self: start; padding: 2px var(--space-2); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text-2); font-size: var(--text-caption); font-weight: 800; }
+.mte-stamp-info.is-got .mte-stamp-state { background: var(--umber-800); color: var(--surface); }
+.mte-stamp-info p { margin: 0; color: var(--text-2); font-size: var(--text-body); }
+.mte-stamp-hint { margin: 0 0 var(--space-3); color: var(--text-3); font-size: var(--text-label); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .mte-stamp-info { animation: none; } }
 /* ==== Tablet and desktop (K1 commit 11, `mytrips-desktop.png`) ====
    Below 1024 px one column (up to 720 wide, centred). From 1024 px the head
    is the title with Add a booking beside it and the tabs under them, in the
@@ -2302,3 +2312,326 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
   .bkr-ring, .bkr-scan, .bkr-lbl, .bkr-box { animation: none; }
   .bkr-scan { display: none; }
 }
+
+/* ==== Owner notes 2026-12-09, round 4 ==== */
+
+/* A failed read rises in as a notice card: a mark, the line, the way on. */
+.bkr-alert { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--elev-2); animation: bkr-rise var(--dur-pop) var(--ease-pop) both; }
+.bkr-alert-mark { display: grid; place-items: center; inline-size: 44px; block-size: 44px; border-radius: 50%; background: var(--select-bg); color: var(--umber-800); }
+.bkr-alert-bang { font-size: var(--text-lead); font-weight: 900; line-height: 1; }
+.bkr-alert-t { margin: 0; font-size: var(--text-body); font-weight: 700; color: var(--text); }
+.bkr-alert-acts { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: var(--space-2); }
+@keyframes bkr-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .bkr-alert { animation: none; } }
+
+/* One colour to the very top: the canvas behind the status bar is sand too. */
+html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); }
+
+/* Add a past trip is a button again: the cream pill of Filter and Add a booking. */
+.mytrips.mte .mte-add { gap: var(--space-2); margin-block: 0; padding: 0 var(--space-4) 0 var(--space-3); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-label); transition: scale var(--dur-press) var(--ease-tick); }
+.mytrips.mte .mte-add svg { color: var(--action); }
+.mytrips.mte .mte-add:active { scale: var(--press-scale); }
+
+/* Past trip, Dates: the calendar opens as a panel of its own, the full width
+   of the From and To card, round days, the chosen day a solid umber disc,
+   today ringed; it rises in on the settle curve. Scoped to the sheet: the
+   other date fields keep the shared calendar. */
+.ptr-range .cal { width: 340px; padding: var(--space-4); border: 0; border-radius: var(--radius-card); background: var(--plan-cream); box-shadow: var(--elev-2); animation: ptr-cal-in var(--dur-pop) var(--ease-settle) both; }
+/* On a phone the shared rule (18-detail-panel.css) centres the calendar as a
+   dialog with a transform; it keeps that, a little wider. The arrival uses
+   scale, so it never fights the centring transform. */
+@media (max-width: 768px) { .ptr-range .cal { width: min(360px, calc(100vw - 2 * var(--space-4))); } }
+@media (min-width: 769px) { .ptr-range .ptr-range-c:last-child .cal { left: auto; right: 0; } }
+@keyframes ptr-cal-in { from { opacity: 0; scale: .96; } }
+.ptr-range .cal-head { margin-bottom: var(--space-3); }
+.ptr-range .cal-title { font-family: var(--font); font-size: var(--text-lead); font-weight: 800; color: var(--text); text-transform: capitalize; }
+.ptr-range .cal-nav { width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); font-size: var(--text-lead); transition: scale var(--dur-press) var(--ease-tick); }
+.ptr-range .cal-nav:active:not(:disabled) { scale: var(--press-scale); }
+.ptr-range .cal-nav:disabled { background: none; color: var(--text-3); opacity: .5; }
+.ptr-range .cal-weekdays, .ptr-range .cal-grid { gap: var(--space-1); }
+.ptr-range .cal-weekday { padding-bottom: var(--space-2); font-family: var(--font); font-size: var(--text-caption); font-weight: 800; color: var(--text-3); }
+.ptr-range .cal-day { min-height: var(--tap); border-radius: 50%; font-family: var(--font); font-size: var(--text-body); font-weight: 700; color: var(--text); transition: background var(--dur-paint) var(--ease-settle), scale var(--dur-press) var(--ease-tick); }
+.ptr-range .cal-day:active:not(.disabled):not([aria-disabled='true']) { scale: var(--press-scale); }
+.ptr-range .cal-day.outside { visibility: hidden; }
+.ptr-range .cal-day.today:not(.selected) { outline: var(--stroke-focus) solid var(--umber-600); outline-offset: -3px; color: var(--umber-800); }
+.ptr-range .cal-day.selected { background: var(--umber-800); color: var(--surface); box-shadow: var(--elev-chip); }
+.ptr-range .cal-day.disabled, .ptr-range .cal-day[aria-disabled='true'] { text-decoration: none; opacity: .3; }
+@media (hover: hover) { .ptr-range .cal-day:hover:not(.disabled):not(.selected):not([aria-disabled='true']) { background: var(--select-bg); } }
+@media (prefers-reduced-motion: reduce) { .ptr-range .cal { animation: none; } }
+
+/* Owner 2026-12-09: Trips, Saved and Your Europe wear Plan's switch (Upcoming,
+   Planning, Past; 90-plan-home.css .pfh-seg): a cream track on a hairline,
+   the squarer field radius, the chosen tab the solid terracotta paint with
+   white words. Words only, no count. */
+.mytrips.mte .mte-seg .ui-tabs { padding: 2px; border: var(--stroke-edge) solid var(--border); border-radius: var(--radius-field); background: var(--plan-cream); }
+.mytrips.mte .mte-seg .ui-tab { min-height: var(--tap-main); border-radius: var(--radius-card); color: var(--text-2); font-weight: 800; }
+.mytrips.mte .mte-seg .ui-tab.is-selected { background: var(--action); box-shadow: none; color: var(--action-text); }
+@media (hover: hover) { .mytrips.mte .mte-seg .ui-tab:hover:not(.is-selected) { color: var(--text); } }
+
+/* Saved: no count under the tiles, so the head sits closer to them. */
+.mytrips.mte .mte-saved .mte-lhead { margin-top: var(--space-3); }
+/* List or Map fills the gap: the track grows and the chosen half says its word. */
+.mytrips.mte .mte-saved .mte-lhead .seg.mte-lview { flex: 1 1 auto; max-inline-size: 240px; margin-inline-start: auto; }
+.mytrips.mte .mte-saved .mte-lhead .seg.mte-lview .seg-item { flex: 1 1 0; gap: var(--space-2); min-height: var(--tap); transition: flex-grow var(--dur-paint) var(--ease-settle); }
+.mytrips.mte .mte-saved .mte-lhead .seg.mte-lview .seg-item.is-selected { flex-grow: 1.8; }
+.mytrips.mte .mte-saved .mte-lhead .seg.mte-lview .seg-item.is-selected .seg-word { position: static; inline-size: auto; block-size: auto; margin: 0; overflow: visible; clip-path: none; font-size: var(--text-label); }
+.mytrips.mte .mte-saved .mte-lhead .mte-sp { display: none; }
+/* A list with nothing in it, or nothing past the filters: the house state, small. */
+.mytrips.mte .mte-list-empty { padding-block: var(--space-5) var(--space-6); }
+
+/* ---------- K1 round 5 (owner 2026-12-09, comp round 5b/5c approved): one card for every list ----------
+   Shared, ordinary and trails: the photo carries the place (name, flag, country at its foot, the figure or
+   the walking time as a glass pill at its top, the adder's face top left); the column beside it says what
+   the figure means and holds the actions, the notes button last. */
+.mte-lcards { display: grid; grid-template-columns: 1fr; gap: var(--space-4); }
+.mte-lcards-li { min-width: 0; }
+@media (max-width: 767px) {
+  .mte-lcards-li + .mte-lcards-li { padding-top: var(--space-4); border-top: 1px solid var(--plan-hair); }
+}
+@media (min-width: 768px) {
+  .mte-lcards { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--space-6) var(--space-6); }
+}
+/* Round 6 (owner 2026-12-09, direction A "no containers"): the photo carries the place and, in a notch cut
+   into its top right corner, the figure; the column is type only, three groups spread over the photo's
+   full height (what the figure means, the figures with their icons, the actions with the notes last). */
+.mte-lc-in { display: grid; grid-template-columns: minmax(132px, 46%) minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+.mte-lc-ph { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-sand-mid); box-shadow: var(--elev-mt-card); }
+.mte-lc.is-short .mte-lc-ph { aspect-ratio: 4 / 3; }
+.mte-lc.is-on .mte-lc-ph { outline: var(--plan-edge) solid var(--action); outline-offset: 3px; }
+.mte-lc-media { position: absolute; inset: 0; cursor: pointer; }
+.mte-lc-img, .mte-lc-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mte-lc-media::after { content: ""; position: absolute; inset: 38% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
+.mte-lc-place { position: absolute; z-index: 2; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); color: var(--action-text); pointer-events: none; text-shadow: var(--text-on-photo-shadow); }
+.mte-lc-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px var(--space-2); margin: 0; font-size: var(--text-figure); font-weight: 900; line-height: 1.1; letter-spacing: var(--tracking-title); overflow-wrap: anywhere; hyphens: auto; }
+.mte-lc-name.is-mid { font-size: var(--text-lead); }
+.mte-lc-name.is-long { font-size: var(--text-body); line-height: 1.2; }
+.mte-lc-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; pointer-events: auto; }
+.mte-lc-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
+.mte-lc-flag { flex: none; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
+.mte-lc-sub { margin: 4px 0 0; font-size: var(--text-label); font-weight: 700; opacity: 0.92; }
+.mte-lc-tl { position: absolute; z-index: 3; top: 4px; left: 4px; }
+.mte-lc-by { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
+.mte-lc-by .mt-face { width: 32px; height: 32px; box-shadow: var(--mt-ring-photo); }
+
+/* The notch: the page's own ground reaching into the photo with inverse corners, the figure on it.
+   No pill, no glass, no disc (owner: the old label "looked made by AI"). */
+.mte-lc-notch { position: absolute; z-index: 3; top: 0; right: 0; padding: 6px 0 8px 11px; border-bottom-left-radius: var(--radius-card); background: var(--plan-sand); }
+.mte-lc-notch::before, .mte-lc-notch::after { content: ""; position: absolute; width: 16px; height: 16px; background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--plan-sand) 16px); }
+.mte-lc-notch::before { top: 0; left: -16px; }
+.mte-lc-notch::after { right: 0; bottom: -16px; }
+.mte-lc-fig { display: inline-flex; align-items: baseline; gap: 3px; color: var(--text); font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-lc-fig b { font: inherit; }
+.mte-lc-fig small { font-size: var(--text-body); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
+.mte-lc-fig.is-none { padding-top: 4px; font-size: var(--text-body); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
+@media (max-width: 380px) { .mte-lc-fig { font-size: var(--text-mt-fig); } }
+
+/* The round button on the photo: the heart (remove), or the tick in Select. */
+.mte-lc-pbtn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--action-text); cursor: pointer; }
+.mte-lc-pbtn i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 42%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.mte-lc-pbtn.is-tick i { box-sizing: border-box; border: 2px solid var(--action-text); background: color-mix(in srgb, var(--text) 30%, transparent); }
+.mte-lc-pbtn.is-tick.is-on i { background: var(--action); box-shadow: var(--mt-ring-photo); }
+.mte-lc-pbtn:disabled { cursor: default; opacity: 0.55; }
+.mte-lc-pbtn:active i { scale: var(--press-scale-sm); }
+.mte-lc-pbtn:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: -2px; border-radius: var(--radius-pill); }
+
+/* The column: three groups, spread so it ends level with the photo. */
+.mte-lc-tx { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-3); min-width: 0; }
+.mte-lc-top { display: grid; gap: 6px; min-width: 0; }
+.mte-lc-hd { display: flex; align-items: flex-start; gap: var(--space-1); }
+.mte-lc-head { display: grid; gap: 6px; flex: 1 1 auto; min-width: 0; padding-top: 8px; }
+.mte-lc-hd .mt-menu { flex: none; margin: -4px -12px 0 0; }
+.mte-lc-lead { margin: 0; font-size: var(--text-body); font-weight: 800; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+.mte-lc-lead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.mte-lc-lead button:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
+.mte-lc-unit { margin: 0; font-size: var(--text-label); font-weight: 600; line-height: 1.3; color: var(--text-3); }
+.mte-lc-rank { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; margin: 0; line-height: 1.25; }
+.mte-lc-rank b { font-size: var(--text-lead); font-weight: 800; color: var(--umber-800); }
+.mte-lc-rank svg { color: var(--umber-800); }
+.mte-lc-kind { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--umber-800); }
+.mte-lc-chg { margin: 0; font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
+/* The list's figures from lowest to highest: a 2 px line, every other place a small dot, this one lit. */
+.mte-lc-meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); font-size: var(--text-micro); font-weight: 700; color: var(--text-3); }
+.mte-lc-track { position: relative; height: 2px; border-radius: var(--radius-pill); background: var(--umber-200); }
+.mte-lc-track i { position: absolute; top: 50%; width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--umber-300); translate: -50% -50%; }
+.mte-lc-track i.is-me { width: 11px; height: 11px; background: var(--action); outline: 2.5px solid var(--plan-sand); }
+/* A grade: its word over a line of steps (4 for a walk, 10 for a trip). */
+.mte-lc-grade { display: grid; gap: 6px; }
+.mte-lc-segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
+.mte-lc-segs i { height: 3px; border-radius: var(--radius-pill); background: var(--umber-200); }
+.mte-lc-segs i.is-on { background: var(--umber-800); }
+/* The figures with their icons: no tiles, no labels. */
+.mte-lc-mid { display: grid; gap: var(--space-2); min-width: 0; }
+.mte-lc-parts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
+.mte-lc-p { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lead); font-weight: 800; line-height: 1.2; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-lc-p b { font: inherit; }
+.mte-lc-li { flex: none; color: var(--umber-800); }
+/* The action row: the social part clips, the notes own the last 44 px and can never be pushed. */
+.mte-lc-acts { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); align-items: center; min-height: var(--tap); }
+.mte-lc-acts.no-notes { grid-template-columns: minmax(0, 1fr); }
+.mte-lc-social { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow: hidden; }
+.mte-lc-social > * { flex: none; }
+.mte-lc-acts .mt-vote { min-height: 40px; padding: 0 12px; }
+.mte-lc-acts .mt-vfaces { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.mte-lc-acts .mt-vfaces .mt-face { width: 28px; height: 28px; margin-left: -8px; border: 2px solid var(--plan-sand); outline-color: transparent; background: var(--face-a); color: var(--action-text); font-size: var(--text-micro); }
+.mte-lc-acts .mt-vfaces .mt-face:first-child { margin-left: 0; }
+.mte-lc-acts .mt-vfaces .mt-face:nth-child(2n) { background: var(--face-b); color: var(--text); }
+.mte-lc-acts .mt-vfaces .mt-face.is-me { background: var(--umber-800); color: var(--action-text); }
+.mte-lc-notes { position: relative; display: grid; place-items: center; width: var(--tap); height: var(--tap); margin-inline-end: -10px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+.mte-lc-notes.is-empty { color: var(--text-3); }
+.mte-lc-notes em { position: absolute; top: 4px; right: 2px; font-size: var(--text-micro); font-style: normal; font-weight: 900; line-height: 1; color: var(--action); }
+.mte-lc-notes:active { scale: var(--press-scale-sm); }
+.mte-lc-notes:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: -2px; }
+
+/* A past trip as the same card: per person in the notch, the grade as a word over ten steps, the split behind a link. */
+.mte-pyear { display: grid; gap: var(--space-3); }
+.mte-pyear + .mte-pyear { margin-top: var(--space-6); }
+.mte-pc-figs { display: grid; gap: 6px; }
+.mte-pc-q { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--text-label); font-weight: 700; line-height: 1.3; color: var(--text-2); }
+.mte-pc-vs { font-size: var(--text-label); }
+.mte-pc-give { justify-self: start; }
+.mte-pc-splitbtn { display: inline-flex; align-items: center; gap: var(--space-2); max-width: 100%; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--umber-800); font: 800 var(--text-body) / 1 var(--ui); cursor: pointer; }
+.mte-pc-splitbtn > svg { flex: none; transition: rotate var(--dur-2) var(--ease-settle); }
+.mte-pc-splitbtn[aria-expanded="true"] > svg { rotate: 180deg; }
+.mte-pc-splitbtn:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; border-radius: var(--radius-sm); }
+.mte-pc-splitic { display: inline-flex; padding-inline-start: 8px; }
+.mte-pc-splitic i { display: grid; place-items: center; width: 26px; height: 26px; margin-inline-start: -8px; border-radius: var(--radius-pill); box-sizing: border-box; border: 1.5px solid var(--umber-200); background: var(--plan-sand); color: var(--umber-800); }
+.mte-pc-parts { display: grid; margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--plan-hair); animation: mte-pc-open var(--dur-3) var(--ease-settle) both; }
+@keyframes mte-pc-open { from { opacity: 0; translate: 0 -4px; } }
+.mte-pc-parts li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 46px; border-bottom: 1px solid var(--plan-hair); color: var(--umber-800); }
+.mte-pc-parts li.is-total { border-bottom: 0; }
+.mte-pc-pl { min-width: 0; font-size: var(--text-body); font-weight: 700; color: var(--text-2); }
+.mte-pc-parts b { font-size: var(--text-body); font-weight: 800; color: var(--text); }
+.mte-pc-parts li.is-total .mte-pc-pl, .mte-pc-parts li.is-total b { font-weight: 900; color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .mte-pc-parts { animation: none; } }
+
+/* A badge in full (comp round 5, section 1): no white card, on the sheet's sand; a medal with a soft glow,
+   its ring filled as far as you came, its countries as stamps. */
+.mte-bd { position: relative; display: grid; justify-items: center; gap: var(--space-2); padding-bottom: var(--space-2); text-align: center; animation: mte-bd-in var(--dur-3) var(--ease-settle) both; }
+@keyframes mte-bd-in { from { opacity: 0; scale: 0.97; } }
+.mte-bd-nav { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.mte-bd-pos { font-size: var(--text-label); font-weight: 800; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.mte-bd-disc { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--mt-ring-quiet); color: var(--text); cursor: pointer; }
+.mte-bd-disc:active { scale: var(--press-scale-sm); }
+.mte-bd-disc:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
+.mte-bd-stage { position: relative; display: grid; place-items: center; width: 220px; height: 220px; margin-top: var(--space-1); }
+.mte-bd-glow { position: absolute; inset: -40px; border-radius: var(--radius-pill); background: radial-gradient(circle, color-mix(in srgb, var(--umber-500) 24%, transparent), transparent 62%); }
+.mte-bd.is-got .mte-bd-glow { background: radial-gradient(circle, color-mix(in srgb, var(--umber-500) 36%, transparent), transparent 64%); }
+.mte-bd-medal { position: relative; display: grid; place-items: center; width: 200px; height: 200px; }
+.mte-bd-medal svg { position: absolute; inset: 0; width: 200px; height: 200px; }
+.mte-bd-medal .trk { fill: none; stroke: var(--umber-200); stroke-width: 12; }
+.mte-bd-medal .arc { fill: none; stroke: url(#mte-bd-g); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray var(--dur-4) var(--ease-settle); }
+.mte-bd-medal .ticks { fill: none; stroke: var(--plan-sand); stroke-width: 14; }
+.mte-bd-medal .g0 { stop-color: var(--umber-500); }
+.mte-bd-medal .g1 { stop-color: var(--umber-800); }
+.mte-bd-core { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; width: 148px; height: 148px; border-radius: var(--radius-pill); background: radial-gradient(circle at 35% 30%, var(--plan-cream), var(--plan-sand-mid) 70%); box-shadow: var(--elev-mt-card); color: var(--umber-900); }
+.mte-bd-core b { font-size: var(--text-count-hero); font-weight: 900; line-height: 0.9; letter-spacing: var(--tracking-title); }
+.mte-bd-core small { font-size: var(--text-body); font-weight: 800; color: var(--text-3); }
+.mte-bd.is-got .mte-bd-core { background: radial-gradient(circle at 35% 30%, var(--umber-600), var(--umber-800) 60%, var(--umber-900)); color: var(--action-text); }
+.mte-bd.is-got .mte-bd-core small { color: var(--action-text); opacity: 0.85; }
+.mte-bd-rays { position: absolute; inset: -14px; border-radius: var(--radius-pill); background: repeating-conic-gradient(color-mix(in srgb, var(--umber-500) 30%, transparent) 0 4deg, transparent 4deg 18deg); -webkit-mask: radial-gradient(circle, transparent 99px, black 101px, black 112px, transparent 114px); mask: radial-gradient(circle, transparent 99px, black 101px, black 112px, transparent 114px); }
+.mte-bd-name { margin: var(--space-3) 0 0; font-size: var(--text-headline); font-weight: 900; letter-spacing: var(--tracking-title); line-height: 1.1; }
+.mte-bd-line { margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--umber-800); }
+.mte-bd-sub { max-width: 34ch; margin: 0; font-size: var(--text-body); font-weight: 600; line-height: 1.4; color: var(--text-2); }
+.mte-bd-when span { display: inline-flex; padding: 6px var(--space-3); border-radius: var(--radius-pill); background: var(--umber-100); color: var(--umber-800); font-size: var(--text-label); font-weight: 800; }
+.mte-bd-when { margin: 0; }
+.mte-bd-stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); width: 100%; margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.mte-bd-stamps.is-few { grid-template-columns: repeat(auto-fit, minmax(64px, 84px)); justify-content: center; }
+.mte-bd-stamps li { display: grid; justify-items: center; gap: 5px; min-width: 0; }
+.mte-bd-st { display: grid; place-items: center; width: 50px; height: 50px; border-radius: var(--radius-pill); border: 2px dashed var(--umber-300); color: var(--text-3); font-size: var(--text-body); font-weight: 900; }
+.mte-bd-stamps li.is-got .mte-bd-st { border: 0; background: var(--umber-800); box-shadow: var(--elev-mt-disc); }
+.mte-bd-st .country-flag { border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
+.mte-bd-stamps small { max-width: 100%; overflow-wrap: anywhere; font-size: var(--text-micro); font-weight: 800; line-height: 1.2; color: var(--text-3); }
+.mte-bd-stamps li.is-got small { color: var(--text-2); }
+.mte-bd-dots { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-4); }
+.mte-bd-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--umber-200); cursor: pointer; transition: width var(--dur-2) var(--ease-settle); }
+.mte-bd-dots button.is-at { width: 22px; background: var(--action); }
+@media (prefers-reduced-motion: reduce) { .mte-bd { animation: none; } }
+
+/* The notes sheet: the place, the note as a bubble (the traveller's own in terracotta), the writing line. */
+.mte-notes-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.mte-notes-th { flex: none; width: 48px; height: 48px; overflow: hidden; border-radius: var(--radius-control); }
+.mte-notes-img, .mte-notes-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mte-notes-where { display: flex; align-items: center; flex-wrap: wrap; gap: 4px var(--space-2); margin: 0; }
+.mte-notes-where b { font-size: var(--text-lead); font-weight: 900; }
+.mte-notes-where small { flex-basis: 100%; font-size: var(--text-label); font-weight: 700; color: var(--text-3); }
+.mte-notes-msg { display: grid; justify-items: start; gap: var(--space-2); margin-bottom: var(--space-4); }
+.mte-notes-msg.is-mine { justify-items: end; }
+.mte-notes-bub { max-width: 34ch; margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) var(--radius-sm); background: var(--plan-cream); box-shadow: var(--elev-mt-disc); font-size: var(--text-lead); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.mte-notes-bub small { display: block; margin-bottom: 2px; font-size: var(--text-micro); font-weight: 800; color: var(--umber-800); }
+.mte-notes-msg.is-mine .mte-notes-bub { border-radius: var(--radius-card) var(--radius-card) var(--radius-sm) var(--radius-card); background: var(--umber-800); color: var(--action-text); }
+.mte-notes-msg.is-mine .mte-notes-bub small { color: var(--action-text); opacity: 0.85; }
+.mte-notes-none { margin: 0 0 var(--space-4); font-size: var(--text-body); color: var(--text-3); }
+.mte-notes-form { display: flex; align-items: center; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--plan-hair); }
+.mte-notes-form .field { flex: 1 1 auto; min-width: 0; }
+.mte-notes-form .field-control input { min-height: 50px; border-radius: var(--radius-pill); background: var(--plan-cream); padding-inline: var(--space-4); }
+.mte-notes-send { display: grid; place-items: center; flex: none; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); cursor: pointer; }
+.mte-notes-send:disabled { opacity: 0.45; cursor: default; }
+.mte-notes-send:active { scale: var(--press-scale-sm); }
+.mte-notes-send:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
+/* ── The countries as a passport (K1 round 6, owner approved 2026-12-09:
+   comp countries.html A without the land strip). No white card and no
+   outlined chips: the count on the sand, then pages of round stamps. ── */
+.fsheet.mte-menu-sheet.mte-pp .fsheet-body { padding-bottom: 0; }
+.mte-pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--plan-hair); }
+.mte-pp-big { display: grid; gap: var(--space-2); margin: 0; }
+.mte-pp-n { display: flex; align-items: baseline; gap: var(--space-1); }
+.mte-pp-n b { display: inline-block; font-size: var(--text-count-hero); font-weight: 900; letter-spacing: -0.05em; line-height: 0.8; color: var(--umber-800); font-variant-numeric: tabular-nums; }
+.mte-pp-n small { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.mte-pp-lbl { font-size: var(--text-body); font-weight: 800; color: var(--text-2); }
+.mte-pp-land { display: grid; justify-items: end; gap: var(--space-1); margin: 0; padding: var(--space-2) 0 var(--space-1) var(--space-4); border-left: 1px solid var(--plan-hair); text-align: right; }
+.mte-pp-land b { font-size: var(--text-display); font-weight: 900; letter-spacing: -0.03em; line-height: 0.9; color: var(--text); font-variant-numeric: tabular-nums; }
+.mte-pp-land span { max-width: 120px; font-size: var(--text-label); font-weight: 700; line-height: 1.25; color: var(--text-2); }
+
+.mte-pp-page { margin-top: var(--space-5); }
+.mte-pp-rg { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
+.mte-pp-rg h3 { margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--text); }
+.mte-pp-rc { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; font-size: var(--text-body); font-weight: 800; color: var(--umber-800); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-pp-rc.is-zero { color: var(--text-3); }
+.mte-pp-seal { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--umber-800); color: var(--plan-cream); rotate: -10deg; }
+
+.mte-pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-3) var(--space-1); }
+.mte-pp-st { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-height: var(--tap); margin: 0; padding: var(--space-1) 0 0; border: 0; border-radius: var(--radius-card); background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mte-pp-st:disabled { cursor: default; }
+.mte-pp-st:focus-visible { outline: var(--stroke-focus) solid var(--umber-800); outline-offset: 2px; }
+.mte-pp-disc { margin-bottom: var(--space-1); position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 8%, var(--plan-sand)); transition: transform var(--dur-tick) var(--ease-tick); }
+.mte-pp-disc .country-flag { display: block; border-radius: var(--radius-sm); filter: grayscale(1) contrast(0.8); opacity: 0.42; }
+.mte-pp-st:active .mte-pp-disc { transform: scale(0.92); }
+.mte-pp-nm { max-width: 84px; font-size: var(--text-caption); font-weight: 700; line-height: 1.25; text-align: center; color: var(--text-2); overflow-wrap: break-word; hyphens: auto; }
+.mte-pp-dt { display: inline-flex; align-items: center; gap: 2px; margin-top: 0; font-size: var(--text-caption); font-weight: 800; line-height: 1.25; color: var(--umber-800); }
+.mte-pp-dt:empty { display: none; }
+.mte-pp-st.is-hand .mte-pp-nm,
+.mte-pp-st.is-trip .mte-pp-nm { color: var(--text); font-weight: 800; }
+.mte-pp-st.is-hand .country-flag,
+.mte-pp-st.is-trip .country-flag { filter: none; opacity: 1; }
+
+/* A hand mark: an inked double ring, tilted, with a tick. */
+.mte-pp-st.is-hand .mte-pp-disc { background: var(--plan-cream); border: 2.5px solid var(--umber-800); outline: 1.5px solid color-mix(in srgb, var(--umber-800) 55%, transparent); outline-offset: -8px; transform: rotate(-7deg); }
+.mte-pp-st.is-hand:active .mte-pp-disc { transform: rotate(-7deg) scale(0.92); }
+.mte-pp-ck { position: absolute; right: -5px; bottom: -3px; display: grid; place-items: center; width: 24px; height: 24px; border: 2.5px solid var(--plan-sand); border-radius: var(--radius-pill); background: var(--umber-800); color: var(--plan-cream); box-sizing: content-box; }
+
+/* Via a trip: a solid stamp with its month; it opens the country. */
+.mte-pp-st.is-trip .mte-pp-disc { background: radial-gradient(circle at 34% 28%, var(--umber-500), var(--umber-800) 72%); transform: rotate(5deg); }
+.mte-pp-st.is-trip .mte-pp-disc::before { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--plan-cream) 60%, transparent); border-radius: var(--radius-pill); }
+.mte-pp-st.is-trip .country-flag { outline: 2.5px solid var(--plan-cream); }
+.mte-pp-st.is-trip:active .mte-pp-disc { transform: rotate(5deg) scale(0.92); }
+
+.mte-pp-ink { position: absolute; inset: 0; border-radius: var(--radius-pill); pointer-events: none; opacity: 0; }
+
+.mte-pp-foot { position: sticky; bottom: 0; z-index: 1; margin: var(--space-5) calc(var(--space-4) * -1) 0; padding: var(--space-6) var(--space-4) var(--space-5); border-top: 0; background: linear-gradient(color-mix(in srgb, var(--plan-sand) 0%, transparent), var(--plan-sand) 42%); }
+.mte-pp-foot .btn { min-height: 54px; border-radius: var(--radius-pill); }
+@media (max-width: 768px) {
+  .mte-pp-foot .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mte-pp-n b.is-roll { animation: mte-pp-roll var(--dur-reveal) var(--ease-pop) both; }
+  .mte-pp-rc.is-bump { animation: mte-pp-bump var(--dur-pop) var(--ease-pop) both; }
+  .mte-pp-st.is-just .mte-pp-disc { animation: mte-pp-slam var(--dur-reveal) var(--ease-pop) both; }
+  .mte-pp-st.is-just .mte-pp-ck { animation: mte-pp-pop var(--dur-settle) var(--ease-pop) var(--dur-paint) both; }
+  .mte-pp-st.is-just .mte-pp-ink { border: 3px solid color-mix(in srgb, var(--umber-600) 55%, transparent); animation: mte-pp-ink var(--dur-reveal) var(--ease-out) var(--dur-1) both; }
+}
+@keyframes mte-pp-roll { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes mte-pp-bump { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+@keyframes mte-pp-slam { 0% { transform: scale(1.7) rotate(-20deg); opacity: 0; } 50% { transform: scale(0.9) rotate(-5deg); opacity: 1; } 72% { transform: scale(1.05) rotate(-8deg); } 100% { transform: rotate(-7deg); } }
+@keyframes mte-pp-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: none; } }
+@keyframes mte-pp-ink { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.75); opacity: 0; } }
