@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
@@ -10,8 +10,9 @@ import { REGIONS } from '../../lib/myTrips.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import {
-  BadgesRow, CostChart, PastCard, PastYear, Sect, YearBars,
+  BadgesRow, PastCard, PastYear, Sect,
 } from './EuropeParts.jsx';
+import { StatsRow, StatsSheet } from './StatsSheet.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
 function badgeOf(t, m, fmtMonth) {
@@ -37,10 +38,10 @@ function badgeOf(t, m, fmtMonth) {
  *
  * Empty: Add a past trip and See an example. With a record, in the
  * reference's order: the past trips, by year or by grade (the one list is
- * also the trip log), the milestone badges, then Nights
- * per year (a tap filters the map and the cost chart) and What your trips
- * cost. When you travel went on 2026-12-09 (owner). A first record (under
- * three trips) shows what it cost only.
+ * also the trip log), the milestone badges, then the Statistics row: the
+ * busiest year's stamp with the nights and the average a day, opening the
+ * Statistics sheet (nights per year as stamps, what the trips cost on their
+ * photos; owner 2026-12-10, comp v2 B). When you travel went on 2026-12-09.
  *
  *   trips      past trips in lib/atlasFacts' plain shape (examples only in example mode)
  *   year, onYear   the year filter, shared with the map
@@ -61,10 +62,24 @@ export function YourEurope({
   // Past trips by year or by the traveller's own grade: the one list that
   // also is the trip log (owner review 2026-11-22: the log repeated the list).
   const [order, setOrder] = useState('year');
+  // Statistics opens as a sheet from its row (owner 2026-12-10, comp v2 B).
+  const [stats, setStats] = useState(false);
+  const statsRef = useRef(null);
   const has = trips.length > 0;
   const tv = useMemo(() => (year == null ? trips : trips.filter((x) => tripYear(x) === year)), [trips, year]);
   const bars = useMemo(() => nightsPerYear(trips), [trips]);
   const log = useMemo(() => tripLogOrder(trips), [trips]);
+
+  // Phone and tablet: one add for the tab, pinned over the dock like Friends'
+  // New (owner 2026-12-10, head comp v1 B); from 1024 px the Add in Past
+  // trips' head and the empty state's pill are that door.
+  const pin = !example && !pastForm && onAddPast ? (
+    <div className="fr-fab-wrap mte-fab-wrap">
+      <Pressable className="fr-fab" data-mte="add-past-pin" haptic="tick" onClick={onAddPast}>
+        <HouseIcon.plus size={20} /><span aria-hidden="true">{t('mte.addPast')}</span><span className="sr-only">{t('saved.addPastTrip')}</span>
+      </Pressable>
+    </div>
+  ) : null;
 
   if (!has && !pastForm && !error) {
     return (
@@ -76,18 +91,25 @@ export function YourEurope({
           {/* Owner 2026-12-08: the question went; the pill says it. A screen
               reader still hears it. */}
           <p className="sr-only" role="status">{t('mt.whereBeen')}</p>
-          <Button variant="primary" go block haptic="confirm" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
+          <Button variant="primary" go block haptic="confirm" className="mte-eu-empty-go" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
           {onExample && <Button variant="quiet" block haptic="tick" onClick={onExample}>{t('mt.seeExample')}</Button>}
         </div>
+        {pin}
       </div>
     );
   }
 
   // Each trip with what it cost, and the past row's photo for its column.
   const rowOf = new Map(past.map((x) => [x.id, x]));
-  const spent = tv.filter((x) => Number.isFinite(x.spendPP) && x.spendPP > 0 && x.nights > 0)
-    .map((x) => ({ ...x, year: tripYear(x), img: rowOf.get(x.id)?.img || null, iso2: rowOf.get(x.id)?.iso2 || x.countries?.[0] || '' }));
-  const missing = tv.length - spent.length;
+  // A past row may carry its record's id in another form (a plan's row is
+  // `p<id>`): the same title and start date is the same trip.
+  const rowFor = (x) => rowOf.get(x.id) || past.find((r) => r.title === x.title && r.start && r.start === x.start) || null;
+  // Every year's trips go to the chart, the picked year with them: the chart
+  // quiets the other years instead of dropping them (owner 2026-12-10, "when
+  // I filter on one year everything breaks").
+  const spent = trips.filter((x) => Number.isFinite(x.spendPP) && x.spendPP > 0 && x.nights > 0)
+    .map((x) => ({ ...x, year: tripYear(x), img: rowFor(x)?.img || null, iso2: rowFor(x)?.iso2 || x.countries?.[0] || '' }));
+  const missing = tv.length - spent.filter((x) => year == null || x.year === year).length;
   const ask = log.unrated.find((x) => x.id === askId) || (trips.length < 3 ? log.unrated[0] : null);
   const rate = ask ? (
     <RateTrip title={ask.title} onRate={(n) => { onGrade?.(ask.id, n); setAskId(''); }} />
@@ -186,24 +208,12 @@ export function YourEurope({
       ))}
     </Sect>
   );
-  const first = trips.length < 3;
-  // Owner 2026-12-09: with no trip's spending known the cost chart is not
-  // shown at all (an empty card asking to fill in spending read as out of
-  // place here); what a trip cost is filled in on that trip.
-  const cost = spent.length === 0 ? null : (
-    <CostChart
-      trips={spent}
-      per={per}
-      onPer={setPer}
-      missing={example ? 0 : missing}
-      onFill={() => onFill?.(tv.find((x) => !(x.spendPP > 0))?.id)}
-    />
-  );
+  // Owner 2026-12-09: with no trip's spending known there is no cost part;
+  // what a trip cost is filled in on that trip. The row still shows the nights.
+  const fill = () => { setStats(false); onFill?.(tv.find((x) => !(x.spendPP > 0))?.id); };
   // K1 checkpoint E (`mytrips-europe.png`): the map, then the past trips, the
-  // Badges row and the year card row, then the charts on the ground. From
-  // 1024 px two panes: the past trips and rows on the left, the map with the
-  // charts under it on the right. A first record (under three trips) shows
-  // what it cost only; the other charts need more trips to say anything.
+  // Badges row and the Statistics row. From 1024 px the past trips and rows
+  // sit in the left pane beside the map.
   return (
     <div className="mt-europe atlas-eu mte-europe">
       {example && <ExampleBar onClose={onExampleClose} />}
@@ -213,15 +223,24 @@ export function YourEurope({
         <div className="mte-doors">
           {/* Owner 2026-12-09: the year card row went ("not convinced yet"); the studio code stays for later. */}
           <BadgesRow items={items} />
+          {bars.length > 0 && <StatsRow bars={bars} year={year} spent={spent} onOpen={() => setStats(true)} btnRef={statsRef} />}
         </div>
       </div>
-      {(!first || cost) && (
-        <div className="mte-eu-charts" data-mte="europe-charts">
-          {!first && <YearBars data={bars} year={year} onYear={onYear} />}
-          {/* Owner 2026-12-09: When you travel went ("I won't use it"). */}
-          {cost}
-        </div>
+      {stats && (
+        <StatsSheet
+          bars={bars}
+          year={year}
+          onYear={onYear}
+          spent={spent}
+          per={per}
+          onPer={setPer}
+          missing={example ? 0 : missing}
+          onFill={fill}
+          fmtMonth={fmtMonth}
+          onClose={() => { setStats(false); statsRef.current?.focus(); }}
+        />
       )}
+      {pin}
     </div>
   );
 }

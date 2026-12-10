@@ -130,7 +130,9 @@ async function runOne(browser, v, w) {
       const face = p.querySelector('.mte-tp .page-face');
       const fr = face?.getBoundingClientRect();
       return {
-        plate: !!plate && pr.width > 100 && pr.height >= 44 && plate.innerText.trim().length > 3,
+        // Owner 2026-12-10 (head comp v1 B): a round icon below 1024 px, its word from 1024 px; the switch is one row with it.
+        plate: !!plate && pr.height >= 40 && (plate.getAttribute('aria-label') || '').length > 3 && (innerWidth < 1024 || plate.innerText.trim().length > 3),
+        row: (() => { const r = p.querySelector('.mte-hrow'); const tl = p.querySelector('.mte-seg .ui-tabs')?.getBoundingClientRect(); return !!r && !!tl && tl.right <= pr.left + 1 && Math.abs((tl.top + tl.bottom) / 2 - (pr.top + pr.bottom) / 2) < 4; })(),
         counts: [...p.querySelectorAll('[role="tab"]')].filter((t) => /\d/.test(t.innerText)).length,
         h1: p.querySelectorAll('h1').length,
         face: innerWidth >= 1024 || (!!face && fr.width >= 44 && !!face.querySelector('a, button')),
@@ -138,7 +140,7 @@ async function runOne(browser, v, w) {
     });
     // The drawn title went with 38a0a20203 (owner 2026-12-08, "My trips without
     // its title"); the h1 stays for screen readers, counted above.
-    if (!head.plate || head.counts || head.h1 !== 1 || !head.face) { row.head = head; row.ok = false; }
+    if (!head.plate || !head.row || head.counts || head.h1 !== 1 || !head.face) { row.head = head; row.ok = false; }
     // K1 commit 11 (`mytrips-desktop.png`): from 1024 px two panes, the next
     // trip (or today) and Your Europe's map on the right beside the head, the
     // next trip not repeated on the left; below 1024 one column under the head.
@@ -237,14 +239,15 @@ async function flowPlacement(browser, v, tab, height) {
     // Commit 10: two panes, the past trips and rows left, the map right.
     // Commit 11: the head shares the left pane and the map stands from the
     // top beside it, so the charts follow the past trips on the left.
+    // Owner 2026-12-10: the charts became the Statistics row, last in the left pane.
     if (document.querySelector('.mt-panel.is-europe')) {
       const main = box('.mte-eu-main');
       const stage = box('.mte-eu');
-      const rest = box('.mte-eu-charts');
+      const rest = box('[data-mte="stats"]');
       return {
         hero: !!main,
         beside: !!(main && stage && stage.l >= main.r - 1 && stage.t <= main.t + 1),
-        under: !!(rest && stage && main && rest.t >= main.b - 1 && rest.r <= stage.l + 1),
+        under: !!(rest && stage && main && rest.t >= main.t && rest.b <= main.b + 1 && rest.r <= stage.l + 1),
         pastInSlot: !!document.querySelector('.atlas-slot'),
         log: !!document.getElementById('mt-log-h'),
       };
@@ -955,7 +958,7 @@ async function europeChecks(browser, v, w) {
   const fails = [];
   const bad = (m) => fails.push(m);
   const P = '.saved-trips-panel';
-  const S = `${P} [data-mte="europe-stage"]`;
+  let S = `${P} [data-mte="europe-stage"]`;
   // Owner 2026-12-09: the count stands in the counter above the map (none on an empty record).
   const fig = async () => ((await page.locator(`${S} .mte-cnt-big b`).count()) ? Number(await page.locator(`${S} .mte-cnt-big b`).textContent()) : 0);
   const onParts = () => page.locator(`${S} .mte-cnt-strip i[class*="is-"]:not(.is-off)`).count();
@@ -970,6 +973,20 @@ async function europeChecks(browser, v, w) {
     await showTab(page, 2);
     await page.waitForTimeout(1500);
     if (await page.locator(`${P} .atlas-slot`).count()) bad('the old map stage still mounts');
+    // Owner 2026-12-10 (head comp v1 B): below 1024 px a record with trips is one
+    // summary row (thumbnail, count, progress, no region goal) and the map opens
+    // in a sheet; the map checks below run inside that sheet.
+    const sum = page.locator(`${P} [data-mte="europe-open"]`);
+    if (await sum.count()) {
+      if (w >= 1024) bad('the summary row shows from 1024 px');
+      const row = await sum.evaluate((e) => ({ h: e.getBoundingClientRect().height, txt: e.innerText, fig: e.querySelector('.mte-sum-big b')?.textContent, bar: !!e.querySelector('.mte-sum-bar i'), goal: !!e.querySelector('.mte-cnt-goal, [class*="flag"]') }));
+      if (row.h > 140 || !row.fig || !row.bar || row.goal) bad(`summary row: ${JSON.stringify(row)}`);
+      await sum.click();
+      await page.waitForTimeout(900);
+      S = '.fsheet.mte-mapsheet';
+      if (!(await page.locator(`${S} svg.mt-eumap`).count())) bad('the summary row does not open the map');
+      if (Number(await page.locator(`${S} .mte-cnt-big b`).textContent().catch(() => '-1')) !== Number(row.fig)) bad('the row and the sheet disagree on the count');
+    } else if (w < 1024 && v !== 'empty') bad('no summary row below 1024 px');
     if (!(await page.locator(S).count())) { bad('no map'); return { w: `${w} europe ${v}`, fails }; }
     const parts = v === 'empty' ? 43 : await page.locator(`${S} .mte-cnt-strip i`).count();
     if (parts < 40) bad(`${parts} parts on the counter's strip`);
@@ -1005,10 +1022,10 @@ async function europeChecks(browser, v, w) {
       // Commit 10: empty, one line, one pill (Add a past trip), one quiet way.
       const em = await page.evaluate(() => {
         const e = document.querySelector('[data-mte="europe-empty"]');
-        return e ? { lines: e.querySelectorAll('.mte-eu-empty-l').length, pills: e.querySelectorAll('.btn-primary').length, quiet: e.querySelectorAll('.btn-quiet').length, pill: e.querySelector('.btn-primary')?.innerText || '' } : null;
+        return e ? { lines: e.querySelectorAll('.mte-eu-empty-l').length, pills: e.querySelectorAll('.btn-primary').length, quiet: e.querySelectorAll('.btn-quiet').length, pill: e.querySelector('.btn-primary')?.textContent || '', pin: !!document.querySelector('[data-mte="add-past-pin"]') } : null;
       });
       // The line (the question) went with 38a0a20203 (owner 2026-12-08).
-      if (!em || em.lines > 1 || em.pills !== 1 || em.quiet > 1 || !/Add a past trip/.test(em.pill)) bad(`empty state: ${JSON.stringify(em)}`);
+      if (!em || em.lines > 1 || em.pills !== 1 || em.quiet > 1 || !/Add a past trip/.test(em.pill) || (w < 1024 && !em.pin)) bad(`empty state: ${JSON.stringify(em)}`);
       return { w: `${w} europe ${v}`, fails };
     }
     // K1 commit 10 (`mytrips-europe.png`, lower half): past trips by year as
@@ -1037,14 +1054,15 @@ async function europeChecks(browser, v, w) {
         openText: open.every((e) => e.querySelector('.mte-lc-name')?.innerText.trim() && /\d+ nights?/.test(e.querySelector('.mte-pc-figs')?.innerText || '')),
         thinWords: thin.filter((e) => e.innerText.trim()).length,
         thinNamed: thin.every((e) => (e.getAttribute('aria-label') || '').trim().length > 2),
-        add: /Add/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        // Below 1024 px the add is pinned over the dock (owner 2026-12-10); from 1024 px it heads Past trips.
+        add: innerWidth < 1024 ? !!q('[data-mte="add-past-pin"]') && q('[data-mte="add-past-pin"]').getBoundingClientRect().height >= 44 : /Add/.test(q('[data-mte="add-past"]')?.innerText || ''),
         // Round 8 (owner 2026-12-09): no card's column may run below its photo.
         tall: [...document.querySelectorAll('.mte-europe .mte-lc-in')].filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
         clipped: window.__mteClipped([...document.querySelectorAll('.mte-europe .mte-lc-in')]),
         badge: q('[data-mte="badges"]')?.innerText || '',
         yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
         white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
-        order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="europe-charts"]')],
+        order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="stats"]')],
       };
     });
     if (!lower.yearOnly) bad('a past trips year heading carries more than the year');
@@ -1060,6 +1078,10 @@ async function europeChecks(browser, v, w) {
     if (lower.white) bad(`${lower.white} charts on a card, not the ground`);
     if (w < 1024 && !(lower.order[0] < lower.order[1] && lower.order[1] < lower.order[2])) bad(`order on a phone: ${lower.order.join(', ')}`);
     const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);
+    // The map sheet covers the page below 1024 px: close it for the page's rows,
+    // open it again for the map's own checks.
+    const inSheet = S === '.fsheet.mte-mapsheet';
+    if (inSheet) await closeSheet();
     await page.locator('[data-mte="badges"]').click();
     await page.waitForTimeout(700);
     // Owner 2026-12-09: one fixed set of ten, as rings; a tap says what one is.
@@ -1076,6 +1098,48 @@ async function europeChecks(browser, v, w) {
     await closeSheet();
     if (await page.locator('.fsheet.mte-badges').count()) bad('Escape does not close the badges sheet');
     if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'badges'))) bad('focus does not return to the Badges row');
+    // Owner 2026-12-10 (comp v2 B): Statistics opens as a sheet. A stamp a year,
+    // one inked; every year pill keeps the page's shape, nothing runs off the
+    // sheet; the row opens with a mouse from 769 px too (the trips' rails once
+    // anchored the scroll and the panel jumped away under the pointer).
+    const srow = page.locator('[data-mte="stats"]');
+    await srow.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(400);
+    const sbx = await srow.boundingBox();
+    await page.mouse.click(sbx.x + sbx.width / 2, sbx.y + sbx.height / 2);
+    await page.waitForTimeout(900);
+    if (!(await page.locator('.fsheet.mte-stats').count())) bad('the Statistics row does not open its sheet');
+    else {
+      const pillsN = await page.locator('.fsheet.mte-stats .mte-st-pill').count();
+      for (let i = 0; i < pillsN; i++) {
+        await page.locator('.fsheet.mte-stats .mte-st-pill').nth(i).click();
+        await page.waitForTimeout(350);
+        const st = await page.evaluate(() => {
+          const b = document.querySelector('.fsheet.mte-stats .fsheet-body');
+          const box = b.getBoundingClientRect();
+          const pad = parseFloat(getComputedStyle(b).paddingLeft);
+          return {
+            pill: b.querySelector('.mte-st-pill[aria-pressed="true"]')?.innerText || '',
+            stamps: b.querySelectorAll('.mte-st-stamps .mte-st-stb').length,
+            on: b.querySelectorAll('.mte-st-stamps .mte-st-stb.is-on').length,
+            bigs: b.querySelectorAll('.mte-st-big').length,
+            spill: [...b.querySelectorAll('*')].filter((e) => !e.closest('.mte-st-rail, .mte-st-pills, .mte-st-stamps, svg'))
+              .filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > box.right - pad + 0.5 || r.left < box.left + pad - 0.5); })
+              .map((e) => String(e.className)).slice(0, 3),
+            stampOut: [...b.querySelectorAll('.mte-st-stamps .mte-st-stb')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left || r.right > box.right; }).length,
+          };
+        });
+        if (st.stamps !== pillsN - 1 || st.on !== 1 || st.bigs < 1 || st.spill.length || st.stampOut) bad(`statistics ${st.pill}: ${JSON.stringify(st)}`);
+      }
+      const axS = await new AxeBuilder({ page }).include('.fsheet.mte-stats').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const seriousS = axS.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+      if (seriousS.length) bad(`axe on the statistics sheet: ${seriousS.join(', ')}`);
+      await page.locator('.fsheet.mte-stats .mte-st-pill').first().click();
+      await closeSheet();
+      if (await page.locator('.fsheet.mte-stats').count()) bad('Escape does not close the statistics sheet');
+      if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'stats'))) bad('focus does not return to the Statistics row');
+    }
+    if (inSheet) { await page.locator(`${P} [data-mte="europe-open"]`).click(); await page.waitForTimeout(900); }
     // A country with a record opens its sheet.
     const been = await pickCc('been');
     await tapCc(been);
@@ -1231,7 +1295,8 @@ if (VARIANTS.includes('lots')) {
 }
 for (const v of ['years', 'empty'].filter((x) => VARIANTS.includes(x))) {
   for (const w of WIDTHS) {
-    try { tickets.push(await europeChecks(browser, v, w)); } catch (e) { tickets.push({ w: `${w} europe ${v}`, fails: [e.message.split('\n')[0]] }); }
+    // A timeout names its locator, so a failure says which step it was.
+    try { tickets.push(await europeChecks(browser, v, w)); } catch (e) { tickets.push({ w: `${w} europe ${v}`, fails: [e.message.split('\n').filter((l, i) => i === 0 || /locator\(/.test(l)).slice(0, 2).join(' / ')] }); }
   }
 }
 await browser.close();

@@ -1,4 +1,4 @@
-import React, { forwardRef, useMemo, useState } from 'react';
+import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
@@ -11,6 +11,26 @@ import { REGIONS } from '../../lib/myTrips.js';
 import { activeLocale } from '../../lib/localeState.js';
 import { countryName } from '../../lib/countryName.js';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
+import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+
+// Below 1024 px Your Europe's record is one summary row and the map opens in
+// a sheet (owner 2026-12-10, head comp v1 B); from 1024 px the map keeps its
+// own pane beside the trips.
+const WIDE = '(min-width: 1024px)';
+function useWide() {
+  const read = () => { try { return window.matchMedia(WIDE).matches; } catch { return true; } };
+  const [on, setOn] = useState(read);
+  useEffect(() => {
+    let mq;
+    try { mq = window.matchMedia(WIDE); } catch { return undefined; }
+    const change = () => setOn(mq.matches);
+    change();
+    mq.addEventListener('change', change);
+    return () => mq.removeEventListener('change', change);
+  }, []);
+  return on;
+}
 
 // The comp's frame of europe_map.json (`comp/e/e1.js` VB0): all of the
 // catalogue with sea to the east, where the ring stands.
@@ -123,6 +143,9 @@ export const EuropeStage = forwardRef(function EuropeStage({
   const { t } = useI18n();
   const L = layer || NO_LAYER;
   const empty = been.size === 0;
+  const wide = useWide();
+  const [open, setOpen] = useState(false);
+  const sumRef = useRef(null);
   // The fill by year plays once a session, the first time the tab shows.
   const [fill] = useState(() => {
     if (empty) return false;
@@ -147,51 +170,97 @@ export const EuropeStage = forwardRef(function EuropeStage({
     else onCountry?.(cc);
   };
   const years = L.years || [];
-  return (
-    <section className="mte-eu" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
-      {!empty && total > 0 && <Counter geo={geo} L={L} been={been} total={total} year={year} n={n} onList={onList} listRef={listRef} />}
-      <div className={`mte-eu-stage atlas-plate${fill ? ' is-fill' : ''}`} style={{ ...plateColours(), ...(fill ? { '--fill-step': `${fillStep(fillYears.length)}ms` } : {}) }}>
-        <EuropeMap
-          geo={geo}
-          been={been}
-          next={next}
-          saved={EMPTY}
-          showSaved={false}
-          label={t('mt.mapEurope', { n, total })}
-          picked={picked}
-          onPick={onPick}
-          viewBox={VB.join(' ')}
-          classOf={classOf}
-          hatchW={9}
-          dotR={11}
-          className="is-tappable"
-          soft={SOFT}
-        />
-        {geo && stamps.length > 0 && (
-          <div className="mte-eu-stamps" aria-hidden="true">
-            {stamps.map((s) => (
-              <span key={s.key} className={`mte-eu-stamp${s.next ? ' is-next' : ''}`} style={{ ...at(s.x, s.y), '--r': `${stampTilt(s.key)}deg` }}>
-                <HeroImage url={s.img} city={s.name} className="mte-eu-stamp-img" maxWidth={160} ratio={[1, 1]} sizes="54px" />
-                <span className="mte-eu-stamp-n">{s.name}</span>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-      {empty && <p className="mte-eu-hint">{nextLine || t('mt.tapCountries')}</p>}
-      {years.length > 0 && (
-        <div className="mte-yline" role="group" aria-label={t('mt.yearFilter')}>
-          <span className="mte-yline-trk" aria-hidden="true" />
-          <Pressable className="mte-yline-y is-all" haptic="tick" aria-pressed={year == null} onClick={() => onYear?.(null)}>
-            <i aria-hidden="true" />{t('mt.allYears')}
-          </Pressable>
-          {years.map((y) => (
-            <Pressable key={y} className="mte-yline-y" haptic="tick" aria-pressed={year === y} onClick={() => onYear?.(year === y ? null : y)}>
-              <i className={`is-r${ramp[y] ?? 0}`} aria-hidden="true" />{y}
-            </Pressable>
+  const counter = !empty && total > 0
+    ? <Counter geo={geo} L={L} been={been} total={total} year={year} n={n} onList={onList} listRef={listRef} />
+    : null;
+  const plate = (
+    <div className={`mte-eu-stage atlas-plate${fill ? ' is-fill' : ''}`} style={{ ...plateColours(), ...(fill ? { '--fill-step': `${fillStep(fillYears.length)}ms` } : {}) }}>
+      <EuropeMap
+        geo={geo}
+        been={been}
+        next={next}
+        saved={EMPTY}
+        showSaved={false}
+        label={t('mt.mapEurope', { n, total })}
+        picked={picked}
+        onPick={onPick}
+        viewBox={VB.join(' ')}
+        classOf={classOf}
+        hatchW={9}
+        dotR={11}
+        className="is-tappable"
+        soft={SOFT}
+      />
+      {geo && stamps.length > 0 && (
+        <div className="mte-eu-stamps" aria-hidden="true">
+          {stamps.map((s) => (
+            <span key={s.key} className={`mte-eu-stamp${s.next ? ' is-next' : ''}`} style={{ ...at(s.x, s.y), '--r': `${stampTilt(s.key)}deg` }}>
+              <HeroImage url={s.img} city={s.name} className="mte-eu-stamp-img" maxWidth={160} ratio={[1, 1]} sizes="54px" />
+              <span className="mte-eu-stamp-n">{s.name}</span>
+            </span>
           ))}
         </div>
       )}
+    </div>
+  );
+  const yearLine = years.length > 0 ? (
+    <div className="mte-yline" role="group" aria-label={t('mt.yearFilter')}>
+      <span className="mte-yline-trk" aria-hidden="true" />
+      <Pressable className="mte-yline-y is-all" haptic="tick" aria-pressed={year == null} onClick={() => onYear?.(null)}>
+        <i aria-hidden="true" />{t('mt.allYears')}
+      </Pressable>
+      {years.map((y) => (
+        <Pressable key={y} className="mte-yline-y" haptic="tick" aria-pressed={year === y} onClick={() => onYear?.(year === y ? null : y)}>
+          <i className={`is-r${ramp[y] ?? 0}`} aria-hidden="true" />{y}
+        </Pressable>
+      ))}
+    </div>
+  ) : null;
+
+  // Phone and tablet with a record: one row (the map small, the count, how
+  // far along) and the years; the row opens the whole map with its counter
+  // and the region goal in a sheet (owner 2026-12-10, head comp v1 B: "I like
+  // B, but just remove nog 1: Ierland" from the row).
+  // Hand marks alone keep the map on the page: it is where you tap them.
+  if (!empty && years.length > 0 && !wide) {
+    const share = total > 0 ? Math.round((100 * n) / total) : 0;
+    return (
+      <section className="mte-eu is-compact" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
+        <Pressable ref={sumRef} className="mte-sum" data-mte="europe-open" haptic="tick" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <span className="mte-sum-th atlas-plate" style={plateColours()} aria-hidden="true">
+            <EuropeMap geo={geo} been={been} next={next} saved={EMPTY} showSaved={false} label="" viewBox={VB.join(' ')} classOf={classOf} hatchW={9} dotR={0} />
+          </span>
+          <span className="mte-sum-tx">
+            <span className="mte-sum-big"><b>{n}</b><span>{t('mte.ofCountries', { n: total })}</span></span>
+            <span className="mte-sum-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
+          </span>
+          <ChevronRightIcon size={20} />
+          <span className="sr-only">{t('mte.openMap')}</span>
+        </Pressable>
+        {yearLine}
+        {open && (
+          <SheetShell
+            title={t('mte.yourEurope')}
+            labelId="mte-map-title"
+            width={640}
+            className="mte-menu-sheet mte-mapsheet"
+            onClose={() => { setOpen(false); sumRef.current?.focus(); }}
+          >
+            {counter}
+            {plate}
+            {yearLine}
+          </SheetShell>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section className="mte-eu" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
+      {counter}
+      {plate}
+      {empty && <p className="mte-eu-hint">{nextLine || t('mt.tapCountries')}</p>}
+      {yearLine}
       {/* With an empty record there is no counter; the list stays the keyboard's way in. */}
       {empty && <Pressable ref={listRef} className="mte-eu-list" data-mte="countries-list" haptic="tick" onClick={onList}>{t('mt.countriesList')}</Pressable>}
     </section>

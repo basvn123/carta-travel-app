@@ -10,10 +10,9 @@ import { formatMoney } from '../../lib/money.js';
 import { RateTrip } from './TripParts.jsx';
 import { activeLocale } from '../../lib/localeState.js';
 import { EuropeMap } from './atlas/AtlasPlate.jsx';
-import { leadYear } from '../../lib/atlasFacts.js';
 import { CardMenu } from './parts.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { SectHead, Frame2, Silhouette } from './atlas/Ink.jsx';
+import { SectHead, Silhouette } from './atlas/Ink.jsx';
 import { ListCard, Notch, Fig, LineIcon } from './ListCard.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -28,190 +27,12 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
  * fixed size (73-mytrips-reel.css).
  */
 
-const nf = (n, d = 0) => Number(n).toLocaleString(activeLocale(), { minimumFractionDigits: d, maximumFractionDigits: d });
-
 export function Sect({ title, count = null, action = null, full = false, children, id, className = '' }) {
   return (
     <section className={`atlas-sect${full ? ' is-full' : ''}${className ? ` ${className}` : ''}`} aria-labelledby={id}>
       <SectHead id={id} title={title} count={count} action={action} />
       {children}
     </section>
-  );
-}
-
-/**
- * Nights per year (owner 2026-12-09, the approved comp): the whole record as
- * one big figure, each year a soft column on its own track with its nights
- * over the fill, the lead year (the picked one, else the latest full year) in
- * terracotta. No record line, no change chip, no average line. Each column is
- * a button: a tap filters the map and the other charts by that year, a
- * second tap clears it, All years too.
- */
-export function YearBars({ data, year, onYear }) {
-  const { t } = useI18n();
-  const lead = leadYear(data, year);
-  const max = Math.max(1, ...data.map((d) => d.nights));
-  const total = data.reduce((n, d) => n + d.nights, 0);
-  const cols = { gridTemplateColumns: `repeat(${Math.max(1, data.length)}, minmax(0, 1fr))` };
-  const all = year != null ? <Pressable className="atlas-lnk" onClick={() => onYear?.(null)}>{t('mt.allYears')}</Pressable> : null;
-  return (
-    <Sect id="mt-npy-h" className="mt-chart mte-nights" title={t('mt.nightsPerYear')} action={all}>
-      <p className="mte-big">
-        <b>{nf(total)}</b>
-        <small>{t(data.length === 1 ? 'mt.nightsYears1' : 'mt.nightsYearsN', { n: data.length })}</small>
-      </p>
-      <div className="mte-nbars" style={cols} role="group" aria-label={t('mt.nightsPerYear')}>
-        {data.map((d) => {
-          // Room over the tallest fill for its figure.
-          const h = Math.max(8, Math.round((d.nights / max) * 82));
-          return (
-            <Pressable
-              key={d.year}
-              className={`mte-nbar${d.year === lead ? ' is-lead' : ''}`}
-              haptic="tick"
-              aria-pressed={year === d.year}
-              aria-label={t('mt.yearBarAria', { year: d.year, n: d.nights })}
-              onClick={() => onYear?.(year === d.year ? null : d.year)}
-            >
-              <span className="mte-nbar-trk" aria-hidden="true">
-                <i style={{ height: `${h}%` }} />
-                <em style={{ bottom: `${h}%` }}>{d.nights}</em>
-              </span>
-              <span className="mte-nbar-y" aria-hidden="true">{d.year}</span>
-            </Pressable>
-          );
-        })}
-      </div>
-    </Sect>
-  );
-}
-
-/** The categories a memory and the road ledger hold; anything else is Other. */
-const COST_CATS = ['flights', 'stay', 'food', 'transport', 'activities', 'other'];
-
-/** Whole euros that add up to `total` exactly: each part rounded, the euro
- *  left over goes to the largest part (honest numbers, no rounding line). */
-function wholeParts(parts, total) {
-  const out = parts.map((p) => ({ ...p, e: Math.round(p.v) }));
-  const left = total - out.reduce((n, p) => n + p.e, 0);
-  if (out.length && left) out.reduce((m, p) => (p.v > m.v ? p : m), out[0]).e += left;
-  return out;
-}
-
-/**
- * What your trips cost (owner 2026-12-09, the approved comp, round 5): on the
- * page's own ground, no card. One big figure, the average a day or a trip.
- * One soft column per trip, dearest first, the trip's photo under it in
- * place of a name; the chosen column (the dearest at first) is lit, its
- * largest part dark and the rest light, with its figure in a dark label over
- * it. Under the photos the chosen trip: its name, how far over or under the
- * average, then its two largest parts (any further ones as Other) and its
- * nights, each part with its difference from the average's same part.
- * Only what the traveller logged is drawn (build spec, honest numbers).
- */
-export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
-  const { t } = useI18n();
-  const [pick, setPick] = useState('');
-  const rows = trips.map((x) => {
-    const d = per === 'day' ? Math.max(1, x.nights) : 1;
-    const by = {};
-    Object.entries(x.spendByCat || {}).forEach(([k, v]) => {
-      const cat = COST_CATS.includes(k) ? k : 'other';
-      if (Number(v) > 0) by[cat] = (by[cat] || 0) + Number(v) / d;
-    });
-    return { x, v: x.spendPP / d, by };
-  }).sort((a, b) => b.v - a.v);
-  const seg = (
-    <Frame2 className="mt-cost-seg" label={t('mt.costTitle')} options={[['day', t('mt.costPerDay')], ['trip', t('mt.costPerTrip')]]} value={per} onChange={onPer} />
-  );
-  if (!rows.length) {
-    return (
-      <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')}>
-        <Pressable className="atlas-softbtn" onClick={onFill}>{t('mt.costFill')}</Pressable>
-      </Sect>
-    );
-  }
-  const max = rows[0].v;
-  const avg = rows.reduce((s, r) => s + r.v, 0) / rows.length;
-  const avgE = Math.round(avg);
-  const sel = rows.find((r) => r.x.id === pick) || rows[0];
-  const selE = Math.round(sel.v);
-  const dv = selE - avgE;
-  // The chosen trip's parts, at most three: up to three as they are, else
-  // the two largest named ones and the rest as Other. Whole euros that add
-  // up to its figure.
-  const ranked = Object.entries(sel.by).map(([cat, v]) => ({ cat, v })).sort((a, b) => b.v - a.v);
-  let groups = ranked;
-  if (ranked.length > 3) {
-    const top = ranked.filter((p) => p.cat !== 'other').slice(0, 2);
-    const rest = ranked.filter((p) => !top.includes(p));
-    groups = [...top, { cat: 'other', v: rest.reduce((s, p) => s + p.v, 0), rest: rest.map((p) => p.cat) }];
-  }
-  const parts = wholeParts(groups, selE);
-  // The average trip's same part, for the small difference beside each figure.
-  const avgOf = (p) => {
-    const cats = p.rest || [p.cat];
-    return Math.round(rows.reduce((n, r) => n + cats.reduce((m, c) => m + (r.by[c] || 0), 0), 0) / rows.length);
-  };
-  const share = sel.v > 0 && ranked.length ? Math.round(((ranked[0].v / sel.v) * 100)) : 100;
-  const n = rows.length;
-  return (
-    <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')} action={seg}>
-      <p className="mte-big">
-        <b>{formatMoney(avg)}</b>
-        <small>{t(per === 'day' ? 'mt.costAvgDay' : 'mt.costAvgTrip')}</small>
-      </p>
-      <div className="mte-ccols" role="group" aria-label={t('mt.costTitle')} style={{ '--n': n }}>
-        {rows.map((r, i) => {
-          const on = r === sel;
-          return (
-            <Pressable
-              key={r.x.id}
-              className={`mte-ccol${on ? ' is-on' : ''}${i === 0 ? ' is-start' : ''}${i === n - 1 && n > 1 ? ' is-end' : ''}`}
-              haptic="tick"
-              aria-pressed={on}
-              aria-label={t('mt.costColAria', { title: r.x.title, price: formatMoney(r.v) })}
-              onClick={() => setPick(r.x.id)}
-            >
-              <span className="mte-ccol-trk" aria-hidden="true">
-                <i style={{ height: `${Math.max(14, Math.round((r.v / max) * 100))}%`, ...(on ? { '--s': `${share}%` } : null) }}>
-                  {on && <b className="mte-ccol-tip">{formatMoney(r.v)}</b>}
-                </i>
-              </span>
-              <span className="mte-ccol-ph" aria-hidden="true">
-                <HeroImage url={r.x.img} city={r.x.title} iso2={r.x.iso2} className="mte-ccol-img" maxWidth={120} ratio={[1, 1]} sizes="32px" />
-              </span>
-            </Pressable>
-          );
-        })}
-      </div>
-      <div className="mte-cdet" aria-live="polite">
-        <div className="mte-cdet-h">
-          <b>{sel.x.title}</b>
-          <span className={`mte-cdet-chip${dv > 0 ? ' is-up' : ''}`}>
-            {dv === 0 ? t('mt.costOnAvg') : t(dv > 0 ? 'mt.costAbove' : 'mt.costBelow', { price: formatMoney(Math.abs(dv)) })}
-          </span>
-        </div>
-        <dl className="mte-cdet-f">
-          {parts.map((p) => {
-            const d = p.e - avgOf(p);
-            return (
-              <div key={p.cat}>
-                <dt>{t(`mt.cat_${p.cat}`)}{d !== 0 && <small className={d < 0 ? 'is-lo' : ''}>{`${d > 0 ? '+' : '−'}${Math.abs(d)}`}</small>}</dt>
-                <dd><b>{formatMoney(p.e)}</b></dd>
-              </div>
-            );
-          })}
-          <div>
-            <dt>{sel.x.year}</dt>
-            <dd><b>{sel.x.nights}</b><small>{t(sel.x.nights === 1 ? 'mt.nightsWord1' : 'mt.nightsWord')}</small></dd>
-          </div>
-        </dl>
-      </div>
-      {missing > 0 && (
-        <Pressable className="atlas-lnk is-start" onClick={onFill}>{t(missing === 1 ? 'mt.costMissing1' : 'mt.costMissingN', { n: missing })}</Pressable>
-      )}
-    </Sect>
   );
 }
 

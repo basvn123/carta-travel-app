@@ -254,9 +254,15 @@ const run = async () => {
   const stage = page.locator('[data-mte="europe-stage"]');
   if (!await stage.count()) fail('no record map after logging a trip');
   else ok('record map is there');
-  const been = await page.evaluate(() => ['AT', 'DE'].filter((cc) => document.querySelector(`[data-mte="europe-stage"] path.mt-eumap-land.is-been[data-cc="${cc}"]`)));
+  // Owner 2026-12-10 (head comp v1 B): below 1024 px the stage is one summary
+  // row and the counter and map open in a sheet.
+  const sumRow = stage.locator('[data-mte="europe-open"]');
+  let scope = '[data-mte="europe-stage"]';
+  if (await sumRow.count()) { await sumRow.click(); await page.waitForTimeout(900); scope = '.fsheet.mte-mapsheet'; }
+  const been = await page.evaluate((s) => ['AT', 'DE'].filter((cc) => document.querySelector(`${s} path.mt-eumap-land.is-been[data-cc="${cc}"]`)), scope);
   // Owner 2026-12-09: the figure stands in the counter above the map.
-  const figure = Number(await stage.locator('.mte-cnt-big b').textContent().catch(() => '0'));
+  const figure = Number(await page.locator(`${scope} .mte-cnt-big b`).textContent().catch(() => '0'));
+  if (scope !== '[data-mte="europe-stage"]') { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
   if (been.length !== 2 || figure < 2) fail(`ledger did not count the trip: ${been.join(', ')} on the map, figure ${figure}`);
   else ok(`ledger counts the logged trip: ${been.join(', ')}, ${figure} countries`);
 
