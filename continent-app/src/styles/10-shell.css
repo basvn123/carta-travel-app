@@ -712,8 +712,8 @@
   height: 18px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
+  background: var(--dock-badge);
+  color: var(--dock-badge-text);
   font-weight: 800;
   line-height: 18px;
   text-align: center;

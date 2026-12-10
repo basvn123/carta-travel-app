@@ -91,13 +91,14 @@ test('the pill and the lens: one box, the pill grey under the places, the lens o
   assert.match(rule('.bottom-nav-lens::before'), /background: var\(--lens-fringe\);/);
   assert.match(shell, /\.bottom-nav-item\.active \{ --icon-cut: var\(--dock-pill\); color: var\(--dock-ink\);/);
   assert.match(shell, /\.bottom-nav-item\.active \.bottom-nav-icon \{ color: var\(--dock-ink\);/);
-  // The bar in Viantra's colours (owner 2026-12-10, "find something that
-  // fits my application"): ink glass, the place showing white on a solid
-  // terracotta pill, as a chosen chip fills solid; the page fades into a
-  // light edge under it, as in the recording.
-  assert.match(tokens, /--dock-ink:\s+var\(--neutral-0\);/);
-  assert.match(tokens, /--dock-pill:\s+var\(--umber-600\);/);
-  assert.match(tokens, /--dock-glass:\s+rgb\(30 36 33 \/ 0\.9\);/);
+  // The bar in Viantra's colours (owner 2026-12-10: of five bars rendered
+  // on the app, "I like this" for terracotta): terracotta glass, the place
+  // showing in terracotta 700 on a white pill; the page fades into a light
+  // edge under it, as in the recording.
+  assert.match(tokens, /--dock-ink:\s+var\(--umber-700\);/);
+  assert.match(tokens, /--dock-pill:\s+rgb\(255 255 255 \/ 0\.95\);/);
+  assert.match(tokens, /--dock-glass:\s+rgb\(165 74 38 \/ 0\.94\);/);
+  assert.match(rule('.bottom-nav-badge'), /background: var\(--dock-badge\);\s*color: var\(--dock-badge-text\);/);
   assert.match(rule('.bottom-nav-item'), /color: var\(--dock-word\);/);
   assert.match(shell, /\.bottom-nav-icon \{[^}]*color: var\(--dock-mark\);/);
   assert.match(nav, /<div className="bottom-nav-edge" aria-hidden="true" \/>/);

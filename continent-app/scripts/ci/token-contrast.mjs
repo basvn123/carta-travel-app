@@ -55,11 +55,11 @@ const PAIRS = [
   ['--action', '--action-tint', 4.5, 'action text on its own tint (T363-a, T418)'],
   ['--action', '--surface-sunken', 4.5, 'action text on a sunken band'],
   ['--action', '--dock-tint', 4.5, 'the place showing, on the dock capsule (K1, reel tabs v2)'],
-  // The ink glass dock (owner, 2026-12-10), at its worst: the glass over a
-  // white page, the solid terracotta pill.
-  ['--dock-ink', '--dock-pill-worst', 4.5, 'the place showing, white on the dock pill'],
-  ['--dock-word', '--dock-glass-worst', 4.5, 'a place word on the ink dock over a white page'],
-  ['--dock-mark', '--dock-glass-worst', 4.5, 'a place icon on the ink dock over a white page'],
+  // The terracotta glass dock (owner, 2026-12-10), at its worst: the glass
+  // over a white page, the white pill on it.
+  ['--dock-ink', '--dock-pill-worst', 4.5, 'the place showing, on the dock pill'],
+  ['--dock-word', '--dock-glass-worst', 4.5, 'a place word on the terracotta dock over a white page'],
+  ['--dock-badge-text', '--dock-badge', 4.5, 'the Friends count on its badge in the dock'],
   ['--amber-ink', '--surface', 4.5, 'warning text'],
   ['--action-text', '--action', 4.5, 'label on a primary button'],
   ['--action-text', '--action-hover', 4.5, 'label on a hovered primary'],
@@ -160,8 +160,10 @@ const PAIRS = [
 
 // Non-text marks against what they sit on, at the 3:1 floor (T438).
 const MARKS = [
-  ['--dock-dot', '--dock-glass-worst', 'the plan-in-progress dot on the ink dock'],
-  ['--dock-word', '--dock-solid', 'the focus ring on the ink dock'],
+  ['--dock-mark', '--dock-glass-worst', 'a place icon on the terracotta dock over a white page'],
+  ['--dock-dot', '--dock-glass-worst', 'the plan-in-progress dot on the terracotta dock'],
+  ['--dock-badge', '--dock-glass-worst', 'the Friends count badge on the terracotta dock'],
+  ['--dock-word', '--dock-solid', 'the focus ring on the terracotta dock'],
   ['--focus', '--surface', 'focus ring on a card'],
   ['--focus', '--surface-page', 'focus ring on the page'],
   ['--focus', '--plan-sand', 'focus ring on the sand ground (K1, reel tabs v2)'],

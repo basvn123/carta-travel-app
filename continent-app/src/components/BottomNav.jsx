@@ -8,9 +8,9 @@ import { haptic } from '../lib/haptics.js';
  * The dock (K1; the glass tab bar since the owner's screen recording of
  * 2026-12-10, "keep everything the same, only the colour"): navigation below
  * the header's width (CSS hides it where AppHeader shows). One capsule of
- * ink glass that floats low over the page, five places of equal weight in
+ * terracotta glass that floats low over the page, five places of equal weight in
  * it: Home, Explore, Plan (the +), Friends and My trips. The place showing
- * sits in white on a solid terracotta pill. While the page scrolls on, the
+ * sits in terracotta on a white pill. While the page scrolls on, the
  * bar shrinks to its icons; a tap or the way back up grows it. A change of place lifts that pill into a
  * clear lens that slides to the next place, magnifies what it lands on and
  * settles back into the pill (see `lens` below). Every slot is a link to its

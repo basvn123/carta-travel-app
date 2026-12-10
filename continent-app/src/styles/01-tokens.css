@@ -552,31 +552,34 @@
   --dock-tint:        #f6e4d8;
   --elev-plus:        0 10px 22px rgb(165 74 38 / 0.36);
   /* The dock (owner's recording, 2026-12-10): the recording's bar in our
-     colours. The owner, the same day: "the footer doesn't need to be white
-     ... find something that fits my application". So the bar is ink glass,
-     the ink of the sign-in button and the score plates, a touch see-through
-     over the page, with a faint light rim and a soft shadow under the float;
-     the place showing fills a solid terracotta pill in white, as a chosen
-     chip fills solid; the lens is clear with a bright edge and a faint
-     terracotta fringe where it bends the light. Words stone, icons a step
-     darker. Worst point, the glass over a white page (--dock-glass-worst):
-     words 11.2, icons 8.9; white on the pill 5.8; the plan's dot is
-     white (terracotta is under 3:1 on ink). --dock-cut is what an icon's cut-outs
-     show: the bar, or the pill under the place showing. --dock-edge is the
-     light fade the page runs into under the bar, as in the recording. */
-  --dock-ink:         var(--neutral-0);
-  --dock-word:        var(--neutral-50);
-  --dock-mark:        var(--neutral-200);
+     colours. The owner, the same day: the bar need not be white, "find
+     something that fits my application", warm tints are fine; of five bars
+     rendered on the app they chose terracotta ("I like this"). So the bar is
+     terracotta glass, a touch see-through over the page, with a faint light
+     rim and a soft shadow under the float; the place showing stands in
+     terracotta 700 on a white pill; the lens is clear with a bright edge.
+     Words white, icons cream. Worst point, the glass over a white page
+     (--dock-glass-worst): words 5.2, icons 4.2 (marks, 3:1); terracotta
+     700 on the pill 6.8. The Friends count is a white badge with terracotta
+     700 figures (7.3), the plan's dot white. --dock-cut is what an icon's
+     cut-outs show: the bar, or the pill under the place showing. --dock-edge
+     is the light fade the page runs into under the bar, as in the
+     recording. */
+  --dock-ink:         var(--umber-700);
+  --dock-word:        var(--neutral-0);
+  --dock-mark:        #f6e4d8;
   --dock-dot:         var(--neutral-0);
-  --dock-solid:       var(--neutral-900);
-  --dock-glass:       rgb(30 36 33 / 0.9);
-  --dock-glass-worst: #343a37;
-  --dock-cut:         #2c322f;
-  --dock-pill:        var(--umber-600);
-  --dock-pill-worst:  var(--umber-600);
+  --dock-badge:       var(--neutral-0);
+  --dock-badge-text:  var(--umber-700);
+  --dock-solid:       var(--umber-600);
+  --dock-glass:       rgb(165 74 38 / 0.94);
+  --dock-glass-worst: #aa5533;
+  --dock-cut:         var(--umber-600);
+  --dock-pill:        rgb(255 255 255 / 0.95);
+  --dock-pill-worst:  #fbf6f5;
   --dock-blur:        blur(20px) saturate(180%);
   --dock-edge:        linear-gradient(to top, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4) 45%, rgb(255 255 255 / 0));
-  --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0.03) 62%, rgb(255 255 255 / 0.18));
+  --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0.04) 62%, rgb(255 255 255 / 0.25));
   --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.32), 0 2px 6px rgb(30 36 33 / 0.1);
   --lens-sheen:       radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 60%);
   --lens-edge:        inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 1.5px 1px rgb(255 255 255 / 1), inset 0 -2px 6px rgb(30 36 33 / 0.07), 0 8px 22px -6px rgb(30 36 33 / 0.26);

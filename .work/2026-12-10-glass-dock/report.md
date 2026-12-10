@@ -35,6 +35,10 @@ Checked for this pass: `npm test` 2911 pass, 5 fail (the same data and environme
 
 The owner corrected the note: "White not glass". The second pass had read it the other way round. The bar is white again, as the recording's bar measures (pure white even over a red banner): `--dock-glass` 96 % white with the 20 px blur, the pill back to the neutral grey wash (`--dock-pill`, 8 % ink), the token-contrast pair for the icons back to 4.5:1 (worst case over a black photo: words 14.5, icons 7.7, terracotta 700 on the pill 5.7). Kept from the second pass: the white edge the page fades into under the bar (`.bottom-nav-edge`), which is in the recording too, and the hide rules that name it. Checked: `npm test` 2911 pass, 5 fail (the same data and environment tests); token-contrast 0 under the floor; design-lint 0 new; a side by side with the recording over a vivid photo.
 
+## Fifth pass: the owner picks terracotta
+
+Of the five bars on the colour sheet the owner sent back the terracotta one: "I like this". The bar is terracotta glass (`--dock-glass`, terracotta 600 at 94 %), words white, icons cream, the place showing in terracotta 700 on a white pill; the Friends count a white badge with terracotta figures, the plan's dot white, the focus ring white. Worst case over a white page: words 5.2, icons 4.2 (marks, 3:1), terracotta 700 on the pill 6.8, the count 7.3. Checked: token-contrast 0 under the floor, the dock tests 28 of 28, the shrink and grow run again, screenshots full, small and on Home.
+
 ## Fourth pass: a colour that fits, and Instagram's shrinking bar
 
 The owner: the bar need not be white ("find something that fits with my application"), and Instagram's bar, which gets smaller while you scroll and larger when you tap it, with the same light vibration. Then, on the options: warm tints are fine.
