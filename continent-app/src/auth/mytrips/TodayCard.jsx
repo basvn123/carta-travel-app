@@ -14,8 +14,9 @@ import { ideasOnDay } from '../../planner/trip/ownIdeas.js';
 import { useTripDayStore } from '../../planner/trip/useTripDayStore.js';
 import { loadMemory, saveMemory, emptyMemory, MAX_PHOTOS } from '../pastTripMemory.js';
 import { readPhoto } from '../PastTripForm.jsx';
-import { CamGlyph, MicGlyph } from './spend/icons.jsx';
-import { speechRecognition } from './spend/device.js';
+import { useTripCosts } from '../../planner/trip/costs/useTripCosts.js';
+import { CamGlyph } from './spend/icons.jsx';
+import { AddRow } from './spend/AddRow.jsx';
 import { TripTicket } from './TripTicket.jsx';
 import { MoneyBlock } from './MoneyBlock.jsx';
 
@@ -34,15 +35,19 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  * the day's plan as rows, each with its tick (places picked in the day
  * planner, the traveller's own ideas, booked things with their ticket mark);
  * the money block, the door to the trip's Costs tab; Tomorrow, Add photos and
- * People as three discs; Add a cost, Say it and Scan pinned over the dock,
- * each opening the Costs tab on that way. "Open trip" (the old Bookings tile
- * and memory row opened it) is in the ticket's More.
+ * People as three discs; the add row pinned over the dock (K1 trip overview
+ * phase 3): Add a cost opens the Costs tab's add sheet, the mic is hold to
+ * talk right here and the camera opens at once, each landing on Costs once
+ * saved. "Open trip" (the old Bookings tile and memory row opened it) is in
+ * the ticket's More.
  *
  *   plan, today          the trip row and lib/myTrips.tripToday()
  *   ticket               SavedTripsPanel's planModel(plan, true): the ticket's photo, menu, share and price
  *   priced, head         tripPriced() and the party size, for the money block
  *   crewNames            the crew as one line, '' when nobody is named
- *   onOpenCosts(kind)    the trip page on its Costs tab; kind 'add' | 'mic' | 'scan' opens that way
+ *   onOpenCosts(ask)     the trip page on its Costs tab; ask 'add' opens the add sheet,
+ *                        { kind: 'save', draft } keeps a spoken or scanned cost,
+ *                        { kind: 'edit', draft, heard } opens it in the add sheet
  */
 export function TodayCard({
   plan, today, destinations = {}, todayIso, crewNames = '', spendLabels = {},
@@ -54,6 +59,8 @@ export function TodayCard({
   const dests = useMemo(() => stops.map((s) => destinations[s.id]).filter(Boolean), [stops, destinations]);
   const store = useTripDayStore(plan.id, dests);
   const { extras, assignments, prefs, fetched } = store;
+  // The Costs tab's own hook, once for the money block and the add row (who paid).
+  const costs = useTripCosts({ planKey: plan.id, head, priced, per: 'group' });
   const dest = destinations[today.stop?.id] || null;
   const lat = dest?.city_lat ?? dest?.lat;
   const lon = dest?.city_lon ?? dest?.lon;
@@ -137,7 +144,6 @@ export function TodayCard({
 
   const tmr = today.tomorrow;
   const openToday = () => onPlanDay?.(today.stopIndex, today.dayIndex);
-  const hasMic = !!speechRecognition();
   const menuActions = [
     { key: 'open', label: t('saved.openTrip'), icon: <HouseIcon.arrow size={16} />, onClick: onOpenTrip },
     ...(ticket?.menuActions || []),
@@ -190,7 +196,7 @@ export function TodayCard({
         </div>
       )}
 
-      {onOpenCosts && <MoneyBlock planKey={plan.id} head={head} priced={priced} onOpen={() => onOpenCosts('')} />}
+      {onOpenCosts && <MoneyBlock costs={costs} onOpen={() => onOpenCosts('')} />}
 
       <div className="mte-qk">
         {tmr && (
@@ -214,17 +220,10 @@ export function TodayCard({
       {onOpenCosts && (
         <div className="mte-costbar-slot" ref={barSlot}>
         {pinBar(
-        <div className={`mte-costbar${pinned ? ' is-pinned' : ''}`} data-mte="costbar" style={pinned ? barPlace : undefined}>
-          <Button variant="primary" go haptic="tick" iconEnd={<HouseIcon.plus size={20} />} onClick={() => onOpenCosts('add')}>{t('cst.add')}</Button>
-          {hasMic && (
-            <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('mic')} data-cost="mic">
-              <MicGlyph size={22} /><small>{t('cst.sayIt')}</small>
-            </Pressable>
-          )}
-          <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('scan')} data-cost="scan">
-            <CamGlyph size={22} /><small>{t('cst.scan')}</small>
-          </Pressable>
-        </div>,
+        <AddRow className={`mte-costbar${pinned ? ' is-pinned' : ''}`} data-mte="costbar" style={pinned ? barPlace : undefined}
+          people={costs.people} onAdd={() => onOpenCosts('add')}
+          onSave={(draft) => onOpenCosts({ kind: 'save', draft })}
+          onEdit={(draft, heard) => onOpenCosts({ kind: 'edit', draft, heard })} />,
         )}
         </div>
       )}

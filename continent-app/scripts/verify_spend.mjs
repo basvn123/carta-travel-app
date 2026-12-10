@@ -110,6 +110,15 @@ async function door(page) {
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
+// The pinned add row's Add a cost (K1 trip overview phase 3: one row on the card and the tab).
+const ADD = '[data-testid="cst-pin"] .qa-add';
+/** Say it (1) or Scan it (2) as the add sheet's ways open them: the pinned mic is
+ *  hold to talk now (verify_addrow.mjs), the camera opens the file picker. */
+async function way(page, i) {
+  await page.locator(ADD).click();
+  await settle(page, 300);
+  await page.locator('.sp-waysw button').nth(i).click();
+}
 
 /** Overflow, small targets and clipped labels inside the page. */
 const layout = (page) => page.evaluate(() => {
@@ -197,7 +206,7 @@ async function runWidth(browser, w) {
 
   // No re-mount, no replayed arrival, no shift when a sheet opens.
   await page.evaluate(() => { document.querySelector('.cst').__mark = 1; window.__cls = 0; });
-  await page.locator('.cst-add').click();
+  await page.locator(ADD).click();
   await settle(page);
   await page.evaluate(() => { document.querySelector('.sp-sheet').__mark = 1; });
   const remount = await page.evaluate(() => {
@@ -244,7 +253,7 @@ async function runWidth(browser, w) {
   }
   await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 
-  await page.locator('.cst-rb').first().click();
+  await way(page, 1);
   await page.waitForTimeout(150);
   // The one-time notice (a new device): read, then Start inside the tap.
   if (await page.locator('.sp-notice').count()) {
@@ -257,7 +266,7 @@ async function runWidth(browser, w) {
   await check(page, 'which', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.cst-rb').last().click();
+  await way(page, 2);
   await check(page, 'scan', w, rows, errors);
   // The receipt read finishes, one way or the other: no sheet may stay on
   // "reading" (judge round 1 found it hanging on a missing model).
@@ -289,7 +298,7 @@ async function runWidth(browser, w) {
     // 2. The model present (--ocr): the lines and the total 9,60.
     if (OCR) {
       model.on = true;
-      await page.locator('.cst-rb').last().click();
+      await way(page, 2);
       await settle(page);
       const hit = await readReceipt(120000);
       const hitOk = hit.done && hit.read.paper && /9[,.]60/.test(hit.read.picked);
@@ -305,7 +314,7 @@ async function runWidth(browser, w) {
   // Reduced motion: nothing runs once the page and a sheet are open.
   const rm = await open(browser, w, { reducedMotion: 'reduce' });
   await door(rm.page);
-  await rm.page.locator('.cst-add').click();
+  await rm.page.locator(ADD).click();
   await rm.page.waitForTimeout(100);
   const anim = await rm.page.evaluate(() => document.getAnimations()
     .filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.cst, .cst-layer') && !a.effect.target.closest('.sp-caret'))

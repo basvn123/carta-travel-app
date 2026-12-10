@@ -478,7 +478,7 @@ async function travelChecks(browser, w) {
   if (await page.locator('.cst-layer').count()) bad('the block opened a sheet, not the plain tab');
   // A cost added on Costs shows in the block.
   travelStep = 'add a cost';
-  await page.locator('.cst-add').click();
+  await page.locator('[data-testid="cst-pin"] .qa-add').click();
   await page.waitForTimeout(500);
   await page.locator('.sp-sheet .sp-amt-in').fill('12.5');
   await page.locator('.sp-sheet .sp-go').click();
@@ -494,8 +494,40 @@ async function travelChecks(browser, w) {
   if (after.paid !== costs2.paid) bad(`after the add the block says ${after.paid} cents, Costs ${costs2.paid}`);
   if (after.owe !== costs2.owe) bad(`after the add the block says "${after.owe}", Costs "${costs2.owe}"`);
   await ctx.close();
-  // The pinned three open Costs on their own way.
-  for (const [sel, want, name] of [['[data-mte="costbar"] .btn', '.sp-amt-in', 'Add a cost'], ['[data-cost="scan"]', '.cst-layer', 'Scan'], ['[data-cost="mic"]', '.cst-layer', 'Say it']]) {
+  // The add row (K1 trip overview phase 3): Add a cost opens Costs with its
+  // sheet; the camera asks for a photo at once and the mic answers a quick tap
+  // with "hold to talk", both still on My trips (hold to talk and the scan
+  // sheet: verify_addrow.mjs).
+  ({ ctx, page } = await fresh());
+  travelStep = 'add row';
+  {
+    const row = await page.locator('[data-mte="costbar"]').evaluate((e) => ({
+      lines: [...e.querySelectorAll('.qa-add .btn-label')].map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight || '20'))),
+      words: [...e.querySelectorAll('.qa-disc')].map((d) => d.textContent.trim()).filter(Boolean),
+      round: [...e.querySelectorAll('.qa-disc')].every((d) => { const r = d.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1 && parseFloat(getComputedStyle(d).borderTopLeftRadius) >= r.width / 2 - 1; }),
+      labels: [...e.querySelectorAll('.qa-disc')].map((d) => d.getAttribute('aria-label')),
+    })).catch(() => null);
+    if (!row) bad('no add row');
+    else {
+      if (row.lines.some((n) => n > 1)) bad(`Add a cost wraps to ${row.lines} lines`);
+      if (row.words.length) bad(`the mic or camera carries words: ${row.words.join(', ')}`);
+      if (!row.round) bad('the mic or camera is not a round disc');
+      if (row.labels.some((l) => !l)) bad('the mic or camera has no label');
+    }
+    const chooser = page.waitForEvent('filechooser', { timeout: 5000 }).then(() => true).catch(() => false);
+    await page.locator('[data-mte="costbar"] [data-cost="scan"]').click();
+    if (!(await chooser)) bad('the camera asks for no photo');
+    if (!(await page.locator('[data-mte="today"]').isVisible())) bad('the camera left My trips');
+    if (await page.locator('[data-mte="costbar"] [data-cost="mic"]').count()) {
+      await page.locator('[data-mte="costbar"] [data-cost="mic"]').click();
+      await page.waitForTimeout(300);
+      // A new device reads the speech notice first, then the hint.
+      if (!(await page.locator('[data-mte="costbar"] .qa-note:is([data-note="hint"], [data-note="privacy"])').count())) bad('a quick tap on the mic says nothing');
+      if (!(await page.locator('[data-mte="today"]').isVisible())) bad('the mic left My trips');
+    }
+  }
+  await ctx.close();
+  for (const [sel, want, name] of [['[data-mte="costbar"] .qa-add', '.sp-amt-in', 'Add a cost']]) {
     ({ ctx, page } = await fresh());
     travelStep = name;
     if (await page.locator(sel).count()) {

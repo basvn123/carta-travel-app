@@ -5,27 +5,25 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { ME } from '../../lib/spend/model.js';
 import { balanceSide } from '../../lib/costs/costsView.js';
-import { useTripCosts, useBalances } from '../../planner/trip/costs/useTripCosts.js';
+import { useBalances } from '../../planner/trip/costs/useTripCosts.js';
 import { Face, eur, personName } from './spend/parts.jsx';
 import '../../styles/72-spend.css';
 
 /**
  * While a trip runs: its money as one door to the trip's Costs tab (K1, reel
- * tabs v2, checkpoint E round 4, `mytrips-travelling.png`). It mounts the
- * Costs tab's own hook on the same plan key, party and quote, so every figure
- * is the tab's: what is paid so far, large; "paid of" the estimate with a
- * ring of the share; under it where you stand, in the tab's words, sign and
- * colour, with the other person's face when one payment settles you. No
- * estimate, no ring; nothing paid and nothing owed, the figure still says so.
+ * tabs v2, checkpoint E round 4, `mytrips-travelling.png`). It reads the
+ * Costs tab's own hook (the card mounts it once, on the same plan key, party
+ * and quote, for this block and the add row), so every figure is the tab's:
+ * what is paid so far, large; "paid of" the estimate with a ring of the
+ * share; under it where you stand, in the tab's words, sign and colour, with
+ * the other person's face when one payment settles you. No estimate, no
+ * ring; nothing paid and nothing owed, the figure still says so.
  *
- *   planKey   the trip's plan id (the trip page's ledger key)
- *   head      the party size, as the trip page counts it
- *   priced    tripPriced(): the quote the trip page makes from the same plan
+ *   costs     useTripCosts() for the trip (the trip page's ledger key, party and quote)
  *   onOpen()  the trip page on its Costs tab
  */
-export function MoneyBlock({ planKey, head = 1, priced = null, onOpen }) {
+export function MoneyBlock({ costs, onOpen }) {
   const { t, lang } = useI18n();
-  const costs = useTripCosts({ planKey, head, priced, per: 'group' });
   const { transfers, myNet } = useBalances(costs);
   const { psf, people } = costs;
   const others = people.filter((p) => !p.me);

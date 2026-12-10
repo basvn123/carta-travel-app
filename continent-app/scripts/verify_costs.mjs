@@ -135,7 +135,7 @@ check('costs: the unit is one small control and still switches', await (async ()
   const lines2 = await estStay();
   return h < 140 && lines0 === lines2 && (lines0 == null || Number(lines1) < Number(lines0));
 })());
-check('costs: Add a cost pinned, one main button', (await page.locator('.cst-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
+check('costs: Add a cost pinned, one main button', (await page.locator('[data-testid="cst-pin"] .qa-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
 const est0 = await estParts();
 const est = {
   lines: est0.parts.filter((p) => !p.ny && !p.paid).map((p) => Number(p.cents || 0)),
@@ -208,7 +208,7 @@ check('balances: two people', (await page.locator('.cst-bw').count()) === 2);
 
 // Add a cost: 64.00, paid by you, split between both.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
-await page.locator('.cst-add').click();
+await page.locator('[data-testid="cst-pin"] .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('64');
 await page.waitForTimeout(600);
@@ -340,7 +340,7 @@ await page.waitForTimeout(200);
 
 // The move to a group (commit 4), against the ?friendsmock seam: the group
 // ledger is kept in memory (costs/backends/groupMemory.js), no database.
-await page.locator('.cst-add').click();
+await page.locator('[data-testid="cst-pin"] .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40');
 await page.locator('.sp-sheet .sp-go').tap();
@@ -506,7 +506,7 @@ await op.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
 await op.waitForTimeout(1000);
 await op.locator('.tpg-seg [role="radio"]').nth(1).click();
 await op.waitForSelector('[data-testid="cst"]', { timeout: 10000 }).catch(() => {});
-await op.locator('.cst-add').click();
+await op.locator('[data-testid="cst-pin"] .qa-add').click();
 await op.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40', op);
 await op.locator('.sp-sheet .sp-go').tap();
@@ -555,7 +555,7 @@ await gp.locator('[data-testid="gc-join"]').click();
 await gp.waitForSelector('[data-testid="cst"]', { timeout: 8000 }).catch(() => {});
 check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][data-ledger="link"]').count()) === 1 && (await gp.locator('.cst .sp-row').count()) === 1);
 check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-est-open, .cst-estimate').count()) === 0);
-await gp.locator('.cst-add').click();
+await gp.locator('[data-testid="cst-pin"] .qa-add').click();
 await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('60', gp);
 await gp.locator('.sp-sheet .sp-go').tap();

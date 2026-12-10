@@ -22,9 +22,14 @@
  *             red owes (the one place those colours are used); a tap shows
  *             who paid what; Settle up opens the fewest payments; a trip of a
  *             Friends group links to that group in Vrienden
- *   pinned    Add a cost, Say it, Scan (both read on this phone, no server)
- *   ask       a door from outside (My trips' card) into one of the three:
- *             { kind: 'add' | 'mic' | 'scan', n }, taken once per n
+ *   pinned    the add row (auth/mytrips/spend/AddRow.jsx, K1 trip overview
+ *             phase 3): Add a cost, hold to talk, scan (both read on this
+ *             phone, no server)
+ *   ask       a door from outside (My trips' card), taken once per n:
+ *             { kind: 'add' | 'mic' | 'scan', n } opens that way;
+ *             { kind: 'save', draft, n } keeps a cost spoken or scanned on
+ *             the card (once the ledger has loaded) and shows it on top;
+ *             { kind: 'edit', draft, heard, n } opens it in the add sheet
  *
  * The rows live in one of three ledgers behind one interface
  * (costs/useLedger.js): the phone's own, or a Friends group's when the
@@ -56,13 +61,14 @@ import { CrewBar, UNDO_MS } from '../../../auth/mytrips/parts.jsx';
 import { Face, SpendRow, eur, personName } from '../../../auth/mytrips/spend/parts.jsx';
 import {
   Sheet, AddSheet, ConfirmSheet, DetailSheet, AllSheet, NudgeSheet, ListenSheet, WhichSheet, ScanSheet, ReceiptSheet, Go,
-  draftRow, asText,
+  draftRow,
 } from '../../../auth/mytrips/spend/SpendSheets.jsx';
-import { CamGlyph, CheckGlyph, ChevGlyph, DownGlyph, MicGlyph, ArrowGlyph } from '../../../auth/mytrips/spend/icons.jsx';
-import { shiftIso, newDraft, draftOf, useReceiptUrl } from '../../../auth/mytrips/spend/drafts.js';
+import { CheckGlyph, ChevGlyph, DownGlyph, ArrowGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { shiftIso, newDraft, draftOf, useReceiptUrl, speechDraft, withAmount } from '../../../auth/mytrips/spend/drafts.js';
+import { AddRow } from '../../../auth/mytrips/spend/AddRow.jsx';
 import { fetchMyPayLink, payHost } from '../../../auth/groupExpenses.js';
 import { putReceipt, deleteReceipt, reencode } from '../../../auth/mytrips/spend/receiptStore.js';
-import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen } from '../../../auth/mytrips/spend/device.js';
+import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen, speechErrKind } from '../../../auth/mytrips/spend/device.js';
 import { ShareCostsSheet } from './ShareCostsSheet.jsx';
 import '../../../styles/72-spend.css';
 import '../../../styles/73-costs.css';
@@ -207,8 +213,9 @@ export function CostsTab({
 
   /* ── Writing ── */
   const lastRow = useMemo(() => rows.filter((r) => !r.legacy).sort((a, b) => Number(b.id) - Number(a.id))[0] || null, [rows]);
-  const saveDraft = async () => {
-    const d = draft;
+  const saveDraft = () => saveDraftOf(draft);
+  // A draft from the add sheet, or one the add row heard or read (and My trips' card sent).
+  const saveDraftOf = async (d) => {
     const editing = d.editId;
     const id = editing || `${Date.now()}`;
     const stored = draftRow(d, people, { id, date: editing ? (d.date || todayIso) : todayIso });
@@ -339,24 +346,16 @@ export function CostsTab({
     setHeard({ text: '', state: 'listening', which: null, currency: 'EUR' });
     speech.current = listen(lang, {
       onText: (text) => setHeard((h) => ({ ...h, text })),
-      onEnd: (text) => {
+      onEnd: (text, err) => {
         speech.current = null;
-        const p = parseSpeech(text, lang, people);
-        if (!text || p.amount == null) { setHeard((h) => ({ ...h, text, state: 'empty' })); return; }
-        const shares = {};
-        if (p.mode === 'each') {
-          const ids = p.sharers.filter((id) => byId(id));
-          const cents = Math.round(p.amount * 100);
-          const base = Math.floor(cents / ids.length);
-          ids.forEach((id, i) => { shares[id] = asText((base + (i === 0 ? cents - base * ids.length : 0)) / 100, lang); });
-        }
-        // Voice fills what it heard; payer and split it did not hear stay the form's usual choice.
-        const d = newDraft({
-          amount: String(p.amount), currency: p.currency || 'EUR', cat: p.cat || 'other', payer: p.payer || ME,
-          mode: others.length ? (p.mode || 'all') : 'me', shares, desc: p.desc, noteOpen: !!p.desc, src: 'mic',
-        });
+        // A blocked mic or Dictation off says so (it read "nothing heard" before, analysis.md point 3).
+        const trouble = speechErrKind(err);
+        if (!text && trouble !== 'nothing') { setHeard((h) => ({ ...h, text: '', state: 'error', trouble })); return; }
+        const got = speechDraft(text, lang, people);
+        if (!got) { setHeard((h) => ({ ...h, text, state: 'empty' })); return; }
+        const d = got.draft;
         setDraft(d);
-        if (p.which) { setHeard({ text, state: 'done', which: p.which, currency: d.currency }); setSheet({ kind: 'which' }); } else {
+        if (got.which) { setHeard({ text, state: 'done', which: got.which, currency: d.currency }); setSheet({ kind: 'which' }); } else {
           setHeard({ text, state: 'done', which: null, currency: d.currency });
           setSheet({ kind: 'add' });
         }
@@ -370,32 +369,39 @@ export function CostsTab({
     startListening();
   };
   const acceptNotice = () => { markSpeechNoticeSeen(); setSheet({ kind: 'listen' }); startListening(); };
-  const pickWhich = (a) => setDraft((d) => {
-    const next = { ...d, amount: String(a) };
-    if (d.mode === 'each') {
-      const ids = Object.keys(d.shares).filter((k) => d.shares[k]);
-      const cents = Math.round(a * 100);
-      const base = Math.floor(cents / Math.max(1, ids.length));
-      const shares = {};
-      ids.forEach((id, i) => { shares[id] = asText((base + (i === 0 ? cents - base * ids.length : 0)) / 100, lang); });
-      next.shares = shares;
-    }
-    return next;
-  });
+  const pickWhich = (a) => setDraft((d) => withAmount(d, a, lang));
   const openCam = () => { setDraft(newDraft({ src: 'scan', cat: 'food' })); setScan(null); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'scan' }); };
+  // The add row's Change (or Type it): its draft in the add sheet, with what was heard.
+  const editDraft = (d, text = '') => {
+    setDraft({ ...newDraft({ payer: ME }), ...d });
+    setHeard({ text: text || '', state: text ? 'done' : 'idle', which: null, currency: d.currency || 'EUR' });
+    setSheet({ kind: 'add' });
+  };
   // My trips' card asked for one of the three ways. The ask rides with the
   // open itself and carries its own count, so every tap opens its sheet, also
   // when this tab already shows the trip (it used to be a module variable
   // read only when the plan key changed, and a second tap opened nothing).
+  const askTaken = useRef(0);
   useEffect(() => {
     if (!ask?.n) return;
+    // A cost to keep waits for the trip's own ledger: loaded (a group's, not
+    // the phone's), and on the trip's plan key, not the draft's the page shows
+    // for a moment while the plan loads (a save there was wiped with the draft).
+    if (ask.draft && (loading || (ask.planKey && ask.planKey !== planKey))) return;
+    // Once per ask (dev's StrictMode runs an effect twice: a cost was kept twice).
+    if (askTaken.current === ask.n) return;
+    askTaken.current = ask.n;
     onAskTaken?.();
-    if (readOnly) return;
+    if (readOnly) { if (ask.draft) failed(); return; }
     setTab('costs');
-    if (ask.kind === 'scan') openCam();
+    // After this commit: the page's store listens from its own effect, which
+    // runs after this one, and a save before it was never read back.
+    if (ask.kind === 'save' && ask.draft) { const d = ask.draft; window.setTimeout(() => saveDraftOf(d), 0); }
+    else if (ask.kind === 'edit' && ask.draft) editDraft(ask.draft, ask.heard);
+    else if (ask.kind === 'scan') openCam();
     else if (ask.kind === 'mic' && hasMic) openMic();
     else openAdd();
-  }, [ask?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- one ask, one sheet
+  }, [ask?.n, loading, planKey]); // eslint-disable-line react-hooks/exhaustive-deps -- one ask, one sheet
   const gotPhoto = async (fileOrBlob) => {
     setScan({ state: 'reading', progress: 0 });
     setSheet({ kind: 'receipt' });
@@ -729,7 +735,7 @@ export function CostsTab({
     body = <NudgeSheet list={list} people={people} faces={faces} trip={title} payLink={payLink} onDone={nudgeDone(list)} />;
   } else if (sheet?.kind === 'listen') {
     sheetLabel = t('sp.sayIt');
-    body = <ListenSheet notice={!!sheet.notice} heard={heard.text} state={heard.state} exampleName={others.find((p) => p.name)?.name || ''}
+    body = <ListenSheet notice={!!sheet.notice} heard={heard.text} state={heard.state} trouble={heard.trouble} exampleName={others.find((p) => p.name)?.name || ''}
       onStart={acceptNotice} onStop={() => speech.current?.stop()} onRetry={startListening}
       onType={() => { speech.current?.stop(); speech.current = null; setDraft(newDraft({ payer: ME })); setSheet({ kind: 'add' }); }}
       onScan={() => { speech.current?.stop(); speech.current = null; openCam(); }} />;
@@ -841,17 +847,9 @@ export function CostsTab({
       <div id="cst-panel" role="tabpanel" className="cst-panel" data-pane={tab} aria-busy={loading || undefined}>
         {tab === 'costs' ? costsBody : balancesBody}
       </div>
-      {!readOnly && <div className="cst-bar-pin" data-testid="cst-pin">
-        <Go icon="plus" className="cst-add" haptic="tick" onClick={openAdd}>{t('cst.add')}</Go>
-        {hasMic && (
-          <Pressable type="button" className="cst-rb" haptic="tick" onClick={openMic}>
-            <MicGlyph size={22} /><small>{t('cst.sayIt')}</small>
-          </Pressable>
-        )}
-        <Pressable type="button" className="cst-rb" haptic="tick" onClick={openCam}>
-          <CamGlyph size={22} /><small>{t('cst.scan')}</small>
-        </Pressable>
-      </div>}
+      {!readOnly && (
+        <AddRow className="cst-bar-pin" testId="cst-pin" people={people} onAdd={openAdd} onSave={saveDraftOf} onEdit={editDraft} />
+      )}
       <input ref={faceInput} type="file" accept="image/*" hidden onChange={faceChosen} />
       {sheet && body && createPortal(
         <div className="cst-layer">

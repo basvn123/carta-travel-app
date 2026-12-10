@@ -1,0 +1,225 @@
+/* The add row (K1 trip overview, phase 3; comp v2 section 5, direction A,
+   "hold to talk, right on the card"): Add a cost with its plus on one line,
+   a round mic and a round camera, no words under them. The same row on My
+   trips' live trip card and pinned on the trip's Costs tab
+   (src/auth/mytrips/spend/AddRow.jsx). Never a square mic. */
+.qa-slot { min-width: 0; }
+.qa {
+  /* The cream mic under the thumb while held, and where the mic's centre is
+     from the row's end (the camera, a gap, half the mic): the bubble's tail
+     and the held disc both sit on it. */
+  --qa-disc: var(--plan-row-disc);
+  --qa-hold-d: 72px;
+  --qa-mic-x: calc(var(--qa-disc) * 1.5 + var(--space-2));
+  position: relative;
+  min-width: 0;
+}
+.qa-row { display: flex; align-items: center; gap: var(--space-2); }
+.qa .btn.qa-add {
+  flex: 1;
+  min-width: 0;
+  height: var(--plan-go-h);
+  min-height: var(--plan-go-h);
+  padding: 0 var(--space-4);
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--elev-plus);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.qa .btn.qa-add .btn-label { overflow: visible; white-space: nowrap; }
+.qa .btn.qa-add:active:not(:disabled) { scale: var(--press-scale); }
+
+/* The two discs: cream, round, an icon only (their names are their labels). */
+.qa-disc {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--qa-disc);
+  height: var(--qa-disc);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--text);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-tick);
+}
+.qa-disc:active { scale: var(--press-scale-sm); }
+.qa-disc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* Held, not scrolled, selected or given the long-press menu. */
+.qa-mic { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* After a notice the mic pulses once: a terracotta ring that grows and fades. */
+.qa-ring { position: absolute; inset: 0; border: var(--plan-edge) solid var(--action); border-radius: inherit; opacity: 0; pointer-events: none; }
+
+/* Held: the row becomes a terracotta pill with the wave and the cream mic. */
+.qa-hold {
+  --qa-hold-ring: 0 0 0 var(--space-2) color-mix(in srgb, var(--plan-cream) 25%, transparent), var(--elev-lift);
+  position: absolute;
+  inset: calc(-1 * var(--space-1)) 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 calc(var(--qa-mic-x) + var(--qa-hold-d) / 2 + var(--space-2)) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-plus);
+  color: var(--action-text);
+  pointer-events: none;
+}
+.qa.is-cancel .qa-hold { background: var(--plate); }
+.qa-slide { display: inline-flex; flex: none; align-items: center; gap: var(--space-1); font-size: var(--text-label); font-weight: 700; white-space: nowrap; }
+.qa-wave {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  height: 34px;
+  overflow: hidden;
+  color: var(--umber-200);
+  transform: scaleY(0.45);
+  transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-2) var(--ease-out);
+}
+/* Sound or words arriving: the wave stands up. */
+.qa-wave.is-loud { transform: scaleY(1); }
+.qa.is-cancel .qa-wave { opacity: 0.35; }
+.qa-wave i { flex: none; width: 3px; height: var(--h); min-height: 4px; border-radius: var(--radius-pill); background: currentColor; }
+.qa-holdmic {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--qa-mic-x) - var(--qa-hold-d) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--qa-hold-d);
+  height: var(--qa-hold-d);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--qa-hold-ring);
+  color: var(--action);
+  translate: var(--qa-dx, 0px) -50%;
+}
+
+/* What floats above the row: the words, what they mean, a notice. */
+.qa-float { position: absolute; left: 0; right: 0; bottom: calc(100% + var(--space-3)); z-index: var(--z-float); pointer-events: none; }
+.qa-float > * { pointer-events: auto; }
+.qa-bub, .qa-note {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-hero);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-lift);
+  color: var(--text);
+}
+/* The tail points at the mic. */
+.qa-bub::after {
+  content: "";
+  position: absolute;
+  right: calc(var(--qa-mic-x) - var(--space-2));
+  bottom: calc(-1 * var(--space-2));
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-mark);
+  background: inherit;
+  rotate: 45deg;
+}
+.qa-said { margin: 0; font-size: var(--text-title); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.qa-said.is-quiet { color: var(--text-3); font-size: var(--text-lead); font-weight: 700; }
+.qa-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.qa-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--umber-200) 45%, var(--plan-cream));
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.qa-chip.is-pick { min-height: var(--tap); padding: 0 var(--space-4); font-size: var(--text-body); cursor: pointer; }
+.qa-chip.is-pick:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Let go, understood: the amount large, what and who, Change and Save. */
+.qa-rc { display: flex; align-items: center; gap: var(--space-3); }
+.qa-amt { flex: none; font-size: var(--text-headline); font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-title); }
+.qa-what { display: grid; gap: 2px; min-width: 0; }
+.qa-what b { font-size: var(--text-lead); font-weight: 800; overflow-wrap: anywhere; }
+.qa-what small { color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.qa-acts { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.qa-ghost, .qa-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-tick);
+}
+.qa-ghost { flex: none; background: var(--plan-cream); color: var(--text); }
+.qa-go { flex: 1; background: var(--action); box-shadow: var(--elev-plus); color: var(--action-text); }
+.qa-ghost:active, .qa-go:active { scale: var(--press-scale); }
+.qa-ghost:focus-visible, .qa-go:focus-visible, .qa-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.qa-ghost.is-sm, .qa-go.is-sm { flex: none; justify-self: start; min-height: var(--tap); margin-top: var(--space-2); font-size: var(--text-body); }
+.qa-note .qa-ghost.is-sm { background: color-mix(in srgb, var(--umber-200) 45%, var(--plan-cream)); }
+
+/* A notice: a round grey mic, what happened, what to do. */
+.qa-note { display: flex; align-items: center; gap: var(--space-3); padding-left: var(--space-3); }
+.qa-note-mic { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text-3); }
+.qa-note.is-blocked .qa-note-mic, .qa-note.is-dictation .qa-note-mic { background: var(--select-bg); color: var(--action); }
+.qa-note-t { display: grid; gap: 2px; min-width: 0; }
+.qa-note-t b { font-size: var(--text-lead); font-weight: 800; }
+.qa-note-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 600; line-height: 1.35; }
+.qa-note.is-noAmount .qa-note-t small { font-style: italic; }
+.qa-x { display: grid; flex: none; place-items: center; align-self: flex-start; width: var(--tap); height: var(--tap); margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0 auto; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+
+/* Scan: the receipt on the dark ground, the total to confirm on sand. On
+   My trips the dock stands at the shell's top: the sheet rides over it. */
+.cst-layer.qa-layer { z-index: var(--z-modal); }
+.cst-layer .sp-sheet[data-kind="qa-scan"] { padding-left: 0; padding-right: 0; padding-bottom: 0; }
+.qa-scan { display: grid; gap: var(--space-4); }
+.qa-shot { display: grid; place-items: center; margin: var(--space-6) var(--space-6) 0; padding: var(--space-2); border: var(--stroke-focus) solid var(--on-plate); border-radius: var(--radius-hero); }
+.qa-shot img { display: block; max-width: 100%; max-height: 42vh; border-radius: var(--radius-card); object-fit: contain; }
+.qa-scan-foot { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom, 0px)); border-radius: var(--radius-pane) var(--radius-pane) 0 0; background: var(--plan-sand); color: var(--text); }
+.qa-scan-foot .qa-chips { justify-content: center; margin-top: 0; }
+.qa-scan-foot .qa-acts { margin-top: var(--space-1); }
+.qa-scan-msg { margin: 0; font-size: var(--text-lead); font-weight: 800; text-align: center; }
+.qa-scan-foot .sp-meter { justify-self: center; }
+.qa-lines { display: grid; border-radius: var(--radius-card); background: var(--plan-cream); }
+.qa-ln { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; font-size: var(--text-body); text-align: left; cursor: pointer; }
+.qa-ln:last-child { border-bottom: 0; }
+.qa-ln b { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.qa-ln.is-on { color: var(--select-ink); font-weight: 800; }
+.qa-ln:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
+
+/* A narrow phone (360): the discs take the target size, the label the body size, so it stays one line. */
+@media (max-width: 374px) {
+  .qa { --qa-disc: var(--tap); }
+  .qa .btn.qa-add { padding: 0 var(--space-3); font-size: var(--text-body); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .qa-ring { animation: qa-ring var(--dur-breathe) var(--ease-out) 1 both; }
+  .qa-hold { animation: qa-hold-in var(--dur-2) var(--ease-out) both; }
+  .qa-bub, .qa-note { animation: qa-in var(--dur-2) var(--ease-out) both; }
+  .qa-wave i { animation: qa-bar calc(var(--dur-blink) * 0.9) var(--ease-in-out) infinite alternate; animation-delay: calc(var(--i) * var(--dur-blink) * -0.13); }
+}
+@keyframes qa-ring { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes qa-hold-in { from { opacity: 0; transform: scaleX(0.96); } }
+@keyframes qa-in { from { opacity: 0; transform: translateY(var(--space-2)) scale(0.98); } }
+@keyframes qa-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }

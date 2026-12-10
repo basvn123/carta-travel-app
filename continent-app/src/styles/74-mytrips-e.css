@@ -1057,12 +1057,10 @@
 .mte-today-note { min-height: 0; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 .mte-today-note:empty { display: none; }
 
-/* Add a cost, Say it, Scan: in the column after the discs; once that place
-   has scrolled away, pinned over the dock (TodayCard sets is-pinned and the
-   column's left and width). The slot keeps the bar's height. */
+/* The add row (75-add-row.css): in the column after the discs; once that
+   place has scrolled away, pinned over the dock (TodayCard sets is-pinned
+   and the column's left and width). The slot keeps the bar's height. */
 .mte-costbar-slot { min-height: var(--plan-go-h); margin-top: var(--space-6); }
-.mte-costbar { display: flex; align-items: center; gap: 10px; }
-.mte-costbar > .btn { flex: 1; min-width: 0; }
 @media (max-width: 1023px) {
   .mte-costbar.is-pinned { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)); }
   /* A dark line rises above the pinned bar, never over it. */
@@ -1070,28 +1068,6 @@
   .mt-panel:has(.mte-costbar-slot)::after { content: ""; display: block; flex: none; height: calc(var(--plan-go-h) + var(--space-3)); }
   body:has(.mte-costbar.is-pinned) .bottom-slot { bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + 2 * var(--space-3)); }
 }
-
-.mte-rb {
-  display: grid;
-  flex: none;
-  place-items: center;
-  align-content: center;
-  gap: 2px;
-  width: var(--plan-go-h);
-  height: var(--plan-go-h);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-mt-plate);
-  color: var(--text);
-  font-family: var(--font);
-  cursor: pointer;
-}
-
-.mte-rb small { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
-.mte-rb:active { scale: var(--press-scale-sm); }
-.mte-rb:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
 /* The ring fills once as the tab opens (the figure stays: a price is never animated). */
 @media (prefers-reduced-motion: no-preference) {

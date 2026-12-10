@@ -57,9 +57,12 @@ export function useTripPlannerEffects({
       if (editMode) setTripTab('itinerary');
       // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
       else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
-      // K1 (trip overview, phase 2): My trips' Add a cost, mic or scan opens its
-      // sheet on Costs, a new ask for every tap.
-      if (typeof openPlanId === 'object' && openPlanId.cost && setCostAsk) setCostAsk({ kind: openPlanId.cost, n: Date.now() });
+      // K1 (trip overview, phases 2 and 3): My trips' Add a cost opens its sheet
+      // on Costs, a cost spoken or scanned on the card is saved or opened there
+      // ({ kind: 'save' | 'edit', draft }), a new ask for every tap.
+      const cost = typeof openPlanId === 'object' ? openPlanId.cost : null;
+      // The plan id rides along: a cost to keep waits until Costs reads this plan's ledger.
+      if (cost && setCostAsk) setCostAsk(typeof cost === 'object' ? { ...cost, planKey: planId, n: Date.now() } : { kind: cost, n: Date.now() });
       setSelectedStop(null);
       setView('summary');
     }).catch(() => {
