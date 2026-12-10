@@ -1923,8 +1923,10 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 span.fr-sface.is-invite { cursor: default; }
 /* From 1024 px Invite stands in the head right over the row, and the pane keeps its faces on one row. */
 @media (min-width: 1024px) { .fr-strip li:has(> .fr-sface.is-invite) { display: none; } }
-/* New: one terracotta pill pinned over the dock at the right. */
-.fr-fab-wrap { position: sticky; z-index: 5; bottom: calc(var(--dock-rise) + var(--space-3)); display: flex; justify-content: flex-end; margin-top: auto; padding-top: var(--space-4); pointer-events: none; grid-column: 1 / -1; }
+/* New: one terracotta pill pinned over the dock at the right. The page now
+   runs under the floating dock to the bottom edge (the glass dock,
+   2026-12-10), so the pill keeps the dock's whole strip free under it. */
+.fr-fab-wrap { position: sticky; z-index: 5; bottom: calc(var(--bottom-nav-h) + var(--space-3)); display: flex; justify-content: flex-end; margin-top: auto; padding-top: var(--space-4); pointer-events: none; grid-column: 1 / -1; }
 .fr-fab {
   display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--plan-go-h); padding: 0 var(--space-5) 0 var(--space-4);
   border: 0; border-radius: var(--radius-pill); background: var(--action); box-shadow: var(--elev-mt-card); color: var(--action-text);
