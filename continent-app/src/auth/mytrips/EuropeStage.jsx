@@ -222,8 +222,13 @@ export const EuropeStage = forwardRef(function EuropeStage({
   // and the region goal in a sheet (owner 2026-12-10, head comp v1 B: "I like
   // B, but just remove nog 1: Ierland" from the row).
   // Hand marks alone keep the map on the page: it is where you tap them.
+  // The year line lives in the sheet only, beside the map it filters (owner
+  // 2026-12-10: "does this still have value?" on the page); the row always
+  // counts every year, and closing the sheet drops a picked year so nothing
+  // stays filtered without its control in sight.
   if (!empty && years.length > 0 && !wide) {
-    const share = total > 0 ? Math.round((100 * n) / total) : 0;
+    const all = been.size;
+    const share = total > 0 ? Math.round((100 * all) / total) : 0;
     return (
       <section className="mte-eu is-compact" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
         <Pressable ref={sumRef} className="mte-sum" data-mte="europe-open" haptic="tick" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -231,20 +236,19 @@ export const EuropeStage = forwardRef(function EuropeStage({
             <EuropeMap geo={geo} been={been} next={next} saved={EMPTY} showSaved={false} label="" viewBox={VB.join(' ')} classOf={classOf} hatchW={9} dotR={0} />
           </span>
           <span className="mte-sum-tx">
-            <span className="mte-sum-big"><b>{n}</b><span>{t('mte.ofCountries', { n: total })}</span></span>
+            <span className="mte-sum-big"><b>{all}</b><span>{t('mte.ofCountries', { n: total })}</span></span>
             <span className="mte-sum-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
           </span>
           <ChevronRightIcon size={20} />
           <span className="sr-only">{t('mte.openMap')}</span>
         </Pressable>
-        {yearLine}
         {open && (
           <SheetShell
             title={t('mte.yourEurope')}
             labelId="mte-map-title"
             width={640}
             className="mte-menu-sheet mte-mapsheet"
-            onClose={() => { setOpen(false); sumRef.current?.focus(); }}
+            onClose={() => { setOpen(false); if (year != null) onYear?.(null); sumRef.current?.focus(); }}
           >
             {counter}
             {plate}
