@@ -62,10 +62,11 @@ import { trackFunnel, stepOfTab } from './lib/funnelCounts.js';
 import { readTripShareFromUrl, decodeTripShare, readDayShareFromUrl } from './lib/shareLink.js';
 import { readShareTokenFromUrl, stripShareTokenFromUrl } from './auth/tripShares.js';
 import { readFriendHandleFromUrl, stripFriendHandleFromUrl, holdFriendHandle } from './auth/friends.js';
-import { readCircleFromUrl, stripCircleFromUrl, holdCircle } from './auth/circles.js';
+import { readGroupLink, stripGroupLink, holdGroupLink, joinByLink } from './auth/groupLinks.js';
+import { linkSeats, holdClaim } from './auth/groupSeats.js';
 import { OPEN_VRIENDEN } from './together/openVrienden.js';
 import { resolveNames } from './together/placeNameCache.js';
-import { togetherDestIds } from './together/useTogether.js';
+import { togetherDestIds, refreshTogether } from './together/useTogether.js';
 import { IconButton } from './components/ui/index.js';
 import { readCoplanTokenFromUrl, stripCoplanTokenFromUrl, holdCoplanToken, acceptCoplanLink } from './auth/coplanners.js';
 import { readGuideIdFromUrl, stripGuideIdFromUrl } from './community/guides.js';
@@ -288,18 +289,49 @@ function TravelApp() {
   // A kring link (#circle=<id>, G16): held through sign-in like the friend
   // handle, then the kring opens for its members. RLS answers nothing to a
   // non-member, so the page says the kring was not found and shows nothing.
-  const [pendingCircle, setPendingCircle] = useState(() => readCircleFromUrl());
+  // K1 (owner 2026-12-09, migration 082): the link may carry a key
+  // (#circle=<id>&k=<token>, #gtrip=<id>&k=<token>) that lets anyone with it
+  // join, someone new to Viantra too: held through sign-up, then answered
+  // once, and the group opens. A wrong or old key opens the group's "not
+  // found" page, as a link without a key does for a non-member.
+  const [pendingGroupLink, setPendingGroupLink] = useState(() => readGroupLink());
   useEffect(() => {
-    if (!pendingCircle) return;
-    stripCircleFromUrl();
-    if (!user) { holdCircle(pendingCircle); setTogetherView({ view: 'home', id: '' }); setTogetherOpen(true); return; }
-    holdCircle(null);
-    setSavedTripsOpen(false);
-    setAccountOpen(false);
-    setTogetherView({ view: 'circle', id: pendingCircle });
-    setTogetherOpen(true);
-    setPendingCircle(null);
-  }, [pendingCircle, user, setAccountOpen, setSavedTripsOpen]);
+    const link = pendingGroupLink;
+    if (!link) return undefined;
+    stripGroupLink();
+    if (!user) { holdGroupLink(link); setTogetherView({ view: 'home', id: '' }); setTogetherOpen(true); return undefined; }
+    holdGroupLink(null);
+    let live = true;
+    const open = () => {
+      if (!live) return;
+      setSavedTripsOpen(false);
+      setAccountOpen(false);
+      setTogetherView({ view: link.kind === 'gtrip' ? 'group' : 'circle', id: link.id });
+      setTogetherOpen(true);
+      setPendingGroupLink(null);
+    };
+    if (!link.key) { open(); return () => { live = false; }; }
+    const join = () => joinByLink(link)
+      .then(() => refreshTogether())
+      .catch((e) => console.warn('[group link] could not join:', e?.message || e))
+      .finally(open);
+    // 083 (owner 2026-12-10, "a bit like Tricount"): a group with named
+    // seats asks "Who are you?" first; without open seats, or before 083
+    // is applied, the link joins at once as before.
+    linkSeats(link)
+      .then((preview) => {
+        if (!live) return;
+        if (!preview?.seats?.length) { join(); return; }
+        holdClaim({ link, ...preview });
+        setSavedTripsOpen(false);
+        setAccountOpen(false);
+        setTogetherView({ view: 'who', id: link.id });
+        setTogetherOpen(true);
+        setPendingGroupLink(null);
+      })
+      .catch(() => { if (live) join(); });
+    return () => { live = false; };
+  }, [pendingGroupLink, user, setAccountOpen, setSavedTripsOpen]);
 
   // An invite to plan a trip together (#coplan=<token>, migration 052, T434).
   // Held in session storage until it is used, so a guest can sign in or

@@ -774,7 +774,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
   .fr-mini.fr-mini-ok svg { animation: none; }
   .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
-  .fr-new-row, .fr-inv-pill { transition: none; }
+  .fr-inv-pill { transition: none; }
 }
 
 /* ==== The states (friends-empty.png, friends-signed-out.png, friends-invite.png) ==== */
@@ -788,32 +788,6 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .vr-v3.is-quiet .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* With no friends You stand in the strip under the head: the room is that much shorter. */
 .fr-page.is-zero .fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--fr-face-m) - var(--space-9)); }
-
-.fr-new-rows { display: grid; flex: 1 1 100%; gap: var(--space-2); max-width: var(--w-form); margin-top: var(--space-2); }
-
-.fr-new-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--plan-go-h);
-  padding: 0 var(--space-5) 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-mt-plate);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-mt-ui);
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
-}
-
-.fr-new-row:active { scale: var(--press-scale-sm); }
-.fr-new-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.fr-new-row span { flex: 1; }
-.fr-new-row i { display: grid; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: 50%; background: var(--plan-disc-bg); color: var(--action); }
 
 /* Signed out: the line under the title, the photo card, the pill. */
 .fr-out-line { margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-2); font-size: var(--text-body); line-height: var(--leading-ui); }
@@ -1567,31 +1541,61 @@ body:has([data-fr="dline"]) :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) 
 .fr-join .fr-youin { margin: 0; }
 .fr-join-q { display: flex; justify-content: center; gap: var(--space-4); }
 
-/* New circle: the name pill, then the friends as faces that switch on. */
-.fr-newc-form { display: flex; flex: 1; flex-direction: column; gap: var(--space-5); }
-.fr-newc-pick { min-width: 0; margin: 0; padding: 0; border: 0; }
-.fr-newc-pick legend { padding: 0; margin-bottom: var(--space-3); }
-.fr-newc-faces { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
-
-.fr-newc-f {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  min-width: var(--fr-face-m);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  font-size: var(--text-fr-small);
-  font-weight: 800;
-  cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
+/* The new screen, one shape for New group and New group trip (K1, owner
+   2026-12-09, comp round 1 C, D, E): the name pill, the faces, the link for
+   people not on Viantra yet on the soft terracotta tint, one go pill on its
+   shelf, and a failure as the dark line over it. */
+.fr-ng-form { display: flex; flex: 1; flex-direction: column; gap: var(--space-6); }
+.fr-ng-field { display: grid; gap: var(--space-2); }
+.fr-ng-label { color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.fr-ng-field input {
+  box-sizing: border-box; width: 100%; min-height: var(--plan-go-h); padding: 0 var(--space-5);
+  border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip);
+  color: var(--text); font: inherit; font-size: var(--text-lead); font-weight: 800;
 }
-
-.fr-newc-f[aria-pressed="true"] { color: var(--text); }
-.fr-newc-f:active { scale: var(--press-scale-sm); }
-.fr-newc-f:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.fr-ng-field input::placeholder { color: var(--text-2); font-weight: 700; opacity: 1; }
+.fr-ng-field input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-ng-field input[readonly] { box-shadow: none; }
+.fr-ng-who { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fr-ng-h { padding: 0; margin: 0 0 var(--space-3); color: var(--text); font-size: var(--text-title); font-weight: 900; }
+/* One list of who is coming (round 2): you, friends to tick, named seats
+   (083), on one cream card with hairlines; the field for a name under it. */
+.fr-ng-list { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-mt-tile); background: var(--plan-cream); list-style: none; }
+.fr-ng-list > li + li { border-top: 1px solid var(--plan-hair); }
+.fr-ng-row {
+  display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; min-height: 60px;
+  padding: var(--space-2) var(--space-4); border: 0; background: none; color: var(--text);
+  font: inherit; font-size: var(--text-lead); font-weight: 800; text-align: start;
+}
+.fr-ng-row.is-pick { cursor: pointer; transition: background-color var(--dur-press) var(--ease-out); }
+.fr-ng-row.is-pick:active { background: color-mix(in srgb, var(--umber-500) 9%, transparent); }
+.fr-ng-row.is-pick:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-ng-row-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fr-ng-tick { display: grid; place-items: center; flex: none; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--umber-300); border-radius: 50%; }
+.fr-ng-tick.is-on { border: 0; background: var(--action); color: var(--action-text); }
+.fr-ng-chip { flex: none; padding: 4px var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--umber-500) 11%, transparent); color: var(--umber-700); font-size: var(--text-label); font-weight: 800; }
+.fr-ng-x { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin-inline-end: calc(-1 * var(--space-3)); border: 0; border-radius: 50%; background: none; color: var(--text-2); cursor: pointer; }
+.fr-ng-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-ng-add { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.fr-ng-add input {
+  flex: 1; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill);
+  background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font: inherit; font-size: var(--text-lead); font-weight: 700;
+}
+.fr-ng-add input::placeholder { color: var(--text-2); opacity: 1; }
+.fr-ng-add input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-ng-plus { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--action); color: var(--action-text); cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fr-ng-plus:active { scale: var(--press-scale-sm); }
+.fr-ng-plus[aria-disabled="true"] { opacity: 0.5; }
+.fr-ng-plus:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* The failure: the dark line a space above the go pill, never text under it. */
+.fr-ng-foot { gap: var(--space-3); }
+.fr-ng-notice { width: 100%; }
+/* A group trip's four steps on one dashed line, the first one lit. */
+.fr-ng-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.fr-ng-steps::before { content: ""; position: absolute; top: calc(var(--tap) / 2 - 1px); left: 12.5%; right: 12.5%; border-top: 2px dashed var(--umber-300); }
+.fr-ng-steps li { position: relative; display: grid; justify-items: center; gap: var(--space-1); color: var(--text-2); font-size: var(--text-label); font-weight: 800; text-align: center; }
+.fr-ng-step-i { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--plan-cream); color: var(--action); }
+.fr-ng-steps li.is-first .fr-ng-step-i { background: var(--action); color: var(--action-text); }
 
 /* When (friends-circle-2-when.png): the answer, the month, the best window's row. */
 .fr-when-h { margin: 0; font-size: var(--text-fr-answer); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; overflow-wrap: anywhere; }
@@ -1824,7 +1828,7 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-limit .fr-town + .btn { margin-top: var(--space-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fr-who-tap, .fr-fact.is-btn, .fr-newc-f { transition: none; }
+  .fr-who-tap, .fr-fact.is-btn, .fr-ng-row, .fr-ng-plus, .fr-linkbar-btn, .fr-fab { transition: none; }
   .fr-for, .fr-against { transition: none; }
 }
 
@@ -1899,3 +1903,58 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-nx-t small { font-size: var(--text-mt-cap); color: var(--text-2); }
 .fr-nx-end { display: inline-flex; align-items: center; gap: 2px; color: var(--action); font-size: var(--text-mt-ui); font-weight: 800; }
 .fr-nx:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Friends round 2 (K1, owner 2026-12-10, comp round 2). */
+/* The head: "Friends" at the very top, Invite and your face on its row. */
+.fr-head .mte-tp .mte-title { flex: none; margin: 0; font-size: var(--text-fr-head); white-space: nowrap; overflow-wrap: normal; }
+.fr-head-inv { gap: var(--space-2); padding-inline: var(--space-3) var(--space-4); }
+.fr-head-inv svg { flex: none; color: var(--action); }
+/* A narrow phone, or the wider Sign in beside it, keeps the word whole: Invite
+   shows its icon only (its name stays for readers). */
+.fr-head .mte-tp:has(.page-face[data-face="guest"]) .fr-head-inv { width: var(--mt-plate-h); padding: 0; justify-content: center; }
+.fr-head .mte-tp:has(.page-face[data-face="guest"]) .fr-head-inv-t { display: none; }
+@media (max-width: 370px) { .fr-head-inv { width: var(--mt-plate-h); padding: 0; justify-content: center; } .fr-head-inv-t { display: none; } }
+/* No friends yet: the state screen ends above New. */
+.fr-page.is-zero .fr-zero { padding-bottom: calc(var(--plan-go-h) + var(--space-5)); }
+@media (max-width: 380px) { .fr-head .mte-tp { gap: var(--space-2); } }
+/* Invite opens the row of faces, as Stories. */
+.fr-sface.is-invite { color: var(--action); }
+.fr-invite-ring { box-sizing: border-box; border: 2px dashed var(--umber-300); background: var(--plan-cream); color: var(--action); }
+span.fr-sface.is-invite { cursor: default; }
+/* From 1024 px Invite stands in the head right over the row, and the pane keeps its faces on one row. */
+@media (min-width: 1024px) { .fr-strip li:has(> .fr-sface.is-invite) { display: none; } }
+/* New: one terracotta pill pinned over the dock at the right. The page now
+   runs under the floating dock to the bottom edge (the glass dock,
+   2026-12-10), so the pill keeps the dock's whole strip free under it. */
+.fr-fab-wrap { position: sticky; z-index: 5; bottom: calc(var(--bottom-nav-h) + var(--space-3)); display: flex; justify-content: flex-end; margin-top: auto; padding-top: var(--space-4); pointer-events: none; grid-column: 1 / -1; }
+.fr-fab {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--plan-go-h); padding: 0 var(--space-5) 0 var(--space-4);
+  border: 0; border-radius: var(--radius-pill); background: var(--action); box-shadow: var(--elev-mt-card); color: var(--action-text);
+  font: inherit; font-size: var(--text-lead); font-weight: 800; cursor: pointer; pointer-events: auto; transition: scale var(--dur-press) var(--ease-out);
+}
+.fr-fab:active { scale: var(--press-scale); }
+.fr-fab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (min-width: 1024px) { .fr-fab-wrap { bottom: var(--space-5); } }
+/* A named seat (083): a dashed face with the initial, until it is claimed. */
+.fr-seat-face { box-sizing: border-box; border: 2px dashed var(--umber-300); background: var(--plan-cream); color: var(--action); }
+/* Under a group's ring: Share the link, Add a name. */
+.fr-linkbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.fr-linkbar-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text);
+  font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; transition: scale var(--dur-press) var(--ease-out);
+}
+.fr-linkbar-btn svg { flex: none; color: var(--action); }
+.fr-linkbar-btn.is-go { background: var(--action); color: var(--action-text); }
+.fr-linkbar-btn.is-go svg { color: currentColor; }
+.fr-linkbar-btn:active { scale: var(--press-scale-sm); }
+.fr-linkbar-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-seat-sheet .fr-ng-list { margin-bottom: var(--space-1); }
+.fr-seat-sheet .fr-ng-add { margin: 0 0 var(--space-4); }
+/* Who are you? (the link, 083): who invites you, the group, the names. */
+.fr-who-are { gap: var(--space-5); }
+.fr-wa-head { display: grid; gap: var(--space-2); padding-top: var(--space-4); }
+.fr-wa-from { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-wa-from svg { color: var(--action); }
+.fr-wa-title.mte-title { margin: 0; }
+.fr-wa-none { align-self: center; }

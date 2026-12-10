@@ -82,8 +82,27 @@ function normalise(kind, row, id, cc) {
     sub: row.region || row.category || row.ref || '',
     score: row.score ?? row.rating?.score ?? null,
     img,
+    // K1 (owner 2026-12-09): a saved trail's card shows its own figures, so
+    // they ride along where the layer has them; other kinds carry none.
+    stats: trailStats(row),
+    // A walk's region code, named on its card (K1 round 6): the NUTS-2 code the trail layer carries.
+    area: row.rg?.n2 || '',
     missing: false,
   };
+}
+
+/** A trail's distance, climb, walking time, grade and highest point, each
+ *  only when the layer measured it. Null when it has none of them. */
+function trailStats(row) {
+  const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
+  const s = {
+    km: num(row.distance_m) != null ? num(row.distance_m) / 1000 : null,
+    up: num(row.ascent_m),
+    mins: num(row.duration_min),
+    level: typeof row.difficulty === 'string' ? row.difficulty : null,
+    top: num(row.ele?.max),
+  };
+  return Object.values(s).some((v) => v != null) ? s : null;
 }
 
 /**

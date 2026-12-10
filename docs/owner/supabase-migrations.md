@@ -122,7 +122,7 @@ What 080 does, in plain words (the five things you said yes to on 2026-12-03):
 
 | ID | Step |
 |---|---|
-| K1-078-a | **Before 080: try "New circle" once on the live app.** Signed in, open Friends, then New group, then New circle, give it a name and save. Done when the circle opens. The test of 080 on a plain Postgres found that making a circle may be refused there (the app asks for the new row back and the read rule may say no); this was never checked on the live project. If it fails, tell a session "New circle fails live": the fix is one small migration and is not part of 080. Making a group trip has the same shape, so try that once too. |
+| K1-078-a | **Done 2026-12-09 (a session the owner allowed): the failure was confirmed live (42501 on insert with RETURNING) and fixed in the app (client-made id, no read-back), no migration. Kept for the record:** **Before 080: try "New circle" once on the live app.** Signed in, open Friends, then New group, then New circle, give it a name and save. Done when the circle opens. The test of 080 on a plain Postgres found that making a circle may be refused there (the app asks for the new row back and the read rule may say no); this was never checked on the live project. If it fails, tell a session "New circle fails live": the fix is one small migration and is not part of 080. Making a group trip has the same shape, so try that once too. |
 | K1-080-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t080`. From the repo root: `psql -h 127.0.0.1 -p 55434 -U postgres -d postgres -f supabase/diagnostics/080_circle_plans_test.sql`. It must end with `T080 all passed`, after `circle plans self-check passed` (twice), `T080 scenario passed`, `circle plans removed` and `down ok, kept: 1 kring, 2 group trips, 1 cost`. If it stops with an error, do not apply 080 and give the error to a session. |
 | K1-080-b | **Apply it.** 055, 058 and 078 must be live (they are). Paste the whole of `supabase/migrations/080_circle_plans.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `circle plans self-check passed`. Pasting twice is safe. |
 | K1-080-c | **Check it live.** In the SQL editor: `select * from public.circle_budget_fit('00000000-0000-0000-0000-000000000000', 100);` must answer no rows (you are no member of that kring). Then from `continent-app/`: `node scripts/verify_live_policies.mjs`. |
@@ -157,3 +157,23 @@ How to undo it:
 
 1. `git revert` the app commit that uses 081 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/081_circle_decided_leave_down.sql`. One-way for this data: which trip each kring made, and when, is deleted. Every kring and every trip stays; the trips stay in their owner's trips.
+
+## K1, Friends: migration 082, join a group by link (applied 2026-12-09)
+
+**State: applied to the live project on 2026-12-09 by a session, with the owner's leave ("you can run the supabase queries").** It adds a secret `invite_token` to `circles` and `group_trips`, and two functions, `join_circle_by_link` and `join_group_by_link`, that add a signed-in person to the group when the link's token matches. Tested in a rolled-back transaction on the live project before and after.
+
+| ID | Step |
+|---|---|
+| K1-082-a | **Done 2026-12-09.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/082_group_links_down.sql`. One-way for this data: the tokens are deleted, so links already shared stop working; everyone who joined stays a member.
+
+## K1, Friends: migration 083, named seats (applied 2026-12-10)
+
+**State: applied to the live project on 2026-12-10 by a session, with the owner's leave ("build everything and then deploy").** It adds `circle_seats` and `group_trip_seats` (a name for someone not on Viantra yet, in a group) and two functions: `link_seats` (what a group's link opens to: its name, the owner's name and the open names) and `claim_seat` (joins through 082 and marks the name as yours). Tested before on the live project in a rolled-back transaction: a non-member sees no seats, a wrong token answers nothing, a claim works once and then answers "taken", the claimer is a joined member.
+
+| ID | Step |
+|---|---|
+| K1-083-a | **Done 2026-12-10.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/083_group_seats_down.sql`. One-way for this data: every named seat is deleted; whoever claimed one stays a member.

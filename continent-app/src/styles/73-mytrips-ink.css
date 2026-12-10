@@ -152,7 +152,6 @@
   .mt-panel .mt-items.mt-pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
 }
 .mt-pcard { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.mt-pcard > * { max-width: 100%; }
 .mt-pcard-ph { position: relative; display: block; align-self: stretch; }
 .mt-pcard-img {
   display: block;

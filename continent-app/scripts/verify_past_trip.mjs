@@ -37,7 +37,7 @@ const waitForServer = async () => {
 };
 
 // One past trip on Your Europe (K1 checkpoint E): a photo in its year's row.
-const TRIP = '.mt-pyear .mt-sliv-s';
+const TRIP = '.mt-pyear .mte-pc';
 
 const fail = (msg) => { console.error('FAIL:', msg); process.exitCode = 1; };
 const ok = (msg) => console.log('  ok:', msg);
@@ -112,6 +112,14 @@ const run = async () => {
 
   // Step 1: two cities, typed and picked out of the catalogue.
   const search = form.locator('.pasttrip-search input');
+  // Owner 2026-12-09: a place is found by its name in any language.
+  for (const [typed, want] of [['Gent', /^Ghent/], ['Gand', /^Ghent/], ['Keulen', /^Cologne|^Köln/], ['Lissabon', /^Lisbon/], ['Ghent', /^Ghent/]]) {
+    await search.fill(typed);
+    await page.waitForTimeout(400);
+    const first = (await form.locator('.pasttrip-result-city').first().innerText().catch(() => '')).trim();
+    if (!want.test(first)) fail(`"${typed}" leads with "${first}", not ${want}`);
+  }
+  ok('other languages\' names find the place (Gent, Gand, Keulen, Lissabon)');
   for (const city of ['Salzburg', 'Munich']) {
     await search.fill(city);
     await page.waitForTimeout(300);
@@ -230,13 +238,14 @@ const run = async () => {
     // countries (pastTrip.defaultPastLabel); its cities are in its memory (below).
     if (!/Austria & Germany/.test(text)) fail(`saved card does not carry the trip's name: ${text}`);
     // The card says when: its nights and its month, under the name.
-    const meta = await cards.first().locator('.mt-sliv-meta').innerText().catch(() => '');
+    // Round 5: the nights in the photo's pill, the month under the name.
+    const meta = [await cards.first().locator('.mte-pc-figs').innerText().catch(() => ''), await cards.first().locator('.mte-lc-sub').innerText().catch(() => '')].join(' ');
     const month = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() - 1, 3)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
     if (!/\d+ nights?/.test(meta) || !meta.includes(month)) fail(`saved card carries no dates: "${meta}" (want nights and ${month})`);
     else ok(`card reads: ${text.replace(/\n/g, ' | ')}`);
   }
   // The cover is the traveller's own photo, downscaled to a jpeg.
-  const cardPhoto = await page.locator(`${TRIP} .mt-sliv-img img`).first().getAttribute('src').catch(() => '');
+  const cardPhoto = await page.locator(`${TRIP} .mte-lc-ph img`).first().getAttribute('src').catch(() => '');
   if (!/data:image\/jpeg/.test(cardPhoto || '')) fail('the card did not take your own photo as its cover');
   else ok('the card wears your photograph');
 
@@ -253,43 +262,29 @@ const run = async () => {
 
   // ── The card carries what was entered, and opens the trip back up ──
   // The grade reads on the photo in words; the spend is in the memory's receipt.
-  const footerText = await page.locator(`${TRIP}.is-open .mt-sliv-meta`).first().innerText().catch(() => '');
-  if (!/8 out of 10/.test(footerText)) {
+  // Round 8: the grade is the ring beside the figure, named for a screen reader.
+  const footerText = await page.locator(`${TRIP} [data-mte="grade"], ${TRIP} [data-mte="give-grade"]`).first().getAttribute('aria-label').catch(() => '');
+  if (!/8/.test(footerText || '')) {
     fail(`card does not summarise the memory: "${footerText}"`);
   } else ok(`card summary reads: ${footerText.replace(/\n/g, ' ')}`);
-  await page.locator(`${TRIP}.is-open .mt-sliv-name`).first().click();
-  await page.locator('.memo').waitFor({ timeout: 5000 });
-  if (!/640/.test(await page.locator('.memo').innerText())) fail('the memory does not carry the spend of 640');
-  else ok('the memory carries the spend of 640');
-  if (!/Salzburg/.test(await page.locator('.memo').innerText()) || !/Munich/.test(await page.locator('.memo').innerText())) fail('the opened trip does not name its cities');
-  else ok('the opened trip names its cities');
-  // The receipt carries the cost bar above its lines (T400, brief V4-4).
-  const segs = await page.locator('.memo .costbar-seg').count();
-  const lines = await page.locator('.memo .memo-recline:not(.is-total):not(.is-each)').count();
-  if (segs < 2 || segs !== lines) fail(`cost bar has ${segs} segments for ${lines} receipt lines`);
-  else ok(`cost bar: ${segs} segments, one per receipt line`);
-  const memo = await page.locator('.memo').innerText();
+  // Owner 2026-12-09: a tap opens the trip in the sheet it was added in, on
+  // its trip card; nothing opens under the card and Plan again is gone.
+  await page.locator(`${TRIP} .mte-lc-name button`).first().click();
+  const editForm = page.locator('.fsheet.ptr-sheet .ptr');
+  await editForm.waitFor({ timeout: 5000 });
+  if (await page.locator('.mt-pgrid-open .memo, .atlas-prow-open').count()) fail('a section still opens under the card');
+  const sheetText = await editForm.innerText();
   for (const [what, re] of [
-    ['the story', /schnitzel/i],
-    ['the highlight', /fortress at dusk/i],
-    ['the rating', /\b8\b/],
-    ['who came', /travellers|Anna/i],
+    ['the spend', /640/],
+    ['who came', /Anna/],
     ['where you slept', /Hotel Elefant/],
-    ['the receipt', /Total/i],
   ]) {
-    if (!re.test(memo)) fail(`the memory view is missing ${what}`);
+    if (!re.test(sheetText)) fail(`the trip card is missing ${what}`);
   }
-  ok('the memory view reads back everything entered');
-  // The panel is its own scroll container, so bring the memory into frame
-  // before the shot rather than relying on the page scroll.
-  await page.locator('.memo').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
+  ok('the tap opens the trip card with what was entered');
   await page.screenshot({ path: `${SHOTS}/past_trip_memory.png` });
 
   // ── Editing it keeps the same trip: it opens on the trip card ──
-  await page.locator('.memo-edit').click();
-  const editForm = page.locator('.fsheet.ptr-sheet .ptr');
-  await editForm.waitFor({ timeout: 5000 });
   if (await editForm.getAttribute('data-step') !== 'trip') fail('edit did not open on the trip card');
   if (await editForm.locator('.ptr-tile.is-done').count() !== 6) fail('edit did not prefill the details');
   await editForm.locator('.ptr-pen').click();

@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
-import { ArrowLeftIcon } from '../components/Icons.jsx';
 import { Skeleton } from '../components/ui/index.js';
 import { useTogether } from './useTogether.js';
 import { AddFriend } from './AddFriend.jsx';
@@ -15,6 +14,7 @@ import { VriendenHome, LooksLike } from './home/VriendenHome.jsx';
 import { FriendsHead } from './ui/FriendsHead.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
+import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
 
 /**
@@ -67,6 +67,21 @@ export function TogetherPage({
     el.addEventListener('load', onLoad, true);
     return () => el.removeEventListener('load', onLoad, true);
   });
+  // Owner 2026-12-09 (as My trips): one colour to the very top. The phone
+  // paints the status bar from theme-color and the page canvas, both stone;
+  // while Friends is open they are its sand, and stone comes back on close.
+  useEffect(() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"][data-app]');
+    const sand = getComputedStyle(root).getPropertyValue('--plan-sand').trim();
+    if (!sand) return undefined;
+    meta?.setAttribute('content', sand);
+    root.classList.add('is-friends-open');
+    return () => {
+      root.classList.remove('is-friends-open');
+      if (meta) meta.setAttribute('content', meta.dataset.app);
+    };
+  }, []);
   const meets = useOverlaps(s);
   const v = view === 'privacy' ? 'me' : view;
 
@@ -97,12 +112,6 @@ export function TogetherPage({
     if (g?.bookedPlanId && onOpenTripPlan) { onOpenTripPlan({ id: g.bookedPlanId, tab: 'costs' }); return; }
     onView(next, id);
   };
-
-  const back = (
-    <Button variant="quiet" size="sm" className="tg-back" iconStart={<ArrowLeftIcon size={16} />} onClick={() => onView('home')}>
-      {t('tg.title')}
-    </Button>
-  );
 
   let body;
   if (!s.signedIn && s.loaded) {
@@ -163,8 +172,10 @@ export function TogetherPage({
       <GroupView groupId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} choices={choices}
         onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
+  } else if (v === 'who') {
+    body = <WhoAreYou headRef={headRef} onView={onView} />;
   } else if (v === 'newgroup') {
-    body = <NewGroup back={back} headRef={headRef} onCreated={(id) => onView('group', id)} />;
+    body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
     body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
   } else if (CIRCLE_VIEWS.includes(v)) {

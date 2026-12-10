@@ -324,10 +324,14 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   const countries = new Set();
   const cities = new Set();
   const fromTrips = new Set();
+  // The last day of the latest trip that took the traveller to each country
+  // (K1 round 6: the countries sheet prints its month on the stamp).
+  const tripWhen = new Map();
+  const seen = (c, day) => { if (c && day && !(tripWhen.get(c) > day)) tripWhen.set(c, day); };
   let nights = 0;
   pastPlans.forEach((p) => {
     orderedUnique([...(p.countries || []), ...(p.destination_ids || []).map((id) => destinations[id]?.country)])
-      .forEach((c) => { countries.add(c); fromTrips.add(c); });
+      .forEach((c) => { countries.add(c); fromTrips.add(c); seen(c, p.end_date || p.start_date); });
     orderedUnique([...(p.cities || []), ...(p.destination_ids || []).map((id) => destinations[id]?.city)])
       .forEach((c) => cities.add(c));
     nights += nightsBetween(p.start_date, p.end_date);
@@ -335,7 +339,7 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   pastDayPlans.forEach((sp) => {
     (sp.stops || []).forEach((s) => {
       const d = destinations[s.destinationId];
-      if (d?.country) { countries.add(d.country); fromTrips.add(d.country); }
+      if (d?.country) { countries.add(d.country); fromTrips.add(d.country); seen(d.country, dayPlanEndDate(sp)); }
       if (d?.city) cities.add(d.city);
     });
     nights += Math.max(0, (sp.stops || []).reduce((n, s) => n + (s.days || 1), 0) - 1);
@@ -350,6 +354,7 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   return {
     countries: [...countries].sort((a, b) => a.localeCompare(b)),
     fromTrips,
+    tripWhen,
     cities: [...cities],
     trips: pastPlans.length + pastDayPlans.length,
     nights,

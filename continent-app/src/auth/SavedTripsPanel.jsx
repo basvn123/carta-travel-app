@@ -86,7 +86,6 @@ import { useSavedLists, loadSavedLists, noteSaved, createList, setNote } from '.
 import { scrollBehavior } from '../lib/motion.js';
 import { TodayCard } from './mytrips/TodayCard.jsx';
 import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrips/TripParts.jsx';
-import { pastAgainSeed } from '../lib/plan/seedWriters.js';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
 import { shouldArrive, ARRIVAL_MS } from './mytrips/arrival.js';
@@ -298,6 +297,21 @@ export function SavedTripsPanel({
   const destinations = useMemo(() => data?.destinations || {}, [data]);
   const todayIso = localToday();
   useState(seedMock);
+  // Owner 2026-12-09: one colour to the very top. The phone paints the status
+  // bar from theme-color and the page canvas, both stone; while My trips is
+  // open they are its sand, and the stone comes back when it closes.
+  useEffect(() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"][data-app]');
+    const sand = getComputedStyle(root).getPropertyValue('--plan-sand').trim();
+    if (!sand) return undefined;
+    meta?.setAttribute('content', sand);
+    root.classList.add('is-mytrips-open');
+    return () => {
+      root.classList.remove('is-mytrips-open');
+      if (meta) meta.setAttribute('content', meta.dataset.app);
+    };
+  }, []);
 
   const [tab, setTab] = useState(readTab);
   const pickedRef = useRef(false);
@@ -483,6 +497,7 @@ export function SavedTripsPanel({
         setDayPlans(saved.plans);
       }
       if (payload.memory) saveMemory(planId, { ...payload.memory, places: payload.memory.places }, spendLabels);
+      if (payload.memory?.crew?.length) syncCrew(planId, payload.memory.crew);
       setMemTick((n) => n + 1);
       setPastOpen(false);
       setPastEdit(null);
@@ -618,6 +633,21 @@ export function SavedTripsPanel({
   // ── Who came, editable from the record (the same list the ledger splits by). ──
   const crewFor = (planId) => { const extras = loadTripExtras(planId); return readCrew(extras, { memory: extras.memory }); };
   const writeCrewFor = (planId, next) => { persistTripExtras(planId, writeCrew(loadTripExtras(planId), next)); setMemTick((n) => n + 1); };
+  // Owner 2026-12-09: who came along is one list. The sheet's Travel party
+  // starts from the trip's crew when its memory names nobody, and a save
+  // appends the names it adds to that crew (never renumbering it: an expense
+  // points at its payer by place in the list).
+  const sameMate = (a, b) => (a.userId && a.userId === b.userId) || (a.name || '').trim().toLowerCase() === (b.name || '').trim().toLowerCase();
+  const withCrew = (initial) => {
+    if (!initial?.id || initial.memory?.crew?.length) return initial;
+    const named = crewFor(initial.id).filter((c) => c.name?.trim());
+    return named.length ? { ...initial, memory: { ...(initial.memory || {}), crew: named } } : initial;
+  };
+  const syncCrew = (planId, crew) => {
+    const cur = crewFor(planId);
+    const add = (crew || []).filter((c) => c.name?.trim() && !cur.some((x) => sameMate(x, c)));
+    if (add.length) writeCrewFor(planId, [...cur, ...add.map((c) => ({ name: c.name.trim(), userId: c.userId || null }))]);
+  };
   const crewBarFor = (planId) => (
     <CrewBar
       crew={crewFor(planId)}
@@ -1330,6 +1360,7 @@ export function SavedTripsPanel({
     return europeMilestones({
       beenIso: [...beenIso], nextIso: nextIsoAll, trips: pastTrips, points,
       legs: pastTrips.flatMap((x) => x.mem?.legs || []),
+      max: 20, // Owner 2026-12-09: the badges are the full ten, not the first five facts.
     });
   }, [pastTrips, beenIso, nextIsoAll.join(','), destCoords, destinations]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed on the codes
 
@@ -1358,55 +1389,44 @@ export function SavedTripsPanel({
   // the country sheet and the year card's Delen.
   const exMilestones = useMemo(() => (!euExample ? [] : europeMilestones({
     beenIso: [...euBeen], nextIso: [], trips: exampleEurope,
-    points: exampleEurope.flatMap((x) => x.stops), legs: [],
+    points: exampleEurope.flatMap((x) => x.stops), legs: [], max: 20,
   })), [euExample, euBeen, exampleEurope]);
   const pastRows = euExample
     ? exampleEurope.map((x) => ({
       id: x.id, year: tripYear(x), title: x.title, nights: x.nights, grade: x.grade, vs: null, start: x.start,
       img: resolveImage({ ids: x.ids }), flags: x.countries, iso2: x.countries[0],
+      spendPP: x.spendPP, spendByCat: x.spendByCat,
     }))
     : pastTrips.map((x) => {
       const row = journalItem(x);
       const plain = atlasPast.find((a) => a.id === x.id);
       const day = Number.isFinite(x.spendPP) && x.nights > 0 ? x.spendPP / x.nights : null;
-      const open = openMemory === x.id;
       const mem = x.mem;
-      const edit = () => openPastForm(x.kind === 'plan' ? editableFromPlan(x.item, mem) : editableFromDayPlan(x.item, mem));
-      // G12 L12: plan again, somewhere new, from this trip: its length, month
-      // and party, every country been after the new ones, and its own spend
-      // as a reference line only (decision 0013).
-      const again = onPlanSeed ? () => onPlanSeed(pastAgainSeed({
-        id: x.id,
-        name: x.title,
-        start: plain?.start || x.item?.start_date || '',
-        nights: x.nights,
-        stops: (x.ids || []).length,
-        spendPP: x.spendPP,
-        party: mem?.travellers ? { adults: Number(mem.travellers.adults) || 0, kids: Number(mem.travellers.children) || 0 } : null,
-      }, { been: [...beenIso] })) : null;
+      const edit = () => openPastForm(withCrew(x.kind === 'plan' ? editableFromPlan(x.item, mem) : editableFromDayPlan(x.item, mem)));
       return {
         ...row,
         year: tripYear(plain) ?? yearOf(x.end),
         start: plain?.start || null,
         flags: plain?.countries || [],
         nights: x.nights,
+        // K1 round 5 (owner 2026-12-09): the card shows what the trip cost a
+        // person and a night, its split by kind one tap away, and who came.
+        spendPP: Number.isFinite(x.spendPP) ? x.spendPP : null,
+        spendByCat: x.spendByCat || null,
+        crewText: mem ? crewLabel(mem.crew, lang, 3) : '',
+        // Round 8 (owner 2026-12-09): who came along as faces in the photo's corner.
+        crewFaces: mem ? crewInitials(mem.crew || [], 3) : [],
         grade: Number.isFinite(mem?.rating) ? mem.rating : null,
         vs: day != null && Number.isFinite(x.estDayPP) ? day - x.estDayPP : null,
-        open,
-        // A tap opens the trip's memory in place, or the form for one without.
-        onOpen: () => setOpenMemory(open ? '' : x.id),
-        below: open ? (
-          <div className="atlas-prow-open">
-            {mem ? row.below : (
-              <span className="mt-jcard-acts">
-                <Button size="sm" onClick={edit}>{t('mt.howWasIt')}</Button>
-                <Button size="sm" variant="quiet" onClick={() => (x.kind === 'plan' ? onLoadTripPlan?.(x.item.id) : onOpenDayPlan?.(x.item.id))}>{t('saved.openTripPlanner')}</Button>
-              </span>
-            )}
-            {mem && !mem.photos?.length && <Button size="sm" iconStart={<CameraIcon size={14} />} onClick={edit}>{t('mt.addPhotos')}</Button>}
-            {again && <Button size="sm" variant="quiet" onClick={again}>{t('mt.planAgain')}</Button>}
-          </div>
-        ) : row.below && !mem ? row.below : null,
+        open: false,
+        // Owner 2026-12-09: a tap opens the trip in the same sheet it was
+        // added in, on its trip card, every detail one tile away; no section
+        // opens under the card any more, and Plan again is gone from here.
+        // Open in planner and Share stay in the card's menu.
+        onOpen: edit,
+        below: x.kind === 'plan' && (statementByPlan[x.item.id] || openShare === x.item.id)
+          ? <>{statementFor(x.item.id)}{sharePanelFor(x.item.id, row.title)}</>
+          : null,
       };
     });
   // Your Europe's stamps (N12): the newest past trips with a place and a photo, and the next trip.
@@ -1667,16 +1687,11 @@ export function SavedTripsPanel({
               ramp={europeMap.ramp}
               geo={atlasGeo}
               milestones={euExample ? exMilestones : milestones}
+              been={euExample ? [...euBeen] : [...beenIso]}
               countries={euBeen.size}
               past={pastRows}
               onGrade={gradeTrip}
               onFill={fillSpend}
-              ycModel={ycModel}
-              ycYear={ycCard.year}
-              ycExample={ycExample}
-              onRecap={() => { setYcNote(''); setStudioOpen(true); }}
-              onShare={() => ycExport(!ycExample)}
-              sharing={!!ycBusy}
               onAddPast={() => openPastForm(null)}
               pastForm={pastForm}
               error={tripPlansError}
@@ -1752,11 +1767,12 @@ export function SavedTripsPanel({
         {countriesOpen && (
           <VisitedCountriesSheet
             fromTrips={allRecord.fromTrips}
+            tripWhen={allRecord.tripWhen}
             manual={manualCountries}
             onToggle={(c) => toggleVisitedCountry(c)}
             // A trip's country opens its sheet (the map's tap, for the keyboard and the small countries).
             onOpen={(iso) => { setCountriesOpen(false); setCountry(iso); }}
-            top={euBeen.size > 0 ? <CountriesCard been={euBeen} total={catalogueCountries} share={landShare(atlasGeo, euBeen)} /> : null}
+            shareOf={atlasGeo ? (set) => landShare(atlasGeo, set) : null}
             onClose={() => { setCountriesOpen(false); countriesRef.current?.focus(); }}
           />
         )}
@@ -1767,6 +1783,7 @@ export function SavedTripsPanel({
             costs={costs}
             onClose={() => setBook(null)}
             onTypeIn={(id) => { setBook(null); if (id) onLoadTripPlan?.(id); }}
+            onSignIn={onOpenAuth}
             mockRead={SAVED_MOCK ? mockRead : null}
           />
         )}

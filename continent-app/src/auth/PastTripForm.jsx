@@ -11,6 +11,8 @@ import { Pressable } from '../components/ui/Pressable.jsx';
 import { PlaneIcon } from '../components/TransportIcons.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
 import { searchFold } from '../lib/textSearch.js';
+import { loadSearchIndex } from '../lib/searchIndex.js';
+import { loadAskLexicon } from '../lib/ask/data.js';
 import { CURRENCIES, parseAmount } from '../lib/currency.js';
 import { eurExact } from '../lib/format.js';
 import { lookupPlace } from '../lib/cityResearch.js';
@@ -173,24 +175,67 @@ export function PastTripForm({ destinations, todayIso, busy, error, initial, fri
     return [...byKey.values()];
   }, [destinations]);
 
+  // Owner 2026-12-09: a place is found by its name in any language ("Gent",
+  // "Gand", "Keulen", "Lissabon"), from the search index's own names and the
+  // ask lexicon's exonyms; both are small, cached and optional.
+  const [aliases, setAliases] = useState(null);
+  useEffect(() => {
+    let live = true;
+    Promise.all([loadSearchIndex(), loadAskLexicon()]).then(([ix, lex]) => {
+      if (!live) return;
+      const by = new Map();
+      const add = (name, id) => {
+        const k = searchFold(name);
+        if (!k || !id) return;
+        if (!by.has(k)) by.set(k, new Set());
+        by.get(k).add(id);
+      };
+      for (const [k, rows] of Object.entries(ix?.entries || {})) {
+        for (const row of rows) if (row[0] === 'd') add(k, row[1]);
+      }
+      for (const row of lex?.phrases || []) if (row[2] === 'place') add(row[0], row[3]);
+      setAliases(by);
+    }).catch(() => {});
+    return () => { live = false; };
+  }, []);
+  const cityOfId = useMemo(() => {
+    const byKey = new Map(cityIndex.map((c) => [`${searchFold(c.city)}|${c.country}`, c]));
+    return (id) => {
+      const d = destinations?.[id];
+      return d?.city ? byKey.get(`${searchFold(d.city)}|${d.country || ''}`) || null : null;
+    };
+  }, [cityIndex, destinations]);
+
   const results = useMemo(() => {
     const q = searchFold(query);
     if (q.length < 2) return [];
     const taken = new Set(places.map((p) => p.id).filter(Boolean));
-    const hits = [];
+    const best = new Map();
+    const put = (c, rank) => {
+      if (!c || taken.has(c.id)) return;
+      const cur = best.get(c.id);
+      if (!cur || rank < cur.rank) best.set(c.id, { ...c, rank });
+    };
     for (const c of cityIndex) {
-      if (taken.has(c.id)) continue;
       const city = searchFold(c.city);
-      let rank = -1;
-      if (city.startsWith(q)) rank = 0;
-      else if (city.includes(q)) rank = 1;
-      else if (searchFold(c.country).startsWith(q)) rank = 2;
-      if (rank < 0) continue;
-      hits.push({ ...c, rank });
+      if (city === q) put(c, -1);
+      else if (city.startsWith(q)) put(c, 0);
+      else if (city.includes(q)) put(c, 2);
+      else if (searchFold(c.country).startsWith(q)) put(c, 3);
     }
+    // Another language's name: exact ranks with the catalogue's own exact
+    // name, a beginning with the beginnings.
+    if (aliases && q.length >= 3) {
+      for (const [k, ids] of aliases) {
+        const rank = k === q ? -1 : k.startsWith(q) ? 1 : null;
+        if (rank == null) continue;
+        for (const id of ids) put(cityOfId(id), rank);
+      }
+    }
+    const hits = [...best.values()];
     hits.sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : b.score - a.score));
     return hits.slice(0, MAX_RESULTS);
-  }, [query, cityIndex, places]);
+  }, [query, cityIndex, places, aliases, cityOfId]);
 
   // A typed name with no catalogue match is not a dead end: it is geocoded on
   // request (never on every keystroke, the geocoder is somebody else's server)

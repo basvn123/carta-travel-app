@@ -23,6 +23,8 @@ The look the owner wants is the look of three Instagram accounts: **zeepalm.labs
 
 What binds whatever the picture shows is section 1. Everything in sections 2, 5 and 8 that is a look default gives way to the approved comp; the report lists which defaults it overrode.
 
+The owner's own taste and the loop of working with them (spacing, sizing, grounds, buttons, graphics, words, reading their Instagram in Chrome, from comp to deploy) are distilled in the `owner-eye` skill (`.claude/skills/owner-eye/`); load it with this one for every visual task.
+
 Read, in this order:
 1. `BRAND.md` (the promise, the brand lines, the voice, the logo and colour story; it wins on tone), `PRODUCT.md` (who, the vocabulary, the number rules, the banned words) and `DESIGN.md` (every token, part and rule with values) at the repo root.
 2. The reference file for your screens in `references/`: `explore.md`, `place.md`, `outdoors.md`, `plan.md`, `trip.md`, `account.md`, `home.md`, `brand.md`, and `shared-product-rules.md` for rules every screen keeps. `reels.md` is the visual target for every screen (section 0). Their product rules bind; their look sections were written by each screen's lane (2026-11) and win over any older dated section in the same file. `app-rules.md` is a pointer; `_split-log.md` records the 2026-11-15 split.

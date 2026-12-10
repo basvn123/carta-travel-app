@@ -45,6 +45,30 @@ async function open(browser, v, w, opts = {}) {
     window.__cls = 0;
     new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; })
       .observe({ type: 'layout-shift', buffered: true });
+    // Owner 2026-12-09 ("the flag of Oostenrijk gets cut off"): the words on a card's photo, the name and the
+    // flags with the country or month, must lie wholly inside the photo; returns the cards where they do not.
+    window.__mteClipped = (ins) => ins.filter((e) => {
+      const ph = e.querySelector('.mte-lc-ph')?.getBoundingClientRect();
+      const place = e.querySelector('.mte-lc-place');
+      if (!ph || !place) return false;
+      return [...place.querySelectorAll('.mte-lc-name, .mte-lc-sub, .mte-lc-flag')].some((c) => {
+        const b = c.getBoundingClientRect();
+        return c.scrollWidth > c.clientWidth + 1 || b.left < ph.left - 0.5 || b.right > ph.right + 0.5 || b.bottom > ph.bottom + 0.5;
+      });
+    }).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim());
+    // Owner 2026-12-09 (round 13, the Lisbon card): the unit's words under the figure ("per dag, per persoon")
+    // run under the notes chip and the menu when long; they must never touch them. Returns the cards where they do.
+    window.__mteUnitHits = (ins) => ins.filter((e) => {
+      const unit = e.querySelector('.mte-lc-top > .mte-lc-unit');
+      if (!unit) return false;
+      const rg = document.createRange();
+      rg.selectNodeContents(unit);
+      const w = rg.getBoundingClientRect();
+      return [...e.querySelectorAll('.mte-lc-nchip, .mte-lc-hd .mt-menu svg')].some((c) => {
+        const b = c.getBoundingClientRect();
+        return w.left < b.right && b.left < w.right && w.top < b.bottom && b.top < w.bottom;
+      });
+    }).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim());
   });
   await page.goto(url(v), { waitUntil: 'domcontentloaded' });
   await page.locator('.saved-trips-panel').waitFor({ timeout: 25000 });
@@ -84,8 +108,18 @@ async function runOne(browser, v, w) {
     if (!shown) { rows.push({ v, w, tab: TABS[i], skip: 'no tabs' }); continue; }
     const ov = await overflow(page);
     const ax = await axe(page);
-    const row = { v, w, tab: TABS[i], overflow: ov, axe: ax, errors: [...errors] };
-    row.ok = ov <= 1 && !ax.length && !errors.length;
+    // Audit 2026-12-10 ("Portu-gal"): a card name never breaks inside a word,
+    // so it takes no more lines than it has words.
+    const split = await page.evaluate(() => [...document.querySelectorAll('.saved-trips-panel .mte-card-name :is(button, span)')].filter((b) => {
+      const words = b.textContent.trim().split(/\s+/).filter(Boolean);
+      if (!words.length || b.getBoundingClientRect().width === 0) return false;
+      const r = document.createRange();
+      r.selectNodeContents(b);
+      const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));
+      return tops.size > words.length;
+    }).map((b) => b.textContent.trim()));
+    const row = { v, w, tab: TABS[i], overflow: ov, axe: ax, errors: [...errors], split };
+    row.ok = ov <= 1 && !ax.length && !errors.length && !split.length;
     // K1 (reel tabs v2, checkpoint E): the head on every tab. Add a booking
     // is a plate with its word, no tab carries a count, the page has one h1,
     // and below 1024 px the way to Account (your face, or Sign in) ends the row.
@@ -643,7 +677,7 @@ async function savedChecks(browser, w) {
   const fails = [];
   const bad = (m) => fails.push(m);
   const P = '.saved-trips-panel';
-  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="lcard"]`).count();
   const sheetRows = () => page.locator('.fsheet.mte-menu-sheet .mte-mrow').evaluateAll((els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
   const closeSheet = async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(400); };
   try {
@@ -653,6 +687,21 @@ async function savedChecks(browser, w) {
     if (selects !== 1) bad(`${selects} Select buttons`);
     const n0 = await cards();
     if (n0 < 3) bad(`only ${n0} cards`);
+    // Round 7 A and 8 (owner 2026-12-09): one photo width on every card, and no column below its photo.
+    const shape = await page.evaluate((p) => {
+      const ins = [...document.querySelectorAll(`${p} .mte-saved-cards .mte-lc-in`)];
+      return {
+        widths: [...new Set(ins.map((e) => Math.round(e.querySelector('.mte-lc-ph').getBoundingClientRect().width)))],
+        tall: ins.filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1)
+          .map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
+        clipped: window.__mteClipped(ins),
+        unitHits: window.__mteUnitHits(ins),
+      };
+    }, P);
+    if (shape.unitHits.length) bad(`the unit under the figure touches the notes or the menu: ${shape.unitHits.join(', ')}`);
+    if (shape.widths.length !== 1) bad(`photos of ${shape.widths.join(', ')} px wide`);
+    if (shape.tall.length) bad(`column below its photo: ${shape.tall.join(', ')}`);
+    if (shape.clipped.length) bad(`words cut off on the photo: ${shape.clipped.join(', ')}`);
     // More.
     await page.locator(`${P} [data-mte="more"]`).click();
     await page.locator('.fsheet.mte-menu-sheet').waitFor({ timeout: 5000 });
@@ -681,14 +730,14 @@ async function savedChecks(browser, w) {
     if (filled.head.some((x) => /^All$/.test(x))) bad(`All stays on with a country picked: ${JSON.stringify(filled)}`);
     if (filled.head.length + filled.map.length !== 1) bad(`${filled.head.length + filled.map.length} filled chips with a country picked: ${JSON.stringify(filled)}`);
     if (!(n1 > 0 && n1 < n0)) bad(`country ${cname}: ${n1} of ${n0} cards`);
-    const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+    const caps = await page.locator(`${P} .mte-saved-cards .mte-lc-sub`).allInnerTexts();
     if (caps.some((c) => !c.includes(cname))) bad(`a card outside ${cname}: ${JSON.stringify(caps)}`);
     if (await page.locator(`${P} [data-mte="cc-chip"]`).count()) await page.locator(`${P} [data-mte="cc-chip"]`).click();
     else await page.locator(`${P} .mte-smap-cc button[aria-pressed="true"]`).click();
     await page.waitForTimeout(500);
     if ((await cards()) !== n0) bad('the chip does not clear the country');
     // A card's "...".
-    await page.locator(`${P} .mte-saved-cards .mte-card .mt-menu button`).first().click();
+    await page.locator(`${P} .mte-saved-cards .mte-lc .mt-menu button`).first().click();
     // A sheet below 1024 px, the popover menu above it (CardMenu).
     await page.locator('.fsheet.mte-menu-sheet, .mt-menu-pop').first().waitFor({ timeout: 5000 });
     const menu = (await page.locator('.fsheet.mte-menu-sheet').count()) ? await sheetRows()
@@ -697,7 +746,7 @@ async function savedChecks(browser, w) {
     if (menu.some((r) => !/^(Add to a list|Cheapest in|Add a note|Edit note|Remove)/.test(r))) bad(`card menu has more: ${JSON.stringify(menu)}`);
     await closeSheet();
     // The heart removes with Undo.
-    await page.locator(`${P} .mte-saved-cards .mte-card-heart`).first().click();
+    await page.locator(`${P} .mte-saved-cards .mte-lc-pbtn.is-heart`).first().click();
     await page.waitForTimeout(500);
     if ((await cards()) !== n0 - 1) bad('the heart does not remove');
     const undo = page.locator('.bottom-slot .dark-line-undo');
@@ -706,11 +755,11 @@ async function savedChecks(browser, w) {
     // Select.
     await page.locator(`${P} [data-mte="select"]`).click();
     await page.waitForTimeout(300);
-    await page.locator(`${P} .mte-card-tick`).first().click();
+    await page.locator(`${P} .mte-lc-pbtn.is-tick`).first().click();
     await page.waitForTimeout(400);
     const line = await page.locator('.bottom-slot .mte-selline').innerText().catch(() => '');
     if (!/Plan a trip with these/.test(line)) bad(`no selection line ("${line}")`);
-    if (await page.locator(`${P} .mte-saved-cards .mte-card-heart`).count()) bad('hearts show in Select');
+    if (await page.locator(`${P} .mte-saved-cards .mte-lc-pbtn.is-heart`).count()) bad('hearts show in Select');
     await page.locator(`${P} [data-mte="select"]`).click();
     await page.waitForTimeout(400);
     if (await page.locator('.bottom-slot .mte-selline').count()) bad('Done keeps the selection line');
@@ -739,7 +788,7 @@ async function savedMapChecks(browser, w) {
   const bad = (m) => fails.push(m);
   const P = '.saved-trips-panel';
   const M = `${P} [data-mte="saved-map"]`;
-  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="card"]`).count();
+  const cards = () => page.locator(`${P} .mte-saved-cards [data-mte="lcard"]`).count();
   const ccChip = () => ccShown(page);
   try {
     await showTab(page, 1);
@@ -808,7 +857,7 @@ async function savedMapChecks(browser, w) {
     if (open0.sea !== 'rgb(223, 228, 221)') bad(`the plate's sea is ${open0.sea}, not the quiet stone`);
     if (open0.land === open0.sea || open0.edge === open0.sea || open0.edge === open0.land) bad(`the map does not read as land, sea and borders: land ${open0.land}, sea ${open0.sea}, borders ${open0.edge}`);
     if (open0.plates) bad(`${open0.plates} dark name plates on the map`);
-    const total = await page.locator(`${P} .mte-saved-cards .mte-card`).count();
+    const total = await page.locator(`${P} .mte-saved-cards .mte-lc`).count();
     if (open0.saves !== total && open0.saves > total) bad(`the stamps and pins stand for ${open0.saves} saves, the list has ${total}`);
     const close = open0.dotBoxes.flatMap((a, i) => open0.dotBoxes.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 16));
     if (close.length) bad(`${close.length} pins stand on one another (stray dots)`);
@@ -817,10 +866,11 @@ async function savedMapChecks(browser, w) {
     await page.locator(`${M} path.mt-eumap-land.is-wish`).first().dispatchEvent('click');
     await page.waitForTimeout(700);
     const pressed = await page.locator(`${M} .mte-smap-cc button[aria-pressed="true"]`).allInnerTexts();
-    const pname = ((pressed[0] || '').replace(/\s*\d+\s*$/, '')).trim();
+    // The chip's count is read to a screen reader only (", 5 saves"): the name is its first line.
+    const pname = ((pressed[0] || '').split('\n')[0].replace(/\s*\d+\s*$/, '')).trim();
     if (pressed.length !== 1 || !pname) bad(`a country tap on the plate: chips under the map ${JSON.stringify(pressed)}`);
     else {
-      const caps = await page.locator(`${P} .mte-saved-cards .mte-card-cap`).allInnerTexts();
+      const caps = await page.locator(`${P} .mte-saved-cards .mte-lc-sub`).allInnerTexts();
       if (!caps.length || caps.some((c) => !c.includes(pname))) bad(`plate ${pname}: cards ${JSON.stringify(caps)}`);
       const firstChip = (await page.locator(`${M} .mte-smap-cc button`).first().innerText()).trim();
       if (!firstChip.includes(pname)) bad(`the chosen chip ${pname} is not first ("${firstChip}")`);
@@ -853,10 +903,10 @@ async function savedMapChecks(browser, w) {
     await page.locator(`${M} .atlas-pin-dot, ${M} .atlas-pin-photo`).first().click({ force: true });
     await page.waitForTimeout(900);
     const ring = await page.evaluate(() => {
-      const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-card.is-on')];
+      const on = [...document.querySelectorAll('.saved-trips-panel .mte-saved-cards .mte-lc.is-on')];
       const r = on[0]?.getBoundingClientRect();
-      const first = document.querySelector('.saved-trips-panel .mte-saved-cards .mte-card');
-      return { n: on.length, cap: on[0]?.querySelector('.mte-card-cap')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0, first: !!on[0] && on[0] === first };
+      const first = document.querySelector('.saved-trips-panel .mte-saved-cards .mte-lc');
+      return { n: on.length, cap: on[0]?.querySelector('.mte-lc-sub')?.innerText || '', inView: !!r && r.top < innerHeight && r.bottom > 0, first: !!on[0] && on[0] === first };
     });
     if (ring.n !== 1 || !/Chosen on the map/.test(ring.cap) || !ring.inView) bad(`pin: ${JSON.stringify(ring)}`);
     if (!ring.first) bad('the ringed card is not the first card');
@@ -967,8 +1017,8 @@ async function europeChecks(browser, v, w) {
     // beside it, the charts stand on the ground, in that order on a phone.
     const lower = await page.evaluate(() => {
       const q = (s) => document.querySelector(s);
-      const open = [...document.querySelectorAll('.mt-pyear .mt-sliv-s.is-open')];
-      const thin = [...document.querySelectorAll('.mt-pyear .mt-sliv-s:not(.is-open)')];
+      const open = [...document.querySelectorAll('.mt-pyear .mte-pc')];
+      const thin = [];
       const bg = [...document.querySelectorAll('.mte-europe .mt-chart')].map((e) => getComputedStyle(e).backgroundColor);
       const top = (s) => q(s)?.getBoundingClientRect().top ?? -1;
       return {
@@ -984,10 +1034,13 @@ async function europeChecks(browser, v, w) {
           return Math.round(h.getBoundingClientRect().top - r.getBoundingClientRect().bottom - gap);
         })(),
         open: open.length,
-        openText: open.every((e) => e.querySelector('.mt-sliv-name')?.innerText.trim() && /\d+ nights?|out of 10/.test(e.querySelector('.mt-sliv-meta')?.innerText || '')),
+        openText: open.every((e) => e.querySelector('.mte-lc-name')?.innerText.trim() && /\d+ nights?/.test(e.querySelector('.mte-pc-figs')?.innerText || '')),
         thinWords: thin.filter((e) => e.innerText.trim()).length,
         thinNamed: thin.every((e) => (e.getAttribute('aria-label') || '').trim().length > 2),
-        add: /Add a past trip/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        add: /Add/.test(q('[data-mte="add-past"]')?.innerText || ''),
+        // Round 8 (owner 2026-12-09): no card's column may run below its photo.
+        tall: [...document.querySelectorAll('.mte-europe .mte-lc-in')].filter((e) => e.getBoundingClientRect().height > e.querySelector('.mte-lc-ph').getBoundingClientRect().height + 1).map((e) => e.querySelector('.mte-lc-name')?.textContent.trim()),
+        clipped: window.__mteClipped([...document.querySelectorAll('.mte-europe .mte-lc-in')]),
         badge: q('[data-mte="badges"]')?.innerText || '',
         yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
         white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
@@ -1000,28 +1053,29 @@ async function europeChecks(browser, v, w) {
     // Owner 2026-12-08: each year swipes through full cards (no thin slivers left), at least one a year.
     if (!lower.years || lower.open < lower.years || !lower.openText || lower.thinWords || !lower.add) bad(`past trips: ${JSON.stringify(lower)}`);
     if (!/^Badges/.test(lower.badge) || !/\d+ of \d+/.test(lower.badge) || !/See them/.test(lower.badge)) bad(`badges row: "${lower.badge}"`);
-    if (lower.yc.join('|') !== 'Adjust|Share') bad(`year card row: ${lower.yc.join('|')}`);
+    // Owner 2026-12-09: the year card row went ("not convinced yet").
+    if (lower.yc.length) bad(`year card row still shows: ${lower.yc.join('|')}`);
+    if (lower.tall.length) bad(`past card column below its photo: ${lower.tall.join(', ')}`);
+    if (lower.clipped.length) bad(`words cut off on a past trip's photo: ${lower.clipped.join(', ')}`);
     if (lower.white) bad(`${lower.white} charts on a card, not the ground`);
     if (w < 1024 && !(lower.order[0] < lower.order[1] && lower.order[1] < lower.order[2])) bad(`order on a phone: ${lower.order.join(', ')}`);
     const total = Number((lower.badge.match(/\d+ of (\d+)/) || [])[1]);
     await page.locator('[data-mte="badges"]').click();
     await page.waitForTimeout(700);
-    const rowsN = await page.locator('.fsheet.mte-badges .mte-badge-row').count();
-    if (rowsN !== total) bad(`badges sheet: ${rowsN} lines for ${total}`);
-    // The stamps' old rule in the new home: a badge's name never runs past its line.
-    const spill = await page.evaluate(() => [...document.querySelectorAll('.fsheet.mte-badges .mte-badge-row b')]
-      .filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > b.closest('.mte-badge-row').getBoundingClientRect().right + 1).map((b) => b.textContent));
+    // Owner 2026-12-09: one fixed set of ten, as rings; a tap says what one is.
+    const rowsN = await page.locator('.fsheet.mte-badges .vr-stamp').count();
+    if (rowsN !== total || total !== 10) bad(`badges sheet: ${rowsN} rings for ${total} (want 10)`);
+    const spill = await page.evaluate(() => [...document.querySelectorAll('.fsheet.mte-badges .vr-stamp-n')]
+      .filter((b) => b.getBoundingClientRect().right > b.closest('.mte-stamp-li').getBoundingClientRect().right + 1).map((b) => b.textContent));
     if (spill.length) bad(`badge names spill: ${spill.join(', ')}`);
+    await page.locator('.fsheet.mte-badges .vr-stamp').first().click();
+    if (!(await page.locator('.fsheet.mte-badges .mte-bd-name').count())) bad('a tapped badge says nothing');
     const axB = await new AxeBuilder({ page }).include('.fsheet.mte-badges').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     const seriousB = axB.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
     if (seriousB.length) bad(`axe on the badges sheet: ${seriousB.join(', ')}`);
     await closeSheet();
     if (await page.locator('.fsheet.mte-badges').count()) bad('Escape does not close the badges sheet');
     if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'badges'))) bad('focus does not return to the Badges row');
-    await page.locator('[data-mte="year-card"] button', { hasText: 'Adjust' }).click();
-    await page.waitForTimeout(800);
-    if (!(await page.locator('.fsheet.atlas-studio-sheet').count())) bad('Adjust does not open the year card studio');
-    await closeSheet();
     // A country with a record opens its sheet.
     const been = await pickCc('been');
     await tapCc(been);
@@ -1071,7 +1125,7 @@ async function europeChecks(browser, v, w) {
     await page.locator(`${S} [data-mte="countries-list"]`).focus();
     await page.keyboard.press('Enter');
     await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
-    const viaTrip = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-haspopup="dialog"]').first();
+    const viaTrip = page.locator('.fsheet.mte-countries .mte-pp-st[aria-haspopup="dialog"]').first();
     if (!(await viaTrip.count())) bad('the list has no trip country that opens its sheet');
     else {
       await viaTrip.focus();
@@ -1083,12 +1137,12 @@ async function europeChecks(browser, v, w) {
       await page.keyboard.press('Enter');
       await page.locator('.fsheet.mte-countries').waitFor({ timeout: 5000 });
     }
-    const free = page.locator('.fsheet.mte-countries .mt-country-grid button[aria-pressed="false"]').first();
+    const free = page.locator('.fsheet.mte-countries .mte-pp-st[aria-pressed="false"]').first();
     const fname = (await free.innerText()).trim();
     await free.focus();
     await page.keyboard.press('Enter');
     await page.waitForTimeout(500);
-    const chip = page.locator('.fsheet.mte-countries .mt-country-grid button', { hasText: fname }).first();
+    const chip = page.locator('.fsheet.mte-countries .mte-pp-st', { hasText: fname }).first();
     if ((await chip.getAttribute('aria-pressed')) !== 'true') bad(`list: Enter does not mark ${fname}`);
     await chip.focus();
     await page.keyboard.press('Enter');
@@ -1193,6 +1247,6 @@ const exBad = extras.filter((x) => x.error || x.examples?.some((e) => !e.same) |
 fs.writeFileSync(path.join(OUT, `verify-mytrips-${WIDTHS.join('_')}.json`), JSON.stringify({ results, extras }, null, 2));
 const maxCls = Math.max(0, ...results.map((r) => r.cls || 0));
 console.log(`checked ${results.length} variant-tab-width cells, ${bad.length} fail; max CLS ${maxCls.toFixed(4)}; example and motion checks ${extras.length}, ${exBad.length} fail`);
-for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, panes ${JSON.stringify(r.panes || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
+for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, panes ${JSON.stringify(r.panes || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}, split ${JSON.stringify(r.split || [])}`);
 for (const x of exBad) console.log(`FAIL ${x.v}: ${JSON.stringify(x)}`);
 process.exit(bad.length || exBad.length || placeBad.length || ticketBad.length ? 1 : 0);

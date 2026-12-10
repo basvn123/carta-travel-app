@@ -1112,7 +1112,6 @@
 .mt-saved .btn.mt-item-name { min-width: 0; max-width: 100%; overflow: hidden; font-size: var(--text-lead); font-weight: 800; }
 /* A long name ends in an ellipsis on one line; the flag beside it never shrinks. */
 .mt-saved .btn.mt-item-name .btn-label { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.mt-item-title > :not(.mt-item-name) { flex: none; }
 /* A whole-trip figure is twice as long: on a phone it steps down so the name keeps its word. */
 @media (max-width: 480px) { .mt-saved .mt-item-fig:not(.mt-muted) { font-size: var(--text-lead); } }
 .mt-item-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

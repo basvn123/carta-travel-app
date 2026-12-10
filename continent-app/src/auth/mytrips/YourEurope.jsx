@@ -6,10 +6,11 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { nightsPerYear, tripLogOrder, tripYear } from '../../lib/atlasFacts.js';
 import { NAME_OF } from './atlas/plateData.js';
+import { REGIONS } from '../../lib/myTrips.js';
 import { ExampleBar, RateTrip } from './TripParts.jsx';
 import { Frame2 } from './atlas/Ink.jsx';
 import {
-  BadgesRow, CostChart, PastRow, PastYear, Sect, YearBars, YearCardRow,
+  BadgesRow, CostChart, PastCard, PastYear, Sect, YearBars,
 } from './EuropeParts.jsx';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
@@ -36,7 +37,7 @@ function badgeOf(t, m, fmtMonth) {
  *
  * Empty: Add a past trip and See an example. With a record, in the
  * reference's order: the past trips, by year or by grade (the one list is
- * also the trip log), the milestone badges and the year card, then Nights
+ * also the trip log), the milestone badges, then Nights
  * per year (a tap filters the map and the cost chart) and What your trips
  * cost. When you travel went on 2026-12-09 (owner). A first record (under
  * three trips) shows what it cost only.
@@ -48,8 +49,8 @@ function badgeOf(t, m, fmtMonth) {
  *   onFill(id) opens the memory form for a trip without spend
  */
 export function YourEurope({
-  trips = [], year = null, onYear, geo, milestones = [], countries = 0, past = [],
-  onGrade, onFill, onRecap, onShare, sharing = false, ycModel = null, ycYear = null, ycExample = '', onAddPast, pastForm, error, fmtMonth,
+  trips = [], year = null, onYear, geo, milestones = [], been = [], countries = 0, past = [],
+  onGrade, onFill, onAddPast, pastForm, error, fmtMonth,
   example = false, onExample, onExampleClose, onLift = null, stage = null,
 }) {
   const { t } = useI18n();
@@ -91,10 +92,35 @@ export function YourEurope({
   const rate = ask ? (
     <RateTrip title={ask.title} onRate={(n) => { onGrade?.(ask.id, n); setAskId(''); }} />
   ) : null;
+  // Owner 2026-12-09: the badges are one fixed set of ten wherever they show
+  // (the six regions, ten countries, a night train, the longest trip, the far
+  // north), earned or still ahead, so the count never changes with the data;
+  // each says how it is earned, and a region or ten countries how far along.
+  const beenSet = new Set(been);
+  const ms = (key, region) => milestones.find((m) => m.key === key && (!region || m.region === region));
+  const names = (cc) => cc.map((c) => countryName(c, NAME_OF[c] || c)).join(', ');
   const items = [
-    ...milestones.map((m, i) => ({ id: `${m.key}-${m.region || i}`, key: m.key, ...badgeOf(t, m, fmtMonth) })),
-    { id: 'ten', key: 'ten', label: t('mt.badge10'), earned: countries >= 10 },
-    ...(milestones.some((m) => m.key === 'nightTrain') ? [] : [{ id: 'train', key: 'nightTrain', label: t('mt.badgeNightTrain'), earned: false }]),
+    ...REGIONS.map((r) => {
+      const got = ms('region', r.key);
+      const next = ms('next', r.key);
+      const have = r.cc.filter((c) => beenSet.has(c)).length;
+      return {
+        id: `region-${r.key}`, key: 'region',
+        label: t('mt.msRegion', { region: t(`mt.region.${r.key}`) }),
+        sub: got ? names(r.cc) : next ? t('mt.msNext', { region: t(`mt.region.${r.key}`) }) : t('mt.badgeHowRegion', { countries: names(r.cc) }),
+        earned: !!got, have, need: r.cc.length,
+        // The badge's own countries, for its stamps: each filled once you were there.
+        stamps: r.cc.map((c) => ({ cc: c, got: beenSet.has(c) })),
+      };
+    }),
+    {
+      id: 'ten', key: 'ten', label: t('mt.badge10'), sub: countries >= 10 ? '' : t('mt.badgeHowTen'), earned: countries >= 10, have: Math.min(countries, 10), need: 10,
+      // Your countries as stamps, then an empty, numbered stamp for each one still to come.
+      stamps: [...[...beenSet].slice(0, 10).map((c) => ({ cc: c, got: true })), ...Array.from({ length: Math.max(0, 10 - beenSet.size) }, (_, i) => ({ n: beenSet.size + i + 1, got: false }))],
+    },
+    ms('nightTrain') ? { id: 'train', key: 'nightTrain', ...badgeOf(t, ms('nightTrain'), fmtMonth) } : { id: 'train', key: 'nightTrain', label: t('mt.badgeNightTrain'), sub: t('mt.badgeHowTrain'), earned: false },
+    ms('longest') ? { id: 'longest', key: 'longest', ...badgeOf(t, ms('longest'), fmtMonth) } : { id: 'longest', key: 'longest', label: t('mt.badgeLongest'), sub: t('mt.badgeHowLongest'), earned: false },
+    ms('north') ? { id: 'north', key: 'north', ...badgeOf(t, ms('north'), fmtMonth) } : { id: 'north', key: 'north', label: t('mt.badgeNorth'), sub: t('mt.badgeHowNorth'), earned: false },
   ];
   // The best trip's badge takes the umber fill; ties share it.
   const bestGrade = past.reduce((m, x) => (x.grade != null && x.grade > m ? x.grade : m), -1);
@@ -103,18 +129,19 @@ export function YourEurope({
   const graded = inYear.some((x) => x.grade != null);
   const byGrade = order === 'grade' && graded;
   const row = (x, withYear = false) => (
-    <PastRow
-      key={x.id}
-      x={x}
-      top={x.grade != null && x.grade === bestGrade}
-      withYear={withYear}
-      rating={rowRate === x.id}
-      onRateOpen={() => setRowRate((v) => (v === x.id ? '' : x.id))}
-      onRate={onGrade ? (n) => { onGrade(x.id, n); setRowRate(''); } : undefined}
-      onLift={onLift}
-      geo={geo}
-      trip={trips.find((tr) => tr.id === x.id) || null}
-    />
+    <div role="listitem" className="mte-lcards-li" key={x.id}>
+      <PastCard
+        x={x}
+        top={x.grade != null && x.grade === bestGrade}
+        withYear={withYear}
+        rateOpen={rowRate === x.id}
+        onRateOpen={() => setRowRate((v) => (v === x.id ? '' : x.id))}
+        onRate={onGrade ? (n) => { onGrade(x.id, n); setRowRate(''); } : undefined}
+        onLift={onLift}
+        geo={geo}
+        trip={trips.find((tr) => tr.id === x.id) || null}
+      />
+    </div>
   );
   // By grade: the best first, a tie by the newest; trips without a grade last.
   const ranked = byGrade ? [...inYear].sort((p, q) => ((q.grade ?? -1) - (p.grade ?? -1)) || (q.year - p.year)) : [];
@@ -128,23 +155,20 @@ export function YourEurope({
       full
       className="mte-past"
       title={t('mt.pastTrips')}
-      // Owner 2026-12-08: no visible "Past trips" title (the tab says it); By
-      // year or By grade takes the head's row, right under the map, with Add
-      // a past trip at its end. The title stays for a screen reader.
-      action={sortSeg || (!example && !pastForm) ? (
-        <div className="mte-past-tools">
-          {sortSeg}
-          {!example && !pastForm && (
-            <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}><HouseIcon.plus size={16} />{t('saved.addPastTrip')}</Pressable>
-          )}
-        </div>
+      // Owner 2026-12-09 (comp round 8, A): the title shows with Add at its
+      // right, like a head with its action; By year or By grade under it.
+      action={!example && !pastForm ? (
+        <Pressable className="mte-add" data-mte="add-past" haptic="tick" onClick={onAddPast}>
+          <HouseIcon.plus size={16} /><span aria-hidden="true">{t('mt.pastAdd')}</span><span className="sr-only">{t('saved.addPastTrip')}</span>
+        </Pressable>
       ) : null}
     >
+      {sortSeg && <div className="mte-past-tools">{sortSeg}</div>}
       {pastForm}
       {error && <p className="mt-error" role="alert">{error}</p>}
       {rate}
       {byGrade ? (
-        <div className="atlas-prows mt-pgrid is-ranked">{ranked.map((x) => row(x, true))}</div>
+        <div className="mte-lcards is-ranked" role="list">{ranked.map((x) => row(x, true))}</div>
       ) : years.map((y) => (
         // K1: each year a row of photo slivers, the newest trip open wide.
         <PastYear
@@ -163,9 +187,6 @@ export function YourEurope({
     </Sect>
   );
   const first = trips.length < 3;
-  const yc = ycModel ? (
-    <YearCardRow year={ycYear} onEdit={onRecap} onShare={onShare} busy={sharing} example={ycExample} />
-  ) : null;
   // Owner 2026-12-09: with no trip's spending known the cost chart is not
   // shown at all (an empty card asking to fill in spending read as out of
   // place here); what a trip cost is filled in on that trip.
@@ -190,8 +211,8 @@ export function YourEurope({
       <div className="mte-eu-main" data-mte="europe-main">
         {pastSect}
         <div className="mte-doors">
+          {/* Owner 2026-12-09: the year card row went ("not convinced yet"); the studio code stays for later. */}
           <BadgesRow items={items} />
-          {yc}
         </div>
       </div>
       {(!first || cost) && (

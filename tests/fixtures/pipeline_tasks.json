@@ -1445,7 +1445,12 @@
      "beaches",
      "--",
      "<PY>",
-     "pipeline/beaches/export_beaches.py"
+     "pipeline/beaches/export_beaches.py",
+     "::",
+     "<PY>",
+     "pipeline/outdoor/derive_outdoor_pages.py",
+     "--layers",
+     "beaches"
     ]
    ],
    "partial_rc": 3,
