@@ -93,11 +93,10 @@ test('the pill and the lens: one box, the pill grey under the places, the lens o
   assert.match(shell, /\.bottom-nav-item\.active \.bottom-nav-icon \{ color: var\(--dock-ink\);/);
   assert.match(tokens, /--dock-ink:\s+var\(--umber-700\);/);
   // The pill is neutral grey, as in the recording; the only colour is terracotta.
-  // Nearly solid, so the place showing holds 4.5:1 over any photo under the glass.
-  assert.match(tokens, /--dock-pill:\s+rgb\(226 228 225 \/ 0\.92\);/);
-  // The glass shows the page through it (owner 2026-12-10: "glass, not white"),
-  // and the page fades into a frosted edge under the bar.
-  assert.match(tokens, /--dock-glass:\s+rgb\(255 255 255 \/ 0\.66\);/);
+  assert.match(tokens, /--dock-pill:\s+rgb\(30 36 33 \/ 0\.08\);/);
+  // The bar is white, not glass (owner 2026-12-10), and the page fades into
+  // a white edge under it, as in the recording.
+  assert.match(tokens, /--dock-glass:\s+rgb\(255 255 255 \/ 0\.96\);/);
   assert.match(nav, /<div className="bottom-nav-edge" aria-hidden="true" \/>/);
   assert.match(rule('.bottom-nav-edge'), /position: fixed;[^}]*bottom: 0;[^}]*background: var\(--dock-edge\);[^}]*pointer-events: none;/);
 });

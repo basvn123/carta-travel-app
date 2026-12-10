@@ -559,10 +559,10 @@
   box-shadow: var(--elev-dock);
   -webkit-tap-highlight-color: transparent;
 }
-/* The frosted edge: the strip under the bar and a little above it, where
-   the page fades into a light frost and a soft blur, so whatever scrolls
-   under the bar is seen going behind glass (the owner's recording). It
-   takes no pointer and sits under the bar, over every page. */
+/* The white edge: the strip under the bar and a little above it, where
+   the page fades into a light wash and a soft blur before it passes under
+   the white bar (the owner's recording). It takes no pointer and sits
+   under the bar, over every page. */
 .bottom-nav-edge {
   position: fixed;
   left: 0;

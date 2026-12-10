@@ -31,6 +31,10 @@ The owner sent a screenshot of the first build on the phone: "This is glass not 
 
 Checked for this pass: `npm test` 2911 pass, 5 fail (the same data and environment tests as the first pass; the fast-build route gate passes once the hide rules are written as plain selector lists, not `:is()`); the dock tests 27 of 27; `verify_bottom_nav.mjs` 138 of 140 (the same two Plan top-inset failures); token-contrast 0 under the floor; design-lint 0 new; DESIGN.md tokens unchanged; screenshots of Explore, Home and My trips at 390 with the inset, and a side by side with the recording over a vivid photo.
 
+## Third pass: white, not glass (correction)
+
+The owner corrected the note: "White not glass". The second pass had read it the other way round. The bar is white again, as the recording's bar measures (pure white even over a red banner): `--dock-glass` 96 % white with the 20 px blur, the pill back to the neutral grey wash (`--dock-pill`, 8 % ink), the token-contrast pair for the icons back to 4.5:1 (worst case over a black photo: words 14.5, icons 7.7, terracotta 700 on the pill 5.7). Kept from the second pass: the white edge the page fades into under the bar (`.bottom-nav-edge`), which is in the recording too, and the hide rules that name it. Checked: `npm test` 2911 pass, 5 fail (the same data and environment tests); token-contrast 0 under the floor; design-lint 0 new; a side by side with the recording over a vivid photo.
+
 ## Checked
 
 - Phone 360 and 390, tablet 600, 768, 820 and 1023, desktop 1180 and 1440: no horizontal scroll, nothing of the bar off screen; desktop unchanged.

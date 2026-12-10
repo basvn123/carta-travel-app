@@ -201,9 +201,9 @@ export function BottomNav({
 
   return (
     <>
-      {/* The frosted edge the page fades into under the bar, as in the
-          owner's recording (2026-12-10): it is what makes the bar read as
-          glass over the page rather than a white pill on it. */}
+      {/* The white edge the page fades into under the bar, as in the
+          owner's recording (2026-12-10): the page goes soft and light
+          before it passes under the white bar. */}
       <div className="bottom-nav-edge" aria-hidden="true" />
       <nav className="bottom-nav" ref={navRef} aria-label={t('nav.sectionsLabel')}>
         <span className="bottom-nav-ind" ref={indRef} aria-hidden="true" />

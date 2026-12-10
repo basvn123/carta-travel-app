@@ -59,7 +59,7 @@ const PAIRS = [
   // over a black photo, the grey pill on it.
   ['--dock-ink', '--dock-pill-worst', 4.5, 'the place showing, on the dock pill over a black photo'],
   ['--text', '--dock-glass-worst', 4.5, 'a place word on the dock glass over a black photo'],
-  ['--text-2', '--dock-glass-worst', 3, 'a place icon (a mark) on the dock glass over a black photo'],
+  ['--text-2', '--dock-glass-worst', 4.5, 'a place icon on the dock glass over a black photo'],
   ['--amber-ink', '--surface', 4.5, 'warning text'],
   ['--action-text', '--action', 4.5, 'label on a primary button'],
   ['--action-text', '--action-hover', 4.5, 'label on a hovered primary'],
