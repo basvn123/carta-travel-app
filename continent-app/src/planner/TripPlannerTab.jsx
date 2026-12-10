@@ -63,7 +63,8 @@ const FULL_MAP_PAD = { top: 110, left: 80, right: 200, bottom: 80 };
 // T1015: 'notes' was missing, so every tap on the Notes tab fell back to
 // the Overview (the tab never opened).
 // K1, reel tabs v2: three tabs; a stored or linked 'overview' opens the Itinerary.
-const TRIP_TABS = ['itinerary', 'costs', 'notes'];
+// K1 (trip overview): Photos is the fourth tab of a trip opened in Reizen.
+const TRIP_TABS = ['itinerary', 'costs', 'notes', 'photos'];
 
 
 
@@ -73,7 +74,7 @@ const TRIP_TABS = ['itinerary', 'costs', 'notes'];
 
 
 
-export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null }) {
+export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null, inTrips = false }) {
   const { t, lang } = useI18n();
   const paywall = usePaywall();
   const countryInsights = useCountryInsights();
@@ -683,6 +684,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
             setTravelPaid={setTravelPaid} setTripTab={setTripTab}
             settingsGearRef={settingsGearRef} t={t} tp={tp} trace={trace} tripName={tripName}
             tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} toast={toast} cityOf={cityOf}
+            inTrips={inTrips}
           />
         </div>
         {overlays}

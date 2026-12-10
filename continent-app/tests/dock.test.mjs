@@ -73,7 +73,8 @@ test('the style disc opens the Style Studio and stays off Plan and full pages', 
   // Style Studio (G12): the disc keeps its glyph, changed dot and hidden
   // rules, and a tap opens the studio's overview; it has no panel.
   const app = src('App.jsx');
-  assert.match(app, /<StyleDock hidden=\{!\(place === 'explore' \|\| place === 'trips'\) \|\| !!selectedDest/);
+  // K1, trip overview: not on a trip opened from My trips (the Reizen layer).
+  assert.match(app, /<StyleDock hidden=\{!\(place === 'explore' \|\| \(place === 'trips' && !inTripsLayer\)\) \|\| !!selectedDest/);
   assert.match(app, /<StyleStudio onClose=\{\(\) => travelStyles\.setOpen\(false\)\} \/>/, 'the studio is the one style sheet');
   const dock = src('components/dock/StyleDock.jsx');
   assert.match(dock, /onActivate=\{\(\) => openStudio\(ts\)\}/);

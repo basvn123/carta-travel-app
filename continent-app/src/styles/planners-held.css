@@ -1636,8 +1636,9 @@
   .map-drawer-chev { transition: none; }
 }
 @media (max-width: 1023px) {
-  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav,
-  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav-edge { display: none; }
+  /* K1, trip overview: a day in the Reizen layer keeps the dock (comp v2). */
+  html:not(.is-trip-layer):has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav,
+  html:not(.is-trip-layer):has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav-edge { display: none; }
 }
 .trip-keep-btn.btn { margin-top: var(--space-3); min-height: var(--tap-main); }
 /* The way into a day is a main action on the trip page's Days tab (T832, was .plan-ws). */
@@ -1753,7 +1754,7 @@
 .map-drawer.is-full .map-drawer-chev { transform: rotate(0deg); }
 .map-drawer-body[hidden] { display: none; }
 @media (max-width: 1023px) {
-  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) { --bottom-nav-h: 0px; }
+  html:not(.is-trip-layer):has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) { --bottom-nav-h: 0px; }
 }
 .dayex-map .trip-map { left: 0 !important; }
 .daymap-card .trip-map { left: 0 !important; }

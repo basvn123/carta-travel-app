@@ -9694,6 +9694,8 @@ export const nl = {
   "tp.tab.itinerary": "Reisplan",
   "tp.tab.costs": "Kosten",
   "tp.tab.notes": "Notities",
+  "tp.tab.photos": "Foto's",
+  "tp.photos.soon": "De foto's van deze reis komen hier te staan, per dag.",
   "tp.notes.lead": "Je boekingen, notities en paklijst voor deze reis. Viantra leest een boeking als je die hier neerzet.",
   "tp.cd.in": "Nog {n} dagen",
   "tp.cd.tomorrow": "Morgen",

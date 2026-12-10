@@ -30,13 +30,13 @@ import { DETAIL_LEVELS, DETAIL_LABEL_KEYS } from '../dayDetail.js';
  *           { detail, onDetail, pace, onPace, onBestOrder }; onBestOrder is
  *           null under two stops, as the panel's button was hidden then.
  */
-export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null, onMap = null, onFill = null, emptyRows = null }) {
+export function DayHead({ tripName, onTrip, onPlan, onAll, dayNumber, dayCount, overview = false, onPrev = null, onNext = null, onShare = null, copied = false, share = null, thisDay = null, onMap = null, onFill = null, emptyRows = null, backLabel = '' }) {
   const { t } = useI18n();
   const [sharing, setSharing] = useState(false);
   const shareRef = useRef(null);
   return (
     <div className="tpage-bar ipage-bar dayh" data-page-bar>
-      <IconButton tone="surface" className="tpg-disc dayh-back" label={t('dayws.backToTripNamed', { name: tripName })} haptic="tick" onClick={onTrip}>
+      <IconButton tone="surface" className="tpg-disc dayh-back" label={backLabel || t('dayws.backToTripNamed', { name: tripName })} haptic="tick" onClick={onTrip}>
         <HouseIcon.back size={20} />
       </IconButton>
       <div className="dayh-mid">

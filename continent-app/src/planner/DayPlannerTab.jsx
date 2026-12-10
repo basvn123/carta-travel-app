@@ -126,6 +126,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   onOpenTrip = null,
   // T895: the Plan overview, the breadcrumb's first step.
   onPlanHome = null,
+  // K1 (trip overview): opened from My trips, the head's Back is App's (to
+  // the trip page it came from, or the My trips list) and names where it goes.
+  onBack = null, backLabel = '',
   // T433: Explore's cost map (App computes it once) for the day's one
   // per-person figure, and the Lifestyle panel that moves it.
   costs = null, onOpenStyleSpend = null,
@@ -2162,7 +2165,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     <DayHead
       tripName={tripName}
       onPlan={onPlanHome}
-      onTrip={backToTrip || (() => setOverview(true))}
+      onTrip={onBack || backToTrip || (() => setOverview(true))}
+      backLabel={backLabel}
       onAll={() => setOverview(true)}
       overview={overviewOn}
       dayNumber={dayNumber}
@@ -2209,8 +2213,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     <PageBar
       t={t}
       className="dayws-pagebar"
-      backLabel={tripName ? t('dayws.backToTripNamed', { name: tripName }) : t('dayws.backToPlans')}
-      onBack={tripName ? (backToTrip || (() => setPlan(null))) : () => setPlan(null)}
+      backLabel={backLabel || (tripName ? t('dayws.backToTripNamed', { name: tripName }) : t('dayws.backToPlans'))}
+      onBack={onBack || (tripName ? (backToTrip || (() => setPlan(null))) : () => setPlan(null))}
       name={dayTitle}
       onShare={shareDayLink}
       shareLabel={t('dayws.shareLink')}

@@ -10276,6 +10276,8 @@ export const en = {
   "tp.tab.itinerary": "Itinerary",
   "tp.tab.costs": "Costs",
   "tp.tab.notes": "Notes",
+  "tp.tab.photos": "Photos",
+  "tp.photos.soon": "The photos of this trip will stand here, day by day.",
   "tp.notes.lead": "Your bookings, notes and packing list for this trip. Viantra reads a booking when you drop it here.",
   "tp.cd.in": "In {n} days",
   "tp.cd.tomorrow": "Tomorrow",

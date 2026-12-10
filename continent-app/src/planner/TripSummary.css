@@ -2077,9 +2077,10 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-dock-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
 .tpg-reel .tpg-dock-go.btn-go { flex: 1 1 auto; min-width: 0; }
 .tpg-reel .tpg-dock .btn { box-shadow: var(--elev-soft); }
+/* K1, trip overview: in the Reizen layer the dock stays, Reizen marked (comp v2). */
 @media (max-width: 1023px) {
-  body:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) .bottom-nav { display: none; }
-  html:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) { --bottom-nav-h: 0px; }
+  html:not(.is-trip-layer) body:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) .bottom-nav { display: none; }
+  html:not(.is-trip-layer):has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) { --bottom-nav-h: 0px; }
 }
 @media (min-width: 769px) {
   .tpg-reel .tpg-hero { margin: 0; min-height: calc(var(--trip-head-photo-h) + var(--space-8)); border-radius: var(--radius-hero); overflow: hidden; }
@@ -2304,7 +2305,8 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 
 /* The rows on the line: when, a mark, what and one line under it, the figure, the dots. */
 .tpg.tpg-reel .itin-steps > li.itin-stopcard { display: block; overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.tpg.tpg-reel .itin-stop-top { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr) auto 30px; flex-wrap: nowrap; align-items: center; gap: 0; min-height: 56px; padding: 0; }
+/* K1, trip overview: the last column holds the 44 px More whole (at 30 px it ran 14 px past the row, and at 360 past the screen). */
+.tpg.tpg-reel .itin-stop-top { display: grid; grid-template-columns: 44px 30px minmax(0, 1fr) auto var(--tap); flex-wrap: nowrap; align-items: center; gap: 0; min-height: 56px; padding: 0; }
 .itin-stop-when { color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .tpg.tpg-reel .itin-stop-disc,
 .tpg.tpg-reel .itin-stop-disc.itin-grip {
@@ -2676,3 +2678,104 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 @media (min-width: 1024px) { .tpg.tpg-reel { padding-top: var(--space-5); } }
 .trip-more-sheet .trip-more-menu > li.trip-more-later { margin-top: var(--space-3); padding-top: var(--space-1); border-top: var(--plan-edge) solid var(--plan-hair); }
 /* fix4:trip end */
+/* ---- K1, trip overview (decision 2026-12-10, comp v2 row 1 and 2): a trip
+   opened from My trips is a layer of Reizen. At every width the head is the
+   Costs tab's slim head (back, the name over the dates and the place, More;
+   the photo, the heart, Share and the stub stay out, Save and Share are rows
+   of More), and the four tabs are My trips' own switch (74-mytrips-e.css
+   .mte-seg): a sunken track, the chosen side raised in cream, no counts. ---- */
+.tpg-reel.is-layer .tpg-hero,
+.tpg-reel.is-layer .tpg-hero.has-photo { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: 10px; min-height: 0; margin: 0; padding: var(--space-3) 0 0; border-radius: 0; }
+.tpg-reel.is-layer .tpg-photo,
+.tpg-reel.is-layer .tpg-hero::after,
+.tpg-reel.is-layer .tpg-save,
+.tpg-reel.is-layer [data-testid="tpg-share"],
+.tpg-reel.is-layer .tpg-stub,
+.tpg-reel.is-layer .tpg-top-sp,
+.tpg-reel.is-layer .tpg-line-full { display: none; }
+.tpg-reel.is-layer .tpg-line-short { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tpg-reel.is-layer .tpg-top,
+.tpg-reel.is-layer .tpg-hero.has-photo .tpg-top { display: contents; }
+.tpg-reel.is-layer .tpg-top .ts-back { grid-column: 1; grid-row: 1; }
+.tpg-reel.is-layer .tpg-top .trip-more-btn { grid-column: 3; grid-row: 1; }
+.tpg-reel.is-layer .tpg-ov,
+.tpg-reel.is-layer .tpg-hero.has-photo .tpg-ov { position: relative; inset: auto; grid-column: 2; grid-row: 1; display: grid; justify-items: center; align-content: start; gap: 0; min-height: var(--tap); padding: 4px 0 0; text-align: center; }
+.tpg-reel.is-layer .tpg-hero .tpg-name,
+.tpg.tpg-reel.is-layer .tpg-hero.has-photo h1.tpg-name,
+.tpg-reel.is-layer .tpg-hero.is-photo .tpg-name { position: relative; z-index: 1; max-width: 100%; overflow: hidden; color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: 1.15; letter-spacing: 0; text-overflow: ellipsis; text-shadow: none; white-space: nowrap; pointer-events: none; }
+.tpg-reel.is-layer .tpg-hero .tpg-name-input { width: 100%; pointer-events: auto; text-align: center; }
+.tpg-reel.is-layer .tpg-hero .tpg-line.btn,
+.tpg-reel.is-layer .tpg-hero.is-photo .tpg-line.btn,
+.tpg-reel.is-layer .tpg-hero.has-photo .tpg-line.btn { position: absolute; inset: 0; align-items: flex-end; justify-content: center; min-height: var(--tap); padding: 0 0 5px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; line-height: 1.2; text-align: center; text-shadow: none; }
+.tpg-reel.is-layer .tpg-tabs { margin: 0; padding: 10px 0 0; border-radius: 0; background: none; }
+.tpg-switch { display: flex; justify-content: center; }
+.tpg-switch .ui-tabs {
+  display: inline-flex;
+  gap: 0;
+  max-width: 100%;
+  padding: 3px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--mt-seg-track);
+  box-shadow: none;
+  overflow: visible;
+}
+.tpg-switch .ui-tab {
+  position: relative;
+  justify-content: center;
+  min-width: 0;
+  min-height: calc(var(--tap) - 6px);
+  padding: 2px var(--space-3) 0;
+  border-radius: var(--radius-pill);
+  color: var(--text-2);
+  font-size: var(--text-body);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+/* The track's 3 px count to the target: each tab answers 44 px high. */
+.tpg-switch .ui-tab::after { display: none; }
+.tpg-switch .ui-tab::before { content: ""; position: absolute; inset: -3px 0; }
+.tpg-switch .ui-tab.is-selected { background: var(--plan-cream); box-shadow: var(--elev-chip), 0 0 0 0.5px var(--plan-hair); color: var(--text); font-weight: 800; }
+@media (hover: hover) { .tpg-switch .ui-tab:hover:not(.is-selected) { color: var(--text); } }
+.tpg-switch .ui-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (max-width: 374px) { .tpg-switch .ui-tab { padding-inline: var(--space-2); } }
+/* From 1024 px the two panes of every tab (the Itinerary's three columns
+   from 1280 px need the photo head): the slim head, the switch and the body
+   on the left, the price column beside them from the top. */
+@media (min-width: 1024px) {
+  .tpg.tpg-reel.is-layer,
+  .tpg.tpg-reel.is-layer.is-itinerary { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); grid-template-areas: "hero side" "tabs side" "body side"; grid-template-rows: auto auto 1fr; column-gap: var(--space-6); }
+  .tpg-reel.is-layer > .tpg-hero,
+  .tpg-reel.is-layer.is-itinerary > .tpg-hero { grid-area: hero; }
+  .tpg-reel.is-layer > .tpg-tabs,
+  .tpg-reel.is-layer.is-itinerary > .tpg-tabs { grid-area: tabs; }
+  .tpg-reel.is-layer > .tpg-body,
+  .tpg-reel.is-layer.is-itinerary > .tpg-body { grid-area: body; }
+  .tpg-reel.is-layer > .tpg-side,
+  .tpg-reel.is-layer.is-itinerary > .tpg-side { grid-area: side; }
+  .tpg-reel.is-layer .tpg-switch { justify-content: flex-start; }
+  .tpg-reel.is-layer.is-itinerary .tpg-itin > * { grid-column: auto; }
+  .tpg-reel.is-layer.is-itinerary .tpg-itin { display: flex; }
+  .tpg-reel.is-layer.is-itinerary .tpg-itin > .daystrip-wrap { margin: 0; padding: 0 0 var(--space-1); }
+}
+@media (min-width: 1280px) { .tpg.tpg-reel.is-layer, .tpg.tpg-reel.is-layer.is-itinerary { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: var(--space-7); } }
+/* No sideways scroll on the trip page or a day (owner shots 07, 08, 10): the
+   rails scroll inside themselves; the pages that hold them never do. */
+.pf.is-trip-page { overflow-x: hidden; }
+.tpg-photos-soon { margin: var(--space-6) 0; color: var(--text-2); font-size: var(--text-body); text-align: center; }
+/* Below 1024 px the dock stays in the layer (10-shell's rule lets it): the
+   pinned bars of the page (Plan your days, Paid so far, Add a cost) stand on
+   it, and the page ends clear of both. */
+@media (max-width: 1023px) {
+  html.is-trip-layer .tpg-reel .tpg-dock,
+  html.is-trip-layer .tpg-reel .cst-bar-pin { bottom: calc(var(--bottom-nav-h) + var(--dock-clear)); padding-top: var(--space-4); padding-bottom: var(--space-2); background: linear-gradient(180deg, transparent, var(--plan-sand) var(--space-4)); }
+  html.is-trip-layer .tpg-reel.is-layer .tpg-main { padding-bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + var(--space-8)); }
+  /* A cost's notice stands over the lifted bar. */
+  html.is-trip-layer .cst-toast { bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + var(--space-6)); }
+}
+/* The Costs tab's sheets (Add a cost, Settle up) stand over the dock, which
+   the layer keeps (z-shell + 2), as every other sheet does. */
+html.is-trip-layer .cst-layer { z-index: calc(var(--z-shell) + 3); }
+html.is-trip-layer .cst-toast { z-index: calc(var(--z-shell) + 4); }
+/* K1, trip overview end */

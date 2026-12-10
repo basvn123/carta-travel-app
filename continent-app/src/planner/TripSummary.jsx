@@ -2,7 +2,7 @@ import React, { useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, IconButton, Money, Segmented } from '../components/ui/index.js';
+import { Button, IconButton, Money, Segmented, Tabs } from '../components/ui/index.js';
 import {
   CalendarIcon, MoonIcon, PersonIcon, PencilIcon, ExpandIcon, ShrinkIcon, RouteIcon, CarIcon,
 } from '../components/Icons.jsx';
@@ -196,6 +196,10 @@ export function TripSummary({
   openJaw = null,
   assume = null, guesses = [], onCheck = null,
   save = null, moreItems = [], planKey = null,
+  // K1 (trip overview, decision 2026-12-10): opened from My trips, the page
+  // is a layer of Reizen: the slim head (back, the name over the dates and
+  // the place, More) on every tab, and the four tabs as My trips' switch.
+  inTrips = false,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -298,6 +302,23 @@ export function TripSummary({
   // planDays), so the tab, "Day 1 of n" and All days say one number; the
   // strip's last disc is the way home, not a day to plan.
   const nDays = stopDetails.reduce((n, s) => n + (s.nights || 0), 0);
+  // Photos is a tab of the Reizen layer only; elsewhere it shows the Itinerary.
+  if (tab === 'photos' && !inTrips) tab = 'itinerary';
+  // The layer's switch: titles only, no counts (owner 2026-12-10).
+  const switchTabs = [
+    { id: 'itinerary', label: t('tp.tab.itinerary') },
+    { id: 'costs', label: t('tp.tab.costs') },
+    { id: 'notes', label: t('tp.tab.notes') },
+    { id: 'photos', label: t('tp.tab.photos') },
+  ];
+  // The head's line in the layer: the dates and the place (today's town on
+  // the trip's days, else the first stop's), said as words, no middle dot.
+  const placeNow = (() => {
+    const on = stub?.state === 'on' ? stub.n : 1;
+    let n = 0;
+    for (const s of stopDetails) { n += s.nights || 0; if (on <= n) return cityLabel(s.dest?.city || ''); }
+    return cityLabel(stopDetails[0]?.dest?.city || '');
+  })();
   const tabs = [
     { value: 'itinerary', label: t('tp.tab.itinerary'), sub: nDays ? t(nDays === 1 ? 'tp.tab.day1' : 'tp.tab.daysN', { n: nDays }) : '' },
     { value: 'costs', label: t('tp.tab.costs'), sub: total != null ? formatMoney(total, { precision: 'whole', locale: lang }) : t('money.onRequest') },
@@ -402,10 +423,15 @@ export function TripSummary({
       tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate}
       addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)} />
   );
+  // Photos (phase 4 fills it): for now the tab says what will stand here.
+  const photosTab = (
+    <p className="tpg-photos-soon" data-testid="tpg-photos">{t('tp.photos.soon')}</p>
+  );
   const body = tab === 'costs'
     ? costsTab
     : tab === 'notes' ? (panels.notes || null)
-      : itinerary;
+      : tab === 'photos' ? photosTab
+        : itinerary;
 
   // On Costs the tab pins its own Add a cost; Plan your days waits on the Itinerary.
   // On the trip's own days the bar leads with Paid so far and Add a cost
@@ -423,8 +449,8 @@ export function TripSummary({
   ].filter(Boolean);
   const laterRows = [
     // The Costs tab's slim head has no room for the heart and the paper plane: the same two actions, as rows.
-    tab === 'costs' && !wide && save && { key: 'save', className: 'trip-save-item', label: save.label, Icon: HouseIcon.heartSolid, disabled: save.saving, onClick: save.onClick },
-    tab === 'costs' && !wide && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
+    (inTrips || (tab === 'costs' && !wide)) && save && { key: 'save', className: 'trip-save-item', label: save.label, Icon: HouseIcon.heartSolid, disabled: save.saving, onClick: save.onClick },
+    (inTrips || (tab === 'costs' && !wide)) && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
     // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
     guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
     onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
@@ -441,7 +467,7 @@ export function TripSummary({
   const moreRows = [...pictureRows, ...laterRows.map((row, k) => (k === 0 && pictureRows.length ? { ...row, divider: true } : row))];
   const overItem = moreItems.find((it) => it?.key === 'over');
   return (
-    <div className={`tpg tpg-reel is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}`}>
+    <div className={`tpg tpg-reel is-${tab}${dock ? ' has-dock' : ''}${photos.length ? ' has-cover' : ''}${inTrips ? ' is-layer' : ''}`}>
       <header className={`tpg-hero${photos.length ? ' has-photo' : ''}${coverOn ? ' is-photo' : ''}`}>
         {photos.length > 0 && (
           <div className="tpg-photo" ref={photoRef}>
@@ -504,7 +530,7 @@ export function TripSummary({
               );
             })()}
             {/* The Costs tab's slim head: the dates and the party; where from is on the other tabs' photo. */}
-            <span className="tpg-line-short" aria-hidden="true">{[dates || t('pf.when.unsure'), people].filter(Boolean).join(', ')}</span>
+            <span className="tpg-line-short" aria-hidden="true">{[dates || t('pf.when.unsure'), inTrips ? placeNow : people].filter(Boolean).join(', ')}</span>
           </Button>
         </div>
         {stub && stub.state !== 'past' && (
@@ -520,11 +546,17 @@ export function TripSummary({
 
 
       <div className="tpg-tabs" id={`${uid}-tabs`}>
-        <Segmented label={t('tp.tabsLabel')} options={tabs} value={tab} onChange={(id) => onTab?.(id)} block className="tpg-seg" />
+        {inTrips ? (
+          <div className="tpg-switch">
+            <Tabs label={t('tp.tabsLabel')} tabs={switchTabs} value={tab} onChange={(id) => onTab?.(id)} panelId={`${uid}-panel`} className="tpg-switch-row" />
+          </div>
+        ) : (
+          <Segmented label={t('tp.tabsLabel')} options={tabs} value={tab} onChange={(id) => onTab?.(id)} block className="tpg-seg" />
+        )}
       </div>
 
       <div className="tpg-body">
-        <section className="tpg-main" id={`${uid}-panel`} aria-label={tabs.find((x) => x.value === tab)?.label}>
+        <section className="tpg-main" id={`${uid}-panel`} role={inTrips ? 'tabpanel' : undefined} aria-label={(inTrips ? switchTabs.find((x) => x.id === tab) : tabs.find((x) => x.value === tab))?.label}>
           {/* What a change did to the total (the assumption bar's foot). */}
           {assume}
           {body}

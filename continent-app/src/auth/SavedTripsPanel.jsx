@@ -89,6 +89,7 @@ import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrip
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
 import { shouldArrive, ARRIVAL_MS } from './mytrips/arrival.js';
+import { restoreListScroll } from './mytrips/listScroll.js';
 
 /**
  * My trips (T434, rebuilt as Concept A by T923 to T927). One header with
@@ -312,6 +313,8 @@ export function SavedTripsPanel({
       if (meta) meta.setAttribute('content', meta.dataset.app);
     };
   }, []);
+  // K1 (trip overview): back from a trip opened here, the list stands where it was.
+  useEffect(() => { restoreListScroll(); }, []);
 
   const [tab, setTab] = useState(readTab);
   const pickedRef = useRef(false);
@@ -913,7 +916,8 @@ export function SavedTripsPanel({
       iso2: destinations[ids[0]]?.iso2 || '',
       cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
       tag: t('mt.draft'),
-      onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip'); },
+      // K1 (trip overview): a draft on this list opens in Reizen, like every trip here.
+      onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip', { from: 'trips' }); },
     };
   };
 

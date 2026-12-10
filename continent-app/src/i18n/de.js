@@ -9683,6 +9683,8 @@ export const de = {
   "tp.tab.itinerary": "Reiseplan",
   "tp.tab.costs": "Kosten",
   "tp.tab.notes": "Notizen",
+  "tp.tab.photos": "Fotos",
+  "tp.photos.soon": "Die Fotos dieser Reise stehen bald hier, Tag für Tag.",
   "tp.notes.lead": "Deine Buchungen, Notizen und Packliste für diese Reise. Viantra liest eine Buchung, die du hier ablegst.",
   "tp.cd.in": "Noch {n} Tage",
   "tp.cd.tomorrow": "Morgen",
