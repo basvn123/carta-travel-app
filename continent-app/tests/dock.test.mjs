@@ -99,8 +99,10 @@ test('the corners are two fixed slots that nothing measures or moves', () => {
   assert.match(css, /\.corner-slot--left \{ left: max\(var\(--space-4\), env\(safe-area-inset-left, 0px\)\); \}/);
   assert.match(css, /\.corner-slot--right \{ right: max\(var\(--space-4\), env\(safe-area-inset-right, 0px\)\); \}/);
   assert.doesNotMatch(css, /data-tucked|--disc-lift/, 'no tuck, no lift');
-  // The scrollers end with room for a slot and scroll focus clear of it.
-  assert.match(css, /\.explore-shell \.explore-tab,\s+\.places-tab \{\s+padding-bottom: var\(--corner-room\);\s+scroll-padding-bottom: var\(--corner-room\);/);
+  // The scrollers end with room for a slot and scroll focus clear of it;
+  // they run under the glass dock (owner 2026-12-10), so the dock's strip
+  // is added.
+  assert.match(css, /\.explore-shell \.explore-tab,\s+\.places-tab \{[^}]*padding-bottom: calc\(var\(--corner-room\) \+ var\(--bottom-nav-h\)\);\s+scroll-padding-bottom: calc\(var\(--corner-room\) \+ var\(--bottom-nav-h\)\);/);
   const dock = src('components/dock/Dock.jsx');
   assert.doesNotMatch(dock, /discClear|useDiscClear|MutationObserver/);
   assert.match(dock, /className=\{`dock dock--corner corner-slot corner-slot--left \$\{className\}`\.trim\(\)\}/);

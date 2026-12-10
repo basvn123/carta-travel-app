@@ -34,7 +34,10 @@ test('the dock hides from 1024 px and the header keeps no room below it', () => 
   assert.doesNotMatch(shell, /@media \(min-width: 769px\) \{\s*:root \{ --bottom-nav-h: 0px; \}/);
   // The + rises over the line where a page over a tab ends: the dock is above those pages.
   assert.match(shell, /\n\.bottom-nav \{[^}]*z-index: calc\(var\(--z-shell\) \+ 2\);/);
-  assert.match(read('src/styles/25-feature-pages.css'), /\.saved-shell, \.account-shell \{[^}]*left: 0; right: 0; bottom: var\(--bottom-nav-h\);/);
+  // The dock floats (owner 2026-12-10): the page runs to the bottom edge under
+  // it, and every panel ends with the dock's strip free.
+  assert.match(read('src/styles/25-feature-pages.css'), /\.saved-shell, \.account-shell \{[^}]*left: 0; right: 0; bottom: 0;/);
+  assert.match(read('src/styles/14-filters-panels.css'), /\.panel::after \{ content: ''; display: block; height: var\(--bottom-nav-h\); \}/);
 });
 
 test('a bar that floats centred over the dock stands clear of the +', () => {

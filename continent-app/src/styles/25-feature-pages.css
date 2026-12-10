@@ -10,9 +10,10 @@
     align-items: stretch;
     position: absolute;
     top: var(--filter-h);
-    /* The dock shows up to 1023 px (K1, reel tabs v2): the page ends above
-       it. From 1024 px the variable is 0. */
-    left: 0; right: 0; bottom: var(--bottom-nav-h);
+    /* The dock shows up to 1023 px and floats (owner 2026-12-10): the page
+       runs to the bottom edge under it, and its panel ends with the dock's
+       strip free (.panel::after). */
+    left: 0; right: 0; bottom: 0;
     z-index: calc(var(--z-shell) + 1);
     background: var(--paper);
   }

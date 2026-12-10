@@ -527,9 +527,10 @@
      Anchor at top:0 (NOT var(--filter-h)) so an expanded filter sheet can't
      push them off-screen - this is what made the lifestyle panel unreachable
      after opening it from the filter sheet. They scroll internally
-     (overflow-y:auto). Bottom stops above the persistent bottom nav, same as
-     every other full-bleed panel, rather than covering it. */
-  .panel { z-index: var(--z-overlay); top: 0; bottom: var(--bottom-nav-h); }
+     (overflow-y:auto). They run to the bottom edge under the floating glass
+     dock (owner 2026-12-10), so nothing of the page behind shows round the
+     dock; each ends with the dock's strip free (.panel::after). */
+  .panel { z-index: var(--z-overlay); top: 0; bottom: 0; }
 
   /* The detail panel uses translateX for its open/close transition; keep that
      working at full width. */

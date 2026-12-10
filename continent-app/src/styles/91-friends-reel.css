@@ -1300,7 +1300,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   bottom: 0;
   display: grid;
   margin: auto calc(-1 * var(--page-gutter)) 0;
-  padding: var(--space-4) var(--page-gutter) calc(var(--dock-clear) + var(--space-3));
+  padding: var(--space-4) var(--page-gutter) calc(var(--bottom-nav-h) + var(--space-3));
   background: linear-gradient(to top, var(--surface-page) calc(100% - var(--space-4)), transparent);
 }
 .vr-panel .tg-page:has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { padding-bottom: 0; }
@@ -1314,8 +1314,8 @@ body:has([data-fr="dline"]) :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) 
 /* A control brought into view (a tap that opens a price, the keyboard's focus,
    a long receipt's own pill as Settle up opens) stops above the bar's whole
    shelf, its fade too: space-7 left "Mark as paid" 5 px in the fade (the last open faults, item 1). */
-:is(.vr-panel, .saved-trips-panel):has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--space-8)); }
-:is(.vr-panel, .saved-trips-panel):has(.fr-add-foot, .fr-circle-foot .fr-quiet-btn) { scroll-padding-bottom: calc(var(--dock-clear) + var(--plan-go-h) + var(--tap) + var(--space-8)); }
+:is(.vr-panel, .saved-trips-panel):has(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) { scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--plan-go-h) + var(--space-8)); }
+:is(.vr-panel, .saved-trips-panel):has(.fr-add-foot, .fr-circle-foot .fr-quiet-btn) { scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--plan-go-h) + var(--tap) + var(--space-8)); }
 /* The Costs sheets and their line stand over the dock here (on a trip page there is none). */
 .cst-layer.fr-layer { z-index: var(--z-modal); }
 .cst-toast.fr-toast { z-index: calc(var(--z-modal) + 1); }

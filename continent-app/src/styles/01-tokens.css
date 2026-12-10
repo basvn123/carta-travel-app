@@ -417,25 +417,27 @@
      env() itself, so a check can set an inset a headless browser cannot. */
   --safe-bottom:  env(safe-area-inset-bottom, 0px);
   --safe-top:     env(safe-area-inset-top, 0px);
-  /* The dock (K1, reel tabs v2; flat since the owner's note 12 on checkpoint
-     F): a flat bar flush on the bottom edge. --bottom-nav-h is the strip every
-     layout keeps free: the bar and the home indicator. The + stands
-     --dock-rise above the bar's edge, inside the middle --dock-mid-w only. */
-  --dock-h:       64px;
-  /* The part of the home indicator's inset the dock keeps under its places
-     (owner 2026-12-08: the full 34 px left empty paper under the words).
-     The places sit 20 px lower, still clear of the indicator itself. */
-  --dock-safe:    max(0px, calc(var(--safe-bottom) - 20px));
-  --bottom-nav-h: calc(var(--dock-h) + var(--dock-safe));
-  --dock-rise:    34px;
-  /* What a bar that floats centred over the dock keeps free above it: the +
-     stands that far over the bar's top. 0 where there is no dock. */
+  /* The dock (K1; the floating glass tab bar since the owner's recording of
+     2026-12-10): one capsule, 21 px in from each side and as low as the
+     home indicator allows. Measured from the recording at 390 px: a 62 px
+     bar, a 54 x 74 px pill 4 px inside it, 21 px from the screen's bottom
+     edge on a phone with the 34 px indicator inset. --bottom-nav-h is the
+     strip every layout keeps free: the bar and the gap under it. */
+  --dock-h:       62px;
+  --dock-inset:   21px;
+  /* As low as possible (owner 2026-12-10): 21 px over the bottom edge where
+     the home indicator needs its inset (the indicator sits in that gap), 10
+     px where there is none. */
+  --dock-float:   max(10px, calc(var(--safe-bottom) - 13px));
+  --bottom-nav-h: calc(var(--dock-h) + var(--dock-float));
+  --dock-max-w:   440px;     /* tablet: the capsule stays a phone's, centred */
+  --dock-pad:     4px;       /* the pill's distance to the bar's edge */
+  /* Nothing rises over the bar any more: no + disc. Kept at 0 for the bars
+     that float centred over the dock and add it. */
+  --dock-rise:    0px;
   --dock-clear:   var(--dock-rise);
-  --dock-mid-w:   88px;
-  --dock-plus:    64px;
-  --dock-cap-h:   52px;      /* the capsule behind the place showing, and each place's target */
-  --dock-item-min: 64px;     /* a place is as wide as its word, never under this */
-  --dock-gap:     28px;      /* tablet: the places stay next to the + */
+  --dock-cap-h:   54px;      /* the pill behind the place showing, and each place's target height */
+  --dock-pill-w:  74px;
   --drawer-strip: 72px;
 
   /* Motion (DESIGN.md "Motion & Micro-interaction"): one vocabulary. --dur-1 to --dur-4 and
@@ -541,15 +543,31 @@
   --radius-tile:      16px;      /* a photo tile on a rail */
   --radius-dock:      24px;
   --radius-dock-cap:  18px;      /* the capsule behind the place showing */
-  /* The dock (K1, reel tabs v2): the capsule's tint, the bar's shadow (read
-     through drop-shadow, so it follows the rise), the +'s own glow and the
-     ripple under the finger. */
+  /* --dock-tint: the warm wash some screens still read (the header's
+     marker, the day strip). --elev-plus: the glow under a primary that
+     floats (the plan's go button). */
   --dock-tint:        #f6e4d8;
-  --elev-dock:        0 -6px 14px rgb(30 36 33 / 0.10);
   --elev-plus:        0 10px 22px rgb(165 74 38 / 0.36);
-  --ripple-ink:       rgb(255 255 255 / 0.45);
-  --dur-dock:         380ms;     /* the capsule slides to the next place */
-  --dur-ripple:       700ms;     /* the ripple grows for 400 ms, then fades */
+  /* The glass dock (owner's recording, 2026-12-10): white glass a touch
+     see-through over the page, a bright rim that catches the light top left
+     and bottom right, a soft shadow under the float. The pill is a neutral
+     grey, as in the recording; the lens is clear with a bright edge and a
+     faint terracotta fringe where it bends the light. The place showing is
+     terracotta 700, the one step of the accent that holds 4.5:1 at the
+     worst point: the glass over a black photo (--dock-glass-worst) with the
+     pill on it (--dock-pill-worst), 4.69 there; ink on that glass 11.3. */
+  --dock-ink:         var(--umber-700);
+  --dock-glass:       rgb(255 255 255 / 0.86);
+  --dock-glass-worst: #dbdbdb;
+  --dock-pill:        rgb(30 36 33 / 0.08);
+  --dock-pill-worst:  #ced0cf;
+  --dock-blur:        blur(20px) saturate(180%);
+  --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 38%, rgb(255 255 255 / 0.1) 62%, rgb(255 255 255 / 0.7));
+  --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.2), 0 2px 6px rgb(30 36 33 / 0.06), 0 0 0 0.5px rgb(30 36 33 / 0.08);
+  --lens-sheen:       radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 60%);
+  --lens-edge:        inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 1.5px 1px rgb(255 255 255 / 1), inset 0 -2px 6px rgb(30 36 33 / 0.07), 0 8px 22px -6px rgb(30 36 33 / 0.26);
+  --lens-fringe:      conic-gradient(from 210deg, rgb(165 74 38 / 0.6), rgb(232 160 120 / 0.25) 14%, rgb(255 255 255 / 0) 24%, rgb(255 255 255 / 0.95) 40%, rgb(165 74 38 / 0.4) 58%, rgb(255 255 255 / 0) 76%, rgb(232 160 120 / 0.35) 88%, rgb(165 74 38 / 0.6));
+  --dur-dock:         380ms;     /* the header's marker slides to the next place */
   --radius-action:    13px;      /* the primary inside the lifted field */
   --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */
   --glass:            rgb(255 255 255 / 0.84);   /* with --glass-blur; solid --surface where blur is off */

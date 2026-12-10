@@ -411,7 +411,7 @@
 .mte-pin {
   position: sticky;
   z-index: 5;
-  bottom: calc(var(--dock-rise) + var(--space-3));
+  bottom: calc(var(--bottom-nav-h) + var(--space-3));
   margin-top: var(--space-6);
 }
 
