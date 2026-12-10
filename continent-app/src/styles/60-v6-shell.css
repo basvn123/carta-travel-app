@@ -515,7 +515,7 @@ html [data-focus-quiet]:focus-visible { outline-color: transparent; }
    field has focus on a phone, useKeyboardOpen() sets .kbd-open, the bar steps
    aside and every layout that follows --bottom-nav-h gives the room back. */
 html.kbd-open { --bottom-nav-h: 0px; --dock-clear: 0px; }
-html.kbd-open .bottom-nav { display: none; }
+html.kbd-open :is(.bottom-nav, .bottom-nav-edge) { display: none; }
 
 /* Inside a planner's step flow the dock stays (K1, reel tabs v2). It used to
    step aside there (T468), when a header stood above the step and its brand

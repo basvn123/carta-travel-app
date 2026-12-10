@@ -375,7 +375,8 @@ async function travelChecks(browser, w) {
   const geom = () => page.evaluate(() => {
     const r = (s) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { t: b.top, b: b.bottom, l: b.left, r: b.right }; };
     const nav = [...document.querySelectorAll('.bottom-nav')].map((e) => e.getBoundingClientRect()).filter((b) => b.height > 0)[0];
-    const plus = document.querySelector('.bottom-nav-plus-disc')?.getBoundingClientRect();
+    // The glass dock has no raised + since 2026-12-10: its top is the bar's.
+    const plus = document.querySelector('.bottom-nav')?.getBoundingClientRect();
     return {
       bar: r('[data-mte="costbar"]'), slot: r('.mte-costbar-slot'), qk: r('.mte-qk'), money: r('[data-mte="money"]'),
       pinned: !!document.querySelector('[data-mte="costbar"].is-pinned'),
@@ -591,7 +592,7 @@ async function stateChecks(browser, v, w) {
         const vis = (q) => [...el.querySelectorAll(q)].filter((e) => e.getBoundingClientRect().height > 0).length;
         const go = el.querySelector('.state-screen-foot [data-foot="main"]');
         const gb = go?.getBoundingClientRect();
-        const db = document.querySelector('.bottom-nav-plus-disc')?.getBoundingClientRect();
+        const db = document.querySelector('.bottom-nav')?.getBoundingClientRect();
         const dock = db && db.height > 0 ? db : null; // no dock from 1024
         return { pics: vis('.state-pic'), lines: vis('.state-screen-line'), subs: vis('.state-screen-sub'), go: vis('.state-screen-foot [data-foot="main"]'),
           quiet: vis('.state-screen-quiet'), goText: go?.innerText.trim() || '', role: el.querySelector('.state-screen-body')?.getAttribute('role'),

@@ -13,7 +13,9 @@
 .explore-tab {
   position: absolute;
   top: var(--filter-h);
-  left: 0; right: 0; bottom: var(--bottom-nav-h);
+  /* Under the glass dock to the bottom edge (owner 2026-12-10); the list
+     ends with the dock's strip free (89-dock.css). */
+  left: 0; right: 0; bottom: 0;
   overflow-y: auto;
   /* See .places-tab: the gutter is reserved unconditionally so the toolbar
      card lines up with the top bar above it. */

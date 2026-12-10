@@ -153,8 +153,10 @@ body:has([aria-modal="true"]) .corner-slot { opacity: 0; visibility: hidden; }
    the footer, so it is the true end of the page. */
 .explore-shell .explore-tab,
 .places-tab {
-  padding-bottom: var(--corner-room);
-  scroll-padding-bottom: var(--corner-room);
+  /* The lists run under the glass dock (owner 2026-12-10), so they also
+     end with its strip free. */
+  padding-bottom: calc(var(--corner-room) + var(--bottom-nav-h));
+  scroll-padding-bottom: calc(var(--corner-room) + var(--bottom-nav-h));
 }
 /* The one exception, the Explore list from 769 to 1023 px: its cards start
    24 px in, so a card's name sat under the disc at rest (769, "La♡omo",
@@ -169,6 +171,7 @@ body:has([aria-modal="true"]) .corner-slot { opacity: 0; visibility: hidden; }
 @media (min-width: 769px) and (max-width: 1023px) {
   html:not(.has-map-corner) .explore-shell { background: var(--surface-page); }
   html:not(.has-map-corner) .explore-shell .explore-tab {
+    bottom: var(--bottom-nav-h);
     margin-bottom: calc(var(--corner-size) + var(--corner-gap) + var(--space-2));
     border-bottom: var(--stroke-hair) solid var(--border-soft);
     padding-bottom: 0;

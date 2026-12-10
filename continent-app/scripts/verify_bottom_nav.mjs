@@ -1,28 +1,29 @@
-// Headless verify for the dock (K1, reel tabs v2; a flat bar since the
-// owner's note 12 on checkpoint F; it replaces the T496 bar of three). Below 1024 px: Home, Explore | + | Friends,
-// My trips, flush on the bottom edge, the + opening Plan, the place showing in
-// a capsule, no header, Account through the page face. From 1024 px: the
-// header, no dock.
+// Headless verify for the dock (K1; the floating glass tab bar since the
+// owner's screen recording of 2026-12-10). Below 1024 px: one capsule of glass
+// 21 px in from each side and as low as the home indicator allows, five places
+// of equal weight (Home, Explore, the +, Friends, My trips), the place showing
+// on a grey pill, a lens that runs on a change of place, no header, Account
+// through the page face. From 1024 px: the header, no dock.
 //
 //   node scripts/verify_bottom_nav.mjs [url]      (default http://localhost:$CARTA_PORT or 4173)
 //
 // What it checks:
-//   1. The bar's contents and order, the + and its word, 48 px targets.
-//   2. Symmetric: two places each side, equal sides, the + on the centre line
-//      (360, 390, 820, 1023).
-//   3. Flush: the bar touches left, right and bottom; with a 34 px bottom
-//      inset its paper still reaches the edge and every item stays 14 px
-//      clear of it.
+//   1. The bar's contents and order, the + and its word, 48 px targets, the
+//      glass, five equal slots, the pill behind the place showing.
+//   2. Centred: the + on the centre line (360, 390, 820, 1023).
+//   3. Floating: 21 px in from each side (centred at 440 px on a tablet), 10
+//      px over the bottom edge; with a 34 px bottom inset 21 px over it and
+//      --bottom-nav-h 83 px.
 //   4. No header below 1024; at 1024 the header shows and the dock is gone.
 //   5. The face: on Home, Explore, Plan, My trips and Friends (390 and 820),
 //      44 px, top right, covered by nothing; signed out it is the Sign in
 //      pill, which opens the dialog, with the door to Account beside it.
 //   6. Words: at 360 px in six languages nothing clips or overlaps.
-//   7. States: a draft says Continue; reduced motion stops the capsule and
-//      the ripple; the keyboard class hides the bar at 820.
+//   7. States: a draft says Continue; the lens runs on a change of place and
+//      not under reduced motion; the keyboard class hides the bar at 820.
 //   8. Navigation by [data-nav], each place marked and addressed; Back
 //      closes Account.
-//   9. Explore's map: the List pill clear of the raised +.
+//   9. Explore's map: the List pill clear of the dock.
 // Not covered here: the signed-in face (needs an account) and the Friends
 // badge (needs a signed-in state); tests/dockNav.test.mjs and
 // tests/pageFace.test.mjs read both from source.
@@ -76,50 +77,51 @@ const active = (page) => page.locator('.bottom-nav-item.active .bottom-nav-label
 // 1. The bar at 390.
 let page = await open({ width: 390, height: 844 });
 const labels = await page.locator('.bottom-nav .bottom-nav-label').allInnerTexts();
-check('bar labels are Home, Explore | Friends, My trips',
-  labels.length === 4 && /^home$/i.test(labels[0].trim()) && /explore/i.test(labels[1])
-  && /friends/i.test(labels[2]) && /my trips/i.test(labels[3]), labels.join(' | '));
+check('bar labels are Home, Explore, Plan, Friends, My trips',
+  labels.length === 5 && /^home$/i.test(labels[0].trim()) && /explore/i.test(labels[1]) && /^plan$/i.test(labels[2].trim())
+  && /friends/i.test(labels[3]) && /my trips/i.test(labels[4]), labels.join(' | '));
 const keys = await page.locator('.bottom-nav [data-nav]').evaluateAll((els) => els.map((e) => e.dataset.nav));
 check('order in the bar: home, explore, plan, together, trips', keys.join(',') === 'home,explore,plan,together,trips', keys.join(','));
 check('no Account item in the bar', !labels.some((l) => /account/i.test(l)));
 check('the + is in the bar, once', (await page.locator('.bottom-nav .bottom-nav-plus').count()) === 1);
-check('the + is labelled "Plan"', /^plan$/i.test((await page.locator('.bottom-nav-plus-label').innerText()).trim()));
 check('the + is a link to Plan', /[?&]tab=plan/.test(await page.locator('.bottom-nav-plus').getAttribute('href') || ''));
-const disc = await page.locator('.bottom-nav-plus-disc').evaluate((e) => { const r = e.getBoundingClientRect(); const n = e.closest('.bottom-nav').querySelector('.bottom-nav-side').getBoundingClientRect(); return { w: r.width, h: r.height, rise: n.top - r.top }; });
-check('the + is a 64 px disc that rises over the bar', Math.round(disc.w) === 64 && Math.round(disc.h) === 64 && disc.rise >= 30 && disc.rise <= 34, JSON.stringify(disc));
-// The owner's note 12 on checkpoint F: the bar is flat, no paper stands above
-// its straight top edge or round the +.
-const flat = await page.evaluate(() => {
+const glass = await page.evaluate(() => {
   const nav = document.querySelector('.bottom-nav');
-  const r = (e) => e.getBoundingClientRect();
-  const mid = nav.querySelector('.bottom-nav-mid');
-  const side = r(nav.querySelector('.bottom-nav-side'));
-  const paper = getComputedStyle(mid, '::before');
-  const painted = (e) => { const c = getComputedStyle(e); return c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none'; };
+  const cs = getComputedStyle(nav);
+  const r = nav.getBoundingClientRect();
   return {
-    shape: nav.querySelectorAll('.bottom-nav-shape, .bottom-nav-mid > svg').length,
-    midPaperTop: r(mid).top + parseFloat(paper.top), sideTop: side.top,
-    midOwnPaint: painted(mid) || painted(nav) || painted(nav.querySelector('.bottom-nav-plus')),
-    navFilter: getComputedStyle(nav).filter,
-    discShadow: getComputedStyle(nav.querySelector('.bottom-nav-plus-disc')).boxShadow,
+    left: r.left, right: innerWidth - r.right, bottom: innerHeight - r.bottom, h: r.height,
+    radius: parseFloat(cs.borderTopLeftRadius), blur: cs.backdropFilter || cs.webkitBackdropFilter || 'none',
+    shadow: cs.boxShadow, rim: getComputedStyle(nav, '::before').backgroundImage,
   };
 });
-check('the bar is flat: the middle\'s paper starts at the sides\' top edge, nothing painted above it',
-  flat.shape === 0 && Math.abs(flat.midPaperTop - flat.sideTop) <= 0.5 && !flat.midOwnPaint, JSON.stringify(flat));
-check('the + casts its own shadow, the bar\'s shadow does not follow it', flat.discShadow !== 'none' && flat.navFilter === 'none', JSON.stringify(flat));
-const slotHeights = await page.locator('.bottom-nav-item').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
-check('every place is at least 48 px tall (--tap-main)', slotHeights.every((h) => h >= 48), slotHeights.join(', '));
-const slotWidths = await page.locator('.bottom-nav-item').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
-check('every place is at least 44 px wide', slotWidths.every((w) => w >= 44), slotWidths.join(', '));
-const baseline = await page.evaluate(() => [...document.querySelectorAll('.bottom-nav-label, .bottom-nav-plus-label')].map((e) => Math.round(e.getBoundingClientRect().bottom * 2) / 2));
-check('the + word stands on the line of the other words (within 1 px)', Math.max(...baseline) - Math.min(...baseline) <= 1, baseline.join(', '));
-check('Explore is the default place', /explore/i.test(await active(page)));
-const capsule = await page.evaluate(() => {
-  const ind = document.querySelector('.bottom-nav-ind').getBoundingClientRect();
-  const item = document.querySelector('.bottom-nav-item.active').getBoundingClientRect();
-  return { dx: Math.abs(ind.left - item.left), dy: Math.abs(ind.top - item.top), dw: Math.abs(ind.width - item.width), h: Math.round(ind.height), on: document.querySelector('.bottom-nav-ind').dataset.on };
+check('the bar floats 21 px in from each side and 10 px over the bottom edge, 62 px tall',
+  Math.abs(glass.left - 21) <= 0.5 && Math.abs(glass.right - 21) <= 0.5 && Math.abs(glass.bottom - 10) <= 0.5 && Math.round(glass.h) === 62, JSON.stringify(glass));
+check('the bar is a capsule of glass with a rim and a shadow',
+  glass.radius >= 31 && /blur/.test(glass.blur) && glass.shadow !== 'none' && /gradient/.test(glass.rim), JSON.stringify(glass));
+const slots = await page.evaluate(() => {
+  const nav = document.querySelector('.bottom-nav').getBoundingClientRect();
+  const items = [...document.querySelectorAll('.bottom-nav-item')].map((e) => e.getBoundingClientRect());
+  const centres = items.map((r) => r.left + r.width / 2);
+  const steps = centres.slice(1).map((c, i) => c - centres[i]);
+  const pillW = document.querySelector('.bottom-nav-ind').getBoundingClientRect().width;
+  return { w: items.map((r) => Math.round(r.width)), h: items.map((r) => Math.round(r.height)), steps, firstPill: centres[0] - pillW / 2 - nav.left, lastPill: nav.right - (centres[4] + pillW / 2) };
 });
-check('the capsule stands behind the place showing, 52 px tall', capsule.on === 'true' && capsule.dx <= 1 && capsule.dy <= 1 && capsule.dw <= 1 && capsule.h === 52, JSON.stringify(capsule));
+check('five equal slots', Math.max(...slots.steps) - Math.min(...slots.steps) <= 1, slots.steps.join(', '));
+check('the first and last pill sit 4 px from the bar\'s ends', Math.abs(slots.firstPill - 4) <= 1 && Math.abs(slots.lastPill - 4) <= 1, JSON.stringify(slots));
+check('every place is at least 48 px tall (--tap-main)', slots.h.every((h) => h >= 48), slots.h.join(', '));
+check('every place is at least 44 px wide', slots.w.every((w) => w >= 44), slots.w.join(', '));
+const baseline = await page.evaluate(() => [...document.querySelectorAll('.bottom-nav-label')].map((e) => Math.round(e.getBoundingClientRect().bottom * 2) / 2));
+check('every word stands on one line (within 1 px)', Math.max(...baseline) - Math.min(...baseline) <= 1, baseline.join(', '));
+check('Explore is the default place', /explore/i.test(await active(page)));
+const pillAt = async () => page.evaluate(() => {
+  const ind = document.querySelector('.bottom-nav-ind').getBoundingClientRect();
+  const item = document.querySelector('.bottom-nav-item.active')?.getBoundingClientRect();
+  if (!item) return { on: document.querySelector('.bottom-nav-ind').dataset.on };
+  return { dx: Math.abs((ind.left + ind.width / 2) - (item.left + item.width / 2)), dy: Math.abs((ind.top + ind.height / 2) - (item.top + item.height / 2)), w: Math.round(ind.width), h: Math.round(ind.height), on: document.querySelector('.bottom-nav-ind').dataset.on };
+});
+const capsule = await pillAt();
+check('the pill stands behind the place showing, 74 x 54 px', capsule.on === 'true' && capsule.dx <= 1 && capsule.dy <= 1 && capsule.w === 74 && capsule.h === 54, JSON.stringify(capsule));
 await page.screenshot({ path: 'shots/bottom-nav-bar.png' });
 
 // 8. Navigation by [data-nav].
@@ -127,10 +129,9 @@ await page.locator('.bottom-nav [data-nav="plan"]').click({ timeout: 60000 });
 await page.waitForTimeout(2000);
 check('the + opens the Plan screen', (await page.locator('.pf, .pfx, #main').filter({ visible: true }).count()) > 0);
 check('the address names Plan', /[?&]tab=plan/.test(page.url()), page.url());
-check('on Plan the + is marked and no capsule shows',
+check('on Plan the + is marked and the pill stands behind it',
   (await page.locator('.bottom-nav-plus[aria-current="page"]').count()) === 1
-  && (await page.locator('.bottom-nav-ind').getAttribute('data-on')) === 'false');
-check('the ripple ran on the press', (await page.locator('.bottom-nav-plus-disc.is-rip').count()) === 1);
+  && (await pillAt()).on === 'true' && (await pillAt()).dx <= 1, JSON.stringify(await pillAt()));
 await page.screenshot({ path: 'shots/bottom-nav-plan.png' });
 
 await page.locator('.bottom-nav [data-nav="explore"]').click({ timeout: 60000 });
@@ -138,7 +139,11 @@ await page.waitForTimeout(1500);
 check('Explore opens Places', await page.locator('.explore-tab').isVisible().catch(() => false));
 
 await page.locator('.bottom-nav [data-nav="trips"]').click({ timeout: 60000 });
+const lensRan = await page.evaluate(() => ({ lens: document.querySelector('.bottom-nav-lens').getAnimations().length, pill: document.querySelector('.bottom-nav-ind').getAnimations().length }));
+check('a change of place runs the lens', lensRan.lens > 0 && lensRan.pill > 0, JSON.stringify(lensRan));
 await page.waitForTimeout(1200);
+check('the lens settles: the pill behind My trips, the lens out of sight',
+  (await pillAt()).dx <= 1 && await page.evaluate(() => getComputedStyle(document.querySelector('.bottom-nav-lens')).opacity === '0'), JSON.stringify(await pillAt()));
 check('My trips is marked and addressed', /my trips/i.test(await active(page)) && /[?&]tab=trips/.test(page.url()), page.url());
 await page.screenshot({ path: 'shots/bottom-nav-saved.png' });
 
@@ -175,29 +180,27 @@ const signIn = await page.locator('.auth-modal[role="dialog"], .confirm-toast[ro
 check('the Sign in pill calls requestAuth (the dialog, or the accounts-off note in a build without keys)', signIn);
 await page.context().close();
 
-// 2 and 3 and 4. Symmetric, flush, no header, at each width below 1024.
+// 2 and 3 and 4. Centred, floating, no header, at each width below 1024.
 for (const [width, height] of [[360, 780], [390, 844], [820, 1180], [1023, 800]]) {
   page = await open({ width, height });
   const g = await page.evaluate(() => {
     const r = (e) => e.getBoundingClientRect();
     const nav = document.querySelector('.bottom-nav');
-    const [l, rt] = [nav.querySelector('.bottom-nav-side.is-l'), nav.querySelector('.bottom-nav-side.is-r')];
-    const d = r(nav.querySelector('.bottom-nav-plus-disc'));
+    const plus = r(nav.querySelector('.bottom-nav-plus'));
     const tb = document.querySelector('.top-bar');
     return {
-      nl: l.querySelectorAll('.bottom-nav-item').length, nr: rt.querySelectorAll('.bottom-nav-item').length,
-      wl: r(l).width, wr: r(rt).width, centre: d.left + d.width / 2,
-      left: r(l).left, right: r(rt).right, bottom: Math.max(r(l).bottom, r(rt).bottom),
+      n: nav.querySelectorAll('.bottom-nav-item').length, centre: plus.left + plus.width / 2,
+      left: r(nav).left, right: r(nav).right, bottom: r(nav).bottom, width: r(nav).width,
       header: [...document.querySelectorAll('.app-header')].filter((e) => r(e).height > 0).length,
-      navH: getComputedStyle(nav).getPropertyValue('--bottom-nav-h').trim(),
       scrollX: document.documentElement.scrollWidth - innerWidth, iw: innerWidth, ih: innerHeight,
       bare: tb ? tb.classList.contains('is-bare') : false,
     };
   });
-  check(`${width}: two places each side`, g.nl === 2 && g.nr === 2, `${g.nl}/${g.nr}`);
-  check(`${width}: the sides are equal within 1 px`, Math.abs(g.wl - g.wr) <= 1, `${g.wl}/${g.wr}`);
+  const side = Math.max(21, (g.iw - 440) / 2);
+  check(`${width}: five places`, g.n === 5, String(g.n));
   check(`${width}: the + is on the centre line within 1 px`, Math.abs(g.centre - g.iw / 2) <= 1, `${g.centre} vs ${g.iw / 2}`);
-  check(`${width}: the bar is flush left, right and bottom`, Math.abs(g.left) <= 0.5 && Math.abs(g.right - g.iw) <= 0.5 && Math.abs(g.bottom - g.ih) <= 0.5, `${g.left}, ${g.right}, ${g.bottom}`);
+  check(`${width}: the bar floats centred, ${Math.round(side)} px in, 10 px over the bottom edge`,
+    Math.abs(g.left - side) <= 0.5 && Math.abs(g.iw - g.right - side) <= 0.5 && Math.abs(g.ih - g.bottom - 10) <= 0.5, `${g.left}, ${g.right}, ${g.bottom}`);
   check(`${width}: no header, the top bar is bare`, g.header === 0 && g.bare);
   check(`${width}: no horizontal scroll`, g.scrollX <= 0, String(g.scrollX));
 
@@ -213,24 +216,17 @@ for (const [width, height] of [[360, 780], [390, 844], [820, 1180], [1023, 800]]
   const inset = await page.evaluate(() => {
     const r = (e) => e.getBoundingClientRect();
     const nav = document.querySelector('.bottom-nav');
-    const at = document.elementFromPoint(8, innerHeight - 2);
     const probe = document.createElement('div');
     probe.style.height = 'var(--bottom-nav-h)';
     document.body.append(probe);
     const navH = r(probe).height;
     probe.remove();
-    return {
-      bottom: r(nav.querySelector('.bottom-nav-side')).bottom,
-      items: Math.max(...[...nav.querySelectorAll('.bottom-nav-item, .bottom-nav-plus')].map((e) => r(e).bottom)),
-      inside: Boolean(at && nav.contains(at)),
-      paper: at ? getComputedStyle(at).backgroundColor : '',
-      navH, ih: innerHeight,
-    };
+    return { bottom: r(nav).bottom, items: Math.max(...[...nav.querySelectorAll('.bottom-nav-item')].map((e) => r(e).bottom)), navH, ih: innerHeight };
   });
-  check(`${width}, 34 px inset: the paper still reaches the bottom edge`, Math.abs(inset.bottom - inset.ih) <= 0.5 && inset.inside && /255, 255, 255/.test(inset.paper), JSON.stringify(inset));
-  // Owner 2026-12-08: the places sit 20 px into the inset (--dock-safe), still 14 px clear of the edge.
-  check(`${width}, 34 px inset: every item stays 14 px clear of the edge`, inset.items <= inset.ih - 14 + 0.5, String(inset.items));
-  check(`${width}, 34 px inset: --bottom-nav-h is 78 px`, Math.round(inset.navH) === 78, String(inset.navH));
+  // As low as possible (owner 2026-12-10): 21 px over the edge, the indicator in that gap.
+  check(`${width}, 34 px inset: the bar floats 21 px over the bottom edge`, Math.abs(inset.ih - inset.bottom - 21) <= 0.5, JSON.stringify(inset));
+  check(`${width}, 34 px inset: every place stays 21 px clear of the edge`, inset.items <= inset.ih - 21 + 0.5, String(inset.items));
+  check(`${width}, 34 px inset: --bottom-nav-h is 83 px`, Math.round(inset.navH) === 83, String(inset.navH));
   await page.context().close();
 }
 
@@ -295,40 +291,38 @@ for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
   page = await open({ width: 360, height: 780, lang, draft: true });
   const w = await page.evaluate(() => {
     const r = (e) => e.getBoundingClientRect();
-    const places = [...document.querySelectorAll('.bottom-nav-item')].map((e) => ({ t: e.textContent.trim(), l: r(e).left, r: r(e).right }));
-    const d = r(document.querySelector('.bottom-nav-plus-disc'));
+    const nav = r(document.querySelector('.bottom-nav'));
+    const words = [...document.querySelectorAll('.bottom-nav-label')].map((e) => ({ t: e.textContent.trim(), l: r(e).left, r: r(e).right }));
     const bad = [];
-    places.forEach((a, i) => {
-      if (a.l < -0.5 || a.r > innerWidth + 0.5) bad.push(`${a.t} leaves the screen`);
-      if (i && a.l < places[i - 1].r - 0.5) bad.push(`${places[i - 1].t} overlaps ${a.t}`);
-      if (a.l < d.right && a.r > d.left) bad.push(`${a.t} overlaps the +`);
+    words.forEach((a, i) => {
+      if (a.l < nav.left + 4 || a.r > nav.right - 4) bad.push(`${a.t} leaves the bar`);
+      if (i && a.l < words[i - 1].r + 2) bad.push(`${words[i - 1].t} touches ${a.t}`);
     });
-    const clipped = [...document.querySelectorAll('.bottom-nav-label, .bottom-nav-plus-label')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent);
-    return { bad, clipped, n: places.length, words: places.map((p) => p.t).join(' | ') };
+    const clipped = [...document.querySelectorAll('.bottom-nav-label')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent);
+    return { bad, clipped, n: words.length, words: words.map((p) => p.t).join(' | ') };
   });
-  check(`360 ${lang}: four words, none clipped`, w.n === 4 && w.clipped.length === 0, w.clipped.join(' | ') || w.words);
-  check(`360 ${lang}: no place overlaps a neighbour, the + or the edge`, w.bad.length === 0, w.bad.join('; '));
+  check(`360 ${lang}: five words, none clipped`, w.n === 5 && w.clipped.length === 0, w.clipped.join(' | ') || w.words);
+  check(`360 ${lang}: no word touches a neighbour or leaves the bar`, w.bad.length === 0, w.bad.join('; '));
   await page.context().close();
 }
 
 // 7. States. A draft: the + says Continue, carries the dot and says so to a screen reader.
 page = await open({ width: 390, height: 844, draft: true });
-check('a draft: the + word is "Continue"', /^continue$/i.test((await page.locator('.bottom-nav-plus-label').innerText()).trim()));
-check('a draft: the dot is on the disc', (await page.locator('.bottom-nav-plus-disc .bottom-nav-draft').count()) === 1);
+check('a draft: the + word is "Continue"', /^continue$/i.test((await page.locator('.bottom-nav-plus .bottom-nav-label').innerText()).trim()));
+check('a draft: the dot is on the +', (await page.locator('.bottom-nav-plus .bottom-nav-draft').count()) === 1);
 check('a draft: the link says a plan is in progress', /in progress/i.test(await page.locator('.bottom-nav-plus').innerText()));
 await page.screenshot({ path: 'shots/bottom-nav-draft.png' });
 await page.context().close();
 
-// Reduced motion: the capsule does not slide and the ripple does not run.
+// Reduced motion: no lens; the pill stands at once behind the new place.
 page = await open({ width: 390, height: 844, reducedMotion: 'reduce' });
 await page.locator('.bottom-nav [data-nav="trips"]').click({ timeout: 60000 });
-await page.waitForTimeout(600);
-const still = await page.evaluate(() => getComputedStyle(document.querySelector('.bottom-nav-ind')).transitionDuration);
-check('reduced motion: the capsule has no transition', still.split(',').every((d) => parseFloat(d) <= 0.001), still);
-await page.locator('.bottom-nav [data-nav="plan"]').click({ timeout: 60000 });
+// The reduced-motion floor (02-base.css) turns any change into a 0.01 ms
+// transition; only a real animation counts.
+const still = await page.evaluate(() => ['.bottom-nav-lens', '.bottom-nav-ind', '.bottom-nav'].map((q) => document.querySelector(q).getAnimations().filter((a) => !(a instanceof CSSTransition)).length));
+check('reduced motion: no lens, nothing animates', still.every((n) => n === 0), still.join(', '));
 await page.waitForTimeout(300);
-const rip = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector('.bottom-nav-rip')); return `${cs.animationName} ${cs.animationDuration}`; });
-check('reduced motion: no ripple animation', /^none /.test(rip) || parseFloat(rip.split(' ')[1]) <= 0.001, rip);
+check('reduced motion: the pill stands behind My trips', (await pillAt()).dx <= 1, JSON.stringify(await pillAt()));
 await page.context().close();
 
 // The keyboard: the class hides the bar and gives its room back, at 820 too.
@@ -338,18 +332,18 @@ const kbd = await page.evaluate(() => getComputedStyle(document.querySelector('.
 check('820: kbd-open hides the dock', kbd === 'none', kbd);
 await page.context().close();
 
-// Explore's map: the List pill stands clear of the raised + (it touched it, 0 px).
+// Explore's map: the List pill stands clear of the dock.
 for (const [w, h] of [[390, 844], [820, 1180]]) {
   page = await open({ width: w, height: h, query: '?tab=map&xw=map' });
   const pill = page.locator('.xmap-listpill').first();
   if (await pill.isVisible().catch(() => false)) {
     const gap = await page.evaluate(() => {
       const p = document.querySelector('.xmap-listpill').getBoundingClientRect();
-      const d = document.querySelector('.bottom-nav-plus-disc').getBoundingClientRect();
+      const d = document.querySelector('.bottom-nav').getBoundingClientRect();
       const side = p.right <= d.left || p.left >= d.right;
       return side ? 99 : Math.round(d.top - p.bottom);
     });
-    check(`${w}: the map's List pill is 8 px or more above the +`, gap >= 8, `${gap} px`);
+    check(`${w}: the map's List pill is 8 px or more above the dock`, gap >= 8, `${gap} px`);
   } else if (w === 390) check('390: the map shows its List pill', false, 'no .xmap-listpill');
   await page.context().close();
 }

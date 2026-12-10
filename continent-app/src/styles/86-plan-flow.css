@@ -1530,7 +1530,8 @@ html:has(.pf-q),
    question: only one on screen hides the dock (seen in a browser: the cross
    on a guide question left Plan home without its dock). */
 @media (max-width: 1023px) {
-  body:has(.pf:not(.tab-keep-hidden .pf) .pf-step.pf-q) .bottom-nav { display: none; }
+  body:has(.pf:not(.tab-keep-hidden .pf) .pf-step.pf-q) .bottom-nav,
+  body:has(.pf:not(.tab-keep-hidden .pf) .pf-step.pf-q) .bottom-nav-edge { display: none; }
 }
 @media (min-width: 1024px) {
   .pf-stage.is-studio .pf-step.pf-q { --pf-edge: 0px; }

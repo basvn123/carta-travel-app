@@ -125,6 +125,9 @@
   box-shadow: var(--shadow-2);
 }
 .panel.open { transform: translateX(0); }
+/* A panel that runs under the floating dock ends with the dock's strip free,
+   so its last line scrolls clear of it (0 where there is no dock). */
+.panel::after { content: ''; display: block; height: var(--bottom-nav-h); }
 
 /* Account & Saved trips slide-overs open over whatever tab is showing, so
    they layer above the tab bodies while staying under the auth overlays

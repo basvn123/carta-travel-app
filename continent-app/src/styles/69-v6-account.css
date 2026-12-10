@@ -334,14 +334,15 @@
 @media (max-width: 768px) {
   .pasttrip-actions {
     position: sticky;
-    bottom: 0;
+    /* The panel runs under the floating dock (owner 2026-12-10). */
+    bottom: var(--bottom-nav-h);
     z-index: 3;
     padding: var(--space-2) 0;
     background: var(--surface-page);
     border-top: 1px solid var(--border-soft);
   }
   /* A focused field scrolls clear of that bar, not under it. */
-  .saved-trips-panel { scroll-padding-bottom: calc(var(--tap) + var(--space-5)); }
+  .saved-trips-panel { scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--tap) + var(--space-5)); }
 }
 
 .account-avatar-edit,

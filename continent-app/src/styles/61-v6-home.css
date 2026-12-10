@@ -22,7 +22,10 @@
   top: var(--filter-h);
   left: 0;
   right: 0;
-  bottom: var(--bottom-nav-h);
+  /* The page runs under the glass dock to the window's bottom edge (owner
+     2026-12-10): the film fills it and the dock floats over it. The page's
+     end keeps the dock's strip free (::after below). */
+  bottom: 0;
   overflow-y: auto;
   overflow-x: hidden;
   /* No scrollbar column: the film runs to the window's right edge (T621,
@@ -35,6 +38,9 @@
   container: hv-page / size;
 }
 .hv-page::-webkit-scrollbar { display: none; }
+/* The page ends on the site footer's paper, so the strip under the dock
+   continues it with no seam. */
+.hv-page::after { content: ''; display: block; height: var(--bottom-nav-h); background: var(--surface); }
 
 .hv-wrap {
   max-width: calc(var(--w-browse) + 2 * var(--page-gutter));  /* T1041: the browse width, as Explore */
@@ -154,9 +160,9 @@
   width: 100%;
   max-width: calc(var(--w-browse) + 2 * var(--page-gutter));
   margin: 0 auto;
-  /* K1: the dock's + rises --dock-clear over the bar (0 from 1024 px), so the
-     primary keeps that much more room or the + sits on it. */
-  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--dock-clear));
+  /* The film runs under the floating dock (0 from 1024 px), so the words
+     and the primary keep the dock's strip free. */
+  padding: 0 var(--page-gutter) calc(var(--space-6) + var(--bottom-nav-h));
   text-align: left;
   --focus: var(--home-ink-on-deep); /* a focus ring on the film is white */
   /* A soft shadow under the words only (not a scrim): it holds the line on a
@@ -427,7 +433,7 @@
 /* ── Wider screens ────────────────────────────────────────────────────── */
 
 @media (min-width: 769px) {
-  .hv-hero-copy { padding-bottom: calc(clamp(var(--space-7), 10cqh, 120px) + var(--dock-clear)); gap: var(--space-5); }
+  .hv-hero-copy { padding-bottom: calc(clamp(var(--space-7), 10cqh, 120px) + var(--bottom-nav-h)); gap: var(--space-5); }
   .hv-sub { font-size: var(--text-title); }
   .hv-acts { max-width: 640px; }
 

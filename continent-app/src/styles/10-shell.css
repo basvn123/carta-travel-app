@@ -523,141 +523,181 @@
      the viewport, not a dropdown hung off the left edge of the pill. */
 }
 
-/* ───────── The dock (K1, reel tabs v2; the owner's note 12 on checkpoint
-   F replaced shape A's rise): navigation below the header's width. One flat
-   paper bar, flush on the bottom edge, its top edge straight from corner to
-   corner: Home and Explore, the +, Friends and My trips. The + is a disc
-   that stands half above that edge on its own, with no paper round it. The
-   place showing stands in terracotta on a tinted capsule (.bottom-nav-ind,
-   placed by useNavMarker) that holds its icon and its word and slides to
-   the next place. This is the dock's one source: no later layer restyles
-   it. --bottom-nav-h is the bar and the home indicator's inset, without the
-   rise: the + stands --dock-rise above it, in the middle --dock-mid-w only.
+/* ───────── The dock (K1; the floating glass tab bar since the owner's
+   screen recording of 2026-12-10: "keep everything the same, only the
+   colour"): navigation below the header's width. One capsule of white glass
+   that floats 21 px in from each side and as low as the home indicator
+   allows, five places of equal weight in it: Home, Explore, the + (Plan),
+   Friends and My trips. The place showing stands on a neutral grey pill in
+   terracotta. A change of place lifts the pill into a clear lens
+   (.bottom-nav-lens) that slides, magnifies the place it lands on and
+   settles back (BottomNav.jsx runs it). This is the dock's one source: no
+   later layer restyles it. --bottom-nav-h is the bar and the gap under it.
    Where the header shows, the bar hides and the variable is 0, so every
    panel and map offset that reads it gets the strip back. ───────── */
 .bottom-nav {
-  /* The glyph and the gap to its word: the + keeps its word on the same
-     line as the places' words by the same sum. */
   --dock-icon: 24px;
   --dock-stack-gap: 3px;
-  --dock-item-pad: 7px;
   --icon-cut: var(--surface);
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--dock-float);
   /* Above the pages that open over a tab (My trips, Friends, Account are
-     --z-shell + 1): they end at the bar's top, and the + rises 34 px over
-     that line, so it must not be cut. Dialogs (--z-modal) still cover it. */
+     --z-shell + 1): the lens stands over the bar's edge and must not be
+     cut. Dialogs (--z-modal) still cover it. */
   z-index: calc(var(--z-shell) + 2);
-  display: flex;
-  align-items: flex-end;
-  /* The box is as tall as the +, the bar is not: what shows beside the
-     + stays the page's to press. */
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * max(var(--dock-inset), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))), var(--dock-max-w));
+  height: var(--dock-h);
+  margin-inline: auto;
+  padding: var(--dock-pad);
+  border-radius: var(--radius-pill);
+  background: var(--dock-glass);
+  -webkit-backdrop-filter: var(--dock-blur);
+  backdrop-filter: var(--dock-blur);
+  box-shadow: var(--elev-dock);
+  -webkit-tap-highlight-color: transparent;
+}
+/* The white edge: the strip under the bar and a little above it, where
+   the page fades into a light wash and a soft blur before it passes under
+   the white bar (the owner's recording). It takes no pointer and sits
+   under the bar, over every page. */
+.bottom-nav-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-shell) + 2);
+  height: calc(var(--bottom-nav-h) + var(--space-7));
+  background: var(--dock-edge);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
+  mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
   pointer-events: none;
 }
-/* The bar's own shadow, on a layer under the three pieces of paper so it
-   follows the straight edge and the corners and never the disc (the disc
-   casts its own, --elev-plus). */
+/* Where glass is not drawn, the bar is plain paper. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav { background: var(--surface); }
+}
+/* The gloss: a one-pixel rim that catches the light top left and bottom
+   right, drawn as a ring so the glass inside stays clear. */
 .bottom-nav::before {
   content: '';
   position: absolute;
-  z-index: -1;
-  inset: var(--dock-rise) 0 0;
-  border-radius: var(--radius-dock) var(--radius-dock) 0 0;
-  box-shadow: var(--elev-dock);
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--dock-rim);
+  -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mask-solid) 0 0) content-box exclude, linear-gradient(var(--mask-solid) 0 0);
   pointer-events: none;
-}
-.bottom-nav-side,
-.bottom-nav-mid { pointer-events: auto; }
-.bottom-nav-side {
-  position: relative;
-  box-sizing: border-box;
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  height: calc(var(--dock-h) + var(--dock-safe));
-  padding-bottom: var(--dock-safe);
-  background: var(--surface);
-}
-.bottom-nav-side.is-l { border-top-left-radius: var(--radius-dock); padding-left: env(safe-area-inset-left, 0px); }
-.bottom-nav-side.is-r { border-top-right-radius: var(--radius-dock); padding-right: env(safe-area-inset-right, 0px); }
-/* The middle overlaps both sides by a pixel, so no hairline of the page
-   shows through where three pieces of paper meet. */
-.bottom-nav-mid {
-  position: relative;
-  flex: none;
-  width: var(--dock-mid-w);
-  height: calc(var(--dock-h) + var(--dock-rise) + var(--dock-safe));
-  margin: 0 -1px;
-}
-/* The middle's paper starts at the bar's top edge, level with both sides:
-   nothing white stands above that line. */
-.bottom-nav-mid::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--dock-rise);
-  bottom: 0;
-  background: var(--surface);
 }
 
-/* The capsule. Its size and place come from the place showing; only a
-   change of place slides it, the first placement and a resize do not. */
-.bottom-nav-ind {
-  position: absolute;
-  top: 0;
-  left: 0;
+/* Five equal slots. Their centres are spaced so the first and the last
+   pill sit --dock-pad from the bar's ends, as in the recording, where the
+   pill is wider than a fifth of a phone's bar: the row's own inline padding
+   is what a pill overhangs its slot, (5 pills - the row) / 8, never below 0. */
+.bottom-nav-row {
+  position: relative;
   z-index: 1;
-  border-radius: var(--radius-dock-cap);
-  background: var(--dock-tint);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 100%;
+  padding-inline: max(0px, calc((5 * var(--dock-pill-w) - 100%) / 8));
+}
+
+/* The pill under the place showing and the lens over it share one box:
+   --dock-pill-w by --dock-cap-h, centred in the bar; BottomNav.jsx sets its
+   x. Neither takes a pointer. */
+.bottom-nav-ind,
+.bottom-nav-lens {
+  position: absolute;
+  top: calc((var(--dock-h) - var(--dock-cap-h)) / 2);
+  left: 0;
+  width: var(--dock-pill-w);
+  height: var(--dock-cap-h);
+  border-radius: var(--radius-pill);
   pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.bottom-nav-ind {
+  z-index: 0;
+  background: var(--dock-pill);
   opacity: 0;
 }
 .bottom-nav-ind[data-on="true"] { opacity: 1; }
-.bottom-nav-ind[data-slide="true"] { transition: transform var(--dur-dock) var(--ease-out), width var(--dur-dock) var(--ease-out); }
+/* The lens: clear glass with a bright edge and a light sheen at the top,
+   drawn over the places (it bends what it stands on), seen only while it
+   moves. */
+.bottom-nav-lens {
+  z-index: 2;
+  background: var(--lens-sheen);
+  box-shadow: var(--lens-edge);
+  -webkit-backdrop-filter: saturate(1.6);
+  backdrop-filter: saturate(1.6);
+  opacity: 0;
+}
+/* Where it bends the light most, a faint terracotta fringe. */
+.bottom-nav-lens::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  border-radius: inherit;
+  background: var(--lens-fringe);
+  -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mask-solid) 0 0) content-box exclude, linear-gradient(var(--mask-solid) 0 0);
+}
 
-/* A place: as wide as its word, never under --dock-item-min, the capsule's
-   height as its target. */
+/* A place: its slot's full width and the pill's height as its target; the
+   glyph is the icon over its word. Icon grey, word ink; the place showing
+   all terracotta, which turns as the lens arrives. */
 .bottom-nav-item {
   position: relative;
-  z-index: 3;
-  box-sizing: border-box;
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--dock-stack-gap);
-  flex: none;
-  min-width: var(--dock-item-min);
+  place-items: center;
+  min-width: 0;
   height: var(--dock-cap-h);
-  padding: 0 var(--dock-item-pad);
-  border-radius: var(--radius-dock-cap);
-  color: var(--text-2);
+  align-self: center;
+  border-radius: var(--radius-pill);
+  color: var(--text);
   font-family: var(--ui);
   font-size: var(--text-micro);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--dur-tick) var(--ease-out), color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-2) var(--ease-out);
 }
-.bottom-nav-item.active { color: var(--action); font-weight: 800; --icon-cut: var(--dock-tint); }
-.bottom-nav-item:active { transform: scale(var(--press-scale-sm)); }
-@media (hover: hover) {
-  .bottom-nav-item:not(.active):hover { color: var(--text); }
+.bottom-nav-glyph {
+  display: grid;
+  justify-items: center;
+  gap: var(--dock-stack-gap);
+  transition: scale var(--dur-tick) var(--ease-tick);
 }
-.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); }
+.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); color: var(--text-2); transition: color var(--dur-2) var(--ease-out); }
 .bottom-nav-label { display: block; }
-/* What waits on you in Friends, ringed by the ground it sits on. */
+.bottom-nav-item.active { color: var(--dock-ink); transition-delay: var(--dur-1); }
+.bottom-nav-item.active .bottom-nav-icon { color: var(--dock-ink); transition-delay: var(--dur-1); }
+.bottom-nav-item:active .bottom-nav-glyph { scale: 0.94; }
+@media (hover: hover) {
+  .bottom-nav-item:not(.active):hover .bottom-nav-icon { color: var(--text); }
+}
+.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+/* What waits on you in Friends, at the icon's top right, ringed by the
+   glass it sits on. */
 .bottom-nav-badge {
   position: absolute;
   z-index: 2;
-  top: 2px;
-  left: calc(50% + 6px);
+  top: 4px;
+  left: calc(50% + 5px);
   min-width: 18px;
   height: 18px;
   padding: 0 var(--space-1);
@@ -668,103 +708,23 @@
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  outline: 2px solid var(--icon-cut);
+  outline: 2px solid var(--surface);
 }
-
-/* The +: one link, a terracotta disc that stands half above the bar's edge
-   and its word on the line of the places' words. On Plan the word turns terracotta;
-   no capsule stands behind it. */
-.bottom-nav-plus {
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 var(--dock-safe);
-  display: block;
-  color: var(--text);
-  font-family: var(--ui);
-  font-size: var(--text-micro);
-  font-weight: 800;
-  line-height: 1;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.bottom-nav-plus-disc {
-  position: absolute;
-  left: 50%;
-  top: 2px;
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  width: var(--dock-plus);
-  height: var(--dock-plus);
-  overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: var(--primary);
-  color: var(--primary-text);
-  box-shadow: var(--elev-plus);
-  transition: scale var(--dur-tick) var(--ease-out), background-color var(--dur-2) var(--ease-out);
-}
-@media (hover: hover) {
-  .bottom-nav-plus:hover .bottom-nav-plus-disc { background: var(--primary-hover); }
-}
-.bottom-nav-plus:active .bottom-nav-plus-disc { scale: var(--press-scale-sm); background: var(--primary-press); }
-/* The ring goes round the disc and its word: one target, one ring. */
-.bottom-nav-plus:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); border-radius: var(--radius-dock); }
-.bottom-nav-plus-label {
-  position: absolute;
-  left: calc(-1 * var(--space-3));
-  right: calc(-1 * var(--space-3));
-  bottom: calc((var(--dock-h) - var(--dock-icon) - var(--dock-stack-gap) - var(--text-micro)) / 2);
-  display: block;
-  overflow: hidden;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.bottom-nav-plus.active .bottom-nav-plus-label { color: var(--action); }
-/* A plan waits on this device: a paper dot on the disc. */
+/* A plan waits on this device: a terracotta dot at the +'s top right. */
 .bottom-nav-draft {
   position: absolute;
-  right: 11px;
-  top: 11px;
-  width: 11px;
-  height: 11px;
-  border-radius: var(--radius-pill);
-  background: var(--primary-text);
-  outline: 2px solid var(--primary);
-}
-/* The ripple starts under the finger (--rx, --ry from BottomNav.jsx). */
-.bottom-nav-rip {
-  position: absolute;
-  left: var(--rx, 50%);
-  top: var(--ry, 50%);
+  top: 7px;
+  left: calc(50% + 8px);
   width: 10px;
   height: 10px;
-  margin: -5px 0 0 -5px;
   border-radius: var(--radius-pill);
-  background: var(--ripple-ink);
-  transform: scale(0);
-  pointer-events: none;
-}
-.bottom-nav-plus-disc.is-rip .bottom-nav-rip { animation: dock-rip var(--dur-ripple) var(--ease-out); }
-@keyframes dock-rip {
-  0% { transform: scale(0); opacity: 1; }
-  57% { transform: scale(10); opacity: 1; }
-  100% { transform: scale(10); opacity: 0; }
-}
-
-/* A wider bar: the places stay next to the +, so the thumb does not travel
-   to the corners. */
-@media (min-width: 600px) {
-  .bottom-nav-side.is-l { justify-content: flex-end; gap: var(--dock-gap); padding-right: var(--dock-gap); }
-  .bottom-nav-side.is-r { justify-content: flex-start; gap: var(--dock-gap); padding-left: var(--dock-gap); }
+  background: var(--action);
+  outline: 2px solid var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item, .bottom-nav-plus-disc, .header-nav-item { transition: none; }
-  .bottom-nav-ind[data-slide="true"] { transition: none; }
-  .bottom-nav-item:active { transform: none; }
-  .bottom-nav-plus:active .bottom-nav-plus-disc { scale: none; }
-  .bottom-nav-plus-disc.is-rip .bottom-nav-rip { animation: none; }
+  .bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }
+  .bottom-nav-item:active .bottom-nav-glyph { scale: none; }
 }
 
 /* The shell splits at 1024 px (the layout still splits at 768): from there
@@ -773,7 +733,7 @@
    specificity) so display:none wins the cascade. */
 @media (min-width: 1024px) {
   :root { --bottom-nav-h: 0px; --dock-clear: 0px; }
-  .bottom-nav { display: none; }
+  .bottom-nav, .bottom-nav-edge { display: none; }
 }
 @media (max-width: 1023px) {
   :root { --header-h: 0px; }

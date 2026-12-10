@@ -9,7 +9,9 @@
 .places-tab {
   position: absolute;
   top: var(--filter-h);
-  left: 0; right: 0; bottom: var(--bottom-nav-h);
+  /* Under the glass dock to the bottom edge (owner 2026-12-10); the list
+     ends with the dock's strip free (89-dock.css). */
+  left: 0; right: 0; bottom: 0;
   overflow-y: auto;
   /* Always hold the scrollbar's gutter, so the column keeps one width
      whether the list is long or short, and matches the top bar (which
