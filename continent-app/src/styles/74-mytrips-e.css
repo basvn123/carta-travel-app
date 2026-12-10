@@ -23,14 +23,21 @@
   padding: calc(var(--safe-top) + var(--space-3)) var(--mte-g) 0;
 }
 
-/* The tabs: words on one sunken track, the chosen one lifted on cream. */
-/* Owner 2026-12-08: the title went, so the tabs come up under the plate,
-   a size smaller. */
+/* The head (owner 2026-12-10, head comp v1 B): one quiet row. The tabs are a
+   small switch on a sunken track, the chosen side raised in cream with ink
+   words (no paint: the dock carries the colour); Add a booking a round icon
+   and the face end the row. */
+.mytrips.mte .mte-hrow { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
 .mte-seg { margin-top: var(--space-3); }
+.mytrips.mte .mte-hrow > .mte-seg { flex: none; margin-top: 0; }
+/* A guest's face is the round door to Account (where Sign in waits); the
+   word pill would push the switch, so it is left out here (from 1024 px the app header has it). */
+.mytrips.mte .mte-hrow .page-face .acct-split .signin-pill { display: none; }
+.mytrips.mte .mte-hrow > .mte-tp { flex: none; gap: var(--space-2); min-height: 0; margin-left: auto; }
+.mytrips.mte .mte-hrow > .mte-tp > .mte-sp { display: none; }
 
 .mytrips.mte .mte-seg .ui-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: inline-flex;
   gap: 0;
   padding: 3px;
   border: 0;
@@ -40,27 +47,40 @@
 }
 
 .mytrips.mte .mte-seg .ui-tab {
+  position: relative;
   justify-content: center;
   min-width: 0;
-  min-height: var(--mt-seg-h);
-  padding: 0 var(--space-2);
+  min-height: calc(var(--tap) - 6px);
+  padding: 2px var(--space-3) 0;
   border-radius: var(--radius-pill);
   color: var(--text-2);
-  font-size: var(--text-label);
+  font-size: var(--text-body);
   font-weight: 700;
-  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  white-space: nowrap;
+  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
 
+/* The track's 3 px count to the target: each tab answers 44 px high. */
 .mytrips.mte .mte-seg .ui-tab::after { display: none; }
+.mytrips.mte .mte-seg .ui-tab::before { content: ""; position: absolute; inset: -3px 0; }
 
 .mytrips.mte .mte-seg .ui-tab.is-selected {
   background: var(--plan-cream);
-  box-shadow: var(--elev-chip);
+  box-shadow: var(--elev-chip), 0 0 0 0.5px var(--plan-hair);
   color: var(--text);
   font-weight: 800;
 }
+@media (hover: hover) { .mytrips.mte .mte-seg .ui-tab:hover:not(.is-selected) { color: var(--text); } }
 
 .mytrips.mte .mte-seg .ui-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Add a booking: a round cream icon below 1024 px (its word for a screen
+   reader), the face beside it a step smaller than the old plate. */
+.mytrips.mte .mte-hrow .mte-book { position: relative; justify-content: center; width: 40px; height: 40px; padding: 0; box-shadow: var(--elev-chip), 0 0 0 1px var(--plan-hair); }
+.mytrips.mte .mte-hrow .mte-book::before { content: ""; position: absolute; inset: -2px; }
+.mytrips.mte .mte-hrow .mte-book-l { display: none; }
+.mytrips.mte .mte-hrow .page-face .account-door,
+.mytrips.mte .mte-hrow .page-face .account-door-disc.has-initial { width: var(--tap); height: var(--tap); }
 
 /* While a tab still holds the old map stage (Saved and Your Europe until
    their own commits), the stage stands in the page's flow under the tabs,
@@ -1860,10 +1880,11 @@ button.mte-door:focus-visible { outline: var(--stroke-focus) solid var(--focus);
     max-width: calc(var(--mt-pane-w) + 2 * var(--page-gutter));
     padding: var(--space-5) var(--page-gutter) 0;
   }
-  .mytrips.mte .mt-header > .mte-tp { grid-column: 2; grid-row: 1; }
-  .mytrips.mte .mt-header > .mte-tp .mte-sp,
-  .mytrips.mte .mt-header > .mte-tp .page-face { display: none; }
-  .mytrips.mte .mt-header > .mte-seg { grid-column: 1; grid-row: 1; width: 100%; margin-top: 0; }
+  .mytrips.mte .mt-header > .mte-hrow { grid-column: 1 / -1; }
+  .mytrips.mte .mte-hrow .page-face { display: none; }
+  /* From 1024 px there is room: Add a booking shows its word again. */
+  .mytrips.mte .mte-hrow .mte-book { width: auto; padding: 2px var(--space-4) 0 var(--space-3); }
+  .mytrips.mte .mte-hrow .mte-book-l { display: inline; font-size: var(--text-body); }
 
   /* Two panes as floats: the head and the left parts float left, each under
      the one before (clear: left); the right part floats right from the top
@@ -2395,14 +2416,7 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 @media (hover: hover) { .ptr-range .cal-day:hover:not(.disabled):not(.selected):not([aria-disabled='true']) { background: var(--select-bg); } }
 @media (prefers-reduced-motion: reduce) { .ptr-range .cal { animation: none; } }
 
-/* Owner 2026-12-09: Trips, Saved and Your Europe wear Plan's switch (Upcoming,
-   Planning, Past; 90-plan-home.css .pfh-seg): a cream track on a hairline,
-   the squarer field radius, the chosen tab the solid terracotta paint with
-   white words. Words only, no count. */
-.mytrips.mte .mte-seg .ui-tabs { padding: 2px; border: var(--stroke-edge) solid var(--border); border-radius: var(--radius-field); background: var(--plan-cream); }
-.mytrips.mte .mte-seg .ui-tab { min-height: var(--tap-main); border-radius: var(--radius-card); color: var(--text-2); font-weight: 800; }
-.mytrips.mte .mte-seg .ui-tab.is-selected { background: var(--action); box-shadow: none; color: var(--action-text); }
-@media (hover: hover) { .mytrips.mte .mte-seg .ui-tab:hover:not(.is-selected) { color: var(--text); } }
+/* The Plan-style terracotta switch (2026-12-09) gave way to the small neutral switch at the top of this file (owner 2026-12-10, head comp v1 B). */
 
 /* Saved: no count under the tiles, so the head sits closer to them. */
 .mytrips.mte .mte-saved .mte-lhead { margin-top: var(--space-3); }
@@ -2743,3 +2757,47 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 @keyframes mte-pp-slam { 0% { transform: scale(1.7) rotate(-20deg); opacity: 0; } 50% { transform: scale(0.9) rotate(-5deg); opacity: 1; } 72% { transform: scale(1.05) rotate(-8deg); } 100% { transform: rotate(-7deg); } }
 @keyframes mte-pp-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: none; } }
 @keyframes mte-pp-ink { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.75); opacity: 0; } }
+
+/* Your Europe below 1024 px (owner 2026-12-10, head comp v1 B): the record is
+   one summary row on a soft paint tint (the map small, the count, how far
+   along, a chevron) and the years; the row opens the whole map in a sheet. */
+.mte-eu.is-compact { margin-top: var(--space-3); }
+.mte-sum {
+  display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
+  width: 100%; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-mt-card);
+  background: color-mix(in srgb, var(--action) 6%, var(--plan-sand)); color: var(--text); font: inherit; text-align: start; cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.mte-sum:active { scale: var(--press-scale); }
+.mte-sum:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mte-sum > svg { color: var(--text-3); }
+.mte-sum-th { position: relative; display: block; width: 96px; height: 96px; overflow: hidden; border-radius: var(--radius-card); background: color-mix(in srgb, var(--action) 8%, var(--plan-sand)); outline: 1px solid var(--plan-hair); outline-offset: -1px; pointer-events: none; }
+.mte-sum-th svg { position: absolute; left: 50%; top: -2%; width: auto; height: 112%; transform: translateX(-41%); }
+.mte-sum-tx { display: grid; gap: var(--space-3); min-width: 0; }
+.mte-sum-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+.mte-sum-big > b { font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.mte-sum-big > span { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.mte-sum-bar { display: block; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--mt-seg-track); }
+.mte-sum-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width var(--dur-3) var(--ease-out); }
+.mte-eu.is-compact > .mte-yline { margin-top: var(--space-4); }
+/* The whole map: a tall sheet like Statistics, a centred dialog from 769 px. */
+.fsheet.mte-mapsheet { height: 92dvh; }
+@media (min-width: 769px) { .fsheet.mte-mapsheet { height: min(88dvh, 900px); } }
+.fsheet.mte-mapsheet .fsheet-title { font-size: var(--text-headline); }
+.fsheet.mte-mapsheet .mte-eu-stage { margin-top: var(--space-3); }
+.fsheet.mte-mapsheet .mte-yline { margin-top: var(--space-3); }
+
+/* One add for the tab: pinned over the dock below 1024 px; from 1024 px the
+   Add in Past trips' head and the empty state's pill. */
+.mytrips.mte .mte-fab-wrap { margin-top: var(--space-4); }
+/* With no trips the page is short: the empty tab fills the screen so the
+   pin still stands just over the dock, not in the middle of the ground. */
+@media (max-width: 1023px) {
+  .mytrips.mte .mte-europe.is-empty { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bottom-nav-h) - 96px); }
+  .mytrips.mte .mte-europe.is-empty > .mte-fab-wrap { margin-top: auto; }
+}
+@media (max-width: 1023px) {
+  .mytrips.mte .mte-past [data-mte="add-past"],
+  .mytrips.mte .mte-eu-empty-go { display: none; }
+}
+@media (min-width: 1024px) { .mytrips.mte .mte-fab-wrap { display: none; } }

@@ -70,6 +70,17 @@ export function YourEurope({
   const bars = useMemo(() => nightsPerYear(trips), [trips]);
   const log = useMemo(() => tripLogOrder(trips), [trips]);
 
+  // Phone and tablet: one add for the tab, pinned over the dock like Friends'
+  // New (owner 2026-12-10, head comp v1 B); from 1024 px the Add in Past
+  // trips' head and the empty state's pill are that door.
+  const pin = !example && !pastForm && onAddPast ? (
+    <div className="fr-fab-wrap mte-fab-wrap">
+      <Pressable className="fr-fab" data-mte="add-past-pin" haptic="tick" onClick={onAddPast}>
+        <HouseIcon.plus size={20} /><span aria-hidden="true">{t('mte.addPast')}</span><span className="sr-only">{t('saved.addPastTrip')}</span>
+      </Pressable>
+    </div>
+  ) : null;
+
   if (!has && !pastForm && !error) {
     return (
       <div className="mt-europe atlas-eu mte-europe is-empty">
@@ -80,9 +91,10 @@ export function YourEurope({
           {/* Owner 2026-12-08: the question went; the pill says it. A screen
               reader still hears it. */}
           <p className="sr-only" role="status">{t('mt.whereBeen')}</p>
-          <Button variant="primary" go block haptic="confirm" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
+          <Button variant="primary" go block haptic="confirm" className="mte-eu-empty-go" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
           {onExample && <Button variant="quiet" block haptic="tick" onClick={onExample}>{t('mt.seeExample')}</Button>}
         </div>
+        {pin}
       </div>
     );
   }
@@ -228,6 +240,7 @@ export function YourEurope({
           onClose={() => { setStats(false); statsRef.current?.focus(); }}
         />
       )}
+      {pin}
     </div>
   );
 }
