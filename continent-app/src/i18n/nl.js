@@ -7650,6 +7650,7 @@ export const nl = {
   "mt.neverAway": "nog nooit weg",
   "mt.clockAria": "Reizen per maand, de meeste in {month}: {list}",
   "mt.costTitle": "Wat je reizen kostten",
+  "mt.costNoneYear": "Geen uitgaven in {year}",
   "mt.costPerDay": "Per dag",
   "mt.costPerTrip": "Per reis",
   "mt.costKey": "Wat jij uitgaf, per persoon",

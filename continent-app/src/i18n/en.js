@@ -8239,6 +8239,7 @@ export const en = {
   "mt.neverAway": "never away yet",
   "mt.clockAria": "Trips by month, most in {month}: {list}",
   "mt.costTitle": "What your trips cost",
+  "mt.costNoneYear": "No spending logged in {year}",
   "mt.costPerDay": "Per day",
   "mt.costPerTrip": "Per trip",
   "mt.costKey": "What you spent, per person",

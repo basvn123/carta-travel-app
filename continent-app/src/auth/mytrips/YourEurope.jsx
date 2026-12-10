@@ -85,9 +85,12 @@ export function YourEurope({
 
   // Each trip with what it cost, and the past row's photo for its column.
   const rowOf = new Map(past.map((x) => [x.id, x]));
-  const spent = tv.filter((x) => Number.isFinite(x.spendPP) && x.spendPP > 0 && x.nights > 0)
+  // Every year's trips go to the chart, the picked year with them: the chart
+  // quiets the other years instead of dropping them (owner 2026-12-10, "when
+  // I filter on one year everything breaks").
+  const spent = trips.filter((x) => Number.isFinite(x.spendPP) && x.spendPP > 0 && x.nights > 0)
     .map((x) => ({ ...x, year: tripYear(x), img: rowOf.get(x.id)?.img || null, iso2: rowOf.get(x.id)?.iso2 || x.countries?.[0] || '' }));
-  const missing = tv.length - spent.length;
+  const missing = tv.length - spent.filter((x) => year == null || x.year === year).length;
   const ask = log.unrated.find((x) => x.id === askId) || (trips.length < 3 ? log.unrated[0] : null);
   const rate = ask ? (
     <RateTrip title={ask.title} onRate={(n) => { onGrade?.(ask.id, n); setAskId(''); }} />
@@ -193,6 +196,7 @@ export function YourEurope({
   const cost = spent.length === 0 ? null : (
     <CostChart
       trips={spent}
+      year={year}
       per={per}
       onPer={setPer}
       missing={example ? 0 : missing}

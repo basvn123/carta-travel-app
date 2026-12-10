@@ -26,7 +26,7 @@ import {
   priceChange, createList, renameList, deleteList, restoreList, moveList, toggleInList, setNote, MAX_NOTE,
 } from '../../lib/savedLists.js';
 import { byVotes, canRemoveItem, friendsToAdd } from '../../lib/sharedListModel.js';
-import { planFromSaves, cheapestStopDay } from '../../lib/savedPlan.js';
+import { planFromSaves } from '../../lib/savedPlan.js';
 import { CardMenu, Faces } from './parts.jsx';
 import { scrollBehavior } from '../../lib/motion.js';
 import { SharedItem, PeoplePicker, facesOf } from './SharedList.jsx';
@@ -44,6 +44,11 @@ const CC_FIRST = 5;
 const WIDE = '(min-width: 1024px)';
 
 /** Whether the map stands beside the list (1024 px and up). */
+/** One or two place names joined the way the reader's language does ("Hallstatt en Bled"). */
+function listNames(names) {
+  try { return new Intl.ListFormat(activeLocale(), { style: 'long', type: 'conjunction' }).format(names); } catch { return names.join(', '); }
+}
+
 function useWide() {
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia?.(WIDE).matches);
   useEffect(() => {
@@ -339,7 +344,6 @@ export function SavedTab({
   // beach, lake, mountain or route as a day at its nearest town. The price
   // is only for what the planner prices: the stops.
   const plan = useMemo(() => planFromSaves(picked, destinations), [picked.map(metaKey).join('|'), destinations]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by the picks
-  const fromEur = cheapestStopDay(plan.stops, (id) => costs?.get?.(id)?.dayEur);
 
   const coverRows = (l) => rows.filter((r) => l.keys.includes(metaKey(r)));
   const startName = (id) => { setNaming(id); setName(id === 'new' ? '' : (lists.find((l) => l.id === id)?.name || '')); };
@@ -468,12 +472,17 @@ export function SavedTab({
   }));
   // The card a pin picked leads the list, ringed (K1, `mytrips-saved-map.png`).
   const ordered = chosen ? [...shown].sort((a, b) => (metaKey(b) === chosen) - (metaKey(a) === chosen)) : shown;
+  const pickedNames = picked.map((r) => r.name).filter(Boolean);
+  const pickedLine = pickedNames.length === sel.length && pickedNames.length > 0
+    ? (pickedNames.length <= 2 ? listNames(pickedNames) : `${pickedNames.slice(0, 2).join(', ')} +${pickedNames.length - 2}`)
+    : '';
   const selLine = choosing && sel.length > 0 ? (
     <div className="dark-line mte-selline" role="region" aria-label={t('mt.selection')}>
       <span className="dark-line-text">
-        {Number.isFinite(fromEur)
-          ? t('mt.selectedFrom', { n: sel.length, price: formatMoney(fromEur) })
-          : t('mt.selectedN', { n: sel.length })}
+        {/* What you picked, by name (owner 2026-12-10: the city or the country,
+            not "1 gekozen, vanaf € 156 per persoon per dag"): one or two
+            names in the reader's language, more as the first two and +n. */}
+        {pickedLine || t('mt.selectedN', { n: sel.length })}
         {plan.unplaced.length > 0 && plan.stops.length > 0 && (
           <small className="mt-selbar-note">{t('mt2.notPlanned', { n: plan.unplaced.length })}</small>
         )}

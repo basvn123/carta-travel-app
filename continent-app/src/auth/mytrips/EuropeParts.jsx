@@ -109,7 +109,7 @@ function wholeParts(parts, total) {
  * nights, each part with its difference from the average's same part.
  * Only what the traveller logged is drawn (build spec, honest numbers).
  */
-export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
+export function CostChart({ trips, year = null, per, onPer, missing = 0, onFill }) {
   const { t } = useI18n();
   const [pick, setPick] = useState('');
   const rows = trips.map((x) => {
@@ -131,10 +131,55 @@ export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
       </Sect>
     );
   }
+  // The scale is every year's dearest trip, so a column keeps its height
+  // whatever year is picked; the figures speak for the picked year only.
   const max = rows[0].v;
-  const avg = rows.reduce((s, r) => s + r.v, 0) / rows.length;
+  const live = year == null ? rows : rows.filter((r) => r.x.year === year);
+  const n = rows.length;
+  const cols = (
+    <div className="mte-ccols" role="group" aria-label={t('mt.costTitle')} style={{ '--n': n }}>
+      {rows.map((r, i) => {
+        const off = !live.includes(r);
+        const on = !off && r === (live.find((q) => q.x.id === pick) || live[0]);
+        const share = on && r.v > 0 ? Math.round((Math.max(0, ...Object.values(r.by)) / r.v) * 100) || 100 : 100;
+        return (
+          <Pressable
+            key={r.x.id}
+            className={`mte-ccol${on ? ' is-on' : ''}${off ? ' is-off' : ''}${i === 0 ? ' is-start' : ''}${i === n - 1 && n > 1 ? ' is-end' : ''}`}
+            haptic={off ? undefined : 'tick'}
+            aria-pressed={on}
+            aria-disabled={off ? 'true' : undefined}
+            aria-label={t('mt.costColAria', { title: r.x.title, price: formatMoney(r.v) })}
+            onClick={off ? undefined : () => setPick(r.x.id)}
+          >
+            <span className="mte-ccol-trk" aria-hidden="true">
+              <i style={{ height: `${Math.max(14, Math.round((r.v / max) * 100))}%`, ...(on ? { '--s': `${share}%` } : null) }}>
+                {on && <b className="mte-ccol-tip">{formatMoney(r.v)}</b>}
+              </i>
+            </span>
+            <span className="mte-ccol-ph" aria-hidden="true">
+              <HeroImage url={r.x.img} city={r.x.title} iso2={r.x.iso2} className="mte-ccol-img" maxWidth={120} ratio={[1, 1]} sizes="32px" />
+            </span>
+          </Pressable>
+        );
+      })}
+    </div>
+  );
+  // A picked year with no spending: the columns stay, quiet, under one line.
+  if (!live.length) {
+    return (
+      <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')} action={seg}>
+        <p className="mte-big is-none"><small>{t('mt.costNoneYear', { year })}</small></p>
+        {cols}
+        {missing > 0 && (
+          <Pressable className="atlas-lnk is-start" onClick={onFill}>{t(missing === 1 ? 'mt.costMissing1' : 'mt.costMissingN', { n: missing })}</Pressable>
+        )}
+      </Sect>
+    );
+  }
+  const avg = live.reduce((s, r) => s + r.v, 0) / live.length;
   const avgE = Math.round(avg);
-  const sel = rows.find((r) => r.x.id === pick) || rows[0];
+  const sel = live.find((r) => r.x.id === pick) || live[0];
   const selE = Math.round(sel.v);
   const dv = selE - avgE;
   // The chosen trip's parts, at most three: up to three as they are, else
@@ -151,40 +196,15 @@ export function CostChart({ trips, per, onPer, missing = 0, onFill }) {
   // The average trip's same part, for the small difference beside each figure.
   const avgOf = (p) => {
     const cats = p.rest || [p.cat];
-    return Math.round(rows.reduce((n, r) => n + cats.reduce((m, c) => m + (r.by[c] || 0), 0), 0) / rows.length);
+    return Math.round(live.reduce((k, r) => k + cats.reduce((m, c) => m + (r.by[c] || 0), 0), 0) / live.length);
   };
-  const share = sel.v > 0 && ranked.length ? Math.round(((ranked[0].v / sel.v) * 100)) : 100;
-  const n = rows.length;
   return (
     <Sect id="mt-cost-h" full className="mt-cost mte-cost" title={t('mt.costTitle')} action={seg}>
       <p className="mte-big">
         <b>{formatMoney(avg)}</b>
         <small>{t(per === 'day' ? 'mt.costAvgDay' : 'mt.costAvgTrip')}</small>
       </p>
-      <div className="mte-ccols" role="group" aria-label={t('mt.costTitle')} style={{ '--n': n }}>
-        {rows.map((r, i) => {
-          const on = r === sel;
-          return (
-            <Pressable
-              key={r.x.id}
-              className={`mte-ccol${on ? ' is-on' : ''}${i === 0 ? ' is-start' : ''}${i === n - 1 && n > 1 ? ' is-end' : ''}`}
-              haptic="tick"
-              aria-pressed={on}
-              aria-label={t('mt.costColAria', { title: r.x.title, price: formatMoney(r.v) })}
-              onClick={() => setPick(r.x.id)}
-            >
-              <span className="mte-ccol-trk" aria-hidden="true">
-                <i style={{ height: `${Math.max(14, Math.round((r.v / max) * 100))}%`, ...(on ? { '--s': `${share}%` } : null) }}>
-                  {on && <b className="mte-ccol-tip">{formatMoney(r.v)}</b>}
-                </i>
-              </span>
-              <span className="mte-ccol-ph" aria-hidden="true">
-                <HeroImage url={r.x.img} city={r.x.title} iso2={r.x.iso2} className="mte-ccol-img" maxWidth={120} ratio={[1, 1]} sizes="32px" />
-              </span>
-            </Pressable>
-          );
-        })}
-      </div>
+      {cols}
       <div className="mte-cdet" aria-live="polite">
         <div className="mte-cdet-h">
           <b>{sel.x.title}</b>
