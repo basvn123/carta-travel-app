@@ -525,13 +525,15 @@
 
 /* ───────── The dock (K1; the floating glass tab bar since the owner's
    screen recording of 2026-12-10: "keep everything the same, only the
-   colour"): navigation below the header's width. One capsule of white glass
-   that floats 21 px in from each side and as low as the home indicator
-   allows, five places of equal weight in it: Home, Explore, the + (Plan),
-   Friends and My trips. The place showing stands on a neutral grey pill in
-   terracotta. A change of place lifts the pill into a clear lens
-   (.bottom-nav-lens) that slides, magnifies the place it lands on and
-   settles back (BottomNav.jsx runs it). This is the dock's one source: no
+   colour"; the owner chose terracotta the same day): navigation below the
+   header's width. One terracotta capsule that floats 21 px in from each
+   side and as low as the home indicator allows, five places of equal weight
+   in it: Home, Explore, the + (Plan), Friends and My trips. The place
+   showing stands on a white pill in terracotta. The pill is the one thing
+   that moves: it slides to a place tapped and follows a finger dragged
+   along the bar (BottomNav.jsx runs it), and a terracotta copy of the
+   places (.bottom-nav-sel) rides inside the pill, held still over the row,
+   so whatever the pill covers reads terracotta at every point of the way. This is the dock's one source: no
    later layer restyles it. --bottom-nav-h is the bar and the gap under it.
    Where the header shows, the bar hides and the variable is 0, so every
    panel and map offset that reads it gets the strip back. ───────── */
@@ -544,8 +546,8 @@
   right: 0;
   bottom: var(--dock-float);
   /* Above the pages that open over a tab (My trips, Friends, Account are
-     --z-shell + 1): the lens stands over the bar's edge and must not be
-     cut. Dialogs (--z-modal) still cover it. */
+     --z-shell + 1): the lifted pill stands over the bar's edge and must
+     not be cut. Dialogs (--z-modal) still cover it. */
   z-index: calc(var(--z-shell) + 2);
   box-sizing: border-box;
   width: min(calc(100% - 2 * max(var(--dock-inset), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))), var(--dock-max-w));
@@ -554,17 +556,22 @@
   padding: var(--dock-pad);
   border-radius: var(--radius-pill);
   background: var(--dock-glass);
-  -webkit-backdrop-filter: var(--dock-blur);
-  backdrop-filter: var(--dock-blur);
   box-shadow: var(--elev-dock);
   -webkit-tap-highlight-color: transparent;
   transform-origin: 50% 100%;
   transition: scale var(--dur-3) var(--ease-out);
+  /* The finger drags the pill along the bar (BottomNav.jsx), so the bar
+     takes every touch itself: no scroll, no text selection, no link
+     preview or link drag starts on it. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 /* While the page scrolls on, the bar shrinks toward the bottom edge and
    keeps its icons, its words fading (Instagram's bar, owner 2026-12-10);
    BottomNav.jsx sets the class. At --dock-small a place is still 44 px
-   tall. Scale, not size, so nothing under it moves and the lens, which
+   tall. Scale, not size, so nothing under it moves and the pill, which
    reads layout offsets, still lands. */
 .bottom-nav.is-small { scale: var(--dock-small); }
 .bottom-nav.is-small .bottom-nav-label { opacity: 0; }
@@ -581,15 +588,7 @@
   z-index: calc(var(--z-shell) + 2);
   height: calc(var(--bottom-nav-h) + var(--space-7));
   background: var(--dock-edge);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  -webkit-mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
-  mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
   pointer-events: none;
-}
-/* Where glass is not drawn, the bar is plain paper. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav { background: var(--dock-solid); }
 }
 /* The gloss: a one-pixel rim that catches the light top left and bottom
    right, drawn as a ring so the glass inside stays clear. */
@@ -620,11 +619,9 @@
   padding-inline: max(0px, calc((5 * var(--dock-pill-w) - 100%) / 8));
 }
 
-/* The pill under the place showing and the lens over it share one box:
-   --dock-pill-w by --dock-cap-h, centred in the bar; BottomNav.jsx sets its
-   x. Neither takes a pointer. */
-.bottom-nav-ind,
-.bottom-nav-lens {
+/* The pill under the place showing: --dock-pill-w by --dock-cap-h, centred
+   in the bar; BottomNav.jsx sets its x. It takes no pointer. */
+.bottom-nav-ind {
   position: absolute;
   top: calc((var(--dock-h) - var(--dock-cap-h)) / 2);
   left: 0;
@@ -636,38 +633,39 @@
   will-change: transform, opacity;
 }
 .bottom-nav-ind {
-  z-index: 0;
+  /* Over the row: the pill covers the place it stands on, and the copy in
+     it draws that place in terracotta. */
+  z-index: 2;
+  overflow: hidden;
   background: var(--dock-pill);
   opacity: 0;
+  transition: box-shadow var(--dur-2) var(--ease-out);
 }
 .bottom-nav-ind[data-on="true"] { opacity: 1; }
-/* The lens: clear glass with a bright edge and a light sheen at the top,
-   drawn over the places (it bends what it stands on), seen only while it
-   moves. */
-.bottom-nav-lens {
-  z-index: 2;
-  background: var(--lens-sheen);
-  box-shadow: var(--lens-edge);
-  -webkit-backdrop-filter: saturate(1.6);
-  backdrop-filter: saturate(1.6);
-  opacity: 0;
-}
-/* Where it bends the light most, a faint terracotta fringe. */
-.bottom-nav-lens::before {
-  content: '';
+/* Dragged, the pill lifts off the bar: a soft shadow, and BottomNav.jsx
+   scales it on its spring. */
+.bottom-nav.is-dragging .bottom-nav-ind { box-shadow: var(--elev-dock-lift); }
+/* The places again in terracotta, inside the pill: laid where the row is
+   (BottomNav.jsx sets its width and moves it against the pill), so the
+   place under the pill reads terracotta on white at every point of a slide
+   or a drag, half of one place and half of the next while it crosses. The
+   links are the row's; the pill is hidden from assistive tech. */
+.bottom-nav-sel {
   position: absolute;
-  inset: 0;
-  padding: 2px;
-  border-radius: inherit;
-  background: var(--lens-fringe);
-  -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--mask-solid) 0 0) content-box exclude, linear-gradient(var(--mask-solid) 0 0);
+  top: calc(var(--dock-pad) - (var(--dock-h) - var(--dock-cap-h)) / 2);
+  left: 0;
+  z-index: auto;
+  height: calc(var(--dock-h) - 2 * var(--dock-pad));
+  --icon-cut: var(--dock-pill);
+  color: var(--dock-ink);
+  will-change: transform;
 }
+.bottom-nav-sel .bottom-nav-item,
+.bottom-nav-sel .bottom-nav-icon { color: var(--dock-ink); }
 
 /* A place: its slot's full width and the pill's height as its target; the
-   glyph is the icon over its word. Icon grey, word ink; the place showing
-   all terracotta, which turns as the lens arrives. */
+   glyph is the icon over its word: word white, icon cream on the bar (the
+   place showing takes its terracotta from the copy over it). */
 .bottom-nav-item {
   position: relative;
   display: grid;
@@ -694,13 +692,14 @@
 }
 .bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); color: var(--dock-mark); transition: color var(--dur-2) var(--ease-out); }
 .bottom-nav-label { display: block; transition: opacity var(--dur-2) var(--ease-out); }
-.bottom-nav-item.active { --icon-cut: var(--dock-pill); color: var(--dock-ink); transition-delay: var(--dur-1); }
-.bottom-nav-item.active .bottom-nav-icon { color: var(--dock-ink); transition-delay: var(--dur-1); }
 .bottom-nav-item:active .bottom-nav-glyph { scale: 0.94; }
 @media (hover: hover) {
   .bottom-nav-item:not(.active):hover .bottom-nav-icon { color: var(--dock-word); }
 }
 .bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--dock-word); outline-offset: calc(-1 * var(--stroke-focus)); }
+/* The place showing sits under the pill, so its focus ring is drawn on
+   the pill, in terracotta. */
+.bottom-nav:has(.bottom-nav-item.active:focus-visible) .bottom-nav-ind { outline: var(--stroke-focus) solid var(--dock-ink); outline-offset: calc(-1 * var(--stroke-focus)); }
 /* What waits on you in Friends, at the icon's top right, ringed by the
    glass it sits on. */
 .bottom-nav-badge {

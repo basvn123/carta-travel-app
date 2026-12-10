@@ -555,11 +555,11 @@
      colours. The owner, the same day: the bar need not be white, "find
      something that fits my application", warm tints are fine; of five bars
      rendered on the app they chose terracotta ("I like this"). So the bar is
-     terracotta glass, a touch see-through over the page, with a faint light
-     rim and a soft shadow under the float; the place showing stands in
-     terracotta 700 on a white pill; the lens is clear with a bright edge.
-     Words white, icons cream. Worst point, the glass over a white page
-     (--dock-glass-worst): words 5.2, icons 4.2 (marks, 3:1); terracotta
+     terracotta, solid (no blur under it, so the page scrolls under it at
+     full speed on a phone), with a faint light rim and a soft shadow under
+     the float; the place showing stands in
+     terracotta 700 on a white pill, the one part that moves.
+     Words white, icons cream: words 5.8, icons 4.7; terracotta
      700 on the pill 6.8. The Friends count is a white badge with terracotta
      700 figures (7.3), the plan's dot white. --dock-cut is what an icon's
      cut-outs show: the bar, or the pill under the place showing. --dock-edge
@@ -572,18 +572,15 @@
   --dock-badge:       var(--neutral-0);
   --dock-badge-text:  var(--umber-700);
   --dock-solid:       var(--umber-600);
-  --dock-glass:       rgb(165 74 38 / 0.94);
-  --dock-glass-worst: #aa5533;
+  --dock-glass:       var(--umber-600);
+  --dock-glass-worst: var(--umber-600);
   --dock-cut:         var(--umber-600);
   --dock-pill:        rgb(255 255 255 / 0.95);
   --dock-pill-worst:  #fbf6f5;
-  --dock-blur:        blur(20px) saturate(180%);
   --dock-edge:        linear-gradient(to top, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4) 45%, rgb(255 255 255 / 0));
   --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0.04) 62%, rgb(255 255 255 / 0.25));
   --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.32), 0 2px 6px rgb(30 36 33 / 0.1);
-  --lens-sheen:       radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 60%);
-  --lens-edge:        inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 1.5px 1px rgb(255 255 255 / 1), inset 0 -2px 6px rgb(30 36 33 / 0.07), 0 8px 22px -6px rgb(30 36 33 / 0.26);
-  --lens-fringe:      conic-gradient(from 210deg, rgb(165 74 38 / 0.6), rgb(232 160 120 / 0.25) 14%, rgb(255 255 255 / 0) 24%, rgb(255 255 255 / 0.95) 40%, rgb(165 74 38 / 0.4) 58%, rgb(255 255 255 / 0) 76%, rgb(232 160 120 / 0.35) 88%, rgb(165 74 38 / 0.6));
+  --elev-dock-lift:   0 6px 16px -4px rgb(30 36 33 / 0.35), inset 0 1px 0 rgb(255 255 255 / 1);
   --dur-dock:         380ms;     /* the header's marker slides to the next place */
   --radius-action:    13px;      /* the primary inside the lifted field */
   --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */

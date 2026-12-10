@@ -49,6 +49,18 @@ The owner: the bar need not be white ("find something that fits with my applicat
 
 Checked: `npm test` 2912 pass, 5 fail (the same data and environment tests); the dock tests 28 of 28 with a new one for the shrink; a browser run of shrink, jitter, grow on the way up, grow on a tap, go on a tap, grow at the top, with and without reduced motion; `verify_bottom_nav.mjs` 138 of 140 (the same two); token-contrast 0 under the floor; design-lint 0 new; lint 0 errors; impeccable clean; a phone video and a colour sheet (kept out of git).
 
+## Sixth pass: smooth, clean, and a pill you can drag
+
+The owner, after trying the terracotta bar: make it really smooth and test it in the app; let a finger drag the pill to another place, "that's how the current apps do it"; and make it clean, "a bar that is being pushed ... makes a lot of movement".
+
+- **One moving part.** The lens, the bar's swell and the glyph growth are gone. The pill slides on a tap (340 ms, plus 25 ms per extra slot, lifting to 1.04 by 1.1 halfway) and lifts in place on a tap on the place showing. Both are Web Animations on transforms, so the compositor runs them while the next page renders.
+- **Whatever the pill covers is terracotta.** The pill lies over the row and carries a terracotta copy of the five places (`.bottom-nav-sel`, hidden from assistive tech, no links), moved against the pill so it stays exactly over the row (measured: within 0.5 px at rest, 1 px under the lifted pill). Halfway between two places, half of each reads terracotta. Before, the white and cream glyphs vanished on the white pill while it moved. A clip-path version was tried first and dropped: clip-path runs on the main thread and would lag behind the pill while a page renders.
+- **Drag.** A press on a place that moves 8 px sideways (more sideways than up) lifts the pill, which follows the finger on a spring (45 ms for x, 90 ms for the lift), clamped between the first and the last place. A tick marks each place crossed. On release the pill settles in 280 ms, ticks and opens the place under it, once; a cancel goes back. The bar takes the pointer itself (`touch-action: none`, no selection, no link drag); the link's own loss of capture, which bubbles up when the bar takes it, is ignored; the click a browser sends after a drag is not a tap.
+- **Clean.** The bar is solid terracotta, with no backdrop blur on the bar or the edge, so a phone does not blur the page under it on every scroll frame. The `--lens-*` and `--dock-blur` tokens are removed.
+- **Focus.** The place showing sits under the pill, so its focus ring is drawn on the pill in terracotta.
+
+Checked: a drag test with touch input on a CPU four times slower: under the finger plan > together > trips, release on My trips opens it once, a drag away and back opens nothing, a tap still works, a vertical swipe does nothing; drag movement 0 frames over 34 ms, scroll shrink and grow 0, release and taps 3 to 5 (the next page rendering; the pill runs on the compositor through them). The shrink test as before. `dockNav.test.mjs` 13 of 13 (rewritten for the pill, the copy and the drag); `verify_bottom_nav.mjs` 138 of 140 (the same two); token-contrast 0 under the floor; design-lint 0 new; eslint 0 errors; impeccable clean. A phone video and a frame sheet (kept out of git).
+
 ## Checked
 
 - Phone 360 and 390, tablet 600, 768, 820 and 1023, desktop 1180 and 1440: no horizontal scroll, nothing of the bar off screen; desktop unchanged.
@@ -67,4 +79,4 @@ node scripts/ship.mjs --live     # data, preview, main
 
 ## Undo
 
-`git revert` the glass pass, then `b1085ffc`, on `main`. No data or schema change.
+`git revert` the smooth pass, the terracotta pass, the ink pass, the white pass, the glass pass, then `b1085ffc`, on `main`, newest first. No data or schema change.
