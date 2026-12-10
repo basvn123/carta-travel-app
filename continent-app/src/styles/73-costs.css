@@ -23,11 +23,18 @@
 .cst-bar { display: block; height: 6px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; }
 .cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
-/* Your own balance, the one tinted line: its wash, its sign and its word. */
-.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-3); padding: 0 10px 0 14px; border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; line-height: 1; text-align: left; cursor: pointer; }
-.cst-stand.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
-.cst-stand.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
-.cst-stand em { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; color: var(--text); font-style: normal; font-size: var(--text-label); font-weight: 800; }
+/* Where you stand, one line (K1 trip overview, comp v2 section 3): owing is
+   the one tinted line, terracotta, "You pay Sam" and the amount; money back is quiet,
+   green words on the ground with the sign, a hairline under it. Settle up
+   at the end of both. */
+.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-3); padding: var(--space-2) 10px var(--space-2) 14px; border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; line-height: 1.2; text-align: left; cursor: pointer; }
+.cst-stand-l { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.cst-stand-n { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-stand .cst-sg { font-size: inherit; }
+.cst-stand.is-minus { background: color-mix(in srgb, var(--umber-200) 50%, var(--plan-cream)); color: var(--money-minus); }
+.cst-stand.is-plus { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--money-plus); }
+.cst-stand em { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; color: inherit; font-style: normal; font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.cst-stand.is-plus em { color: var(--text-2); }
 .cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-rb:focus-visible, .cst-all:focus-visible, .cst-estdoor:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* A signed figure: sign, amount, word; the colour only says it twice. */
@@ -57,15 +64,28 @@ button.cst-line { cursor: pointer; }
 .cst-line.is-est .cst-ico, .cst-line.is-ny .cst-ico { border: var(--plan-edge) dashed var(--plan-mark); background: none; color: var(--text-2); }
 .cst-line.is-est .cst-amt, .cst-line.is-ny .cst-amt { color: var(--text-3); font-weight: 700; }
 .cst-line.is-ny { border-bottom-color: transparent; }
-.cst-line.is-fresh { animation: sp-in var(--dur-3) var(--ease-out); }
+/* A cost just saved lands on top, lit with a terracotta wash that fades
+   (K1 trip overview, decision phase 2 point 3). */
+.cst-line.is-fresh { animation: sp-in var(--dur-3) var(--ease-out), cst-fresh var(--dur-pulse) var(--ease-out); }
+@keyframes cst-fresh { from, 40% { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
+/* Without motion the wash stays still while the line is new. */
+@media (prefers-reduced-motion: reduce) { .cst-line.is-fresh { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
 
-.cst-spendline { margin: var(--space-2) calc(-1 * var(--space-1)) 0; }
-.cst-sec { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
-.cst-sech { display: flex; align-items: baseline; justify-content: space-between; }
-.cst-sech h3 { margin: 0; font-size: var(--text-label); font-weight: 800; color: var(--text-3); }
-.cst-sech span { color: var(--text-2); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cst-empty { margin: 0; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
-.cst-plan10 { margin: 0 0 var(--space-1); }
+/* Spending per day, folded: today's food against the plan on one slim bar,
+   then a line a day, today first. */
+.cst-days { display: grid; margin-top: var(--space-1); }
+.cst-food { display: grid; gap: 0; padding: var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--plan-hair); }
+.cst-food-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); font-weight: 800; }
+.cst-food-h b { font-variant-numeric: tabular-nums; }
+.cst-food .cst-bar { margin-top: var(--space-2); }
+.cst-day { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; border-bottom: 1px solid var(--plan-hair); color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.cst-day b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A trip of a Friends group: one row on a terracotta tint to the group in Vrienden. */
+.cst-grp { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; min-height: 60px; margin-top: var(--space-3); padding: var(--space-2) 14px var(--space-2) 10px; border: 0; border-radius: var(--radius-hero); background: color-mix(in srgb, var(--umber-200) 35%, var(--plan-cream)); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-grp .cst-ico { background: var(--plan-cream); }
+.cst-grp > svg { color: var(--text-2); }
+.cst-grp:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Nothing paid yet: one line, the pinned Add a cost does the rest. */
 .cst-none { padding: var(--space-5) 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
 /* The estimate's sheet: the figure once, then a line for each part. */

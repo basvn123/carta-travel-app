@@ -200,6 +200,8 @@ export function TripSummary({
   // is a layer of Reizen: the slim head (back, the name over the dates and
   // the place, More) on every tab, and the four tabs as My trips' switch.
   inTrips = false,
+  // A door from My trips' card into one of the Costs tab's add ways: { kind, n } (CostsTab `ask`).
+  costAsk = null, onCostAskTaken = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -421,7 +423,8 @@ export function TripSummary({
   const costsTab = (
     <CostsTab costs={costs} priced={priced} head={n} per={per} onPer={setPer} planKey={planKey} title={title}
       tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate}
-      addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)} />
+      addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)}
+      ask={costAsk} onAskTaken={onCostAskTaken} />
   );
   // Photos (phase 4 fills it): for now the tab says what will stand here.
   const photosTab = (

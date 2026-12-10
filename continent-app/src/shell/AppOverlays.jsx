@@ -222,7 +222,10 @@ export function AppOverlays({
             onOpenSaved={openSaved}
             onOpenAuth={() => requestAuth('signin')}
             onPlanDay={(destId, date) => openDayForDest(destId, date)}
-            onOpenTripPlan={openPlanInList}
+            /* K1 (trip overview): a trip opened from Vrienden (a group's Open
+               trip, its Settle up, a circle's made trip) lands in Reizen too,
+               as Plan's own saved trip does. */
+            onOpenTripPlan={(id) => openPlanInList(id, 'trips')}
             favorites={favorites}
             choices={choices}
             onPlanPlace={(id) => { const d = data?.destinations?.[id]; if (d?.iso2) openTripForCountry(d.iso2, id, { name: d.city || '' }); }}

@@ -5,7 +5,7 @@ import { scrollBehavior } from '../../lib/motion.js';
 export function useTripPlannerEffects({
   destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
   selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast, setTripTab,
-  setView, stopRefs, t, tp,
+  setView, stopRefs, t, tp, setCostAsk = null,
 }) {
   // Ctrl or Cmd with Z (and Shift, or Y) on a keyboard, outside a field.
   const { undo: histUndo, redo: histRedo } = hist;
@@ -57,6 +57,9 @@ export function useTripPlannerEffects({
       if (editMode) setTripTab('itinerary');
       // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
       else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
+      // K1 (trip overview, phase 2): My trips' Add a cost, mic or scan opens its
+      // sheet on Costs, a new ask for every tap.
+      if (typeof openPlanId === 'object' && openPlanId.cost && setCostAsk) setCostAsk({ kind: openPlanId.cost, n: Date.now() });
       setSelectedStop(null);
       setView('summary');
     }).catch(() => {

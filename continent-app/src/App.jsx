@@ -651,8 +651,7 @@ function TravelApp() {
   /** Load an account plan (or the device's kept trip) into the list: its own
    *  entry when it has one, else a new trip, never over another trip. */
   // K1 (trip overview): `from` 'trips' opens the trip as a layer of Reizen
-  // (every My trips door, and Plan's own saved trip); Vrienden's door passes
-  // nothing and opens it in Plan as before.
+  // (every My trips door, Plan's own saved trip and Vrienden's trips).
   const openPlanInList = useCallback((planId, from) => {
     if (planId && typeof planId === 'object' && planId.device) {
       const key = loadDeviceTrip()?.key;

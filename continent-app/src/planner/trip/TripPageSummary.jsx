@@ -20,12 +20,15 @@ export function TripPageSummary({
   setAskDays, setChipOpen, setFlightSheet, setSettingsOpen, setShareOpen, setToast,
   setTravelPaid, setTripTab, settingsGearRef, t, tp, trace, tripName, tripOrigin, tripSet,
   tripTab, assume = null, guesses = [], onCheck = null, toast = null, cityOf = null, inTrips = false,
+  costAsk = null, onCostAskTaken = null,
 }) {
   // More's Undo row says what it will undo while the change is fresh.
   const undoWhat = toast?.change && cityOf ? changeText(t, toast.change, cityOf) : '';
   return (
     <TripSummary
       inTrips={inTrips}
+      costAsk={costAsk}
+      onCostAskTaken={onCostAskTaken}
       assume={assume}
       guesses={guesses}
       onCheck={onCheck}

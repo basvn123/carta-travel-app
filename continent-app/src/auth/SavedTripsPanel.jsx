@@ -59,7 +59,6 @@ import {
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
   isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
-import { requestCostSheet } from '../planner/trip/costs/costSheetRequest.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
@@ -976,7 +975,7 @@ export function SavedTripsPanel({
         spendLabels={spendLabels}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
-        onOpenCosts={onLoadTripPlan ? (kind) => { requestCostSheet(happening.id, kind); onLoadTripPlan({ id: happening.id, tab: 'costs' }); } : null}
+        onOpenCosts={onLoadTripPlan ? (kind) => onLoadTripPlan({ id: happening.id, tab: 'costs', ...(kind ? { cost: kind } : {}) }) : null}
         onCrew={() => toggleShare(happening.id)}
         onPhotoAdded={() => setMemTick((n) => n + 1)}
       />

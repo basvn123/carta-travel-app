@@ -5,7 +5,8 @@
  * now opens the trip page on its Costs tab, and walks every state there at
  * each width:
  *
- *   page-today (with the food plan's ten tiles), page-balances, add,
+ *   page-today (Spending per day folded out: food against the plan, a line
+ *   a day), page-balances, add,
  *   add-each, save toast, detail, all, settle, nudge,
  *   listen (a scripted recogniser: "vijftien euro lunch met Sam"), which,
  *   scan (a fake camera), receipt (Tesseract on the device, at 390: first
@@ -103,6 +104,9 @@ async function door(page) {
   // The estimate's controls and receipt sit behind one row: opened, so they stay in every check.
   const fold = page.locator('[data-testid="cst-est-door"]');
   if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
+  // Spending per day (the old day rail and food tiles, K1 trip overview) folds out too.
+  const days = page.locator('[data-testid="cst-days-door"]');
+  if (await days.count()) { await days.click(); await page.waitForTimeout(300); }
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
@@ -185,8 +189,9 @@ async function runWidth(browser, w) {
   });
   await door(page);
   await check(page, 'page-today', w, rows, errors);
-  const tiles = await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count();
-  rows.push({ w, state: 'food-plan-tiles', ok: tiles === 10, fail: tiles === 10 ? [] : [`${tiles} food tiles`] });
+  const food = await page.locator('[data-testid="cst-food"] .cst-bar').count();
+  const dayLines = await page.locator('#cst-days .cst-day').count();
+  rows.push({ w, state: 'food-plan-and-days', ok: food === 1 && dayLines >= 1, fail: food === 1 && dayLines >= 1 ? [] : [`${food} food bars, ${dayLines} day lines`] });
   const align = await alignment(page);
   rows.push({ w, state: 'payer-dot-alignment', ok: !align.length, fail: align });
 

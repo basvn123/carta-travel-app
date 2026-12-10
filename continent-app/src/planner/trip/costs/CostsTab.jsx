@@ -5,19 +5,26 @@
  * reachable on every day of the trip and offline for the phone ledger.
  *
  *   head      Paid so far (the one figure, lib/costs/paidSoFar.js), for the
- *             group or a person, against the estimate; your own balance
- *             with Settle up when you owe or get money back
- *   Costs     only what is paid (owner, checkpoint F note 2): the costs added
- *             on the trip (Today and Yesterday under way) and a part of the
- *             plan paid in the plan itself; All spending; the estimate's own
- *             controls and line by line receipt under them
+ *             group or a person, against the estimate, and one bar; then one
+ *             line where you stand (K1 trip overview, comp v2 section 3):
+ *             "You pay Sam" and the amount on a terracotta tint, or a quiet green line
+ *             with a sign and a word, each with Settle up
+ *   Costs     one list, Tricount-like (comp v2): the costs added, newest on
+ *             top; a part paid in the plan itself; a part not paid yet with
+ *             its estimate, a dashed mark and "estimate". All spending (by
+ *             day). On a trip day "Spending per day" folds out the day totals
+ *             and today's food against the plan (the old day rail and food
+ *             tiles, one tap away); the estimate line by line folds out too
  *   estimate  "of ... estimate" by the figure opens a sheet with a line for
- *             each part of the plan (what the list's dashed rows were): its
- *             estimate, what is paid on it, and the same door a tap opened
+ *             each part of the plan: its estimate, what is paid on it, and
+ *             the same door a tap opened
  *   Balances  a row a person: a signed figure and a word, green gets back,
  *             red owes (the one place those colours are used); a tap shows
- *             who paid what; Settle up opens the fewest payments
+ *             who paid what; Settle up opens the fewest payments; a trip of a
+ *             Friends group links to that group in Vrienden
  *   pinned    Add a cost, Say it, Scan (both read on this phone, no server)
+ *   ask       a door from outside (My trips' card) into one of the three:
+ *             { kind: 'add' | 'mic' | 'scan', n }, taken once per n
  *
  * The rows live in one of three ledgers behind one interface
  * (costs/useLedger.js): the phone's own, or a Friends group's when the
@@ -35,13 +42,13 @@ import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { countWord } from '../../finder/finderText.js';
 import { formatMoney } from '../../../lib/money.js';
 import { haptic } from '../../../lib/haptics.js';
-import { scrollBehavior } from '../../../lib/motion.js';
-import { JourneyLine } from '../../../auth/mytrips/atlas/JourneyLine.jsx';
+import { scrollBehavior, tokenMs } from '../../../lib/motion.js';
 import { daysUntil } from '../../../lib/myTrips.js';
 import { parseSpeech, parseReceipt } from '../../../lib/spend/parse.js';
 import { ME, mineOnDay } from '../../../lib/spend/model.js';
 import { useBalances } from './useTripCosts.js';
-import { takeCostSheet } from './costSheetRequest.js';
+import { groupOfPlan } from '../../../costs/pickBackend.js';
+import { openVrienden } from '../../../together/openVrienden.js';
 import { clientIdOf } from '../../../lib/costs/ledger.js';
 import { costLines, personSums, balanceSide, underWay } from '../../../lib/costs/costsView.js';
 import { readCrew, writeCrew, namedCrew, MAX_CREW } from '../../../auth/tripCrew.js';
@@ -61,6 +68,8 @@ import '../../../styles/72-spend.css';
 import '../../../styles/73-costs.css';
 
 const NUDGE_COOLDOWN_MS = 48 * 3600 * 1000;
+// The list's first lines; the rest wait in All spending.
+const LIST_MAX = 6;
 const LINE_LABEL = {
   travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food',
   activities: 'sp.cat_activities', other: 'sp.cat_other',
@@ -92,7 +101,7 @@ export function Signed({ cents, word, className = '' }) {
 export function CostsTab({
   costs, priced = null, head = 1, per = 'group', onPer, planKey, title = '', tripStart = null, tripEnd = null,
   stopDetails = [], onLine = null, estimate = null, today = null, addReq = 0, onAddOpened = null,
-  shareReq = 0, onShareOpened = null,
+  shareReq = 0, onShareOpened = null, ask = null, onAskTaken = null,
 }) {
   const { t, lang } = useI18n();
   const { ledger, kind, rows, people, psf, extras, save, me, loading } = costs;
@@ -106,6 +115,7 @@ export function CostsTab({
   const kas = extras.kas || { settled: [], nudged: {}, remind: {} };
   const [tab, setTab] = useState('costs');
   const [estOpen, setEstOpen] = useState(false);
+  const [daysOpen, setDaysOpen] = useState(false);
   const [sheet, setSheet] = useState(null);
   const [draft, setDraft] = useState(newDraft);
   const [busy, setBusy] = useState(false);
@@ -119,6 +129,8 @@ export function CostsTab({
   const speech = useRef(null);
   const toastTimer = useRef(0);
   const toastRef = useRef(null);
+  const freshTimer = useRef(0);
+  useEffect(() => () => clearTimeout(freshTimer.current), []);
   const hasMic = !!speechRecognition();
   const [payLink, setPayLink] = useState('');
   useEffect(() => {
@@ -172,25 +184,23 @@ export function CostsTab({
   const totalCount = doneCount + transfers.length;
   const payLinkOf = (id) => (kind === 'group' ? ledger.payLinks?.get?.(id) : byId(id)?.payLink) || '';
 
-  /* ── Days (under way: Today and Yesterday first, as Spending had them) ── */
+  /* ── Days (Today and Yesterday by name, as Spending had them) ── */
   const dayLabel = useCallback((iso) => {
     if (iso === todayIso) return t('sp.tabToday');
     if (iso === yesterdayIso) return t('sp.yesterday');
     if (tripStart && iso) return t('sp.dayN', { n: daysUntil(iso, tripStart) + 1 });
     return iso || '';
   }, [t, todayIso, yesterdayIso, tripStart]);
-  const todayRows = rows.filter((r) => r.day === todayIso);
-  const yRows = rows.filter((r) => r.day === yesterdayIso);
-  const restRows = onTrip ? [] : rows;
   const nights = stopDetails.reduce((n, s) => n + (s.nights || 0), 0);
   const dayNum = onTrip && tripStart ? daysUntil(todayIso, tripStart) + 1 : 0;
   const dayTotals = useMemo(() => {
-    if (!onTrip || !tripStart || !nights) return [];
-    return Array.from({ length: nights }, (_, i) => {
+    if (!onTrip || !tripStart || dayNum < 1) return [];
+    // The days so far, today first: what you spent on each (your share).
+    return Array.from({ length: dayNum }, (_, i) => {
       const iso = shiftIso(tripStart, i);
-      return { iso, eur: i + 1 <= dayNum ? mineOnDay(rows, iso).cents / 100 : null };
-    });
-  }, [onTrip, rows, tripStart, nights, dayNum]);
+      return { iso, cents: mineOnDay(rows, iso).cents };
+    }).reverse();
+  }, [onTrip, rows, tripStart, dayNum]);
   const plannedFood = Number.isFinite(priced?.parts?.days) && priced.parts.days > 0 && nights > 0
     ? priced.parts.days / nights / Math.max(1, head) : null;
   const foodToday = (mineOnDay(rows, todayIso).byCat.food || 0) / 100;
@@ -217,9 +227,17 @@ export function CostsTab({
     } catch { setBusy(false); failed(); return; }
     setBusy(false);
     if (kind !== 'phone') haptic('confirm');
-    setFresh(kind === 'phone' ? id : null);
+    // The save lands on Costs with its line on top, lit for a moment (K1 trip
+    // overview, decision phase 2 point 3): a shared ledger's row is found by
+    // the client id it was written with, its own id comes from the server.
+    clearTimeout(freshTimer.current);
+    setFresh(kind === 'phone' ? id : shared.clientId || null);
+    // Lit as long as its CSS glow (--dur-pulse), so a tab switch does not light it again.
+    freshTimer.current = setTimeout(() => setFresh(null), tokenMs('--dur-pulse', 2000));
+    setTab('costs');
     closeSheet();
     setDraft(newDraft());
+    window.requestAnimationFrame(() => document.querySelector('.cst .is-fresh')?.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' }));
     let undo = null;
     if (kind === 'phone') {
       undo = editing && before ? () => ledger.updateRow(before) : !editing ? () => {
@@ -232,7 +250,7 @@ export function CostsTab({
         if (mine) ledger.deleteRow(mine.id).catch(failed);
       };
     }
-    showToast(t(editing ? 'sp.saved' : 'sp.added', { amount: eur(stored.cents) }), undo);
+    showToast(t(editing ? 'sp.saved' : 'cst.kept', { amount: eur(stored.cents) }), undo);
   };
   const deleteRow = async (row) => {
     const gone = kind === 'phone' ? (extras.expenses || []).find((x) => String(x.id) === String(row.id)) : null;
@@ -365,13 +383,19 @@ export function CostsTab({
     return next;
   });
   const openCam = () => { setDraft(newDraft({ src: 'scan', cat: 'food' })); setScan(null); setHeard((h) => ({ ...h, text: '' })); setSheet({ kind: 'scan' }); };
-  // My trips' travelling screen asked for one of the three ways (costSheetRequest.js).
+  // My trips' card asked for one of the three ways. The ask rides with the
+  // open itself and carries its own count, so every tap opens its sheet, also
+  // when this tab already shows the trip (it used to be a module variable
+  // read only when the plan key changed, and a second tap opened nothing).
   useEffect(() => {
-    const kind = readOnly ? null : takeCostSheet(planKey);
-    if (kind === 'scan') openCam();
-    else if (kind === 'mic' && hasMic) openMic();
-    else if (kind) openAdd();
-  }, [planKey]); // eslint-disable-line react-hooks/exhaustive-deps -- one ask, one sheet
+    if (!ask?.n) return;
+    onAskTaken?.();
+    if (readOnly) return;
+    setTab('costs');
+    if (ask.kind === 'scan') openCam();
+    else if (ask.kind === 'mic' && hasMic) openMic();
+    else openAdd();
+  }, [ask?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- one ask, one sheet
   const gotPhoto = async (fileOrBlob) => {
     setScan({ state: 'reading', progress: 0 });
     setSheet({ kind: 'receipt' });
@@ -423,6 +447,9 @@ export function CostsTab({
       : transfers[0].to === ME ? t('cst.paysYouLine', { from: nameOf(transfers[0].from), eur: eur(transfers[0].cents) })
         : t('cst.paysLine', { from: nameOf(transfers[0].from), to: nameOf(transfers[0].to), eur: eur(transfers[0].cents) }) })
     : t('cst.nPay', { n: transfers.length });
+  // A name only when one payment settles you, as My trips' money block says it.
+  const mineTr = transfers.filter((x) => x.from === ME || x.to === ME);
+  const standWho = mineTr.length === 1 ? nameOf(mineTr[0].from === ME ? mineTr[0].to : mineTr[0].from) : '';
   const forWord = t('tp.dock.for', { n: countWord(t, head) });
   const unitGroup = forWord.charAt(0).toUpperCase() + forWord.slice(1);
   const head2 = (
@@ -452,11 +479,17 @@ export function CostsTab({
           <i style={{ width: `${pct}%` }} />
         </span>
       )}
+      {/* Where you stand, one line (comp v2): owing reads "You pay Sam" and the amount on a
+          terracotta tint; money back is quiet green with its sign and words. */}
       {others.length > 0 && myNet !== 0 && (
-        <Pressable type="button" className={`cst-stand is-${balanceSide(myNet)}`} haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
-          <span>{t(myNet > 0 ? 'cst.youGetBack' : 'cst.youOwe')}</span>
-          <Signed cents={myNet} />
-          <em>{t('sp.settle')}<ChevronRightIcon size={14} /></em>
+        <Pressable type="button" className={`cst-stand is-${balanceSide(myNet)}`} haptic="tick" data-testid="cst-stand" data-net-cents={myNet}
+          onClick={() => setSheet({ kind: 'settle' })}>
+          {myNet < 0 ? (
+            <span className="cst-stand-l">{standWho ? t('cst.youPayName', { name: standWho }) : t('cst.youOwe')} <b className="cst-stand-n">{eur(-myNet)}</b></span>
+          ) : (
+            <span className="cst-stand-l">{standWho ? t('cst.paysYou', { name: standWho }) : t('cst.youGetBack')} <Signed cents={myNet} /></span>
+          )}
+          <em>{t('tg2.settleUp')}<ChevronRightIcon size={14} /></em>
         </Pressable>
       )}
     </div>
@@ -496,80 +529,84 @@ export function CostsTab({
       </Tag>
     );
   };
-  const listOf = (list) => (
-    <div className="cst-lines cst-rows">
-      {list.map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={fresh === r.id} />)}
-    </div>
+  // One list (K1 trip overview, comp v2 section 3): the costs added, newest on
+  // top; a part paid in the plan itself; then a part not paid yet with its
+  // estimate, its mark dashed and the word "estimate" (a part outside every
+  // sum stays in the estimate's sheet).
+  const shownRows = rows.slice(0, LIST_MAX);
+  const paidLines = lines.filter(planPaid);
+  const estLines = lines.filter((l) => !planPaid(l) && !l.notYet && l.estCents != null);
+  const isFresh = (r) => Boolean(fresh) && (fresh === r.id || fresh === r.clientId);
+  const spendDays = new Set(rows.map((r) => r.day || '')).size;
+  const fold = (open, setOpen, id, testId, label, body) => (
+    <>
+      <Pressable type="button" className={`cst-estdoor${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={open ? id : undefined}
+        haptic="tick" onClick={() => setOpen((v) => !v)} data-testid={testId}>
+        <span>{label}</span><DownGlyph size={18} />
+      </Pressable>
+      {open && body}
+    </>
   );
   const costsBody = (
     <>
-      {dayTotals.length > 0 && (
-        <div className="cst-spendline"><JourneyLine variant="spend" stops={stopDetails.map((s) => ({ ...s, nights: s.nights || 0 }))} dayNum={dayNum} dayTotals={dayTotals}
-          dayLabels={dayTotals.map((d, i) => (i + 1 > dayNum ? t('sp.dayN', { n: i + 1 }) : formatMoney(d.eur || 0)))}
-          label={`${t('sp.perDayLabel')}: ${dayTotals.slice(0, dayNum).map((d, i) => `${t('sp.dayN', { n: i + 1 })} ${formatMoney(d.eur || 0)}`).join(', ')}`} /></div>
-      )}
-      {/* Only what is paid (owner, checkpoint F note 2): the costs added, then a part
-          of the plan paid in the plan itself. What is not paid yet stays in the
-          estimate, behind the figure's "of ... estimate". */}
-      <div className="cst-lines">
-        {restRows.slice(0, 6).map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={fresh === r.id} />)}
-        {lines.filter(planPaid).map(lineRow)}
+      <div className="cst-lines" data-testid="cst-list">
+        {shownRows.map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={isFresh(r)} />)}
+        {paidLines.map(lineRow)}
+        {estLines.map(lineRow)}
       </div>
-      {!onTrip && rows.length === 0 && !lines.some(planPaid) && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
-      {onTrip && (
-        <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.tabToday'), amount: eur(mineOnDay(rows, todayIso).cents) })}>
-          <div className="cst-sech"><h3>{t('sp.tabToday')}</h3><span>{eur(mineOnDay(rows, todayIso).cents)}</span></div>
-          {/* Food against the plan (decision 0016): ten connected tiles, each a
-              tenth of the day's food plan, filled to today's food with a part
-              fill on the last; the figure printed above. */}
-          {plannedFood > 0 && (
-            <div className="sp-plan10 cst-plan10" data-testid="cst-food" role="img" aria-label={t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}>
-              <span className="sp-plan10-h">
-                <span>{t('sp.cat_food')}</span>
-                <b>{t('sp.progressOf', { done: formatMoney(foodToday), n: formatMoney(plannedFood) })}</b>
-              </span>
-              <span className="sp-plan10-t">
-                {Array.from({ length: 10 }, (_, i) => {
-                  const f = Math.max(0, Math.min(1, (foodToday / plannedFood) * 10 - i));
-                  return <i key={i} className={f >= 1 ? 'is-on' : undefined}>{f > 0 && f < 1 && <b style={{ width: `${Math.round(f * 100)}%` }} />}</i>;
-                })}
-              </span>
-            </div>
-          )}
-          {todayRows.length ? listOf(todayRows) : <p className="cst-empty">{t('sp.empty')}</p>}
-        </section>
-      )}
-      {onTrip && yRows.length > 0 && (
-        <section className="cst-sec" aria-label={t('sp.dayAria', { day: t('sp.yesterday'), amount: eur(mineOnDay(rows, yesterdayIso).cents) })}>
-          <div className="cst-sech"><h3>{t('sp.yesterday')}</h3><span>{eur(mineOnDay(rows, yesterdayIso).cents)}</span></div>
-          {listOf(yRows)}
-        </section>
-      )}
-      {(onTrip ? rows.length > todayRows.length + yRows.length : rows.length > 6) && (
+      {rows.length === 0 && !paidLines.length && !estLines.length && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
+      {(rows.length > LIST_MAX || spendDays > 1) && (
         <Pressable type="button" className="cst-all" haptic="tick" onClick={() => setSheet({ kind: 'all' })}>
           <span>{t('sp.allSpends')}</span><span className="cst-cnt">{rows.filter((r) => !r.priv).length}</span><ChevGlyph size={18} />
         </Pressable>
       )}
+      {/* On a trip day: what each day cost you and today's food against the plan
+          (the old day rail and food tiles, decision 0016), folded so the first
+          screen is the picture's list. */}
+      {dayTotals.length > 0 && fold(daysOpen, setDaysOpen, 'cst-days', 'cst-days-door', t('sp.perDayLabel'), (
+        <div className="cst-days" id="cst-days">
+          {plannedFood > 0 && (
+            <div className="cst-food" data-testid="cst-food" role="img" aria-label={t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}>
+              <span className="cst-food-h">
+                <span>{t('cst.foodToday')}</span>
+                <b>{t('sp.progressOf', { done: formatMoney(foodToday), n: formatMoney(plannedFood) })}</b>
+              </span>
+              <span className="cst-bar"><i style={{ width: `${Math.min(100, Math.round((foodToday / plannedFood) * 100))}%` }} /></span>
+            </div>
+          )}
+          {dayTotals.map((d) => (
+            <div key={d.iso} className="cst-day" data-day={d.iso}>
+              <span>{dayLabel(d.iso)}</span><b>{eur(d.cents)}</b>
+            </div>
+          ))}
+        </div>
+      ))}
       {/* The estimate's own controls (budget, flying home from another town, the notes, Add what you
-          paid) and its receipt line by line: one row, so the first screen is the picture's list. */}
-      {estimate && (
-        <>
-          <Pressable type="button" className={`cst-estdoor${estOpen ? ' is-open' : ''}`} aria-expanded={estOpen} aria-controls={estOpen ? 'cst-estimate' : undefined}
-            haptic="tick" onClick={() => setEstOpen((v) => !v)} data-testid="cst-est-door">
-            <span>{t('cst.estLines')}</span><DownGlyph size={18} />
-          </Pressable>
-          {estOpen && <div className="cst-estimate" id="cst-estimate">{estimate}</div>}
-        </>
-      )}
+          paid) and its receipt line by line. */}
+      {estimate && fold(estOpen, setEstOpen, 'cst-estimate', 'cst-est-door', t('cst.estLines'), (
+        <div className="cst-estimate" id="cst-estimate">{estimate}</div>
+      ))}
     </>
   );
 
   /* ── Balances ── */
   const balWord = (p, v) => (v === 0 ? t('cst.even') : p.me ? t(v > 0 ? 'cst.getBack' : 'cst.owe') : t(v > 0 ? 'cst.getsBack' : 'cst.owes'));
+  // A trip of a Friends group (group_trips.booked_plan_id) opens that group in
+  // Vrienden. No figure: no ledger counts a group over all its trips yet
+  // (ROADMAP K1), and a number made up here would lie.
+  const tripGroup = costs.group || groupOfPlan(planKey, costs.groups);
+  const groupLine = tripGroup ? (
+    <Pressable type="button" className="cst-grp" haptic="tick" data-testid="cst-group" onClick={() => openVrienden('group', tripGroup.id)}>
+      <i className="cst-ico" aria-hidden="true"><HouseIcon.people size={20} /></i>
+      <span className="cst-nm">{t('cst.groupAll', { group: tripGroup.title })}</span>
+      <ChevGlyph size={18} />
+    </Pressable>
+  ) : null;
   const balancesBody = others.length === 0 ? (
     <div className="cst-nobody">
       <p>{t('sp.nobody')}</p>
       <div className="cst-crew">{crewBar}</div>
+      {groupLine}
     </div>
   ) : (
     <>
@@ -593,9 +630,10 @@ export function CostsTab({
       </div>
       {transfers.length > 0 ? (
         <Pressable type="button" className="cst-settle" haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
-          <span>{t('sp.settle')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
+          <span>{t('tg2.settleUp')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
         </Pressable>
       ) : sharedRows.length > 0 ? <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p> : null}
+      {groupLine}
       {settled.length > 0 && (
         <section className="cst-pays" data-testid="cst-pays" aria-labelledby="cst-pays-h">
           <h3 className="cst-pays-h" id="cst-pays-h">{t('cst.paymentsMade')}</h3>
@@ -741,7 +779,7 @@ export function CostsTab({
       </div>
     );
   } else if (sheet?.kind === 'settle') {
-    sheetLabel = t('sp.settle');
+    sheetLabel = t('tg2.settleUp');
     const canNudgeAll = ledger.caps.nudge && inbound.filter((x) => !nudgedRecently(x.from)).length > 1;
     body = (
       <div className="cst-st">

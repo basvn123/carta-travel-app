@@ -406,8 +406,10 @@ async function travelChecks(browser, w) {
     await o.page.waitForTimeout(1200);
     return o;
   };
+  // Where you stand, as signed cents: the Costs line words it its own way
+  // ("You pay Sam € 83", K1 trip overview phase 2), the figure is the same.
   const block = async (page) => page.locator('[data-mte="money"]').evaluate((e) => ({
-    paid: Number(e.dataset.paidCents), owe: e.querySelector('[data-mte="owe"] em')?.textContent?.trim() || '',
+    paid: Number(e.dataset.paidCents), owe: e.querySelector('[data-mte="owe"]')?.dataset.netCents || '',
   }));
   let { ctx, page } = await fresh();
   if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage while travelling');
@@ -467,7 +469,7 @@ async function travelChecks(browser, w) {
   await costsOpen(page);
   const tab = async () => page.evaluate(() => ({
     paid: Number(document.querySelector('.cst-paid')?.dataset.paidCents),
-    owe: document.querySelector('.cst-stand .cst-sg-n')?.textContent?.trim() || '',
+    owe: document.querySelector('.cst-stand')?.dataset.netCents || '',
   }));
   await inLayer(page, 'the money block', bad);
   const costs1 = await tab();
@@ -500,6 +502,15 @@ async function travelChecks(browser, w) {
       await page.locator(sel).click();
       await costsOpen(page);
       if (!(await page.locator(want).count())) bad(`${name} opened Costs without its sheet`);
+      // K1 (trip overview, phase 2 point 3): every tap opens the sheet, also the
+      // second one while the trip page is still kept on the same trip.
+      if (name === 'Add a cost') {
+        travelStep = 'Add a cost, again';
+        await backToList(page, '.ts-back', 'Add a cost', bad);
+        await page.locator(sel).click();
+        await costsOpen(page);
+        if (!(await page.locator(want).count())) bad('a second Add a cost opened Costs without its sheet');
+      }
     } else if (name !== 'Say it') bad(`no ${name}`);
     await ctx.close();
   }

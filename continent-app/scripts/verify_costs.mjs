@@ -141,8 +141,15 @@ const est = {
   lines: est0.parts.filter((p) => !p.ny && !p.paid).map((p) => Number(p.cents || 0)),
   head: await page.evaluate(() => document.querySelector('.cst-fig > span, .cst-est-open > span')?.textContent || ''),
 };
-// Owner, checkpoint F note 2: a cost that is not paid yet is not in the list; it stays in the estimate.
-check('costs: the list holds no part that is not paid yet', (await page.locator('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny').count()) === 0);
+// K1 trip overview (comp v2 section 3, replacing checkpoint F note 2): a part not paid
+// yet is in the list with its estimate, a dashed mark and the word; a part outside
+// every sum stays in the estimate's sheet.
+check('costs: a part not paid yet reads its estimate, dashed, with the word', await page.evaluate(() => {
+  const est = [...document.querySelectorAll('.cst-panel .cst-line.is-est')];
+  return !document.querySelector('.cst-panel .cst-line.is-ny')
+    && est.every((e) => getComputedStyle(e.querySelector('.cst-ico')).borderTopStyle === 'dashed' && /\S/.test(e.querySelector('.cst-amt small')?.textContent || ''));
+}));
+check('costs: no day rail and no food tiles on the first screen', (await page.locator('.cst .jl, .cst .sp-plan10, .cst-spendline').count()) === 0);
 check('costs: nothing paid, one line says so', (await page.locator('.cst-panel .sp-row, .cst-panel .cst-line').count()) > 0 || (await page.locator('[data-testid="cst-none"]:visible').count()) === 1);
 check('costs: "of ... estimate" opens the estimate with a line a part, each with its door', est0.open && est0.parts.length >= 3
   && est0.parts.filter((p) => ['travel', 'stay', 'food', 'around'].includes(p.key)).every((p) => p.button), JSON.stringify(est0.parts));
@@ -221,6 +228,12 @@ check('add: one vibrate on save', (await page.evaluate(() => window.__vib)) - vi
 check('add: Paid so far rose by the cost', (await paidHead()) === head0 + 6400, String(await paidHead()));
 check('add: the cost is in the list', (await page.locator('.cst .sp-row').count()) === 1);
 check('add: Undo offered', (await page.locator('.cst-toast button').count()) === 1);
+// K1 trip overview, phase 2 point 3: the new line on top, lit, and a short notice with its amount.
+check('add: the new line is on top and lit', await page.evaluate(() => {
+  const first = document.querySelector('.cst-panel [data-testid="cst-list"] > *');
+  return !!first && first.classList.contains('sp-row') && first.classList.contains('is-fresh');
+}));
+check('add: the notice names the amount', /64/.test(await page.locator('.cst-toast').innerText().catch(() => '')), await page.locator('.cst-toast').innerText().catch(() => ''));
 await cardSame('add', true);
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
@@ -240,6 +253,12 @@ const minus = n.find((x) => x.net < 0);
 check('balances: gets back is green with + and a word', plus && plus.side === 'plus' && /^\+/.test(plus.text) && /[a-z]/i.test(plus.text.replace(/[€\d.,+]/g, '')) && plus.color === 'rgb(47, 107, 79)', plus && `${plus.text} ${plus.color}`);
 check('balances: owes is red with a minus and a word', minus && minus.side === 'minus' && /^−/.test(minus.text) && /[a-z]/i.test(minus.text.replace(/[€\d.,−]/g, '')) && minus.color === 'rgb(176, 42, 55)', minus && `${minus.text} ${minus.color}`);
 check('balances: the head shows your balance with Settle up', (await page.locator('.cst-stand.is-plus').count()) === 1);
+// Comp v2: money back is quiet green on the ground, with its sign; only owing is tinted.
+check('balances: money back is a quiet green line with a sign, no wash', await page.evaluate(() => {
+  const s = document.querySelector('.cst-stand.is-plus');
+  const bg = s && getComputedStyle(s).backgroundColor;
+  return !!s && (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') && /\+/.test(s.textContent) && Number(s.dataset.netCents) > 0;
+}));
 
 // The shares add up to the cost, in the cost's sheet.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
@@ -383,6 +402,11 @@ await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
 n = await nets();
 check('move: group balances sum to zero', n.length >= 2 && n.reduce((a, b) => a + b.net, 0) === 0, JSON.stringify(n.map((x) => x.net)));
+// The trip of a Friends group links to that group in Vrienden, with no made-up figure.
+check('move: Balances link the group, all its trips, without a figure', await page.evaluate(() => {
+  const g = document.querySelector('[data-testid="cst-group"]');
+  return !!g && !/€/.test(g.textContent) && g.getBoundingClientRect().height >= 44;
+}), await page.locator('[data-testid="cst-group"]').innerText().catch(() => 'none'));
 await shot('group-balances');
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 await page.locator('[data-testid="cst-shared"] .cst-takeback').click();
@@ -397,7 +421,7 @@ await page.waitForTimeout(300);
 
 // A trip day (the device clock moved into the trip): the pinned bar on the
 // Itinerary shows Paid so far and Add a cost (below 1024), and the Costs tab
-// draws the food plan's ten tiles.
+// folds out Spending per day (food against the plan, a line a day).
 const start = await page.locator('[data-testid="cst"]').getAttribute('data-start');
 if (start) {
   await page.clock.setSystemTime(new Date(`${start}T12:00:00`).getTime() + 86400000);
@@ -416,7 +440,11 @@ if (start) {
     await page.locator('.tpg-seg [role="radio"]').nth(1).click();
     await page.waitForTimeout(400);
   }
-  check('trip day: the food plan tiles', (await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count()) === 10);
+  // K1 trip overview: the day rail and the food tiles fold under "Spending per day", one tap away.
+  check('trip day: no day rail on the first screen', (await page.locator('.cst .jl').count()) === 0);
+  await page.locator('[data-testid="cst-days-door"]').click().catch(() => {});
+  await page.waitForTimeout(300);
+  check('trip day: Spending per day folds out the days and food against the plan', (await page.locator('[data-testid="cst-food"] .cst-bar').count()) === 1 && (await page.locator('#cst-days .cst-day').count()) >= 1);
   await shot('tripday-costs');
 } else {
   check('trip day: the trip has dates', false);
