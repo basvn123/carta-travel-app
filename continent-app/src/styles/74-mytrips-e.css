@@ -2801,3 +2801,9 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
   .mytrips.mte .mte-eu-empty-go { display: none; }
 }
 @media (min-width: 1024px) { .mytrips.mte .mte-fab-wrap { display: none; } }
+
+/* The summary row sits one 16 px step under the head (owner 2026-12-10:
+   "optimize the spacing, so there is no gap"): the panel's own top padding is the
+   step; the stage's and the compact block's tops add none. */
+.mt-europe.mte-europe:has(> .mte-eu.is-compact) { padding-top: 0; }
+.mte-eu.is-compact { margin-top: 0; }

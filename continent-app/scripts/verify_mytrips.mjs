@@ -981,6 +981,8 @@ async function europeChecks(browser, v, w) {
       if (w >= 1024) bad('the summary row shows from 1024 px');
       const row = await sum.evaluate((e) => ({ h: e.getBoundingClientRect().height, txt: e.innerText, fig: e.querySelector('.mte-sum-big b')?.textContent, bar: !!e.querySelector('.mte-sum-bar i'), goal: !!e.querySelector('.mte-cnt-goal, [class*="flag"]') }));
       if (row.h > 140 || !row.fig || !row.bar || row.goal) bad(`summary row: ${JSON.stringify(row)}`);
+      // The year line sits in the map sheet only (owner 2026-12-10).
+      if (await page.locator(`${P} [data-mte="europe-stage"] .mte-yline-y`).count()) bad('the year line still shows on the page below 1024 px');
       await sum.click();
       await page.waitForTimeout(900);
       S = '.fsheet.mte-mapsheet';
