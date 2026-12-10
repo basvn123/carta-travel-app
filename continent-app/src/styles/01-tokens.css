@@ -74,7 +74,9 @@
      hold the terracotta scale, so every link, chosen state, route, pin and
      main action is terracotta from this one edit. The names stay because 300+
      rules read them, as the neutral-* names did. Was #8c5a2b at 600. 50 and 100
-     are quiet stone shades, not tints (owner, 2026-11-28): no peach anywhere. */
+     are quiet stone shades, not tints (owner, 2026-11-28). Warm tints are fine
+     again where a screen calls for them (owner, 2026-12-10: "warm tints are
+     fine!!"); these two stay stone. */
   --umber-50:     #f4f6f1;
   --umber-100:    #e9ece5;
   --umber-200:    #ecc5b2;
@@ -438,6 +440,7 @@
   --dock-clear:   var(--dock-rise);
   --dock-cap-h:   54px;      /* the pill behind the place showing, and each place's target height */
   --dock-pill-w:  74px;
+  --dock-small:   0.82;      /* the bar while the page scrolls on: a place stays 44 px tall (54 x 0.82) */
   --drawer-strip: 72px;
 
   /* Motion (DESIGN.md "Motion & Micro-interaction"): one vocabulary. --dur-1 to --dur-4 and
@@ -548,27 +551,33 @@
      floats (the plan's go button). */
   --dock-tint:        #f6e4d8;
   --elev-plus:        0 10px 22px rgb(165 74 38 / 0.36);
-  /* The dock (owner's recording, 2026-12-10): a white bar, only just
-     see-through over the page, a bright rim that catches the light top left
-     and bottom right, a soft shadow under the float. The pill is a neutral
-     grey, as in the recording; the lens is clear with a bright edge and a
-     faint terracotta fringe where it bends the light. The place showing is
-     terracotta 700. The bar is white, not glass (owner 2026-12-10, "white
-     not glass"; the recording's bar measures pure white over a red
-     banner): 96 % white, so only the darkest of the page ghosts through.
-     Worst point, over a black photo (--dock-glass-worst): ink 14.5, a place
-     icon 7.7; terracotta 700 on the pill there (--dock-pill-worst) 5.7.
-     --dock-edge is the white fade the page runs into under the bar, as in
-     the recording. */
-  --dock-ink:         var(--umber-700);
-  --dock-glass:       rgb(255 255 255 / 0.96);
-  --dock-glass-worst: #f5f5f5;
-  --dock-pill:        rgb(30 36 33 / 0.08);
-  --dock-pill-worst:  #e4e4e4;
+  /* The dock (owner's recording, 2026-12-10): the recording's bar in our
+     colours. The owner, the same day: "the footer doesn't need to be white
+     ... find something that fits my application". So the bar is ink glass,
+     the ink of the sign-in button and the score plates, a touch see-through
+     over the page, with a faint light rim and a soft shadow under the float;
+     the place showing fills a solid terracotta pill in white, as a chosen
+     chip fills solid; the lens is clear with a bright edge and a faint
+     terracotta fringe where it bends the light. Words stone, icons a step
+     darker. Worst point, the glass over a white page (--dock-glass-worst):
+     words 11.2, icons 8.9; white on the pill 5.8; the plan's dot is
+     white (terracotta is under 3:1 on ink). --dock-cut is what an icon's cut-outs
+     show: the bar, or the pill under the place showing. --dock-edge is the
+     light fade the page runs into under the bar, as in the recording. */
+  --dock-ink:         var(--neutral-0);
+  --dock-word:        var(--neutral-50);
+  --dock-mark:        var(--neutral-200);
+  --dock-dot:         var(--neutral-0);
+  --dock-solid:       var(--neutral-900);
+  --dock-glass:       rgb(30 36 33 / 0.9);
+  --dock-glass-worst: #343a37;
+  --dock-cut:         #2c322f;
+  --dock-pill:        var(--umber-600);
+  --dock-pill-worst:  var(--umber-600);
   --dock-blur:        blur(20px) saturate(180%);
   --dock-edge:        linear-gradient(to top, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4) 45%, rgb(255 255 255 / 0));
-  --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 38%, rgb(255 255 255 / 0.1) 62%, rgb(255 255 255 / 0.7));
-  --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.2), 0 2px 6px rgb(30 36 33 / 0.06), 0 0 0 0.5px rgb(30 36 33 / 0.08);
+  --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0.03) 62%, rgb(255 255 255 / 0.18));
+  --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.32), 0 2px 6px rgb(30 36 33 / 0.1);
   --lens-sheen:       radial-gradient(120% 70% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0) 60%);
   --lens-edge:        inset 0 0 0 1px rgb(255 255 255 / 0.95), inset 0 1.5px 1px rgb(255 255 255 / 1), inset 0 -2px 6px rgb(30 36 33 / 0.07), 0 8px 22px -6px rgb(30 36 33 / 0.26);
   --lens-fringe:      conic-gradient(from 210deg, rgb(165 74 38 / 0.6), rgb(232 160 120 / 0.25) 14%, rgb(255 255 255 / 0) 24%, rgb(255 255 255 / 0.95) 40%, rgb(165 74 38 / 0.4) 58%, rgb(255 255 255 / 0) 76%, rgb(232 160 120 / 0.35) 88%, rgb(165 74 38 / 0.6));

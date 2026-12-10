@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { SectionLink, PLACE_ITEMS, PLAN_ITEM, useWaiting } from './AppHeader.jsx';
 import { prefersReducedMotion } from '../lib/motion.js';
@@ -8,9 +8,10 @@ import { haptic } from '../lib/haptics.js';
  * The dock (K1; the glass tab bar since the owner's screen recording of
  * 2026-12-10, "keep everything the same, only the colour"): navigation below
  * the header's width (CSS hides it where AppHeader shows). One capsule of
- * glass that floats low over the page, five places of equal weight in it:
- * Home, Explore, Plan (the +), Friends and My trips. The place showing sits
- * on a grey pill in terracotta. A change of place lifts that pill into a
+ * ink glass that floats low over the page, five places of equal weight in
+ * it: Home, Explore, Plan (the +), Friends and My trips. The place showing
+ * sits in white on a solid terracotta pill. While the page scrolls on, the
+ * bar shrinks to its icons; a tap or the way back up grows it. A change of place lifts that pill into a
  * clear lens that slides to the next place, magnifies what it lands on and
  * settles back into the pill (see `lens` below). Every slot is a link to its
  * place's address.
@@ -36,6 +37,17 @@ const LIFT = 0.14;
 const LAND = 0.42;
 const HOLD = 0.7;
 
+// The bar shrinks while the page scrolls on, as Instagram's does (owner,
+// 2026-12-10: "when you're scrolling, the footer automatically gets smaller,
+// and when you click on it, it gets larger"), and grows back on a tap, on
+// the way back up, at the top of the page and on a new place. Distances in
+// px of one scroller's travel in one direction, so a flick shrinks it and a
+// jitter does not; a page that barely scrolls never shrinks it.
+const SHRINK_AFTER = 24;
+const GROW_AFTER = 16;
+const TOP = 8;
+const SHRINK_ROOM = 160;
+
 export function BottomNav({
   // The place on screen; it carries the pill and aria-current.
   place,
@@ -53,6 +65,41 @@ export function BottomNav({
   // does not start it twice.
   const sentRef = useRef(null);
   const waiting = useWaiting();
+  const [small, setSmall] = useState(false);
+  const smallRef = useRef(false);
+  const size = (v) => {
+    if (smallRef.current === v) return;
+    smallRef.current = v;
+    setSmall(v);
+  };
+
+  // Every page scrolls in its own box, so one listener on the document, in
+  // the capture phase (scroll does not bubble), reads whichever box moved.
+  // A rail that scrolls sideways changes no scrollTop and is left out.
+  useEffect(() => {
+    const seen = new WeakMap();
+    let run = 0;
+    const onScroll = (e) => {
+      const el = e.target === document ? document.scrollingElement : e.target;
+      if (!el || el.nodeType !== 1 || navRef.current?.contains(el)) return;
+      const y = el.scrollTop;
+      const prev = seen.get(el);
+      seen.set(el, y);
+      if (prev === undefined || y === prev) return;
+      if (el.scrollHeight - el.clientHeight < SHRINK_ROOM) return;
+      if (y <= TOP) { run = 0; size(false); return; }
+      const dy = y - prev;
+      run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
+      if (run > SHRINK_AFTER) size(true);
+      else if (run < -GROW_AFTER) size(false);
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+    // size reads refs only.
+  }, []);
+
+  // A new place opens with the bar at full size.
+  useEffect(() => { size(false); }, [place]);
 
   // Where the pill stands for a place (the one showing unless named):
   // centred on its slot, as wide as the token says (CSS), only its x set
@@ -162,12 +209,17 @@ export function BottomNav({
   // it while React works); a tap on the place already showing lifts it
   // where it stands, so every tap answers. A click that opens a new tab
   // (a modifier) moves nothing here.
+  // On the small bar a tap grows it back (the tick is the same light one);
+  // a tap on another place also goes there, a tap on the place showing only
+  // grows the bar.
   const tap = (key) => (e) => {
     haptic('tick');
+    const wasSmall = smallRef.current;
+    size(false);
     if (prefersReducedMotion() || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const from = measure();
     if (!from) return;
-    if (key === place) { lens(from.x, from.x, null, from.item); return; }
+    if (key === place) { if (!wasSmall) lens(from.x, from.x, null, from.item); return; }
     const to = measure(key);
     if (!to) return;
     lens(from.x, to.x, from.item, to.item);
@@ -201,11 +253,11 @@ export function BottomNav({
 
   return (
     <>
-      {/* The white edge the page fades into under the bar, as in the
+      {/* The light edge the page fades into under the bar, as in the
           owner's recording (2026-12-10): the page goes soft and light
-          before it passes under the white bar. */}
+          before it passes under the bar. */}
       <div className="bottom-nav-edge" aria-hidden="true" />
-      <nav className="bottom-nav" ref={navRef} aria-label={t('nav.sectionsLabel')}>
+      <nav className={`bottom-nav${small ? ' is-small' : ''}`} ref={navRef} aria-label={t('nav.sectionsLabel')}>
         <span className="bottom-nav-ind" ref={indRef} aria-hidden="true" />
         <div className="bottom-nav-row">
           {ORDER.map(item)}

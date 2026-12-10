@@ -35,6 +35,16 @@ Checked for this pass: `npm test` 2911 pass, 5 fail (the same data and environme
 
 The owner corrected the note: "White not glass". The second pass had read it the other way round. The bar is white again, as the recording's bar measures (pure white even over a red banner): `--dock-glass` 96 % white with the 20 px blur, the pill back to the neutral grey wash (`--dock-pill`, 8 % ink), the token-contrast pair for the icons back to 4.5:1 (worst case over a black photo: words 14.5, icons 7.7, terracotta 700 on the pill 5.7). Kept from the second pass: the white edge the page fades into under the bar (`.bottom-nav-edge`), which is in the recording too, and the hide rules that name it. Checked: `npm test` 2911 pass, 5 fail (the same data and environment tests); token-contrast 0 under the floor; design-lint 0 new; a side by side with the recording over a vivid photo.
 
+## Fourth pass: a colour that fits, and Instagram's shrinking bar
+
+The owner: the bar need not be white ("find something that fits with my application"), and Instagram's bar, which gets smaller while you scroll and larger when you tap it, with the same light vibration. Then, on the options: warm tints are fine.
+
+- **Colour.** Ink glass (`--dock-glass`, the ink at 90 %), words stone, icons a step darker, the place showing white on a solid terracotta pill (a chosen chip fills solid). The Plan dot is white, since terracotta is under 3:1 on ink. Worst case over a white page: words 11.2, icons 8.9, white on the pill 5.8. Rendered beside it for the owner: sand, apricot, terracotta and umber bars (each a token change). The 2026-11-28 "no peach" note is loosened where it lives.
+- **Shrink.** One capture `scroll` listener on the document: 24 px down shrinks the bar (on a page with 160 px or more to scroll, past the top 8 px), 16 px back up, the top, a new place or a tap grows it. Shrinking is a `scale` of 0.82 from the bottom edge, words fading and icons centring, so a place stays 44 px tall and the lens still lands. A tap on the small bar ticks once (the same `haptic('tick')`), grows it and goes to the place tapped. Reduced motion: the size changes at once.
+- **Haptics.** The tick is the one the app already plays on a dock tap: `navigator.vibrate` on Android, the switch control's tick in iOS Safari (17.4 to 26.4), the native plugin in an app build. A web page cannot reach the iPhone's full haptic engine.
+
+Checked: `npm test` 2912 pass, 5 fail (the same data and environment tests); the dock tests 28 of 28 with a new one for the shrink; a browser run of shrink, jitter, grow on the way up, grow on a tap, go on a tap, grow at the top, with and without reduced motion; `verify_bottom_nav.mjs` 138 of 140 (the same two); token-contrast 0 under the floor; design-lint 0 new; lint 0 errors; impeccable clean; a phone video and a colour sheet (kept out of git).
+
 ## Checked
 
 - Phone 360 and 390, tablet 600, 768, 820 and 1023, desktop 1180 and 1440: no horizontal scroll, nothing of the bar off screen; desktop unchanged.

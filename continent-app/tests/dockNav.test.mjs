@@ -56,7 +56,7 @@ test('the bar is a floating capsule of glass, as low as the home indicator allow
   assert.match(bar, /backdrop-filter: var\(--dock-blur\);\s*box-shadow: var\(--elev-dock\);/);
   // The gloss is a ring, so the glass inside stays clear.
   assert.match(rule('.bottom-nav::before'), /background: var\(--dock-rim\);[^}]*mask:/);
-  assert.match(shell, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.bottom-nav \{ background: var\(--surface\); \}/);
+  assert.match(shell, /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\) \{\s*\.bottom-nav \{ background: var\(--dock-solid\); \}/);
   // Measured from the recording at 390 px.
   assert.match(tokens, /--dock-h:\s+62px;/);
   assert.match(tokens, /--dock-inset:\s+21px;/);
@@ -89,14 +89,17 @@ test('the pill and the lens: one box, the pill grey under the places, the lens o
   assert.match(lens, /z-index: 2;\s*background: var\(--lens-sheen\);\s*box-shadow: var\(--lens-edge\);/);
   assert.match(lens, /opacity: 0;/);
   assert.match(rule('.bottom-nav-lens::before'), /background: var\(--lens-fringe\);/);
-  assert.match(shell, /\.bottom-nav-item\.active \{ color: var\(--dock-ink\);/);
+  assert.match(shell, /\.bottom-nav-item\.active \{ --icon-cut: var\(--dock-pill\); color: var\(--dock-ink\);/);
   assert.match(shell, /\.bottom-nav-item\.active \.bottom-nav-icon \{ color: var\(--dock-ink\);/);
-  assert.match(tokens, /--dock-ink:\s+var\(--umber-700\);/);
-  // The pill is neutral grey, as in the recording; the only colour is terracotta.
-  assert.match(tokens, /--dock-pill:\s+rgb\(30 36 33 \/ 0\.08\);/);
-  // The bar is white, not glass (owner 2026-12-10), and the page fades into
-  // a white edge under it, as in the recording.
-  assert.match(tokens, /--dock-glass:\s+rgb\(255 255 255 \/ 0\.96\);/);
+  // The bar in Viantra's colours (owner 2026-12-10, "find something that
+  // fits my application"): ink glass, the place showing white on a solid
+  // terracotta pill, as a chosen chip fills solid; the page fades into a
+  // light edge under it, as in the recording.
+  assert.match(tokens, /--dock-ink:\s+var\(--neutral-0\);/);
+  assert.match(tokens, /--dock-pill:\s+var\(--umber-600\);/);
+  assert.match(tokens, /--dock-glass:\s+rgb\(30 36 33 \/ 0\.9\);/);
+  assert.match(rule('.bottom-nav-item'), /color: var\(--dock-word\);/);
+  assert.match(shell, /\.bottom-nav-icon \{[^}]*color: var\(--dock-mark\);/);
   assert.match(nav, /<div className="bottom-nav-edge" aria-hidden="true" \/>/);
   assert.match(rule('.bottom-nav-edge'), /position: fixed;[^}]*bottom: 0;[^}]*background: var\(--dock-edge\);[^}]*pointer-events: none;/);
 });
@@ -143,8 +146,8 @@ test('one source for the dock: no later layer restyles it', () => {
 
 test('reduced motion: no lens, no transitions, the pill at its end state', () => {
   assert.match(nav, /if \(prefersReducedMotion\(\) \|\|/);
-  const reduced = shell.slice(shell.indexOf('.bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }') - 200);
-  assert.match(reduced, /@media \(prefers-reduced-motion: reduce\) \{\s*\.bottom-nav-item, \.bottom-nav-icon, \.bottom-nav-glyph, \.header-nav-item \{ transition: none; \}\s*\.bottom-nav-item:active \.bottom-nav-glyph \{ scale: none; \}/);
+  const reduced = shell.slice(shell.indexOf('.bottom-nav, .bottom-nav-label, .bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }') - 200);
+  assert.match(reduced, /@media \(prefers-reduced-motion: reduce\) \{\s*\.bottom-nav, \.bottom-nav-label, \.bottom-nav-item, \.bottom-nav-icon, \.bottom-nav-glyph, \.header-nav-item \{ transition: none; \}\s*\.bottom-nav-item:active \.bottom-nav-glyph \{ scale: none; \}/);
 });
 
 test('the dock words exist in six languages and the retired ones are gone', () => {
@@ -163,4 +166,21 @@ test('the Map corner says Map', () => {
   const map = read('src/components/dock/MapCorner.jsx');
   assert.match(map, /<HouseIcon\.map size=\{22\} \/>\s*<span className="corner-map-word">\{t\('nav\.map'\)\}<\/span>/);
   assert.doesNotMatch(map, /aria-label/);
+});
+
+test('the bar shrinks while the page scrolls on and grows on a tap, the way back up or a new place', () => {
+  // Instagram's bar (owner 2026-12-10): one capture listener reads whichever
+  // box scrolled; a run of travel in one direction decides, never a jitter.
+  assert.match(nav, /document\.addEventListener\('scroll', onScroll, \{ capture: true, passive: true \}\)/);
+  assert.match(nav, /if \(run > SHRINK_AFTER\) size\(true\);\s*else if \(run < -GROW_AFTER\) size\(false\);/);
+  assert.match(nav, /if \(y <= TOP\) \{ run = 0; size\(false\); return; \}/);
+  assert.match(nav, /useEffect\(\(\) => \{ size\(false\); \}, \[place\]\);/);
+  // The tap ticks once and grows the bar; it never ticks on a scroll.
+  assert.match(nav, /haptic\('tick'\);\s*const wasSmall = smallRef\.current;\s*size\(false\);/);
+  assert.equal((nav.match(/haptic\(/g) || []).length, 1);
+  // Scale, from the bottom edge, so a place stays 44 px tall (54 x 0.82).
+  assert.match(tokens, /--dock-small:\s+0\.82;/);
+  assert.match(shell, /\.bottom-nav\.is-small \{ scale: var\(--dock-small\); \}/);
+  assert.match(shell, /\.bottom-nav\.is-small \.bottom-nav-label \{ opacity: 0; \}/);
+  assert.match(rule('.bottom-nav'), /transform-origin: 50% 100%;\s*transition: scale var\(--dur-3\) var\(--ease-out\);/);
 });

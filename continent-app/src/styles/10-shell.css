@@ -538,7 +538,7 @@
 .bottom-nav {
   --dock-icon: 24px;
   --dock-stack-gap: 3px;
-  --icon-cut: var(--surface);
+  --icon-cut: var(--dock-cut);
   position: fixed;
   left: 0;
   right: 0;
@@ -558,7 +558,17 @@
   backdrop-filter: var(--dock-blur);
   box-shadow: var(--elev-dock);
   -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%;
+  transition: scale var(--dur-3) var(--ease-out);
 }
+/* While the page scrolls on, the bar shrinks toward the bottom edge and
+   keeps its icons, its words fading (Instagram's bar, owner 2026-12-10);
+   BottomNav.jsx sets the class. At --dock-small a place is still 44 px
+   tall. Scale, not size, so nothing under it moves and the lens, which
+   reads layout offsets, still lands. */
+.bottom-nav.is-small { scale: var(--dock-small); }
+.bottom-nav.is-small .bottom-nav-label { opacity: 0; }
+.bottom-nav.is-small .bottom-nav-glyph { translate: 0 calc((var(--text-micro) + var(--dock-stack-gap)) / 2); }
 /* The white edge: the strip under the bar and a little above it, where
    the page fades into a light wash and a soft blur before it passes under
    the white bar (the owner's recording). It takes no pointer and sits
@@ -579,7 +589,7 @@
 }
 /* Where glass is not drawn, the bar is plain paper. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav { background: var(--surface); }
+  .bottom-nav { background: var(--dock-solid); }
 }
 /* The gloss: a one-pixel rim that catches the light top left and bottom
    right, drawn as a ring so the glass inside stays clear. */
@@ -666,7 +676,7 @@
   height: var(--dock-cap-h);
   align-self: center;
   border-radius: var(--radius-pill);
-  color: var(--text);
+  color: var(--dock-word);
   font-family: var(--ui);
   font-size: var(--text-micro);
   font-weight: 500;
@@ -680,17 +690,17 @@
   display: grid;
   justify-items: center;
   gap: var(--dock-stack-gap);
-  transition: scale var(--dur-tick) var(--ease-tick);
+  transition: scale var(--dur-tick) var(--ease-tick), translate var(--dur-3) var(--ease-out);
 }
-.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); color: var(--text-2); transition: color var(--dur-2) var(--ease-out); }
-.bottom-nav-label { display: block; }
-.bottom-nav-item.active { color: var(--dock-ink); transition-delay: var(--dur-1); }
+.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); color: var(--dock-mark); transition: color var(--dur-2) var(--ease-out); }
+.bottom-nav-label { display: block; transition: opacity var(--dur-2) var(--ease-out); }
+.bottom-nav-item.active { --icon-cut: var(--dock-pill); color: var(--dock-ink); transition-delay: var(--dur-1); }
 .bottom-nav-item.active .bottom-nav-icon { color: var(--dock-ink); transition-delay: var(--dur-1); }
 .bottom-nav-item:active .bottom-nav-glyph { scale: 0.94; }
 @media (hover: hover) {
-  .bottom-nav-item:not(.active):hover .bottom-nav-icon { color: var(--text); }
+  .bottom-nav-item:not(.active):hover .bottom-nav-icon { color: var(--dock-word); }
 }
-.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
+.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--dock-word); outline-offset: calc(-1 * var(--stroke-focus)); }
 /* What waits on you in Friends, at the icon's top right, ringed by the
    glass it sits on. */
 .bottom-nav-badge {
@@ -708,9 +718,9 @@
   line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  outline: 2px solid var(--surface);
+  outline: 2px solid var(--dock-solid);
 }
-/* A plan waits on this device: a terracotta dot at the +'s top right. */
+/* A plan waits on this device: a white dot at the +'s top right. */
 .bottom-nav-draft {
   position: absolute;
   top: 7px;
@@ -718,12 +728,12 @@
   width: 10px;
   height: 10px;
   border-radius: var(--radius-pill);
-  background: var(--action);
-  outline: 2px solid var(--surface);
+  background: var(--dock-dot);
+  outline: 2px solid var(--dock-solid);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }
+  .bottom-nav, .bottom-nav-label, .bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }
   .bottom-nav-item:active .bottom-nav-glyph { scale: none; }
 }
 
