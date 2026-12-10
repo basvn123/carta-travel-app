@@ -911,7 +911,8 @@ a.pgal-all-credit { text-decoration: underline; text-underline-offset: 2px; }
 /* The page covers the app; on a phone its foot bar stands where the bottom
    nav stands, so the nav steps aside while the page is open. */
 @media (max-width: 768px) {
-  body:has(.pt-page[aria-modal="true"]) .bottom-nav { visibility: hidden; }
+  body:has(.pt-page[aria-modal="true"]) .bottom-nav,
+  body:has(.pt-page[aria-modal="true"]) .bottom-nav-edge { visibility: hidden; }
 }
 @media (pointer: fine) { .btn.pt-dock-inputs { min-height: 28px; } }
 

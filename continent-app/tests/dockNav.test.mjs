@@ -93,7 +93,13 @@ test('the pill and the lens: one box, the pill grey under the places, the lens o
   assert.match(shell, /\.bottom-nav-item\.active \.bottom-nav-icon \{ color: var\(--dock-ink\);/);
   assert.match(tokens, /--dock-ink:\s+var\(--umber-700\);/);
   // The pill is neutral grey, as in the recording; the only colour is terracotta.
-  assert.match(tokens, /--dock-pill:\s+rgb\(30 36 33 \/ 0\.08\);/);
+  // Nearly solid, so the place showing holds 4.5:1 over any photo under the glass.
+  assert.match(tokens, /--dock-pill:\s+rgb\(226 228 225 \/ 0\.92\);/);
+  // The glass shows the page through it (owner 2026-12-10: "glass, not white"),
+  // and the page fades into a frosted edge under the bar.
+  assert.match(tokens, /--dock-glass:\s+rgb\(255 255 255 \/ 0\.66\);/);
+  assert.match(nav, /<div className="bottom-nav-edge" aria-hidden="true" \/>/);
+  assert.match(rule('.bottom-nav-edge'), /position: fixed;[^}]*bottom: 0;[^}]*background: var\(--dock-edge\);[^}]*pointer-events: none;/);
 });
 
 test('the lens runs on a change of place only, with motion allowed, through Web Animations', () => {
@@ -129,7 +135,7 @@ test('one source for the dock: no later layer restyles it', () => {
   const rules = [...later.matchAll(/^[^\n{}]*\.bottom-nav[\w-]*[^\n{}]*\{[^}]*\}/gm)].map((m) => m[0]);
   // What may stay: the link reset, the view transition's name, and the bar
   // stepping aside for the keyboard.
-  const allowed = [/text-decoration: none/, /view-transition-name: shell-nav/, /^html\.kbd-open \.bottom-nav \{ display: none; \}/];
+  const allowed = [/text-decoration: none/, /view-transition-name: shell-nav/, /^html\.kbd-open :is\(\.bottom-nav, \.bottom-nav-edge\) \{ display: none; \}/];
   const extra = rules.filter((r) => !allowed.some((a) => a.test(r.trim())));
   assert.deepEqual(extra, []);
   assert.doesNotMatch(later, /nav-count/);

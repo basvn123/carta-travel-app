@@ -29,7 +29,7 @@ test('no header is drawn below 1024 px; the bar stays as the measured, bare top'
 });
 
 test('the dock hides from 1024 px and the header keeps no room below it', () => {
-  assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}\s*\.bottom-nav \{ display: none; \}\s*\}/);
+  assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}\s*\.bottom-nav, \.bottom-nav-edge \{ display: none; \}\s*\}/);
   assert.match(shell, /@media \(max-width: 1023px\) \{\s*:root \{ --header-h: 0px; \}\s*\}/);
   assert.doesNotMatch(shell, /@media \(min-width: 769px\) \{\s*:root \{ --bottom-nav-h: 0px; \}/);
   // The + rises over the line where a page over a tab ends: the dock is above those pages.
@@ -68,7 +68,7 @@ test('the face shows where the header does not', () => {
 test('the keyboard and Ask follow the shell split; the dock stays inside a wizard step', () => {
   assert.match(read('src/hooks/useKeyboardOpen.js'), /matchMedia\('\(max-width: 1023px\) and \(pointer: coarse\)'\)/);
   assert.match(read('src/browse/ask/AskChat.jsx'), /document\.querySelector\('\.top-bar'\)\?\.getBoundingClientRect\(\)/);
-  assert.match(v6, /html\.kbd-open \.bottom-nav \{ display: none; \}/);
+  assert.match(v6, /html\.kbd-open :is\(\.bottom-nav, \.bottom-nav-edge\) \{ display: none; \}/);
   // With no header below 1024 px the dock is the way out of a step with no Back.
   assert.doesNotMatch(v6, /guide-foot[^{]*\.bottom-nav \{ display: none; \}/);
 });

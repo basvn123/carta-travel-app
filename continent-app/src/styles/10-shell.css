@@ -559,6 +559,24 @@
   box-shadow: var(--elev-dock);
   -webkit-tap-highlight-color: transparent;
 }
+/* The frosted edge: the strip under the bar and a little above it, where
+   the page fades into a light frost and a soft blur, so whatever scrolls
+   under the bar is seen going behind glass (the owner's recording). It
+   takes no pointer and sits under the bar, over every page. */
+.bottom-nav-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-shell) + 2);
+  height: calc(var(--bottom-nav-h) + var(--space-7));
+  background: var(--dock-edge);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
+  mask: linear-gradient(to top, var(--mask-solid) 35%, transparent);
+  pointer-events: none;
+}
 /* Where glass is not drawn, the bar is plain paper. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .bottom-nav { background: var(--surface); }
@@ -715,7 +733,7 @@
    specificity) so display:none wins the cascade. */
 @media (min-width: 1024px) {
   :root { --bottom-nav-h: 0px; --dock-clear: 0px; }
-  .bottom-nav { display: none; }
+  .bottom-nav, .bottom-nav-edge { display: none; }
 }
 @media (max-width: 1023px) {
   :root { --header-h: 0px; }

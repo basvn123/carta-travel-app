@@ -1636,7 +1636,8 @@
   .map-drawer-chev { transition: none; }
 }
 @media (max-width: 1023px) {
-  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav { display: none; }
+  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav,
+  html:has(.map-drawer.is-full:not(.tab-keep-hidden .map-drawer):not([inert] .map-drawer)) .bottom-nav-edge { display: none; }
 }
 .trip-keep-btn.btn { margin-top: var(--space-3); min-height: var(--tap-main); }
 /* The way into a day is a main action on the trip page's Days tab (T832, was .plan-ws). */

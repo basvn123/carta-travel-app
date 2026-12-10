@@ -1,6 +1,6 @@
 # Report: the glass dock, from the owner's screen recording (K1)
 
-Status: committed and pushed on `claude/confident-einstein-pdl6mj` (from `main` at `2d93254d`, a fast-forward). Not merged into `main` and not deployed: a live ship builds `boot.json` from the local dataset, and the cloud session that built this has only an older copy of it and cannot reach the data host, so the deploy has to run on the owner's machine (below). ROADMAP: K1. Written 2026-12-10.
+Status: on `main` (the owner allowed the push; `b1085ffc` fast-forwarded `main`, then the glass pass below). Not deployed: a live ship builds `boot.json` from the local dataset, and the cloud session that built this has only an older copy of it and cannot reach the data host, so the deploy has to run on the owner's machine (below). ROADMAP: K1. Written 2026-12-10.
 
 ## What was asked
 
@@ -20,6 +20,17 @@ A screen recording (7.7 s) of a native app's tab bar, with: "look at the footer 
 - The icons stay the house's cut-paper icons and the words Overpass (the recording uses outline icons and the system font).
 - The ripple on the + and the `--dock-safe`, `--dock-mid-w`, `--dock-plus`, `--dock-item-min`, `--dock-gap`, `--ripple-ink` and `--dur-ripple` tokens are gone; `--dock-rise` and `--dock-clear` stay at 0 for the bars that still add them.
 
+## Second pass: glass, not white (same day)
+
+The owner sent a screenshot of the first build on the phone: "This is glass not white". The bar read as a white pill on the stone: 86 % white, and on that screen nothing ran under it. Measured again in the recording, the bar there is near white too, but the page always runs under it with something ghosting through, and the page fades into a light frost at the bottom edge. Changed:
+
+- The glass is two thirds white (`--dock-glass`) with a 12 px blur (`--dock-blur`), so a photo or a card shows through it.
+- A frosted edge (`.bottom-nav-edge`, `--dock-edge`): over the bar's strip and 40 px above it the page fades into a light wash with a 3 px blur. It takes no pointer and hides wherever the bar hides (the keyboard, the Plan questions, the trip finder's wait and plan steps, a place page opened as a dialog, the full map drawer, from 1024 px).
+- The pill is nearly solid grey (`--dock-pill`), so the place showing holds 4.5:1 over any photo. Worst case, a black photo under the bar: words 6.6, icons 3.4 (marks, 3:1; the token-contrast pair for the icons now asks 3:1, the rule for marks), terracotta 700 on the pill 4.7.
+- Not reproduced here: in the owner's screenshot the Explore list stops at the bar's top, while in this container (Chromium, with the iPhone's 34 px bottom inset emulated, dev and production builds) it runs under the bar to the bottom edge. Only a real iPhone can say whether Safari draws its own band there; worth a look on the phone after the deploy.
+
+Checked for this pass: `npm test` 2911 pass, 5 fail (the same data and environment tests as the first pass; the fast-build route gate passes once the hide rules are written as plain selector lists, not `:is()`); the dock tests 27 of 27; `verify_bottom_nav.mjs` 138 of 140 (the same two Plan top-inset failures); token-contrast 0 under the floor; design-lint 0 new; DESIGN.md tokens unchanged; screenshots of Explore, Home and My trips at 390 with the inset, and a side by side with the recording over a vivid photo.
+
 ## Checked
 
 - Phone 360 and 390, tablet 600, 768, 820 and 1023, desktop 1180 and 1440: no horizontal scroll, nothing of the bar off screen; desktop unchanged.
@@ -32,12 +43,10 @@ A screen recording (7.7 s) of a native app's tab bar, with: "look at the footer 
 
 ```
 git checkout main && git pull
-git merge --ff-only origin/claude/confident-einstein-pdl6mj
-git push origin main
 node scripts/ship.mjs            # dry run
 node scripts/ship.mjs --live     # data, preview, main
 ```
 
 ## Undo
 
-`git revert <the commit>` on the branch, or on `main` after the merge. No data or schema change.
+`git revert` the glass pass, then `b1085ffc`, on `main`. No data or schema change.
