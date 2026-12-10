@@ -972,12 +972,11 @@ export function SavedTripsPanel({
         priced={happeningPriced}
         head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
-        spendLabels={spendLabels}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
+        onOpenTab={onLoadTripPlan ? (tab) => onLoadTripPlan({ id: happening.id, tab }) : null}
         onOpenCosts={onLoadTripPlan ? (kind) => onLoadTripPlan({ id: happening.id, tab: 'costs', ...(kind ? { cost: kind } : {}) }) : null}
         onCrew={() => toggleShare(happening.id)}
-        onPhotoAdded={() => setMemTick((n) => n + 1)}
       />
       {statementFor(happening.id)}
       {sharePanelFor(happening.id, journeyParts(happening).title)}

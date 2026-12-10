@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { readPhoto } from './readPhoto.js';
 import { DateField } from '../components/DateField.jsx';
 import {
   SearchIcon, CloseIcon, MapPinIcon, PlusIcon, TrashIcon, CameraIcon, StarIcon,
@@ -55,8 +56,6 @@ const MODE_LABEL = {
   fly: 'trip.modeFly', train: 'trip.modeTrain', bus: 'trip.modeBus', car: 'trip.modeCar',
   ferry: 'trip.modeFerry', bike: 'saved.pastModeBike', walk: 'saved.pastModeWalk',
 };
-const MAX_PHOTO_EDGE = 1000;
-const PHOTO_QUALITY = 0.72;
 // localStorage holds the memory for guests and the account row carries it for
 // everyone else, so the photographs are kept to a sane weight rather than a
 // generous one.
@@ -64,31 +63,8 @@ const PHOTO_BUDGET_BYTES = 1_600_000;
 
 /* ---------- photographs ---------- */
 
-// Downscale in the browser: a phone photo is 4 MB of pixels nobody needs in a
-// 320px card, and the memory has to survive being stored.
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function readPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('read'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('decode'));
-      img.onload = () => {
-        const scale = Math.min(1, MAX_PHOTO_EDGE / Math.max(img.width, img.height));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', PHOTO_QUALITY));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
+// The downscale (readPhoto) lives in its own module: the trip's Foto's tab
+// reads photos too, without this form (K1 trip overview phase 4).
 
 /* ---------- the six optional details, as tiles (owner 2026-12-09) ---------- */
 

@@ -1,0 +1,154 @@
+/* The trip's Foto's and Notities tabs (K1 trip overview phase 4, comp v2
+   section 4): src/planner/trip/TripPhotos.jsx and TripNotes.jsx. Rows and
+   walls stand on the page's sand, no white cards; one terracotta action
+   each (the round camera, Notitie toevoegen). */
+
+/* ---------- Foto's ---------- */
+.tph { --tph-row: clamp(96px, 26vw, 180px); display: grid; gap: var(--space-2); min-width: 0; padding-bottom: var(--space-8); }
+.tph-day { display: grid; gap: var(--space-2); min-width: 0; }
+.tph-dayh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin: var(--space-4) 0 0; font-size: inherit; }
+.tph-dayh b { color: var(--text); font-size: var(--text-title); font-weight: 900; letter-spacing: var(--tracking-title); }
+.tph-dayh small { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+
+/* One wall per day: six columns, the first photo big, a hairline between. */
+.tph-wall { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: var(--tph-row); gap: 2px; overflow: hidden; border-radius: var(--radius-card); }
+/* Edge to edge on a phone (the page itself never scrolls sideways: .pf.is-trip-page). */
+@media (max-width: 768px) {
+  .tph-wall { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
+}
+.tph-tile { position: relative; display: block; min-width: 0; padding: 0; overflow: hidden; border: 0; background: var(--mt-seg-track); cursor: zoom-in; }
+.tph-tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tph-tile.is-solo { grid-column: span 6; grid-row: span 2; }
+.tph-tile.is-half { grid-column: span 3; grid-row: span 2; }
+.tph-tile.is-big { grid-column: span 4; grid-row: span 2; }
+.tph-tile.is-side { grid-column: span 2; }
+.tph-tile.is-pair { grid-column: span 3; }
+.tph-tile.is-wide { grid-column: span 6; }
+.tph-tile:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tph-tile img { animation: tph-in var(--dur-settle) var(--ease-settle) both; }
+}
+@keyframes tph-in { from { opacity: 0; } }
+
+.tph-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0 var(--space-6); color: var(--text); text-align: center; }
+.tph-empty-ic { display: grid; place-items: center; width: var(--space-9); height: var(--space-9); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--action); }
+.tph-empty b { font-size: var(--text-lead); font-weight: 800; }
+
+/* The round camera: over the dock on a phone, at the column's end from 1024 px. */
+.tph-fabwrap { display: flex; justify-content: flex-end; pointer-events: none; }
+.tph-fab {
+  display: grid;
+  place-items: center;
+  width: var(--space-8);
+  height: var(--space-8);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-plus);
+  color: var(--action-text);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: scale var(--dur-press) var(--ease-tick);
+}
+.tph-fab:active { scale: var(--press-scale-sm); }
+.tph-fab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (max-width: 1023px) {
+  .tph-fabwrap { position: fixed; z-index: calc(var(--z-shell) + 1); right: var(--space-4); bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-4) + var(--safe-bottom)); }
+}
+@media (min-width: 1024px) {
+  .tph-fabwrap { position: sticky; bottom: var(--space-6); margin-top: var(--space-4); }
+}
+.tph-pick-sub { display: block; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+
+/* A notice: over the camera, never under the dock. */
+.dark-line.tph-note { position: fixed; z-index: var(--z-toast); left: var(--space-4); right: var(--space-4); bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-8) + var(--space-6) + var(--safe-bottom)); }
+@media (min-width: 1024px) {
+  .dark-line.tph-note { left: auto; right: var(--space-6); bottom: var(--space-6); width: min(420px, 40vw); }
+}
+
+/* The viewer: the photos on the ink ground, swiped one at a time. */
+.tph-viewer { position: fixed; z-index: var(--z-modal); inset: 0; display: grid; background: var(--plate); color: var(--on-plate); overscroll-behavior: contain; }
+.tph-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.tph-track::-webkit-scrollbar { display: none; }
+.tph-slide { display: grid; flex: 0 0 100%; place-items: center; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; }
+.tph-slide img { display: block; max-width: 100%; max-height: 100dvh; object-fit: contain; }
+.tph-vtop { position: absolute; top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); left: var(--space-4); right: var(--space-4); display: flex; justify-content: space-between; pointer-events: none; }
+.tph-vdisc {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--on-plate) 16%, transparent);
+  color: var(--on-plate);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.tph-vdisc:disabled { opacity: 0.35; cursor: default; }
+.tph-vdisc:focus-visible { outline: var(--stroke-focus) solid var(--on-plate); outline-offset: 2px; }
+.tph-vprev, .tph-vnext { position: absolute; top: 50%; translate: 0 -50%; display: none; }
+.tph-vprev { left: var(--space-4); }
+.tph-vnext { right: var(--space-4); }
+@media (hover: hover) and (pointer: fine) { .tph-vprev, .tph-vnext { display: grid; } }
+.tph-vfoot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; justify-items: start; gap: var(--space-1); padding: var(--space-6) var(--space-5) calc(var(--space-6) + var(--safe-bottom)); background: linear-gradient(180deg, transparent, var(--plate) 60%); pointer-events: none; }
+.tph-vfoot b { font-size: var(--text-title); font-weight: 900; }
+.tph-vfoot small { font-size: var(--text-label); font-weight: 700; opacity: 0.8; }
+.tph-dots { display: flex; gap: 5px; margin-bottom: var(--space-2); }
+.tph-dots i { width: 6px; height: 6px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--on-plate) 35%, transparent); }
+.tph-dots i.is-on { width: 18px; background: var(--on-plate); }
+@media (prefers-reduced-motion: no-preference) {
+  .tph-viewer { animation: tph-in var(--dur-2) var(--ease-out) both; }
+  .tph-dots i { transition: width var(--dur-2) var(--ease-out); }
+}
+
+/* ---------- Notities ---------- */
+.tnt-notes-list { gap: 0; }
+.tnt-day { display: grid; min-width: 0; }
+.tnt-dayh { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-4) 0 var(--space-1); font-size: inherit; }
+.tnt-dayh b { color: var(--text); font-size: var(--text-title); font-weight: 900; letter-spacing: var(--tracking-title); }
+.tnt-dayh small { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.tnt-rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.tnt-note { border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.tnt-note:last-child { border-bottom: 0; }
+.tnt-note-b { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; min-height: var(--tap); padding: var(--space-3) 0; border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.tnt-note-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.tnt-av { display: grid; flex: none; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: var(--radius-pill); background: var(--face-b, var(--plan-disc-bg)); color: var(--text); font-size: var(--text-label); font-weight: 900; }
+.tnt-av.is-me { background: var(--umber-700); color: var(--action-text); }
+.tnt-note-tx { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tnt-note-tx small { color: var(--umber-700); font-size: var(--text-caption); font-weight: 800; }
+.tnt-note-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.25; }
+.tnt-note-tx span { color: var(--text-2); font-size: var(--text-body); line-height: 1.45; white-space: pre-line; }
+.tnt-note.is-fresh { background: var(--select-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .tnt-note.is-fresh { animation: tnt-fresh var(--dur-pulse) var(--ease-out) both; }
+}
+@keyframes tnt-fresh { from { background: color-mix(in srgb, var(--action) 18%, transparent); } }
+
+.tnt-none { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-6) 0 var(--space-4); text-align: center; }
+.tnt-none-ic { display: grid; place-items: center; width: var(--space-9); height: var(--space-9); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--action); }
+.tnt-none b { font-size: var(--text-lead); font-weight: 800; }
+
+.tnt-addbar { margin-top: var(--space-4); }
+.tnt-addbar .btn.tnt-addnote { width: 100%; min-height: var(--plan-go-h); border-radius: var(--radius-pill); box-shadow: var(--elev-plus); font-size: var(--text-lead); font-weight: 800; }
+.tnt-addnote:active { scale: var(--press-scale); }
+/* In the Reizen layer below 1024 px the add stands over the dock. */
+@media (max-width: 1023px) {
+  html.is-trip-layer .tpg-reel.is-layer .tnt-addbar { position: sticky; z-index: 2; bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-2) + var(--safe-bottom)); padding-top: var(--space-4); background: linear-gradient(180deg, transparent, var(--plan-sand) var(--space-4)); }
+}
+
+/* The documents stay below the notes, as rows on the ground. */
+.tpg-reel .tnt-docs .tnt-row { background: none; box-shadow: none; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; }
+
+/* The note sheet: sand, the fields on cream, the day as a stepper. */
+.fsheet.tnt-sheet { background: var(--plan-sand); }
+.tnt-form { display: grid; gap: var(--space-4); padding-bottom: var(--space-4); }
+.tnt-step { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--plan-cream); }
+.tnt-step b { font-size: var(--text-lead); font-weight: 800; }
+.tnt-field { display: grid; gap: var(--space-1); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tnt-field input, .tnt-field textarea { width: 100%; min-height: var(--tap); padding: var(--space-3); border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-panel); background: var(--plan-cream); color: var(--text); font: inherit; font-size: var(--text-lead); font-weight: 600; resize: vertical; }
+.tnt-field input:focus-visible, .tnt-field textarea:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tnt-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tnt-acts .btn.tnt-save { flex: 1; min-height: var(--plan-go-h); border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }

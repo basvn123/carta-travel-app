@@ -2763,7 +2763,6 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 /* No sideways scroll on the trip page or a day (owner shots 07, 08, 10): the
    rails scroll inside themselves; the pages that hold them never do. */
 .pf.is-trip-page { overflow-x: hidden; }
-.tpg-photos-soon { margin: var(--space-6) 0; color: var(--text-2); font-size: var(--text-body); text-align: center; }
 /* Below 1024 px the dock stays in the layer (10-shell's rule lets it): the
    pinned bars of the page (Plan your days, Paid so far, Add a cost) stand on
    it, and the page ends clear of both. */

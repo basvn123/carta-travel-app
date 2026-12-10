@@ -168,19 +168,47 @@ function spendAsExpenses(memory, labels) {
 }
 
 /** Writes the memory and rebuilds the ledger rows it owns. `labels` maps a
- *  spend category to its name in the reader's language. */
+ *  spend category to its name in the reader's language. False when the
+ *  phone's storage refused it. */
 export function saveMemory(planId, memory, labels) {
-  if (!planId) return;
+  if (!planId) return false;
   const extras = loadTripExtras(planId);
   const kept = (extras.expenses || []).filter((x) => x.src !== 'memory');
   // The roster goes to extras.people, the one list the ledger also splits by,
   // and is stripped from the blob so there is exactly one copy of it on disk.
   const { crew, companions: _legacyCompanions, ...blob } = memory;
-  persistTripExtras(planId, {
+  return persistTripExtras(planId, {
     ...writeCrew(extras, crew),
     memory: { ...blob, v: MEMORY_VERSION },
     expenses: [...kept, ...spendAsExpenses(memory, labels)],
   });
+}
+
+/**
+ * Adds photos to a trip of any kind, past, live or coming (K1 trip overview
+ * phase 4, the Foto's tab). Only the photos change: saveMemory would also
+ * write the roster from the memory, and a live trip's first photo has none
+ * yet, so it would empty the crew the costs split by. Each photo is
+ * { id, src, caption, day, at, by }: the trip day (null for the whole trip),
+ * when it was added and by whom (an account id, null on a guest's phone).
+ * Returns { ok, added, capped }: ok false when the phone's storage is full
+ * (nothing was kept), capped when MAX_PHOTOS stopped it.
+ */
+export function addTripPhotos(planId, photos) {
+  if (!planId || !photos?.length) return { ok: true, added: 0, capped: false };
+  const extras = loadTripExtras(planId);
+  const { crew: _crew, companions: _legacy, ...blank } = emptyMemory();
+  const memory = extras.memory || blank;
+  const have = Array.isArray(memory.photos) ? memory.photos : [];
+  const room = Math.max(0, MAX_PHOTOS - have.length);
+  const take = photos.slice(0, room);
+  if (!take.length) return { ok: true, added: 0, capped: true };
+  const all = [...have, ...take];
+  const ok = persistTripExtras(planId, {
+    ...extras,
+    memory: { ...memory, v: MEMORY_VERSION, photos: all, cover: memory.cover || all[0].id },
+  });
+  return { ok, added: ok ? take.length : 0, capped: take.length < photos.length };
 }
 
 /** Drops a trip's memory when the trip itself is removed. */

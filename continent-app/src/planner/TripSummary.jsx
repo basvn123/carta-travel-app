@@ -29,6 +29,7 @@ import { useLifestyleParts } from './planHooks.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { countdownParts, shownTripName } from './trip/tripHead.js';
 import { DayStrip } from './trip/DayStrip.jsx';
+import { TripPhotos } from './trip/TripPhotos.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
 import { Pressable } from '../components/ui/Pressable.jsx';
@@ -426,9 +427,9 @@ export function TripSummary({
       addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)}
       ask={costAsk} onAskTaken={onCostAskTaken} />
   );
-  // Photos (phase 4 fills it): for now the tab says what will stand here.
+  // Foto's (K1 trip overview phase 4): the trip's photos per day, any trip.
   const photosTab = (
-    <p className="tpg-photos-soon" data-testid="tpg-photos">{t('tp.photos.soon')}</p>
+    <TripPhotos planKey={planKey} stopDetails={stopDetails} tripStart={tripStart} todayN={stub?.state === 'on' ? stub.n : null} />
   );
   const body = tab === 'costs'
     ? costsTab
@@ -440,7 +441,9 @@ export function TripSummary({
   // On the trip's own days the bar leads with Paid so far and Add a cost
   // (K1, G15 phase 2: the costs within reach while you travel).
   const onTrip = stub?.state === 'on';
-  const dock = !wide && tab !== 'costs' && Boolean(onPlanDays || onTrip);
+  // In the Reizen layer Notities and Foto's pin their own add (comp v2 section
+  // 4); Paid so far, Plan your days and Add a cost stay on Reisplan and Kosten.
+  const dock = !wide && tab !== 'costs' && !(inTrips && (tab === 'notes' || tab === 'photos')) && Boolean(onPlanDays || onTrip);
   const lastRow = moreItems.find((it) => it?.key === 'over');
   // The approved order: Undo, Redo, Trip settings, Replan the route, Photo
   // credits, Start over. Judgement plan B3: every other row (all functions)

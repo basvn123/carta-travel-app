@@ -950,18 +950,35 @@
 .mte-ck:active i { scale: var(--press-scale-sm); }
 .mte-ck:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; border-radius: var(--radius-pill); }
 
-.mte-tl-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
-.mte-tl-empty p { margin: 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
-
-/* The money: a ring of what is paid, the figure large beside it, where you stand under it. */
-.mte-money {
-  display: grid;
-  grid-template-columns: var(--mt-money-ring) minmax(0, 1fr) var(--tap);
+/* An empty day (K1 trip overview phase 4, comp v2 section 1): one designed
+   row on a soft terracotta tint, the calendar on its cream tile, "Vandaag"
+   over "Nog niets gepland", and Plan je dag as the terracotta pill. */
+.mte-dayrow {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* No box (owner 2026-12-09: "skip the border here"); the ring and the figure stand on the ground. */
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-hero);
+  background: color-mix(in srgb, var(--action) 9%, var(--plan-sand));
+}
+.mte-dayrow-ic { display: grid; flex: none; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: var(--radius-panel); background: var(--plan-cream); color: var(--action); }
+.mte-dayrow-tx { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.mte-dayrow-tx b { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: 1.15; }
+.mte-dayrow-tx small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.2; }
+.mytrips.mte .mte-dayrow-go.btn { flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.mte-dayrow-go:active { scale: var(--press-scale); }
+
+/* The money as one line (comp v2 section 1): the figure, "paid of" the
+   estimate beside it, one slim bar, where you stand as a pill. No ring, no
+   arrow: the line is the door to Kosten. */
+.mte-money {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  /* No box (owner 2026-12-09: "skip the border here"). */
   width: 100%;
-  margin: var(--space-3) 0 0;
+  margin: var(--space-4) 0 0;
   padding: var(--space-2) 0;
   border: 0;
   border-radius: var(--radius-sm);
@@ -971,58 +988,33 @@
   text-align: start;
   cursor: pointer;
 }
-
-.mte-money.is-bare { grid-template-columns: minmax(0, 1fr) var(--tap); }
 .mte-money:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
-
-.mte-money-ring { position: relative; display: grid; place-items: center; width: var(--mt-money-ring); height: var(--mt-money-ring); }
-.mte-money-ring svg { position: absolute; inset: 0; }
-.mte-money-ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
-.mte-money-ring .is-bg { stroke: var(--plan-hair); }
-.mte-money-ring .is-fg { stroke: var(--action); }
-.mte-money-ring b { font-size: var(--text-mt-card-half); font-weight: 900; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
-
-.mte-money-tx { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
-.mte-money-tx > b { font-size: var(--text-mt-money); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-hero-q); font-variant-numeric: tabular-nums; }
-.mte-money-tx > small { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; line-height: 1.1; }
+.mte-money-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
+.mte-money-line > b { font-size: var(--text-mt-fig); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
+.mte-money-line > small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.2; }
+.mte-money-bar { display: block; width: 100%; height: var(--space-2); overflow: hidden; border-radius: var(--radius-pill); background: var(--mt-seg-track); }
+.mte-money-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
 /* Where you stand: the Costs tab's red or green, with its sign and its word. */
 .mte-owe {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px var(--space-1);
   max-width: 100%;
-  margin-top: 6px;
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-pill);
-  font-size: var(--text-mt-cap);
+  font-size: var(--text-caption);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.2;
 }
-
-.mte-owe:not(:has(.sp-face)) { padding-inline-start: var(--space-3); }
 .mte-owe.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
 .mte-owe.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
 /* The words stay whole; a long language puts the figure on a second line. */
-.mte-owe { flex-wrap: wrap; row-gap: 2px; }
-.mte-owe > span:not(.sp-face) { white-space: nowrap; }
-.mte-tl-empty + .mte-money { margin-top: var(--space-4); }
+.mte-owe > span { white-space: nowrap; }
 .mte-owe em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mte-owe .sp-face { width: var(--mt-tick); height: var(--mt-tick); background: var(--face-b); color: var(--text); }
 
-.mte-money-go {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  /* The disc sits on the box's right edge, as drawn. */
-  margin-inline-end: calc(-1 * var(--space-2));
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--mt-ring-quiet);
-}
-
-/* Tomorrow, Add photos, People: three discs on the ground. */
+/* Morgen, Foto's, Groep or Notities: always three discs on the ground. */
 .mte-qk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
 
 .mte-qk-b {
@@ -1069,12 +1061,13 @@
   body:has(.mte-costbar.is-pinned) .bottom-slot { bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + 2 * var(--space-3)); }
 }
 
-/* The ring fills once as the tab opens (the figure stays: a price is never animated). */
+/* The bar fills once as the tab opens (the figure stays: a price is never animated). */
 @media (prefers-reduced-motion: no-preference) {
-  .mte-money-ring .is-fg { animation: mte-ring var(--dur-settle) var(--ease-settle) both; }
+  .mte-money-bar > i { transform-origin: left center; animation: mte-bar var(--dur-settle) var(--ease-settle) both; }
+  [dir="rtl"] .mte-money-bar > i { transform-origin: right center; }
 }
 
-@keyframes mte-ring { from { stroke-dasharray: 0 100; } }
+@keyframes mte-bar { from { transform: scaleX(0); } }
 
 /* ---------- Commit 5: the states and Add a booking's first view ---------- */
 
@@ -1589,6 +1582,12 @@
    countries); the newest trips as photo stamps; the years as one line. */
 .mte-eu { display: grid; gap: var(--space-3); min-width: 0; }
 .mte-eu-stage.atlas-plate { position: relative; inset: auto; aspect-ratio: 1035 / 1100; margin-inline: calc(-1 * var(--space-4)); background: var(--mt-eu-band); }
+/* K1: the bleed's width is said outright. Stretched in the empty tab's tall
+   column the plate took its width from its height and ran 16 px past a
+   390 px phone, so the page scrolled sideways. */
+@media (max-width: 1023px) {
+  .mte-eu-stage.atlas-plate { width: calc(100% + 2 * var(--space-4)); justify-self: start; align-self: start; }
+}
 .mte-eu-stage .mt-eumap { display: block; width: 100%; height: 100%; background: none; }
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-land,
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-dot { cursor: pointer; }

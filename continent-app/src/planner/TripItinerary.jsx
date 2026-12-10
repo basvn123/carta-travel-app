@@ -649,9 +649,10 @@ export function TripItinerary({
   useEffect(() => subscribeDayPlanStore(({ planId, remote }) => {
     if (remote && planId === extrasPlanId) setExtras(loadTripExtras(extrasPlanId));
   }), [extrasPlanId]);
+  // False when the phone refused the write (the Notities tab says so, K1 phase 4).
   const saveExtras = (next) => {
     setExtras(next);
-    persistTripExtras(extrasPlanId, next);
+    return extrasPlanId ? persistTripExtras(extrasPlanId, next) : true;
   };
 
   // The trip's bookable elements, each with our estimate so a real booked
@@ -1437,6 +1438,9 @@ export function TripItinerary({
               planId={extrasPlanId || 'tripdraft'}
               notes={extras.notes || ''}
               onNotes={(text) => saveExtras({ ...extras, notes: text })}
+              extras={extras}
+              onExtras={saveExtras}
+              days={dayPlan.map((d) => ({ n: d.dayNum, iso: d.date || '', place: d.stop?.dest?.city || '' }))}
             />
           )}
       </div>

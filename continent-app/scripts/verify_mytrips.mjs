@@ -546,12 +546,50 @@ async function travelChecks(browser, w) {
     } else if (name !== 'Say it') bad(`no ${name}`);
     await ctx.close();
   }
-  // The photo opens today; Tomorrow leaves for its day; Add photos asks for a file; People opens the share panel.
+  // K1 trip overview phase 4: always three tiles, the money one line (no
+  // ring, no arrow), an empty day one designed row. Foto's opens the trip's
+  // Foto's tab on today in Reizen; a photo added there says so, and a full
+  // phone says that instead.
+  ({ ctx, page } = await fresh());
+  travelStep = 'card';
+  {
+    const c = await page.evaluate(() => ({
+      tiles: document.querySelectorAll('.mte-qk [data-qk]').length,
+      old: !!document.querySelector('.mte-money-ring, .mte-money-go, .mte-tl-empty'),
+      empty: !document.querySelector('.mte-ti') && !document.querySelector('[data-mte="dayrow"]'),
+    }));
+    if (c.tiles !== 3) bad(`the card shows ${c.tiles} tiles, not three`);
+    if (c.old) bad('the card still draws the ring, the arrow or the loose empty-day text');
+    if (c.empty) bad('an empty day shows no Vandaag row');
+  }
+  travelStep = "Foto's";
+  await page.locator('[data-qk="photos"]').click();
+  await page.locator('.tph').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(1200);
+  {
+    const f2 = await inLayer(page, "Foto's", bad);
+    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    if (!/Photos/.test(sel || '')) bad(`the Foto's tile opened ${sel || 'no tab'}`);
+    if (f2.tabs.length !== 4) bad("the Foto's tile left the trip page");
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const before = await page.locator('.tph-tile').count();
+    await page.locator('[data-tph="file"]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
+    await page.waitForTimeout(1200);
+    const note = await page.locator('.tph-note').textContent().catch(() => '');
+    if ((await page.locator('.tph-tile').count()) !== before + 1 || !/added/i.test(note || '')) bad(`a photo added on Foto's: ${before} to ${await page.locator('.tph-tile').count()} tiles, notice "${note}"`);
+    // A full phone: the write is refused, the notice says so, no tile is added.
+    await page.evaluate(() => { const set = Storage.prototype.setItem; window.__setItem = set; Storage.prototype.setItem = function (k, v) { if (String(k).includes('extras')) { const e = new Error('quota'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); }; });
+    await page.locator('[data-tph="file"]').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png });
+    await page.waitForTimeout(1200);
+    const full = await page.locator('.tph-note').textContent().catch(() => '');
+    await page.evaluate(() => { Storage.prototype.setItem = window.__setItem; });
+    if (/added/i.test(full || '') || !/room/i.test(full || '')) bad(`a photo on a full phone says "${full}"`);
+    if ((await page.locator('.tph-tile').count()) !== before + 1) bad('a photo on a full phone still shows a tile');
+  }
+  await ctx.close();
+  // The photo opens today; Tomorrow leaves for its day; People opens the share panel.
   ({ ctx, page } = await fresh());
   travelStep = 'discs';
-  const chooser = page.waitForEvent('filechooser', { timeout: 5000 }).then(() => true).catch(() => false);
-  await page.locator('[data-qk="photos"]').click();
-  if (!(await chooser)) bad('Add photos asks for no file');
   // People calls the share toggle the Crew tile called; its panel needs a
   // signed in user, which the mock is not, so here it must only stay put.
   if (await page.locator('[data-qk="people"]').count()) {
