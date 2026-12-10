@@ -160,6 +160,8 @@ export const HouseIcon = {
   retry: solid('retry', <><path {...line} d="M19.4 12.6a7.4 7.4 0 1 1-2.6-6.3" /><path {...fill} d="M20.6 3.4v5.8a.8.8 0 0 1-.8.8H14a.6.6 0 0 1-.42-1.02l5.98-5.98a.6.6 0 0 1 1.04.4z" /></>),
   hide: solid('hide', <><path {...fill} fillRule="evenodd" d="M12 5.2c4.6 0 8 3.4 9.4 5.7a2 2 0 0 1 0 2.2c-1.4 2.3-4.8 5.7-9.4 5.7s-8-3.4-9.4-5.7a2 2 0 0 1 0-2.2C4 8.6 7.4 5.2 12 5.2zm0 3.4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z" /><path {...cut} strokeWidth="3.4" d="M4.6 3.6l15 16.8" /><path {...line} d="M4.6 3.6l15 16.8" /></>),
   outLink: solid('outLink', <><path {...fill2} d="M5.4 5.4h6.2v2.6H6.6v9.4H16v-5h2.6v6.2a1.4 1.4 0 0 1-1.4 1.4H5.4A1.4 1.4 0 0 1 4 18.6V6.8a1.4 1.4 0 0 1 1.4-1.4z" /><path {...line} d="M11 13l8.2-8.2" /><path {...fill} d="M13.6 3.2h6.4a.8.8 0 0 1 .8.8v6.4a.6.6 0 0 1-1.02.42l-6.6-6.6a.6.6 0 0 1 .42-1.02z" /></>),
+  // Your Europe's Statistics (K1, comp v2 B): nights as a crescent with a star behind it.
+  moon: solid('moon', <><circle {...fill2} cx="18.2" cy="5.2" r="1.5" /><path {...fill} d="M20.4 14.6A8.6 8.6 0 1 1 9.4 3.6a7 7 0 0 0 11 11z" /></>),
   coin: solid('coin', <><circle {...fill} cx="12" cy="12" r="9.2" /><path {...cut} d="M14.8 8.6a3.8 3.8 0 1 0 0 6.8M7.6 10.9h4.8M7.6 13.2h4.2" /></>),
   // Your Europe's Badges row and the year card row (K1, checkpoint E): a medal on its ribbon, a framed picture.
   medal: solid('medal', <><path {...fill2} d="M7 2.6h3.6l2.2 5.2-3 1.6zM17 2.6h-3.6l-1.2 2.9 1.9 4.5 3-1.6z" /><circle {...fill} cx="12" cy="15" r="6.6" /><path {...cut} d="M12 11.6l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z" /></>),

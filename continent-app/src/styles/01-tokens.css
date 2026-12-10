@@ -211,6 +211,7 @@
   --text-title:      19px;    /* a section */
   --text-headline:   24px;    /* a page title: 24, 30, 36 */
   --text-display:    40px;    /* a total figure: 40, 48, 54 */
+  --text-stat:       56px;    /* the one figure of a statistics sheet (K1, comp v2 B) */
   --text-figure:     18px;    /* a row's day figure */
   --text-figure-lg:  28px;    /* a followed price on its tile (My trips, decision 0016) */
   --text-plate:      21px;    /* a plate name */

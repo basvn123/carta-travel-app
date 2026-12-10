@@ -480,7 +480,7 @@ export function SavedTab({
     <div className="dark-line mte-selline" role="region" aria-label={t('mt.selection')}>
       <span className="dark-line-text">
         {/* What you picked, by name (owner 2026-12-10: the city or the country,
-            not "1 gekozen, vanaf € 156 per persoon per dag"): one or two
+            not a count and a price per day): one or two
             names in the reader's language, more as the first two and +n. */}
         {pickedLine || t('mt.selectedN', { n: sel.length })}
         {plan.unplaced.length > 0 && plan.stops.length > 0 && (

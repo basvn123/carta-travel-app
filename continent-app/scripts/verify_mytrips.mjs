@@ -237,14 +237,15 @@ async function flowPlacement(browser, v, tab, height) {
     // Commit 10: two panes, the past trips and rows left, the map right.
     // Commit 11: the head shares the left pane and the map stands from the
     // top beside it, so the charts follow the past trips on the left.
+    // Owner 2026-12-10: the charts became the Statistics row, last in the left pane.
     if (document.querySelector('.mt-panel.is-europe')) {
       const main = box('.mte-eu-main');
       const stage = box('.mte-eu');
-      const rest = box('.mte-eu-charts');
+      const rest = box('[data-mte="stats"]');
       return {
         hero: !!main,
         beside: !!(main && stage && stage.l >= main.r - 1 && stage.t <= main.t + 1),
-        under: !!(rest && stage && main && rest.t >= main.b - 1 && rest.r <= stage.l + 1),
+        under: !!(rest && stage && main && rest.t >= main.t && rest.b <= main.b + 1 && rest.r <= stage.l + 1),
         pastInSlot: !!document.querySelector('.atlas-slot'),
         log: !!document.getElementById('mt-log-h'),
       };
@@ -1044,7 +1045,7 @@ async function europeChecks(browser, v, w) {
         badge: q('[data-mte="badges"]')?.innerText || '',
         yc: [...document.querySelectorAll('[data-mte="year-card"] button')].map((b) => b.innerText.trim()),
         white: bg.filter((c) => c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent').length,
-        order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="europe-charts"]')],
+        order: [top('#mt-past-h'), top('[data-mte="badges"]'), top('[data-mte="stats"]')],
       };
     });
     if (!lower.yearOnly) bad('a past trips year heading carries more than the year');
@@ -1076,6 +1077,47 @@ async function europeChecks(browser, v, w) {
     await closeSheet();
     if (await page.locator('.fsheet.mte-badges').count()) bad('Escape does not close the badges sheet');
     if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'badges'))) bad('focus does not return to the Badges row');
+    // Owner 2026-12-10 (comp v2 B): Statistics opens as a sheet. A stamp a year,
+    // one inked; every year pill keeps the page's shape, nothing runs off the
+    // sheet; the row opens with a mouse from 769 px too (the trips' rails once
+    // anchored the scroll and the panel jumped away under the pointer).
+    const srow = page.locator('[data-mte="stats"]');
+    await srow.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await page.waitForTimeout(400);
+    const sbx = await srow.boundingBox();
+    await page.mouse.click(sbx.x + sbx.width / 2, sbx.y + sbx.height / 2);
+    await page.waitForTimeout(900);
+    if (!(await page.locator('.fsheet.mte-stats').count())) bad('the Statistics row does not open its sheet');
+    else {
+      const pillsN = await page.locator('.fsheet.mte-stats .mte-st-pill').count();
+      for (let i = 0; i < pillsN; i++) {
+        await page.locator('.fsheet.mte-stats .mte-st-pill').nth(i).click();
+        await page.waitForTimeout(350);
+        const st = await page.evaluate(() => {
+          const b = document.querySelector('.fsheet.mte-stats .fsheet-body');
+          const box = b.getBoundingClientRect();
+          const pad = parseFloat(getComputedStyle(b).paddingLeft);
+          return {
+            pill: b.querySelector('.mte-st-pill[aria-pressed="true"]')?.innerText || '',
+            stamps: b.querySelectorAll('.mte-st-stamps .mte-st-stb').length,
+            on: b.querySelectorAll('.mte-st-stamps .mte-st-stb.is-on').length,
+            bigs: b.querySelectorAll('.mte-st-big').length,
+            spill: [...b.querySelectorAll('*')].filter((e) => !e.closest('.mte-st-rail, .mte-st-pills, .mte-st-stamps, svg'))
+              .filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > box.right - pad + 0.5 || r.left < box.left + pad - 0.5); })
+              .map((e) => String(e.className)).slice(0, 3),
+            stampOut: [...b.querySelectorAll('.mte-st-stamps .mte-st-stb')].filter((e) => { const r = e.getBoundingClientRect(); return r.left < box.left || r.right > box.right; }).length,
+          };
+        });
+        if (st.stamps !== pillsN - 1 || st.on !== 1 || st.bigs < 1 || st.spill.length || st.stampOut) bad(`statistics ${st.pill}: ${JSON.stringify(st)}`);
+      }
+      const axS = await new AxeBuilder({ page }).include('.fsheet.mte-stats').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+      const seriousS = axS.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical').map((x) => x.id);
+      if (seriousS.length) bad(`axe on the statistics sheet: ${seriousS.join(', ')}`);
+      await page.locator('.fsheet.mte-stats .mte-st-pill').first().click();
+      await closeSheet();
+      if (await page.locator('.fsheet.mte-stats').count()) bad('Escape does not close the statistics sheet');
+      if (!(await page.evaluate(() => document.activeElement?.dataset?.mte === 'stats'))) bad('focus does not return to the Statistics row');
+    }
     // A country with a record opens its sheet.
     const been = await pickCc('been');
     await tapCc(been);
