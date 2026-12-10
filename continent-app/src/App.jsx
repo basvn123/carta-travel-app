@@ -63,6 +63,7 @@ import { readTripShareFromUrl, decodeTripShare, readDayShareFromUrl } from './li
 import { readShareTokenFromUrl, stripShareTokenFromUrl } from './auth/tripShares.js';
 import { readFriendHandleFromUrl, stripFriendHandleFromUrl, holdFriendHandle } from './auth/friends.js';
 import { readGroupLink, stripGroupLink, holdGroupLink, joinByLink } from './auth/groupLinks.js';
+import { linkSeats, holdClaim } from './auth/groupSeats.js';
 import { OPEN_VRIENDEN } from './together/openVrienden.js';
 import { resolveNames } from './together/placeNameCache.js';
 import { togetherDestIds, refreshTogether } from './together/useTogether.js';
@@ -310,10 +311,25 @@ function TravelApp() {
       setPendingGroupLink(null);
     };
     if (!link.key) { open(); return () => { live = false; }; }
-    joinByLink(link)
+    const join = () => joinByLink(link)
       .then(() => refreshTogether())
       .catch((e) => console.warn('[group link] could not join:', e?.message || e))
       .finally(open);
+    // 083 (owner 2026-12-10, "a bit like Tricount"): a group with named
+    // seats asks "Who are you?" first; without open seats, or before 083
+    // is applied, the link joins at once as before.
+    linkSeats(link)
+      .then((preview) => {
+        if (!live) return;
+        if (!preview?.seats?.length) { join(); return; }
+        holdClaim({ link, ...preview });
+        setSavedTripsOpen(false);
+        setAccountOpen(false);
+        setTogetherView({ view: 'who', id: link.id });
+        setTogetherOpen(true);
+        setPendingGroupLink(null);
+      })
+      .catch(() => { if (live) join(); });
     return () => { live = false; };
   }, [pendingGroupLink, user, setAccountOpen, setSavedTripsOpen]);
 

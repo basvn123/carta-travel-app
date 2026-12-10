@@ -167,3 +167,13 @@ How to undo it:
 | K1-082-a | **Done 2026-12-09.** Nothing left to do. |
 
 How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/082_group_links_down.sql`. One-way for this data: the tokens are deleted, so links already shared stop working; everyone who joined stays a member.
+
+## K1, Friends: migration 083, named seats (applied 2026-12-10)
+
+**State: applied to the live project on 2026-12-10 by a session, with the owner's leave ("build everything and then deploy").** It adds `circle_seats` and `group_trip_seats` (a name for someone not on Viantra yet, in a group) and two functions: `link_seats` (what a group's link opens to: its name, the owner's name and the open names) and `claim_seat` (joins through 082 and marks the name as yours). Tested before on the live project in a rolled-back transaction: a non-member sees no seats, a wrong token answers nothing, a claim works once and then answers "taken", the claimer is a joined member.
+
+| ID | Step |
+|---|---|
+| K1-083-a | **Done 2026-12-10.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/083_group_seats_down.sql`. One-way for this data: every named seat is deleted; whoever claimed one stays a member.

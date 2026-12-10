@@ -1584,56 +1584,35 @@ body:has([data-fr="dline"]) :is(.fr-settle-foot, .fr-circle-foot, .fr-add-foot) 
 .fr-ng-field input[readonly] { box-shadow: none; }
 .fr-ng-who { min-width: 0; margin: 0; padding: 0; border: 0; }
 .fr-ng-h { padding: 0; margin: 0 0 var(--space-3); color: var(--text); font-size: var(--text-title); font-weight: 900; }
-.fr-ng-faces { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); margin: 0; padding: 0; list-style: none; }
-.fr-ng-face {
-  display: grid; justify-items: center; gap: var(--space-1); min-width: var(--fr-face-m); padding: 0; border: 0; background: none;
-  color: var(--text-2); font: inherit; font-size: var(--text-fr-small); font-weight: 700; cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
+/* One list of who is coming (round 2): you, friends to tick, named seats
+   (083), on one cream card with hairlines; the field for a name under it. */
+.fr-ng-list { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-mt-tile); background: var(--plan-cream); list-style: none; }
+.fr-ng-list > li + li { border-top: 1px solid var(--plan-hair); }
+.fr-ng-row {
+  display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; min-height: 60px;
+  padding: var(--space-2) var(--space-4); border: 0; background: none; color: var(--text);
+  font: inherit; font-size: var(--text-lead); font-weight: 800; text-align: start;
 }
-.fr-ng-face[aria-pressed="true"] { color: var(--text); font-weight: 800; }
-.fr-ng-face:active { scale: var(--press-scale-sm); }
-.fr-ng-face:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
-.fr-ng-ring { position: relative; display: grid; place-items: center; border-radius: 50%; box-shadow: var(--fr-ng-ring); }
-.fr-ng-face[aria-pressed="true"] .fr-ng-ring { box-shadow: var(--fr-ng-ring-on); }
-.fr-ng-tick {
-  position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px;
-  border-radius: 50%; background: var(--action); color: var(--action-text); box-shadow: var(--fr-tick-cut);
+.fr-ng-row.is-pick { cursor: pointer; transition: background-color var(--dur-press) var(--ease-out); }
+.fr-ng-row.is-pick:active { background: color-mix(in srgb, var(--umber-500) 9%, transparent); }
+.fr-ng-row.is-pick:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-ng-row-n { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fr-ng-tick { display: grid; place-items: center; flex: none; width: 26px; height: 26px; box-sizing: border-box; border: 2px solid var(--umber-300); border-radius: 50%; }
+.fr-ng-tick.is-on { border: 0; background: var(--action); color: var(--action-text); }
+.fr-ng-chip { flex: none; padding: 4px var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--umber-500) 11%, transparent); color: var(--umber-700); font-size: var(--text-label); font-weight: 800; }
+.fr-ng-x { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin-inline-end: calc(-1 * var(--space-3)); border: 0; border-radius: 50%; background: none; color: var(--text-2); cursor: pointer; }
+.fr-ng-x:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.fr-ng-add { display: flex; gap: var(--space-2); margin-top: var(--space-3); }
+.fr-ng-add input {
+  flex: 1; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill);
+  background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font: inherit; font-size: var(--text-lead); font-weight: 700;
 }
-.fr-ng-ring.is-dashed, .fr-ng-seat {
-  box-sizing: border-box; width: var(--fr-face-m); height: var(--fr-face-m);
-  border: 2px dashed var(--umber-300); background: var(--plan-cream); box-shadow: none; color: var(--action);
-}
-.fr-ng-face.is-link { color: var(--action); font-weight: 800; }
-.fr-ng-face[aria-disabled="true"] { opacity: 0.55; }
-/* Not on Viantra yet: one tinted surface, the link's two pills. */
-.fr-ng-out, .fr-ng-solo {
-  display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-mt-tile);
-  background: color-mix(in srgb, var(--umber-500) 9%, transparent);
-}
-.fr-ng-out-h { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-lead); font-weight: 900; }
-.fr-ng-out-i { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--plan-cream); color: var(--action); }
-.fr-ng-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.fr-ng-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap);
-  padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text);
-  font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; transition: scale var(--dur-press) var(--ease-out);
-}
-.fr-ng-btn.is-go { background: var(--action); color: var(--action-text); }
-.fr-ng-btn:active { scale: var(--press-scale-sm); }
-.fr-ng-btn[aria-disabled="true"] { opacity: 0.55; }
-.fr-ng-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-/* No friends yet: you, two open seats and a plus, then the link. */
-.fr-ng-solo { justify-items: center; padding-top: var(--space-5); }
-.fr-ng-seats { display: flex; align-items: center; }
-.fr-ng-seat { display: grid; place-items: center; border-radius: 50%; }
-.fr-ng-seat + .fr-ng-seat { margin-left: calc(-1 * var(--space-3)); }
-.fr-ng-seat.is-me { position: relative; z-index: 1; width: auto; height: auto; border: 0; background: none; box-shadow: var(--fr-cut-sand); }
-.fr-ng-solo-h { font-size: var(--text-lead); font-weight: 900; text-align: center; }
-.fr-ng-solo .fr-ng-btns { width: 100%; }
-.fr-ng-find {
-  display: inline-flex; align-self: flex-start; align-items: center; gap: var(--space-2); min-height: var(--tap); margin-top: calc(-1 * var(--space-3));
-  padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer;
-}
+.fr-ng-add input::placeholder { color: var(--text-2); opacity: 1; }
+.fr-ng-add input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-ng-plus { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--action); color: var(--action-text); cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fr-ng-plus:active { scale: var(--press-scale-sm); }
+.fr-ng-plus[aria-disabled="true"] { opacity: 0.5; }
+.fr-ng-plus:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 /* The failure: the dark line a space above the go pill, never text under it. */
 .fr-ng-foot { gap: var(--space-3); }
 .fr-ng-notice { width: 100%; }
@@ -1875,7 +1854,7 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-limit .fr-town + .btn { margin-top: var(--space-3); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fr-who-tap, .fr-fact.is-btn, .fr-ng-face, .fr-ng-btn { transition: none; }
+  .fr-who-tap, .fr-fact.is-btn, .fr-ng-row, .fr-ng-plus, .fr-linkbar-btn, .fr-fab { transition: none; }
   .fr-for, .fr-against { transition: none; }
 }
 
@@ -1951,41 +1930,55 @@ button.fr-day:focus-visible { outline: var(--stroke-focus) solid var(--focus); o
 .fr-nx-end { display: inline-flex; align-items: center; gap: 2px; color: var(--action); font-size: var(--text-mt-ui); font-weight: 800; }
 .fr-nx:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
-/* Friends round 1 (K1, owner 2026-12-09, comp A and B). */
-/* New in the head beside your face, always in one place. */
-.fr-head-new { gap: var(--space-1); padding-inline: var(--space-3) var(--space-4); font-weight: 800; }
-.fr-head-new svg { color: var(--action); }
-/* Invite as a dashed face right after yours in the strip. */
+/* Friends round 2 (K1, owner 2026-12-10, comp round 2). */
+/* The head: "Friends" at the very top, Invite and your face on its row. */
+.fr-head .mte-tp .mte-title { flex: none; margin: 0; font-size: var(--text-fr-head); white-space: nowrap; overflow-wrap: normal; }
+.fr-head-inv { gap: var(--space-2); padding-inline: var(--space-3) var(--space-4); }
+.fr-head-inv svg { flex: none; color: var(--action); }
+/* A narrow phone, or the wider Sign in beside it, keeps the word whole: Invite
+   shows its icon only (its name stays for readers). */
+.fr-head .mte-tp:has(.page-face[data-face="guest"]) .fr-head-inv { width: var(--mt-plate-h); padding: 0; justify-content: center; }
+.fr-head .mte-tp:has(.page-face[data-face="guest"]) .fr-head-inv-t { display: none; }
+@media (max-width: 370px) { .fr-head-inv { width: var(--mt-plate-h); padding: 0; justify-content: center; } .fr-head-inv-t { display: none; } }
+/* No friends yet: the state screen ends above New. */
+.fr-page.is-zero .fr-zero { padding-bottom: calc(var(--plan-go-h) + var(--space-5)); }
+@media (max-width: 380px) { .fr-head .mte-tp { gap: var(--space-2); } }
+/* Invite opens the row of faces, as Stories. */
 .fr-sface.is-invite { color: var(--action); }
 .fr-invite-ring { box-sizing: border-box; border: 2px dashed var(--umber-300); background: var(--plan-cream); color: var(--action); }
 span.fr-sface.is-invite { cursor: default; }
-/* No friends yet: three example moments on the page, then the go pill. */
-.fr-zero { display: grid; gap: var(--space-5); }
-.fr-ex { display: grid; gap: var(--space-3); }
-.fr-ex-head { display: flex; align-items: center; gap: var(--space-2); }
-.fr-ex-h { margin: 0; font-size: var(--text-title); font-weight: 900; }
-.fr-ex-tag { padding: 3px var(--space-2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--umber-500) 11%, transparent); color: var(--umber-700); font-size: var(--text-label); font-weight: 800; }
-.fr-ex-l { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.fr-ex-meet { position: relative; overflow: hidden; border-radius: var(--radius-mt-tile); height: clamp(148px, 40vw, 220px); background: var(--border-soft); }
-.fr-ex-meet .fr-ex-img, .fr-ex-meet .fr-ex-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.fr-ex-meet::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgb(20 16 12 / 0.62)); pointer-events: none; }
-.fr-ex-pill { position: absolute; z-index: 1; top: var(--space-3); left: var(--space-3); padding: 6px 11px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-label); font-weight: 800; }
-.fr-ex-meet-t { position: absolute; z-index: 1; left: var(--space-4); right: 84px; bottom: var(--space-3); display: grid; color: var(--neutral-0); }
-.fr-ex-meet-t small { font-size: var(--text-label); font-weight: 700; }
-.fr-ex-meet-t b { font-size: var(--text-title); font-weight: 900; line-height: 1.1; overflow-wrap: anywhere; }
-.fr-ex-duo { position: absolute; z-index: 1; right: var(--space-3); bottom: var(--space-3); display: flex; }
-.fr-ex-duo .fr-face { box-shadow: var(--fr-cut-cream-s); }
-.fr-ex-duo .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); }
-.fr-ex-vote { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-mt-tile); background: color-mix(in srgb, var(--umber-500) 9%, transparent); }
-.fr-ex-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); flex: none; width: 68px; }
-.fr-ex-grid .fr-ex-mini { position: relative; overflow: hidden; width: 32px; height: 32px; border-radius: var(--radius-control); }
-.fr-ex-grid .fr-ex-mini img { width: 100%; height: 100%; object-fit: cover; }
-.fr-ex-vote-t { display: grid; flex: 1; min-width: 0; gap: 2px; }
-.fr-ex-vote-t b { font-size: var(--text-lead); font-weight: 900; }
-.fr-ex-vote-t span { color: var(--text-2); font-size: var(--text-mt-ui); overflow-wrap: anywhere; }
-.fr-ex-go { flex: none; padding: 9px var(--space-4); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-mt-ui); font-weight: 800; }
-.fr-ex-owe { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); }
-.fr-ex-owe-t { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 700; }
-.fr-ex-owe-t b { font-weight: 900; }
-.fr-zero-foot { display: grid; justify-items: center; gap: var(--space-1); }
-.fr-zero-ex { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-3); border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; }
+/* From 1024 px Invite stands in the head right over the row, and the pane keeps its faces on one row. */
+@media (min-width: 1024px) { .fr-strip li:has(> .fr-sface.is-invite) { display: none; } }
+/* New: one terracotta pill pinned over the dock at the right. */
+.fr-fab-wrap { position: sticky; z-index: 5; bottom: calc(var(--dock-rise) + var(--space-3)); display: flex; justify-content: flex-end; margin-top: auto; padding-top: var(--space-4); pointer-events: none; grid-column: 1 / -1; }
+.fr-fab {
+  display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--plan-go-h); padding: 0 var(--space-5) 0 var(--space-4);
+  border: 0; border-radius: var(--radius-pill); background: var(--action); box-shadow: var(--elev-mt-card); color: var(--action-text);
+  font: inherit; font-size: var(--text-lead); font-weight: 800; cursor: pointer; pointer-events: auto; transition: scale var(--dur-press) var(--ease-out);
+}
+.fr-fab:active { scale: var(--press-scale); }
+.fr-fab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (min-width: 1024px) { .fr-fab-wrap { bottom: var(--space-5); } }
+/* A named seat (083): a dashed face with the initial, until it is claimed. */
+.fr-seat-face { box-sizing: border-box; border: 2px dashed var(--umber-300); background: var(--plan-cream); color: var(--action); }
+/* Under a group's ring: Share the link, Add a name. */
+.fr-linkbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.fr-linkbar-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text);
+  font: inherit; font-size: var(--text-mt-ui); font-weight: 800; cursor: pointer; transition: scale var(--dur-press) var(--ease-out);
+}
+.fr-linkbar-btn svg { flex: none; color: var(--action); }
+.fr-linkbar-btn.is-go { background: var(--action); color: var(--action-text); }
+.fr-linkbar-btn.is-go svg { color: currentColor; }
+.fr-linkbar-btn:active { scale: var(--press-scale-sm); }
+.fr-linkbar-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.fr-seat-sheet .fr-ng-list { margin-bottom: var(--space-1); }
+.fr-seat-sheet .fr-ng-add { margin: 0 0 var(--space-4); }
+/* Who are you? (the link, 083): who invites you, the group, the names. */
+.fr-who-are { gap: var(--space-5); }
+.fr-wa-head { display: grid; gap: var(--space-2); padding-top: var(--space-4); }
+.fr-wa-from { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+.fr-wa-from svg { color: var(--action); }
+.fr-wa-title.mte-title { margin: 0; }
+.fr-wa-none { align-self: center; }

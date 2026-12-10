@@ -15,6 +15,7 @@
  * fixture (src/together/circleMock.js) stands in and changes in memory.
  */
 import { getSupabase } from '../lib/supabaseClient.js';
+import { seatFromRow } from './groupSeats.js';
 import { isMissing } from './friendVisibility.js';
 import { createTripPlan, saveTripPlanStops } from './tripPlanStorage.js';
 import { inviteCoplanner } from './coplanners.js';
@@ -48,11 +49,13 @@ export async function listCircles(userId) {
   }
   if (!rows?.length) return { missing: false, circles: [] };
   const ids = rows.map((c) => c.id);
-  const [people, proposals, votes, avail] = await Promise.all([
+  const [people, proposals, votes, avail, seats] = await Promise.all([
     supabase.rpc('circle_people'),
     supabase.from('circle_proposals').select('id, circle_id, destination_id, created_by, created_at').in('circle_id', ids).order('created_at'),
     supabase.from('circle_votes').select('circle_id, proposal_id, user_id, value').in('circle_id', ids),
     supabase.from('circle_availability').select('id, circle_id, user_id, start_date, end_date').in('circle_id', ids).order('start_date'),
+    // 083: named seats for people not on Viantra yet; none before it is applied.
+    supabase.from('circle_seats').select('id, circle_id, name, created_by, claimed_by, created_at').in('circle_id', ids).is('claimed_by', null).order('created_at'),
   ]);
   const by = (res) => {
     const m = new Map();
@@ -63,6 +66,7 @@ export async function listCircles(userId) {
   const propBy = by(proposals);
   const voteBy = by(votes);
   const availBy = by(avail);
+  const seatBy = by(seats);
   const circles = rows.map((c) => {
     const members = (peopleBy.get(c.id) || []).map((p) => ({
       userId: p.user_id, status: p.status, handle: p.handle, name: p.display_name || `@${p.handle}`,
@@ -80,6 +84,7 @@ export async function listCircles(userId) {
       proposals: (propBy.get(c.id) || []).map((p) => ({ id: p.id, destId: p.destination_id, createdBy: p.created_by, created_at: p.created_at })),
       votes: voteBy.get(c.id) || [],
       availability: availBy.get(c.id) || [],
+      seats: (seatBy.get(c.id) || []).map(seatFromRow),
     };
   });
   return { missing: false, circles };

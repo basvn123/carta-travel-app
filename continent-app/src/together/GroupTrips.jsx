@@ -19,6 +19,7 @@ import { placeOf } from './vrienden.js';
 import { GroupCosts } from './SettleUp.jsx';
 import { planGroupTrip } from './signals.jsx';
 import { Face } from './ui/Face.jsx';
+import { SeatFace, withSeats, GroupLinkBar } from './ui/Seats.jsx';
 import { MiniButton, useSend } from './ui/MiniButton.jsx';
 import { UndoLine } from './ui/UndoLine.jsx';
 import { usePending } from './usePending.js';
@@ -329,7 +330,9 @@ function GroupWho({ g, me, pending, onGone }) {
   const [joinState, runJoin] = useSend();
   const mine = g.members.find((m) => m.userId === me) || null;
   const people = [...(mine ? [mine] : []), ...g.members.filter((m) => m.userId !== me)];
-  const n = people.length;
+  // Named seats stand in the ring after the members (083).
+  const ring = withSeats(people, g.seats);
+  const n = ring.length;
   const inN = people.filter((m) => m.status === 'joined').length;
   const joined = mine?.status === 'joined';
   const invited = mine?.status === 'invited';
@@ -347,9 +350,18 @@ function GroupWho({ g, me, pending, onGone }) {
           <span>{t('fr.ofIn', { total: n })}</span>
         </p>
         <ul className="fr-who-l" aria-label={t('fr.stepWho')}>
-          {people.map((m, i) => {
+          {ring.map((m, i) => {
             const a = (i / Math.max(n, 1)) * 2 * Math.PI - Math.PI / 2;
             const at = { left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 40 * Math.sin(a)}%` };
+            if (m.seat) {
+              return (
+                <li key={m.userId} className="fr-who-p is-seat" style={at}>
+                  <span className="fr-who-face"><SeatFace name={m.name} /></span>
+                  <b>{firstName(m.name)}</b>
+                  <span className="sr-only">{t('ng.viaLink')}</span>
+                </li>
+              );
+            }
             const st = m.status === 'joined' ? 'in' : 'open';
             return (
               <li key={m.userId} className={`fr-who-p is-${st}`} style={at}>
@@ -364,6 +376,8 @@ function GroupWho({ g, me, pending, onGone }) {
           })}
         </ul>
       </div>
+
+      {joined && <GroupLinkBar kind="gtrip" group={g} title={g.title} />}
 
       {joined && (
         <div className="fr-facts">
@@ -458,10 +472,10 @@ function AddDates({ g, onDone }) {
 
 /** A new group trip (K1, owner 2026-12-09, comp round 1 E): the shared new
  *  screen with the trip's four steps on top and the link as a face. */
-export function NewGroup({ onBack, headRef, onCreated, onFind }) {
+export function NewGroup({ onBack, headRef, onCreated }) {
   const { t } = useI18n();
   return (
     <NewGroupForm kind="gtrip" title={t('tg.newGroup')} goLabel={t('tg.create')} headRef={headRef}
-      onBack={onBack} onCreated={onCreated} onFind={onFind} route={<TripSteps />} />
+      onBack={onBack} onCreated={onCreated} route={<TripSteps />} />
   );
 }

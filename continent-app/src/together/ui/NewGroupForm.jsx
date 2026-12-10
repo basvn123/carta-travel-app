@@ -1,111 +1,87 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useTogether, togetherActions } from '../useTogether.js';
-import { groupLink } from '../../auth/groupLinks.js';
-import { nameOf, firstName } from '../parts.jsx';
+import { cleanSeatName } from '../../auth/groupSeats.js';
+import { nameOf } from '../parts.jsx';
 import { Face } from './Face.jsx';
+import { SeatFace } from './Seats.jsx';
 import { SubHead } from './SubHead.jsx';
 
 /**
- * The one shape of every "new" screen in Friends (K1, owner 2026-12-09,
- * comp round 1 C, D and E): the name in a cream pill, "Who's coming" as
- * faces that switch on, a way in for people not on Viantra yet (the
- * group's own link, migration 082), and one go pill. A name is enough to
- * go on. An error is a notice over the go pill with Retry, never a line
- * under it.
+ * The one "new" screen in Friends (K1, owner 2026-12-09/10, comp round 2,
+ * frame 4): the name in a cream pill, then one list of who is coming: you,
+ * your friends to tick, and names of people not on Viantra yet (named
+ * seats, migration 083, "a bit like Tricount"), added in the field under
+ * the list. One go pill. A name for the group is all it needs; the link
+ * for the named people is shared from the group afterwards.
  *
- * The id and the link's key are made here, so Share can hand the link to
- * the share sheet in the same tap (a share sheet cannot wait on the
- * network) while the group is made beside it. After that the name is fixed
- * (the tables take no updates) and friends picked later are invited on Go.
+ * The id is made here and the row goes in without a read-back (the read
+ * rule cannot see a row inside its own insert: the 42501 of 2026-12-09).
+ * An error is a notice over the go pill with Retry.
  *
- * kind 'circle' (a kring, "New group") or 'gtrip' (a group trip): the trip
- * shows its four steps as a route line and the link as a face in the row.
+ * kind 'circle' (a group) or 'gtrip' (a group trip, with its four steps).
  */
-export function NewGroupForm({ kind, title, goLabel, headRef, onBack, onCreated, onFind, route = null }) {
+export function NewGroupForm({ kind, title, goLabel, headRef, onBack, onCreated, route = null }) {
   const { t } = useI18n();
   const s = useTogether();
   const friends = s.links.filter((l) => l.kind === 'friend');
   const [name, setName] = useState('');
   const [picked, setPicked] = useState(() => new Set());
+  const [seats, setSeats] = useState([]);
+  const [extra, setExtra] = useState('');
   const [ids] = useState(() => ({ id: crypto.randomUUID(), token: crypto.randomUUID() }));
+  const done = useRef({ made: false, invited: new Set(), seats: 0 });
   const [made, setMade] = useState(false);
-  const invited = useRef(new Set());
-  const making = useRef(null);
   const [busy, setBusy] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const [fail, setFail] = useState(null); // the action to retry, or null
+  const [fail, setFail] = useState(false);
   const nameRef = useRef(null);
-  useEffect(() => {
-    if (!copied) return undefined;
-    const id = setTimeout(() => setCopied(false), 2200);
-    return () => clearTimeout(id);
-  }, [copied]);
+  const extraRef = useRef(null);
 
   const clean = name.trim();
-  const link = clean ? groupLink(kind === 'gtrip' ? 'gtrip' : 'circle', ids.id, ids.token) : null;
   const toggle = (id) => setPicked((cur) => { const n = new Set(cur); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const addSeat = () => {
+    const n = cleanSeatName(extra);
+    if (!n) { extraRef.current?.focus(); return; }
+    setSeats((cur) => [...cur, { key: `${Date.now()}-${cur.length}`, name: n }]);
+    setExtra('');
+    extraRef.current?.focus();
+  };
+  const dropSeat = (key) => setSeats((cur) => cur.filter((x) => x.key !== key));
 
-  // Make the group once; a second call waits on the first.
-  const make = () => {
-    if (made) return Promise.resolve(ids.id);
-    if (!making.current) {
-      const first = [...picked];
-      const create = kind === 'gtrip' ? togetherActions.createGroup : togetherActions.createCircle;
-      making.current = create(clean, first, ids)
-        .then(() => { first.forEach((f) => invited.current.add(f)); setMade(true); return ids.id; })
-        .finally(() => { making.current = null; });
-    }
-    return making.current;
-  };
-  const guard = async (fn) => {
-    setFail(null);
-    try { await fn(); } catch { setFail(() => () => guard(fn)); }
-  };
-
-  // Share and Copy hand the link over first, inside the tap, then make.
-  const share = () => {
-    if (!link) { nameRef.current?.focus(); return; }
-    const text = t('ng.shareText', { name: clean });
-    if (navigator.share) navigator.share({ title: clean, text, url: link }).catch(() => {});
-    else navigator.clipboard?.writeText(link).then(() => setCopied(true), () => {});
-    guard(make);
-  };
-  const copy = () => {
-    if (!link) { nameRef.current?.focus(); return; }
-    navigator.clipboard?.writeText(link).then(() => setCopied(true), () => {});
-    guard(make);
-  };
+  // Each part is done once, so Retry goes on where a fault stopped it.
   const go = async (e) => {
     e?.preventDefault();
-    if (!clean || busy) { if (!clean) nameRef.current?.focus(); return; }
-    setBusy(true);
-    await guard(async () => {
-      const id = await make();
-      const more = [...picked].filter((f) => !invited.current.has(f));
-      if (more.length) {
-        await (kind === 'gtrip' ? togetherActions.inviteToGroup : togetherActions.inviteToCircle)(id, more);
-        more.forEach((f) => invited.current.add(f));
+    if (busy) return;
+    if (!clean) { nameRef.current?.focus(); return; }
+    setBusy(true); setFail(false);
+    const d = done.current;
+    try {
+      if (!d.made) {
+        const first = [...picked];
+        await (kind === 'gtrip' ? togetherActions.createGroup : togetherActions.createCircle)(clean, first, ids);
+        d.made = true;
+        setMade(true);
+        first.forEach((f) => d.invited.add(f));
       }
-      onCreated(id);
-    });
+      const more = [...picked].filter((f) => !d.invited.has(f));
+      if (more.length) {
+        await (kind === 'gtrip' ? togetherActions.inviteToGroup : togetherActions.inviteToCircle)(ids.id, more);
+        more.forEach((f) => d.invited.add(f));
+      }
+      const newSeats = seats.slice(d.seats).map((x) => x.name);
+      if (newSeats.length) {
+        await togetherActions.addSeats(kind, ids.id, newSeats);
+        d.seats = seats.length;
+      }
+      onCreated(ids.id);
+    } catch {
+      setFail(true);
+    }
     setBusy(false);
   };
-
-  const shareBtns = (
-    <div className="fr-ng-btns">
-      <Pressable className="fr-ng-btn is-go" haptic="tick" onClick={share} aria-disabled={!clean ? 'true' : undefined}>
-        <HouseIcon.share size={18} />{friends.length ? t('ng.shareLink') : t('sp.wayShare')}
-      </Pressable>
-      <Pressable className="fr-ng-btn" haptic="tick" onClick={copy} aria-disabled={!clean ? 'true' : undefined}>
-        {copied ? <HouseIcon.check size={18} /> : <HouseIcon.copy size={18} />}
-        <span role="status">{copied ? t('share.copied') : t('sp.wayCopy')}</span>
-      </Pressable>
-    </div>
-  );
 
   return (
     <div className={`tg-page vr-page fr-page fr-sub-page fr-circle fr-ng is-${kind}`}>
@@ -114,71 +90,58 @@ export function NewGroupForm({ kind, title, goLabel, headRef, onBack, onCreated,
       {route}
       <form className="fr-ng-form" onSubmit={go} noValidate>
         <label className="fr-ng-field">
-          <span className="fr-ng-label">{t('tg.groupName')}</span>
+          <span className="sr-only">{t('tg.groupName')}</span>
           <input ref={nameRef} type="text" maxLength={kind === 'gtrip' ? 80 : 40} value={name} readOnly={made}
             placeholder={t('vr.circleName')} onChange={(e) => setName(e.target.value)} />
         </label>
 
         <fieldset className="fr-ng-who">
           <legend className="fr-ng-h">{t('ng.who')}</legend>
-          {friends.length > 0 ? (
-            <ul className="fr-ng-faces">
-              {friends.map((l) => {
-                const on = picked.has(l.userId);
-                return (
-                  <li key={l.userId}>
-                    <Pressable className="fr-ng-face" haptic="tick" aria-pressed={on} onClick={() => toggle(l.userId)}>
-                      <span className="fr-ng-ring">
-                        <Face id={l.userId} me={s.userId} name={nameOf(l)} emoji={l.avatarEmoji} size="m" />
-                        {on && <span className="fr-ng-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>}
-                      </span>
-                      <span className="fr-ng-n">{firstName(nameOf(l))}</span>
-                    </Pressable>
-                  </li>
-                );
-              })}
-              {kind === 'gtrip' && (
-                <li>
-                  <Pressable className="fr-ng-face is-link" haptic="tick" onClick={share} aria-disabled={!clean ? 'true' : undefined}>
-                    <span className="fr-ng-ring is-dashed"><HouseIcon.share size={22} /></span>
-                    <span className="fr-ng-n">{t('ng.linkFace')}</span>
+          <ul className="fr-ng-list">
+            <li className="fr-ng-row is-me">
+              <Face id={s.userId} me={s.userId} name={nameOf(s.me) || t('tg.you')} emoji={s.me?.avatarEmoji} size="s" />
+              <span className="fr-ng-row-n">{t('tg.you')}</span>
+            </li>
+            {friends.map((l) => {
+              const on = picked.has(l.userId);
+              return (
+                <li key={l.userId}>
+                  <Pressable className="fr-ng-row is-pick" haptic="tick" aria-pressed={on} onClick={() => toggle(l.userId)}>
+                    <Face id={l.userId} me={s.userId} name={nameOf(l)} emoji={l.avatarEmoji} size="s" />
+                    <span className="fr-ng-row-n">{nameOf(l)}</span>
+                    <span className={`fr-ng-tick${on ? ' is-on' : ''}`} aria-hidden="true">{on && <HouseIcon.check size={14} />}</span>
                   </Pressable>
                 </li>
-              )}
-            </ul>
-          ) : (
-            <div className="fr-ng-solo">
-              <span className="fr-ng-seats" aria-hidden="true">
-                <span className="fr-ng-seat is-me"><Face id={s.userId} me={s.userId} name={s.me?.displayName || ''} emoji={s.me?.avatarEmoji} size="m" /></span>
-                <span className="fr-ng-seat" /><span className="fr-ng-seat" />
-                <span className="fr-ng-seat"><HouseIcon.plus size={22} /></span>
-              </span>
-              <b className="fr-ng-solo-h">{t('ng.sendAll')}</b>
-              {shareBtns}
-            </div>
-          )}
+              );
+            })}
+            {seats.map((x) => (
+              <li key={x.key} className="fr-ng-row is-seat">
+                <SeatFace name={x.name} size="s" />
+                <span className="fr-ng-row-n">{x.name}</span>
+                <span className="fr-ng-chip">{t('ng.viaLink')}</span>
+                <Pressable className="fr-ng-x" haptic="tick" aria-label={t('ng.removeName', { name: x.name })} onClick={() => dropSeat(x.key)}>
+                  <HouseIcon.close size={16} />
+                </Pressable>
+              </li>
+            ))}
+          </ul>
+          <div className="fr-ng-add">
+            <label className="sr-only" htmlFor={`fr-ng-extra-${kind}`}>{t('ng.addNameField')}</label>
+            <input id={`fr-ng-extra-${kind}`} ref={extraRef} type="text" maxLength={40} value={extra} autoComplete="off"
+              placeholder={t('ng.addNameField')} onChange={(e) => setExtra(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addSeat(); } }} />
+            <Pressable className="fr-ng-plus" haptic="tick" aria-label={t('ng.addName')} onClick={addSeat}
+              aria-disabled={!cleanSeatName(extra) ? 'true' : undefined}>
+              <HouseIcon.plus size={20} />
+            </Pressable>
+          </div>
         </fieldset>
-
-        {friends.length > 0 && kind !== 'gtrip' && (
-          <section className="fr-ng-out" aria-labelledby="fr-ng-out-h">
-            <div className="fr-ng-out-h">
-              <span className="fr-ng-out-i" aria-hidden="true"><HouseIcon.share size={20} /></span>
-              <b id="fr-ng-out-h">{t('ng.notOn')}</b>
-            </div>
-            {shareBtns}
-          </section>
-        )}
-        {friends.length === 0 && onFind && (
-          <Pressable className="fr-ng-find" haptic="tick" onClick={onFind}>
-            <HouseIcon.search size={18} />{t('vr.byHandle')}
-          </Pressable>
-        )}
 
         <div className="fr-circle-foot fr-ng-foot">
           {fail && (
             <div className="dark-line fr-ng-notice" role="alert">
               <span className="dark-line-text">{t('ng.failed')}</span>
-              <Pressable className="dark-line-undo" haptic="tick" onClick={() => fail()}>{t('ng.retry')}</Pressable>
+              <Pressable className="dark-line-undo" haptic="tick" onClick={() => go()}>{t('ng.retry')}</Pressable>
             </div>
           )}
           <Button type="submit" variant="primary" go block haptic="confirm" loading={busy}

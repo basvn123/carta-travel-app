@@ -84,6 +84,8 @@ export const TOGETHER_VIEWS = Object.freeze([
   'me', 'invite', 'circle', 'circlevote', 'circledates', 'circleflights', 'circlepick', 'newcircle',
   // K1: a group trip's steps after Who (`group`), as a circle's.
   'groupwhen', 'groupwhere', 'groupdone',
+  // K1 (083): "Who are you?" from a group's link; without its held link it goes home.
+  'who',
 ]);
 const TOGETHER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 

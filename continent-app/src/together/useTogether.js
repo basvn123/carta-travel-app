@@ -44,6 +44,7 @@ import { bandTopFrom } from './groupBand.js';
 import { waitingOf } from './home/timeline.js';
 import { readHidden, hideOverlap, unhideOverlap } from './overlaps.js';
 import { IS_FRIENDS_MOCK, FRIENDS_MOCK, MOCK_ME, mockState } from './friendsMock.js';
+import { addSeats as addSeatRows, removeSeat as removeSeatRow, cleanSeatName } from '../auth/groupSeats.js';
 
 const EMPTY = Object.freeze({
   userId: null,
@@ -397,6 +398,27 @@ export const togetherActions = {
       })));
     }
     await addCircleInvites(circleId, state.userId, friendIds);
+    return refreshTogether();
+  },
+  // Named seats for people not on Viantra yet (083, owner 2026-12-10).
+  // kind 'circle' or 'gtrip'.
+  async addSeats(kind, groupId, names) {
+    const clean = (names || []).map(cleanSeatName).filter(Boolean);
+    if (!clean.length) return undefined;
+    if (IS_FRIENDS_MOCK) {
+      const seats = clean.map((name, i) => ({ id: `seat-${Date.now()}-${i}`, name, createdBy: state.userId }));
+      const add = (x) => ({ ...x, seats: [...(x.seats || []), ...seats] });
+      return mock((st) => (kind === 'gtrip' ? mapGroup(st, groupId, add) : mapCircle(st, groupId, add)));
+    }
+    await addSeatRows(kind, groupId, clean);
+    return refreshTogether();
+  },
+  async removeSeat(kind, groupId, seatId) {
+    if (IS_FRIENDS_MOCK) {
+      const drop = (x) => ({ ...x, seats: (x.seats || []).filter((t) => t.id !== seatId) });
+      return mock((st) => (kind === 'gtrip' ? mapGroup(st, groupId, drop) : mapCircle(st, groupId, drop)));
+    }
+    await removeSeatRow(kind, seatId);
     return refreshTogether();
   },
   async respondCircle(circleId, yes) {

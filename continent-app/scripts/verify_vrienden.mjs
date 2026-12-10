@@ -489,21 +489,23 @@ async function stateRules(page, v) {
     // The last open faults, item 6 (friends-fix1-desktop-comp.png): at desktop the
     // faces of the mock (you, three friends, two groups) stand in one row.
     if (variant === 'rich' && innerWidth >= 1280) {
-      const tops = new Set([...document.querySelectorAll('.fr-strip li')].map((e) => Math.round(e.getBoundingClientRect().top)));
+      const tops = new Set([...document.querySelectorAll('.fr-strip li')].filter((e) => e.getClientRects().length > 0).map((e) => Math.round(e.getBoundingClientRect().top)));
       if (tops.size > 1) out.push(`the faces wrap onto ${tops.size} rows`);
     }
     if (variant === 'empty') {
       // The last open faults, item 7 (friends-empty.png): nothing under "See an
       // example" (your own month is on My trips), the people mark filled.
       if ([...document.querySelectorAll('.fr-main, .fr-month, .fr-later-sec')].some((e) => e.getClientRects().length > 0)) out.push('no friends: a month shows under See an example');
-      // Friends round 1 (owner 2026-12-09, comp A and B): three example
-      // moments marked Example, Invite as the go pill and the whole example
-      // quiet; Invite as the dashed face after yours, New in the head.
-      if (n('.fr-zero .fr-ex-l > li') !== 3 || !q('.fr-zero .fr-ex-tag')) out.push('no friends: not three marked example moments');
-      if (!q('.fr-zero-foot .btn-go') || !q('.fr-zero-foot .fr-zero-ex')) out.push('no friends: Invite or See the whole example missing');
-      if (!q('.fr-strip .fr-sface.is-invite')) out.push('no friends: no Invite face in the strip');
-      if (!q('.fr-head .fr-head-new')) out.push('no friends: no New in the head');
-      if (q('.fr-head .vr-invite-btn')) out.push('no friends: the old Invite plate is back in the head');
+      // Friends round 2 (owner 2026-12-10, "the same as Reizen"): the state
+      // picture, Invite as the go pill and See an example quiet; "Friends" at
+      // the very top with Invite on its row; Invite opens the strip; New is
+      // the pinned pill. No example cards on the page itself.
+      if (!q('.fr-zero .btn-go') || !q('.fr-zero [data-foot="quiet"]')) out.push('no friends: Invite or See an example missing');
+      if (q('.fr-ex')) out.push('no friends: example cards are back on the page');
+      if (!q('.fr-head .mte-tp .mte-title') || !q('.fr-head .mte-tp .fr-head-inv')) out.push('no friends: Friends and Invite not on the top row');
+      if (q('.fr-strip li:first-child .fr-sface.is-invite') === null) out.push('no friends: Invite does not open the strip');
+      if (!q('.fr-fab-wrap .fr-fab')) out.push('no friends: no pinned New');
+      { const t = q('.fr-head .mte-title'); if (t && t.getBoundingClientRect().height > 60) out.push('no friends: the title wraps'); }
       if (!q('.fr-sface.is-me')) out.push('no friends: no You face (What friends see)');
     }
     if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
@@ -591,7 +593,8 @@ async function stateRules(page, v) {
     }
     if (variant === 'newcircle') {
       if (!q('.fr-ng .fr-ng-field input') || !q('.fr-ng .fr-back')) out.push('newcircle: no name pill or back disc');
-      if (!n('.fr-ng-face[aria-pressed]')) out.push('newcircle: no faces to switch on');
+      if (!n('.fr-ng-list .fr-ng-row.is-pick[aria-pressed]')) out.push('newcircle: no friends to tick');
+      if (!q('.fr-ng-add input') || !q('.fr-ng-add .fr-ng-plus')) out.push('newcircle: no field for a name not on Viantra');
       if (!q('.fr-ng .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
     }
     // C11: Where. Every place has the same structure; one loud figure with
@@ -643,7 +646,7 @@ async function stateRules(page, v) {
       if (!mia || !mia.classList.contains('is-out') || !mia.querySelector('.fr-who-mark.is-out svg')) out.push('circle080out: Mia does not wear out');
       if (mia?.querySelector('.fr-who-tap')) out.push('circle080out: Mia can be nudged');
       if (Number(q('.fr-who-ctr b')?.textContent) !== n('.fr-who-p.is-in')) out.push('circle080out: the count is not the faces that are in');
-      if (n('.fr-who-p') !== 6) out.push(`circle080out: ${n('.fr-who-p')} faces, not 6`);
+      if (n('.fr-who-p:not(.is-seat)') !== 6) out.push(`circle080out: ${n('.fr-who-p:not(.is-seat)')} faces, not 6`);
     }
     // C11b: side by side is Compare's sheet: two postcards, the tick on the
     // place that leads, every total in euros or Not yet, a "so far" total
@@ -741,7 +744,9 @@ async function stateRules(page, v) {
       if (n('.fr-route li') !== 4 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not four steps with one open`);
       if (q('.tg-opt, .tg-poll, .tg-fit, .tg-fitbar, .tg-wr')) out.push(`${variant}: the old group page is still drawn`);
       if (variant === 'groupwho') {
-        if (n('.fr-who-p') !== 3 || n('.fr-who-p.is-in') !== 3) out.push(`groupwho: ${n('.fr-who-p')} faces, ${n('.fr-who-p.is-in')} in`);
+        if (n('.fr-who-p:not(.is-seat)') !== 3 || n('.fr-who-p.is-in') !== 3) out.push(`groupwho: ${n('.fr-who-p:not(.is-seat)')} faces, ${n('.fr-who-p.is-in')} in`);
+        // 083: the fixtures hold one named seat each, a dashed face on the ring.
+        if (n('.fr-who-p.is-seat .fr-seat-face') !== 1) out.push('groupwho: the named seat is not on the ring');
         const facts = [...document.querySelectorAll('.fr-fact b')].map((x) => x.textContent);
         if (facts.length !== 2 || !facts.every((f) => /€|Set|of/.test(f))) out.push(`groupwho: the facts read ${facts.join(', ')}`);
         if (!q('.fr-fact.is-btn[aria-haspopup="dialog"]')) out.push('groupwho: My limit does not open its field');
@@ -765,7 +770,7 @@ async function stateRules(page, v) {
       }
     }
     if (variant === 'circle' || variant === 'circle080') {
-      const people = n('.fr-who-p');
+      const people = n('.fr-who-p:not(.is-seat)');
       const ins = n('.fr-who-p.is-in');
       if (people !== 5) out.push(`${variant}: ${people} faces on the ring, not 5`);
       if (Number(q('.fr-who-ctr b')?.textContent) !== ins) out.push(`${variant}: the count is not the faces that are in (${ins})`);

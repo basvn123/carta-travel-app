@@ -14,6 +14,7 @@
  * calls this module: its fixture stands in and changes in memory.
  */
 import { getSupabase } from '../lib/supabaseClient.js';
+import { seatFromRow } from './groupSeats.js';
 import { isMissing } from './friendVisibility.js';
 import { bandState } from '../together/groupBand.js';
 import { createTripPlan, saveTripPlanStops } from './tripPlanStorage.js';
@@ -42,11 +43,13 @@ export async function listGroupTrips(userId) {
   }
   if (!trips?.length) return { missing: false, groups: [] };
   const ids = trips.map((g) => g.id);
-  const [people, options, votes, budgets] = await Promise.all([
+  const [people, options, votes, budgets, seats] = await Promise.all([
     supabase.rpc('group_trip_people'),
     supabase.from('group_trip_options').select('id, group_id, kind, start_date, end_date, destination_id, created_by, created_at').in('group_id', ids).order('created_at'),
     supabase.from('group_trip_votes').select('group_id, kind, user_id, option_id').in('group_id', ids),
     supabase.from('group_trip_budgets').select('group_id, max_trip').eq('user_id', userId).in('group_id', ids),
+    // 083: named seats for people not on Viantra yet; none before it is applied.
+    supabase.from('group_trip_seats').select('id, group_id, name, created_by, claimed_by, created_at').in('group_id', ids).is('claimed_by', null).order('created_at'),
   ]);
   const by = (rows, key = 'group_id') => {
     const m = new Map();
@@ -56,6 +59,7 @@ export async function listGroupTrips(userId) {
   const peopleBy = by(people.data);
   const optBy = by(options.data);
   const voteBy = by(votes.data);
+  const seatBy = by(seats.data);
   const budgetBy = new Map((budgets.data || []).map((b) => [b.group_id, b.max_trip]));
   const groups = await Promise.all(trips.map(async (g) => {
     const members = (peopleBy.get(g.id) || []).map((p) => ({
@@ -80,6 +84,7 @@ export async function listGroupTrips(userId) {
       votes: (voteBy.get(g.id) || []).map((v) => ({ kind: v.kind, userId: v.user_id, optionId: v.option_id })),
       myBudget: budgetBy.has(g.id) ? Number(budgetBy.get(g.id)) : null,
       band,
+      seats: (seatBy.get(g.id) || []).map(seatFromRow),
     };
   }));
   return { missing: false, groups };

@@ -9,6 +9,7 @@ import { formatMoney } from '../../lib/money.js';
 import { circleLink } from '../../auth/circles.js';
 import { firstName } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
+import { SeatFace, withSeats, GroupLinkBar } from '../ui/Seats.jsx';
 import { MiniButton, useSend } from '../ui/MiniButton.jsx';
 import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
@@ -59,7 +60,9 @@ export function StepWho({ c, me, plan, onGone }) {
   const isOwner = c.ownerId === me;
   const canNudge = (m) => joined && m.userId !== me && (states.get(m.userId) === 'open' || states.get(m.userId) === 'maybe');
   const first = people.find(canNudge) || null;
-  const n = people.length;
+  // Named seats stand in the ring after the members (083).
+  const ring = withSeats(people, c.seats);
+  const n = ring.length;
   const dateOf = (iso) => dayMonth(iso, lang);
   const word = { in: t('fr.whoIn'), open: t('fr.whoAsked'), maybe: t('fr.whoMaybe'), out: t('fr.whoOut') };
   // The invitation (my face open): "I am in" joins as today (respondCircle);
@@ -88,9 +91,18 @@ export function StepWho({ c, me, plan, onGone }) {
           <span>{t('fr.ofIn', { total: n })}</span>
         </p>
         <ul className="fr-who-l" aria-label={t('fr.stepWho')}>
-          {people.map((m, i) => {
+          {ring.map((m, i) => {
             const a = (i / Math.max(n, 1)) * 2 * Math.PI - Math.PI / 2;
             const at = { left: `${50 + 40 * Math.cos(a)}%`, top: `${50 + 40 * Math.sin(a)}%` };
+            if (m.seat) {
+              return (
+                <li key={m.userId} className="fr-who-p is-seat" style={at}>
+                  <span className="fr-who-face"><SeatFace name={m.name} /></span>
+                  <b>{firstName(m.name)}</b>
+                  <span className="sr-only">{t('ng.viaLink')}</span>
+                </li>
+              );
+            }
             const st = states.get(m.userId);
             const name = m.userId === me ? t('tg.you') : firstName(m.name);
             const face = (
@@ -119,6 +131,8 @@ export function StepWho({ c, me, plan, onGone }) {
           })}
         </ul>
       </div>
+
+      {joined && <GroupLinkBar kind="circle" group={c} title={c.name} />}
 
       {plan.ready && (joined || plan.replyBy) && (
         <div className="fr-facts">

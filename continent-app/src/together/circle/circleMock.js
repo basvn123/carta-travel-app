@@ -27,6 +27,7 @@ const at = (d) => `2026-${d}T10:00:00Z`;
 export function mockCircles() {
   const unif = {
     id: 'c-unif', name: 'Unif', ownerId: MOCK_ME, createdAt: at('10-01'), myStatus: 'joined',
+    seats: [{ id: 'seat-sofie', name: 'Sofie', createdBy: MOCK_ME }], // 083: a named seat
     members: [
       { userId: MOCK_ME, status: 'joined', handle: 'bas_v', name: 'Bas', emoji: '', homeAirport: 'BRU' },
       { userId: 'u-sam', status: 'joined', handle: 'sam_m', name: 'Sam Martens', emoji: '', homeAirport: 'BRU' },

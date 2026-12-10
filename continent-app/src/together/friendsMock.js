@@ -96,6 +96,7 @@ export function mockState() {
   const groups = empty ? [] : [
     {
       id: 'g-summer', title: 'Zuid 2027', ownerId: MOCK_ME, bookedPlanId: null, myStatus: 'joined',
+      seats: [{ id: 'seat-tom', name: 'Tom', createdBy: MOCK_ME }], // 083: a named seat
       members: [
         { userId: MOCK_ME, status: 'joined', handle: 'bas_v', name: 'Bas', emoji: '' },
         { userId: 'u-sam', status: 'joined', handle: 'sam_m', name: 'Sam Martens', emoji: '' },

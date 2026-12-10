@@ -14,6 +14,7 @@ import { VriendenHome, LooksLike } from './home/VriendenHome.jsx';
 import { FriendsHead } from './ui/FriendsHead.jsx';
 import { CircleView } from './circle/CircleView.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
+import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
 
 /**
@@ -171,10 +172,12 @@ export function TogetherPage({
       <GroupView groupId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} choices={choices}
         onOpenTripPlan={onOpenTripPlan} onSettle={() => toView('settle', viewId)} />
     );
+  } else if (v === 'who') {
+    body = <WhoAreYou headRef={headRef} onView={onView} />;
   } else if (v === 'newgroup') {
-    body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} onFind={() => onView('add')} />;
+    body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} onFind={() => onView('add')} />;
+    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
       <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}
