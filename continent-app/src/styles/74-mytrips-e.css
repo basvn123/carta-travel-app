@@ -519,6 +519,9 @@
 /* The column's own 32 px gap is the space above the first head (judgement
    mytrips 1, fix 2: the rest's margin and the head's margin made it 64). */
 .mytrips.mte .mt-trips-rest { display: block; margin-top: 0; }
+/* With no ticket (only drafts, or only past trips) that gap is not there and the
+   first head sat on the tab track: the same 12 px as above the ticket (audit 2026-12-10). */
+.mytrips.mte .atlas-body:not(:has(.atlas-hero)) .mt-trips-rest { margin-top: var(--space-3); }
 .mytrips.mte .mt-trips-rest .mt-two > .mt-section:first-child > .ink-sh:first-child { margin-top: 0; }
 .mytrips.mte .mt-trips-rest .mt-two { display: block; }
 .mytrips.mte .mt-trips-rest .mt-section { display: block; }
@@ -618,7 +621,11 @@
 
 .mte-card-cap { flex-basis: 100%; margin: 0; font-size: var(--text-label); font-weight: 800; line-height: 1.1; }
 .mte-card-name { flex: 1 1 100%; min-width: 0; margin: 0; }
-.mte-card.is-lead .mte-card-name { flex: 1 1 0; }
+/* The name is never narrower than its longest word: beside a wide figure with
+   its unit ("~€ 121 per dag, per persoon") it broke "Portu-gal"; now the
+   figure takes the next line instead (audit 2026-12-10). */
+.mte-card.is-lead .mte-card-name { flex: 1 1 0; min-width: min-content; }
+.mte-card.is-lead .mte-card-name button, .mte-card.is-lead .mte-card-name > span { overflow-wrap: break-word; }
 
 .mte-card-name button {
   display: block;

@@ -509,7 +509,9 @@ async function stateRules(page, v) {
       if (!q('.fr-sface.is-me')) out.push('no friends: no You face (What friends see)');
     }
     if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
-    if (variant === 'one' && n('.fr-quiet .fr-new-row') !== 2) out.push(`nothing shared: ${n('.fr-quiet .fr-new-row')} new rows, not 2`);
+    // One way on: the pinned New, not a second pair of rows on the page (audit 2026-12-10).
+    if (variant === 'one' && (n('.fr-quiet .btn-go, .fr-quiet a, .fr-quiet button') > 0 || !q('.fr-fab-wrap .fr-fab'))) out.push('nothing shared: the page repeats New, or New is not pinned');
+    if (q('.fr-label .fr-label-n:not(.sr-only)')) out.push('a count after a section label');
     if (variant === 'signedout' || variant === 'guest') {
       if (!q('.vr-out-go.btn-go')) out.push('signed out: no Sign in pill');
       if (!q('.fr-looks .fr-m-img')) out.push('signed out: no photo in What it looks like');

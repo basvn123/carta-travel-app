@@ -774,7 +774,7 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
   .fr-mini, .fr-disc, .fr-sface, .fr-req { transition: none; }
   .fr-mini.fr-mini-ok svg { animation: none; }
   .fr-mini-spin { animation: none; border-color: var(--action-text); opacity: 0.6; }
-  .fr-new-row, .fr-inv-pill { transition: none; }
+  .fr-inv-pill { transition: none; }
 }
 
 /* ==== The states (friends-empty.png, friends-signed-out.png, friends-invite.png) ==== */
@@ -788,32 +788,6 @@ button.fr-gc:active { scale: var(--press-scale-lg); }
 .vr-v3.is-quiet .fr-status { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* With no friends You stand in the strip under the head: the room is that much shorter. */
 .fr-page.is-zero .fr-state.state-screen { min-height: calc(100dvh - var(--mt-head-h) - var(--bottom-nav-h) - var(--fr-face-m) - var(--space-9)); }
-
-.fr-new-rows { display: grid; flex: 1 1 100%; gap: var(--space-2); max-width: var(--w-form); margin-top: var(--space-2); }
-
-.fr-new-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--plan-go-h);
-  padding: 0 var(--space-5) 0 var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-mt-plate);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-mt-ui);
-  font-weight: 800;
-  text-align: start;
-  cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
-}
-
-.fr-new-row:active { scale: var(--press-scale-sm); }
-.fr-new-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.fr-new-row span { flex: 1; }
-.fr-new-row i { display: grid; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: 50%; background: var(--plan-disc-bg); color: var(--action); }
 
 /* Signed out: the line under the title, the photo card, the pill. */
 .fr-out-line { margin: calc(-1 * var(--space-2)) 0 0; color: var(--text-2); font-size: var(--text-body); line-height: var(--leading-ui); }

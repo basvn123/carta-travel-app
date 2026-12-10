@@ -108,8 +108,18 @@ async function runOne(browser, v, w) {
     if (!shown) { rows.push({ v, w, tab: TABS[i], skip: 'no tabs' }); continue; }
     const ov = await overflow(page);
     const ax = await axe(page);
-    const row = { v, w, tab: TABS[i], overflow: ov, axe: ax, errors: [...errors] };
-    row.ok = ov <= 1 && !ax.length && !errors.length;
+    // Audit 2026-12-10 ("Portu-gal"): a card name never breaks inside a word,
+    // so it takes no more lines than it has words.
+    const split = await page.evaluate(() => [...document.querySelectorAll('.saved-trips-panel .mte-card-name :is(button, span)')].filter((b) => {
+      const words = b.textContent.trim().split(/\s+/).filter(Boolean);
+      if (!words.length || b.getBoundingClientRect().width === 0) return false;
+      const r = document.createRange();
+      r.selectNodeContents(b);
+      const tops = new Set([...r.getClientRects()].map((x) => Math.round(x.top)));
+      return tops.size > words.length;
+    }).map((b) => b.textContent.trim()));
+    const row = { v, w, tab: TABS[i], overflow: ov, axe: ax, errors: [...errors], split };
+    row.ok = ov <= 1 && !ax.length && !errors.length && !split.length;
     // K1 (reel tabs v2, checkpoint E): the head on every tab. Add a booking
     // is a plate with its word, no tab carries a count, the page has one h1,
     // and below 1024 px the way to Account (your face, or Sign in) ends the row.
@@ -1236,6 +1246,6 @@ const exBad = extras.filter((x) => x.error || x.examples?.some((e) => !e.same) |
 fs.writeFileSync(path.join(OUT, `verify-mytrips-${WIDTHS.join('_')}.json`), JSON.stringify({ results, extras }, null, 2));
 const maxCls = Math.max(0, ...results.map((r) => r.cls || 0));
 console.log(`checked ${results.length} variant-tab-width cells, ${bad.length} fail; max CLS ${maxCls.toFixed(4)}; example and motion checks ${extras.length}, ${exBad.length} fail`);
-for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, panes ${JSON.stringify(r.panes || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}`);
+for (const r of bad) console.log(`FAIL ${r.v} ${r.tab} ${r.w}: overflow ${r.overflow}, cls ${r.cls?.toFixed(4)}, head ${JSON.stringify(r.head || 'ok')}, panes ${JSON.stringify(r.panes || 'ok')}, checks ${JSON.stringify(r.checks || 'ok')}, axe ${JSON.stringify(r.axe)}, errors ${JSON.stringify(r.errors)}, split ${JSON.stringify(r.split || [])}`);
 for (const x of exBad) console.log(`FAIL ${x.v}: ${JSON.stringify(x)}`);
 process.exit(bad.length || exBad.length || placeBad.length || ticketBad.length ? 1 : 0);

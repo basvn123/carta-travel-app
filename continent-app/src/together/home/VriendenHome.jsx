@@ -246,9 +246,10 @@ function NuBand({ items, count, me, destinations, onView, onExDone, pending }) {
     <section className="vr-band is-nu fr-wait" id="vr-b-now" aria-labelledby="vr-b-now-h">
       <div className="fr-label">
         <h2 className="fr-label-h" id="vr-b-now-h" tabIndex={-1}>{t('fr.waiting')}</h2>
-        {/* The count is the status line (the dock's count says the same). */}
-        <span className="fr-label-n" data-fr="status" role="status">
-          <b className="fr-count num">{left}</b><span className="sr-only">{t('fr.waitingN', { n: left })}</span>
+        {/* The count stays the status line for readers only: no count after
+            a label (owner rule), and "All 7" and the dock say it (audit 2026-12-10). */}
+        <span className="fr-label-n sr-only" data-fr="status" role="status">
+          <b className="fr-count num" aria-hidden="true">{left}</b><span>{t('fr.waitingN', { n: left })}</span>
         </span>
         {order.length > NOW_CAP && (
           <Pressable className="fr-all" haptic="tick" aria-expanded={all} onClick={() => setAll((v) => !v)}>
@@ -683,7 +684,6 @@ export function VriendenHome({
                   <section className="fr-groups-sec vr-a" style={{ '--t': 900 }} aria-labelledby="fr-groups-h">
                     <div className="fr-label">
                       <h2 className="fr-label-h" id="fr-groups-h" tabIndex={-1}>{t('fr.groups')}</h2>
-                      {groups.length > 0 && <span className="fr-label-n num">{groups.length}</span>}
                     </div>
                     {groups.length > 0 && (
                       <GroupCards items={groups} me={me} meName={meName} friendIds={friendIds} destinations={destinations} onOpen={onOpen} />
@@ -692,23 +692,11 @@ export function VriendenHome({
                 )}
               </div>
             </div>
+            {/* Nothing shared yet: the picture and one short line; the pinned
+                New is the one way on, so the page no longer repeats it as two
+                rows (audit 2026-12-10, "don't let them do too much"). */}
             {quiet && (
-              <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')}>
-                {(canCircle || canGroup) && (
-                  <div className="fr-new-rows">
-                    {canCircle && (
-                      <Pressable className="fr-new-row" haptic="tick" onClick={() => onView('newcircle')}>
-                        <i aria-hidden="true"><HouseIcon.people size={20} /></i><span>{t('vr.newCircle')}</span><HouseIcon.arrow size={18} />
-                      </Pressable>
-                    )}
-                    {canGroup && (
-                      <Pressable className="fr-new-row" haptic="tick" onClick={() => onView('newgroup')}>
-                        <i aria-hidden="true"><HouseIcon.euro size={20} /></i><span>{t('tg.newGroup')}</span><HouseIcon.arrow size={18} />
-                      </Pressable>
-                    )}
-                  </div>
-                )}
-              </StateScreen>
+              <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')} />
             )}
           </div>
           {newOpen && (
