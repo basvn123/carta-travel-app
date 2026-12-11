@@ -450,7 +450,7 @@ export const de = {
   'extras.bookedTitle': 'Abhaken, sobald wirklich gebucht',
   'extras.customPlaceholder': 'Was hast du gebucht? (Dinner, Tour, Museum...)',
   'extras.removeTitle': 'Entfernen',
-  'extras.est': '~{price}',
+  'extras.est': '{price} geschätzt',
   'extras.refPlaceholder': 'Buchungscode',
   'extras.pricePlaceholder': 'Bezahlt (EUR)',
   'extras.linkPlaceholder': 'Buchungslink',

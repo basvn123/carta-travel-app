@@ -250,10 +250,12 @@
    the day strip scrolls inside itself, the day never does. */
 .day-ws .map-drawer-body,
 .day-ws .dayws-scroll { overflow-x: hidden; }
-/* K1, trip overview: in the Reizen layer the dock stays, Reizen marked (comp v2). */
+/* K1, trip overview: in the Reizen layer the dock stays, Reizen marked (comp v2).
+   A day under an overlay (Vrienden, Account, Reizen's list: its tab is inert)
+   never hides the dock (Reizen round 2, B1). */
 @media (max-width: 1023px) {
-  html:not(.is-trip-layer) body:has(.day-ws:not(.tab-keep-hidden .day-ws)) .bottom-nav { display: none; }
-  html:not(.is-trip-layer):has(.day-ws:not(.tab-keep-hidden .day-ws)) { --bottom-nav-h: 0px; }
+  html:not(.is-trip-layer) body:has(.day-ws:not(.tab-keep-hidden .day-ws):not([inert] .day-ws)) .bottom-nav { display: none; }
+  html:not(.is-trip-layer):has(.day-ws:not(.tab-keep-hidden .day-ws):not([inert] .day-ws)) { --bottom-nav-h: 0px; }
 }
 
 /* ---- K1, reel tabs v2, commit 5b: a day with stops on a strict grid (the
@@ -780,8 +782,9 @@
 .dayi-shot .day-thumb { width: 42px; height: 42px; border-radius: var(--radius-action); object-fit: cover; }
 .dayi-shot .day-thumb-empty { display: grid; place-items: center; background: var(--plan-disc-bg); color: var(--action-hover); }
 .dayi-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
-.dayi-t b { overflow: hidden; font-size: var(--text-body); font-weight: 800; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
-.dayi-t small { overflow: hidden; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+/* A long name wraps, never "..." (owner's rule; Reizen round 2 P11). */
+.dayi-t b { font-size: var(--text-body); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.dayi-t small { color: var(--text-2); font-size: var(--text-caption); font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
 .dayi-row .btn.dayi-add { flex: none; display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); box-shadow: none; }
 /* The day's ground is the sand all the way down, the foot too (no grey-green). */
 .day-ws.is-drawer .map-drawer.is-full { background: var(--plan-sand); }

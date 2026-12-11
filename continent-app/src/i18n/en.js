@@ -483,7 +483,7 @@ export const en = {
   'extras.bookedTitle': 'Tick once this is really booked',
   'extras.customPlaceholder': 'What did you book? (dinner, tour, museum...)',
   'extras.removeTitle': 'Remove',
-  'extras.est': '~{price}',
+  'extras.est': '{price} estimated',
   'extras.refPlaceholder': 'Confirmation code',
   'extras.pricePlaceholder': 'Paid (EUR)',
   'extras.linkPlaceholder': 'Booking link',

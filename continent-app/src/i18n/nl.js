@@ -459,7 +459,7 @@ export const nl = {
   'extras.bookedTitle': 'Vink aan zodra dit echt geboekt is',
   'extras.customPlaceholder': 'Wat heb je geboekt? (diner, tour, museum...)',
   'extras.removeTitle': 'Verwijderen',
-  'extras.est': '~{price}',
+  'extras.est': '{price} geschat',
   'extras.refPlaceholder': 'Boekingscode',
   'extras.pricePlaceholder': 'Betaald (EUR)',
   'extras.linkPlaceholder': 'Boekingslink',

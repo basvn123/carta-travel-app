@@ -450,7 +450,7 @@ export const es = {
   'extras.bookedTitle': 'Marca cuando esté reservado de verdad',
   'extras.customPlaceholder': '¿Qué has reservado? (cena, tour, museo...)',
   'extras.removeTitle': 'Eliminar',
-  'extras.est': '~{price}',
+  'extras.est': '{price} estimado',
   'extras.refPlaceholder': 'Código de confirmación',
   'extras.pricePlaceholder': 'Pagado (EUR)',
   'extras.linkPlaceholder': 'Enlace de la reserva',

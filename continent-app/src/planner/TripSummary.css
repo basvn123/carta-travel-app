@@ -2077,10 +2077,11 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-dock-fig small { color: var(--text-2); font-size: var(--text-caption); font-weight: 700; }
 .tpg-reel .tpg-dock-go.btn-go { flex: 1 1 auto; min-width: 0; }
 .tpg-reel .tpg-dock .btn { box-shadow: var(--elev-soft); }
-/* K1, trip overview: in the Reizen layer the dock stays, Reizen marked (comp v2). */
+/* K1, trip overview: in the Reizen layer the dock stays, Reizen marked (comp v2).
+   A trip page under an overlay (its tab is inert) never hides the dock (Reizen round 2, B1). */
 @media (max-width: 1023px) {
-  html:not(.is-trip-layer) body:has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) .bottom-nav { display: none; }
-  html:not(.is-trip-layer):has(.pf:not(.tab-keep-hidden .pf) .tpg-reel) { --bottom-nav-h: 0px; }
+  html:not(.is-trip-layer) body:has(.pf:not(.tab-keep-hidden .pf):not([inert] .pf) .tpg-reel) .bottom-nav { display: none; }
+  html:not(.is-trip-layer):has(.pf:not(.tab-keep-hidden .pf):not([inert] .pf) .tpg-reel) { --bottom-nav-h: 0px; }
 }
 @media (min-width: 769px) {
   .tpg-reel .tpg-hero { margin: 0; min-height: calc(var(--trip-head-photo-h) + var(--space-8)); border-radius: var(--radius-hero); overflow: hidden; }

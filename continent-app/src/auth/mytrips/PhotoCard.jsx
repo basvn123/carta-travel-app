@@ -56,7 +56,7 @@ export function PhotoCard({
           <h4 className="mte-card-name" id={`mte-card-${id}`}>{onOpen ? <Pressable onClick={onOpen}>{title}</Pressable> : <span>{title}</span>}</h4>
           {fig ? (
             <p className="mte-card-fg" data-mte="fig">
-              <b>{fig.est ? '~' : ''}{formatMoney(fig.value)}</b>
+              <b>{formatMoney(fig.value)}</b>
               {fig.unit && <small>{fig.unit}</small>}
             </p>
           ) : figure ? (
