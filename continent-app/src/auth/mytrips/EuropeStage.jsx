@@ -143,6 +143,9 @@ export const EuropeStage = forwardRef(function EuropeStage({
   const { t } = useI18n();
   const L = layer || NO_LAYER;
   const empty = been.size === 0;
+  // Marking the first countries on an empty map: the map stays for this
+  // visit, so it does not fold into the row under the first tap.
+  const [marking] = useState(empty);
   const wide = useWide();
   const [open, setOpen] = useState(false);
   const sumRef = useRef(null);
@@ -221,12 +224,14 @@ export const EuropeStage = forwardRef(function EuropeStage({
   // far along) and the years; the row opens the whole map with its counter
   // and the region goal in a sheet (owner 2026-12-10, head comp v1 B: "I like
   // B, but just remove nog 1: Ierland" from the row).
-  // Hand marks alone keep the map on the page: it is where you tap them.
+  // Hand marks alone get the same row (owner 2026-12-11, round 2 L10: without
+  // the example the big page came back); the sheet's map is still where you
+  // tap them, and the year line simply stays away with no dated trip.
   // The year line lives in the sheet only, beside the map it filters (owner
   // 2026-12-10: "does this still have value?" on the page); the row always
   // counts every year, and closing the sheet drops a picked year so nothing
   // stays filtered without its control in sight.
-  if (!empty && years.length > 0 && !wide) {
+  if (!empty && !wide && !marking) {
     const all = been.size;
     const share = total > 0 ? Math.round((100 * all) / total) : 0;
     return (

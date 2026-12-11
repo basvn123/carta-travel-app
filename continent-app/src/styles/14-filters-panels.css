@@ -1185,3 +1185,23 @@
    ─ sections). They override earlier rules where needed.
    ═══════════════════════════════════════════════════════════════════════ */
 
+
+/* The card's menu (MoreMenu, the trip finder's card): rows on the sheet's ground, a disc each.
+   Global, not in 87-trip-finder.css: that chunk loads lazily, so a trip page reached
+   directly showed "BoekZoek op Google Flights" on one line (K1 round 2, P4). */
+.tff-menu-rows { margin: 0; padding: 0; list-style: none; }
+.tff-menu-rows .tff-card-item.btn {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
+  color: var(--text);
+  text-align: start;
+}
+.tff-menu-rows .tff-card-item .btn-label { display: flex; align-items: center; gap: var(--space-3); }
+.tff-menu-disc { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
+.tff-menu-t { display: grid; gap: 2px; font-size: var(--text-lead); font-weight: 800; }
+.tff-menu-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
