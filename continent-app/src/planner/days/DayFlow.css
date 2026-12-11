@@ -85,40 +85,36 @@
   .tdo .is-done .tdo-dn { animation: tdo-done var(--dur-settle) var(--ease-tick); }
 }
 
-/* ---- Plan your days (DaysPrompt): three answer cards with drawn icons ---- */
-.pdh .fsheet-title { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
-.pdh .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
-.pdh .pf-stroke svg { position: absolute; left: -3px; bottom: -9px; width: calc(100% + 5px); height: 11px; overflow: visible; pointer-events: none; }
-.pdh .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 5; stroke-linecap: round; }
-.pdh.is-how .pdh-ways { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-.pdh.is-how .btn.pdh-way {
-  position: relative;
-  min-height: 0;
-  padding: 14px;
-  border: 0;
-  outline: 0;
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--elev-soft);
-  text-align: left;
-}
-.pdh.is-how .pdh-way .btn-label { display: grid; grid-template-columns: 58px minmax(0, 1fr) 24px; align-items: center; gap: 14px; width: 100%; white-space: normal; }
-.pdh.is-how .btn.pdh-way.is-on { background: var(--surface); outline: var(--stroke-focus) solid var(--action); outline-offset: 0; }
-.pdh.is-how .pdh-way-ic { width: 58px; height: 58px; border-radius: var(--radius-field); background: var(--select-bg); color: var(--text); }
-.pdh.is-how .pdh-way-ic svg { width: 30px; height: 30px; }
-.pdh.is-how .pdh-way.is-on .pdh-way-ic { background: var(--action); color: var(--action-text); }
-.pdh.is-how .pdh-way-txt { display: grid; gap: 2px; }
-.pdh.is-how .pdh-way-name { padding: 0; font-size: var(--text-lead); font-weight: 800; letter-spacing: -0.01em; }
-.pdh.is-how .pdh-way-sub { font-size: var(--text-label); line-height: 1.35; color: var(--text-2); }
-.pdh.is-how .pdh-way-tick { position: static; width: 24px; height: 24px; border: 2px solid var(--edge); border-radius: var(--radius-pill); background: none; }
-.pdh.is-how .pdh-way.is-on .pdh-way-tick { display: grid; place-items: center; border: 0; background: var(--action); }
-.pdh.is-how .pdh-way.is-on .pdh-way-tick::after { content: ""; width: 9px; height: 5px; border-left: 2.5px solid var(--action-text); border-bottom: 2.5px solid var(--action-text); transform: translateY(-1px) rotate(-45deg); }
-.pdh.is-how .pdh-chips .chip { min-height: var(--tap); }
-.pdh.is-how .pdh-foot .btn { min-height: var(--tap-main); border-radius: var(--radius-pill); }
-@media (min-width: 769px) { .pdh.is-how .pdh-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pdh.is-how .pdh-way .btn-label { grid-template-columns: minmax(0, 1fr) 24px; } .pdh.is-how .pdh-way-ic { grid-column: 1 / -1; } .pdh.is-how .btn.pdh-way { align-items: flex-start; } .pdh.is-how .pdh-way-tick { position: absolute; top: 14px; right: 14px; } }
+/* ---- The one start for planning a day (DaysPrompt, K1 Reizen round 2 L9,
+   comp v6 PlanStart): the umber line names the day and the town over the big
+   question; three cream cards with a disc, the chosen one ringed in terracotta
+   with its disc filled; the pace a cream track with a terracotta pill; one
+   main pill whose label follows the choice. ---- */
+.fsheet.pdh.pds .fsheet-title { display: grid; gap: var(--space-1); font-size: var(--text-day-title); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.pds .pds-kicker { color: var(--umber-700); font-size: var(--text-lead); font-weight: 700; letter-spacing: 0; }
+.fsheet.pdh.pds.is-prefs .fsheet-title { font-size: var(--text-headline); }
+.pds-body { display: grid; gap: 18px; padding-top: var(--space-2); }
+.pds-ways { display: grid; gap: 10px; }
+.pds-way { display: flex; align-items: center; gap: 14px; width: 100%; min-height: var(--tap); padding: var(--space-4); border: 0; border-radius: var(--radius-row); background: var(--plan-cream); color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.pds-way.is-on { outline: var(--plan-edge) solid var(--action); outline-offset: -2px; }
+.pds-way:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pds-way-ic { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.pds-way-ic svg { width: 26px; height: 26px; }
+.pds-way.is-on .pds-way-ic { background: var(--action); color: var(--action-text); }
+.pds-way-txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.pds-way-txt b { font-size: var(--text-figure); font-weight: 800; line-height: 1.2; }
+.pds-way-txt small { color: var(--text-2); font-size: var(--text-body); line-height: 1.35; }
+.pds-pace { display: grid; gap: 10px; }
+.pds-pace-h { display: flex; align-items: baseline; gap: var(--space-2); margin: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 800; }
+.pds .seg.pds-seg { padding: 4px; border: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-cream); }
+.pds .seg.pds-seg .seg-item { font-size: var(--text-lead); color: var(--text-2); }
+.pds .seg.pds-seg .seg-item.is-selected { background: var(--action); color: var(--action-text); font-weight: 800; }
+.pds-foot { display: grid; gap: var(--space-2); }
+.pds-foot .btn.pds-go { min-height: var(--plan-go-h); border-radius: var(--radius-pill); font-size: var(--text-figure); font-weight: 800; }
+.pds-foot .btn.pds-scope { min-height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-weight: 700; }
 @media (prefers-reduced-motion: no-preference) {
-  .pdh.is-how .btn.pdh-way { transition: box-shadow var(--dur-2) var(--ease-settle), transform var(--dur-2) var(--ease-tick); }
-  .pdh.is-how .btn.pdh-way:active { transform: scale(0.98); }
+  .pds-way { transition: transform var(--dur-2) var(--ease-tick); }
+  .pds-way:active { transform: scale(0.98); }
 }
 
 /* ---- A day: its own note and pace ---- */
@@ -204,11 +200,6 @@
    head (back, the trip, "Day 2 of 8, all days", Share, dots), the day strip
    with its brackets, an empty day ringed, and one pinned door to Ask
    Viantra. No dock under a day below 1024 px. ---- */
-.pdh.is-how .btn.pdh-way { border: 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-row); background: none; box-shadow: none; }
-.pdh.is-how .btn.pdh-way.is-on { border-bottom-color: transparent; background: var(--plan-cream); outline: var(--plan-edge) solid var(--primary); outline-offset: 0; box-shadow: var(--elev-soft); }
-.pdh.is-how .pdh-way-ic { background: var(--plan-disc-bg); }
-.pdh-way-next { margin-top: 2px; color: var(--text); font-size: var(--text-caption); font-weight: 800; }
-.pdh.is-how .pdh-way.is-on .pdh-way-next { color: var(--action-hover); }
 .pdh-foot .btn-go { width: 100%; }
 
 .dayh { display: flex; align-items: center; gap: var(--space-2); min-height: calc(var(--tap) + var(--space-4)); padding: var(--space-2) var(--gutter); background: var(--plan-sand); }
@@ -559,21 +550,14 @@
    chosen way on a cream plate with the terracotta edge, the pace as cream
    pills, the chosen one terracotta. The best order's ask sits on the same
    stone. ---- */
-.fsheet.pdh, .fsheet.dayp-ask-sheet.tff-card-sheet { background: var(--surface-page); }
+.fsheet.pdh, .fsheet.dayp-ask-sheet.tff-card-sheet { background: var(--plan-sand); }
 .fsheet.pdh .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
 .fsheet.pdh .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
 .fsheet.pdh .fsheet-title { font-size: var(--text-headline); }
 .fsheet.pdh .fsheet-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
-.pdh.is-how .pdh-body { padding-top: var(--space-3); }
-.pdh.is-how .pdh-ways { gap: 0; }
-.pdh.is-how .btn.pdh-way { padding: var(--space-3) 14px; }
-.pdh.is-how .pdh-way .btn-label { grid-template-columns: var(--plan-disc) minmax(0, 1fr) 24px; gap: var(--space-3); }
-.pdh.is-how .pdh-way-ic { width: var(--plan-disc); height: var(--plan-disc); border-radius: var(--radius-pill); }
-.pdh.is-how .pdh-way-sub { color: var(--text-2); }
 .pdh .pdh-q { color: var(--text-3); font-size: var(--text-label); font-weight: 800; }
 .pdh .pdh-chips .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
 .pdh .pdh-chips .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
-@media (min-width: 769px) { .pdh.is-how .pdh-ways { gap: var(--space-2); } .pdh.is-how .pdh-way .btn-label { grid-template-columns: minmax(0, 1fr) 24px; } }
 
 /* ---- K1, reel tabs v2, judgement plan B part 2: All days in the day's
    family (the approved comp draws no All days of its own; the judge asked
@@ -748,7 +732,7 @@
 .dayws-add .daya-picks .ui-chip { font-size: var(--text-body); }
 .dayws-add .daya-empty .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); font-size: var(--text-body); font-weight: 700; }
 
-.fsheet.day-receipt-sheet { background: var(--surface-page); --costbar-fill-0: var(--action-hover); --costbar-fill-1: var(--action); --costbar-fill-2: var(--plan-mark); --costbar-fill-3: var(--text-3); }
+.fsheet.day-receipt-sheet { background: var(--plan-sand); --costbar-fill-0: var(--action-hover); --costbar-fill-1: var(--action); --costbar-fill-2: var(--plan-mark); --costbar-fill-3: var(--text-3); }
 .day-receipt-sheet .frr-card { border-color: var(--plan-hair); background: var(--plan-cream); }
 .day-receipt-sheet .frr-head { border-bottom-color: var(--plan-hair); background: var(--plan-sand); }
 .day-receipt-sheet .frr-foot { background: var(--plan-sand); }

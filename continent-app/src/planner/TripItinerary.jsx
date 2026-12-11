@@ -4,8 +4,9 @@ import { PartnerMark } from '../components/PartnerMark.jsx';
 import { eur, eurExact, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
-import { TripExtras } from './TripExtras.jsx';
 import { TripNotes } from './trip/TripNotes.jsx';
+import { TripBookings, NotesSwitch } from './trip/TripBookings.jsx';
+import { PackList } from './trip/PackList.jsx';
 import { loadTripExtras, persistTripExtras, subscribeDayPlanStore } from './dayPlanStore.js';
 import { googleMapsDirParts, GMAPS_STOPS_PHONE, GMAPS_STOPS_DESKTOP } from '../lib/routing.js';
 import { cityCoords } from '../lib/runtime_pricing.js';
@@ -19,11 +20,10 @@ import { cityLabel } from '../lib/placeName.js';
 import { PlanTotal, PaidField } from './PlanTotal.jsx';
 import { scrollBehavior } from '../lib/motion.js';
 import { usePaywall } from '../hooks/usePaywall.jsx';
-import { TrainIcon, BusIcon, CarIcon, FerryIcon, BedIcon, ReceiptIcon, ShareIcon, DownloadIcon, MapPinIcon, RouteIcon, CalendarIcon, LinkIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, TicketIcon, LuggageIcon, PencilIcon, ExternalIcon, PlusIcon, SwapIcon, MedalIcon } from '../components/Icons.jsx';
+import { TrainIcon, BusIcon, CarIcon, FerryIcon, BedIcon, ReceiptIcon, ShareIcon, DownloadIcon, MapPinIcon, RouteIcon, CalendarIcon, LinkIcon, ChevronDownIcon, ChevronRightIcon, CloseIcon, LuggageIcon, PencilIcon, ExternalIcon, PlusIcon, SwapIcon, MedalIcon } from '../components/Icons.jsx';
 import { PlaneIcon } from '../components/TransportIcons.jsx';
 import { TRAVEL_MODE_LABEL, googleFlightsLink, legLinks, stayBookLinks } from '../lib/transportLinks.js';
 import { AirportLine } from './trip/AirportLine.jsx';
-import { SheetShell } from '../browse/SheetShell.jsx';
 import { AirlineMark, FlightRow, HoursFilter } from '../components/flights/Flights.jsx';
 import { countWord, legMinutes } from './finder/finderText.js';
 import { bagTier } from '../lib/flights/bagFees.js';
@@ -608,7 +608,7 @@ export function TripItinerary({
   driveLegs = null, stayCosts = [], carRental = null, vignettes = null, carLocal = null,
   tripHasCar = false,
   setTransferMode = null,
-  activeStopIndex, onSelectStop, onPlanDay, isDayPlanned = null,
+  activeStopIndex, onSelectStop, onPlanDay, isDayPlanned = null, onStartDay = null,
   extrasPlanId = null,
   // T432: the one priced trip (lib/tripTotal.js) and the traveller's own
   // figures, each typed where the thing it paid for is shown.
@@ -680,16 +680,20 @@ export function TripItinerary({
   // The trip's bookable elements, each with our estimate so a real booked
   // price can be judged against it at a glance. A flight has no estimate:
   // Viantra does not price flights (T273).
+  // `when` is the date line Notities' Boekingen prints under each (K1 round 2, L11).
   const bookingRows = [];
+  const firstDay = stopDetails.find((s) => s.dest)?.arriveDate || '';
+  const lastDay = [...stopDetails].reverse().find((s) => s.dest)?.departDate || '';
   if (flight?.combinable) {
-    bookingRows.push({ key: 'flight-out', label: `${t('extras.flightOut')}: ${t('itin.fromTo', { a: flight.origin, b: flight.into_anchor })}`, estimate: null });
-    bookingRows.push({ key: 'flight-home', label: `${t('extras.flightHome')}: ${t('itin.fromTo', { a: flight.out_anchor, b: flight.origin })}`, estimate: null });
+    bookingRows.push({ key: 'flight-out', label: `${t('extras.flightOut')}: ${t('itin.fromTo', { a: flight.origin, b: flight.into_anchor })}`, estimate: null, when: fmtLong(firstDay) });
+    bookingRows.push({ key: 'flight-home', label: `${t('extras.flightHome')}: ${t('itin.fromTo', { a: flight.out_anchor, b: flight.origin })}`, estimate: null, when: fmtLong(lastDay) });
   } else if (flight?.own) {
-    bookingRows.push({ key: 'flight', label: `${t('itin.ownTravelIn')}: ${ownTravelHow(flight, t)}`, estimate: flight.cost_total || null });
+    bookingRows.push({ key: 'flight', label: `${t('itin.ownTravelIn')}: ${ownTravelHow(flight, t)}`, estimate: flight.cost_total || null, when: fmtLong(firstDay) });
   }
   stopDetails.forEach((s, i) => {
     if (!s.dest) return;
     bookingRows.push({
+      when: [fmtLong(s.arriveDate), s.nights > 0 ? t(s.nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: s.nights }) : ''].filter(Boolean).join(', '),
       key: `stay-${i}`, label: t('extras.stayIn', { city: s.dest.city }), estimate: stayCosts[i]?.accomTotal ?? null,
       findUrl: stayBookLinks({
         tier: s.stayTier || tripStayTier, city: s.dest.city, country: s.dest.country, checkin: s.arriveDate, checkout: s.departDate,
@@ -703,12 +707,13 @@ export function TripItinerary({
     if (leg && leg.mode && !leg.no_road && next && leg.mode !== 'car') {
       const link = legLinks({ from: { city: s.dest.city, iso2: s.dest.iso2 }, to: { city: next.city, iso2: next.iso2 }, mode: leg.mode, date: next ? stopDetails[i + 1].arriveDate : '' })[0];
       bookingRows.push({
+        when: fmtLong(stopDetails[i + 1].arriveDate),
         key: `leg-${i}`, label: t('plan.legBooking', { a: s.dest.city, b: next.city }), estimate: leg.ground_total ?? null,
         findUrl: link?.url || null, findLabel: t('plan.findTickets'),
       });
     }
   });
-  if (carRental) bookingRows.push({ key: 'car', label: t('extras.car'), estimate: carRental.eur_total ?? null });
+  if (carRental) bookingRows.push({ key: 'car', label: t('extras.car'), estimate: carRental.eur_total ?? null, when: fmtLong(firstDay) });
 
   // Everything the share text / printable PDF needs, in one bag.
   // Viantra's flight each way (T518): shown where no fare of their own is typed.
@@ -723,23 +728,23 @@ export function TripItinerary({
     extras, bookingRows,
   };
 
-  // The four tools and what each holds now, for its tile.
-  // The sheet lists the trip's rows and the ones the traveller added
-  // (TripExtras customRows); the Bookings row counts both, as the sheet shows them.
-  const sheetKeys = [...bookingRows.map((r) => r.key), ...Object.keys(extras.bookings || {}).filter((k) => k.startsWith('custom:'))];
-  const doneBookings = sheetKeys.filter((k) => extras.bookings?.[k]?.done).length;
+  // The kit's tools and what each holds now, for its row.
   const packed = (extras.checklist || []).filter((c) => c.done).length;
   const tools = [
-    // T1011 (owner): the kit is what is carried out: the bookings and the
-    // packing list, each with how far along it is. Notes have their own tab;
-    // group expenses left the trip page (T1012, owner: a section of their own
-    // comes later). K1 (judgement trips 4): the count is over the rows of
-    // the Bookings sheet this row opens, so ticking one there moves it; the
-    // trip page's own bookable parts (bookRows) were another list.
-    { key: 'bookings', Icon: TicketIcon, tone: 'lagoon', title: t('plan.toolBookings'), state: t('plan.toolBookedOf', { n: doneBookings, of: sheetKeys.length }), of: sheetKeys.length, n: doneBookings },
+    // T1011 (owner): the kit is what is carried out, each with how far along
+    // it is. K1 round 2 (L11, owner): Boekingen left the kit for Notities
+    // (Notities | Boekingen); the Paklijst and Voor je vertrekt stay.
     { key: 'packing', Icon: LuggageIcon, tone: 'sun', title: t('plan.toolPacking'), state: (extras.checklist || []).length ? t('plan.toolPackedOf', { n: packed, of: extras.checklist.length }) : t('plan.toolEmpty'), of: (extras.checklist || []).length, n: packed },
   ];
-  const openTool = tools.find((x) => x.key === toolOpen) || null;
+  // Notities | Boekingen on the Notities tab (K1 round 2, L11).
+  const [notesView, setNotesView] = useState('notes');
+  const extrasDays = dayPlan.map((d) => ({ n: d.dayNum, city: d.stop.dest?.city || '', date: d.date }));
+  const importContext = {
+    stops: stopDetails.filter((s) => s.dest).map((s) => ({
+      city: s.dest.city, country: s.dest.country, arrive: s.arriveDate || '', nights: s.nights,
+    })),
+    groupSize,
+  };
 
   // Files need a pass; links do not. Sharing a trip is how somebody else
   // first hears about Viantra, so gating it would tax the only marketing this
@@ -1244,7 +1249,7 @@ export function TripItinerary({
                       return (
                         <li className="itin-empty-town" data-stop={i}>
                           <Button variant="quiet" className="itin-empty-town-add" haptic="tick" iconStart={<PlusIcon size={16} />}
-                            aria-label={t('tp.stop.emptyTownAdd', { city: town })} onClick={() => onPlanDay(first)}>
+                            aria-label={t('tp.stop.emptyTownAdd', { city: town })} onClick={() => (onStartDay ? onStartDay(first) : onPlanDay(first))}>
                             {t('rp5.addStop')}
                           </Button>
                         </li>
@@ -1403,7 +1408,7 @@ export function TripItinerary({
                       <Button
                         variant={planned ? 'quiet' : 'secondary'}
                         className="itin-day-plan-btn"
-                        onClick={() => onPlanDay(d)}
+                        onClick={() => (!planned && onStartDay ? onStartDay(d) : onPlanDay(d))}
                         title={t(planned ? 'itin.changeDayTitle' : 'itin.shapeDayTitle', { n: d.dayNum })}
                       >
                         {planned ? t('itin.editPlan') : t('itin.plan')}
@@ -1512,46 +1517,38 @@ export function TripItinerary({
             {shareState && <li><p className="itin-export-note tpsh-note" role="status">{shareState}</p></li>}
           </ul>}
 
-          {show('before') && beforeSlot}
+          {/* K1 round 2 (L11): Voor je vertrekt keeps its kept tips in this
+              trip's extras, so the slot may ask for them. */}
+          {show('before') && (typeof beforeSlot === 'function' ? beforeSlot({ extras, saveExtras }) : beforeSlot)}
 
 
-          {/* T889: the trip page's Notes tab, the extras inline: the bookings
-              with Viantra's booking reader, the inbox, the notes and the packing
-              list (its basics a tap away). */}
           {/* T1015: the Notes tab is the trip's notes and its documents
-              (TripNotes); the bookings and the packing list are the
-              Itinerary's kit. */}
+              (TripNotes). K1 round 2 (L11, comp `Notities.dc.html`): a
+              switch Notities | Boekingen; Boekingen holds the trip's bookings
+              (they left the Reiskit) and the documents. */}
           {show('extras') && (
-            <TripNotes
-              planId={extrasPlanId || 'tripdraft'}
-              notes={extras.notes || ''}
-              onNotes={(text) => saveExtras({ ...extras, notes: text })}
-              extras={extras}
-              onExtras={saveExtras}
-              days={dayPlan.map((d) => ({ n: d.dayNum, iso: d.date || '', place: d.stop?.dest?.city || '' }))}
-            />
+            <div className="tnt-tabbed">
+              <NotesSwitch value={notesView} onChange={setNotesView} panelId="tnt-panel" />
+              <div id="tnt-panel" role="tabpanel" aria-label={notesView === 'notes' ? t('tp.notes.title') : t('plan.toolBookings')}>
+                {notesView === 'books' && (
+                  <TripBookings rows={bookingRows} extras={extras} onChange={saveExtras} days={extrasDays} importContext={importContext} />
+                )}
+                <TripNotes
+                  key={notesView}
+                  part={notesView === 'notes' ? 'notes' : 'docs'}
+                  planId={extrasPlanId || 'tripdraft'}
+                  notes={extras.notes || ''}
+                  onNotes={(text) => saveExtras({ ...extras, notes: text })}
+                  extras={extras}
+                  onExtras={saveExtras}
+                  days={dayPlan.map((d) => ({ n: d.dayNum, iso: d.date || '', place: d.stop?.dest?.city || '' }))}
+                />
+              </div>
+            </div>
           )}
       </div>
 
-      {openTool && (
-        <SheetShell title={openTool.title} onClose={() => setToolOpen('')} className="itin-tool-sheet" labelId="itin-tool-sheet-title">
-          {(
-            <TripExtras
-              only={openTool.key}
-              rows={bookingRows}
-              extras={extras}
-              onChange={saveExtras}
-              days={dayPlan.map((d) => ({ n: d.dayNum, city: d.stop.dest?.city || '', date: d.date }))}
-              importContext={{
-                stops: stopDetails.filter((s) => s.dest).map((s) => ({
-                  city: s.dest.city, country: s.dest.country, arrive: s.arriveDate || '', nights: s.nights,
-                })),
-                groupSize,
-              }}
-            />
-          )}
-        </SheetShell>
-      )}
+      {toolOpen === 'packing' && <PackList extras={extras} onChange={saveExtras} onClose={() => setToolOpen('')} />}
     </div>
   );
 }

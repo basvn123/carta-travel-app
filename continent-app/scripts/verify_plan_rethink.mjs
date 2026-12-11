@@ -370,11 +370,8 @@ if (landed) {
   await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(3000);
   await shot('7-lander-trip');
-  // K1, reel tabs v2: the cost card (with the open-jaw choice) is the Costs
-  // tab's below 1024 px; the settings card left for the line on the photo.
-  if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
-  await page.waitForTimeout(600);
-  await openEstimate();
+  // K1 Reizen round 2: the open-jaw choice is the More menu's "Flight home" sheet.
+  await openTripTool('jaw');
   check('lander trip page: the open-jaw toggle (two towns)', (await page.locator('[data-open-jaw]').count()) === 1);
   // It still works where it now lives: the other way of flying can be chosen, and chosen back.
   const jawRadios = page.locator('[data-open-jaw] input[type="radio"]');
@@ -384,7 +381,7 @@ if (landed) {
     // The radio is drawn by its label: tap that, as a traveller does.
     await page.locator('[data-open-jaw] label').nth(jawOther).click().catch(() => {});
     await page.waitForTimeout(600);
-    await openEstimate();
+    await openTripTool('jaw');
     const now = await page.locator('[data-open-jaw] input[type="radio"]').evaluateAll((els) => els.findIndex((e) => e.checked));
     check('lander trip page: the open-jaw choice switches', now === jawOther, `${jawWas} to ${now}`);
     if (jawWas >= 0) await page.locator('[data-open-jaw] label').nth(jawWas).click().catch(() => {});
@@ -392,6 +389,8 @@ if (landed) {
   } else {
     check('lander trip page: the open-jaw choice switches', true, 'one way priced only');
   }
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.waitForTimeout(400);
   // The tabs and the tab's body share the page's edge.
   const gap = await page.evaluate(() => {
     const tabs = document.querySelector('.is-trip-page .tpg-seg')?.getBoundingClientRect();
@@ -458,12 +457,15 @@ check('styled: the app-wide style is unchanged until Keep', active === 'v1', act
 check('styled: no sideways scroll on the list', (await overflow()) <= 1, `${await overflow()}px`);
 await tapCheck('styled list');
 
-// K1 (reel tabs v2, the Costs match f3e91338c2): below 1024 px the cost card
-// (the booked split, the money left, the open-jaw choice) stands behind the
-// Costs tab's row "The estimate, line by line". Open it when it is there.
-async function openEstimate() {
-  const door = page.locator('[data-testid="cst-est-door"]').first();
-  if ((await door.count()) && (await door.getAttribute('aria-expanded')) !== 'true') await door.click().catch(() => {});
+// K1 Reizen round 2: the estimate fold left Kosten; the open-jaw choice and
+// the budget are rows of the trip's More menu, each in its own sheet. Open
+// the one asked for unless its sheet is already up.
+async function openTripTool(kind) {
+  const inSheet = kind === 'jaw' ? '[data-open-jaw]' : '[data-testid="tp-budget"]';
+  if (await page.locator(`.trip-tool-sheet ${inSheet}`).count()) return;
+  await page.locator('.trip-more-btn').first().click().catch(() => {});
+  await page.waitForTimeout(400);
+  await page.locator(`.trip-${kind}-item`).first().click().catch(() => {});
   await page.waitForTimeout(500);
 }
 
@@ -493,21 +495,25 @@ for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) 
 await page.waitForSelector('.is-trip-page', { timeout: 30000 }).catch(() => {});
 // Judgement trips 2: Still to book left the Itinerary; its count is the Bookings row's.
 const listBooked = await page.locator('.itin-tool[data-tool="bookings"] .itin-tool-state').first().innerText().catch(() => '');
-if (W < 1024) await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
+// K1 Reizen round 2: the booked split left with the estimate fold; Kosten's
+// line under the switch says what is paid and what is estimated, at every width.
+await page.locator('.tpg-seg [role="radio"]').nth(1).click().catch(() => {});
 await page.waitForTimeout(600);
-await openEstimate();
-await page.waitForSelector('[data-booked-split]', { timeout: 30000 }).catch(() => {});
+await page.waitForSelector('[data-testid="cst-overview-open"]', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1500);
 await shot('10-booked-trip');
 const said = async (sel) => ((await page.locator(sel).first().innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
 check('booked: the sentence lands on its trip page', (await page.locator('.is-trip-page').count()) === 1);
-const split = await said('[data-booked-split]');
-// K1 step D, stage 5: the split reads as two chips, "€1,180 paid" and "€x still to plan".
-check('booked: Paid is the typed flight and hotel, Still to plan the rest', /^€\s?1,180\.00 paid €\s?[\d,]+ still to plan/.test(split), split);
+const split = await said('[data-testid="cst-overview-open"]');
+const paidCents = await page.locator('.cst-paid[data-paid-cents]').first().getAttribute('data-paid-cents').catch(() => '');
+check('booked: Paid is the typed flight and hotel, the estimate the rest', paidCents === '118000' && /paid .*estimated/.test(split), `${paidCents} ${split}`);
 // The head's booked pill went (K1, reel tabs v2); the Bookings row keeps the count.
 check('booked: the Bookings row counts what is booked', /^\d+ of \d+ booked$/.test(listBooked.trim()), listBooked);
 check('booked: no typed price became a budget', !/over your budget|€\s?280 a person|€\s?140/.test(await page.locator('.is-trip-page').innerText()));
+await openTripTool('budget');
 const leftLine = await said('[data-testid=tp-budget-left]');
+await page.keyboard.press('Escape').catch(() => {});
+await page.waitForTimeout(400);
 check('booked: the budget it fits shows the money left', /^€\s?[\d,]+ left for the group$/.test(leftLine), leftLine);
 check('booked: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
 

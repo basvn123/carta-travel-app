@@ -2174,7 +2174,7 @@ html:has(.pf-q),
 /* The flow's sheets (Trip settings, Add a booking, a chip's answer, the
    counts): on the stone with a round cream cross, the answers as lines of a
    cream card, the name loud and its value under it. */
-.fsheet.pf-settings { background: var(--surface-page); }
+.fsheet.pf-settings { background: var(--plan-sand); }
 .fsheet.pf-settings .fsheet-head { padding: var(--space-3) 20px 0; border-bottom: 0; }
 .fsheet.pf-settings .fsheet-grab { width: 44px; height: 5px; margin-bottom: var(--space-2); background: var(--plan-line); }
 .fsheet.pf-settings .fsheet-title { font-size: var(--text-trip-fig); font-weight: 900; letter-spacing: -0.02em; }

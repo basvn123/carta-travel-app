@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, ChipGroup, Segmented } from '../../components/ui/index.js';
-import { ArrowRightIcon } from '../../components/Icons.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
+import { fmtDate } from '../../lib/dates.js';
 import { useTripSettings } from './flowHooks.js';
 import { RHYTHM, markAnswered, normalizeSettings } from './tripSettings.js';
 import { daysPrefill } from './daysPrefill.js';
 import { useHoldApp } from './StyleBar.jsx';
-import { StrokeText } from './PlanStage.jsx';
 import '../days/DayFlow.css';
 
 /**
@@ -33,17 +33,25 @@ import '../days/DayFlow.css';
  * vocabulary (Relaxed, Balanced, Packed). The pace is saved with every
  * way, since every way plans days at that pace; it left the second screen.
  *
- *   onPlan(how)   'carta' | 'bot' | 'self'
+ * K1 Reizen round 2 (L9, comp v6 PlanStart): the ONE start for planning a
+ * day. Reisplan's "Add a stop", an empty day's "Add a stop" and the card's
+ * "Plan your day" open it for that day (`day`): the title names the day and
+ * the town, and a quiet pill turns it to every day (the calendar's old job
+ * on Reisplan's bar, which went). Filling every day still asks the second
+ * screen; filling one day plans it at once with the trip's answers.
+ *
+ *   day                 { n, date, town } the day it opened for, or null (every day)
+ *   onPlan(how, scope)  how 'carta' | 'bot' | 'self', scope 'day' | 'all'
  */
 const WAYS = [
-  { value: 'carta', Icon: DaysDrawn, name: 'pf.dh.forMe', sub: 'pf.dh.forMeSub', next: 'pf.dh.nextForMe' },
-  { value: 'bot', Icon: AskDrawn, name: 'pf.dh.together', sub: 'pf.dh.togetherSub', next: 'pf.dh.nextBot' },
-  { value: 'self', Icon: SelfDrawn, name: 'pf.dh.self', sub: 'pf.dh.myselfSub', next: 'pf.dh.nextSelf' },
+  { value: 'carta', Icon: DaysDrawn, name: { day: 'pf.ds.fill', all: 'pf.dh.forMe' }, sub: { day: 'pf.ds.fillSub', all: 'pf.ds.fillAllSub' }, go: { day: 'pf.ds.goFill', all: 'pf.dh.goFill' } },
+  { value: 'bot', Icon: AskDrawn, name: { day: 'pf.ds.bot', all: 'pf.dh.together' }, sub: { day: 'pf.ds.botSub', all: 'pf.ds.botSub' }, go: { day: 'pf.dh.goBot', all: 'pf.dh.goBot' } },
+  { value: 'self', Icon: SelfDrawn, name: { day: 'pf.ds.self', all: 'pf.dh.self' }, sub: { day: 'pf.ds.selfSub', all: 'pf.ds.selfAllSub' }, go: { day: 'pf.ds.goSelf', all: 'pf.dh.goSelf' } },
 ];
 // The trip's rhythm keeps 'slow'; the words are the one pace set (tp.pace).
 const PACES = [['slow', 'relaxed'], ['balanced', 'balanced'], ['packed', 'packed']];
 
-export function DaysPrompt({ onClose, onPlan }) {
+export function DaysPrompt({ onClose, onPlan, day = null }) {
   const { t } = useI18n();
   const [settings, save] = useTripSettings();
   const r = settings.rhythm;
@@ -58,6 +66,7 @@ export function DaysPrompt({ onClose, onPlan }) {
   const [detail, setDetail] = useState(first.detail);
   const [food, setFood] = useState(first.food);
   const [keep, setKeep] = useState(r.keep);
+  const [scope, setScope] = useState(day ? 'day' : 'all');
   const flip = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const finish = (how) => {
@@ -77,34 +86,54 @@ export function DaysPrompt({ onClose, onPlan }) {
       next = markAnswered(next, id);
     }
     save(normalizeSettings(next));
-    onPlan(how);
+    onPlan(how, scope);
   };
 
-  // K1, reel tabs v2: the button takes the choice's name (Fill my days goes
-  // through the second screen, as Continue did).
-  const goLabel = way === 'bot' ? t('pf.dh.goBot') : way === 'self' ? t('pf.dh.goSelf') : t('pf.dh.goFill');
+  // The button takes the choice's name; filling every day goes through the
+  // second screen, filling one day plans it at once.
+  const chosen = WAYS.find((w) => w.value === way) || WAYS[0];
+  const goLabel = t(chosen.go[scope]);
+  const question = scope === 'day' ? t('pf.ds.title') : t('pf.dh.title');
+  const kicker = scope === 'day' && day
+    ? [t('itin.dayN', { n: day.n }), day.date ? fmtDate(day.date, true) : '', day.town || ''].filter(Boolean).join(', ')
+    : '';
+  const title = view === 'how'
+    ? <>{kicker && <span className="pds-kicker">{kicker}</span>}<span className="pds-q">{question}</span></>
+    : t('pf.dh.prefsTitle');
+  const toPrefs = way === 'carta' && scope === 'all';
   return (
-    <SheetShell title={view === 'how' ? <StrokeText text={t('pf.dh.title')} /> : t('pf.dh.prefsTitle')} onClose={onClose} width={760} className={`pf-days pdh is-${view}`}>
+    <SheetShell title={title} onClose={onClose} width={560} className={`pf-days pdh pds is-${view}`}>
       {view === 'how' ? (
-        <div className="pdh-body">
-          <div className="pdh-ways" role="radiogroup" aria-label={t('pf.dh.title')}>
-            {WAYS.map(({ value, Icon, name, sub, next }) => (
-              <Button key={value} variant="quiet" role="radio" aria-checked={way === value}
-                className={`pdh-way${way === value ? ' is-on' : ''}`} haptic="tick" onClick={() => setWay(value)}>
-                <span className="pdh-way-ic" aria-hidden="true"><Icon /></span>
-                <span className="pdh-way-txt">
-                  <span className="pdh-way-name">{t(name)}</span>
-                  <span className="pdh-way-sub">{t(sub)}</span>
-                  <span className="pdh-way-next">{t(next)}</span>
+        <div className="pdh-body pds-body">
+          <div className="pds-ways" role="radiogroup" aria-label={question}>
+            {WAYS.map(({ value, Icon, name, sub }) => (
+              <Pressable key={value} role="radio" aria-checked={way === value}
+                className={`pds-way${way === value ? ' is-on' : ''}`} haptic="tick" onClick={() => setWay(value)}>
+                <span className="pds-way-ic" aria-hidden="true"><Icon /></span>
+                <span className="pds-way-txt">
+                  <b>{t(name[scope])}</b>
+                  <small>{t(sub[scope])}</small>
                 </span>
-                <span className="pdh-way-tick" aria-hidden="true" />
-              </Button>
+              </Pressable>
             ))}
           </div>
-          <OneChips id="pdh-pace" label={t('pf.dh.pace')} value={pace} onChange={setPace} styled={first.from.pace === 'style' && pace === first.pace}
-            options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
-          <div className="pdh-foot">
-            <Button variant="primary" go block data-foot="main" haptic={way === 'carta' ? 'tick' : 'confirm'} onClick={() => (way === 'carta' ? setView('prefs') : finish(way))}>{goLabel}</Button>
+          <div className="pds-pace">
+            <p className="pds-pace-h">
+              {t('pf.dh.pace')}
+              {first.from.pace === 'style' && pace === first.pace && <span className="pdh-from">{t('pf.dh.fromStyle')}</span>}
+            </p>
+            <Segmented block label={t('pf.dh.pace')} value={pace} onChange={setPace} className="pds-seg"
+              options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
+          </div>
+          <div className="pds-foot">
+            <Button variant="primary" block className="pds-go" data-foot="main" haptic={toPrefs ? 'tick' : 'confirm'}
+              onClick={() => (toPrefs ? setView('prefs') : finish(way))}>{goLabel}</Button>
+            {day && (
+              <Button variant="quiet" block className="pds-scope" haptic="tick" aria-pressed={scope === 'all'}
+                onClick={() => setScope((s) => (s === 'day' ? 'all' : 'day'))}>
+                {scope === 'day' ? t('pf.ds.allDays') : t('pf.ds.oneDay', { n: day.n })}
+              </Button>
+            )}
           </div>
         </div>
       ) : (

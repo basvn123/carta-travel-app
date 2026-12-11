@@ -2384,7 +2384,7 @@ li.is-open > .tff-cmp-row .tff-cmp-chev { color: var(--action); }
 /* A sentence that opens nothing keeps the chevron's column, so the small photos stand in one line. */
 .tff-cmp-row.is-static { padding-right: calc(16px + var(--space-3)); }
 /* On the stone, as the other sheets; the pill rests at the sheet's foot when the sentences are few. */
-.fsheet.tff-cmp-sheet { background: var(--surface-page); }
+.fsheet.tff-cmp-sheet { background: var(--plan-sand); }
 .fsheet.tff-cmp-sheet .fsheet-body { display: flex; flex: 1 1 auto; flex-direction: column; }
 .tff-cmp-foot { margin-top: auto; background: linear-gradient(to bottom, transparent, var(--surface-page) var(--space-3)); }
 

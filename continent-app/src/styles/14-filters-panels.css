@@ -611,9 +611,9 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  /* The one scrim (T391, carta-design "Dialog family"): --ink at 28 percent,
-     no blur; it was 44 percent. */
-  background: color-mix(in srgb, var(--text) 28%, transparent);
+  /* The one scrim (T391, carta-design "Dialog family"), no blur; warm umber
+     since Reizen round 2 (P1: the cool ink read blue to the owner). */
+  background: var(--scrim);
   animation: fsheet-scrim-in var(--dur-3) var(--ease-out);
 }
 
@@ -623,7 +623,8 @@
   width: 100%;
   max-width: 560px;
   max-height: 92dvh;
-  background: var(--surface);
+  /* Every sheet on the warm sand of the main screens (owner, Reizen round 2 P1: never white, never blue). */
+  background: var(--plan-sand);
   /* House style 2026-11: the sheet radius, the float shadow, the sheet curve. */
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--elev-2);
@@ -1205,3 +1206,14 @@
 .tff-menu-disc { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
 .tff-menu-t { display: grid; gap: 2px; font-size: var(--text-lead); font-weight: 800; }
 .tff-menu-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+
+/* A disabled button inside a sand sheet ("Typ een bedrag") stays warm: the
+   global disabled ground is the cool sunken stone (K1 round 2, P1). */
+.fsheet .btn:disabled,
+.fsheet .btn[aria-disabled="true"],
+.sp-sheet .btn:disabled,
+.sp-sheet .btn[aria-disabled="true"] {
+  background: var(--plan-disc-bg);
+  border-color: transparent;
+  color: var(--text-3);
+}

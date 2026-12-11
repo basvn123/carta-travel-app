@@ -1,0 +1,128 @@
+/* K1 Reizen round 2, lane B: the pass's More (L6, comp v6 PassMenu) and the
+   flight sheet (L7, comp v6 Flight). Sand sheet ground is the sheets' own
+   (lane P1); inside it, rows group on ONE cream card, discs on the disc
+   tone, the chosen thing terracotta. Tokens only. */
+
+/* ---- The pass's More: three rows on one cream card ---- */
+.trip-more-sheet.pass-menu .tff-menu-rows {
+  overflow: hidden;
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  /* The owner's photo showed a text caret after "Add your ticket": nothing
+     in this list is text to edit, so no caret and no selection (iOS). */
+  caret-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.trip-more-sheet.pass-menu .tff-menu-rows li + li { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.trip-more-sheet.pass-menu .tff-menu-rows .tff-card-item.btn { min-height: 76px; padding: 14px 16px; border-bottom: 0; background: none; }
+.trip-more-sheet.pass-menu .tff-card-item .btn-label { flex: 1; min-width: 0; gap: 14px; }
+.trip-more-sheet.pass-menu .tff-menu-t { flex: 1; min-width: 0; font-size: var(--text-figure); font-weight: 800; white-space: normal; }
+.trip-more-sheet.pass-menu .tff-menu-t small { font-size: var(--text-body); font-weight: 500; }
+.trip-more-sheet.pass-menu .is-lead .tff-menu-disc { background: var(--action); color: var(--action-text); --icon-cut: var(--action); }
+/* A row that opens inside Viantra ends in a chevron; the outside row keeps its outside mark. */
+.trip-more-sheet.pass-menu .tff-card-item:not(.is-out) .btn-label::after {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-inline: var(--space-1);
+  border: 0;
+  border-top: 2px solid var(--text-2);
+  border-right: 2px solid var(--text-2);
+  rotate: 45deg;
+}
+.trip-more-sheet.pass-menu .tff-card-item.is-out .trip-more-out { color: var(--text-2); }
+
+/* ---- The flight sheet ---- */
+.fsheet.tfs .fsheet-title { display: grid; gap: 2px; }
+.tfs-title { font-size: var(--text-title); font-weight: 800; line-height: 1.15; }
+.tfs-party { color: var(--text-2); font-size: var(--text-body); font-weight: 500; letter-spacing: 0; }
+.tfs-body { display: grid; gap: var(--space-4); padding-top: var(--space-2); font-variant-numeric: tabular-nums; }
+
+.tfs .seg.tfs-seg { padding: 4px; border: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-cream); }
+.tfs .seg.tfs-seg .seg-item { font-size: var(--text-lead); color: var(--text-2); }
+.tfs .seg.tfs-seg .seg-item.is-selected { background: var(--action); color: var(--action-text); font-weight: 800; }
+
+.tfs-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tfs-day {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 66px;
+  padding: var(--space-1) 2px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.tfs-day-wd { color: var(--text-2); font-size: var(--text-label); white-space: nowrap; }
+.tfs-day b { font-size: var(--text-lead); font-weight: 800; white-space: nowrap; }
+.tfs-day b.is-none { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.tfs-day.is-best { outline: var(--plan-edge) solid var(--action); outline-offset: -2px; }
+.tfs-day.is-best b { color: var(--umber-700); }
+.tfs-day.is-on { background: var(--action); color: var(--action-text); outline-color: transparent; }
+.tfs-day.is-on .tfs-day-wd, .tfs-day.is-on b, .tfs-day.is-on b.is-none { color: var(--action-text); }
+.tfs-day:disabled { opacity: 0.45; cursor: not-allowed; }
+.tfs-day:focus-visible, .tfs-chip:focus-visible, .tfs-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tfs-cheaper, .tfs-moved { margin: calc(-1 * var(--space-2)) 0 0; color: var(--umber-700); font-size: var(--text-body); font-weight: 700; }
+
+.tfs-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tfs-chip {
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text-2);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.tfs-chip[aria-pressed="true"] { background: var(--umber-800); color: var(--action-text); }
+.tfs-hours { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+
+.tfs-list { overflow: hidden; border-radius: var(--radius-row); background: var(--plan-cream); }
+.tfs-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tfs-row + .tfs-row { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tfs-row.is-on { background: color-mix(in srgb, var(--action) 9%, var(--plan-cream)); }
+.tfs-radio { flex: none; width: 22px; height: 22px; border: 2px solid var(--text-2); border-radius: var(--radius-pill); }
+.tfs-row.is-on .tfs-radio { border: 7px solid var(--action); }
+.tfs-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.tfs-main b { font-size: var(--text-figure); font-weight: 800; }
+.tfs-main small { color: var(--text-2); font-size: var(--text-body); }
+.tfs-fig { flex: none; font-size: var(--text-figure); font-weight: 800; }
+.tfs-note { margin: 0; color: var(--text-2); font-size: var(--text-body); }
+
+.tfs-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); text-align: center; }
+.tfs-empty-disc { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); }
+.tfs-empty b { font-size: var(--text-figure); font-weight: 800; }
+
+/* The pill stays in reach under a long list of flights. */
+.tfs-foot { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 10px; margin-inline: calc(-1 * var(--space-1)); padding: var(--space-4) var(--space-1) var(--space-2); background: linear-gradient(180deg, transparent, var(--plan-sand) var(--space-4)); }
+.tfs-foot .btn.tfs-go { min-height: var(--plan-go-h); border-radius: var(--radius-pill); font-size: var(--text-figure); font-weight: 800; }
+.tfs-foot .btn.tfs-go { text-decoration: none; }
+.tfs-go .btn-label { display: inline-flex; align-items: center; gap: var(--space-3); }
+.tfs-go-fig { padding-left: var(--space-3); border-left: var(--stroke-hair) solid color-mix(in srgb, var(--action-text) 45%, transparent); }
+.tfs-foot .btn.tfs-own { min-height: 52px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-weight: 700; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tfs-day, .tfs-row, .tfs-chip { transition: background-color var(--dur-1) var(--ease-out); }
+}

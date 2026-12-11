@@ -91,6 +91,7 @@ import { SAVED_MOCK } from './days/dayPlannerData.js';
 import { DayPlannerStart } from './days/DayPlannerStart.jsx';
 import { DayBody } from './days/DayBody.jsx';
 import { DayIdeas } from './days/DayIdeas.jsx';
+import { DaysPrompt } from './flow/DaysPrompt.jsx';
 
 // How the explore search & "Let Viantra guide you" name each pin category.
 // i18n keys, resolved with t() at render time.
@@ -249,6 +250,8 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // The places to add, open with a part of the day chosen ('morning',
   // 'afternoon', 'evening') or the day's end ('end'); null shows the day.
   const [adding, setAdding] = useState(null);
+  // K1 Reizen round 2 (L9): the one start for planning this day (DaysPrompt) is open.
+  const [startAsk, setStartAsk] = useState(false);
   // Judgement plan B2: an empty day ends at "Add a stop". Its note, its
   // costs row and its kit open from the day's More; `noteReq` opens the
   // note's field. Judgement plan B3: `kitReq` shows the kit alone (not the
@@ -427,7 +430,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     if (!openPlanId) return;
     (async () => {
       if (typeof openPlanId === 'object') {
-        const { planId: targetPlanId, stopIndex, dayIndex, overview: wantOverview, autoFill, bot: wantBot } = openPlanId;
+        const { planId: targetPlanId, stopIndex, dayIndex, overview: wantOverview, autoFill, bot: wantBot, fill: wantFill, addStop: wantAdd, start: wantStart } = openPlanId;
         let opened = false;
         if (targetPlanId) {
           try { await openPlan(targetPlanId); opened = true; } catch { /* plan gone */ }
@@ -475,6 +478,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           // drawing, Add a stop and three ideas; the places sheet waits for Add a stop.
           setAdding(null);
           setDrawer('full');
+          // K1 Reizen round 2 (L9), the one start's three ways for one day:
+          // Viantra fills this day (the day's own Fill this day), the
+          // add-stop sheet for it, or the start itself (the card's Plan your day).
+          if (wantFill) { setBotPreset({ ...dayAiPreset(tripSettings), autoRun: true }); setAiOpen(true); }
+          if (wantAdd) setAdding('end');
+          setStartAsk(Boolean(wantStart));
         }
       } else {
         const sp = standalonePlans.find((x) => x.id === openPlanId);
@@ -2152,6 +2161,11 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     // Half: the places in the drawer, the map above showing them.
     if (!isDesk && drawer === 'strip') setDrawer('half');
   };
+  // K1 Reizen round 2 (L9): a trip's empty day starts at the one start; a
+  // day that has stops adds one more straight away, and a part of the day
+  // (morning, afternoon, evening) still opens its places.
+  const tripDay = Boolean(stop && plan && !plan.standalone && planDays.length > 0);
+  const startOrAdd = (band) => (tripDay && !band && !assignedItems.length ? setStartAsk(true) : openAdd(band));
 
   // "Fill this day": Ask Viantra opens and plans the day at once.
   const fillDay = () => { setBotPreset(plan.standalone ? { autoRun: true } : { ...dayAiPreset(fromDraft(plannerStore.getState())), autoRun: true }); setAiOpen(true); };
@@ -2363,7 +2377,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       downloadKmlFile={downloadKmlFile} downloadPdf={downloadPdf} dwellOf={dwellOf}
       flaggedLegs={flaggedLegs} flashRow={flashRow} focusRow={focusRow} gmapsParts={gmapsParts}
       goToPlanDay={goToPlanDay} kitTools={kitTools}
-      moveAssigned={moveAssigned} offPath={offPath} openAdd={openAdd} optimizeNow={optimizeNow}
+      moveAssigned={moveAssigned} offPath={offPath} openAdd={startOrAdd} optimizeNow={optimizeNow}
       patchStandalone={patchStandalone} pinnedWalksBlock={pinnedWalksBlock} plan={plan}
       planDays={planDays} removeStopWithUndo={removeStopWithUndo} routeState={routeState}
       rowRefs={rowRefs} saveToSavedTrips={saveToSavedTrips} scheduleShown={scheduleShown}
@@ -2407,6 +2421,31 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
         />
       )}
 
+      {startAsk && tripDay && (
+        <DaysPrompt
+          day={{ n: dayNumber, date: days[dayIdx] || '', town: cityLabel(stop?.dest?.city || '') }}
+          onClose={() => setStartAsk(false)}
+          onPlan={(how, scope) => {
+            setStartAsk(false);
+            if (scope === 'all') {
+              // Every day: Viantra's queue on All days, the bot from day 1, or All days to pick from.
+              const tripSettings = fromDraft(plannerStore.getState());
+              if (how === 'carta' && ((user && authConfigured) || AI_PLAN_MOCK != null)) {
+                setOverview(true);
+                setAutoQueue({ phase: 'init', planKey: plan?.id || TRIP_DRAFT_PLAN_ID, preset: dayAiPreset(tripSettings), list: [], i: 0, planned: 0, code: '' });
+              } else if (how === 'carta') {
+                setBotPreset({ ...dayAiPreset(tripSettings), autoRun: true }); setAiOpen(true);
+              } else if (how === 'bot') {
+                goToPlanDay(0); setBotPreset({ ...dayAiPreset(tripSettings), autoRun: false }); setAiOpen(true);
+              } else setOverview(true);
+              return;
+            }
+            if (how === 'carta') fillDay();
+            else if (how === 'bot') askDay();
+            else openAdd(null);
+          }}
+        />
+      )}
       {isDesk ? (
         <>
           <div className="dayws-panel">

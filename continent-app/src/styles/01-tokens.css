@@ -246,7 +246,7 @@
   --elev-1:          0 0 0 1px rgba(30, 36, 33, 0.07);
   --elev-2:          0 0 0 1px rgba(30, 36, 33, 0.06), 0 12px 32px -8px rgba(30, 36, 33, 0.24);
   --elev-3:          0 0 0 1px rgba(30, 36, 33, 0.06), 0 18px 48px -12px rgba(30, 36, 33, 0.32);
-  --scrim:           rgba(30, 36, 33, 0.42);
+  --scrim:           color-mix(in srgb, var(--umber-900) 42%, transparent);   /* warm umber behind every sheet (owner, Reizen round 2 P1: the cool scrim read blue) */
   --blaze-edge:      rgba(30, 36, 33, 0.38);   /* the blaze's halo outline */
   /* The one photo scrim (DESIGN.md "Signature graphics"): ink at 78 % under the
      bottom 45 % of a photo header. White text on it measures 7.7:1 even

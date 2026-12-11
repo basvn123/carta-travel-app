@@ -191,7 +191,7 @@ export function TodayCard({
         <div className="mte-dayrow" data-mte="dayrow">
           <span className="mte-dayrow-ic" aria-hidden="true"><CalGlyph size={20} /></span>
           <span className="mte-dayrow-tx"><b>{t('mte.today')}</b><small>{t('mt.dayEmpty')}</small></span>
-          <Button variant="primary" size="sm" className="mte-dayrow-go" haptic="tick" onClick={openToday}>{t('mt.planYourDay')}</Button>
+          <Button variant="primary" size="sm" className="mte-dayrow-go" haptic="tick" onClick={() => onPlanDay?.(today.stopIndex, today.dayIndex, { start: true })}>{t('mt.planYourDay')}</Button>
         </div>
       )}
 

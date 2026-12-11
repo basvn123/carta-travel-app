@@ -273,7 +273,9 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
 
   // Know before you go: the countries' rules and this trip's savings, as one
   // track (planner/CheapTipsSection.jsx, T432).
-  const beforeYouGo = tp.stopDetails.length > 0 ? (() => {
+  // K1 round 2 (L11): a function of the trip's extras, so the deck's kept
+  // tips are saved with the trip (TripItinerary calls it with them).
+  const beforeYouGo = tp.stopDetails.length > 0 ? ({ extras, saveExtras } = {}) => {
     const tripCountries = [...new Set(tp.stopDetails.map((s) => s.dest?.country).filter(Boolean))];
     const withIntel = countryInsights ? tripCountries.filter((c) => countryInsights[c]) : [];
     return (
@@ -283,9 +285,11 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
         transportPref={tp.transportPref}
         groupSize={tp.groupSize}
         intelRecs={withIntel.map((c) => ({ country: c, rec: countryInsights[c] }))}
+        saved={extras ? extras.savedTips || [] : null}
+        onSaved={saveExtras ? (next) => saveExtras({ ...extras, savedTips: next }) : null}
       />
     );
-  })() : null;
+  } : null;
 
   // What the traveller paid to get there or home (T432), typed on the
   // overview's route. One record holds both directions, kept apart.
@@ -426,6 +430,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       receiptKey={receiptKey} sections={sections} selectedStop={selectedStop}
       setFlightSheet={setFlightSheet} setSelectedStop={setSelectedStop}
       setTravelPaid={setTravelPaid} sharePayload={sharePayload} stopEdit={stopEdit} tp={tp}
+      setAskDays={setAskDays}
     />
   );
 

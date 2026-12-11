@@ -4,20 +4,17 @@
  * estimate and what was really paid, and for sharing costs between people,
  * reachable on every day of the trip and offline for the phone ledger.
  *
- *   head      Paid so far (the one figure, lib/costs/paidSoFar.js), for the
- *             group or a person, against the estimate, and one bar; then one
- *             line where you stand (K1 trip overview, comp v2 section 3):
- *             "You pay Sam" and the amount on a terracotta tint, or a quiet green line
- *             with a sign and a word, each with Settle up
+ *   head      the Kosten | Saldo's switch, centred and the loudest thing, then
+ *             one quiet line: Paid so far (the one figure,
+ *             lib/costs/paidSoFar.js) and the estimate; the line opens the
+ *             Overview (K1 Reizen round 2, comp v6)
  *   Costs     one list, Tricount-like (comp v2): the costs added, newest on
- *             top; a part paid in the plan itself; a part not paid yet with
- *             its estimate, a dashed mark and "estimate". All spending (by
- *             day). On a trip day "Spending per day" folds out the day totals
- *             and today's food against the plan (the old day rail and food
- *             tiles, one tap away); the estimate line by line folds out too
- *   estimate  "of ... estimate" by the figure opens a sheet with a line for
- *             each part of the plan: its estimate, what is paid on it, and
- *             the same door a tap opened
+ *             top; a part paid in the plan itself. Nothing yet: the drawn
+ *             receipt with the add row under it. "The estimate, line by
+ *             line" left the tab (owner, round 2 L4); Set a budget is a row
+ *             of the trip page's More
+ *   estimate  the Overview's row opens a sheet with a line for each part of
+ *             the plan: its estimate, what is paid on it, and its door
  *   Balances  a row a person: a signed figure and a word, green gets back,
  *             red owes (the one place those colours are used); a tap shows
  *             who paid what; Settle up opens the fewest payments; a trip of a
@@ -63,7 +60,7 @@ import {
   Sheet, AddSheet, ConfirmSheet, DetailSheet, AllSheet, NudgeSheet, ListenSheet, WhichSheet, ScanSheet, ReceiptSheet, Go,
   draftRow,
 } from '../../../auth/mytrips/spend/SpendSheets.jsx';
-import { CheckGlyph, ChevGlyph, DownGlyph, ArrowGlyph } from '../../../auth/mytrips/spend/icons.jsx';
+import { CheckGlyph, ChevGlyph } from '../../../auth/mytrips/spend/icons.jsx';
 import { shiftIso, newDraft, draftOf, useReceiptUrl, speechDraft, withAmount } from '../../../auth/mytrips/spend/drafts.js';
 import { AddRow } from '../../../auth/mytrips/spend/AddRow.jsx';
 import { fetchMyPayLink, payHost } from '../../../auth/groupExpenses.js';
@@ -71,7 +68,7 @@ import { putReceipt, deleteReceipt, reencode } from '../../../auth/mytrips/spend
 import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen, speechErrKind } from '../../../auth/mytrips/spend/device.js';
 import { ShareCostsSheet } from './ShareCostsSheet.jsx';
 import { SettleUp } from './SettleUp.jsx';
-import { CostsHead, CostDay, CostRow, Overview, BalanceAxis, Signed } from './CostsParts.jsx';
+import { CostsHead, NoCosts, CostDay, CostRow, Overview, BalanceAxis, Signed } from './CostsParts.jsx';
 import { rowsByDay, spendByCategory, dayHeading } from './costsOverview.js';
 import '../../../styles/72-spend.css';
 import '../../../styles/73-costs.css';
@@ -94,13 +91,12 @@ export { Signed };
  *   head         the party size; per, onPer the page's unit choice
  *   planKey      the trip's plan key (faces, receipts and client ids)
  *   title, tripStart, tripEnd, stopDetails   the trip
- *   onLine(k)    a plan line's own door (the flight sheet, the spending, the receipt line)
- *   estimate     the estimate's own controls (budget, open jaw, notes, Add what you paid) and the receipt
- *   today        an ISO date to read as today (tests); else the device's
+ *   lineDoor(k)  a plan line's own door (the flight sheet, the spending), or null
+ *   today       an ISO date to read as today (tests); else the device's
  */
 export function CostsTab({
   costs, priced = null, head = 1, per = 'group', onPer, planKey, title = '', tripStart = null, tripEnd = null,
-  stopDetails = [], onLine = null, estimate = null, today = null, addReq = 0, onAddOpened = null,
+  stopDetails = [], lineDoor = null, today = null, addReq = 0, onAddOpened = null,
   shareReq = 0, onShareOpened = null, ask = null, onAskTaken = null,
 }) {
   const { t, lang } = useI18n();
@@ -114,7 +110,6 @@ export function CostsTab({
   const div = per === 'person' ? Math.max(1, head) : 1;
   const kas = extras.kas || { settled: [], nudged: {}, remind: {} };
   const [tab, setTab] = useState('costs');
-  const [estOpen, setEstOpen] = useState(false);
   const [sheet, setSheet] = useState(null);
   const [draft, setDraft] = useState(newDraft);
   const [busy, setBusy] = useState(false);
@@ -451,13 +446,12 @@ export function CostsTab({
   const standWho = mineTr.length === 1 ? nameOf(mineTr[0].from === ME ? mineTr[0].to : mineTr[0].from) : '';
   const forWord = t('tp.dock.for', { n: countWord(t, head) });
   const unitGroup = forWord.charAt(0).toUpperCase() + forWord.slice(1);
-  // K1 trip overview, comp v4 section 3: the figure, a trail to the estimate's
-  // flag, the round Overview button; where you stand and the unit moved into
-  // the Overview (owner, note 48).
+  // K1 Reizen round 2 (comp v6, owner L2): under the switch one quiet line,
+  // paid and the estimate; it opens the Overview, where you stand, the unit,
+  // the estimate's lines and per day live (owner, note 48).
   const head2 = (
-    <CostsHead paidCents={psf.paidCents} estCents={estCents} about={about}
-      onOverview={() => setSheet({ kind: 'overview' })}
-      onEstimate={estParts ? () => setSheet({ kind: 'estimate' }) : null} />
+    <CostsHead paidCents={psf.paidCents} estWords={estCents > 0 ? estText : ''}
+      onOverview={() => setSheet({ kind: 'overview' })} />
   );
 
   /* ── Costs ── */
@@ -481,7 +475,8 @@ export function CostsTab({
       : l.notYet ? t('cst.outside') : l.paidCents > 0 ? t('cst.paidLine', { eur: eur(l.paidCents) }) : t('cst.notPaid');
     const payer = paid && l.payers.length === 1 ? byId(l.payers[0]) : null;
     // From the estimate's sheet the door opens on the page: the sheet steps aside first.
-    const act = onLine && ['travel', 'stay', 'food', 'around'].includes(l.key) ? () => { if (sheet?.kind === 'estimate') setSheet(null); setEstOpen(true); onLine(l.key); } : l.rowIds.length ? () => setSheet({ kind: 'all' }) : null;
+    const door = lineDoor ? lineDoor(l.key) : null;
+    const act = door ? () => { if (sheet?.kind === 'estimate') setSheet(null); door(); } : l.rowIds.length ? () => setSheet({ kind: 'all' }) : null;
     const Tag = act ? Pressable : 'div';
     return (
       <Tag key={l.key} {...(act ? { type: 'button', onClick: act, haptic: 'tick' } : {})} className={`cst-line${paid ? ' is-paid' : l.notYet ? ' is-ny' : ' is-est'}`} data-line={l.key}>
@@ -502,14 +497,10 @@ export function CostsTab({
   const isFresh = (r) => Boolean(fresh) && (fresh === r.id || fresh === r.clientId);
   // The line just saved goes on top of the list whatever its day's other times.
   const days = useMemo(() => rowsByDay(rows, fresh ? (r) => fresh === r.id || fresh === r.clientId : undefined), [rows, fresh]);
-  const fold = (open, setOpen, id, testId, label, body) => (
-    <>
-      <Pressable type="button" className={`cst-estdoor${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={open ? id : undefined}
-        haptic="tick" onClick={() => setOpen((v) => !v)} data-testid={testId}>
-        <span>{label}</span><DownGlyph size={18} />
-      </Pressable>
-      {open && body}
-    </>
+  // Nothing paid yet: the add row stands under the drawn receipt, not pinned twice.
+  const none = rows.length === 0 && !paidLines.length;
+  const addRow = (className, testId) => (
+    <AddRow className={className} testId={testId} people={people} onAdd={openAdd} onSave={saveDraftOf} onEdit={editDraft} />
   );
   const costsBody = (
     <>
@@ -528,12 +519,7 @@ export function CostsTab({
           </CostDay>
         )}
       </div>
-      {rows.length === 0 && !paidLines.length && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
-      {/* The estimate's own controls (budget, flying home from another town, the notes, Add what you
-          paid) and its receipt line by line, folded at the list's foot. */}
-      {estimate && fold(estOpen, setEstOpen, 'cst-estimate', 'cst-est-door', t('cst.estLines'), (
-        <div className="cst-estimate" id="cst-estimate">{estimate}</div>
-      ))}
+      {none && <NoCosts>{!readOnly && addRow('cst-none-add', 'cst-none-add')}</NoCosts>}
     </>
   );
   // Per day (the Overview's row): what each day cost you and today's food
@@ -705,21 +691,11 @@ export function CostsTab({
     ) : null;
   } else if (sheet?.kind === 'estimate') {
     sheetLabel = t('cst.estTitle');
-    const toLines = () => {
-      setSheet(null);
-      setEstOpen(true);
-      window.requestAnimationFrame(() => document.querySelector('[data-testid="cst-est-door"]')?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
-    };
     body = (
       <div className="cst-est" data-testid="cst-est">
         <h2 className="sp-ctitle">{sheetLabel}</h2>
         <p className="cst-est-fig"><b>{estText}</b><span>{per === 'person' ? t('tp.forPerson') : unitGroup}</span></p>
         <div className="cst-lines">{[...lines].sort((a, b) => lineRank(a) - lineRank(b)).map(lineRow)}</div>
-        {estimate && (
-          <Pressable type="button" className="cst-all cst-est-more" haptic="tick" onClick={toLines} data-testid="cst-est-lines">
-            <span>{t('cst.estLines')}</span><ChevGlyph size={18} />
-          </Pressable>
-        )}
       </div>
     );
   } else if (sheet?.kind === 'settle') {
@@ -743,7 +719,7 @@ export function CostsTab({
       <Overview paidCents={psf.paidCents} about={about} cats={cats} per={per} onPer={head > 1 ? onPer : null} unitGroup={unitGroup}
         stand={stand} estWords={estText} perDay={perDay}
         onSettle={() => setSheet({ kind: 'settle' })}
-        onEstimate={estParts || estimate ? () => setSheet({ kind: 'estimate' }) : null}
+        onEstimate={estParts ? () => setSheet({ kind: 'estimate' }) : null}
         onDays={dayTotals.length > 0 ? () => setSheet({ kind: 'days' }) : null}
         onShare={readOnly ? null : () => setSheet({ kind: 'share' })} />
     );
@@ -763,7 +739,11 @@ export function CostsTab({
 
   return (
     <div className={`cst${kind !== 'phone' ? ` is-${kind}` : ''}`} data-testid="cst" data-ledger={kind} data-start={tripStart || undefined}>
-      {head2}
+      <div className="cst-head" data-testid="cst-head">
+        <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
+          tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
+        {head2}
+      </div>
       {kind === 'link' && ledger.info?.id && (
         <p className="cst-shared" data-testid="cst-shared-link">
           <span>{t(ledger.state?.locked ? 'cst.sharedLinkLocked' : 'cst.sharedLink')}</span>
@@ -777,14 +757,10 @@ export function CostsTab({
           )}
         </p>
       )}
-      <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
-        tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
       <div id="cst-panel" role="tabpanel" className="cst-panel" data-pane={tab} aria-busy={loading || undefined}>
         {tab === 'costs' ? costsBody : balancesBody}
       </div>
-      {!readOnly && (
-        <AddRow className="cst-bar-pin" testId="cst-pin" people={people} onAdd={openAdd} onSave={saveDraftOf} onEdit={editDraft} />
-      )}
+      {!readOnly && !(tab === 'costs' && none) && addRow('cst-bar-pin', 'cst-pin')}
       <input ref={faceInput} type="file" accept="image/*" hidden onChange={faceChosen} />
       {sheet && body && createPortal(
         <div className="cst-layer">

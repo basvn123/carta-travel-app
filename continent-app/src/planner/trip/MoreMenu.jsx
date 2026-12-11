@@ -20,10 +20,13 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
  *   label   the button's accessible name
  *   title   the sheet's heading (default "More"); a stop's menu names the stop
  *   btnClass  the dots button's classes (a stop's menu sits in its row)
+ *   sheetClass  a class on the sheet (the pass's More draws its rows as one cream card)
+ *   anchored  hang the sheet from the dots on a pointer screen (false: the centred sheet, for a
+ *             menu low on the page whose rows would run past the screen's foot)
  *   children  choices that stay open while they change (a day's "This day":
  *             the detail and the pace), above the rows
  */
-export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc', children = null }) {
+export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc', sheetClass = '', anchored = true, children = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
@@ -45,7 +48,7 @@ export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-
         <HouseIcon.moreSolid size={18} />
       </IconButton>
       {open && (
-        <SheetShell title={title || t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={btnRef} width={420} className="tff-card-sheet trip-more-sheet" labelId="trip-more-title">
+        <SheetShell title={title || t('trip.moreActions')} onClose={() => { setOpen(false); btnRef.current?.focus(); }} anchorRef={anchored ? btnRef : null} width={420} className={`tff-card-sheet trip-more-sheet ${sheetClass}`} labelId="trip-more-title">
           {children}
           <ul className="tff-menu-rows trip-more-menu">
             {shown.map((it) => {

@@ -6,20 +6,7 @@
 
 .cst { display: flex; flex-direction: column; min-width: 0; }
 
-/* Paid so far: the label and the small unit control, the figure, the bar. */
-.cst-head { display: grid; }
-.cst-head-r { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); height: 26px; }
 .cst-lbl { color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: 1; }
-.cst-unit { position: relative; display: inline-flex; align-items: center; gap: 2px; min-width: var(--tap); min-height: var(--tap); margin: -9px 0; justify-content: flex-end; color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: 1; cursor: pointer; }
-.cst-unit select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: var(--text-lead); cursor: pointer; }
-.cst-unit:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
-.cst-fig { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-3); margin: 2px 0 0; }
-.cst-paid { font-size: var(--text-display); font-weight: 900; line-height: 1; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--text); }
-.cst-fig > span, .cst-est-open { color: var(--text-2); font-size: var(--text-label); font-weight: 700; font-variant-numeric: tabular-nums; }
-/* The estimate's own door: the words by the figure, with a chevron; a 44 px target that takes no room. */
-.cst-est-open { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); margin: -14px -4px -14px 0; padding: 0 0 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: none; font: inherit; font-size: var(--text-label); font-weight: 700; line-height: 1; cursor: pointer; }
-.cst-est-open svg { color: var(--text-3); }
-.cst-est-open:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cst-bar { display: block; height: 6px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; }
 .cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
@@ -35,7 +22,7 @@
 .cst-stand.is-plus { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--money-plus); }
 .cst-stand em { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; color: inherit; font-style: normal; font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
 .cst-stand.is-plus em { color: var(--text-2); }
-.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-all:focus-visible, .cst-estdoor:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* A signed figure: sign, amount, word; the colour only says it twice. */
 .cst-sg { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -44,7 +31,6 @@
 .cst-sg.is-minus { color: var(--money-minus); }
 .cst-sg.is-even { color: var(--text-2); }
 
-.cst-tabs { margin-top: var(--space-1); }
 .cst-tabs [role="tab"] { min-width: var(--tap); }
 .cst-panel { min-width: 0; }
 
@@ -71,7 +57,6 @@ button.cst-line { cursor: pointer; }
 /* Without motion the wash stays still while the line is new. */
 @media (prefers-reduced-motion: reduce) { .cst-line.is-fresh { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
 
-.cst-empty { margin: 0; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
 /* Spending per day, folded: today's food against the plan on one slim bar,
    then a line a day, today first. */
 .cst-days { display: grid; margin-top: var(--space-1); }
@@ -86,31 +71,16 @@ button.cst-line { cursor: pointer; }
 .cst-grp .cst-ico { background: var(--plan-cream); }
 .cst-grp > svg { color: var(--text-2); }
 .cst-grp:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-/* Nothing paid yet: one line, the pinned Add a cost does the rest. */
-.cst-none { padding: var(--space-5) 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
 /* The estimate's sheet: the figure once, then a line for each part. */
 .cst-est { display: grid; }
 .cst-est-fig { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
 .cst-est-fig b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .cst-est .cst-line.is-ny { border-bottom-color: var(--plan-hair); }
-.cst-est .cst-est-more { border-bottom: 0; color: var(--text-2); font-size: var(--text-label); }
 
-/* The trip page's pinned bar on the trip's own days: Paid so far opens Costs,
-   Plan your days as a disc, Add a cost the one main button (K1, G15 phase 2). */
-.tpg-dock.is-trip { gap: var(--space-2); }
-.tpg-dock-paid { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.tpg-dock-paid b { font-variant-numeric: tabular-nums; }
-.tpg-dock-days { flex: none; }
-.cst-all, .cst-estdoor { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 52px; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
-.cst-all > span:first-child, .cst-estdoor > span:first-child { flex: 1; }
+.cst-all { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 52px; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cst-all > span:first-child { flex: 1; }
 .cst-cnt { color: var(--text-2); font-variant-numeric: tabular-nums; }
-.cst-all > svg, .cst-estdoor > svg { color: var(--text-3); }
-.cst-estdoor { margin-top: var(--space-2); border-bottom: 0; color: var(--text-2); font-size: var(--text-label); }
-.cst-estdoor.is-open > svg { rotate: 180deg; }
-.cst-estimate { margin-top: var(--space-2); }
-.cst-estimate .ccard-budget { margin: 0; }
-/* No white card on the tab (owner): the budget sits on the ground with a hairline. */
-.cst-estimate .ccard-budget, .cst-estimate .tpbud { background: none; box-shadow: none; }
+.cst-all > svg { color: var(--text-3); }
 
 /* Balances: one row a person, one signed figure. */
 .cst-bws { margin-top: 6px; }
@@ -147,7 +117,7 @@ button.cst-line { cursor: pointer; }
   .cst-bar-pin {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-shell) - 1);
     padding: 26px max(20px, env(safe-area-inset-right, 0px)) calc(26px + var(--safe-bottom)) max(20px, env(safe-area-inset-left, 0px));
-    background: linear-gradient(180deg, transparent, var(--surface-page) 30%);
+    background: linear-gradient(180deg, transparent, var(--plan-sand) 30%);
   }
   /* The page ends clear of the bar: Settle up and the last line stay in reach. */
   .tpg-reel.is-costs .tpg-main, .gc-main { padding-bottom: calc(var(--plan-go-h) + 26px + 26px + var(--space-4) + var(--safe-bottom)); }
@@ -368,40 +338,43 @@ body:has(.cst-layer) .cst-toast { top: auto; bottom: calc(var(--plan-go-h) + var
 /* fix2:costs end */
 
 /* ---- K1 trip overview, phase 5a (comp v4 sections 3 and 4, owner notes 47
-   to 50): the figure with its cents smaller and a trail to the estimate's
-   flag; the small Kosten | Saldo's pill; the list by day with no lines; the
-   Overview sheet with bubbles; Balances on a centre line; Verrekenen as a
-   slide. Tints are the plan's own (disc, cream), green and red only between
-   people, each with its sign. ---- */
-.cst-head { position: relative; }
-.cst-head-r { height: auto; min-height: var(--tap); }
-.cst-ovbtn { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin: 0 0 -14px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); cursor: pointer; }
-.cst-ovbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.cst-fig { margin: 0; }
-.cst-paid { font-size: var(--text-display); }
-.cst-paid small { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; }
-/* The trail: dotted to the pole, solid terracotta for the share paid, a dot at its end. */
-.cst-trail { position: relative; height: 44px; margin: var(--space-1) 0 var(--space-1); }
-.cst-trail-svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.cst-trail-rest { fill: none; stroke: var(--plan-mark); stroke-opacity: 0.5; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
-.cst-trail-done { fill: none; stroke: var(--action); stroke-width: 4; stroke-linecap: round; }
-.cst-trail-pole { fill: none; stroke: var(--action); stroke-width: 2.4; stroke-linecap: round; }
-.cst-trail-dot { fill: var(--action); stroke: var(--plan-sand); stroke-width: 3; }
-/* The swallowtail flag on the pole: "estimated" over the figure. */
-.cst-flag { position: absolute; top: -22px; display: flex; }
-.cst-flag-in { display: block; padding: 6px 18px 5px 9px; background: var(--action); color: var(--action-text); font-size: var(--text-body); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
-.cst-flag-in small { display: block; margin-bottom: 2px; font-size: var(--text-micro); font-weight: 700; opacity: 0.9; }
-.cst-flag-b.cst-est-open { min-height: var(--tap); margin: -8px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
-.cst-flag-b:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-
-/* Kosten | Saldo's: a small inline pill, the chosen one terracotta. */
-/* The pill is drawn 38 px tall inside 44 px targets (the tab's own ::after is the chosen fill). */
-.cst-tabs.ui-tabs { position: relative; isolation: isolate; display: inline-flex; align-self: flex-start; gap: 0; margin-top: var(--space-3); padding: 0 3px; border: 0; background: none; overflow: visible; }
-.cst-tabs.ui-tabs::before { content: ""; position: absolute; inset: 3px 0; z-index: -1; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
-.cst-tabs .ui-tab { min-height: var(--tap); padding: 0 14px; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
-.cst-tabs .ui-tab::after { inset: 6px 0; z-index: -1; height: auto; border-radius: var(--radius-pill); background: transparent; transform: none; }
-.cst-tabs .ui-tab.is-selected { color: var(--action-text); }
+   to 50): the list by day with no lines; the Overview sheet with bubbles;
+   Balances on a centre line; Verrekenen as a slide. Tints are the plan's
+   own (disc, cream), green and red only between people, each with its sign.
+   K1 Reizen round 2 (comp v6, owner L2 and L3): the head is the switch,
+   centred and bigger than the line under it; nothing paid is a drawing. ---- */
+.cst-head { display: grid; justify-items: center; gap: var(--space-2); padding-top: var(--space-2); }
+/* Kosten | Saldo's: a cream track with a hairline, 48 px buttons, the chosen one terracotta. */
+.cst-tabs.ui-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(310px, 100%); gap: 0; margin: 0; padding: 5px; border: 1px solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); overflow: visible; }
+.cst-tabs .ui-tab { min-height: 48px; padding: 0 var(--space-3); color: var(--text-2); font-size: var(--text-figure); font-weight: 700; }
+.cst-tabs .ui-tab::after { inset: 0; z-index: -1; height: auto; border-radius: var(--radius-pill); background: transparent; transform: none; transition: background-color var(--dur-2) var(--ease-out); }
+.cst-tabs .ui-tab.is-selected { color: var(--action-text); font-weight: 800; }
 .cst-tabs .ui-tab.is-selected::after { background: var(--action); }
+/* The line under it: paid and the estimate, quiet; it opens the Overview. */
+.cst-sum { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px var(--space-2); max-width: 100%; min-height: var(--tap); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font: inherit; font-size: var(--text-body); font-weight: 600; line-height: 1.3; text-align: center; cursor: pointer; }
+.cst-sum b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-sum > svg { flex: none; color: var(--text-3); }
+.cst-sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Nothing paid yet: the drawn receipt with its coin, the title, the add row. */
+.cst-none { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-8) 0 var(--space-4); text-align: center; }
+.cst-none-art { display: block; width: 190px; height: 160px; }
+.cst-none-art .is-shade { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.cst-none-art .is-paper { fill: var(--plan-cream); stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-linejoin: round; }
+.cst-none-art .is-head { fill: var(--umber-300); }
+.cst-none-art .is-line { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.cst-none-art .is-cut { fill: none; stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-dasharray: 4 4; }
+.cst-none-art .is-total { fill: var(--action); }
+.cst-none-art .is-coin { fill: var(--umber-500); }
+.cst-none-art .is-coin-ring { fill: none; stroke: var(--umber-200); stroke-width: 2; }
+.cst-none-art .is-coin-mark { fill: none; stroke: var(--action-text); stroke-width: 2.5; stroke-linecap: round; }
+.cst-none-art .is-dot { fill: var(--plan-disc-bg); }
+.cst-none-t { margin: 0; color: var(--text); font-size: var(--text-headline); font-weight: 800; line-height: 1.15; }
+.cst-none-add { width: 100%; margin-top: var(--space-3); }
+.cst-none-add > .qa { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-none-art { animation: sp-in var(--dur-3) var(--ease-out) both; }
+}
 
 /* The list by day: the day's heading and total, rows with no lines. */
 .cst-lines { margin-top: var(--space-1); }

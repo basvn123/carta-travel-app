@@ -7,13 +7,14 @@ import { DarkLine } from '../../components/ui/DarkLine.jsx';
 import { TrashIcon, ReceiptIcon, TicketIcon } from '../../components/Icons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useOptionalAuth } from '../../auth/AuthContext.jsx';
-import { BackGlyph, CamGlyph, ChevGlyph, MeGlyph, NoteGlyph, PlusGlyph } from '../../auth/mytrips/spend/icons.jsx';
+import { BackGlyph, CamGlyph, ChevGlyph, MeGlyph, PlusGlyph } from '../../auth/mytrips/spend/icons.jsx';
 import { PinGlyph } from '../../auth/mytrips/cardGlyphs.jsx';
 import { localToday } from '../../lib/myTrips.js';
 import { useUndo, UndoToast } from '../DayPlanPanel.jsx';
 import { notePlan } from './noteRows.js';
 import { walletPasses } from './docWallet.js';
 import '../../styles/77-trip-photos-notes.css';
+import '../../styles/78-trip-kit.css';
 import {
   listFiles, addFiles, readFile, deleteFile, filesAvailable, fmtBytes, MAX_FILE_BYTES,
 } from '../dayFileStore.js';
@@ -163,7 +164,11 @@ function DocSheet({ file, onOpen, onDelete, onClose }) {
  *   extras, onExtras(next)   the trip's extras (noteRows); onExtras returns false when the phone refused them
  *   days       [{ n, iso, place }], the trip's days
  */
-export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras = null, days = [] }) {
+export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras = null, days = [], part = null }) {
+  // K1 round 2 (L11): under Notities | Boekingen the notes and the documents
+  // show apart (`part` 'notes' or 'docs'); without it both, as before.
+  const showNotes = part !== 'docs';
+  const showDocs = part !== 'notes';
   const { t, lang } = useI18n();
   const user = useOptionalAuth()?.user || null;
   const myId = user?.id || null;
@@ -297,22 +302,45 @@ export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras
   };
   const none = plan.whole.length === 0 && plan.days.length === 0;
 
+  const addNote = () => setEditing({ day: todayN, title: '', text: '' });
+
   return (
-    <div className="tnt">
-      <section className="tnt-block tnt-notes-list" aria-labelledby="tnt-notes-h">
-        <div className="tnt-head">
-          <h2 className="tnt-h" id="tnt-notes-h">{t('tp.notes.title')}</h2>
-          {onExtras && (
+    <div className={`tnt${part ? ` is-${part}` : ''}`}>
+      {showNotes && <section className="tnt-block tnt-notes-list" aria-labelledby="tnt-notes-h">
+        {/* Under the switch the tab names the list; the heading stays for a screen reader. */}
+        <div className={`tnt-head${none && part ? ' is-empty' : ''}`}>
+          <h2 className={`tnt-h${part ? ' sr-only' : ''}`} id="tnt-notes-h">{t('tp.notes.title')}</h2>
+          {onExtras && !(none && part) && (
             <Button variant="primary" size="sm" className="tnt-add tnt-addnote" haptic="tick" iconStart={<PlusGlyph size={16} />}
-              aria-label={t('mt.addNote')} onClick={() => setEditing({ day: todayN, title: '', text: '' })} data-tnt="add">
+              aria-label={t('mt.addNote')} onClick={addNote} data-tnt="add">
               {t('mtc.noteAdd')}
             </Button>
           )}
         </div>
         {none && (
-          <div className="tnt-none">
-            <span className="tnt-none-ic" aria-hidden="true"><NoteGlyph size={26} /></span>
+          // K1 round 2 (L5, comp `Notities.dc.html`): the notebook and the
+          // speech bubble, the title and one way on.
+          <div className="tnt-none" data-tnt="none">
+            <svg className="kit-pic tnt-none-pic" viewBox="0 0 190 150" aria-hidden="true">
+              <ellipse className="kp-shade" cx="95" cy="138" rx="66" ry="8" />
+              <g transform="rotate(4 90 74)">
+                <rect className="kp-paper" x="44" y="20" width="96" height="112" rx="12" />
+                <rect className="kp-mark" x="58" y="42" width="52" height="7" rx="3.5" />
+                <rect className="kp-line" x="58" y="60" width="66" height="5" rx="2.5" />
+                <rect className="kp-line" x="58" y="72" width="60" height="5" rx="2.5" />
+                <rect className="kp-line" x="58" y="84" width="44" height="5" rx="2.5" />
+              </g>
+              <path className="kp-bubble" d="M118 88h44a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-22l-12 10v-10h-10a10 10 0 0 1-10-10V98a10 10 0 0 1 10-10z" />
+              <rect className="kp-bubble-line" x="124" y="101" width="34" height="4" rx="2" />
+              <rect className="kp-bubble-line" x="124" y="110" width="24" height="4" rx="2" />
+            </svg>
             <b>{t('tp.notes.empty')}</b>
+            {part && onExtras && (
+              <Button variant="primary" className="tnt-none-go" haptic="tick" iconStart={<PlusGlyph size={20} />}
+                aria-label={t('mt.addNote')} onClick={addNote} data-tnt="add">
+                {t('mtc.noteAdd')}
+              </Button>
+            )}
           </div>
         )}
         {plan.whole.length > 0 && (
@@ -333,9 +361,9 @@ export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras
             </div>
           );
         })}
-      </section>
+      </section>}
 
-      <section
+      {showDocs && <section
         className={`tnt-block tnt-docs${over ? ' is-over' : ''}`}
         aria-labelledby="tnt-docs-h"
         onDragOver={ready ? (e) => { e.preventDefault(); setOver(true); } : undefined}
@@ -404,7 +432,7 @@ export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras
         )}
 
         {/* T1016 (owner): no line about where the files are kept. */}
-      </section>
+      </section>}
       {pending && <UndoToast pending={pending} onUndo={undo} />}
       {editing && <NoteSheet draft={editing} days={days} todayN={todayN} onSave={saveNote} onDelete={dropNote} onClose={() => setEditing(null)} />}
       {viewing && <DocSheet file={viewing} onOpen={open} onDelete={drop} onClose={() => setViewing(null)} />}

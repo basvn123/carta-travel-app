@@ -1,25 +1,9 @@
 /**
  * The pure parts of the Kosten tab's redesign (K1 trip overview, phase 5a,
- * comp v4 sections 3 and 4): the figure's cents, the trail's share, the
- * list by day, what each category took and where its bubble sits. No React,
- * no i18n, so tests/costsOverview.test.mjs checks them in node.
+ * comp v4 sections 3 and 4): the list by day, what each category took and
+ * where its bubble sits. No React, no i18n, so tests/costsOverview.test.mjs
+ * checks them in node.
  */
-
-/**
- * "€ 384,10" as ["€ 384", ",10"]: the cents are drawn smaller. A figure
- * with no two-digit decimals stays whole.
- */
-export function splitCents(text) {
-  const s = String(text || '');
-  const m = s.match(/^(.*\d)([.,]\d{2})(\D*)$/);
-  return m ? [m[1], m[2] + m[3]] : [s, ''];
-}
-
-/** The paid share of the estimate on the trail, 0 to 1 (full once over it). */
-export function trailShare(paidCents, estCents) {
-  if (!(estCents > 0)) return 0;
-  return Math.max(0, Math.min(1, (Number(paidCents) || 0) / estCents));
-}
 
 /**
  * Rows (newest day first, as useTripCosts sorts them) in their days:

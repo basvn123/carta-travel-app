@@ -69,11 +69,13 @@ const nets = () => page.evaluate(() => [...document.querySelectorAll('.cst-bw')]
 // The amount is typed in its own field (the device's keyboard), as the picture's sheet.
 const typeAmount = (v, p = page) => p.locator('.sp-sheet .sp-amt-in').fill(v);
 const sheetGone = () => page.waitForSelector('.sp-sheet', { state: 'detached', timeout: 5000 }).catch(() => {});
-// The estimate's parts live in a sheet behind "of ... estimate" (owner, checkpoint F note 2):
-// open it, read each part, close it again.
+// The estimate's parts live in a sheet behind the Overview's row (Reizen round 2:
+// the head is one line that opens the Overview): open it, read each part, close it again.
 const estParts = async () => {
-  const door = page.locator('[data-testid="cst-est-open"]');
-  if (!(await door.count())) return { open: false, parts: [] };
+  await page.locator('[data-testid="cst-overview-open"]').click();
+  await page.waitForSelector('[data-testid="cst-overview"]', { timeout: 5000 }).catch(() => {});
+  const door = page.locator('[data-testid="cst-ov-estimate"]');
+  if (!(await door.count())) { await page.keyboard.press('Escape'); await sheetGone(); return { open: false, parts: [] }; }
   await door.click();
   const open = await page.waitForSelector('[data-testid="cst-est"]', { timeout: 5000 }).then(() => true).catch(() => false);
   await page.waitForTimeout(300);
@@ -151,36 +153,32 @@ check('costs: the Overview holds the figure, the panel rows and no stacked bar',
   await closeSheet();
   return ok;
 })());
-check('costs: Add a cost pinned, one main button', (await page.locator('[data-testid="cst-pin"] .qa-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
+check('costs: Add a cost pinned (or under the empty drawing), one main button', (await page.locator('[data-testid="cst-pin"] .qa-add:visible, [data-testid="cst-none-add"] .qa-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
 const est0 = await estParts();
 const est = {
   lines: est0.parts.filter((p) => !p.ny && !p.paid).map((p) => Number(p.cents || 0)),
-  head: await page.evaluate(() => document.querySelector('.cst-fig > span, .cst-est-open > span')?.textContent || ''),
+  head: await page.evaluate(() => document.querySelectorAll('.cst-sum b')[1]?.textContent || ''),
 };
 // K1 trip overview phase 5a (comp v4, owner note 48): the list holds paid costs only;
 // a part not paid yet lives in the estimate's sheet, dashed, with the word.
-check('costs: no estimate line in the list, the head has the trail and its flag', await page.evaluate(() => !document.querySelector('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny')
-  && (!document.querySelector('[data-testid="cst-est-open"]') || !!document.querySelector('.cst-trail .cst-trail-done'))));
+// K1 Reizen round 2 (comp v6, L2 and L4): the switch is centred and bigger than the
+// one line under it; "The estimate, line by line" is gone from the tab.
+check('costs: no estimate line in the list, no fold, the switch over one line', await page.evaluate(() => {
+  const tabs = document.querySelector('.cst-tabs')?.getBoundingClientRect();
+  const sum = document.querySelector('.cst-sum')?.getBoundingClientRect();
+  const page = document.querySelector('.cst')?.getBoundingClientRect();
+  const tab = document.querySelector('.cst-tabs [role="tab"]');
+  return !document.querySelector('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny, [data-testid="cst-est-door"], #cst-estimate')
+    && !!tabs && !!sum && tabs.top < sum.top && Math.abs((tabs.left + tabs.width / 2) - (page.left + page.width / 2)) < 2
+    && tab.getBoundingClientRect().height >= 48 && parseFloat(getComputedStyle(tab).fontSize) > parseFloat(getComputedStyle(document.querySelector('.cst-sum')).fontSize);
+}));
 check('costs: no day rail and no food tiles on the first screen', (await page.locator('.cst .jl, .cst .sp-plan10, .cst-spendline').count()) === 0);
-check('costs: nothing paid, one line says so', (await page.locator('.cst-panel .sp-row, .cst-panel .cst-line').count()) > 0 || (await page.locator('[data-testid="cst-none"]:visible').count()) === 1);
-check('costs: the flag opens the estimate with a line a part, each with its door', est0.open && est0.parts.length >= 3
-  && est0.parts.filter((p) => ['travel', 'stay', 'food', 'around'].includes(p.key)).every((p) => p.button), JSON.stringify(est0.parts));
-check('costs: the estimate\'s door is 44 px', await page.evaluate(() => { const r = document.querySelector('[data-testid="cst-est-open"]')?.getBoundingClientRect(); return !r || (r.height >= 44 && r.width >= 44); }));
-// A part's door still opens what the list's row opened: from the sheet, the receipt's fold opens on the page.
-check('costs: a part in the estimate opens its door and the sheet steps aside', await (async () => {
-  const door = page.locator('[data-testid="cst-est-open"]');
-  if (!(await door.count())) return true;
-  await door.click();
-  await page.waitForSelector('[data-testid="cst-est"]', { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(300);
-  await page.locator('[data-testid="cst-est-lines"]').click();
-  await page.waitForTimeout(700);
-  const ok = (await page.locator('[data-testid="cst-est"]').count()) === 0 && (await page.locator('#cst-estimate').count()) === 1;
-  await page.locator('[data-testid="cst-est-door"]').click();
-  await page.waitForTimeout(300);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  return ok && (await page.locator('#cst-estimate').count()) === 0;
-})());
+check('costs: nothing paid is a drawing with its title and one add row', (await page.locator('.cst-panel .sp-row, .cst-panel .cst-line').count()) > 0
+  || ((await page.locator('[data-testid="cst-none"] .cst-none-art:visible').count()) === 1 && (await page.locator('[data-testid="cst-pin"]').count()) === 0),
+  await page.evaluate(() => `rows ${document.querySelectorAll('.cst-panel .sp-row, .cst-panel .cst-line').length}, none ${document.querySelectorAll('[data-testid="cst-none"]').length}, pin ${document.querySelectorAll('[data-testid="cst-pin"]').length}, pane ${document.querySelector('.cst-panel')?.dataset.pane}`));
+check('costs: the Overview opens the estimate with a line a part, stay and food with their door', est0.open && est0.parts.length >= 3
+  && est0.parts.filter((p) => ['stay', 'food'].includes(p.key)).every((p) => p.button), JSON.stringify(est0.parts));
+check('costs: the line under the switch is 44 px', await page.evaluate(() => { const r = document.querySelector('.cst-sum')?.getBoundingClientRect(); return !!r && r.height >= 44; }));
 const estHead = cents(est.head.replace(/[^\d.,]/g, '').replace(/[.,]\d{2}$/, ''));
 const estSum = est.lines.reduce((a, b) => a + b, 0);
 check('costs: the estimate lines add up to the estimate', !est.head || Math.abs(Math.round(estSum / 100) - estHead) <= 1, JSON.stringify({ estSum, head: est.head }));
@@ -220,16 +218,16 @@ check('balances: two people', (await page.locator('.cst-bw').count()) === 2);
 
 // Add a cost: 64.00, paid by you, split between both.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
-await page.locator('[data-testid="cst-pin"] .qa-add').click();
+await page.locator(':is([data-testid="cst-pin"], [data-testid="cst-none-add"]) .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('64');
 await page.waitForTimeout(600);
 await shot('add');
-check('add: the picture\'s sheet: a title, the three ways, What for, kinds as pills, no keypad', await page.evaluate(() => {
+check('add: comp v6: a title, What for, kinds as round discs, Say it and Scan it at the foot, no keypad', await page.evaluate(() => {
   const sh = document.querySelector('.sp-sheet[data-kind="add"]');
-  const cat = sh?.querySelector('.sp-cats button');
-  return !!sh?.querySelector('.sp-ctitle') && sh.querySelectorAll('.sp-waysw button').length >= 2 && !!sh.querySelector('.sp-what')
-    && !sh.querySelector('.sp-keys') && !!cat && parseFloat(getComputedStyle(cat).borderRadius) > 100;
+  const disc = sh?.querySelector('.sp-cats .sp-cat-disc');
+  return !!sh?.querySelector('.sp-ctitle') && sh.querySelectorAll('.sp-addfoot .sp-disc').length >= 1 && !!sh.querySelector('.sp-what')
+    && !sh.querySelector('.sp-keys') && !!disc && parseFloat(getComputedStyle(disc).borderRadius) > 20;
 }));
 check('add: the amount is the loudest thing in the sheet', await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.sp-amt-in')).fontSize) >= 40));
 const vib0 = await page.evaluate(() => window.__vib);
@@ -356,7 +354,7 @@ await page.waitForTimeout(200);
 
 // The move to a group (commit 4), against the ?friendsmock seam: the group
 // ledger is kept in memory (costs/backends/groupMemory.js), no database.
-await page.locator('[data-testid="cst-pin"] .qa-add').click();
+await page.locator(':is([data-testid="cst-pin"], [data-testid="cst-none-add"]) .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40');
 await page.locator('.sp-sheet .sp-go').tap();
@@ -435,27 +433,20 @@ await page.locator('.sp-sheet [data-testid="cst-delete"]').tap();
 await sheetGone();
 await page.waitForTimeout(300);
 
-// A trip day (the device clock moved into the trip): the pinned bar on the
-// Itinerary shows Paid so far and Add a cost (below 1024), and the Costs tab
-// folds out Spending per day (food against the plan, a line a day).
+// A trip day (the device clock moved into the trip): K1 Reizen round 2 (L8)
+// took the trip day's bar (Paid so far, the calendar, Add a cost) away; Add a
+// cost lives on the Costs tab. The Costs tab folds out Spending per day.
 const start = await page.locator('[data-testid="cst"]').getAttribute('data-start');
 if (start) {
   await page.clock.setSystemTime(new Date(`${start}T12:00:00`).getTime() + 86400000);
   await page.locator('.tpg-seg [role="radio"]').nth(0).click();
   await page.waitForTimeout(600);
   if (W < 1024) {
-    check('trip day: the bar shows Paid so far and Add a cost', (await page.locator('.tpg-dock.is-trip .tpg-dock-paid').count()) === 1 && (await page.locator('.tpg-dock.is-trip .tpg-dock-add').count()) === 1);
-    check('trip day: Plan your days stays on the bar', (await page.locator('.tpg-dock.is-trip .tpg-dock-days').count()) === 1);
+    check('trip day: no Paid so far and Add a cost bar (L8)', (await page.locator('.tpg-dock.is-trip, .tpg-dock-paid, .tpg-dock-add').count()) === 0);
     await shot('tripday-bar');
-    await page.locator('.tpg-dock-add').click();
-    await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
-    check('trip day: Add a cost opens Costs with the add sheet', (await page.locator('.sp-sheet[data-kind="add"]').count()) === 1 && (await page.locator('[data-testid="cst"]').count()) === 1);
-    await page.keyboard.press('Escape');
-    await sheetGone();
-  } else {
-    await page.locator('.tpg-seg [role="radio"]').nth(1).click();
-    await page.waitForTimeout(400);
   }
+  await page.locator('.tpg-seg [role="radio"]').nth(1).click();
+  await page.waitForTimeout(400);
   // K1 trip overview phase 5a: the day rail and the food tiles live behind the Overview's "Per day".
   check('trip day: no day rail on the first screen', (await page.locator('.cst .jl').count()) === 0);
   await openOverview();
@@ -524,7 +515,7 @@ await op.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
 await op.waitForTimeout(1000);
 await op.locator('.tpg-seg [role="radio"]').nth(1).click();
 await op.waitForSelector('[data-testid="cst"]', { timeout: 10000 }).catch(() => {});
-await op.locator('[data-testid="cst-pin"] .qa-add').click();
+await op.locator(':is([data-testid="cst-pin"], [data-testid="cst-none-add"]) .qa-add').click();
 await op.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40', op);
 await op.locator('.sp-sheet .sp-go').tap();
@@ -573,7 +564,7 @@ await gp.locator('[data-testid="gc-join"]').click();
 await gp.waitForSelector('[data-testid="cst"]', { timeout: 8000 }).catch(() => {});
 check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][data-ledger="link"]').count()) === 1 && (await gp.locator('.cst .sp-row').count()) === 1);
 check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-est-open, .cst-estimate').count()) === 0);
-await gp.locator('[data-testid="cst-pin"] .qa-add').click();
+await gp.locator(':is([data-testid="cst-pin"], [data-testid="cst-none-add"]) .qa-add').click();
 await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('60', gp);
 await gp.locator('.sp-sheet .sp-go').tap();

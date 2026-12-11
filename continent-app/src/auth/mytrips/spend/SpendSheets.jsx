@@ -14,11 +14,11 @@ import { useFocusTrap } from '../../../hooks/useFocusTrap.js';
 import { prefersReducedMotion } from '../../../lib/motion.js';
 import { CURRENCIES, EUR_RATES } from '../../../lib/currency.js';
 import { DAY_CATS, ME, splitEqual, splitFromAmounts, makeSpend, draftRateOf } from '../../../lib/spend/model.js';
-import { Face, SpendRow, eur, formatIn, personName } from './parts.jsx';
+import { CAT_MARK, Face, SpendRow, eur, formatIn, personName } from './parts.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { PencilIcon } from '../../../components/Icons.jsx';
 import {
-  CamGlyph, CheckGlyph, ChatGlyph, ChevGlyph, CopyGlyph, DownGlyph, KeysGlyph, LinkGlyph, LockGlyph, MicGlyph,
+  CamGlyph, CheckGlyph, ChatGlyph, CopyGlyph, DownGlyph, KeysGlyph, LinkGlyph, LockGlyph, MicGlyph,
   ShareGlyph, SmsGlyph,
 } from './icons.jsx';
 import { troubleKeys } from './device.js';
@@ -160,19 +160,30 @@ export function Ways({ on, onType = null, onSay = null, onScan = null }) {
   );
 }
 
+/** Names as one list in the reader's language ("Sam, Jo en Lien"). */
+const listWords = (names, lang) => {
+  try {
+    return new Intl.ListFormat(lang === 'en' ? 'en-GB' : lang, { style: 'long', type: 'conjunction' }).format(names);
+  } catch {
+    return names.join(', ');
+  }
+};
+
 /**
- * The add sheet, as the approved picture draws it: the title, the three ways
- * (Type it, Say it, Scan it), the amount in its field with the currency, What
- * for, the kind as chips, who paid and who shares as faces, and one button.
- * "Change the split" opens the split inside the sheet: Everyone, Per person
- * (an amount each, with what is left to share) or Only me.
+ * The add sheet (K1 Reizen round 2, comp v6 "Kosten toevoegen"): the title
+ * and its close disc, the amount big and centred with the currency as a
+ * small pill under it, What for as one cream field, the kind as one row of
+ * round discs, who paid as faces on a cream card, the split as a three-way
+ * control (Everyone, Per person, Only me) with one line under it, and at the
+ * foot Say it and Scan it as discs beside the one pill. Per person opens the
+ * amount each, with what is left to share, right under the control.
  *
  * title     the sheet's name ("Add a cost")
- * goLabel   the main button once ready
- * heard     { text, onAgain }: what was said, shown above the form with Say it again
- * photoUrl  the scanned receipt, shown above the form
+ * goLabel   the main button once ready (the amount follows it)
+ * heard     { text, onAgain }: what was said, shown above the amount with Say it again
+ * photoUrl  the scanned receipt, shown above the amount
  * busy      a save is on its way (a shared ledger)
- * onSay, onScan   the other two ways in (absent while a cost is changed)
+ * onSay, onScan   the other two ways in, the foot's discs (absent while a cost is changed)
  */
 export function AddSheet({
   draft, setDraft, people, faces, last, onAgain, onNext, goLabel = null, heard = null, photoUrl = null, busy = false,
@@ -180,7 +191,6 @@ export function AddSheet({
 }) {
   const { t, lang } = useI18n();
   const [curOpen, setCurOpen] = useState(false);
-  const [splitOpen, setSplitOpen] = useState(false);
   const amtRef = useRef(null);
   const amount = draftAmount(draft);
   const ready = draftReady(draft, people);
@@ -206,100 +216,57 @@ export function AddSheet({
     const id = window.setTimeout(() => amtRef.current?.focus({ preventScroll: true }), 60);
     return () => window.clearTimeout(id);
   }, []);
+  const evenShares = (d) => {
+    const even = splitEqual(Math.round(draftAmount(d) * 100), people.map((p) => p.id), d.payer);
+    const shares = {};
+    people.forEach((p) => { shares[p.id] = asText((even[p.id] || 0) / 100, lang); });
+    return shares;
+  };
   const setMode = (mode) => setDraft((d) => {
     if (mode !== 'each' || Object.keys(d.shares || {}).length) return { ...d, mode };
-    const even = splitEqual(Math.round(draftAmount(d) * 100), people.map((p) => p.id), d.payer);
-    const shares = {};
-    people.forEach((p) => { shares[p.id] = asText((even[p.id] || 0) / 100, lang); });
-    return { ...d, mode, shares };
+    return { ...d, mode, shares: evenShares(d) };
   });
-  const shareEvenly = () => setDraft((d) => {
-    const even = splitEqual(Math.round(draftAmount(d) * 100), people.map((p) => p.id), d.payer);
-    const shares = {};
-    people.forEach((p) => { shares[p.id] = asText((even[p.id] || 0) / 100, lang); });
-    return { ...d, shares };
-  });
+  const shareEvenly = () => setDraft((d) => ({ ...d, shares: evenShares(d) }));
   const left = leftToShare(draft);
+  const placeholder = `0${sep}00`;
   const shown = draft.amount ? String(draft.amount).replace('.', sep) : '';
   const split = draftSplit(draft, people);
   const sharers = draft.mode === 'me' ? people.filter((p) => p.me) : draft.mode === 'each' ? people.filter((p) => split[p.id] > 0) : people;
-  const eachWord = !amount ? '' : draft.mode === 'all'
-    ? t('cst.each', { eur: formatIn(Math.floor((amount * 100) / people.length) / 100, draft.currency) })
-    : draft.mode === 'each' ? t('sp.forEach') : t('sp.forMe');
-
-  if (splitOpen && shared) {
-    return (
-      <div className="sp-split" data-testid="cst-split">
-        <h2 className="sp-ctitle">{t('cst.splitOf', { eur: formatIn(amount, draft.currency) })}</h2>
-        <div className="sp-seg sp-voor" role="group" aria-label={t('sp.split')}>
-          <Pressable type="button" aria-pressed={draft.mode === 'all'} haptic="tick" onClick={() => setMode('all')}>{t('sp.everyone')}</Pressable>
-          <Pressable type="button" aria-pressed={draft.mode === 'each'} haptic="tick" onClick={() => setMode('each')}>{t('sp.forEach')}</Pressable>
-          <Pressable type="button" aria-pressed={draft.mode === 'me'} haptic="tick" onClick={() => setMode('me')}><LockGlyph size={14} />{t('sp.forMe')}</Pressable>
-        </div>
-        {draft.mode === 'each' ? (
-          <>
-            <div className="sp-per">
-              {people.map((p) => (
-                <label key={p.id} className="sp-prow">
-                  <Face person={p} people={people} faces={faces} size="lg" />
-                  <span>{personName(t, p, people)}</span>
-                  <span className="sp-af">
-                    {draft.currency === 'EUR' && <i aria-hidden="true">{euroSign}</i>}
-                    <input inputMode="decimal" placeholder="0" value={draft.shares?.[p.id] ?? ''} aria-label={t('sp.shareFor', { name: personName(t, p, people) })}
-                      onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, ''); setDraft((d) => ({ ...d, shares: { ...d.shares, [p.id]: v } })); }} />
-                  </span>
-                </label>
-              ))}
-            </div>
-            <div className={`sp-left${Math.abs(left) < 0.005 ? ' is-done' : ''}`} aria-live="polite">
-              {Math.abs(left) < 0.005
-                ? <span><CheckGlyph size={16} />{t('sp.allShared')}</span>
-                : <span>{t(left > 0 ? 'sp.left' : 'sp.over', { amount: formatIn(Math.abs(left), draft.currency) })}</span>}
-              <Pressable type="button" className="sp-tl" haptic="tick" onClick={shareEvenly}>{t('sp.even')}</Pressable>
-            </div>
-          </>
-        ) : (
-          <div className="sp-per">
-            {sharers.map((p) => (
-              <div key={p.id} className="sp-prow">
-                <Face person={p} people={people} faces={faces} size="lg" />
-                <span>{personName(t, p, people)}</span>
-                <b>{split[p.id] > 0 ? eur(split[p.id]) : ''}</b>
-              </div>
-            ))}
-            {draft.mode === 'me' && <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>}
-          </div>
-        )}
-        <Go icon="check" haptic="tick" onClick={() => setSplitOpen(false)}>{t('mt.done')}</Go>
-      </div>
-    );
-  }
+  const sharerWords = listWords(sharers.map((p) => personName(t, p, people)), lang);
+  const each = amount && draft.mode === 'all' ? formatIn(Math.floor((amount * 100) / people.length) / 100, draft.currency) : '';
+  // The figure bold inside its words ("€ 12,80 elk", "je € 12,80").
+  const eachWords = t('cst.each', { eur: '@@EUR@@' }).split('@@EUR@@');
+  const goWord = !amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : (goLabel || t('sp.next'));
+  const modes = [['all', t('sp.everyone')], ['each', t('sp.forEach')], ['me', t('sp.forMe')]];
 
   return (
-    <>
+    <div className="sp-add" data-testid="cst-add">
       <h2 className="sp-ctitle">{title || t('cst.add')}</h2>
-      {/* After Say it or Scan the form shows what was heard or read in their place (the comp). */}
-      {draft.src !== 'mic' && draft.src !== 'scan' && <Ways on="type" onSay={onSay} onScan={onScan} />}
+      {last && !amount && (
+        <Pressable type="button" className="sp-again" haptic="tick" onClick={onAgain}>
+          {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
+        </Pressable>
+      )}
       {heard?.text && (
         <Pressable type="button" className="sp-heard" haptic="tick" onClick={heard.onAgain}>
           <MicGlyph size={18} /><span>{heard.text}</span><b>{t('cst.sayAgain')}</b>
         </Pressable>
       )}
       <ReceiptThumb url={photoUrl} label={t('sp.receiptWith')} />
-      {last && !amount && (
-        <Pressable type="button" className="sp-tl sp-again" haptic="tick" onClick={onAgain}>
-          {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
-        </Pressable>
-      )}
-      <div className={`sp-amt${draft.amount ? '' : ' is-empty'}`}>
-        {draft.currency === 'EUR' && <span className="sp-amt-cur" aria-hidden="true">{euroSign}</span>}
-        <input ref={amtRef} className="sp-amt-in" type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done"
-          placeholder={`0${sep}00`} aria-label={t('sp.amount')} value={shown} onChange={(e) => typeAmount(e.target.value)} />
+      <div className="sp-amtw">
+        <label className={`sp-amt${draft.amount ? '' : ' is-empty'}`}>
+          {draft.currency === 'EUR' && <span className="sp-amt-cur" aria-hidden="true">{euroSign}</span>}
+          {/* The field is as wide as what it holds, so the figure stays centred. */}
+          <span className="sp-amt-fit" data-fit={shown || placeholder}>
+            <input ref={amtRef} className="sp-amt-in" type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done"
+              placeholder={placeholder} aria-label={t('sp.amount')} value={shown} onChange={(e) => typeAmount(e.target.value)} />
+          </span>
+        </label>
         <Pressable type="button" className="sp-cur" aria-expanded={curOpen} aria-label={t('sp.currency', { c: draft.currency })} haptic="tick"
-          onClick={() => setCurOpen((v) => !v)}>{draft.currency}<DownGlyph size={14} /></Pressable>
+          onClick={() => setCurOpen((v) => !v)}><span>{draft.currency}<DownGlyph size={14} /></span></Pressable>
       </div>
       {curOpen && (
-        <div className="sp-chips" role="group" aria-label={t('sp.currency', { c: '' }).trim()}>
+        <div className="sp-chips sp-curs" role="group" aria-label={t('sp.currency', { c: '' }).trim()}>
           {CURRENCIES.map((c) => (
             <Pressable key={c} type="button" aria-pressed={draft.currency === c} haptic="tick"
               onClick={() => { setDraft((d) => ({ ...d, currency: c })); setCurOpen(false); }}>{c}</Pressable>
@@ -307,50 +274,89 @@ export function AddSheet({
         </div>
       )}
       <label className="sp-fld">
-        <small>{t('cst.whatFor')}</small>
+        <PencilIcon size={20} />
         <input className="sp-what" type="text" value={draft.desc || ''} maxLength={80} enterKeyHint="done"
+          placeholder={t('cst.whatFor')} aria-label={t('cst.whatFor')}
           onChange={(e) => setDraft((d) => ({ ...d, desc: e.target.value }))} />
       </label>
-      <div className="sp-chips sp-cats" role="group" aria-label={t('sp.kind')}>
-        {DAY_CATS.map((c) => (
-          <Pressable key={c} type="button" aria-pressed={draft.cat === c} haptic="tick" onClick={() => setDraft((d) => ({ ...d, cat: c }))}>
-            {t(`sp.cat_${c}`)}
-          </Pressable>
-        ))}
+      <div className="sp-cats" role="group" aria-label={t('sp.kind')}>
+        {DAY_CATS.map((c) => {
+          const Mark = CAT_MARK[c] || CAT_MARK.other;
+          return (
+            <Pressable key={c} type="button" className="sp-cat" aria-pressed={draft.cat === c} haptic="tick" onClick={() => setDraft((d) => ({ ...d, cat: c }))}>
+              <span className="sp-cat-disc" aria-hidden="true"><Mark size={24} /></span>
+              <span className="sp-cat-n">{t(`sp.cat_${c}`)}</span>
+            </Pressable>
+          );
+        })}
       </div>
+      {/* Only me is always paid by you, so the payer card steps aside. */}
+      {shared && draft.mode !== 'me' && (
+        <div className="sp-payer">
+          <span className="sp-payer-l" id="sp-payer-l">{t('sp.paidBy')}</span>
+          <span className="sp-payer-faces" role="group" aria-labelledby="sp-payer-l">
+            {people.map((p) => (
+              <Pressable key={p.id} type="button" className="sp-payer-f" aria-pressed={draft.payer === p.id} haptic="tick"
+                onClick={() => setDraft((d) => ({ ...d, payer: p.id }))}>
+                <Face person={p} people={people} faces={faces} size="lg" />
+                <small>{personName(t, p, people)}</small>
+              </Pressable>
+            ))}
+          </span>
+        </div>
+      )}
       {shared && (
-        <>
-          {/* Only me is always paid by you, so the payer row steps aside. */}
-          {draft.mode !== 'me' && (
+        <div className="sp-splitw" data-testid="cst-split">
+          <div className="sp-seg sp-voor" role="group" aria-label={t('cst.splitBetween')}>
+            {modes.map(([m, label]) => (
+              <Pressable key={m} type="button" aria-pressed={draft.mode === m} haptic="tick" onClick={() => setMode(m)}>{label}</Pressable>
+            ))}
+          </div>
+          {draft.mode === 'each' ? (
             <>
-              <p className="sp-lbl" id="sp-payer-l">{t('sp.paidBy')}</p>
-              <div className="sp-pk" role="group" aria-labelledby="sp-payer-l">
+              <div className="sp-per">
                 {people.map((p) => (
-                  <Pressable key={p.id} type="button" aria-pressed={draft.payer === p.id} haptic="tick" onClick={() => setDraft((d) => ({ ...d, payer: p.id }))}>
-                    <Face person={p} people={people} faces={faces} size="lg" />{personName(t, p, people)}
-                  </Pressable>
+                  <label key={p.id} className="sp-prow">
+                    <Face person={p} people={people} faces={faces} size="lg" />
+                    <span>{personName(t, p, people)}</span>
+                    <span className="sp-af">
+                      {draft.currency === 'EUR' && <i aria-hidden="true">{euroSign}</i>}
+                      <input inputMode="decimal" placeholder="0" value={draft.shares?.[p.id] ?? ''} aria-label={t('sp.shareFor', { name: personName(t, p, people) })}
+                        onChange={(e) => { const v = e.target.value.replace(/[^\d.,]/g, ''); setDraft((d) => ({ ...d, shares: { ...d.shares, [p.id]: v } })); }} />
+                    </span>
+                  </label>
                 ))}
               </div>
+              <div className={`sp-left${Math.abs(left) < 0.005 ? ' is-done' : ''}`} aria-live="polite">
+                {Math.abs(left) < 0.005
+                  ? <span><CheckGlyph size={16} />{t('sp.allShared')}</span>
+                  : <span>{t(left > 0 ? 'sp.left' : 'sp.over', { amount: formatIn(Math.abs(left), draft.currency) })}</span>}
+                <Pressable type="button" className="sp-tl" haptic="tick" onClick={shareEvenly}>{t('sp.even')}</Pressable>
+              </div>
             </>
+          ) : draft.mode === 'me' ? (
+            <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>
+          ) : (
+            <p className="sp-each" aria-live="polite">
+              {each && <><span>{eachWords[0]}<b>{each}</b>{eachWords[1]}</span><i className="sp-dot" aria-hidden="true" /></>}
+              <span>{sharerWords}</span>
+            </p>
           )}
-          <p className="sp-lbl" id="sp-for-l">{t('cst.splitBetween')}</p>
-          <div className="sp-pk is-split">
-            <span className="sp-pk-who" role="img" aria-label={sharers.map((p) => personName(t, p, people)).join(', ')}>
-              {sharers.map((p) => (
-                <span key={p.id} className="is-on"><Face person={p} people={people} faces={faces} size="lg" />{personName(t, p, people)}</span>
-              ))}
-            </span>
-            <Pressable type="button" className="sp-eq" haptic="tick" onClick={() => setSplitOpen(true)} data-testid="cst-split-open">
-              {eachWord && <span>{draft.mode === 'me' && <LockGlyph size={13} />}{eachWord}</span>}
-              <small>{t('cst.changeSplit')}<ChevGlyph size={14} /></small>
-            </Pressable>
-          </div>
-        </>
+        </div>
       )}
-      <Go disabled={!ready || busy} aria-busy={busy || undefined} onClick={onNext}>
-        {!amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : (goLabel || t('sp.next'))}
-      </Go>
-    </>
+      <div className="sp-addfoot">
+        {onSay && (
+          <Pressable type="button" className="sp-disc" aria-label={t('cst.sayIt')} haptic="tick" onClick={onSay} data-way="say"><MicGlyph size={22} /></Pressable>
+        )}
+        {onScan && (
+          <Pressable type="button" className="sp-disc" aria-label={t('cst.scanIt')} haptic="tick" onClick={onScan} data-way="scan"><CamGlyph size={22} /></Pressable>
+        )}
+        <Button variant="primary" className="sp-go sp-addgo" disabled={!ready || busy} aria-busy={busy || undefined} onClick={onNext}>
+          {goWord}
+          {ready && <><i className="sp-dot" aria-hidden="true" /><span className="sp-addgo-n">{formatIn(amount, draft.currency)}</span></>}
+        </Button>
+      </div>
+    </div>
   );
 }
 
