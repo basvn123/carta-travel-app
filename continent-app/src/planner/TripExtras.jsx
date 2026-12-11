@@ -3,8 +3,10 @@ import { safeUrl, eurExact } from '../lib/format.js';
 import { useI18n } from '../i18n/index.jsx';
 import { LinkIcon, SparkIcon, ClockIcon, CloseIcon } from '../components/Icons.jsx';
 import { Dropdown } from '../components/Dropdown.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { MagicImportZone } from './MagicImportZone.jsx';
 import { applyParsedBookings, toInboxItems, handTick } from './bookingImport.js';
+import { BASICS_KEYS } from './trip/tripKit.js';
 
 /**
  * TripExtras, the "life admin" block of a planned trip: per-element booking
@@ -23,8 +25,6 @@ import { applyParsedBookings, toInboxItems, handTick } from './bookingImport.js'
  * activity to a real day. importContext: { stops, groupSize }, the trip
  * shape parse-booking matches documents against.
  */
-
-const BASICS_KEYS = ['extras.basic1', 'extras.basic2', 'extras.basic3', 'extras.basic4', 'extras.basic5', 'extras.basic6'];
 
 function BookingRow({ row, booking, onPatch, onRemove, t }) {
   const b = booking || {};
@@ -144,8 +144,11 @@ function InboxItem({ item, days, onRoute, onDiscard, t }) {
   );
 }
 
-export function TripExtras({ rows, extras, onChange, days = [], importContext = null, only = null }) {
+export function TripExtras({ rows, extras, onChange, days = [], importContext = null, only = null, rowKey = null, importOnly = false, onAdded = null }) {
   // `only` shows one tool alone, in its own sheet on the planned trip (T458).
+  // K1 round 2 (L11): Notities' Boekingen opens one booking (`rowKey`: its
+  // record alone) or the way in (`importOnly`: the reader, what waits for a
+  // day, and a row typed by hand, handed back through onAdded).
   const show = (k) => !only || only === k;
   const { t } = useI18n();
   const [newItem, setNewItem] = useState('');
@@ -159,7 +162,11 @@ export function TripExtras({ rows, extras, onChange, days = [], importContext = 
     delete next[key];
     onChange({ ...extras, bookings: next });
   };
-  const addCustom = () => patchBooking(`custom:${Date.now()}`, { label: '' });
+  const addCustom = () => {
+    const key = `custom:${Date.now()}`;
+    patchBooking(key, { label: '' });
+    return key;
+  };
 
   const customRows = Object.keys(extras.bookings)
     .filter((k) => k.startsWith('custom:'))
@@ -212,7 +219,30 @@ export function TripExtras({ rows, extras, onChange, days = [], importContext = 
     <div className="trip-extras">
       {/* Bookings: tick off each element as it gets booked for real. The
           dropzone sits above the rows it fills, so cause lands on effect. */}
-      {show('bookings') && (
+      {show('bookings') && rowKey && (() => {
+        const row = rows.find((r) => r.key === rowKey) || customRows.find((r) => r.key === rowKey);
+        if (!row) return null;
+        return (
+          <section className="extras-section">
+            <BookingRow
+              row={row}
+              booking={extras.bookings[row.key]}
+              onPatch={(patch) => patchBooking(row.key, patch)}
+              onRemove={row.custom ? () => { removeBooking(row.key); onAdded?.(null); } : undefined}
+              t={t}
+            />
+          </section>
+        );
+      })()}
+
+      {show('bookings') && importOnly && (
+        <section className="extras-section">
+          {importContext && <MagicImportZone onResult={applyImport} importContext={importContext} />}
+          <Pressable className="extras-add-btn" haptic="tick" onClick={() => onAdded?.(addCustom())} data-tbk="by-hand">+ {t('kit.bookingByHand')}</Pressable>
+        </section>
+      )}
+
+      {show('bookings') && !rowKey && !importOnly && (
       <section className="extras-section">
         {!only && <div className="trip-block-title">{t('extras.bookingsTitle')}</div>}
         {importContext && (
@@ -244,7 +274,7 @@ export function TripExtras({ rows, extras, onChange, days = [], importContext = 
       {/* The Activity Inbox: imported activities wait here until each one is
           routed to a real day. Renders only while there is something staged,
           an empty inbox is not a section worth scrolling past. */}
-      {show('bookings') && inbox.length > 0 && days.length > 0 && (
+      {show('bookings') && !rowKey && inbox.length > 0 && days.length > 0 && (
         <section className="extras-section extras-inbox">
           <div className="trip-block-title">
             {t('extras.inboxTitle')}

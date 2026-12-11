@@ -358,6 +358,11 @@
 /* A planner tab that's mounted but not active: fully hidden, zero layout.
    MapLibre v4 re-measures via ResizeObserver when it comes back. */
 .tab-keep-hidden { display: none; }
+/* A tab under a full overlay (Vrienden, Account, the Reizen list: App marks
+   it inert) is not seen either, so nothing it pins to the screen (a trip
+   page's foot bar, a sheet's scrim) shows through the overlay (Reizen
+   round 2, B2). visibility keeps its layout and scroll for the way back. */
+.app-main > [inert] { visibility: hidden; }
 
 /* Filter chips wear their category tint when active */
 

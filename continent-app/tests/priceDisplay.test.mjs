@@ -60,7 +60,9 @@ test("V4: no screen prints the live mark, the estimate dot or a tilde before a f
     if (/t\(\s*['"]stay\.live['"]/.test(text)) bad.push(`${rel}: stay.live`);
     if (/<InfoDot\s+term="estimate"/.test(text)) bad.push(`${rel}: InfoDot estimate`);
     if (/['"`]~['"`]\s*\+\s*\w*(eur|money|price|fig)/i.test(text)
-      || /\$\{[^}]*\?\s*'~'\s*:\s*''\}\$\{[^}]*(eur|money|price|fig)/i.test(text)) bad.push(`${rel}: tilde before a figure`);
+      || /\$\{[^}]*\?\s*'~'\s*:\s*''\}\$\{[^}]*(eur|money|price|fig)/i.test(text)
+      // JSX: {est ? '~' : ''}{formatMoney(...)} (the card's ticket and photo card, Reizen round 2 P3).
+      || /\{[^{}]*\?\s*'~'\s*:\s*''\}\s*\{[^}]*(eur|money|price|fig)/i.test(text)) bad.push(`${rel}: tilde before a figure`);
   }
   assert.deepEqual(bad, []);
 });

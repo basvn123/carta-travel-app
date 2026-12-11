@@ -14,13 +14,12 @@ import { cityLabel } from '../lib/placeName.js';
 import { formatMoney } from '../lib/money.js';
 import { useMedia } from '../browse/home/useHome.js';
 import { RecordMapDialog } from '../auth/mytrips/parts.jsx';
-import { BookedSplit, CostCard, readVariant } from './trip/CostCard.jsx';
+import { CostCard, readVariant } from './trip/CostCard.jsx';
 import { TripPrice } from './trip/TripPrice.jsx';
 import { CostsTab } from './trip/costs/CostsTab.jsx';
 import { useTripCosts } from './trip/costs/useTripCosts.js';
 import { OpenJawToggle } from './trip/OpenJawToggle.jsx';
-import { PriceNotes } from '../components/PriceNotes.jsx';
-import { PencilIcon as PaidPencil } from '../components/Icons.jsx';
+import { SheetShell } from '../browse/SheetShell.jsx';
 import { ChangeTripSheet } from './trip/ChangeTripSheet.jsx';
 import { PassMoment } from '../pass/PassMoment.jsx';
 import { TripTrace } from './trip/TripTrace.jsx';
@@ -32,8 +31,6 @@ import { DayStrip } from './trip/DayStrip.jsx';
 import { TripPhotos } from './trip/TripPhotos.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
-import { Pressable } from '../components/ui/Pressable.jsx';
-import { PlusGlyph } from '../auth/mytrips/spend/icons.jsx';
 import { creditFor, creditLine } from '../lib/imageCredit.js';
 import { countWord } from './finder/finderText.js';
 
@@ -161,7 +158,7 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  * A stored 'overview' tab opens the Itinerary (TripPlannerTab).
  *
  *   tab, onTab           'itinerary' | 'costs' | 'notes'
- *   panels               { itinerary, costs, notes }: the tabs' bodies (costs: the receipt, under the Costs tab's estimate)
+ *   panels               { itinerary, notes }: the tabs' bodies
  *   planKey              the trip's plan key: the Costs tab's ledger, faces and receipts
  *   map, mapFull         the map for the side card, and for full size
  *   onPlanHome()         All trips (the back disc)
@@ -175,7 +172,7 @@ function MapCard({ map, mapFull, title, trace, headId }) {
  *   onPlanRest()         a flight-first or booked trip's "Plan the rest"
  *   booked               what is booked (the flights' Booked state)
  *   carTip, onCar, carDelta   the hire car advice, its button and its delta
- *   budgetCard           the total against the budget, inside the cost card
+ *   budgetCard           the total against the budget: the umber cost card's line, and More's Set a budget sheet
  *   onChangeFlight(dir)  the flight sheet, from the cost card's Flights row
  *   trace                the trip's points for the drawn map (TripTrace)
  *   save                 { saved, saving, label, onClick }: the heart
@@ -290,8 +287,8 @@ export function TripSummary({
   const [changing, setChanging] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
   const [over, setOver] = useState(null);
-  // The pinned bar's Add a cost on a trip day: the Costs tab opens with its add sheet.
-  const [addReq, setAddReq] = useState(0);
+  // More's Set a budget and Flight home: 'budget' | 'jaw' | null, each in its own sheet.
+  const [tripTool, setTripTool] = useState(null);
   // More's Share these costs (on the Costs tab, signed in, the costs still on this phone).
   const [shareReq, setShareReq] = useState(0);
 
@@ -399,35 +396,19 @@ export function TripSummary({
 
   // The Costs tab (K1, G15 phase 2): Paid so far against the estimate, the
   // lines and the costs added on the trip, Balances and Settle up. A plan
-  // line opens what the cost card's row opened; the estimate's own
-  // controls and the receipt line by line sit under the list.
-  const toReceipt = (k) => window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' }));
-  const onCostLine = (k) => {
+  // line opens what the cost card's row opened. "The estimate, line by line"
+  // left the tab (owner, Reizen round 2 L4): Set a budget and Flight home are
+  // rows of More, each in its own sheet (tripTool below).
+  const costLineDoor = (k) => {
     const cf = priced?.cartaFlight || {};
-    if (k === 'travel' && onChangeFlight && !flight?.driving && (cf.out?.airline || cf.back?.airline)) { onChangeFlight('out'); return; }
-    if ((k === 'stay' || k === 'food') && onStyleSpend) { onStyleSpend(); return; }
-    toReceipt(k);
+    if (k === 'travel' && onChangeFlight && !flight?.driving && (cf.out?.airline || cf.back?.airline)) return () => onChangeFlight('out');
+    if ((k === 'stay' || k === 'food') && onStyleSpend) return onStyleSpend;
+    return null;
   };
-  const estimate = (
-    <div className="tpg-costs">
-      {/* Below 1024 px the price column is not drawn: its Paid and
-          Still to plan chips stand here (they were out of reach on a phone). */}
-      {!wide && <BookedSplit priced={priced} paidCents={costs.psf.paidCents} div={per === 'person' ? n : 1} />}
-      {budgetCard && <div className="ccard-budget">{budgetCard}</div>}
-      {openJaw && <OpenJawToggle jaw={openJaw} names={openJaw.names} div={per === 'person' ? n : 1} onPick={openJaw.onPick} />}
-      <PriceNotes row={(priced?.stayCosts || []).map((s) => s?.day)} className="ccard-notes" icon />
-      {onAddPaid && (
-        <Button variant="quiet" size="sm" className="ccard-paid cst-addpaid" iconStart={<PaidPencil size={16} />} onClick={onAddPaid}>
-          {t('tp.addPaid')}
-        </Button>
-      )}
-      {panels.costs || null}
-    </div>
-  );
   const costsTab = (
     <CostsTab costs={costs} priced={priced} head={n} per={per} onPer={setPer} planKey={planKey} title={title}
-      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} onLine={onCostLine} estimate={estimate}
-      addReq={addReq} onAddOpened={() => setAddReq(0)} shareReq={shareReq} onShareOpened={() => setShareReq(0)}
+      tripStart={tripStart} tripEnd={tripEnd} stopDetails={stopDetails} lineDoor={costLineDoor}
+      shareReq={shareReq} onShareOpened={() => setShareReq(0)}
       ask={costAsk} onAskTaken={onCostAskTaken} />
   );
   // Foto's (K1 trip overview phase 4): the trip's photos per day, any trip.
@@ -441,12 +422,10 @@ export function TripSummary({
         : itinerary;
 
   // On Costs the tab pins its own Add a cost; Plan your days waits on the Itinerary.
-  // On the trip's own days the bar leads with Paid so far and Add a cost
-  // (K1, G15 phase 2: the costs within reach while you travel).
-  const onTrip = stub?.state === 'on';
-  // In the Reizen layer Notities and Foto's pin their own add (comp v2 section
-  // 4); Paid so far, Plan your days and Add a cost stay on Reisplan and Kosten.
-  const dock = !wide && tab !== 'costs' && !(inTrips && (tab === 'notes' || tab === 'photos')) && Boolean(onPlanDays || onTrip);
+  // K1 Reizen round 2 (L8, owner 2026-12-11): Reisplan in the Reizen layer has
+  // no bottom bar at all; Add a cost lives on the Kosten tab and the card,
+  // planning a day starts from Add a stop and Plan your day (DaysPrompt).
+  const dock = !wide && !inTrips && tab !== 'costs' && Boolean(onPlanDays);
   const lastRow = moreItems.find((it) => it?.key === 'over');
   // The approved order: Undo, Redo, Trip settings, Replan the route, Photo
   // credits, Start over. Judgement plan B3: every other row (all functions)
@@ -466,6 +445,12 @@ export function TripSummary({
     // On a phone the strip's map disc gave its room to the days, and from
     // 1024 px the price column has no map card (the picture): the map is a row here.
     (phone || (wide && !umber)) && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
+    // Reizen round 2 (L4): the estimate's own controls left the Kosten tab: the budget and the way home, each a sheet.
+    budgetCard && { key: 'budget', className: 'trip-budget-item', label: t(budgetCard.props?.budget?.eur > 0 ? 'tp.bud.edit' : 'tp.bud.set'), Icon: HouseIcon.coin, onClick: () => setTripTool('budget') },
+    openJaw?.choice && openJaw.onPick && {
+      key: 'jaw', className: 'trip-jaw-item', label: t('tp.jaw.title'), Icon: HouseIcon.wayFly, onClick: () => setTripTool('jaw'),
+      sub: openJaw.choice.current === 'open' ? t('tp.jaw.open', { place: openJaw.names?.out || '' }) : t('tp.jaw.round', { place: openJaw.names?.in || '' }),
+    },
     // K1 (G15 phase 2): once a trip, so in the menu, not on the bar (the comp).
     // Sharing by link (079) adds the link ledger's own sheet and needs no costs yet; it is absent until 079 answers.
     tab === 'costs' && ((costs.signedIn && costs.kind === 'phone' && costs.movePlan.send.length > 0)
@@ -613,27 +598,21 @@ export function TripSummary({
 
       {over && overItem && <StartOverSheet onStart={overItem.onClick} onClose={() => setOver(null)} />}
 
-      {/* Plan your days pinned below 1024 px, the trip's total beside it
-          (the comp); the total is the engine's own, or nothing. */}
-      {dock && onTrip && (
-        <div className="tpg-dock is-trip" data-testid="tpg-dock">
-          <Pressable type="button" className="tpg-dock-fig tpg-dock-paid" haptic="tick" onClick={() => go('costs')} data-paid-cents={costs.psf.paidCents}
-            aria-label={`${t('cst.paidSoFar')} ${formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}`}>
-            <b>{formatMoney(costs.psf.paidCents / 100, { precision: 'cents', locale: lang })}</b>
-            <small>{t('cst.paidSoFar')}</small>
-          </Pressable>
-          {onPlanDays && (
-            <IconButton tone="surface" className="tpg-dock-days" label={t('trip.planYourDays')} haptic="tick" onClick={onPlanDays}>
-              <CalendarIcon size={20} />
-            </IconButton>
-          )}
-          <Button variant="primary" className="tpg-dock-go tpg-dock-add" data-foot="main" iconEnd={<PlusGlyph size={20} />} haptic="tick"
-            onClick={() => { onTab?.('costs'); setAddReq((x) => x + 1); }}>
-            {t('cst.add')}
-          </Button>
-        </div>
+      {/* More's Set a budget (the same editor, open at once when there is none yet) and Flight home. */}
+      {tripTool === 'budget' && budgetCard && (
+        <SheetShell title={t('tp.bud.title')} onClose={() => setTripTool(null)} width={460} className="tpsh-sheet trip-tool-sheet" labelId="trip-budget-title">
+          {React.cloneElement(budgetCard, { startEditing: true })}
+        </SheetShell>
       )}
-      {dock && !onTrip && (
+      {tripTool === 'jaw' && openJaw && (
+        <SheetShell title={t('tp.jaw.title')} onClose={() => setTripTool(null)} width={460} className="tpsh-sheet trip-tool-sheet" labelId="trip-jaw-title">
+          <OpenJawToggle jaw={openJaw} names={openJaw.names} div={per === 'person' ? n : 1} onPick={openJaw.onPick} />
+        </SheetShell>
+      )}
+
+      {/* Plan your days pinned below 1024 px in the planner (not the Reizen
+          layer), the trip's total beside it; the total is the engine's own, or nothing. */}
+      {dock && (
         <div className="tpg-dock" data-testid="tpg-dock">
           {total != null && (
             <p className="tpg-dock-fig">

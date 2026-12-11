@@ -12,6 +12,21 @@ import { TripUndoToast } from './TripUndoToast.jsx';
 import { TripSettingsSheet } from '../flow/TripSettingsSheet.jsx';
 import { DaysPrompt } from '../flow/DaysPrompt.jsx';
 import { KeepTripChoice } from './KeepTripChoice.jsx';
+import { shiftIso } from './changeFlight.js';
+import { cityLabel } from '../../lib/placeName.js';
+
+// The home airport's swept file (homeCandidates' own lookup), or null.
+const flightFileFor = (data, home) => (home ? data?.flightsBy?.[home] || (data?.flights?.from === home ? data.flights : null) : null);
+// IATA to town: the home airports by their own row, the first and last stop by their airport.
+function flightTowns(data, stopDetails) {
+  const out = {};
+  for (const [k, v] of Object.entries(data?.meta?.origins || {})) if (v?.city) out[k] = v.city;
+  for (const st of [stopDetails?.[0], stopDetails?.[stopDetails.length - 1]]) {
+    const iata = st?.dest?.anchor_airport;
+    if (iata && st.dest.city && !out[iata]) out[iata] = cityLabel(st.dest.city);
+  }
+  return out;
+}
 
 export function TripOverlays({
   applySettings, askDays, chipOpen, cityOf, closeToast, data, dayTripAt, downloadPdf,
@@ -92,7 +107,21 @@ export function TripOverlays({
           prefs={tp.flightPrefs}
           onPrefs={tp.setFlightPrefs}
           onPick={tp.setFlightPick}
-          party={{ paying: tp.groupSize + tp.children, babies: tp.babies, bagKey: tp.baggage }}
+          // L7: the sweep's file the trip is priced from, the towns for the
+          // title, and a flight on another day moves the trip's dates.
+          file={flightFileFor(data, tp.priced?.cartaFlight?.home)}
+          towns={flightTowns(data, tp.stopDetails)}
+          people={tp.groupSize + tp.children + tp.babies}
+          minBack={(() => {
+            const last = tp.stopDetails[tp.stopDetails.length - 1];
+            return last?.departDate && last.nights > 1 ? shiftIso(last.departDate, 1 - last.nights) : (last?.departDate || '');
+          })()}
+          onMove={(way, k) => {
+            if (!k || !tp.tripStart || !tp.tripEnd) return;
+            const lastIndex = tp.stopDetails.length - 1;
+            if (way === 'out') saveChip('dates', { start: shiftIso(tp.tripStart, k), end: shiftIso(tp.tripEnd, k) });
+            else saveChip('dates', { start: tp.tripStart, end: shiftIso(tp.tripEnd, k), option: { kind: 'stop', index: lastIndex, nights: Math.max(1, (tp.stopDetails[lastIndex]?.nights || 1) + k) } });
+          }}
           onOwnFare={(dir) => {
             setFlightSheet(null);
             setTripTab('itinerary');
@@ -124,9 +153,18 @@ export function TripOverlays({
 
       {askDays && (
         <DaysPrompt
+          // L9: `askDays` is true for every day or { stopIndex, dayIndex, n, date, town } for one.
+          day={typeof askDays === 'object' ? askDays : null}
           onClose={() => setAskDays(false)}
-          onPlan={(how) => {
+          onPlan={(how, scope) => {
             setAskDays(false);
+            // K1 Reizen round 2 (L9): one day opens on itself, filled by
+            // Viantra, with Ask Viantra beside it, or on its add-stop sheet.
+            if (scope === 'day' && typeof askDays === 'object') {
+              const at = { planId: tp.planId, stopIndex: askDays.stopIndex, dayIndex: askDays.dayIndex };
+              onPlanDay(how === 'carta' ? { ...at, fill: true } : how === 'bot' ? { ...at, bot: true } : { ...at, addStop: true });
+              return;
+            }
             // T674: Viantra plans: the first day opens with the plan at work;
             // planning yourself: the days overview with the ideas. T896: the
             // Viantra bot: the first day with the bot open beside it.

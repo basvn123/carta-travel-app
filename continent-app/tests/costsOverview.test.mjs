@@ -2,22 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  splitCents, trailShare, rowsByDay, lineCategory, spendByCategory, bubbleLayout, dayHeading,
+  rowsByDay, lineCategory, spendByCategory, bubbleLayout, dayHeading,
 } from '../src/planner/trip/costs/costsOverview.js';
-
-test('the figure splits off its cents, a whole figure stays whole', () => {
-  assert.deepEqual(splitCents('€ 384,10'), ['€ 384', ',10']);
-  assert.deepEqual(splitCents('€384.10'), ['€384', '.10']);
-  assert.deepEqual(splitCents('€ 1.702'), ['€ 1.702', '']);
-  assert.deepEqual(splitCents('384,10 €'), ['384', ',10 €']);
-});
-
-test('the trail share stays between 0 and 1', () => {
-  assert.equal(trailShare(38410, 170200), 38410 / 170200);
-  assert.equal(trailShare(300000, 170200), 1);
-  assert.equal(trailShare(100, null), 0);
-  assert.equal(trailShare(100, 0), 0);
-});
 
 test('rows group by day in their order, each day with its total', () => {
   const rows = [

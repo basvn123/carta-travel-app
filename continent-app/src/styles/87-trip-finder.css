@@ -1468,23 +1468,7 @@ li.is-open > .tff-cmp-row .tff-cmp-chev, .tff-cmp-all.is-open .tff-cmp-chev { tr
 .fsheet.tff-filters-sheet .fsheet-head,
 .fsheet.tff-asum-sheet .fsheet-head { border-bottom-color: var(--plan-hair); }
 
-/* The card's menu: rows on the sheet's ground, a disc each. */
-.tff-menu-rows { margin: 0; padding: 0; list-style: none; }
-.tff-menu-rows .tff-card-item.btn {
-  justify-content: flex-start;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: 64px;
-  padding: var(--space-2) var(--space-1);
-  border-bottom: var(--stroke-hair) solid var(--plan-hair);
-  border-radius: 0;
-  color: var(--text);
-  text-align: start;
-}
-.tff-menu-rows .tff-card-item .btn-label { display: flex; align-items: center; gap: var(--space-3); }
-.tff-menu-disc { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
-.tff-menu-t { display: grid; gap: 2px; font-size: var(--text-lead); font-weight: 800; }
-.tff-menu-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+/* The card's menu rows live in 14-filters-panels.css: MoreMenu needs them before this chunk loads (K1 round 2, P4). */
 
 /* The dark lines above the dock: "Lagos hidden, Undo", "2 trips ticked, Compare". */
 .tff-lines {
@@ -2400,7 +2384,7 @@ li.is-open > .tff-cmp-row .tff-cmp-chev { color: var(--action); }
 /* A sentence that opens nothing keeps the chevron's column, so the small photos stand in one line. */
 .tff-cmp-row.is-static { padding-right: calc(16px + var(--space-3)); }
 /* On the stone, as the other sheets; the pill rests at the sheet's foot when the sentences are few. */
-.fsheet.tff-cmp-sheet { background: var(--surface-page); }
+.fsheet.tff-cmp-sheet { background: var(--plan-sand); }
 .fsheet.tff-cmp-sheet .fsheet-body { display: flex; flex: 1 1 auto; flex-direction: column; }
 .tff-cmp-foot { margin-top: auto; background: linear-gradient(to bottom, transparent, var(--surface-page) var(--space-3)); }
 

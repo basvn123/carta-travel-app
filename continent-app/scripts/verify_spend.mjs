@@ -101,20 +101,17 @@ async function door(page) {
   await page.locator('[data-testid="mt-costs-door"]').click();
   await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 });
   await page.waitForTimeout(600);
-  // The estimate's controls and receipt sit behind one row: opened, so they stay in every check.
-  const fold = page.locator('[data-testid="cst-est-door"]');
-  if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
 // The pinned add row's Add a cost (K1 trip overview phase 3: one row on the card and the tab).
-const ADD = '[data-testid="cst-pin"] .qa-add';
-/** Say it (1) or Scan it (2) as the add sheet's ways open them: the pinned mic is
- *  hold to talk now (verify_addrow.mjs), the camera opens the file picker. */
+const ADD = ':is([data-testid="cst-pin"], [data-testid="cst-none-add"]) .qa-add';
+/** Say it (1) or Scan it (2) as the add sheet's foot discs open them (Reizen round 2,
+ *  comp v6): the pinned mic is hold to talk (verify_addrow.mjs), its camera the file picker. */
 async function way(page, i) {
   await page.locator(ADD).click();
   await settle(page, 300);
-  await page.locator('.sp-waysw button').nth(i).click();
+  await page.locator(`.sp-addfoot .sp-disc[data-way="${i === 1 ? 'say' : 'scan'}"]`).click();
 }
 
 /** Overflow, small targets and clipped labels inside the page. */
@@ -225,11 +222,10 @@ async function runWidth(browser, w) {
   });
   await check(page, 'add', w, rows, errors);
   await page.locator('.sp-sheet .sp-amt-in').fill('12.5');
-  await page.locator('[data-testid="cst-split-open"]').click();
+  // Per persoon opens the amount each right under the control (Reizen round 2, comp v6).
   await page.locator('.sp-voor button').nth(1).click();
   await check(page, 'add-each', w, rows, errors);
   await page.locator('.sp-voor button').nth(0).click();
-  await page.locator('.sp-split .sp-go').click();
   remount.push(...await page.evaluate(() => (document.querySelector('.sp-sheet')?.__mark === 1 ? [] : ['sheet re-mounted inside the add'])));
   rows.push({ w, state: 'no-remount', ok: !remount.length, fail: remount });
   // The tab's add sheet saves in one step (Confirm stays for Same as last time).

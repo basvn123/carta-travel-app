@@ -26,15 +26,17 @@ import { costTiles } from '../../lib/price/tiles.js';
  *   onSave(budget)
  *   compact  T886: inside the cost card, so no title and no second total;
  *            the bar, the line and Edit budget (or Set a budget) only
+ *   startEditing  the trip page's More, Set a budget (Reizen round 2, L4):
+ *            with no budget yet the two fields show at once
  *
  * G12 plan rethink (lane L8, decision §3.4): the budget is a ceiling or a
  * guide (`mode`, kept on save); under it the card says the money left
  * ("Geld over") for the group, only when every line on the budget's basis
  * has a price (a missing flight never reads as money left).
  */
-export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, compact = false }) {
+export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, compact = false, startEditing = false }) {
   const { t, lang } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => Boolean(startEditing && !(budget?.eur > 0)));
   // A first budget is for the whole trip (the card's own figure); a set one keeps its kind.
   const [kind, setKind] = useState(budget?.eur > 0 && budget?.kind === 'day' ? 'day' : 'total');
   const [eur, setEur] = useState(budget?.eur > 0 ? String(budget.eur) : '');

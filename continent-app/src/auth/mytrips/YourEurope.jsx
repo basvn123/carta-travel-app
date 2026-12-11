@@ -13,6 +13,7 @@ import {
   BadgesRow, PastCard, PastYear, Sect,
 } from './EuropeParts.jsx';
 import { StatsRow, StatsSheet } from './StatsSheet.jsx';
+import '../../styles/78-trip-kit.css';
 
 /** One milestone as a badge label and its fact line, from lib/myTrips.europeMilestones(). */
 function badgeOf(t, m, fmtMonth) {
@@ -85,16 +86,37 @@ export function YourEurope({
     return (
       <div className="mt-europe atlas-eu mte-europe is-empty">
         {stage}
-        {/* K1 checkpoint E: Your Europe empty as the state screen's pattern; the
-            pale map above is its picture, so one line, one pill, one quiet way. */}
-        <div className="mte-eu-empty" data-mte="europe-empty">
-          {/* Owner 2026-12-08: the question went; the pill says it. A screen
-              reader still hears it. */}
-          <p className="sr-only" role="status">{t('mt.whereBeen')}</p>
-          <Button variant="primary" go block haptic="confirm" className="mte-eu-empty-go" onClick={onAddPast}>{t('saved.addPastTrip')}</Button>
-          {onExample && <Button variant="quiet" block haptic="tick" onClick={onExample}>{t('mt.seeExample')}</Button>}
-        </div>
-        {pin}
+        {/* K1 round 2 (L10, comp `Europa.dc.html`): under the record, the
+            same "Eerdere reizen" head as with the example on, the passport
+            with its stamps, the title, "+ Eerdere reis" (the pinned add is
+            not shown twice) and a quiet "Bekijk een voorbeeld". */}
+        <section className="eu-none" data-mte="europe-empty" aria-labelledby="eu-none-h">
+          <h2 className="eu-none-h" id="eu-none-h">{t('mt.pastTrips')}</h2>
+          <div className="eu-none-mid">
+            <svg className="kit-pic eu-none-pic" viewBox="0 0 200 140" aria-hidden="true">
+              <ellipse className="kp-shade" cx="100" cy="128" rx="74" ry="8" />
+              <rect className="kp-cover" x="52" y="14" width="96" height="110" rx="10" />
+              <rect className="kp-cover-edge" x="58" y="20" width="84" height="98" rx="6" />
+              <circle className="kp-globe" cx="100" cy="58" r="16" />
+              <path className="kp-globe" d="M84 58h32M100 42c6 6 6 26 0 32M100 42c-6 6-6 26 0 32" />
+              <rect className="kp-bubble-line" x="80" y="88" width="40" height="5" rx="2.5" />
+              <g transform="rotate(-12 150 46)">
+                <circle className="kp-stamp is-round" cx="150" cy="46" r="22" />
+                <text className="kp-stamp-tx" x="150" y="51" textAnchor="middle">{new Date().getFullYear()}</text>
+              </g>
+              <g transform="rotate(10 42 92)">
+                <rect className="kp-stamp" x="22" y="76" width="42" height="32" rx="6" />
+                <text className="kp-stamp-tx" x="43" y="97" textAnchor="middle">LIS</text>
+              </g>
+            </svg>
+            <h3 className="eu-none-t">{t('kit.noPastYet')}</h3>
+          </div>
+          <div className="eu-none-acts">
+            <Button variant="primary" block haptic="confirm" className="eu-none-go" iconStart={<HouseIcon.plus size={20} />}
+              aria-label={t('saved.addPastTrip')} onClick={onAddPast} data-mte="add-past-empty">{t('mte.addPast')}</Button>
+            {onExample && <Button variant="quiet" block haptic="tick" className="eu-none-ex" onClick={onExample}>{t('mt.seeExample')}</Button>}
+          </div>
+        </section>
       </div>
     );
   }

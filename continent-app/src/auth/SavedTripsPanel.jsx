@@ -970,7 +970,7 @@ export function SavedTripsPanel({
         priced={happeningPriced}
         head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
-        onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
+        onPlanDay={(stopIndex, dayIndex, extra = null) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex, ...(extra || {}) })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
         onOpenTab={onLoadTripPlan ? (tab) => onLoadTripPlan({ id: happening.id, tab }) : null}
         onOpenCosts={onLoadTripPlan ? (kind) => onLoadTripPlan({ id: happening.id, tab: 'costs', ...(kind ? { cost: kind } : {}) }) : null}

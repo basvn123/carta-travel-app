@@ -1,0 +1,204 @@
+/* K1 round 2, lane C (comp v6: Notities.dc.html, Paklijst.dc.html,
+   Tips.dc.html, Europa.dc.html): the drawn empty-state pictures, Notities |
+   Boekingen, the Paklijst, the tips deck, the Reiskit rows and Europa's
+   empty past trips. Sand grounds, rows together on one cream card, the
+   terracotta only on the chosen thing and the main action. Tokens only. */
+
+.kit-pic { --kp-shade: color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 8%); --kp-edge: color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 18%); display: block; width: 190px; max-width: 60vw; height: auto; }
+.kit-pic .kp-shade { fill: var(--kp-shade); }
+.kit-pic .kp-paper { fill: var(--plan-cream); stroke: var(--kp-edge); stroke-width: 2; }
+.kit-pic .kp-mark { fill: var(--umber-300); }
+.kit-pic .kp-line { fill: var(--kp-shade); }
+.kit-pic .kp-bubble { fill: var(--action); }
+.kit-pic .kp-bubble-line { fill: var(--umber-200); }
+.kit-pic .kp-cover { fill: var(--umber-700); }
+.kit-pic .kp-cover-edge { fill: none; stroke: var(--umber-500); stroke-width: 1.5; }
+.kit-pic .kp-globe { fill: none; stroke: var(--umber-200); stroke-width: 2; }
+.kit-pic .kp-stamp { fill: var(--plan-cream); stroke: var(--action); stroke-width: 2.5; }
+.kit-pic .kp-stamp.is-round { stroke: var(--umber-500); stroke-dasharray: 4 3; }
+.kit-pic .kp-stamp-tx { fill: var(--action); font-family: var(--font); font-size: var(--text-label); font-weight: 800; }
+@media (prefers-reduced-motion: no-preference) {
+  .kit-pic { animation: kit-rise var(--dur-arrival) var(--ease-settle) both; }
+}
+@keyframes kit-rise { from { opacity: 0; translate: 0 var(--space-3); } }
+
+/* ---------- Notities | Boekingen ---------- */
+.tnt-tabbed { display: grid; gap: var(--space-4); min-width: 0; }
+.kit-sw-wrap { display: flex; justify-content: center; padding-top: var(--space-3); }
+.kit-sw.ui-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; width: min(310px, 100%); padding: 5px; overflow: visible; border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); }
+.kit-sw .ui-tab { justify-content: center; min-height: 48px; border-radius: var(--radius-pill); color: var(--text-2); font-size: var(--text-figure); font-weight: 800; transition: background-color var(--dur-paint) var(--ease-out), color var(--dur-1) var(--ease-out); }
+.kit-sw .ui-tab::after { display: none; }
+.kit-sw .ui-tab.is-selected { background: var(--action); color: var(--action-text); }
+.kit-sw .ui-tab:active { scale: var(--press-scale); }
+
+/* Notities empty: the notebook and the bubble, the title, one pill. */
+.tnt .tnt-head.is-empty { min-height: 0; }
+.tnt.is-notes .tnt-head { justify-content: flex-end; }
+.tnt.is-notes .tnt-none { gap: var(--space-4); padding: var(--space-6) var(--space-6) var(--space-4); }
+.tnt.is-notes .tnt-none b { font-size: var(--text-headline); font-weight: 800; letter-spacing: var(--tracking-title); }
+.tnt .btn.tnt-none-go { min-height: var(--plan-go-h); margin-top: var(--space-2); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
+.tnt .btn.tnt-none-go:active { scale: var(--press-scale); }
+
+/* The add-note sheet's "Hele reis | Een dag": cream track, terracotta chosen. */
+.tnt-sheet .seg.tnt-where { padding: 4px; border: var(--stroke-hair) solid var(--plan-hair); background: var(--plan-cream); }
+.tnt-sheet .seg.tnt-where .seg-item { font-size: var(--text-lead); font-weight: 800; }
+.tnt-sheet .seg.tnt-where .seg-item.is-selected { background: var(--action); color: var(--action-text); }
+
+/* A note that cannot be saved yet: a quiet sand pill, not the cool grey. */
+.tnt-sheet .tnt-acts .btn.tnt-save:disabled { background: var(--plan-disc-bg); color: var(--text-3); }
+
+/* Boekingen: the rows on one cream card, the add pill, its one line. */
+.tbk { display: grid; gap: var(--space-3); min-width: 0; }
+.tbk-card { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); list-style: none; }
+.tbk-card > li + li { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tbk-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--plan-row-h); padding: var(--space-3) var(--space-4); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--dur-1) var(--ease-out); }
+.tbk-row:active { background: var(--plan-disc-bg); }
+.tbk-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-card); }
+.tbk-disc { display: grid; flex: none; place-items: center; width: var(--plan-row-disc); height: var(--plan-row-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tbk-row.is-booked .tbk-disc { background: var(--action); color: var(--action-text); }
+.tbk-tx { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tbk-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.25; }
+.tbk-tx > span { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
+.tbk-row.is-booked .tbk-tx > span > span:last-child { color: var(--umber-700); font-weight: 700; }
+.tbk-go { flex: none; color: var(--text-2); }
+.tbk .btn.tbk-add { min-height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
+.tbk .btn.tbk-add:active { scale: var(--press-scale); }
+.tbk-how { margin: 0; color: var(--text-2); font-size: var(--text-body); text-align: center; }
+.tnt.is-docs { margin-top: var(--space-3); }
+
+/* A booking's record and the reader, in their sheet: fields on cream. */
+.tbk-sheet .extras-row { padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-card); background: var(--plan-cream); }
+.tbk-sheet .extras-input, .tbk-sheet .extras-label-input, .tbk-sheet .extras-drop-url input { min-height: var(--tap); border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-panel); background: var(--plan-sand); color: var(--text); }
+.tbk-sheet input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--action); }
+.tbk-sheet .extras-dropzone { border: var(--stroke-edge) dashed var(--kp-line, var(--umber-300)); border-radius: var(--radius-card); background: var(--plan-cream); }
+.tbk-sheet .extras-add-btn { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; cursor: pointer; }
+.tbk-sheet .extras-add-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* ---------- The Reiskit: Paklijst and Voor je vertrekt on one cream card ---------- */
+.tpg-reel .itin-tools .itin-tool-grid { overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); }
+.tpg-reel .itin-tools:has(+ .bgo.is-door) .itin-tool-grid { border-end-start-radius: 0; border-end-end-radius: 0; }
+.tpg-reel .itin-tools .itin-tool.btn, .tpg-reel .bgo.is-door .bgo-door.itin-tool.btn { min-height: var(--plan-row-h); padding: var(--space-3) var(--space-4); border: 0; border-radius: 0; background: none; }
+.tpg-reel .bgo.is-door .bgo-door.itin-tool.btn { border-top: var(--stroke-hair) solid var(--plan-hair); border-radius: 0 0 var(--radius-card) var(--radius-card); background: var(--plan-cream); }
+.tpg-reel .itin-tools .itin-tool.btn .itin-tool-icon, .tpg-reel .bgo.is-door .itin-tool.btn .itin-tool-icon { width: var(--plan-row-disc); height: var(--plan-row-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); }
+.tpg-reel .itin-tools .itin-tool-name, .tpg-reel .bgo.is-door .itin-tool-name { font-size: var(--text-lead); font-weight: 800; }
+.tpg-reel .itin-tools .itin-tool-state, .tpg-reel .bgo.is-door .itin-tool-state { font-size: var(--text-body); color: var(--text-2); }
+.tpg-reel .itin-tools .itin-tool-bar { background: var(--plan-disc-bg); }
+@media (hover: hover) {
+  .tpg-reel .itin-tools .itin-tool.btn:hover, .tpg-reel .bgo.is-door .bgo-door.itin-tool.btn:hover { background: var(--plan-disc-bg); box-shadow: none; }
+}
+
+/* ---------- Paklijst ---------- */
+.pk-head { display: flex; align-items: center; gap: var(--space-3); }
+.pk-ring { flex: none; width: 56px; height: 56px; }
+.pk-ring circle { fill: none; stroke-width: 6; }
+.pk-ring-trk { stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 10%); }
+.pk-ring-on { stroke: var(--action); stroke-linecap: round; transition: stroke-dasharray var(--dur-3) var(--ease-out); }
+.pk-ring text { fill: var(--text); font-family: var(--font); font-size: var(--text-body); font-weight: 800; }
+.pk-head-tx { display: grid; gap: 2px; }
+.pk-head-tx > span { font-size: var(--text-headline); font-weight: 800; line-height: 1.1; }
+.pk-head-tx small { color: var(--text-2); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pk { display: grid; gap: var(--space-3); padding-bottom: var(--space-5); }
+.pk-add { display: flex; align-items: center; gap: var(--space-2); min-height: var(--plan-go-h); padding: 0 6px 0 var(--space-4); border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); }
+.pk-add:focus-within { border-color: var(--focus); }
+.pk-add input { flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-lead); }
+.pk-add input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-sm); }
+.pk-add input::placeholder { color: var(--text-2); }
+.pk-add-go { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); cursor: pointer; transition: scale var(--dur-press) var(--ease-tick); }
+.pk-add-go:disabled { background: var(--plan-disc-bg); color: var(--text-3); cursor: default; }
+.pk-add-go:active:not(:disabled) { scale: var(--press-scale-sm); }
+.pk-add-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pk-rows { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.pk-row { display: flex; align-items: center; min-height: 54px; padding-inline-end: 2px; border-radius: var(--radius-card); background: var(--plan-cream); transition: background-color var(--dur-paint) var(--ease-out); }
+.pk-row.is-done { background: var(--mt-done-tint); }
+.pk-tick-b { display: flex; flex: 1; align-items: center; gap: var(--space-3); min-width: 0; min-height: 54px; padding: 6px var(--space-2) 6px var(--space-3); border: 0; border-radius: var(--radius-card); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; }
+.pk-tick-b:focus-visible, .pk-who:focus-visible, .pk-del:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
+.pk-tick { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: 2px solid color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 35%); border-radius: var(--radius-pill); color: transparent; transition: background-color var(--dur-paint) var(--ease-out), border-color var(--dur-paint) var(--ease-out), color var(--dur-1) var(--ease-out); }
+.pk-row.is-done .pk-tick { border-color: var(--action); background: var(--action); color: var(--action-text); }
+.pk-text { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 600; overflow-wrap: anywhere; }
+.pk-row.is-done .pk-text { color: var(--text-2); }
+.pk-tick-b:active .pk-tick { scale: var(--press-scale-sm); }
+.pk-who, .pk-del { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+.pk-who > span { display: grid; place-items: center; width: 30px; height: 30px; border: var(--stroke-edge) dashed color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 30%); border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 800; }
+.pk-who.is-on > span { border: 0; background: var(--face-b); color: var(--text); }
+.pk-who.is-on[data-at="1"] > span { background: var(--umber-200); }
+.pk-who.is-on[data-at="2"] > span { background: var(--plan-disc-bg); }
+.pk-who.is-me > span { background: var(--umber-700); color: var(--action-text); }
+.pk-del > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-pill); color: var(--text-3); }
+.pk-del:active > span { background: var(--plan-disc-bg); }
+.pk-basics { display: inline-flex; align-items: center; justify-self: center; gap: var(--space-2); min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; cursor: pointer; }
+.pk-basics:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pk-row.is-fresh { animation: kit-rise var(--dur-3) var(--ease-out) both; }
+}
+body:has(.pk-sheet) .day-undo.dark-line { bottom: calc(var(--space-4) + var(--safe-bottom)); }
+
+/* ---------- Voor je vertrekt: the deck ---------- */
+.tps-head { display: grid; gap: 2px; }
+.tps-head > span { font-size: var(--text-headline); font-weight: 800; line-height: 1.1; }
+.tps-head small { color: var(--text-2); font-size: var(--text-body); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tps { display: flex; flex-direction: column; gap: var(--space-4); padding-bottom: var(--space-5); }
+.tps .tps-chips { display: flex; flex-wrap: nowrap; gap: var(--space-2); margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); overflow-x: auto; scrollbar-width: none; }
+.tps-chips::-webkit-scrollbar { display: none; }
+.tps-chip { flex: none; min-height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text-2); font: inherit; font-size: var(--text-body); font-weight: 700; white-space: nowrap; cursor: pointer; position: relative; }
+.tps-chip::before { content: ''; position: absolute; inset: -4px 0; }
+.tps-chip[aria-pressed="true"] { background: var(--umber-800); color: var(--action-text); }
+.tps-chip:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tps-deck { position: relative; display: grid; min-height: 380px; margin: var(--space-1) 0 var(--space-3); }
+.tps-under { position: absolute; border-radius: var(--radius-stage); }
+.tps-under.is-2 { inset: 26px 22px -14px; background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 8%); rotate: 3deg; }
+.tps-under.is-1 { inset: 12px 10px -6px; background: color-mix(in srgb, var(--plan-cream), var(--plan-disc-bg) 60%); rotate: -2deg; }
+.tps-card { position: relative; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-2); border-radius: var(--radius-stage); background: var(--plan-cream); box-shadow: var(--elev-soft); touch-action: pan-y; user-select: none; }
+.tps-card.is-drag { transition: none; }
+.tps-card.is-end { align-items: center; justify-content: center; text-align: center; padding-bottom: var(--space-5); }
+@media (prefers-reduced-motion: no-preference) {
+  .tps-card { animation: tps-in var(--dur-3) var(--ease-settle) both; transition: translate var(--dur-2) var(--ease-out), rotate var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+  .tps-card.is-out-left { translate: -120% 0; rotate: -14deg; opacity: 0; }
+  .tps-card.is-out-right { translate: 120% 0; rotate: 14deg; opacity: 0; }
+}
+@keyframes tps-in { from { scale: 0.96; opacity: 0.6; } }
+.tps-meta { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
+.tps-meta b { flex: 1; color: var(--umber-700); font-size: var(--text-body); font-weight: 800; }
+.tps-mark { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.tps-mark.is-sm { width: 40px; height: 40px; background: var(--plan-disc-bg); color: var(--umber-700); }
+.tps-kept { display: grid; color: var(--action); }
+.tps-title { margin: var(--space-2) 0 0; font-size: var(--text-figure-lg); font-weight: 800; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+.tps-text { margin: 0; color: var(--text-2); font-size: var(--text-figure); line-height: 1.45; }
+.tps-save { margin: 0; color: var(--umber-700); font-size: var(--text-body); font-weight: 800; }
+.tps-dashes { display: flex; gap: 4px; margin-top: auto; }
+.tps-dash { flex: 1; min-width: 0; height: var(--tap); padding: 20px 0; border: 0; background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 10%) content-box; cursor: pointer; border-radius: var(--radius-pill); }
+.tps-dash.is-on { background-color: var(--action); }
+.tps-dash:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -14px; }
+.tps-foot { display: flex; align-items: center; justify-content: center; gap: var(--space-3); margin-top: auto; }
+.tps-b { display: grid; flex: none; place-items: center; padding: 0; border: 0; border-radius: var(--radius-pill); cursor: pointer; transition: scale var(--dur-press) var(--ease-tick), opacity var(--dur-1) var(--ease-out); }
+.tps-b:active:not(:disabled) { scale: var(--press-scale-sm); }
+.tps-b:disabled { opacity: 0.4; cursor: default; }
+.tps-b:focus-visible, .tps-pill:focus-visible, .tps-unkeep:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tps-b.is-back { width: 52px; height: 52px; background: var(--plan-disc-bg); color: var(--text); }
+.tps-b.is-skip { width: 68px; height: 68px; border: 2px solid var(--kp-edge, color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 18%)); background: var(--plan-cream); color: var(--text-2); }
+.tps-b.is-keep { width: 68px; height: 68px; background: var(--action); color: var(--action-text); box-shadow: var(--elev-plus); }
+.tps-pill { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 52px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; white-space: nowrap; cursor: pointer; }
+.tps-pill:disabled { color: var(--text-3); cursor: default; }
+.tps-pill.is-wide { flex: 1; }
+.tps-keptlist { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); list-style: none; }
+.tps-krow { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4); }
+.tps-krow + .tps-krow { border-top: var(--stroke-hair) solid var(--plan-hair); }
+.tps-ktx { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.tps-ktx small { color: var(--umber-700); font-size: var(--text-caption); font-weight: 800; }
+.tps-ktx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.25; }
+.tps-ktx span { color: var(--text-2); font-size: var(--text-body); line-height: 1.45; }
+.tps-unkeep { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--action); cursor: pointer; }
+.tps-none { margin: var(--space-6) 0; color: var(--text-2); font-size: var(--text-lead); text-align: center; }
+@media (min-width: 769px) {
+  .tps-deck { min-height: 340px; }
+}
+
+/* ---------- Europa: no past trips yet ---------- */
+.eu-none { display: grid; gap: var(--space-3); min-width: 0; margin-top: var(--space-5); }
+.eu-none-h { margin: 0; color: var(--text); font-size: var(--text-headline); font-weight: 800; letter-spacing: var(--tracking-title); }
+.eu-none-mid { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-6) 0; text-align: center; }
+.eu-none-pic { width: 200px; }
+.eu-none-t { margin: 0; font-size: var(--text-plate); font-weight: 800; }
+.eu-none-acts { display: grid; gap: var(--space-2); width: 100%; max-width: 420px; justify-self: center; margin-top: var(--space-3); }
+.eu-none .btn.eu-none-go { min-height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
+.eu-none .btn.eu-none-ex { min-height: 52px; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-size: var(--text-lead); font-weight: 700; }
+.eu-none .btn:active { scale: var(--press-scale); }

@@ -216,6 +216,9 @@ const EMPTY_EXTRAS = {
   // at in ms, by the writer's account id (null on a guest's phone) and name
   // the writer's name when it is someone else's.
   noteRows: [],
+  // The tips kept from Voor je vertrekt's deck (K1 round 2, L11): the tip
+  // keys, so a kept tip stays kept on this trip after a reload.
+  savedTips: [],
   // A trip that already happened, told by hand: who came, how you travelled,
   // what it cost, how it was, the photographs (see auth/pastTripMemory.js).
   // Null on every trip the app itself planned.
@@ -245,6 +248,7 @@ export function loadTripExtras(planId) {
       ideas: Array.isArray(raw.ideas) ? raw.ideas.filter((x) => x && typeof x.text === 'string') : [],
       dayNotes: raw.dayNotes && typeof raw.dayNotes === 'object' ? raw.dayNotes : {},
       noteRows: Array.isArray(raw.noteRows) ? raw.noteRows.filter((x) => x && typeof x.id === 'string') : [],
+      savedTips: Array.isArray(raw.savedTips) ? raw.savedTips.filter((x) => typeof x === 'string') : [],
       memory: raw.memory && typeof raw.memory === 'object' ? raw.memory : null,
       kas: raw.kas && typeof raw.kas === 'object' ? {
         settled: Array.isArray(raw.kas.settled) ? raw.kas.settled : [],

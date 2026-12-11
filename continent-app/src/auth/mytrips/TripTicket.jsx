@@ -71,7 +71,7 @@ export function TripTicket({
         {big && <p className="mte-stub-a"><b>{big.n}</b><small>{big.word}</small></p>}
         {priced ? (
           <Pressable className="mte-stub-b" haptic="tick" onClick={onUnit} data-mte="stub-price">
-            <b>{figure.est ? '~' : ''}{formatMoney(plateValue)}</b>
+            <b>{formatMoney(plateValue)}</b>
             <small>{unitShort}<HouseIcon.edit size={12} /></small>
             {/* The name is the words on the stub plus what it opens (axe label-content-name-mismatch). */}
             <span className="sr-only">{`. ${t('ac.showPrices')}`}</span>

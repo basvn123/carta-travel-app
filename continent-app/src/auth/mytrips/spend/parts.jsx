@@ -12,7 +12,7 @@ import { activeLocale } from '../../../lib/localeState.js';
 import { LockGlyph } from './icons.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
 
-const CAT_MARK = { food: HouseIcon.goalFood, transport: HouseIcon.aroundTransit, activities: HouseIcon.bookedTickets, other: HouseIcon.coin };
+export const CAT_MARK = { food: HouseIcon.goalFood, transport: HouseIcon.aroundTransit, activities: HouseIcon.bookedTickets, other: HouseIcon.coin };
 
 /** Cents as a euro figure with cents. */
 export const eur = (cents) => formatMoney((Number(cents) || 0) / 100, { precision: 'cents' });

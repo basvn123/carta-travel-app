@@ -129,7 +129,7 @@ export function TripPageSummary({
       panels={{
         // K1, reel tabs v2: the export block left the Itinerary for the Share sheet.
         itinerary: renderItinerary(['route', 'tools', 'before']),
-        costs: renderItinerary(['receipt'], true),
+        // Reizen round 2 (L4): the receipt line by line left the Kosten tab.
         // T889: the Notes tab, the trip extras inline.
         notes: renderItinerary(['extras']),
       }}

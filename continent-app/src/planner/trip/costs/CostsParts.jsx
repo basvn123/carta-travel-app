@@ -2,10 +2,11 @@
  * The Kosten tab's parts in comp v4 (K1 trip overview, phase 5a, sections 3
  * and 4; the owner's notes 47 to 50):
  *
- *   CostsHead    "Paid so far", the figure with its cents smaller, a trail
- *                that climbs to a pole with the estimate on a terracotta
- *                swallowtail flag; the round Overview button top right
- *   CostDay      a day's heading with its total, then its costs: a tinted
+ *   CostsHead    one quiet line under the Kosten | Saldo's switch, paid and
+ *                the estimate, the door to the Overview (Reizen round 2,
+ *                comp v6; the trail and the flag left with it)
+ *   NoCosts      nothing paid yet: the drawn receipt, the title, the add row
+ *   CostDay     a day's heading with its total, then its costs: a tinted
  *                rounded square, the title, who paid (face or lock), the
  *                amount with "your share" under it; no lines between rows
  *   Overview     the sheet behind the round button: one segmented control,
@@ -24,8 +25,8 @@ import { Face, eur, personName } from '../../../auth/mytrips/spend/parts.jsx';
 import { ChevGlyph } from '../../../auth/mytrips/spend/icons.jsx';
 import { balanceSide } from '../../../lib/costs/costsView.js';
 import { haptic } from '../../../lib/haptics.js';
-import { splitCents, trailShare, bubbleLayout } from './costsOverview.js';
-import { SlidersGlyph, LockSmallGlyph, UpGlyph, DownArrowGlyph, ReceiptGlyph, CalendarGlyph, ShareUpGlyph } from './costGlyphs.jsx';
+import { bubbleLayout } from './costsOverview.js';
+import { LockSmallGlyph, UpGlyph, DownArrowGlyph, ReceiptGlyph, CalendarGlyph, ShareUpGlyph } from './costGlyphs.jsx';
 
 const CAT_ICON = {
   food: HouseIcon.goalFood, transport: HouseIcon.aroundTransit, activities: HouseIcon.bookedTickets,
@@ -47,7 +48,7 @@ export function Signed({ cents, word, className = '' }) {
   );
 }
 
-/** A width that follows the element (the trail and the bubbles draw in px, never stretched). */
+/** A width that follows the element (the bubbles draw in px, never stretched). */
 function useWidth(ref) {
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
@@ -62,68 +63,62 @@ function useWidth(ref) {
   return w;
 }
 
-// The trail's curve in comp v4 (a 300 by 44 box), drawn at the real width.
-const TRAIL_H = 44;
-const POLE = 196 / 300;
-const trailPath = (k) => `M4 40 C ${50 * k} 40, ${80 * k} 34, ${110 * k} 30 S ${160 * k} 22, ${196 * k} 10`;
+// A figure bold inside its words ("€ 384,10 betaald"), in any language's order.
+const MARK = '@@EUR@@';
+function FigureWords({ t, k, fig, className = '', ...rest }) {
+  const [pre, post = ''] = t(k, { eur: MARK }).split(MARK);
+  return <span>{pre}<b className={className} {...rest}>{fig}</b>{post}</span>;
+}
 
 /**
- *   paidCents, estCents   the one Paid so far and its estimate (paidSoFar)
- *   about                 the estimate as words ("~€ 1.702"), '' without one
- *   onOverview, onEstimate
+ * The Kosten tab's one line under the switch (K1 Reizen round 2, comp v6):
+ * what is paid and what is estimated, a drawn dot between, quieter than
+ * the switch above it.
+ * The line is the door to the Overview (the unit, the bubbles, where you
+ * stand, the estimate, per day, share), so it ends on a small chevron.
+ *
+ *   paidCents   the one Paid so far (paidSoFar)
+ *   estWords    the estimate in whole euros, '' without one
+ *   onOverview
  */
-export function CostsHead({ paidCents, estCents, about, onOverview, onEstimate }) {
+export function CostsHead({ paidCents, estWords, onOverview }) {
   const { t } = useI18n();
-  const [main, cents] = splitCents(eur(paidCents));
-  const share = trailShare(paidCents, estCents);
-  const wrap = useRef(null);
-  const full = useRef(null);
-  const done = useRef(null);
-  const [dot, setDot] = useState(null);
-  const w = useWidth(wrap);
-  const k = w ? w / 300 : 1;
-  useLayoutEffect(() => {
-    const p = full.current;
-    if (!p || !w) return;
-    let len = 0;
-    try { len = p.getTotalLength(); } catch { len = 0; }
-    if (!len) return;
-    if (done.current) done.current.style.strokeDasharray = `${len * share} ${len}`;
-    const pt = p.getPointAtLength(len * share);
-    setDot({ x: pt.x, y: pt.y });
-  }, [share, w]);
-  const hasEst = estCents > 0 && about;
-  const flag = (
-    <span className="cst-flag-in"><small>{t('cst.estimate')}</small>{about}</span>
-  );
   return (
-    <div className="cst-head" data-testid="cst-head">
-      <div className="cst-head-r">
-        <span className="cst-lbl">{t('cst.paidSoFar')}</span>
-        <Pressable type="button" className="cst-ovbtn" haptic="tick" aria-haspopup="dialog" aria-label={t('cst5.overview')}
-          data-testid="cst-overview-open" onClick={onOverview}><SlidersGlyph size={20} /></Pressable>
-      </div>
-      <p className="cst-fig">
-        <b className="cst-paid" data-paid-cents={paidCents}>{main}<small>{cents}</small></b>
-      </p>
-      {hasEst && (
-        <div className="cst-trail" ref={wrap}>
-          {w > 0 && (
-            <svg className="cst-trail-svg" width={w} height={TRAIL_H} viewBox={`0 0 ${w} ${TRAIL_H}`} role="img" aria-label={t('cst.barAria', { paid: eur(paidCents), est: about })}>
-              <path ref={full} className="cst-trail-rest" d={trailPath(k)} />
-              <path ref={done} className="cst-trail-done" d={trailPath(k)} />
-              <path className="cst-trail-pole" d={`M${196 * k} 10V-22`} />
-              {dot && <circle className="cst-trail-dot" cx={dot.x} cy={dot.y} r="6" />}
-            </svg>
-          )}
-          <span className="cst-flag" style={{ left: `calc(${POLE * 100}% + 1px)` }}>
-            {onEstimate ? (
-              <Pressable type="button" className="cst-flag-b cst-est-open" data-testid="cst-est-open" haptic="tick" aria-haspopup="dialog"
-                onClick={onEstimate}>{flag}</Pressable>
-            ) : flag}
-          </span>
-        </div>
-      )}
+    <Pressable type="button" className="cst-sum" haptic="tick" aria-haspopup="dialog" data-testid="cst-overview-open" onClick={onOverview}>
+      <FigureWords t={t} k="cst6.paidLine" fig={eur(paidCents)} className="cst-paid" data-paid-cents={paidCents} />
+      {estWords && <><i className="sp-dot" aria-hidden="true" /><FigureWords t={t} k="cst6.estLine" fig={estWords} /></>}
+      <span className="sr-only">{t('cst5.overview')}</span>
+      <ChevGlyph size={14} />
+    </Pressable>
+  );
+}
+
+/**
+ * Nothing paid yet (K1 Reizen round 2, comp v6 "Kosten, nog leeg"): a drawn
+ * receipt with a coin, the title, then the add row in place of the pinned one.
+ */
+export function NoCosts({ children }) {
+  const { t } = useI18n();
+  return (
+    <div className="cst-none" data-testid="cst-none">
+      <svg className="cst-none-art" width="190" height="160" viewBox="0 0 190 160" aria-hidden="true">
+        <ellipse className="is-shade" cx="95" cy="146" rx="70" ry="9" />
+        <g transform="rotate(-6 95 80)">
+          <path className="is-paper" d="M52 18h86v118l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6-5-4z" />
+          <rect className="is-head" x="66" y="38" width="44" height="7" rx="3.5" />
+          <rect className="is-line" x="66" y="56" width="58" height="5" rx="2.5" />
+          <rect className="is-line" x="66" y="68" width="50" height="5" rx="2.5" />
+          <rect className="is-line" x="66" y="80" width="56" height="5" rx="2.5" />
+          <path className="is-cut" d="M66 100h58" />
+          <rect className="is-total" x="96" y="108" width="28" height="8" rx="4" />
+        </g>
+        <circle className="is-coin" cx="150" cy="118" r="20" />
+        <circle className="is-coin-ring" cx="150" cy="118" r="13" />
+        <path className="is-coin-mark" d="M155 111.5a7.5 7.5 0 1 0 0 13M141 116h10M141 121h10" />
+        <circle className="is-dot" cx="38" cy="122" r="12" />
+      </svg>
+      <h3 className="cst-none-t">{t('cst.none')}</h3>
+      {children}
     </div>
   );
 }

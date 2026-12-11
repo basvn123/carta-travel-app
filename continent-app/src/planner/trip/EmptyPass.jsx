@@ -3,8 +3,10 @@ import { Button, Money } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { ExternalIcon, PlusIcon } from '../../components/Icons.jsx';
 import { fmtDate } from '../../lib/dates.js';
+import { formatMoney } from '../../lib/money.js';
 import { MoreMenu } from './MoreMenu.jsx';
 import { PAID_OPEN_EVENT } from '../PlanTotal.jsx';
+import './PassFlight.css';
 
 /**
  * A way there or home with no flight on it yet, drawn as the same boarding
@@ -29,9 +31,15 @@ import { PAID_OPEN_EVENT } from '../PlanTotal.jsx';
  *   onAdd()      opens the flight sheet (Change flight); absent: Book leads
  *   bookHref     Google Flights for these airports and this day
  *   fareId       the fare field's id (PaidField), when the field is on the page
+ *   fromPrice    a real fare a seat for this way and day, or null (never a guess)
+ *
+ * K1 Reizen round 2 (L6, comp v6 PassMenu): More is three rows on one cream
+ * card, each with a 48 px disc, its name and a line: Choose your flight (the
+ * flight sheet, a terracotta disc, "From EUR n a person" only with a real
+ * fare), Search on Google Flights (opens outside Viantra) and Add your ticket.
  */
-export function EmptyPass({ dir, from, to, cityOf = null, date = '', paid = 0, state = null, booked = false, onAdd = null, bookHref = '', fareId = '' }) {
-  const { t } = useI18n();
+export function EmptyPass({ dir, from, to, cityOf = null, date = '', paid = 0, state = null, booked = false, onAdd = null, bookHref = '', fareId = '', fromPrice = null }) {
+  const { t, lang } = useI18n();
   const name = t(dir === 'back' ? 'itin.flightHome' : 'itin.flightOut');
   const end = (code, isTo = false) => (
     <span className={`tpass-end${isTo ? ' is-to' : ''}`}>
@@ -56,8 +64,12 @@ export function EmptyPass({ dir, from, to, cityOf = null, date = '', paid = 0, s
     </Button>
   ) : null;
   const items = [
-    onAdd && bookHref && { key: 'book', label: t('tp.book'), sub: t('plan.findOn', { provider: 'Google Flights' }), Icon: HouseIcon.flight, href: bookHref },
-    fareId && { key: 'fare', label: t('plan.addYourFare'), Icon: HouseIcon.ticket, onClick: openFare, className: 'itin-pass-fare' },
+    onAdd && {
+      key: 'choose', label: t('tp.pm.choose'), Icon: HouseIcon.flight, onClick: onAdd, className: 'is-lead itin-pass-choose',
+      sub: Number.isFinite(fromPrice) && fromPrice > 0 ? t('tp.pm.from', { price: formatMoney(fromPrice, { precision: 'whole', locale: lang }) }) : '',
+    },
+    bookHref && { key: 'book', label: t('plan.findOn', { provider: 'Google Flights' }), sub: t('tp.pm.outside'), Icon: HouseIcon.search, href: bookHref, className: 'itin-pass-google' },
+    fareId && { key: 'fare', label: t('plan.addYourFare'), sub: t('tp.pm.fareSub'), Icon: HouseIcon.ticket, onClick: openFare, className: 'itin-pass-fare' },
   ];
   return (
     <div className="itin-flight is-plan" data-dir={dir}>
@@ -84,7 +96,7 @@ export function EmptyPass({ dir, from, to, cityOf = null, date = '', paid = 0, s
           ) : <small className="itin-pass-state">{stateText}</small>}
         </span>
         <span className="itin-pass-acts">
-          <MoreMenu items={items} label={t('rp5.passMore', { flight: name })} title={name} btnClass="itin-pass-more tpg-disc" />
+          <MoreMenu items={items} label={t('rp5.passMore', { flight: name })} title={name} btnClass="itin-pass-more tpg-disc" sheetClass="pass-menu" anchored={false} />
           {onAdd ? (
             <Button variant="primary" size="sm" className="itin-add-flight" haptic="tick" iconStart={<PlusIcon size={16} />} onClick={onAdd}>
               {t('rp5.addFlight')}

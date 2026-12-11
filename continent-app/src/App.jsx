@@ -523,6 +523,10 @@ function TravelApp() {
     try { return layerOf(window.history.state); } catch { return null; }
   });
   const tripsLayerRef = useRef(tripsLayer);
+  // B4: the trip page (or day) of the layer a dock tap left, { view, id }, or null.
+  const lastTripRef = useRef(null);
+  // Back on the layer any other way (Back, Forward, a door) makes the memory moot.
+  useEffect(() => { if (tripsLayer) lastTripRef.current = null; }, [tripsLayer]);
   //
   // A real section change by the traveller moves (T391, rule R5): the new
   // tab fades in and rises 8 px through crossTab() in lib/sharedElement.js,
@@ -673,12 +677,23 @@ function TravelApp() {
   const goTo = (key) => {
     // K1 (trip overview): a place chosen here leaves the trip layer; Reizen
     // itself shows the list, where it stood.
+    // K1 Reizen round 2 (B4): a place chosen from a trip page (or its day)
+    // keeps where the trip stood, so Reizen comes back to it; Reizen pressed
+    // on the trip page itself is a plain re-tap and opens the list.
+    const inLayerNow = Boolean(tripsLayerRef.current) && !overlayOpenRef.current && LAYER_VIEWS.includes(activeTabRef.current);
     if (key !== 'trips') {
+      if (inLayerNow) lastTripRef.current = { view: activeTabRef.current, id: tripsStore.getActiveId() };
       dropListScroll();
       tripsLayerRef.current = null;
       setTripsLayer(null);
     }
-    if (key === 'trips') { openSaved(); return; }
+    if (key === 'trips') {
+      const back = lastTripRef.current;
+      lastTripRef.current = null;
+      if (!inLayerNow && back && back.id === tripsStore.getActiveId()) { goToTab(back.view, { from: 'trips' }); return; }
+      openSaved();
+      return;
+    }
     if (key === 'together') { openTogether('home'); return; }
     if (key === 'account') {
       // Pressing Account on Account goes back to its first page.

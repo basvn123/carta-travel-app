@@ -1,39 +1,63 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Field, Money, Segmented, Switch } from '../../components/ui/index.js';
-import { AirlineMark } from '../../components/flights/Flights.jsx';
+import { Button, Field, Money, Segmented } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { ExternalIcon } from '../../components/Icons.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
-import { liveKey } from '../../lib/flights/useLiveFlights.js';
-import { NO_FLIGHT_PREFS } from '../../lib/flights/flights.js';
+import { liveKey, useLiveFlights } from '../../lib/flights/useLiveFlights.js';
+import { HOURS, NO_FLIGHT_PREFS, googleFlightsLink } from '../../lib/flights/flights.js';
 import { formatMoney } from '../../lib/money.js';
-import { flightRows } from './changeFlight.js';
-import { RouteCodes } from './RouteCodes.jsx';
+import { fmtDate } from '../../lib/dates.js';
+import { cheaperDay, dayFlights, shiftIso, sweptStrip } from './changeFlight.js';
+import './PassFlight.css';
 
-const HOURS = Array.from({ length: 25 }, (_, h) => h);
+const HOURS_ALL = Array.from({ length: 25 }, (_, h) => h);
 const hh = (h) => `${String(h).padStart(2, '0')}:00`;
+const NO_QUERIES = [];
+const flightKey = (f) => `${f.airline}-${f.dep}-${f.arr}`;
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 /**
- * Change flight (T840, owner board panel 6): one sheet for both ways. The
- * trip's flight preferences on top (only direct, leave between two hours)
- * steer which flight Viantra prices and narrow the list; under them every
- * flight of that day the live search found, cheapest first, each with its
- * airline mark, times, stops, duration, what the party pays and what that
- * does to the total. Picking one prices the trip on it; "Add your own fare"
- * goes to the route's fare field. The owner removed the "Google Flights,
- * checked" line from this sheet (2026-10-29, carta-design amended).
+ * Add or change a flight (T840; K1 Reizen round 2 L7, comp v6 Flight): one
+ * sheet for both ways, on the sand. The route is the title, the party under
+ * it; Heen | Terug; a strip of five days around the trip's day, each with the
+ * flight sweep's own fare a seat (data/flights/{IATA}.json, the same file
+ * the trip is priced from), the cheapest outlined with how much it saves;
+ * the trip's preferences as chips (direct only, morning, evening, own
+ * hours); the day's flights on one cream card, the sweep's at once and the
+ * live search's as they arrive; one pill takes the chosen flight. A flight
+ * on another day moves the trip to that day (the whole trip for the way
+ * out, the last stay's nights for the way home), and the sheet says so.
+ *
+ * Honest numbers only: every figure is a fare a seat one way as the sweep
+ * or the live search holds it; a day the sweep did not search shows no
+ * figure; with nothing known the sheet offers Google Flights and the
+ * traveller's own ticket. No source or check time is shown.
  *
  *   dir          'out' | 'back', the way it opens on
- *   cartaFlight  priced.cartaFlight ({ out, back, queries })
- *   answers      the live answers (Map keyed by liveKey); a day without one
- *                reads as still searching for 15 s after the sheet opens
- *   prefs, onPrefs(p), onPick(dir, flight|null), onOwnFare(dir)
- *   party        { paying, babies, bagKey }
+ *   cartaFlight  priced.cartaFlight ({ out, back, queries, home })
+ *   answers      the live answers (Map keyed by liveKey)
+ *   file         the home airport's swept file, or null
+ *   towns        { IATA: town } for the title
+ *   people       how many travel
+ *   minBack      the earliest day the way home may move to (the last stay keeps a night)
+ *   prefs, onPrefs(p), onPick(dir, flight|null), onOwnFare(dir), onMove(dir, days)
  */
-export function ChangeFlight({ dir: startDir = 'out', cartaFlight, answers, prefs, onPrefs, onPick, onOwnFare, party, onClose }) {
+export function ChangeFlight({
+  dir: startDir = 'out', cartaFlight, answers, prefs, onPrefs, onPick, onOwnFare, onClose,
+  file = null, towns = null, people = 1, minBack = '', onMove = null,
+}) {
   const { t, lang } = useI18n();
   const airlines = useAirlines();
   const [dir, setDir] = useState(startDir);
+  const [day, setDay] = useState({});
+  const [sel, setSel] = useState(null);
+  const [hoursOpen, setHoursOpen] = useState(false);
   const [searching, setSearching] = useState(true);
   useEffect(() => {
     const id = window.setTimeout(() => setSearching(false), 15000);
@@ -41,104 +65,148 @@ export function ChangeFlight({ dir: startDir = 'out', cartaFlight, answers, pref
   }, []);
   const p = { ...NO_FLIGHT_PREFS, ...(prefs || {}) };
   const q = cartaFlight?.queries?.[dir === 'out' ? 0 : 1] || null;
-  const answer = q ? answers?.get?.(liveKey(q.o, q.d, q.date)) || null : null;
-  const current = cartaFlight?.[dir] || null;
-  const { rows, known } = flightRows({ answer, current, prefs: p, party });
-  const loading = !known && q && searching;
+  const today = localToday();
+  const tomorrow = shiftIso(today, 1);
+  const outDay = cartaFlight?.queries?.[0]?.date || '';
+  const minDate = dir === 'out' ? tomorrow : [tomorrow, outDay ? shiftIso(outDay, 1) : '', minBack].filter(Boolean).sort().pop();
+  const strip = useMemo(() => sweptStrip({ file, dir, query: q, minDate }), [file, dir, q, minDate]);
+  const chosen = day[dir] || q?.date || '';
+  const dayQ = useMemo(() => (q && chosen && chosen !== q.date ? [{ o: q.o, d: q.d, date: chosen }] : NO_QUERIES), [q, chosen]);
+  const extra = useLiveFlights(dayQ);
+  const key = q && chosen ? liveKey(q.o, q.d, chosen) : '';
+  const answer = key ? (answers?.get?.(key) || extra.get(key) || null) : null;
+  const swept = strip.find((d) => d.date === chosen)?.leg || null;
+  const current = q && chosen === q.date ? cartaFlight?.[dir] || null : null;
+  const rows = dayFlights({ answer, swept, current, prefs: p });
+  const picked = rows.find((r) => flightKey(r.leg) === sel) || rows.find((r) => r.current) || rows[0] || null;
+  const cheaper = cheaperDay(strip);
+  const moved = Boolean(q && chosen !== q.date);
+  const loading = !answer && rows.length === 0 && searching;
+  const anyFare = strip.some((d) => Number.isFinite(d.price));
+
+  const town = (code) => towns?.[code] || code || '';
+  const title = q ? `${town(q.o)} ${t('tp.fl.to')} ${town(q.d)}` : t('tp.fl.title');
+  const wd = (iso, long = false) => {
+    try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { weekday: long ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
+  };
   const fmtMin = (min) => (Number.isFinite(min) ? t('flight.duration', { h: Math.floor(min / 60), m: String(min % 60).padStart(2, '0') }) : '');
   const stops = (n) => ((Number(n) || 0) === 0 ? t('flight.direct') : n === 1 ? t('flight.stop1') : t('flight.stops', { n }));
-  const delta = (d) => {
-    if (!Number.isFinite(d) || Math.abs(d) < 0.005) return '';
-    return t(d > 0 ? 'tp.bal.more' : 'tp.bal.less', { price: formatMoney(Math.abs(d), { precision: 'cents', locale: lang }) });
+  const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
+  const band = (b) => p.after === HOURS[b][0] && p.before === HOURS[b][1];
+  const setBand = (b) => onPrefs(band(b) ? { ...p, after: 0, before: 24 } : { ...p, after: HOURS[b][0], before: HOURS[b][1] });
+  const ownHours = !(p.after <= 0 && p.before >= 24) && !band('morning') && !band('evening');
+  const gfHref = q && chosen ? googleFlightsLink(q.o, q.d, chosen, { lang }) : '';
+
+  const take = () => {
+    if (!picked || !q) return;
+    const f = picked.leg;
+    if (moved) onMove?.(dir, Math.round((Date.parse(`${chosen}T00:00:00Z`) - Date.parse(`${q.date}T00:00:00Z`)) / 86400000));
+    onPick(dir, {
+      price: f.price, airline: f.airline, dep: f.dep, arr: f.arr, stops: f.stops ?? 0, min: f.min ?? null,
+      flightNo: f.flightNo || null, via: f.via || null, from: q.o, to: q.d, date: chosen,
+      checked: picked.source === 'swept' ? f.checked : (answer?.checked || f.checked || null), link: answer?.link || null,
+      source: picked.source,
+    });
+    onClose();
   };
-  const way = (which) => {
-    const qq = cartaFlight?.queries?.[which === 'out' ? 0 : 1];
-    return qq ? `${qq.o} ${t('tp.fl.to')} ${qq.d}` : t(which === 'out' ? 'flight.out' : 'flight.back');
-  };
+
+  const head = (
+    <>
+      <span className="tfs-title">{title}</span>
+      <span className="tfs-party">{t(people === 1 ? 'tp.fl.partyOne' : 'tp.fl.party', { n: people })}</span>
+    </>
+  );
 
   return (
-    <SheetShell title={t('tp.fl.title')} onClose={onClose} width={520} className="tpf-sheet" labelId="tpf-title">
-      <div className="tpf">
-        <Segmented
-          block
-          size="sm"
-          label={t('tp.fl.way')}
-          value={dir}
-          onChange={setDir}
-          options={[{ value: 'out', label: way('out') }, { value: 'back', label: way('back') }]}
-        />
-        <section className="tpf-prefs" aria-labelledby="tpf-prefs-h">
-          <h3 className="tpf-h" id="tpf-prefs-h">{t('tp.fl.prefs')}</h3>
-          {/* The style's cap on changes (G12 maxStops) has no control of its
-              own: touching Direct only hands the stops rule to the traveller. */}
-          <Switch label={t('tp.fl.direct')} checked={p.direct} onChange={(v) => onPrefs({ ...p, direct: v, maxStops: undefined })} />
-          <div className="tpf-hours">
-            <Field as="select" label={t('tp.fl.after')} value={p.after} onChange={(e) => onPrefs({ ...p, after: Math.min(Number(e.target.value), p.before - 1) })}>
-              {HOURS.slice(0, 24).map((h) => <option key={h} value={h}>{hh(h)}</option>)}
-            </Field>
-            <Field as="select" label={t('tp.fl.before')} value={p.before} onChange={(e) => onPrefs({ ...p, before: Math.max(Number(e.target.value), p.after + 1) })}>
-              {HOURS.slice(1).map((h) => <option key={h} value={h}>{hh(h)}</option>)}
-            </Field>
-          </div>
-        </section>
+    <SheetShell title={head} onClose={onClose} width={560} className="tpf-sheet tfs" labelId="tpf-title">
+      <div className="tfs-body">
+        <Segmented block label={t('tp.fl.way')} value={dir} onChange={(v) => { setDir(v); setSel(null); }} className="tfs-seg"
+          options={[{ value: 'out', label: t('flight.out') }, { value: 'back', label: t('flight.back') }]} />
 
-        {q && <p className="tpf-way"><RouteCodes from={q.o} to={q.d} /></p>}
-        {loading ? (
-          <p className="tpf-note" role="status">{t('flight.loading')}</p>
-        ) : rows.length === 0 ? (
-          <p className="tpf-note">{known ? t('tp.fl.noneFit') : t('flight.unknown')}</p>
-        ) : (
-          <ul className="tpf-list" role="radiogroup" aria-label={way(dir)}>
-            {rows.map((r) => {
-              const f = r.leg;
-              const name = airlineName(airlines, f.airline) || f.airline;
+        {strip.length > 0 && (
+          <div className="tfs-days" role="radiogroup" aria-label={t('tp.fl.days')}>
+            {strip.map((d) => {
+              const on = d.date === chosen;
+              const best = cheaper && cheaper.date === d.date;
               return (
-                <li key={`${f.airline}-${f.dep}-${f.arr}`}>
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={r.current}
-                    className={`tpf-row${r.current ? ' is-on' : ''}`}
-                    onClick={() => onPick(dir, r.current ? null : { ...f, from: q?.o, to: q?.d, date: q?.date, checked: answer?.checked || f.checked || null, link: answer?.link || null })}
-                  >
-                    <AirlineMark code={f.airline} size="sm" />
-                    <span className="tpf-main">
-                      <span className="tpf-times">{t('flight.times', { dep: f.dep, arr: f.arr })}</span>
-                      <span className="tpf-sub">{[name, stops(f.stops), fmtMin(f.min)].filter(Boolean).join(', ')}</span>
-                    </span>
-                    <span className="tpf-fig">
-                      <Money value={r.total} precision="cents" />
-                      {r.current ? <span className="tpf-delta">{t('tp.fl.now')}</span> : <Delta d={r.delta} label={delta(r.delta)} />}
-                    </span>
-                  </button>
-                </li>
+                <Pressable key={d.date} role="radio" aria-checked={on} disabled={!d.ok && d.shift !== 0}
+                  className={`tfs-day${on ? ' is-on' : ''}${best ? ' is-best' : ''}`} haptic="tick"
+                  onClick={() => { setDay((x) => ({ ...x, [dir]: d.date })); setSel(null); }}>
+                  <span className="tfs-day-wd">{`${wd(d.date)} ${Number(d.date.slice(8))}`}</span>
+                  {d.state === 'fare' ? <b>{money(d.price)}</b>
+                    : d.state === 'none' ? <b className="is-none">{t('tp.fl.dayNone')}</b>
+                      : <b className="is-none"><span aria-hidden="true">?</span><span className="sr-only">{t('rp5.noPrice')}</span></b>}
+                </Pressable>
               );
             })}
-          </ul>
+          </div>
         )}
-        {!known && !loading && rows.length > 0 && <p className="tpf-note">{t('tp.fl.onlyPriced')}</p>}
-        <Button variant="quiet" className="tpf-own" onClick={() => onOwnFare(dir)}>{t('plan.addYourFare')}</Button>
+        {cheaper && !moved && (
+          <p className="tfs-cheaper">{t('tp.fl.cheaper', { day: wd(cheaper.date, true).replace(/^./, (c) => c.toUpperCase()), price: money(cheaper.saving) })}</p>
+        )}
+        {moved && <p className="tfs-moved">{t(dir === 'out' ? 'tp.fl.moveOut' : 'tp.fl.moveBack', { date: fmtDate(chosen, true) })}</p>}
+
+        <div className="tfs-chips" role="group" aria-label={t('tp.fl.prefs')}>
+          <Pressable className="tfs-chip" aria-pressed={p.direct} haptic="tick" onClick={() => onPrefs({ ...p, direct: !p.direct, maxStops: undefined })}>{t('tp.fl.directChip')}</Pressable>
+          <Pressable className="tfs-chip" aria-pressed={band('morning')} haptic="tick" onClick={() => setBand('morning')}>{t('tp.fl.morning')}</Pressable>
+          <Pressable className="tfs-chip" aria-pressed={band('evening')} haptic="tick" onClick={() => setBand('evening')}>{t('tp.fl.evening')}</Pressable>
+          <Pressable className="tfs-chip" aria-pressed={ownHours} aria-expanded={hoursOpen} haptic="tick" onClick={() => setHoursOpen((o) => !o)}>
+            {ownHours ? `${hh(p.after)} ${t('tp.fl.to')} ${hh(p.before)}` : t('tp.fl.hours')}
+          </Pressable>
+        </div>
+        {hoursOpen && (
+          <div className="tfs-hours">
+            <Field as="select" label={t('tp.fl.after')} value={p.after} onChange={(e) => onPrefs({ ...p, after: Math.min(Number(e.target.value), p.before - 1) })}>
+              {HOURS_ALL.slice(0, 24).map((h) => <option key={h} value={h}>{hh(h)}</option>)}
+            </Field>
+            <Field as="select" label={t('tp.fl.before')} value={p.before} onChange={(e) => onPrefs({ ...p, before: Math.max(Number(e.target.value), p.after + 1) })}>
+              {HOURS_ALL.slice(1).map((h) => <option key={h} value={h}>{hh(h)}</option>)}
+            </Field>
+          </div>
+        )}
+
+        {loading ? (
+          <p className="tfs-note" role="status">{t('flight.loading')}</p>
+        ) : rows.length > 0 ? (
+          <div className="tfs-list" role="radiogroup" aria-label={title}>
+            {rows.map((r) => {
+              const f = r.leg;
+              const on = picked === r;
+              const name = airlineName(airlines, f.airline) || f.airline;
+              return (
+                <Pressable key={flightKey(f)} role="radio" aria-checked={on} className={`tfs-row${on ? ' is-on' : ''}`} haptic="tick" onClick={() => setSel(flightKey(f))}>
+                  <span className="tfs-radio" aria-hidden="true" />
+                  <span className="tfs-main">
+                    <b>{t('flight.times', { dep: f.dep, arr: f.arr })}</b>
+                    <small>{[name, stops(f.stops), fmtMin(f.min)].filter(Boolean).join(', ')}</small>
+                  </span>
+                  <b className="tfs-fig"><Money value={f.price} /></b>
+                </Pressable>
+              );
+            })}
+          </div>
+        ) : anyFare || answer ? (
+          <p className="tfs-note">{answer?.flights?.length ? t('tp.fl.noneFit') : t('flight.none')}</p>
+        ) : (
+          <div className="tfs-empty">
+            <span className="tfs-empty-disc" aria-hidden="true"><HouseIcon.flight size={28} /></span>
+            <b>{t('tp.fl.emptyTitle')}</b>
+          </div>
+        )}
+
+        <div className="tfs-foot">
+          {picked ? (
+            <Button variant="primary" block className="tfs-go" data-foot="main" haptic="confirm" onClick={take}>
+              <span>{t('tp.fl.pick')}</span><span className="tfs-go-fig"><Money value={picked.leg.price} /></span>
+            </Button>
+          ) : gfHref ? (
+            <Button href={gfHref} external variant="primary" block className="tfs-go" iconAfter={<ExternalIcon size={14} />}>
+              {t('plan.findOn', { provider: 'Google Flights' })}
+            </Button>
+          ) : null}
+          <Button variant="quiet" block className="tfs-own" haptic="tick" onClick={() => onOwnFare(dir)}>{t('tp.fl.own')}</Button>
+        </div>
       </div>
     </SheetShell>
-  );
-}
-
-/**
- * What a flight does to the trip's total, as a mark (T1006, owner: "shorter,
- * with a colour and an icon"): an arrow and the signed figure, terracotta
- * when the trip costs more, lagoon when less. The sentence ("€34.00 more
- * for the trip") is its accessible name.
- */
-function Delta({ d, label }) {
-  const { lang } = useI18n();
-  if (!Number.isFinite(d) || Math.abs(d) < 0.005) return null;
-  const up = d > 0;
-  return (
-    <span className={`tpf-delta-pill ${up ? 'is-up' : 'is-down'}`} role="img" aria-label={label}>
-      <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
-        <path d={up ? 'M4 1 L7.5 7 L0.5 7 Z' : 'M4 7 L7.5 1 L0.5 1 Z'} fill="currentColor" />
-      </svg>
-      {`${up ? '+' : '-'}${formatMoney(Math.abs(d), { precision: 'whole', locale: lang })}`}
-    </span>
   );
 }

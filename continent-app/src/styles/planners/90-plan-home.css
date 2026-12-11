@@ -523,7 +523,7 @@
 .pfq-sub { display: block; font-size: var(--text-caption); font-weight: 800; color: var(--primary); }
 
 /* The sheets Plan home opens stand on stone, their rows on cream. */
-.fsheet.pfx-sheet { background: var(--surface-page); }
+.fsheet.pfx-sheet { background: var(--plan-sand); }
 .pfq-groups { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
 .pfq-group,
 .tsh-rec {
