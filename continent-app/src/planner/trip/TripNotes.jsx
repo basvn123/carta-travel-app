@@ -1,15 +1,26 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, IconButton } from '../../components/ui/index.js';
-import { PlusIcon, TrashIcon, ReceiptIcon, TicketIcon } from '../../components/Icons.jsx';
+import { Button, IconButton, Segmented } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { DarkLine } from '../../components/ui/DarkLine.jsx';
+import { TrashIcon, ReceiptIcon, TicketIcon } from '../../components/Icons.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
+import { useOptionalAuth } from '../../auth/AuthContext.jsx';
+import { BackGlyph, CamGlyph, ChevGlyph, MeGlyph, NoteGlyph, PlusGlyph } from '../../auth/mytrips/spend/icons.jsx';
+import { PinGlyph } from '../../auth/mytrips/cardGlyphs.jsx';
+import { localToday } from '../../lib/myTrips.js';
 import { useUndo, UndoToast } from '../DayPlanPanel.jsx';
+import { notePlan } from './noteRows.js';
+import { walletPasses } from './docWallet.js';
+import '../../styles/77-trip-photos-notes.css';
 import {
   listFiles, addFiles, readFile, deleteFile, filesAvailable, fmtBytes, MAX_FILE_BYTES,
 } from '../dayFileStore.js';
 
 const ACCEPT = 'application/pdf,image/*';
 
-/** An image document earns a real thumbnail; a PDF or anything else its mark. */
+/** An image document earns a real picture; a PDF or anything else its mark. */
 function Thumb({ id, type, name }) {
   const [url, setUrl] = useState('');
   const isImage = (type || '').startsWith('image/');
@@ -28,9 +39,96 @@ function Thumb({ id, type, name }) {
   const pdf = (type || '').includes('pdf') || (name || '').toLowerCase().endsWith('.pdf');
   return (
     <span className={`tnt-thumb is-mark${pdf ? ' is-pdf' : ''}`} aria-hidden="true">
-      {pdf ? <ReceiptIcon size={18} /> : <TicketIcon size={18} />}
-      {pdf && <small>PDF</small>}
+      {pdf ? <ReceiptIcon size={32} /> : <TicketIcon size={32} />}
     </span>
+  );
+}
+
+const NOTE_MS = 4000;
+const weekdayOf = (lang, iso) => {
+  try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
+};
+const clock = (lang, ms) => {
+  try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { hour: '2-digit', minute: '2-digit' }).format(new Date(Number(ms))); } catch { return ''; }
+};
+
+/**
+ * One note to write or change. It asks first where the note belongs: the
+ * whole trip or a day (comp v3 section 5); a day is picked with a stepper,
+ * never a dropdown. Then a title and the words.
+ */
+function NoteSheet({ draft, days, todayN, onSave, onDelete, onClose }) {
+  const { t } = useI18n();
+  const [d, setD] = useState(draft);
+  const titleRef = useRef(null);
+  const steps = days.map((x) => x.n);
+  const onDay = d.day != null;
+  const at = Math.max(0, steps.indexOf(d.day));
+  const can = Boolean((d.title || '').trim() || (d.text || '').trim());
+  return (
+    <SheetShell title={draft.id ? t('tp.notes.editTitle') : t('mt.addNote')} onClose={onClose} labelId="tnt-sheet-title" width={460}
+      className="mte-menu-sheet tnt-sheet" initialFocusRef={draft.tripText ? null : titleRef}>
+      <div className="tnt-form">
+        {!draft.tripText && steps.length > 0 && (
+          <Segmented block className="tnt-where" label={t('mtc.noteFor')} value={onDay ? 'day' : 'trip'}
+            onChange={(v) => setD({ ...d, day: v === 'day' ? (d.day ?? (steps.includes(todayN) ? todayN : steps[0])) : null })}
+            options={[{ value: 'trip', label: t('tp.wholeTrip') }, { value: 'day', label: t('mtc.aDay') }]} />
+        )}
+        {!draft.tripText && onDay && (
+          <div className="tnt-step" role="group" aria-label={t('tp.photos.whichDay')}>
+            <IconButton tone="plain" className="tnt-step-b" label={t('tp.notes.dayPrev')} disabled={at === 0} onClick={() => setD({ ...d, day: steps[at - 1] })}>
+              <BackGlyph size={18} />
+            </IconButton>
+            <b aria-live="polite">{t('day.dayN', { n: d.day })}</b>
+            <IconButton tone="plain" className="tnt-step-b" label={t('tp.notes.dayNext')} disabled={at >= steps.length - 1} onClick={() => setD({ ...d, day: steps[at + 1] })}>
+              <ChevGlyph size={18} />
+            </IconButton>
+          </div>
+        )}
+        {!draft.tripText && (
+          <label className="tnt-field">
+            <span>{t('tp.notes.titleField')}</span>
+            <input ref={titleRef} value={d.title || ''} maxLength={120} onChange={(e) => setD({ ...d, title: e.target.value })} />
+          </label>
+        )}
+        <label className="tnt-field">
+          <span>{t('tp.notes.textField')}</span>
+          <textarea value={d.text || ''} rows={5} placeholder={t('tp.notes.hint')} onChange={(e) => setD({ ...d, text: e.target.value })} />
+        </label>
+        <div className="tnt-acts">
+          {draft.id && (
+            <Button variant="quiet" className="tnt-del-note" iconStart={<TrashIcon size={16} />} haptic="confirm" onClick={() => onDelete(draft)}>
+              {t('tp.notes.delete')}
+            </Button>
+          )}
+          <Button variant="primary" className="tnt-save" haptic="confirm" disabled={!can} onClick={() => onSave(d)} data-tnt="save">
+            {t('qa.save')}
+          </Button>
+        </div>
+      </div>
+    </SheetShell>
+  );
+}
+
+/** One document, large: its picture or mark, its name and size, Open and Delete. */
+function DocSheet({ file, onOpen, onDelete, onClose }) {
+  const { t } = useI18n();
+  return (
+    <SheetShell title={file.name} onClose={onClose} labelId="tnt-doc-title" width={520} className="mte-menu-sheet tnt-sheet tnt-docsheet">
+      <div className="tnt-doc-view" data-tnt="doc">
+        <Thumb id={file.id} type={file.type} name={file.name} />
+        <span className="tnt-meta">{fmtBytes(file.size)}</span>
+        <div className="tnt-acts">
+          <Button variant="quiet" className="tnt-del" iconStart={<TrashIcon size={16} />} haptic="confirm"
+            aria-label={t('tp.docs.delete', { name: file.name })} onClick={() => onDelete(file)} data-tnt="doc-del">
+            {t('mtc.docDelete')}
+          </Button>
+          <Button variant="primary" className="tnt-save" haptic="tick" onClick={() => onOpen(file)} data-tnt="doc-open">
+            {t('mtc.docOpen')}
+          </Button>
+        </div>
+      </div>
+    </SheetShell>
   );
 }
 
@@ -39,28 +137,90 @@ function Thumb({ id, type, name }) {
  * with uploaded documents"). After a research round (TripIt's Documents
  * section with one +, Google Wallet's private on-device documents, the
  * Rick Steves and Fodor's threads on what travellers keep: bookings, a
- * passport scan, insurance, tickets, emergency contacts, addresses):
+ * passport scan, insurance, tickets, emergency contacts, addresses).
  *
- *   Notes      one field that saves as it is typed, with the plan's synced
- *              extras (small, useful on every device)
- *   Documents  one Add (on a phone it offers the camera or a file), then a
- *              row per file: its thumbnail or PDF mark, its name, its size;
- *              a tap opens it, the bin removes it (with Undo). The files stay
- *              in this browser (dayFileStore: IndexedDB, never uploaded), and
- *              one quiet line says so.
+ * K1 trip overview phase 4 (comp v2 section 4, Notities): words only, the
+ * photos have their own tab. Per day a heading ("Dag 10", "donderdag"),
+ * then each note as a row on the ground (no white card): who wrote it and
+ * when ("Sanne om 14:20", no middle dot, owner note 46) over a bold title
+ * and the words. A row opens the note to change or delete it (with Undo).
+ *
+ * Phase 5c (comp v3 section 5, approved unchanged, owner notes 47 and 48):
+ * the heading "Notities" with a "+ Notitie" pill; the whole trip's notes
+ * pinned on a tint panel on top (not tied to a day; the trip's one notes
+ * text from before, which the day planner writes too, is one of them); then
+ * the days as built. The add sheet asks "Hele reis" or a day.
+ *
+ * Documents are a wallet of stacked passes: each pass an umber, its title
+ * and a key (PDF, JPG) on the right, the newest in front and taller (a
+ * flight's with a barcode band). A tap opens it large (its picture, Open,
+ * Delete with Undo). Empty, three outlined slots say what goes in, then
+ * Scan (the camera at once) and Bestand. The files stay in this browser
+ * (dayFileStore: IndexedDB, never uploaded), so they open offline too.
  *
  *   planId     the plan the files belong to
  *   notes      the trip's notes text;  onNotes(text)
+ *   extras, onExtras(next)   the trip's extras (noteRows); onExtras returns false when the phone refused them
+ *   days       [{ n, iso, place }], the trip's days
  */
-export function TripNotes({ planId, notes = '', onNotes }) {
-  const { t } = useI18n();
+export function TripNotes({ planId, notes = '', onNotes, extras = null, onExtras = null, days = [] }) {
+  const { t, lang } = useI18n();
+  const user = useOptionalAuth()?.user || null;
+  const myId = user?.id || null;
+  const myName = user?.user_metadata?.full_name || user?.user_metadata?.name || '';
+  const rows = useMemo(() => extras?.noteRows || [], [extras]);
+  const [gone, setGone] = useState(() => new Set());
+  const plan = useMemo(() => notePlan(rows.filter((r) => !gone.has(r.id)), gone.has('trip-text') ? '' : notes), [rows, notes, gone]);
+  const today = localToday();
+  const todayN = days.find((d) => d.iso === today)?.n || null;
+  const [editing, setEditing] = useState(null);
+  const [fresh, setFresh] = useState('');
+  const [line, setLine] = useState(null);
+  const lineTimer = useRef(0);
+  const say = (text) => {
+    window.clearTimeout(lineTimer.current);
+    setLine({ id: Date.now(), text });
+    lineTimer.current = window.setTimeout(() => setLine(null), NOTE_MS);
+  };
+  useEffect(() => () => window.clearTimeout(lineTimer.current), []);
+  const write = (next) => (onExtras ? onExtras({ ...(extras || {}), noteRows: next }) !== false : false);
+  const saveNote = (d) => {
+    if (d.tripText) {
+      onNotes?.(d.text || '');
+      setEditing(null);
+      return;
+    }
+    const row = {
+      id: d.id || `n${Date.now()}`, day: d.day ?? null, title: (d.title || '').trim(), text: (d.text || '').trim(),
+      at: d.at ?? Date.now(), by: d.id ? (d.by ?? null) : myId, name: d.id ? (d.name || '') : myName,
+    };
+    const next = d.id ? rows.map((r) => (r.id === d.id ? row : r)) : [row, ...rows];
+    if (!write(next)) { say(t('tp.notes.full')); return; }
+    setEditing(null);
+    setFresh(row.id);
+    say(t('tp.notes.kept'));
+  };
+  const dropNote = (d) => {
+    setEditing(null);
+    const unhide = () => setGone((s) => { const n = new Set(s); n.delete(d.id); return n; });
+    setGone((s) => new Set(s).add(d.id));
+    offer(t('tp.notes.deleted'), unhide, () => {
+      if (d.tripText) onNotes?.('');
+      else write(rows.filter((r) => r.id !== d.id));
+      unhide();
+    });
+  };
+  const whoOf = (r) => (!r.by || r.by === myId ? t('sp.you') : (r.name || ''));
+
   const [files, setFiles] = useState([]);
   const [ready, setReady] = useState(true);
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const [problem, setProblem] = useState('');
   const [hidden, setHidden] = useState(() => new Set());
+  const [viewing, setViewing] = useState(null);
   const inputRef = useRef(null);
+  const scanRef = useRef(null);
   const { pending, offer, undo } = useUndo();
 
   const refresh = useCallback(async () => { setFiles(await listFiles(planId)); }, [planId]);
@@ -104,24 +264,75 @@ export function TripNotes({ planId, notes = '', onNotes }) {
   };
 
   const drop = (f) => {
+    setViewing(null);
     const unhide = () => setHidden((s) => { const n = new Set(s); n.delete(f.id); return n; });
     setHidden((s) => new Set(s).add(f.id));
     offer(t('dayws.fileDeleted'), unhide, async () => { await deleteFile(f.id); await refresh(); unhide(); });
   };
   const shown = files.filter((f) => !hidden.has(f.id));
+  const passes = walletPasses(shown);
+
+  const noteRow = (r, { pinned = false } = {}) => {
+    const who = r.tripText ? '' : whoOf(r);
+    const time = r.at ? clock(lang, r.at) : '';
+    const mine = !r.by || r.by === myId;
+    // On the pin the author shows only when it is someone else (comp v3: title and words).
+    const byLine = pinned ? (!mine && who ? who : '') : (who && (time ? t('tp.notes.byAt', { who, time }) : who));
+    return (
+      <li key={r.id} className={`tnt-note${fresh === r.id ? ' is-fresh' : ''}`}>
+        <Pressable className="tnt-note-b" haptic="tick" onClick={() => setEditing(r)} data-tnt="note">
+          {!pinned && !r.tripText && (
+            <span className={`tnt-av${mine ? ' is-me' : ''}`} aria-hidden="true">
+              {mine ? <MeGlyph size={16} /> : (who || '?').slice(0, 1).toLocaleUpperCase()}
+            </span>
+          )}
+          <span className="tnt-note-tx">
+            {byLine && <small>{byLine}</small>}
+            {r.title && <b>{r.title}</b>}
+            {r.text && <span>{r.text}</span>}
+          </span>
+        </Pressable>
+      </li>
+    );
+  };
+  const none = plan.whole.length === 0 && plan.days.length === 0;
 
   return (
     <div className="tnt">
-      <section className="tnt-block" aria-labelledby="tnt-notes-h">
-        <h2 className="tnt-h" id="tnt-notes-h">{t('tp.notes.title')}</h2>
-        <textarea
-          className="tnt-notes"
-          value={notes}
-          onChange={(e) => onNotes?.(e.target.value)}
-          placeholder={t('tp.notes.hint')}
-          rows={5}
-          aria-labelledby="tnt-notes-h"
-        />
+      <section className="tnt-block tnt-notes-list" aria-labelledby="tnt-notes-h">
+        <div className="tnt-head">
+          <h2 className="tnt-h" id="tnt-notes-h">{t('tp.notes.title')}</h2>
+          {onExtras && (
+            <Button variant="primary" size="sm" className="tnt-add tnt-addnote" haptic="tick" iconStart={<PlusGlyph size={16} />}
+              aria-label={t('mt.addNote')} onClick={() => setEditing({ day: todayN, title: '', text: '' })} data-tnt="add">
+              {t('mtc.noteAdd')}
+            </Button>
+          )}
+        </div>
+        {none && (
+          <div className="tnt-none">
+            <span className="tnt-none-ic" aria-hidden="true"><NoteGlyph size={26} /></span>
+            <b>{t('tp.notes.empty')}</b>
+          </div>
+        )}
+        {plan.whole.length > 0 && (
+          <div className="tnt-pin" data-tnt="pin" data-day="">
+            <h3 className="tnt-pin-h"><PinGlyph size={12} />{t('tp.wholeTrip')}</h3>
+            <ul className="tnt-rows">{plan.whole.map((r) => noteRow(r, { pinned: true }))}</ul>
+          </div>
+        )}
+        {plan.days.map((g) => {
+          const d = days.find((x) => x.n === g.day) || null;
+          return (
+            <div key={g.day} className="tnt-day" data-day={g.day}>
+              <h3 className="tnt-dayh">
+                <b>{t('day.dayN', { n: g.day })}</b>
+                {d?.iso && <small>{weekdayOf(lang, d.iso)}</small>}
+              </h3>
+              <ul className="tnt-rows">{g.notes.map((r) => noteRow(r))}</ul>
+            </div>
+          );
+        })}
       </section>
 
       <section
@@ -136,13 +347,15 @@ export function TripNotes({ planId, notes = '', onNotes }) {
             {t('tp.docs.title')}
             {shown.length > 0 && <span className="tnt-count">{shown.length}</span>}
           </h2>
-          {ready && (
-            <Button variant="primary" size="sm" className="tnt-add" iconStart={<PlusIcon size={16} />}
-              onClick={() => inputRef.current?.click()} disabled={busy}>
+          {ready && shown.length > 0 && (
+            <Button variant="primary" size="sm" className="tnt-add" haptic="tick" iconStart={<PlusGlyph size={16} />}
+              onClick={() => inputRef.current?.click()} disabled={busy} data-tnt="doc-add">
               {t('tp.docs.add')}
             </Button>
           )}
-          <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden
+          <input ref={inputRef} type="file" accept={ACCEPT} multiple hidden data-tnt="file"
+            onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
+          <input ref={scanRef} type="file" accept="image/*" capture="environment" hidden data-tnt="scan"
             onChange={(e) => { take(e.target.files); e.target.value = ''; }} />
         </div>
 
@@ -150,36 +363,52 @@ export function TripNotes({ planId, notes = '', onNotes }) {
         {problem && <p className="tnt-problem" role="alert">{problem}</p>}
 
         {ready && shown.length === 0 && (
-          <button type="button" className="tnt-empty" onClick={() => inputRef.current?.click()} disabled={busy}>
-            <span className="tnt-empty-ic" aria-hidden="true"><PlusIcon size={20} /></span>
-            <span className="tnt-empty-text">
-              <b>{t('tp.docs.emptyTitle')}</b>
-            </span>
-          </button>
+          <div className="tnt-wallet-empty" data-tnt="wallet-empty">
+            <div className="tnt-wallet is-empty" aria-hidden="true">
+              <span className="tnt-slot"><small>{t('mtc.slotInsurance')}</small></span>
+              <span className="tnt-slot"><small>{t('mtc.slotStay')}</small></span>
+              <span className="tnt-slot is-front">
+                <small>{t('mtc.slotFlight')}</small>
+                <b>{t('mtc.docsEmptyTitle')}</b>
+                <span>{t('mtc.docsOffline')}</span>
+              </span>
+            </div>
+            <p className="sr-only">{`${t('mtc.docsEmptyTitle')}. ${t('mtc.docsOffline')}`}</p>
+            <div className="tnt-wbtns">
+              <Button variant="primary" className="tnt-scan" haptic="tick" iconStart={<CamGlyph size={18} />}
+                onClick={() => scanRef.current?.click()} disabled={busy} data-tnt="doc-scan">
+                {t('mtc.docsScan')}
+              </Button>
+              <Button variant="secondary" className="tnt-file" haptic="tick"
+                onClick={() => inputRef.current?.click()} disabled={busy} data-tnt="doc-file">
+                {t('mtc.docsFile')}
+              </Button>
+            </div>
+          </div>
         )}
 
-        {shown.length > 0 && (
-          <ul className="tnt-list">
-            {shown.map((f) => (
-              <li key={f.id} className="tnt-row">
-                <button type="button" className="tnt-open" onClick={() => open(f)} aria-label={t('tp.docs.open', { name: f.name })}>
-                  <Thumb id={f.id} type={f.type} name={f.name} />
-                  <span className="tnt-info">
-                    <span className="tnt-name">{f.name}</span>
-                    <span className="tnt-meta">{fmtBytes(f.size)}</span>
-                  </span>
-                </button>
-                <IconButton tone="plain" className="tnt-del" label={t('tp.docs.delete', { name: f.name })} onClick={() => drop(f)}>
-                  <TrashIcon size={18} />
-                </IconButton>
+        {passes.length > 0 && (
+          <ol className="tnt-wallet" data-tnt="wallet">
+            {passes.map((p) => (
+              <li key={p.file.id} className={`tnt-pass is-${p.kind}${p.depth === 0 ? ' is-front' : ''}`} data-depth={Math.min(p.depth, 2)}>
+                <Pressable className="tnt-pass-b" haptic="tick" onClick={() => setViewing(p.file)}
+                  aria-label={t('tp.docs.open', { name: p.file.name })} data-tnt="pass">
+                  {p.kind === 'flight' && <small className="tnt-pass-kind">{t('mtc.slotFlight')}</small>}
+                  <b className="tnt-pass-t">{p.title}</b>
+                  {p.key && <span className="tnt-pass-k">{p.key}</span>}
+                  {p.depth === 0 && p.kind === 'flight' && <span className="tnt-pass-bars" aria-hidden="true" />}
+                </Pressable>
               </li>
             ))}
-          </ul>
+          </ol>
         )}
 
         {/* T1016 (owner): no line about where the files are kept. */}
       </section>
       {pending && <UndoToast pending={pending} onUndo={undo} />}
+      {editing && <NoteSheet draft={editing} days={days} todayN={todayN} onSave={saveNote} onDelete={dropNote} onClose={() => setEditing(null)} />}
+      {viewing && <DocSheet file={viewing} onOpen={open} onDelete={drop} onClose={() => setViewing(null)} />}
+      {line && createPortal(<DarkLine key={line.id} className="tph-note" text={line.text} onClose={() => setLine(null)} />, document.body)}
     </div>
   );
 }

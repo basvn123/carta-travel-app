@@ -148,10 +148,14 @@ export function enArticle(n) {
  * reads: what the money block on My trips hands to the Costs tab's own hook
  * (K1, reel tabs v2). Null when the catalogue cannot price any of it.
  */
-export function tripPriced(plan, { data, stayTier, lifestyle } = {}, state = plannerStateFromPlan(plan, { stayTier, lifestyle })) {
+export function tripPriced(plan, { data, stayTier, lifestyle, countryInsights = null, liveFlights = null } = {}, state = plannerStateFromPlan(plan, { stayTier, lifestyle })) {
   if (!state || !data?.destinations) return null;
   if (!state.stops.some((s) => data.destinations[s.destinationId])) return null;
-  try { return quoteTrip(state, { data }) || null; } catch { return null; }
+  // Live flight answers price the flights as the trip page does
+  // (useTripPlanner): without them My trips said ~€ 2.281 and Kosten
+  // ~€ 1.702 for one trip (K1 phase 5a; planner/trip/costs/useTripQuote.js).
+  const s = liveFlights?.size ? { ...state, liveFlights } : state;
+  try { return quoteTrip(s, { data, countryInsights }) || null; } catch { return null; }
 }
 
 /**

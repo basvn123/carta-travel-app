@@ -21,6 +21,7 @@ import {
   CamGlyph, CheckGlyph, ChatGlyph, ChevGlyph, CopyGlyph, DownGlyph, KeysGlyph, LinkGlyph, LockGlyph, MicGlyph,
   ShareGlyph, SmsGlyph,
 } from './icons.jsx';
+import { troubleKeys } from './device.js';
 
 const SHEET_MS = 420;
 
@@ -539,7 +540,13 @@ export function NudgeSheet({ list, people, faces, trip, payLink, onDone }) {
 
 /* ───────────── Speech ───────────── */
 
-export function ListenSheet({ notice, heard, state, exampleName, onStart, onStop, onRetry, onType, onScan = null }) {
+/**
+ * Say it, tapped in the add sheet: a round mic that breathes while it
+ * listens, the words as they come. `state` 'error' with `trouble`
+ * (device.js speechErrKind: a blocked mic, Dictation off, no connection)
+ * names the reason instead of "nothing heard".
+ */
+export function ListenSheet({ notice, heard, state, trouble = null, exampleName, onStart, onStop, onRetry, onType, onScan = null }) {
   const { t } = useI18n();
   if (notice) {
     return (
@@ -561,14 +568,17 @@ export function ListenSheet({ notice, heard, state, exampleName, onStart, onStop
           <span className="sp-wave" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
         )}
       </div>
-      <p className="sp-said" aria-live="polite">{state === 'empty' ? t('sp.heardNothing') : heard || t('sp.sayIt')}</p>
+      <p className="sp-said" aria-live="polite">
+        {state === 'error' ? t(troubleKeys(trouble)[0]) : state === 'empty' ? t('sp.heardNothing') : heard || t('sp.sayIt')}
+      </p>
+      {state === 'error' && <p className="sp-hint">{t(troubleKeys(trouble)[1])}</p>}
       {state === 'listening' && (
         <>
           <p className="sp-hint">{exampleName ? t('sp.sayHint', { name: exampleName }) : t('sp.sayHintSolo')}</p>
           <Pressable type="button" className="sp-quiet" haptic="tick" onClick={onStop}>{t('sp.stop')}</Pressable>
         </>
       )}
-      {state === 'empty' && (
+      {(state === 'empty' || state === 'error') && (
         <div className="sp-two">
           <Pressable type="button" className="sp-ob" haptic="tick" onClick={onType}>{t('sp.typeIt')}</Pressable>
           <Go onClick={onRetry}>{t('sp.tryAgain')}</Go>

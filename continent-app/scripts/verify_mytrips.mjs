@@ -354,10 +354,47 @@ async function ticketChecks(browser, w) {
 // you stand equal the tab's, before and after a cost is added there. The
 // block opens Costs; Add a cost, Say it and Scan open Costs on that way; the
 // pinned bar stands over the dock, in view; More starts with Open trip; the
-// photo opens today; Tomorrow leaves for the day, Add photos asks for a
-// file, People opens the share panel. A row's tick survives a reload
-// (variant 1, which has rows).
+// photo opens today and Tomorrow its day, Add photos asks for a file, People
+// opens the share panel. A row's tick survives a reload (variant 1, which
+// has rows).
+// K1, trip overview (decision 2026-12-10): every tap on the live trip card
+// stays in Reizen. The trip page and the day open as a layer of My trips:
+// the dock (and the header from 1024 px) marks Reizen, never Plan; the trip
+// page's tabs are Reisplan, Kosten, Notities, Foto's with no counts; nothing
+// on the trip page or the day scrolls sideways; Back returns to the list.
 const costsOpen = async (page) => { await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 }); await page.waitForTimeout(800); };
+const layerFacts = (page) => page.evaluate(() => {
+  const on = (k) => !!document.querySelector(`.bottom-nav .bottom-nav-row:not(.bottom-nav-sel) [data-nav="${k}"].active`)
+    || !!document.querySelector(`.app-header [data-nav="${k}"][aria-current="page"]`);
+  const d = document.documentElement;
+  const side = [...document.querySelectorAll('.pf.is-trip-page, .day-ws, .day-ws .map-drawer-body, .day-ws .dayws-scroll')]
+    .filter((e) => e.getClientRects().length && !e.closest('.tab-keep-hidden'))
+    .filter((e) => e.scrollWidth > e.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowX))
+    .map((e) => e.className.split(' ').slice(0, 2).join('.'));
+  return {
+    list: !!document.querySelector('.saved-trips-panel'), trips: on('trips'), plan: on('plan'),
+    overflow: d.scrollWidth - d.clientWidth, side,
+    tabs: [...document.querySelectorAll('.tpg-switch [role="tab"]')].filter((b) => !b.closest('.tab-keep-hidden')).map((b) => b.textContent.trim()),
+  };
+});
+// A screen of the layer: not the list, Reizen marked, Plan never, no sideways scroll.
+const inLayer = async (page, name, bad) => {
+  const f = await layerFacts(page);
+  if (f.list) bad(`${name}: still on the list, the trip did not open`);
+  if (!f.trips) bad(`${name}: the dock does not mark Reizen`);
+  if (f.plan) bad(`${name}: Plan is marked active`);
+  if (f.overflow > 0 || f.side.length) bad(`${name}: scrolls sideways (${f.overflow} px, ${f.side.join(' ')})`);
+  return f;
+};
+// Back from the layer: the list again, Reizen marked.
+const backToList = async (page, sel, name, bad) => {
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  await page.locator(sel).first().click();
+  await page.waitForTimeout(1500);
+  const f = await layerFacts(page);
+  if (!f.list || !f.trips) bad(`${name}: Back does not return to the My trips list`);
+};
 let travelStep = '';
 async function travelChecks(browser, w) {
   const out = { w, fails: [] };
@@ -369,8 +406,10 @@ async function travelChecks(browser, w) {
     await o.page.waitForTimeout(1200);
     return o;
   };
+  // The block's paid cents are the Costs tab's. Where you stand left the card
+  // for Kosten (K1 trip overview phase 5c, owner note 47): no owe pill here.
   const block = async (page) => page.locator('[data-mte="money"]').evaluate((e) => ({
-    paid: Number(e.dataset.paidCents), owe: e.querySelector('[data-mte="owe"] em')?.textContent?.trim() || '',
+    paid: Number(e.dataset.paidCents), owe: !!e.querySelector('[data-mte="owe"]'),
   }));
   let { ctx, page } = await fresh();
   if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage while travelling');
@@ -430,15 +469,15 @@ async function travelChecks(browser, w) {
   await costsOpen(page);
   const tab = async () => page.evaluate(() => ({
     paid: Number(document.querySelector('.cst-paid')?.dataset.paidCents),
-    owe: document.querySelector('.cst-stand .cst-sg-n')?.textContent?.trim() || '',
   }));
+  await inLayer(page, 'the money block', bad);
   const costs1 = await tab();
   if (costs1.paid !== before.paid) bad(`the block says ${before.paid} cents paid, Costs ${costs1.paid}`);
-  if (costs1.owe !== before.owe) bad(`the block says "${before.owe}", Costs "${costs1.owe}"`);
+  if (before.owe) bad('the card still shows where you stand (it lives on Kosten)');
   if (await page.locator('.cst-layer').count()) bad('the block opened a sheet, not the plain tab');
   // A cost added on Costs shows in the block.
   travelStep = 'add a cost';
-  await page.locator('.cst-add').click();
+  await page.locator('[data-testid="cst-pin"] .qa-add').click();
   await page.waitForTimeout(500);
   await page.locator('.sp-sheet .sp-amt-in').fill('12.5');
   await page.locator('.sp-sheet .sp-go').click();
@@ -452,25 +491,123 @@ async function travelChecks(browser, w) {
   await page.waitForTimeout(1200);
   const after = await block(page);
   if (after.paid !== costs2.paid) bad(`after the add the block says ${after.paid} cents, Costs ${costs2.paid}`);
-  if (after.owe !== costs2.owe) bad(`after the add the block says "${after.owe}", Costs "${costs2.owe}"`);
+  if (after.owe) bad('after the add the card shows where you stand');
   await ctx.close();
-  // The pinned three open Costs on their own way.
-  for (const [sel, want, name] of [['[data-mte="costbar"] .btn', '.sp-amt-in', 'Add a cost'], ['[data-cost="scan"]', '.cst-layer', 'Scan'], ['[data-cost="mic"]', '.cst-layer', 'Say it']]) {
+  // The add row (K1 trip overview phase 3): Add a cost opens Costs with its
+  // sheet; the camera asks for a photo at once and the mic answers a quick tap
+  // with "hold to talk", both still on My trips (hold to talk and the scan
+  // sheet: verify_addrow.mjs).
+  ({ ctx, page } = await fresh());
+  travelStep = 'add row';
+  {
+    const row = await page.locator('[data-mte="costbar"]').evaluate((e) => ({
+      lines: [...e.querySelectorAll('.qa-add .btn-label')].map((l) => Math.round(l.getBoundingClientRect().height / parseFloat(getComputedStyle(l).lineHeight || '20'))),
+      words: [...e.querySelectorAll('.qa-disc')].map((d) => d.textContent.trim()).filter(Boolean),
+      round: [...e.querySelectorAll('.qa-disc')].every((d) => { const r = d.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1 && parseFloat(getComputedStyle(d).borderTopLeftRadius) >= r.width / 2 - 1; }),
+      labels: [...e.querySelectorAll('.qa-disc')].map((d) => d.getAttribute('aria-label')),
+    })).catch(() => null);
+    if (!row) bad('no add row');
+    else {
+      if (row.lines.some((n) => n > 1)) bad(`Add a cost wraps to ${row.lines} lines`);
+      if (row.words.length) bad(`the mic or camera carries words: ${row.words.join(', ')}`);
+      if (!row.round) bad('the mic or camera is not a round disc');
+      if (row.labels.some((l) => !l)) bad('the mic or camera has no label');
+    }
+    const chooser = page.waitForEvent('filechooser', { timeout: 5000 }).then(() => true).catch(() => false);
+    await page.locator('[data-mte="costbar"] [data-cost="scan"]').click();
+    if (!(await chooser)) bad('the camera asks for no photo');
+    if (!(await page.locator('[data-mte="today"]').isVisible())) bad('the camera left My trips');
+    if (await page.locator('[data-mte="costbar"] [data-cost="mic"]').count()) {
+      await page.locator('[data-mte="costbar"] [data-cost="mic"]').click();
+      await page.waitForTimeout(300);
+      // A new device reads the speech notice first, then the hint.
+      if (!(await page.locator('[data-mte="costbar"] .qa-note:is([data-note="hint"], [data-note="privacy"])').count())) bad('a quick tap on the mic says nothing');
+      if (!(await page.locator('[data-mte="today"]').isVisible())) bad('the mic left My trips');
+    }
+  }
+  await ctx.close();
+  for (const [sel, want, name] of [['[data-mte="costbar"] .qa-add', '.sp-amt-in', 'Add a cost']]) {
     ({ ctx, page } = await fresh());
     travelStep = name;
     if (await page.locator(sel).count()) {
       await page.locator(sel).click();
       await costsOpen(page);
       if (!(await page.locator(want).count())) bad(`${name} opened Costs without its sheet`);
+      // K1 (trip overview, phase 2 point 3): every tap opens the sheet, also the
+      // second one while the trip page is still kept on the same trip.
+      if (name === 'Add a cost') {
+        travelStep = 'Add a cost, again';
+        await backToList(page, '.ts-back', 'Add a cost', bad);
+        await page.locator(sel).click();
+        await costsOpen(page);
+        if (!(await page.locator(want).count())) bad('a second Add a cost opened Costs without its sheet');
+      }
     } else if (name !== 'Say it') bad(`no ${name}`);
     await ctx.close();
   }
-  // The photo opens today; Tomorrow leaves for its day; Add photos asks for a file; People opens the share panel.
+  // K1 trip overview phase 5c (comp v4 section 1, the owner's pick B): four
+  // tiles with Kosten second, the money a ring of the paid share beside
+  // "paid" and "of ~€ X estimated" (no bar, no arrow), an empty day one
+  // designed row. Kosten opens the trip on Kosten in Reizen. Foto's opens the
+  // trip's Foto's tab on today in Reizen; a photo added there says so, and a
+  // full phone says that instead.
+  ({ ctx, page } = await fresh());
+  travelStep = 'card';
+  {
+    const c = await page.evaluate(() => {
+      const m = document.querySelector('[data-mte="money"]');
+      return {
+        tiles: [...document.querySelectorAll('.mte-qk [data-qk]')].map((e) => e.dataset.qk),
+        old: !!document.querySelector('.mte-money-ring, .mte-money-go, .mte-money-bar, .mte-tl-empty'),
+        ring: !!m?.querySelector('[data-mte="ring"]'), est: m?.dataset.estimateCents || '', pct: m?.dataset.pct || '',
+        line: m?.querySelector('.mte-money-est')?.textContent || '',
+        empty: !document.querySelector('.mte-ti') && !document.querySelector('[data-mte="dayrow"]'),
+      };
+    });
+    if (c.tiles.length !== 4 || c.tiles[1] !== 'costs') bad(`the card's tiles read ${JSON.stringify(c.tiles)}, not four with Kosten second`);
+    if (c.old) bad('the card still draws the bar, the arrow or the loose empty-day text');
+    if (c.est && (!c.ring || /~/.test(c.line) || !/estimated/i.test(c.line))) bad(`the money has no ring or no estimate line: ${JSON.stringify(c)}`);
+    if (c.empty) bad('an empty day shows no Vandaag row');
+  }
+  travelStep = 'Kosten tile';
+  await page.locator('[data-qk="costs"]').click();
+  await costsOpen(page);
+  {
+    const k = await inLayer(page, 'the Kosten tile', bad);
+    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    if (!/Costs/.test(sel || '')) bad(`the Kosten tile opened ${sel || 'no tab'}`);
+    if (k.tabs.length !== 4) bad('the Kosten tile left the trip page');
+  }
+  await ctx.close();
+  ({ ctx, page } = await fresh());
+  travelStep = "Foto's";
+  await page.locator('[data-qk="photos"]').click();
+  await page.locator('.tph').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(1200);
+  {
+    const f2 = await inLayer(page, "Foto's", bad);
+    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    if (!/Photos/.test(sel || '')) bad(`the Foto's tile opened ${sel || 'no tab'}`);
+    if (f2.tabs.length !== 4) bad("the Foto's tile left the trip page");
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const before = await page.locator('.tph-tile').count();
+    await page.locator('[data-tph="file"]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
+    await page.waitForTimeout(1200);
+    const note = await page.locator('.tph-note').textContent().catch(() => '');
+    if ((await page.locator('.tph-tile').count()) !== before + 1 || !/added/i.test(note || '')) bad(`a photo added on Foto's: ${before} to ${await page.locator('.tph-tile').count()} tiles, notice "${note}"`);
+    // A full phone: the write is refused, the notice says so, no tile is added.
+    await page.evaluate(() => { const set = Storage.prototype.setItem; window.__setItem = set; Storage.prototype.setItem = function (k, v) { if (String(k).includes('extras')) { const e = new Error('quota'); e.name = 'QuotaExceededError'; throw e; } return set.call(this, k, v); }; });
+    await page.locator('[data-tph="file"]').setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png });
+    await page.waitForTimeout(1200);
+    const full = await page.locator('.tph-note').textContent().catch(() => '');
+    await page.evaluate(() => { Storage.prototype.setItem = window.__setItem; });
+    if (/added/i.test(full || '') || !/room/i.test(full || '')) bad(`a photo on a full phone says "${full}"`);
+    if ((await page.locator('.tph-tile').count()) !== before + 1) bad('a photo on a full phone still shows a tile');
+  }
+  await ctx.close();
+  // The photo opens today; Tomorrow leaves for its day; People opens the share panel.
   ({ ctx, page } = await fresh());
   travelStep = 'discs';
-  const chooser = page.waitForEvent('filechooser', { timeout: 5000 }).then(() => true).catch(() => false);
-  await page.locator('[data-qk="photos"]').click();
-  if (!(await chooser)) bad('Add photos asks for no file');
   // People calls the share toggle the Crew tile called; its panel needs a
   // signed in user, which the mock is not, so here it must only stay put.
   if (await page.locator('[data-qk="people"]').count()) {
@@ -478,16 +615,37 @@ async function travelChecks(browser, w) {
     await page.waitForTimeout(600);
     if (!(await page.locator('[data-mte="today"]').isVisible())) bad('People left My trips');
   } else bad('no People disc on a trip with a crew');
+  travelStep = 'today in Reizen';
   await page.locator('[data-mte="today"] .mte-hero-name button').click();
-  await page.waitForTimeout(2500);
-  if (await page.locator('.saved-trips-panel').isVisible().catch(() => false)) bad('the photo does not leave for today');
+  await page.locator('.day-ws').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(1500);
+  await inLayer(page, 'the photo (today)', bad);
+  await backToList(page, '.dayh-back, .dayws-pagebar .page-bar-back', 'the photo (today)', bad);
   await ctx.close();
   ({ ctx, page } = await fresh());
+  travelStep = 'Tomorrow in Reizen';
   if (await page.locator('[data-qk="tomorrow"]').count()) {
     await page.locator('[data-qk="tomorrow"]').click();
-    await page.waitForTimeout(2500);
-    if (await page.locator('.saved-trips-panel').isVisible().catch(() => false)) bad('Tomorrow does not leave for its day');
+    await page.locator('.day-ws').waitFor({ timeout: 60000 });
+    await page.waitForTimeout(1500);
+    await inLayer(page, 'Tomorrow', bad);
+    await backToList(page, '.dayh-back, .dayws-pagebar .page-bar-back', 'Tomorrow', bad);
+  } else bad('no Tomorrow disc');
+  // More's Open trip: the trip page in Reizen, its four tabs without counts, each tab in the layer.
+  travelStep = 'Open trip in Reizen';
+  await page.locator('[data-mte="today"] .mt-menu > button').click();
+  await page.waitForTimeout(400);
+  await page.locator('[role="menu"] [role="menuitem"]').first().click();
+  await page.locator('.tpg-switch').waitFor({ timeout: 60000 });
+  await page.waitForTimeout(1200);
+  const f = await inLayer(page, 'Open trip', bad);
+  if (JSON.stringify(f.tabs) !== JSON.stringify(['Itinerary', 'Costs', 'Notes', 'Photos'])) bad(`the trip page's tabs read ${JSON.stringify(f.tabs)}`);
+  for (let i = 1; i < 4; i++) {
+    await page.locator('.tpg-switch [role="tab"]').nth(i).click();
+    await page.waitForTimeout(900);
+    await inLayer(page, `the trip page's ${f.tabs[i] || i} tab`, bad);
   }
+  await backToList(page, '.ts-back', 'the trip page', bad);
   await ctx.close();
   // A tick survives a reload.
   travelStep = 'tick';

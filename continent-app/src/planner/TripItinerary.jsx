@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { partnerButtonProps } from '../lib/partnerLink.js';
 import { PartnerMark } from '../components/PartnerMark.jsx';
 import { eur, eurExact, fmtHours, safeUrl } from '../lib/format.js';
@@ -36,6 +36,8 @@ import { RouteCodes } from './trip/RouteCodes.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { emptyTownFirstDay } from './trip/emptyTown.js';
+import { EmptyPass } from './trip/EmptyPass.jsx';
+import { ADD_CITY_EVENT } from './trip/addCity.js';
 
 const UpChevron = ({ size }) => <ChevronDownIcon size={size} className="itin-up" />;
 
@@ -154,14 +156,19 @@ function ItinFlight({ dir, leg, waiting, query, baggage, hours, onHours, fareFie
       <>
       {dir === 'back' && own}
       <div className="itin-flight is-pass">
+        {/* K1 trip overview 5b (comp v4): the airline and the day share the
+            head, as the pass with no flight yet; the flight number follows
+            the day. "One of two flights" stays for a screen reader. */}
         <div className="tpass-head">
           <AirlineMark code={leg.airline} size="sm" />
           <b>{airlineName(airlines || {}, leg.airline) || leg.airline}</b>
-          <span className="itin-pass-one">{t('tp.pass.one')}</span>
+          <span className="itin-pass-one sr-only">{t('tp.pass.one')}</span>
+          <span className="tpass-when">
+            <span className="tpass-day">{fmtDate(leg.date, true)}</span>
+            {leg.flightNo && <span className="tpass-no">{leg.flightNo}</span>}
+          </span>
         </div>
         <div className="tpass-leg">
-          <span className="tpass-day">{fmtDate(leg.date, true)}</span>
-          {leg.flightNo && <span className="tpass-no">{leg.flightNo}</span>}
           {end(leg.from, leg.dep)}
           <span className="tpass-mid">
             {/* The flight's length over the line, as the picture ("2 h 40"). */}
@@ -634,6 +641,21 @@ export function TripItinerary({
 }) {
   const [adding, setAdding] = useState(false);
   const [dragFrom, setDragFrom] = useState(null);
+  // More's Add a city (K1 trip overview 5b) opens the add block here and brings it into view.
+  const addRef = useRef(null);
+  const [addAsk, setAddAsk] = useState(0);
+  useEffect(() => {
+    if (!stopEdit || !addStopSlot) return undefined;
+    const onAsk = () => { setAdding(true); setAddAsk((n) => n + 1); };
+    window.addEventListener(ADD_CITY_EVENT, onAsk);
+    return () => window.removeEventListener(ADD_CITY_EVENT, onAsk);
+  }, [stopEdit, addStopSlot]);
+  useEffect(() => {
+    if (!addAsk) return;
+    const li = addRef.current;
+    li?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+    li?.querySelector('input, button, [tabindex]')?.focus?.({ preventScroll: true });
+  }, [addAsk]);
   const show = (k) => !sections || sections.includes(k);
   // Whether a day already has Day-planner picks (drives "Plan" vs "Modify").
   const dayPlanned = (d) => Boolean(isDayPlanned && isDayPlanned(d.stopIndex, d.dayOfStay));
@@ -649,9 +671,10 @@ export function TripItinerary({
   useEffect(() => subscribeDayPlanStore(({ planId, remote }) => {
     if (remote && planId === extrasPlanId) setExtras(loadTripExtras(extrasPlanId));
   }), [extrasPlanId]);
+  // False when the phone refused the write (the Notities tab says so, K1 phase 4).
   const saveExtras = (next) => {
     setExtras(next);
-    persistTripExtras(extrasPlanId, next);
+    return extrasPlanId ? persistTripExtras(extrasPlanId, next) : true;
   };
 
   // The trip's bookable elements, each with our estimate so a real booked
@@ -823,17 +846,35 @@ export function TripItinerary({
   };
   const outCodes = codes('out');
   const backCodes = codes('back');
+  // K1 trip overview 5b (comp v4): a flown way with no Viantra flight on it
+  // yet is the same pass, empty (EmptyPass); a train, a drive or a way
+  // without its two airports keeps its plain row.
+  const plain = {
+    out: !pass.out && !flight?.driving && travelMode === 'fly' && Boolean(outCodes?.[0] && outCodes?.[1]),
+    back: !pass.back && !flight?.driving && travelMode === 'fly' && Boolean(backCodes?.[0] && backCodes?.[1]),
+  };
+  const passDate = (dir) => cartaFlight?.[dir]?.date || cartaFlight?.queries?.[dir === 'out' ? 0 : 1]?.date
+    || (dir === 'out' ? stopDetails[0]?.arriveDate : stopDetails[stopDetails.length - 1]?.departDate) || '';
+  const flightState = (dir) => {
+    if (!showFlight(dir) || cartaFlight?.[dir]) return null;
+    if (cartaFlight?.[dir] === null) return 'none';
+    return flightWaiting(cartaFlight?.queries?.[dir === 'out' ? 0 : 1]) ? 'loading' : 'unknown';
+  };
   // Judgement trips 2: Still to book left the Itinerary's top. A way there
   // or home with no pass (a typed fare, or a flight still to find) keeps the
   // Google Flights door it had there (bookRows: same airports, same day).
-  const endBook = (dir) => {
-    if ((showFlight(dir) && cartaFlight?.[dir]) || flight?.driving || ownFlight?.booked) return null;
+  const bookHref = (dir) => {
+    if ((showFlight(dir) && cartaFlight?.[dir]) || flight?.driving || ownFlight?.booked) return '';
     const leg = cartaFlight?.[dir] || null;
     const ends = leg?.from && leg?.to ? [leg.from, leg.to]
       : flight?.combinable ? (dir === 'out' ? [flight.origin, flight.into_anchor] : [flight.out_anchor, flight.origin]) : null;
-    if (!ends?.[0] || !ends?.[1]) return null;
+    if (!ends?.[0] || !ends?.[1]) return '';
     const date = leg?.date || (dir === 'out' ? stopDetails[0]?.arriveDate : stopDetails[stopDetails.length - 1]?.departDate);
-    const href = googleFlightsLink({ fromIata: ends[0], toIata: ends[1], date, lang: i18nLang });
+    return googleFlightsLink({ fromIata: ends[0], toIata: ends[1], date, lang: i18nLang });
+  };
+  const endBook = (dir) => {
+    const href = bookHref(dir);
+    if (!href) return null;
     return (
       <Button href={href} external variant="quiet" size="sm" className="itin-end-book" aria-label={`${t('tp.book')}: ${t('plan.findOn', { provider: 'Google Flights' })}`}
         iconAfter={<ExternalIcon size={12} />}>
@@ -868,7 +909,7 @@ export function TripItinerary({
       estimate={flight?.driving ? driveLegs?.out?.ground_total ?? null : null}
       label={t('plan.yourFareFor', { people: partyText })}
       addLabel={showFlight('out') && cartaFlight?.out ? t('tp.pass.ownFare') : t('plan.addYourFare')}
-      door={!(showFlight('out') && cartaFlight?.out && onChangeFlight)}
+      door={!(showFlight('out') && cartaFlight?.out && onChangeFlight) && !plain.out}
       onChange={(n) => onTravelPaid?.('out', n)}
       folded
       hint={false}
@@ -881,7 +922,7 @@ export function TripItinerary({
       estimate={flight?.driving ? driveLegs?.home?.ground_total ?? null : null}
       label={t('plan.yourFareFor', { people: partyText })}
       addLabel={showFlight('back') && cartaFlight?.back ? t('tp.pass.ownFare') : t('plan.addYourFare')}
-      door={!(showFlight('back') && cartaFlight?.back && onChangeFlight)}
+      door={!(showFlight('back') && cartaFlight?.back && onChangeFlight) && !plain.back}
       onChange={(n) => onTravelPaid?.('back', n)}
       folded
       hint={false}
@@ -892,6 +933,47 @@ export function TripItinerary({
     if (!el) return;
     el.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     el.focus({ preventScroll: true });
+  };
+  // The empty pass for a way (K1 trip overview 5b). The fare field sits on
+  // the route beside it, as beside a booked pass: before the way home,
+  // after the way there; it opens from the pass's More or the flight sheet.
+  const planPass = (dir) => {
+    const ends = dir === 'out' ? outCodes : backCodes;
+    const fare = onTravelPaid ? (
+      <div className="itin-pass-own">
+        <span className="itin-pass-own-dot" aria-hidden="true"><PencilIcon size={12} /></span>
+        {dir === 'out' ? outFare : backFare}
+      </div>
+    ) : null;
+    return (
+      <li className="itin-end is-pass is-plan" id={dir === 'out' ? 'itin-fare-out' : undefined}>
+        <div className="itin-end-main">
+          {dir === 'back' && fare}
+          <EmptyPass
+            dir={dir}
+            from={ends[0]}
+            to={ends[1]}
+            cityOf={cityOf}
+            date={passDate(dir)}
+            paid={dir === 'out' ? paidOut : paidBack}
+            state={flightState(dir)}
+            booked={Boolean(ownFlight?.booked)}
+            onAdd={onChangeFlight && showFlight(dir) ? () => onChangeFlight(dir) : null}
+            bookHref={bookHref(dir)}
+            fareId={onTravelPaid ? (dir === 'out' ? 'paid-out' : 'paid-back') : ''}
+          />
+          {showFlight(dir) && onFlightHours && (
+            <HoursFilter
+              value={flightHours?.[dir] || 'any'}
+              onChange={(band) => onFlightHours(dir, band)}
+              label={`${t('flight.hours')}, ${dir === 'back' ? t('flight.back') : t('flight.out')}`}
+            />
+          )}
+          {dir === 'out' && showFlight('out') && <AirportLine cartaFlight={cartaFlight} origins={airportOrigins || {}} onSwap={onSwapAirport} />}
+          {dir === 'out' && fare}
+        </div>
+      </li>
+    );
   };
 
   // The receipt's footer: what one changed input would do (carta-design, the
@@ -933,6 +1015,7 @@ export function TripItinerary({
           {show('route') && <section className="itin-route" aria-labelledby="itin-route-h">
             <h2 className="itin-h sr-only" id="itin-route-h">{t('plan.yourRoute')}</h2>
             <ol className="itin-steps">
+              {plain.out ? planPass('out') : (
               <li className={`itin-end${pass.out ? ' is-pass' : ''}`} id="itin-fare-out">
                 {!pass.out && <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>}
                 <div className="itin-end-main">
@@ -964,6 +1047,7 @@ export function TripItinerary({
                 </div>
                 {onTravelPaid && !showFlight('out') && outFare}
               </li>
+              )}
               {!anchorIn && flightTransfer && (
                 <FlightTransferRow
                   label={t('plan.transferIn', { city: cityLabel(stopDetails[0]?.dest?.city || '') })}
@@ -1153,15 +1237,16 @@ export function TripItinerary({
                       const first = emptyTownFirstDay(dayPlan, i, isDayPlanned);
                       if (!first) return null;
                       const town = cityLabel(s.dest?.city || '');
+                      // K1 trip overview 5b (comp v4): the dashed box is one row on
+                      // the line, a dashed plus on the rail and "Add a stop"; it
+                      // still opens the town's first empty day. The town is in
+                      // its accessible name.
                       return (
                         <li className="itin-empty-town" data-stop={i}>
-                          <div className="itin-empty-town-box">
-                            <span className="itin-empty-town-text">{t('tp.stop.emptyTown', { city: town })}</span>
-                            <Button variant="quiet" size="sm" className="itin-empty-town-add" haptic="tick"
-                              iconEnd={<ChevronRightIcon size={14} />} onClick={() => onPlanDay(first)}>
-                              {t('tp.stop.emptyTownAdd', { city: town })}
-                            </Button>
-                          </div>
+                          <Button variant="quiet" className="itin-empty-town-add" haptic="tick" iconStart={<PlusIcon size={16} />}
+                            aria-label={t('tp.stop.emptyTownAdd', { city: town })} onClick={() => onPlanDay(first)}>
+                            {t('rp5.addStop')}
+                          </Button>
                         </li>
                       );
                     })()}
@@ -1204,8 +1289,10 @@ export function TripItinerary({
                   </React.Fragment>
                 );
               })}
-              {stopEdit && addStopSlot && (
-                <li className="itin-add">
+              {/* K1 trip overview 5b: on a trip with days to plan, Add a city is a
+                  row of the trip's More, which opens this block in place. */}
+              {stopEdit && addStopSlot && (adding || !onPlanDay) && (
+                <li className="itin-add" ref={addRef}>
                   {adding ? (
                     <div className="itin-add-body">
                       {addStopSlot}
@@ -1233,6 +1320,7 @@ export function TripItinerary({
                   eur={flightTransfer.out_total}
                 />
               )}
+              {plain.back ? planPass('back') : (
               <li className={`itin-end${pass.back ? ' is-pass' : ''}`}>
                 {!pass.back && <span className="itin-end-icon"><OwnTravelIcon mode={travelMode} size={16} /></span>}
                 <div className="itin-end-main">
@@ -1263,6 +1351,7 @@ export function TripItinerary({
                 </div>
                 {onTravelPaid && !showFlight('back') && backFare}
               </li>
+              )}
             </ol>
             {routeExtra && <div className="itin-route-extra">{routeExtra}</div>}
             <TransferModePicker
@@ -1437,6 +1526,9 @@ export function TripItinerary({
               planId={extrasPlanId || 'tripdraft'}
               notes={extras.notes || ''}
               onNotes={(text) => saveExtras({ ...extras, notes: text })}
+              extras={extras}
+              onExtras={saveExtras}
+              days={dayPlan.map((d) => ({ n: d.dayNum, iso: d.date || '', place: d.stop?.dest?.city || '' }))}
             />
           )}
       </div>

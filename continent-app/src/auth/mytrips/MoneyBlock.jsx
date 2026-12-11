@@ -1,72 +1,72 @@
 import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
-import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { ME } from '../../lib/spend/model.js';
-import { balanceSide } from '../../lib/costs/costsView.js';
-import { useTripCosts, useBalances } from '../../planner/trip/costs/useTripCosts.js';
-import { Face, eur, personName } from './spend/parts.jsx';
+import { eur } from './spend/parts.jsx';
 import '../../styles/72-spend.css';
 
+// The ring's own geometry (comp v4 section 1, option B): 62 across, a 7 wide stroke.
+const R = 26;
+
 /**
- * While a trip runs: its money as one door to the trip's Costs tab (K1, reel
- * tabs v2, checkpoint E round 4, `mytrips-travelling.png`). It mounts the
- * Costs tab's own hook on the same plan key, party and quote, so every figure
- * is the tab's: what is paid so far, large; "paid of" the estimate with a
- * ring of the share; under it where you stand, in the tab's words, sign and
- * colour, with the other person's face when one payment settles you. No
- * estimate, no ring; nothing paid and nothing owed, the figure still says so.
+ * While a trip runs: its money on the card (K1, reel tabs v2, checkpoint E
+ * round 4). It reads the Costs tab's own hook (the card mounts it once, on
+ * the same plan key, party and quote, for this block and the add row), so
+ * every figure is the tab's.
  *
- *   planKey   the trip's plan id (the trip page's ledger key)
- *   head      the party size, as the trip page counts it
- *   priced    tripPriced(): the quote the trip page makes from the same plan
+ * K1 trip overview phase 5 (comp v4 section 1, the owner's pick B, notes 47
+ * to 50): a ring of the paid share with the percentage inside, then what is
+ * paid so far, large, with "betaald", and under it "van ~€ X geschat", so
+ * the second figure reads as the estimate, not the price. Over the estimate
+ * the ring is full in the darker umber and the line adds "€ 129 meer". No
+ * path, no flag, no Kosten pill and no "Je krijgt terug" here: where you
+ * stand lives on the Kosten tab, and the card's fourth tile opens it. The
+ * block stays a door to Kosten as well. No estimate, no ring.
+ *
+ *   costs     useTripCosts() for the trip (the trip page's ledger key, party and quote)
  *   onOpen()  the trip page on its Costs tab
  */
-export function MoneyBlock({ planKey, head = 1, priced = null, onOpen }) {
+export function MoneyBlock({ costs, onOpen }) {
   const { t, lang } = useI18n();
-  const costs = useTripCosts({ planKey, head, priced, per: 'group' });
-  const { transfers, myNet } = useBalances(costs);
-  const { psf, people } = costs;
-  const others = people.filter((p) => !p.me);
+  const { psf } = costs;
   const est = psf.estimateCents;
-  const pct = est > 0 ? Math.round((psf.paidCents / est) * 100) : null;
-  const side = balanceSide(myNet);
-  // A name and a face only when one payment settles you, as Costs says it.
-  const mine = transfers.filter((x) => x.from === ME || x.to === ME);
-  const one = transfers.length === 1 && mine.length === 1 ? mine[0] : null;
-  const them = one ? people.find((p) => p.id === (one.from === ME ? one.to : one.from)) : null;
-  const who = them ? personName(t, them, people) : '';
-  const stand = others.length > 0 && myNet !== 0 ? (
-    <span className={`mte-owe is-${side}`} data-mte="owe" data-net-cents={myNet}>
-      {them && <Face person={them} people={people} size="md" />}
-      <span>{who
-        ? t(myNet < 0 ? 'mte.youOweName' : 'mte.owesYouName', { name: who })
-        : t(myNet < 0 ? 'cst.youOwe' : 'cst.youGetBack')}</span>
-      <em>{`${myNet < 0 ? '−' : '+'}${eur(Math.abs(myNet))}`}</em>
-    </span>
-  ) : null;
+  const has = est != null && est > 0;
+  const share = has ? psf.paidCents / est : null;
+  const pct = share == null ? null : Math.round(share * 100);
+  const over = has && psf.paidCents > est ? psf.paidCents - est : 0;
+  const whole = (cents) => formatMoney(cents / 100, { precision: 'whole', locale: lang });
+  let pctText = pct == null ? '' : `${pct}%`;
+  try { if (share != null) pctText = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : lang, { style: 'percent', maximumFractionDigits: 0 }).format(share); } catch { /* the plain form stays */ }
   return (
-    <Pressable type="button" className={`mte-money${pct == null ? ' is-bare' : ''}`} haptic="tick" onClick={onOpen}
-      data-testid="mt-costs-door" data-mte="money" data-paid-cents={psf.paidCents}>
+    <Pressable type="button" className={`mte-money${has ? '' : ' is-bare'}${over ? ' is-over' : ''}`} haptic="tick" onClick={onOpen}
+      data-testid="mt-costs-door" data-mte="money" data-paid-cents={psf.paidCents}
+      data-estimate-cents={est ?? ''} data-pct={pct ?? ''}>
       <span className="sr-only">{`${t('tp.tab.costs')}: `}</span>
-      {pct != null && (
-        <span className="mte-money-ring">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <circle cx="50" cy="50" r="42" className="is-bg" />
-            {/* The share as a dash of a 100 long circle; the arrival fills it from 0. */}
-            <circle cx="50" cy="50" r="42" pathLength="100" className="is-fg" transform="rotate(-90 50 50)"
-              style={{ strokeDasharray: `${Math.min(100, pct)} 100` }} />
+      {has && (
+        <span className="mte-ring" aria-hidden="true" data-mte="ring">
+          <svg viewBox="0 0 62 62" width="62" height="62">
+            <circle className="mte-ring-track" cx="31" cy="31" r={R} />
+            {/* No arc at 0 %: a round cap alone would draw a dot (owner note 46). */}
+            {pct > 0 && (
+              <circle className="mte-ring-arc" cx="31" cy="31" r={R} pathLength="100"
+                strokeDasharray={`${Math.min(100, pct)} 100`} transform="rotate(-90 31 31)" />
+            )}
           </svg>
-          <b>{`${pct}%`}</b>
+          <b>{pctText}</b>
         </span>
       )}
       <span className="mte-money-tx">
-        <b>{eur(psf.paidCents)}</b>
-        <small>{est != null ? t('mte.paidOf', { eur: formatMoney(est / 100, { precision: 'whole', locale: lang }) }) : t('cst.paidSoFar')}</small>
-        {stand}
+        <span className="mte-money-line">
+          <b>{eur(psf.paidCents)}</b>
+          <small>{has ? t('mtc.paid') : t('cst.paidSoFar')}</small>
+        </span>
+        {has && (
+          <span className="mte-money-est">
+            {t('mtc.ofEstimate', { eur: whole(est) })}
+            {over > 0 && <>{', '}<em data-mte="over">{t('mtc.over', { eur: whole(over) })}</em></>}
+          </span>
+        )}
       </span>
-      <span className="mte-money-go" aria-hidden="true"><HouseIcon.arrow size={20} /></span>
     </Pressable>
   );
 }

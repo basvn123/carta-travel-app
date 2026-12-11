@@ -64,7 +64,7 @@ const cardSame = async (step, mustShow) => {
 const amountText = (s) => (String(s || '').match(/[\d.,]+\d/g) || []).pop() || '';
 const nets = () => page.evaluate(() => [...document.querySelectorAll('.cst-bw')].map((b) => ({
   id: b.dataset.person, net: Number(b.dataset.net), text: b.querySelector('.cst-sg')?.textContent || '',
-  side: b.querySelector('.cst-sg')?.dataset.side, color: getComputedStyle(b.querySelector('.cst-sg')).color,
+  side: b.querySelector('.cst-sg')?.dataset.side, color: getComputedStyle(b.querySelector('.cst-sg')).color, word: b.querySelector('.sr-only')?.textContent || '',
 })));
 // The amount is typed in its own field (the device's keyboard), as the picture's sheet.
 const typeAmount = (v, p = page) => p.locator('.sp-sheet .sp-amt-in').fill(v);
@@ -122,29 +122,48 @@ check('costs: the slim head below 1024 (no photo, no guesses pill, no stub), the
   const top = document.querySelector('[data-testid="cst-head"]').getBoundingClientRect().top;
   return w < 1024 ? !vis('.tpg-photo') && !vis('.tpg-stub') && !vis('.tpg-check') && vis('.tpg-name') && vis('.ts-back') && vis('.trip-more-btn') && top < 200 : vis('.tpg-name');
 }, W));
-check('costs: the unit is one small control and still switches', await (async () => {
-  const sel = page.locator('.cst-unit select');
-  if (!(await sel.count())) return (await page.locator('.cst-per').count()) === 0;
-  const h = await page.evaluate(() => document.querySelector('.cst-unit').getBoundingClientRect().width);
+// K1 trip overview phase 5a: the unit is the Overview's one segmented control.
+const openOverview = async () => {
+  await page.locator('[data-testid="cst-overview-open"]').click();
+  await page.waitForSelector('[data-testid="cst-overview"]', { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(300);
+};
+const closeSheet = async () => { await page.keyboard.press('Escape'); await sheetGone(); };
+check('costs: the unit is one control in the Overview and still switches', await (async () => {
+  await openOverview();
+  const seg = page.locator('[data-testid="cst-overview"] .cst-oseg-b');
+  const n = await seg.count();
+  await closeSheet();
+  if (!n) return (await page.locator('.cst-per').count()) === 0;
   const lines0 = await estStay();
-  await sel.selectOption('person');
-  await page.waitForTimeout(300);
+  await openOverview(); await seg.nth(1).click(); await page.waitForTimeout(300); await closeSheet();
   const lines1 = await estStay();
-  await sel.selectOption('group');
-  await page.waitForTimeout(300);
+  await openOverview(); await seg.nth(0).click(); await page.waitForTimeout(300); await closeSheet();
   const lines2 = await estStay();
-  return h < 140 && lines0 === lines2 && (lines0 == null || Number(lines1) < Number(lines0));
+  return n === 2 && lines0 === lines2 && (lines0 == null || Number(lines1) < Number(lines0));
 })());
-check('costs: Add a cost pinned, one main button', (await page.locator('.cst-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
+check('costs: the Overview holds the figure, the panel rows and no stacked bar', await (async () => {
+  await openOverview();
+  const ok = await page.evaluate(() => {
+    const o = document.querySelector('[data-testid="cst-overview"]');
+    return !!o && !!o.querySelector('.cst-ofig [data-paid-cents]') && !!o.querySelector('[data-testid="cst-ov-share"]') && !o.querySelector('.cst-bar');
+  });
+  await closeSheet();
+  return ok;
+})());
+check('costs: Add a cost pinned, one main button', (await page.locator('[data-testid="cst-pin"] .qa-add:visible').count()) === 1 && (await page.locator('[data-testid="tpg-dock"]').count()) === 0);
 const est0 = await estParts();
 const est = {
   lines: est0.parts.filter((p) => !p.ny && !p.paid).map((p) => Number(p.cents || 0)),
   head: await page.evaluate(() => document.querySelector('.cst-fig > span, .cst-est-open > span')?.textContent || ''),
 };
-// Owner, checkpoint F note 2: a cost that is not paid yet is not in the list; it stays in the estimate.
-check('costs: the list holds no part that is not paid yet', (await page.locator('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny').count()) === 0);
+// K1 trip overview phase 5a (comp v4, owner note 48): the list holds paid costs only;
+// a part not paid yet lives in the estimate's sheet, dashed, with the word.
+check('costs: no estimate line in the list, the head has the trail and its flag', await page.evaluate(() => !document.querySelector('.cst-panel .cst-line.is-est, .cst-panel .cst-line.is-ny')
+  && (!document.querySelector('[data-testid="cst-est-open"]') || !!document.querySelector('.cst-trail .cst-trail-done'))));
+check('costs: no day rail and no food tiles on the first screen', (await page.locator('.cst .jl, .cst .sp-plan10, .cst-spendline').count()) === 0);
 check('costs: nothing paid, one line says so', (await page.locator('.cst-panel .sp-row, .cst-panel .cst-line').count()) > 0 || (await page.locator('[data-testid="cst-none"]:visible').count()) === 1);
-check('costs: "of ... estimate" opens the estimate with a line a part, each with its door', est0.open && est0.parts.length >= 3
+check('costs: the flag opens the estimate with a line a part, each with its door', est0.open && est0.parts.length >= 3
   && est0.parts.filter((p) => ['travel', 'stay', 'food', 'around'].includes(p.key)).every((p) => p.button), JSON.stringify(est0.parts));
 check('costs: the estimate\'s door is 44 px', await page.evaluate(() => { const r = document.querySelector('[data-testid="cst-est-open"]')?.getBoundingClientRect(); return !r || (r.height >= 44 && r.width >= 44); }));
 // A part's door still opens what the list's row opened: from the sheet, the receipt's fold opens on the page.
@@ -201,7 +220,7 @@ check('balances: two people', (await page.locator('.cst-bw').count()) === 2);
 
 // Add a cost: 64.00, paid by you, split between both.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
-await page.locator('.cst-add').click();
+await page.locator('[data-testid="cst-pin"] .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('64');
 await page.waitForTimeout(600);
@@ -221,6 +240,12 @@ check('add: one vibrate on save', (await page.evaluate(() => window.__vib)) - vi
 check('add: Paid so far rose by the cost', (await paidHead()) === head0 + 6400, String(await paidHead()));
 check('add: the cost is in the list', (await page.locator('.cst .sp-row').count()) === 1);
 check('add: Undo offered', (await page.locator('.cst-toast button').count()) === 1);
+// K1 trip overview, phase 2 point 3: the new line on top, lit, and a short notice with its amount.
+check('add: the new line is on top and lit', await page.evaluate(() => {
+  const first = document.querySelector('.cst-panel [data-testid="cst-list"] .cst-line');
+  return !!first && first.classList.contains('sp-row') && first.classList.contains('is-fresh');
+}));
+check('add: the notice names the amount', /64/.test(await page.locator('.cst-toast').innerText().catch(() => '')), await page.locator('.cst-toast').innerText().catch(() => ''));
 await cardSame('add', true);
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
@@ -237,9 +262,28 @@ await shot('balances');
 check('balances: change and sum to zero', n.length === 2 && n.reduce((a, b) => a + b.net, 0) === 0 && n.some((x) => x.net === 3200), JSON.stringify(n.map((x) => x.net)));
 const plus = n.find((x) => x.net > 0);
 const minus = n.find((x) => x.net < 0);
-check('balances: gets back is green with + and a word', plus && plus.side === 'plus' && /^\+/.test(plus.text) && /[a-z]/i.test(plus.text.replace(/[€\d.,+]/g, '')) && plus.color === 'rgb(47, 107, 79)', plus && `${plus.text} ${plus.color}`);
-check('balances: owes is red with a minus and a word', minus && minus.side === 'minus' && /^−/.test(minus.text) && /[a-z]/i.test(minus.text.replace(/[€\d.,−]/g, '')) && minus.color === 'rgb(176, 42, 55)', minus && `${minus.text} ${minus.color}`);
-check('balances: the head shows your balance with Settle up', (await page.locator('.cst-stand.is-plus').count()) === 1);
+check('balances: gets back is green with + and a word', plus && plus.side === 'plus' && /^\+/.test(plus.text) && /[a-z]/i.test(plus.word) && plus.color === 'rgb(47, 107, 79)', plus && `${plus.text} ${plus.color}`);
+check('balances: owes is red with a minus and a word', minus && minus.side === 'minus' && /^−/.test(minus.text) && /[a-z]/i.test(minus.word) && minus.color === 'rgb(176, 42, 55)', minus && `${minus.text} ${minus.color}`);
+// Phase 5a: where you stand is the Overview's first row, green with its sign when money comes back.
+const standRow = async () => {
+  await openOverview();
+  const r = await page.evaluate(() => {
+    const e = document.querySelector('[data-testid="cst-ov-stand"]');
+    return e ? { plus: e.classList.contains('is-plus'), text: e.textContent } : null;
+  });
+  await closeSheet();
+  return r;
+};
+const stand0 = await standRow();
+check('balances: the Overview shows your balance, green with a plus', !!stand0 && stand0.plus && /\+/.test(stand0.text), stand0 && stand0.text);
+check('balances: a centre line, owing left and getting back right', await page.evaluate(() => {
+  const rows = [...document.querySelectorAll('.cst-sx')];
+  return rows.length >= 2 && rows.every((r) => {
+    const sg = r.querySelector('.cst-sg');
+    const side = sg?.dataset.side;
+    return side === 'minus' ? !!r.querySelector('.cst-sx-l .cst-sg') : !!r.querySelector('.cst-sx-r .cst-sg');
+  });
+}));
 
 // The shares add up to the cost, in the cost's sheet.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
@@ -260,38 +304,29 @@ check('edit: Paid so far follows the change', (await paidHead()) === head0 + 900
 check('edit: still one cost', (await page.locator('.cst .sp-row').count()) === 1);
 await cardSame('edit', true);
 
-// Settle: the stand opens Settle up; Mark as paid ends in All settled.
-await page.locator('.cst-stand').click();
+// Settle (phase 5a): the Overview's row opens Verrekenen; a slide (here the
+// handle's key press) marks it paid, the card folds and the stamp lands.
+await openOverview();
+await page.locator('[data-testid="cst-ov-stand"]').click();
 await page.waitForSelector('.sp-sheet[data-kind="settle"]', { timeout: 5000 }).catch(() => {});
 await page.waitForTimeout(600);
 await shot('settle');
-// Owner, checkpoint F note 4: no "1 payment settles the trip" line; the card keeps who pays whom and how much. The n of m count shows from two payments.
-check('settle: no count line, the card says who pays whom and how much', (await page.locator('.cst-one').count()) === 0 && (await page.locator('.cst-prog').count()) === 0
-  && !/settles? the trip/i.test(await page.locator('.sp-sheet[data-kind="settle"]').innerText().catch(() => 'settles the trip'))
-  && (await page.locator('.cst-mom .cst-who').count()) === 2 && /\d/.test(await page.locator('.cst-mom .cst-mid b').innerText().catch(() => '')), await page.locator('.cst-one').innerText().catch(() => ''));
-check('settle: red and green under the faces, each with its sign and word', await page.evaluate(() => {
-  const sg = [...document.querySelectorAll('.cst-mom .cst-who .cst-sg')].map((e) => ({ side: e.dataset.side, text: e.textContent, color: getComputedStyle(e).color }));
-  return sg.length === 2 && sg[0].side === 'minus' && /^−/.test(sg[0].text) && sg[0].color === 'rgb(176, 42, 55)' && sg[1].side === 'plus' && /^\+/.test(sg[1].text) && sg[1].color === 'rgb(47, 107, 79)'
-    && sg.every((x) => /[a-z]{3,}/i.test(x.text.replace(/[€\d.,+−]/g, '')));
-}));
+check('settle: the card says who pays whom and how much, with the slide', (await page.locator('.cst-mom .cst-who').count()) === 2
+  && /\d/.test(await page.locator('.cst-mom .cst-mid b').innerText().catch(() => '')) && (await page.locator('.cst-mom .cst-slide').count()) === 1
+  && (await page.locator('.cst-vr').getAttribute('data-left-cents')) === '4500');
 check('settle: one payment of 45.00', (await page.locator('.cst-mom').count()) === 1 && cents(await page.locator('.cst-mom .cst-mid b').innerText()) === 4500);
-await page.locator('.cst-mark').click();
+await page.locator('.cst-mark').focus();
+await page.keyboard.press('Enter');
 await page.waitForSelector('[data-testid="cst-done"]', { timeout: 5000 }).catch(() => {});
 await shot('settled');
-check('settle: All settled', (await page.locator('[data-testid="cst-done"]').count()) === 1);
-check('settle: All settled is the picture\'s moment (rays, the two faces, Done, Undo), not greyed', await page.evaluate(() => {
-  const d = document.querySelector('[data-testid="cst-done"]');
-  const h = d?.querySelector('h2');
-  return !!d && d.querySelectorAll('.cst-burst > svg path').length === 28 && d.querySelectorAll('.cst-dfaces .sp-face').length === 2
-    && !!d.querySelector('.sp-go') && !!d.querySelector('.sp-quiet') && getComputedStyle(h).color === 'rgb(30, 36, 33)';
-}));
-await page.locator('[data-testid="cst-done"] .btn').click();
-await sheetGone();
+check('settle: everyone at zero, the stamp lands', (await page.locator('[data-testid="cst-done"]').count()) === 1 && (await page.locator('.cst-vr').getAttribute('data-left-cents')) === '0');
+check('settle: the card folded to its paid row with Undo', (await page.locator('.cst-paidrow').count()) === 1 && (await page.locator('.cst-paidrow-u').count()) === 1);
+await closeSheet();
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
 n = await nets();
 check('settle: everyone even', n.every((x) => x.net === 0 && x.side === 'even'), JSON.stringify(n.map((x) => x.net)));
-check('settle: no stand once even', (await page.locator('.cst-stand').count()) === 0);
+check('settle: no stand once even', (await standRow()) === null);
 
 // Delete.
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
@@ -311,7 +346,7 @@ await cardSame('delete', false);
 await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
 n = await nets();
-check('delete: no You owe left by the earlier payment', (await page.locator('.cst-stand').count()) === 0 && n.every((x) => x.net === 0), JSON.stringify(n.map((x) => x.net)));
+check('delete: no You owe left by the earlier payment', (await standRow()) === null && n.every((x) => x.net === 0), JSON.stringify(n.map((x) => x.net)));
 check('delete: the payment shows as made, with Undo', (await page.locator('[data-testid="cst-pays"] .cst-pay-row').count()) === 1 && (await page.locator('[data-testid="cst-pays"] .cst-takeback').count()) === 1);
 await page.locator('[data-testid="cst-pays"] .cst-takeback').click();
 await page.waitForTimeout(300);
@@ -321,7 +356,7 @@ await page.waitForTimeout(200);
 
 // The move to a group (commit 4), against the ?friendsmock seam: the group
 // ledger is kept in memory (costs/backends/groupMemory.js), no database.
-await page.locator('.cst-add').click();
+await page.locator('[data-testid="cst-pin"] .qa-add').click();
 await page.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40');
 await page.locator('.sp-sheet .sp-go').tap();
@@ -383,6 +418,11 @@ await page.locator('.cst-tabs [role="tab"]').nth(1).click();
 await page.waitForTimeout(300);
 n = await nets();
 check('move: group balances sum to zero', n.length >= 2 && n.reduce((a, b) => a + b.net, 0) === 0, JSON.stringify(n.map((x) => x.net)));
+// The trip of a Friends group links to that group in Vrienden, with no made-up figure.
+check('move: Balances link the group, all its trips, without a figure', await page.evaluate(() => {
+  const g = document.querySelector('[data-testid="cst-group"]');
+  return !!g && !/€/.test(g.textContent) && g.getBoundingClientRect().height >= 44;
+}), await page.locator('[data-testid="cst-group"]').innerText().catch(() => 'none'));
 await shot('group-balances');
 await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 await page.locator('[data-testid="cst-shared"] .cst-takeback').click();
@@ -397,7 +437,7 @@ await page.waitForTimeout(300);
 
 // A trip day (the device clock moved into the trip): the pinned bar on the
 // Itinerary shows Paid so far and Add a cost (below 1024), and the Costs tab
-// draws the food plan's ten tiles.
+// folds out Spending per day (food against the plan, a line a day).
 const start = await page.locator('[data-testid="cst"]').getAttribute('data-start');
 if (start) {
   await page.clock.setSystemTime(new Date(`${start}T12:00:00`).getTime() + 86400000);
@@ -416,8 +456,14 @@ if (start) {
     await page.locator('.tpg-seg [role="radio"]').nth(1).click();
     await page.waitForTimeout(400);
   }
-  check('trip day: the food plan tiles', (await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count()) === 10);
+  // K1 trip overview phase 5a: the day rail and the food tiles live behind the Overview's "Per day".
+  check('trip day: no day rail on the first screen', (await page.locator('.cst .jl').count()) === 0);
+  await openOverview();
+  await page.locator('[data-testid="cst-ov-days"]').click().catch(() => {});
+  await page.waitForTimeout(300);
+  check('trip day: Per day shows the days and food against the plan', (await page.locator('[data-testid="cst-food"] .cst-bar').count()) === 1 && (await page.locator('#cst-days .cst-day').count()) >= 1);
   await shot('tripday-costs');
+  await closeSheet();
 } else {
   check('trip day: the trip has dates', false);
 }
@@ -478,7 +524,7 @@ await op.waitForSelector('.tpg-reel', { timeout: 30000 }).catch(() => {});
 await op.waitForTimeout(1000);
 await op.locator('.tpg-seg [role="radio"]').nth(1).click();
 await op.waitForSelector('[data-testid="cst"]', { timeout: 10000 }).catch(() => {});
-await op.locator('.cst-add').click();
+await op.locator('[data-testid="cst-pin"] .qa-add').click();
 await op.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('40', op);
 await op.locator('.sp-sheet .sp-go').tap();
@@ -527,7 +573,7 @@ await gp.locator('[data-testid="gc-join"]').click();
 await gp.waitForSelector('[data-testid="cst"]', { timeout: 8000 }).catch(() => {});
 check('guest: joined, the costs show', (await gp.locator('[data-testid="cst"][data-ledger="link"]').count()) === 1 && (await gp.locator('.cst .sp-row').count()) === 1);
 check('guest: no estimate, no plan lines of the trip', (await gp.locator('.cst-fig > span, .cst-est-open, .cst-estimate').count()) === 0);
-await gp.locator('.cst-add').click();
+await gp.locator('[data-testid="cst-pin"] .qa-add').click();
 await gp.waitForSelector('.sp-sheet[data-kind="add"]', { timeout: 5000 }).catch(() => {});
 await typeAmount('60', gp);
 await gp.locator('.sp-sheet .sp-go').tap();

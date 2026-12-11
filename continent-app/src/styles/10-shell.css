@@ -777,3 +777,12 @@ body:has(.tpage[aria-modal="true"], .rgnp[aria-modal="true"], .destp[aria-modal=
 
 /* T1037: Plan's inner screens wear their own page bar; the app head steps aside. */
 .top-bar.is-hidden { display: none; }
+
+/* K1, trip overview (decision 2026-12-10): a trip opened from My trips is a
+   layer of Reizen (shell/tripsLayer.js). One colour to the very top: the
+   ground under the status bar, the bare top bar and the page are its sand. */
+html.is-trip-layer, html.is-trip-layer body { background: var(--plan-sand); }
+html.is-trip-layer .top-bar { background: var(--plan-sand); border-bottom: 0; }
+html.is-trip-layer .pf:has(.tpg-reel) { background-image: none; }
+/* The day's head was the pale stone over a sand day (owner shot 05). */
+html.is-trip-layer .day-ws .tpage-bar.dayh, html.is-trip-layer .day-ws .dayws-pagebar { background: var(--plan-sand); }

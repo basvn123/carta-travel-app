@@ -23,12 +23,19 @@
 .cst-bar { display: block; height: 6px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; }
 .cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
-/* Your own balance, the one tinted line: its wash, its sign and its word. */
-.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-3); padding: 0 10px 0 14px; border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; line-height: 1; text-align: left; cursor: pointer; }
-.cst-stand.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
-.cst-stand.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
-.cst-stand em { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; color: var(--text); font-style: normal; font-size: var(--text-label); font-weight: 800; }
-.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-rb:focus-visible, .cst-all:focus-visible, .cst-estdoor:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Where you stand, one line (K1 trip overview, comp v2 section 3): owing is
+   the one tinted line, terracotta, "You pay Sam" and the amount; money back is quiet,
+   green words on the ground with the sign, a hairline under it. Settle up
+   at the end of both. */
+.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-3); padding: var(--space-2) 10px var(--space-2) 14px; border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; line-height: 1.2; text-align: left; cursor: pointer; }
+.cst-stand-l { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.cst-stand-n { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-stand .cst-sg { font-size: inherit; }
+.cst-stand.is-minus { background: color-mix(in srgb, var(--umber-200) 50%, var(--plan-cream)); color: var(--money-minus); }
+.cst-stand.is-plus { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--money-plus); }
+.cst-stand em { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; color: inherit; font-style: normal; font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.cst-stand.is-plus em { color: var(--text-2); }
+.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-all:focus-visible, .cst-estdoor:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* A signed figure: sign, amount, word; the colour only says it twice. */
 .cst-sg { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -57,15 +64,28 @@ button.cst-line { cursor: pointer; }
 .cst-line.is-est .cst-ico, .cst-line.is-ny .cst-ico { border: var(--plan-edge) dashed var(--plan-mark); background: none; color: var(--text-2); }
 .cst-line.is-est .cst-amt, .cst-line.is-ny .cst-amt { color: var(--text-3); font-weight: 700; }
 .cst-line.is-ny { border-bottom-color: transparent; }
-.cst-line.is-fresh { animation: sp-in var(--dur-3) var(--ease-out); }
+/* A cost just saved lands on top, lit with a terracotta wash that fades
+   (K1 trip overview, decision phase 2 point 3). */
+.cst-line.is-fresh { animation: sp-in var(--dur-3) var(--ease-out), cst-fresh var(--dur-pulse) var(--ease-out); }
+@keyframes cst-fresh { from, 40% { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
+/* Without motion the wash stays still while the line is new. */
+@media (prefers-reduced-motion: reduce) { .cst-line.is-fresh { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
 
-.cst-spendline { margin: var(--space-2) calc(-1 * var(--space-1)) 0; }
-.cst-sec { display: grid; gap: var(--space-1); margin-top: var(--space-4); }
-.cst-sech { display: flex; align-items: baseline; justify-content: space-between; }
-.cst-sech h3 { margin: 0; font-size: var(--text-label); font-weight: 800; color: var(--text-3); }
-.cst-sech span { color: var(--text-2); font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
 .cst-empty { margin: 0; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
-.cst-plan10 { margin: 0 0 var(--space-1); }
+/* Spending per day, folded: today's food against the plan on one slim bar,
+   then a line a day, today first. */
+.cst-days { display: grid; margin-top: var(--space-1); }
+.cst-food { display: grid; gap: 0; padding: var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--plan-hair); }
+.cst-food-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); font-weight: 800; }
+.cst-food-h b { font-variant-numeric: tabular-nums; }
+.cst-food .cst-bar { margin-top: var(--space-2); }
+.cst-day { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; border-bottom: 1px solid var(--plan-hair); color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.cst-day b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A trip of a Friends group: one row on a terracotta tint to the group in Vrienden. */
+.cst-grp { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; min-height: 60px; margin-top: var(--space-3); padding: var(--space-2) 14px var(--space-2) 10px; border: 0; border-radius: var(--radius-hero); background: color-mix(in srgb, var(--umber-200) 35%, var(--plan-cream)); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-grp .cst-ico { background: var(--plan-cream); }
+.cst-grp > svg { color: var(--text-2); }
+.cst-grp:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* Nothing paid yet: one line, the pinned Add a cost does the rest. */
 .cst-none { padding: var(--space-5) 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
 /* The estimate's sheet: the figure once, then a line for each part. */
@@ -120,15 +140,9 @@ button.cst-line { cursor: pointer; }
    have a touch screen, and the kit's sm controls are 32 px on a fine pointer. */
 .cst .btn-sm, .cst .seg-sm .seg-item, .cst-layer .btn-sm { min-height: var(--tap); }
 
-/* Pinned: the pill types; the two discs say it or scan it, each with its word. */
-.cst-bar-pin { display: flex; align-items: center; gap: 10px; }
-.cst-bar-pin .cst-add.btn { flex: 1 1 auto; width: auto; min-width: 0; }
-/* At 360 px beside Speak and Scan, German broke "hinzufüg / en" (the go
-   label's anywhere wrap): words stay whole and break at a hyphen where the
-   language has one. */
-.cst-bar-pin .cst-add.btn .btn-label { overflow-wrap: normal; hyphens: auto; }
-.cst-rb { display: grid; place-items: center; align-content: center; gap: 2px; flex: none; width: var(--plan-go-h); height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font: inherit; cursor: pointer; box-shadow: var(--elev-soft); }
-.cst-rb small { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
+/* Pinned: the add row (75-add-row.css), one line, the mic and the camera as round icons. */
+.cst-bar-pin { display: flex; align-items: center; }
+.cst-bar-pin > .qa { flex: 1; }
 @media (max-width: 1023px) {
   .cst-bar-pin {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-shell) - 1);
@@ -141,7 +155,7 @@ button.cst-line { cursor: pointer; }
 @media (min-width: 1024px) {
   /* A dock of its own: the rows pass under its melt, never under the buttons alone. */
   .cst-bar-pin { position: sticky; bottom: 0; z-index: var(--z-sticky); justify-content: flex-end; margin-top: var(--space-4); padding: 26px 0 var(--space-4); background: linear-gradient(180deg, transparent, var(--plan-sand-mid) 36%); }
-  .cst-bar-pin .cst-add.btn { flex: 0 1 300px; }
+  .cst-bar-pin > .qa { flex: 0 1 420px; }
 }
 
 /* The sheets ride over the pinned bar, on the viewport, not the page. */
@@ -352,3 +366,186 @@ body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset
 body:has(.cst-layer) .cst-toast { top: auto; bottom: calc(var(--plan-go-h) + var(--space-6) + var(--safe-bottom)); }
 .sp-sheet.is-dark .sp-camb .sp-quiet { font-size: var(--text-body); }
 /* fix2:costs end */
+
+/* ---- K1 trip overview, phase 5a (comp v4 sections 3 and 4, owner notes 47
+   to 50): the figure with its cents smaller and a trail to the estimate's
+   flag; the small Kosten | Saldo's pill; the list by day with no lines; the
+   Overview sheet with bubbles; Balances on a centre line; Verrekenen as a
+   slide. Tints are the plan's own (disc, cream), green and red only between
+   people, each with its sign. ---- */
+.cst-head { position: relative; }
+.cst-head-r { height: auto; min-height: var(--tap); }
+.cst-ovbtn { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin: 0 0 -14px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); cursor: pointer; }
+.cst-ovbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-fig { margin: 0; }
+.cst-paid { font-size: var(--text-display); }
+.cst-paid small { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; }
+/* The trail: dotted to the pole, solid terracotta for the share paid, a dot at its end. */
+.cst-trail { position: relative; height: 44px; margin: var(--space-1) 0 var(--space-1); }
+.cst-trail-svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.cst-trail-rest { fill: none; stroke: var(--plan-mark); stroke-opacity: 0.5; stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+.cst-trail-done { fill: none; stroke: var(--action); stroke-width: 4; stroke-linecap: round; }
+.cst-trail-pole { fill: none; stroke: var(--action); stroke-width: 2.4; stroke-linecap: round; }
+.cst-trail-dot { fill: var(--action); stroke: var(--plan-sand); stroke-width: 3; }
+/* The swallowtail flag on the pole: "estimated" over the figure. */
+.cst-flag { position: absolute; top: -22px; display: flex; }
+.cst-flag-in { display: block; padding: 6px 18px 5px 9px; background: var(--action); color: var(--action-text); font-size: var(--text-body); font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%); }
+.cst-flag-in small { display: block; margin-bottom: 2px; font-size: var(--text-micro); font-weight: 700; opacity: 0.9; }
+.cst-flag-b.cst-est-open { min-height: var(--tap); margin: -8px 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.cst-flag-b:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Kosten | Saldo's: a small inline pill, the chosen one terracotta. */
+/* The pill is drawn 38 px tall inside 44 px targets (the tab's own ::after is the chosen fill). */
+.cst-tabs.ui-tabs { position: relative; isolation: isolate; display: inline-flex; align-self: flex-start; gap: 0; margin-top: var(--space-3); padding: 0 3px; border: 0; background: none; overflow: visible; }
+.cst-tabs.ui-tabs::before { content: ""; position: absolute; inset: 3px 0; z-index: -1; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.cst-tabs .ui-tab { min-height: var(--tap); padding: 0 14px; color: var(--text-2); font-size: var(--text-label); font-weight: 800; }
+.cst-tabs .ui-tab::after { inset: 6px 0; z-index: -1; height: auto; border-radius: var(--radius-pill); background: transparent; transform: none; }
+.cst-tabs .ui-tab.is-selected { color: var(--action-text); }
+.cst-tabs .ui-tab.is-selected::after { background: var(--action); }
+
+/* The list by day: the day's heading and total, rows with no lines. */
+.cst-lines { margin-top: var(--space-1); }
+.cst-dayg { display: grid; }
+.cst-dg { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-4) 0 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1.2; }
+.cst-dg small { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.cst-dg em { margin-left: auto; color: var(--text-2); font-style: normal; font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cst-line { min-height: 54px; padding: 7px 0; border-bottom: 0; }
+.cst-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 var(--space-3); }
+.cst-line .cst-ico { width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--plan-disc-bg); color: var(--umber-700); }
+.cst-by { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.cst-by .sp-face.is-xs { width: 18px; height: 18px; font-size: var(--text-micro); }
+.cst-row .cst-amt { font-weight: 900; line-height: 1.2; }
+.cst-row .cst-amt small { margin-top: 1px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.cst-est .cst-line { border-bottom: 1px solid var(--plan-hair); }
+
+/* The Overview: one full-width segmented control, the figure, the bubbles, one tinted panel. */
+.cst-layer .sp-sheet[data-kind="overview"], .cst-layer .sp-sheet[data-kind="settle"], .cst-layer .sp-sheet[data-kind="days"] { background: var(--plan-sand); }
+.cst-layer .sp-sheet:is([data-kind="overview"], [data-kind="settle"], [data-kind="days"]) .sp-x { background: var(--plan-disc-bg); box-shadow: none; }
+.cst-ov { display: grid; }
+.cst-oseg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--radius-control); background: var(--plan-disc-bg); }
+.cst-oseg-b { min-height: var(--tap); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-2); font: inherit; font-size: var(--text-body); font-weight: 800; cursor: pointer; }
+.cst-oseg-b.is-on { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+.cst-oseg-b:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-ofig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 14px 0 0; }
+.cst-ofig b { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cst-ofig small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-bub { position: relative; height: 178px; margin-top: var(--space-3); }
+.cst-bubble { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--radius-pill); text-align: center; line-height: 1.1; }
+.cst-bubble b { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-bubble small { font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+.cst-bubble.is-t0 { background: var(--action); color: var(--action-text); }
+.cst-bubble.is-t1 { background: var(--umber-300); color: var(--text); }
+.cst-bubble.is-t2 { background: var(--umber-200); color: var(--text); }
+.cst-bubble.is-t3 { background: var(--umber-800); color: var(--action-text); }
+.cst-bubble.is-t4 { background: var(--umber-500); color: var(--action-text); }
+.cst-bubble.is-t5 { background: var(--umber-700); color: var(--action-text); }
+.cst-bub-lab { position: absolute; top: 50%; translate: 0 -50%; color: var(--text); font-size: var(--text-caption); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.cst-bub-lab.is-left { text-align: right; }
+.cst-bub-lab small { display: block; color: var(--text-3); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-bubble { animation: cst-bub-in var(--dur-pop) var(--ease-pop) both; }
+  .cst-bubble:nth-child(2) { animation-delay: var(--dur-1); }
+  .cst-bubble:nth-child(n+3) { animation-delay: var(--dur-2); }
+}
+@keyframes cst-bub-in { from { opacity: 0; scale: 0.6; } }
+.cst-ovgrp { margin-top: var(--space-4); padding: 2px 14px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--umber-200) 22%, var(--plan-cream)); }
+.cst-ovrow { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 58px; padding: 0; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-ovrow:last-child { border-bottom: 0; }
+.cst-ovrow > b:not(.cst-sg) { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 800; }
+.cst-ovrow > svg { flex: none; color: var(--text-3); }
+.cst-ovrow:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-ovic { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-control); background: var(--plan-disc-bg); color: var(--umber-700); font-style: normal; }
+.cst-ovrow.is-plus .cst-ovic { background: var(--money-plus-wash); color: var(--money-plus); }
+.cst-ovrow.is-minus .cst-ovic { background: var(--money-minus-wash); color: var(--money-minus); }
+.cst-ovrow .cst-sg { font-size: var(--text-body); }
+.cst-ovv { font-size: var(--text-body); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Balances on a centre line: the axis' two words, a person a row, the face on the line. */
+.cst-axhead { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; color: var(--text-3); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.cst-axhead span:last-child { text-align: right; }
+.cst-sxwrap { position: relative; margin-top: 6px; }
+.cst-sxwrap::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; translate: -1px 0; background: var(--plan-hair); }
+.cst-bw.cst-sx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 0; min-height: 56px; border-bottom: 0; }
+.cst-sx-l, .cst-sx-r { display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: 100%; }
+.cst-sx-l { justify-content: flex-end; }
+.cst-sx-r { justify-content: flex-start; }
+.cst-sx .sp-face { position: relative; z-index: 1; outline: 3px solid var(--plan-sand); }
+.cst-sx-bar { display: block; flex: none; height: 12px; font-style: normal; }
+.cst-sx-l .cst-sx-bar { margin-right: -4px; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--money-minus); }
+.cst-sx-r .cst-sx-bar { margin-left: -4px; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: var(--money-plus); }
+.cst-sx .cst-sg { font-size: var(--text-body); }
+.cst-sx .cst-bn { color: var(--text-2); font-size: var(--text-label); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cst-sx-l .cst-bn { margin-right: 10px; }
+.cst-sx-r .cst-bn { margin-left: 10px; }
+/* Who came along on the same line: the faces left, the plus on the line, the words right. */
+.cst-axis .cst-crew { margin-top: var(--space-1); }
+.cst-axis .cst-crew .mt-crew-row { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 0; }
+.cst-axis .cst-crew .mt-crew-row > * { grid-row: 1; }
+.cst-axis .cst-crew .mt-faces { grid-column: 1; justify-self: end; margin-right: 10px; }
+.cst-axis .cst-crew .mt-crew-row .icon-btn { grid-column: 2; order: 0; }
+.cst-axis .cst-crew .mt-crew-line { grid-column: 3; margin-left: 10px; font-size: var(--text-label); }
+.cst-axis .cst-crew .mt-crew-row:not(:has(.mt-faces)) { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); }
+.cst-settle { justify-content: center; min-height: 50px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-lead); text-align: center; }
+.cst-settle > span { display: inline; flex: none; }
+
+/* Verrekenen: what is left counts down over a progress of one part a payment. */
+.cst-vr { position: relative; }
+.cst-vtop { display: grid; justify-items: center; text-align: center; }
+.cst-vbig { font-size: var(--text-display); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; transition: color var(--dur-3) var(--ease-out); }
+.cst-vbig.is-zero { color: var(--money-plus); }
+.cst-vprog.cst-prog { display: flex; justify-content: center; gap: 5px; margin: var(--space-2) 0 0; }
+.cst-vprog i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); transition: background var(--dur-4) var(--ease-out); }
+.cst-vprog i.is-on { background: var(--money-plus); }
+.cst-cards { display: grid; gap: 10px; margin-top: 14px; }
+.cst-vr .cst-mom { padding: 12px 12px 10px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--umber-200) 22%, var(--plan-cream)); }
+.cst-vr .cst-mom + .cst-mom { margin-top: 0; }
+.cst-vr .cst-mom.is-paid { padding: 10px 12px; background: var(--money-plus-wash); }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-vr .cst-mom.is-paid { animation: cst-fold var(--dur-4) var(--ease-out); }
+}
+@keyframes cst-fold { from { opacity: 0.4; transform: scaleY(0.6); } }
+.cst-vr .cst-mom-r { grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; gap: 6px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.cst-vr .cst-who { gap: 3px; font-size: var(--text-caption); }
+.cst-vr .cst-mid b { margin-bottom: 6px; font-size: var(--text-headline); }
+.cst-arw { width: 100%; height: 12px; margin: 0; overflow: visible; fill: none; stroke: var(--action); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cst-arw-dash { stroke-dasharray: 4 6; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-arw-dash { animation: cst-flow var(--dur-loop) linear infinite; }
+}
+@keyframes cst-flow { to { stroke-dashoffset: -60; } }
+.cst-srow { display: flex; align-items: center; gap: var(--space-2); margin-top: 10px; }
+.cst-srow-sp { flex: 1; }
+/* The slide: a round handle on a track, the fill following it, the words fading. */
+.cst-slide { position: relative; flex: 1; height: 50px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cst-slide-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 50px; border-radius: var(--radius-pill); background: var(--money-plus); opacity: 0; }
+.cst-slide-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 40px; color: var(--text-2); font-size: var(--text-body); font-weight: 800; pointer-events: none; }
+.cst-slide-h.cst-mark { position: absolute; left: 3px; top: 3px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); box-shadow: var(--elev-action); cursor: grab; touch-action: none; }
+.cst-slide-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Let go early: the handle springs back (no transition while the finger holds it). */
+.cst-slide:not(.is-drag) .cst-slide-h { transition: transform var(--dur-settle) var(--ease-pop); }
+.cst-slide:not(.is-drag) .cst-slide-fill { transition: width var(--dur-settle) var(--ease-out), opacity var(--dur-settle) var(--ease-out); }
+.cst-slide.is-drag .cst-slide-h { cursor: grabbing; scale: 1.06; }
+.cst-slide.is-done { background: var(--money-plus); }
+.cst-slide.is-done .cst-slide-txt { padding-left: 0; color: var(--action-text); }
+.cst-slide.is-done .cst-slide-h { background: var(--plan-cream); color: var(--money-plus); box-shadow: none; }
+.cst-bell { display: grid; flex: none; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); cursor: pointer; }
+.cst-bell.is-due { background: var(--action); color: var(--action-text); }
+.cst-bell.is-done { color: var(--money-plus); }
+.cst-bell:focus-visible, .cst-paidrow-u:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-vr .cst-pay { display: flex; margin: 6px auto 0; }
+/* Paid: the card folds to one green row with Undo. */
+.cst-paidrow { display: flex; align-items: center; gap: 10px; color: var(--money-plus); font-size: var(--text-body); font-weight: 800; }
+.cst-paidrow-ck { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--money-plus); color: var(--action-text); }
+.cst-paidrow-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cst-paidrow b { font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cst-paidrow-u { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); margin: -5px -6px -5px 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+/* Coins fly from the payer to the receiver (made in SettleUp.jsx, removed when they land). */
+.cst-coin { position: fixed; left: 0; top: 0; z-index: var(--z-max); display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); box-sizing: border-box; border: 2px solid var(--umber-600); background: var(--umber-300); pointer-events: none; }
+/* The stamp after the last payment: everyone is at zero. */
+.cst-stamp { position: absolute; left: 50%; top: 50%; z-index: 3; display: grid; place-items: center; width: 220px; height: 220px; margin: -110px 0 0 -110px; border: 4px solid var(--money-plus); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--plan-sand) 92%, transparent); color: var(--money-plus); font-size: var(--text-title); font-weight: 900; line-height: 1.1; text-align: center; rotate: -12deg; pointer-events: none; }
+.cst-stamp::before { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--money-plus); border-radius: var(--radius-pill); }
+.cst-stamp span { max-width: 150px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-stamp.is-in { animation: cst-stamp var(--dur-pop) var(--ease-pop) both; }
+}
+@keyframes cst-stamp { from { opacity: 0; scale: 2.2; } }

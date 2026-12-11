@@ -66,6 +66,23 @@ export const ShareGlyph = (p) => (
   <Glyph {...p}><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></Glyph>
 );
 
+// K1 trip overview phase 4 (comp v2 sections 1 and 4): the card's Vandaag
+// tile and Morgen, the Notities tile (a speech bubble with lines, the notes
+// mark), and the photo viewer's close.
+export const CalGlyph = (p) => (
+  <Glyph {...p}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></Glyph>
+);
+export const CalNextGlyph = (p) => (
+  <Glyph {...p}><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M8 3v4M16 3v4M8 14l3 3 5-6" /></Glyph>
+);
+export const NoteGlyph = (p) => (
+  <Glyph {...p}><path d="M4 5h16v11H9l-5 4z" /><path d="M8 9h8M8 12h5" /></Glyph>
+);
+export const CloseGlyph = (p) => <Glyph {...p}><path d="M6 6l12 12M18 6L6 18" /></Glyph>;
+export const GroupGlyph = (p) => (
+  <Glyph {...p}><circle cx="9" cy="8" r="3.5" /><circle cx="17" cy="10" r="2.5" /><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 20c0-2 1-4 3-4s3 2 3 4" /></Glyph>
+);
+
 /** You, in a face: a head and shoulders, so your mark never reads as a
  *  crew member's initial (Jij and Jo were both "J", judge round 1). */
 export const MeGlyph = (p) => (

@@ -57,9 +57,9 @@ import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
 import {
   localToday, addDaysIso, classifyTrips, whenParts, dayPlanEndDate, orderedUnique, daysUntil,
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
-  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan, enArticle,
+  isHappening, tripToday, europeMilestones, planBedNudge, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
-import { requestCostSheet } from '../planner/trip/costs/costSheetRequest.js';
+import { useTripQuote } from '../planner/trip/costs/useTripQuote.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
@@ -89,6 +89,7 @@ import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrip
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
 import { project } from './mytrips/atlas/project.js';
 import { shouldArrive, ARRIVAL_MS } from './mytrips/arrival.js';
+import { restoreListScroll } from './mytrips/listScroll.js';
 
 /**
  * My trips (T434, rebuilt as Concept A by T923 to T927). One header with
@@ -312,6 +313,8 @@ export function SavedTripsPanel({
       if (meta) meta.setAttribute('content', meta.dataset.app);
     };
   }, []);
+  // K1 (trip overview): back from a trip opened here, the list stands where it was.
+  useEffect(() => { restoreListScroll(); }, []);
 
   const [tab, setTab] = useState(readTab);
   const pickedRef = useRef(false);
@@ -913,7 +916,8 @@ export function SavedTripsPanel({
       iso2: destinations[ids[0]]?.iso2 || '',
       cap: [t('saved.noDatesYet'), nights > 0 ? t(nights === 1 ? 'saved.nights1' : 'saved.nightsN', { n: nights }) : ''].filter(Boolean).join(', '),
       tag: t('mt.draft'),
-      onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip'); },
+      // K1 (trip overview): a draft on this list opens in Reizen, like every trip here.
+      onOpen: () => { tripsStore.open(x.id); onGoToTab?.('trip', { from: 'trips' }); },
     };
   };
 
@@ -950,11 +954,8 @@ export function SavedTripsPanel({
   const nextModel = !todayAt && ahead.length ? planModel(ahead[0], true) : null;
   const comingModels = (todayAt ? ahead : ahead.slice(1)).map((p) => planModel(p, false));
   // The money block hands the Costs tab's hook the quote the trip page makes from this plan, and its party.
-  const happeningId = happening?.id || '';
-  const happeningPriced = useMemo(
-    () => (happening ? tripPriced(happening, { data, stayTier, lifestyle }) : null),
-    [happeningId, data, stayTier, lifestyle], // eslint-disable-line react-hooks/exhaustive-deps -- the plan row is rebuilt each render; its id names it
-  );
+  // Live flights included (K1 phase 5a), so the card and Kosten say one estimate.
+  const happeningPriced = useTripQuote(happening, { data, stayTier, lifestyle });
   const happeningState = happening ? plannerStateFromPlan(happening, { stayTier, lifestyle }) : null;
   const happeningHead = happeningState ? Math.max(1, (happeningState.groupSize || 0) + (happeningState.children || 0) + (happeningState.babies || 0)) : 1;
   const todayNode = todayAt ? (
@@ -969,12 +970,11 @@ export function SavedTripsPanel({
         priced={happeningPriced}
         head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
-        spendLabels={spendLabels}
         onPlanDay={(stopIndex, dayIndex) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex })}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
-        onOpenCosts={onLoadTripPlan ? (kind) => { requestCostSheet(happening.id, kind); onLoadTripPlan({ id: happening.id, tab: 'costs' }); } : null}
+        onOpenTab={onLoadTripPlan ? (tab) => onLoadTripPlan({ id: happening.id, tab }) : null}
+        onOpenCosts={onLoadTripPlan ? (kind) => onLoadTripPlan({ id: happening.id, tab: 'costs', ...(kind ? { cost: kind } : {}) }) : null}
         onCrew={() => toggleShare(happening.id)}
-        onPhotoAdded={() => setMemTick((n) => n + 1)}
       />
       {statementFor(happening.id)}
       {sharePanelFor(happening.id, journeyParts(happening).title)}

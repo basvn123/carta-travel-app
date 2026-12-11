@@ -211,6 +211,11 @@ const EMPTY_EXTRAS = {
   // ([{ id, text, day }], day null while it waits), and a day's plan in a
   // few words ({ [dayNum]: text }), the high-level way to plan a day.
   ideas: [], dayNotes: {},
+  // The trip's notes as rows (K1 trip overview phase 4, the Notities tab):
+  // [{ id, day, title, text, at, by, name }], day null for the whole trip,
+  // at in ms, by the writer's account id (null on a guest's phone) and name
+  // the writer's name when it is someone else's.
+  noteRows: [],
   // A trip that already happened, told by hand: who came, how you travelled,
   // what it cost, how it was, the photographs (see auth/pastTripMemory.js).
   // Null on every trip the app itself planned.
@@ -239,6 +244,7 @@ export function loadTripExtras(planId) {
       dayExtras: raw.dayExtras && typeof raw.dayExtras === 'object' ? raw.dayExtras : {},
       ideas: Array.isArray(raw.ideas) ? raw.ideas.filter((x) => x && typeof x.text === 'string') : [],
       dayNotes: raw.dayNotes && typeof raw.dayNotes === 'object' ? raw.dayNotes : {},
+      noteRows: Array.isArray(raw.noteRows) ? raw.noteRows.filter((x) => x && typeof x.id === 'string') : [],
       memory: raw.memory && typeof raw.memory === 'object' ? raw.memory : null,
       kas: raw.kas && typeof raw.kas === 'object' ? {
         settled: Array.isArray(raw.kas.settled) ? raw.kas.settled : [],
@@ -260,13 +266,18 @@ export function hasTripExtras(planId) {
   return window.localStorage.getItem(extrasKey(planId)) != null;
 }
 
+/** Writes the extras; false when the phone refused them (K1 trip overview
+ *  phase 4: photos are data URLs here, so a full localStorage is real, and a
+ *  caller that just added one must say so instead of "1 photo added"). */
 export function persistTripExtras(planId, extras, { remote = false } = {}) {
-  if (!planId || typeof window === 'undefined') return;
+  if (!planId || typeof window === 'undefined') return false;
+  let ok = true;
   try {
     window.localStorage.setItem(extrasKey(planId), JSON.stringify(extras));
-  } catch { /* ignore */ }
+  } catch { ok = false; }
   if (!remote) touch(planId);
   notify(planId, 'change', remote);
+  return ok;
 }
 
 export function loadPrefs(planId) {

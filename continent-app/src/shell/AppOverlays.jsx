@@ -168,11 +168,14 @@ export function AppOverlays({
             if (key === 'trip' && heldPlanWaiting() && loadTripDraft()) tripsStore.startNew();
             goToTab(key, opts);
           }}
+          /* K1 (trip overview, decision 2026-12-10): every way into a trip
+             from here opens it as a layer of Reizen; the dock stays on
+             Reizen and Back returns to this list. */
           onOpenDayPlan={(id) => {
             setPendingDayPlanId(id);
-            goToTab('day');
+            goToTab('day', { from: 'trips' });
           }}
-          onLoadTripPlan={openPlanInList}
+          onLoadTripPlan={(id) => openPlanInList(id, 'trips')}
           /* T925: "Plan a trip with these" from Saved hands the picked
              places to the trip planner through Explore's own door. */
           onPlanStops={(stops) => openTripInPlanner({ stops }, 'saved')}
@@ -180,7 +183,7 @@ export function AppOverlays({
           onPlanSeed={(seed) => openPlan?.(seed)}
           /* The trip kept on this device (T503, T500-a) opens in Plan through
              the same hand-off, marked so the planner reads the device. */
-          onOpenDeviceTrip={() => openPlanInList({ device: true })}
+          onOpenDeviceTrip={() => openPlanInList({ device: true }, 'trips')}
           /* The shortlist, which the Favorites tab now shows alongside the
              account's own saved destinations. Opening a row is the same
              door every other surface uses, so a starred trail lands on the
@@ -219,7 +222,10 @@ export function AppOverlays({
             onOpenSaved={openSaved}
             onOpenAuth={() => requestAuth('signin')}
             onPlanDay={(destId, date) => openDayForDest(destId, date)}
-            onOpenTripPlan={openPlanInList}
+            /* K1 (trip overview): a trip opened from Vrienden (a group's Open
+               trip, its Settle up, a circle's made trip) lands in Reizen too,
+               as Plan's own saved trip does. */
+            onOpenTripPlan={(id) => openPlanInList(id, 'trips')}
             favorites={favorites}
             choices={choices}
             onPlanPlace={(id) => { const d = data?.destinations?.[id]; if (d?.iso2) openTripForCountry(d.iso2, id, { name: d.city || '' }); }}

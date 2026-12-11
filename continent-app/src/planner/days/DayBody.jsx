@@ -31,6 +31,8 @@ export function DayBody({
   stops, t, tripMode, walkKmDay, walkLeg, dayHighC = null, weekday = '', onFillDay = null,
   onDayCosts = null, shareInHead = false, bestAsk = null, onBestAsk = null,
   addAsSheet = false, kitReq = 0, noteReq = 0,
+  // K1 trip overview 5b: an empty trip day's ideas (a DayIdeas element).
+  dayIdeas = null, doneNames = null, nowDay = false,
 }) {
   // Below 1024 px the places to add are a sheet over the day, so the day stays drawn under it.
   const addingPage = adding && !addAsSheet;
@@ -67,6 +69,7 @@ export function DayBody({
       // In a trip "Fill this day" is a row of the head's More; a day plan
       // of its own has no More, so it keeps the button here.
       onPlan={onFillDay}
+      drawn={Boolean(dayIdeas)}
     />
   ) : null;
   return (
@@ -166,6 +169,9 @@ export function DayBody({
             walksBlock={pinnedWalksBlock}
             tickets={dayTicketRows}
             detail={detail}
+            ideas={dayIdeas}
+            doneNames={doneNames}
+            nowDay={nowDay}
           />
 
           {/* K1 stage 7 (the comp): the day ends in two buttons, the day in

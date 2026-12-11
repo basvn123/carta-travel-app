@@ -63,7 +63,8 @@ const FULL_MAP_PAD = { top: 110, left: 80, right: 200, bottom: 80 };
 // T1015: 'notes' was missing, so every tap on the Notes tab fell back to
 // the Overview (the tab never opened).
 // K1, reel tabs v2: three tabs; a stored or linked 'overview' opens the Itinerary.
-const TRIP_TABS = ['itinerary', 'costs', 'notes'];
+// K1 (trip overview): Photos is the fourth tab of a trip opened in Reizen.
+const TRIP_TABS = ['itinerary', 'costs', 'notes', 'photos'];
 
 
 
@@ -73,7 +74,7 @@ const TRIP_TABS = ['itinerary', 'costs', 'notes'];
 
 
 
-export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null }) {
+export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null, inTrips = false }) {
   const { t, lang } = useI18n();
   const paywall = usePaywall();
   const countryInsights = useCountryInsights();
@@ -145,6 +146,11 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
     } catch { /* sandboxed: the tab still works, the address just does not follow */ }
   }, []);
+  // K1 (trip overview, phase 2): My trips' card asked the Costs tab for one of
+  // its add ways; it rides with the open (useTripPlannerEffects) and the tab
+  // takes it once. `n` makes every tap a new ask.
+  const [costAsk, setCostAsk] = useState(null);
+  const takeCostAsk = useCallback(() => setCostAsk(null), []);
   const draft = usePlannerStore();
   const tripSet = fromDraft(draft);
   // T819: the trip page names where it starts even when the settings hold no
@@ -226,7 +232,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const { handleStartOver } = useTripPlannerEffects({
     destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
     selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast,
-    setTripTab, setView, stopRefs, t, tp,
+    setTripTab, setView, stopRefs, t, tp, setCostAsk,
   });
   // S15 (G12 B2): "Add to <trip>" from a place page while this trip is open.
   // The town becomes a stop through the route's own Add stop; a country
@@ -683,6 +689,8 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
             setTravelPaid={setTravelPaid} setTripTab={setTripTab}
             settingsGearRef={settingsGearRef} t={t} tp={tp} trace={trace} tripName={tripName}
             tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} toast={toast} cityOf={cityOf}
+            inTrips={inTrips}
+            costAsk={costAsk} onCostAskTaken={takeCostAsk}
           />
         </div>
         {overlays}

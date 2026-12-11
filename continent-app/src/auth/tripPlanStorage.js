@@ -92,7 +92,10 @@ export async function fetchTripPlanWithStops(tripPlanId) {
   if (E2E_SEAMS && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('savedmock')) {
     const { SPEND_PLANS } = await import('./mytrips/savedMocks.js');
     const p = SPEND_PLANS.find((x) => x.id === tripPlanId);
-    if (p) return { ...p, stops: p.stops.map((s, i) => ({ ...s, position: i, choices: {} })) };
+    // The fixture's answers ride on the first stop, as a real trip's do
+    // (fetchTripPlans' `choices`): with `{}` the trip page priced the
+    // spend trip for two while My trips priced it for its four (K1 phase 5a).
+    if (p) return { ...p, stops: p.stops.map((s, i) => ({ ...s, position: i, choices: i === 0 ? (p.choices || {}) : {} })) };
   }
   const supabase = await getSupabase();
   const [{ data: plan, error: planError }, { data: stops, error: stopsError }] = await Promise.all([

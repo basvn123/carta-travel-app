@@ -437,8 +437,9 @@
 .sp-listen { justify-items: stretch; gap: 0; padding: 0; text-align: left; }
 .sp-listen.is-notice .sp-listen-mic { margin: var(--space-3) 0; }
 .sp-mic { display: flex; align-items: center; gap: 26px; padding: 14px 0 14px 18px; }
-.sp-listen-mic { flex: none; border: 0; background: var(--action); color: var(--action-text); }
-.sp-listen-mic.is-live { outline: 10px solid color-mix(in srgb, var(--action) 16%, transparent); }
+/* Never a square mic (owner, K1 trip overview): a round disc, its live ring round too. */
+.sp-listen-mic { display: grid; flex: none; place-items: center; width: var(--plan-disc); height: var(--plan-disc); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.sp-listen-mic.is-live { box-shadow: var(--sp-live-ring); --sp-live-ring: 0 0 0 10px color-mix(in srgb, var(--action) 16%, transparent); }
 .sp-wave { gap: 5px; }
 .sp-wave i:nth-child(n + 6) { animation-delay: calc(var(--dur-blink) * 0.25); }
 .sp-said { margin: 10px 0; min-height: 28px; color: var(--text); font-size: var(--text-headline); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }

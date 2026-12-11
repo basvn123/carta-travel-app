@@ -5,8 +5,9 @@
  * now opens the trip page on its Costs tab, and walks every state there at
  * each width:
  *
- *   page-today (with the food plan's ten tiles), page-balances, add,
- *   add-each, save toast, detail, all, settle, nudge,
+ *   page-today, overview (bubbles; Per day: food against the plan, a line
+ *   a day), page-balances, add,
+ *   add-each, save toast, detail, settle, nudge,
  *   listen (a scripted recogniser: "vijftien euro lunch met Sam"), which,
  *   scan (a fake camera), receipt (Tesseract on the device, at 390: first
  *   with the model missing, a 404 as in production until the owner uploads
@@ -106,6 +107,15 @@ async function door(page) {
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
+// The pinned add row's Add a cost (K1 trip overview phase 3: one row on the card and the tab).
+const ADD = '[data-testid="cst-pin"] .qa-add';
+/** Say it (1) or Scan it (2) as the add sheet's ways open them: the pinned mic is
+ *  hold to talk now (verify_addrow.mjs), the camera opens the file picker. */
+async function way(page, i) {
+  await page.locator(ADD).click();
+  await settle(page, 300);
+  await page.locator('.sp-waysw button').nth(i).click();
+}
 
 /** Overflow, small targets and clipped labels inside the page. */
 const layout = (page) => page.evaluate(() => {
@@ -155,7 +165,7 @@ const alignment = (page) => page.evaluate(() => {
   for (const row of document.querySelectorAll('.cst .sp-row')) {
     const mid = (e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
     const at = mid(row);
-    for (const sel of ['.cst-ico', '.cst-wh .sp-face', '.sp-row-am']) {
+    for (const sel of ['.cst-ico']) {
       const e = row.querySelector(sel);
       if (!e) continue;
       const diff = Math.abs(mid(e) - at);
@@ -185,14 +195,24 @@ async function runWidth(browser, w) {
   });
   await door(page);
   await check(page, 'page-today', w, rows, errors);
-  const tiles = await page.locator('[data-testid="cst-food"] .sp-plan10-t i').count();
-  rows.push({ w, state: 'food-plan-tiles', ok: tiles === 10, fail: tiles === 10 ? [] : [`${tiles} food tiles`] });
+  // K1 trip overview phase 5a: the Overview (bubbles, the panel) and, behind its Per day, the
+  // days and today's food against the plan (the old day rail and food tiles).
+  await page.locator('[data-testid="cst-overview-open"]').click();
+  await check(page, 'overview', w, rows, errors);
+  const bubbles = await page.locator('[data-testid="cst-bubbles"] .cst-bubble').count();
+  rows.push({ w, state: 'overview-bubbles', ok: bubbles >= 2, fail: bubbles >= 2 ? [] : [`${bubbles} bubbles`] });
+  await page.locator('[data-testid="cst-ov-days"]').click();
+  await settle(page);
+  const food = await page.locator('[data-testid="cst-food"] .cst-bar').count();
+  const dayLines = await page.locator('#cst-days .cst-day').count();
+  rows.push({ w, state: 'food-plan-and-days', ok: food === 1 && dayLines >= 1, fail: food === 1 && dayLines >= 1 ? [] : [`${food} food bars, ${dayLines} day lines`] });
+  await closeSheet(page);
   const align = await alignment(page);
   rows.push({ w, state: 'payer-dot-alignment', ok: !align.length, fail: align });
 
   // No re-mount, no replayed arrival, no shift when a sheet opens.
   await page.evaluate(() => { document.querySelector('.cst').__mark = 1; window.__cls = 0; });
-  await page.locator('.cst-add').click();
+  await page.locator(ADD).click();
   await settle(page);
   await page.evaluate(() => { document.querySelector('.sp-sheet').__mark = 1; });
   const remount = await page.evaluate(() => {
@@ -222,15 +242,12 @@ async function runWidth(browser, w) {
   await check(page, 'detail', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.cst-all').click();
-  await check(page, 'all', w, rows, errors);
-  await closeSheet(page);
   await page.locator('.cst-tabs [role="tab"]').nth(1).click();
   await check(page, 'page-balances', w, rows, errors);
   if (await page.locator('.cst-settle').count()) {
     await page.locator('.cst-settle').click();
     await check(page, 'settle', w, rows, errors);
-    const por = page.locator('.cst-nudge').first();
+    const por = page.locator('.cst-bell').first();
     if (await por.count()) {
       await por.click();
       await check(page, 'nudge', w, rows, errors);
@@ -239,7 +256,7 @@ async function runWidth(browser, w) {
   }
   await page.locator('.cst-tabs [role="tab"]').nth(0).click();
 
-  await page.locator('.cst-rb').first().click();
+  await way(page, 1);
   await page.waitForTimeout(150);
   // The one-time notice (a new device): read, then Start inside the tap.
   if (await page.locator('.sp-notice').count()) {
@@ -252,7 +269,7 @@ async function runWidth(browser, w) {
   await check(page, 'which', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.cst-rb').last().click();
+  await way(page, 2);
   await check(page, 'scan', w, rows, errors);
   // The receipt read finishes, one way or the other: no sheet may stay on
   // "reading" (judge round 1 found it hanging on a missing model).
@@ -284,7 +301,7 @@ async function runWidth(browser, w) {
     // 2. The model present (--ocr): the lines and the total 9,60.
     if (OCR) {
       model.on = true;
-      await page.locator('.cst-rb').last().click();
+      await way(page, 2);
       await settle(page);
       const hit = await readReceipt(120000);
       const hitOk = hit.done && hit.read.paper && /9[,.]60/.test(hit.read.picked);
@@ -300,7 +317,7 @@ async function runWidth(browser, w) {
   // Reduced motion: nothing runs once the page and a sheet are open.
   const rm = await open(browser, w, { reducedMotion: 'reduce' });
   await door(rm.page);
-  await rm.page.locator('.cst-add').click();
+  await rm.page.locator(ADD).click();
   await rm.page.waitForTimeout(100);
   const anim = await rm.page.evaluate(() => document.getAnimations()
     .filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('.cst, .cst-layer') && !a.effect.target.closest('.sp-caret'))

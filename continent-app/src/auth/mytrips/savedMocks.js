@@ -131,5 +131,22 @@ export function spendExtras() {
       row(0, 15, { amount: 8.5, cat: 'other', desc: 'Zonnebrand', payer: 'me', mode: 'me' }),
     ],
     kas: { settled: [], nudged: {}, remind: {} },
+    // K1 trip overview phase 4: Notities (two writers, two days) and Foto's
+    // (the app's own film stills, today and yesterday: days 4 and 3).
+    noteRows: [
+      { id: 'n1', day: 4, title: 'Pastéis bij Manteigaria', text: 'Echt doen, vroeg gaan: om twaalf is de rij lang.', at: Number(at(0, 14)) + 20 * 60000, by: 'u-sam', name: 'Sam' },
+      { id: 'n2', day: 4, title: 'Tram 28 naar Graça', text: 'Instappen bij Martim Moniz, achterin is plek.', at: Number(at(0, 9)) + 5 * 60000, by: null, name: '' },
+      { id: 'n3', day: 3, title: 'Tasca do Chico', text: 'Fado vanaf negen uur, contant betalen.', at: Number(at(-1, 21)) + 40 * 60000, by: 'u-jo', name: 'Jo' },
+    ],
+    memory: {
+      v: 1, places: [], travellers: { adults: 1, children: 0 }, legs: [], spend: { currency: 'EUR' }, rating: null, story: '', friendTip: '', highlights: [], cover: 'ph1',
+      photos: [
+        { id: 'ph1', src: '/home/film/porto.webp', caption: '', day: 4, at: Number(at(0, 11)), by: 'u-sam', name: 'Sam' },
+        { id: 'ph2', src: '/home/film/lagos.webp', caption: '', day: 4, at: Number(at(0, 12)), by: null },
+        { id: 'ph3', src: '/home/film/dubrovnik.webp', caption: '', day: 4, at: Number(at(0, 13)), by: null },
+        { id: 'ph4', src: '/home/film/hallstatt.webp', caption: '', day: 4, at: Number(at(0, 16)), by: 'u-jo', name: 'Jo' },
+        { id: 'ph5', src: '/home/film/bled.webp', caption: '', day: 3, at: Number(at(-1, 18)), by: null },
+      ],
+    },
   };
 }

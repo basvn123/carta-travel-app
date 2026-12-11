@@ -12,10 +12,10 @@ import { tripStops } from '../../lib/myTrips.js';
 import { dayPlaceNames } from '../../planner/trip/dayNames.js';
 import { ideasOnDay } from '../../planner/trip/ownIdeas.js';
 import { useTripDayStore } from '../../planner/trip/useTripDayStore.js';
-import { loadMemory, saveMemory, emptyMemory, MAX_PHOTOS } from '../pastTripMemory.js';
-import { readPhoto } from '../PastTripForm.jsx';
-import { CamGlyph, MicGlyph } from './spend/icons.jsx';
-import { speechRecognition } from './spend/device.js';
+import { useTripCosts } from '../../planner/trip/costs/useTripCosts.js';
+import { CalGlyph, CalNextGlyph, CamGlyph, GroupGlyph, NoteGlyph } from './spend/icons.jsx';
+import { ReceiptGlyph } from './cardGlyphs.jsx';
+import { AddRow } from './spend/AddRow.jsx';
 import { TripTicket } from './TripTicket.jsx';
 import { MoneyBlock } from './MoneyBlock.jsx';
 
@@ -33,27 +33,40 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  * "Tap to open today", the stub with the day of the trip and the price);
  * the day's plan as rows, each with its tick (places picked in the day
  * planner, the traveller's own ideas, booked things with their ticket mark);
- * the money block, the door to the trip's Costs tab; Tomorrow, Add photos and
- * People as three discs; Add a cost, Say it and Scan pinned over the dock,
- * each opening the Costs tab on that way. "Open trip" (the old Bookings tile
- * and memory row opened it) is in the ticket's More.
+ * an empty day is one designed row (K1 trip overview phase 4, comp v2
+ * section 1: the calendar tile, "Vandaag", "Nog niets gepland", Plan je dag);
+ * the money as a ring of the paid share beside "betaald" and the estimate
+ * (phase 5, comp v4 B), also a door to the trip's Costs tab; four tiles:
+ * Morgen, Kosten (the Costs tab), Foto's (the trip's Foto's tab, today on
+ * top; adding a photo lives there now) and Groep for a trip with a crew or
+ * Notities alone (on the last day Morgen gives its place to Notities or
+ * Reisplan); the add row pinned over
+ * the dock (K1 trip overview phase 3): Add a cost opens the Costs tab's add
+ * sheet, the mic is hold to talk right here and the camera opens at once,
+ * each landing on Costs once saved. "Open trip" (the old Bookings tile and
+ * memory row opened it) is in the ticket's More.
  *
  *   plan, today          the trip row and lib/myTrips.tripToday()
  *   ticket               SavedTripsPanel's planModel(plan, true): the ticket's photo, menu, share and price
  *   priced, head         tripPriced() and the party size, for the money block
  *   crewNames            the crew as one line, '' when nobody is named
- *   onOpenCosts(kind)    the trip page on its Costs tab; kind 'add' | 'mic' | 'scan' opens that way
+ *   onOpenTab(tab)       the trip page on 'photos', 'notes' or 'costs' (the tiles)
+ *   onOpenCosts(ask)     the trip page on its Costs tab; ask 'add' opens the add sheet,
+ *                        { kind: 'save', draft } keeps a spoken or scanned cost,
+ *                        { kind: 'edit', draft, heard } opens it in the add sheet
  */
 export function TodayCard({
-  plan, today, destinations = {}, todayIso, crewNames = '', spendLabels = {},
+  plan, today, destinations = {}, todayIso, crewNames = '',
   ticket = null, priced = null, head = 1,
-  onPlanDay, onOpenTrip, onOpenCosts = null, onCrew, onPhotoAdded,
+  onPlanDay, onOpenTrip, onOpenTab = null, onOpenCosts = null, onCrew,
 }) {
   const { t } = useI18n();
   const stops = useMemo(() => tripStops(plan), [plan]);
   const dests = useMemo(() => stops.map((s) => destinations[s.id]).filter(Boolean), [stops, destinations]);
   const store = useTripDayStore(plan.id, dests);
   const { extras, assignments, prefs, fetched } = store;
+  // The Costs tab's own hook, once for the money block and the add row (who paid).
+  const costs = useTripCosts({ planKey: plan.id, head, priced, per: 'group' });
   const dest = destinations[today.stop?.id] || null;
   const lat = dest?.city_lat ?? dest?.lat;
   const lon = dest?.city_lon ?? dest?.lon;
@@ -81,30 +94,6 @@ export function TodayCard({
     const next = { ...cur, [plan.id]: { ...(cur[plan.id] || {}), [today.dayNum]: nextDay } };
     writeDone(next);
     setDone(next);
-  };
-
-  // Photos go to the trip's memory, marked with the day they were taken.
-  const fileRef = useRef(null);
-  const [photoNote, setPhotoNote] = useState('');
-  const addPhotos = async (list) => {
-    const files = [...(list || [])].filter((f) => f.type.startsWith('image/'));
-    if (!files.length) return;
-    const mem = loadMemory(plan.id) || emptyMemory();
-    const photos = [...(mem.photos || [])];
-    let added = 0;
-    for (const f of files) {
-      if (photos.length >= MAX_PHOTOS) { setPhotoNote(t('saved.pastPhotoCap', { n: MAX_PHOTOS })); break; }
-      try {
-        photos.push({ id: `ph${Date.now()}${added}`, src: await readPhoto(f), caption: '', day: today.dayNum });
-        added += 1;
-      } catch { setPhotoNote(t('saved.pastPhotoFailed')); }
-    }
-    if (added) {
-      saveMemory(plan.id, { ...mem, photos, cover: mem.cover || photos[0].id }, spendLabels);
-      setPhotoNote(t(added === 1 ? 'mt.photoAdded1' : 'mt.photoAddedN', { n: added, day: today.dayNum }));
-      onPhotoAdded?.();
-    }
-    if (fileRef.current) fileRef.current.value = '';
   };
 
   // Add a cost, Say it and Scan stand in the column after the discs, so on
@@ -137,7 +126,22 @@ export function TodayCard({
 
   const tmr = today.tomorrow;
   const openToday = () => onPlanDay?.(today.stopIndex, today.dayIndex);
-  const hasMic = !!speechRecognition();
+  // Four tiles (comp v4 section 1, the owner's pick B): Morgen, Kosten, Foto's,
+  // and Groep with a crew or Notities alone. Kosten is the way to "just look
+  // at how the costs stand" (owner note 47), the same open as the money
+  // block. On the last day there is no tomorrow: with a crew Notities takes
+  // its place, alone Reisplan (the trip page, as More's Open trip).
+  const tile = {
+    tomorrow: tmr && { key: 'tomorrow', icon: <CalNextGlyph size={22} />, label: t('mt.qkTomorrow'), onClick: () => onPlanDay?.(tmr.stopIndex, tmr.dayIndex) },
+    costs: { key: 'costs', icon: <ReceiptGlyph size={22} />, label: t('tp.tab.costs'), onClick: () => (onOpenCosts ? onOpenCosts('') : onOpenTab ? onOpenTab('costs') : onOpenTrip?.()) },
+    photos: { key: 'photos', icon: <CamGlyph size={22} />, label: t('tp.tab.photos'), onClick: () => (onOpenTab ? onOpenTab('photos') : onOpenTrip?.()) },
+    notes: { key: 'notes', icon: <NoteGlyph size={22} />, label: t('tp.tab.notes'), onClick: () => (onOpenTab ? onOpenTab('notes') : onOpenTrip?.()) },
+    people: crewNames && { key: 'people', icon: <GroupGlyph size={22} />, label: t('mte.qkGroup'), sr: `: ${crewNames}`, onClick: onCrew },
+    trip: { key: 'trip', icon: <CalGlyph size={22} />, label: t('tp.tab.itinerary'), onClick: onOpenTrip },
+  };
+  const tiles = tile.people
+    ? [tile.tomorrow || tile.notes, tile.costs, tile.photos, tile.people]
+    : [tile.tomorrow || tile.trip, tile.costs, tile.photos, tile.notes];
   const menuActions = [
     { key: 'open', label: t('saved.openTrip'), icon: <HouseIcon.arrow size={16} />, onClick: onOpenTrip },
     ...(ticket?.menuActions || []),
@@ -183,48 +187,32 @@ export function TodayCard({
           })}
         </ol>
       ) : (
-        <div className="mte-tl-empty">
-          <p>{t('mt.todayNothing')}</p>
-          {/* The tab's quiet button, the cream pill (as Adjust on the year card), not a square outlined box. */}
-          <Button variant="secondary" size="sm" className="mte-mini" haptic="tick" onClick={openToday}>{t('mt.planToday')}</Button>
+        // One designed control, not loose text and an outline pill (owner note 44).
+        <div className="mte-dayrow" data-mte="dayrow">
+          <span className="mte-dayrow-ic" aria-hidden="true"><CalGlyph size={20} /></span>
+          <span className="mte-dayrow-tx"><b>{t('mte.today')}</b><small>{t('mt.dayEmpty')}</small></span>
+          <Button variant="primary" size="sm" className="mte-dayrow-go" haptic="tick" onClick={openToday}>{t('mt.planYourDay')}</Button>
         </div>
       )}
 
-      {onOpenCosts && <MoneyBlock planKey={plan.id} head={head} priced={priced} onOpen={() => onOpenCosts('')} />}
+      {onOpenCosts && <MoneyBlock costs={costs} onOpen={() => onOpenCosts('')} />}
 
-      <div className="mte-qk">
-        {tmr && (
-          <Pressable className="mte-qk-b" haptic="tick" onClick={() => onPlanDay?.(tmr.stopIndex, tmr.dayIndex)} data-qk="tomorrow">
-            <i aria-hidden="true"><HouseIcon.whenDates size={22} /></i>{t('mt.qkTomorrow')}
+      <div className="mte-qk is-four">
+        {tiles.map((x) => (
+          <Pressable key={x.key} className="mte-qk-b" haptic="tick" onClick={x.onClick} data-qk={x.key}>
+            <i aria-hidden="true">{x.icon}</i>{x.label}
+            {x.sr && <span className="sr-only">{x.sr}</span>}
           </Pressable>
-        )}
-        <Pressable className="mte-qk-b" haptic="tick" onClick={() => fileRef.current?.click()} data-qk="photos">
-          <i aria-hidden="true"><CamGlyph size={22} /></i>{t('mte.addPhotos')}
-        </Pressable>
-        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} />
-        {crewNames && (
-          <Pressable className="mte-qk-b" haptic="tick" onClick={onCrew} data-qk="people">
-            <i aria-hidden="true"><HouseIcon.whoGroup size={22} /></i>{t('mte.people')}
-            <span className="sr-only">{`: ${crewNames}`}</span>
-          </Pressable>
-        )}
+        ))}
       </div>
-      <p className="mte-today-note" role="status">{photoNote}</p>
 
       {onOpenCosts && (
         <div className="mte-costbar-slot" ref={barSlot}>
         {pinBar(
-        <div className={`mte-costbar${pinned ? ' is-pinned' : ''}`} data-mte="costbar" style={pinned ? barPlace : undefined}>
-          <Button variant="primary" go haptic="tick" iconEnd={<HouseIcon.plus size={20} />} onClick={() => onOpenCosts('add')}>{t('cst.add')}</Button>
-          {hasMic && (
-            <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('mic')} data-cost="mic">
-              <MicGlyph size={22} /><small>{t('cst.sayIt')}</small>
-            </Pressable>
-          )}
-          <Pressable className="mte-rb" haptic="tick" onClick={() => onOpenCosts('scan')} data-cost="scan">
-            <CamGlyph size={22} /><small>{t('cst.scan')}</small>
-          </Pressable>
-        </div>,
+        <AddRow className={`mte-costbar${pinned ? ' is-pinned' : ''}`} data-mte="costbar" style={pinned ? barPlace : undefined}
+          people={costs.people} onAdd={() => onOpenCosts('add')}
+          onSave={(draft) => onOpenCosts({ kind: 'save', draft })}
+          onEdit={(draft, heard) => onOpenCosts({ kind: 'edit', draft, heard })} />,
         )}
         </div>
       )}

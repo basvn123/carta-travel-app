@@ -950,19 +950,38 @@
 .mte-ck:active i { scale: var(--press-scale-sm); }
 .mte-ck:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; border-radius: var(--radius-pill); }
 
-.mte-tl-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-3); }
-.mte-tl-empty p { margin: 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
-
-/* The money: a ring of what is paid, the figure large beside it, where you stand under it. */
-.mte-money {
-  display: grid;
-  grid-template-columns: var(--mt-money-ring) minmax(0, 1fr) var(--tap);
+/* An empty day (K1 trip overview phase 4, comp v2 section 1): one designed
+   row on a soft terracotta tint, the calendar on its cream tile, "Vandaag"
+   over "Nog niets gepland", and Plan je dag as the terracotta pill. */
+.mte-dayrow {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  /* No box (owner 2026-12-09: "skip the border here"); the ring and the figure stand on the ground. */
+  margin-top: var(--space-5);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-hero);
+  background: color-mix(in srgb, var(--action) 9%, var(--plan-sand));
+}
+.mte-dayrow-ic { display: grid; flex: none; place-items: center; width: var(--mt-menu-disc); height: var(--mt-menu-disc); border-radius: var(--radius-panel); background: var(--plan-cream); color: var(--action); }
+.mte-dayrow-tx { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.mte-dayrow-tx b { color: var(--text); font-size: var(--text-lead); font-weight: 800; line-height: 1.15; }
+.mte-dayrow-tx small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.2; }
+.mytrips.mte .mte-dayrow-go.btn { flex: none; min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.mte-dayrow-go:active { scale: var(--press-scale); }
+
+/* The money (K1 trip overview phase 5, comp v4 section 1, the owner's pick
+   B): a ring of the paid share with the percentage inside, beside it the
+   figure with "betaald" and, under it, "van ~€ X geschat"; over the
+   estimate the ring is full in the darker umber and the line adds how much
+   more. No box, no path, no pill: the block is the door to Kosten. */
+.mte-money {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  /* No box (owner 2026-12-09: "skip the border here"). */
   width: 100%;
-  margin: var(--space-3) 0 0;
-  padding: var(--space-2) 0;
+  margin: var(--space-4) 0 0;
+  padding: var(--space-1) 0;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
@@ -971,59 +990,25 @@
   text-align: start;
   cursor: pointer;
 }
-
-.mte-money.is-bare { grid-template-columns: minmax(0, 1fr) var(--tap); }
 .mte-money:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-card); }
+.mte-money:active .mte-ring { scale: var(--press-scale-sm); }
+.mte-ring { position: relative; display: grid; flex: none; place-items: center; width: 62px; height: 62px; transition: scale var(--dur-press) var(--ease-out); }
+.mte-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mte-ring-track, .mte-ring-arc { fill: none; stroke-width: 7; }
+.mte-ring-track { stroke: color-mix(in srgb, var(--action) 13%, var(--plan-sand)); }
+.mte-ring-arc { stroke: var(--action); stroke-linecap: round; }
+.mte-money.is-over .mte-ring-arc { stroke: var(--umber-700); }
+.mte-ring > b { position: relative; color: var(--text); font-size: var(--text-label); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+.mte-money-tx { display: grid; gap: var(--space-1); min-width: 0; }
+.mte-money-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; }
+.mte-money-line > b { font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
+.mte-money-line > small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.2; }
+.mte-money-est { color: var(--text-2); font-size: var(--text-body); font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.mte-money-est em { color: var(--umber-700); font-style: normal; font-weight: 800; white-space: nowrap; }
 
-.mte-money-ring { position: relative; display: grid; place-items: center; width: var(--mt-money-ring); height: var(--mt-money-ring); }
-.mte-money-ring svg { position: absolute; inset: 0; }
-.mte-money-ring circle { fill: none; stroke-width: 11; stroke-linecap: round; }
-.mte-money-ring .is-bg { stroke: var(--plan-hair); }
-.mte-money-ring .is-fg { stroke: var(--action); }
-.mte-money-ring b { font-size: var(--text-mt-card-half); font-weight: 900; letter-spacing: var(--tracking-title); font-variant-numeric: tabular-nums; }
-
-.mte-money-tx { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; }
-.mte-money-tx > b { font-size: var(--text-mt-money); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-hero-q); font-variant-numeric: tabular-nums; }
-.mte-money-tx > small { color: var(--text-2); font-size: var(--text-mt-cap); font-weight: 700; line-height: 1.1; }
-
-/* Where you stand: the Costs tab's red or green, with its sign and its word. */
-.mte-owe {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  margin-top: 6px;
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-mt-cap);
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.mte-owe:not(:has(.sp-face)) { padding-inline-start: var(--space-3); }
-.mte-owe.is-minus { background: var(--money-minus-wash); color: var(--money-minus); }
-.mte-owe.is-plus { background: var(--money-plus-wash); color: var(--money-plus); }
-/* The words stay whole; a long language puts the figure on a second line. */
-.mte-owe { flex-wrap: wrap; row-gap: 2px; }
-.mte-owe > span:not(.sp-face) { white-space: nowrap; }
-.mte-tl-empty + .mte-money { margin-top: var(--space-4); }
-.mte-owe em { font-style: normal; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mte-owe .sp-face { width: var(--mt-tick); height: var(--mt-tick); background: var(--face-b); color: var(--text); }
-
-.mte-money-go {
-  display: grid;
-  place-items: center;
-  width: var(--tap);
-  height: var(--tap);
-  /* The disc sits on the box's right edge, as drawn. */
-  margin-inline-end: calc(-1 * var(--space-2));
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--mt-ring-quiet);
-}
-
-/* Tomorrow, Add photos, People: three discs on the ground. */
+/* Morgen, Kosten, Foto's, Groep or Notities: four discs on the ground (comp v4 B). */
 .mte-qk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: var(--space-4); }
+.mte-qk.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-1); }
 
 .mte-qk-b {
   display: grid;
@@ -1057,12 +1042,10 @@
 .mte-today-note { min-height: 0; margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
 .mte-today-note:empty { display: none; }
 
-/* Add a cost, Say it, Scan: in the column after the discs; once that place
-   has scrolled away, pinned over the dock (TodayCard sets is-pinned and the
-   column's left and width). The slot keeps the bar's height. */
+/* The add row (75-add-row.css): in the column after the discs; once that
+   place has scrolled away, pinned over the dock (TodayCard sets is-pinned
+   and the column's left and width). The slot keeps the bar's height. */
 .mte-costbar-slot { min-height: var(--plan-go-h); margin-top: var(--space-6); }
-.mte-costbar { display: flex; align-items: center; gap: 10px; }
-.mte-costbar > .btn { flex: 1; min-width: 0; }
 @media (max-width: 1023px) {
   .mte-costbar.is-pinned { position: fixed; z-index: calc(var(--z-shell) + 2); bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)); }
   /* A dark line rises above the pinned bar, never over it. */
@@ -1071,31 +1054,9 @@
   body:has(.mte-costbar.is-pinned) .bottom-slot { bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--plan-go-h) + 2 * var(--space-3)); }
 }
 
-.mte-rb {
-  display: grid;
-  flex: none;
-  place-items: center;
-  align-content: center;
-  gap: 2px;
-  width: var(--plan-go-h);
-  height: var(--plan-go-h);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-mt-plate);
-  color: var(--text);
-  font-family: var(--font);
-  cursor: pointer;
-}
-
-.mte-rb small { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
-.mte-rb:active { scale: var(--press-scale-sm); }
-.mte-rb:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-
-/* The ring fills once as the tab opens (the figure stays: a price is never animated). */
+/* The ring draws its share once as the tab opens (the figure stays: a price is never animated). */
 @media (prefers-reduced-motion: no-preference) {
-  .mte-money-ring .is-fg { animation: mte-ring var(--dur-settle) var(--ease-settle) both; }
+  .mte-ring-arc { animation: mte-ring var(--dur-arrival) var(--ease-settle) both; }
 }
 
 @keyframes mte-ring { from { stroke-dasharray: 0 100; } }
@@ -1613,6 +1574,12 @@
    countries); the newest trips as photo stamps; the years as one line. */
 .mte-eu { display: grid; gap: var(--space-3); min-width: 0; }
 .mte-eu-stage.atlas-plate { position: relative; inset: auto; aspect-ratio: 1035 / 1100; margin-inline: calc(-1 * var(--space-4)); background: var(--mt-eu-band); }
+/* K1: the bleed's width is said outright. Stretched in the empty tab's tall
+   column the plate took its width from its height and ran 16 px past a
+   390 px phone, so the page scrolled sideways. */
+@media (max-width: 1023px) {
+  .mte-eu-stage.atlas-plate { width: calc(100% + 2 * var(--space-4)); justify-self: start; align-self: start; }
+}
 .mte-eu-stage .mt-eumap { display: block; width: 100%; height: 100%; background: none; }
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-land,
 .mte-eu-stage .mt-eumap.is-tappable .mt-eumap-dot { cursor: pointer; }

@@ -28,10 +28,28 @@ import { formatMoney } from '../../lib/money.js';
 export function DayStart({
   stops = 0, walkKm = 0, flagged = 0, route = null, leaveMin = null, endMin = null, highC = null,
   tickets = null, stayLabel = '', onPlan = null, weekday = '',
+  // K1 trip overview 5b: a trip's empty day as the comp's drawing.
+  drawn = false,
 }) {
   const { t, lang } = useI18n();
   const [more, setMore] = useState(false);
   const restId = useId();
+  if (!stops && drawn) {
+    // K1 trip overview 5b (comp v4 section 5): a small line drawing, the
+    // house, a dotted path and a flag, over "Nothing planned yet"; the one
+    // Add a stop and the ideas follow (DayPlanPanel, DayIdeas).
+    return (
+      <section className="dst is-empty is-drawn" aria-labelledby="dst-h">
+        <svg className="dst-draw" viewBox="0 0 190 86" aria-hidden="true" focusable="false">
+          <path d="M18 74h22M22 74V58l7-6 7 6v16M27 74v-7h4v7" />
+          <path className="dst-draw-path" d="M44 70 C 70 70, 70 46, 96 48 S 130 64, 150 40" />
+          <path className="dst-draw-flag" d="M152 38V8l20 7-20 7" />
+          <circle className="dst-draw-dot" cx="152" cy="40" r="3" />
+        </svg>
+        <h2 className="dst-h" id="dst-h">{t('dst.empty')}</h2>
+      </section>
+    );
+  }
   if (!stops) {
     // Judgement plan B (the approved "An empty day"): the picture and one
     // line; "Add a stop" ends the dashed stops under it (DayPlanPanel) and
