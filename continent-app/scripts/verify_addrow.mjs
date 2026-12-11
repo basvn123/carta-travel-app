@@ -148,8 +148,9 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, name) });
 const toKosten = async (page) => { await page.locator('[data-testid="cst"]').waitFor({ timeout: 60000 }); await page.waitForTimeout(900); };
 const landed = (page) => page.evaluate(() => ({
   layer: document.documentElement.classList.contains('is-trip-layer'),
-  fresh: document.querySelector('.cst-lines > .cst-line')?.classList.contains('is-fresh') || false,
-  first: document.querySelector('.cst-lines > .cst-line')?.textContent || '',
+  // The list is grouped by day since phase 5a: the newest cost is the first row of the first day.
+  fresh: document.querySelector('.cst-dayg .cst-line')?.classList.contains('is-fresh') || false,
+  first: document.querySelector('.cst-dayg .cst-line')?.textContent || '',
   toast: document.querySelector('.cst-toast')?.textContent || '',
 }));
 

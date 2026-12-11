@@ -2778,3 +2778,57 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 html.is-trip-layer .cst-layer { z-index: calc(var(--z-shell) + 3); }
 html.is-trip-layer .cst-toast { z-index: calc(var(--z-shell) + 4); }
 /* K1, trip overview end */
+
+/* ---- K1 trip overview 5b, Reisplan (comp v4 section 2, checkpoint F's pass).
+   Look only; every door of the old rows stays on the pass or its More. ---- */
+/* A pass's head: the mark, the airline (or "Outbound flight"), the day and
+   the flight number at the right end. */
+.tpass-head .tpass-when { display: inline-flex; flex: none; align-items: baseline; gap: var(--space-2); margin-left: auto; color: var(--text-2); font-size: var(--text-label); font-weight: 700; white-space: nowrap; }
+.tpass-head .tpass-when .tpass-day,
+.tpass-head .tpass-when .tpass-no { grid-area: auto; color: inherit; font-size: inherit; line-height: 1.2; }
+.tpass-head .tpass-when .tpass-no { color: var(--text-3); }
+.tpg.tpg-reel .tpass-leg { grid-template-areas: "from mid to"; }
+/* The pass with no flight yet: the same cream card, an empty mark, the
+   times as "--:--", "not booked yet" on the line. */
+.tpg.tpg-reel .itin-flight.is-plan {
+  position: relative;
+  display: block;
+  margin: 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pass);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+}
+.tpass-mark { display: grid; flex: none; place-items: center; box-sizing: border-box; width: 30px; height: 30px; border: var(--stroke-hair) solid var(--plan-line); border-radius: var(--radius-control); color: var(--text-3); --icon-cut: var(--plan-disc-bg); }
+.tpass-end .tpass-blank { color: var(--text-3); letter-spacing: 0.08em; }
+.itin-flight.is-plan .tpass-mid i { color: var(--plan-mark); }
+.itin-flight.is-plan .tpass-mid { padding-top: var(--space-2); }
+.itin-pass-state { color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.25; }
+.tpg.tpg-reel .itin-flight.is-plan .itin-pass-fig .money { font-size: var(--text-figure); }
+.tpg.tpg-reel .itin-pass-acts .btn.itin-add-flight { width: auto; min-height: var(--tap); margin: 0; padding: 0 var(--space-4); gap: 6px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); font-size: var(--text-body); font-weight: 800; white-space: nowrap; }
+.tpg.tpg-reel .itin-pass-acts .icon-btn.itin-pass-more { flex: none; width: var(--tap); height: var(--tap); border: 0; background: none; box-shadow: none; color: var(--text-2); }
+/* The fare row beside a pass shows only once its field is open or set. */
+.tpg.tpg-reel .itin-pass-own:not(:has(.plan-paid, .btn)) { display: none; }
+/* A town with no stops yet: one row on the line, a dashed plus on the rail
+   and "Add a stop" (the dashed box went); it opens the town's first day. */
+.tpg .itin-steps > li.itin-empty-town { display: block; padding: 0; border: 0; background: none; }
+.tpg.tpg-reel .itin-empty-town > .btn.itin-empty-town-add {
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 0 0 44px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--action-hover);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-align: start;
+}
+.tpg.tpg-reel .itin-empty-town-add .btn-icon { box-sizing: border-box; display: grid; flex: none; place-items: center; width: 30px; height: 30px; border: var(--plan-edge) dashed var(--primary); border-radius: var(--radius-pill); background: var(--plan-sand-mid); outline: var(--space-1) solid var(--plan-sand-mid); color: var(--primary); }
+.tpg.tpg-reel .itin-empty-town-add .btn-label { padding-left: 14px; }
+/* A day pill opens its day. */
+.tpg-reel .tpg-itin .daystrip-day.btn { min-width: 0; padding: 0; }
+/* K1 trip overview 5b end */

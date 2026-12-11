@@ -4,6 +4,7 @@ import { fromDraft } from '../flow/tripSettings.js';
 import { plannerStore } from '../plannerStore.js';
 import { PARTIAL_DOORS } from '../../lib/plan/doors.js';
 import { scrollBehavior } from '../../lib/motion.js';
+import { askAddCity } from './addCity.js';
 import { staysFromImports } from '../flow/importStays.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { changeText } from './undoText.js';
@@ -60,13 +61,20 @@ export function TripPageSummary({
       // offers the rest: the Itinerary's Add a stop, opened.
       onPlanRest={PARTIAL_DOORS.includes(tripSet.door) ? () => {
         setTripTab('itinerary');
-        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-          const li = document.querySelector('.itin-add');
-          const open = li?.querySelector(':scope > button');
-          if (open) open.click();
-          li?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-          window.requestAnimationFrame(() => li?.querySelector('button, input, [tabindex]')?.focus?.({ preventScroll: true }));
-        }));
+        // K1 trip overview 5b: the route opens its add block on the ask (addCity.js).
+        window.requestAnimationFrame(() => window.requestAnimationFrame(askAddCity));
+      } : null}
+      // K1 trip overview 5b (comp v4): a day pill opens that day in the day
+      // planner (in the Reizen layer when the page is); the way-home pill
+      // opens the last night's day.
+      onOpenDay={onPlanDay && tp.planned ? (n) => {
+        const nights = tp.stopDetails.map((s) => Math.max(0, Math.round(Number(s?.nights) || 0)));
+        const total = nights.reduce((a, b) => a + b, 0);
+        let left = Math.min(Math.max(1, n), total);
+        for (let si = 0; si < nights.length; si++) {
+          if (left <= nights[si]) { onPlanDay({ planId: tp.planId, stopIndex: si, dayIndex: left - 1 }); return; }
+          left -= nights[si];
+        }
       } : null}
       // T866: what the traveller booked is marked as booked on the route.
       booked={{
@@ -147,6 +155,8 @@ export function TripPageSummary({
         { key: 'settings', className: 'trip-settings-item', label: t('pf.settings'), sub: t('tf.tp.settingsSub'), Icon: HouseIcon.style, onClick: () => setSettingsOpen(true) },
         // With fewer than three stops there is no order to better: the row stays, dimmed, and says why.
         tp.planned && { key: 'replan', className: 'trip-plan-again-btn', label: t('tp.more.replan'), sub: t(tp.stopDetails.length >= 3 ? 'tp.more.replanSub' : 'tp.more.replanNone'), Icon: HouseIcon.shapeRoad, disabled: tp.stopDetails.length < 3, onClick: () => tp.optimizeRoute() },
+        // K1 trip overview 5b (comp v4): Add a city left the route's line for this menu.
+        tp.planned && onPlanDay && { key: 'city', className: 'trip-add-city-item', label: t('dayws.addCityMenu'), sub: t('rp5.addCitySub'), Icon: HouseIcon.plus, onClick: () => { setTripTab('itinerary'); window.requestAnimationFrame(() => window.requestAnimationFrame(askAddCity)); } },
         { key: 'over', className: 'trip-startover-btn', label: t('trip.startOver'), sub: t('tp.more.overSub'), Icon: HouseIcon.bin, danger: true, onClick: handleStartOver },
       ].filter(Boolean)}
       footer={(

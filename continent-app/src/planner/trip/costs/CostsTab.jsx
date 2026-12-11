@@ -55,7 +55,7 @@ import { useBalances } from './useTripCosts.js';
 import { groupOfPlan } from '../../../costs/pickBackend.js';
 import { openVrienden } from '../../../together/openVrienden.js';
 import { clientIdOf } from '../../../lib/costs/ledger.js';
-import { costLines, personSums, balanceSide, underWay } from '../../../lib/costs/costsView.js';
+import { costLines, personSums, underWay } from '../../../lib/costs/costsView.js';
 import { readCrew, writeCrew, namedCrew, MAX_CREW } from '../../../auth/tripCrew.js';
 import { CrewBar, UNDO_MS } from '../../../auth/mytrips/parts.jsx';
 import { Face, SpendRow, eur, personName } from '../../../auth/mytrips/spend/parts.jsx';
@@ -70,6 +70,9 @@ import { fetchMyPayLink, payHost } from '../../../auth/groupExpenses.js';
 import { putReceipt, deleteReceipt, reencode } from '../../../auth/mytrips/spend/receiptStore.js';
 import { readFaces, saveFace, speechNoticeSeen, markSpeechNoticeSeen, speechRecognition, listen, speechErrKind } from '../../../auth/mytrips/spend/device.js';
 import { ShareCostsSheet } from './ShareCostsSheet.jsx';
+import { SettleUp } from './SettleUp.jsx';
+import { CostsHead, CostDay, CostRow, Overview, BalanceAxis, Signed } from './CostsParts.jsx';
+import { rowsByDay, spendByCategory, dayHeading } from './costsOverview.js';
 import '../../../styles/72-spend.css';
 import '../../../styles/73-costs.css';
 
@@ -82,17 +85,8 @@ const LINE_LABEL = {
 };
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-/** A signed figure with its word: green gets back, red owes, never colour alone. */
-export function Signed({ cents, word, className = '' }) {
-  const side = balanceSide(cents);
-  const sign = side === 'plus' ? '+' : side === 'minus' ? '−' : '';
-  return (
-    <b className={`cst-sg is-${side} ${className}`.trim()} data-side={side}>
-      <span className="cst-sg-n">{`${sign}${eur(Math.abs(cents))}`}</span>
-      {word && <small>{word}</small>}
-    </b>
-  );
-}
+// Friends' Settle up reads the signed figure from here.
+export { Signed };
 
 /**
  *   costs        useTripCosts()'s result
@@ -121,7 +115,6 @@ export function CostsTab({
   const kas = extras.kas || { settled: [], nudged: {}, remind: {} };
   const [tab, setTab] = useState('costs');
   const [estOpen, setEstOpen] = useState(false);
-  const [daysOpen, setDaysOpen] = useState(false);
   const [sheet, setSheet] = useState(null);
   const [draft, setDraft] = useState(newDraft);
   const [busy, setBusy] = useState(false);
@@ -186,8 +179,6 @@ export function CostsTab({
   const nudgedRecently = (id) => Date.now() - (kas.nudged?.[id] || 0) < NUDGE_COOLDOWN_MS;
   const remindDue = (id) => (kas.remind?.[id] || Infinity) <= Date.now();
   const inbound = transfers.filter((x) => x.to === ME);
-  const doneCount = settled.length;
-  const totalCount = doneCount + transfers.length;
   const payLinkOf = (id) => (kind === 'group' ? ledger.payLinks?.get?.(id) : byId(id)?.payLink) || '';
 
   /* ── Days (Today and Yesterday by name, as Spending had them) ── */
@@ -270,16 +261,18 @@ export function CostsTab({
       : kind === 'group' && row.clientId ? () => ledger.putRow(row).catch(failed) : null;
     showToast(t('sp.deleted'), undo, () => { if (gone?.photoId) deleteReceipt(gone.photoId); });
   };
+  // Verrekenen's slide (K1 trip overview, phase 5a point 6): the card itself
+  // folds to its paid row with Undo, so no toast; the stamp ends the list.
   const markPaid = async (tr) => {
     let entry = null;
-    const write = ledger.markPaid(tr);
-    if (kind === 'phone') haptic('confirm');
-    try { entry = await write; } catch { failed(); return; }
-    if (entry?.notYours) return;
-    if (kind !== 'phone') haptic('confirm');
-    const left = transfers.filter((x) => !(x.from === tr.from && x.to === tr.to)).length;
-    const undo = entry?.id ? () => ledger.unmarkPaid(entry.id) : null;
-    if (left === 0) { endToast(true); setToast(null); setSheet({ kind: 'done', tr, undo }); } else showToast(t('sp.paidToast'), undo);
+    try { entry = await ledger.markPaid(tr); } catch { failed(); return null; }
+    if (entry?.notYours) return null;
+    return { entryId: entry?.id || null };
+  };
+  const unmarkHere = async (id) => {
+    try { await ledger.unmarkPaid(id); } catch { failed(); return false; }
+    haptic('tick');
+    return true;
   };
   // Undo of a payment made earlier (Payments made): the phone puts it back on
   // Undo; a group removal is final, as the group's own Undo after Mark as paid.
@@ -443,11 +436,11 @@ export function CostsTab({
   const photoUrl = useReceiptUrl(sheet ? photoId : null);
 
   /* ── The head ── */
-  // The estimate's parts live in a sheet behind the figure's own line.
+  // The estimate's parts live in a sheet behind the flag and the Overview's row.
   const estParts = lines.some((l) => l.estCents != null || l.notYet || l.paidCents > 0);
   const estCents = psf.estimateCents;
-  const pct = estCents > 0 ? Math.min(100, Math.round((psf.paidCents / estCents) * 1000) / 10) : 0;
   const estText = estCents != null ? formatMoney(estCents / 100, { precision: 'whole', locale: lang }) : '';
+  const about = estText ? t('cst5.about', { eur: estText }) : '';
   const settleWord = transfers.length === 1
     ? t('cst.onePay', { line: transfers[0].from === ME ? t('cst.youPayLine', { to: nameOf(transfers[0].to), eur: eur(transfers[0].cents) })
       : transfers[0].to === ME ? t('cst.paysYouLine', { from: nameOf(transfers[0].from), eur: eur(transfers[0].cents) })
@@ -458,47 +451,13 @@ export function CostsTab({
   const standWho = mineTr.length === 1 ? nameOf(mineTr[0].from === ME ? mineTr[0].to : mineTr[0].from) : '';
   const forWord = t('tp.dock.for', { n: countWord(t, head) });
   const unitGroup = forWord.charAt(0).toUpperCase() + forWord.slice(1);
+  // K1 trip overview, comp v4 section 3: the figure, a trail to the estimate's
+  // flag, the round Overview button; where you stand and the unit moved into
+  // the Overview (owner, note 48).
   const head2 = (
-    <div className="cst-head" data-testid="cst-head">
-      <div className="cst-head-r">
-        <span className="cst-lbl">{t('cst.paidSoFar')}</span>
-        {head > 1 && onPer && (
-          <label className="cst-unit cst-per">
-            <span aria-hidden="true">{per === 'person' ? t('tp.forPerson') : unitGroup}</span><DownGlyph size={14} />
-            <select aria-label={t('tp.showFor')} value={per} onChange={(e) => { haptic('tick'); onPer(e.target.value); }}>
-              <option value="group">{unitGroup}</option>
-              <option value="person">{t('tp.forPerson')}</option>
-            </select>
-          </label>
-        )}
-      </div>
-      <p className="cst-fig">
-        <b className="cst-paid" data-paid-cents={psf.paidCents}>{eur(psf.paidCents)}</b>
-        {estText && (estParts ? (
-          <Pressable type="button" className="cst-est-open" data-testid="cst-est-open" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet({ kind: 'estimate' })}>
-            <span>{t('cst.ofEstimate', { eur: estText })}</span><ChevronRightIcon size={14} />
-          </Pressable>
-        ) : <span>{t('cst.ofEstimate', { eur: estText })}</span>)}
-      </p>
-      {estCents > 0 && (
-        <span className="cst-bar" role="img" aria-label={t('cst.barAria', { paid: eur(psf.paidCents), est: estText })}>
-          <i style={{ width: `${pct}%` }} />
-        </span>
-      )}
-      {/* Where you stand, one line (comp v2): owing reads "You pay Sam" and the amount on a
-          terracotta tint; money back is quiet green with its sign and words. */}
-      {others.length > 0 && myNet !== 0 && (
-        <Pressable type="button" className={`cst-stand is-${balanceSide(myNet)}`} haptic="tick" data-testid="cst-stand" data-net-cents={myNet}
-          onClick={() => setSheet({ kind: 'settle' })}>
-          {myNet < 0 ? (
-            <span className="cst-stand-l">{standWho ? t('cst.youPayName', { name: standWho }) : t('cst.youOwe')} <b className="cst-stand-n">{eur(-myNet)}</b></span>
-          ) : (
-            <span className="cst-stand-l">{standWho ? t('cst.paysYou', { name: standWho }) : t('cst.youGetBack')} <Signed cents={myNet} /></span>
-          )}
-          <em>{t('tg2.settleUp')}<ChevronRightIcon size={14} /></em>
-        </Pressable>
-      )}
-    </div>
+    <CostsHead paidCents={psf.paidCents} estCents={estCents} about={about}
+      onOverview={() => setSheet({ kind: 'overview' })}
+      onEstimate={estParts ? () => setSheet({ kind: 'estimate' }) : null} />
   );
 
   /* ── Costs ── */
@@ -535,15 +494,14 @@ export function CostsTab({
       </Tag>
     );
   };
-  // One list (K1 trip overview, comp v2 section 3): the costs added, newest on
-  // top; a part paid in the plan itself; then a part not paid yet with its
-  // estimate, its mark dashed and the word "estimate" (a part outside every
-  // sum stays in the estimate's sheet).
-  const shownRows = rows.slice(0, LIST_MAX);
+  // The list (K1 trip overview, comp v4 section 3): paid costs only, by day
+  // under the day's heading and total, newest day first; then a part paid in
+  // the plan itself (a booked price). The estimate's unpaid parts left the
+  // list for the Overview's "The estimate" (owner, note 48), one tap away.
   const paidLines = lines.filter(planPaid);
-  const estLines = lines.filter((l) => !planPaid(l) && !l.notYet && l.estCents != null);
   const isFresh = (r) => Boolean(fresh) && (fresh === r.id || fresh === r.clientId);
-  const spendDays = new Set(rows.map((r) => r.day || '')).size;
+  // The line just saved goes on top of the list whatever its day's other times.
+  const days = useMemo(() => rowsByDay(rows, fresh ? (r) => fresh === r.id || fresh === r.clientId : undefined), [rows, fresh]);
   const fold = (open, setOpen, id, testId, label, body) => (
     <>
       <Pressable type="button" className={`cst-estdoor${open ? ' is-open' : ''}`} aria-expanded={open} aria-controls={open ? id : undefined}
@@ -556,44 +514,53 @@ export function CostsTab({
   const costsBody = (
     <>
       <div className="cst-lines" data-testid="cst-list">
-        {shownRows.map((r) => <SpendRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={isFresh(r)} />)}
-        {paidLines.map(lineRow)}
-        {estLines.map(lineRow)}
+        {days.map((g) => {
+          const h = dayHeading(g.day, todayIso, lang, t);
+          return (
+            <CostDay key={g.day || 'none'} day={g.day} label={h.label || dayLabel(g.day)} sub={h.sub} cents={g.cents}>
+              {g.rows.map((r) => <CostRow key={r.id} row={r} people={people} faces={faces} onOpen={openRow} fresh={isFresh(r)} />)}
+            </CostDay>
+          );
+        })}
+        {paidLines.length > 0 && (
+          <CostDay day="" label={t('cst5.booked')} sub="" cents={paidLines.reduce((n, l) => n + l.paidCents, 0)}>
+            {paidLines.map(lineRow)}
+          </CostDay>
+        )}
       </div>
-      {rows.length === 0 && !paidLines.length && !estLines.length && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
-      {(rows.length > LIST_MAX || spendDays > 1) && (
-        <Pressable type="button" className="cst-all" haptic="tick" onClick={() => setSheet({ kind: 'all' })}>
-          <span>{t('sp.allSpends')}</span><span className="cst-cnt">{rows.filter((r) => !r.priv).length}</span><ChevGlyph size={18} />
-        </Pressable>
-      )}
-      {/* On a trip day: what each day cost you and today's food against the plan
-          (the old day rail and food tiles, decision 0016), folded so the first
-          screen is the picture's list. */}
-      {dayTotals.length > 0 && fold(daysOpen, setDaysOpen, 'cst-days', 'cst-days-door', t('sp.perDayLabel'), (
-        <div className="cst-days" id="cst-days">
-          {plannedFood > 0 && (
-            <div className="cst-food" data-testid="cst-food" role="img" aria-label={t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}>
-              <span className="cst-food-h">
-                <span>{t('cst.foodToday')}</span>
-                <b>{t('sp.progressOf', { done: formatMoney(foodToday), n: formatMoney(plannedFood) })}</b>
-              </span>
-              <span className="cst-bar"><i style={{ width: `${Math.min(100, Math.round((foodToday / plannedFood) * 100))}%` }} /></span>
-            </div>
-          )}
-          {dayTotals.map((d) => (
-            <div key={d.iso} className="cst-day" data-day={d.iso}>
-              <span>{dayLabel(d.iso)}</span><b>{eur(d.cents)}</b>
-            </div>
-          ))}
-        </div>
-      ))}
+      {rows.length === 0 && !paidLines.length && <p className="cst-empty cst-none" data-testid="cst-none">{t('cst.none')}</p>}
       {/* The estimate's own controls (budget, flying home from another town, the notes, Add what you
-          paid) and its receipt line by line. */}
+          paid) and its receipt line by line, folded at the list's foot. */}
       {estimate && fold(estOpen, setEstOpen, 'cst-estimate', 'cst-est-door', t('cst.estLines'), (
         <div className="cst-estimate" id="cst-estimate">{estimate}</div>
       ))}
     </>
   );
+  // Per day (the Overview's row): what each day cost you and today's food
+  // against the plan (the old day rail and food tiles, decision 0016).
+  const daysBody = (
+    <div className="cst-days" id="cst-days" data-testid="cst-days">
+      {plannedFood > 0 && (
+        <div className="cst-food" data-testid="cst-food" role="img" aria-label={t('mt.foodVsPlan', { spent: formatMoney(foodToday), plan: formatMoney(plannedFood) })}>
+          <span className="cst-food-h">
+            <span>{t('cst.foodToday')}</span>
+            <b>{t('sp.progressOf', { done: formatMoney(foodToday), n: formatMoney(plannedFood) })}</b>
+          </span>
+          <span className="cst-bar"><i style={{ width: `${Math.min(100, Math.round((foodToday / plannedFood) * 100))}%` }} /></span>
+        </div>
+      )}
+      {dayTotals.map((d) => (
+        <div key={d.iso} className="cst-day" data-day={d.iso}>
+          <span>{dayLabel(d.iso)}</span><b>{eur(d.cents)}</b>
+        </div>
+      ))}
+    </div>
+  );
+  // The Overview's "per day": what was paid so far over the trip's days so
+  // far (on the trip), else over the days with costs; none without either.
+  const dayCount = dayNum > 0 ? dayNum : days.filter((g) => g.day).length;
+  const perDay = dayCount > 0 && psf.paidCents > 0 ? t('cst5.about', { eur: formatMoney(psf.paidCents / dayCount / 100, { precision: 'whole', locale: lang }) }) : '';
+  const cats = spendByCategory(psf.lines);
 
   /* ── Balances ── */
   const balWord = (p, v) => (v === 0 ? t('cst.even') : p.me ? t(v > 0 ? 'cst.getBack' : 'cst.owe') : t(v > 0 ? 'cst.getsBack' : 'cst.owes'));
@@ -616,27 +583,14 @@ export function CostsTab({
     </div>
   ) : (
     <>
-      <div className="cst-bws">
-        {people.map((p) => {
-          const v = net[p.id] || 0;
-          const name = personName(t, p, people);
-          return (
-            <Pressable key={p.id} type="button" className="cst-bw" haptic="tick" data-person={p.id} data-net={v} onClick={() => setSheet({ kind: 'person', id: p.id })}>
-              {/* The name is the content (the label starts with what is seen, axe label-content-name-mismatch). */}
-              <Face person={p} people={people} faces={faces} size="lg" />
-              <span className="cst-bn">{name}</span>
-              <Signed cents={v} word={balWord(p, v)} />
-              <span className="sr-only">{`. ${t('cst.whoPaidWhat', { name })}`}</span>
-              <ChevGlyph size={16} />
-            </Pressable>
-          );
-        })}
+      {/* One centre line (comp v4 section 4): owing left, getting back right. */}
+      <BalanceAxis people={people} net={net} faces={faces} wordOf={balWord} onPerson={(id) => setSheet({ kind: 'person', id })}>
         {/* Who came along is the list's last row, in the rows' own shape (owner, checkpoint F note 3). */}
         {crewBar && <div className="cst-crew">{crewBar}</div>}
-      </div>
+      </BalanceAxis>
       {transfers.length > 0 ? (
         <Pressable type="button" className="cst-settle" haptic="tick" onClick={() => setSheet({ kind: 'settle' })}>
-          <span>{t('tg2.settleUp')}<small>{settleWord}</small></span><ArrowGlyph size={20} />
+          <span>{t('tg2.settleUp')}</span><small className="sr-only">{settleWord}</small>
         </Pressable>
       ) : sharedRows.length > 0 ? <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p> : null}
       {groupLine}
@@ -663,48 +617,32 @@ export function CostsTab({
   );
 
   /* ── Sheets ── */
-  const trow = (x) => {
-    const from = byId(x.from);
-    const to = byId(x.to);
-    const isIn = x.to === ME;
-    const mine = x.from === ME || x.to === ME;
-    const line = x.from === ME ? t('cst.youPayName', { name: nameOf(x.to) }) : isIn ? t('cst.paysYou', { name: nameOf(x.from) }) : t('cst.aPaysB', { from: nameOf(x.from), to: nameOf(x.to) });
+  // Verrekenen's cards (SettleUp.jsx): who may mark a payment, its bell and its pay link.
+  const canMarkX = (x) => !readOnly && (kind === 'phone' || x.from === ME || x.to === ME);
+  const shareRemind = async (x) => {
+    const text = t('cst5.remindText', { from: nameOf(x.from), to: nameOf(x.to), eur: eur(x.cents), trip: title });
+    try {
+      if (navigator.share) { await navigator.share({ text }); return; }
+      await navigator.clipboard.writeText(text);
+      showToast(t('sp.copied'));
+    } catch { /* the share sheet was closed */ }
+  };
+  const bellFor = (x) => {
+    if (x.to === ME && ledger.caps.nudge) {
+      if (nudgedRecently(x.from)) return { done: true, label: t('sp.nudged'), onClick: () => setSheet({ kind: 'nudge', from: x.from }) };
+      return {
+        due: remindDue(x.from),
+        label: remindDue(x.from) ? t('sp.remindDue', { name: nameOf(x.from) }) : t('sp.nudgeAria', { name: nameOf(x.from) }),
+        onClick: () => setSheet({ kind: 'nudge', from: x.from }),
+      };
+    }
+    // Between two others, or a group without nudges: a reminder to share.
+    if (x.from === ME) return null;
+    return { label: t('cst5.remind', { name: nameOf(x.from) }), onClick: () => shareRemind(x) };
+  };
+  const linkFor = (x) => {
     const link = x.from === ME ? payLinkOf(x.to) : '';
-    const canMark = !readOnly && (kind === 'phone' || mine);
-    return (
-      <div key={`${x.from}-${x.to}`} className="cst-mom" data-transfer={`${x.from}>${x.to}`}>
-        <div className="cst-mom-r">
-          <span className="cst-who"><Face person={from} people={people} faces={faces} size="xl" />{nameOf(x.from)}<Signed cents={-x.cents} word={t(from?.me ? 'cst.owe' : 'cst.owes')} /></span>
-          <span className="cst-mid">
-            <small>{line}</small><b>{eur(x.cents)}</b>
-            <svg className="cst-arw" viewBox="0 0 120 16" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M2 8h108" fill="none" stroke="currentColor" strokeOpacity=".55" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 8" />
-              <path d="M106 2l8 6-8 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </span>
-          <span className="cst-who"><Face person={to} people={people} faces={faces} size="xl" />{nameOf(x.to)}<Signed cents={x.cents} word={t(to?.me ? 'cst.getBack' : 'cst.getsBack')} /></span>
-        </div>
-        {canMark && (
-          <Go icon="check" className="cst-mark" onClick={() => markPaid(x)}
-            aria-label={t('sp.markPaid', { from: nameOf(x.from), to: nameOf(x.to), amount: eur(x.cents) })}>{t('cst.markPaid')}</Go>
-        )}
-        {(link || (isIn && ledger.caps.nudge)) && (
-          <div className="cst-mom-a">
-            {link && (
-              <a className="cst-pay" href={link} target="_blank" rel="noopener noreferrer" aria-label={t('sp.payAria', { name: nameOf(x.to), amount: eur(x.cents) })}>
-                {t('cst.payWith', { site: payHost(link) || t('sp.pay') })}<ExternalIcon size={14} />
-              </a>
-            )}
-            {isIn && ledger.caps.nudge && (nudgedRecently(x.from) ? (
-              <span className="cst-nudged"><CheckGlyph size={14} />{t('sp.nudged')}</span>
-            ) : (
-              <Pressable type="button" className={`cst-nudge${remindDue(x.from) ? ' is-due' : ''}`} haptic="tick" onClick={() => setSheet({ kind: 'nudge', from: x.from })}
-                aria-label={remindDue(x.from) ? t('sp.remindDue', { name: nameOf(x.from) }) : t('sp.nudgeAria', { name: nameOf(x.from) })}>{t('sp.nudge')}</Pressable>
-            ))}
-          </div>
-        )}
-      </div>
-    );
+    return link ? { href: link, label: t('cst.payWith', { site: payHost(link) || t('sp.pay') }), aria: t('sp.payAria', { name: nameOf(x.to), amount: eur(x.cents) }) } : null;
   };
   let body = null;
   let sheetLabel = '';
@@ -788,42 +726,39 @@ export function CostsTab({
     sheetLabel = t('tg2.settleUp');
     const canNudgeAll = ledger.caps.nudge && inbound.filter((x) => !nudgedRecently(x.from)).length > 1;
     body = (
-      <div className="cst-st">
-        <h2 className="sp-ctitle">{sheetLabel}</h2>
-        {totalCount > 1 && <p className="cst-prog">{t(totalCount === 1 ? 'cst.progress1' : 'cst.progressN', { done: doneCount, n: totalCount })}</p>}
-        {transfers.map(trow)}
+      <>
+        <SettleUp transfers={transfers} people={people} faces={faces} nameOf={nameOf} byId={byId}
+          canMark={canMarkX} onPay={markPaid} onUndo={unmarkHere} bellFor={bellFor} linkFor={linkFor} />
         {canNudgeAll && <Pressable type="button" className="sp-quiet" haptic="tick" onClick={() => setSheet({ kind: 'nudge', all: true })}>{t('sp.nudgeAll')}</Pressable>}
-        {transfers.length === 0 && <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p>}
+        {transfers.length === 0 && settled.length === 0 && <p className="cst-square"><CheckGlyph size={18} />{t('sp.allSquare')}</p>}
+      </>
+    );
+  } else if (sheet?.kind === 'overview') {
+    sheetLabel = t('cst5.overview');
+    const stand = others.length > 0 && myNet !== 0 ? {
+      cents: myNet,
+      label: myNet < 0 ? (standWho ? t('cst.youPayName', { name: standWho }) : t('cst.youOwe')) : t('cst.youGetBack'),
+    } : null;
+    body = (
+      <Overview paidCents={psf.paidCents} about={about} cats={cats} per={per} onPer={head > 1 ? onPer : null} unitGroup={unitGroup}
+        stand={stand} estWords={estText} perDay={perDay}
+        onSettle={() => setSheet({ kind: 'settle' })}
+        onEstimate={estParts || estimate ? () => setSheet({ kind: 'estimate' }) : null}
+        onDays={dayTotals.length > 0 ? () => setSheet({ kind: 'days' }) : null}
+        onShare={readOnly ? null : () => setSheet({ kind: 'share' })} />
+    );
+  } else if (sheet?.kind === 'days') {
+    sheetLabel = t('sp.perDayLabel');
+    body = (
+      <div className="cst-est">
+        <h2 className="sp-ctitle">{sheetLabel}</h2>
+        {daysBody}
       </div>
     );
   } else if (sheet?.kind === 'share') {
     sheetLabel = t('cst.share');
     body = <ShareCostsSheet costs={costs} people={people} faces={faces} onDone={shareDone} onFailed={failed}
       onToast={(text) => showToast(text)} title={title} tripStart={tripStart} tripEnd={tripEnd} />;
-  } else if (sheet?.kind === 'done') {
-    sheetLabel = t('sp.allSquare');
-    const tr = sheet.tr;
-    body = (
-      <div className="cst-done" data-testid="cst-done">
-        <span className="cst-burst" aria-hidden="true">
-          <svg viewBox="0 0 160 160">
-            {Array.from({ length: 28 }, (_, i) => (
-              <path key={i} d={`M80 ${i % 2 ? 12 : 6}v${i % 2 ? 12 : 18}`} transform={`rotate(${(i * 360 / 28).toFixed(1)} 80 80)`} stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-            ))}
-          </svg>
-          <i><CheckGlyph size={44} /></i>
-        </span>
-        <h2>{sheetLabel}</h2>
-        <p>{t('cst.gotFrom', { to: nameOf(tr.to), eur: eur(tr.cents), from: nameOf(tr.from) })} {t('cst.nobodyOwes')}</p>
-        <div className="cst-dfaces" aria-hidden="true">
-          <Face person={byId(tr.from)} people={people} faces={faces} size="lg" /><Face person={byId(tr.to)} people={people} faces={faces} size="lg" />
-        </div>
-        <Go icon="check" haptic="tick" onClick={closeSheet}>{t('mt.done')}</Go>
-        {sheet.undo && (
-          <Pressable type="button" className="sp-quiet" onClick={() => { haptic('tick'); sheet.undo(); closeSheet(); }}>{t('saved.undo')}</Pressable>
-        )}
-      </div>
-    );
   }
 
   return (

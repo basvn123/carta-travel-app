@@ -121,7 +121,8 @@
 .tnt-note-tx small { color: var(--umber-700); font-size: var(--text-caption); font-weight: 800; }
 .tnt-note-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.25; }
 .tnt-note-tx span { color: var(--text-2); font-size: var(--text-body); line-height: 1.45; white-space: pre-line; }
-.tnt-note.is-fresh { background: var(--select-bg); }
+/* A saved note lights once and settles back to the ground (the old
+   --select-bg wash stayed and read grey-green on the pin's tint). */
 @media (prefers-reduced-motion: no-preference) {
   .tnt-note.is-fresh { animation: tnt-fresh var(--dur-pulse) var(--ease-out) both; }
 }
@@ -131,16 +132,77 @@
 .tnt-none-ic { display: grid; place-items: center; width: var(--space-9); height: var(--space-9); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--action); }
 .tnt-none b { font-size: var(--text-lead); font-weight: 800; }
 
-.tnt-addbar { margin-top: var(--space-4); }
-.tnt-addbar .btn.tnt-addnote { width: 100%; min-height: var(--plan-go-h); border-radius: var(--radius-pill); box-shadow: var(--elev-plus); font-size: var(--text-lead); font-weight: 800; }
-.tnt-addnote:active { scale: var(--press-scale); }
-/* In the Reizen layer below 1024 px the add stands over the dock. */
-@media (max-width: 1023px) {
-  html.is-trip-layer .tpg-reel.is-layer .tnt-addbar { position: sticky; z-index: 2; bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-2) + var(--safe-bottom)); padding-top: var(--space-4); background: linear-gradient(180deg, transparent, var(--plan-sand) var(--space-4)); }
-}
+/* Phase 5c (comp v3 section 5): each block opens on its heading with its
+   add as a small terracotta pill beside it. */
+.tnt .tnt-head { min-height: var(--tap); }
+.tnt .tnt-h { font-size: var(--text-title); font-weight: 900; letter-spacing: var(--tracking-title); }
+.tnt .btn.tnt-add { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); font-size: var(--text-label); font-weight: 800; }
+.tnt .btn.tnt-add:active { scale: var(--press-scale); }
+.tnt-notes-list > .tnt-head { margin-bottom: var(--space-2); }
 
-/* The documents stay below the notes, as rows on the ground. */
-.tpg-reel .tnt-docs .tnt-row { background: none; box-shadow: none; border-bottom: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; }
+/* The whole trip's notes, pinned on a tint panel on top, not tied to a day. */
+.tnt-pin { display: grid; min-width: 0; padding: var(--space-3) var(--space-4) var(--space-1); border-radius: var(--radius-hero); background: color-mix(in srgb, var(--action) 14%, var(--plan-sand)); }
+.tnt-pin-h { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--umber-700); font-size: var(--text-caption); font-weight: 800; }
+.tnt-pin .tnt-note { border-bottom-color: color-mix(in srgb, var(--umber-700) 16%, transparent); }
+.tnt-pin .tnt-note-b { padding: var(--space-1) 0 var(--space-3); }
+.tnt-pin .tnt-note + .tnt-note .tnt-note-b { padding-top: var(--space-3); }
+.tnt-pin + .tnt-day .tnt-dayh { margin-top: var(--space-5); }
+
+/* ---------- Documenten: a wallet of stacked passes ---------- */
+/* Each pass an umber from the scale, the newest in front and taller; the
+   ones behind show their title strip. The hairline on top of each pass
+   parts it from the one behind (no upward shadow token exists). */
+.tnt-wallet { display: grid; margin: 0; padding: 0; list-style: none; }
+.tnt-docs.is-over .tnt-wallet { outline: var(--stroke-edge) dashed var(--umber-300); outline-offset: var(--space-1); border-radius: var(--radius-hero); }
+.tnt-pass { position: relative; min-width: 0; }
+.tnt-pass + .tnt-pass { margin-top: calc(-1 * var(--space-5)); }
+.tnt-pass-b {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  width: 100%;
+  min-height: calc(var(--space-8) + var(--space-5));
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-top: var(--stroke-hair) solid color-mix(in srgb, var(--on-plate) 22%, transparent);
+  border-radius: var(--radius-hero);
+  background: var(--umber-800);
+  color: var(--on-plate);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tnt-pass[data-depth="1"] .tnt-pass-b { background: var(--umber-700); }
+.tnt-pass.is-front .tnt-pass-b { min-height: calc(var(--space-9) + var(--space-6)); background: var(--action); box-shadow: var(--elev-mt-card); }
+.tnt-pass-b:focus-visible { z-index: 1; outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.tnt-pass-b:active { scale: var(--press-scale-lg); }
+.tnt-pass-kind { color: color-mix(in srgb, var(--on-plate) 85%, transparent); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.tnt-pass-t { overflow: hidden; padding-inline-end: var(--space-9); font-size: var(--text-lead); font-weight: 800; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.tnt-pass.is-front .tnt-pass-t { white-space: normal; overflow-wrap: anywhere; }
+.tnt-pass-k { position: absolute; top: var(--space-3); inset-inline-end: var(--space-4); font-size: var(--text-caption); font-weight: 800; font-variant-numeric: tabular-nums; opacity: 0.9; }
+.tnt-pass-bars { display: block; height: var(--space-5); margin-top: var(--space-2); border-radius: var(--radius-mark); background: repeating-linear-gradient(90deg, var(--on-plate) 0 2px, transparent 2px 4px, var(--on-plate) 4px 5px, transparent 5px 8px); opacity: 0.85; }
+
+/* Empty: three outlined slots, the front one tinted and saying what goes in; then Scan and Bestand. */
+.tnt-wallet-empty { display: grid; gap: var(--space-3); }
+.tnt-wallet.is-empty { gap: 0; }
+.tnt-slot { display: grid; align-content: start; gap: 2px; min-height: calc(var(--space-8) + var(--space-5)); padding: var(--space-3) var(--space-4); border: var(--stroke-edge) solid color-mix(in srgb, var(--text) 13%, transparent); border-radius: var(--radius-hero); background: var(--plan-sand); color: var(--text-3); }
+.tnt-slot + .tnt-slot { margin-top: calc(-1 * var(--space-5)); }
+.tnt-slot small { font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.tnt-slot.is-front { min-height: calc(var(--space-9) + var(--space-8)); background: color-mix(in srgb, var(--action) 8%, var(--plan-sand)); color: var(--text); }
+.tnt-slot.is-front small { color: var(--umber-700); }
+.tnt-slot.is-front b { margin-top: var(--space-2); font-size: var(--text-figure); font-weight: 800; line-height: 1.3; }
+.tnt-slot.is-front span { color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.tnt-wbtns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.tnt .tnt-wbtns .btn { min-height: var(--plan-go-h); border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
+.tnt .tnt-wbtns .btn.tnt-file { border: 0; background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-1); }
+.tnt .tnt-wbtns .btn:active { scale: var(--press-scale); }
+
+/* A pass, large: its picture or mark, its size, Delete and Open. */
+.tnt-doc-view { display: grid; justify-items: center; gap: var(--space-3); padding-bottom: var(--space-4); }
+.tnt-doc-view .tnt-thumb { width: 100%; height: auto; max-height: 60vh; border-radius: var(--radius-card); object-fit: contain; background: var(--plan-cream); }
+.tnt-doc-view .tnt-thumb.is-mark { aspect-ratio: 3 / 2; max-height: none; background: var(--action); color: var(--on-plate); }
+.tnt-doc-view .tnt-acts { width: 100%; }
 
 /* The note sheet: sand, the fields on cream, the day as a stepper. */
 .fsheet.tnt-sheet { background: var(--plan-sand); }

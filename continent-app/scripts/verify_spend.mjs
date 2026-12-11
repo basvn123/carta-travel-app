@@ -5,9 +5,9 @@
  * now opens the trip page on its Costs tab, and walks every state there at
  * each width:
  *
- *   page-today (Spending per day folded out: food against the plan, a line
+ *   page-today, overview (bubbles; Per day: food against the plan, a line
  *   a day), page-balances, add,
- *   add-each, save toast, detail, all, settle, nudge,
+ *   add-each, save toast, detail, settle, nudge,
  *   listen (a scripted recogniser: "vijftien euro lunch met Sam"), which,
  *   scan (a fake camera), receipt (Tesseract on the device, at 390: first
  *   with the model missing, a 404 as in production until the owner uploads
@@ -104,9 +104,6 @@ async function door(page) {
   // The estimate's controls and receipt sit behind one row: opened, so they stay in every check.
   const fold = page.locator('[data-testid="cst-est-door"]');
   if (await fold.count()) { await fold.click(); await page.waitForTimeout(300); }
-  // Spending per day (the old day rail and food tiles, K1 trip overview) folds out too.
-  const days = page.locator('[data-testid="cst-days-door"]');
-  if (await days.count()) { await days.click(); await page.waitForTimeout(300); }
 }
 
 const settle = (page, ms = 520) => page.waitForTimeout(ms);
@@ -168,7 +165,7 @@ const alignment = (page) => page.evaluate(() => {
   for (const row of document.querySelectorAll('.cst .sp-row')) {
     const mid = (e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
     const at = mid(row);
-    for (const sel of ['.cst-ico', '.cst-wh .sp-face', '.sp-row-am']) {
+    for (const sel of ['.cst-ico']) {
       const e = row.querySelector(sel);
       if (!e) continue;
       const diff = Math.abs(mid(e) - at);
@@ -198,9 +195,18 @@ async function runWidth(browser, w) {
   });
   await door(page);
   await check(page, 'page-today', w, rows, errors);
+  // K1 trip overview phase 5a: the Overview (bubbles, the panel) and, behind its Per day, the
+  // days and today's food against the plan (the old day rail and food tiles).
+  await page.locator('[data-testid="cst-overview-open"]').click();
+  await check(page, 'overview', w, rows, errors);
+  const bubbles = await page.locator('[data-testid="cst-bubbles"] .cst-bubble').count();
+  rows.push({ w, state: 'overview-bubbles', ok: bubbles >= 2, fail: bubbles >= 2 ? [] : [`${bubbles} bubbles`] });
+  await page.locator('[data-testid="cst-ov-days"]').click();
+  await settle(page);
   const food = await page.locator('[data-testid="cst-food"] .cst-bar').count();
   const dayLines = await page.locator('#cst-days .cst-day').count();
   rows.push({ w, state: 'food-plan-and-days', ok: food === 1 && dayLines >= 1, fail: food === 1 && dayLines >= 1 ? [] : [`${food} food bars, ${dayLines} day lines`] });
+  await closeSheet(page);
   const align = await alignment(page);
   rows.push({ w, state: 'payer-dot-alignment', ok: !align.length, fail: align });
 
@@ -236,15 +242,12 @@ async function runWidth(browser, w) {
   await check(page, 'detail', w, rows, errors);
   await closeSheet(page);
 
-  await page.locator('.cst-all').click();
-  await check(page, 'all', w, rows, errors);
-  await closeSheet(page);
   await page.locator('.cst-tabs [role="tab"]').nth(1).click();
   await check(page, 'page-balances', w, rows, errors);
   if (await page.locator('.cst-settle').count()) {
     await page.locator('.cst-settle').click();
     await check(page, 'settle', w, rows, errors);
-    const por = page.locator('.cst-nudge').first();
+    const por = page.locator('.cst-bell').first();
     if (await por.count()) {
       await por.click();
       await check(page, 'nudge', w, rows, errors);

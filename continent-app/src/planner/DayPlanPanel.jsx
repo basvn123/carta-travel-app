@@ -3,7 +3,7 @@ import { isMustSee, poiKind } from './dayDraft.js';
 import { useI18n } from '../i18n/index.jsx';
 import {
   StarIcon, ChevronDownIcon, ShoeIcon, BusIcon, CarIcon,
-  DiningIcon, ClockIcon, PlusIcon,
+  DiningIcon, ClockIcon, PlusIcon, CheckIcon,
 } from '../components/Icons.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { Button, WarnLine, DarkLine } from '../components/ui/index.js';
@@ -249,13 +249,15 @@ function CostCell({ ticket, t, lang }) {
  *  stop lifts it onto a soft outlined plate and shows it on the map. */
 function StopRow({
   item, n, canEarlier, canLater, time, dwell, flash, on, onPick, onMoveUp, onMoveDown, onRemove, rowRef, rowKey,
-  onHoverChange, offPathM, city, ticket, t, lang, onMenu = null,
+  onHoverChange, offPathM, city, ticket, t, lang, onMenu = null, done = false, next = false,
 }) {
   const url = hoursUrl(item, city);
-  const Mark = stopMarkFor(item);
+  // K1 trip overview 5b (comp v4): a stop ticked done on the trip's card is
+  // grey with a check on the line; today's next stop sits on a tint panel.
+  const Mark = done ? CheckIcon : stopMarkFor(item);
   return (
     <li
-      className={`dayt-stop${flash ? ' flash' : ''}${on ? ' is-on' : ''}`}
+      className={`dayt-stop${flash ? ' flash' : ''}${on ? ' is-on' : ''}${done ? ' is-done' : ''}${next ? ' is-next' : ''}`}
       ref={rowRef}
       data-key={rowKey}
       onMouseEnter={onHoverChange ? () => onHoverChange(true) : undefined}
@@ -284,6 +286,7 @@ function StopRow({
           </span>
         </Button>
         {offPathM != null && <WarnLine className="dayt-flag">{t('dayws.offPath', { m: offPathM })}</WarnLine>}
+        {done && <span className="sr-only">{t('mt.done')}</span>}
       </span>
       <CostCell ticket={ticket} t={t} lang={lang} />
       <span className="dayt-tools" onClickCapture={onMenu || undefined}>
@@ -368,6 +371,10 @@ export function DayPlanPanel({
   onMove, canMove, onRemove, rowRefs, flashIdx, onHoverRow, focusIdx = null,
   onAdd, onBestRoute, aiSummary = '', dwellOf, stepFree = false,
   walksBlock = null, tickets = [], detail = 'list', bestAsk = null, onBestAsk = null,
+  // K1 trip overview 5b: an empty day's ideas (DayIdeas); given, the empty day takes the comp's shape.
+  ideas = null,
+  // K1 trip overview 5b: the stop names ticked done on the trip's card (a Set), and whether this day is today.
+  doneNames = null, nowDay = false,
 }) {
   const { t, lang } = useI18n();
   const listRef = useRef(null);
@@ -388,6 +395,17 @@ export function DayPlanPanel({
 
   const startMin = Number.isFinite(schedule?.startMin) ? schedule.startMin : schedule?.rows?.[0]?.arriveMin;
 
+  // K1 trip overview 5b (comp v4 section 5): a trip's empty day is the
+  // drawing (DayStart), one terracotta "Add a stop" and the day's ideas; no
+  // dashed outlines, no sheet until asked.
+  if (items.length === 0 && ideas && detail !== 'parts') {
+    return (
+      <div className="dayp is-empty is-ideas">
+        <Button variant="primary" block className="dayt-add-big" haptic="tick" iconStart={<PlusIcon size={18} />} onClick={() => onAdd(null)}>{t('rp5.addStop')}</Button>
+        {ideas}
+      </div>
+    );
+  }
   if (items.length === 0) {
     return (
       <div className="dayp is-empty">
@@ -409,13 +427,15 @@ export function DayPlanPanel({
             Viantra is the pinned door (the second button here opened the
             same sheet). */}
         <div className="dayp-tools" role="toolbar" aria-label={t('dayws.toolbarAria', { n: dayNumber })}>
-          <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
+          <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('rp5.addStop')}</Button>
         </div>
       </div>
     );
   }
 
   const rows = schedule?.rows || [];
+  const isDone = (it) => Boolean(doneNames && it?.name && doneNames.has(it.name));
+  const nextIdx = nowDay ? items.findIndex((it) => !isDone(it)) : -1;
   const timed = detail === 'hour';
   const banded = detail !== 'list';
   const pos = (it) => (Number.isFinite(it?.lat) ? { lat: it.lat, lon: it.lon } : null);
@@ -481,6 +501,8 @@ export function DayPlanPanel({
           offPathM={offPath[i] ?? null}
           city={city}
           ticket={tickets[i] || null}
+          done={isDone(it)}
+          next={i === nextIdx}
           t={t}
           lang={lang}
         />
@@ -543,7 +565,7 @@ export function DayPlanPanel({
       {/* K1, reel tabs v2 (P56): one "Add a stop" ends the line, on the
           line's own column; it opens the places as "Add more places" did. */}
       <div className="dayp-tools" role="toolbar" aria-label={t('dayws.toolbarAria', { n: dayNumber })}>
-        <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('day.addStop')}</Button>
+        <Button variant="quiet" className="dayt-add" haptic="tick" iconStart={<span className="dayt-add-disc"><PlusIcon size={16} /></span>} onClick={() => onAdd(null)}>{t('rp5.addStop')}</Button>
       </div>
       {/* Viantra's summary follows the stops. T1215: the summary is the
           model's words. */}

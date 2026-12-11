@@ -21,3 +21,17 @@ export function noteGroups(rows = [], tripText = '') {
     .sort(([a], [b]) => (a == null ? 1 : b == null ? -1 : b - a))
     .map(([day, list]) => ({ day, notes: [...list].sort((x, y) => (Number(y.at) || 0) - (Number(x.at) || 0)) }));
 }
+
+/**
+ * The Notities tab as drawn (K1 trip overview phase 5c, comp v3 section 5):
+ * the whole trip's notes pinned on top (not tied to a day; day null in
+ * `extras.noteRows`, plus the old `extras.notes` text), then the days, newest
+ * day first. Same rows as noteGroups, so old notes keep working unchanged.
+ */
+export function notePlan(rows = [], tripText = '') {
+  const groups = noteGroups(rows, tripText);
+  return {
+    whole: groups.find((g) => g.day == null)?.notes || [],
+    days: groups.filter((g) => g.day != null),
+  };
+}

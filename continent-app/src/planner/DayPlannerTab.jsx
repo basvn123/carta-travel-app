@@ -90,6 +90,7 @@ import { useDayBuilder } from './days/useDayBuilder.js';
 import { SAVED_MOCK } from './days/dayPlannerData.js';
 import { DayPlannerStart } from './days/DayPlannerStart.jsx';
 import { DayBody } from './days/DayBody.jsx';
+import { DayIdeas } from './days/DayIdeas.jsx';
 
 // How the explore search & "Let Viantra guide you" name each pin category.
 // i18n keys, resolved with t() at render time.
@@ -439,9 +440,6 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           if (dayIndex != null) setDayIdx(Math.max(0, dayIndex));
           // A day opened from its trip skips Start and Days (city, date and
           // bed come from the trip) and, when nothing is on it yet, starts at
-          // What: the places to add (T501, roadmap 1.3d state 5).
-          const a = loadAssignments(targetPlanId || TRIP_DRAFT_PLAN_ID);
-          const onDay = a?.[Math.max(0, stopIndex || 0)]?.[Math.max(0, dayIndex || 0)] || [];
           // T672: "Plan your days" opens the trip's days overview first.
           // K1 step D, stage 6: so does "Plan them for me" when Viantra can
           // run the queue, so the days fill in front of the traveller.
@@ -473,8 +471,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           }
           // T896: Plan with the Viantra bot opens the first day with the bot.
           if (wantBot) { setBotPreset({ ...dayAiPreset(tripSettings), autoRun: false }); setAiOpen(true); }
-          // An empty day opens on its places, unless Viantra is about to fill it.
-          setAdding(onDay.length || wantOverview || autoFill || wantBot ? null : 'end');
+          // K1 trip overview 5b (comp v4): an empty day opens on itself, its
+          // drawing, Add a stop and three ideas; the places sheet waits for Add a stop.
+          setAdding(null);
           setDrawer('full');
         }
       } else {
@@ -2323,6 +2322,32 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       </Button>
     </div>
   ) : null;
+  // K1 trip overview 5b (comp v4 section 5): a trip's empty day shows three
+  // ideas from the add sheet's own sources (its ideas, then its deck), each
+  // added with the sheet's toggle; a day plan of its own keeps its old shape.
+  const emptyIdeas = stop && !plan.standalone && planDays.length > 0 && !assignedItems.length && !overviewOn ? (() => {
+    const seen = new Set(dayAssignedIdx);
+    const rows = [];
+    for (const r of [...addSuggestions, ...browseDeck]) {
+      if (rows.length >= 3) break;
+      if (!r?.item || seen.has(r.idx)) continue;
+      seen.add(r.idx);
+      const kind = poiKind(r.item);
+      rows.push({ idx: r.idx, item: r.item, line: [kind, fmtDur(dwellMinutes(kind, visitFactor))].filter(Boolean).join(', ') });
+    }
+    return <DayIdeas rows={rows} weekday={dayWeekday} onAdd={toggleStopWithUndo} />;
+  })() : null;
+  // K1 trip overview 5b: the places ticked done on the trip's card today
+  // (TodayCard.jsx keeps them as 'p:<name>' a trip and a day in this key),
+  // so the day greys them and lifts the next one.
+  const nowIso = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  const nowDay = Boolean(days[dayIdx] && days[dayIdx] === nowIso && !plan?.standalone);
+  const doneNames = nowDay ? (() => {
+    try {
+      const all = JSON.parse(localStorage.getItem('carta.mytrips.done.v1') || '{}') || {};
+      return new Set((all[plan?.id]?.[dayNumber] || []).filter((k) => String(k).startsWith('p:')).map((k) => String(k).slice(2)));
+    } catch { return null; }
+  })() : null;
   const dayBody = (
     <DayBody
       addBody={addBody} addAsSheet={addAsSheet} kitReq={kitReq} noteReq={noteReq}
@@ -2356,6 +2381,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       onFillDay={plan.standalone ? fillDay : null}
       walkLeg={walkLeg}
       onDayCosts={dayCost ? openReceipt : null}
+      dayIdeas={emptyIdeas}
+      doneNames={doneNames}
+      nowDay={nowDay}
     />
   );
 

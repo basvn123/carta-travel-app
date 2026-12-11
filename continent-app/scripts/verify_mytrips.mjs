@@ -406,10 +406,10 @@ async function travelChecks(browser, w) {
     await o.page.waitForTimeout(1200);
     return o;
   };
-  // Where you stand, as signed cents: the Costs line words it its own way
-  // ("You pay Sam € 83", K1 trip overview phase 2), the figure is the same.
+  // The block's paid cents are the Costs tab's. Where you stand left the card
+  // for Kosten (K1 trip overview phase 5c, owner note 47): no owe pill here.
   const block = async (page) => page.locator('[data-mte="money"]').evaluate((e) => ({
-    paid: Number(e.dataset.paidCents), owe: e.querySelector('[data-mte="owe"]')?.dataset.netCents || '',
+    paid: Number(e.dataset.paidCents), owe: !!e.querySelector('[data-mte="owe"]'),
   }));
   let { ctx, page } = await fresh();
   if (await page.locator('.mt-panel .atlas-slot').count()) bad('Trips still mounts the map stage while travelling');
@@ -469,12 +469,11 @@ async function travelChecks(browser, w) {
   await costsOpen(page);
   const tab = async () => page.evaluate(() => ({
     paid: Number(document.querySelector('.cst-paid')?.dataset.paidCents),
-    owe: document.querySelector('.cst-stand')?.dataset.netCents || '',
   }));
   await inLayer(page, 'the money block', bad);
   const costs1 = await tab();
   if (costs1.paid !== before.paid) bad(`the block says ${before.paid} cents paid, Costs ${costs1.paid}`);
-  if (costs1.owe !== before.owe) bad(`the block says "${before.owe}", Costs "${costs1.owe}"`);
+  if (before.owe) bad('the card still shows where you stand (it lives on Kosten)');
   if (await page.locator('.cst-layer').count()) bad('the block opened a sheet, not the plain tab');
   // A cost added on Costs shows in the block.
   travelStep = 'add a cost';
@@ -492,7 +491,7 @@ async function travelChecks(browser, w) {
   await page.waitForTimeout(1200);
   const after = await block(page);
   if (after.paid !== costs2.paid) bad(`after the add the block says ${after.paid} cents, Costs ${costs2.paid}`);
-  if (after.owe !== costs2.owe) bad(`after the add the block says "${after.owe}", Costs "${costs2.owe}"`);
+  if (after.owe) bad('after the add the card shows where you stand');
   await ctx.close();
   // The add row (K1 trip overview phase 3): Add a cost opens Costs with its
   // sheet; the camera asks for a photo at once and the mic answers a quick tap
@@ -546,22 +545,41 @@ async function travelChecks(browser, w) {
     } else if (name !== 'Say it') bad(`no ${name}`);
     await ctx.close();
   }
-  // K1 trip overview phase 4: always three tiles, the money one line (no
-  // ring, no arrow), an empty day one designed row. Foto's opens the trip's
-  // Foto's tab on today in Reizen; a photo added there says so, and a full
-  // phone says that instead.
+  // K1 trip overview phase 5c (comp v4 section 1, the owner's pick B): four
+  // tiles with Kosten second, the money a ring of the paid share beside
+  // "paid" and "of ~€ X estimated" (no bar, no arrow), an empty day one
+  // designed row. Kosten opens the trip on Kosten in Reizen. Foto's opens the
+  // trip's Foto's tab on today in Reizen; a photo added there says so, and a
+  // full phone says that instead.
   ({ ctx, page } = await fresh());
   travelStep = 'card';
   {
-    const c = await page.evaluate(() => ({
-      tiles: document.querySelectorAll('.mte-qk [data-qk]').length,
-      old: !!document.querySelector('.mte-money-ring, .mte-money-go, .mte-tl-empty'),
-      empty: !document.querySelector('.mte-ti') && !document.querySelector('[data-mte="dayrow"]'),
-    }));
-    if (c.tiles !== 3) bad(`the card shows ${c.tiles} tiles, not three`);
-    if (c.old) bad('the card still draws the ring, the arrow or the loose empty-day text');
+    const c = await page.evaluate(() => {
+      const m = document.querySelector('[data-mte="money"]');
+      return {
+        tiles: [...document.querySelectorAll('.mte-qk [data-qk]')].map((e) => e.dataset.qk),
+        old: !!document.querySelector('.mte-money-ring, .mte-money-go, .mte-money-bar, .mte-tl-empty'),
+        ring: !!m?.querySelector('[data-mte="ring"]'), est: m?.dataset.estimateCents || '', pct: m?.dataset.pct || '',
+        line: m?.querySelector('.mte-money-est')?.textContent || '',
+        empty: !document.querySelector('.mte-ti') && !document.querySelector('[data-mte="dayrow"]'),
+      };
+    });
+    if (c.tiles.length !== 4 || c.tiles[1] !== 'costs') bad(`the card's tiles read ${JSON.stringify(c.tiles)}, not four with Kosten second`);
+    if (c.old) bad('the card still draws the bar, the arrow or the loose empty-day text');
+    if (c.est && (!c.ring || /~/.test(c.line) || !/estimated/i.test(c.line))) bad(`the money has no ring or no estimate line: ${JSON.stringify(c)}`);
     if (c.empty) bad('an empty day shows no Vandaag row');
   }
+  travelStep = 'Kosten tile';
+  await page.locator('[data-qk="costs"]').click();
+  await costsOpen(page);
+  {
+    const k = await inLayer(page, 'the Kosten tile', bad);
+    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    if (!/Costs/.test(sel || '')) bad(`the Kosten tile opened ${sel || 'no tab'}`);
+    if (k.tabs.length !== 4) bad('the Kosten tile left the trip page');
+  }
+  await ctx.close();
+  ({ ctx, page } = await fresh());
   travelStep = "Foto's";
   await page.locator('[data-qk="photos"]').click();
   await page.locator('.tph').waitFor({ timeout: 60000 });

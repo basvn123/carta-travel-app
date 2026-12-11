@@ -759,3 +759,67 @@
 
 .dayt-stop:not(.is-on) .dayt-disc { color: var(--text); --icon-cut: var(--plan-disc-bg); }
 /* fable-days:day end */
+
+/* ---- K1 trip overview 5b, the empty day (comp v4 section 5): a small line
+   drawing, "Nothing planned yet", one terracotta Add a stop, then three
+   ideas on one tint panel. No cream or white buttons. ---- */
+.day-ws .dst.is-drawn { display: grid; justify-items: center; gap: var(--space-1); margin: var(--space-3) 0 0; padding: 0; text-align: center; }
+.dst-draw { display: block; width: 136px; height: 58px; fill: none; stroke: var(--primary); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.dst-draw .dst-draw-path { stroke-width: 3; stroke-dasharray: 1 7; }
+.dst-draw .dst-draw-flag { fill: var(--plan-disc-bg); }
+.dst-draw .dst-draw-dot { fill: var(--primary); stroke: none; }
+.day-ws .dst.is-drawn .dst-h { margin: 0; font-size: var(--text-title); font-weight: 900; line-height: 1.2; }
+.day-ws .dayp.is-ideas { display: grid; gap: var(--space-3); margin-top: var(--space-3); }
+.day-ws .dayp.is-ideas .btn.dayt-add-big { min-height: 50px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); font-size: var(--text-body); font-weight: 800; box-shadow: none; }
+.dayi { display: grid; gap: var(--space-2); }
+.dayi-h { margin: var(--space-1) 0 0; color: var(--text-3); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.dayi-list { margin: 0; padding: 2px var(--space-3); border-radius: var(--radius-row); background: var(--dock-tint); list-style: none; }
+.dayi-row { display: flex; align-items: center; gap: 11px; min-height: 56px; padding: 6px 0; border-bottom: var(--stroke-hair) solid var(--plan-hair); }
+.dayi-row:last-child { border-bottom: 0; }
+.dayi-shot { flex: none; }
+.dayi-shot .day-thumb { width: 42px; height: 42px; border-radius: var(--radius-action); object-fit: cover; }
+.dayi-shot .day-thumb-empty { display: grid; place-items: center; background: var(--plan-disc-bg); color: var(--action-hover); }
+.dayi-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.dayi-t b { overflow: hidden; font-size: var(--text-body); font-weight: 800; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.dayi-t small { overflow: hidden; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.dayi-row .btn.dayi-add { flex: none; display: grid; place-items: center; width: var(--tap); min-width: var(--tap); height: var(--tap); min-height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); box-shadow: none; }
+/* The day's ground is the sand all the way down, the foot too (no grey-green). */
+.day-ws.is-drawer .map-drawer.is-full { background: var(--plan-sand); }
+.day-ws .day-ask { background: var(--plan-sand); }
+.day-ws.is-drawer,
+.day-ws.is-desk .dayws-panel { background: var(--plan-sand); }
+/* The planned day (comp v4 section 5). The day's facts as separate tint
+   chips with small terracotta icons, no cream bar. */
+.day-ws .dst-chips.is-bar { flex-wrap: wrap; gap: var(--space-1); min-height: 0; border-radius: 0; background: none; box-shadow: none; }
+.day-ws .dst-chips.is-bar .dst-chip { flex: 0 1 auto; gap: var(--space-1); min-height: 28px; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--plan-disc-bg); font-size: var(--text-caption); }
+.day-ws .dst-chips.is-bar .dst-chip + .dst-chip::before { content: none; }
+.day-ws .dst-chips.is-bar .dst-chip svg { width: 13px; height: 13px; color: var(--action-hover); }
+/* A stop: the name alone on the first line; the detail left and the price
+   right on the second; More in its own column; about 56 px a row. */
+.day-ws .dayp .dayt.is-grid > li.dayt-stop {
+  grid-template-columns: var(--day-time-col) var(--day-mark-col) minmax(0, 1fr) var(--day-cost-col) var(--tap);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "time mark body body tools" "time mark body cost tools";
+  min-height: 56px;
+  padding: 2px 0;
+}
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-time { grid-row: 1 / -1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-mark { grid-row: 1 / -1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-body { grid-row: 1 / -1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { grid-row: 1 / -1; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-name { font-size: var(--text-body); overflow-wrap: break-word; max-width: 100%; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-meta { box-sizing: border-box; max-width: 100%; padding-inline-end: var(--day-cost-col); }
+.day-ws .dayp .dayt.is-grid .dayt-stop > .dayt-cost { grid-area: cost; align-self: end; padding-bottom: var(--space-2); font-size: var(--text-body); line-height: 1.25; }
+.day-ws .dayp .dayt.is-grid .dayt-stop .dayt-tools { align-self: center; }
+/* Done: grey, a check on the line. Next (today): a tint panel, the time and the disc terracotta. */
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-done :is(.dayt-time, .dayt-name, .dayt-cost) { color: var(--text-3); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-done .dayt-disc { color: var(--text-3); }
+.day-ws .dayp .dayt.is-grid > li.dayt-stop.is-next:not(.is-on) { border-radius: var(--radius-card); background: var(--plan-disc-bg); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-next .dayt-time { color: var(--action-hover); }
+.day-ws .dayp .dayt.is-grid .dayt-stop.is-next .dayt-disc { border-radius: var(--radius-pill); background: var(--primary); color: var(--action-text); --icon-cut: var(--primary); }
+/* A walk or a ride between two stops: one 32 px line, its mark small on the rail. */
+.day-ws .dayp .dayt.is-grid > li.dayt-leg { min-height: 32px; }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-leg-text { padding-block: 0; }
+.day-ws .dayp .dayt.is-grid .btn.dayt-leg-btn { min-height: 32px; color: var(--text-3); }
+.day-ws .dayp .dayt.is-grid > li.dayt-leg .dayt-rail > svg { width: 18px; height: 18px; padding: 2px; color: var(--text-3); }
+/* K1 trip overview 5b end */

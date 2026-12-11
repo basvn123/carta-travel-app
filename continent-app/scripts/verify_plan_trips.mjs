@@ -605,43 +605,30 @@ if (await planBtn.count()) {
     // Commit 5b (P51): a town has one menu, no row of icon buttons.
     check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
       && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
-    // Owner's answer 1 (2026-12-04): a new trip has no stops yet, so each town
-    // shows its dashed box with the town's name and one Add a stop button,
-    // inside the screen; "Add a stop" for a town stays at the route's end.
+    // K1 trip overview 5b (comp v4 section 2): a town with no stops yet is
+    // one row on the line, a dashed plus and "Add a stop" (its accessible
+    // name names the town), inside the screen; Add a city left the line for
+    // the trip's More.
     const emptyTown = await page.evaluate(() => ({
       towns: document.querySelectorAll('.tpg-reel .itin-stopcard.is-editable').length,
-      boxes: [...document.querySelectorAll('.tpg-reel .itin-empty-town')].map((li) => {
-        const b = li.querySelector('.itin-empty-town-add').getBoundingClientRect();
-        const box = li.querySelector('.itin-empty-town-box').getBoundingClientRect();
-        return { text: li.innerText.replace(/\s+/g, ' ').trim(), btnH: Math.round(b.height), inside: box.left >= 0 && box.right <= window.innerWidth && b.right <= box.right + 0.5 };
+      rows: [...document.querySelectorAll('.tpg-reel .itin-empty-town')].map((li) => {
+        const b = li.querySelector('.itin-empty-town-add');
+        const r = b.getBoundingClientRect();
+        return { text: b.innerText.replace(/\s+/g, ' ').trim(), name: b.getAttribute('aria-label') || '', btnH: Math.round(r.height), inside: r.left >= 0 && r.right <= window.innerWidth + 0.5 };
       }),
+      boxes: document.querySelectorAll('.tpg-reel .itin-empty-town-box').length,
       addTown: document.querySelectorAll('.tpg-reel .itin-add .itin-add-btn').length,
-      // The last open faults, item 2: the box's button is the one "Add a stop"
-      // (the route's own line adds a city and says so); from 1024 px it stands
-      // beside the words; brought into view it stops clear of the pinned price bar.
-      addTownWords: [...document.querySelectorAll('.tpg-reel .itin-add .itin-add-btn')].map((b) => b.textContent.trim()).join('|'),
-      beside: [...document.querySelectorAll('.tpg-reel .itin-empty-town')].every((li) => {
-        const b = li.querySelector('.itin-empty-town-add').getBoundingClientRect();
-        const w = li.querySelector('.itin-empty-town-text').getBoundingClientRect();
-        return b.left >= w.right - 0.5 && b.top < w.bottom;
-      }),
-      clear: [...document.querySelectorAll('.tpg-reel .itin-empty-town-add')].map((b) => {
-        const dock = [...document.querySelectorAll('.tpg-reel .tpg-dock')].find((d) => d.getClientRects().length && getComputedStyle(d).position === 'fixed');
-        const sc = document.querySelector('.pf.is-trip-page');
-        const rest = sc ? sc.scrollTop : 0;
-        b.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-        const out = dock ? Math.round(b.getBoundingClientRect().bottom - dock.getBoundingClientRect().top) : -1;
-        if (sc) sc.scrollTop = rest;
-        return out;
-      }),
     }));
-    check('trip page: one Add a stop a town, the route\'s line adds a city', LANG !== 'en' || (emptyTown.addTownWords === 'Add a city'), emptyTown.addTownWords);
-    if (W >= 1024) check('trip page: the empty town\'s button stands beside its words', emptyTown.beside, JSON.stringify(emptyTown.boxes).slice(0, 200));
-    else check('trip page: the empty town\'s button, brought into view, is clear of the pinned price bar', emptyTown.clear.length > 0 && emptyTown.clear.every((n) => n <= 0), JSON.stringify(emptyTown.clear));
-    check('trip page: each town with no stops has its dashed box and one Add a stop for it, in the screen',
-      emptyTown.towns > 0 && emptyTown.boxes.length === emptyTown.towns && emptyTown.boxes.every((b) => b.btnH >= 44 && b.inside)
-      && (LANG !== 'en' || emptyTown.boxes.every((b) => /^(.+) has no stops yet Add a stop in \1$/.test(b.text))) && emptyTown.addTown === 1,
+    check('trip page: each town with no stops is one Add a stop row on the line, in the screen; no Add a city row',
+      emptyTown.towns > 0 && emptyTown.rows.length === emptyTown.towns && emptyTown.boxes === 0 && emptyTown.addTown === 0
+      && emptyTown.rows.every((b) => b.btnH >= 44 && b.inside)
+      && (LANG !== 'en' || emptyTown.rows.every((b) => b.text === 'Add a stop' && /^Add a stop in .+/.test(b.name))),
     JSON.stringify(emptyTown).slice(0, 300));
+    await page.locator('.tpg-reel .trip-more-btn').first().click().catch(() => {});
+    await page.waitForTimeout(500);
+    check('trip page: More holds Add a city', (await page.locator('.trip-more-sheet .trip-add-city-item').count()) === 1);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
     // Judgement trips 2, fix 1: on a phone the strip fits every day and both
     // bracket ends inside the screen; no day under 36 px.
     if (W < 769) {
@@ -878,7 +865,7 @@ if (await planBtn.count()) {
     await shot('trip-more');
     check('trip page: More holds Undo, Trip settings and Start over', (await page.locator('.trip-more-sheet .trip-undo-item, .trip-more-sheet .trip-settings-item, .trip-more-sheet .trip-startover-btn').count()) === 3);
     // Judgement plan B: the picture's order (Undo, Redo, Trip settings, Replan the route), Start over last; Rename stays in the list.
-    const moreOrder = await page.evaluate(() => [...document.querySelectorAll('.trip-more-sheet .trip-more-item')].map((b) => (b.className.match(/trip-(undo|redo|settings)-item|trip-plan-again-btn|trip-startover-btn|trip-rename-item|trip-credits-item|tpg-check/) || [''])[0]));
+    const moreOrder = await page.evaluate(() => [...document.querySelectorAll('.trip-more-sheet .trip-more-item')].map((b) => (b.className.match(/trip-(undo|redo|settings)-item|trip-plan-again-btn|trip-startover-btn|trip-rename-item|trip-credits-item|trip-add-city-item|tpg-check/) || [''])[0]));
     // Judgement plan B3: the picture's six (Start over closes them), then every other row under one hairline.
     const later = await page.evaluate(() => {
       const lis = [...document.querySelectorAll('.trip-more-sheet .trip-more-menu > li')];
@@ -1023,24 +1010,26 @@ if (await daysBtn.count()) {
       const n = document.querySelector('.dayh .dayh-trip')?.textContent.trim() || '';
       return Boolean(n) && n !== 'Your trip';
     }));
+    // K1 trip overview 5b (comp v4 section 5): a trip's empty day opens no
+    // sheet; a small line drawing, "Nothing planned yet", one terracotta Add
+    // a stop, then up to three ideas on one tint panel, each with its plus.
     const emptyDay = await page.evaluate(() => {
       const r = (q) => document.querySelector(q)?.getBoundingClientRect();
-      const scene = r('.day-ws .dst-scene'); const h = r('.day-ws .dst-h'); const add = r('.day-ws .dayp .dayt-add'); const door = r('.day-ask');
+      const draw = r('.day-ws .dst-draw'); const h = r('.day-ws .dst-h'); const add = r('.day-ws .dayp .dayt-add-big'); const door = r('.day-ask');
       return {
-        scene: Boolean(scene && scene.width), line: document.querySelector('.day-ws .dst-h')?.textContent.trim() || '',
+        draw: Boolean(draw && draw.width), line: document.querySelector('.day-ws .dst-h')?.textContent.trim() || '',
         ghosts: document.querySelectorAll('.day-ws .dayt-ghost').length,
-        adds: document.querySelectorAll('.day-ws .dayp .dayt-add').length,
-        order: Boolean(scene && h && add && door) && scene.bottom <= h.top + 1 && h.bottom <= add.top + 1 && add.bottom <= door.top + 1,
+        adds: document.querySelectorAll('.day-ws .dayp .dayt-add-big').length,
+        sheet: document.querySelectorAll('.daya-sheet').length,
+        ideas: document.querySelectorAll('.day-ws .dayi-row').length,
+        pluses: document.querySelectorAll('.day-ws .dayi-row .dayi-add').length,
+        order: Boolean(draw && h && add && door) && draw.bottom <= h.top + 1 && h.bottom <= add.top + 1 && add.bottom <= door.top + 1,
         inView: Boolean(add) && add.bottom <= window.innerHeight,
       };
     });
-    check('empty day: the picture, one line, two dashed stops, one Add a stop, Ask Viantra pinned', emptyDay.scene && emptyDay.ghosts === 2 && emptyDay.adds === 1 && emptyDay.order && emptyDay.inView, JSON.stringify(emptyDay));
-    // Judgement plan B2 days 7: the picture is the comp's scene, the building solid on its blob with the leaf and the arc.
-    check('empty day: the scene has the building, the blob, the leaf, the dashed arc and the plus', await page.evaluate(() => {
-      const s = document.querySelector('.day-ws .dst-scene');
-      return Boolean(s && s.querySelector('.hs-icon-goalCulture') && s.querySelector('.dst-scene-blob') && s.querySelector('.dst-scene-leaf') && s.querySelector('.dst-scene-arc path[stroke-dasharray]') && s.querySelector('i svg'));
-    }));
-    if (LANG === 'en') check('empty day: the line names the weekday', /^Nothing planned for (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) yet\.$/.test(emptyDay.line), emptyDay.line);
+    check('empty day: the drawing, one line, one Add a stop, up to three ideas, no sheet, Ask Viantra pinned',
+      emptyDay.draw && emptyDay.ghosts === 0 && emptyDay.adds === 1 && emptyDay.sheet === 0 && emptyDay.ideas <= 3 && emptyDay.pluses === emptyDay.ideas && emptyDay.order && emptyDay.inView, JSON.stringify(emptyDay));
+    if (LANG === 'en') check('empty day: the line says nothing is planned yet', emptyDay.line === 'Nothing planned yet', emptyDay.line);
     await page.locator('.dayh .trip-more-btn').click();
     await page.waitForTimeout(500);
     check('empty day More: Fill this day is a row with the calendar mark', await page.evaluate(() => {
@@ -1075,7 +1064,7 @@ if (await daysBtn.count()) {
     });
     check('empty day More: Your day kit shows its rows in full, clear of the pinned pill, without the old foot', kitSeen.clear && kitSeen.oldFoot === 0, JSON.stringify(kitSeen));
     // Commit 5b: a day with stops. Add three through "Add a stop", then the grid.
-    await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
+    await page.locator('.day-ws :is(.dayt-add, .dayt-add-big)').first().click().catch(() => {});
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
     const adds = page.locator('.daya .daya-add:not(.on)');
     for (let k = 0; k < 3 && (await adds.count()); k++) { await adds.first().click().catch(() => {}); await page.waitForTimeout(500); }
@@ -1465,7 +1454,7 @@ if (await daysBtn.count()) {
     // Judgement trips 4: with the walk router unreachable, one more stop
     // leaves the walks unchecked, and the day says so instead of looking checked.
     await ctx.route('https://routing.openstreetmap.de/**', (route) => route.abort());
-    await page.locator('.day-ws .dayt-add').first().click().catch(() => {});
+    await page.locator('.day-ws :is(.dayt-add, .dayt-add-big)').first().click().catch(() => {});
     await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
     await page.locator('.daya .daya-add:not(.on)').first().click().catch(() => {});
     await page.waitForTimeout(500);

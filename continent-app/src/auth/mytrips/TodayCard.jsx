@@ -14,6 +14,7 @@ import { ideasOnDay } from '../../planner/trip/ownIdeas.js';
 import { useTripDayStore } from '../../planner/trip/useTripDayStore.js';
 import { useTripCosts } from '../../planner/trip/costs/useTripCosts.js';
 import { CalGlyph, CalNextGlyph, CamGlyph, GroupGlyph, NoteGlyph } from './spend/icons.jsx';
+import { ReceiptGlyph } from './cardGlyphs.jsx';
 import { AddRow } from './spend/AddRow.jsx';
 import { TripTicket } from './TripTicket.jsx';
 import { MoneyBlock } from './MoneyBlock.jsx';
@@ -34,10 +35,12 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  * planner, the traveller's own ideas, booked things with their ticket mark);
  * an empty day is one designed row (K1 trip overview phase 4, comp v2
  * section 1: the calendar tile, "Vandaag", "Nog niets gepland", Plan je dag);
- * the money as one line, the door to the trip's Costs tab; always three
- * tiles: Morgen, Foto's (the trip's Foto's tab, today on top; adding a photo
- * lives there now) and Groep for a trip with a crew or Notities alone (on
- * the last day Morgen gives its place to Reisplan); the add row pinned over
+ * the money as a ring of the paid share beside "betaald" and the estimate
+ * (phase 5, comp v4 B), also a door to the trip's Costs tab; four tiles:
+ * Morgen, Kosten (the Costs tab), Foto's (the trip's Foto's tab, today on
+ * top; adding a photo lives there now) and Groep for a trip with a crew or
+ * Notities alone (on the last day Morgen gives its place to Notities or
+ * Reisplan); the add row pinned over
  * the dock (K1 trip overview phase 3): Add a cost opens the Costs tab's add
  * sheet, the mic is hold to talk right here and the camera opens at once,
  * each landing on Costs once saved. "Open trip" (the old Bookings tile and
@@ -47,7 +50,7 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  *   ticket               SavedTripsPanel's planModel(plan, true): the ticket's photo, menu, share and price
  *   priced, head         tripPriced() and the party size, for the money block
  *   crewNames            the crew as one line, '' when nobody is named
- *   onOpenTab(tab)       the trip page on 'photos' or 'notes' (the Foto's and Notities tiles)
+ *   onOpenTab(tab)       the trip page on 'photos', 'notes' or 'costs' (the tiles)
  *   onOpenCosts(ask)     the trip page on its Costs tab; ask 'add' opens the add sheet,
  *                        { kind: 'save', draft } keeps a spoken or scanned cost,
  *                        { kind: 'edit', draft, heard } opens it in the add sheet
@@ -123,19 +126,22 @@ export function TodayCard({
 
   const tmr = today.tomorrow;
   const openToday = () => onPlanDay?.(today.stopIndex, today.dayIndex);
-  // Always three tiles (comp v2): Morgen, Foto's, and Groep with a crew or
-  // Notities alone. On the last day there is no tomorrow: with a crew Notities
-  // takes its place, alone Reisplan (the trip page, as More's Open trip).
+  // Four tiles (comp v4 section 1, the owner's pick B): Morgen, Kosten, Foto's,
+  // and Groep with a crew or Notities alone. Kosten is the way to "just look
+  // at how the costs stand" (owner note 47), the same open as the money
+  // block. On the last day there is no tomorrow: with a crew Notities takes
+  // its place, alone Reisplan (the trip page, as More's Open trip).
   const tile = {
     tomorrow: tmr && { key: 'tomorrow', icon: <CalNextGlyph size={22} />, label: t('mt.qkTomorrow'), onClick: () => onPlanDay?.(tmr.stopIndex, tmr.dayIndex) },
+    costs: { key: 'costs', icon: <ReceiptGlyph size={22} />, label: t('tp.tab.costs'), onClick: () => (onOpenCosts ? onOpenCosts('') : onOpenTab ? onOpenTab('costs') : onOpenTrip?.()) },
     photos: { key: 'photos', icon: <CamGlyph size={22} />, label: t('tp.tab.photos'), onClick: () => (onOpenTab ? onOpenTab('photos') : onOpenTrip?.()) },
     notes: { key: 'notes', icon: <NoteGlyph size={22} />, label: t('tp.tab.notes'), onClick: () => (onOpenTab ? onOpenTab('notes') : onOpenTrip?.()) },
     people: crewNames && { key: 'people', icon: <GroupGlyph size={22} />, label: t('mte.qkGroup'), sr: `: ${crewNames}`, onClick: onCrew },
     trip: { key: 'trip', icon: <CalGlyph size={22} />, label: t('tp.tab.itinerary'), onClick: onOpenTrip },
   };
   const tiles = tile.people
-    ? [tile.tomorrow || tile.notes, tile.photos, tile.people]
-    : [tile.tomorrow || tile.trip, tile.photos, tile.notes];
+    ? [tile.tomorrow || tile.notes, tile.costs, tile.photos, tile.people]
+    : [tile.tomorrow || tile.trip, tile.costs, tile.photos, tile.notes];
   const menuActions = [
     { key: 'open', label: t('saved.openTrip'), icon: <HouseIcon.arrow size={16} />, onClick: onOpenTrip },
     ...(ticket?.menuActions || []),
@@ -191,7 +197,7 @@ export function TodayCard({
 
       {onOpenCosts && <MoneyBlock costs={costs} onOpen={() => onOpenCosts('')} />}
 
-      <div className="mte-qk">
+      <div className="mte-qk is-four">
         {tiles.map((x) => (
           <Pressable key={x.key} className="mte-qk-b" haptic="tick" onClick={x.onClick} data-qk={x.key}>
             <i aria-hidden="true">{x.icon}</i>{x.label}

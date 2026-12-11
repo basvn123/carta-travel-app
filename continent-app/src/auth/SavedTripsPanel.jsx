@@ -57,8 +57,9 @@ import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
 import {
   localToday, addDaysIso, classifyTrips, whenParts, dayPlanEndDate, orderedUnique, daysUntil,
   nightsBetween, tripFigure, visitedRecord, yearOf, deviceTripAsPlan, readinessSteps, tripStops,
-  isHappening, tripToday, europeMilestones, planBedNudge, tripPriced, plannerStateFromPlan, enArticle,
+  isHappening, tripToday, europeMilestones, planBedNudge, plannerStateFromPlan, enArticle,
 } from '../lib/myTrips.js';
+import { useTripQuote } from '../planner/trip/costs/useTripQuote.js';
 import { useVisitedCountries, toggleVisitedCountry } from '../lib/visitedCountries.js';
 import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
@@ -953,11 +954,8 @@ export function SavedTripsPanel({
   const nextModel = !todayAt && ahead.length ? planModel(ahead[0], true) : null;
   const comingModels = (todayAt ? ahead : ahead.slice(1)).map((p) => planModel(p, false));
   // The money block hands the Costs tab's hook the quote the trip page makes from this plan, and its party.
-  const happeningId = happening?.id || '';
-  const happeningPriced = useMemo(
-    () => (happening ? tripPriced(happening, { data, stayTier, lifestyle }) : null),
-    [happeningId, data, stayTier, lifestyle], // eslint-disable-line react-hooks/exhaustive-deps -- the plan row is rebuilt each render; its id names it
-  );
+  // Live flights included (K1 phase 5a), so the card and Kosten say one estimate.
+  const happeningPriced = useTripQuote(happening, { data, stayTier, lifestyle });
   const happeningState = happening ? plannerStateFromPlan(happening, { stayTier, lifestyle }) : null;
   const happeningHead = happeningState ? Math.max(1, (happeningState.groupSize || 0) + (happeningState.children || 0) + (happeningState.babies || 0)) : 1;
   const todayNode = todayAt ? (

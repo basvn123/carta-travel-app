@@ -203,6 +203,8 @@ export function TripSummary({
   inTrips = false,
   // A door from My trips' card into one of the Costs tab's add ways: { kind, n } (CostsTab `ask`).
   costAsk = null, onCostAskTaken = null,
+  // K1 trip overview 5b: a day pill opens that day (n, 1-based); absent, the pills are not buttons.
+  onOpenDay = null,
 }) {
   const { t, lang } = useI18n();
   const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
@@ -378,7 +380,8 @@ export function TripSummary({
   const chosenDay = stub?.state === 'on' ? stub.n : 1;
   const itinerary = (
     <div className="tpg-itin">
-      <DayStrip stopDetails={stopDetails} tripStart={tripStart} chosen={chosenDay} onMap={!wide && canMap ? () => setMapOpen(true) : null} />
+      <DayStrip stopDetails={stopDetails} tripStart={tripStart} chosen={chosenDay} onMap={!wide && canMap ? () => setMapOpen(true) : null}
+        onDay={onOpenDay ? (d) => onOpenDay(d.n) : null} />
       {onPlanRest && (
         <Button variant="secondary" block className="tpg-rest" iconStart={<RouteIcon size={18} />} onClick={onPlanRest}>
           {t('pf.doors.rest')}
