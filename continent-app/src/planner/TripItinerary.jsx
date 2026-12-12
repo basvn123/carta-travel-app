@@ -5,7 +5,8 @@ import { eur, eurExact, fmtHours, safeUrl } from '../lib/format.js';
 import { fmtDate } from '../lib/dates.js';
 import { formatMoney } from '../lib/money.js';
 import { TripNotes } from './trip/TripNotes.jsx';
-import { TripBookings, NotesSwitch } from './trip/TripBookings.jsx';
+import { NotesSwitch } from './trip/TripBookings.jsx';
+import { DocWallet } from './trip/DocWallet.jsx';
 import { PackList } from './trip/PackList.jsx';
 import { loadTripExtras, persistTripExtras, subscribeDayPlanStore } from './dayPlanStore.js';
 import { googleMapsDirParts, GMAPS_STOPS_PHONE, GMAPS_STOPS_DESKTOP } from '../lib/routing.js';
@@ -1225,9 +1226,11 @@ export function TripItinerary({
                             label={t('tp.stop.tools', { city: cityLabel(s.dest?.city || '') })}
                             title={cityLabel(s.dest?.city || '')}
                             btnClass="itin-stop-more tpg-disc"
+                            // K1 round 3 (D4): a move that cannot move anything is left out, not dimmed
+                            // (one place showed two big faded rows).
                             items={[
-                              { key: 'up', label: t('trip.moveUp'), Icon: UpChevron, disabled: i === 0, onClick: () => stopEdit.move(i, -1), className: 'itin-move is-up' },
-                              { key: 'down', label: t('trip.moveDown'), Icon: ChevronDownIcon, disabled: i === stopDetails.length - 1, onClick: () => stopEdit.move(i, 1), className: 'itin-move' },
+                              i > 0 && { key: 'up', label: t('trip.moveUp'), Icon: UpChevron, onClick: () => stopEdit.move(i, -1), className: 'itin-move is-up' },
+                              i < stopDetails.length - 1 && { key: 'down', label: t('trip.moveDown'), Icon: ChevronDownIcon, onClick: () => stopEdit.move(i, 1), className: 'itin-move' },
                               stopEdit.swap && { key: 'swap', label: t('tp.sw.button'), Icon: SwapIcon, onClick: () => stopEdit.swap(i), className: 'itin-swap' },
                               stopDetails.length > 1 && { key: 'remove', label: t('tp.stop.remove'), Icon: HouseIcon.bin, danger: true, onClick: () => stopEdit.remove(i), className: 'itin-remove' },
                             ]}
@@ -1530,19 +1533,20 @@ export function TripItinerary({
             <div className="tnt-tabbed">
               <NotesSwitch value={notesView} onChange={setNotesView} panelId="tnt-panel" />
               <div id="tnt-panel" role="tabpanel" aria-label={notesView === 'notes' ? t('tp.notes.title') : t('plan.toolBookings')}>
-                {notesView === 'books' && (
-                  <TripBookings rows={bookingRows} extras={extras} onChange={saveExtras} days={extrasDays} importContext={importContext} />
-                )}
-                <TripNotes
+                {/* K1 round 3 (comp v9, owner W12): Boekingen is only the
+                    documents, a wallet of kinds; the derived bookings stay in Reisplan. */}
+                {notesView === 'books' ? (
+                  <DocWallet planId={extrasPlanId || 'tripdraft'} rows={bookingRows} extras={extras} onChange={saveExtras} days={extrasDays} importContext={importContext} />
+                ) : <TripNotes
                   key={notesView}
-                  part={notesView === 'notes' ? 'notes' : 'docs'}
+                  part="notes"
                   planId={extrasPlanId || 'tripdraft'}
                   notes={extras.notes || ''}
                   onNotes={(text) => saveExtras({ ...extras, notes: text })}
                   extras={extras}
                   onExtras={saveExtras}
                   days={dayPlan.map((d) => ({ n: d.dayNum, iso: d.date || '', place: d.stop?.dest?.city || '' }))}
-                />
+                />}
               </div>
             </div>
           )}

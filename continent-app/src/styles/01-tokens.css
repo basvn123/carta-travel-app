@@ -885,6 +885,8 @@
   /* The Plan question flow (K1, reel tabs v2, checkpoint D1). */
   --plan-disc-bg:     #ecdfcd;   /* an answer's icon disc on the sand ground */
   --plan-hair:        rgb(30 36 33 / 0.1);   /* the hairline between answer rows, the dash track */
+  --plan-hair-ring:   inset 0 0 0 1px var(--plan-hair);       /* a cream field, row or disc's hairline edge */
+  --plan-edge-ring:   inset 0 0 0 var(--plan-edge) var(--action);   /* a focused cream field's one terracotta edge */
   --plan-mark:        #7b8379;   /* an unchosen answer's mark: 3:1 on sand and cream */
   --plan-row-h:       64px;      /* an answer row */
   --plan-row-disc:    48px;      /* its icon disc */

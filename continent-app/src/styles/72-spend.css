@@ -421,11 +421,8 @@
 .sp-seg button[aria-pressed="true"] { background: var(--action); color: var(--action-text); font-weight: 800; }
 .sp-seg button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .sp-each { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 8px; margin: 0; color: var(--text-2); font-size: var(--text-body); line-height: 1.3; text-align: center; }
-.sp-each b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
 .sp-splitw .sp-privnote { justify-content: center; margin: 0; }
 .sp-splitw .sp-per { margin-top: 0; }
-/* A drawn dot between two parts of one line (never a middot in the words). */
-.sp-dot { display: inline-block; flex: none; width: 4px; height: 4px; border-radius: var(--radius-pill); background: currentColor; opacity: 0.6; }
 
 /* the foot: Say it, Scan it, the one pill with the amount */
 .sp-addfoot { display: flex; align-items: center; gap: 10px; margin-top: var(--space-2); }

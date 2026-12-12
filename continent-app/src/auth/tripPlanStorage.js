@@ -85,7 +85,27 @@ export async function fetchTripPlans(userId) {
   });
 }
 
-export async function fetchTripPlanWithStops(tripPlanId) {
+// K1 round 3 (V7, V12): a door into a trip or a day fetches the plan before
+// it switches the screen (prefetchTripPlan), and the page's own load takes
+// that answer once, so the page draws with its trip instead of a loading
+// block. One read only and 15 s at most, so nothing stale is ever kept.
+const prefetched = new Map();
+/** Resolves when the plan is in or after `capMs`, whichever is first; never rejects. */
+export function prefetchTripPlan(tripPlanId, capMs = 1200) {
+  if (!tripPlanId || typeof tripPlanId !== 'string') return Promise.resolve(null);
+  const p = loadTripPlanWithStops(tripPlanId);
+  prefetched.set(tripPlanId, { at: Date.now(), p });
+  return Promise.race([p.catch(() => null), new Promise((r) => { setTimeout(() => r(null), capMs); })]);
+}
+
+export function fetchTripPlanWithStops(tripPlanId) {
+  const hit = prefetched.get(tripPlanId);
+  prefetched.delete(tripPlanId);
+  if (hit && Date.now() - hit.at < 15000) return hit.p;
+  return loadTripPlanWithStops(tripPlanId);
+}
+
+async function loadTripPlanWithStops(tripPlanId) {
   // The ?savedmock seam (dev and verify builds only): the fixture trip My
   // trips shows opens on the trip page too, so Today's door to the Costs tab
   // can be walked without an account (K1, G15 phase 2, verify_spend.mjs).

@@ -14,6 +14,7 @@
  */
 import React from 'react';
 import { Button } from './ui/index.js';
+import { ExamplePill } from './ExamplePill.jsx';
 
 /**
  *   main    the big glyph (a HouseIcon component)
@@ -41,7 +42,8 @@ export function StatePicture({ main: Main, small: Small = null, size = 'lg', cla
  *   sub       an optional second line
  *   children  chips or a row under the lines (the answers searched)
  *   action    { label, onClick, state, haptic } the one main button (Button go)
- *   quiet     { label, onClick } the quiet second way, optional
+ *   quiet     { label, onClick, example } the quiet second way, optional;
+ *             `example` draws it as the one example pill (ExamplePill)
  *   role      'alert' for a failure, 'status' for an empty result
  */
 export function StateScreen({ picture, line, sub = '', children = null, action = null, quiet = null, role = 'status', className = '' }) {
@@ -61,7 +63,8 @@ export function StateScreen({ picture, line, sub = '', children = null, action =
               {action.label}
             </Button>
           )}
-          {quiet && (
+          {quiet?.example && <ExamplePill onClick={quiet.onClick} label={quiet.label} />}
+          {quiet && !quiet.example && (
             <Button variant="quiet" block className="state-screen-quiet" data-foot="quiet" haptic="tick" onClick={quiet.onClick}>
               {quiet.label}
             </Button>

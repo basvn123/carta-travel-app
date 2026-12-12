@@ -36,6 +36,9 @@
 
 /* ---- The flight sheet ---- */
 .fsheet.tfs .fsheet-title { display: grid; gap: 2px; }
+/* K1 round 3 (owner W7, "no lines between"): no rule under the head; the close is the same cream disc as the Start sheet's. */
+.fsheet.tfs .fsheet-head { border-bottom: 0; }
+.fsheet.tfs .fsheet-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); }
 .tfs-title { font-size: var(--text-title); font-weight: 800; line-height: 1.15; }
 .tfs-party { color: var(--text-2); font-size: var(--text-body); font-weight: 500; letter-spacing: 0; }
 .tfs-body { display: grid; gap: var(--space-4); padding-top: var(--space-2); font-variant-numeric: tabular-nums; }
@@ -62,13 +65,23 @@
 .tfs-day-wd { color: var(--text-2); font-size: var(--text-label); white-space: nowrap; }
 .tfs-day b { font-size: var(--text-lead); font-weight: 800; white-space: nowrap; }
 .tfs-day b.is-none { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
-.tfs-day.is-best { outline: var(--plan-edge) solid var(--action); outline-offset: -2px; }
+.tfs-day.is-best { position: relative; outline: var(--plan-edge) solid var(--action); outline-offset: -2px; }
 .tfs-day.is-best b { color: var(--umber-700); }
+/* K1 round 3 (comp v8, owner W7): "Goedkoopst" sits on the cheapest day as a small tag. */
+.tfs-days { padding-top: var(--space-2); }
+.tfs-best { position: absolute; top: -9px; left: 50%; display: grid; place-items: center; height: 18px; padding: 0 7px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); font-size: var(--text-micro); font-weight: 800; line-height: 1; white-space: nowrap; transform: translateX(-50%); }
+/* The tag is wider than a tile at 390: on the first and last tile it hangs from the outer edge, so it never leaves the strip. */
+.tfs-day:first-child .tfs-best { left: 0; transform: none; }
+.tfs-day:last-child .tfs-best { left: auto; right: 0; transform: none; }
+.tfs-day.is-on .tfs-best { background: var(--umber-800); color: var(--action-text); }
 .tfs-day.is-on { background: var(--action); color: var(--action-text); outline-color: transparent; }
 .tfs-day.is-on .tfs-day-wd, .tfs-day.is-on b, .tfs-day.is-on b.is-none { color: var(--action-text); }
 .tfs-day:disabled { opacity: 0.45; cursor: not-allowed; }
+/* K1 round 3 (D3): a day without a fare reads empty, a dashed slot on the sand, not a cream choice. */
+.tfs-day.is-empty:not(.is-on) { background: none; outline: var(--stroke-hair) dashed var(--plan-line); outline-offset: -1px; }
+.tfs-day.is-empty:not(.is-on) .tfs-day-wd { color: var(--text-3); }
 .tfs-day:focus-visible, .tfs-chip:focus-visible, .tfs-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.tfs-cheaper, .tfs-moved { margin: calc(-1 * var(--space-2)) 0 0; color: var(--umber-700); font-size: var(--text-body); font-weight: 700; }
+.tfs-moved { margin: calc(-1 * var(--space-2)) 0 0; color: var(--umber-700); font-size: var(--text-body); font-weight: 700; }
 
 .tfs-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tfs-chip {
@@ -86,42 +99,72 @@
 .tfs-chip[aria-pressed="true"] { background: var(--umber-800); color: var(--action-text); }
 .tfs-hours { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
 
-.tfs-list { overflow: hidden; border-radius: var(--radius-row); background: var(--plan-cream); }
+/* K1 round 3 (comp v8 "Vlucht kiezen", owner W7): each flight its own cream
+   card, 12 px apart, no lines between; the airline's logo on the left, the
+   times large joined by a short line, the airports and the duration under
+   them, the price on the right; the chosen card ringed terracotta. */
+.tfs-list { display: grid; gap: var(--space-3); }
 .tfs-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  min-height: 64px;
+  min-height: 72px;
   padding: 14px 16px;
   border: 0;
-  background: none;
+  border-radius: var(--radius-card);
+  background: var(--plan-cream);
+  box-shadow: var(--plan-hair-ring);
   color: var(--text);
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
-.tfs-row + .tfs-row { border-top: var(--stroke-hair) solid var(--plan-hair); }
-.tfs-row.is-on { background: color-mix(in srgb, var(--action) 9%, var(--plan-cream)); }
+.tfs-row.is-on { box-shadow: var(--plan-edge-ring); }
+.tfs-row .flt-mark { width: 40px; height: 40px; border-radius: var(--radius-panel); font-size: var(--text-body); }
+.tfs-row .flt-mark.has-logo { background: var(--plan-sand); outline-color: var(--plan-hair); }
 .tfs-radio { flex: none; width: 22px; height: 22px; border: 2px solid var(--text-2); border-radius: var(--radius-pill); }
-.tfs-row.is-on .tfs-radio { border: 7px solid var(--action); }
-.tfs-main { display: grid; flex: 1; gap: 2px; min-width: 0; }
-.tfs-main b { font-size: var(--text-figure); font-weight: 800; }
-.tfs-main small { color: var(--text-2); font-size: var(--text-body); }
-.tfs-fig { flex: none; font-size: var(--text-figure); font-weight: 800; }
+.tfs-main { display: grid; flex: 1; grid-template-columns: auto minmax(16px, 1fr) auto; align-items: center; gap: 2px var(--space-2); min-width: 0; }
+.tfs-main .tfs-t { font-size: var(--text-figure); font-weight: 800; }
+.tfs-line { position: relative; height: 2px; border-radius: var(--radius-pill); background: var(--plan-line); }
+.tfs-line::after { content: ""; position: absolute; top: -3px; right: -1px; width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--plan-line); }
+.tfs-main small { color: var(--text-2); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+.tfs-main .tfs-how { overflow: hidden; text-align: center; text-overflow: ellipsis; }
+.tfs-fig { flex: none; min-width: 58px; font-size: var(--text-figure); font-weight: 800; text-align: end; }
 .tfs-note { margin: 0; color: var(--text-2); font-size: var(--text-body); }
 
-.tfs-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); border-radius: var(--radius-row); background: var(--plan-cream); text-align: center; }
-.tfs-empty-disc { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); }
+/* K1 round 3 (D3): nothing known on any day, the drawn ticket and one title on the sand (the Kosten empty state's tones). */
+.tfs-empty { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-4) var(--space-4) 0; text-align: center; }
 .tfs-empty b { font-size: var(--text-figure); font-weight: 800; }
+.tfs-empty-art { display: block; width: 168px; height: 120px; }
+.tfs-empty-art .is-shade { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.tfs-empty-art .is-paper { fill: var(--plan-cream); stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-linejoin: round; }
+.tfs-empty-art .is-cut { fill: none; stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-dasharray: 4 4; }
+.tfs-empty-art .is-head { fill: var(--umber-300); }
+.tfs-empty-art .is-line { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.tfs-empty-art .is-route { fill: none; stroke: var(--umber-300); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 6; }
+.tfs-empty-art .is-plane { fill: var(--action); }
+
+/* D3: the live fares on their way, three still rows in the flights' card. */
+.tfs-wait { display: grid; }
+.tfs-wait-row { display: flex; align-items: center; gap: var(--space-3); min-height: 72px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--plan-cream); }
+.tfs-wait-row .tfs-radio { width: 40px; height: 40px; border: 0; border-radius: var(--radius-panel); background: var(--plan-disc-bg); }
+.tfs-wait-lines { display: grid; flex: 1; gap: 8px; }
+.tfs-wait-lines i, .tfs-wait-fig { display: block; height: 12px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
+.tfs-wait-lines i:first-child { width: 58%; height: 14px; }
+.tfs-wait-lines i:last-child { width: 82%; }
+.tfs-wait-fig { flex: none; width: 44px; height: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tfs-wait-row { animation: hs-breathe var(--dur-breathe) var(--ease-in-out) infinite alternate; }
+  .tfs-wait-row:nth-child(3) { animation-delay: 160ms; }
+  .tfs-wait-row:nth-child(4) { animation-delay: 320ms; }
+}
 
 /* The pill stays in reach under a long list of flights. */
 .tfs-foot { position: sticky; bottom: 0; z-index: 2; display: grid; gap: 10px; margin-inline: calc(-1 * var(--space-1)); padding: var(--space-4) var(--space-1) var(--space-2); background: linear-gradient(180deg, transparent, var(--plan-sand) var(--space-4)); }
 .tfs-foot .btn.tfs-go { min-height: var(--plan-go-h); border-radius: var(--radius-pill); font-size: var(--text-figure); font-weight: 800; }
 .tfs-foot .btn.tfs-go { text-decoration: none; }
-.tfs-go .btn-label { display: inline-flex; align-items: center; gap: var(--space-3); }
-.tfs-go-fig { padding-left: var(--space-3); border-left: var(--stroke-hair) solid color-mix(in srgb, var(--action-text) 45%, transparent); }
-.tfs-foot .btn.tfs-own { min-height: 52px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-weight: 700; }
+.tfs-foot .btn.tfs-own { min-height: 52px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-weight: 800; }
 
 @media (prefers-reduced-motion: no-preference) {
   .tfs-day, .tfs-row, .tfs-chip { transition: background-color var(--dur-1) var(--ease-out); }

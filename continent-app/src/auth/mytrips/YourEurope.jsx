@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
+import { ExamplePill } from '../../components/ExamplePill.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { nightsPerYear, tripLogOrder, tripYear } from '../../lib/atlasFacts.js';
@@ -114,7 +115,7 @@ export function YourEurope({
           <div className="eu-none-acts">
             <Button variant="primary" block haptic="confirm" className="eu-none-go" iconStart={<HouseIcon.plus size={20} />}
               aria-label={t('saved.addPastTrip')} onClick={onAddPast} data-mte="add-past-empty">{t('mte.addPast')}</Button>
-            {onExample && <Button variant="quiet" block haptic="tick" className="eu-none-ex" onClick={onExample}>{t('mt.seeExample')}</Button>}
+            {onExample && <ExamplePill className="eu-none-ex" onClick={onExample} />}
           </div>
         </section>
       </div>

@@ -69,7 +69,7 @@ import {
 } from './dayPlanStore.js';
 import { loadTripDraft } from './tripDraftStore.js';
 import { plannerStore } from './plannerStore.js';
-import { aroundOf, fromDraft, dayAiPreset, dayPrefs, flightRanking } from './flow/tripSettings.js';
+import { aroundOf, draftPatch, fromDraft, dayAiPreset, dayPrefs, flightRanking } from './flow/tripSettings.js';
 
 const OPEN_DAY_KEY = 'carta.dayOpen.v1'; // T507: the day open when the page was left
 import {
@@ -89,6 +89,7 @@ import { useDayEdits } from './days/useDayEdits.jsx';
 import { useDayBuilder } from './days/useDayBuilder.js';
 import { SAVED_MOCK } from './days/dayPlannerData.js';
 import { DayPlannerStart } from './days/DayPlannerStart.jsx';
+import { TabFallback } from '../shell/TabFallback.jsx';
 import { DayBody } from './days/DayBody.jsx';
 import { DayIdeas } from './days/DayIdeas.jsx';
 import { DaysPrompt } from './flow/DaysPrompt.jsx';
@@ -430,8 +431,14 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     if (!openPlanId) return;
     (async () => {
       if (typeof openPlanId === 'object') {
-        const { planId: targetPlanId, stopIndex, dayIndex, overview: wantOverview, autoFill, bot: wantBot, fill: wantFill, addStop: wantAdd, start: wantStart } = openPlanId;
+        const { planId: targetPlanId, stopIndex, dayIndex, overview: wantOverview, autoFill, bot: wantBot, fill: wantFill, addStop: wantAdd, start: wantStart, answers } = openPlanId;
         let opened = false;
+        // K1 round 3 (V11): the trip already open moves to the asked day at
+        // once; waiting for the refetch showed the day it was on first.
+        if (targetPlanId && plan?.id === targetPlanId) {
+          if (stopIndex != null) setStopIdx(Math.max(0, stopIndex));
+          if (dayIndex != null) setDayIdx(Math.max(0, dayIndex));
+        }
         if (targetPlanId) {
           try { await openPlan(targetPlanId); opened = true; } catch { /* plan gone */ }
         } else {
@@ -451,6 +458,12 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
           // T674: the trip's day rhythm (trip settings) under the day's own
           // prefs: what was set on a day stays; what was never set follows
           // the rhythm. The detail level is the device's, set when answered.
+          // K1 round 3 (V2): the start sheet answered over the Reizen list;
+          // its answers land on this trip now that it is open.
+          if (typeof answers === 'function') {
+            const st = plannerStore.getState();
+            plannerStore.set(draftPatch(answers(fromDraft(st)), st));
+          }
           const tripSettings = fromDraft(plannerStore.getState());
           const rhythm = dayPrefs(tripSettings);
           const planKey = targetPlanId || TRIP_DRAFT_PLAN_ID;
@@ -1918,6 +1931,18 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   // over, to Viantra's questions or to the places to pick from. Back is in the
   // footer on every step, the done steps are tappable on the rail, and the
   // day plans already on this device sit under the first question.
+  // K1 round 3 (V2): a day opened from a trip (the card's Morgen, its photo,
+  // Plan days) loads after the tab mounts; App clears the hand-off once it
+  // has opened, so until then the page is loading, never the Start question
+  // or the day of another trip still held from before.
+  const handOffId = openPlanId && typeof openPlanId === 'object' ? (openPlanId.planId || TRIP_DRAFT_PLAN_ID) : openPlanId;
+  if (handOffId && plan?.id !== handOffId) {
+    return (
+      <div className="trip-planner-screen day-ws is-opening" aria-busy="true">
+        <TabFallback warm />
+      </div>
+    );
+  }
   if (!plan) {
     return <DayPlannerStart
       DATE_HORIZON_DAYS={DATE_HORIZON_DAYS} addLandingCity={addLandingCity}

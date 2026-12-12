@@ -652,7 +652,7 @@ export function VriendenHome({
             picture={{ main: HouseIcon.people, small: HouseIcon.plus }}
             line={t('ng.zeroLine')}
             action={{ label: t('ng.inviteGo'), onClick: invite, haptic: 'tick' }}
-            quiet={{ label: t('mt.seeExample'), onClick: () => setExample(true) }}
+            quiet={{ label: t('mt.seeExample'), onClick: () => setExample(true), example: true }}
           />
         )}
         <ExCtx.Provider value={Boolean(ex)}>

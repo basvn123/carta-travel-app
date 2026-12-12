@@ -360,9 +360,12 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border-soft);
+  border: 0;
   border-radius: var(--radius-card);
-  background: var(--surface);
+  /* Round 3: a cream card on the sand, not the white panel (it left the
+     panel grammar list further down for this). */
+  background: var(--plan-cream);
+  box-shadow: none;
 }
 .mt-crew-row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .mt-crew-line { flex: 1; min-width: 0; font-size: var(--text-body); color: var(--text-2); }
@@ -372,6 +375,18 @@
 .mt-crew-type .field { flex: 1; }
 .mt-crew-list { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; padding: 0; list-style: none; }
 .mt-crew-item { display: inline-flex; align-items: center; gap: 2px; padding-left: var(--space-3); border: 1px solid var(--border-soft); border-radius: var(--radius-pill); font-size: var(--text-label); }
+/* K1 round 3 (owner 2026-12-11, shot 2): "Voeg toe wie meeging" had a white
+   field and a grey button. The name is a cream pill with a hairline, Add a
+   terracotta pill that stays a quiet sand pill until a name is typed; the
+   friends to pick and the names already in are sand pills too. */
+.mt-crew-type { align-items: stretch; }
+.mt-crew-field .field-control input { min-height: 48px; padding-inline: var(--space-4); border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-size: var(--text-lead); }
+.mt-crew-field .field-control input:focus-visible { border-color: var(--action); }
+.mt-crew-type .btn.mt-crew-go { min-height: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-lead); font-weight: 800; box-shadow: none; }
+.mt-crew-type .btn.mt-crew-go:active:not(:disabled) { background: var(--primary-press); scale: var(--press-scale); }
+.mt-crew-type .btn.mt-crew-go:disabled { background: var(--plan-disc-bg); color: var(--text-3); opacity: 1; }
+.mt-crew-chips .btn { border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-weight: 800; }
+.mt-crew-item { border: 0; background: var(--plan-disc-bg); color: var(--text); font-weight: 700; }
 
 /* ── The share panel under a trip (TripSharePanel) ── */
 .mytrips .tshare {
@@ -435,6 +450,20 @@
 }
 .tshare-ask-text { margin: 0; font-size: var(--text-body); color: var(--text); }
 .tshare-ask-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* K1 round 3: sharing opens in a sand sheet (SavedTripsPanel `shareSheet`).
+   Its new look waits for its comp (owner V6); until then only no white:
+   the panel lies flat on the sand, tracks, fields and the asks are cream,
+   the plain buttons and the faces are sand discs, the main pill terracotta. */
+.fsheet.tshare-sheet :is(.tshare, .tshare-coplan) { gap: var(--space-5); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fsheet.tshare-sheet .tshare-block + .tshare-block { border-top-color: var(--plan-hair); }
+.fsheet.tshare-sheet :is(.seg.tshare-seg, .tshare-card, .tshare-ask) { border-color: var(--plan-hair); outline-color: var(--plan-hair); background: var(--plan-cream); }
+.fsheet.tshare-sheet .tshare-card { padding-inline: var(--space-3); border-radius: var(--radius-card); }
+.fsheet.tshare-sheet :is(.tshare-row, .coplan-row) { border-bottom-color: var(--plan-hair); }
+.fsheet.tshare-sheet .tshare-field .field-control select { border-color: var(--plan-hair); background: var(--plan-cream); }
+.fsheet.tshare-sheet :is(.btn.tshare-pill, .btn.tshare-ask-go, .icon-btn.tshare-disc, .coplan-face) { border-color: transparent; background: var(--plan-disc-bg); color: var(--text); box-shadow: none; }
+.fsheet.tshare-sheet .btn.tshare-ask-go.is-ready, .fsheet.tshare-sheet .btn.tshare-go { border-color: var(--action); background: var(--action); color: var(--action-text); }
+.fsheet.tshare-sheet .btn.tshare-ask-go:disabled { color: var(--text-3); }
 
 /* ── Today, while a trip runs (T924) ── */
 .mt-today {
@@ -922,8 +951,8 @@
   .mt-drop { transition: none; }
 }
 
-/* The lazy chunk's own placeholder while it loads. */
-.mt-loading { position: fixed; inset: 0; z-index: var(--z-shell); background: var(--surface-page); }
+/* The lazy chunk's own placeholder while it loads: the Reizen sand, not the cool ground (K1 round 3, D6). */
+.mt-loading { position: fixed; inset: 0; z-index: var(--z-shell); background: var(--plan-sand); }
 
 /* ── From 769 px: the page's own column, the browse width (T1041; was
    1180 px), on the page gutter ── */
@@ -988,7 +1017,6 @@
    draw it: paper, a 1 px soft hairline, the card radius, no shadow. Only
    what floats (sheets, menus, toasts) casts a shadow; plates stay plates. */
 .mt-next-card,
-.mt-crew,
 .mytrips .tshare,
 .mt-today,
 .mt-item,
@@ -1021,3 +1049,42 @@
 .mt-next-plate { align-self: flex-start; max-width: 100%; }
 .mt-next-plate .mt-next-fig .money, .mt-next-plate .money { color: var(--on-plate); font-size: var(--text-figure); font-weight: 800; }
 .mt-next-plate .mt-next-party { color: var(--on-plate-2); font-size: var(--text-caption); font-weight: 600; }
+
+/* K1 Reizen round 3 (H7, owner V6/W4, comp v8 R8Delen): Delen as its own
+   full-screen page on the sand. A back disc and "Delen"; Samen plannen with
+   the friends as faces (a terracotta + asks one) and the one pill; the lock
+   line at the foot. The pill's sheet: the house segmented controls (cream
+   track, terracotta chosen), the lifetime as a quiet pill, one main pill. */
+.tshr { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; overflow-y: auto; padding: env(safe-area-inset-top, 0px) 0 var(--safe-bottom); background: var(--plan-sand); color: var(--text); overscroll-behavior: contain; }
+.tshr-head { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: var(--space-3); width: 100%; max-width: 560px; margin: 0 auto; padding: var(--space-3) var(--gutter) var(--space-1); box-sizing: border-box; }
+.tshr .icon-btn.tshr-back { width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--plan-hair-ring); color: var(--text); }
+.tshr-title { margin: 0; font-size: var(--text-lead); font-weight: 800; text-align: center; }
+.tshr-body { display: grid; align-content: start; gap: var(--space-6); flex: 1 0 auto; width: 100%; max-width: 560px; margin: 0 auto; padding: var(--space-4) var(--gutter) var(--space-5); box-sizing: border-box; }
+.tshr-block { display: grid; gap: var(--space-4); }
+.tshr-h { margin: 0; font-size: var(--text-title); font-weight: 800; letter-spacing: -0.01em; }
+.tshr-faces { display: flex; gap: var(--space-3); margin: 0 calc(-1 * var(--gutter)); padding: 2px var(--gutter); overflow-x: auto; list-style: none; scrollbar-width: none; }
+.tshr-face { display: grid; justify-items: center; gap: 6px; width: 68px; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+/* K1 round 3: a name is never cut; a long one wraps under its face. */
+.tshr-face b { max-width: 100%; font-size: var(--text-label); font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.tshr-face:disabled { opacity: 0.6; }
+.tshr-face:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+.tshr-disc { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-pill); background: var(--umber-500); color: var(--action-text); font-size: var(--text-title); font-weight: 800; }
+.tshr-face.is-on .tshr-disc { background: var(--umber-700); }
+.tshr-badge { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--plan-sand); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.tshr-badge.is-wait { background: var(--plan-disc-bg); }
+.tshr .btn.tshr-go, .tshr-sheet .btn.tshr-go { min-height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-lead); font-weight: 800; }
+.tshr-lock { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; padding: var(--space-3) var(--gutter) var(--space-5); color: var(--text-2); font-size: var(--text-caption); font-weight: 600; text-align: center; }
+.tshr-error { margin: 0; color: var(--danger); font-size: var(--text-label); }
+.tshr .tshare-ask { display: grid; gap: var(--space-2); padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-card); background: var(--plan-cream); box-shadow: var(--plan-hair-ring); }
+.tshr .tshare-ask .btn.tshare-pill { border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.tshr .tshare-ask .btn.tshare-go { border-radius: var(--radius-pill); }
+.tshr-inv { display: grid; gap: var(--space-4); }
+.tshr-view { display: grid; justify-items: center; gap: var(--space-3); }
+.tshr-view .seg.tshr-seg { justify-self: stretch; }
+.tshr-sheet .seg.tshr-seg { padding: 4px; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--plan-hair-ring); }
+.tshr-sheet .seg.tshr-seg .seg-item { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); font-weight: 700; }
+.tshr-sheet .seg.tshr-seg .seg-item.is-selected { background: var(--action); color: var(--action-text); font-weight: 800; box-shadow: none; }
+.tshr-life { min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--plan-hair-ring); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; white-space: nowrap; cursor: pointer; }
+.tshr-life:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tshr-note { margin: 0; color: var(--text-2); font-size: var(--text-label); text-align: center; }
+.tshr-sheet .btn.tshr-stop { justify-self: center; min-height: var(--tap); color: var(--text-2); font-weight: 700; }

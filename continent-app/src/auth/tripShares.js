@@ -92,6 +92,7 @@ export function stripShareTokenFromUrl() {
  *  refused by get_shared_trip, because a heading that says "links that still
  *  work" must not list one that does not. */
 export async function fetchTripShares(tripPlanId) {
+  if (SHARE_MOCK) return [...mockLinks];
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('trip_shares')
@@ -105,6 +106,12 @@ export async function fetchTripShares(tripPlanId) {
 }
 
 export async function createTripShare(userId, tripPlanId, scope = 'itinerary', days = DEFAULT_SHARE_DAYS) {
+  if (SHARE_MOCK) {
+    const n = String(mockLinks.length + 1).padStart(12, '0');
+    const row = { token: `00000000-0000-4000-8000-${n}`, scope, created_at: new Date().toISOString(), expires_at: expiryFor(days) };
+    mockLinks = [row, ...mockLinks];
+    return row;
+  }
   const supabase = await getSupabase();
   const { data, error } = await supabase
     .from('trip_shares')
@@ -124,6 +131,7 @@ export async function createTripShare(userId, tripPlanId, scope = 'itinerary', d
  *  re-issued to a different trip by chance, and so "who did I send this to"
  *  stays answerable. */
 export async function revokeTripShare(token) {
+  if (SHARE_MOCK) { mockLinks = mockLinks.filter((l) => l.token !== token); return; }
   const supabase = await getSupabase();
   const { error } = await supabase
     .from('trip_shares')
@@ -141,6 +149,9 @@ export async function revokeTripShare(token) {
 // for a real visitor unless they type the flag themselves.
 const SHARE_MOCK = E2E_SEAMS && typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('sharemock');
+// The owner's side of the same seam (K1 round 3, the share sheet): one live
+// link to start with; making or withdrawing one changes only this list.
+let mockLinks = [{ token: '00000000-0000-4000-8000-000000000101', scope: 'itinerary', created_at: '2026-12-01T10:00:00Z', expires_at: '2027-01-01T10:00:00Z' }];
 
 const MOCK_TRIP = {
   tripPlanId: '00000000-0000-4000-8000-000000000001',

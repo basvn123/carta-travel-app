@@ -46,6 +46,7 @@ import { useTripSave } from './trip/useTripSave.js';
 import { useTripMap } from './trip/useTripMap.js';
 import { useTripPlannerEffects } from './trip/useTripPlannerEffects.js';
 import { useTripHistory } from './trip/useTripHistory.js';
+import { TabFallback } from '../shell/TabFallback.jsx';
 import { AssumptionBar } from './flow/AssumptionBar.jsx';
 import { checkWalk } from './flow/assumptions.js';
 
@@ -74,7 +75,7 @@ const TRIP_TABS = ['itinerary', 'costs', 'notes', 'photos'];
 
 
 
-export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null, inTrips = false }) {
+export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null, inTrips = false, active = true }) {
   const { t, lang } = useI18n();
   const paywall = usePaywall();
   const countryInsights = useCountryInsights();
@@ -146,11 +147,35 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
     } catch { /* sandboxed: the tab still works, the address just does not follow */ }
   }, []);
+  // K1 round 3 (G4 follow-up): the page stays mounted while another tab shows,
+  // and leaving drops `tt` from the address; coming back (the dock's Reizen)
+  // writes it again, so a reload keeps the tab the traveller was on.
+  useEffect(() => {
+    if (!active || tripTab === 'itinerary') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('tt') === tripTab) return;
+      url.searchParams.set('tt', tripTab);
+      window.history.replaceState(window.history.state, '', url);
+    } catch { /* sandboxed */ }
+  }, [active, tripTab]);
   // K1 (trip overview, phase 2): My trips' card asked the Costs tab for one of
   // its add ways; it rides with the open (useTripPlannerEffects) and the tab
   // takes it once. `n` makes every tap a new ask.
   const [costAsk, setCostAsk] = useState(null);
   const takeCostAsk = useCallback(() => setCostAsk(null), []);
+  // K1 round 3 (V7): a saved trip opened into a new entry loads after the
+  // page mounts; until it lands the page is loading, not the new-trip question.
+  const [opening, setOpening] = useState(() => Boolean(openPlanId) && !openPlanId.device);
+  // K1 round 3 (V7): a door to one tab (Costs, Photos, Edit's route) takes it
+  // in the same render as the open, so the page kept alive never paints the
+  // tab it was left on first. The open effect still writes the address.
+  const [seenOpen, setSeenOpen] = useState(null);
+  if (openPlanId && typeof openPlanId === 'object' && openPlanId !== seenOpen) {
+    setSeenOpen(openPlanId);
+    const want = openPlanId.edit ? 'itinerary' : openPlanId.tab;
+    if (TRIP_TABS.includes(want) && want !== tripTab) setTripTabState(want);
+  }
   const draft = usePlannerStore();
   const tripSet = fromDraft(draft);
   // T819: the trip page names where it starts even when the settings hold no
@@ -232,7 +257,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const { handleStartOver } = useTripPlannerEffects({
     destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
     selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast,
-    setTripTab, setView, stopRefs, t, tp, setCostAsk,
+    setTripTab, setView, stopRefs, t, tp, setCostAsk, setOpening,
   });
   // S15 (G12 B2): "Add to <trip>" from a place page while this trip is open.
   // The town becomes a stop through the route's own Add stop; a country
@@ -371,6 +396,13 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
     if (stopCount > 0 && !isPlanned) setIsPlanned(true);
   }, [stopCount, isPlanned, setIsPlanned]);
   const emptyPlanner = tp.stopDetails.length === 0;
+  if (emptyPlanner && opening) {
+    return (
+      <div className="trip-planner-screen trip-planner-blank is-opening" aria-busy="true">
+        <TabFallback warm />
+      </div>
+    );
+  }
   if (emptyPlanner) {
     return (
       <div className="trip-planner-screen trip-planner-blank">

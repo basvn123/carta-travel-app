@@ -69,16 +69,20 @@ export function openShared(from, key, commit) {
  * reduced motion, or a transition already running, and the tab simply
  * changes. The class on <html> scopes the keyframes to tab changes, so the
  * shared photograph's transition keeps its own.
+ * K1 round 3 (V7, V12): `until`, when given, returns a promise for the new
+ * tab being drawn (a trip or day still loading its plan); the old screen
+ * stays frozen until then, so the fade goes straight to the finished page.
  * @param {Function} commit  the state change that shows the new tab
+ * @param {Function} [until] returns a promise that resolves when the new tab is drawn
  */
-export function crossTab(commit) {
+export function crossTab(commit, until = null) {
   if (running || !sharedSupported()) { commit(); return; }
   const root = document.documentElement;
   let t;
   try {
     running = true;
     root.classList.add('tab-vt');
-    t = document.startViewTransition(() => { flushSync(commit); });
+    t = document.startViewTransition(() => { flushSync(commit); return until ? until() : undefined; });
   } catch {
     running = false;
     root.classList.remove('tab-vt');

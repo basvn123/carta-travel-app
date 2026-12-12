@@ -401,6 +401,9 @@ export function seedQuery(seed) {
 export function tabHref(key, search = (typeof window !== 'undefined' ? window.location.search : ''), opts = {}) {
   const q = new URLSearchParams(search);
   for (const k of PLACE_PARAM_KEYS) q.delete(k);
+  // K1 round 3 (G4): the trip page's tab (`tt`, TripPlannerTab) is the trip
+  // page's own; any other place drops it (tt=costs rode into Reizen and Vrienden).
+  if (key !== 'trip') q.delete('tt');
   for (const [k, v] of Object.entries(placeParams(key, opts))) q.set(k, v);
   if (key === 'account' && opts.view && opts.view !== 'home' && ACCOUNT_VIEWS.includes(opts.view)) q.set('view', opts.view);
   if (key === 'together' && opts.view && opts.view !== 'home' && TOGETHER_VIEWS.includes(opts.view)) {

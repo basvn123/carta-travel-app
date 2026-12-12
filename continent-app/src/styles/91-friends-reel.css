@@ -459,6 +459,19 @@
 .fr-m-ph::after { content: ""; position: absolute; inset: 15% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
 .fr-m-ph .fr-m-img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
 .fr-m-none { position: absolute; inset: 0; display: grid; place-items: center; }
+/* K1 round 3 (owner recording fa74b005): "Deze maand" showed the dark fade
+   on bare sand, then the photo popped in. While the photo loads its box is a
+   warm sand slab with the words in ink; when TogetherPage marks the img
+   loaded, photo, fade and white words arrive together in a short fade.
+   Reduced motion: the same end state, no fade. */
+.fr-m-ph:has(img.fr-m-img:not(.is-loaded)) { background: var(--plan-disc-bg); }
+.fr-m-ph:has(img.fr-m-img:not(.is-loaded))::after { opacity: 0; }
+.fr-m-ph img.fr-m-img:not(.is-loaded) { opacity: 0; }
+.fr-m-ph:has(img.fr-m-img:not(.is-loaded)) .fr-m-go { color: var(--text); text-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .fr-m-ph::after, .fr-m-ph img.fr-m-img { transition: opacity var(--dur-3) var(--ease-out); }
+  .fr-m-ph .fr-m-go { transition: color var(--dur-3) var(--ease-out); }
+}
 
 /* The dates over the title, on the photo's foot; the title is the card's
    one link and covers the photo, under the pill and the "..." disc. */

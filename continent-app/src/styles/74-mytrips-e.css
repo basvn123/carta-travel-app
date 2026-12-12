@@ -153,6 +153,10 @@
 }
 
 .mte-hero-top > * { pointer-events: auto; }
+/* K1 round 3 (V12): on desktop the More menu drops down over the ticket stub
+   (z-index 4); while it is open it stands above it, so every row takes its
+   click (the stub covered Reis bewerken, Dagen plannen and Verwijderen). */
+.mte-hero-top:has([aria-expanded="true"]) { z-index: 5; }
 
 .mte-pill {
   display: inline-flex;

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 const { notePlan } = await import('../src/planner/trip/noteRows.js');
-const { walletPasses, passKind, passTitle, passKey } = await import('../src/planner/trip/docWallet.js');
+const { walletPasses, passKind, passTitle, passKey, fileKind, walletCards, kindsToAdd } = await import('../src/planner/trip/docWallet.js');
 
 test('the whole trip pins on top; the days follow, newest day first', () => {
   const p = notePlan([
@@ -39,4 +39,23 @@ test('the wallet stacks back to front, the newest in front at depth 0', () => {
   const w = walletPasses(files);
   assert.deepEqual(w.map((p) => [p.file.id, p.depth]), [['a', 2], ['b', 1], ['c', 0]]);
   assert.deepEqual(walletPasses([]), []);
+});
+
+// K1 Reizen round 3 (comp v9, owner W12): Boekingen is a wallet of kinds.
+test('the Boekingen wallet: a card a kind, old files find their kind, the + offers the rest', () => {
+  assert.equal(fileKind({ name: 'polis.pdf', kind: 'insurance' }), 'insurance');
+  assert.equal(fileKind({ name: 'boarding-pass.pdf' }), 'flight');
+  assert.equal(fileKind({ name: 'scan.jpg', kind: 'nonsense' }), 'other');
+  const none = walletCards([]);
+  assert.deepEqual(none.map((c) => c.kind), ['flight', 'stay', 'insurance']);
+  assert.deepEqual(kindsToAdd(none), ['id', 'other']);
+  const cards = walletCards([
+    { id: 'a', name: 'paspoort.jpg', kind: 'id', addedAt: 1 },
+    { id: 'b', name: 'old-instap.pdf', addedAt: 2 },
+    { id: 'c', name: 'new-ticket.pdf', kind: 'flight', addedAt: 3 },
+  ], { custom: 1 });
+  assert.deepEqual(cards.map((c) => c.kind), ['flight', 'stay', 'insurance', 'id', 'other']);
+  assert.deepEqual(cards[0].files.map((f) => f.id), ['c', 'b']);
+  assert.deepEqual(kindsToAdd(cards), []);
+  assert.deepEqual(walletCards([], { extra: ['other'] }).map((c) => c.kind), ['flight', 'stay', 'insurance', 'other']);
 });

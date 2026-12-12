@@ -780,8 +780,12 @@ if (await planBtn.count()) {
       await page.locator('.tpg-reel .itin-stop-more').first().click();
       await page.waitForTimeout(600);
       await shot('trip-stay');
-      check('stay menu: holds the nights, the bed and its booking links, then the moves', (await page.locator('.trip-more-sheet .itin-nights .fstepper-btn').count()) === 2
-        && (await page.locator('.trip-more-sheet .itin-lodging').count()) === 1 && (await page.locator('.trip-more-sheet .itin-move').count()) === 2,
+      // K1 round 3 (D4): the first stay can only move down, so it shows one move (none on a one-place trip), never a dimmed one.
+      const stayCount = await page.locator('.tpg-reel .itin-stopcard').count();
+      check('stay menu: holds the nights, the bed and its booking links, then the moves it can make', (await page.locator('.trip-more-sheet .itin-nights .fstepper-btn').count()) === 2
+        && (await page.locator('.trip-more-sheet .itin-lodging').count()) === 1
+        && (await page.locator('.trip-more-sheet .itin-move').count()) === (stayCount > 1 ? 1 : 0)
+        && (await page.locator('.trip-more-sheet .itin-move:disabled').count()) === 0,
         `${await page.locator('.trip-more-sheet .itin-find').count()} links`);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
@@ -1417,21 +1421,21 @@ if (await daysBtn.count()) {
     // round send, and the account line with its two ways on at the field.
     const ask = await page.evaluate(() => {
       const r = (q) => document.querySelector(q)?.getBoundingClientRect();
-      const head = r('.dbot .dbot-head'); const intro = r('.dbot .dbot-intro'); const tryH = r('.dbot .dbot-try-h'); const form = r('.dbot .dbot-form'); const out = r('.dbot .dbot-out'); const send = r('.dbot .dbot-send');
+      const head = r('.dbot .dbot-head'); const intro = r('.dbot .dbot-hello'); const tryH = r('.dbot .dbot-try-h'); const form = r('.dbot .dbot-form'); const out = r('.dbot .dbot-out'); const send = r('.dbot .dbot-send');
       const white = [...document.querySelectorAll('.dbot, .dbot > *, .dbot .btn, .dbot .dbot-input')].filter((e) => getComputedStyle(e).backgroundColor === 'rgb(255, 255, 255)').length;
       return {
         intro: Boolean(intro && intro.height), chips: document.querySelectorAll('.dbot .dbot-asks .dbot-ask').length,
         field: document.querySelectorAll('.dbot textarea.dbot-input').length, send: send ? Math.round(send.width) : 0,
         outBtns: document.querySelectorAll('.dbot .dbot-out .btn').length,
-        order: Boolean(head && intro && tryH && form && out) && head.bottom <= intro.top + 1 && intro.bottom <= tryH.top + 1 && tryH.bottom <= form.top + 1 && form.bottom <= out.top + 1,
+        order: Boolean(head && intro && form && out) && head.bottom <= intro.top + 1 && intro.bottom <= form.top + 1 && form.bottom <= out.top + 1,
         headTop: head ? Math.round(head.top) : -1, white,
-        gap: tryH && intro ? Math.round(tryH.top - intro.bottom) : -1,
+        gap: tryH && intro ? Math.round(tryH.top - intro.bottom) : -1, cover: Math.round(document.querySelector('.dbot')?.getBoundingClientRect().height || 0),
       };
     });
-    check('Ask Viantra (signed out): one line, "Or try" chips, the field and its round send, the account line, in that order', ask.intro && ask.chips === 3 && ask.field === 1 && ask.send >= 44 && ask.outBtns === 2 && ask.order, JSON.stringify(ask));
+    check('Ask Viantra (signed out): the empty state, the asks, the field and its round send, the account line, in that order', ask.intro && ask.chips === 3 && ask.field === 1 && ask.send >= 44 && ask.outBtns === 2 && ask.order, JSON.stringify(ask));
     // Beside the day (from 1024 px) the chat is a column with its field at the foot; as a sheet it hugs its content.
-    check('Ask Viantra: no white surface, and as a sheet no empty stretch over 160 px', ask.white === 0 && ask.gap >= 0 && (W >= 1024 || ask.gap <= 160), JSON.stringify(ask));
-    if (W < 769) check('Ask Viantra (phone): a sheet over the day, the day\'s head still in view', ask.headTop > 100, String(ask.headTop));
+    check('Ask Viantra: no white surface', ask.white === 0, JSON.stringify(ask));
+    if (W < 769) check('Ask Viantra (phone): the chat covers the screen (K1 round 3, V4)', ask.headTop <= 60 && ask.cover >= 844 - 2, JSON.stringify({ headTop: ask.headTop, cover: ask.cover }));
     // Judgement plan B2 days 6: focused, the field shows one terracotta edge, no second ring outside it.
     {
       const ring = await page.evaluate(() => {

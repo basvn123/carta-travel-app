@@ -14,7 +14,7 @@ globalThis.window.localStorage = {
 };
 globalThis.localStorage = globalThis.window.localStorage;
 
-const { wallKinds, photoGroups, drawablePhoto, tripDays } = await import('../src/planner/trip/photoWall.js');
+const { wallKinds, photoGroups, drawablePhoto, tripDays, photoRatio } = await import('../src/planner/trip/photoWall.js');
 const { noteGroups } = await import('../src/planner/trip/noteRows.js');
 const { addTripPhotos, MAX_PHOTOS } = await import('../src/auth/pastTripMemory.js');
 const { loadTripExtras, persistTripExtras } = await import('../src/planner/dayPlanStore.js');
@@ -26,6 +26,13 @@ test('a day wall: the first photo big, then pairs, a last odd one wide', () => {
   assert.deepEqual(wallKinds(4), ['big', 'side', 'side', 'wide']);
   assert.deepEqual(wallKinds(5), ['big', 'side', 'side', 'pair', 'pair']);
   assert.deepEqual(wallKinds(6), ['big', 'side', 'side', 'pair', 'pair', 'wide']);
+});
+
+test('a wall tile takes its photo\'s own shape, square until it loads (K1 round 3, V15)', () => {
+  assert.equal(photoRatio(1600, 1200), 1.333);
+  assert.equal(photoRatio(900, 1600), 0.563);
+  assert.equal(photoRatio(0, 0), 1);
+  assert.equal(photoRatio(undefined, 400), 1);
 });
 
 test('photos group by day, newest day first, the day-less ones last; foreign URLs never draw', () => {

@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -26,6 +27,31 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   // The day planner plans nights, not the way home: `home` false drops that day.
   const days = home ? strip.days : strip.days.slice(0, -1);
   const { brackets } = strip;
+  // K1 round 3 (V2, V11): a long trip scrolls; the edge that hides more days
+  // fades (a hard cut read as overflow), the pills snap whole, and the
+  // chosen day starts in view instead of day 1.
+  const wrap = useRef(null);
+  const [more, setMore] = useState('');
+  const measure = useCallback(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const next = max <= 1 ? '' : `${el.scrollLeft > 1 ? ' has-more-l' : ''}${el.scrollLeft < max - 1 ? ' has-more-r' : ''}`;
+    setMore((cur) => (cur === next ? cur : next));
+  }, []);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return undefined;
+    const on = el.querySelector('.daystrip-day.is-on');
+    if (on && el.scrollWidth > el.clientWidth) {
+      const left = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+      el.scrollLeft = Math.max(0, Math.min(left, el.scrollWidth - el.clientWidth));
+    }
+    measure();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [chosen, days.length, measure]);
   if (!days.length) return null;
   const fmt = (iso, opts) => {
     try { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { ...opts, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)); } catch { return ''; }
@@ -33,7 +59,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
   const on = brackets.find((b) => chosen >= b.from && chosen <= b.to);
   const last = days[days.length - 1];
   return (
-    <div className="daystrip-wrap">
+    <div className={`daystrip-wrap${more}`} ref={wrap} onScroll={measure}>
       {/* On a phone the days share the width (judgement trips 2); past nine
           a day would be under 36 px, so a long trip scrolls instead. */}
       <div className={`daystrip${days.length > 9 ? ' is-long' : ''}`} style={{ '--days': days.length }} role="group" aria-label={t('tp.strip.label')}>

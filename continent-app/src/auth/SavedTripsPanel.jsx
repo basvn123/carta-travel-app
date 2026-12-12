@@ -9,8 +9,11 @@ import {
 import { tripsStore } from '../planner/tripsStore.js';
 import { CalendarIcon, CameraIcon, RouteIcon, LinkIcon, PencilIcon, ReceiptIcon } from '../components/Icons.jsx';
 import { shareReceiptOn } from '../lib/share/flag.js';
+import { cityLabel } from '../lib/placeName.js';
 // T1175: the receipt sheet loads on first use; it is behind a flag.
 const ShareReceiptSheet = lazy(() => import('../components/ShareReceiptSheet.jsx').then((m) => ({ default: m.ShareReceiptSheet })));
+// K1 round 3 (V2): the card's Plan your day opens the one start over this list.
+const DaysPrompt = lazy(() => import('../planner/flow/DaysPrompt.jsx').then((m) => ({ default: m.DaysPrompt })));
 // T1215 (T1152-g): the taste card, its profile code and the taxonomy map load
 // with the Your Europe tab, not with My trips.
 import { Button } from '../components/ui/index.js';
@@ -65,6 +68,7 @@ import { UNDO_MS, UndoToast, CrewBar } from './mytrips/parts.jsx';
 import { SiteFooter } from '../components/SiteFooter.jsx';
 import { TripsTab, VisitedCountriesSheet, MT_TABS } from './mytrips/MyTripsTabs.jsx';
 import { MtHead } from './mytrips/MtHead.jsx';
+import { useSwipeTabs } from '../hooks/useSwipeTabs.js';
 import { BAND_CUTOFFS } from '../lib/rating.js';
 import { YourEurope } from './mytrips/YourEurope.jsx';
 import { EuropeStage } from './mytrips/EuropeStage.jsx';
@@ -83,7 +87,6 @@ import { SavedTab } from './mytrips/SavedTab.jsx';
 import { useSharedLists, MOCK_FRIENDS } from './sharedLists.js';
 import { sharedKeys } from '../lib/sharedListModel.js';
 import { useSavedLists, loadSavedLists, noteSaved, createList, setNote } from '../lib/savedLists.js';
-import { scrollBehavior } from '../lib/motion.js';
 import { TodayCard } from './mytrips/TodayCard.jsx';
 import { UnitSheet, UnitButton, RateTrip, tripInUnit, unitShort } from './mytrips/TripParts.jsx';
 import { shareRouteImage } from './mytrips/atlas/routeImage.js';
@@ -277,6 +280,15 @@ const readTab = () => {
   } catch { return 'trips'; }
 };
 const writeStored = (key, v) => { try { localStorage.setItem(key, v); } catch { /* private mode */ } };
+// K1 round 3 (V1): whether the list last held a trip ahead. The page lands on
+// Trips when one is known, and the plans arrive after the first paint, so
+// without this it opened on the stored tab (Saved) and jumped to Trips a
+// frame later, every time it opened.
+const AHEAD_KEY = 'carta.savedTripsAhead';
+const initialTab = () => {
+  try { if (localStorage.getItem(AHEAD_KEY) === '1') return 'trips'; } catch { /* private mode */ }
+  return readTab();
+};
 
 export function SavedTripsPanel({
   data, onLoadTripPlan, onOpenAuth, onOpenDayPlan, onGoToTab,
@@ -316,9 +328,12 @@ export function SavedTripsPanel({
   // K1 (trip overview): back from a trip opened here, the list stands where it was.
   useEffect(() => { restoreListScroll(); }, []);
 
-  const [tab, setTab] = useState(readTab);
+  const [tab, setTab] = useState(initialTab);
   const pickedRef = useRef(false);
   const pickTab = (v) => { pickedRef.current = true; setTab(v); writeStored(TAB_KEY, v); };
+  // K1 round 3 (V10): the content swipes between the three tabs like a pager; the strip's bar follows.
+  const tabStripRef = useRef(null);
+  const swipePane = useSwipeTabs({ ids: MT_TABS, value: tab, onChange: pickTab, stripRef: tabStripRef });
   // K1: the staged arrival, decided once at mount (see mytrips/arrival.js);
   // the class comes off when it has played so a later render never replays it.
   const [arriving, setArriving] = useState(() => shouldArrive());
@@ -677,29 +692,37 @@ export function SavedTripsPanel({
       onContested={SAVED_MOCK ? undefined : loadStatements}
     />
   ) : null);
-  const sharePanelFor = (planId, title) => (openShare === planId && user ? (
+  // K1 round 3 (owner 2026-12-11): sharing opens in a sand sheet over the
+  // list, not as a white panel under the card, so it reads the same from the
+  // card, a row's menu and the paper plane. One sheet for whichever trip asked.
+  const sharePlan = openShare ? tripPlans.find((tp) => tp.id === openShare) || null : null;
+  // K1 Reizen round 3 (H7, owner V6): Delen is its own full-screen page now;
+  // it takes focus and hands it back to the button that opened it.
+  const shareSheet = openShare && (user || SAVED_MOCK) ? (
     <TripSharePanel
-      userId={user.id}
-      tripPlanId={planId}
-      title={title}
-      visibility={visById[planId] || tripPlans.find((tp) => tp.id === planId)?.visibility || 'private'}
+      userId={user?.id || ''}
+      tripPlanId={openShare}
+      title={sharePlan ? journeyParts(sharePlan).title : ''}
+      visibility={visById[openShare] || sharePlan?.visibility || 'private'}
       onVisibility={(id, v) => setVisById((cur) => ({ ...cur, [id]: v }))}
-      canInvite={!tripPlans.find((tp) => tp.id === planId)?.coplan}
+      canInvite={!sharePlan?.coplan}
+      onClose={() => setOpenShare('')}
     />
-  ) : null);
+  ) : null;
   const toggleShare = (planId) => {
     if (!user && !SAVED_MOCK) { onOpenAuth?.(); return; }
-    const opening = openShare !== planId;
-    setOpenShare(opening ? planId : '');
-    // The panel opens under the card: bring it into view and give it focus,
-    // so a phone user is not left looking at a button that did nothing.
-    if (opening) {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        const el = document.getElementById(`tshare-${planId}`);
-        el?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
-        el?.focus({ preventScroll: true });
-      }));
-    }
+    if (openShare === planId) { setOpenShare(''); return; }
+    // From a menu row, wait for that menu sheet to leave: its focus trap hands
+    // focus back to the button that opened the menu, and the share sheet then
+    // keeps that button as the place to return focus to when it closes.
+    const leaving = document.querySelector('.fsheet[role="dialog"]');
+    if (!leaving) { setOpenShare(planId); return; }
+    const t0 = performance.now();
+    const wait = () => {
+      if (document.contains(leaving) && performance.now() - t0 < 700) requestAnimationFrame(wait);
+      else setOpenShare(planId);
+    };
+    requestAnimationFrame(wait);
   };
 
   // ── Trips: view models for the focal card and the rows. ──
@@ -707,6 +730,8 @@ export function SavedTripsPanel({
   // T1175 (K7): the receipt image sheet, for the trip whose menu asked.
   const receiptFlag = useMemo(() => shareReceiptOn(), []);
   const [receiptFor, setReceiptFor] = useState('');
+  // K1 round 3 (V2): the day the start sheet is open for ({ planId, stopIndex, dayIndex, n, date, town }), over the list.
+  const [startDay, setStartDay] = useState(null);
   const isoFor = (countries) => COUNTRY_ISO2[countries?.[0]] || '';
 
   // Browser storage is read once per plan list and per store change, never
@@ -816,7 +841,7 @@ export function SavedTripsPanel({
         <Button variant="quiet" size="sm" onClick={onOpenAuth}>{t('saved.signIn')}</Button>
       </p>
     ) : null
-    ) : <>{statementFor(p.id)}{sharePanelFor(p.id, parts.title)}</>;
+    ) : statementFor(p.id);
     const common = {
       id: p.id,
       title: parts.title,
@@ -970,14 +995,23 @@ export function SavedTripsPanel({
         priced={happeningPriced}
         head={happeningHead}
         crewNames={planLocal[happening.id]?.crewLine || ''}
-        onPlanDay={(stopIndex, dayIndex, extra = null) => onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex, ...(extra || {}) })}
+        onPlanDay={(stopIndex, dayIndex, extra = null) => {
+          // V2: the start opens here, over the list; only the chosen way leaves for the day.
+          if (extra?.start) {
+            setStartDay({
+              planId: happening.id, stopIndex, dayIndex, n: todayAt.dayNum, date: todayIso,
+              town: cityLabel(destinations?.[todayAt.stop?.id]?.city || todayAt.stop?.city || ''),
+            });
+            return;
+          }
+          onOpenDayPlan?.({ planId: happening.id, stopIndex, dayIndex, ...(extra || {}) });
+        }}
         onOpenTrip={() => onLoadTripPlan?.(happening.id)}
         onOpenTab={onLoadTripPlan ? (tab) => onLoadTripPlan({ id: happening.id, tab }) : null}
         onOpenCosts={onLoadTripPlan ? (kind) => onLoadTripPlan({ id: happening.id, tab: 'costs', ...(kind ? { cost: kind } : {}) }) : null}
         onCrew={() => toggleShare(happening.id)}
       />
       {statementFor(happening.id)}
-      {sharePanelFor(happening.id, journeyParts(happening).title)}
     </div>
   ) : null;
   // Drafts the device's Plan home lists that no account plan or the device
@@ -1117,7 +1151,6 @@ export function SavedTripsPanel({
             {showing && mem && <TripMemoryView memory={mem} onEdit={() => openPastForm(editableFromPlan(p, mem))} />}
             {showing && crewBarFor(p.id)}
             {statementFor(p.id)}
-            {sharePanelFor(p.id, parts.title)}
           </>
         ),
       };
@@ -1424,9 +1457,7 @@ export function SavedTripsPanel({
         // opens under the card any more, and Plan again is gone from here.
         // Open in planner and Share stay in the card's menu.
         onOpen: edit,
-        below: x.kind === 'plan' && (statementByPlan[x.item.id] || openShare === x.item.id)
-          ? <>{statementFor(x.item.id)}{sharePanelFor(x.item.id, row.title)}</>
-          : null,
+        below: x.kind === 'plan' && statementByPlan[x.item.id] ? statementFor(x.item.id) : null,
       };
     });
   // Your Europe's stamps (N12): the newest past trips with a place and a photo, and the next trip.
@@ -1531,6 +1562,9 @@ export function SavedTripsPanel({
   useEffect(() => {
     if (!pickedRef.current && tripsCount > 0 && tab !== 'trips') setTab('trips');
   }, [tripsCount]); // eslint-disable-line react-hooks/exhaustive-deps -- runs when the plans arrive
+  useEffect(() => {
+    if (!tripPlansLoading) writeStored(AHEAD_KEY, tripsCount > 0 ? '1' : '0');
+  }, [tripsCount, tripPlansLoading]);
 
   // Owner 2026-12-09: adding an earlier trip is its own sheet, no longer a
   // form inside the page (which pulled the badges, the year card and an
@@ -1585,19 +1619,41 @@ export function SavedTripsPanel({
           <ShareReceiptSheet plan={receiptPlan} data={data} stayTier={stayTier} lifestyle={lifestyle} onClose={() => setReceiptFor('')} />
         </Suspense>
       )}
+      {startDay && (
+        <Suspense fallback={null}>
+          <DaysPrompt
+            day={startDay}
+            defer
+            onClose={() => setStartDay(null)}
+            onPlan={(how, scope, answers) => {
+              const at = { planId: startDay.planId, stopIndex: startDay.stopIndex, dayIndex: startDay.dayIndex, answers };
+              setStartDay(null);
+              // The same hand-offs as the trip page's start (TripOverlays): one day opens
+              // filled, with Ask Viantra, or on its add-stop sheet; every day from day 1.
+              if (scope === 'day') {
+                onOpenDayPlan?.(how === 'carta' ? { ...at, fill: true } : how === 'bot' ? { ...at, bot: true } : { ...at, addStop: true });
+                return;
+              }
+              const first = { planId: startDay.planId, stopIndex: 0, dayIndex: 0, answers };
+              onOpenDayPlan?.(how === 'carta' ? { ...first, autoFill: true } : how === 'bot' ? { ...first, bot: true } : { ...first, overview: true });
+            }}
+          />
+        </Suspense>
+      )}
       <div className={`panel open account-panel saved-trips-panel${arriving ? ' is-arriving' : ''}`}>
         <header className="panel-header saved-panel-header mt-header">
           {/* From Trips the next trip is preselected, as its card's own link did. */}
           <MtHead
             tab={tab}
             onTab={pickTab}
+            stripRef={tabStripRef}
             onAddBooking={() => setBook({ planId: tab === 'trips' && !showExample ? bookPlans.find((b) => b.id === (happening || nextPlan)?.id)?.id || '' : '' })}
           />
         </header>
 
         <InstallHint hasSavedTrip={trips.length > 0 || tripPlans.length > 0 || dayPlans.length > 0 || !!devicePlan} />
 
-        <div className={`mt-panel is-${tab}`} id="mytrips-panel" role="tabpanel" aria-labelledby="mytrips-panel-title">
+        <div ref={swipePane} className={`mt-panel is-${tab}`} id="mytrips-panel" role="tabpanel" aria-labelledby="mytrips-panel-title">
           {/* The section's name as the page's h2, for the heading outline; the
               tab above already shows it. */}
           <h2 className="sr-only" id="mytrips-panel-title">{t(tab === 'trips' ? 'mt.tabTrips' : tab === 'saved' ? 'mt.tabSaved' : 'mt.tabEurope')}</h2>
@@ -1724,6 +1780,7 @@ export function SavedTripsPanel({
         </div>
 
         {pastSheet}
+        {shareSheet}
         {countryInfo && (
           <CountrySheet
             info={countryInfo}
