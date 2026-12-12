@@ -127,12 +127,12 @@ async function runOne(browser, v, w) {
       const p = document.querySelector('.saved-trips-panel');
       const plate = p.querySelector('[data-mte="book"]');
       const pr = plate?.getBoundingClientRect();
-      const face = p.querySelector('.mte-tp .page-face');
+      const face = p.querySelector('.mte-top .mte-me');
       const fr = face?.getBoundingClientRect();
       return {
-        // Owner 2026-12-10 (head comp v1 B): a round icon below 1024 px, its word from 1024 px; the switch is one row with it.
-        plate: !!plate && pr.height >= 40 && (plate.getAttribute('aria-label') || '').length > 3 && (innerWidth < 1024 || plate.innerText.trim().length > 3),
-        row: (() => { const r = p.querySelector('.mte-hrow'); const tl = p.querySelector('.mte-seg .ui-tabs')?.getBoundingClientRect(); return !!r && !!tl && tl.right <= pr.left + 1 && Math.abs((tl.top + tl.bottom) / 2 - (pr.top + pr.bottom) / 2) < 4; })(),
+        // K1 round 3 (owner V10, comp v7): the Boeking pill top right, the tab strip right under it, edge to edge.
+        plate: !!plate && pr.height >= 40 && (plate.getAttribute('aria-label') || '').length > 3 && plate.innerText.trim().length > 3,
+        row: (() => { const st = p.querySelector('.mte-strip')?.getBoundingClientRect(); return !!st && st.top >= pr.bottom - 1 && Math.abs(st.right - pr.right) < 2; })(),
         counts: [...p.querySelectorAll('[role="tab"]')].filter((t) => /\d/.test(t.innerText)).length,
         h1: p.querySelectorAll('h1').length,
         face: innerWidth >= 1024 || (!!face && fr.width >= 44 && !!face.querySelector('a, button')),
@@ -147,7 +147,7 @@ async function runOne(browser, v, w) {
     const panes = await page.evaluate(() => {
       const p = document.querySelector('.saved-trips-panel');
       const bx = (s) => { const e = p.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
-      const head = bx('.mt-header .mte-seg');
+      const head = bx('.mte-strip');
       const right = bx('.mt-panel.is-trips :is(.mte-next, .mt-next)') || bx('.mt-panel.is-europe .mte-europe:not(.is-empty) > .mte-eu');
       if (!head || !right) return null;
       const name = p.querySelector('.mt-panel.is-trips [data-mte="ticket"] :is(h2, h3)')?.innerText.trim() || '';
@@ -259,7 +259,7 @@ async function flowPlacement(browser, v, tab, height) {
       const map = box('.mt-split-map [data-mte="saved-map"]');
       // The Fable judge of My trips, fix 10: the map is the right pane from the
       // top (beside the head, not under it), so the first screen's right half is never empty.
-      const seg = box('.mt-header .mte-seg');
+      const seg = box('.mte-strip');
       return { hero: !!list, beside: !!(list && map && seg && map.l >= list.r - 1 && map.l >= seg.r - 1 && map.t < seg.b), under: true, pastInSlot: !!document.querySelector('.atlas-slot'), log: false };
     }
     const slot = box('.atlas-slot');
@@ -374,7 +374,7 @@ const layerFacts = (page) => page.evaluate(() => {
   return {
     list: !!document.querySelector('.saved-trips-panel'), trips: on('trips'), plan: on('plan'),
     overflow: d.scrollWidth - d.clientWidth, side,
-    tabs: [...document.querySelectorAll('.tpg-switch [role="tab"]')].filter((b) => !b.closest('.tab-keep-hidden')).map((b) => b.textContent.trim()),
+    tabs: [...document.querySelectorAll('.tpg-strip [role="tab"]')].filter((b) => !b.closest('.tab-keep-hidden')).map((b) => b.textContent.trim()),
   };
 });
 // A screen of the layer: not the list, Reizen marked, Plan never, no sideways scroll.
@@ -574,7 +574,7 @@ async function travelChecks(browser, w) {
   await costsOpen(page);
   {
     const k = await inLayer(page, 'the Kosten tile', bad);
-    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    const sel = await page.locator('.tpg-strip [role="tab"][aria-selected="true"]').textContent().catch(() => '');
     if (!/Costs/.test(sel || '')) bad(`the Kosten tile opened ${sel || 'no tab'}`);
     if (k.tabs.length !== 4) bad('the Kosten tile left the trip page');
   }
@@ -586,7 +586,7 @@ async function travelChecks(browser, w) {
   await page.waitForTimeout(1200);
   {
     const f2 = await inLayer(page, "Foto's", bad);
-    const sel = await page.locator('.tpg-switch [role="tab"][aria-selected="true"]').textContent().catch(() => '');
+    const sel = await page.locator('.tpg-strip [role="tab"][aria-selected="true"]').textContent().catch(() => '');
     if (!/Photos/.test(sel || '')) bad(`the Foto's tile opened ${sel || 'no tab'}`);
     if (f2.tabs.length !== 4) bad("the Foto's tile left the trip page");
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
@@ -608,11 +608,12 @@ async function travelChecks(browser, w) {
   // The photo opens today; Tomorrow leaves for its day; People opens the share panel.
   ({ ctx, page } = await fresh());
   travelStep = 'discs';
-  // People calls the share toggle the Crew tile called; its panel needs a
-  // signed in user, which the mock is not, so here it must only stay put.
+  // People opens Delen, its own full-screen page since K1 round 3 (W3);
+  // Escape (or its back) brings My trips back with today on it.
   if (await page.locator('[data-qk="people"]').count()) {
     await page.locator('[data-qk="people"]').click();
     await page.waitForTimeout(600);
+    if (await page.locator('.tshr').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
     if (!(await page.locator('[data-mte="today"]').isVisible())) bad('People left My trips');
   } else bad('no People disc on a trip with a crew');
   travelStep = 'today in Reizen';
@@ -636,12 +637,12 @@ async function travelChecks(browser, w) {
   await page.locator('[data-mte="today"] .mt-menu > button').click();
   await page.waitForTimeout(400);
   await page.locator('[role="menu"] [role="menuitem"]').first().click();
-  await page.locator('.tpg-switch').waitFor({ timeout: 60000 });
+  await page.locator('.tpg-strip').waitFor({ timeout: 60000 });
   await page.waitForTimeout(1200);
   const f = await inLayer(page, 'Open trip', bad);
   if (JSON.stringify(f.tabs) !== JSON.stringify(['Itinerary', 'Costs', 'Notes', 'Photos'])) bad(`the trip page's tabs read ${JSON.stringify(f.tabs)}`);
   for (let i = 1; i < 4; i++) {
-    await page.locator('.tpg-switch [role="tab"]').nth(i).click();
+    await page.locator('.tpg-strip [role="tab"]').nth(i).click();
     await page.waitForTimeout(900);
     await inLayer(page, `the trip page's ${f.tabs[i] || i} tab`, bad);
   }
@@ -756,7 +757,7 @@ async function stateChecks(browser, v, w) {
         const db = document.querySelector('.bottom-nav')?.getBoundingClientRect();
         const dock = db && db.height > 0 ? db : null; // no dock from 1024
         return { pics: vis('.state-pic'), lines: vis('.state-screen-line'), subs: vis('.state-screen-sub'), go: vis('.state-screen-foot [data-foot="main"]'),
-          quiet: vis('.state-screen-quiet'), goText: go?.innerText.trim() || '', role: el.querySelector('.state-screen-body')?.getAttribute('role'),
+          quiet: vis('.state-screen-quiet, .ex-pill'), goText: go?.innerText.trim() || '', role: el.querySelector('.state-screen-body')?.getAttribute('role'),
           goClear: !dock || !gb || gb.bottom <= dock.top + 1,
           inView: [...el.querySelectorAll('.state-screen-foot .btn')].every((b) => b.getBoundingClientRect().bottom <= innerHeight) };
       });

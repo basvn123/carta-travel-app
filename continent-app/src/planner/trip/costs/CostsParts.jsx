@@ -20,6 +20,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n/index.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
+import Logo from '../../../components/Logo.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { Face, eur, personName } from '../../../auth/mytrips/spend/parts.jsx';
 import { ChevGlyph } from '../../../auth/mytrips/spend/icons.jsx';
@@ -65,17 +66,26 @@ function useWidth(ref) {
 
 // A figure bold inside its words ("€ 384,10 betaald"), in any language's order.
 const MARK = '@@EUR@@';
-function FigureWords({ t, k, fig, className = '', ...rest }) {
+function FigureWords({ t, k, fig, className = '', after = '', ...rest }) {
   const [pre, post = ''] = t(k, { eur: MARK }).split(MARK);
-  return <span>{pre}<b className={className} {...rest}>{fig}</b>{post}</span>;
+  return <span>{pre}<b className={className} {...rest}>{fig}</b>{post}{after}</span>;
+}
+
+// "€ 384,10" as the figure and its cents ("€ 384" + ",10"), so the cents can
+// be drawn smaller; any order the locale writes ("384,10 €") keeps its tail.
+function splitCents(text) {
+  const m = /^(.*\d)([.,]\d{2})(\D*)$/.exec(String(text));
+  return m ? [m[1], m[2], m[3]] : [String(text), '', ''];
 }
 
 /**
- * The Kosten tab's one line under the switch (K1 Reizen round 2, comp v6):
- * what is paid and what is estimated, a drawn dot between, quieter than
- * the switch above it.
- * The line is the door to the Overview (the unit, the bubbles, where you
- * stand, the estimate, per day, share), so it ends on a small chevron.
+ * The Kosten tab's head under the switch (K1 Reizen round 3, comp v9 variant
+ * A, owner W11): one centred block like a wallet balance. A small "Paid so
+ * far", the figure large with its cents smaller, and under it one sand chip
+ * with the blaze, "Viantra estimates" and the estimate bold, and a chevron.
+ * No dot, no bar, no tile ground (W2). Without an estimate the figure stands
+ * alone. The whole block is the door to the Overview (the unit, the bubbles,
+ * where you stand, the estimate, per day, share).
  *
  *   paidCents   the one Paid so far (paidSoFar)
  *   estWords    the estimate in whole euros, '' without one
@@ -83,12 +93,19 @@ function FigureWords({ t, k, fig, className = '', ...rest }) {
  */
 export function CostsHead({ paidCents, estWords, onOverview }) {
   const { t } = useI18n();
+  const [whole, cents, tail] = splitCents(eur(paidCents));
   return (
     <Pressable type="button" className="cst-sum" haptic="tick" aria-haspopup="dialog" data-testid="cst-overview-open" onClick={onOverview}>
-      <FigureWords t={t} k="cst6.paidLine" fig={eur(paidCents)} className="cst-paid" data-paid-cents={paidCents} />
-      {estWords && <><i className="sp-dot" aria-hidden="true" /><FigureWords t={t} k="cst6.estLine" fig={estWords} /></>}
+      <span className="cst-sum-l">{t('cst.paidSoFar')}</span>
+      <b className="cst-paid" data-paid-cents={paidCents}>{whole}{cents && <small>{cents}</small>}{tail}</b>
+      {estWords ? (
+        <span className="cst-sum-est">
+          <span className="cst-sum-mark" aria-hidden="true"><Logo size={18} /></span>
+          <FigureWords t={t} k="cst7.estChip" fig={estWords} />
+          <ChevGlyph size={14} />
+        </span>
+      ) : <ChevGlyph size={14} />}
       <span className="sr-only">{t('cst5.overview')}</span>
-      <ChevGlyph size={14} />
     </Pressable>
   );
 }
@@ -101,7 +118,8 @@ export function NoCosts({ children }) {
   const { t } = useI18n();
   return (
     <div className="cst-none" data-testid="cst-none">
-      <svg className="cst-none-art" width="190" height="160" viewBox="0 0 190 160" aria-hidden="true">
+      <div className="cst-none-c">
+      <svg className="cst-none-art" width="150" height="126" viewBox="0 0 190 160" aria-hidden="true">
         <ellipse className="is-shade" cx="95" cy="146" rx="70" ry="9" />
         <g transform="rotate(-6 95 80)">
           <path className="is-paper" d="M52 18h86v118l-9-6-9 6-9-6-9 6-9-6-9 6-9-6-9 6-5-4z" />
@@ -118,6 +136,7 @@ export function NoCosts({ children }) {
         <circle className="is-dot" cx="38" cy="122" r="12" />
       </svg>
       <h3 className="cst-none-t">{t('cst.none')}</h3>
+      </div>
       {children}
     </div>
   );

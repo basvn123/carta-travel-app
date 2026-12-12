@@ -34,9 +34,13 @@
 /* Notities empty: the notebook and the bubble, the title, one pill. */
 .tnt .tnt-head.is-empty { min-height: 0; }
 .tnt.is-notes .tnt-head { justify-content: flex-end; }
-.tnt.is-notes .tnt-none { gap: var(--space-4); padding: var(--space-6) var(--space-6) var(--space-4); }
-.tnt.is-notes .tnt-none b { font-size: var(--text-headline); font-weight: 800; letter-spacing: var(--tracking-title); }
-.tnt .btn.tnt-none-go { min-height: var(--plan-go-h); margin-top: var(--space-2); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
+/* K1 Reizen round 3 (V13, board R3NotitiesLeeg): smaller and higher, the
+   same family as the empty Kosten: a 120 px picture, the title at 19 px,
+   then the add row. */
+.tnt.is-notes .tnt-none { gap: var(--space-3); padding: var(--space-4) var(--space-6) var(--space-4); }
+.tnt.is-notes .tnt-none-pic { width: 120px; }
+.tnt.is-notes .tnt-none b { font-size: var(--text-title); font-weight: 800; letter-spacing: var(--tracking-title); }
+.tnt .btn.tnt-none-go { min-height: var(--plan-go-h); margin-top: var(--space-3); padding: 0 var(--space-5); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
 .tnt .btn.tnt-none-go:active { scale: var(--press-scale); }
 
 /* The add-note sheet's "Hele reis | Een dag": cream track, terracotta chosen. */
@@ -47,23 +51,6 @@
 /* A note that cannot be saved yet: a quiet sand pill, not the cool grey. */
 .tnt-sheet .tnt-acts .btn.tnt-save:disabled { background: var(--plan-disc-bg); color: var(--text-3); }
 
-/* Boekingen: the rows on one cream card, the add pill, its one line. */
-.tbk { display: grid; gap: var(--space-3); min-width: 0; }
-.tbk-card { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); list-style: none; }
-.tbk-card > li + li { border-top: var(--stroke-hair) solid var(--plan-hair); }
-.tbk-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--plan-row-h); padding: var(--space-3) var(--space-4); border: 0; background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--dur-1) var(--ease-out); }
-.tbk-row:active { background: var(--plan-disc-bg); }
-.tbk-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-card); }
-.tbk-disc { display: grid; flex: none; place-items: center; width: var(--plan-row-disc); height: var(--plan-row-disc); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
-.tbk-row.is-booked .tbk-disc { background: var(--action); color: var(--action-text); }
-.tbk-tx { display: grid; flex: 1; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
-.tbk-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.25; }
-.tbk-tx > span { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); color: var(--text-2); font-size: var(--text-body); }
-.tbk-row.is-booked .tbk-tx > span > span:last-child { color: var(--umber-700); font-weight: 700; }
-.tbk-go { flex: none; color: var(--text-2); }
-.tbk .btn.tbk-add { min-height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
-.tbk .btn.tbk-add:active { scale: var(--press-scale); }
-.tbk-how { margin: 0; color: var(--text-2); font-size: var(--text-body); text-align: center; }
 .tnt.is-docs { margin-top: var(--space-3); }
 
 /* A booking's record and the reader, in their sheet: fields on cream. */
@@ -156,6 +143,13 @@ body:has(.pk-sheet) .day-undo.dark-line { bottom: calc(var(--space-4) + var(--sa
   .tps-card.is-out-right { translate: 120% 0; rotate: 14deg; opacity: 0; }
 }
 @keyframes tps-in { from { scale: 0.96; opacity: 0.6; } }
+/* K1 Reizen round 3 (W9): the side a dragged card goes to shows its mark,
+   the heart (keep) right, the cross (skip) left, growing with the pull.
+   Reduced motion: the mark at full strength, no scaling. */
+.tps-swipe { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--radius-pill); translate: 0 -50%; opacity: var(--tps-pull, 0); scale: calc(0.55 + 0.45 * var(--tps-pull, 0)); pointer-events: none; }
+.tps-swipe.is-keep { right: var(--space-4); background: var(--action); color: var(--action-text); box-shadow: var(--elev-plus); }
+.tps-swipe.is-skip { left: var(--space-4); border: 2px solid color-mix(in srgb, var(--plan-disc-bg), var(--umber-800) 18%); background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-soft); }
+@media (prefers-reduced-motion: reduce) { .tps-swipe { opacity: 1; scale: none; } }
 .tps-meta { display: flex; align-items: center; gap: var(--space-3); margin: 0; }
 .tps-meta b { flex: 1; color: var(--umber-700); font-size: var(--text-body); font-weight: 800; }
 .tps-mark { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
@@ -200,5 +194,4 @@ body:has(.pk-sheet) .day-undo.dark-line { bottom: calc(var(--space-4) + var(--sa
 .eu-none-t { margin: 0; font-size: var(--text-plate); font-weight: 800; }
 .eu-none-acts { display: grid; gap: var(--space-2); width: 100%; max-width: 420px; justify-self: center; margin-top: var(--space-3); }
 .eu-none .btn.eu-none-go { min-height: var(--plan-go-h); border: 0; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; }
-.eu-none .btn.eu-none-ex { min-height: 52px; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-size: var(--text-lead); font-weight: 700; }
 .eu-none .btn:active { scale: var(--press-scale); }

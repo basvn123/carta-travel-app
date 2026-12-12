@@ -1,0 +1,18 @@
+/* K1 Reizen round 3 (comp v8 "Voorbeeld", owner V9/W5): the example pill,
+   the same on Reizen, Bewaard and Europa: full width, 52 px, sand, bold,
+   no icon, no hairline. The double class outranks a tab's quiet button. */
+.btn.ex-pill.ex-pill {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-decoration: none;
+}
+.btn.ex-pill.ex-pill:hover { background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 6%); color: var(--text); }
+.state-screen-foot > .btn.ex-pill.ex-pill { margin-top: var(--space-1); }
+.btn.ex-pill.ex-pill:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

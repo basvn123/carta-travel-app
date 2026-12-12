@@ -1,0 +1,63 @@
+/* ---- K1 Reizen round 3 (comp v9 "Boekingen", owner W12): Boekingen as a
+   wallet. One card a document kind, stacked in cream and sand tints, each
+   peeking; a tap slides one up and open (transform and height only, nothing
+   heavy); reduced motion shows the open state at once. Tokens only. ---- */
+.tbw { display: grid; gap: var(--space-3); width: 100%; max-width: 560px; min-width: 0; margin: 0 auto; padding-top: var(--space-2); }
+.tbw-headrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tbw-h { margin: 0; color: var(--text); font-size: var(--text-title); font-weight: 800; }
+.tbw-plus.icon-btn, .tbw-plus { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); }
+.tbw-plus:hover { background: var(--umber-700); color: var(--action-text); }
+.tbw-plus:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tbw-quiet, .tbw-problem { margin: 0; color: var(--text-2); font-size: var(--text-body); }
+.tbw-problem { color: var(--money-minus); font-weight: 700; }
+
+.tbw-stack { position: relative; margin: 0; padding: 0; list-style: none; transition: height var(--dur-3) var(--ease-out); }
+.tbw-card {
+  position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; overflow: hidden;
+  border-radius: var(--radius-hero); background: var(--plan-disc-bg); color: var(--text);
+  box-shadow: var(--elev-soft);
+  transition: transform var(--dur-3) var(--ease-out), height var(--dur-3) var(--ease-out);
+}
+.tbw-card[data-tint="1"] { background: color-mix(in srgb, var(--plan-disc-bg), var(--plan-cream)); }
+.tbw-card[data-tint="2"] { background: var(--plan-cream); }
+.tbw-head { display: grid; gap: 2px; width: 100%; min-height: var(--tap); padding: var(--space-4) 20px var(--space-3); border: 0; border-radius: var(--radius-hero); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tbw-head:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.tbw-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.tbw-kind { color: var(--umber-700); font-size: var(--text-label); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.tbw-state { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.tbw-line { margin-top: 10px; overflow: hidden; font-size: var(--text-title); font-weight: 800; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
+.tbw-sub { color: var(--text-2); font-size: var(--text-body); font-weight: 600; }
+
+.tbw-body { display: grid; gap: var(--space-3); padding: 0 20px 20px; }
+.tbw-img { display: block; width: 100%; max-height: 220px; object-fit: contain; border-radius: var(--radius-card); background: var(--plan-cream); }
+.tbw-pass { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-3); padding: var(--space-4); border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-card); background: var(--plan-cream); }
+.tbw-pass-ic { display: grid; grid-row: span 2; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-panel); background: var(--plan-disc-bg); color: var(--umber-700); }
+.tbw-pass b { overflow: hidden; font-size: var(--text-figure-lg); font-weight: 800; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.tbw-pass > span:last-child { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+/* Under another card only the label and the line peek (closed), or only the label (folded). */
+.tbw-card.is-under .tbw-sub, .tbw-card.is-folded .tbw-line, .tbw-card.is-folded .tbw-sub { visibility: hidden; }
+.tbw-files { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tbw-file { min-height: 36px; max-width: 100%; padding: 0 14px; overflow: hidden; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font: inherit; font-size: var(--text-label); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.tbw-file.is-on { background: var(--umber-800); color: var(--action-text); }
+.tbw-acts { display: flex; align-items: center; gap: var(--space-2); }
+.tbw-acts .tbw-open { flex: 1; min-height: 46px; border-radius: var(--radius-pill); }
+.tbw-acts .tbw-swap { min-height: 46px; padding: 0 18px; border: var(--stroke-hair) solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); font-weight: 800; }
+.tbw-disc.icon-btn, .tbw-disc { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--text); }
+.tbw-ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: var(--space-2); padding-top: var(--space-1); }
+.tbw-way { display: grid; justify-items: center; gap: 6px; min-height: 76px; padding: 14px var(--space-1); border: 0; border-radius: var(--radius-card); background: var(--plan-cream); color: var(--text); font: inherit; font-size: var(--text-label); font-weight: 800; cursor: pointer; }
+.tbw-card:not([data-tint="2"]) .tbw-way { background: color-mix(in srgb, var(--plan-cream) 70%, transparent); }
+.tbw-card[data-tint="2"] .tbw-way { background: var(--plan-disc-bg); }
+.tbw-way:disabled { opacity: 0.5; cursor: default; }
+.tbw-way:focus-visible, .tbw-file:focus-visible, .tbw-ownrow:focus-visible, .tbw-kindrow:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tbw-own { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.tbw-ownrow { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--tap); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: color-mix(in srgb, var(--plan-cream) 70%, transparent); color: var(--text); font: inherit; font-size: var(--text-body); text-align: left; cursor: pointer; }
+.tbw-ownrow b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tbw-ownrow span { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+
+/* The + sheet: the kinds not in the wallet yet, as rows on one cream card. */
+.tbw-kinds { display: grid; margin: 0; padding: 0; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); list-style: none; }
+.tbw-kindrow { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 var(--space-4); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-lead); text-align: left; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tbw-stack, .tbw-card { transition: none; }
+}

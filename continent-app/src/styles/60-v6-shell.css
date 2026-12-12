@@ -206,6 +206,9 @@
   margin: 0 auto;
 }
 .tab-fallback .state-skel-item { animation: none; }
+/* K1 round 3 (D6): the trip and day pages wait on the sand with sand blocks, never the cool ground. */
+.tab-fallback.is-warm { background: var(--plan-sand); }
+.tab-fallback.is-warm .state-skel-item { background: var(--plan-disc-bg); }
 
 /* The bottom slot (carta-design "Bottom slot"): every transient message in
    one stack above the bottom nav (phone) or bottom centre (desktop), newest

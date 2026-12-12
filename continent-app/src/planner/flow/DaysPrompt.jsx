@@ -4,6 +4,7 @@ import { Button, Chip, ChipGroup, Segmented } from '../../components/ui/index.js
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { fmtDate } from '../../lib/dates.js';
+import { localToday } from '../../lib/myTrips.js';
 import { useTripSettings } from './flowHooks.js';
 import { RHYTHM, markAnswered, normalizeSettings } from './tripSettings.js';
 import { daysPrefill } from './daysPrefill.js';
@@ -41,7 +42,9 @@ import '../days/DayFlow.css';
  * screen; filling one day plans it at once with the trip's answers.
  *
  *   day                 { n, date, town } the day it opened for, or null (every day)
- *   onPlan(how, scope)  how 'carta' | 'bot' | 'self', scope 'day' | 'all'
+ *   onPlan(how, scope[, apply])  how 'carta' | 'bot' | 'self', scope 'day' | 'all'
+ *   defer               save nothing here; onPlan gets apply(settings) -> settings
+ *                       to run on the trip's own settings once it is open
  */
 const WAYS = [
   { value: 'carta', Icon: DaysDrawn, name: { day: 'pf.ds.fill', all: 'pf.dh.forMe' }, sub: { day: 'pf.ds.fillSub', all: 'pf.ds.fillAllSub' }, go: { day: 'pf.ds.goFill', all: 'pf.dh.goFill' } },
@@ -51,7 +54,7 @@ const WAYS = [
 // The trip's rhythm keeps 'slow'; the words are the one pace set (tp.pace).
 const PACES = [['slow', 'relaxed'], ['balanced', 'balanced'], ['packed', 'packed']];
 
-export function DaysPrompt({ onClose, onPlan, day = null }) {
+export function DaysPrompt({ onClose, onPlan, day = null, defer = false }) {
   const { t } = useI18n();
   const [settings, save] = useTripSettings();
   const r = settings.rhythm;
@@ -69,7 +72,10 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
   const [scope, setScope] = useState(day ? 'day' : 'all');
   const flip = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const finish = (how) => {
+  // `base` is the settings the answers land on: this sheet's own, or (defer)
+  // the trip's once its day page has opened it.
+  const answer = (how, base) => {
+    const settings = base;
     let next = { ...settings, daysHow: how, rhythm: { ...settings.rhythm, pace: pace || settings.rhythm.pace } };
     const ids = ['r:pace'];
     if (how === 'carta') {
@@ -85,7 +91,14 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
       if (id === 'r:pace' && how !== 'carta' && kept[id]) continue;
       next = markAnswered(next, id);
     }
-    save(normalizeSettings(next));
+    return normalizeSettings(next);
+  };
+  const finish = (how) => {
+    // K1 round 3 (V2): opened over the Reizen list, the planner may hold
+    // another trip, so the answers travel with the hand-off and land on the
+    // trip when its day opens.
+    if (defer) { onPlan(how, scope, (base) => answer(how, base)); return; }
+    save(answer(how, settings));
     onPlan(how, scope);
   };
 
@@ -94,9 +107,13 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
   const chosen = WAYS.find((w) => w.value === way) || WAYS[0];
   const goLabel = t(chosen.go[scope]);
   const question = scope === 'day' ? t('pf.ds.title') : t('pf.dh.title');
-  const kicker = scope === 'day' && day
-    ? [t('itin.dayN', { n: day.n }), day.date ? fmtDate(day.date, true) : '', day.town || ''].filter(Boolean).join(', ')
-    : '';
+  // K1 round 3 (comp v8, owner W2): no dots: "Vandaag, dag 4 in Lissabon",
+  // or the date first ("di 8 dec, dag 4 in Lissabon").
+  const kicker = scope === 'day' && day ? (() => {
+    const dayPart = day.town ? t('pf.ds.dayIn', { n: day.n, town: day.town }) : t('pf.ds.dayLc', { n: day.n });
+    const lead = day.date ? (day.date === localToday() ? t('pf.ds.today') : fmtDate(day.date, true)) : '';
+    return lead ? `${lead}, ${dayPart}` : dayPart.charAt(0).toLocaleUpperCase() + dayPart.slice(1);
+  })() : '';
   const title = view === 'how'
     ? <>{kicker && <span className="pds-kicker">{kicker}</span>}<span className="pds-q">{question}</span></>
     : t('pf.dh.prefsTitle');
@@ -117,14 +134,16 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
               </Pressable>
             ))}
           </div>
-          <div className="pds-pace">
-            <p className="pds-pace-h">
-              {t('pf.dh.pace')}
-              {first.from.pace === 'style' && pace === first.pace && <span className="pdh-from">{t('pf.dh.fromStyle')}</span>}
-            </p>
-            <Segmented block label={t('pf.dh.pace')} value={pace} onChange={setPace} className="pds-seg"
-              options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
-          </div>
+          {/* K1 round 3 (comp v8, owner V3/W3): the pace as the house switch
+              under a plain "Tempo", no "from your style" tag (the style still
+              preselects it); "I plan it myself" sets no pace, so it hides. */}
+          {way !== 'self' && (
+            <div className="pds-pace">
+              <p className="pds-pace-h" id="pds-pace-h">{t('pf.dh.pace')}</p>
+              <Segmented block label={t('pf.dh.pace')} value={pace} onChange={setPace} className="pds-seg"
+                options={PACES.map(([v, k]) => ({ value: v, label: t(`tp.pace.${k}`) }))} />
+            </div>
+          )}
           <div className="pds-foot">
             <Button variant="primary" block className="pds-go" data-foot="main" haptic={toPrefs ? 'tick' : 'confirm'}
               onClick={() => (toPrefs ? setView('prefs') : finish(way))}>{goLabel}</Button>
@@ -147,14 +166,14 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
                 ))}
               </div>
             </div>
-            <OneChips id="pdh-start" label={t('pf.dh.start')} value={mornings} onChange={setMornings} styled={first.from.mornings === 'style' && mornings === first.mornings}
+            <OneChips id="pdh-start" label={t('pf.dh.start')} value={mornings} onChange={setMornings}
               options={['early', 'onthego', 'slow'].map((v) => ({ value: v, label: t(`pf.dh.start.${v}`) }))} />
             <div className="pdh-group">
               <p className="pdh-q">{t('pf.q.detail')}</p>
               <Segmented block label={t('pf.q.detail')} value={detail} onChange={setDetail}
                 options={RHYTHM.detail.map((v) => ({ value: v, label: t(`pf.o.${v}`) }))} />
             </div>
-            <OneChips id="pdh-food" label={t('pf.q.food')} value={food} onChange={setFood} styled={first.from.food === 'style' && food === first.food}
+            <OneChips id="pdh-food" label={t('pf.q.food')} value={food} onChange={setFood}
               options={RHYTHM.food.map((v) => ({ value: v, label: t(`pf.o.${v}`) }))} />
             <div className="pdh-group is-wide">
               <p className="pdh-q" id="pdh-keep">{t('pf.dh.keep')}</p>
@@ -177,17 +196,13 @@ export function DaysPrompt({ onClose, onPlan, day = null }) {
 
 /**
  * One answer as chips (G12 L7): mornings, pace and food read at a glance
- * and change with one tap; "From your style" says the style filled it,
- * until the traveller picks another for this trip.
+ * and change with one tap. The style still preselects them; the "From
+ * your style" tag went (K1 round 3, owner V3: not understood).
  */
-function OneChips({ id, label, value, onChange, options, styled = false }) {
-  const { t } = useI18n();
+function OneChips({ id, label, value, onChange, options }) {
   return (
     <div className="pdh-group">
-      <p className="pdh-q" id={id}>
-        {label}
-        {styled && <span className="pdh-from">{t('pf.dh.fromStyle')}</span>}
-      </p>
+      <p className="pdh-q" id={id}>{label}</p>
       <ChipGroup label={label} className="pdh-chips">
         {options.map((o) => (
           <Chip key={o.value} kind="choice" selected={value === o.value} onClick={() => onChange(o.value)}>{o.label}</Chip>

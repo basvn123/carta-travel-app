@@ -742,7 +742,8 @@ export function CostsTab({
       <div className="cst-head" data-testid="cst-head">
         <Tabs label={t('tp.tab.costs')} className="cst-tabs" value={tab} onChange={setTab} panelId="cst-panel"
           tabs={[{ id: 'costs', label: t('cst.tabCosts') }, { id: 'balances', label: t('cst.tabBalances') }]} />
-        {head2}
+        {/* K1 round 3 (W7, comp v8): with no costs, no zero paid line and no estimate at all. */}
+        {!(none && !psf.paidCents) && head2}
       </div>
       {kind === 'link' && ledger.info?.id && (
         <p className="cst-shared" data-testid="cst-shared-link">

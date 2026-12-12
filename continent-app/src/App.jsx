@@ -34,6 +34,22 @@ function HomeG14(props) {
   if (Ready) return <Ready {...props} />;
   return <Suspense fallback={<TabFallback />}><HomeG14Lazy {...props} /></Suspense>;
 }
+// K1 round 3 (V7, V12): resolves once the shown trip or day page is drawn
+// (mounted, not loading its plan, no loading block), or after `capMs`. The
+// tab change's fade waits on it, so it never fades into a loading block.
+// Polled by timer: a view transition holds rendering, and so rAF, meanwhile.
+function pageDrawn(capMs = 1200) {
+  const t0 = Date.now();
+  const shown = (sel) => [...document.querySelectorAll(`main.app-main ${sel}`)].some((el) => !el.closest('.tab-keep-hidden'));
+  return new Promise((resolve) => {
+    const check = () => {
+      const drawn = shown('.trip-planner-screen') && !shown('[aria-busy="true"]') && !shown('.tab-fallback');
+      if (drawn || Date.now() - t0 > capMs) resolve();
+      else setTimeout(check, 16);
+    };
+    check();
+  });
+}
 const homeVariantNow = () => {
   let store = null;
   try { store = window.sessionStorage; } catch { store = null; }
@@ -81,6 +97,7 @@ import { readCycleFromUrl } from './lib/cycling.js';
 import { readTripFromUrl } from './lib/trips.js';
 import { loadTripDraft } from './planner/tripDraftStore.js';
 import { tripsStore } from './planner/tripsStore.js';
+import { prefetchTripPlan } from './auth/tripPlanStorage.js';
 import { askResume, onPausedChange, pausedRun } from './planner/flow/flowMemory.js';
 import { loadDeviceTrip } from './planner/deviceTripStore.js';
 import { bindDayPlanCloud } from './planner/dayPlanSync.js';
@@ -119,7 +136,7 @@ import { ExploreBand } from './browse/band/ExploreBand.jsx';
 const SettingsSheet = React.lazy(() => import('./browse/settings/SettingsSheet.jsx').then((m) => ({ default: m.SettingsSheet })));
 import { requestShowAll } from './browse/searchDockStore.js';
 import { TabFallback } from './shell/TabFallback.jsx';
-import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab } from './shell/lazyScreens.js';
+import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab, screenReady, warmScreens, whenScreen } from './shell/lazyScreens.js';
 import { AppOverlays } from './shell/AppOverlays.jsx';
 import { useAppOpeners } from './shell/useAppOpeners.js';
 import { useAppSettingsValue } from './shell/useAppSettingsValue.js';
@@ -533,8 +550,23 @@ function TravelApp() {
   // while the header and the bar stay put. A boot door (`replace`) and a
   // press on the section already showing change nothing on screen, so they
   // commit at once.
+  // K1 round 3 (V12): a section whose chunk is not in yet is waited for
+  // (whenScreen, capped) before anything changes, so the tap goes straight
+  // from this screen to that one instead of through a loading block.
+  // The planners also wait for the full catalogue (they read every place).
+  const goToTabRef = useRef(null);
+  const partialRef = useRef(false);
   const goToTab = useCallback((key, opts = {}) => {
     if (!PASSES_ON && key === 'pricing') key = 'map'; // no pricing page while the app is free
+    const needAll = partialRef.current && (key === 'trip' || key === 'day');
+    if (!opts.replace && !opts.ready && (!screenReady(key) || needAll)) {
+      const all = needAll ? Promise.race([loadFullCatalogue().catch(() => {}), new Promise((r) => { setTimeout(r, 1500); })]) : null;
+      Promise.all([whenScreen(key), all])
+        // One frame for the catalogue's snapshot to reach `data`.
+        .then(() => new Promise((r) => { requestAnimationFrame(() => r()); }))
+        .then(() => goToTabRef.current(key, { ...opts, ready: true }));
+      return;
+    }
     const from = activeTabRef.current;
     const pushed = Boolean(!opts.replace && from && (key !== from || overlayOpenRef.current));
     // K1: the trip layer of Reizen. A My trips door (opts.from 'trips') opens
@@ -573,8 +605,9 @@ function TravelApp() {
     }
     activeTabRef.current = key;
     if (opts.replace || !from || key === from) commit();
-    else crossTab(commit);
+    else crossTab(commit, key === 'trip' || key === 'day' ? pageDrawn : null);
   }, [setSavedTripsOpen, setAccountOpen]);
+  goToTabRef.current = goToTab;
   // The entry gate is NOT a front door any more.
   //
   // It used to be the first thing every visitor saw: a full-screen sign-in
@@ -656,12 +689,24 @@ function TravelApp() {
    *  entry when it has one, else a new trip, never over another trip. */
   // K1 (trip overview): `from` 'trips' opens the trip as a layer of Reizen
   // (every My trips door, Plan's own saved trip and Vrienden's trips).
-  const openPlanInList = useCallback((planId, from) => {
+  const openPlanInListRef = useRef(null);
+  const openPlanInList = useCallback((planId, from, fetched = false) => {
+    // K1 round 3 (V7): a trip this device holds no entry for opens empty and
+    // loads after; its plan is fetched first (capped), so the page draws
+    // with its trip and not a loading block.
+    const wantId = planId && typeof planId === 'object' ? planId.id : planId;
+    if (!fetched && typeof wantId === 'string' && wantId && !tripsStore.list().some((x) => x.meta?.planId === wantId)) {
+      prefetchTripPlan(wantId).then(() => openPlanInListRef.current(planId, from, true));
+      return;
+    }
     if (planId && typeof planId === 'object' && planId.device) {
       const key = loadDeviceTrip()?.key;
       tripsStore.openOrStart((m) => Boolean(key) && m.deviceKey === key);
-    } else if (planId && typeof planId === 'object' && planId.tab) {
+    } else if (planId && typeof planId === 'object' && planId.id) {
       // K1 (G15 phase 2): a door to one tab of the trip, Costs from Today.
+      // K1 round 3 (V12): and Edit ({ id, edit }); it used to match no entry,
+      // so every Edit started a new empty trip and showed the new-trip
+      // question for a moment before the trip loaded into it.
       tripsStore.openOrStart((m) => m.planId === planId.id);
     } else if (planId) {
       tripsStore.openOrStart((m) => m.planId === planId);
@@ -669,12 +714,17 @@ function TravelApp() {
     setPendingTripPlanId(planId);
     goToTab('trip', from ? { from } : {});
   }, [goToTab]);
+  openPlanInListRef.current = openPlanInList;
 
   // The one door for a place or a view, whatever pressed it: the header, the
   // dock, the page face, the logo, Account's "How Viantra works" and the
   // home page.
   // A view key (map, places, trip, day) passes straight to goToTab.
   const goTo = (key) => {
+    // K1 round 3 (V12): Reizen, Vrienden and Plan wait for their chunk first
+    // (capped), so the old screen stays until the new one can draw.
+    const screenKey = key === 'plan' ? 'planstart' : key;
+    if (!screenReady(screenKey)) { whenScreen(screenKey).then(() => goToRef.current(key)); return; }
     // K1 (trip overview): a place chosen here leaves the trip layer; Reizen
     // itself shows the list, where it stood.
     // K1 Reizen round 2 (B4): a place chosen from a trip page (or its day)
@@ -715,6 +765,8 @@ function TravelApp() {
     }
     goToTab(key);
   };
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
   // The site footer's links (T594) go through this same door: a place or view
   // key, an Explore category (opts.cat) or the FAQ in Account.
   useEffect(() => {
@@ -1216,6 +1268,7 @@ function TravelApp() {
     // default screen in this sense and does not hold the shards up.
     if (linkedAtLoad || !['places', 'map', 'home', 'planstart', 'pricing'].includes(activeTab)) loadFullCatalogue().catch(() => {});
   }, [partial, activeTab, linkedAtLoad]);
+  partialRef.current = partial;
   useEffect(() => {
     if (selectedId && (CATALOGUE_MODE === 'viewport' || partial)) needRecords([selectedId]).catch(() => {});
   }, [selectedId, partial, needRecords]);
@@ -1309,6 +1362,19 @@ function TravelApp() {
   // on while the trip page or a day shows with no page over it.
   const inTripsLayer = Boolean(tripsLayer) && !savedTripsOpen && !accountOpen && !togetherOpen
     && LAYER_VIEWS.includes(activeTab);
+  // K1 round 3 (V12): while Reizen, Vrienden or a trip shows, the screens
+  // their doors open load on idle, so a tap draws the next screen at once.
+  useEffect(() => {
+    if (!savedTripsOpen && !togetherOpen && !inTripsLayer) return undefined;
+    const idle = window.requestIdleCallback || ((f) => window.setTimeout(f, 400));
+    const stop = window.cancelIdleCallback || window.clearTimeout;
+    const id = idle(() => {
+      warmScreens('trip', 'day', 'together', 'trips');
+      // Every trip and day door needs the full catalogue (T271), so it comes in now.
+      if (partial) loadFullCatalogue({ background: true }).catch(() => {});
+    });
+    return () => stop(id);
+  }, [savedTripsOpen, togetherOpen, inTripsLayer, partial]);
   const openSavedRef = useRef(openSaved);
   openSavedRef.current = openSaved;
   // Back on the trip page, and All trips: the My trips list. Steps back over
@@ -2093,10 +2159,10 @@ function TravelApp() {
       {visitedTabs.has('trip') && (
         <div className={activeTab === 'trip' ? undefined : 'tab-keep-hidden'} inert={behindPanel}>
           <SectionBoundary name="trip">
-          <Suspense fallback={<TabFallback />}>
+          <Suspense fallback={<TabFallback warm />}>
             {/* The planners read every place in full, so a tab opened while
                 the catalogue is still partial (T271) waits for the rest. */}
-            {partial ? <TabFallback /> : <TripPlannerTab
+            {partial ? <TabFallback warm /> : <TripPlannerTab
               key={activeTripId}
               data={data}
               user={user}
@@ -2118,6 +2184,7 @@ function TravelApp() {
               onOpenStyleSpend={openStyleSpend}
               onPlanHome={inTripsLayer ? leaveTripsLayer : goPlanHome}
               inTrips={inTripsLayer}
+              active={activeTab === 'trip' && behindPanel === undefined}
             />}
           </Suspense>
           </SectionBoundary>
@@ -2126,8 +2193,8 @@ function TravelApp() {
       {visitedTabs.has('day') && (
         <div className={activeTab === 'day' ? undefined : 'tab-keep-hidden'} inert={behindPanel}>
           <SectionBoundary name="day">
-          <Suspense fallback={<TabFallback />}>
-            {partial ? <TabFallback /> : <DayPlannerTab
+          <Suspense fallback={<TabFallback warm />}>
+            {partial ? <TabFallback warm /> : <DayPlannerTab
               key={activeTripId}
               data={data}
               user={user}

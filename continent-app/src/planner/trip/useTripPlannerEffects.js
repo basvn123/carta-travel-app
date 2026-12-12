@@ -5,7 +5,7 @@ import { scrollBehavior } from '../../lib/motion.js';
 export function useTripPlannerEffects({
   destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
   selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast, setTripTab,
-  setView, stopRefs, t, tp, setCostAsk = null,
+  setView, stopRefs, t, tp, setCostAsk = null, setOpening = null,
 }) {
   // Ctrl or Cmd with Z (and Shift, or Y) on a keyboard, outside a field.
   const { undo: histUndo, redo: histRedo } = hist;
@@ -51,12 +51,15 @@ export function useTripPlannerEffects({
     }
     const planId = typeof openPlanId === 'object' ? openPlanId.id : openPlanId;
     const editMode = typeof openPlanId === 'object' && openPlanId.edit;
+    // T838: one page, no edit mode; My trips' Edit opens the route.
+    // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
+    // K1 round 3 (V7): the tab is set with the open, not after the load, so
+    // the page never shows the tab it was left on first (Foto's opened on
+    // Kosten for a moment, Kosten toevoegen on Foto's).
+    if (editMode) setTripTab('itinerary');
+    else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
     tp.loadPlan(planId).then(() => {
-      // T838: one page, no edit mode; My trips' Edit opens the route.
       tp.setPlanned(true);
-      if (editMode) setTripTab('itinerary');
-      // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
-      else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
       // K1 (trip overview, phases 2 and 3): My trips' Add a cost opens its sheet
       // on Costs, a cost spoken or scanned on the card is saved or opened there
       // ({ kind: 'save' | 'edit', draft }), a new ask for every tap.
@@ -68,7 +71,7 @@ export function useTripPlannerEffects({
     }).catch(() => {
       // A failed fetch used to leave the tab silently stuck; surface it instead.
       setSaveError(t('trip.openFailed'));
-    });
+    }).finally(() => setOpening?.(false));
     onOpenPlanConsumed && onOpenPlanConsumed();
   }, [openPlanId]); // eslint-disable-line react-hooks/exhaustive-deps -- one-shot hand-off: tp is a fresh object every render, and a re-run before App clears the id would load the plan twice
 

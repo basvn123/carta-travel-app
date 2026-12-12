@@ -84,8 +84,10 @@ export async function totalBytes(planId) {
 /**
  * Store real files against a plan. Returns { added, rejected: [{name, code}] }
  * so the caller can name what did not fit rather than failing the whole drop.
+ * `kind` (K1 round 3, the Boekingen wallet) files it under a document kind
+ * ('flight', 'stay', 'insurance', 'id', 'other'); older records have none.
  */
-export async function addFiles(planId, fileList) {
+export async function addFiles(planId, fileList, { kind = '' } = {}) {
   const files = Array.from(fileList || []);
   if (!planId || !files.length) return { added: [], rejected: [] };
   let used = await totalBytes(planId);
@@ -101,6 +103,7 @@ export async function addFiles(planId, fileList) {
       type: file.type || '',
       size: file.size,
       addedAt: Date.now(),
+      ...(kind ? { kind } : {}),
       blob: file,
     };
     try {

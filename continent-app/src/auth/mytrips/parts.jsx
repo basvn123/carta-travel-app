@@ -252,8 +252,8 @@ export function CrewBar({ crew, friends, onAdd, onRemove }) {
             </div>
           )}
           <form className="mt-crew-type" onSubmit={(e) => { e.preventDefault(); addTyped(); }}>
-            <Field label={t('saved.crewName')} hideLabel value={typed} placeholder={t('saved.crewName')} onChange={(e) => setTyped(e.target.value)} />
-            <Button size="sm" type="submit" disabled={!typed.trim()}>{t('saved.crewAddName')}</Button>
+            <Field className="mt-crew-field" label={t('saved.crewName')} hideLabel value={typed} placeholder={t('saved.crewName')} onChange={(e) => setTyped(e.target.value)} />
+            <Button size="sm" type="submit" className="mt-crew-go" disabled={!typed.trim()}>{t('saved.crewAddName')}</Button>
           </form>
           {people.length > 0 && (
             <ul className="mt-crew-list">

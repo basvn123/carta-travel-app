@@ -1851,7 +1851,14 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .tpg-reel .tpg-main > .tpg-asum { margin: 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* The day strip: a column a day; the brackets under the days they cover. */
-.daystrip-wrap { flex: none; overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; }
+.daystrip-wrap { flex: none; overflow-x: auto; margin: 0 calc(-1 * var(--page-gutter)); padding: 0 var(--page-gutter) var(--space-1); scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--page-gutter); }
+/* K1 round 3 (V2, V11): a long strip ends in a fade on the side that holds
+   more days, never a pill or a bracket cut hard at the screen's edge; the
+   pills snap whole. */
+.daystrip-day { scroll-snap-align: start; }
+.daystrip-wrap.has-more-r { mask-image: linear-gradient(90deg, var(--text) calc(100% - 56px), transparent); }
+.daystrip-wrap.has-more-l { mask-image: linear-gradient(90deg, transparent, var(--text) 56px); }
+.daystrip-wrap.has-more-l.has-more-r { mask-image: linear-gradient(90deg, transparent, var(--text) 56px, var(--text) calc(100% - 56px), transparent); }
 .daystrip {
   display: grid;
   grid-template-columns: repeat(var(--days), var(--day-disc)) auto;
@@ -2329,6 +2336,13 @@ body:has(.tpg-dock) .bottom-nav { filter: none; }
 .trip-more-sheet .itin-io-row > .itin-balance { grid-column: 1 / -1; grid-row: 2; }
 .trip-more-sheet .itin-io-row:not(.is-nights) > .itin-io-end.is-to { grid-column: 3; grid-row: 1; }
 .trip-more-sheet .itin-io-row .itin-nights { display: grid; justify-items: center; gap: 2px; margin: 0; }
+/* K1 round 3 (D4): the nights' − and + are sand discs like the sheet's other discs, never white. */
+.trip-more-sheet .itin-nights .fstepper-btn { border-color: transparent; background: var(--plan-disc-bg); color: var(--text); }
+.trip-more-sheet .itin-nights .fstepper-btn:active:not(:disabled) { background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 8%); }
+.trip-more-sheet .itin-nights .fstepper-btn:disabled { background: color-mix(in srgb, var(--plan-disc-bg) 55%, transparent); color: var(--text-3); }
+@media (hover: hover) {
+  .trip-more-sheet .itin-nights .fstepper-btn:hover:not(:disabled) { border-color: transparent; background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 8%); }
+}
 .trip-more-sheet .itin-io-k { color: var(--text-3); }
 .trip-more-sheet .itin-stay .itin-lodging { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3) 0 0; border: 0; border-top: var(--stroke-hair) solid var(--plan-hair); border-radius: 0; background: none; box-shadow: none; }
 .trip-more-sheet .itin-stay .itin-bed-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }

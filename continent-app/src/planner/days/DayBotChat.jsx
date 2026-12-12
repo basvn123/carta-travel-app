@@ -8,6 +8,8 @@ import { AiMark } from '../../components/AiMark.jsx';
 import { planAnswerText } from '../../lib/aiReport.js';
 import { PASSES_ON } from '../../lib/pricing.js';
 import { PoiThumb } from '../DayActivityRows.jsx';
+import { MicGlyph } from '../../auth/mytrips/spend/icons.jsx';
+import { listen, speechRecognition } from '../../auth/mytrips/spend/device.js';
 
 /**
  * The Viantra bot as a chat (T899, the owner's plan days board 2026-10-30),
@@ -39,8 +41,6 @@ const FAIL_KEY = {
   auth: 'ai.signIn', no_auth_config: 'ai.signIn', user_cap: PASSES_ON ? 'ai.quotaUser' : 'ai.quotaFree', global_cap: 'ai.quotaGlobal',
   no_ai: 'ai.unavailable', too_few: 'ai.tooFew',
 };
-// How far (px) the held sheet may grow to show a place whole instead of cutting it.
-const FOLD_GROW_MAX = 24;
 const NUDGES = ['ai.nudgeMore', 'ai.nudgeFewerSteps', 'ai.nudgeFood', 'ai.nudgeIndoor'];
 
 export function DayBotChat({
@@ -48,7 +48,7 @@ export function DayBotChat({
   signedIn, onSignIn = null, preset = null, onRun, onApply, onFallback, onClose,
   onOpenPass = null, entitlement = null, docked = false, autoBar = null, dayNames = [],
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,23 +65,11 @@ export function DayBotChat({
   // tap); the field takes the edge once the traveller goes to it.
   const closeRef = useRef(null);
   useFocusTrap(panelRef, onClose, { initialFocusRef: closeRef, enabled: !docked });
-  // Judgement plan B3: once the talk starts, the sheet keeps the height it
-  // had before it (the day stays in view above it, as in the picture); the
-  // talk scrolls inside it. Before that it fits its content.
-  const [heldTop, setHeldTop] = useState(null);
-  const holdHeight = () => {
-    if (docked || heldTop != null) return;
-    const head = panelRef.current?.querySelector('.dbot-head');
-    if (head) setHeldTop(Math.round(head.getBoundingClientRect().top));
-  };
 
   // Judgement plan B4: the talk opens on the newest request, not the list's
-  // end, so the request, the summary and the places read from the top as in
-  // the picture; the rest of a long answer is a scroll below.
-  // The Fable judgement of the days (fix 1): no place is cut at the fold.
-  // The held sheet gives back the strip a half-shown place would take, so
-  // the list ends under a whole place and the rest is a scroll away.
-  const [fold, setFold] = useState(0);
+  // end, so the request, the summary and the places read from the top; the
+  // rest of a long answer is a scroll below. (K1 Reizen round 3, H1: the
+  // chat is full screen now, so the old held height and fold are gone.)
   useEffect(() => {
     const el = listRef.current;
     if (!el) return;
@@ -90,23 +78,22 @@ export function DayBotChat({
     if (!newest) { el.scrollTop = el.scrollHeight; return; }
     const pad = parseFloat(getComputedStyle(el).paddingTop) || 0;
     el.scrollTop += newest.getBoundingClientRect().top - el.getBoundingClientRect().top - pad;
-    if (docked || heldTop == null) return;
-    // The list's height with nothing given back; the places are measured from its top.
-    const box = el.getBoundingClientRect();
-    const full = box.height + fold;
-    const bots = el.querySelectorAll('.dbot-bot');
-    const rows = [...(bots[bots.length - 1]?.querySelectorAll('.dbot-row') || [])].map((r) => {
-      const b = r.getBoundingClientRect();
-      return { top: b.top - box.top, bottom: b.bottom - box.top };
+  }, [msgs, busy]);
+
+  // The field's mic, where the browser can listen (Uitgaven's recogniser);
+  // the words land in the field to read before sending.
+  const hasMic = !!speechRecognition();
+  const [listening, setListening] = useState(false);
+  const recRef = useRef(null);
+  useEffect(() => () => recRef.current?.abort(), []);
+  const toggleMic = () => {
+    if (listening) { recRef.current?.stop(); return; }
+    setListening(true);
+    recRef.current = listen(lang, {
+      onText: (said) => setText(said),
+      onEnd: (said) => { setListening(false); recRef.current = null; if (said) { setText(said); inputRef.current?.focus(); } },
     });
-    const cut = rows.find((r) => r.top < full && r.bottom > full);
-    const whole = rows.filter((r) => r.bottom <= full).pop();
-    // A place cut by a few px gets them (the sheet grows a little, as the
-    // picture's two whole places); otherwise the list ends under the last
-    // whole place. A list of one tall place keeps its room.
-    const need = cut ? Math.ceil(cut.bottom - full) : 0;
-    setFold(!cut ? 0 : need <= FOLD_GROW_MAX ? -need : whole ? Math.ceil(full - whole.bottom) : 0);
-  }, [msgs, busy, heldTop]); // eslint-disable-line react-hooks/exhaustive-deps -- fold is the effect's own result; the answer and the held height are what change it
+  };
   // The quiet row's "More": the other changes, Change something, Copy and Try again.
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -125,7 +112,6 @@ export function DayBotChat({
     // the line under it says why, with the two ways on.
     if (!signedIn) { setText(said); setNeedAccount(true); signInRef.current?.focus(); return; }
     setText('');
-    holdHeight();
     setMsgs((m) => [...m, { role: 'user', text: said }]);
     setBusy(true);
     // The first ask plans the day; every later one changes the last plan.
@@ -175,26 +161,23 @@ export function DayBotChat({
   return (
     <aside
       ref={panelRef}
-      className={`dbot${docked ? ' is-docked' : ' is-sheet'}${heldTop != null ? ' is-held' : ''}`}
-      style={heldTop != null ? { '--dbot-top': `${heldTop}px`, '--dbot-fold': `${fold}px` } : undefined}
+      className={`dbot${docked ? ' is-docked' : ' is-sheet'}${msgs.length ? '' : ' is-empty'}`}
       aria-label={t('bot.title')}
       role={docked ? 'complementary' : 'dialog'}
       aria-modal={docked ? undefined : 'true'}
     >
-      {/* Judgement plan B (the approved "Ask Viantra"): a sheet over the
-          day with the speech mark and the name, one line that says what it
-          does and that it can be wrong, the conversation, "Or try" and the
-          field. The day it plans is read out; the day shows behind the sheet. */}
+      {/* K1 Reizen round 3, H1 (comp v7 "Vraag Viantra"): a full-screen chat
+          on the sand. A slim head: the close disc, the name with the day and
+          the town under it. Empty, the ask mark, one big question and the
+          day's facts; the asks sit as rows over the field. */}
       <div className="dbot-head">
-        <span className="dbot-grab" aria-hidden="true" />
-        <span className="dbot-mark" aria-hidden="true"><HouseIcon.ask size={26} /></span>
+        <IconButton ref={closeRef} className="dbot-close" label={t('bot.close')} haptic="tick" onClick={onClose}><CloseIcon size={18} /></IconButton>
         <span className="dbot-name">
           <b>{t('bot.title')}</b>
-          <small className="sr-only">{t('bot.sub', { n: dayNumber, city })}</small>
+          <small>{t('bot.sub', { n: dayNumber, city })}</small>
         </span>
-        <IconButton ref={closeRef} label={t('bot.close')} haptic="tick" onClick={onClose}><CloseIcon size={18} /></IconButton>
+        <span className="dbot-head-end" aria-hidden="true" />
       </div>
-      <p className="dbot-intro">{t('bot.intro')}</p>
       {/* K1 commit 5c: while Viantra fills several days, the sheet says
           which day it is on, with Stop and Resume (the same AutoPlanBar). */}
       {autoBar}
@@ -202,9 +185,10 @@ export function DayBotChat({
       <div className="dbot-msgs" ref={listRef} aria-live="polite">
         {!msgs.length && (
           <div className="dbot-hello">
-            <h2 className="dbot-hello-h sr-only">{t('bot.hello', { n: dayNumber, city })}</h2>
+            <span className="dbot-mark" aria-hidden="true"><HouseIcon.ask size={30} /></span>
+            <h2 className="dbot-hello-h">{t(stopsCount ? 'bot.askPlanned' : 'bot.askEmpty', { n: dayNumber })}</h2>
             <p className="dbot-hello-p">
-              {[dateLabel, stopsCount ? t('bot.factsPlanned', { n: stopsCount }) : t('bot.factsEmpty')].filter(Boolean).join('. ')}
+              {[dateLabel, stopsCount ? t('bot.factsSome', { n: stopsCount }) : t('bot.factsNone')].filter(Boolean).join(', ')}
             </p>
           </div>
         )}
@@ -327,10 +311,10 @@ export function DayBotChat({
             their words in the field. */}
         {!msgs.length && (
           <div className="dbot-try">
-            <p className="dbot-try-h" id="dbot-try-h">{t('bot.orTry')}</p>
+            <p className="dbot-try-h sr-only" id="dbot-try-h">{t('bot.orTry')}</p>
             <div className="dbot-asks" role="group" aria-labelledby="dbot-try-h">
               {asks.map((k) => (
-                <Button key={k} variant="secondary" className="dbot-ask" haptic="tick" onClick={() => send(t(k))}>
+                <Button key={k} variant="secondary" className="dbot-ask" haptic="tick" iconEnd={<ArrowRightIcon size={18} />} onClick={() => send(t(k))}>
                   {t(k)}
                 </Button>
               ))}
@@ -338,6 +322,11 @@ export function DayBotChat({
           </div>
         )}
         <form className="dbot-form" onSubmit={(e) => { e.preventDefault(); send(text); }}>
+              {hasMic && (
+                <IconButton className="dbot-mic" label={t('bot.mic')} haptic="tick" pressed={listening} onClick={toggleMic}>
+                  <MicGlyph size={22} />
+                </IconButton>
+              )}
               <label className="sr-only" htmlFor="dbot-input">{t('bot.placeholder', { n: dayNumber })}</label>
               <textarea
                 id="dbot-input"
@@ -351,9 +340,10 @@ export function DayBotChat({
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(text); } }}
               />
           <IconButton type="submit" tone="surface" className="dbot-send" label={t('bot.send')} haptic="confirm" disabled={!text.trim() || busy}>
-            <ArrowRightIcon size={22} />
+            <HouseIcon.send size={20} />
           </IconButton>
         </form>
+        <p className="dbot-wrong">{t('bot.wrong')}</p>
         {!signedIn && (
           <div className={`dbot-out${needAccount ? ' is-asked' : ''}`} role="status">
             <p>{t('bot.signedOut')}</p>

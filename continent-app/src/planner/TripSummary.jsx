@@ -2,7 +2,7 @@ import React, { useEffect, useState, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './TripSummary.css';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, IconButton, Money, Segmented, Tabs } from '../components/ui/index.js';
+import { Button, IconButton, Money, Segmented } from '../components/ui/index.js';
 import {
   CalendarIcon, MoonIcon, PersonIcon, PencilIcon, ExpandIcon, ShrinkIcon, RouteIcon, CarIcon,
 } from '../components/Icons.jsx';
@@ -33,7 +33,13 @@ import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
 import { creditFor, creditLine } from '../lib/imageCredit.js';
 import { countWord } from './finder/finderText.js';
+import { TabStrip } from '../components/ui/TabStrip.jsx';
+import { useSwipeTabs } from '../hooks/useSwipeTabs.js';
 
+// K1 Reizen round 3 (W8): the owner does not want the hire car advice on
+// Reisplan yet ("Een auto kan hier de moeite zijn" and the cost card's
+// "Huurauto aangeraden"). Set true to bring both back; nothing else changed.
+const SHOW_CAR_ADVICE = false;
 
 /**
  * The trip's head (T814): its photos, its name, the dates and the people,
@@ -313,6 +319,9 @@ export function TripSummary({
     { id: 'notes', label: t('tp.tab.notes') },
     { id: 'photos', label: t('tp.tab.photos') },
   ];
+  // K1 round 3 (V10): in Reizen the four tabs are the tab strip, and the body swipes between them.
+  const tabStripRef = useRef(null);
+  const swipeBody = useSwipeTabs({ ids: switchTabs.map((x) => x.id), value: tab, onChange: (id) => onTab?.(id), stripRef: tabStripRef, enabled: inTrips });
   // The head's line in the layer: the dates and the place (today's town on
   // the trip's days, else the first stop's), said as words, no middle dot.
   const placeNow = (() => {
@@ -342,7 +351,7 @@ export function TripSummary({
     </Button>
   ) : null;
   const toPart = (k) => { onTab?.('costs'); window.requestAnimationFrame(() => document.getElementById(`tp-cost-${k}`)?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })); };
-  const aroundNote = carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : '';
+  const aroundNote = SHOW_CAR_ADVICE && carTip && carTip.verdict === 'yes' && !flight?.driving ? t('tp.tile.carAdvised') : '';
   const priceCol = (
     <TripPrice priced={priced} people={n} nights={nDays} per={per} onPer={setPer} mine={mine} paidCents={costs.psf.paidCents} slim={tab === 'costs'}
       aroundNote={aroundNote} onOpen={toPart} lifestyle={lifestyle} onStyleSpend={onStyleSpend} onChangeFlight={onChangeFlight} cta={planCta} />
@@ -357,7 +366,7 @@ export function TripSummary({
 
   // The car advice (T873) left the Overview's route for the Itinerary's
   // head: the same words, the same button and what it does to the total.
-  const carRow = carTip && carTip.verdict !== 'no' && !flight?.driving ? (
+  const carRow = SHOW_CAR_ADVICE && carTip && carTip.verdict !== 'no' && !flight?.driving ? (
     <div className="tpg-row tpg-car" data-testid="ts-car">
       <span className="tpg-row-disc" aria-hidden="true"><CarIcon size={18} /></span>
       <span className="tpg-row-t">
@@ -541,15 +550,13 @@ export function TripSummary({
 
       <div className="tpg-tabs" id={`${uid}-tabs`}>
         {inTrips ? (
-          <div className="tpg-switch">
-            <Tabs label={t('tp.tabsLabel')} tabs={switchTabs} value={tab} onChange={(id) => onTab?.(id)} panelId={`${uid}-panel`} className="tpg-switch-row" />
-          </div>
+          <TabStrip label={t('tp.tabsLabel')} tabs={switchTabs} value={tab} onChange={(id) => onTab?.(id)} panelId={`${uid}-panel`} className="tpg-strip" stripRef={tabStripRef} />
         ) : (
           <Segmented label={t('tp.tabsLabel')} options={tabs} value={tab} onChange={(id) => onTab?.(id)} block className="tpg-seg" />
         )}
       </div>
 
-      <div className="tpg-body">
+      <div className="tpg-body" ref={swipeBody}>
         <section className="tpg-main" id={`${uid}-panel`} role={inTrips ? 'tabpanel' : undefined} aria-label={(inTrips ? switchTabs.find((x) => x.id === tab) : tabs.find((x) => x.value === tab))?.label}>
           {/* What a change did to the total (the assumption bar's foot). */}
           {assume}

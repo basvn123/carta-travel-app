@@ -57,3 +57,13 @@ export function wallKinds(n) {
   for (let i = 3; i < n; i++) out.push((n - 3) % 2 === 1 && i === n - 1 ? 'wide' : 'pair');
   return out;
 }
+
+/**
+ * A photo's own width over height, for the wall's justified rows (K1 round 3,
+ * owner V15: the six column grid cropped every photo to its cell). Square
+ * until the photo has loaded and its size is known.
+ */
+export function photoRatio(w, h) {
+  if (!(w > 0) || !(h > 0)) return 1;
+  return Math.round((w / h) * 1000) / 1000;
+}

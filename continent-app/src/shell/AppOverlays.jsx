@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { CountryPage, RegionPage, TogetherSheet, SavedTripsPanel, GuidesPanel, TogetherPage, AdminPage } from './lazyScreens.js';
 import { countryName as localCountryName } from '../lib/countryName.js';
+import { prefetchTripPlan } from '../auth/tripPlanStorage.js';
 import { DestinationPage } from '../browse/DestinationPage.jsx';
 import { BottomNav } from '../components/BottomNav.jsx';
 import { AuthModal } from '../auth/AuthModal.jsx';
@@ -172,8 +173,11 @@ export function AppOverlays({
              from here opens it as a layer of Reizen; the dock stays on
              Reizen and Back returns to this list. */
           onOpenDayPlan={(id) => {
-            setPendingDayPlanId(id);
-            goToTab('day', { from: 'trips' });
+            // K1 round 3 (V2): the day's trip is fetched first (capped), so
+            // the day draws with it rather than a loading block.
+            const go = () => { setPendingDayPlanId(id); goToTab('day', { from: 'trips' }); };
+            if (id && typeof id === 'object' && id.planId) prefetchTripPlan(id.planId).then(go);
+            else go();
           }}
           onLoadTripPlan={(id) => openPlanInList(id, 'trips')}
           /* T925: "Plan a trip with these" from Saved hands the picked

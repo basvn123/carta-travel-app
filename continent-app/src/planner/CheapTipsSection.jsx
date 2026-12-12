@@ -174,6 +174,10 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
     </span>
   );
   const rot = Math.max(-12, Math.min(12, dx / 18));
+  // K1 Reizen round 3 (W9): while a card is dragged, the side it goes to
+  // shows its mark (a heart keeps, a cross skips), growing with the pull and
+  // full once letting go would act.
+  const pull = Math.min(1, Math.abs(dx) / FLING_PX);
 
   return (
     <>
@@ -194,6 +198,11 @@ export function CheapTipsSection({ stopDetails = [], tripStart = null, transport
           <div className="tps-deck">
             {card && deck[at + 2] && <span className="tps-under is-2" aria-hidden="true" />}
             {card && deck[at + 1] && <span className="tps-under is-1" aria-hidden="true" />}
+            {card && dx !== 0 && !fly && (
+              <span className={`tps-swipe ${dx > 0 ? 'is-keep' : 'is-skip'}`} style={{ '--tps-pull': pull }} aria-hidden="true" data-tps="swipe">
+                {dx > 0 ? <HouseIcon.heartSolid size={30} /> : <HouseIcon.close size={28} />}
+              </span>
+            )}
             {card ? (
               <article
                 key={card.key}

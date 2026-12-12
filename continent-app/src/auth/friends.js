@@ -20,6 +20,16 @@
  * the trip" have to stay different permissions.
  */
 import { getSupabase } from '../lib/supabaseClient.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
+
+// The ?coplanmock verify seam (coplanners.js) also hands the share sheet two
+// friends to ask, so its friend picker can be checked headlessly.
+const COPLAN_MOCK = E2E_SEAMS && typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('coplanmock');
+const MOCK_FRIENDS = [
+  { id: 'fl-1', kind: 'friend', userId: 'u-b1', handle: 'lien_c', displayName: 'Lien Claes', avatarEmoji: '', createdAt: '2026-08-01T10:00:00Z' },
+  { id: 'fl-2', kind: 'friend', userId: 'u-b2', handle: 'sam_d', displayName: 'Sam De Smet', avatarEmoji: '', createdAt: '2026-08-02T10:00:00Z' },
+];
 
 /** What one edge means from the reader's side. `incoming` is a request you
  *  have not answered; `outgoing` is one you sent and they have not. */
@@ -42,6 +52,7 @@ function kindOf(row, userId) {
  * stays a stranger.
  */
 export async function fetchFriendLinks(userId) {
+  if (COPLAN_MOCK) return MOCK_FRIENDS;
   const supabase = await getSupabase();
   if (!supabase || !userId) return [];
   const { data, error } = await supabase

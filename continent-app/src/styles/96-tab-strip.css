@@ -1,0 +1,171 @@
+/* The tab strip (K1 round 3, owner V10, comp v7 "V10 Reizen", approved
+   "top"; components/ui/TabStrip.jsx, imported there). Reizen's three tabs
+   and the trip page's four: equal cells on a hairline, the labels muted, the
+   chosen one in umber, and a terracotta bar with rounded top corners under
+   it, 64% of a cell wide, sliding between tabs. --ts-pos is the chosen tab's
+   index; useSwipeTabs writes a fractional one while a finger drags the page
+   (and sets .is-drag, so the bar follows the finger without easing). Tokens
+   only; reduced motion shows the end state (the floor in 02-base.css and the
+   rule at the end). */
+
+.tstrip {
+  --ts-cell-h: 46px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ts-n, 3), minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+}
+
+.tstrip-tab {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: var(--ts-cell-h);
+  margin: 0;
+  padding: 2px var(--space-1) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.tstrip-tab.is-on { color: var(--umber-700); font-weight: 800; }
+@media (hover: hover) { .tstrip-tab:hover:not(.is-on) { color: var(--text); } }
+.tstrip-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-control); }
+
+/* The bar: one cell wide, moved by whole cells; its paint is the middle 64%. */
+.tstrip-bar {
+  position: absolute;
+  left: 0;
+  bottom: calc(-1 * var(--stroke-hair));
+  width: calc(100% / var(--ts-n, 3));
+  height: 3px;
+  transform: translateX(calc(var(--ts-pos, 0) * 100%));
+  transition: transform var(--dur-3) var(--ease-out);
+  pointer-events: none;
+}
+.tstrip-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 18%;
+  border-radius: var(--radius-mark) var(--radius-mark) 0 0;
+  background: var(--action);
+}
+.tstrip.is-drag .tstrip-bar { transition: none; }
+
+/* Four tabs on the narrowest phones: a step smaller, so no label is cut. */
+@media (max-width: 374px) {
+  .tstrip.is-four .tstrip-tab { font-size: var(--text-body); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tstrip-bar, .tstrip-tab { transition: none; }
+}
+
+/* ==== Reizen's head (auth/mytrips/MtHead.jsx; owner V10, comp v7 "V10 Reizen") ====
+   At the very top, on the page's own sand: the account on the left (your
+   initial on a terracotta disc, "Hi" over the first name; a guest's neutral
+   disc and Sign in), the booking upload on the right as a cream pill with a
+   hairline. The strip right under them runs the header's full width. */
+.mytrips.mte .saved-panel-header.mt-header { padding-bottom: 0; }
+.mte-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap);
+  padding: var(--space-1) 0 var(--space-2);
+}
+.mte-me {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap);
+  margin-right: auto;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+}
+.mte-me-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  font-size: var(--text-figure);
+  font-weight: 800;
+  line-height: 1;
+}
+.mte-me-w { display: grid; min-width: 0; line-height: 1.1; }
+.mte-me-w small { color: var(--text-3); font-size: var(--text-label); font-weight: 600; }
+.mte-me-w b { overflow: hidden; font-size: var(--text-title); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.mte-me:focus-visible,
+.mte-me-door:focus-visible,
+.mte-me-in:focus-visible,
+.mte-up:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* A guest: the neutral disc is the door to Account, Sign in the word beside it. */
+.mte-me.is-guest { gap: var(--space-1); }
+.mte-me-door { display: inline-grid; border-radius: var(--radius-pill); color: var(--text-2); }
+.mte-me.is-guest .mte-me-disc { background: var(--plan-disc-bg); color: var(--text-2); }
+.mte-me-in {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 2px var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+.mte-up {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--tap);
+  margin-left: auto;
+  padding: 2px var(--space-4) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--plan-hair-ring);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.mte-up svg { margin-top: -2px; }
+.mte-me:active, .mte-me-in:active, .mte-up:active { scale: var(--press-scale); }
+@media (hover: hover) { .mte-up:hover { background: var(--plan-disc-bg); } }
+/* From 1024 px the app header holds the account; Booking stays at the right. */
+@media (min-width: 1024px) {
+  .mte-me { display: none; }
+  /* The head is a two-column grid there (74-mytrips-e.css): the row and the strip each take the full width. */
+  .mytrips.mte .mt-header > :is(.mte-top, .tstrip) { grid-column: 1 / -1; }
+}

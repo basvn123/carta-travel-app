@@ -422,7 +422,7 @@ export function SavedTab({
           picture={{ main: HouseIcon.heartSolid, small: HouseIcon.plus }}
           line={t('mt.savedEmptyTitle')}
           action={{ label: t('mt.discoverPlaces'), onClick: onBrowse, haptic: 'tick' }}
-          quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample } : null}
+          quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample, example: true } : null}
         />
       </>
     );

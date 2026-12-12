@@ -106,7 +106,7 @@ export function TripsTab({
             picture={{ main: HouseIcon.dockTrips, small: HouseIcon.plus }}
             line={t(hasPast ? 'mt.nextTrip' : 'mt.firstTrip')}
             action={{ label: t('saved.planTrip'), onClick: onPlanTrip, haptic: 'tick' }}
-            quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample } : null}
+            quiet={onExample ? { label: t('mt.seeExample'), onClick: onExample, example: true } : null}
           />
           {/* Plan is the focal action; the grade can wait (judgement 2). */}
           {rate}

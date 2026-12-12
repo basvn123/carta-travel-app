@@ -165,19 +165,19 @@ for (const reducedMotion of ['reduce', 'no-preference']) {
       const add = document.querySelector('.dbot .dbot-add');
       const a = add.getBoundingClientRect();
       const list = document.querySelector('.dbot .dbot-msgs').getBoundingClientRect();
-      const held = Boolean(document.querySelector('.dbot.is-sheet.is-held'));
       const bots = document.querySelectorAll('.dbot .dbot-bot');
       const cut = [...bots[bots.length - 1].querySelectorAll('.dbot-row')].filter((r) => {
         const b = r.getBoundingClientRect();
         return b.top < list.bottom - 2 && b.bottom > list.bottom + 2;
       }).length;
       return {
-        pinned: !add.closest('.dbot-msgs'), inView: a.top >= 0 && a.bottom <= window.innerHeight, held, cut,
+        pinned: !add.closest('.dbot-msgs'), inView: a.top >= 0 && a.bottom <= window.innerHeight, cut,
         rings: [...document.querySelectorAll('.dbot .dbot-row-state:not([data-on])')].filter((s) => getComputedStyle(s).borderTopColor !== 'rgba(0, 0, 0, 0)').length,
         label: add.textContent.trim(), stops: document.querySelectorAll('.dayt-stop').length,
       };
     });
-    if (pin.pinned && pin.inView && (!pin.held || pin.cut === 0) && pin.rings === 0) pass('Ask Viantra: Add is pinned in view, no place cut at the fold, no empty ring');
+    // K1 round 3: the chat is full screen and its list scrolls, so a row may sit at the fold; the Add stays pinned.
+    if (pin.pinned && pin.inView && pin.rings === 0) pass('Ask Viantra: Add is pinned in view, no empty ring');
     else fail(`Ask Viantra: Add or the fold ${JSON.stringify(pin)}`);
     if (pin.stops > 0 ? /^Replace Day \d+ with this$/.test(pin.label) : /^Add to Day \d+$/.test(pin.label)) pass('Ask Viantra: the button says Replace on a day with stops, Add on an empty one');
     else fail(`Ask Viantra: the button reads "${pin.label}" with ${pin.stops} stops on the day`);

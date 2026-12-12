@@ -74,3 +74,76 @@ Paklijst and tips (L11, L12).
 ## Undo
 `git revert -m 1 <merge commit>` on main, then deploy. No data migration, no schema change;
 the trip extras gain optional `who` and `savedTips` fields that older code ignores.
+
+# Round 3 (K1, 2026-12-11)
+
+Branch `p15-reizen-round3`. Target pictures: comp v7, v8 and v9 on the same canvas,
+https://claude.ai/artifact/6B7usLASfZtABdWogSLTM6 (owner on v7: the strips, switches and add
+row approved, "voor de rest vind ik de upgrade ... al veel beter"; on v8 the wallet stack and
+the invite; on v9 Kosten variant A, "erna bouw maar"). The owner's words: V1-V15 and W1-W13 in
+`owner-r3.md` (not committed), notes 53 and 54 in reels.md.
+
+## What changed
+- No flashes (V1, V3, V5): the trip tab is set before the plan loads, a lazy screen is awaited
+  before the switch (`lazyScreens.js` `load()`/`isReady()`, `crossTab(commit, until)`), the
+  Reizen list hint keeps Bewaard from showing first, warm loading blocks on the sand instead of
+  grey. The frame-by-frame probe went from 20 of 37 taps with a flash to 0 at 390 and 1440.
+- Bug found on the way: "Reis bewerken" made empty trips (`openPlanInList` now matches `{id, edit}`);
+  the desktop ••• menu is clickable again.
+- V2, V11, W10: the day strip scrolls with snap and an edge fade; no overflow.
+- V15: Foto's shows whole photos (each tile keeps its photo's ratio, `photoWall.js`).
+- V4, H1: Vraag Viantra opens as a full-screen sand chat.
+- W1: every word dot (`sp-dot`) is gone; `tests/noWordDots.test.mjs` keeps it so.
+- W2: the start sheet: "Vandaag, dag 4 in …", the three ways as cards, Tempo as one switch.
+- W3, W13: Delen is its own page: faces to plan with (first names, never cut) and "Stuur een
+  uitnodiging", whose sheet holds Meeplannen | Alleen kijken and "Deel de link". The link list
+  and the guides row are gone from view (`SHOW_LINK_ADMIN = false`, the code stays).
+- W4: one quieter example pill (`ExamplePill.jsx`) on every example state.
+- W5, W6, W11: Kosten variant A: "Tot nu betaald", the figure with small cents, one sand chip
+  "Viantra schat € n" that opens the overview; no "elk" line; with no costs no head at all.
+- W8: the car advice is hidden (`SHOW_CAR_ADVICE = false`).
+- W9: the tip deck shows a heart or a cross as you swipe.
+- W7: the flight sheet: airline logos on cream cards, no lines, the cheapest day tagged, "Kies
+  deze vlucht voor € n".
+- W12: Boekingen is a document wallet: Vlucht, Verblijf, Verzekering stacked; a tap lifts a card
+  and opens its document; "+" adds a file of a kind (`docWallet.js`, `DocWallet.jsx`).
+- V10 (lane G): Reizen's head carries the account ("Hoi" and the first name, or Inloggen) and a
+  cream "Boeking" pill at the very top; under it Reizen / Bewaard / Europa as a full-width strip
+  with a sliding terracotta bar (`TabStrip.jsx`), the same strip on the trip page, and a page swipe
+  between tabs (`useSwipeTabs.js`: axis lock, rubber band, the left edge and sideways scrollers left
+  alone). The trip tab (`tt`) stays on the trip page only, and comes back when the dock returns to it.
+- Delen's names wrap instead of "…"; the flight sheet has no rule under its head and keeps the
+  Goedkoopst tag inside the strip.
+
+## Checks
+- Every button (`crawl.mjs`, not committed): on each Reizen screen (list, Bewaard, Europa, Reisplan,
+  Kosten with and without costs, Notities, Boekingen, Foto's, Delen) every control a finger can
+  reach is tapped from a fresh start and checked for a page error, no effect, sideways scroll, cut
+  text, a white sheet and a missing dock. 390: 146 taps, 1440: 266 taps. No problem in this
+  round's screens; the only "dead" taps are on the tab already chosen. Found elsewhere: see Open.
+- Click-through (`pentest.mjs`) at 390, 820, 1180 and 1440: 0 problems. A run with the crawler at
+  the same time stalled the local test server at 1440; the run on its own is clean.
+- Frame by frame (`flashprobe.mjs`, production build): 37 taps at 390 and 37 at 1440, 0 flashes,
+  0 page errors (was 20 of 37 before this round).
+- `verify_mytrips.mjs` at 390 and 1440 (spend, lots, guest): 0 fail, CLS 0. Its head checks follow
+  the new head and strip; People now opens Delen; the example way is the example pill.
+- Lane probes: G's sweep of both strips at 12 widths 360-1440 and real touch swipes at 390; H's
+  chat and Delen; I's Kosten, wallet, flight sheet and start sheet; D's day strip; E's photos.
+- `npm test`: 2955 of 2974 pass; the 6 failures are the known ones that fail on main too. New:
+  `noWordDots.test.mjs`, `tripNotesWallet.test.mjs`, a `tt` test in `urlPlaces.test.mjs`.
+- `npm run lint`: 0 errors. design-lint: 0 new. Docs: entry points OK, drift 0, DESIGN.md tokens match.
+
+## Open
+- Ontdek's place and trail pages, opened from Bewaard, sit on white and cut long region names
+  ("Canton of Ticino, Zwitse…"); the footer's legal pages are white too. Not this round's screens.
+- Bewaard's map pins shorten long names ("BergeS…").
+- Swiping between tabs is proven with touch at 390; at 820 and 1440 only the layout was swept.
+- Old CSS of the previous head and trip switch (`.mte-hrow`, `.mte-seg`, `.tpg-switch`) is dead and
+  can go in a cleanup.
+- With no costs, Kosten has no head, so the Overview opens from ••• only.
+- Tip texts are still English in every language (round 2's plan stands).
+
+## Undo
+`git revert -m 1 <merge commit>` on main (or `git revert <commit>` before a merge), then deploy.
+No data migration, no schema change. Document files gain an optional `kind` in the browser's
+own store; older code ignores it.

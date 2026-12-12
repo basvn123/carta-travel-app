@@ -38,3 +38,36 @@ export function walletPasses(files = []) {
     file, kind: passKind(file), title: passTitle(file.name), key: passKey(file), depth: list.length - 1 - i,
   }));
 }
+
+/* K1 Reizen round 3 (comp v9 "Boekingen", owner W12): Boekingen is a wallet
+   of document kinds, one card each. Vlucht, Verblijf and Verzekering always
+   stand; Paspoort of ID and Overig join once they hold a file or are added
+   with the +. */
+export const DOC_KINDS = ['flight', 'stay', 'insurance', 'id', 'other'];
+const BASE_KINDS = ['flight', 'stay', 'insurance'];
+
+/** A file's kind: the one it was filed under, else a flight by its name, else other. */
+export function fileKind(f) {
+  if (DOC_KINDS.includes(f?.kind)) return f.kind;
+  return passKind(f) === 'flight' ? 'flight' : 'other';
+}
+
+/**
+ * The wallet's cards in the stack's order (back to front), each with its
+ * files newest first. `extra` are kinds added by hand that hold nothing yet;
+ * `custom` the count of bookings typed by hand (they live on Overig).
+ */
+export function walletCards(files = [], { extra = [], custom = 0 } = {}) {
+  const by = new Map(DOC_KINDS.map((k) => [k, []]));
+  for (const f of files) by.get(fileKind(f)).push(f);
+  const newest = (list) => [...list].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+  return DOC_KINDS
+    .filter((k) => BASE_KINDS.includes(k) || by.get(k).length > 0 || extra.includes(k) || (k === 'other' && custom > 0))
+    .map((kind) => ({ kind, files: newest(by.get(kind)) }));
+}
+
+/** The kinds the + can still add (not already a card). */
+export function kindsToAdd(cards = []) {
+  const shown = new Set(cards.map((c) => c.kind));
+  return DOC_KINDS.filter((k) => !shown.has(k));
+}

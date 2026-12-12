@@ -233,9 +233,6 @@ export function AddSheet({
   const split = draftSplit(draft, people);
   const sharers = draft.mode === 'me' ? people.filter((p) => p.me) : draft.mode === 'each' ? people.filter((p) => split[p.id] > 0) : people;
   const sharerWords = listWords(sharers.map((p) => personName(t, p, people)), lang);
-  const each = amount && draft.mode === 'all' ? formatIn(Math.floor((amount * 100) / people.length) / 100, draft.currency) : '';
-  // The figure bold inside its words ("€ 12,80 elk", "je € 12,80").
-  const eachWords = t('cst.each', { eur: '@@EUR@@' }).split('@@EUR@@');
   const goWord = !amount ? t('sp.typeAmount') : !ready ? t('sp.splitIt') : (goLabel || t('sp.next'));
   const modes = [['all', t('sp.everyone')], ['each', t('sp.forEach')], ['me', t('sp.forMe')]];
 
@@ -337,10 +334,8 @@ export function AddSheet({
           ) : draft.mode === 'me' ? (
             <p className="sp-privnote"><LockGlyph size={13} />{t('sp.privNote')}</p>
           ) : (
-            <p className="sp-each" aria-live="polite">
-              {each && <><span>{eachWords[0]}<b>{each}</b>{eachWords[1]}</span><i className="sp-dot" aria-hidden="true" /></>}
-              <span>{sharerWords}</span>
-            </p>
+            // K1 Reizen round 3 (W6): who shares it, no "{eur} elk" line.
+            <p className="sp-each" aria-live="polite"><span>{sharerWords}</span></p>
           )}
         </div>
       )}
@@ -353,7 +348,7 @@ export function AddSheet({
         )}
         <Button variant="primary" className="sp-go sp-addgo" disabled={!ready || busy} aria-busy={busy || undefined} onClick={onNext}>
           {goWord}
-          {ready && <><i className="sp-dot" aria-hidden="true" /><span className="sp-addgo-n">{formatIn(amount, draft.currency)}</span></>}
+          {ready && <span className="sp-addgo-n">{formatIn(amount, draft.currency)}</span>}
         </Button>
       </div>
     </div>

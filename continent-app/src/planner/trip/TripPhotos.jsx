@@ -11,7 +11,7 @@ import { addTripPhotos, MAX_PHOTOS } from '../../auth/pastTripMemory.js';
 import { readPhoto } from '../../auth/readPhoto.js';
 import { cityLabel } from '../../lib/placeName.js';
 import { loadTripExtras, subscribeDayPlanStore } from '../dayPlanStore.js';
-import { photoGroups, tripDays, wallKinds } from './photoWall.js';
+import { photoGroups, tripDays, wallKinds, photoRatio } from './photoWall.js';
 import '../../styles/77-trip-photos-notes.css';
 
 const NOTE_MS = 4000;
@@ -156,6 +156,12 @@ export function TripPhotos({ planKey, stopDetails, tripStart, todayN = null }) {
     return { id: p.id, src: p.src, place: d ? cityLabel(d.place) : '', when, who };
   })), [groups, days, lang, myId]); // eslint-disable-line react-hooks/exhaustive-deps -- dayOf and t follow days and lang
   const [open, setOpen] = useState(null);
+  // Each photo's own shape, read when it loads, so the wall shows it whole.
+  const [ratios, setRatios] = useState({});
+  const measure = (id) => (e) => {
+    const r = photoRatio(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
+    setRatios((m) => (m[id] === r ? m : { ...m, [id]: r }));
+  };
 
   const [note, setNote] = useState(null);
   const noteTimer = useRef(0);
@@ -214,10 +220,15 @@ export function TripPhotos({ planKey, stopDetails, tripStart, todayN = null }) {
             <div className="tph-wall">
               {g.photos.map((p, i) => {
                 const idx = k++;
+                // Until it loads, a camera's 4:3, so the wall barely moves when the real shape arrives.
+                const r = ratios[p.id] || 1.333;
+                // The day's first photo, when it lies flat, still leads the wall across the width.
+                const lead = i === 0 && r >= 1 && kinds[i] !== 'half';
                 return (
-                  <Pressable key={p.id} className={`tph-tile is-${kinds[i]}`} haptic="tick" onClick={() => setOpen(idx)}
+                  <Pressable key={p.id} className={`tph-tile is-${kinds[i]}${lead ? ' is-lead' : ''}`} haptic="tick" onClick={() => setOpen(idx)}
+                    style={{ '--r': r }}
                     aria-label={g.day ? t('tp.photos.openN', { i: i + 1, day: g.day }) : t('tp.photos.openTrip', { i: i + 1 })}>
-                    <img src={p.src} alt="" loading="lazy" decoding="async" />
+                    <img src={p.src} alt="" loading="lazy" decoding="async" onLoad={measure(p.id)} />
                   </Pressable>
                 );
               })}

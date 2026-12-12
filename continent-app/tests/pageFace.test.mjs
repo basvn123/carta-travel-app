@@ -36,8 +36,6 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
     'src/browse/band/ExploreBand.jsx': /<PageFace \/>\s*<\/div>\s*<\/div>\s*<\/div>/,
     // K1 (reel tabs v2): Plan home is one layout; its face stands beside the plate, in PlaceTop.
     'src/planner/flow/PlaceTop.jsx': /<\/Pressable>\s*<PageFace \/>\s*<\/div>/,
-    // K1 (reel tabs v2, checkpoint E): My trips' head is MtHead; the face ends the plate's row.
-    'src/auth/mytrips/MtHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*<PageFace \/>\s*<\/div>/,
     // K1 (checkpoint E): Friends' home wears My trips' head through FriendsHead;
     // its "New" plate (`end`, owner 2026-12-09) stands just before the face.
     'src/together/ui/FriendsHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*(\{end\}\s*)?<PageFace \/>\s*<\/div>/,
@@ -56,4 +54,13 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
   assert.equal(read('src/together/TogetherPage.jsx').match(/<FriendsHead headRef=\{headRef\} \/>/g).length, 2);
   assert.match(read('src/together/TogetherPage.jsx'), /import \{ FriendsHead \} from '\.\/ui\/FriendsHead\.jsx';/);
   assert.doesNotMatch(read('src/auth/AccountPanel.jsx'), /PageFace/);
+  // K1 round 3 (V10): Reizen's head carries the account as "Hi" and the first
+  // name, from the same shell context and the same door to Account; a guest
+  // keeps both doors (the disc to Account and Sign in).
+  const head = read('src/auth/mytrips/MtHead.jsx');
+  assert.match(head, /const shell = useContext\(ShellFaceContext\);\s*if \(!shell\) return null;/);
+  assert.match(head, /<SectionLink tab="account" className="mte-me"/);
+  assert.match(head, /<SectionLink tab="account" className="mte-me-door"/);
+  assert.match(head, /onSignIn\('signin'\)/);
+  assert.match(head, /<HeadAccount \/>/);
 });

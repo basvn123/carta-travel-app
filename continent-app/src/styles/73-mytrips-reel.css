@@ -816,11 +816,12 @@
   .mytrips .atlas-floatchip.is-hint { bottom: var(--space-5); left: var(--space-5); }
 }
 
-/* Loading: the hero card and the rail in grey placeholders. */
+/* Loading: the hero card and the rail as sand placeholders on the sand (K1 round 3, D6: no white card, no cool grey). */
 .mt-skel { display: grid; gap: var(--space-4); }
-.mt-skel-card { overflow: hidden; border-radius: var(--radius-hero); background: var(--surface); box-shadow: var(--elev-lift); }
-.mt-skel-card .mt-skel-ph { display: block; border-radius: 0; }
-.mt-skel-body { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.mt-skel .hs-skeleton { background: var(--plan-disc-bg); }
+.mt-skel-card { overflow: hidden; border-radius: var(--radius-hero); background: none; box-shadow: none; }
+.mt-skel-card .mt-skel-ph { display: block; border-radius: var(--radius-hero); background: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 6%); }
+.mt-skel-body { display: grid; gap: var(--space-3); padding: var(--space-4) 0; }
 .mt-skel-body .hs-skeleton { display: block; border-radius: var(--radius-card); }
 .mt-skel-rail { display: flex; gap: var(--space-3); overflow: hidden; }
 .mt-skel-rail .mt-skel-tile { flex: 0 0 150px; display: block; border-radius: var(--radius-tile); }
