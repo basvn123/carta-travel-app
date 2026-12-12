@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { circleLink } from '../../auth/circles.js';
@@ -64,21 +64,17 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   const [made, setMade] = useState(null);
   const moreRef = useRef(null);
   const pending = usePending();
-  // A decided circle opens on Decided (step 5) once, when it is opened on Who;
-  // Back from there still reaches Who.
-  const opened = useRef(false);
-  useEffect(() => {
-    if (opened.current || !decided.loaded) return;
-    opened.current = true;
-    if (decided.planId && step === 'circle') onView('circlepick', circleId);
-  }, [decided.loaded, decided.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once, on the first answer
+  // Round 3: a kring opens on its page (CircleHub), which shows a made trip
+  // as Klaar "gemaakt"; Who no longer jumps to Decided by itself, so the
+  // hub's Wie opens Who.
   const top = useMemo(() => ranked.slice(0, 3), [ranked]);
   // Where prices every place for you; Travel and Done the top three.
   const faresOn = step === 'circlevote' || step === 'circleflights' || step === 'circlepick';
   const fares = useCircleFares(c, win, step === 'circlevote' ? ranked : top, destinations, faresOn);
   const fair = useMemo(() => fairest(fares.rows, ids), [fares.rows, ids]);
-  // Back: from Who to Friends, from any other step to Who (as before).
-  const onBack = () => onView(step === 'circle' ? 'home' : 'circle', step === 'circle' ? '' : circleId);
+  // Back: every step goes back to the kring's page (round 3: the steps open
+  // from there in any order).
+  const onBack = () => onView('circlehub', circleId);
 
   if (!c) {
     // Someone's circle that is gone: one line and the back disc.
@@ -144,7 +140,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     body = <StepWho c={c} me={s.userId} plan={plan} onGone={() => onView('home')} />;
   }
   return (
-    <CircleRoute c={c} step={step} onView={onView} headRef={headRef} onBack={onBack}
+    <CircleRoute c={c} step={step} onView={onView} headRef={headRef} onBack={onBack} backLabel={c.name}
       onMore={() => setMenu(true)} moreRef={moreRef}>
       {body}
       <span className="vr-live" role="status" aria-live="polite">{note}</span>

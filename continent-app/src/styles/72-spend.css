@@ -384,9 +384,10 @@
 .sp-curs { flex-wrap: wrap; justify-content: center; margin: calc(-1 * var(--space-2)) 0 0; padding: 0; overflow: visible; }
 
 /* What for */
-.sp-fld { display: flex; align-items: center; gap: var(--space-3); min-height: 54px; padding: 0 var(--space-4); border-radius: var(--radius-field); background: var(--plan-cream); color: var(--text-2); }
+/* Friends round 3 (comp v6 F6): a line on the sand, no box; the line darkens while you type. */
+.sp-fld { display: flex; align-items: center; gap: var(--space-3); min-height: 54px; padding: 0 var(--space-1); border-bottom: 2px solid color-mix(in srgb, var(--text) 16%, transparent); color: var(--text-2); transition: border-color var(--dur-2) var(--ease-out); }
 .sp-fld > svg { flex: none; }
-.sp-fld:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sp-fld:focus-within { border-bottom-color: var(--focus); border-bottom-width: 3px; margin-bottom: -1px; }
 .sp-sheet .sp-what { flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-size: var(--text-lead); font-weight: 600; }
 .sp-sheet .sp-what::placeholder { color: var(--text-3); font-weight: 600; }
 .sp-sheet .sp-what:focus-visible, .sp-sheet .sp-af input:focus-visible { outline-color: transparent; }
@@ -404,10 +405,16 @@
 .sp-cat:focus-visible .sp-cat-disc { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* who paid: the faces on one cream card, the chosen one ringed in terracotta */
-.sp-payer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-field); background: var(--plan-cream); }
-.sp-payer-l { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
-.sp-payer-faces { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-left: auto; }
-.sp-payer-f { display: grid; justify-items: center; gap: 5px; min-width: var(--tap); max-width: 64px; padding: 4px 0 0; border: 0; background: none; color: var(--text-2); font-size: var(--text-caption); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+/* Friends round 3 (comp v6 F6): on the sand, no card; the label above, the
+   faces spread over the width like the kinds, the chosen one ringed and ticked. */
+.sp-payer { display: grid; gap: var(--space-2); padding: 0; }
+.sp-payer-l { color: var(--text); font-size: var(--text-body); font-weight: 800; }
+.sp-payer-faces { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: var(--space-2) 6px; }
+.sp-payer-f { display: grid; justify-items: center; gap: 5px; min-width: var(--tap); padding: 4px 0 0; border: 0; background: none; color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.sp-payer-fw { position: relative; display: grid; }
+.sp-payer-tick { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--surface); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); animation: sp-tick-in var(--dur-2) var(--ease-out); }
+@keyframes sp-tick-in { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sp-payer-tick { animation: none; } }
 .sp-payer-f .sp-face { transition: outline-color var(--dur-2) var(--ease-out); outline: 3px solid transparent; outline-offset: 1px; }
 .sp-payer-f[aria-pressed="true"] { color: var(--umber-700); font-weight: 800; }
 .sp-payer-f[aria-pressed="true"] .sp-face { outline-color: var(--action); }

@@ -1,0 +1,414 @@
+/* K1, Friends round 3, hub (prefix f3-hub, f3-cover): a group's page (comp v6
+   board D4) and its photo sheet (board E3). Everything on the sand; the one
+   photo at the top carries the page. */
+
+.f3-hub,
+.f3-cover {
+  --f3-hero-h: 300px;
+  --f3-ring-photo: 0 0 0 2px var(--action-text);
+  --f3-ring-chosen: 0 0 0 3px var(--plan-sand), 0 0 0 5.5px var(--action);
+  --f3-ring-tick: 0 0 0 2px var(--plan-cream);
+  --f3-step-open: inset 0 0 0 2px var(--plan-mark);
+  --f3-step-now: inset 0 0 0 3px var(--action);
+}
+
+/* The photo: full bleed, the name and faces on it. */
+.f3-hub-hero {
+  position: relative;
+  height: var(--f3-hero-h);
+  margin-inline: calc(-1 * var(--page-gutter));
+  overflow: hidden;
+  background: var(--umber-700);
+  color: var(--action-text);
+}
+.f3-hub-img,
+.f3-hub-hero .f3-hub-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f3-hub-ground {
+  display: block;
+  background:
+    radial-gradient(120% 90% at 20% 10%, color-mix(in srgb, var(--umber-300) 55%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--umber-500), var(--umber-800));
+}
+.f3-hub-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,
+    rgb(20 14 10 / 0.3) 0%, rgb(20 14 10 / 0) 26%, rgb(20 14 10 / 0.45) 58%, rgb(20 14 10 / 0.74) 100%);
+}
+.f3-hub-bar {
+  position: absolute;
+  inset: var(--space-3) var(--page-gutter) auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.f3-hub-gap { flex: 1; }
+.f3-hub-disc { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-mt-disc); }
+.f3-hub-foto {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  box-shadow: var(--elev-mt-disc);
+  cursor: pointer;
+}
+.f3-hub-id {
+  position: absolute;
+  inset: auto var(--page-gutter) var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+}
+.f3-hub-name {
+  margin: 0;
+  font-size: var(--text-fr-head);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-shadow: var(--text-on-photo-shadow);
+  overflow-wrap: anywhere;
+}
+.f3-hub-who { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.f3-hub-faces { display: inline-flex; flex: none; }
+.f3-hub-faces .fr-face { box-shadow: var(--f3-ring-photo); }
+.f3-hub-faces .fr-face + .fr-face { margin-left: calc(-1 * var(--space-2)); }
+.f3-hub-names {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.25;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.f3-hub-add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  color: var(--action);
+  cursor: pointer;
+}
+
+/* A section on the sand: a label row, then its content. */
+.f3-hub-sec { display: grid; gap: var(--space-3); margin-top: var(--space-5); }
+.f3-hub-lbl { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.f3-hub-lbl h2 { margin: 0; font-size: var(--text-fr-label); font-weight: 800; letter-spacing: -0.01em; }
+.f3-hub-more {
+  min-width: var(--tap);
+  min-height: var(--tap);
+  text-align: right;
+  margin-block: calc(-1 * var(--space-3));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--umber-700);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+.f3-hub-sub { color: var(--text-3); font-size: var(--text-label); font-weight: 700; line-height: 1.3; }
+
+/* Kosten: the total and +, then who paid what as bars over the faces. */
+.f3-hub-bal { font-size: var(--text-body); font-weight: 800; white-space: nowrap; }
+.f3-hub-bal.is-plus { color: var(--money-plus); }
+.f3-hub-bal.is-minus { color: var(--money-minus); }
+.f3-hub-sum { display: flex; align-items: center; gap: var(--space-3); }
+.f3-hub-total {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.f3-hub-fig {
+  font-size: var(--text-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.f3-hub-plus {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--elev-plus);
+  cursor: pointer;
+}
+.f3-hub-bars {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.f3-hub-cols,
+.f3-hub-people {
+  display: grid;
+  grid-template-columns: repeat(var(--f3-cols), minmax(0, 1fr));
+}
+.f3-hub-cols {
+  align-items: end;
+  height: 120px;
+  border-bottom: 1px solid var(--plan-line);
+}
+.f3-hub-col { display: grid; justify-items: center; align-content: end; gap: var(--space-1); }
+.f3-hub-col b { font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.f3-hub-col i {
+  display: block;
+  width: min(44px, 70%);
+  height: max(3px, calc(var(--f3-h) * 86px));
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: color-mix(in srgb, var(--action) 30%, transparent);
+}
+.f3-hub-col i.is-me { background: var(--action); }
+.f3-hub-person { display: grid; justify-items: center; gap: var(--space-1); min-width: 0; }
+.f3-hub-person span {
+  max-width: 100%;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+/* Plan een reis: five steps on one line, every one opens. */
+.f3-hub-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.f3-hub-steps::before {
+  position: absolute;
+  inset: 13px 10% auto;
+  height: 2px;
+  background: var(--plan-line);
+  content: '';
+}
+.f3-hub-step {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-1) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.f3-hub-step i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-bottom: var(--space-1);
+  border-radius: 50%;
+  background: var(--plan-sand);
+  box-shadow: var(--f3-step-open);
+  color: var(--action-text);
+}
+.f3-hub-steps .is-done i { background: var(--action); box-shadow: none; }
+.f3-hub-steps .is-now i { box-shadow: var(--f3-step-now); }
+.f3-hub-step b { font-size: var(--text-label); font-weight: 800; }
+.f3-hub-step span {
+  max-width: 100%;
+  color: var(--umber-700);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.f3-hub-steps .is-open .f3-hub-step span { color: var(--text-3); }
+
+/* Wie kan wanneer, under the steps: one tinted line with its action. */
+.f3-hub-dates {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--action) 8%, transparent);
+  color: var(--umber-700);
+}
+.f3-hub-dates > svg { flex: none; }
+.f3-hub-dates span { flex: 1; min-width: 0; color: var(--text); font-size: var(--text-body); font-weight: 700; line-height: 1.3; }
+.f3-hub-act {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--umber-700);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Jullie reizen: two photos a row, the chip on the photo, the facts under. */
+.f3-hub-trips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.f3-hub-trip,
+.f3-hub-place {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.f3-hub-trip:disabled { cursor: default; }
+.f3-hub-trip b,
+.f3-hub-place b { font-size: var(--text-body); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.f3-hub-trip b { font-size: var(--text-lead); }
+.f3-hub-trip-ph,
+.f3-hub-place-ph {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--plan-disc-bg);
+}
+.f3-hub-trip-ph { aspect-ratio: 3 / 2; }
+.f3-hub-place-ph { aspect-ratio: 1; }
+.f3-hub-trip-img,
+.f3-hub-place-img,
+.f3-hub-trip-ph img,
+.f3-hub-place-ph img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.f3-hub-chip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  font-size: var(--text-label);
+  font-weight: 800;
+}
+.f3-hub-saved { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.f3-hub-by.fr-face { position: absolute; right: var(--space-2); bottom: var(--space-2); box-shadow: var(--f3-ring-photo); }
+
+.f3-hub > .f3-hub-sec:last-of-type { padding-bottom: var(--space-5); }
+
+/* Tablet and desktop: a taller photo with its own corners, three trips a row. */
+@media (min-width: 768px) {
+  .f3-hub { --f3-hero-h: 360px; }
+  .f3-hub-hero { margin-inline: 0; border-radius: var(--radius-hero); }
+  .f3-hub-trips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* The photo sheet: own photo first, the places, the button. */
+.f3-cover-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3) var(--space-2); padding-top: var(--space-1); }
+.f3-cover-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.f3-cover-tile b { font-size: var(--text-label); font-weight: 800; overflow-wrap: anywhere; }
+.f3-cover-ph {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--plan-disc-bg);
+}
+.f3-cover-ph img,
+.f3-cover-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.f3-cover-tile.is-on .f3-cover-ph { box-shadow: var(--f3-ring-chosen); }
+.f3-cover-own .f3-cover-ph { background: color-mix(in srgb, var(--action) 8%, transparent); }
+.f3-cover-up { position: absolute; inset: 0; display: grid; place-items: center; color: var(--action); }
+.f3-cover-tick {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--f3-ring-tick);
+}
+.f3-cover-again {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--umber-700);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+.f3-cover-err { margin: 0; color: var(--money-minus); font-size: var(--text-body); font-weight: 700; }
+.f3-cover-go { margin-top: var(--space-4); }
+
+/* The group page and its Kosten lie on the sand all the way down, as the
+   comp draws them (owner note 57: no stone, no white); the strip under the
+   status bar and the desktop bar take the same sand, so the top is one
+   colour. The Friends panel itself stays stone for the older step views. */
+.tg-panel:has(.f3-hub, .f3c) { background: var(--plan-sand); }
+:root:not([data-home-film]):has(.tg-panel .f3-hub, .tg-panel .f3c) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+:root:not([data-home-film]):has(.tg-panel .f3-hub, .tg-panel .f3c) .top-bar .app-header { --icon-cut: var(--plan-sand); }

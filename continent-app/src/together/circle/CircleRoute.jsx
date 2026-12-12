@@ -27,7 +27,7 @@ export const GROUP_ROUTE = [
   ['group', 'fr.stepWho'], ['groupwhen', 'fr.stepWhen'], ['groupwhere', 'fr.stepWhere'], ['groupdone', 'fr.stepDone'],
 ];
 
-export function CircleRoute({ c, step, onView, headRef, onBack, onMore, moreRef, children, foot = null, route = ROUTE, className = 'fr-circle' }) {
+export function CircleRoute({ c, step, onView, headRef, onBack, backLabel = '', onMore, moreRef, children, foot = null, route = ROUTE, className = 'fr-circle' }) {
   const { t } = useI18n();
   const at = Math.max(0, route.findIndex(([v]) => v === step));
   const n = c.members.length;
@@ -35,7 +35,7 @@ export function CircleRoute({ c, step, onView, headRef, onBack, onMore, moreRef,
     <div className={`tg-page vr-page fr-page fr-sub-page ${className}`}>
       <div className="vr-wash" aria-hidden="true" />
       <SubHead headRef={headRef} title={c.name} line={t(n === 1 ? 'fr.nPeople1' : 'fr.nPeople', { n })} center
-        backLabel={at === 0 ? t('tg.title') : t('fr.stepWho')} onBack={onBack}
+        backLabel={backLabel || (at === 0 ? t('tg.title') : t('fr.stepWho'))} onBack={onBack}
         moreLabel={onMore ? t('tg.more') : undefined} moreRef={moreRef} onMore={onMore} />
       <nav className="fr-route" aria-label={t('vr.steps')}>
         <ol>

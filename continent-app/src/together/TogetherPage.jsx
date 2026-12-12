@@ -13,6 +13,8 @@ import { GuestInvite } from './Invite.jsx';
 import { VriendenHome, LooksLike } from './home/VriendenHome.jsx';
 import { FriendsHead } from './ui/FriendsHead.jsx';
 import { CircleView } from './circle/CircleView.jsx';
+import { CircleHub } from './circle/CircleHub.jsx';
+import { CircleCosts } from './circle/CircleCosts.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
 import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
@@ -31,6 +33,9 @@ import { drawAllowed } from './vrienden.js';
  *   add, friend, group, newgroup, settle   as before
  *   circle, circlevote, circledates, circleflights, circlepick, newcircle
  *               the kring tool (src/together/circle/)
+ *   circlehub   a kring's page: Kosten, Plan een reis, its trips, its places;
+ *               a kring opened from the home lands here (round 3)
+ *   circlecosts the kring's Kosten across its trips and "Zonder reis"
  *
  * The rules FriendsSpoke wrote down still hold: you add somebody by their
  * exact handle or their link, there is no browsing of people, no presence,
@@ -93,7 +98,7 @@ export function TogetherPage({
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (document.querySelector('[aria-modal="true"]')) return;
-      if (CIRCLE_VIEWS.includes(v) && v !== 'circle') onView('circle', viewId);
+      if (CIRCLE_VIEWS.includes(v) || v === 'circlecosts') onView('circlehub', viewId);
       else if (GROUP_VIEWS.includes(v) && v !== 'group') onView('group', viewId);
       else if (v !== 'home' && v !== 'invite') onView('home');
       else onClose?.();
@@ -108,6 +113,8 @@ export function TogetherPage({
   // trip's Costs tab, where the group's costs live with the trip's own;
   // a group with no trip keeps its Settle up page.
   const toView = (next, id) => {
+    // Round 3 (owner note 57): a kring from the home opens on its page, not on step 1.
+    if (next === 'circle') { onView('circlehub', id); return; }
     const g = next === 'settle' ? s.groups.find((x) => x.id === id) : null;
     if (g?.bookedPlanId && onOpenTripPlan) { onOpenTripPlan({ id: g.bookedPlanId, tab: 'costs' }); return; }
     onView(next, id);
@@ -177,7 +184,14 @@ export function TogetherPage({
   } else if (v === 'newgroup') {
     body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circle', id)} />;
+    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circlehub', id)} />;
+  } else if (v === 'circlehub') {
+    body = (
+      <CircleHub circleId={viewId} onView={onView} headRef={headRef} destinations={destinations} onOpenTripPlan={onOpenTripPlan} />
+    );
+  } else if (v === 'circlecosts') {
+    const c = s.circles.find((x) => x.id === viewId) || null;
+    body = <CircleCosts c={c} onBack={() => onView('circlehub', viewId)} onView={onView} headRef={headRef} destinations={destinations} onOpenTripPlan={onOpenTripPlan} />;
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
       <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}
@@ -185,7 +199,7 @@ export function TogetherPage({
     );
   } else {
     body = (
-      <VriendenHome s={s} meets={meets} destinations={destinations} onView={toView} onPlanDay={onPlanDay}
+      <VriendenHome s={s} meets={meets} destinations={destinations} favorites={favorites} onView={toView} onPlanDay={onPlanDay}
         onOpenSaved={onOpenSaved} onOpenTripPlan={onOpenTripPlan} headRef={headRef}
         inviteOpen={inviteOpen} setInviteOpen={(o) => { setInviteOpen(o); if (!o && v === 'invite') onView('home'); }} />
     );

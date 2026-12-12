@@ -124,7 +124,7 @@ function addPeople(into, people) {
   for (const p of people) if (p && !into.some((x) => x.id === p.id)) into.push(p);
 }
 
-function momentsOf({ friendTrips = [], myPlans = [], overlaps = [], circles = [], groupTrips = [], sharedLists = [], coplans = {}, me, links }, today, waitingSubjects) {
+function momentsOf({ friendTrips = [], myPlans = [], overlaps = [], circles = [], groupTrips = [], sharedLists = [], coplans = {}, me, links }, today, _waitingSubjects) {
   const out = [];
   // Only accepted friends (and you) are named or shown as a face on the
   // line (judge v3-1 fix 1): a co-planner, a list member or a kring member
@@ -172,7 +172,8 @@ function momentsOf({ friendTrips = [], myPlans = [], overlaps = [], circles = []
     });
   }
   for (const c of circles) {
-    if (c.myStatus !== 'joined' || waitingSubjects.has(`k:${c.id}`)) continue;
+    // Round 3: every group you are in has its tile on Groepen, also one that waits for you there.
+    if (c.myStatus !== 'joined') continue;
     const joined = c.members.filter((m) => m.status === 'joined');
     const lead = rankProposals(c.proposals || [], c.votes || [])[0] || null;
     const win = bestWindow(c.availability || [], joined.map((m) => m.userId));
@@ -185,7 +186,7 @@ function momentsOf({ friendTrips = [], myPlans = [], overlaps = [], circles = []
     });
   }
   for (const g of groupTrips) {
-    if (g.myStatus !== 'joined' || waitingSubjects.has(`g:${g.id}`)) continue;
+    if (g.myStatus !== 'joined') continue;
     const when = leader(tally((g.options || []).filter((o) => o.kind === 'when'), g.votes, me));
     const where = leader(tally((g.options || []).filter((o) => o.kind === 'where'), g.votes, me));
     const dated = when && isIso(when.start) && (when.end || when.start) >= today;

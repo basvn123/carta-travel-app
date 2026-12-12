@@ -177,3 +177,39 @@ How to undo it: `git revert` the app commit and ship, then paste `supabase/migra
 | K1-083-a | **Done 2026-12-10.** Nothing left to do. |
 
 How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/083_group_seats_down.sql`. One-way for this data: every named seat is deleted; whoever claimed one stays a member.
+
+## K1, Friends round 3: migration 084, costs without a trip (written 2026-12-12, NOT applied)
+
+**State: `supabase/migrations/084_circle_purse.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T084 all passed` (084 twice, the scenario, the down file keeping the cost, 084 again, down again). It runs the real 055, 058, 077, 078 and 080. 080 must be live first.
+
+What it does, in plain words (your yes of 2026-12-12, "a cost belongs to a trip or to Zonder reis"): each group gets one more ledger for costs that belong to no trip, next to the ledger each of its trips already has through 080. It reuses the existing cost tables and their rules (058, 077), so no new money table. One column `group_trips.is_purse` and two functions: `circle_purse_group` (finds or makes the group's Zonder reis ledger, with the group's joined people in it) and `circle_ledgers` (the group's ledgers the caller is in, with each trip's first place and dates). Until it is live the app hides the group's Kosten by itself.
+
+| ID | Step |
+|---|---|
+| K1-084-a | **Test it on a scratch database first.** Never the live project: the test creates and drops a database named `t084`. From the repo root: `psql -h 127.0.0.1 -p 55484 -U postgres -d postgres -f supabase/diagnostics/084_circle_purse_test.sql`. It must end with `T084 all passed`. If it stops with an error, do not apply 084 and give the error to a session. |
+| K1-084-b | **Apply it, after 080 (K1-080-b) and 081 (K1-081-b).** Paste the whole of `supabase/migrations/084_circle_purse.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction. Pasting twice is safe. |
+| K1-084-c | **Check it live.** In the SQL editor: `select is_purse from public.group_trips limit 1;` must run without an error. |
+| K1-084-d | **Tell a session "084 is live"** and ship with `node scripts/ship.mjs` as usual. Nothing to deploy in Supabase, no secret. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 084 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/084_circle_purse_down.sql`. One-way for the flag only: the Zonder reis ledgers lose their mark and become ordinary group trips; every cost in them is kept.
+
+## K1, Friends round 3: migration 085, each group chooses its photo (written 2026-12-12, NOT applied)
+
+**State: `supabase/migrations/085_circle_cover.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T085 all passed` (085 twice, the scenario, the down file with the group kept, 085 again, down again). It runs the real 055, 058, 077, 078, 080 and 081. 078 must be live (it is); the app's group page needs 080 and 081 for the rest.
+
+What it does, in plain words (your yes of 2026-12-12, "each group chooses its own cover photo"): any joined member of a group picks the photo at the top of its page, one of the group's places or a photo of their own (made small in the browser, seen only by the group's members, never published). Three columns on `circles` (`cover_place`, `cover_photo`, `cover_by`) and one function, `circle_set_cover`; nobody writes the columns directly. Until it is live the app hides the Foto pill and shows the first place's photo.
+
+| ID | Step |
+|---|---|
+| K1-085-a | **Test it on a scratch database first.** Never the live project: the test creates and drops a database named `t085`. From the repo root: `psql -h 127.0.0.1 -p 55485 -U postgres -d postgres -f supabase/diagnostics/085_circle_cover_test.sql`. It must end with `T085 all passed`. |
+| K1-085-b | **Apply it.** Paste the whole of `supabase/migrations/085_circle_cover.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction. Pasting twice is safe. |
+| K1-085-c | **Check it live.** In the SQL editor: `select cover_place, cover_photo, cover_by from public.circles limit 1;` must run without an error. |
+| K1-085-d | **Tell a session "085 is live"** and ship with `node scripts/ship.mjs` as usual. Nothing to deploy in Supabase, no secret. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.

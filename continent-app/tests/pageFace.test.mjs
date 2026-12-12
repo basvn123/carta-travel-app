@@ -38,7 +38,9 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
     'src/planner/flow/PlaceTop.jsx': /<\/Pressable>\s*<PageFace \/>\s*<\/div>/,
     // K1 (checkpoint E): Friends' home wears My trips' head through FriendsHead;
     // its "New" plate (`end`, owner 2026-12-09) stands just before the face.
-    'src/together/ui/FriendsHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*(\{end\}\s*)?<PageFace \/>\s*<\/div>/,
+    // Round 3 (comp v6 A4): the home passes your face with the share ring as
+    // `face`; signed out and loading keep the page face.
+    'src/together/ui/FriendsHead.jsx': /<div className="mte-tp">[\s\S]*?<span className="mte-sp" \/>\s*(\{end\}\s*)?\{face \|\| <PageFace \/>\}\s*<\/div>/,
     'src/browse/home/HomeHero.jsx': /<div className="hv-hero-stage">\s*<HomeFilm onShot=\{setShot\} \/>\s*<PageFace variant="photo" \/>/,
   };
   for (const [file, re] of Object.entries(mounts)) {

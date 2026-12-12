@@ -1,0 +1,143 @@
+/* K1, Friends round 3, costs (prefix f3-). A kring's Kosten over all its
+   trips (together/circle/CircleCosts.jsx), built to comp v6 boards K6, L4
+   and F6 on the trip page's own Kosten parts (73-costs.css): only the trip
+   bands, the walnut "Zonder reis", the filter chip and the trip picker are
+   new here. */
+
+.f3c-cst { gap: var(--space-2); }
+/* The sheets are dialogs over the Friends page: above its dock. */
+.cst-layer.f3c-layer { z-index: var(--z-modal); }
+/* The pinned row melts into the Friends ground (stone), not the trip page's sand. */
+.f3c .cst-bar-pin.cst-bar-pin { background: linear-gradient(180deg, transparent, var(--surface-page) 42%); }
+/* Phone and tablet: the pinned add row stands above the dock, as on the trip
+   page, and the list ends clear of both. */
+@media (max-width: 1023px) {
+  /* Sticky, as Friends' own add button: the page moves under a transform, so fixed would scroll away. */
+  .f3c .cst-bar-pin.cst-bar-pin {
+    position: sticky; bottom: calc(var(--bottom-nav-h) + var(--dock-clear)); left: auto; right: auto; margin-top: auto;
+    padding: var(--space-5) 0 var(--space-3);
+  }
+  /* A short list still puts the add row just above the dock (comp L4). */
+  .vr-panel .tg-page.fr-sub-page.f3c, .tg-page.fr-sub-page.f3c { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(var(--bottom-nav-h) + var(--dock-clear)); }
+  .f3c-cst { flex: 1 0 auto; }
+}
+/* The add sheet's button says where the cost goes (comp F6), in words that
+   may wrap; the sheet never grows past its width for it. */
+.f3c-layer .sp-add { grid-template-columns: minmax(0, 1fr); }
+.f3c-layer .sp-add .sp-addgo.btn { padding-inline: var(--space-3); font-size: var(--text-lead); white-space: normal; line-height: 1.1; }
+.f3c-layer .sp-addgo-n { display: none; }
+.f3c-head2 { padding-top: 0; }
+.f3c-sum { cursor: default; }
+
+/* "Alle reizen": one sand chip under the figure, the filter. */
+.f3c-chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); margin-top: 2px; padding: 0 20px;
+  border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text-2);
+  font: inherit; font-size: var(--text-body); font-weight: 800; cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-out), transform var(--dur-press) var(--ease-tick);
+}
+.f3c-chip:active { transform: scale(0.97); }
+.f3c-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* The list: a band a trip, its costs under it as the trip page draws them. */
+.f3c-lines { display: grid; gap: var(--space-5); margin-top: var(--space-3); }
+.f3c-trip { display: grid; gap: var(--space-1); min-width: 0; }
+.f3c-band {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: var(--space-3);
+  min-height: 68px; margin: 0 0 var(--space-1); padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card); overflow: hidden; color: var(--action-text); background: var(--fr-tone-you);
+  font-size: var(--text-body); line-height: 1.15;
+}
+.f3c-band-img, .f3c-band-img img, .f3c-band-img picture {
+  position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.f3c-band-scrim {
+  position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(20 14 10 / 0.62) 0%, rgb(20 14 10 / 0.18) 52%, rgb(20 14 10 / 0.5) 100%);
+}
+.f3c-band-tx { display: grid; gap: 2px; min-width: 0; }
+.f3c-band-tx b { font-size: var(--text-figure); font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; text-shadow: var(--text-on-photo-shadow); }
+.f3c-band-tx small { font-size: var(--text-label); font-weight: 700; opacity: 0.94; }
+.f3c-band-sum { margin-left: auto; font-size: var(--text-lead); font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-shadow: var(--text-on-photo-shadow); }
+
+/* Zonder reis: walnut with drawn contour lines on the right, away from the
+   words, and the group's mark on a cream disc. */
+.f3c-purse, .f3c-band.is-purse {
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--fr-tone-you) 82%, var(--plan-cream)) 0%, transparent 60%),
+    linear-gradient(160deg, var(--fr-tone-you), color-mix(in srgb, var(--fr-tone-you) 78%, var(--umber-950)));
+}
+.f3c-purse { display: block; }
+.f3c-purse-lines {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
+  fill: none; stroke: rgb(255 255 255 / 0.13); stroke-width: 1.4; vector-effect: non-scaling-stroke;
+}
+.f3c-purse .f3c-purse-lines { z-index: 0; }
+.f3c-purse-mark {
+  position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px;
+  border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action);
+}
+
+/* The trip picker (add sheet, move sheet): three tiles of one size; more scroll sideways. */
+.f3c-pick {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 2 * 10px) / 3); gap: 10px;
+  margin: -6px 0; padding: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  /* Its photos never widen the sheet: the row is as wide as the sheet gives it. */
+  min-width: 0; contain: inline-size;
+}
+.f3c-pick::-webkit-scrollbar { display: none; }
+.f3c-tile {
+  position: relative; isolation: isolate; display: block; aspect-ratio: 1; min-width: 0; padding: 0; border: 0;
+  border-radius: var(--radius-card); overflow: hidden; color: var(--action-text); text-align: left; cursor: pointer; scroll-snap-align: start;
+  background: var(--fr-tone-you);
+  outline: 3px solid transparent; outline-offset: 3px;
+  transition: opacity var(--dur-2) var(--ease-out), outline-color var(--dur-2) var(--ease-out), transform var(--dur-press) var(--ease-tick);
+}
+.f3c-tile:active { transform: scale(0.97); }
+.f3c-tile-img, .f3c-tile-img img, .f3c-tile-img picture {
+  position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover;
+}
+.f3c-tile:not(.is-purse)::after {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgb(20 14 10 / 0) 38%, rgb(20 14 10 / 0.62) 100%);
+}
+.f3c-tile-tx { position: absolute; left: 12px; right: 8px; bottom: 11px; display: grid; gap: 1px; line-height: 1.12; }
+.f3c-tile-tx b { font-size: var(--text-lead); font-weight: 800; overflow-wrap: anywhere; text-shadow: var(--text-on-photo-shadow); }
+.f3c-tile-tx small { font-size: var(--text-label); font-weight: 700; }
+.f3c-tile .f3c-purse-mark { position: absolute; top: 12px; left: 12px; }
+.f3c-tile.is-dim { opacity: 0.74; }
+/* No drop shadow: the scrolling row would cut it square. The ring and tick say chosen. */
+.f3c-tile.is-on { outline-color: var(--action); }
+.f3c-tile:focus-visible { outline-color: var(--focus); }
+.f3c-tick {
+  position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 28px; height: 28px;
+  border: 2px solid var(--plan-cream); border-radius: var(--radius-pill); background: var(--action); color: var(--action-text);
+  animation: sp-tick-in var(--dur-2) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) { .f3c-tick { animation: none; } .f3c-tile, .f3c-chip { transition: none; } }
+
+/* The filter and the per-trip settle list: plain rows on a hairline. */
+.f3c-filters { display: grid; gap: 0; }
+.f3c-filters .sp-ctitle { margin-bottom: var(--space-2); }
+.f3c-frow {
+  display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: 0 var(--space-1);
+  border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text);
+  font: inherit; font-size: var(--text-body); font-weight: 700; text-align: left; cursor: pointer;
+}
+.f3c-frow > span { display: grid; gap: 2px; min-width: 0; }
+.f3c-frow small { color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.f3c-frow b { margin-left: auto; font-weight: 800; }
+.f3c-frow > svg { flex: none; margin-left: auto; color: var(--action); }
+.f3c-frow b + svg { margin-left: 0; }
+.f3c-frow[aria-pressed="true"] { color: var(--umber-700); }
+.f3c-frow:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+/* Moving a cost: the cost, then the trips to move it to. */
+.f3c-movesheet { display: grid; gap: var(--space-3); }
+.f3c-move-what { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; color: var(--text-2); font-weight: 700; }
+.f3c-move-what b { color: var(--text); font-weight: 800; }
+.f3c-move { width: 100%; margin-top: var(--space-2); }
+.f3c-settle-h { margin-bottom: var(--space-2); }
+
+.f3c-quiet, .f3c-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-body); font-weight: 600; text-align: center; }
+.f3c-trip .f3c-quiet { text-align: left; }
