@@ -53,7 +53,8 @@ test('timeline: the same place on overlapping days merges into one card with sta
   assert.equal(mergeSamePlace([]).length, 0);
 });
 
-test('timeline: a kring or group waiting on you sits in Nu, not on the line', () => {
+// Round 3 (K1): groups live on their own tab, so a kring that waits on you keeps its tile there too.
+test('timeline: a kring waiting on you is in Wacht op jou and still a group moment', () => {
   const circle = {
     id: 'c1', name: 'Unif', ownerId: 'sam', myStatus: 'joined',
     members: [{ userId: ME, status: 'joined', name: 'Me' }, { userId: 'sam', status: 'joined', name: 'Sam' }],
@@ -63,7 +64,7 @@ test('timeline: a kring or group waiting on you sits in Nu, not on the line', ()
   const waiting = waitingOf(s);
   assert.deepEqual(waiting.map((w) => w.kind), ['circleVote']);
   const tl = buildTimeline({ me: ME, circles: [circle], waiting }, TODAY);
-  assert.equal(ids(tl).length, 0);
+  assert.deepEqual(ids(tl), ['k:c1'], 'waiting: the kring keeps its group tile');
   const voted = { ...circle, votes: [{ proposal_id: 'p', user_id: ME, value: 1 }] };
   const tl2 = buildTimeline({ me: ME, circles: [voted], waiting: waitingOf({ ...s, circles: [voted] }) }, TODAY);
   assert.deepEqual(ids(tl2), ['k:c1'], 'voted: the kring is on the line, undated without a window');

@@ -153,7 +153,7 @@ try {
     }
 
     // Back to Add in the same page (the seam keeps its state in memory).
-    await page.locator('.fr-sface.is-me').first().click().catch(() => {});
+    await page.locator('.f3-ring').first().click().catch(() => {});
     await page.goto(`${BASE}/?tab=together&friendsmock&tv=add`);
     await page.locator('.frn-look').waitFor({ timeout: 25000 }).catch(() => fail('Add did not open a second time'));
     await page.locator('.tg-panel input').first().fill('sam_m');

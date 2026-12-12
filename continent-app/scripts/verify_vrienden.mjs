@@ -502,15 +502,19 @@ async function stateRules(page, v) {
       // the pinned pill. No example cards on the page itself.
       if (!q('.fr-zero .btn-go') || !q('.fr-zero [data-foot="quiet"]')) out.push('no friends: Invite or See an example missing');
       if (q('.fr-ex')) out.push('no friends: example cards are back on the page');
-      if (!q('.fr-head .mte-tp .mte-title') || !q('.fr-head .mte-tp .fr-head-inv')) out.push('no friends: Friends and Invite not on the top row');
-      if (q('.fr-strip li:first-child .fr-sface.is-invite') === null) out.push('no friends: Invite does not open the strip');
-      if (!q('.fr-fab-wrap .fr-fab')) out.push('no friends: no pinned New');
+      // Friends round 3 (K1, comp v6 board A4): Friends and your face with the
+      // ring of what friends see on the top row, the Mensen | Groepen tabs under
+      // it; New is the first tile of Groepen, no pinned pill.
+      if (!q('.fr-head .mte-tp .mte-title') || !q('.fr-head .mte-tp .f3-ring')) out.push('no friends: Friends and your ring not on the top row');
+      if (!q('.f3-tabs [role=tab]')) out.push('no friends: no Mensen | Groepen tabs');
+      if (q('.f3-home .fr-fab')) out.push('no friends: a pinned New is back (the Groepen tab opens on it)');
       { const t = q('.fr-head .mte-title'); if (t && t.getBoundingClientRect().height > 60) out.push('no friends: the title wraps'); }
-      if (!q('.fr-sface.is-me')) out.push('no friends: no You face (What friends see)');
     }
     if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
-    // One way on: the pinned New, not a second pair of rows on the page (audit 2026-12-10).
-    if (variant === 'one' && (n('.fr-quiet .btn-go, .fr-quiet a, .fr-quiet button') > 0 || !q('.fr-fab-wrap .fr-fab'))) out.push('nothing shared: the page repeats New, or New is not pinned');
+    // One way on: New lives on the Groepen tab, not a second pair of rows on the page (audit 2026-12-10, round 3).
+    if (variant === 'one' && n('.fr-quiet .btn-go, .fr-quiet a, .fr-quiet button') > 0) out.push('nothing shared: the page repeats New');
+    // Round 3: your friends as one block that never scrolls sideways.
+    { const ul = q('.fr-strip.f3-grid ul'); if (ul && ul.scrollWidth > ul.clientWidth + 1) out.push('your friends scroll sideways'); }
     if (q('.fr-label .fr-label-n:not(.sr-only)')) out.push('a count after a section label');
     if (variant === 'signedout' || variant === 'guest') {
       if (!q('.vr-out-go.btn-go')) out.push('signed out: no Sign in pill');
@@ -956,8 +960,9 @@ async function runOne(browser, v, w, lang) {
       await page.screenshot({ path: path.join(OUT, `${v}-${lang}-${w}.png`), fullPage: true });
     }
     if (v === 'decided081') {
-      // A reload on Who opens on Decided with its next steps, not step 5 again.
-      await page.goto(page.url().replace('tv=circlepick', 'tv=circle'), { waitUntil: 'domcontentloaded' });
+      // A reload keeps Decided with its next steps, not step 5 again (round 3:
+      // a kring opens on its page, so the reload is on Klaar itself).
+      await page.reload({ waitUntil: 'domcontentloaded' });
       const dec = await page.locator('.fr-dec').waitFor({ timeout: 8000 }).then(() => true, () => false);
       const steps = await page.locator('.fr-nxs .fr-nx').count();
       const make = await page.locator('.fr-make').count();

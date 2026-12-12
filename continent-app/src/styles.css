@@ -81,6 +81,10 @@
 @import './styles/91-vrienden.css';
 /* K1, reel tabs v2, checkpoint E: Friends at reel level (prefix fr-). */
 @import './styles/91-friends-reel.css';
+/* K1, Friends round 3 (prefix f3-): the home, the group hub, the group's Kosten. */
+@import './styles/91-friends-r3-home.css';
+@import './styles/91-friends-r3-hub.css';
+@import './styles/91-friends-r3-costs.css';
 @import './styles/86-plan-flow.css';
 /* T1019: the umber cost card and the flight pass, shared by the plan tab and
    the place page. */

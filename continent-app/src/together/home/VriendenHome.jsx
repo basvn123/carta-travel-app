@@ -24,7 +24,9 @@ import { usePlaceNames, joinNames } from '../PlaceName.jsx';
 import { buildTimeline, waitingOf, stripOf, exampleTimeline, NOW_CAP, STRIP_CAP } from './timeline.js';
 import { tokenMs } from '../../lib/motion.js';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
-import { Face, FaceCluster } from '../ui/Face.jsx';
+import { Face } from '../ui/Face.jsx';
+import { TabStrip } from '../../components/ui/TabStrip.jsx';
+import { ShareRing, SeenSheet } from './SeenSheet.jsx';
 import { FriendsHead } from '../ui/FriendsHead.jsx';
 import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
@@ -292,20 +294,22 @@ function FaceButton({ line, before = '', after = '', sub = '', face, onPress, ki
 }
 const restOf = (full, first) => (full && full !== first && full.startsWith(first) ? full.slice(first.length) : '');
 
-// The strip (friends-home.png): you, your friends with what waits from each
-// as a ring and a count, a person you asked (dashed, "Asked"), a circle's
-// four faces in one disc. One row at every width; it scrolls sideways.
-function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, onPending, hidden, onInvite, inviteRef }) {
+// Your friends (round 3, comp v6 board A4; owner: "one block, no sideways
+// scrolling"): Invite first, then your friends with what waits from each as
+// a ring and a count, then a person you asked (dashed, "Asked"), as a grid
+// that wraps at every width. You are the face in the head (SeenSheet.jsx);
+// groups have their own tab.
+function Strip({ items, me, waits, onFriend, onPending, hidden, onInvite, inviteRef }) {
   const { t } = useI18n();
   const ex = useContext(ExCtx);
   const [all, setAll] = useState(false);
-  const list = items.filter((p) => !hidden(`link:${p.linkId}`));
+  const list = items.filter((p) => p.kind !== 'circle' && !hidden(`link:${p.linkId}`));
   const rest = list.length - STRIP_CAP;
   const shown = all || rest <= 0 ? list : list.slice(0, STRIP_CAP);
   // In the example nothing in the row is a control, so the row itself
   // takes focus to be scrolled by keyboard.
   return (
-    <nav className="fr-strip" aria-label={t('vr.peopleNav')} tabIndex={ex ? 0 : undefined}>
+    <nav className="fr-strip f3-grid" aria-label={t('vr.peopleNav')}>
       <ul>
         {/* Invite opens the row (owner 2026-12-10, comp round 2 frame 3, as
             Stories): a dashed face with a plus, then you, then your people. */}
@@ -322,9 +326,6 @@ function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, on
             </Pressable>
           )}
         </li>
-        <li className="vr-a is-lift" style={{ '--t': 260 }}>
-          <FaceButton kind="me" line={t('vr.you')} onPress={onMe} face={<Face id={me} me={me} name={meName} emoji={meEmoji} />} />
-        </li>
         {shown.map((p, i) => {
           const n = waits?.get(p.id) || 0;
           return (
@@ -336,10 +337,6 @@ function Strip({ items, me, meName, meEmoji, waits, onMe, onFriend, onCircle, on
               {p.kind === 'pending' && (
                 <FaceButton kind="pending" line={firstName(p.name)} after={`${restOf(p.name, firstName(p.name))}, `} sub={t('vr.asked')} onPress={() => onPending(p)}
                   face={<Face id={p.id} me={me} name={p.name} state="open" />} />
-              )}
-              {p.kind === 'circle' && (
-                <FaceButton kind="circle" line={p.name} onPress={() => onCircle(p.id)}
-                  face={<FaceCluster me={me} wait={n > 0} people={(p.circle?.members || []).filter((m) => m.status === 'joined').map((m) => ({ id: m.userId, name: m.name, emoji: m.emoji }))} />} />
               )}
             </li>
           );
@@ -430,8 +427,15 @@ function MonthChips({ bands, labels, onGo }) {
 
 const isGroup = (m) => m.kind === 'circle' || m.kind === 'group';
 
+// Mensen | Groepen (round 3, owner note 58: the tabs as high as they go),
+// kept for the visit so coming back from a group lands on Groups again.
+const TAB_KEY = 'carta.friendsTab.v1';
+const readTab = () => {
+  try { return sessionStorage.getItem(TAB_KEY) === 'groups' ? 'groups' : 'people'; } catch { return 'people'; }
+};
+
 export function VriendenHome({
-  s, meets, destinations, onView, onPlanDay, onOpenSaved, onOpenTripPlan, headRef, inviteOpen, setInviteOpen,
+  s, meets, destinations, onView, onPlanDay, onOpenSaved, onOpenTripPlan, headRef, inviteOpen, setInviteOpen, favorites = null,
 }) {
   const { t, lang } = useI18n();
   const { user } = useAuth();
@@ -446,13 +450,16 @@ export function VriendenHome({
   const [laterAll, setLaterAll] = useState(false);
   const wide = useMedia('(min-width: 1024px)');
   const [newOpen, setNewOpen] = useState(false);
+  const [tab, setTabState] = useState(readTab);
+  const setTab = (id) => { setTabState(id); try { sessionStorage.setItem(TAB_KEY, id); } catch { /* private mode: the tab lasts this visit */ } };
+  const [seenOpen, setSeenOpen] = useState(false);
+  const seenRef = useRef(null);
   const [pendingOpen, setPendingOpen] = useState(null);
   // The days together's "..." ({ m, el, title }) and the line after Hide.
   const [meetMenu, setMeetMenu] = useState(null);
   const [hideLine, setHideLine] = useState(null);
   const newRef = useRef(null);
   const inviteRef = useRef(null);
-  const headInviteRef = useRef(null);
   const arriving = useArrival();
   const today = todayIso();
   const friends = s.links.filter((l) => l.kind === 'friend');
@@ -518,25 +525,13 @@ export function VriendenHome({
   // A group needs only a name now; friends or a link come after (owner 2026-12-09).
   const canCircle = !ex && !s.circlesMissing;
   const canGroup = !ex && !s.groupsMissing;
-  // "New" is one terracotta pill pinned over the dock at the right, in
-  // reach of the thumb (owner 2026-12-10, comp round 2 frame 3): a new group
-  // or a new group trip (a sheet on a phone, a menu from 1024 px).
-  const newBtn = (canCircle || canGroup) ? (
-    <div className="fr-fab-wrap">
-      <Pressable ref={newRef} className="fr-fab" haptic="tick" aria-haspopup="menu" aria-expanded={newOpen} onClick={() => setNewOpen(true)}>
-        <HouseIcon.plus size={20} /><span>{t('ng.new')}</span>
-      </Pressable>
-    </div>
-  ) : null;
+  // A new group is the first tile of Groups, the one button for it (owner
+  // note 57: "keep only one Nieuwe groep"). With both kinds open it asks
+  // which (a group, or a group trip with shared costs); with one it goes.
+  const onNew = (canCircle || canGroup)
+    ? () => (canCircle && canGroup ? setNewOpen(true) : onView(canCircle ? 'newcircle' : 'newgroup'))
+    : null;
   const invite = () => (s.me?.handle ? setInviteOpen(true) : onFind());
-  // "Invite" in the head beside your face (owner 2026-12-10: visible and
-  // professional): the same sheet as the dashed face in the row.
-  const headInvite = (
-    <Pressable ref={headInviteRef} className="mte-plate fr-head-inv" haptic="tick" aria-haspopup="dialog" aria-label={t('ng.inviteFace')} onClick={ex ? undefined : invite}
-      aria-disabled={ex ? 'true' : undefined}>
-      <HouseIcon.share size={18} /><span className="fr-head-inv-t">{t('ng.inviteFace')}</span>
-    </Pressable>
-  );
   const wideInvite = useMedia('(min-width: 1024px)');
   const zero = !example && friends.length === 0;
   const meetCtx = ex
@@ -559,12 +554,17 @@ export function VriendenHome({
   // The first month holds the days together (friends-home.png "May"); every
   // later moment stands under "Later"; circles and group trips, dated or not,
   // under "Groups" (friends-home-end.png).
+  // Their trips (owner note 56): a trip that is only yours stays in Reizen,
+  // so no card here says "nothing shared" beside your own plans.
+  // Hun reizen holds other people's trips only (owner note 57): not your own plans, not a list you
+  // own (it stays in Reizen, Bewaard), and the groups have their own tab.
+  const theirs = (m) => !isGroup(m) && m.kind !== 'myTrip' && !(m.kind === 'list' && m.src?.mine);
   const bands = tl.bands
-    .map((b) => ({ ...b, moments: b.moments.filter((m) => !isGroup(m)), hidden: b.hidden.filter((m) => !isGroup(m)) }))
+    .map((b) => ({ ...b, moments: b.moments.filter(theirs), hidden: b.hidden.filter(theirs) }))
     .filter((b) => b.moments.length + b.hidden.length > 0)
     .map((b) => ({ ...b, anchor: domId((b.moments[0] || b.hidden[0]).id) }));
   const groups = [...tl.bands.flatMap((b) => [...b.moments, ...b.hidden]), ...tl.undated].filter(isGroup);
-  const undatedRest = tl.undated.filter((m) => !isGroup(m));
+  const undatedRest = tl.undated.filter(theirs);
   const [first, ...later] = bands;
   const labels = Object.fromEntries(tl.bands.map((b) => [b.key, b.thisMonth ? t('vr.thisMonth') : monthName(b.month, lang, today)]));
   let order = 0;
@@ -605,27 +605,45 @@ export function VriendenHome({
   const laterRest = wide && !laterAll && first ? laterCards.length - 1 : 0;
   const laterShown = laterRest > 0 ? laterCards.slice(0, 1) : laterAllItems;
 
+  const tabs = [{ id: 'people', label: t('vr.peopleNav') }, { id: 'groups', label: t('fr.groups') }];
+  const people = tab === 'people';
+  const hasTheirs = Boolean(first) || later.length > 0 || undatedRest.length > 0;
+
   return (
     <NamesCtx.Provider value={name}>
-      <div className={`tg-page vr-page fr-page vr-home vr-v3${ex ? ' is-example' : ''}${zero ? ' is-zero' : ''}${quiet ? ' is-quiet' : ''}${arriving ? ' is-arriving' : ''}`}>
+      <div className={`tg-page vr-page fr-page vr-home vr-v3 f3-home is-tab-${tab}${ex ? ' is-example' : ''}${zero && people ? ' is-zero' : ''}${quiet ? ' is-quiet' : ''}${arriving ? ' is-arriving' : ''}`}>
         <div className="vr-wash" aria-hidden="true" />
         <div className="vr-left">
           <div className="vr-a" style={{ '--t': 60 }}>
-            <FriendsHead headRef={headRef} end={headInvite} />
+            <FriendsHead headRef={headRef}
+              face={ex ? null : <ShareRing onOpen={() => setSeenOpen(true)} openRef={seenRef} expanded={seenOpen} />} />
           </div>
           {ex && <ExampleBar onClose={() => { setExample(false); setExDone([]); setExHidden([]); }} />}
+          <div className="f3-tabs vr-a" style={{ '--t': 120 }}>
+            <TabStrip label={t('tg.title')} tabs={tabs} value={tab} onChange={setTab} panelId="f3-panel" className="f3-strip" />
+          </div>
           <ExCtx.Provider value={Boolean(ex)}>
           <MeetCtx.Provider value={meetCtx}>
-            <Strip items={strip} me={me} meName={meName} meEmoji={ex ? '' : s.me?.avatarEmoji} waits={waits} onMe={() => onView('me')}
-              onFriend={openFriend} onCircle={(id) => onView('circle', id)} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden}
-              onInvite={invite} inviteRef={inviteRef} />
-            {inviteOpen && s.me?.handle && (
-              <InviteSheet anchorRef={wideInvite ? headInviteRef : null} onFind={onFind}
-                onClose={() => { setInviteOpen(false); headInviteRef.current?.focus?.(); }} />
+            {people && !zero && (
+              <section className="f3-sec f3-friends" aria-labelledby="f3-friends-h">
+                <div className="fr-label vr-a" style={{ '--t': 180 }}><h2 className="fr-label-h" id="f3-friends-h" tabIndex={-1}>{t('f3.yourFriends')}</h2></div>
+                <Strip items={strip} me={me} waits={waits}
+                  onFriend={openFriend} onPending={(p) => setPendingOpen(p)} hidden={pending.isHidden}
+                  onInvite={invite} inviteRef={inviteRef} />
+              </section>
             )}
-            {/* The status line is the role=status; with no friends the state
-                screen's line says it, so the line stays for readers only. */}
-            {tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
+            {inviteOpen && s.me?.handle && (
+              <InviteSheet anchorRef={wideInvite ? inviteRef : null} onFind={onFind}
+                onClose={() => { setInviteOpen(false); inviteRef.current?.focus?.(); }} />
+            )}
+            {seenOpen && (
+              <SeenSheet anchorRef={wideInvite ? seenRef : null} favorites={favorites} destinations={destinations}
+                onOpenSaved={onOpenSaved}
+                onClose={() => { setSeenOpen(false); seenRef.current?.focus?.(); }} />
+            )}
+            {/* The next moment stays the page's status for readers; the
+                cards below say it to the eye (owner note 56). */}
+            {people && tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
             {pendingOpen && !ex && (
               <MenuSheet title={t('fr.sentTo', { name: pendingOpen.name })} labelId="fr-sent-h" onClose={() => setPendingOpen(null)}>
                 {(close) => (
@@ -636,17 +654,19 @@ export function VriendenHome({
             <UndoLine line={pending.line || hideLine}
               onUndo={pending.line ? pending.undo : () => { if (hideLine) meetCtx.show(hideLine.key); setHideLine(null); }}
               onClose={pending.line ? pending.dismiss : () => setHideLine(null)} />
-            <div className="vr-side">
-              <NuBand key={ex ? 'ex' : 'live'} items={tl.now} count={tl.count} me={me} destinations={destinations} onView={onView} pending={pending}
-                onExDone={(id) => setExDone((d) => [...d, id])} />
-            </div>
+            {people && (
+              <div className="vr-side">
+                <NuBand key={ex ? 'ex' : 'live'} items={tl.now} count={tl.count} me={me} destinations={destinations} onView={onView} pending={pending}
+                  onExDone={(id) => setExDone((d) => [...d, id])} />
+              </div>
+            )}
           </MeetCtx.Provider>
           </ExCtx.Provider>
         </div>
         {/* No friends yet (owner 2026-12-10, "the same as Reizen"): the
             picture, one line, Invite as the go pill and "See an example"
             quiet, which fills this page under Reizen's example bar. */}
-        {zero && (
+        {zero && people && (
           <StateScreen
             className="fr-state fr-first fr-zero"
             picture={{ main: HouseIcon.people, small: HouseIcon.plus }}
@@ -657,46 +677,48 @@ export function VriendenHome({
         )}
         <ExCtx.Provider value={Boolean(ex)}>
         <MeetCtx.Provider value={meetCtx}>
-          <div className="vr-main fr-main">
-            <MonthChips bands={bands} labels={labels} onGo={go} />
-            <div className={`fr-cols${first ? ' has-now' : ''}`}>
-              {first && (
-                <section className="fr-col fr-month" aria-labelledby="fr-month-h">
-                  <div className="fr-label"><h2 className="fr-label-h" id="fr-month-h" tabIndex={-1}>{labels[first.key]}</h2></div>
-                  <ul className="fr-mo-l">{firstItems}</ul>
-                </section>
-              )}
-              <div className="fr-col">
-                {(later.length > 0 || undatedRest.length > 0) && (
-                  <section className="fr-later-sec" aria-labelledby="fr-later-h">
-                    <div className="fr-label"><h2 className="fr-label-h" id="fr-later-h" tabIndex={-1}>{t('fr.later')}</h2></div>
-                    <ul className="fr-mo-l">
-                      {laterShown}
-                    </ul>
-                    {laterRest > 0 && (
-                      <Pressable className="fr-more" haptic="tick" aria-expanded={false} onClick={() => setLaterAll(true)}>
-                        <HouseIcon.plus size={16} />{t('fr.nMore', { n: laterRest })}
-                      </Pressable>
-                    )}
-                  </section>
+          <div className="vr-main fr-main" id="f3-panel" role="tabpanel" aria-label={people ? t('vr.peopleNav') : t('fr.groups')}>
+            {people && (
+              <>
+                {hasTheirs && (
+                  <div className="fr-label f3-their-h vr-a" style={{ '--t': 560 }}><h2 className="fr-label-h" id="f3-their-h" tabIndex={-1}>{t('f3.theirTrips')}</h2></div>
                 )}
-                {groups.length > 0 && (
-                  <section className="fr-groups-sec vr-a" style={{ '--t': 900 }} aria-labelledby="fr-groups-h">
-                    <div className="fr-label">
-                      <h2 className="fr-label-h" id="fr-groups-h" tabIndex={-1}>{t('fr.groups')}</h2>
+                <MonthChips bands={bands} labels={labels} onGo={go} />
+                <div className={`fr-cols${first ? ' has-now' : ''}`}>
+                  {first && (
+                    <section className="fr-col fr-month" aria-labelledby="fr-month-h">
+                      <div className="fr-label sr-only"><h3 className="fr-label-h" id="fr-month-h" tabIndex={-1}>{labels[first.key]}</h3></div>
+                      <ul className="fr-mo-l">{firstItems}</ul>
+                    </section>
+                  )}
+                  {(later.length > 0 || undatedRest.length > 0) && (
+                    <div className="fr-col">
+                      <section className="fr-later-sec" aria-labelledby="fr-later-h">
+                        <div className="fr-label sr-only"><h3 className="fr-label-h" id="fr-later-h" tabIndex={-1}>{t('fr.later')}</h3></div>
+                        <ul className="fr-mo-l">
+                          {laterShown}
+                        </ul>
+                        {laterRest > 0 && (
+                          <Pressable className="fr-more" haptic="tick" aria-expanded={false} onClick={() => setLaterAll(true)}>
+                            <HouseIcon.plus size={16} />{t('fr.nMore', { n: laterRest })}
+                          </Pressable>
+                        )}
+                      </section>
                     </div>
-                    {groups.length > 0 && (
-                      <GroupCards items={groups} me={me} meName={meName} friendIds={friendIds} destinations={destinations} onOpen={onOpen} />
-                    )}
-                  </section>
+                  )}
+                </div>
+                {/* Nothing of theirs yet: Reizen's state picture and one line
+                    (owner note 57), the way the empty Reizen list says it. */}
+                {quiet && (
+                  <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')} />
                 )}
-              </div>
-            </div>
-            {/* Nothing shared yet: the picture and one short line; the pinned
-                New is the one way on, so the page no longer repeats it as two
-                rows (audit 2026-12-10, "don't let them do too much"). */}
-            {quiet && (
-              <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')} />
+              </>
+            )}
+            {!people && (
+              <section className="fr-groups-sec f3-groups vr-a" style={{ '--t': 180 }} aria-label={t('fr.groups')}>
+                <GroupCards items={groups} me={me} meName={meName} friendIds={friendIds} destinations={destinations} onOpen={onOpen}
+                  onNew={onNew} newRef={newRef} newOpen={newOpen} />
+              </section>
             )}
           </div>
           {newOpen && (
@@ -719,7 +741,6 @@ export function VriendenHome({
           )}
         </MeetCtx.Provider>
         </ExCtx.Provider>
-        {!ex && newBtn}
       </div>
     </NamesCtx.Provider>
   );

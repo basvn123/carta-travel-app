@@ -1,0 +1,201 @@
+/* K1, Friends round 3, home (prefix f3-). Comp v6 boards A4, B5, C3
+   (owner notes 56 to 61): the tabs right under the title, your face with the
+   ring of what friends see, your friends as one block, groups as tiles. */
+
+/* ---------------------------------------------------------- the head: you, with the ring */
+.f3-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 60px;
+  block-size: 60px;
+  border-radius: var(--radius-pill);
+}
+.f3-ring-arcs { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.f3-ring-arcs circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--plan-mark) 35%, var(--plan-disc-bg));
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  transition: stroke var(--dur-paint) var(--ease-out);
+}
+.f3-ring-arcs circle.is-on { stroke: var(--action); }
+.f3-ring-face.fr-face { position: relative; }
+.f3-ring-eye {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--fr-cut);
+}
+
+/* The head row runs the width of its pane: the title at the left, you at the right. */
+.f3-home .fr-head .mte-tp { flex: 1; min-width: 0; }
+
+/* ---------------------------------------------------------- the tabs, as high as they go */
+.f3-tabs { min-width: 0; }
+.f3-tabs .tstrip { margin-inline: 0; }
+
+/* ---------------------------------------------------------- your friends: one block, never sideways */
+.f3-friends { display: grid; gap: var(--space-3); min-width: 0; }
+.f3-home .fr-strip.f3-grid { margin-inline: 0; padding-inline: 0; overflow: visible; scroll-snap-type: none; }
+.f3-home .fr-strip.f3-grid ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: var(--space-4) var(--space-2);
+  justify-items: center;
+  padding: 0;
+  overflow: visible;
+}
+.f3-home .fr-strip.f3-grid li { scroll-snap-align: none; min-width: 0; max-inline-size: 100%; }
+/* The invite face stays in the block at every width: the head's Invite pill is gone. */
+.f3-home .fr-strip.f3-grid li:has(> .fr-sface.is-invite) { display: list-item; list-style: none; }
+
+/* ---------------------------------------------------------- groups as tiles */
+.f3-groups { min-width: 0; }
+.f3-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+@media (min-width: 768px) { .f3-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .f3-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.f3-tiles > li { min-width: 0; }
+.f3-tile {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-tile);
+  overflow: hidden;
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  text-align: start;
+  isolation: isolate;
+}
+.f3-tile.has-photo { color: var(--on-plate); }
+.f3-tile-img, .f3-tile-img img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.f3-tile.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--umber-950) 74%, transparent) 100%);
+  pointer-events: none;
+}
+.f3-tile-ground {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 20% 10%, color-mix(in srgb, var(--plan-cream) 40%, transparent), transparent 60%),
+    color-mix(in srgb, var(--plan-disc-bg) 70%, var(--umber-300));
+}
+.f3-tile-foot {
+  position: absolute;
+  inset-inline: var(--space-3);
+  inset-block-end: var(--space-3);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.f3-tile-faces { display: flex; margin-block-end: var(--space-1); }
+.f3-tile-faces .fr-face { box-shadow: var(--fr-cut); }
+.f3-tile-faces .fr-face + .fr-face { margin-inline-start: calc(-1 * var(--space-1)); }
+.f3-tile-n { font-size: var(--text-fr-group); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.f3-tile-s { font-size: var(--text-fr-small); font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.f3-tile.has-photo .f3-tile-n, .f3-tile.has-photo .f3-tile-s { text-shadow: var(--text-on-photo-shadow); }
+
+/* The calendar leaf: month over day, for a group with a date. */
+.f3-leaf {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  inset-block-start: var(--space-2);
+  z-index: 1;
+  display: grid;
+  inline-size: 46px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  box-shadow: var(--elev-chip);
+}
+.f3-leaf-m { background: var(--action); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; line-height: 18px; text-transform: uppercase; }
+.f3-leaf-d { font-size: var(--text-lead); font-weight: 800; line-height: 26px; }
+
+/* The first tile: a new group. A soft terracotta field with the plus, never a dashed drop zone (owner note 61). */
+.f3-tile-new {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  background: var(--fr-req-blob);
+  color: var(--action);
+}
+.f3-tile-plus {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  box-shadow: var(--elev-plus);
+  transition: transform var(--dur-press) var(--ease-tick);
+}
+.f3-tile-new:active .f3-tile-plus { transform: scale(.94); }
+.f3-tile-new-t { font-size: var(--text-body); font-weight: 800; }
+
+/* ---------------------------------------------------------- the sheet: what friends see */
+.f3-seen .f3-seen-card {
+  position: relative;
+  margin: 0 0 var(--space-2);
+  block-size: 176px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  color: var(--on-plate);
+  isolation: isolate;
+}
+.f3-seen-img, .f3-seen-img img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.f3-seen-ground {
+  position: absolute;
+  inset: 0;
+  /* No photo to show: the walnut ground of "Zonder reis" (owner notes 61, and no dark ground with a glow). */
+  background: linear-gradient(160deg, var(--fr-tone-you), color-mix(in srgb, var(--fr-tone-you) 78%, var(--umber-950)));
+}
+.f3-seen-card.has-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--umber-950) 72%, transparent) 100%);
+}
+.f3-seen-cap {
+  position: absolute;
+  inset-inline: var(--space-4);
+  inset-block-end: var(--space-4);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+.f3-seen-face.fr-face { box-shadow: var(--fr-cut-ring); }
+.f3-seen-name { flex: 1; min-width: 0; font-size: var(--text-title); font-weight: 800; line-height: 1.1; text-shadow: var(--text-on-photo-shadow); overflow-wrap: anywhere; }
+.f3-seen-fig { display: grid; justify-items: end; line-height: 1; text-shadow: var(--text-on-photo-shadow); }
+.f3-seen-fig b { font-size: var(--text-title); font-weight: 800; }
+.f3-seen-fig small { font-size: var(--text-caption); font-weight: 700; }
+.f3-seen-me { margin-block-start: var(--space-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .f3-ring-arcs circle, .f3-tile-plus { transition: none; }
+}
+.f3-seen-ground .f3c-purse-lines { z-index: 0; }

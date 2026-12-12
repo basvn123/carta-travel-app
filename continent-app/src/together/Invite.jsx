@@ -51,8 +51,10 @@ function useLinkActions() {
   };
   // Share: the system share sheet, else the text and link copied (as the
   // old share card on Add did; Add now opens this sheet).
+  // The message is personal and names no username (owner note 56, round 3):
+  // "Word mijn vriend op Viantra en laten we samen Europa verkennen."
   const share = async () => {
-    const text = t('friends.inviteText', { handle });
+    const text = t('f3.inviteText');
     setFailed(false);
     try {
       if (navigator.share) { await navigator.share({ title: 'Viantra', text, url: link }); return; }

@@ -187,7 +187,7 @@ const listWords = (names, lang) => {
  */
 export function AddSheet({
   draft, setDraft, people, faces, last, onAgain, onNext, goLabel = null, heard = null, photoUrl = null, busy = false,
-  title = '', onSay = null, onScan = null,
+  title = '', onSay = null, onScan = null, top = null,
 }) {
   const { t, lang } = useI18n();
   const [curOpen, setCurOpen] = useState(false);
@@ -239,6 +239,8 @@ export function AddSheet({
   return (
     <div className="sp-add" data-testid="cst-add">
       <h2 className="sp-ctitle">{title || t('cst.add')}</h2>
+      {/* A kring's costs put the trip picker here (together/circle/CircleCosts.jsx). */}
+      {top}
       {last && !amount && (
         <Pressable type="button" className="sp-again" haptic="tick" onClick={onAgain}>
           {t('sp.again', { what: last.desc || t(`sp.cat_${last.cat}`), amount: formatIn(last.amount, last.currency) })}
@@ -295,7 +297,11 @@ export function AddSheet({
             {people.map((p) => (
               <Pressable key={p.id} type="button" className="sp-payer-f" aria-pressed={draft.payer === p.id} haptic="tick"
                 onClick={() => setDraft((d) => ({ ...d, payer: p.id }))}>
-                <Face person={p} people={people} faces={faces} size="lg" />
+                <span className="sp-payer-fw">
+                  <Face person={p} people={people} faces={faces} size="lg" />
+                  {/* Friends round 3 (comp v6 F6): the chosen face ringed and ticked. */}
+                  {draft.payer === p.id && <i className="sp-payer-tick" aria-hidden="true"><CheckGlyph size={12} /></i>}
+                </span>
                 <small>{personName(t, p, people)}</small>
               </Pressable>
             ))}
@@ -424,7 +430,7 @@ export function ConfirmSheet({ draft, people, faces, photoUrl, onEdit, onSave })
 }
 
 /** A cost, tapped: its amount, who paid, who shares it and for how much, its receipt, Edit and Delete. */
-export function DetailSheet({ row, people, faces, photoUrl, dayLabel, onDelete, onEdit }) {
+export function DetailSheet({ row, people, faces, photoUrl, dayLabel, onDelete, onEdit, extra = null }) {
   const { t } = useI18n();
   if (!row) return null;
   const payer = people.find((p) => p.id === row.payer);
@@ -449,6 +455,8 @@ export function DetailSheet({ row, people, faces, photoUrl, dayLabel, onDelete, 
           {onDelete && <Pressable type="button" className="sp-ob is-quiet" onClick={onDelete} data-testid="cst-delete"><HouseIcon.bin size={16} />{t('sp.delete')}</Pressable>}
         </div>
       )}
+      {/* A kring's cost moves to another trip from here (together/circle/CircleCosts.jsx). */}
+      {extra}
     </>
   );
 }

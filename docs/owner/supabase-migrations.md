@@ -105,9 +105,9 @@ Known limits, so they do not surprise you:
 - The rate limits in SQL slow abuse and do not stop a determined sender. A hard limit per address belongs in Cloudflare.
 - A guest who loses their phone asks you to reset their name.
 
-## K1, Friends: migration 080, kring plans (written 2026-12-03, NOT applied)
+## K1, Friends: migration 080, kring plans (applied 2026-12-12)
 
-**State: `supabase/migrations/080_circle_plans.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-03 on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test ended with `T080 all passed` (080 twice in a row, the full scenario, the down file with nothing left behind, 080 again, down again). The run used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, and the real 055, 058, 077 and 078 on top of them, not Supabase itself, so step K1-080-a is still worth doing. Details and what the run does not prove: `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`.
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/080_circle_plans.sql`: It was run on 2026-12-03 on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test ended with `T080 all passed` (080 twice in a row, the full scenario, the down file with nothing left behind, 080 again, down again). The run used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, and the real 055, 058, 077 and 078 on top of them, not Supabase itself, so step K1-080-a is still worth doing. Details and what the run does not prove: `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`.
 
 The app hides all five features until 080 is live. Once a session it calls `circle_budget_fit`; "function not found" means 080 is not there, and no face shows in, maybe or out, no date, no My limit, no way or town, and no "Costs, shared". Nothing is faked meanwhile.
 
@@ -122,11 +122,7 @@ What 080 does, in plain words (the five things you said yes to on 2026-12-03):
 
 | ID | Step |
 |---|---|
-| K1-078-a | **Done 2026-12-09 (a session the owner allowed): the failure was confirmed live (42501 on insert with RETURNING) and fixed in the app (client-made id, no read-back), no migration. Kept for the record:** **Before 080: try "New circle" once on the live app.** Signed in, open Friends, then New group, then New circle, give it a name and save. Done when the circle opens. The test of 080 on a plain Postgres found that making a circle may be refused there (the app asks for the new row back and the read rule may say no); this was never checked on the live project. If it fails, tell a session "New circle fails live": the fix is one small migration and is not part of 080. Making a group trip has the same shape, so try that once too. |
-| K1-080-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t080`. From the repo root: `psql -h 127.0.0.1 -p 55434 -U postgres -d postgres -f supabase/diagnostics/080_circle_plans_test.sql`. It must end with `T080 all passed`, after `circle plans self-check passed` (twice), `T080 scenario passed`, `circle plans removed` and `down ok, kept: 1 kring, 2 group trips, 1 cost`. If it stops with an error, do not apply 080 and give the error to a session. |
-| K1-080-b | **Apply it.** 055, 058 and 078 must be live (they are). Paste the whole of `supabase/migrations/080_circle_plans.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `circle plans self-check passed`. Pasting twice is safe. |
-| K1-080-c | **Check it live.** In the SQL editor: `select * from public.circle_budget_fit('00000000-0000-0000-0000-000000000000', 100);` must answer no rows (you are no member of that kring). Then from `continent-app/`: `node scripts/verify_live_policies.mjs`. |
-| K1-080-d | **Tell a session "080 is live".** It then switches the five features on in the app and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set. |
+| K1-080-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
 
 How to undo it:
 
@@ -138,9 +134,9 @@ Known limits, so they do not surprise you:
 - The limit count can be worked back a little: a member who asks for many prices learns the set of limits to 10 euros, without names, and one who compares the count before and after a change can tell whether that change fit. 055's group budget has the same edges. The floor of three limits is the defence.
 - A member removed from a kring stays in a group trip the kring already made, because costs may name them. The group's owner removes them there if needed.
 
-## K1, Friends: migration 081, a kring remembers its trip (written 2026-12-04, NOT applied)
+## K1, Friends: migration 081, a kring remembers its trip (applied 2026-12-12)
 
-**State: `supabase/migrations/081_circle_decided_leave.sql` is written and has NOT been applied to the live project.** It was run on 2026-12-04 on a throwaway local PostgreSQL 18 cluster on 127.0.0.1:55435 that was deleted afterwards: the test ended with `T081 all passed` (081 twice, the scenario, the down file with nothing left behind, 081 again, down again). Like 080's test it used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, with the real 055, 058, 077, 078 and 080 on top. 080 must be live first.
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/081_circle_decided_leave.sql`: It was run on 2026-12-04 on a throwaway local PostgreSQL 18 cluster on 127.0.0.1:55435 that was deleted afterwards: the test ended with `T081 all passed` (081 twice, the scenario, the down file with nothing left behind, 081 again, down again). Like 080's test it used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, with the real 055, 058, 077, 078 and 080 on top. 080 must be live first.
 
 What it does, in plain words (your answer 11, "Decided remembered after a reload"): when the kring's owner taps "Make the trip", the kring now keeps which trip it made and when. After a reload the kring opens on Decided with its next steps, for everyone in it, instead of step 5 again. Only the owner writes it, only with a trip of their own; a deleted trip makes the kring undecided again. Two nullable columns on `circles` (`trip_plan_id`, `decided_at`) and one guard trigger. Until it is live the app hides this by itself (a read of `circles.trip_plan_id` fails, so step 5 shows after a reload as today).
 
@@ -148,10 +144,7 @@ Leaving a kring (the other half of answer 11) needs nothing new: a member could 
 
 | ID | Step |
 |---|---|
-| K1-081-a | **Test it on a scratch database first.** Never the live project: the test creates and drops a database named `t081`. From the repo root: `psql -h 127.0.0.1 -p 55435 -U postgres -d postgres -f supabase/diagnostics/081_circle_decided_leave_test.sql`. It must end with `T081 all passed`, after `T081 scenario passed` and `down ok`. If it stops with an error, do not apply 081 and give the error to a session. |
-| K1-081-b | **Apply it, after 080 (K1-080-b).** Paste the whole of `supabase/migrations/081_circle_decided_leave.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction. Pasting twice is safe. |
-| K1-081-c | **Check it live.** In the SQL editor: `select trip_plan_id, decided_at from public.circles limit 1;` must run without an error. |
-| K1-081-d | **Tell a session "081 is live"** and ship with `node scripts/ship.mjs` as usual. Nothing to deploy in Supabase, no secret. |
+| K1-081-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
 
 How to undo it:
 
@@ -177,3 +170,33 @@ How to undo it: `git revert` the app commit and ship, then paste `supabase/migra
 | K1-083-a | **Done 2026-12-10.** Nothing left to do. |
 
 How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/083_group_seats_down.sql`. One-way for this data: every named seat is deleted; whoever claimed one stays a member.
+
+## K1, Friends round 3: migration 084, costs without a trip (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/084_circle_purse.sql`: It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T084 all passed` (084 twice, the scenario, the down file keeping the cost, 084 again, down again). It runs the real 055, 058, 077, 078 and 080. 080 must be live first.
+
+What it does, in plain words (your yes of 2026-12-12, "a cost belongs to a trip or to Zonder reis"): each group gets one more ledger for costs that belong to no trip, next to the ledger each of its trips already has through 080. It reuses the existing cost tables and their rules (058, 077), so no new money table. One column `group_trips.is_purse` and two functions: `circle_purse_group` (finds or makes the group's Zonder reis ledger, with the group's joined people in it) and `circle_ledgers` (the group's ledgers the caller is in, with each trip's first place and dates). Until it is live the app hides the group's Kosten by itself.
+
+| ID | Step |
+|---|---|
+| K1-084-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 084 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/084_circle_purse_down.sql`. One-way for the flag only: the Zonder reis ledgers lose their mark and become ordinary group trips; every cost in them is kept.
+
+## K1, Friends round 3: migration 085, each group chooses its photo (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/085_circle_cover.sql`: It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T085 all passed` (085 twice, the scenario, the down file with the group kept, 085 again, down again). It runs the real 055, 058, 077, 078, 080 and 081. 078 must be live (it is); the app's group page needs 080 and 081 for the rest.
+
+What it does, in plain words (your yes of 2026-12-12, "each group chooses its own cover photo"): any joined member of a group picks the photo at the top of its page, one of the group's places or a photo of their own (made small in the browser, seen only by the group's members, never published). Three columns on `circles` (`cover_place`, `cover_photo`, `cover_by`) and one function, `circle_set_cover`; nobody writes the columns directly. Until it is live the app hides the Foto pill and shows the first place's photo.
+
+| ID | Step |
+|---|---|
+| K1-085-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.
