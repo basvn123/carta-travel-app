@@ -1,6 +1,6 @@
 # Friends round 3 (K1), 2026-12-12
 
-Branch `p15-friends-round3`, worktree `wt/friends-round3`. Not merged, not deployed: the owner merges and deploys when they say so.
+Branch `p15-friends-round3`, worktree `wt/friends-round3`. Merged into main (`f60d8c18bd`) and shipped live on 2026-12-12 at the owner's word ("erna mag je mergen en deployen"), with `node scripts/ship.mjs --live`: build, css, data, preview, main, prune, all done.
 
 ## What the owner asked
 
@@ -83,7 +83,7 @@ Side by side with comp v6 (D4, K6, L4, F6, A3, B5, M), these were fixed after th
 
 ## Open
 
-- **Done 2026-12-12:** 080, 081, 084 and 085 are live and checked. They were tested first on a scratch cluster with 082 and 083 applied before them, as on the live project. `verify_live_policies.mjs` passes. The app of this round is not deployed yet, so the group's page, its Kosten and the Foto pill reach travellers only after the merge and deploy.
+- **Done 2026-12-12:** 080, 081, 084 and 085 are live and checked. They were tested first on a scratch cluster with 082 and 083 applied before them, as on the live project. `verify_live_policies.mjs` passes. The app of this round shipped the same day.
 - `continent-app/scripts/verify_costs.mjs` still waits for the trip's empty "Tot nu betaald" head, which Reizen round 3 removed. That script needs its own update; this round did not cause it.
 
 ## How to undo
