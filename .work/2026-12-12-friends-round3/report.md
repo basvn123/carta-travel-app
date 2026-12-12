@@ -42,7 +42,7 @@ The four logic items they said yes to:
 - Saldo's adds the balances over the trips shown. Settling stays per trip, so no payment is made up across trips.
 - Every add sheet, the trip's too, now has Betaald door on the sand with the payer ringed and ticked, and Waarvoor as a line.
 
-**Migrations** (written and tested on scratch, NOT applied; owner steps in `docs/owner/supabase-migrations.md` K1-084 and K1-085)
+**Migrations** (tested on scratch, then applied live on 2026-12-12 at the owner's request, in the order 080, 081, 084, 085; see `docs/owner/supabase-migrations.md`)
 - `084_circle_purse.sql`: the Zonder reis ledger as one more group trip (`is_purse`, `circle_purse_group`, `circle_ledgers`). Needs 080 and 081 first, and neither is applied yet.
 - `085_circle_cover.sql`: `circles.cover_place`, `cover_photo` and `cover_by`, written only through `circle_set_cover`.
 - The tests are `supabase/diagnostics/084_circle_purse_test.sql` and `085_circle_cover_test.sql`. Both passed on a throwaway PostgreSQL 18 cluster, which was deleted afterwards.
@@ -83,9 +83,9 @@ Side by side with comp v6 (D4, K6, L4, F6, A3, B5, M), these were fixed after th
 
 ## Open
 
-- **Owner:** apply 080, 081, then 084 and 085 (`docs/owner/supabase-migrations.md`). Until then the group's Kosten and the Foto pill stay hidden outside the mock.
+- **Done 2026-12-12:** 080, 081, 084 and 085 are live and checked. They were tested first on a scratch cluster with 082 and 083 applied before them, as on the live project. `verify_live_policies.mjs` passes. The app of this round is not deployed yet, so the group's page, its Kosten and the Foto pill reach travellers only after the merge and deploy.
 - `continent-app/scripts/verify_costs.mjs` still waits for the trip's empty "Tot nu betaald" head, which Reizen round 3 removed. That script needs its own update; this round did not cause it.
 
 ## How to undo
 
-`git revert` the commit on `p15-friends-round3` (or the merge commit once merged). Nothing is applied in Supabase. If 084 or 085 is applied later and must go, use their `_down.sql` files. 084's down is one-way for the Zonder reis flag only, with every cost kept. 085's down is one-way for the chosen photos.
+`git revert` the commit on `p15-friends-round3` (or the merge commit once merged). The migrations are live; to take them out, paste the `_down.sql` files in reverse order (085, 084, 081, 080) after the app revert is shipped. 084's down is one-way for the Zonder reis flag only, with every cost kept. 085's down is one-way for the chosen photos.
