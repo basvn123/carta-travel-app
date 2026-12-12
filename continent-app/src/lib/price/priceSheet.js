@@ -34,16 +34,24 @@ export function receiptLines(row, model) {
     eur: g.way, inTotal: trip, missing: g.wayMissing, off: g.wayOff, mode: g.wayMode,
     typical: !g.wayMissing && g.wayTypical, estimated: !g.wayMissing && g.wayEstimated,
   };
+  // K1 round 4: the style's own extras (souvenirs, margin), each its own
+  // line in the same basis as the bed and the food, so the lines still add
+  // up to the figure (lib/price/extras.js).
+  const cost = row && typeof row === 'object' && 'cost' in row ? row.cost : row;
+  const times = g.n * (trip ? g.nights : 1);
+  const extras = (cost?.lines || [])
+    .filter((l) => (l.key === 'souvenirs' || l.key === 'margin') && l.status === 'included' && l.eur != null)
+    .map((l) => ({ key: l.key, eur: cents(l.eur * times) }));
   const sum = f.eur;
   let rounding = null;
   if (sum != null && bed.eur != null && food.eur != null) {
-    const printed = bed.eur + food.eur + (trip && way.eur != null ? way.eur : 0);
+    const printed = bed.eur + food.eur + extras.reduce((s, x) => s + x.eur, 0) + (trip && way.eur != null ? way.eur : 0);
     const d = cents(sum - printed);
     if (Math.abs(d) >= 0.01) rounding = d;
   }
   return {
     total: f.eur, basis: f.basis, span: f.span, group: f.group, n: g.n, nights: g.nights,
-    bed, food, way, sum, rounding, notKnown: f.notKnown,
+    bed, food, extras, way, sum, rounding, notKnown: f.notKnown,
   };
 }
 

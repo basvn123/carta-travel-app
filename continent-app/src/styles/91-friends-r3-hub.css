@@ -410,5 +410,11 @@
    status bar and the desktop bar take the same sand, so the top is one
    colour. The Friends panel itself stays stone for the older step views. */
 .tg-panel:has(.f3-hub, .f3c) { background: var(--plan-sand); }
-:root:not([data-home-film]):has(.tg-panel .f3-hub, .tg-panel .f3c) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+:root:not([data-home-film]):has(.tg-panel .f3c) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
 :root:not([data-home-film]):has(.tg-panel .f3-hub, .tg-panel .f3c) .top-bar .app-header { --icon-cut: var(--plan-sand); }
+/* Round 4 (owner note 62 c): below 1024 px the group's photo runs to the top
+   edge under a clear bar (92-friends-r4-hub.css); the sand bar stays for the
+   desktop header only. */
+@media (min-width: 1024px) {
+  :root:not([data-home-film]):has(.tg-panel .f3-hub) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+}

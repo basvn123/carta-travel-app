@@ -97,7 +97,7 @@ async function run(width, height) {
   // dock's style row) and the corner disc both open the studio's overview;
   // the disc grows no card of its own, so the studio is the one place a
   // style changes.
-  const studio = page.locator('.fsheet.sst[role="dialog"]');
+  const studio = page.locator('.sst-page[role="dialog"]');
   const styleChip = page.locator('.band .band-chip.is-style:visible').first();
   if (await styleChip.count()) {
     await styleChip.click();

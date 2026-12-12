@@ -33,6 +33,7 @@ import { ticketShare, BABY_LAP_FEE_LEG } from '../party.js';
 import { rule } from './config.js';
 import { carHire, carLocalCost, carModelOf } from './car.js';
 import { tripRequest, quoteStay } from './stay.js';
+import { extrasFor, hasExtras } from './extras.js';
 
 const CAR = rule('car.model');   // T691: the one car model's fallbacks
 
@@ -613,6 +614,16 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     beds: round2(stayCosts.reduce((n, s) => n + (s?.accomTotal || 0), 0)),
     days: round2(stayCosts.reduce((n, s) => n + (s?.groundTotal || 0), 0)),
   };
+  // K1 round 4: the travel style's own extras (lib/price/extras.js), once
+  // for the whole trip: the souvenirs for every paying seat, then the margin
+  // on every other part. Parts only when set, so a trip without extras
+  // holds exactly the parts it always did.
+  if (stopDetails.length && hasExtras(state?.extras)) {
+    const before = Object.values(parts).reduce((n, v) => n + v, 0);
+    const { souvenirsEur, marginEur } = extrasFor(state.extras, before, { people: groupSize });
+    if (souvenirsEur > 0) parts.souvenirs = souvenirsEur;
+    if (marginEur > 0) parts.margin = marginEur;
+  }
   const grandTotal = round2(Object.values(parts).reduce((n, v) => n + v, 0));
 
   // The way there and the way home, apart (T432 critique: a fare typed one

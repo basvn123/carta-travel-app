@@ -3,32 +3,21 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { ArrowRightIcon, CopyIcon, TrashIcon } from '../../components/Icons.jsx';
+import { CopyIcon, PencilIcon, TrashIcon } from '../../components/Icons.jsx';
 import { MAX_STYLES } from '../../lib/travelStyles.js';
+import { scrollBehavior } from '../../lib/motion.js';
 import { StyleCards } from './StyleCards.jsx';
+import { StyleCover, StyleFan } from './StyleCover.jsx';
 import { styleName } from './styleBits.jsx';
 import { subscribeTripStyleDoor, tripStyleDoor } from '../../planner/flow/tripStyleDoor.js';
 
-/** Whether the explainer is folded on a phone, kept per device. */
-const FOLD_KEY = 'carta.studio.explainer';
-
-function useNarrow() {
-  const q = '(max-width: 768px)';
-  const [narrow, setNarrow] = React.useState(() => typeof window !== 'undefined' && window.matchMedia?.(q).matches);
-  React.useEffect(() => {
-    const mq = window.matchMedia?.(q);
-    if (!mq) return undefined;
-    const on = () => setNarrow(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return narrow;
-}
-
 /**
- * View 1, your travel styles (decision.md): what a style does, the styles as
- * cards (tap to switch), each card's own menu, the hold on the card in use,
- * and the one way to make a new one.
+ * The Reisstijlen page (G12; K1 round 4, decision-b.md sections 1 and 7,
+ * comp v8): your styles as big cover cards (tap to switch), each card's
+ * "..." menu as a sheet, the hold on the card in use, and "+ Nieuw" in the
+ * bar. With no styles: the fan, the two "how it works" slides and one
+ * button (note 64). With styles the page explains nothing more: the cards
+ * say it (comp v9, note 65).
  */
 export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, onEdit, taste = null }) {
   const { t } = useI18n();
@@ -40,20 +29,21 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
   const list = ts.list;
   const full = list.length >= MAX_STYLES;
   const changed = Boolean(ts.active && (ts.changed || ts.held));
+  const menuStyle = list.find((s) => s.id === menuFor) || null;
 
   // After a control goes away under the finger (Delete, Keep, Undo) focus
   // lands on what is there next, never on the page behind: a card by its
-  // id, else the New tile, else the empty state's button.
+  // id, else the New pill, else the empty page's button.
   const bodyRef = React.useRef(null);
   const focusAfter = (id) => requestAnimationFrame(() => requestAnimationFrame(() => {
     const root = bodyRef.current;
     if (!root) return;
-    const el = (id && root.querySelector(`[data-sid="${id}"]`)) || root.querySelector('.sst-new') || root.querySelector('.sst-go');
+    const el = (id && root.querySelector(`[data-sid="${id}"]`)) || root.querySelector('.stp-new') || root.querySelector('.stp-make');
     el?.focus();
   }));
 
-  // Escape closes the card menu first and keeps the sheet; focus goes back
-  // to the More button that opened it.
+  // Escape closes the delete question, then the menu, and keeps the page;
+  // focus goes back to the More button that opened it.
   const moreRefs = React.useRef(new Map());
   const closeMenu = React.useCallback(() => {
     const id = menuFor;
@@ -70,159 +60,216 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
     return () => { escRef.current = null; };
   }, [escRef, menuFor, confirmFor, closeMenu]);
 
-  // The explainer folds to its heading on a phone once there is a style to
-  // look at; the traveller's own open or close is kept per device.
-  const narrow = useNarrow();
-  const [fold, setFold] = React.useState(() => {
-    try { return window.localStorage.getItem(FOLD_KEY) || ''; } catch { return ''; }
-  });
-  const folded = narrow && list.length > 0 && fold !== 'open';
-  const toggleFold = () => {
-    const next = folded ? 'open' : 'closed';
-    setFold(next);
-    try { window.localStorage.setItem(FOLD_KEY, next); } catch { /* private mode */ }
-  };
-
   const more = (s) => (
     <IconButton
       ref={(el) => { if (el) moreRefs.current.set(s.id, el); else moreRefs.current.delete(s.id); }}
-      className="sst-more"
+      className="stp-more"
       label={t('studio.more', { name: styleName(t, s) })}
+      aria-haspopup="dialog"
       aria-expanded={menuFor === s.id}
-      aria-controls={menuFor === s.id ? `sst-menu-${s.id}` : undefined}
-      onClick={() => { setConfirmFor(''); setMenuFor(menuFor === s.id ? '' : s.id); }}
+      onClick={() => { setConfirmFor(''); setMenuFor(s.id); }}
     >
-      <HouseIcon.more size={20} />
+      <HouseIcon.more size={22} />
     </IconButton>
   );
 
-  const below = (s) => (
-    <>
-      {changed && s.id === ts.activeId && (
-        <div className="sst-held">
-          <span className="sst-held-text">{t('studio.heldTitle')}</span>
-          <span className="sst-held-acts">
-            <Button variant="quiet" size="sm" aria-label={t('studio.heldKeepAria', { name: styleName(t, s) })} onClick={() => { ts.keep(); focusAfter(s.id); }}>{t('studio.heldKeep')}</Button>
-            <Button variant="quiet" size="sm" aria-label={t('studio.heldUndoAria', { name: styleName(t, s) })} onClick={() => { ts.revert(); focusAfter(s.id); }}>{t('studio.heldUndo')}</Button>
-          </span>
-        </div>
-      )}
-      {menuFor === s.id && (
-        <CardMenu
-          id={`sst-menu-${s.id}`}
-          t={t}
-          name={styleName(t, s)}
-          canCopy={!full}
-          confirming={confirmFor === s.id}
-          onEdit={() => onEdit(s.id)}
-          onCopy={() => {
-            ts.duplicate(s.id, t('studio.copyOf', { name: styleName(t, s) }).slice(0, 40));
-            closeMenu();
-          }}
-          onAskDelete={() => setConfirmFor(s.id)}
-          onKeep={() => setConfirmFor('')}
-          onDelete={() => {
-            const i = list.findIndex((x) => x.id === s.id);
-            const next = list[i + 1] || list[i - 1];
-            ts.remove(s.id); setMenuFor(''); setConfirmFor('');
-            focusAfter(next?.id);
-          }}
-        />
-      )}
-    </>
-  );
+  const below = (s) => (changed && s.id === ts.activeId ? (
+    <div className="stp-held">
+      <p className="stp-held-text"><PencilIcon size={20} />{t('studio.heldTitle')}</p>
+      <span className="stp-held-acts">
+        <Button variant="primary" aria-label={t('studio.heldKeepAria', { name: styleName(t, s) })} haptic="confirm"
+          onClick={() => { ts.keep(); focusAfter(s.id); }}>{t('studio.heldKeep')}</Button>
+        <Button variant="secondary" aria-label={t('studio.heldUndoAria', { name: styleName(t, s) })}
+          onClick={() => { ts.revert(); focusAfter(s.id); }}>{t('studio.heldUndo')}</Button>
+      </span>
+    </div>
+  ) : null);
 
+  const sheetOpen = Boolean(menuStyle);
+  const empty = list.length === 0;
   return (
-    <>
-      <header className="sst-head">
-        <h2 className="sst-title" id="sst-title">{t('studio.title')}</h2>
-        <IconButton className="sst-close" label={t('studio.close')} onClick={onClose}>
-          <HouseIcon.close size={18} />
-        </IconButton>
-      </header>
-      <div className="sst-body" ref={bodyRef}>
-        <section className={`sst-why${folded ? ' is-folded' : ''}`} aria-labelledby="sst-why-title">
-          <div className="sst-why-top">
-            <h3 className="sst-why-title" id="sst-why-title">{t('studio.whyTitle')}</h3>
-            {narrow && list.length > 0 && (
-              <Pressable className="sst-why-toggle" aria-expanded={!folded} aria-controls="sst-why-rows" onClick={toggleFold}>
-                {t('studio.howItWorks')}
-                <HouseIcon.next size={16} className="sst-why-chev" />
-              </Pressable>
-            )}
-          </div>
-          <div className="sst-why-rows" id="sst-why-rows" hidden={folded}>
-            <p className="sst-why-row">
-              <span className="sst-why-ic" aria-hidden="true"><HouseIcon.bed size={20} /></span>
-              <span className="sst-why-text"><b className="sst-why-head">{t('studio.whyStayHead')}</b><span>{t('studio.whyStay')}</span></span>
-            </p>
-            <p className="sst-why-row">
-              <span className="sst-why-ic" aria-hidden="true"><HouseIcon.signpost size={20} /></span>
-              <span className="sst-why-text"><b className="sst-why-head">{t('studio.whyExploreHead')}</b><span>{t('studio.whyExplore')}</span></span>
-            </p>
-          </div>
-        </section>
-
-        {list.length === 0 ? (
-          <div className="sst-empty">
-            <span className="sst-empty-disc" aria-hidden="true"><HouseIcon.pack size={30} /></span>
-            <h3 className="sst-empty-title">{t('studio.emptyTitle')}</h3>
-            <p className="sst-empty-line">{t('studio.emptyLine')}</p>
-            <Button variant="primary" className="sst-go" iconEnd={<ArrowRightIcon size={18} />} onClick={onCreate}>
-              {t('studio.create')}
+    <div className={`stp-ov${empty ? ' is-empty' : ''}`}>
+      <div className="stp-ov-body" ref={bodyRef} inert={sheetOpen ? '' : undefined}>
+        <header className="stp-pbar">
+          <IconButton className="stp-disc" label={t('studio.back')} onClick={onClose}>
+            <HouseIcon.back size={22} />
+          </IconButton>
+          {!empty && !full && (
+            <Button variant="primary" className="stp-new" iconStart={<HouseIcon.plus size={20} />} onClick={onCreate}>
+              {t('studio.newShort')}
             </Button>
+          )}
+        </header>
+        <h1 className="stp-ptitle" id="sst-title">{t('studio.pageTitle')}</h1>
+
+        {empty ? (
+          <div className="stp-empty">
+            <StyleFan />
+            <HowSlides t={t} />
+            <div className="stp-empty-go">
+              <Button variant="primary" className="stp-make" block iconStart={<HouseIcon.plus size={20} />} onClick={onCreate}>
+                {t('studio.makeYours')}
+              </Button>
+            </div>
           </div>
         ) : (
           <>
+            <p className="stp-subrow"><span className="stp-unit">{t('studio.perDayPerson')}</span></p>
             <StyleCards
               list={list}
               activeId={door ? door.styleId || '' : ts.activeId}
               onPick={(id) => { setMenuFor(''); if (door) door.pick(id); else ts.switchTo(id); }}
-              label={t('studio.title')}
+              label={t('studio.pageTitle')}
               figures={figures}
               aside={more}
               below={below}
               fresh={fresh}
             />
-            {!ts.activeId && <p className="sst-note">{t('studio.noneActive')}</p>}
-            {full ? (
-              <p className="sst-note">{t('studio.max')}</p>
-            ) : (
-              <Pressable className="sst-new" onClick={onCreate}>
-                <span className="sst-new-disc" aria-hidden="true"><HouseIcon.plus size={20} /></span>
-                {t('studio.new')}
-              </Pressable>
-            )}
+            {!ts.activeId && <p className="stp-note">{t('studio.noneActive')}</p>}
+            {full && <p className="stp-note">{t('studio.max')}</p>}
           </>
         )}
         {taste}
       </div>
-    </>
+
+      {menuStyle && (
+        <PageSheet labelledBy="stp-menu-title" onClose={closeMenu}>
+          <div className="stp-sheet-head">
+            <span className="stp-sheet-thumb" aria-hidden="true"><StyleCover tone={menuStyle.tone} /></span>
+            <h2 className="stp-sheet-title" id="stp-menu-title">{styleName(t, menuStyle)}</h2>
+            <IconButton className="stp-disc" label={t('studio.close')} onClick={closeMenu}>
+              <HouseIcon.close size={20} />
+            </IconButton>
+          </div>
+          {confirmFor === menuStyle.id ? (
+            <DeleteAsk
+              t={t}
+              name={styleName(t, menuStyle)}
+              onKeep={() => setConfirmFor('')}
+              onDelete={() => {
+                const i = list.findIndex((x) => x.id === menuStyle.id);
+                const next = list[i + 1] || list[i - 1];
+                ts.remove(menuStyle.id); setMenuFor(''); setConfirmFor('');
+                focusAfter(next?.id);
+              }}
+            />
+          ) : (
+            <MenuRows
+              t={t}
+              canCopy={!full}
+              onEdit={() => { const id = menuStyle.id; setMenuFor(''); onEdit(id); }}
+              onCopy={() => {
+                ts.duplicate(menuStyle.id, t('studio.copyOf', { name: styleName(t, menuStyle) }).slice(0, 40));
+                closeMenu();
+              }}
+              onAskDelete={() => setConfirmFor(menuStyle.id)}
+            />
+          )}
+        </PageSheet>
+      )}
+
+    </div>
   );
 }
 
-/** A card's menu, inline under it: Edit, Duplicate (while there is room)
- *  and Delete, which asks in place, the safe answer first and focused. */
-function CardMenu({ id, t, name, canCopy, confirming, onEdit, onCopy, onAskDelete, onKeep, onDelete }) {
-  const first = React.useRef(null);
-  const keep = React.useRef(null);
-  React.useEffect(() => { (confirming ? keep : first).current?.focus(); }, [confirming]);
-  if (confirming) {
-    return (
-      <div className="sst-menu is-confirm" id={id} role="group" aria-labelledby={`${id}-ask`}>
-        <p className="sst-menu-ask" id={`${id}-ask`}>{t('studio.deleteAsk', { name })}</p>
-        <span className="sst-menu-acts">
-          <Button ref={keep} variant="secondary" size="sm" onClick={onKeep}>{t('studio.deleteNo')}</Button>
-          <Button variant="danger" size="sm" iconStart={<TrashIcon size={16} />} onClick={onDelete}>{t('studio.deleteYes')}</Button>
-        </span>
-      </div>
-    );
-  }
+/** A small sheet from the bottom of the page (the card menu):
+ *  the page behind is inert while it is open; Escape goes through the
+ *  page's one Escape (escRef). */
+function PageSheet({ labelledBy, onClose, children }) {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const id = requestAnimationFrame(() => ref.current?.querySelector('.stp-sheet-row, .stp-ask-keep, .stp-disc')?.focus());
+    return () => cancelAnimationFrame(id);
+  }, []);
   return (
-    <div className="sst-menu" id={id} role="group" aria-label={t('studio.more', { name })}>
-      <Button ref={first} variant="quiet" size="sm" iconStart={<HouseIcon.edit size={16} />} onClick={onEdit}>{t('studio.edit')}</Button>
-      {canCopy && <Button variant="quiet" size="sm" iconStart={<CopyIcon size={16} />} onClick={onCopy}>{t('studio.duplicate')}</Button>}
-      <Button variant="quiet" size="sm" iconStart={<TrashIcon size={16} />} onClick={onAskDelete}>{t('studio.delete')}</Button>
+    <div className="stp-sheet-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div ref={ref} className="stp-sheet" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The card menu: Bewerken, Dupliceren (while there is room), Verwijderen. */
+function MenuRows({ t, canCopy, onEdit, onCopy, onAskDelete }) {
+  const rows = [
+    { key: 'edit', Icon: PencilIcon, label: t('studio.edit'), on: onEdit },
+    canCopy && { key: 'copy', Icon: CopyIcon, label: t('studio.duplicate'), on: onCopy },
+    { key: 'delete', Icon: TrashIcon, label: t('studio.delete'), on: onAskDelete },
+  ].filter(Boolean);
+  return (
+    <ul className="stp-sheet-rows">
+      {rows.map(({ key, Icon, label, on }) => (
+        <li key={key}>
+          <Pressable className={`stp-sheet-row is-${key}`} onClick={on}>
+            <span className="stp-sheet-ic" aria-hidden="true"><Icon size={20} /></span>
+            {label}
+          </Pressable>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Delete asks in place, the safe answer first and focused. */
+function DeleteAsk({ t, name, onKeep, onDelete }) {
+  const keep = React.useRef(null);
+  React.useEffect(() => { keep.current?.focus(); }, []);
+  return (
+    <div className="stp-ask" role="group" aria-labelledby="stp-ask-q">
+      <p className="stp-ask-q" id="stp-ask-q">{t('studio.deleteAsk', { name })}</p>
+      <span className="stp-btns">
+        <Button ref={keep} variant="secondary" className="stp-ask-keep" onClick={onKeep}>{t('studio.deleteNo')}</Button>
+        <Button variant="danger" iconStart={<TrashIcon size={18} />} onClick={onDelete} haptic="warn">{t('studio.deleteYes')}</Button>
+      </span>
+    </div>
+  );
+}
+
+const SLIDES = [
+  { key: 'stay', Icon: HouseIcon.bed, head: 'studio.whyStayHead', text: 'studio.whyStay' },
+  { key: 'explore', Icon: HouseIcon.signpost, head: 'studio.whyExploreHead', text: 'studio.whyExplore' },
+];
+
+/**
+ * The two "how it works" slides (note 64): "Hoe je verblijft" and "Hoe je
+ * ontdekt" with the banner's full texts, under a swipe (scroll snap) and a
+ * pager whose dots are 44 px targets, on the empty page only. From 769 px
+ * both stand side by side and the pager goes.
+ */
+function HowSlides({ t }) {
+  const trackRef = React.useRef(null);
+  const [at, setAt] = React.useState(0);
+  const onScroll = () => {
+    const el = trackRef.current;
+    if (!el || !el.clientWidth) return;
+    setAt(Math.max(0, Math.min(SLIDES.length - 1, Math.round(el.scrollLeft / el.clientWidth))));
+  };
+  const to = (i) => {
+    const el = trackRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: scrollBehavior() });
+    setAt(i);
+  };
+  return (
+    <div className="stp-slides" role="region" aria-roledescription="carousel" aria-label={t('studio.howItWorks')}>
+      <div className="stp-slides-track" ref={trackRef} onScroll={onScroll}>
+        {SLIDES.map(({ key, Icon, head, text }, i) => (
+          <div key={key} className="stp-slide" role="group" aria-roledescription="slide"
+            aria-label={t('studio.slideGo', { n: i + 1, total: SLIDES.length })}>
+            <span className="stp-slide-ic" aria-hidden="true"><Icon size={22} /></span>
+            <h2 className="stp-slide-head">{t(head)}</h2>
+            <p className="stp-slide-text">{t(text)}</p>
+          </div>
+        ))}
+      </div>
+      <div className="stp-pager">
+        {SLIDES.map(({ key }, i) => (
+          <Pressable key={key} className={`stp-dot${i === at ? ' is-on' : ''}`} aria-current={i === at ? 'true' : undefined}
+            aria-label={t('studio.slideGo', { n: i + 1, total: SLIDES.length })} onClick={() => to(i)}>
+            <i aria-hidden="true" />
+          </Pressable>
+        ))}
+      </div>
     </div>
   );
 }

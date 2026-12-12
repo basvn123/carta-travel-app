@@ -303,7 +303,9 @@ test('fixes r1 A3 and A4: the day figure leaves tier fallbacks out and is worked
   const req = priceRequest({ choices: { ...choicesFromStyle({ ...couple, stay: 'dorm' }), price_view: 'pp', price_excluded: [] } });
   const own = [...priceDays(dests, req).values()].filter((a) => a && !a.tierFallback && a.stayEur != null && a.foodEur != null).map((a) => a.stayEur + a.foodEur).sort((x, y) => x - y);
   const mid = Math.floor(own.length / 2);
-  assert.equal(at('dorm'), own.length % 2 ? own[mid] : (own[mid - 1] + own[mid]) / 2);
+  // K1 round 4: the figure is in whole cents, so its parts add up to it.
+  const want = own.length % 2 ? own[mid] : (own[mid - 1] + own[mid]) / 2;
+  assert.equal(at('dorm'), Math.round(want * 100) / 100);
   // Measured 2026-11-18 (couple, Foodie table): dorm 79.7, private 95.1,
   // hotel2 85.4, hotel3 104.7 a person a day; with fallbacks counted the
   // dorm read above the 3-star (flow-1 M1).

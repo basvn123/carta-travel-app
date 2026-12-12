@@ -15,6 +15,7 @@ import { rule } from './config.js';
 import { atDates, priceRequest } from './request.js';
 import { priceDay } from './priceDay.js';
 import { carHire } from './car.js';
+import { extrasFor, hasExtras } from './extras.js';
 import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.js';
 
 /** Hiring a car at a destination that needs one (local_transport.car_needed)
@@ -159,7 +160,21 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     }
   }
 
-  const grandTotal = { plane: planeGrand, car: carGrand, train: trainGrand, bus: busGrand }[mode];
+  // K1 round 4 (lane G, decision-b.md section 3): the travel style's own
+  // extras, as trip.js adds them to a planned trip: the souvenirs for every
+  // seat, then the margin on every other part. Their own fields, so the
+  // parts and the total still agree; none without extras.
+  const extrasOf = (g) => (g != null && hasExtras(choices.extras)
+    ? extrasFor(choices.extras, g, { people: groupSize })
+    : { souvenirsEur: 0, marginEur: 0 });
+  const withExtras = (g) => {
+    if (g == null) return null;
+    const x = extrasOf(g);
+    return g + x.souvenirsEur + x.marginEur;
+  };
+  const baseTotal = { plane: planeGrand, car: carGrand, train: trainGrand, bus: busGrand }[mode];
+  const extras = extrasOf(baseTotal);
+  const grandTotal = withExtras(baseTotal);
   const grandPerPerson = grandTotal / groupSize;
   const lt = dest.local_transport || null;
 
@@ -234,8 +249,12 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     ground_total:       round2(groundTotal),
 
     // The plane and car totals (for the comparison) + the selected one.
-    plane_grand_total:  planeGrand != null ? round2(planeGrand) : null,
-    car_grand_total:    carGrand != null ? round2(carGrand) : null,
+    // The style's own extras for the whole party (0 when not set).
+    souvenirs_total:    round2(extras.souvenirsEur),
+    margin_total:       round2(extras.marginEur),
+
+    plane_grand_total:  planeGrand != null ? round2(withExtras(planeGrand)) : null,
+    car_grand_total:    carGrand != null ? round2(withExtras(carGrand)) : null,
     grand_total:        round2(grandTotal),
     grand_total_pp:     round2(grandPerPerson),
   };

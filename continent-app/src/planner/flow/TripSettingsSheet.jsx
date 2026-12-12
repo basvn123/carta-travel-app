@@ -19,6 +19,8 @@ import { holdForTrip } from './styleSeed.js';
 import { useHoldApp } from './StyleBar.jsx';
 import { setTripStyleDoor, tripStyleDoor } from './tripStyleDoor.js';
 import { formatMoney } from '../../lib/money.js';
+import { LockIcon } from '../../components/Icons.jsx';
+import { TripStyleCard } from './TripStyleCard.jsx';
 
 /**
  * Trip settings (T655), behind the gear on the planner's map: every answer
@@ -35,7 +37,10 @@ import { formatMoney } from '../../lib/money.js';
  * this trip (tripStyleDoor), with "Without a style" under it; the
  * children's ages have their own row.
  */
-export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned = false }) {
+// K1 round 4 (lane G): `groupStyle` is useTripPlanner's styleOverride for a
+// trip made from a group: Wie and the style show locked (comp v8 V8Plan);
+// `groupAt` is that trip's place and dates, where its style card prices.
+export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned = false, groupStyle = null, groupAt = null }) {
   const { t } = useI18n();
   const app = useSettings();
   // G12 B3: the hold carries the app's choices setter (holdForTrip 'sleep').
@@ -109,6 +114,14 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
       ? t('styles.budgetGroup', { price: formatMoney(budget.groupEur) })
       : t(budget.kind === 'total' ? 'styles.budgetPerson' : 'styles.budgetDay', { price: formatMoney(budget.eur) }))
     : '';
+
+  // K1 round 4 (lane G): a group trip's Wie is the group's, locked.
+  const whoValue = groupStyle
+    ? t('pf.set.whoValue', { kind: groupStyle.label?.group?.name || t(`pf.who.${p.kind}`), n: groupStyle.groupSize || p.adults + p.kids + p.babies })
+    : '';
+  const styleCard = (groupStyle || (ts && s.kind !== 'now')) ? (
+    <TripStyleCard style={tripStyle} group={groupStyle} onOpen={() => openStudio(ts)} destinations={app?.data?.destinations || null} at={groupAt} />
+  ) : null;
 
   const groups = [
     {
@@ -221,10 +234,9 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
     const basics = groups[0].rows;
     const val = (id) => basics.find((r) => r.id === id)?.value || '';
     const short = [
-      { id: 'who', Icon: HouseIcon.people, label: t('pf.set.who'), value: val('who'), onClick: () => setEditing('who') },
+      { id: 'who', Icon: HouseIcon.people, label: t('pf.set.who'), value: whoValue || val('who'), onClick: () => setEditing('who'), locked: Boolean(groupStyle) },
       { id: 'when', Icon: HouseIcon.whenDates, label: t('pf.set.when'), value: val('when'), onClick: () => setEditing('when') },
       { id: 'from', Icon: HouseIcon.pinSolid, label: t('pf.set.from'), value: val('from'), onClick: () => setEditing('from') },
-      ts && s.kind !== 'now' && { id: 'style', Icon: HouseIcon.style, label: t('pf.set.style'), value: tripStyle ? styleName(t, tripStyle) : t('pf.style.none'), onClick: () => openStudio(ts), dialog: true },
     ].filter(Boolean);
     return (
       <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings is-short">
@@ -233,6 +245,19 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
           <ul className="pf-set-rows pf-set-short" aria-label={t('pf.settings')}>
             {short.map((r) => (
               <li key={r.id}>
+                {r.locked ? (
+                  <div className="pf-set-row is-short is-locked" data-set={r.id}>
+                    <span className="pf-set-main">
+                      <span className="pf-set-icon" aria-hidden="true"><r.Icon size={20} /></span>
+                      <span className="pf-set-text">
+                        <span className="pf-set-label">{r.label}</span>
+                        <span className="pf-set-value">{r.value}</span>
+                      </span>
+                    </span>
+                    <LockIcon size={18} className="f4g-lock" />
+                    <span className="sr-only">{t('f4g.locked')}</span>
+                  </div>
+                ) : (
                 <Button variant="quiet" className="pf-set-row is-short" data-set={r.id} haptic="tick" onClick={r.onClick}
                   aria-haspopup={r.dialog ? 'dialog' : undefined} iconEnd={<span className="pf-set-change" aria-hidden="true">{t('from.change')}</span>}>
                   <span className="pf-set-main">
@@ -243,9 +268,11 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
                     </span>
                   </span>
                 </Button>
+                )}
               </li>
             ))}
           </ul>
+          {styleCard}
           {tripBlock}
           <ul className="pf-set-rows">
             {toCheck.length > 0 && (
@@ -273,21 +300,12 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
         {noticeBlock}
         {tripBlock}
         {/* G12 plan rethink: this trip's style, the app's held, never switched
-            from Plan. The Studio is the one place a style is picked or made. */}
-        {ts && s.kind !== 'now' && (
+            from Plan. The Studio is the one place a style is picked or made.
+            K1 round 4: a small card (TripStyleCard), locked for a group trip. */}
+        {styleCard && (
           <section className="pf-set-group pf-style" aria-label={t('pf.set.style')}>
-            <ul className="pf-set-rows">
-              <li>
-                <Button variant="quiet" className="pf-set-row" aria-haspopup="dialog" haptic="tick" data-set="style"
-                  onClick={() => openStudio(ts)} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
-                  <span className="pf-set-text">
-                    <span className="pf-set-label">{t('pf.set.style')}</span>
-                    <span className={`pf-set-value${tripStyle ? '' : ' is-empty'}`}>{tripStyle ? styleName(t, tripStyle) : t('pf.style.none')}</span>
-                  </span>
-                </Button>
-              </li>
-            </ul>
-            {s.style && (
+            {styleCard}
+            {!groupStyle && s.style && (
               <Button variant="quiet" size="sm" className="pf-set-nostyle" haptic="tick" onClick={noStyle}>{t('pf.style.without')}</Button>
             )}
           </section>
@@ -299,7 +317,8 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
             <ul className="pf-set-rows">
               {g.rows.map((r) => (
                 <li key={r.id}>
-                  <Button variant="quiet" className="pf-set-row" onClick={() => setEditing(r.id)} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
+                  <Button variant="quiet" className="pf-set-row" disabled={Boolean(groupStyle) && r.id === 'who'} onClick={() => setEditing(r.id)}
+                    iconEnd={groupStyle && r.id === 'who' ? <LockIcon size={16} className="f4g-lock" /> : <ChevronRightIcon size={16} className="pf-ico" />}>
                     <span className="pf-set-text">
                       <span className="pf-set-label">{r.label}</span>
                       <span className={`pf-set-value${r.value ? '' : ' is-empty'}`}>{r.value || t('pf.set.notSet')}</span>

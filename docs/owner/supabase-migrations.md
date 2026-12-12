@@ -200,3 +200,24 @@ How to undo it:
 
 1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.
+
+## K1, Friends round 4: migration 086, a group's plan from start to finish (done 2026-12-12)
+
+**State: applied live on 2026-12-12 at the owner's request ("Yes"), with `supabase db query --linked` from the main checkout; checked after: the five columns, `circle_style_ok` and `circle_notes` with row security on, the four functions not executable by anon, and `node scripts/verify_live_policies.mjs` all checks passed.** It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T086 all passed` (086 twice, an old group kept open, the scenario, the down file with the group kept, 086 again, down again). It runs the real 055, 058, 077, 078, 082, 083, 080, 081, 084 and 085 in the live order. 078 and 080 must be live (they are).
+
+What it does, in plain words (your yes of 2026-12-12 night, "je mag bouwen", note 64):
+- **Voting gets an end.** The owner sets a day and time (`circles.vote_ends_at`, kept in step with the old date `vote_by`, in Brussels time) and can close voting at once with "Stemmen sluiten" (`votes_closed_at`). After that nobody can cast or change a vote. Taking a vote back, leaving the group and removing a place keep working. Groups that are live now stay open: an old date does not close them.
+- **The owner's pick at a tie** (`chosen_proposal_id`), only through a function.
+- **One travel style for the group** (`travel_style`, at most 2 KB, only the priced fields, never anyone's taste), set by the owner through `circle_set_style`. Each member can tap Akkoord (`circle_style_ok`); a new pick clears the approvals.
+- **Notes per step** (`circle_notes`): a few lines on Wie, Wanneer, Waar, Reis or Klaar. Members read them; each person adds and deletes only their own. Documents stay on the device.
+
+Until it is live the app hides the clock, "Stemmen sluiten", Akkoord and the notes by itself.
+
+| ID | Step |
+|---|---|
+| K1-086-a | **Done 2026-12-12.** ~~Apply 086 when you want the round 4 group features live.~~ Paste `supabase/migrations/086_circle_plan.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`. It must end with the notice `circle plan self-check passed`. Then check: `node scripts/verify_live_policies.mjs` (in `continent-app/`) passes, and anon cannot call `circle_set_style`. Ship the app after it. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 086 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/086_circle_plan_down.sql`. One-way for this data: the voting end time, the closed mark, the tie pick, the group style, its approvals and every note are deleted. Every group, member, proposal, vote, date range, budget and cover stays.

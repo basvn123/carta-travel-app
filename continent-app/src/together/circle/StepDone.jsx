@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { ChevronRightIcon, LockIcon } from '../../components/Icons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { formatMoney } from '../../lib/money.js';
@@ -12,38 +12,42 @@ import { countWord } from '../../planner/finder/finderText.js';
 import { togetherActions } from '../useTogether.js';
 import { planGroupTrip } from '../signals.jsx';
 import { placeOf } from '../vrienden.js';
+import { firstName } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { allIn } from './whereView.js';
+import { tripChoicesOf } from './groupPricer.js';
+import { votesIn } from './votesIn.js';
 import { circleCostsGroup } from './circlePlans.js';
 import { setCircleDecided } from './circleDecided.js';
+import { MissingVotesSheet } from './MissingVotesSheet.jsx';
 
 const BookSheet = lazy(() => import('./BookSheet.jsx'));
 
 /**
- * Step 5 of a circle, Done, and the decided moment (K1, reel tabs v2,
- * checkpoint E, `friends-circle-5-done.png`, `friends-circle-5-decided.png`).
+ * Step 5 of a group, Klaar (K1, Friends round 4, comp v7 V7Klaar; owner
+ * note 62 j), and the decided moment.
  *
- * Done: the leading place large, then three figures: the days, who is in,
- * and what it costs each all in (the group's average return fare, only when
- * every joined person has one, plus the place's day price for the nights;
- * a missing part makes it "so far", nothing at all is "Not yet"). The
- * owner's pill is Make the trip (the same `makeCircleTrip`).
+ * Klaar: the leading place as a stamp, its days and who is in, what it costs
+ * each, then the owner's "Maak de reis". The pill opens only when the vote is
+ * in (votesIn.js): every joined member voted, or voting is closed (the owner
+ * closed it, or the deadline passed; migration 086). Until then the stamp
+ * wears its postmark lock, the pill wears a lock, and a tap opens
+ * MissingVotesSheet with the faces of who still owes, "Vraag ze" and, for
+ * the owner, "Stemmen sluiten". A member who is not the owner reads who
+ * makes the trip, and can open the same sheet to ask the others.
  *
  * Decided: once the trip is made, the pill's circle floods the screen in
- * terracotta (`--dur-flood`) and Decided stands, with at most three next
- * steps. With migration 081 (owner's answer 11, `circleDecided.js`) the made
- * trip is stored on the circle, so after a reload Decided stands again with
- * its next steps; without 081 step 5 stands again, as before.
- *   Plan the days together   Plan opens with the circle's answers: the
- *                            place, the dates and who goes (the Plan door's
- *                            friends seed, `planGroupTrip`)
- *   Costs, shared            only with migration 080 (`circle_costs_group`),
- *                            then the made trip's Costs tab; left out without
+ * terracotta (`--dur-flood`) and Decided stands with its next steps. With
+ * 081 the made trip is stored on the circle, so Decided stands after a
+ * reload too.
+ *   Open the trip            the made trip (moved here from the old "...")
+ *   Plan the days together   Plan opens with the circle's answers
+ *   Costs, shared            only with migration 080 (`circle_costs_group`)
  *   Book your own part       My trips' Add a booking sheet, on the made trip
  */
 const MOCK_PLAN = 'mp-circle';
 
-export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, decided = null, onView, onOpenTripPlan, onNote, onMade }) {
+export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, decided = null, madeId = null, onView, onOpenTripPlan, onNote, onMade }) {
   const { t, lang } = useI18n();
   // A circle whose trip was made (081) opens on Decided, no flood.
   const [phase, setPhase] = useState(decided?.planId ? 'decided' : '');
@@ -53,6 +57,8 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
   }, [decided?.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once the stored trip arrives
   const [costState, setCostState] = useState('');
   const [book, setBook] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const makeRef = useRef(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -72,7 +78,6 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
   const place = name(lead.destId);
   const d = destinations?.[lead.destId] || null;
   const { photo } = placeOf(destinations, [lead.destId]);
-  const country = countryName(d, lang);
   const money = (v) => formatMoney(v, { locale: lang, precision: 'whole' });
   const dayEur = costs?.get?.(lead.destId)?.dayEur;
   const each = allIn({ fare: avgFor(lead.id), dayEur: Number.isFinite(dayEur) ? dayEur : null, nights: win.nights });
@@ -86,12 +91,19 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
   const fullSpan = oneMonth ? `${span} ${month}` : span;
   const n = joined.length;
   const everyone = n === c.members.length;
-  const realPlan = made && made !== MOCK_PLAN;
+  const stored = made || madeId;
+  const realPlan = stored && stored !== MOCK_PLAN;
+  // Before 080 is read (plan.ready false) the gate counts votes alone.
+  const gate = votesIn({ members: c.members, votes: c.votes, closedAt: plan.votesClosedAt, endsAt: plan.voteEndsAt });
+  const owner = c.members.find((m) => m.userId === c.ownerId) || null;
 
   const make = async () => {
+    if (!gate.open) { setMissing(true); return; }
     setPhase('working');
     try {
-      const planId = await togetherActions.makeCircleTrip(c, { destId: lead.destId, city: d?.city || place, country: d?.country || '', start: win.start, end: win.end });
+      // Lane G: the trip carries the group's style (party, bed, table, extras, way, label).
+      const choices = plan.has086 ? tripChoicesOf(plan.style, joined.length, { circleId: c.id, groupName: c.name }) : null;
+      const planId = await togetherActions.makeCircleTrip(c, { destId: lead.destId, city: d?.city || place, country: d?.country || '', start: win.start, end: win.end, choices });
       setMade(planId || MOCK_PLAN);
       onMade?.(planId || MOCK_PLAN);
       // 081: remember the made trip on the circle; a failed write only means
@@ -113,9 +125,9 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
   const shareCosts = async () => {
     setCostState('working');
     try {
-      await circleCostsGroup(c.id, made);
+      await circleCostsGroup(c.id, stored);
       setCostState('done');
-      if (realPlan) onOpenTripPlan?.({ id: made, tab: 'costs' });
+      if (realPlan) onOpenTripPlan?.({ id: stored, tab: 'costs' });
     } catch {
       setCostState('failed');
     }
@@ -125,6 +137,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
 
   if (phase === 'decided') {
     const steps = [
+      ...(realPlan ? [{ key: 'open', title: t('saved.openTrip'), line: t('f4.openTripLine'), end: t('fr.nxOpen'), onClick: () => onOpenTripPlan?.(stored), haptic: 'tick' }] : []),
       { key: 'plan', title: t('fr.nxPlan'), line: t('fr.nxPlanLine'), end: t('fr.nxOpen'), onClick: planDays, haptic: 'tick' },
       ...(plan.ready ? [{
         key: 'costs', title: t('fr.nxCosts'), line: t('fr.nxCostsLine', { n: countWord(t, n) }),
@@ -159,9 +172,9 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
         </ol>
         {book && (
           <Suspense fallback={null}>
-            <BookSheet plans={[{ id: made, title: c.name, start: win.start, end: win.end, party: 1,
+            <BookSheet plans={[{ id: stored, title: c.name, start: win.start, end: win.end, party: 1,
               stops: [{ id: String(lead.destId), city: d?.city || place, country: d?.country || '', arrive: win.start, nights: win.nights }] }]}
-              planId={made} costs={costs} onClose={() => setBook(false)}
+              planId={stored} costs={costs} onClose={() => setBook(false)}
               onTypeIn={(id) => { setBook(false); if (id && id !== MOCK_PLAN) onOpenTripPlan?.(id); }} />
           </Suspense>
         )}
@@ -169,50 +182,61 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
     );
   }
 
+  const locked = !gate.open;
   return (
     <>
-      <div className="fr-place-ph fr-done-ph">
-        <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="fr-place-img"
-          maxWidth={1280} sizes="(min-width: 769px) 640px, 92vw" ratio={[4, 5]} />
-        <span className="fr-place-t">
-          {country && <small>{country}</small>}
-          <b>{place}</b>
+      <div className={`f4s-stamp${locked ? ' is-locked' : ''}`}>
+        <span className="f4s-stamp-paper">
+          <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="f4s-stamp-img"
+            maxWidth={640} sizes="220px" ratio={[4, 5]} />
         </span>
+        <span className="f4s-stamp-mark" aria-hidden="true">{locked ? <LockIcon size={34} /> : <HouseIcon.check size={34} />}</span>
       </div>
-      <dl className="fr-sum3">
+      <h2 className="f4s-done-place">{place}</h2>
+      <dl className="f4s-done-facts">
         <div>
           <dt className="sr-only">{t('fr.stepWhen')}</dt>
-          <dd><b className="num">{span}</b><small>{oneMonth ? `${month}, ${nightsText}` : nightsText}</small></dd>
+          <dd><b className="num">{fullSpan}</b><small>{nightsText}</small></dd>
         </div>
-        <div className="is-who">
+        <div>
           <dt className="sr-only">{t('fr.stepWho')}</dt>
-          <dd><span className="fr-sum3-f" aria-hidden="true">{faces('s')}</span>
+          <dd><span className="f4s-done-faces" aria-hidden="true">{faces('xs')}</span>
             <small>{everyone ? t('fr.allNIn', { n: countWord(t, n) }) : t('fr.nOfMIn', { n, m: c.members.length })}</small></dd>
         </div>
-        <div className="is-eur">
+        <div>
           <dt className="sr-only">{t('fr.costsEach')}</dt>
           <dd><b className="num">{each.total != null ? t('fr.about', { price: money(each.total) }) : t('fr.notYet')}</b>
             <small>{t(each.complete ? 'fr.eachAllIn' : 'fr.eachSoFar')}</small></dd>
         </div>
       </dl>
-      {isOwner && (
-        <div className="fr-circle-foot fr-done-foot">
-          <Button variant="primary" go block haptic="confirm" className="fr-make" loading={phase === 'working' || phase === 'flood'}
-            state={phase === 'failed' ? 'failed' : null} onClick={make}>
+      {locked && <p className="f4s-done-wait" role="status">{t(gate.owing.length === 1 ? 'f4.oweOne' : 'f4.oweMany', { n: gate.owing.length })}</p>}
+      <div className="fr-circle-foot f4s-foot">
+        {isOwner ? (
+          <Button ref={makeRef} variant="primary" go={!locked} block haptic={locked ? 'tick' : 'confirm'}
+            className={`fr-make${locked ? ' is-locked' : ''}`} aria-haspopup={locked ? 'dialog' : undefined}
+            iconStart={locked ? <LockIcon size={20} /> : null}
+            loading={phase === 'working' || phase === 'flood'} state={phase === 'failed' ? 'failed' : null} onClick={make}>
             {phase === 'failed' ? t('fr.tryAgain') : t('vr.makeTrip')}
           </Button>
-          {phase === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
-        </div>
-      )}
+        ) : (
+          <>
+            <p className="f4s-done-who">{t('f4.ownerMakes', { name: owner ? firstName(owner.name) : c.name })}</p>
+            {locked && (
+              <Button ref={makeRef} variant="secondary" block haptic="tick" className="f4s-soft" aria-haspopup="dialog" onClick={() => setMissing(true)}>
+                {t('f4.whoOwes')}
+              </Button>
+            )}
+          </>
+        )}
+        {phase === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+      </div>
       {phase === 'flood' && <div className="fr-flood" aria-hidden="true" />}
+      {missing && (
+        <MissingVotesSheet c={c} me={me} owing={gate.owing} isOwner={isOwner} canClose={plan.has086}
+          onVote={() => { setMissing(false); onView('circlevote', c.id); }}
+          onClosed={async () => { await plan.reload(); setMissing(false); }}
+          onClose={() => { setMissing(false); makeRef.current?.focus?.(); }} />
+      )}
     </>
   );
-}
-
-function countryName(d, lang) {
-  if (!d) return '';
-  try {
-    if (d.iso2) return new Intl.DisplayNames([lang], { type: 'region' }).of(String(d.iso2).toUpperCase()) || d.country || '';
-  } catch { /* an old engine keeps the catalogue's name */ }
-  return d.country || '';
 }

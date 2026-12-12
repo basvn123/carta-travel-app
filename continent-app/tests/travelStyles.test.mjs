@@ -86,7 +86,9 @@ test('duplicate takes a fresh id, its own name and a free colour', () => {
 test('the active style and the app choices are one truth', () => {
   const f = family();
   const choices = { group_size: 4, children: 2, babies: 0, stay_tier: 'home', lifestyle: f.lifestyle, transport_mode: 'any' };
-  assert.deepEqual(choicesFromStyle(f), { ...choices, lifestyle: f.lifestyle });
+  // K1 round 4: the style's extras ride in the choices; choices from before
+  // them (no extras key) still match a style with none.
+  assert.deepEqual(choicesFromStyle(f), { ...choices, lifestyle: f.lifestyle, extras: { souvenirs: 0, buffer_pct: 0 } });
   assert.ok(choicesMatchStyle(f, choices));
   // Nothing moved: the very same object comes back (no write loop).
   assert.equal(styleFromChoices(f, choices), f);

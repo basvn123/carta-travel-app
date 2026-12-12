@@ -430,9 +430,9 @@ const styledSeen = await walkTo(async (tt) => {
     // The Style tab opens the Studio; a pick there is for this trip.
     await styleTab().first().click();
     await page.waitForTimeout(500);
-    await page.locator('.sst-card-hit').filter({ hasText: 'City sprint' }).first().click();
+    await page.locator('.stp-card-hit').filter({ hasText: 'City sprint' }).first().click();
     await page.waitForTimeout(400);
-    await page.locator('.sst-close').first().click().catch(() => {});
+    await page.locator('.stp-pbar .stp-disc, .stp-wbar .stp-disc').first().click().catch(() => {});
     await page.waitForTimeout(800);
     switchedAt = tt;
     check('styled: the held strip says "for this trip" with Keep and Undo', (await page.locator('.pf-step.pf-q .pf-held').count()) === 1 && (await page.locator('.pf-held button').count()) === 2, (await page.locator('.pf-held').first().innerText().catch(() => '')).replace(/\s+/g, ' '));

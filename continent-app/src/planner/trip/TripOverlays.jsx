@@ -148,7 +148,8 @@ export function TripOverlays({
       )}
 
       {settingsOpen && (
-        <TripSettingsSheet anchorRef={settingsGearRef} onClose={() => setSettingsOpen(false)} onSaved={applySettings} planned />
+        <TripSettingsSheet anchorRef={settingsGearRef} onClose={() => setSettingsOpen(false)} onSaved={applySettings} planned groupStyle={tp.styleOverride || null}
+          groupAt={tp.styleOverride ? { destId: tp.stops[0]?.destinationId || null, start: tp.tripStart || null, end: tp.tripEnd || null } : null} />
       )}
 
       {askDays && (

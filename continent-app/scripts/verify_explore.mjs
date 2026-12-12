@@ -218,7 +218,7 @@ try {
   const priceText = () => page.locator('.xrow .xprice .money:visible').allInnerTexts();
   const beforeLs = (await priceText()).slice(0, 8).join(' ');
   await page.locator('.dock--corner .dock-trigger:visible').first().click();
-  const studio = page.locator('.fsheet.sst[role="dialog"]');
+  const studio = page.locator('.sst-page[role="dialog"]');
   check('the disc opens the Style Studio', await studio.waitFor({ state: 'visible', timeout: 8000 }).then(() => true, () => false));
   // A first visit has no style: make one "On my own" (the first who), which
   // also turns on its taste, so the toolbar gains Strong match and the sort
@@ -228,11 +228,11 @@ try {
   if (await create.isVisible().catch(() => false)) {
     await create.click();
     await page.waitForTimeout(500);
-    await studio.locator('.sst-rows [role="radio"]').first().click();
+    await studio.locator('.stp-tiles.is-who [role="radio"]').first().click();
     await page.waitForTimeout(300);
     await studio.getByRole('button', { name: 'Next', exact: true }).click();
     await page.waitForTimeout(600);
-    const otherBed = studio.locator('.sst-spend .sst-tiles').first().locator('[role="radio"][aria-checked="false"]').first();
+    const otherBed = studio.locator('.stp-screen.is-stay .stp-tiles').first().locator('[role="radio"][aria-checked="false"]').first();
     check('step 2 offers another bed', await otherBed.count() === 1);
     if (await otherBed.count()) await otherBed.click();
     await page.waitForTimeout(400);
@@ -241,9 +241,9 @@ try {
       await studio.getByRole('button', { name: 'Next', exact: true }).click();
       await page.waitForTimeout(400);
     }
-    await studio.getByRole('button', { name: 'Save style', exact: true }).click();
+    await studio.getByRole('button', { name: 'Save', exact: true }).click();
     await page.waitForTimeout(900);
-    styled = (await studio.locator('.sst-card-hit[role="radio"]').count()) === 1;
+    styled = (await studio.locator('.stp-card-hit[role="radio"]').count()) === 1;
     check('Save style makes the style', styled);
   }
   await page.keyboard.press('Escape');

@@ -5,14 +5,13 @@ import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { partyText } from '../../lib/party.js';
 import { radioGroupKeyDown, useRovingRadios } from '../../components/ui/radioGroup.js';
-import { styleIcon, styleName } from './styleBits.jsx';
-import '../../styles/79-style-studio.css';
+import { styleName } from './styleBits.jsx';
+import { StyleCover } from './StyleCover.jsx';
 
 /**
- * The travel style cards (Style Studio, G12): one radio per style, so arrow
- * keys move between styles and a tap or Space switches every price at once.
- * Drawn by the studio's overview, the planner's setup screens and Explore's
- * "Priced for" switcher, so a style looks the same wherever it is chosen.
+ * The travel style cards (G12; K1 round 4, comp v8): one radio per style,
+ * each a big card with its own drawn cover in its tone, so arrow keys move
+ * between styles and a tap or Space switches every price at once.
  *
  *   <StyleCards list={ts.list} activeId={ts.activeId} onPick={ts.switchTo}
  *     label="Your travel styles" figures={useStyleFigures(ts.list, dests)} />
@@ -22,22 +21,17 @@ import '../../styles/79-style-studio.css';
  *   label                         the radiogroup's accessible name
  *   figures                       Map id -> day euros (useStyleFigures); a
  *                                 style with no figure shows none, never a guess
- *   compact                       one line a card: disc, name, figure (planner,
- *                                 the filter popover)
- *   aside(style)                  a node beside the radio, outside it (the
- *                                 overview's More button); never nested in it
- *   below(style)                  a node under the card (the held strip, the
- *                                 card menu)
+ *   aside(style)                  a node on the card, outside the radio (the
+ *                                 "..." button); never nested in it
+ *   below(style)                  a node under the card (the held strip)
  *   fresh                         the id of a style just made: it rises in
  *                                 and its figure counts up once
  *
- * The meta row is icon and word items with gaps, no separators (owner
- * 2026-11-18): who comes, the bed, the way there.
+ * On the card: the name, three facts as icon and word (who, the bed, the
+ * way there) and the day figure as the loudest thing; the card in use has
+ * the terracotta ring and "In gebruik".
  */
-export function StyleCards({
-  list, activeId, onPick, label, figures = null, compact = false,
-  aside = null, below = null, fresh = '', className = '',
-}) {
+export function StyleCards({ list, activeId, onPick, label, figures = null, aside = null, below = null, fresh = '' }) {
   const { t } = useI18n();
   const ref = React.useRef(null);
   useRovingRadios(ref);
@@ -46,22 +40,22 @@ export function StyleCards({
       ref={ref}
       role="radiogroup"
       aria-label={label}
-      className={`sst-cards${compact ? ' is-compact' : ''}${className ? ` ${className}` : ''}`}
+      className="stp-cards"
       onKeyDown={(e) => { if (e.target.getAttribute('role') === 'radio') radioGroupKeyDown(e); }}
     >
       {list.map((s) => (
-        <StyleCard
-          key={s.id}
-          s={s}
-          t={t}
-          on={s.id === activeId}
-          fig={figures?.get(s.id) ?? null}
-          compact={compact}
-          fresh={fresh === s.id}
-          onPick={onPick}
-          aside={aside ? aside(s) : null}
-          below={below ? below(s) : null}
-        />
+        <div key={s.id} className="stp-card-slot">
+          <StyleCard
+            s={s}
+            t={t}
+            on={s.id === activeId}
+            fig={figures?.get(s.id) ?? null}
+            fresh={fresh === s.id}
+            onPick={onPick}
+            aside={aside ? aside(s) : null}
+          />
+          {below ? below(s) : null}
+        </div>
       ))}
     </div>
   );
@@ -80,54 +74,62 @@ export function styleMeta(t, s) {
   ];
 }
 
-function StyleCard({ s, t, on, fig, compact, fresh, onPick, aside, below }) {
-  const Ico = styleIcon(s);
+/**
+ * A card's face (comp v9, owner note 65): the clay cover as a band with the
+ * name top left and the day figure bottom left, both on the cover's empty
+ * side so they never cross its objects; "In gebruik" above the name; the
+ * facts as icon and word in a row under the band, on the card's ground.
+ * Drawn by the radio card, the wizard's preview and the group page (lane G).
+ */
+export function CardFace({ s, t, on = false, fig = null, shown = null }) {
   const name = styleName(t, s);
-  const shown = useCountUp(fig, fresh);
-  const price = fig != null ? formatMoney(shown ?? fig, { precision: 'whole' }) : '';
-  // The ghost holds the final figure's width, so the count never moves the
-  // name beside it.
   const ghost = fig != null ? formatMoney(fig, { precision: 'whole' }) : '';
+  const price = fig != null ? formatMoney(shown ?? fig, { precision: 'whole' }) : '';
   return (
-    <div className={`sst-card${on ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}${aside ? ' has-aside' : ''}`}>
-      <Pressable
-        role="radio"
-        aria-checked={on}
-        className="sst-card-hit"
-        data-sid={s.id}
-        onClick={() => { if (!on) onPick(s.id); }}
-      >
-        <span className="sst-disc" aria-hidden="true">
-          <Ico size={compact ? 18 : 20} />
-        </span>
-        <span className="sst-card-text">
-          <span className="sst-card-name">{name}</span>
-          {!compact && (
-            <span className="sst-meta">
-              {styleMeta(t, s).map(({ key, Icon, text }) => (
-                <span key={key} className="sst-meta-item"><Icon size={16} />{text}</span>
-              ))}
-            </span>
-          )}
+    <>
+      <span className="stp-card-art">
+        <StyleCover style={s} tone={s.tone} />
+        <span className="stp-card-top">
           {on && (
-            <span className="sst-inuse">
-              <span className="sst-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>
+            <span className="stp-inuse">
+              <span className="stp-inuse-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>
               {t('studio.inUse')}
             </span>
           )}
+          <span className="stp-card-name">{name}</span>
         </span>
         {fig != null && (
-          <span className="sst-fig">
-            <span className="sst-fig-num">
-              <span className="sst-fig-ghost" aria-hidden="true">{ghost}</span>
-              <span className="sst-fig-val">{price}</span>
-            </span>
-            <span className="sst-fig-unit">{t('studio.aDayEach')}</span>
+          <span className="stp-card-fig">
+            <span className="stp-card-ghost" aria-hidden="true">{ghost}</span>
+            <span className="stp-card-val">{price}</span>
+            <span className="sr-only">{t('studio.perDayPerson')}</span>
           </span>
         )}
+      </span>
+      <span className="stp-card-facts">
+        {styleMeta(t, s).map(({ key, Icon, text }) => (
+          <span key={key} className="stp-card-fact"><Icon size={18} />{text}</span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+function StyleCard({ s, t, on, fig, fresh, onPick, aside }) {
+  const shown = useCountUp(fig, fresh);
+  return (
+    <div className={`stp-card${on ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}`}>
+      <Pressable
+        role="radio"
+        aria-checked={on}
+        className="stp-card-hit"
+        data-sid={s.id}
+        haptic={on ? null : 'tick'}
+        onClick={() => { if (!on) onPick(s.id); }}
+      >
+        <CardFace s={s} t={t} on={on} fig={fig} shown={shown} />
       </Pressable>
       {aside}
-      {below}
     </div>
   );
 }
@@ -135,9 +137,10 @@ function StyleCard({ s, t, on, fig, compact, fresh, onPick, aside, below }) {
 const prefersLess = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
 /** A figure that counts up once from a third of its value (a style just
- *  made), on the house settle curve's length; the end value at once under
- *  reduced motion or when there is nothing to count. */
-function useCountUp(value, run) {
+ *  made, the wizard's result), on the house settle curve's length; the end
+ *  value at once under reduced motion or when there is nothing to count. */
+// eslint-disable-next-line react-refresh/only-export-components -- shared with the wizard's result
+export function useCountUp(value, run) {
   // Under reduced motion the first frame is already the end value: no
   // partial figure, not even for one paint.
   const [shown, setShown] = React.useState(() => (run && value != null && !prefersLess() ? value / 3 : null));

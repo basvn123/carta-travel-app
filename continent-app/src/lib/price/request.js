@@ -19,6 +19,8 @@
  *   excluded    items the traveller switched off (F4, rule 9)
  *   activities  chosen activities (F9), empty by default
  *   subArea     a part of the destination (after F2, micro-hubs)
+ *   extras      { souvenirs, buffer_pct } the travel style's own extras
+ *               (K1 round 4, lib/price/extras.js); none by default
  *
  * G12 (D10, the Settings model, lib/settings/model.js) adds:
  *   dateMode    'dates' | 'month' | 'any' | 'cheapest'; `when` stays the
@@ -32,6 +34,7 @@ import { DEFAULT_LIFESTYLE, tripDaysBetween } from '../runtime_pricing.js';
 import { resolveWhen } from '../when.js';
 import { readSettings } from '../settings/model.js';
 import { rule } from './config.js';
+import { NO_EXTRAS, normalizeExtras } from './extras.js';
 
 /** The stay a price assumes when the traveller has set no dates (B5). */
 export const DEFAULT_NIGHTS = rule('request.default_nights');
@@ -75,6 +78,9 @@ export const DEFAULT_PRICE_REQUEST = Object.freeze({
   span: null,
   originKind: 'place',
   originCountry: null,
+  // K1 round 4: the style's own extras (lib/price/extras.js), souvenirs a
+  // person for the trip and a margin in percent; none by default.
+  extras: NO_EXTRAS,
 });
 
 /**
@@ -117,6 +123,7 @@ export function priceRequest(s = {}) {
     view: (c.price_view || s.view) === 'total' ? 'total' : DEFAULT_PRICE_REQUEST.view,
     // T695: items the traveller switched off in the opened price.
     excluded: (c.price_excluded || s.excluded || DEFAULT_PRICE_REQUEST.excluded).filter((k) => PRICE_ITEMS.includes(k)),
+    extras: normalizeExtras(c.extras),
   };
 }
 
@@ -157,7 +164,8 @@ export function requestKey(req) {
   return JSON.stringify([r.when.kind, r.when.start, r.when.end, r.when.month, r.when.ym || null, r.nights,
     r.group.adults, r.group.children, r.group.babies, r.stay, r.lifestyle, r.transport, !!r.hire,
     r.excluded, r.activities, r.subArea, r.dateMode || null, r.span || null, r.view || null,
-    r.origin || null, dh ? [dh.lat, dh.lon] : null, r.baggage || null, r.originKind || null, r.originCountry || null]);
+    r.origin || null, dh ? [dh.lat, dh.lon] : null, r.baggage || null, r.originKind || null, r.originCountry || null,
+    r.extras ? [r.extras.souvenirs || 0, r.extras.buffer_pct || 0] : null]);
 }
 
 /**

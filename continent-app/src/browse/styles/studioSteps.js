@@ -12,6 +12,46 @@ export const STEPS = STUDIO_STEPS;
 export const STAY_STEPS = STEPS.slice(0, 4);
 export const EXPLORE_STEPS = STEPS.slice(4);
 
+/**
+ * K1 round 4 (decision-b.md section 2, comp v8): the ten steps merged into
+ * five screens, nothing removed. The steps stay the doors' words (a price's
+ * "where you sleep and eat" still asks for 'spend'); a screen holds them:
+ *   who     the name, who goes and the party (step name)
+ *   stay    the bed and the table (spend)
+ *   way     the ways there, getting around, what counts most and the
+ *           trade-offs (way, around, priority)
+ *   extras  souvenirs and the margin (new, no step of its own before)
+ *   taste   shapes, likes, avoid, the kind of place and the days
+ * A group's style (mode 'group', lane G) has no taste screen: the taste is
+ * each member's own.
+ */
+export const SCREENS = ['who', 'stay', 'way', 'extras', 'taste'];
+export const GROUP_SCREENS = SCREENS.filter((s) => s !== 'taste');
+const SCREEN_OF = {
+  name: 'who', spend: 'stay', way: 'way', priority: 'way', around: 'way',
+  shapes: 'taste', likes: 'taste', avoid: 'taste', place: 'taste', days: 'taste', extras: 'extras',
+};
+/** The screen a door's step opens on ('name' and unknown steps: who). */
+export function screenOf(step, screens = SCREENS) {
+  const s = SCREEN_OF[step] || (SCREENS.includes(step) ? step : 'who');
+  return screens.includes(s) ? s : screens[0];
+}
+
+/**
+ * K1 round 4, comp v9 (note 65): which clay cover a style shows, by its
+ * party. A group's style (who.kind 'group', the group page's) is 'group';
+ * any child or baby is 'family'; then one adult 'solo', two 'couple', three
+ * or more 'friends'. Null with no style (the cover falls back on its tone).
+ */
+export function coverKind(style) {
+  const w = style?.who;
+  if (!w) return null;
+  if (w.kind === 'group') return 'group';
+  if ((Number(w.kids) || 0) + (Number(w.babies) || 0) > 0) return 'family';
+  const adults = Number(w.adults) || 1;
+  return adults <= 1 ? 'solo' : adults === 2 ? 'couple' : 'friends';
+}
+
 /** Which part a step belongs to, and where it stands in that part (1 based). */
 export function stepPlace(step) {
   const stay = STAY_STEPS.indexOf(step);

@@ -217,7 +217,7 @@ const SCREENS = [
   ['lifestyle', async (p) => {
     await open(p, '?tab=explore', '.bottom-nav', 5000);
     await tap(p, '.band .band-chip.is-style:visible');
-    await p.locator('.fsheet.sst[role="dialog"]').waitFor({ timeout: 15000 });
+    await p.locator('.sst-page[role="dialog"]').waitFor({ timeout: 15000 });
   }],
   ['pass', async (p) => open(p, '?tab=pricing', 'h1')],
   // K1 (reel tabs v2): Account opens through the page face, not a slot in the bar.

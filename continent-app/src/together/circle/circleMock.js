@@ -3,7 +3,9 @@
  * decision 0017). Display only, behind E2E_SEAMS like the rest of the seam.
  *
  * Unif: five members (you own it; Léa asked, no answer yet), four proposals,
- * availability in May 2027 and home airports BRU and EIN; Familie: three members, one proposal.
+ * availability in May 2027 and home airports BRU and EIN; Familie (comp v7,
+ * K1 round 4): Ana owns it, you, Sam and mama are in (mama said maybe),
+ * Lisbon, Split and Kotor proposed, only mama has voted, days in July 2027.
  * The fares are fixture fares, so a headless check prices the same every
  * run; the live app reads the swept flight files instead.
  *
@@ -80,17 +82,56 @@ export function mockCircles() {
   const family = {
     id: 'c-family', name: 'Familie', ownerId: 'u-ana', createdAt: at('09-01'), myStatus: ASKED ? 'invited' : 'joined',
     members: [
-      { userId: 'u-ana', status: 'joined', handle: 'ana_r', name: 'Ana Rocha', emoji: '', homeAirport: 'BRU' },
       { userId: MOCK_ME, status: ASKED ? 'invited' : 'joined', handle: 'bas_v', name: 'Bas', emoji: '', homeAirport: ASKED ? null : 'BRU' },
       { userId: 'u-sam', status: 'joined', handle: 'sam_m', name: 'Sam Martens', emoji: '', homeAirport: 'BRU' },
+      { userId: 'u-ana', status: 'joined', handle: 'ana_r', name: 'Ana Rocha', emoji: '', homeAirport: 'BRU' },
+      { userId: 'u-mama', status: 'joined', handle: 'mama', name: 'mama', emoji: '', homeAirport: 'BRU' },
     ],
-    proposals: [{ id: 'p-bru', destId: 'gem:ghent', createdBy: 'u-ana', created_at: at('09-02') }],
+    proposals: [
+      { id: 'p-lis', destId: 'LIS', createdBy: 'u-sam', created_at: at('09-02') },
+      { id: 'p-fspu', destId: 'SPU', createdBy: 'u-ana', created_at: at('09-03') },
+      { id: 'p-fkot', destId: 'gem:kotor', createdBy: 'u-mama', created_at: at('09-04') },
+    ],
+    // Only mama has voted (comp v7 Waar's Stand); Klaar names the rest.
     votes: [
-      { proposal_id: 'p-bru', user_id: 'u-ana', value: 1 },
-      { proposal_id: 'p-bru', user_id: MOCK_ME, value: 1 },
+      { proposal_id: 'p-lis', user_id: 'u-mama', value: 1 },
+      { proposal_id: 'p-fspu', user_id: 'u-mama', value: 1 },
+      { proposal_id: 'p-fkot', user_id: 'u-mama', value: -1 },
     ],
-    availability: [],
-    mockFares: {},
+    availability: ASKED ? [] : [
+      { id: 'f1', user_id: MOCK_ME, start_date: '2027-07-02', end_date: '2027-07-09' },
+      { id: 'f2', user_id: MOCK_ME, start_date: '2027-07-23', end_date: '2027-07-26' },
+      { id: 'f3', user_id: 'u-sam', start_date: '2027-07-01', end_date: '2027-07-08' },
+      { id: 'f4', user_id: 'u-sam', start_date: '2027-07-14', end_date: '2027-07-20' },
+      { id: 'f5', user_id: 'u-ana', start_date: '2027-07-03', end_date: '2027-07-12' },
+      { id: 'f6', user_id: 'u-ana', start_date: '2027-07-20', end_date: '2027-07-24' },
+    ],
+    mockFares: { 'p-lis': { BRU: 96 }, 'p-fspu': { BRU: 112 }, 'p-fkot': { BRU: null } },
+    mockMinutes: { 'p-lis': { BRU: 165 }, 'p-fspu': { BRU: 130 } },
   };
+  // K1 round 4, lane H, the group page's states (comp v7):
+  // ?friendsmock=hubnew  Unif is new (you and Jo, no photo, no place, no
+  //                      dates) and Zeilweek has people but no place: the
+  //                      paper horizon on the page and in Groepen;
+  // ?friendsmock=hubvoted every joined member voted on every Unif place:
+  //                      Klaar opens and the dock says "Maak de reis".
+  // A place leading is the default fixture (Familie: Lisbon).
+  if (FRIENDS_MOCK === 'hubnew') {
+    const fresh = {
+      ...unif, seats: [], members: unif.members.filter((m) => m.userId === MOCK_ME || m.userId === 'u-jo'),
+      proposals: [], votes: [], availability: [], mockFares: {}, mockMinutes: {},
+    };
+    const sail = {
+      id: 'c-sail', name: 'Zeilweek', ownerId: MOCK_ME, createdAt: at('11-20'), myStatus: 'joined',
+      members: unif.members.filter((m) => [MOCK_ME, 'u-sam', 'u-ana'].includes(m.userId)),
+      proposals: [], votes: [], availability: [], mockFares: {},
+    };
+    return [fresh, family, sail];
+  }
+  if (FRIENDS_MOCK === 'hubvoted') {
+    const ids = unif.members.filter((m) => m.status === 'joined').map((m) => m.userId);
+    const votes = ids.flatMap((u) => unif.proposals.map((p) => ({ proposal_id: p.id, user_id: u, value: p.id === 'p-spu' ? 1 : -1 })));
+    return [{ ...unif, votes }, family];
+  }
   return [unif, family];
 }
