@@ -8,7 +8,7 @@
 /* The sheets are dialogs over the Friends page: above its dock. */
 .cst-layer.f3c-layer { z-index: var(--z-modal); }
 /* The pinned row melts into the Friends ground (stone), not the trip page's sand. */
-.f3c .cst-bar-pin.cst-bar-pin { background: linear-gradient(180deg, transparent, var(--surface-page) 42%); }
+.f3c .cst-bar-pin.cst-bar-pin { background: linear-gradient(180deg, transparent, var(--plan-sand) 42%); } /* the page is sand (hub CSS) */
 /* Phone and tablet: the pinned add row stands above the dock, as on the trip
    page, and the list ends clear of both. */
 @media (max-width: 1023px) {
