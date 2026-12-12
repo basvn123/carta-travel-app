@@ -67,6 +67,9 @@ export function tripLines(priced) {
   const bedsOwn = bedRows.length > 0 && bedRows.every((s) => s.ownAccom);
   lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom) });
   lines.push({ key: 'days', eur: parts.days, kind: 'est' });
+  // K1 round 4: the travel style's own extras, the traveller's figures.
+  if (parts.souvenirs > 0) lines.push({ key: 'souvenirs', eur: parts.souvenirs, kind: 'yours' });
+  if (parts.margin > 0) lines.push({ key: 'margin', eur: parts.margin, kind: 'yours' });
   return lines;
 }
 

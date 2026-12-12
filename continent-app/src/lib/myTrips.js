@@ -130,6 +130,8 @@ export function plannerStateFromPlan(plan, { stayTier = 'home', lifestyle = null
     carHome: c.carHome || null,
     stayTier: c.priceRequest?.stay || stayTier,
     lifestyle: c.priceRequest?.lifestyle || lifestyle,
+    // K1 round 4: the travel style's extras the trip was planned with.
+    extras: c.priceRequest?.extras || null,
   };
 }
 

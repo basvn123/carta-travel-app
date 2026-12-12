@@ -16,7 +16,8 @@ import { CostRow } from '../../components/CostCardKit.jsx';
 import { barSegments, costCardVariant, SHARE_MIN } from './costCardVariant.js';
 import { costLines } from '../../lib/costs/costsView.js';
 
-const LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
+// K1 round 4: 'extras' is the travel style's own souvenirs and margin (lib/price/tiles.js).
+const LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food', extras: 'tp.tile.extras' };
 
 // T1122: the umber variant's flag, behind ?cc=umber until the owner approves (costCardVariant.js).
 export function readVariant() {
@@ -181,6 +182,10 @@ export function CostCard({
       if (onChangeFlight && !tile.driving && carriers.length) { act = () => onChangeFlight('out'); actLabel = t('tp.fl.change'); }
     } else if (k === 'around') {
       lead = <span className="ccard-ico"><RouteIcon size={18} /></span>;
+    } else if (k === 'extras') {
+      // The traveller's own figures, set in the travel style (K1 round 4).
+      lead = <span className="ccard-ico"><PencilIcon size={18} /></span>;
+      sub = t('plan.yours');
     } else {
       lead = <span className="ccard-ico">{k === 'stay' ? <BedIcon size={18} /> : <DiningIcon size={18} />}</span>;
       sub = lifestyle ? (k === 'stay' ? lifestyle.bed : lifestyle.vibe) : '';

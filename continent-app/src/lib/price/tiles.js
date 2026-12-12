@@ -38,12 +38,16 @@ export function costTiles(priced) {
   const travel = tile('travel', travelParts);
   travel.missing = wayMissing('out') || wayMissing('back');
   travel.empty = travel.eur <= 0 && !travel.missing;
-  return [
+  const tiles = [
     travel,
     tile('around', aroundParts),
     tile('stay', ['beds']),
     tile('food', ['days']),
   ];
+  // K1 round 4: the travel style's own extras (souvenirs, margin) are a
+  // fifth tile, only when set, so every trip without them keeps its four.
+  if ((p.souvenirs || 0) + (p.margin || 0) > 0) tiles.push(tile('extras', ['souvenirs', 'margin']));
+  return tiles;
 }
 
 /**
@@ -64,5 +68,6 @@ export function tileOfLine(lineKey, driving = false) {
   if (lineKey === 'drive') return driving ? 'travel' : 'around';
   if (lineKey === 'beds') return 'stay';
   if (lineKey === 'days') return 'food';
+  if (lineKey === 'souvenirs' || lineKey === 'margin') return 'extras';
   return 'around';
 }

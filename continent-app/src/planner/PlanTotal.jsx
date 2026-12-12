@@ -87,6 +87,9 @@ const LINE_KEY = {
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   days: 'plan.lineDays',
+  // K1 round 4: the travel style's own extras.
+  souvenirs: 'price.item.souvenirs',
+  margin: 'price.item.margin',
 };
 
 function LineValue({ line, lang, t, onAddFare }) {
@@ -253,7 +256,7 @@ export function PlanTotal({
             <GroupBar tiles={tiles} />
             {tiles.map((tile) => {
               const mine = lines.filter((l) => tileOfLine(l.key, tile.driving) === tile.key);
-              const head = tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food' }[tile.key]}`;
+              const head = tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food', extras: 'extras' }[tile.key]}`;
               const isOpen = !folded[tile.key];
               return (
                 <section className={`plan-total-group is-${tile.key}`} key={tile.key} id={`tp-cost-${tile.key}`} tabIndex={-1} aria-labelledby={`${uid}-g-${tile.key}`}>

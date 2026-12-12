@@ -20,6 +20,7 @@ import { isMissing } from './friendVisibility.js';
 import { createTripPlan, saveTripPlanStops } from './tripPlanStorage.js';
 import { inviteCoplanner } from './coplanners.js';
 import { groupLink } from './groupLinks.js';
+import { circleTripStop } from '../together/circle/circleTrip.js';
 
 const MISSING = { missing: true, circles: [] };
 
@@ -207,12 +208,16 @@ export async function setMyHomeAirport(circleId, userId, code) {
  * joined members invited as co-planners through the coplan flow (each is an
  * accepted friend of the owner, which is what 020 requires). Owner only.
  * Returns the new plan id.
+ *
+ * K1 round 4 (lane G): `choices` is the group's style for the first stop
+ * (together/circle/groupPricer.js tripChoicesOf: the party, the price
+ * request, the way and the style's label), so the trip prices as the group
+ * did and not as two people at the viewer's bed. Without it the stop is
+ * written as before.
  */
-export async function makeCircleTrip(circle, userId, { destId, city, country, start, end }) {
+export async function makeCircleTrip(circle, userId, { destId, city, country, start, end, choices = null }) {
   const planId = await createTripPlan(userId, circle.name);
-  await saveTripPlanStops(planId, userId, [{
-    destinationId: destId, city, country, arriveDate: start, departDate: end,
-  }]);
+  await saveTripPlanStops(planId, userId, [circleTripStop({ destId, city, country, start, end, choices })]);
   for (const m of circle.members) {
     if (m.userId === userId || m.status !== 'joined') continue;
     try { await inviteCoplanner(planId, userId, m.userId); } catch (err) {

@@ -118,7 +118,9 @@ function TripTiles({ options, value, onPick, label, skip = null }) {
 }
 
 // `onView` is in the agreed signature (TogetherPage passes it); this page has no other view to open yet.
-export function CircleCosts({ c, onBack, onView: _onView = null, headRef = null, destinations = null }) {
+// `embed="add"` (K1 round 4, lane H): only the add row with its sheets and
+// toast, for the group page's Kosten, so the hub and this page share one add sheet.
+export function CircleCosts({ c, onBack, onView: _onView = null, headRef = null, destinations = null, embed = null }) {
   const { t, lang } = useI18n();
   const L = useCircleLedger(c);
   const Lref = useRef(L);
@@ -607,6 +609,23 @@ export function CircleCosts({ c, onBack, onView: _onView = null, headRef = null,
     body = <ReceiptSheet scan={scan} photoUrl={photoUrl} onPick={(i) => setScan((s) => ({ ...s, pick: i }))} onNext={receiptNext} />;
   }
 
+  const layers = (
+    <>
+      {sheet && body && createPortal(
+        <div className="cst-layer f3c-layer">
+          <Sheet kind={sheet.kind} dark={sheet.kind === 'scan'} label={label} onClose={closeSheet}>{body}</Sheet>
+        </div>,
+        document.body,
+      )}
+      {toast && createPortal(
+        <DarkLine className="cst-toast" key={toast.id} text={toast.text} undoLabel={t('saved.undo')}
+          onUndo={toast.undo ? undoToast : null} onClose={() => { endToast(); setToast(null); }} />,
+        document.body,
+      )}
+    </>
+  );
+  if (embed === 'add') return <>{addRow('f4-hub-addrow', 'f4-hub-add')}{layers}</>;
+
   return (
     <div className="tg-page vr-page fr-page fr-sub-page f3c" data-testid="f3c">
       {head}
@@ -628,17 +647,7 @@ export function CircleCosts({ c, onBack, onView: _onView = null, headRef = null,
           )}
         </MenuSheet>
       )}
-      {sheet && body && createPortal(
-        <div className="cst-layer f3c-layer">
-          <Sheet kind={sheet.kind} dark={sheet.kind === 'scan'} label={label} onClose={closeSheet}>{body}</Sheet>
-        </div>,
-        document.body,
-      )}
-      {toast && createPortal(
-        <DarkLine className="cst-toast" key={toast.id} text={toast.text} undoLabel={t('saved.undo')}
-          onUndo={toast.undo ? undoToast : null} onClose={() => { endToast(); setToast(null); }} />,
-        document.body,
-      )}
+      {layers}
     </div>
   );
 }

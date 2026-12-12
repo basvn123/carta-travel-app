@@ -10,7 +10,10 @@
  *   paidBars     who paid what, one bar a person, the tallest at 1
  *   tripsOf      the group's trips from its ledger: upcoming, then earlier,
  *                each with its nights and what it cost a person
+ *   tripFigure   your trip all in for "Jullie reis" (round 4): the one seam
+ *                lane G's group pricer replaces
  */
+import { tripLines } from './groupPricer.js';
 
 const DAY = 86400000;
 const dayOf = (iso) => {
@@ -44,6 +47,23 @@ export function stepStates({ joined = 0, win = null, lead = '', travel = false, 
   let nowAt = facts.findIndex(([, has]) => !has);
   if (nowAt < 0) nowAt = facts.length;
   return facts.map(([view, has], i) => ({ view, state: has ? 'done' : i === nowAt ? 'now' : 'open' }));
+}
+
+/**
+ * Your trip all in, as "Jullie reis" shows it (K1 round 4): your own return
+ * fare plus the place's day price times the nights, the way Where prices a
+ * place (whereView.allIn). A whole number only when both parts are real,
+ * else null, so the page says "Not yet" instead of half a figure.
+ *
+ * Lane G: the lines are the group pricer's (groupPricer.tripLines). With a
+ * group style, CircleHub hands the group's `day` (the group's style and
+ * headcount, the same for every member) and the figure is the sum of the
+ * lines Reis shows; without one `dayEur` is the viewer's own, as before.
+ * The land is allIn's (the day as printed times the nights) either way.
+ */
+export function tripFigure({ fare = null, dayEur = null, day = null, nights = null } = {}) {
+  const r = tripLines({ fare, dayEur, day, nights });
+  return r.complete ? r.total : null;
 }
 
 /**

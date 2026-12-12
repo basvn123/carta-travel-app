@@ -32,8 +32,12 @@ const LINE_KEY = {
   transfers: 'plan.lineTransfers',
   between: 'plan.lineBetween',
   car: 'plan.lineCar',
+  daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   days: 'plan.lineDays',
+  // K1 round 4: the travel style's own extras.
+  souvenirs: 'price.item.souvenirs',
+  margin: 'price.item.margin',
 };
 
 const MODE_KEY = {

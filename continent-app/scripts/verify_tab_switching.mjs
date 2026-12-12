@@ -67,7 +67,7 @@ const READ = () => {
     account: !!document.querySelector('.ac-panel'),
     saved: !!document.querySelector('.saved-trips-panel:not(.ac-panel):not(.tg-panel)'),
     // Style Studio (G12): every style door opens the one studio sheet.
-    studio: !!document.querySelector('.fsheet.sst'),
+    studio: !!document.querySelector('.sst-page'),
     hdrActive: [...document.querySelectorAll('.header-nav-item.active .header-nav-label')].map((b) => b.textContent.trim()).join(','),
     avatarOn: !!document.querySelector('.account-door.on'),
     tab: new URLSearchParams(location.search).get('tab') || 'explore',

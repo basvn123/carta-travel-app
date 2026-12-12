@@ -126,7 +126,7 @@ const SURFACES = {
     const after = async (pg) => {
       await pg.keyboard.press('Escape'); await sleep(600);
       return {
-        escapeCloses: (await pg.locator('.fsheet.sst').count()) === 0,
+        escapeCloses: (await pg.locator('.sst-page').count()) === 0,
         focusReturns: await pg.evaluate(() => !!document.activeElement?.closest('.lifestyle-btn, .settings-part-lifestyle')),
       };
     };

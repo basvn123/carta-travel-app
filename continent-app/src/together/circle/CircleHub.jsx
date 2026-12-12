@@ -6,40 +6,59 @@ import { Button } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
+import { NoCosts } from '../../planner/trip/costs/CostsParts.jsx';
+import { useMedia } from '../../browse/settings/settingsBits.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { circleLink } from '../../auth/circles.js';
 import { rankProposals } from '../../lib/circles/rank.js';
 import { bestWindow } from '../../lib/circles/window.js';
 import { useTogether } from '../useTogether.js';
 import { usePlaceNames } from '../PlaceName.jsx';
-import { placeOf } from '../vrienden.js';
+import { placeOf, airportsOf } from '../vrienden.js';
 import { firstName, fmtShort, dateLocale } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { SubHead } from '../ui/SubHead.jsx';
+import { PaperHorizon, horizonOf } from '../ui/PaperHorizon.jsx';
 import { useCircleDecided } from './circleDecided.js';
-import { stepStates, datesLine, paidBars, tripsOf } from './hubFacts.js';
+import { paidBars, tripsOf, tripFigure } from './hubFacts.js';
 import { useCircleCover, useHubLedger, readCover } from './hubData.js';
-import { askAddOnOpen } from './circleLedger.js';
+import { useCircleFares } from './useCircleFares.js';
+import { useCirclePlan } from './circlePlans.js';
+import { useGroupPricer } from './useGroupPricer.js';
+import { planFacts, planTiles, nextMove } from './nextStep.js';
+import { CircleCosts } from './CircleCosts.jsx';
+import { PlanTiles } from './PlanTiles.jsx';
+import { HubTrip } from './HubTrip.jsx';
+import { NextDock } from './NextDock.jsx';
+import '../../styles/92-friends-r4-hub.css';
 
 /**
- * A group's page (K1, Friends round 3, comp v6 board D4; owner notes 57 and
- * 58): a kring opens here, not on step 1. Top to bottom, all on the sand:
+ * A group's page (K1, Friends round 4, comp v7 boards V7Groep, V7Leeg and
+ * V7Desktop; owner note 62; decision.md "The group page at 390"). A trip in
+ * the making, in Reizen's own look, top to bottom on the sand:
  *
- *   the photo     the group's own (085: a place or a photo a member chose),
- *                 else the first proposed place's; name, faces, + to add
- *   Kosten        who paid what as bars above the faces, the total, your
- *                 balance (green or red, with its sign and word); opens the
- *                 group's Kosten (circlecosts, lane 3). Hidden until the
- *                 kring's ledger is there (080 and 084, or the mock).
- *   Plan een reis the five steps, each opening in any order, and Wie kan
- *                 wanneer under them: who has not given dates, with Herinner
+ *   the photo     to the very top edge, under the status bar (Plan home's
+ *                 recipe: a clear bar, the page at 0, the photo plus the top
+ *                 inset); the group's own photo (085), else the leading
+ *                 place's, else the drawn paper horizon with "Kies een foto".
+ *                 Name, faces, + to add, Foto and "..." on it
+ *   Kosten        first: the figure (a tap opens the group's Kosten), your
+ *                 balance in green or red with its sign and word, and
+ *                 Reizen's add row, sharing CircleCosts' add sheet
+ *                 (embed="add"). Hidden until the ledger is there (084)
+ *   Plan een reis five picture tiles, each its step's state (nextStep.js);
+ *                 the one that waits on you wears the terracotta edge
+ *   Jullie reis   the concept trip (HubTrip.jsx): the days, your ticket, your
+ *                 figure; before a place, a drawn map and "Stel een plek voor"
  *   Jullie reizen the group's trips, coming and earlier, with their facts
  *   Samen bewaard the places the group proposed, as photos
+ *   NextDock      one line above the dock with your next move (sticky on a
+ *                 phone; in the Kosten column from 1024 px)
  *
- * Every step view stays as it was (CircleView); Back from Who comes here.
+ * From 1024 px the photo stands on the left with Kosten beside it, the five
+ * tiles in one row and the trip below (V7Desktop). Every step page stays as
+ * it is (CircleView); Back from a step comes here.
  */
-
-const STEP_KEYS = { circle: 'fr.stepWho', circledates: 'fr.stepWhen', circlevote: 'fr.stepWhere', circleflights: 'fr.stepTravel', circlepick: 'fr.stepDone' };
 
 function money(cents) {
   return formatMoney((Number(cents) || 0) / 100, { precision: 'cents' });
@@ -55,18 +74,32 @@ function monthOf(iso, lang) {
   return new Intl.DateTimeFormat(dateLocale(lang), { month: 'long', timeZone: 'UTC' }).format(d);
 }
 
-/* The photo: an own photo, a catalogue place's licensed photo, or the drawn ground. */
-function Cover({ cover, destinations, fallbackId, className }) {
-  if (cover.photo) return <img className={className} src={cover.photo} alt="" />;
+/* The photo: an own photo, a catalogue place's licensed photo, or the paper horizon. */
+function coverImage(cover, destinations, fallbackId) {
+  if (cover.photo) return { own: cover.photo };
   const id = cover.place || fallbackId;
   const d = id ? destinations?.[id] : null;
-  if (d?.image?.url) {
-    return <HeroImage url={d.image.url} image={d.image} city={d.city} iso2={d.iso2} className={className} maxWidth={1200} sizes="100vw" />;
+  return d?.image?.url ? { dest: d } : null;
+}
+function Cover({ img, variant, className }) {
+  if (img?.own) return <img className={className} src={img.own} alt="" />;
+  if (img?.dest) {
+    const d = img.dest;
+    return <HeroImage url={d.image.url} image={d.image} city={d.city} iso2={d.iso2} className={className} maxWidth={1200} sizes="(min-width: 1024px) 60vw, 100vw" />;
   }
-  return <span className={`${className} f3-hub-ground`} aria-hidden="true" />;
+  return <PaperHorizon variant={variant} className={className} />;
 }
 
-export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripPlan }) {
+/* "€ 1.284,60" with the cents small, as Reizen's Kosten draws a total. */
+function BigMoney({ cents }) {
+  const text = money(cents);
+  const m = /^(.*\d)([.,]\d{2})(\D*)$/.exec(text);
+  return m
+    ? <span className="f3-hub-fig num">{m[1]}<small>{m[2]}</small>{m[3]}</span>
+    : <span className="f3-hub-fig num">{text}</span>;
+}
+
+export function CircleHub({ circleId, onView, headRef, destinations, costs = null, onOpenTripPlan }) {
   const { t, lang } = useI18n();
   const s = useTogether();
   const c = s.circles.find((x) => x.id === circleId) || null;
@@ -78,7 +111,15 @@ export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripP
   const ids = useMemo(() => joined.map((m) => m.userId), [joined]);
   const ranked = useMemo(() => (c ? rankProposals(c.proposals, c.votes, { me }) : []), [c, me]);
   const win = useMemo(() => (c ? bestWindow(c.availability, ids, { minNights: 1 }) : null), [c, ids]);
+  const lead = ranked[0] || null;
+  const leadList = useMemo(() => (lead ? [lead] : []), [lead]);
+  // Your own fare to the leading place, for the trip's figure (lazy: only once a place and days stand).
+  const fares = useCircleFares(c, win, leadList, destinations, Boolean(lead && win));
+  // Lane G: the land part from the group's style (086), the same for every member.
+  const plan = useCirclePlan(c ? c.id : '', me);
+  const groupCosts = useGroupPricer(c, plan, win, destinations, costs);
   const name = usePlaceNames(destinations, [...(c ? c.proposals.map((p) => p.destId) : []), ...ledger.trips.map((x) => x.place)]);
+  const wide = useMedia('(min-width: 1024px)');
   const [menu, setMenu] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -100,57 +141,51 @@ export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripP
     const m = c.members.find((x) => x.userId === uid);
     return firstName(m?.name || m?.handle || '');
   };
-  const lead = ranked[0] || null;
+  const person = (uid) => {
+    const m = c.members.find((x) => x.userId === uid);
+    return m ? { id: uid, name: nameOf(uid), face: m.name || m.handle || '', emoji: m.emoji || '' } : null;
+  };
   const firstPlace = (lead || c.proposals[0])?.destId || null;
   const isMember = c.ownerId === me || c.myStatus === 'joined';
+  const img = coverImage(cover, destinations, firstPlace);
 
-  /* ---- Kosten: who paid what */
-  const people = joined.map((m) => ({ id: m.userId, name: nameOf(m.userId) }));
+  /* ---- Kosten: the figure, your balance, who paid what (desktop) */
+  const people = joined.map((m) => ({ id: m.userId, name: nameOf(m.userId), face: m.name || m.handle }));
   for (const uid of Object.keys(ledger.paidBy || {})) {
     if (!people.some((p) => p.id === uid)) {
       const m = c.members.find((x) => x.userId === uid);
-      people.push({ id: uid, name: nameOf(uid), gone: !m });
+      people.push({ id: uid, name: nameOf(uid), face: m?.name || '', gone: !m });
     }
   }
   const bars = paidBars(people, ledger.paidBy).sort((a, b) => b.cents - a.cents);
   const bal = Math.round(Number(ledger.myBalanceCents) || 0);
   const showCosts = ledger.ready && !ledger.missing;
+  const anyCost = ledger.totalCents > 0;
 
-  /* ---- Plan een reis */
-  const steps = stepStates({ joined: joined.length, win, lead: lead ? name(lead.destId) : '', decided: Boolean(decided.planId) });
-  const word = (view) => {
-    if (view === 'circle') return t('f3.hubWhoN', { n: joined.length });
-    if (view === 'circledates') return win ? monthOf(win.start, lang) : t('f3.hubOpen');
-    if (view === 'circlevote') return lead ? name(lead.destId) : t('f3.hubOpen');
-    if (view === 'circleflights') return decided.planId ? t('f3.hubSet') : t('f3.hubOpen');
-    return decided.planId ? t('f3.hubMade') : '';
+  /* ---- Plan een reis and Jullie reis */
+  const leadName = lead ? name(lead.destId) : '';
+  const leadPhoto = lead ? placeOf(destinations, [lead.destId]).photo?.image || null : null;
+  const myFare = fares.rows[0]?.fares?.[me];
+  const priced = lead ? groupCosts?.get?.(lead.destId) : null;
+  const dayEur = priced?.dayEur;
+  const figure = lead && win ? tripFigure({ fare: Number.isFinite(myFare) ? myFare : null, dayEur: Number.isFinite(dayEur) ? dayEur : null, day: priced?.day || null, nights: win.nights }) : null;
+  const facts = planFacts(c, me, { lead, leadName, win, decided: Boolean(decided.planId), figure });
+  const tiles = planTiles(facts);
+  const move = nextMove(facts);
+  const meMember = c.members.find((m) => m.userId === me) || null;
+  const codes = lead ? { from: meMember?.homeAirport || '', to: airportsOf(destinations?.[lead.destId], lead.destId)[0] || '' } : null;
+  const faceOf = (m) => ({ id: m.userId, name: m.name || m.handle || '', emoji: m.emoji || '' });
+  const faces = {
+    joined: joined.map(faceOf),
+    invited: c.members.filter((m) => m.status === 'invited').map(faceOf),
   };
-  const dl = datesLine(c.members, c.availability, me);
-  const j = t('friends.dateJoin');
-  const remind = async () => {
-    const url = circleLink(c.id, c.inviteToken);
-    const text = t('f3.hubRemindText', { name: c.name });
-    try {
-      if (navigator.share) { await navigator.share({ title: c.name, text, url }); return; }
-      await navigator.clipboard.writeText(url ? `${text} ${url}` : text);
-      setNote(t('share.copied'));
-    } catch (err) { if (err?.name !== 'AbortError') setNote(t('share.copyFailed')); }
-  };
-  let datesRow = null;
-  if (dl.meMissing) {
-    datesRow = { line: t('f3.hubDatesMe'), act: t('f3.hubDatesGive'), onAct: () => onView('circledates', c.id) };
-  } else if (dl.others.length) {
-    const names = listNames(dl.others.map((m) => nameOf(m.userId)), lang);
-    datesRow = { line: t(dl.others.length === 1 ? 'f3.hubDatesOne' : 'f3.hubDatesMany', { names }), act: t('f3.hubRemind'), onAct: remind };
-  } else if (dl.everyone && win) {
-    datesRow = { line: t('f3.hubDatesFree', { dates: fmtShort(win.start, win.end, lang, j) }), act: t('f3.hubSee'), onAct: () => onView('circledates', c.id) };
-  }
 
   /* ---- Jullie reizen */
   const today = new Date().toISOString().slice(0, 10);
   const trips = tripsOf(ledger.trips, today);
   const thisYear = today.slice(0, 4);
   const tripPhoto = (x) => x.photo || placeOf(destinations, [x.place])?.photo?.image || null;
+  const j = t('friends.dateJoin');
 
   /* ---- Samen bewaard */
   const saved = [...c.proposals].sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
@@ -166,115 +201,107 @@ export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripP
   };
   const madeId = decided.planId && decided.planId !== 'mp-circle' ? decided.planId : null;
   const whoLine = listNames(joined.map((m) => nameOf(m.userId)), lang);
+  const openStep = (view) => onView(view, c.id);
+  const dock = (cls) => (
+    <NextDock move={move} me={me} person={person} listNames={(names) => listNames(names, lang)} onOpen={openStep} className={cls} />
+  );
 
   return (
-    <div className="tg-page vr-page fr-page fr-sub-page f3-hub">
-      <header className="f3-hub-hero">
-        <Cover cover={cover} destinations={destinations} fallbackId={firstPlace} className="f3-hub-img" />
-        <span className="f3-hub-scrim" aria-hidden="true" />
-        <div className="f3-hub-bar">
-          <Pressable className="fr-disc f3-hub-disc" haptic="tick" aria-label={t('tg.title')} onClick={back}>
-            <HouseIcon.back size={20} />
-          </Pressable>
-          <span className="f3-hub-gap" />
-          {cover.ready && isMember && (
-            <Pressable ref={fotoRef} className="f3-hub-foto" haptic="tick" aria-haspopup="dialog" onClick={() => setCoverOpen(true)}>
-              <HouseIcon.picture size={18} /><span>{t('f3.hubPhoto')}</span>
+    <div className={`tg-page vr-page fr-page fr-sub-page f3-hub f4-hub${img ? '' : ' is-paper'}`}>
+      <div className="f4-top">
+        <header className="f3-hub-hero">
+          <Cover img={img} variant={horizonOf(c.id)} className="f3-hub-img" />
+          {img && <span className="f3-hub-scrim" aria-hidden="true" />}
+          <div className="f3-hub-bar">
+            <Pressable className="f4-glass f4-back" haptic="tick" onClick={back}>
+              <HouseIcon.back size={20} /><span className="f4-back-w">{t('fr.groups')}</span>
             </Pressable>
-          )}
-          <Pressable ref={moreRef} className="fr-disc f3-hub-disc" haptic="tick" aria-label={t('tg.more')} aria-haspopup="menu" onClick={() => setMenu(true)}>
-            <HouseIcon.more size={20} />
-          </Pressable>
-        </div>
-        <div className="f3-hub-id">
-          <h1 className="f3-hub-name" ref={headRef} tabIndex={-1} data-focus-quiet="">{c.name}</h1>
-          <div className="f3-hub-who">
-            <span className="f3-hub-faces" aria-hidden="true">
-              {joined.slice(0, 5).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" />)}
-            </span>
-            <span className="f3-hub-names">{whoLine}</span>
-            <Pressable className="f3-hub-add" haptic="tick" aria-label={t('f3.hubAddPerson')} onClick={() => onView('circle', c.id)}>
-              <HouseIcon.plus size={18} />
-            </Pressable>
-          </div>
-        </div>
-      </header>
-
-      {showCosts && (
-        <section className="f3-hub-sec f3-hub-costs" aria-labelledby="f3-hub-costs-h">
-          <div className="f3-hub-lbl">
-            <h2 id="f3-hub-costs-h">{t('f3.hubCosts')}</h2>
-            {bal !== 0 && (
-              <span className={`f3-hub-bal ${bal > 0 ? 'is-plus' : 'is-minus'}`}>
-                {t(bal > 0 ? 'f3.hubBalPlus' : 'f3.hubBalMinus', { amount: money(Math.abs(bal)) })}
-              </span>
-            )}
-          </div>
-          <div className="f3-hub-sum">
-            <Pressable className="f3-hub-total" haptic="tick" onClick={() => onView('circlecosts', c.id)}>
-              <span className="f3-hub-fig num">{money(ledger.totalCents)}</span>
-              <span className="f3-hub-sub">{t('f3.hubPaidTogether')}</span>
-            </Pressable>
-            <Pressable className="f3-hub-plus" haptic="tick" aria-label={t('f3.hubAddCost')} onClick={() => { askAddOnOpen(); onView('circlecosts', c.id); }}>
-              <HouseIcon.plus size={22} />
-            </Pressable>
-          </div>
-          {ledger.totalCents > 0 && <Pressable className="f3-hub-bars" haptic="tick" aria-label={t('f3.hubOpenCosts')} onClick={() => onView('circlecosts', c.id)}
-            style={{ '--f3-cols': Math.max(1, bars.length) }}>
-            <span className="f3-hub-cols" aria-hidden="true">
-              {bars.map((b) => (
-                <span key={b.id} className="f3-hub-col">
-                  <b className="num">{money(b.cents).replace(/[.,]00(?=\D*$)/, '')}</b>
-                  <i className={b.id === me ? 'is-me' : ''} style={{ '--f3-h': b.share }} />
-                </span>
-              ))}
-            </span>
-            <span className="f3-hub-people">
-              {bars.map((b) => (
-                <span key={b.id} className="f3-hub-person">
-                  <Face id={b.id} me={me} name={b.name} size="s" />
-                  <span>{b.name}</span>
-                </span>
-              ))}
-            </span>
-          </Pressable>}
-        </section>
-      )}
-
-      <section className="f3-hub-sec" aria-labelledby="f3-hub-plan-h">
-        <div className="f3-hub-lbl"><h2 id="f3-hub-plan-h">{t('f3.hubPlan')}</h2></div>
-        <ol className="f3-hub-steps">
-          {steps.map((st) => (
-            <li key={st.view} className={`is-${st.state}`}>
-              <Pressable className="f3-hub-step" haptic="tick" onClick={() => onView(st.view, c.id)}>
-                <i aria-hidden="true">{st.state === 'done' && <HouseIcon.check size={10} />}</i>
-                <b>{t(STEP_KEYS[st.view])}</b>
-                <span>{word(st.view) || ' '}</span>
+            <span className="f3-hub-gap" />
+            {cover.ready && isMember && (
+              <Pressable ref={fotoRef} className="f4-glass f3-hub-foto" haptic="tick" aria-haspopup="dialog" onClick={() => setCoverOpen(true)}>
+                <HouseIcon.picture size={18} /><span>{t(img ? 'f3.hubPhoto' : 'f4.pickPhoto')}</span>
               </Pressable>
-            </li>
-          ))}
-        </ol>
-        {datesRow && (
-          <div className="f3-hub-dates">
-            <HouseIcon.calendar size={18} />
-            <span>{datesRow.line}</span>
-            <Pressable className="f3-hub-act" haptic="tick" onClick={datesRow.onAct}>{datesRow.act}</Pressable>
+            )}
+            <Pressable ref={moreRef} className="f4-glass f4-disc" haptic="tick" aria-label={t('tg.more')} aria-haspopup="menu" onClick={() => setMenu(true)}>
+              <HouseIcon.more size={20} />
+            </Pressable>
           </div>
-        )}
+          <div className="f3-hub-id">
+            <h1 className="f3-hub-name" ref={headRef} tabIndex={-1} data-focus-quiet="">{c.name}</h1>
+            <div className="f3-hub-who">
+              <span className="f3-hub-faces" aria-hidden="true">
+                {joined.slice(0, 5).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" />)}
+              </span>
+              <span className="f3-hub-names">{whoLine}</span>
+              <Pressable className="f4-glass f4-disc f3-hub-add" haptic="tick" aria-label={t('f3.hubAddPerson')} onClick={() => openStep('circle')}>
+                <HouseIcon.plus size={18} />
+              </Pressable>
+            </div>
+          </div>
+        </header>
+
+        <div className="f4-side">
+          {showCosts && (
+            <section className="f3-hub-sec f3-hub-costs f4-costs" aria-labelledby="f3-hub-costs-h">
+              <div className="f3-hub-lbl">
+                <h2 id="f3-hub-costs-h">{t('f3.hubCosts')}</h2>
+                {bal !== 0 && (
+                  <span className={`f3-hub-bal ${bal > 0 ? 'is-plus' : 'is-minus'}`}>
+                    {t(bal > 0 ? 'f3.hubBalPlus' : 'f3.hubBalMinus', { amount: money(Math.abs(bal)) })}
+                  </span>
+                )}
+              </div>
+              {anyCost ? (
+                <>
+                  <Pressable className="f3-hub-total" haptic="tick" onClick={() => openStep('circlecosts')}>
+                    <BigMoney cents={ledger.totalCents} />
+                    <span className="f3-hub-sub">{t('f3.hubPaidTogether')}</span>
+                  </Pressable>
+                  {wide && (
+                    <Pressable className="f4-paid" haptic="tick" aria-label={t('f3.hubOpenCosts')} onClick={() => openStep('circlecosts')}>
+                      {bars.map((b) => (
+                        <span key={b.id} className="f4-paid-p">
+                          <Face id={b.id} me={me} name={b.face || b.name} size="xs" />
+                          <b className="num">{money(b.cents).replace(/[.,]00(?=\D*$)/, '')}</b>
+                          <span className="sr-only">{b.name}</span>
+                        </span>
+                      ))}
+                    </Pressable>
+                  )}
+                  <CircleCosts c={c} embed="add" destinations={destinations} />
+                </>
+              ) : (
+                <NoCosts><CircleCosts c={c} embed="add" destinations={destinations} /></NoCosts>
+              )}
+            </section>
+          )}
+          {wide && dock('f4-next-side')}
+        </div>
+      </div>
+
+      <section className="f3-hub-sec f4-plan" aria-labelledby="f3-hub-plan-h">
+        <div className="f3-hub-lbl"><h2 id="f3-hub-plan-h">{t('f3.hubPlan')}</h2></div>
+        <PlanTiles tiles={tiles} faces={faces} me={me} photo={leadPhoto} codes={codes} nameOf={nameOf} onOpen={openStep} />
+        {/* Your next move sits right under the steps it names, in the flow: a
+            sticky line over the page covered the tiles' state words (owner-eye: nothing overlaps). */}
+        {!wide && dock('f4-next-pin')}
       </section>
+
+      <HubTrip lead={lead} leadName={leadName} win={win} codes={codes} figure={figure}
+        faces={faces.joined} me={me} onOpen={openStep} />
 
       {trips.length > 0 && (
         <section className="f3-hub-sec" aria-labelledby="f3-hub-trips-h">
           <div className="f3-hub-lbl"><h2 id="f3-hub-trips-h">{t('f3.hubTrips')}</h2></div>
           <div className="f3-hub-trips">
             {trips.map((x) => {
-              const img = tripPhoto(x);
+              const ph = tripPhoto(x);
               const year = String(x.start || '').slice(0, 4);
               const chip = x.earlier && year && year !== thisYear ? year : monthOf(x.start, lang);
               const nights = x.nights == null ? '' : t(x.nights === 1 ? 'fr.night1' : 'tg.nightsN', { n: x.nights });
               // With costs the line is what a trip cost each (board D4: "4 nachten, 412 elk");
               // without, its dates, so a trip that is still coming reads as when.
-              const facts = x.perPersonCents != null
+              const facts2 = x.perPersonCents != null
                 ? [nights, t('f3.hubEach', { amount: money(x.perPersonCents) })].filter(Boolean).join(', ')
                 : [fmtShort(x.start, x.end, lang, j), nights].filter(Boolean).join(', ');
               const place = x.name || name(x.place, x.city) || '';
@@ -282,11 +309,11 @@ export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripP
                 <Pressable key={x.groupId || x.planId} className="f3-hub-trip" haptic="tick" disabled={!x.planId}
                   onClick={() => { if (x.planId) onOpenTripPlan?.(x.planId); }}>
                   <span className="f3-hub-trip-ph">
-                    {img?.url ? <HeroImage url={img.url} image={img} className="f3-hub-trip-img" maxWidth={480} sizes="45vw" /> : <span className="f3-hub-trip-img f3-hub-ground" aria-hidden="true" />}
+                    {ph?.url ? <HeroImage url={ph.url} image={ph} className="f3-hub-trip-img" maxWidth={480} sizes="45vw" /> : <PaperHorizon variant={horizonOf(x.groupId || x.planId)} className="f3-hub-trip-img" />}
                     {chip && <span className="f3-hub-chip">{chip}</span>}
                   </span>
                   <b>{place}</b>
-                  {facts && <span className="f3-hub-sub">{facts}</span>}
+                  {facts2 && <span className="f3-hub-sub">{facts2}</span>}
                 </Pressable>
               );
             })}
@@ -299,18 +326,18 @@ export function CircleHub({ circleId, onView, headRef, destinations, onOpenTripP
           <div className="f3-hub-lbl">
             <h2 id="f3-hub-saved-h">{t('f3.hubSaved')}</h2>
             {saved.length > 3 && (
-              <Pressable className="f3-hub-more" haptic="tick" onClick={() => onView('circlevote', c.id)}>{t('f3.hubAll', { n: saved.length })}</Pressable>
+              <Pressable className="f3-hub-more" haptic="tick" onClick={() => openStep('circlevote')}>{t('f3.hubAll', { n: saved.length })}</Pressable>
             )}
           </div>
           <div className="f3-hub-saved">
             {saved.slice(0, 3).map((p) => {
               const { photo } = placeOf(destinations, [p.destId]);
               return (
-                <Pressable key={p.id} className="f3-hub-place" haptic="tick" onClick={() => onView('circlevote', c.id)}>
+                <Pressable key={p.id} className="f3-hub-place" haptic="tick" onClick={() => openStep('circlevote')}>
                   <span className="f3-hub-place-ph">
                     {photo?.image?.url
                       ? <HeroImage url={photo.image.url} image={photo.image} className="f3-hub-place-img" maxWidth={320} sizes="30vw" ratio={[1, 1]} />
-                      : <span className="f3-hub-place-img f3-hub-ground" aria-hidden="true" />}
+                      : <PaperHorizon variant={horizonOf(p.id)} className="f3-hub-place-img" />}
                     <Face id={p.createdBy} me={me} name={nameOf(p.createdBy)} size="xs" className="f3-hub-by" />
                   </span>
                   <b>{name(p.destId)}</b>

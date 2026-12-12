@@ -187,7 +187,7 @@ export function TogetherPage({
     body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circlehub', id)} />;
   } else if (v === 'circlehub') {
     body = (
-      <CircleHub circleId={viewId} onView={onView} headRef={headRef} destinations={destinations} onOpenTripPlan={onOpenTripPlan} />
+      <CircleHub circleId={viewId} onView={onView} headRef={headRef} destinations={destinations} costs={costs} onOpenTripPlan={onOpenTripPlan} />
     );
   } else if (v === 'circlecosts') {
     const c = s.circles.find((x) => x.id === viewId) || null;
@@ -195,7 +195,7 @@ export function TogetherPage({
   } else if (CIRCLE_VIEWS.includes(v)) {
     body = (
       <CircleView circleId={viewId} step={v} onView={onView} headRef={headRef} destinations={destinations} costs={costs}
-        onOpenTripPlan={onOpenTripPlan} />
+        onOpenTripPlan={onOpenTripPlan} favorites={favorites} onOpenAuth={onOpenAuth} />
     );
   } else {
     body = (
