@@ -228,3 +228,4 @@
 .adminpage-chip.status-stale { border-color: var(--ink-soft); color: var(--ink); }
 .adminpage-card2.overdue { border-color: var(--danger); }
 .adminpage-editedflag.overdue { background: var(--danger); }
+.adminpage-table .num { text-align: right; }

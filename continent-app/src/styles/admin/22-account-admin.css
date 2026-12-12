@@ -64,7 +64,6 @@
 @media (hover: hover) {
   .adminpage-table tbody tr:hover { background: var(--paper-dim); }
 }
-.adminpage-table .num { text-align: right; }
 .adminpage-table-static tbody tr { cursor: default; }
 @media (hover: hover) {
   .adminpage-table-static tbody tr:hover { background: transparent; }
