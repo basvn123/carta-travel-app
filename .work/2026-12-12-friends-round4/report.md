@@ -1,6 +1,6 @@
 # Friends round 4 (K1), 2026-12-12
 
-Branch `p15-friends-round4`, worktree `wt/friends-round4`. Built at the owner's word ("je mag bouwen", note 64; "Build everything, then merge push and deploy", after comp v9). Migration 086 applied live at the owner's word ("Yes", 2026-12-12).
+Branch `p15-friends-round4`, worktree `wt/friends-round4`. Built at the owner's word ("je mag bouwen", note 64; "Build everything, then merge push and deploy", after comp v9). Migration 086 applied live at the owner's word ("Yes", 2026-12-12). Merged into main (`aa9a237e52`), pushed, and shipped live on 2026-12-13 with `node scripts/ship.mjs --live` (build, css, data, preview, main, prune, all done). Before the ship, css-routes flagged one admin rule (`.adminpage-table .num`) that round 4's sheets made overridable; it is held in `admin-held.css` (`943853ea4d`).
 
 ## What the owner asked
 
