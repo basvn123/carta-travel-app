@@ -52,13 +52,17 @@ const OTHER_EDGE = 'neutral-600';
 const tone = (k) => RECEIPT_LINE_TONE[k] || OTHER_TONE;
 const edge = (k) => LINE_EDGE[k] || (RECEIPT_LINE_TONE[k] ? null : OTHER_EDGE);
 
-/** The blaze, w px wide at (x, y): white halo, umber stripe, ink heel. */
-function blazeOps(x, y, w) {
-  const h = (w * 14) / 24;
+/** The logo tile, s px square at (x, y): the favicon (public/favicon.svg),
+ *  the cream Gate V on a terracotta tile (K1, 2026-12-12; it was the blaze).
+ *  The renderers have no even-odd fill, so the V is drawn over the arch. */
+export const GATE_ARCH_16 = 'M3 14V7.5A5 5 0 0 1 13 7.5V14Z';
+export const GATE_V_16 = 'M5 14L7.5 8.5H8.5L11 14Z';
+export function logoTileOps(x, y, s) {
+  const k = s / 16;
   return [
-    { t: 'rect', x, y, w, h, r: h * 0.1, fill: 'neutral-0', stroke: 'neutral-600', sw: 1 },
-    { t: 'rect', x: x + w * 0.14, y: y + h * 0.2, w: w * 0.72, h: h * 0.36, fill: 'umber-600' },
-    { t: 'rect', x: x + w * 0.52, y: y + h * 0.75, w: w * 0.34, h: Math.max(2, h * 0.11), fill: 'neutral-900' },
+    { t: 'rect', x, y, w: s, h: s, r: s * (3.5 / 16), fill: 'brand-mark' },
+    { t: 'path', d: GATE_ARCH_16, tx: x, ty: y, scale: k, fill: 'brand-cream' },
+    { t: 'path', d: GATE_V_16, tx: x, ty: y, scale: k, fill: 'brand-mark' },
   ];
 }
 
@@ -221,8 +225,8 @@ export function receiptOps(model, { t, money, dateText = () => '', pricedOn = ''
   ops.push({ t: 'rect', x: X0, y: 1150, w: W, h: 40, fill: 'umber-50' });
   const note = wrapText(t('share.receiptNote', { date: pricedOn }), 78).slice(0, 2);
   note.forEach((line, i) => ops.push({ t: 'text', x: L, y: 1196 + i * 30, text: line, size: 21, weight: 500, fill: 'neutral-700', date: true }));
-  // The wordmark slot: the blaze before the brand line.
-  ops.push(...blazeOps(L, 1243, 32));
+  // The wordmark slot: the logo tile before the brand line.
+  ops.push(...logoTileOps(L, 1238, 32));
   ops.push({ t: 'text', x: L + 44, y: 1262, text: t('share.receiptBrand'), size: 22, weight: 700, fill: 'umber-700' });
   return ops;
 }

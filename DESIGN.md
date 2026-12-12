@@ -8,6 +8,7 @@ colors:
   primary-hover: "#8e3f20"
   primary-press: "#73321a"
   brand-mark: "#b5532c"
+  brand-cream: "#f5ede1"
   surface-page: "#eef0ea"
   surface: "#ffffff"
   surface-sunken: "#e3e7df"
@@ -364,7 +365,7 @@ The visual layer, for any agent that builds a screen. The tokens above are gener
 Stone and ink are calm; terracotta is the one accent.
 
 - **Primary** {colors.primary}: the main action, links, focus, every chosen thing (a chip, a segment, a tab bar, the chosen pin), the route and the header doors. White on it 5.82:1; on stone 5.07:1. Hover {colors.primary-hover}, pressed {colors.primary-press}. Never decoration, never a second accent beside it.
-- **Brand mark** {colors.brand-mark}: the Gate V arch only; never text, never a fill.
+- **Brand mark** {colors.brand-mark}: the Gate V arch, and the ground of the app icon and the opening screen (the gate, G5); never text, never a fill inside the app. On it the mark and the wordmark are {colors.brand-cream}, a logo colour, never body text.
 - **Ground:** {colors.surface-page} stone behind everything, {colors.surface} paper for sheets, cards, fields and bars, {colors.surface-sunken} for quiet bands and wells, {colors.surface-hover} on hover.
 - **Ink:** {colors.text} for main text (never #000), {colors.text-2} for second lines and every 12 px line, {colors.text-3} for third text at 13 px and up. Hairlines {colors.border} and {colors.border-soft}; control edges {colors.edge} (a mark, never text).
 - **Plates:** {colors.plate} with {colors.on-plate} for the signpost and Score plates.

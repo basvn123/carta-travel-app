@@ -28,7 +28,7 @@
 // the page hands over what it already loaded, and /api/* plus any request that
 // carries a credential are never cached. The bump drops /api answers that the
 // old catch-all had kept.
-const CACHE_VERSION = 'carta-v8';
+const CACHE_VERSION = 'carta-v9';
 
 // The data host the shards move to (CARTA_CLOUD_ARCHITECTURE.md 5.2, T054).
 // Its objects sit under /data/ in the bucket; the prefix is stripped before

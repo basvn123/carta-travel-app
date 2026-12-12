@@ -128,6 +128,7 @@
      links and chosen states. Hex here because the contrast and mirror checks
      read hex in this first block; oklch() equivalents are noted beside each. */
   --brand-mark:      #b5532c;             /* the logo's arch, never text; oklch(0.57 0.14 40) */
+  --brand-cream:     #f5ede1;             /* the mark and wordmark on a terracotta ground (the app icon, the opening screen); a logo colour, never body text */
   --primary:         var(--umber-600);             /* the one main action; white on it 5.82, 5.07 on stone; oklch(0.53 0.14 40) */
   --primary-hover:   var(--umber-700);             /* white on it 7.29; oklch(0.48 0.13 40) */
   --primary-press:   var(--umber-800);             /* white on it 9.54; oklch(0.42 0.11 40) */

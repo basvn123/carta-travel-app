@@ -24,6 +24,9 @@ export const TOKEN_COLOURS = {
   '--ink-soft': '#465049',
   '--ink-mute': '#59625c',
   '--accent': '#a54a26',
+  // The logo tile's colours, for the PDFs' print fallback (K1, 2026-12-12).
+  '--brand-mark': '#b5532c',
+  '--brand-cream': '#f5ede1',
   '--rule-soft': '#dde2da',
   '--rate-bg': '#e3e7df',
   '--green': '#3f6332',

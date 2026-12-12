@@ -4,6 +4,7 @@ import { Button, Switch } from '../../components/ui/index.js';
 import { ArrowLeftIcon, ShareIcon, DownloadIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { THEMES, pngSize } from './yearCardModel.js';
+import { GATE_ARCH_16, GATE_V_16 } from '../../lib/share/receipt.js';
 
 const W = 1080;
 const H = 1350;
@@ -94,15 +95,17 @@ export async function drawYearCard({ model, geo, exampleLabel = '' }) {
   ctx.textBaseline = 'top';
   ctx.fillStyle = T.fg;
   let y = 14;
-  // The Viantra mark: a small plate with one stripe, then the name.
-  roundRect(ctx, 16, y + 1, 13, 9, 2);
-  ctx.fill();
-  ctx.fillStyle = T.bg;
-  ctx.fillRect(18, y + 4.5, 9, 2);
-  ctx.fillStyle = T.fg;
+  // The Viantra mark, the Gate V (the favicon's paths) in the card's ink,
+  // 8.5 x 9.8 at x 16 and centred on the name's line, then the name. The
+  // preview draws the same box (YearStudio .atlas-yc3-mk svg).
   ctx.globalAlpha = 0.9;
+  ctx.save();
+  ctx.translate(16 - 3 * 0.85, y + 0.6 - 2.5 * 0.85);
+  ctx.scale(0.85, 0.85);
+  ctx.fill(new Path2D(`${GATE_ARCH_16} ${GATE_V_16}`), 'evenodd');
+  ctx.restore();
   ctx.font = `800 11px ${font}`;
-  ctx.fillText('Viantra', 34, y);
+  ctx.fillText('Viantra', 30, y);
   ctx.globalAlpha = 1;
   if (exampleLabel) {
     ctx.font = `800 10px ${font}`;

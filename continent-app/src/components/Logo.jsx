@@ -1,12 +1,13 @@
 /* ─────────────────────────────────────────────────────────────────────────
-   The app's mark (house style G1, 2026-11): the blaze, the waymark painted
-   on a rock. A white halo with a hairline edge, the square umber paint
-   stripe, the short ink heel, in the same proportions as `.hs-blaze` and the
-   app icons (scripts/og/icons.mjs, cards.mjs blazeShapes). It carries no
-   letters, so it does not depend on the app's name. It replaces the T212
-   compass (DESIGN.md bans a compass rose; owner 2026-11-13: a full custom
-   house style). The square 32 box keeps every caller's layout.
+   The app's mark as a tile (K1, G5; 2026-12-12): the Gate V in cream on a
+   terracotta tile, the favicon (public/favicon.svg) drawn in the same square
+   32 box at twice its size, so the error screen and the Costs summary show
+   the same logo as the tab, the home screen and the opening screen. The V's
+   tip is flat (15 to 17), as in the favicon, so it stays a V at 18 px. It
+   replaces the house-style blaze (G1, 2026-11), the logo from before Viantra.
    ───────────────────────────────────────────────────────────────────────── */
+
+const TILE_GATE_V = 'M6 28V15A10 10 0 0 1 26 15V28Z M10 28L15 17H17L22 28Z';
 
 export default function Logo({ size = 28, className = '' }) {
   return (
@@ -19,9 +20,8 @@ export default function Logo({ size = 28, className = '' }) {
       role="img"
       aria-label="Viantra"
     >
-      <rect x="4" y="9" width="24" height="14" rx="1" fill="var(--surface)" stroke="var(--edge)" strokeWidth="0.6" />
-      <rect x="7.36" y="11.8" width="17.28" height="5.04" fill="var(--action)" />
-      <rect x="16.48" y="19.5" width="8.16" height="1.54" fill="var(--text)" />
+      <rect width="32" height="32" rx="7" fill="var(--brand-mark)" />
+      <path fill="var(--brand-cream)" fillRule="evenodd" d={TILE_GATE_V} />
     </svg>
   );
 }

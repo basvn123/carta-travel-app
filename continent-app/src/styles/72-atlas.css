@@ -1247,11 +1247,13 @@
 .atlas-yc3 {
   /* The card's own type and corners in its 240 unit grid; the canvas uses the same numbers. */
   --yc-fs-mk: 11px; --yc-fs-tag: 10px; --yc-fs-title: 24px; --yc-fs-ins: 12px; --yc-fs-num: 24px; --yc-fs-lab: 11px;
-  --yc-r-photo: 12px; --yc-r-inset: 10px; --yc-r-bar: 1px; --yc-r-mark: 2px;
+  --yc-r-photo: 12px; --yc-r-inset: 10px; --yc-r-bar: 1px;
   position: absolute; top: 0; left: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--yc-bg); color: var(--yc-fg); text-align: start; transform-origin: top left; }
 .atlas-yc3-h { display: grid; gap: 3px; padding: 14px 16px 8px; }
 .atlas-yc3-mk { display: flex; align-items: center; gap: 5px; font-size: var(--yc-fs-mk); font-weight: 800; line-height: 1; opacity: 0.9; }
-.atlas-yc3-mk i { width: 13px; height: 9px; border-radius: var(--yc-r-mark); background: linear-gradient(var(--yc-fg) 0 35%, var(--yc-bg) 35% 57%, var(--yc-fg) 57%); }
+/* The Gate V in the card's ink, the box YearRecap's canvas draws (8.5 x 9.8 units); more specific than the map's svg rules below. */
+.atlas-yc3 .atlas-yc3-mk svg { position: static; inset: auto; flex: none; width: 8.5px; height: 9.775px; }
+.atlas-yc3 .atlas-yc3-mk svg path { fill: var(--yc-fg); stroke: none; }
 .atlas-yc3-mk em { margin-inline-start: auto; padding: 3px 7px; border-radius: var(--radius-pill); background: var(--yc-fg); color: var(--yc-bg); font-size: var(--yc-fs-tag); font-style: normal; }
 .atlas-yc3-h b { font-size: var(--yc-fs-title); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
 .atlas-yc3-ins { font-size: var(--yc-fs-ins); font-weight: 700; opacity: 0.82; }

@@ -44,6 +44,7 @@ const DESCRIPTION = 'The furniture of a European footpath, made for prices. A pa
 const COLORS = {
   primary: 'primary', 'on-primary': 'primary-text', 'primary-hover': 'primary-hover', 'primary-press': 'primary-press',
   'brand-mark': 'brand-mark',
+  'brand-cream': 'brand-cream',
   'surface-page': 'surface-page', surface: 'surface', 'surface-sunken': 'surface-sunken', 'surface-hover': 'surface-hover',
   text: 'text', 'text-2': 'text-2', 'text-3': 'text-3', border: 'border', 'border-soft': 'border-soft', edge: 'edge',
   action: 'action', 'action-hover': 'action-hover', 'action-text': 'action-text',

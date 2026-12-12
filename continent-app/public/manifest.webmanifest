@@ -9,8 +9,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eef0ea",
-  "theme_color": "#eef0ea",
+  "background_color": "#b5532c",
+  "theme_color": "#b5532c",
   "categories": [
     "travel",
     "lifestyle",

@@ -1,8 +1,8 @@
 /**
  * pdfKit.js (T430, T431; house style G1 2026-11): the parts every PDF is
  * made of, so the item pages and the trip page print as one family, and as
- * the same system as the screens (DESIGN.md "Shell, home and print"): the blaze in
- * the wordmark slot, the signpost plate holding the name, the Score plate,
+ * the same system as the screens (DESIGN.md "Shell, home and print"): the logo
+ * tile (the Gate V, as the favicon) in the wordmark slot, the signpost plate holding the name, the Score plate,
  * the receipt with dotted leaders, the months as umber wagons, the relief
  * from a place's real peaks on the cover.
  *
@@ -64,6 +64,8 @@ const FALLBACK = {
   '--umber-200': TOKEN_COLOURS['--accent-bg'],
   '--umber-50': TOKEN_COLOURS['--accent-bg'],
   '--edge': TOKEN_COLOURS['--ink-mute'],
+  '--brand-mark': TOKEN_COLOURS['--brand-mark'],
+  '--brand-cream': TOKEN_COLOURS['--brand-cream'],
 };
 
 /** A token as [r, g, b]: the live value (hex or rgb()), else the mirror. */
@@ -174,6 +176,7 @@ export async function createPdf({ footerLabel = APP_NAME, pageLabel = (n, of) =>
     select: rgb('--select-bg'), warn: rgb('--amber-ink'), ok: rgb('--action'),
     rate: rgb('--rate'), white: [255, 255, 255], plate: rgb('--plate'),
     onPlate2: rgb('--umber-200'), selectRow: rgb('--umber-50'), edge: rgb('--edge'),
+    brand: rgb('--brand-mark'), cream: rgb('--brand-cream'),
   };
   // The relief's shade lines are ink at 20 % on the band; print has no
   // reliable alpha, so the mix is made here (and stays legible in grey).
@@ -185,7 +188,7 @@ export async function createPdf({ footerLabel = APP_NAME, pageLabel = (n, of) =>
   /** The blaze (DESIGN.md "Signature graphics"), w mm wide at (x, y):
    *  a white halo, the square umber paint stripe, the short ink heel. The
    *  same proportions as `.hs-blaze`. Only where it means "here": the
-   *  wordmark slot, the place on its own map, the relief cut.
+   *  place on its own map, the relief cut (the wordmark slot has the logo tile).
    *  `blank` draws the dashed stripe (the path not yet walked). */
   const blaze = (x, y, w = 6, { blank = false } = {}) => {
     const h = (w * 14) / 24;
@@ -206,6 +209,24 @@ export async function createPdf({ footerLabel = APP_NAME, pageLabel = (n, of) =>
     doc.setFillColor(...C.text);
     doc.rect(x + w * 0.52, y + h * 0.75, w * 0.34, Math.max(0.25, h * 0.11), 'F');
     return h;
+  };
+  /** The logo tile, s mm square at (x, y): the favicon (public/favicon.svg),
+   *  the cream Gate V on a terracotta tile (K1, 2026-12-12; it was the blaze).
+   *  In the favicon's 16 units: the arch is a circle on a box, the V (flat
+   *  tip) two triangles over it. Returns its height. */
+  const logoTile = (x, y, s = 5) => {
+    const u = s / 16;
+    const X = (v) => x + v * u;
+    const Y = (v) => y + v * u;
+    doc.setFillColor(...C.brand);
+    doc.roundedRect(x, y, s, s, 3.5 * u, 3.5 * u, 'F');
+    doc.setFillColor(...C.cream);
+    doc.circle(X(8), Y(7.5), 5 * u, 'F');
+    doc.rect(X(3), Y(7.5), 10 * u, 6.5 * u, 'F');
+    doc.setFillColor(...C.brand);
+    doc.triangle(X(5), Y(14), X(7.5), Y(8.5), X(11), Y(14), 'F');
+    doc.triangle(X(7.5), Y(8.5), X(8.5), Y(8.5), X(11), Y(14), 'F');
+    return s;
   };
   const state = { y: M, page: 1, partner: false };
   // Any link written to the page that carries a partner id flags the page.
@@ -248,10 +269,10 @@ export async function createPdf({ footerLabel = APP_NAME, pageLabel = (n, of) =>
       doc.text(clean(partnerNote), M, PAGE_H - FOOT - 1.5);
       state.partner = false;
     }
-    // The wordmark slot in small: the blaze before the page's label.
-    blaze(M, PAGE_H - FOOT + 2.6, 4);
+    // The wordmark slot in small: the logo tile before the page's label.
+    logoTile(M, PAGE_H - FOOT + 2, 3);
     font('normal', 7.5, C.text3);
-    doc.text(clean(footerLabel), M + 5.6, PAGE_H - FOOT + 4.5);
+    doc.text(clean(footerLabel), M + 4.6, PAGE_H - FOOT + 4.5);
   };
   // The page labels are written once the last page exists, so each one is
   // measured with its real total and ends on the right margin ("10 / 12").
@@ -517,14 +538,13 @@ export async function createPdf({ footerLabel = APP_NAME, pageLabel = (n, of) =>
 
   // ── Shared cover parts and drawings (T914) ──
 
-  /** The wordmark slot at (x, y), top left, as on the screens' header: the
-   *  blaze ("here") and the name in the plate face. Returns its height. */
+  /** The wordmark slot at (x, y), top left: the logo tile (the app icon)
+   *  and the name in the plate face. Returns its height. */
   const wordmark = (x = M, y = state.y, size = 15) => {
-    const bw = size * 0.52;
-    const bh = blaze(x, y + 0.2, bw);
+    const t = logoTile(x, y, size * 0.35);
     font('plate', size);
-    doc.text(APP_NAME, x + bw + 2, y + bh / 2 + 0.2, { baseline: 'middle' });
-    return bh;
+    doc.text(APP_NAME, x + t + 2, y + t / 2, { baseline: 'middle' });
+    return t;
   };
 
   /** The Score plate: ink, the white figure out of 10. Returns its width. */
