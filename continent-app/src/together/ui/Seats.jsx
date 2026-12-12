@@ -64,7 +64,7 @@ export function GroupLinkBar({ kind, group, title }) {
   );
 }
 
-function SeatSheet({ kind, group, onClose }) {
+export function SeatSheet({ kind, group, onClose }) {
   const { t } = useI18n();
   const [name, setName] = useState('');
   const [fail, setFail] = useState(false);

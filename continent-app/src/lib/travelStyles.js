@@ -28,6 +28,7 @@
  * Plain JS with no React and no browser globals, so node tests can hold it.
  */
 import { PROFILES } from './lifestyleProfiles.js';
+import { NO_EXTRAS, normalizeExtras } from './price/extras.js';
 import { DEFAULT_LIFESTYLE } from './runtime_pricing.js';
 import RECOMMEND from '../../config/recommend.json' with { type: 'json' };
 
@@ -55,7 +56,10 @@ export const MORNINGS = ['early', 'onthego', 'slow'];
 /** The taste profile's own two facets (lib/taste.js SIZES, QUIET): kept in
  *  the style so "Your travel style" and the travel styles are one thing. */
 export const SIZES = ['city', 'town', 'village', 'mix'];
-export const QUIET = ['quiet', 'lively'];
+// K1 round 4 (note 64): a middle on every two-ended question, so Sfeer is
+// Rustig, Beide, Levendig. 'mix' leans neither way (the taste reads it as
+// no preference, as it reads Grootte's mix).
+export const QUIET = ['quiet', 'mix', 'lively'];
 export const PACE = ['slow', 'balanced', 'packed'];
 /** The ways there a style can pick several of (G12 Style Studio): WAYS
  *  without 'any', which is "none picked". */
@@ -225,12 +229,17 @@ export function normalizeStyle(raw) {
       answered: someOf(e.answered, ANSWERED_LISTS),
       around: oneOf(e.around, AROUND, ''),
       size: oneOf(e.size, SIZES, ''),
-      quiet: oneOf(e.quiet, QUIET, ''),
+      // An old boolean (true: quiet) still reads.
+      quiet: oneOf(e.quiet === true ? 'quiet' : e.quiet, QUIET, ''),
     },
     days: {
       mornings: oneOf(d.mornings, MORNINGS, ''),
       pace: oneOf(d.pace, PACE, ''),
     },
+    // K1 round 4: the traveller's own extras (lib/price/extras.js): souvenirs
+    // euros a person a trip and a margin in percent. A style made before
+    // has none, so it prices as it did.
+    extras: normalizeExtras(raw.extras),
   };
 }
 
@@ -379,6 +388,7 @@ export function styleFromChoices(style, choices = {}) {
     stay: choices.stay_tier || base.stay,
     lifestyle: choices.lifestyle || base.lifestyle,
     way: choices.transport_mode || base.way,
+    extras: choices.extras || base.extras,
   });
   return sameStay(next, base) && style && style.id === next.id ? style : next;
 }
@@ -386,7 +396,8 @@ export function styleFromChoices(style, choices = {}) {
 function sameStay(a, b) {
   return a.who.kind === b.who.kind && a.who.adults === b.who.adults && a.who.kids === b.who.kids
     && a.who.babies === b.who.babies && a.stay === b.stay && a.way === b.way
-    && JSON.stringify(a.lifestyle) === JSON.stringify(b.lifestyle);
+    && JSON.stringify(a.lifestyle) === JSON.stringify(b.lifestyle)
+    && JSON.stringify(a.extras) === JSON.stringify(b.extras);
 }
 
 /** The app choices a style sets when it becomes active (merged by the caller). */
@@ -400,6 +411,7 @@ export function choicesFromStyle(style) {
     stay_tier: s.stay,
     lifestyle: { ...s.lifestyle },
     transport_mode: s.way,
+    extras: { ...s.extras },
   };
 }
 
@@ -407,7 +419,8 @@ export function choicesFromStyle(style) {
  *  header can tell "With the kids" from "With the kids, changed". */
 export function choicesMatchStyle(style, choices = {}) {
   const want = choicesFromStyle(style);
-  return Object.keys(want).every((k) => JSON.stringify(want[k]) === JSON.stringify(k === 'lifestyle' ? { ...DEFAULT_LIFESTYLE, ...(choices[k] || {}) } : choices[k]));
+  const have = (k) => (k === 'lifestyle' ? { ...DEFAULT_LIFESTYLE, ...(choices[k] || {}) } : k === 'extras' ? normalizeExtras(choices[k]) : choices[k]);
+  return Object.keys(want).every((k) => JSON.stringify(want[k]) === JSON.stringify(have(k)));
 }
 
 // ---- The store's moves (each returns a new store) ----
@@ -441,7 +454,7 @@ export function removeStyle(store, id) {
  * entire place"). The Lifestyle key goes, so the catalogue's own default
  * table applies, as on a first visit.
  */
-export const NO_STYLE_CHOICES = Object.freeze({ group_size: 2, children: 0, babies: 0, stay_tier: 'home', transport_mode: 'any' });
+export const NO_STYLE_CHOICES = Object.freeze({ group_size: 2, children: 0, babies: 0, stay_tier: 'home', transport_mode: 'any', extras: NO_EXTRAS });
 
 /**
  * Delete in the studio. The style in use going hands the prices to the
@@ -646,7 +659,8 @@ export function tasteFromStyle(style, taste = {}) {
     party: s.who.kind,
     likes: [...s.explore.likes],
     size: s.explore.size || null,
-    quiet: s.explore.quiet || null,
+    // 'mix' leans neither way: the taste has no middle, so it says nothing.
+    quiet: s.explore.quiet && s.explore.quiet !== 'mix' ? s.explore.quiet : null,
     noCar: s.explore.around === 'public' || s.explore.around === 'taxi' ? true : null,
   };
 }
@@ -662,7 +676,8 @@ export function exploreFromTaste(style, taste) {
       ...s.explore,
       likes: Array.isArray(taste.likes) ? taste.likes : s.explore.likes,
       size: taste.size || '',
-      quiet: taste.quiet || '',
+      // A style's 'mix' is the taste's "nothing said": kept while it is.
+      quiet: taste.quiet || (s.explore.quiet === 'mix' ? 'mix' : ''),
       around: taste.noCar === true && !['public', 'taxi'].includes(s.explore.around) ? 'public' : s.explore.around,
     },
   });

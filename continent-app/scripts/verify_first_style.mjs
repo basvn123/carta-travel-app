@@ -48,7 +48,7 @@ async function openExplore() {
   if (await guest.isVisible({ timeout: 1500 }).catch(() => false)) await guest.click();
 }
 
-const studio = page.locator('.fsheet.sst[role="dialog"]');
+const studio = page.locator('.sst-page[role="dialog"]');
 
 await openExplore();
 const opened = await studio.waitFor({ state: 'visible', timeout: 20000 }).then(() => true, () => false);
@@ -56,7 +56,7 @@ check('a. a fresh phone visit opens the Style Studio', opened);
 check('a. it opens on the create flow', opened && /\bis-wizard\b/.test((await studio.getAttribute('class')) || ''));
 check('a. the old taste questions are gone', (await page.locator('.taste-steps').count()) === 0);
 if (opened) {
-  await studio.locator('.sst-close').first().click();
+  await studio.locator('.stp-pbar .stp-disc, .stp-wbar .stp-disc').first().click();
   await studio.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   check('b. the close button leaves the studio', !(await studio.isVisible().catch(() => false)));
   check('b. no other dialog takes its place', (await page.locator('[role="dialog"][aria-modal="true"]:visible').count()) === 0);

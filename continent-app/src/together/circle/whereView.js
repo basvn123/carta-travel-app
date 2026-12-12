@@ -61,6 +61,32 @@ export function whereView(ranked, votes, members) {
 }
 
 /**
+ * The place the group goes to (K1 round 4, migration 086): the first in
+ * rank, unless the top is tied and the owner picked one of the tied places
+ * (circles.chosen_proposal_id). A pick that is no longer tied for the top
+ * (a later vote broke the tie) is ignored, so the leader stays derived on
+ * read and no client write races.
+ */
+export function leadOf(ranked, chosenId = null) {
+  const list = ranked || [];
+  const top = list[0] || null;
+  if (!top || !chosenId) return top;
+  const pick = list.find((p) => p.id === chosenId);
+  return pick && pick.score === top.score ? pick : top;
+}
+
+/**
+ * The swipe deck of Where (K1 round 4): the places I have not marked yet,
+ * in the order they were proposed, so every member meets them in the same
+ * order and a place added late joins the end.
+ */
+export function deckOf(ranked, me) {
+  if (me == null) return [];
+  const time = (p) => { const n = Date.parse(p?.created_at || ''); return Number.isFinite(n) ? n : Infinity; };
+  return (ranked || []).filter((p) => !p.mine).sort((a, b) => time(a) - time(b));
+}
+
+/**
  * The leader after my vote on one place would change to `value`, so a tap
  * can tick lightly or firmly ("confirm when the leader changes").
  */

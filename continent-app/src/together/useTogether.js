@@ -40,6 +40,8 @@ import {
   setMyAvailability, setMyHomeAirport, makeCircleTrip, leaveCircle,
 } from '../auth/circles.js';
 import { mockCircles } from './circle/circleMock.js';
+import { closeCircleVotes, setCircleVoteEnd, chooseCircleProposal, setCircleStyle, okCircleStyle } from './circle/circlePlans.js';
+import { addCircleNote, deleteCircleNote } from './circle/circleNotes.js';
 import { bandTopFrom } from './groupBand.js';
 import { waitingOf } from './home/timeline.js';
 import { readHidden, hideOverlap, unhideOverlap } from './overlaps.js';
@@ -485,6 +487,15 @@ export const togetherActions = {
     if (IS_FRIENDS_MOCK) return 'mp-circle';
     return makeCircleTrip(circle, state.userId, choice);
   },
+  // K1 round 4, migration 086 (circle/circlePlans.js and circleNotes.js hold
+  // the calls and the seam's fixture; a screen reloads its useCirclePlan).
+  closeCircleVotes: (circleId, closed = true) => closeCircleVotes(circleId, closed),
+  setCircleVoteEnd: (circleId, iso) => setCircleVoteEnd(circleId, iso),
+  chooseCircleProposal: (circleId, proposalId) => chooseCircleProposal(circleId, proposalId),
+  setCircleStyle: (circleId, style) => setCircleStyle(circleId, style),
+  okCircleStyle: (circleId, rev) => okCircleStyle(circleId, rev),
+  addCircleNote: (circleId, step, body) => addCircleNote(circleId, step, body),
+  deleteCircleNote: (noteId) => deleteCircleNote(noteId),
   async setVisibility(patch) {
     const next = { ...state.visibility, ...patch };
     const before = state.visibility;

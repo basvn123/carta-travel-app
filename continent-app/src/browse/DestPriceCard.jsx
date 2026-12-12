@@ -286,6 +286,8 @@ export function DestPriceCard({
     : l.key === 'stay' ? t('receipt.stay', { nights: nightsText })
     : l.key === 'ground' ? t('destx.split.food')
     : l.key === 'car' ? t('price.item.car')
+    // K1 round 4: the style's own extras (lib/price/nights.js).
+    : l.key === 'souvenirs' || l.key === 'margin' ? t(`price.item.${l.key}`)
     : l.key === 'transport' ? t('price.item.transport') : t('price.item.activities'));
   const lineSub = (l) => (l.key === 'stay' ? t(`stay.${tier}`) : l.key === 'ground' ? vibe : '');
   const opensStyleSpend = (l) => onOpenStyleSpend && (l.key === 'stay' || l.key === 'ground');
@@ -297,7 +299,7 @@ export function DestPriceCard({
   const rounding = Math.round(price.total) - printedSum;
   const lineKind = (l) => (l.key === 'flight' ? 'flight' : l.key === 'way' ? (l.mode === 'plane' ? 'flight' : l.mode)
     : l.key === 'stay' ? 'bed' : l.key === 'ground' ? 'food' : l.key === 'car' ? 'car'
-      : l.key === 'transport' ? 'local' : 'tickets');
+      : l.key === 'transport' ? 'local' : l.key === 'souvenirs' || l.key === 'margin' ? l.key : 'tickets');
   const mine = Date.now() - actAt.current < 1000; // DESIGN.md: within a second of the own change
   return (
     <div className="dpc-wrap">

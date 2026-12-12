@@ -229,6 +229,10 @@ function Receipt({ s, data, onPlan, t }) {
       <ul className="rcp-rows">
         <BedRow s={s} r={r} data={data} ctx={ctx} open={open === 'bed'} onToggle={() => toggle('bed')} t={t} />
         <FoodRow s={s} r={r} data={data} ctx={ctx} open={open === 'food'} onToggle={() => toggle('food')} t={t} />
+        {/* K1 round 4: the style's own extras, each its own line (the traveller's figures). */}
+        {(r.extras || []).map((x) => (
+          <li key={x.key} className="rcp-line is-extra"><span>{t(`price.item.${x.key}`)}</span><Money value={x.eur} precision="cents" /></li>
+        ))}
         {r.way.inTotal && wayRow}
         {r.rounding != null && (
           <li className="rcp-line is-rounding"><span>{t('place.rounding')}</span><Money value={r.rounding} precision="cents" /></li>

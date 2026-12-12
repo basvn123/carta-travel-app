@@ -84,7 +84,10 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   // prices its stays from the same setting as the map and the receipt.
   // The days are priced at the Lifestyle panel's habits, live, the same
   // value the wizard's estimate reads (T432).
-  const tp = useTripPlanner(data, countryInsights, stayTier, lifestyle || data?.meta?.defaults?.lifestyle || null);
+  // K1 round 4: the travel style's own extras (souvenirs, margin) price the
+  // trip too, from the same choices as the bed and the table.
+  const styleExtras = useSettings()?.choices?.extras || null;
+  const tp = useTripPlanner(data, countryInsights, stayTier, lifestyle || data?.meta?.defaults?.lifestyle || null, styleExtras);
   // No offer opens when a trip is finished (T488-c): the pass appears only
   // when something paid is tapped.
   const destinations = data?.destinations || NO_DESTINATIONS;

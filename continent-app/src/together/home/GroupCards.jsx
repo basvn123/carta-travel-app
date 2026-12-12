@@ -6,7 +6,9 @@ import { HeroImage } from '../../components/HeroImage.jsx';
 import { placeOf } from '../vrienden.js';
 import { dateLocale } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
+import { PaperHorizon, horizonOf } from '../ui/PaperHorizon.jsx';
 import { ExCtx, domId, useName } from './homeCtx.js';
+import '../../styles/92-friends-r4-hub.css';
 import { useMomentWords } from './Moments.jsx';
 
 /**
@@ -62,7 +64,7 @@ export function GroupCards({ items, me, meName, friendIds, destinations, onOpen,
           <>
             {photo?.image?.url
               ? <HeroImage url={photo.image.url} image={photo.image} className="f3-tile-img" maxWidth={640} ratio={[4, 5]} sizes="(min-width: 1024px) 260px, 45vw" />
-              : <span className="f3-tile-ground" aria-hidden="true" />}
+              : <PaperHorizon variant={horizonOf(m.src?.id || m.id)} />}
             {m.start && <Leaf iso={m.start} lang={lang} />}
             <span className="f3-tile-foot">
               <span className="f3-tile-faces" aria-hidden="true">
@@ -77,8 +79,9 @@ export function GroupCards({ items, me, meName, friendIds, destinations, onOpen,
         );
         return (
           <li key={m.id} id={domId(m.id)}>
-            {ex ? <span className={`f3-tile${photo ? ' has-photo' : ''}`}>{body}</span>
-              : <Pressable className={`f3-tile fr-gc${photo ? ' has-photo' : ''}`} haptic="tick" onClick={() => onOpen(m)}>{body}</Pressable>}
+            {/* Round 4 (owner note 62 b, V7Groepen): a group without a photo wears the paper horizon. */}
+            {ex ? <span className={`f3-tile${photo ? ' has-photo' : ' has-paper'}`}>{body}</span>
+              : <Pressable className={`f3-tile fr-gc${photo ? ' has-photo' : ' has-paper'}`} haptic="tick" onClick={() => onOpen(m)}>{body}</Pressable>}
           </li>
         );
       })}

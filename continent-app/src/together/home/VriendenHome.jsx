@@ -35,6 +35,7 @@ import { RequestCard } from './RequestCard.jsx';
 import { NamesCtx, ExCtx, MeetCtx, useName, reduced, domId } from './homeCtx.js';
 import { MeetHero, LaterCard, useWho } from './Moments.jsx';
 import { GroupCards } from './GroupCards.jsx';
+import { TheirTripsEmpty } from './TheirTripsEmpty.jsx';
 import { useMedia } from '../../browse/settings/settingsBits.jsx';
 
 /**
@@ -608,6 +609,7 @@ export function VriendenHome({
   const tabs = [{ id: 'people', label: t('vr.peopleNav') }, { id: 'groups', label: t('fr.groups') }];
   const people = tab === 'people';
   const hasTheirs = Boolean(first) || later.length > 0 || undatedRest.length > 0;
+  const theirEmpty = people && !ex && hasFriends && !hasTheirs;
 
   return (
     <NamesCtx.Provider value={name}>
@@ -643,7 +645,8 @@ export function VriendenHome({
             )}
             {/* The next moment stays the page's status for readers; the
                 cards below say it to the eye (owner note 56). */}
-            {people && tl.count === 0 && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
+            {/* Round 4: with nothing of theirs, Hun reizen's drawn empty state says it (no "Nog niets gedeeld" line). */}
+            {people && tl.count === 0 && !theirEmpty && <Status next={tl.next} hasFriends={hasFriends} onGo={go} ex={Boolean(ex)} />}
             {pendingOpen && !ex && (
               <MenuSheet title={t('fr.sentTo', { name: pendingOpen.name })} labelId="fr-sent-h" onClose={() => setPendingOpen(null)}>
                 {(close) => (
@@ -680,7 +683,7 @@ export function VriendenHome({
           <div className="vr-main fr-main" id="f3-panel" role="tabpanel" aria-label={people ? t('vr.peopleNav') : t('fr.groups')}>
             {people && (
               <>
-                {hasTheirs && (
+                {(hasTheirs || theirEmpty) && (
                   <div className="fr-label f3-their-h vr-a" style={{ '--t': 560 }}><h2 className="fr-label-h" id="f3-their-h" tabIndex={-1}>{t('f3.theirTrips')}</h2></div>
                 )}
                 <MonthChips bands={bands} labels={labels} onGo={go} />
@@ -709,9 +712,11 @@ export function VriendenHome({
                 </div>
                 {/* Nothing of theirs yet: Reizen's state picture and one line
                     (owner note 57), the way the empty Reizen list says it. */}
-                {quiet && (
+                {quiet && !theirEmpty && (
                   <StateScreen className="fr-state fr-quiet" picture={{ main: HouseIcon.people, small: HouseIcon.plus }} line={t('vr.quietCap')} />
                 )}
+                {/* Round 4 (owner notes 62 a, 63 e; V8Mensen): nothing of theirs yet is a drawn picture with the example. */}
+                {theirEmpty && <TheirTripsEmpty onExample={() => setExample(true)} />}
               </>
             )}
             {!people && (

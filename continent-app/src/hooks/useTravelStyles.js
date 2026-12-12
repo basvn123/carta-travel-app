@@ -80,7 +80,10 @@ export function useTravelStyles(choices, setChoices) {
   // style_held too: a hold placed while nothing differs (Continue on Who
   // with the style's own party, an undo, the tile already picked) lifts in
   // the same pass, so no hold lingers unseen (judge round 3).
-  }, [choices.stay_tier, choices.lifestyle, choices.transport_mode, choices.group_size, choices.children, choices.babies, choices.style_held, setChoices]);
+  // K1 round 4: the style's extras ride in the choices too (choicesFromStyle),
+  // so the price engine reads them (lib/price/request.js) and a change to
+  // them follows the same rule.
+  }, [choices.stay_tier, choices.lifestyle, choices.transport_mode, choices.group_size, choices.children, choices.babies, choices.extras, choices.style_held, setChoices]);
 
   // Rule 4. `seen` holds what each side looked like when they last agreed.
   const seen = useRef({ taste: null, explore: null, id: null });

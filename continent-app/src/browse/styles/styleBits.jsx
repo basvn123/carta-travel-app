@@ -36,10 +36,10 @@ export function optLabel(t, qid, value) {
   return o?.labelKey ? t(o.labelKey) : '';
 }
 
-/** Each style's day figure (bed and food, one person, euros) by id, from
+/** Each style's day figure (bed, food and the extras, one person, euros) by id, from
  *  styleDayEur. One memo for the overview, the dock and the filter switcher. */
 export function useStyleFigures(list, destinations) {
-  const key = (list || []).map((x) => JSON.stringify([x.id, x.who, x.stay, x.lifestyle])).join('|');
+  const key = (list || []).map((x) => JSON.stringify([x.id, x.who, x.stay, x.lifestyle, x.extras])).join('|');
   return useMemo(() => {
     const m = new Map();
     for (const x of list || []) m.set(x.id, styleDayEur(x, destinations));

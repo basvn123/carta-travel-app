@@ -79,6 +79,8 @@ const LIST_MAX = 6;
 const LINE_LABEL = {
   travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food',
   activities: 'sp.cat_activities', other: 'sp.cat_other',
+  // K1 round 4: the travel style's own souvenirs and margin.
+  extras: 'tp.tile.extras',
 };
 const isoToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 

@@ -242,6 +242,11 @@ export const HouseIcon = {
   undo: glyph('undo', <><path d="M8.5 5L4 9.5 8.5 14" /><path d="M4 9.5h10a6 6 0 0 1 0 12h-3" /></>),
   redo: glyph('redo', <><path d="M15.5 5L20 9.5 15.5 14" /><path d="M20 9.5H10a6 6 0 0 0 0 12h3" /></>),
   clock: glyph('clock', <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5.5l3.5 2" /></>),
+  // K1 round 4 (lane G): the style's own extras on a price, a bag for the
+  // souvenirs and a shield with a plus for the margin (the room for the
+  // unexpected), so neither borrows the tickets' icon.
+  souvenirs: glyph('souvenirs', <><path d="M5 8.5h14l-1.2 12H6.2z" /><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" /><path d="M12 17.2l-2.2-2.1a1.4 1.4 0 0 1 2.2-1.7 1.4 1.4 0 0 1 2.2 1.7z" /></>),
+  margin: glyph('margin', <><path d="M12 3.5l7 2.6v5.4c0 4.3-2.9 7.5-7 9-4.1-1.5-7-4.7-7-9V6.1z" /><path d="M12 9v6M9 12h6" /></>),
   sun: glyph('sun', <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" /></>),
   pin: glyph('pin', <><path d="M12 21.5s-6.5-6.4-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11.5-6.5 11.5z" /><path d="M10 8h4v3h-4z" /></>),
   home: glyph('home', <><path d="M3.5 11L12 3.5l8.5 7.5" /><path d="M5.5 9.5v11h13v-11" /><path d="M10 20.5v-6h4v6" /></>),

@@ -37,6 +37,9 @@ export const RECEIPT_LINE_KEY = {
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   days: 'plan.lineDays',
+  // K1 round 4: the travel style's own extras.
+  souvenirs: 'price.item.souvenirs',
+  margin: 'price.item.margin',
 };
 
 /** The cost colour of each line, the formation's (house style G1 2026-11,
