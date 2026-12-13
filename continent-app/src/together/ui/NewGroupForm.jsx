@@ -24,12 +24,13 @@ import { SubHead } from './SubHead.jsx';
  *
  * kind 'circle' (a group) or 'gtrip' (a group trip, with its four steps).
  */
-export function NewGroupForm({ kind, title, goLabel, headRef, onBack, onCreated, route = null }) {
+export function NewGroupForm({ kind, title, goLabel, headRef, onBack, onCreated, route = null, preselect = [] }) {
   const { t } = useI18n();
   const s = useTogether();
   const friends = s.links.filter((l) => l.kind === 'friend');
   const [name, setName] = useState('');
-  const [picked, setPicked] = useState(() => new Set());
+  // Round 5, lane P: a friend's "Plan samen een reis" arrives with that friend ticked.
+  const [picked, setPicked] = useState(() => new Set(preselect.filter((id) => friends.some((l) => l.userId === id))));
   const [seats, setSeats] = useState([]);
   const [extra, setExtra] = useState('');
   const [ids] = useState(() => ({ id: crypto.randomUUID(), token: crypto.randomUUID() }));

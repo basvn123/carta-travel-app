@@ -23,6 +23,8 @@ import { leadOf } from './whereView.js';
 import { UndoLine } from '../ui/UndoLine.jsx';
 import { SubHead } from '../ui/SubHead.jsx';
 import { usePending } from '../usePending.js';
+import { CircleChat } from './CircleChat.jsx';
+import { openCircleChat, chatOrigin, useCircleUnread } from './useCircleChat.js';
 
 /**
  * A group's plan, one step a page (K1, Friends round 4, comp v7): each step
@@ -36,6 +38,9 @@ import { usePending } from '../usePending.js';
  *   circlevote     Waar: the VoteClock, the swipe card, the Stand, Stel voor
  *   circleflights  Reis: the group's trip as Reizen draws one
  *   circlepick     Klaar: the stamp and Maak de reis, gated by votesIn
+ *   circlechat     the group's one chat (K1 round 5, lane C; owner note
+ *                  67i): from the group's page and every step's chat disc;
+ *                  back returns to where it was opened from
  *
  * The old "..." moved: sharing the group's link is Wie's pill, Open trip is
  * Klaar's (and the group page's menu), Leave is Wie's last line.
@@ -79,6 +84,7 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
   // and headcount, the same for every member; without one, the viewer's own.
   const groupCosts = useGroupPricer(c, plan, win, destinations, costs);
   const [styleOpen, setStyleOpen] = useState(false);
+  const chatUnread = useCircleUnread(c && step !== 'circlechat' ? c.id : '');
   const onBack = () => onView('circlehub', circleId);
 
   if (!c) {
@@ -109,6 +115,18 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
       t('fr.leftCircle', { name: c.name }), t('fr.failLine'));
   } : null;
 
+  // The chat (round 5): back goes to the step or page it was opened from.
+  // An invitee has no chat yet (087's policies): the invite below.
+  if (step === 'circlechat' && mine?.status !== 'invited') {
+    const from = chatOrigin(c.id);
+    const fromStep = STEPS[from] ? from : '';
+    return (
+      <CircleChat c={c} me={s.userId} destinations={destinations} headRef={headRef}
+        backLabel={t('f4.backTo', { name: fromStep ? t(STEPS[fromStep][1]) : c.name })}
+        onBack={() => onView(fromStep || 'circlehub', circleId)} onVote={() => onView('circlevote', circleId)}
+        noteStep={fromStep ? STEPS[fromStep][0] : 'who'} />
+    );
+  }
   // An invitee sees the designed invite on any step (RLS hides the rest).
   const at = mine?.status === 'invited' ? 'circle' : (STEPS[step] ? step : 'circle');
   const [noteStep, titleKey] = STEPS[at];
@@ -131,13 +149,15 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     body = (
       <StepDone c={c} me={s.userId} lead={lead} name={name} win={win} joined={joined} destinations={destinations} costs={groupCosts}
         avgFor={avgFor} isOwner={isOwner} plan={plan} decided={decided} madeId={madeId} onView={onView} onOpenTripPlan={onOpenTripPlan}
-        onNote={setNote} onMade={setMade} />
+        onNote={setNote} onMade={setMade}
+        onOpenChat={isMember ? () => openCircleChat(onView, circleId, at) : null} chatUnread={chatUnread} />
     );
   } else {
     body = <StepWho c={c} me={s.userId} plan={plan} onGone={() => onView('home')} onLeave={leave} />;
   }
   return (
-    <StepPage c={c} me={s.userId} step={noteStep} title={t(titleKey)} line={line} headRef={headRef} onBack={onBack} canWrite={isMember}>
+    <StepPage c={c} me={s.userId} step={noteStep} title={t(titleKey)} line={line} headRef={headRef} onBack={onBack}
+      onOpenChat={isMember ? () => openCircleChat(onView, circleId, at) : null} chatUnread={chatUnread}>
       {body}
       <span className="vr-live" role="status" aria-live="polite">{note}</span>
       <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />

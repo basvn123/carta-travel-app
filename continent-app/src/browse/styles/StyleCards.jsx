@@ -14,24 +14,22 @@ import { StyleCover } from './StyleCover.jsx';
  * between styles and a tap or Space switches every price at once.
  *
  *   <StyleCards list={ts.list} activeId={ts.activeId} onPick={ts.switchTo}
- *     label="Your travel styles" figures={useStyleFigures(ts.list, dests)} />
+ *     label="Your travel styles" />
  *
  * Props
  *   list, activeId, onPick(id)   the styles, the one in use, the switch
  *   label                         the radiogroup's accessible name
- *   figures                       Map id -> day euros (useStyleFigures); a
- *                                 style with no figure shows none, never a guess
  *   aside(style)                  a node on the card, outside the radio (the
  *                                 "..." button); never nested in it
  *   below(style)                  a node under the card (the held strip)
  *   fresh                         the id of a style just made: it rises in
- *                                 and its figure counts up once
  *
- * On the card: the name, three facts as icon and word (who, the bed, the
- * way there) and the day figure as the loudest thing; the card in use has
- * the terracotta ring and "In gebruik".
+ * On the card: the name, "In gebruik" on the one in use, three facts as
+ * icon and word (who, the bed, the way there). K1 round 5 (comp v13 K,
+ * owner note 67o): no day figure on the list; it arrives once, at the end
+ * of the wizard (ResultScreen, note 66).
  */
-export function StyleCards({ list, activeId, onPick, label, figures = null, aside = null, below = null, fresh = '' }) {
+export function StyleCards({ list, activeId, onPick, label, aside = null, below = null, fresh = '' }) {
   const { t } = useI18n();
   const ref = React.useRef(null);
   useRovingRadios(ref);
@@ -49,7 +47,6 @@ export function StyleCards({ list, activeId, onPick, label, figures = null, asid
             s={s}
             t={t}
             on={s.id === activeId}
-            fig={figures?.get(s.id) ?? null}
             fresh={fresh === s.id}
             onPick={onPick}
             aside={aside ? aside(s) : null}
@@ -77,9 +74,11 @@ export function styleMeta(t, s) {
 /**
  * A card's face (comp v9, owner note 65): the clay cover as a band with the
  * name top left and the day figure bottom left, both on the cover's empty
- * side so they never cross its objects; "In gebruik" above the name; the
- * facts as icon and word in a row under the band, on the card's ground.
- * Drawn by the radio card, the wizard's preview and the group page (lane G).
+ * side so they never cross its objects; the facts as icon and word in a row
+ * under the band, on the card's ground. "In gebruik" is a cream chip at the
+ * band's bottom left (comp v13 K); the list passes no figure, so the two
+ * never meet. Drawn by the radio card, the wizard's preview and the group
+ * page (lane G), which still prints the group's figure.
  */
 export function CardFace({ s, t, on = false, fig = null, shown = null }) {
   const name = styleName(t, s);
@@ -90,14 +89,14 @@ export function CardFace({ s, t, on = false, fig = null, shown = null }) {
       <span className="stp-card-art">
         <StyleCover style={s} tone={s.tone} />
         <span className="stp-card-top">
-          {on && (
-            <span className="stp-inuse">
-              <span className="stp-inuse-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>
-              {t('studio.inUse')}
-            </span>
-          )}
           <span className="stp-card-name">{name}</span>
         </span>
+        {on && (
+          <span className="stp-inuse">
+            <span className="stp-inuse-tick" aria-hidden="true"><HouseIcon.check size={14} /></span>
+            {t('studio.inUse')}
+          </span>
+        )}
         {fig != null && (
           <span className="stp-card-fig">
             <span className="stp-card-ghost" aria-hidden="true">{ghost}</span>
@@ -115,8 +114,7 @@ export function CardFace({ s, t, on = false, fig = null, shown = null }) {
   );
 }
 
-function StyleCard({ s, t, on, fig, fresh, onPick, aside }) {
-  const shown = useCountUp(fig, fresh);
+function StyleCard({ s, t, on, fresh, onPick, aside }) {
   return (
     <div className={`stp-card${on ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}`}>
       <Pressable
@@ -127,7 +125,7 @@ function StyleCard({ s, t, on, fig, fresh, onPick, aside }) {
         haptic={on ? null : 'tick'}
         onClick={() => { if (!on) onPick(s.id); }}
       >
-        <CardFace s={s} t={t} on={on} fig={fig} shown={shown} />
+        <CardFace s={s} t={t} on={on} />
       </Pressable>
       {aside}
     </div>

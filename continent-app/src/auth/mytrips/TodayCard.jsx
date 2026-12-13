@@ -16,7 +16,8 @@ import { useTripCosts } from '../../planner/trip/costs/useTripCosts.js';
 import { CalGlyph, CalNextGlyph, CamGlyph, GroupGlyph, NoteGlyph } from './spend/icons.jsx';
 import { ReceiptGlyph } from './cardGlyphs.jsx';
 import { AddRow } from './spend/AddRow.jsx';
-import { TripTicket } from './TripTicket.jsx';
+import { TripNowCard } from './TripNowCard.jsx';
+import { cityLabel } from '../../lib/placeName.js';
 import { MoneyBlock } from './MoneyBlock.jsx';
 
 const SKY = {
@@ -29,8 +30,9 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
 
 /**
  * While you travel (T924; K1 reel tabs v2, checkpoint E round 4,
- * `mytrips-travelling.png`): the trip's photo as today's ticket ("Today",
- * "Tap to open today", the stub with the day of the trip and the price);
+ * `mytrips-travelling.png`): the trip's photo as its card (K1 round 5, owner
+ * note 67q, TripNowCard: the weather, "Dag 13 van 24", the name, "Open reis",
+ * which opens the whole trip, not today);
  * the day's plan as rows, each with its tick (places picked in the day
  * planner, the traveller's own ideas, booked things with their ticket mark);
  * an empty day is one designed row (K1 trip overview phase 4, comp v2
@@ -43,8 +45,8 @@ const writeDone = (v) => { try { localStorage.setItem(DONE_KEY, JSON.stringify(v
  * Reisplan); the add row pinned over
  * the dock (K1 trip overview phase 3): Add a cost opens the Costs tab's add
  * sheet, the mic is hold to talk right here and the camera opens at once,
- * each landing on Costs once saved. "Open trip" (the old Bookings tile and
- * memory row opened it) is in the ticket's More.
+ * each landing on Costs once saved. "Open trip" stays first in the card's
+ * More, with "Open today" under it.
  *
  *   plan, today          the trip row and lib/myTrips.tripToday()
  *   ticket               SavedTripsPanel's planModel(plan, true): the ticket's photo, menu, share and price
@@ -142,27 +144,38 @@ export function TodayCard({
   const tiles = tile.people
     ? [tile.tomorrow || tile.notes, tile.costs, tile.photos, tile.people]
     : [tile.tomorrow || tile.trip, tile.costs, tile.photos, tile.notes];
+  // K1 round 5 (owner note 67q): the card opens the whole trip; today's day
+  // is the Vandaag row under it and "Open today" here. Open trip stays first.
   const menuActions = [
     { key: 'open', label: t('saved.openTrip'), icon: <HouseIcon.arrow size={16} />, onClick: onOpenTrip },
+    { key: 'today', label: t('mt.openToday'), icon: <CalGlyph size={16} />, onClick: openToday },
     ...(ticket?.menuActions || []),
   ];
+  const hasPrice = Boolean(ticket?.figure && ticket?.plateValue != null);
 
   return (
     <section className="mte-today" aria-label={t('mt.todayDay', { n: today.dayNum, of: today.of })} data-mte="today">
       <div className="mte-next">
-        <TripTicket
-          {...(ticket || {})}
+        <TripNowCard
           id={`today-${plan.id}`}
           title={ticket?.title || dest?.city || ''}
-          today
-          tag={t('mte.today')}
-          capText={t('mte.tapToday')}
-          stubTop={{ n: today.dayNum, word: t('mte.dayOfM', { m: today.of }) }}
-          topExtra={sky && Number.isFinite(sky.hi) ? (
-            <span className="mte-pill mte-sky"><Sky size={16} />{t('mt.todayWeather', { t: Math.round(sky.hi) })}</span>
-          ) : null}
-          onOpen={openToday}
+          img={ticket?.img}
+          iso2={ticket?.iso2}
+          place={cityLabel(dest?.city || today.stop?.city || '')}
+          dates={ticket?.dates || ''}
+          dayNum={today.dayNum}
+          of={today.of}
+          weather={sky && Number.isFinite(sky.hi)
+            ? { Icon: Sky, hi: Math.round(sky.hi), label: t('mt.todayWeather', { t: Math.round(sky.hi) }) }
+            : null}
+          onOpen={onOpenTrip}
           menuActions={menuActions}
+          onRemove={ticket?.onRemove}
+          removeLabel={ticket?.removeLabel}
+          onImage={ticket?.onImage || null}
+          onShare={ticket?.onShare || null}
+          onReceipt={ticket?.onReceipt || null}
+          onUnit={hasPrice ? ticket?.onUnit || null : null}
         />
       </div>
 

@@ -127,6 +127,8 @@ export const HouseIcon = {
   nowAdd: solid('nowAdd', <><path {...fill} d="M4.6 13h3.2a1.2 1.2 0 0 1 1.13.8l.34.95a1.2 1.2 0 0 0 1.13.8h3.2a1.2 1.2 0 0 0 1.13-.8l.34-.95a1.2 1.2 0 0 1 1.13-.8h3.2A1.6 1.6 0 0 1 21 14.6v4.6a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2v-4.6A1.6 1.6 0 0 1 4.6 13z" /><path {...line} d="M12 11.6V3.6M8.6 6.8L12 3.4l3.4 3.4" /></>),
   nowHere: solid('nowHere', <><circle {...line} cx="12" cy="12" r="6" /><path {...line} d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21" /><circle {...fill} cx="12" cy="12" r="2.3" /></>),
   upload: solid('upload', <><path {...fill} d="M7 2.4h6.6c.42 0 .83.17 1.13.47l4 4c.3.3.47.7.47 1.13V19.4a2.2 2.2 0 0 1-2.2 2.2H7a2.2 2.2 0 0 1-2.2-2.2V4.6A2.2 2.2 0 0 1 7 2.4z" /><path {...cut} strokeLinejoin="round" d="M12 17.6v-6.8M9.2 13.4L12 10.6l2.8 2.8" /></>),
+  // K1 round 5 (comp v13 L): Reizen's Add a booking, a page with a plus cut through it.
+  docPlus: solid('docPlus', <><path {...fill} d="M7 2.4h6.6c.42 0 .83.17 1.13.47l4 4c.3.3.47.7.47 1.13V19.4a2.2 2.2 0 0 1-2.2 2.2H7a2.2 2.2 0 0 1-2.2-2.2V4.6A2.2 2.2 0 0 1 7 2.4z" /><path {...cut} d="M12 10.6v6.8M8.6 14h6.8" /></>),
   // Drawn for the flow, not on the comp sheets: the eat-and-sleep profiles,
   // the bed types, the pick list and two redraws (Nothing yet, A month or two).
   // An empty slot: a dashed square with a plus (the approved picture, checkpoint D1).

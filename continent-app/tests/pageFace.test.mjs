@@ -56,9 +56,9 @@ test('mounted in the head of the five root pages, and nowhere on Account', () =>
   assert.equal(read('src/together/TogetherPage.jsx').match(/<FriendsHead headRef=\{headRef\} \/>/g).length, 2);
   assert.match(read('src/together/TogetherPage.jsx'), /import \{ FriendsHead \} from '\.\/ui\/FriendsHead\.jsx';/);
   assert.doesNotMatch(read('src/auth/AccountPanel.jsx'), /PageFace/);
-  // K1 round 3 (V10): Reizen's head carries the account as "Hi" and the first
-  // name, from the same shell context and the same door to Account; a guest
-  // keeps both doors (the disc to Account and Sign in).
+  // K1 round 3 (V10), round 5 (note 67p): Reizen's head carries the account
+  // as your initial's disc at the right, from the same shell context and the
+  // same door to Account; a guest keeps both doors (the disc and Sign in).
   const head = read('src/auth/mytrips/MtHead.jsx');
   assert.match(head, /const shell = useContext\(ShellFaceContext\);\s*if \(!shell\) return null;/);
   assert.match(head, /<SectionLink tab="account" className="mte-me"/);

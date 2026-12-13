@@ -201,6 +201,20 @@ How to undo it:
 1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.
 
+## K1, Friends round 5: migration 087, one chat per group (written 2026-12-13, NOT applied)
+
+**State: not applied.** Tested on 2026-12-13 on a throwaway local PostgreSQL 18 cluster (deleted afterwards): `T087 all passed` (087 twice, notes and proposal cards moved, the chat, hearts and album by role, down twice, 087 again restores). 078 and 086 must be live (they are).
+
+What it does (note 67i): `circle_messages` (text, photo or a proposal card; body 1 to 2000 characters), `circle_reactions` (hearts), and a private storage bucket `circle-album` (JPEG only, at most 3 MB, paths `<group>/<id>.jpg`). Members read their group; each writes and deletes only their own; no anon, no update. Every step note is copied in with its step; `circle_notes` stays as it is. Proposal cards are written by triggers, never by the app. Deleting a moved note in the chat deletes its note too.
+
+Until it is live the app's chat shows the step notes and writes new messages as notes; the album and hearts stay hidden.
+
+| ID | Step |
+|---|---|
+| K1-087-a | Apply 087 when you want the full chat. Paste `supabase/migrations/087_circle_chat.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`; it must end with `circle chat self-check passed` (pasting twice is safe). In Storage, check the bucket `circle-album` is private, 3 MB, image/jpeg only. Then open a group's chat: the old notes show "bij <stap>", proposals as cards, the album strip and camera appear. Run `node scripts/verify_live_policies.mjs` (in `continent-app/`). |
+
+How to undo it: paste `087_circle_chat_down.sql`. Messages and hearts are copied into the private schema `archive` first; the photos stay in the bucket. Pasting 087 again restores them. To remove the photos for good, empty and delete the bucket in the Dashboard. The app falls back to the notes by itself.
+
 ## K1, Friends round 4: migration 086, a group's plan from start to finish (done 2026-12-12)
 
 **State: applied live on 2026-12-12 at the owner's request ("Yes"), with `supabase db query --linked` from the main checkout; checked after: the five columns, `circle_style_ok` and `circle_notes` with row security on, the four functions not executable by anon, and `node scripts/verify_live_policies.mjs` all checks passed.** It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T086 all passed` (086 twice, an old group kept open, the scenario, the down file with the group kept, 086 again, down again). It runs the real 055, 058, 077, 078, 082, 083, 080, 081, 084 and 085 in the live order. 078 and 080 must be live (they are).

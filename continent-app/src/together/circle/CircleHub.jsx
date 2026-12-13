@@ -1,12 +1,12 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { CameraIcon } from '../../components/Icons.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
-import { NoCosts } from '../../planner/trip/costs/CostsParts.jsx';
 import { useMedia } from '../../browse/settings/settingsBits.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { circleLink } from '../../auth/circles.js';
@@ -25,39 +25,46 @@ import { useCircleCover, useHubLedger, readCover } from './hubData.js';
 import { useCircleFares } from './useCircleFares.js';
 import { useCirclePlan } from './circlePlans.js';
 import { useGroupPricer } from './useGroupPricer.js';
-import { planFacts, planTiles, nextMove } from './nextStep.js';
+import { leadOf } from './whereView.js';
+import { planFacts, planTiles, planStep, ticketSteps } from './nextStep.js';
 import { CircleCosts } from './CircleCosts.jsx';
 import { PlanTiles } from './PlanTiles.jsx';
 import { HubTrip } from './HubTrip.jsx';
-import { NextDock } from './NextDock.jsx';
+import { HubStyle } from './HubStyle.jsx';
+import { GroupStylePage } from './GroupStylePage.jsx';
+import { ChatGlyph, ReceiptGlyph } from './hubGlyphs.jsx';
+import { usePhotoTop } from './photoTop.js';
+import { styleName as styleNameOf } from '../../browse/styles/styleBits.jsx';
 import '../../styles/92-friends-r4-hub.css';
+import '../../styles/95-friends-r5-hub.css';
 
 /**
- * A group's page (K1, Friends round 4, comp v7 boards V7Groep, V7Leeg and
- * V7Desktop; owner note 62; decision.md "The group page at 390"). A trip in
- * the making, in Reizen's own look, top to bottom on the sand:
+ * A group's page (K1, Friends round 5, comp v13 boards B1 and B2; owner
+ * notes 67 c to 67 n, 68 a, 68 b and 69). A trip in the making, top to
+ * bottom on the sand:
  *
- *   the photo     to the very top edge, under the status bar (Plan home's
- *                 recipe: a clear bar, the page at 0, the photo plus the top
- *                 inset); the group's own photo (085), else the leading
- *                 place's, else the drawn paper horizon with "Kies een foto".
- *                 Name, faces, + to add, Foto and "..." on it
- *   Kosten        first: the figure (a tap opens the group's Kosten), your
- *                 balance in green or red with its sign and word, and
- *                 Reizen's add row, sharing CircleCosts' add sheet
- *                 (embed="add"). Hidden until the ledger is there (084)
- *   Plan een reis five picture tiles, each its step's state (nextStep.js);
- *                 the one that waits on you wears the terracotta edge
- *   Jullie reis   the concept trip (HubTrip.jsx): the days, your ticket, your
- *                 figure; before a place, a drawn map and "Stel een plek voor"
- *   Jullie reizen the group's trips, coming and earlier, with their facts
- *   Samen bewaard the places the group proposed, as photos
- *   NextDock      one line above the dock with your next move (sticky on a
- *                 phone; in the Kosten column from 1024 px)
+ *   the photo      to the very top edge, under the status bar (the top
+ *                  inset; photoTop.js tints an iPhone browser's own strip);
+ *                  the group's own photo (085), else the leading place's,
+ *                  else the drawn paper horizon. Back, Foto (a camera) and
+ *                  "..." on it; the name, the faces and "<n> mensen" under it
+ *   two buttons    Vraag mee (opens Wie, where the group asks people along)
+ *                  and Chat with its unread count (props.onOpenChat, lane C)
+ *   Plan een reis  "stap x van 5", a five part bar and the tile grid
+ *                  (PlanTiles: Wie and Wanneer, Waar wide, Reis and Klaar;
+ *                  a locked step already shows what comes). Each tile opens
+ *                  its step; the one that waits on you wears the terracotta
+ *                  edge (round 4's NextDock line merged into the tiles)
+ *   Stijl          the group's style, its Akkoord (HubStyle, 086)
+ *   Jullie reis    a ticket that fills as the group decides, its one button
+ *                  to the first open step (HubTrip)
+ *   Kosten         compact: the figure or "Nog geen kosten", your balance,
+ *                  and the add row (CircleCosts embed="add")
+ *   Jullie reizen  the group's trips, coming and earlier, with their facts
+ *   Samen bewaard  the places the group proposed, as photos
  *
- * From 1024 px the photo stands on the left with Kosten beside it, the five
- * tiles in one row and the trip below (V7Desktop). Every step page stays as
- * it is (CircleView); Back from a step comes here.
+ * No row scrolls sideways at any width (owner note 67 c). From 1024 px the
+ * photo stands on the left with the two buttons and the style beside it.
  */
 
 function money(cents) {
@@ -85,7 +92,7 @@ function Cover({ img, variant, className }) {
   if (img?.own) return <img className={className} src={img.own} alt="" />;
   if (img?.dest) {
     const d = img.dest;
-    return <HeroImage url={d.image.url} image={d.image} city={d.city} iso2={d.iso2} className={className} maxWidth={1200} sizes="(min-width: 1024px) 60vw, 100vw" />;
+    return <HeroImage url={d.image.url} image={d.image} city={d.city} iso2={d.iso2} className={className} maxWidth={1600} sizes="(min-width: 1024px) 60vw, 100vw" />;
   }
   return <PaperHorizon variant={variant} className={className} />;
 }
@@ -99,7 +106,7 @@ function BigMoney({ cents }) {
     : <span className="f3-hub-fig num">{text}</span>;
 }
 
-export function CircleHub({ circleId, onView, headRef, destinations, costs = null, onOpenTripPlan }) {
+export function CircleHub({ circleId, onView, headRef, destinations, costs = null, onOpenTripPlan, onOpenChat = null, chatUnread = 0 }) {
   const { t, lang } = useI18n();
   const s = useTogether();
   const c = s.circles.find((x) => x.id === circleId) || null;
@@ -111,21 +118,26 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
   const ids = useMemo(() => joined.map((m) => m.userId), [joined]);
   const ranked = useMemo(() => (c ? rankProposals(c.proposals, c.votes, { me }) : []), [c, me]);
   const win = useMemo(() => (c ? bestWindow(c.availability, ids, { minNights: 1 }) : null), [c, ids]);
-  const lead = ranked[0] || null;
-  const leadList = useMemo(() => (lead ? [lead] : []), [lead]);
-  // Your own fare to the leading place, for the trip's figure (lazy: only once a place and days stand).
-  const fares = useCircleFares(c, win, leadList, destinations, Boolean(lead && win));
   // Lane G: the land part from the group's style (086), the same for every member.
   const plan = useCirclePlan(c ? c.id : '', me);
+  // The leading place as the steps read it: the owner's pick among a tie first (086).
+  const lead = useMemo(() => leadOf(ranked, plan.chosenId), [ranked, plan.chosenId]);
+  const leadList = useMemo(() => (lead ? [lead] : []), [lead]);
+  // Your own fare to the leading place, for Reis's word once Waar stands (lazy: only once a place and days stand).
+  const fares = useCircleFares(c, win, leadList, destinations, Boolean(lead && win));
   const groupCosts = useGroupPricer(c, plan, win, destinations, costs);
   const name = usePlaceNames(destinations, [...(c ? c.proposals.map((p) => p.destId) : []), ...ledger.trips.map((x) => x.place)]);
   const wide = useMedia('(min-width: 1024px)');
   const [menu, setMenu] = useState(false);
   const [coverOpen, setCoverOpen] = useState(false);
+  const [styleOpen, setStyleOpen] = useState(false);
   const [note, setNote] = useState('');
   const moreRef = useRef(null);
   const fotoRef = useRef(null);
   const back = () => onView('home');
+  const firstPlace = c ? (lead || c.proposals[0])?.destId || null : null;
+  const img = c ? coverImage(cover, destinations, firstPlace) : null;
+  usePhotoTop(Boolean(img));
 
   if (!c) {
     return (
@@ -145,9 +157,8 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
     const m = c.members.find((x) => x.userId === uid);
     return m ? { id: uid, name: nameOf(uid), face: m.name || m.handle || '', emoji: m.emoji || '' } : null;
   };
-  const firstPlace = (lead || c.proposals[0])?.destId || null;
   const isMember = c.ownerId === me || c.myStatus === 'joined';
-  const img = coverImage(cover, destinations, firstPlace);
+  const isOwner = c.ownerId === me;
 
   /* ---- Kosten: the figure, your balance, who paid what (desktop) */
   const people = joined.map((m) => ({ id: m.userId, name: nameOf(m.userId), face: m.name || m.handle }));
@@ -169,16 +180,20 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
   const priced = lead ? groupCosts?.get?.(lead.destId) : null;
   const dayEur = priced?.dayEur;
   const figure = lead && win ? tripFigure({ fare: Number.isFinite(myFare) ? myFare : null, dayEur: Number.isFinite(dayEur) ? dayEur : null, day: priced?.day || null, nights: win.nights }) : null;
-  const facts = planFacts(c, me, { lead, leadName, win, decided: Boolean(decided.planId), figure });
+  // 086's deadline and closing live on the plan; the store's circle may not carry them.
+  const withClock = { ...c, voteEndsAt: plan.voteEndsAt || c.voteEndsAt || null, votesClosedAt: plan.votesClosedAt || c.votesClosedAt || null };
+  const facts = planFacts(withClock, me, { lead, leadName, win, decided: Boolean(decided.planId), chosen: Boolean(plan.chosenId), figure });
   const tiles = planTiles(facts);
-  const move = nextMove(facts);
+  const step = planStep(tiles);
+  const oks = plan.styleOks || {};
+  const agreedN = plan.style ? joined.filter((m) => m.userId === c.ownerId || oks[m.userId] === plan.styleRev).length : 0;
+  const ticket = ticketSteps(facts, { has: plan.has086, set: Boolean(plan.style), agreed: agreedN, of: joined.length });
   const meMember = c.members.find((m) => m.userId === me) || null;
   const codes = lead ? { from: meMember?.homeAirport || '', to: airportsOf(destinations?.[lead.destId], lead.destId)[0] || '' } : null;
   const faceOf = (m) => ({ id: m.userId, name: m.name || m.handle || '', emoji: m.emoji || '' });
-  const faces = {
-    joined: joined.map(faceOf),
-    invited: c.members.filter((m) => m.status === 'invited').map(faceOf),
-  };
+  const invited = c.members.filter((m) => m.status === 'invited');
+  const faces = { joined: joined.map(faceOf), invited: invited.map(faceOf) };
+  const headCount = joined.length + invited.length;
 
   /* ---- Jullie reizen */
   const today = new Date().toISOString().slice(0, 10);
@@ -200,14 +215,28 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
     } catch (err) { if (err?.name !== 'AbortError') setNote(t('share.copyFailed')); }
   };
   const madeId = decided.planId && decided.planId !== 'mp-circle' ? decided.planId : null;
-  const whoLine = listNames(joined.map((m) => nameOf(m.userId)), lang);
   const openStep = (view) => onView(view, c.id);
-  const dock = (cls) => (
-    <NextDock move={move} me={me} person={person} listNames={(names) => listNames(names, lang)} onOpen={openStep} className={cls} />
+  const unread = Math.max(0, Math.round(Number(chatUnread) || 0));
+
+  const buttons = (
+    <div className="f5-acts">
+      <Pressable className="f5-act" haptic="tick" onClick={() => openStep('circle')}>
+        <HouseIcon.invite size={22} /><span>{t('f5h.askAlong')}</span>
+      </Pressable>
+      {typeof onOpenChat === 'function' && (
+        <Pressable className="f5-act" haptic="tick" onClick={() => onOpenChat()}>
+          <ChatGlyph size={22} /><span>{t('f5h.chat')}</span>
+          {unread > 0 && <span className="f5-badge num">{unread > 99 ? '99+' : unread}<span className="sr-only">, {t('f5h.unread', { n: unread })}</span></span>}
+        </Pressable>
+      )}
+    </div>
+  );
+  const styleBlock = (
+    <HubStyle c={c} me={me} plan={plan} nameOf={nameOf} onOpen={() => setStyleOpen(true)} onNote={setNote} />
   );
 
   return (
-    <div className={`tg-page vr-page fr-page fr-sub-page f3-hub f4-hub${img ? '' : ' is-paper'}`}>
+    <div className={`tg-page vr-page fr-page fr-sub-page f3-hub f4-hub f5-hub${img ? '' : ' is-paper'}`}>
       <div className="f4-top">
         <header className="f3-hub-hero">
           <Cover img={img} variant={horizonOf(c.id)} className="f3-hub-img" />
@@ -219,7 +248,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
             <span className="f3-hub-gap" />
             {cover.ready && isMember && (
               <Pressable ref={fotoRef} className="f4-glass f3-hub-foto" haptic="tick" aria-haspopup="dialog" onClick={() => setCoverOpen(true)}>
-                <HouseIcon.picture size={18} /><span>{t(img ? 'f3.hubPhoto' : 'f4.pickPhoto')}</span>
+                <CameraIcon size={19} /><span>{t(img ? 'f3.hubPhoto' : 'f4.pickPhoto')}</span>
               </Pressable>
             )}
             <Pressable ref={moreRef} className="f4-glass f4-disc" haptic="tick" aria-label={t('tg.more')} aria-haspopup="menu" onClick={() => setMenu(true)}>
@@ -230,71 +259,76 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
             <h1 className="f3-hub-name" ref={headRef} tabIndex={-1} data-focus-quiet="">{c.name}</h1>
             <div className="f3-hub-who">
               <span className="f3-hub-faces" aria-hidden="true">
-                {joined.slice(0, 5).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" />)}
+                {joined.slice(0, 4).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" />)}
+                {invited.slice(0, Math.max(0, 5 - Math.min(4, joined.length))).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" state="open" />)}
               </span>
-              <span className="f3-hub-names">{whoLine}</span>
-              <Pressable className="f4-glass f4-disc f3-hub-add" haptic="tick" aria-label={t('f3.hubAddPerson')} onClick={() => openStep('circle')}>
-                <HouseIcon.plus size={18} />
-              </Pressable>
+              <span className="f3-hub-names">{t(headCount === 1 ? 'f5h.people1' : 'f5h.people', { n: headCount })}</span>
             </div>
           </div>
         </header>
-
         <div className="f4-side">
-          {showCosts && (
-            <section className="f3-hub-sec f3-hub-costs f4-costs" aria-labelledby="f3-hub-costs-h">
-              <div className="f3-hub-lbl">
-                <h2 id="f3-hub-costs-h">{t('f3.hubCosts')}</h2>
+          {buttons}
+          {wide && styleBlock}
+        </div>
+      </div>
+
+      <section className="f3-hub-sec f4-plan f5-plan" aria-labelledby="f3-hub-plan-h">
+        <div className="f3-hub-lbl">
+          <h2 id="f3-hub-plan-h">{t('f3.hubPlan')}</h2>
+          <span className="f5-stepof">{t('f5h.stepOf', { x: step.at, n: step.of })}</span>
+        </div>
+        <span className="f5-bar" aria-hidden="true">
+          {tiles.map((x, i) => <i key={x.view} className={i < step.at ? 'is-on' : ''} />)}
+        </span>
+        <PlanTiles tiles={tiles} faces={faces} me={me} photo={leadPhoto} codes={codes} person={person} nameOf={nameOf}
+          listNames={(names) => listNames(names, lang)} onOpen={openStep} />
+      </section>
+
+      {!wide && styleBlock}
+
+      <div className="f5-lower">
+        <HubTrip ticket={ticket} win={win} lead={lead} leadName={leadName} whereWord={{ voted: facts.joined.length - facts.noVotes.length, of: facts.joined.length }}
+          styleName={plan.style ? styleNameOf(t, plan.style) : ''} faces={faces.joined} me={me} isOwner={isOwner} madeId={madeId}
+          onOpen={openStep} onStyle={() => setStyleOpen(true)} onOpenTripPlan={onOpenTripPlan} />
+
+        {showCosts && (
+          <section className="f3-hub-sec f5-costs" aria-labelledby="f3-hub-costs-h">
+            <div className="f3-hub-lbl"><h2 id="f3-hub-costs-h">{t('f3.hubCosts')}</h2></div>
+            <div className="f5-costs-card">
+              <Pressable className="f5-costs-top" haptic="tick" onClick={() => openStep('circlecosts')}>
+                <span className="f5-costs-ic" aria-hidden="true"><ReceiptGlyph size={24} /></span>
+                <span className="f5-costs-tx">
+                  {anyCost
+                    ? <><BigMoney cents={ledger.totalCents} /><span className="f3-hub-sub">{t('f3.hubPaidTogether')}</span></>
+                    : <b>{t('cst.none')}</b>}
+                </span>
                 {bal !== 0 && (
                   <span className={`f3-hub-bal ${bal > 0 ? 'is-plus' : 'is-minus'}`}>
                     {t(bal > 0 ? 'f3.hubBalPlus' : 'f3.hubBalMinus', { amount: money(Math.abs(bal)) })}
                   </span>
                 )}
-              </div>
-              {anyCost ? (
-                <>
-                  <Pressable className="f3-hub-total" haptic="tick" onClick={() => openStep('circlecosts')}>
-                    <BigMoney cents={ledger.totalCents} />
-                    <span className="f3-hub-sub">{t('f3.hubPaidTogether')}</span>
-                  </Pressable>
-                  {wide && (
-                    <Pressable className="f4-paid" haptic="tick" onClick={() => openStep('circlecosts')}>
-                      {bars.map((b) => (
-                        <span key={b.id} className="f4-paid-p">
-                          <Face id={b.id} me={me} name={b.face || b.name} size="xs" />
-                          <b className="num">{money(b.cents).replace(/[.,]00(?=\D*$)/, '')}</b>
-                          <span className="sr-only">{b.name}</span>
-                        </span>
-                      ))}
-                      {/* The name is what it shows, then where it leads (axe label-content-name-mismatch). */}
-                      <span className="sr-only">{t('f3.hubOpenCosts')}</span>
-                    </Pressable>
-                  )}
-                  <CircleCosts c={c} embed="add" destinations={destinations} />
-                </>
-              ) : (
-                <NoCosts><CircleCosts c={c} embed="add" destinations={destinations} /></NoCosts>
+                {/* The name is what it shows, then where it leads (axe label-content-name-mismatch). */}
+                <span className="sr-only">{t('f3.hubOpenCosts')}</span>
+              </Pressable>
+              {wide && anyCost && (
+                <Pressable className="f4-paid" haptic="tick" onClick={() => openStep('circlecosts')}>
+                  {bars.map((b) => (
+                    <span key={b.id} className="f4-paid-p">
+                      <Face id={b.id} me={me} name={b.face || b.name} size="xs" />
+                      <b className="num">{money(b.cents).replace(/[.,]00(?=\D*$)/, '')}</b>
+                      <span className="sr-only">{b.name}</span>
+                    </span>
+                  ))}
+                  <span className="sr-only">{t('f3.hubOpenCosts')}</span>
+                </Pressable>
               )}
-            </section>
-          )}
-          {/* While the ledger loads, Kosten's place is held, so the tiles under
-              it do not jump down when it arrives (verify_vrienden v4: layout
-              shift 0.14 to 0.17 on a phone). */}
-          {!ledger.ready && !ledger.missing && <div className="f3-hub-sec f4-costs-hold" aria-hidden="true" />}
-          {wide && dock('f4-next-side')}
-        </div>
+              <CircleCosts c={c} embed="add" destinations={destinations} />
+            </div>
+          </section>
+        )}
+        {/* While the ledger loads, Kosten's place is held, so nothing under it jumps (verify_vrienden v4). */}
+        {!ledger.ready && !ledger.missing && <div className="f3-hub-sec f5-costs-hold" aria-hidden="true" />}
       </div>
-
-      <section className="f3-hub-sec f4-plan" aria-labelledby="f3-hub-plan-h">
-        <div className="f3-hub-lbl"><h2 id="f3-hub-plan-h">{t('f3.hubPlan')}</h2></div>
-        <PlanTiles tiles={tiles} faces={faces} me={me} photo={leadPhoto} codes={codes} nameOf={nameOf} onOpen={openStep} />
-        {/* Your next move sits right under the steps it names, in the flow: a
-            sticky line over the page covered the tiles' state words (owner-eye: nothing overlaps). */}
-        {!wide && dock('f4-next-pin')}
-      </section>
-
-      <HubTrip lead={lead} leadName={leadName} win={win} codes={codes} figure={figure}
-        faces={faces.joined} me={me} onOpen={openStep} />
 
       {trips.length > 0 && (
         <section className="f3-hub-sec" aria-labelledby="f3-hub-trips-h">
@@ -342,7 +376,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
                 <Pressable key={p.id} className="f3-hub-place" haptic="tick" onClick={() => openStep('circlevote')}>
                   <span className="f3-hub-place-ph">
                     {photo?.image?.url
-                      ? <HeroImage url={photo.image.url} image={photo.image} className="f3-hub-place-img" maxWidth={320} sizes="30vw" ratio={[1, 1]} />
+                      ? <HeroImage url={photo.image.url} image={photo.image} className="f3-hub-place-img" maxWidth={640} sizes="(min-width: 1024px) 200px, 45vw" ratio={[1, 1]} />
                       : <PaperHorizon variant={horizonOf(p.id)} className="f3-hub-place-img" />}
                     <Face id={p.createdBy} me={me} name={nameOf(p.createdBy)} size="xs" className="f3-hub-by" />
                   </span>
@@ -367,6 +401,10 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
       {coverOpen && (
         <CoverSheet c={c} cover={cover} destinations={destinations} name={name} trips={trips} anchorRef={fotoRef}
           onClose={() => { setCoverOpen(false); fotoRef.current?.focus?.(); }} onNote={setNote} />
+      )}
+      {styleOpen && plan.has086 && (
+        <GroupStylePage c={c} me={me} plan={plan} win={win} lead={lead} placeName={leadName}
+          destinations={destinations} onClose={() => setStyleOpen(false)} />
       )}
     </div>
   );

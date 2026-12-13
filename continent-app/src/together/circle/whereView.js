@@ -119,3 +119,52 @@ export function allIn({ fare = null, dayEur = null, nights = null } = {}) {
     complete: flight != null && stay != null,
   };
 }
+
+/**
+ * The Stand as a ranking (K1 round 5, comp v13 board E): per place its
+ * place number, its hearts and the bar's share, hearts over the joined
+ * members (a place everyone wants fills the bar).
+ */
+export function standRows(order, tally, joined) {
+  const n = Math.max(0, Number(joined) || 0);
+  return (order || []).map((p, i) => {
+    const hearts = tally?.[p.id]?.for?.length || 0;
+    return { id: p.id, rank: i + 1, hearts, share: n ? Math.min(1, hearts / n) : 0 };
+  });
+}
+
+/**
+ * A place from the Stand, full screen (K1 round 5, comp v13 board F; owner
+ * note 67 k). Who wants to go and who would rather not (user ids in the
+ * members' order), and the money as allIn says it: the stay for the nights,
+ * the day price as printed, your flight, and a total of the real lines only.
+ */
+export function placeView({ tally = null, fare = null, dayEur = null, nights = null } = {}) {
+  const sum = allIn({ fare, dayEur, nights });
+  const perDay = Number.isFinite(dayEur) && dayEur >= 0 ? Math.round(dayEur) : null;
+  return {
+    going: tally?.for || [],
+    rather: tally?.against || [],
+    nights: Number.isInteger(nights) && nights > 0 ? nights : null,
+    perDay,
+    ...sum,
+  };
+}
+
+/**
+ * "Goed in <maand>" in Stel een plek voor (comp v13 board G): places whose
+ * best months hold the trip's month (climate.best, as Ontdek reads it),
+ * with a photo, not proposed yet, the best rated first.
+ */
+export function goodInMonth(destinations, month, { skip = [], limit = 12 } = {}) {
+  if (!destinations || !(month >= 1 && month <= 12)) return [];
+  const out = new Set(skip);
+  const rows = [];
+  for (const d of Object.values(destinations)) {
+    if (!d?.city || !d?.image?.url || out.has(d.id) || d.gateway_of) continue;
+    if (!Array.isArray(d.climate?.best) || !d.climate.best.includes(month)) continue;
+    rows.push(d);
+  }
+  const score = (d) => (Number.isFinite(d.rating?.score) ? d.rating.score : -1);
+  return rows.sort((a, b) => score(b) - score(a) || String(a.city).localeCompare(String(b.city))).slice(0, limit);
+}

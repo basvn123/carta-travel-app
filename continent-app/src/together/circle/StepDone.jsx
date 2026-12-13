@@ -1,9 +1,10 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { ChevronRightIcon, LockIcon } from '../../components/Icons.jsx';
+import { LockIcon } from '../../components/Icons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { formatMoney } from '../../lib/money.js';
@@ -11,7 +12,8 @@ import { prefersReducedMotion, tokenMs } from '../../lib/motion.js';
 import { countWord } from '../../planner/finder/finderText.js';
 import { togetherActions } from '../useTogether.js';
 import { planGroupTrip } from '../signals.jsx';
-import { placeOf } from '../vrienden.js';
+import { placeOf, drawAllowed } from '../vrienden.js';
+import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
 import { firstName } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { allIn } from './whereView.js';
@@ -20,6 +22,9 @@ import { votesIn } from './votesIn.js';
 import { circleCostsGroup } from './circlePlans.js';
 import { setCircleDecided } from './circleDecided.js';
 import { MissingVotesSheet } from './MissingVotesSheet.jsx';
+import { ChatGlyph, ReceiptGlyph } from './hubGlyphs.jsx';
+import { usePhotoTop } from './photoTop.js';
+import '../../styles/95-friends-r5-hub.css';
 
 const BookSheet = lazy(() => import('./BookSheet.jsx'));
 
@@ -36,31 +41,74 @@ const BookSheet = lazy(() => import('./BookSheet.jsx'));
  * the owner, "Stemmen sluiten". A member who is not the owner reads who
  * makes the trip, and can open the same sheet to ask the others.
  *
- * Decided: once the trip is made, the pill's circle floods the screen in
- * terracotta (`--dur-flood`) and Decided stands with its next steps. With
- * 081 the made trip is stored on the circle, so Decided stands after a
- * reload too.
- *   Open the trip            the made trip (moved here from the old "...")
- *   Plan the days together   Plan opens with the circle's answers
- *   Costs, shared            only with migration 080 (`circle_costs_group`)
- *   Book your own part       My trips' Add a booking sheet, on the made trip
+ * Besloten (round 5, comp v13 H; owner notes 67 m and 68 c): once the trip
+ * is made, the pill's circle floods the screen in terracotta (`--dur-flood`)
+ * and recedes off Besloten. With 081 the made trip is stored on the circle,
+ * so Besloten stands after a reload too; a member who opens it for the first
+ * time on this device sees the flood once too (never on a deep link's first
+ * paint, never with reduced motion: then it is the end state). The flood is
+ * portalled to the body: the panel carries a transform, which made a fixed
+ * layer inside it fixed to the panel's scrolled content, off screen (67 m).
+ *   the photo        to the top edge, back to the group's page, "...", the
+ *                    BESLOTEN stamp, the place, the days and the faces
+ *   Open het reisplan  the made trip (a real plan)
+ *   four sand tiles, an icon and a name, no subline (68 c):
+ *     Plan de dagen  Plan opens with the circle's answers
+ *     Kosten         shares the costs (080 `circle_costs_group`), else the group's Kosten page
+ *     Boek je vlucht My trips' Add a booking sheet, on the made trip
+ *     Chat           the group's chat with its unread count (onOpenChat, lane C)
  */
 const MOCK_PLAN = 'mp-circle';
+const SEEN_KEY = 'viantra.r5.decidedSeen';
+const seenAll = () => { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch { return []; } };
+const markSeen = (id) => { try { const a = seenAll(); if (!a.includes(id)) localStorage.setItem(SEEN_KEY, JSON.stringify([...a, id].slice(-50))); } catch { /* private mode */ } };
 
-export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, decided = null, madeId = null, onView, onOpenTripPlan, onNote, onMade }) {
+export function StepDone({ c, me, lead, name, win, joined, destinations, costs, avgFor, isOwner, plan, decided = null, madeId = null, onView, onOpenTripPlan, onNote, onMade, onOpenChat = null, chatUnread = 0 }) {
   const { t, lang } = useI18n();
-  // A circle whose trip was made (081) opens on Decided, no flood.
   const [phase, setPhase] = useState(decided?.planId ? 'decided' : '');
   const [made, setMade] = useState(decided?.planId || null);
-  useEffect(() => {
-    if (decided?.planId && !made) { setMade(decided.planId); setPhase('decided'); }
-  }, [decided?.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once the stored trip arrives
+  const [flood, setFlood] = useState(false);
+  const [menu, setMenu] = useState(false);
   const [costState, setCostState] = useState('');
   const [book, setBook] = useState(false);
   const [missing, setMissing] = useState(false);
   const makeRef = useRef(null);
+  const moreRef = useRef(null);
+  const headRef = useRef(null);
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // The flood, once: it grows from the pill's place, then recedes off Besloten.
+  const playFlood = () => {
+    if (prefersReducedMotion()) return;
+    clearTimeout(timer.current);
+    setFlood(true);
+    timer.current = setTimeout(() => setFlood(false), tokenMs('--dur-flood', 550) + tokenMs('--dur-3', 320) + 60);
+  };
+  // Arrival: the first Besloten this device shows for the circle floods once,
+  // never on a deep link's first paint (drawAllowed) and never twice.
+  const arrive = () => {
+    if (!c?.id) return;
+    const seen = seenAll().includes(c.id);
+    markSeen(c.id);
+    if (!seen && drawAllowed()) playFlood();
+  };
+  useEffect(() => {
+    if (decided?.planId && !made) { setMade(decided.planId); setPhase('decided'); arrive(); }
+  }, [decided?.planId]); // eslint-disable-line react-hooks/exhaustive-deps -- once the stored trip arrives
+  useEffect(() => {
+    if (phase === 'decided' && decided?.planId && made === decided.planId) arrive();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- a circle that opens on Besloten
+  // Besloten's photo runs to the top: the status bar strip takes its dark top (photoTop.js).
+  usePhotoTop(phase === 'decided');
+  // StepPage's own head steps aside for the photo; the place's name takes the focus.
+  useEffect(() => {
+    if (phase !== 'decided') return;
+    // Besloten starts at its photo, not where Make the trip stood (the page was scrolled to the pill).
+    const scroller = headRef.current?.closest('.tg-panel');
+    if (scroller) scroller.scrollTop = 0;
+    const a = document.activeElement;
+    if (!a || a === document.body || a.closest?.('.f4s-head')) headRef.current?.focus?.({ preventScroll: true });
+  }, [phase]);
 
   if (!lead) {
     return (
@@ -110,9 +158,9 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
       // step 5 shows again after a reload, so the moment goes on.
       if (decided?.ready) { try { await setCircleDecided(c.id, planId || MOCK_PLAN); } catch { /* shown again as step 5 */ } }
       onNote(t('vr.madeTrip'));
-      if (prefersReducedMotion()) { setPhase('decided'); return; }
-      setPhase('flood');
-      timer.current = setTimeout(() => setPhase('decided'), tokenMs('--dur-flood', 550));
+      markSeen(c.id);
+      setPhase('decided');
+      playFlood();
     } catch {
       setPhase('failed');
     }
@@ -135,41 +183,82 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
 
   const faces = (size) => joined.map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name} emoji={m.emoji} size={size} />);
 
+  // The flood sits on the body, over everything: the panel's transform would
+  // pin a fixed layer to its scrolled content (owner note 67 m).
+  const floodLayer = flood && typeof document !== 'undefined'
+    ? createPortal(<div className="fr-flood f5-flood" aria-hidden="true" />, document.body)
+    : null;
+
   if (phase === 'decided') {
-    const steps = [
-      ...(realPlan ? [{ key: 'open', title: t('saved.openTrip'), line: t('f4.openTripLine'), end: t('fr.nxOpen'), onClick: () => onOpenTripPlan?.(stored), haptic: 'tick' }] : []),
-      { key: 'plan', title: t('fr.nxPlan'), line: t('fr.nxPlanLine'), end: t('fr.nxOpen'), onClick: planDays, haptic: 'tick' },
-      ...(plan.ready ? [{
-        key: 'costs', title: t('fr.nxCosts'), line: t('fr.nxCostsLine', { n: countWord(t, n) }),
-        end: costState === 'working' ? <span className="fr-mini-spin" /> : costState === 'done' ? <HouseIcon.check size={16} /> : t('fr.nxCostsGo'),
-        onClick: costState === 'working' ? undefined : shareCosts, haptic: 'tick', busy: costState === 'working',
-      }] : []),
-      { key: 'book', title: t('fr.nxBook'), line: t('fr.nxBookLine'), end: t('fr.nxAdd'), onClick: () => setBook(true), haptic: 'tick', dialog: true },
+    const unread = Math.max(0, Math.round(Number(chatUnread) || 0));
+    const toHub = () => onView('circlehub', c.id);
+    const costsTile = plan.ready
+      ? {
+        key: 'costs', icon: <ReceiptGlyph size={24} />, title: t('f3.hubCosts'), busy: costState === 'working',
+        mark: costState === 'working' ? <span className="fr-mini-spin" /> : costState === 'done' ? <HouseIcon.check size={16} /> : null,
+        onClick: costState === 'working' ? undefined : shareCosts,
+      }
+      : { key: 'costs', icon: <ReceiptGlyph size={24} />, title: t('f3.hubCosts'), onClick: () => onView('circlecosts', c.id) };
+    const tiles = [
+      { key: 'plan', icon: <HouseIcon.calendar size={24} />, title: t('f5h.planDays'), onClick: planDays },
+      costsTile,
+      { key: 'book', icon: <HouseIcon.flight size={24} />, title: t('f5h.bookFlight'), onClick: () => setBook(true), dialog: true },
+      ...(typeof onOpenChat === 'function'
+        ? [{ key: 'chat', icon: <ChatGlyph size={24} />, title: t('f5h.chat'), onClick: () => onOpenChat(), badge: unread }]
+        : []),
     ];
     return (
       <>
-        <section className="fr-dec" aria-labelledby="fr-dec-h">
-          <span className="fr-dec-stamp">{t('fr.decided')}</span>
-          <span className="fr-dec-ph">
-            <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="fr-dec-img"
-              maxWidth={480} sizes="160px" ratio={[1, 1]} />
-          </span>
-          <h2 className="fr-dec-name" id="fr-dec-h">{place}</h2>
-          <p className="fr-dec-line">{t('fr.decLine', { dates: fullSpan, n: countWord(t, n) })}</p>
-          <span className="fr-dec-faces" aria-hidden="true">{faces('tally')}</span>
-        </section>
-        <ol className="fr-nxs">
-          {steps.map((s, i) => (
-            <li key={s.key} className={i === 0 ? 'is-cur' : ''}>
-              <Pressable className="fr-nx" haptic={s.haptic} aria-busy={s.busy || undefined} aria-haspopup={s.dialog ? 'dialog' : undefined} onClick={s.onClick}>
-                <i aria-hidden="true" />
-                <span className="fr-nx-t"><b>{s.title}</b><small>{s.line}</small></span>
-                <span className="fr-nx-end">{s.end}<ChevronRightIcon size={14} /></span>
+        <section className={`f5-dec${flood ? ' is-arriving' : ''}`} aria-labelledby="f5-dec-h">
+          <header className="f5-dec-hero">
+            <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="f5-dec-img"
+              maxWidth={1600} sizes="(min-width: 1024px) 60vw, 100vw" ratio={[390, 400]} />
+            <span className="f5-dec-scrim" aria-hidden="true" />
+            <div className="f5-dec-bar">
+              <Pressable className="f4-glass f4-disc" haptic="tick" aria-label={t('f4.backTo', { name: c.name })} onClick={toHub}>
+                <HouseIcon.back size={20} />
               </Pressable>
-              {s.key === 'costs' && costState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
-            </li>
-          ))}
-        </ol>
+              <span className="f3-hub-gap" />
+              <Pressable ref={moreRef} className="f4-glass f4-disc" haptic="tick" aria-label={t('tg.more')} aria-haspopup="menu" onClick={() => setMenu(true)}>
+                <HouseIcon.more size={20} />
+              </Pressable>
+            </div>
+            <span className="f5-stamp" aria-hidden="true">{t('fr.decided')}</span>
+            <div className="f5-dec-id">
+              <h1 className="f5-dec-name" id="f5-dec-h" ref={headRef} tabIndex={-1} data-focus-quiet="">
+                <span className="sr-only">{t('fr.decided')}: </span>{place}
+              </h1>
+              <p className="f5-dec-line">
+                <span className="num">{fullSpan}</span>
+                <span className="f5-dec-faces" aria-hidden="true">{faces('s')}</span>
+                <span className="sr-only">{everyone ? t('fr.allNIn', { n: countWord(t, n) }) : t('fr.nOfMIn', { n, m: c.members.length })}</span>
+              </p>
+            </div>
+          </header>
+          {realPlan && (
+            <Pressable className="f5-dec-go" haptic="tick" onClick={() => onOpenTripPlan?.(stored)}>
+              <HouseIcon.ticket size={22} /><span>{t('f5h.openPlan')}</span>
+            </Pressable>
+          )}
+          <ul className="f5-dec-tiles">
+            {tiles.map((x) => (
+              <li key={x.key}>
+                <Pressable className={`f5-dt is-${x.key}`} haptic="tick" aria-busy={x.busy || undefined} aria-haspopup={x.dialog ? 'dialog' : undefined} onClick={x.onClick}>
+                  <span className="f5-dt-d" aria-hidden="true">{x.mark || x.icon}</span>
+                  <b>{x.title}</b>
+                  {x.badge > 0 && <span className="f5-badge num">{x.badge > 99 ? '99+' : x.badge}<span className="sr-only">, {t('f5h.unread', { n: x.badge })}</span></span>}
+                </Pressable>
+              </li>
+            ))}
+          </ul>
+          {costState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
+        </section>
+        {menu && (
+          <MenuSheet title={place} labelId="f5-dec-menu-h" onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
+            <MenuRow icon={<HouseIcon.people size={20} />} onClick={() => { setMenu(false); toHub(); }}>{t('f5h.overview')}</MenuRow>
+            {realPlan && <MenuRow icon={<HouseIcon.route size={20} />} onClick={() => { setMenu(false); onOpenTripPlan?.(stored); }}>{t('saved.openTrip')}</MenuRow>}
+          </MenuSheet>
+        )}
         {book && (
           <Suspense fallback={null}>
             <BookSheet plans={[{ id: stored, title: c.name, start: win.start, end: win.end, party: 1,
@@ -178,6 +267,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
               onTypeIn={(id) => { setBook(false); if (id && id !== MOCK_PLAN) onOpenTripPlan?.(id); }} />
           </Suspense>
         )}
+        {floodLayer}
       </>
     );
   }
@@ -215,7 +305,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
           <Button ref={makeRef} variant="primary" go={!locked} block haptic={locked ? 'tick' : 'confirm'}
             className={`fr-make${locked ? ' is-locked' : ''}`} aria-haspopup={locked ? 'dialog' : undefined}
             iconStart={locked ? <LockIcon size={20} /> : null}
-            loading={phase === 'working' || phase === 'flood'} state={phase === 'failed' ? 'failed' : null} onClick={make}>
+            loading={phase === 'working'} state={phase === 'failed' ? 'failed' : null} onClick={make}>
             {phase === 'failed' ? t('fr.tryAgain') : t('vr.makeTrip')}
           </Button>
         ) : (
@@ -230,7 +320,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
         )}
         {phase === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
       </div>
-      {phase === 'flood' && <div className="fr-flood" aria-hidden="true" />}
+      {floodLayer}
       {missing && (
         <MissingVotesSheet c={c} me={me} owing={gate.owing} isOwner={isOwner} canClose={plan.has086}
           onVote={() => { setMissing(false); onView('circlevote', c.id); }}

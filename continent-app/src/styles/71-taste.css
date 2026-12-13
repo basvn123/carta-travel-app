@@ -1,22 +1,19 @@
-/* Your taste (T1152, ROADMAP F3) on My trips, Your Europe tab. Imported by
-   auth/mytrips/TasteChips.jsx only, which My trips loads lazily (T1215), so
-   it rides the taste card's own chunk. Scoped
-   under .tp. One Viantra card (white, stage radius, the soft umber shadow);
-   each interest is a row with a facet tone edge, its evidence and a Yes
-   and a No of 44 px. Accepted rows take the umber tint and a tick, so the
-   state never rests on colour alone. */
+/* Your taste (T1152, ROADMAP F3), now under Account, Jouw reizen, "Je
+   interesses" (K1 round 5). Imported by auth/mytrips/TasteChips.jsx only,
+   which loads lazily, so it rides the chips' own chunk. Scoped under .tp.
+   Each interest is a sand row with its evidence and a Yes and a No of
+   44 px. Accepted rows take the action tint and a tick, so the state never
+   rests on colour alone. */
 
-.tp { --tp-tone: var(--umber-600); --tp-ground: var(--umber-50); }
-
+/* K1 round 5, lane S: the chips moved under Account's "Je interesses" row
+   (Jouw reizen), on that list's own ground: no white card, no side stripe,
+   no teal (owner note 67o, house rules). The facet is the word beside the
+   label, so the tone edge said nothing the row does not. */
 .tp .tp-card {
-  background: var(--surface);
-  border-radius: var(--radius-stage);
-  box-shadow: var(--elev-1);
-  padding: var(--space-4);
   display: grid;
   gap: var(--space-3);
+  padding-top: var(--space-3);
 }
-@media (min-width: 700px) { .tp .tp-card { padding: var(--space-5); } }
 
 .tp .tp-line,
 .tp .tp-empty { margin: 0; color: var(--text-2); font-size: var(--text-body); }
@@ -31,15 +28,9 @@
   display: flex; align-items: center; gap: var(--space-3);
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--tp-ground) 70%, var(--surface));
-  border-left: 3px solid var(--tp-tone);
+  background: var(--plan-disc-bg);
   min-width: 0;
 }
-.tp .tp-chip.is-activity { --tp-tone: var(--lagoon-600); --tp-ground: var(--lagoon-50); }
-.tp .tp-chip.is-setting { --tp-tone: var(--umber-600); --tp-ground: var(--umber-50); }
-.tp .tp-chip.is-vibe { --tp-tone: var(--sun-400); --tp-ground: var(--sun-100); }
-.tp .tp-chip.is-traveller { --tp-tone: var(--lagoon-800); --tp-ground: var(--lagoon-50); }
-.tp .tp-chip.is-practical { --tp-tone: var(--umber-500); --tp-ground: var(--umber-50); }
 .tp .tp-chip.is-yes { background: var(--action-tint); }
 
 .tp .tp-chip-body { flex: 1; min-width: 0; display: grid; gap: var(--space-1); }
@@ -51,7 +42,7 @@
 .tp .tp-facet {
   font-size: var(--text-caption); font-weight: 600; color: var(--text-2);
   padding: 0 var(--space-2); border-radius: var(--radius-pill);
-  background: var(--surface);
+  background: var(--plan-cream);
 }
 .tp .tp-ev { margin: 0; font-size: var(--text-caption); color: var(--text-2); display: grid; }
 .tp .tp-ev-names { color: var(--text); overflow-wrap: anywhere; }
@@ -75,7 +66,7 @@
 }
 .tp .tp-all-kind {
   font-weight: 600; padding: 0 var(--space-2);
-  border-radius: var(--radius-pill); background: var(--surface);
+  border-radius: var(--radius-pill); background: var(--plan-cream);
 }
 .tp .tp-all-name { color: var(--text); overflow-wrap: anywhere; }
 
@@ -84,7 +75,7 @@
   min-width: var(--tap); min-height: var(--tap);
   padding: 0 var(--space-3);
   border-color: transparent; border-radius: var(--radius-pill);
-  background: var(--surface); color: var(--text);
+  background: var(--plan-cream); color: var(--text);
   transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 .tp .tp-act:hover { background: var(--surface-hover); }

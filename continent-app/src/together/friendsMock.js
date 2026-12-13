@@ -9,7 +9,8 @@
  * and never in a production build (E2E_SEAMS).
  *
  * What it holds: a friend request (Lea), a co-plan invite and a group invite,
- * three friends with shown trips (Sam, Jo, Ana), an overlap (Sam in Lisbon on
+ * three friends with shown trips (Sam, Jo, Ana) and one who shares none (Mira,
+ * round 5: her page shows the empty trips state), an overlap (Sam in Lisbon on
  * the days of your own Lisbon stay), a group trip with votes and a band, and
  * Sam's shares (countries, saves and a tip for friends; never a cost), Jo
  * asking to join your Lisbon and Porto trip and your own request to join
@@ -49,6 +50,8 @@ export function mockState() {
     { id: 'l-sam', kind: 'friend', userId: 'u-sam', handle: 'sam_m', displayName: 'Sam Martens', avatarEmoji: '', createdAt: d(-90) },
     { id: 'l-jo', kind: 'friend', userId: 'u-jo', handle: 'jo_p', displayName: 'Jo Peeters', avatarEmoji: '', createdAt: d(-60) },
     { id: 'l-ana', kind: 'friend', userId: 'u-ana', handle: 'ana_r', displayName: 'Ana Rocha', avatarEmoji: '', createdAt: d(-30) },
+    // K1 round 5, lane P: a friend who shares no trips (comp v13 A3), only saves you both have.
+    { id: 'l-mira', kind: 'friend', userId: 'u-mira', handle: 'mira_j', displayName: 'Mira Jansen', avatarEmoji: '', createdAt: d(-14) },
   ];
   const friendTrips = empty ? [] : [
     { ownerId: 'u-sam', ownerHandle: 'sam_m', ownerName: 'Sam Martens', ownerEmoji: '', tripPlanId: 'ft-sam-lis', label: '', startDate: d(22), endDate: d(25), cities: ['Lisbon'], countries: ['Portugal'], destinationIds: ['LIS'], updatedAt: d(-2) },
@@ -77,6 +80,10 @@ export function mockState() {
     ['u-ana', {
       showCountries: false, showSaves: false, showTips: true, showMeet: true,
       countries: [], saves: [], trips: new Map(),
+    }],
+    ['u-mira', {
+      showCountries: true, showSaves: true, showTips: true, showMeet: true,
+      countries: ['Austria', 'Portugal'], saves: ['dest:LJU', 'dest:OPO'], trips: new Map(),
     }],
   ]);
   // Your own trip plans: a Lisbon then Porto trip that meets Sam in Lisbon.

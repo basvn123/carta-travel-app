@@ -3,7 +3,7 @@
 // swipe deck (src/together/circle/whereView.js). Run: npm test (continent-app/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { votesIn, voteClock, CLOCK_SPAN } from '../src/together/circle/votesIn.js';
+import { votesIn, voteClock, leftParts, CLOCK_SPAN } from '../src/together/circle/votesIn.js';
 import { leadOf, deckOf } from '../src/together/circle/whereView.js';
 import { rankProposals } from '../src/lib/circles/rank.js';
 
@@ -89,4 +89,15 @@ test('the deck: the places I have not marked, in the order they were proposed', 
   const ranked = rankProposals(proposals, [v('kot', 'ana', 1), v('spu', 'me', -1)], { me: 'me' });
   assert.deepEqual(deckOf(ranked, 'me').map((p) => p.id), ['lis', 'kot']);
   assert.deepEqual(deckOf(ranked, null), []);
+});
+
+// K1 round 5 (comp v13 E): the clock bar says the time left, "2d 4u".
+test('the time left in words: days and hours, then hours and minutes, then minutes', () => {
+  const H = 3600000;
+  assert.deepEqual(leftParts(52 * H + 10 * 60000), { unit: 'dh', d: 2, h: 4 });
+  assert.deepEqual(leftParts(24 * H), { unit: 'dh', d: 1, h: 0 });
+  assert.deepEqual(leftParts(5 * H + 30 * 60000), { unit: 'hm', h: 5, m: 30 });
+  assert.deepEqual(leftParts(59 * 60000), { unit: 'm', m: 59 });
+  assert.deepEqual(leftParts(10000), { unit: 'm', m: 1 });
+  assert.deepEqual(leftParts(0), { unit: 'm', m: 0 });
 });

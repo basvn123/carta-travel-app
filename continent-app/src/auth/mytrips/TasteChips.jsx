@@ -46,6 +46,8 @@ function EvidenceLine({ ev }) {
   );
 }
 
+const FACETS = new Set(['activity', 'setting', 'vibe', 'traveller', 'practical']);
+
 const KIND_KEY = { trip: 'taste.profile.kindTrip', save: 'taste.profile.kindSave', filter: 'taste.profile.kindFilter' };
 
 /**
@@ -86,16 +88,15 @@ function EvidenceAll({ node, label, ev, locale }) {
   );
 }
 
-export function TasteChipsView({ profile, locale, onVerdict, onShowMore, all, onClear, canClear = false }) {
+// K1 round 5, lane S: the chips now sit under Account's "Je interesses"
+// row, which names them (`label`), so they carry no heading of their own.
+export function TasteChipsView({ profile, locale, onVerdict, onShowMore, all, onClear, canClear = false, label = '' }) {
   const { t } = useI18n();
   const [hiddenOpen, setHiddenOpen] = useState(false);
   const { shown, held, hidden } = profile;
   const nothing = !shown.length && !hidden.length;
   return (
-    <section className="mt-section tp" aria-labelledby="tp-title" data-taste-profile="">
-      <div className="mt-section-head">
-        <h3 className="mt-section-title" id="tp-title">{t('taste.profile.title')}</h3>
-      </div>
+    <section className="tp" aria-label={label || undefined} data-taste-profile="">
       <div className="tp-card">
         {nothing ? (
           <p className="tp-empty">{t('taste.profile.empty')}</p>
@@ -112,7 +113,8 @@ export function TasteChipsView({ profile, locale, onVerdict, onShowMore, all, on
                         <p className="tp-chip-label">
                           {c.verdict === 'accept' && <CheckIcon size={16} className="tp-chip-tick" />}
                           <span>{label}</span>
-                          <span className="tp-facet">{t(`taste.profile.facet.${c.facet}`)}</span>
+                          {/* A node outside the five facets has none: no word, never "null". */}
+                          {FACETS.has(c.facet) && <span className="tp-facet">{t(`taste.profile.facet.${c.facet}`)}</span>}
                         </p>
                         <EvidenceLine ev={c.evidence} />
                         <EvidenceAll node={c.node} label={label} ev={c.evidence} locale={locale} />
@@ -175,7 +177,7 @@ export function TasteChipsView({ profile, locale, onVerdict, onShowMore, all, on
  * `trips` the traveller's trips ({ id, name, at, destIds }), `destinations`
  * app_data's map, `userId` the signed-in account or null.
  */
-export function TasteChips({ saves, trips, destinations, userId }) {
+export function TasteChips({ saves, trips, destinations, userId, label = '' }) {
   const locale = activeLocale();
   const { verdicts, set, clear } = useTasteVerdicts();
   const [all, setAll] = useState(false);
@@ -220,6 +222,7 @@ export function TasteChips({ saves, trips, destinations, userId }) {
       all={all}
       onClear={clear}
       canClear={Object.keys(verdicts).length > 0}
+      label={label}
     />
   );
 }

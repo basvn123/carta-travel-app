@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import {
-  BedIcon, DiningIcon, FriendsIcon, BordersIcon, MapPinIcon, ReceiptIcon, CalendarIcon, PiggyIcon,
+  BedIcon, DiningIcon, FriendsIcon, BordersIcon, MapPinIcon, ReceiptIcon, CalendarIcon, PiggyIcon, HeartIcon,
 } from '../../components/Icons.jsx';
 import { ChoiceRows, Switch } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -17,6 +17,7 @@ import { styleName } from '../../browse/styles/styleBits.jsx';
 import { openStudio } from '../../browse/styles/studioDoors.js';
 import { EMAILS_OFF, loadEmailPrefs, saveEmailPrefs } from './emailPrefs.js';
 import { HapticsSetting } from '../../components/HapticsSetting.jsx';
+import { AccountTaste } from './AccountTaste.jsx';
 
 
 // Well-known catalogue places, in order, for the price proof when the
@@ -63,6 +64,7 @@ export function TravelView({ head, destinations, costs, preferId, onOpenStyleSpe
   const v = useTravelValues(t);
   const ts = useSettings()?.travelStyles;
   const [editor, setEditor] = useState(null); // 'origin' | 'party' | null
+  const [tasteOpen, setTasteOpen] = useState(false);
   const homeRef = useRef(null);
   const partyRef = useRef(null);
   const close = () => {
@@ -89,6 +91,14 @@ export function TravelView({ head, destinations, costs, preferId, onOpenStyleSpe
               value={ts.active ? styleName(t, ts.active) : <span className="ac-unset">{t('styles.choose')}</span>}
               onClick={() => openStudio(ts)}
             />
+          )}
+          {/* K1 round 5, lane S: the taste chips' Yes and Niet ik, moved here
+              from Reisstijlen (note 67o); they still steer the ranking. */}
+          {destinations && (
+            <Row icon={HeartIcon} label={t('s5.interests')} expanded={tasteOpen} onClick={() => setTasteOpen((o) => !o)} />
+          )}
+          {destinations && tasteOpen && (
+            <div className="ac-pick"><AccountTaste destinations={destinations} label={t('s5.interests')} /></div>
           )}
         </Group>
       )}

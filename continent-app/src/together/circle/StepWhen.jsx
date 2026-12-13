@@ -1,39 +1,40 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { dayNumber } from '../../lib/circles/window.js';
+import { dayNumber, dayCounts } from '../../lib/circles/window.js';
 import { togetherActions } from '../useTogether.js';
 import { fmtShort, firstName, dateLocale } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { useSend } from '../ui/MiniButton.jsx';
+import { StepIcon } from './stepIcons.jsx';
+import { monthGrid, monthsSpan, heatSteps, notYet, addMonths as addMonth, daysIn as monthDays } from './whenGrid.js';
 
 /**
  * Step 2 of a group, Wanneer (K1, Friends round 4, comp v7 V7Wanneer and
- * V7Data; owner note 62 g: no Herinner, a clear button for your dates,
- * several ranges a person, no "1 tot 25 december" line on top).
+ * V7Data; round 5, comp v13 board D and owner note 67 j: the icon to give
+ * your dates must be better, the part under the dates clearer and more
+ * visual).
  *
- *   Geef je data      the one loud pill: a calendar sheet where you tap a
- *                     first and a last day for each period, the periods
- *                     drawn as ribbons, "Nog een periode" for the next one,
+ *   Jouw data         your periods, each as two calendar leaves with an
+ *                     arrow in a sand pill, with a remove (saved at once)
+ *   Data toevoegen    the terracotta button with a calendar plus: a
+ *                     calendar sheet where you tap a first and a last day
+ *                     for each period, "Nog een periode" for the next one,
  *                     Bewaar (setCircleDays replaces your rows, at most 20)
- *   Jouw data         your periods as ribbons, each with a remove (saved at once)
- *   Wie kan wanneer   the best window first (comp v9 D, owner note 65): two
- *                     calendar leaves and who can; then one lane a joined
- *                     member over one month, their days as soft ribbons and
- *                     the best overlap (bestWindow) lit, its band behind
- *                     every lane
+ *   Wie kan wanneer   the best window (bestWindow) as a terracotta bar with
+ *                     its dates, the faces who can and "<k> van <n>"; then
+ *                     the month as a heat grid (whenGrid.js), Monday first,
+ *                     darker as more are free, the best window solid with
+ *                     rounded ends; a legend and "<naam> nog niet" for the
+ *                     joined members who gave no dates. Ranges over several
+ *                     months step with the arrows by the month's name.
  *
- * Someone who has not joined reads the lanes and gives no dates (078 lets
+ * Someone who has not joined reads the grid and gives no dates (078 lets
  * only a joined member write a range).
  */
-function addMonth(ym, k) {
-  const d = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1 + k, 1));
-  return d.toISOString().slice(0, 7);
-}
-const monthDays = (ym) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0)).getUTCDate();
 const todayYm = () => new Date().toISOString().slice(0, 7);
 
 export function StepWhen({ c, ids, win, me, isMember }) {
@@ -45,43 +46,37 @@ export function StepWhen({ c, ids, win, me, isMember }) {
   const mineRanges = c.availability.filter((a) => a.user_id === me)
     .map((a) => ({ start: a.start_date, end: a.end_date }))
     .sort((a, b) => a.start.localeCompare(b.start));
-  const first = win?.start || c.availability.map((a) => a.start_date).sort()[0] || null;
-  const [ym, setYm] = useState(() => (first ? first.slice(0, 7) : todayYm()));
   const joined = c.members.filter((m) => ids.includes(m.userId))
     .sort((a, b) => (a.userId === me ? -1 : b.userId === me ? 1 : 0));
-  // The members who have not joined yet stand dimmed at the end, with no lane.
-  const others = c.members.filter((m) => !ids.includes(m.userId));
 
   const remove = async (r) => {
     setFail('');
     const next = mineRanges.filter((x) => !(x.start === r.start && x.end === r.end));
     try { await togetherActions.setCircleDays(c.id, next); } catch { setFail(t('fr.failLine')); }
   };
-  const monthLabel = new Intl.DateTimeFormat(dateLocale(lang), { month: 'long', timeZone: 'UTC' })
-    .format(new Date(`${ym}-15T12:00:00Z`));
-  const yearOf = ym.slice(0, 4) !== todayYm().slice(0, 4) ? ` ${ym.slice(0, 4)}` : '';
+  const leaf = (iso) => {
+    const at = new Date(`${iso}T12:00:00Z`);
+    const mon = new Intl.DateTimeFormat(dateLocale(lang), { month: 'short', timeZone: 'UTC' }).format(at).replace('.', '');
+    return <span className="f4s-dt"><small>{mon}</small><b className="num">{at.getUTCDate()}</b></span>;
+  };
 
   return (
     <>
-      {isMember && (
-        <Button ref={giveRef} variant="primary" block haptic="tick" className="f4s-give" aria-haspopup="dialog"
-          iconStart={<HouseIcon.whenDates size={22} />} onClick={() => setSheet(true)}>
-          {t('f4.giveDates')}
-        </Button>
-      )}
-
       {isMember && mineRanges.length > 0 && (
-        <section className="f4s-sect" aria-labelledby="f4s-mine-h">
-          <h2 className="f4s-sect-h" id="f4s-mine-h">{t('f4.yourDates')}</h2>
-          <ul className="f4s-ribbons">
+        <section className="f5t-sect is-first" aria-labelledby="f5t-mine-h">
+          <h2 className="f5t-sect-h" id="f5t-mine-h">{t('f4.yourDates')}</h2>
+          <ul className="f5t-ranges">
             {mineRanges.map((r) => {
               const text = fmtShort(r.start, r.end, lang, j);
               return (
-                <li key={`${r.start}:${r.end}`} className="f4s-ribbon">
-                  <span className="f4s-ribbon-ic" aria-hidden="true"><HouseIcon.whenDates size={20} /></span>
-                  <b className="num">{text}</b>
-                  <Pressable className="f4s-ribbon-x" haptic="tick" aria-label={`${t('tg2.remove')}, ${text}`} onClick={() => remove(r)}>
-                    <HouseIcon.close size={20} />
+                <li key={`${r.start}:${r.end}`} className="f5t-range">
+                  <span className="sr-only">{text}</span>
+                  <span className="f5t-range-leaves" aria-hidden="true">
+                    {leaf(r.start)}
+                    {r.end !== r.start && <><HouseIcon.arrow size={16} />{leaf(r.end)}</>}
+                  </span>
+                  <Pressable className="f5t-range-x" haptic="tick" aria-label={`${t('tg2.remove')}, ${text}`} onClick={() => remove(r)}>
+                    <HouseIcon.close size={18} />
                   </Pressable>
                 </li>
               );
@@ -90,19 +85,14 @@ export function StepWhen({ c, ids, win, me, isMember }) {
         </section>
       )}
       {fail && <p className="fr-line-fail" role="alert">{fail}</p>}
+      {isMember && (
+        <Button ref={giveRef} variant="primary" block haptic="tick" className="f5t-add" aria-haspopup="dialog"
+          iconStart={<StepIcon.calPlus size={22} />} onClick={() => setSheet(true)}>
+          {t('f5t.addDates')}
+        </Button>
+      )}
 
-      <section className="f4s-sect" aria-labelledby="f4s-lanes-h">
-        <div className="f4s-sect-row">
-          <h2 className="f4s-sect-h" id="f4s-lanes-h">{t('f4.whoWhen')}</h2>
-          <span className="f4s-month">
-            <Pressable className="f4s-month-b" haptic="tick" aria-label={t('vr.prevMonth')} onClick={() => setYm((v) => addMonth(v, -1))}><HouseIcon.prev size={16} /></Pressable>
-            <b>{monthLabel}{yearOf}</b>
-            <Pressable className="f4s-month-b" haptic="tick" aria-label={t('vr.nextMonth')} onClick={() => setYm((v) => addMonth(v, 1))}><HouseIcon.next size={16} /></Pressable>
-          </span>
-        </div>
-        {win ? <BestWindow c={c} win={win} joined={joined} me={me} /> : <p className="f4s-best is-none">{t('fr.noWindow')}</p>}
-        <Lanes c={c} ym={ym} joined={joined} others={others} win={win} me={me} />
-      </section>
+      <WhoCanWhen c={c} ids={ids} joined={joined} win={win} me={me} />
 
       {sheet && (
         <DatesSheet c={c} ranges={mineRanges} start={win?.start || mineRanges[0]?.start || null}
@@ -113,105 +103,107 @@ export function StepWhen({ c, ids, win, me, isMember }) {
 }
 
 /**
- * The best window as two calendar leaves (month on a terracotta strip, the
- * day big) and who can: the faces of those whose dates cover every day of
- * it, then an empty ring for each joined member who cannot or gave none.
+ * Wie kan wanneer (comp v13 D): the best window's bar, the month's heat
+ * grid, its legend and who has not answered. The grid is a picture
+ * (aria-hidden); a screen reader reads the window and each person's dates.
  */
-function BestWindow({ c, win, joined, me }) {
+function WhoCanWhen({ c, ids, joined, win, me }) {
   const { t, lang } = useI18n();
-  const a = dayNumber(win.start);
-  const b = dayNumber(win.end);
+  const j = t('friends.dateJoin');
+  const span = useMemo(() => monthsSpan(c.availability, ids), [c.availability, ids]);
+  const counts = useMemo(() => dayCounts(c.availability, ids), [c.availability, ids]);
+  const home = win?.start?.slice(0, 7) || span[0] || todayYm();
+  const [picked, setPicked] = useState('');
+  // The month shown: the one picked with the arrows while it is still in the
+  // span, else the best window's month.
+  const ym = picked && span.includes(picked) ? picked : home;
+  const at = span.indexOf(ym);
+  const total = win?.total || ids.length;
+  const grid = monthGrid(ym, counts, total, win);
+  const steps = heatSteps(total);
+  const missing = notYet(ids, c.availability).map((id) => joined.find((m) => m.userId === id)).filter(Boolean);
+  const nameOf = (m) => (m.userId === me ? t('tg.you') : firstName(m.name));
+  const list = (names) => { try { return new Intl.ListFormat(dateLocale(lang), { type: 'conjunction' }).format(names); } catch { return names.join(', '); } };
+  const monthLabel = new Intl.DateTimeFormat(dateLocale(lang), { month: 'long', timeZone: 'UTC' }).format(new Date(`${ym}-15T12:00:00Z`))
+    + (ym.slice(0, 4) !== todayYm().slice(0, 4) ? ` ${ym.slice(0, 4)}` : '');
+  const wd = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(dateLocale(lang), { weekday: 'short', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(2027, 1, 1 + i))).replace('.', '').slice(0, 2));
+  // Who can: the joined members whose dates cover every day of the window.
   const can = (p) => {
-    const rows = c.availability.filter((r) => r.user_id === p.userId)
-      .map((r) => [dayNumber(r.start_date), dayNumber(r.end_date)]);
+    if (!win) return false;
+    const a = dayNumber(win.start);
+    const b = dayNumber(win.end);
+    const rows = c.availability.filter((r) => r.user_id === p.userId).map((r) => [dayNumber(r.start_date), dayNumber(r.end_date)]);
     for (let d = a; d <= b; d += 1) if (!rows.some(([x, y]) => x <= d && y >= d)) return false;
     return true;
   };
   const yes = joined.filter(can);
-  const no = joined.filter((p) => !yes.includes(p));
-  const leaf = (iso) => {
-    const at = new Date(`${iso}T12:00:00Z`);
-    const mon = new Intl.DateTimeFormat(dateLocale(lang), { month: 'short', timeZone: 'UTC' }).format(at).replace('.', '');
-    return (
-      <span className="f4s-dt">
-        <small>{mon}</small>
-        <b className="num">{at.getUTCDate()}</b>
-      </span>
-    );
-  };
-  const said = win.count === win.total ? t('vr.everyone') : t('vr.nOfCan', { n: win.count, total: win.total });
-  return (
-    <div className="f4s-win">
-      <p className="sr-only">{`${t('fr.bestDays')}: ${fmtShort(win.start, win.end, lang, t('friends.dateJoin'))}, ${said}`}</p>
-      <span className="f4s-win-dates" aria-hidden="true">
-        {leaf(win.start)}
-        {win.end !== win.start && <><span className="f4s-win-link" />{leaf(win.end)}</>}
-      </span>
-      <span className="f4s-win-who" aria-hidden="true">
-        <span className="f4s-win-faces">
-          {yes.map((p) => <Face key={p.userId} id={p.userId} me={me} name={p.name} emoji={p.emoji} size="xs" />)}
-          {no.map((p) => <Face key={p.userId} id={p.userId} me={me} name={p.name} size="xs" state="open" />)}
-        </span>
-        <b><em className="num">{win.count}</em> {t('studio.bestCan', { total: win.total })}</b>
-      </span>
-    </div>
-  );
-}
 
-/** Who can when: one lane a person over one month, the best days lit. */
-function Lanes({ c, ym, joined, others, win, me }) {
-  const { t, lang } = useI18n();
-  const n = monthDays(ym);
-  const m0 = dayNumber(`${ym}-01`);
-  const m1 = m0 + n - 1;
-  const at = (dn) => (dn - m0) / n;
-  const w0 = win ? Math.max(dayNumber(win.start), m0) : null;
-  const w1 = win ? Math.min(dayNumber(win.end), m1) : null;
-  const lit = win && w0 <= w1;
-  const dayLabel = (iso) => new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
   return (
-    <div className="f4s-lanes" style={lit ? { '--l': at(w0), '--w': (w1 - w0 + 1) / n } : undefined}>
-      {lit && <span className="f4s-lanes-best" aria-hidden="true" />}
-      <div className="f4s-axis" aria-hidden="true">
-        {[1, 8, 15, 22, 29].filter((d) => d <= n).map((d) => <span key={d} style={{ '--l': (d - 0.5) / n }}>{d}</span>)}
+    <section className="f5t-sect" aria-labelledby="f5t-when-h">
+      <div className="f5t-sect-row">
+        <h2 className="f5t-sect-h" id="f5t-when-h">{t('f4.whoWhen')}</h2>
+        <span className="f5t-month">
+          {span.length > 1 && (
+            <Pressable className="f5t-month-b" haptic="tick" aria-label={t('vr.prevMonth')} disabled={at <= 0}
+              onClick={() => setPicked(addMonth(ym, -1))}><HouseIcon.prev size={16} /></Pressable>
+          )}
+          <b aria-live="polite">{monthLabel}</b>
+          {span.length > 1 && (
+            <Pressable className="f5t-month-b" haptic="tick" aria-label={t('vr.nextMonth')} disabled={at < 0 || at >= span.length - 1}
+              onClick={() => setPicked(addMonth(ym, 1))}><HouseIcon.next size={16} /></Pressable>
+          )}
+        </span>
       </div>
-      <ul className="f4s-lane-list">
-        {joined.map((p) => {
-          const rows = c.availability.filter((a) => a.user_id === p.userId)
-            .map((a) => ({ a: Math.max(dayNumber(a.start_date), m0), b: Math.min(dayNumber(a.end_date), m1), s: a.start_date, e: a.end_date }))
-            .filter((r) => r.a <= r.b);
-          const said = rows.length
-            ? rows.map((r) => fmtShort(r.s, r.e, lang, t('friends.dateJoin'))).join(', ')
-            : t('f4.noDatesYet');
-          return (
-            <li key={p.userId} className="f4s-lane">
-              <Face id={p.userId} me={me} name={p.name} emoji={p.emoji} size="s" />
-              <span className="sr-only">{`${p.userId === me ? t('tg.you') : firstName(p.name)}: ${said}`}</span>
-              <span className="f4s-lane-track" aria-hidden="true">
-                {rows.map((r) => {
-                  const lo = lit ? Math.max(r.a, w0) : null;
-                  const hi = lit ? Math.min(r.b, w1) : null;
-                  return (
-                    <React.Fragment key={`${r.a}:${r.b}`}>
-                      <i className="f4s-lane-bar" style={{ '--l': at(r.a), '--w': (r.b - r.a + 1) / n }} />
-                      {lit && lo <= hi && <i className="f4s-lane-bar is-best" style={{ '--l': at(lo), '--w': (hi - lo + 1) / n }} />}
-                    </React.Fragment>
-                  );
-                })}
-              </span>
-            </li>
-          );
+
+      {win ? (
+        <div className="f5t-best">
+          <b className="f5t-best-d">{fmtShort(win.start, win.end, lang, j)}</b>
+          <span className="f5t-best-faces" aria-hidden="true">
+            {yes.map((p) => <Face key={p.userId} id={p.userId} me={me} name={p.name} emoji={p.emoji} size="xs" />)}
+          </span>
+          <span className="f5t-best-n num">
+            <span className="sr-only">{`${t('fr.bestDays')}: `}</span>
+            {win.count === win.total ? t('vr.everyone') : t('f5t.nOf', { n: win.count, total: win.total })}
+          </span>
+        </div>
+      ) : <p className="f5t-best is-none">{t('fr.noWindow')}</p>}
+
+      <div className="f5t-cal" aria-hidden="true">
+        {wd.map((w, i) => <span key={`w${i}`} className="f5t-cal-wd">{w}</span>)}
+        {Array.from({ length: grid.lead }, (_, i) => <span key={`b${i}`} />)}
+        {grid.cells.map((d) => {
+          const col = (grid.lead + d.day - 1) % 7;
+          const cls = ['f5t-cal-d', `is-l${d.level}`, d.best && 'is-best', d.edge.includes('a') && 'is-a', d.edge.includes('b') && 'is-b',
+            col === 0 && 'is-row-a', col === 6 && 'is-row-b'].filter(Boolean).join(' ');
+          return <span key={d.iso} className={cls}>{d.day}</span>;
         })}
-        {others.map((p) => (
-          <li key={p.userId} className="f4s-lane is-out">
-            <Face id={p.userId} me={me} name={p.name} emoji={p.emoji} size="s" />
-            <span className="sr-only">{`${firstName(p.name)}: ${t('fr.whoAsked')}`}</span>
-            <span className="f4s-lane-track" aria-hidden="true" />
-          </li>
-        ))}
+      </div>
+      <ul className="sr-only">
+        {joined.map((p) => {
+          const rows = c.availability.filter((a) => a.user_id === p.userId && a.start_date.slice(0, 7) <= ym && a.end_date.slice(0, 7) >= ym);
+          const said = rows.length ? rows.map((r) => fmtShort(r.start_date, r.end_date, lang, j)).join(', ') : t('f4.noDatesYet');
+          return <li key={p.userId}>{`${nameOf(p)}: ${said}`}</li>;
+        })}
       </ul>
-      {lit && <span className="sr-only">{`${t('fr.bestDays')}: ${dayLabel(win.start)}`}</span>}
-    </div>
+
+      <div className="f5t-legend">
+        <span className="f5t-legend-k" aria-hidden="true">
+          {steps.map((s) => (
+            <span key={s.level} className="f5t-legend-i"><i className={`is-l${s.level}`} />{s.from === s.to ? s.from : `${s.from}+`}</span>
+          ))}
+          {win && <span className="f5t-legend-i"><i className="is-best" />{t('f5t.best')}</span>}
+        </span>
+        {missing.length > 0 && (
+          <span className="f5t-notyet">
+            <span className="f5t-notyet-faces" aria-hidden="true">
+              {missing.slice(0, 3).map((p) => <Face key={p.userId} id={p.userId} me={me} name={p.name} emoji={p.emoji} size="xs" state="open" />)}
+            </span>
+            {t('f5t.notYetWho', { names: list(missing.map(nameOf)) })}
+          </span>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -88,6 +88,8 @@ export const TOGETHER_VIEWS = Object.freeze([
   'who',
   // K1, Friends round 3: a kring's page (its hub) and its Kosten across its trips.
   'circlehub', 'circlecosts',
+  // K1, Friends round 5 (lane C): a group's one chat (087).
+  'circlechat',
 ]);
 const TOGETHER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 

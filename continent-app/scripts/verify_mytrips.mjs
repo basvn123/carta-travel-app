@@ -129,18 +129,23 @@ async function runOne(browser, v, w) {
       const pr = plate?.getBoundingClientRect();
       const face = p.querySelector('.mte-top .mte-me');
       const fr = face?.getBoundingClientRect();
+      const top = p.querySelector('.mte-top');
+      const h1 = top?.querySelector('h1');
+      const rights = [...(top?.children || [])].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().right);
       return {
-        // K1 round 3 (owner V10, comp v7): the Boeking pill top right, the tab strip right under it, edge to edge.
-        plate: !!plate && pr.height >= 40 && (plate.getAttribute('aria-label') || '').length > 3 && plate.innerText.trim().length > 3,
-        row: (() => { const st = p.querySelector('.mte-strip')?.getBoundingClientRect(); return !!st && st.top >= pr.bottom - 1 && Math.abs(st.right - pr.right) < 2; })(),
+        // K1 round 5 (note 67p, comp v13 L): Add a booking is a round icon
+        // button of at least 44 px whose name says the action; the row is the
+        // title, the booking and the face; the tab strip right under it, edge to edge.
+        plate: !!plate && pr.height >= 44 && pr.width >= 44 && Math.abs(pr.width - pr.height) < 1 && (plate.getAttribute('aria-label') || '').length > 3,
+        row: (() => { const st = p.querySelector('.mte-strip')?.getBoundingClientRect(); return !!st && st.top >= pr.bottom - 1 && Math.abs(st.right - Math.max(...rights)) < 2; })(),
         counts: [...p.querySelectorAll('[role="tab"]')].filter((t) => /\d/.test(t.innerText)).length,
         h1: p.querySelectorAll('h1').length,
+        // The calm title shows (note 67p), and no greeting ("Hi Bas") is left.
+        title: !!h1 && h1.getClientRects().length > 0 && h1.innerText.trim().length > 2 && !/^(Hi|Hoi)\b/m.test(top.innerText),
         face: innerWidth >= 1024 || (!!face && fr.width >= 44 && !!face.querySelector('a, button')),
       };
     });
-    // The drawn title went with 38a0a20203 (owner 2026-12-08, "My trips without
-    // its title"); the h1 stays for screen readers, counted above.
-    if (!head.plate || !head.row || head.counts || head.h1 !== 1 || !head.face) { row.head = head; row.ok = false; }
+    if (!head.plate || !head.row || head.counts || head.h1 !== 1 || !head.title || !head.face) { row.head = head; row.ok = false; }
     // K1 commit 11 (`mytrips-desktop.png`): from 1024 px two panes, the next
     // trip (or today) and Your Europe's map on the right beside the head, the
     // next trip not repeated on the left; below 1024 one column under the head.
@@ -354,7 +359,7 @@ async function ticketChecks(browser, w) {
 // you stand equal the tab's, before and after a cost is added there. The
 // block opens Costs; Add a cost, Say it and Scan open Costs on that way; the
 // pinned bar stands over the dock, in view; More starts with Open trip; the
-// photo opens today and Tomorrow its day, Add photos asks for a file, People
+// photo opens the whole trip (round 5, note 67q) and Tomorrow its day, Add photos asks for a file, People
 // opens the share panel. A row's tick survives a reload (variant 1, which
 // has rows).
 // K1, trip overview (decision 2026-12-10): every tap on the live trip card
@@ -605,7 +610,7 @@ async function travelChecks(browser, w) {
     if ((await page.locator('.tph-tile').count()) !== before + 1) bad('a photo on a full phone still shows a tile');
   }
   await ctx.close();
-  // The photo opens today; Tomorrow leaves for its day; People opens the share panel.
+  // The photo opens the trip (round 5); Tomorrow leaves for its day; People opens the share panel.
   ({ ctx, page } = await fresh());
   travelStep = 'discs';
   // People opens Delen, its own full-screen page since K1 round 3 (W3);
@@ -616,12 +621,51 @@ async function travelChecks(browser, w) {
     if (await page.locator('.tshr').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
     if (!(await page.locator('[data-mte="today"]').isVisible())) bad('People left My trips');
   } else bad('no People disc on a trip with a crew');
-  travelStep = 'today in Reizen';
-  await page.locator('[data-mte="today"] .mte-hero-name button').click();
-  await page.locator('.day-ws').waitFor({ timeout: 60000 });
+  // K1 round 5 (owner note 67q, comp v13 L): the card's photo and "Open trip"
+  // open the WHOLE trip, not today. A day opens from there; Back from the day
+  // is the trip, Back from the trip is Reizen: with the app's own backs and
+  // with the browser's (a phone's swipe back is the same history step).
+  await ctx.close();
+  for (const [door, backs] of [['.r5-now-go', 'app'], ['[data-r5="photo"]', 'browser']]) {
+    ({ ctx, page } = await fresh());
+    travelStep = `${door} in Reizen, ${backs} backs`;
+    const card = await page.evaluate(() => {
+      const c = document.querySelector('[data-mte="today"] [data-mte="ticket"]');
+      return { words: c?.innerText || '', go: !!c?.querySelector('[data-mte="open-trip"]') };
+    });
+    if (/Tap to open today|Only you/i.test(card.words)) bad(`the card still says "Tap to open today" or "Only you": ${card.words.replace(/\s+/g, ' ')}`);
+    if (!card.go) bad('the card has no Open trip pill');
+    await page.locator(`[data-mte="today"] ${door}`).click();
+    await page.locator('.tpg-strip').waitFor({ timeout: 60000 }).catch(() => bad(`${door} opened no trip page`));
+    await page.waitForTimeout(1500);
+    const f1 = await inLayer(page, `${door} (the trip)`, bad);
+    if (f1.tabs.length !== 4) bad(`${door} did not open the whole trip`);
+    if (await page.locator('.day-ws').evaluateAll((els) => els.some((e) => e.getClientRects().length && !e.closest('.tab-keep-hidden')))) bad(`${door} opened a day, not the trip`);
+    // A day from the trip page's day strip.
+    await page.locator('.tpg-itin button').nth(1).click();
+    await page.locator('.day-ws').first().waitFor({ timeout: 60000 });
+    await page.waitForTimeout(1500);
+    await inLayer(page, `a day from the trip (${backs})`, bad);
+    if (backs === 'app') { await page.keyboard.press('Escape'); await page.waitForTimeout(400); await page.locator('.dayh-back, .dayws-pagebar .page-bar-back').first().click(); } else await page.goBack();
+    await page.waitForTimeout(1500);
+    const f2 = await layerFacts(page);
+    if (f2.list || f2.tabs.length !== 4) bad(`Back from the day (${backs}) did not return to the trip`);
+    if (backs === 'app') await page.locator('.ts-back').first().click(); else await page.goBack();
+    await page.waitForTimeout(1500);
+    const f3 = await layerFacts(page);
+    if (!f3.list || !f3.trips) bad(`Back from the trip (${backs}) did not return to Reizen`);
+    await ctx.close();
+  }
+  // More's Open today: one day, and its Back is Reizen.
+  ({ ctx, page } = await fresh());
+  travelStep = 'Open today in More';
+  await page.locator('[data-mte="today"] .mt-menu > button').click();
+  await page.waitForTimeout(400);
+  await page.locator('[role="menu"] [role="menuitem"]', { hasText: /Open today/i }).first().click();
+  await page.locator('.day-ws').first().waitFor({ timeout: 60000 }).catch(() => bad('Open today opened no day'));
   await page.waitForTimeout(1500);
-  await inLayer(page, 'the photo (today)', bad);
-  await backToList(page, '.dayh-back, .dayws-pagebar .page-bar-back', 'the photo (today)', bad);
+  await inLayer(page, 'Open today', bad);
+  await backToList(page, '.dayh-back, .dayws-pagebar .page-bar-back', 'Open today', bad);
   await ctx.close();
   ({ ctx, page } = await fresh());
   travelStep = 'Tomorrow in Reizen';
@@ -787,7 +831,7 @@ async function bookingChecks(browser, w) {
   const fails = [];
   const bad = (m) => fails.push(m);
   try {
-    await page.locator('.mte-plate').first().click();
+    await page.locator('[data-mte="book"]').first().click();
     const sheet = page.locator('.fsheet.mt-book');
     await sheet.waitFor({ timeout: 8000 });
     await page.waitForTimeout(500);
@@ -818,7 +862,7 @@ async function bookingChecks(browser, w) {
     // as the ticket's name (session 7: the judge's probe looked for a field).
     await page.keyboard.press('Escape');
     await page.waitForTimeout(600);
-    await page.locator('.mte-plate').first().click();
+    await page.locator('[data-mte="book"]').first().click();
     await sheet.waitFor({ timeout: 8000 });
     await page.waitForTimeout(400);
     await sheet.locator('[data-way="type"]').click();

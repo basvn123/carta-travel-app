@@ -1,40 +1,45 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button } from '../components/ui/index.js';
 import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { COUNTRY_ISO2 } from '../components/CountryFlag.jsx';
-import { formatMoney } from '../lib/money.js';
 import { parseFavKey } from '../lib/favorites.js';
 import { loadVisitedCountries } from '../lib/visitedCountries.js';
 import { useEuropeMap } from '../auth/mytrips/atlas/plateData.js';
 import { MenuSheet, MenuRow } from '../auth/mytrips/MenuSheet.jsx';
 import { useTogether, togetherActions, shareOf } from './useTogether.js';
-import { nameOf, firstName, fmtShort } from './parts.jsx';
+import { nameOf, firstName } from './parts.jsx';
 import { claimShared } from '../lib/sharedElement.js';
-import { AskJoin } from './AskJoin.jsx';
 import { Face } from './ui/Face.jsx';
 import { SubHead } from './ui/SubHead.jsx';
 import { ConfirmSheet } from './ui/ConfirmSheet.jsx';
 import { UndoLine } from './ui/UndoLine.jsx';
 import { useSend } from './ui/MiniButton.jsx';
 import { usePending } from './usePending.js';
-import { usePlaceNames, joinNames } from './PlaceName.jsx';
+import { friendTripsOf, planDayDate, emptyOf, sinceMonth } from './friendTrips.js';
+import { useWithFriend, useTripNames, SharedTrip, TripsStack, TripsSheet, NoTrips } from './FriendTrips.jsx';
 
 /**
- * A friend's page (T930; K1 reel tabs v2, checkpoint E, `friends-friend.png`,
- * `friends-block-confirm.png`): their face large in a cream ring, name and
- * handle; "Invite Sam to a trip" as the go pill, opening your coming trips as
- * photo rows in a sheet (each row shows working, done and failed); "Where you
- * have both been", the Europe plate in three tones from the countries each
- * side shows, with the three counts; their tip for a country you plan as a
- * row (only if they share tips; what a trip cost is never shown, T937); "You
- * both saved" as photo cards with the day price and "Plan" (only if they share
- * saves); their next trip as a photo with "Ask to join" (T939, migration 057).
- * "..." holds Remove (the dark line with Undo: a delayed commit, no call
- * reverses it) and Block (a confirm sheet first: it cannot be undone). Both
- * are silent: the other side is never told.
+ * A friend's page (T930; K1 Friends round 5, comp v13 boards A to A4, owner
+ * notes 67a, 68d, 68e and 69). First what the two of you share: the face,
+ * the name and since when you are friends; "Samen op reis", your next trip
+ * together as a photo with "Plan samen een dag" (only on a trip you are both
+ * on, note 67a); "Allebei bewaard" as three photo tiles, each one plans
+ * that place (only if they share saves). Then "Reizen van <naam>": one sand
+ * card that opens her trips in a full screen sheet (FriendTrips.jsx), or two
+ * blank postcards and "Plan samen een reis" when she shares none. Their
+ * trips no longer stand on the page as a list (note 67a: it read as random
+ * and intrusive). Below: where you have both been (the Europe plate) and
+ * their tip for a country you plan, as before.
+ *
+ * What may show is unchanged: her trips are only what list_friend_trips
+ * gives (what she shares), plus trips you are on yourself (friendTrips.js).
+ *
+ * "..." holds "Nodig <naam> uit voor een reis" (your coming trips as photo
+ * rows), Remove (the dark line with Undo: a delayed commit, no call reverses
+ * it) and Block (a confirm sheet first: it cannot be undone). Both are
+ * silent: the other side is never told.
  */
 
 const isoOfName = (n) => COUNTRY_ISO2[n] || (/^[A-Z]{2}$/.test(n || '') ? n : null);
@@ -113,22 +118,30 @@ function InviteRow({ plan, destinations, who, onInvite }) {
   );
 }
 
-export function FriendView({ headRef, onBack, friendId, destinations, costs, favorites, onGone, onPlanPlace }) {
+export function FriendView({
+  headRef, onBack, friendId, destinations, favorites, onGone, onPlanPlace, onPlanDay, onOpenTripPlan, onNewGroup,
+}) {
   const { t, lang } = useI18n();
   const s = useTogether();
   const link = s.links.find((l) => l.userId === friendId && l.kind === 'friend');
   const [menu, setMenu] = useState(false);
   const [inviting, setInviting] = useState(false);
   const [blocking, setBlocking] = useState(false);
+  const [tripsOpen, setTripsOpen] = useState(false);
   const [blockState, runBlock] = useSend();
   const moreRef = useRef(null);
-  const inviteRef = useRef(null);
+  const stackRef = useRef(null);
   const pending = usePending();
 
   const share = shareOf(s, friendId);
   const today = todayIso();
   const theirTrips = useMemo(() => s.friendTrips.filter((tr) => tr.ownerId === friendId), [s.friendTrips, friendId]);
   const myOwn = useMemo(() => s.myPlans.filter((p) => !p.coplan), [s.myPlans]);
+  const withFriend = useWithFriend(friendId);
+  // Her trips: what she shares, plus the ones you are both on (friendTrips.js).
+  const list = useMemo(() => friendTripsOf({ friendId, friendTrips: s.friendTrips, myPlans: s.myPlans, withFriend, today }),
+    [friendId, s.friendTrips, s.myPlans, withFriend, today]);
+  const tripName = useTripNames(destinations, list.trips);
 
   const you = useMemo(() => {
     const set = new Set();
@@ -162,17 +175,10 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
     const mine = new Set([...(favorites || []), ...(s.mockSaves || [])]);
     if (!share.showSaves || !mine.size) return [];
     return share.saves.filter((k) => mine.has(k)).map(parseFavKey)
-      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).map((p) => destinations[p.id]).slice(0, 4);
+      .filter((p) => p && p.kind === 'dest' && destinations?.[p.id]).map((p) => destinations[p.id]);
   }, [share, favorites, destinations, s.mockSaves]);
 
-  const next = useMemo(() => theirTrips
-    .filter((tr) => tr.endDate && tr.endDate >= today)
-    .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))[0] || null, [theirTrips, today]);
-
   const invitable = myOwn.filter((p) => !p.end_date || p.end_date >= today).slice(0, 8);
-  // The next trip's places in the reader's language: the trip row keeps the
-  // catalogue's English names ("Lisbon" on a Dutch page, verify_vrienden v4).
-  const placeName = usePlaceNames(destinations, next?.destinationIds || []);
 
   if (!link) {
     // Someone who is gone: one line and the back disc.
@@ -186,7 +192,9 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
   }
   const name = nameOf(link);
   const who = firstName(name);
+  const friend = { userId: link.userId, name, emoji: link.avatarEmoji, first: who };
   const removing = pending.isHidden(`friend:${link.id}`);
+  const since = sinceMonth(link.createdAt, lang, today);
   // Remove: the page stays while the line runs; Undo keeps the friend. The
   // call runs when the line ends (or the page is left), then home.
   const remove = () => {
@@ -198,40 +206,77 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
     if (blockState === 'working' || blockState === 'done') return;
     runBlock(() => togetherActions.block(link.id)).then((ok) => { if (ok) onGone?.(); });
   };
-  const nextDest = next ? (next.destinationIds || []).map((id) => destinations?.[id]).find(Boolean) : null;
-  const nextIds = next?.destinationIds || [];
-  const nextName = !next ? '' : next.label || (nextIds.length
-    ? joinNames(nextIds.map((id, i) => placeName(id, (next.cities || [])[i] || '')), lang)
-    : (next.cities || []).join(', '));
-  const dayOf = (d) => costs?.get?.(d.id)?.dayEur;
+  const next = list.sharedNext;
+  const nextDest = next ? next.destinationIds.find((id) => destinations?.[id]) || next.destinationIds[0] : null;
+  // Plan samen een dag: only on your trip together (canPlanDay), from its first day.
+  const planDay = next && nextDest && onPlanDay ? () => onPlanDay(nextDest, planDayDate(next, today)) : null;
+  const openTrip = onOpenTripPlan ? (tr) => onOpenTripPlan({ id: tr.planId }) : null;
+  const newTrip = onNewGroup ? () => onNewGroup(friendId) : null;
+  // The one way on from an empty place (comp v13 A3, A4).
+  const ways = {
+    planTrip: newTrip && { label: t('fp.planTrip'), icon: <HouseIcon.plus size={18} />, onClick: () => { setTripsOpen(false); newTrip(); } },
+    planDay: planDay && { label: t('tg.planDayTogether'), icon: <HouseIcon.calendar size={18} />, onClick: () => { setTripsOpen(false); planDay(); } },
+  };
+  const none = emptyOf('page', { canNewTrip: Boolean(newTrip) });
 
   return (
-    <div className={`tg-page vr-page fr-page fr-sub-page fr-friend${removing ? ' is-leaving' : ''}`}>
+    <div className={`tg-page vr-page fr-page fr-sub-page fr-friend fp-page${removing ? ' is-leaving' : ''}`}>
       <div className="vr-wash" aria-hidden="true" />
       <SubHead title="" onBack={onBack} moreLabel={t('tg.more')} moreRef={moreRef} onMore={() => setMenu(true)} />
-      <div className="fr-fhero">
+      <div className="fr-fhero fp-hero">
         {/* The face tapped on Friends grows into this one (G16 v3). */}
-        <span className="fr-found-ring" ref={(el) => claimShared(el, `friend:${link.userId}`)}>
+        <span className="fr-found-ring fp-face" ref={(el) => claimShared(el, `friend:${link.userId}`)}>
           <Face id={link.userId} name={name} emoji={link.avatarEmoji} size="xl" />
         </span>
         <h1 className="fr-fhero-h" ref={headRef} tabIndex={-1} data-focus-quiet="">{name}</h1>
-        <span className="fr-fhero-at">@{link.handle}</span>
+        {since && <span className="fp-chip fp-since"><HouseIcon.people size={16} />{t('fp.since', { month: since })}</span>}
       </div>
-      {invitable.length > 0 && (
-        <Button ref={inviteRef} variant="primary" go block className="fr-invite-go" haptic="tick" aria-haspopup="menu" aria-expanded={inviting}
-          onClick={() => setInviting(true)}>
-          {t('fr.inviteWho', { who })}
-        </Button>
+
+      {next && (
+        <section className="fr-fsect fp-sect" aria-labelledby="fp-together-h">
+          <h2 className="fr-fsect-h" id="fp-together-h">{t('fp.together')}</h2>
+          <SharedTrip trip={next} name={tripName(next)} destinations={destinations} today={today} friend={friend}
+            onOpen={next.planId && openTrip ? () => openTrip(next) : null} onPlanDay={planDay} />
+        </section>
       )}
+      {bothSaved.length > 0 && (
+        <section className="fr-fsect fp-sect" aria-labelledby="fp-both-h">
+          <h2 className="fr-fsect-h" id="fp-both-h">{t('fp.bothSaved')}<small className="num">{bothSaved.length}</small></h2>
+          <ul className="fp-tiles">
+            {bothSaved.slice(0, 3).map((d) => {
+              const img = <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="fp-tile-img" maxWidth={480} sizes="(min-width: 768px) 200px, 32vw" ratio={[1, 1]} />;
+              return (
+                <li key={d.id}>
+                  {/* The whole tile plans the place (note 68d: no pill on it). */}
+                  {onPlanPlace ? (
+                    <Pressable className="fp-tile" haptic="tick" aria-label={`${t('tg.planTogether')}: ${d.city}`} onClick={() => onPlanPlace(d.id)}>
+                      {img}<b aria-hidden="true">{d.city}</b>
+                    </Pressable>
+                  ) : <span className="fp-tile">{img}<b>{d.city}</b></span>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      <section className="fr-fsect fp-sect" aria-labelledby="fp-trips-h">
+        <h2 className="fr-fsect-h" id="fp-trips-h">{t('fp.tripsOf', { who })}</h2>
+        {list.trips.length ? (
+          <TripsStack ref={stackRef} trips={list.trips} upcoming={list.upcoming} past={list.past} destinations={destinations}
+            open={tripsOpen} onOpen={() => setTripsOpen(true)} />
+        ) : (
+          <NoTrips title={t(none.title)} line={t(none.line)} action={none.action ? ways[none.action] : null} />
+        )}
+      </section>
 
       {(you.size > 0 || them.size > 0) && (
-        <section className="fr-fsect" aria-labelledby="fr-duo-h">
+        <section className="fr-fsect fp-sect" aria-labelledby="fr-duo-h">
           <h2 className="fr-fsect-h" id="fr-duo-h">{t('fr.bothBeen')}</h2>
           <DuoMap you={you} them={them} name={who} t={t} />
         </section>
       )}
       {inCountry && (
-        <section className="fr-fsect" aria-labelledby="fr-tip-h">
+        <section className="fr-fsect fp-sect" aria-labelledby="fr-tip-h">
           <h2 className="fr-fsect-h" id="fr-tip-h">{t('tg.whoIn', { who, country: regionName(inCountry.iso, lang) })}</h2>
           <div className="fr-tip">
             <Face id={link.userId} name={name} emoji={link.avatarEmoji} size="s" />
@@ -239,45 +284,20 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
           </div>
         </section>
       )}
-      {bothSaved.length > 0 && (
-        <section className="fr-fsect" aria-labelledby="fr-both-h">
-          <h2 className="fr-fsect-h" id="fr-both-h">{t('tg.bothSaved')}<small>{t('cmp.day')}</small></h2>
-          <ul className="fr-saved">
-            {bothSaved.map((d) => (
-              <li key={d.id} className="fr-saved-card">
-                <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="fr-saved-img" maxWidth={640} sizes="(min-width: 768px) 300px, 45vw" ratio={[4, 5]} />
-                <span className="fr-saved-tx">
-                  <small>{d.country || ISO_NAME[d.iso2] || ''}</small>
-                  <b>{d.city}</b>
-                  <b className="num">{Number.isFinite(dayOf(d)) ? formatMoney(dayOf(d), { precision: 'whole' }) : t('pf.side.notYet')}</b>
-                </span>
-                {onPlanPlace && (
-                  <Pressable className="fr-mini fr-on-photo" haptic="tick" aria-label={`${t('tg.planTogether')}: ${d.city}`} onClick={() => onPlanPlace(d.id)}>
-                    <HouseIcon.plus size={16} /><span>{t('fr.plan')}</span>
-                  </Pressable>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {next && (
-        <section className="fr-fsect" aria-labelledby="fr-next-h">
-          <h2 className="fr-fsect-h" id="fr-next-h">{t('fr.nextTripOf', { who })}</h2>
-          <div className="fr-next">
-            <HeroImage url={nextDest?.image?.url || null} city={nextDest?.city || (next.cities || [])[0]} iso2={nextDest?.iso2}
-              className="fr-next-img" maxWidth={1280} sizes="(min-width: 768px) 640px, calc(100vw - 40px)" ratio={[4, 3]} />
-            <span className="fr-next-tx">
-              <span>{fmtShort(next.startDate, next.endDate, lang, t('friends.dateJoin'))}</span>
-              <b>{nextName}</b>
-            </span>
-            <AskJoin trip={next} className="fr-on-photo" />
-          </div>
-        </section>
-      )}
 
+      {tripsOpen && (
+        <TripsSheet friend={friend} list={list} destinations={destinations} onOpenTrip={openTrip} emptyAction={ways}
+          onClose={() => { setTripsOpen(false); stackRef.current?.focus?.(); }} />
+      )}
       {menu && (
-        <MenuSheet title={name} labelId="fr-friend-menu-h" anchorRef={null} onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
+        <MenuSheet title={name} note={link.handle ? `@${link.handle}` : ''} labelId="fr-friend-menu-h" anchorRef={null}
+          onClose={() => { setMenu(false); moreRef.current?.focus?.(); }}>
+          {/* Round 5: the invite moved here from the top of the page (comp v13 A has none). */}
+          {invitable.length > 0 && (
+            <MenuRow icon={<HouseIcon.invite size={20} />} aria-haspopup="menu" onClick={() => { setMenu(false); setInviting(true); }}>
+              {t('fr.inviteWho', { who })}
+            </MenuRow>
+          )}
           <MenuRow icon={<HouseIcon.close size={20} />} onClick={remove}>{t('friends.remove')}</MenuRow>
           <MenuRow icon={<HouseIcon.hide size={20} />} danger onClick={() => { setMenu(false); setBlocking(true); }}>{t('fr.blockWho', { who })}</MenuRow>
         </MenuSheet>
@@ -289,7 +309,7 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
           onClose={() => { setBlocking(false); moreRef.current?.focus?.(); }} />
       )}
       {inviting && (
-        <MenuSheet title={t('fr.inviteWho', { who })} labelId="fr-invite-trip-h" onClose={() => { setInviting(false); inviteRef.current?.focus?.(); }}>
+        <MenuSheet title={t('fr.inviteWho', { who })} labelId="fr-invite-trip-h" onClose={() => { setInviting(false); moreRef.current?.focus?.(); }}>
           {invitable.map((p) => (
             <InviteRow key={p.id} plan={p} destinations={destinations} who={who} onInvite={(id) => togetherActions.inviteToTrip(id, friendId)} />
           ))}

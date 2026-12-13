@@ -3,7 +3,7 @@
 // trip figure seam in hubFacts.js. Run: npm test (continent-app/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFacts, planTiles, nextMove, calendarLeaf, owesVotes } from '../src/together/circle/nextStep.js';
+import { planFacts, planTiles, nextMove, calendarLeaf, owesVotes, whereDecided, planStep, ticketSteps, timeLeft } from '../src/together/circle/nextStep.js';
 import { tripFigure } from '../src/together/circle/hubFacts.js';
 
 const NOW = Date.parse('2027-04-01T10:00:00Z');
@@ -38,7 +38,8 @@ test('a new group with only you: Wie waits on you, the dock says invite', () => 
 test('your dates missing: Wanneer is yours and comes before your vote', () => {
   const c = circle({ availability: [{ user_id: 'ana' }, { user_id: 'sam' }] });
   const f = facts(c);
-  assert.deepEqual(states(f), ['done', 'mine', 'mine', 'open', 'locked']);
+  // Round 5: Reis stays locked until Waar is decided.
+  assert.deepEqual(states(f), ['done', 'mine', 'mine', 'locked', 'locked']);
   assert.equal(planTiles(f)[0].word.n, 3);
   assert.equal(nextMove(f).kind, 'dates');
 });
@@ -112,4 +113,93 @@ test('the trip figure: only a whole figure when fare and stay are both real', ()
   assert.equal(tripFigure({ fare: 96, dayEur: 79.4, nights: 4 }), 96 + 79 * 4);
   assert.equal(tripFigure({ fare: null, dayEur: 79, nights: 4 }), null);
   assert.equal(tripFigure({ fare: 96, dayEur: 79, nights: null }), null);
+});
+
+// ---- Round 5 (comp v13 B1 and B2, owner notes 68 a, 68 b and 69) ----
+
+test('round 5: Waar leading is not decided while the vote runs; Reis and Klaar are locked and show what comes', () => {
+  // Ana voted, you and Sam not yet: Lissabon leads, 1 of 3 voted.
+  const c = circle({ voteEndsAt: '2027-04-03T14:00:00Z', votes: allVotes(['ana']) });
+  const f = facts(c);
+  assert.equal(whereDecided(f), false);
+  const t = planTiles(f);
+  assert.equal(t[2].state, 'mine');
+  assert.equal(t[2].endsAt, '2027-04-03T14:00:00.000Z');
+  // Reis: locked after Waar, with the window's days.
+  assert.equal(t[3].state, 'locked');
+  assert.equal(t[3].after, 'circlevote');
+  assert.equal(t[3].word.kind, 'travel-locked');
+  assert.deepEqual(t[3].word.win, WIN);
+  // Klaar: locked after Reis, waiting on who still owes a vote.
+  assert.equal(t[4].state, 'locked');
+  assert.equal(t[4].after, 'circleflights');
+  assert.deepEqual(t[4].word.wait, ['me', 'sam']);
+});
+
+test('round 5: a member who voted sees Waar open with the count, not done', () => {
+  const c = circle({ votes: allVotes(['me', 'ana']) });
+  const t = planTiles(facts(c));
+  assert.equal(t[2].state, 'open');
+  assert.deepEqual(t[2].word, { kind: 'where-lead', place: 'Lissabon', voted: 2, of: 3 });
+  assert.deepEqual(t[4].word.wait, ['sam']);
+});
+
+test('round 5: Klaar without days waits on who gave no dates, after Wanneer', () => {
+  const c = circle({ availability: [{ user_id: 'me' }], votes: allVotes(['me', 'ana', 'sam']) });
+  const t = planTiles(facts(c, 'me', { win: null }));
+  // Waar is decided, so Reis opens; Klaar still needs the days.
+  assert.equal(t[3].state, 'open');
+  assert.equal(t[4].state, 'locked');
+  assert.equal(t[4].after, 'circledates');
+  assert.deepEqual(t[4].word.wait, ['ana', 'sam']);
+});
+
+test('round 5: a closed vote or the owner\'s pick decides Waar; the deadline chip goes', () => {
+  const closed = facts(circle({ voteEndsAt: '2027-03-30T18:00:00Z', votes: allVotes(['ana']) }));
+  assert.equal(whereDecided(closed), true);
+  assert.equal(planTiles(closed)[2].endsAt, undefined);
+  assert.equal(planTiles(closed)[3].state, 'open');
+  const chosen = facts(circle({ votes: allVotes(['me']) }), 'me', { chosen: true });
+  assert.equal(whereDecided(chosen), true);
+  assert.equal(planTiles(chosen)[3].state, 'open');
+});
+
+test('round 5: stap x van 5 is the first tile that is not done', () => {
+  const at = (f) => planStep(planTiles(f));
+  assert.deepEqual(at(facts(circle({ votes: allVotes(['me']) }))), { at: 3, of: 5 });
+  assert.deepEqual(at(planFacts(circle({ members: [member('me')], proposals: [], availability: [] }), 'me', { now: NOW })), { at: 1, of: 5 });
+  assert.deepEqual(at(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) }), 'me', { decided: true })), { at: 5, of: 5 });
+});
+
+test('round 5: the ticket\'s button opens the FIRST open step, worded for it', () => {
+  const style = { has: true, set: true, agreed: 2, of: 3 };
+  // Wie and Wanneer done, Waar open, the style not agreed by all: 2 of 4, Waar first.
+  const open = ticketSteps(facts(circle({ votes: allVotes(['me']) })), style);
+  assert.equal(open.done, 2);
+  assert.equal(open.total, 4);
+  assert.deepEqual(open.next, { key: 'where', view: 'circlevote' });
+  // No window yet: Wanneer comes before Waar (owner note 68 b: "waarom geen Wanneer").
+  const noWhen = ticketSteps(facts(circle(), 'me', { win: null }), style);
+  assert.deepEqual(noWhen.next, { key: 'when', view: 'circledates' });
+  // Only you: Wie first.
+  const alone = ticketSteps(planFacts(circle({ members: [member('me')] }), 'me', { now: NOW }), style);
+  assert.equal(alone.next.key, 'who');
+  // Everything but the style: the style page.
+  const styleLeft = ticketSteps(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) })), style);
+  assert.deepEqual(styleLeft.next, { key: 'style', view: 'style' });
+  assert.equal(styleLeft.done, 3);
+  // All agreed: Klaar. Without 086 the style is no part of it.
+  assert.deepEqual(ticketSteps(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) })), { ...style, agreed: 3 }).next, { key: 'pick', view: 'circlepick' });
+  assert.equal(ticketSteps(facts(circle()), { has: false }).total, 3);
+  // Made: the trip itself.
+  assert.equal(ticketSteps(facts(circle(), 'me', { decided: true }), style).next.key, 'made');
+});
+
+test('round 5: the deadline chip says days and hours, then hours, then minutes', () => {
+  const now = Date.parse('2027-04-01T10:00:00Z');
+  assert.deepEqual(timeLeft('2027-04-03T14:30:00Z', now), { kind: 'dh', d: 2, h: 4 });
+  assert.deepEqual(timeLeft('2027-04-01T15:10:00Z', now), { kind: 'h', h: 5 });
+  assert.deepEqual(timeLeft('2027-04-01T10:20:00Z', now), { kind: 'm', m: 20 });
+  assert.equal(timeLeft('2027-04-01T09:00:00Z', now), null);
+  assert.equal(timeLeft(null, now), null);
 });

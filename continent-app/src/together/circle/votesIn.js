@@ -43,6 +43,20 @@ export function votesIn({ members = [], votes = [], closedAt = null, endsAt = nu
   return { owing, voted, closed, open: closed || (joined.length > 0 && owing.length === 0) };
 }
 
+/**
+ * The time left in the clock bar's words (K1 round 5, comp v13 board E:
+ * "Stemmen sluit over 2d 4u"): days and hours, then hours and minutes in
+ * the last day, then minutes in the last hour (at least 1 while open).
+ *   -> { unit: 'dh', d, h } | { unit: 'hm', h, m } | { unit: 'm', m }
+ */
+export function leftParts(msLeft) {
+  const ms = Math.max(0, Number(msLeft) || 0);
+  const mins = Math.ceil(ms / 60000);
+  if (mins >= 24 * 60) return { unit: 'dh', d: Math.floor(mins / 1440), h: Math.floor((mins % 1440) / 60) };
+  if (mins >= 60) return { unit: 'hm', h: Math.floor(mins / 60), m: mins % 60 };
+  return { unit: 'm', m: ms > 0 ? Math.max(1, mins) : 0 };
+}
+
 export function voteClock(endsAt, now = Date.now(), span = CLOCK_SPAN) {
   const end = timeOf(endsAt);
   if (end == null) return null;

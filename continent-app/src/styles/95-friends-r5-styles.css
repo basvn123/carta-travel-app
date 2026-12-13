@@ -1,0 +1,82 @@
+/* ==== K1 round 5, lane S: Reisstijlen (owner notes 66, 67n and 67o, comp v13 K) ====
+   The list: back and "+ Nieuw" in the bar, the big title without its
+   stroke, "Van jou" and "Van je groepen" as one segmented control under
+   it, then the cover cards with no price (StyleOverview.jsx). The group tab
+   draws the same card with the group's name on the cover and who chose it
+   (GroupStyleCards.jsx); with no group, one designed empty state on a sand
+   tile, no white card. Imported by StyleOverview.jsx. Tokens only. */
+
+/* ---- The title and the segmented control ---- */
+.sst-page .s5-ptitle {
+  margin-top: var(--space-1);
+  font-size: var(--text-fr-head);
+  line-height: 1;
+  letter-spacing: var(--tracking-plan);
+}
+.sst-page .s5-ptitle::after { display: none; }
+
+.sst-page .seg.s5-seg {
+  margin: var(--space-4) 0 var(--space-4);
+  padding: var(--space-1);
+  border: 0;
+  background: var(--plan-disc-bg);
+}
+.sst-page .s5-seg .seg-item {
+  min-height: 46px;
+  color: var(--text-2);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+}
+.sst-page .s5-seg .seg-item.is-selected { background: var(--action); color: var(--action-text); }
+
+/* ---- The cards: the comp's band, no ring (the "In gebruik" chip says it) ---- */
+.stp-ov .stp-card-art { height: 150px; }
+.stp-ov .stp-card.is-on { box-shadow: none; }
+.stp-ov .stp-card-facts { gap: 6px var(--space-4); }
+.stp-ov .stp-card-fact svg { color: var(--umber-700); }
+
+/* ---- Van je groepen ---- */
+.s5-groups { margin: 0; padding: 0; list-style: none; }
+.s5-groups.is-loading { min-height: 236px; }
+.s5-gname { gap: var(--space-2); overflow: hidden; text-overflow: ellipsis; }
+.s5-gname svg { flex: none; color: var(--umber-700); }
+.stp-card-fact.s5-by { flex-basis: 100%; color: var(--text-2); }
+.stp-card-fact.s5-none { color: var(--text-2); }
+
+/* With no group: the group cover framed on a sand tile, a title, one line, one way on. */
+.s5-gempty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5) var(--space-5);
+  border-radius: var(--radius-mt-tile);
+  background: var(--plan-disc-bg);
+  text-align: center;
+}
+.s5-gempty-art {
+  position: relative;
+  display: block;
+  width: min(100%, 240px);
+  aspect-ratio: 3 / 2;
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-mt-tile);
+  transform: rotate(-2deg);
+  box-shadow: var(--elev-2);
+}
+.s5-gempty-title { margin: 0; font-size: var(--text-title); font-weight: 800; line-height: var(--leading-tight); }
+.s5-gempty-line { max-width: 32ch; margin: 0; font-size: var(--text-lead); font-weight: 700; line-height: var(--leading-body); color: var(--text-2); text-wrap: pretty; }
+.sst-page .s5-gempty-go {
+  max-width: 420px;
+  min-height: 56px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lead);
+  font-weight: 800;
+}
+
+@media (min-width: 769px) {
+  .sst-page .seg.s5-seg { max-width: 440px; }
+  .stp-ov .stp-card-art { height: 172px; }
+  .s5-gempty { max-width: 760px; margin: 0 auto; }
+}

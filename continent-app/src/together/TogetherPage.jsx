@@ -16,6 +16,7 @@ import { CircleView } from './circle/CircleView.jsx';
 import { CircleHub } from './circle/CircleHub.jsx';
 import { CircleCosts } from './circle/CircleCosts.jsx';
 import { NewCircle } from './circle/NewCircle.jsx';
+import { openCircleChat, useCircleUnread } from './circle/useCircleChat.js';
 import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
 
@@ -47,7 +48,8 @@ import { drawAllowed } from './vrienden.js';
  * a deep link straight onto Vrienden shows end states.
  */
 
-const CIRCLE_VIEWS = ['circle', 'circlevote', 'circledates', 'circleflights', 'circlepick'];
+// K1 round 5 (lane C): `circlechat` is the group's chat, drawn by CircleView.
+const CIRCLE_VIEWS = ['circle', 'circlevote', 'circledates', 'circleflights', 'circlepick', 'circlechat'];
 // K1 (decision 2): a group trip's four steps; Escape steps back to Who as in a circle.
 const GROUP_VIEWS = ['group', 'groupwhen', 'groupwhere', 'groupdone'];
 
@@ -88,6 +90,8 @@ export function TogetherPage({
     };
   }, []);
   const meets = useOverlaps(s);
+  // Round 5, lane C: the group page's Chat count (lane H draws it).
+  const chatUnread = useCircleUnread(view === 'circlehub' ? viewId : '');
   const v = view === 'privacy' ? 'me' : view;
 
   // The page heading takes focus on arrival and on every sub-screen.
@@ -170,9 +174,11 @@ export function TogetherPage({
   } else if (v === 'settle') {
     body = <SettleView headRef={headRef} groupId={viewId} onView={onView} />;
   } else if (v === 'friend') {
+    // K1 round 5, lane P: "Plan samen een reis" opens a new group with this friend ticked (the id rides as viewId).
     body = (
-      <FriendView onBack={() => onView('home')} headRef={headRef} friendId={viewId} destinations={destinations} costs={costs}
-        favorites={favorites} onPlanPlace={onPlanPlace} onGone={() => onView('home')} />
+      <FriendView onBack={() => onView('home')} headRef={headRef} friendId={viewId} destinations={destinations}
+        favorites={favorites} onPlanPlace={onPlanPlace} onGone={() => onView('home')} onPlanDay={onPlanDay}
+        onOpenTripPlan={onOpenTripPlan} onNewGroup={s.circlesMissing ? null : (id) => onView('newcircle', id)} />
     );
   } else if (GROUP_VIEWS.includes(v)) {
     body = (
@@ -184,10 +190,16 @@ export function TogetherPage({
   } else if (v === 'newgroup') {
     body = <NewGroup onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('group', id)} />;
   } else if (v === 'newcircle') {
-    body = <NewCircle onBack={() => onView('home')} headRef={headRef} onCreated={(id) => onView('circlehub', id)} />;
+    // From a friend's page the friend comes ticked and Back returns there (round 5, lane P).
+    const from = s.links.some((l) => l.kind === 'friend' && l.userId === viewId) ? viewId : '';
+    body = (
+      <NewCircle onBack={() => (from ? onView('friend', from) : onView('home'))} headRef={headRef}
+        preselect={from ? [from] : []} onCreated={(id) => onView('circlehub', id)} />
+    );
   } else if (v === 'circlehub') {
     body = (
-      <CircleHub circleId={viewId} onView={onView} headRef={headRef} destinations={destinations} costs={costs} onOpenTripPlan={onOpenTripPlan} />
+      <CircleHub circleId={viewId} onView={onView} headRef={headRef} destinations={destinations} costs={costs} onOpenTripPlan={onOpenTripPlan}
+        onOpenChat={() => openCircleChat(onView, viewId, 'circlehub')} chatUnread={chatUnread} />
     );
   } else if (v === 'circlecosts') {
     const c = s.circles.find((x) => x.id === viewId) || null;

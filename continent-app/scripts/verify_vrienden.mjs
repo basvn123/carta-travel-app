@@ -143,7 +143,7 @@ const STEPS = new Set(['circle', 'who', 'whoout', 'whoinvite', 'whonew', 'when',
   'decided081', 'leave081', 'groupstyle', 'styleowner']);
 // The sheet or page a variant opens over the panel: the generic checks read
 // it with the panel, and axe reads it alone (aria-modal hides the rest).
-const SHEET = { sbs: '.fr-sbs', done: '.f4s-missing', donemember: '.f4s-missing', groupstyle: '.f4g-page', styleowner: '.f4g-page' };
+const SHEET = { figure: '.f5t-place', sbs: '.fr-sbs', done: '.f4s-missing', donemember: '.f4s-missing', groupstyle: '.f4g-page', styleowner: '.f4g-page' };
 const LOCALE = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
 
 async function open(browser, v, w, lang) {
@@ -192,13 +192,14 @@ async function open(browser, v, w, lang) {
   if (!named) errors.push('place names still pending after 15 s');
   if (v === 'sbs') {
     // Waar's second pill under the Stand opens the two leading places side by side.
-    await page.locator('.f4s-where-acts .f4s-soft-pill[aria-haspopup="dialog"]').last().click();
+    await page.locator('.f5t-sbs-go').click();
     await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
   }
   if (v === 'figure') {
-    await page.locator('.f4s-rank.is-first .f4s-rank-row').click();
-    await page.locator('.f4s-rank.is-first .fr-dtl').waitFor({ timeout: 5000 });
+    // Round 5 (comp v13 F): the leading place opens full screen.
+    await page.locator('.f5t-rank.is-first .f5t-rank-row').click();
+    await page.locator('.f5t-place .f5t-tiles').waitFor({ timeout: 5000 });
     await page.waitForTimeout(900);
   }
   if (v === 'settledel') {
@@ -228,7 +229,8 @@ async function open(browser, v, w, lang) {
   }
   if (v === 'decided' || v === 'decided081') {
     await page.locator('.f4s-foot .fr-make').click();
-    await page.locator('.fr-dec').waitFor({ timeout: 5000 });
+    // Round 5 (comp v13 H): Besloten, its photo to the top, back and four tiles.
+    await page.locator('.f5-dec').waitFor({ timeout: 5000 });
     await page.waitForTimeout(900);
   }
   if (v === 'groupstyle' || v === 'styleowner') {
@@ -566,8 +568,14 @@ async function stateRules(page, v, lang) {
     // The last open faults, item 6 (friends-fix1-desktop-comp.png): at desktop the
     // faces of the mock (you, three friends, two groups) stand in one row.
     if (variant === 'rich' && innerWidth >= 1280) {
-      const tops = new Set([...document.querySelectorAll('.fr-strip li')].filter((e) => e.getClientRects().length > 0).map((e) => Math.round(e.getBoundingClientRect().top)));
-      if (tops.size > 1) out.push(`the faces wrap onto ${tops.size} rows`);
+      // Round 3 made the block a grid that wraps on purpose (never sideways), so a
+      // second row is a fault only when every face would fit on one (round 5's
+      // mock has one friend more: Mira, who shares nothing).
+      const lis = [...document.querySelectorAll('.fr-strip li')].filter((e) => e.getClientRects().length > 0);
+      const tops = new Set(lis.map((e) => Math.round(e.getBoundingClientRect().top)));
+      const box = document.querySelector('.fr-strip ul')?.getBoundingClientRect().width || 0;
+      const fits = lis.length * 76 + (lis.length - 1) * 8 <= box;
+      if (tops.size > 1 && fits) out.push(`the faces wrap onto ${tops.size} rows`);
     }
     if (variant === 'empty') {
       // The last open faults, item 7 (friends-empty.png): nothing under "See an
@@ -682,101 +690,110 @@ async function stateRules(page, v, lang) {
     // Round 4 (comp v7): every step is a page with one head: back, the step's
     // name over the group's name, and the notes disc. The route line is gone.
     if (step) {
-      if (!q('.f4s-head .f4s-back') || !q('.f4s-head h1.f4s-h') || !q('.f4s-head .f4s-sub') || !q('.f4s-head .f4s-notes[aria-haspopup="dialog"]')) out.push(`${variant}: the step's head (back, title, group, notes) is not whole`);
+      if (!q('.f4s-head .f4s-back') || !q('.f4s-head h1.f4s-h') || !q('.f4s-head .f4s-sub')) out.push(`${variant}: the step's head (back, title, group) is not whole`);
+      // Round 5 (note 67 h, i): a member's head carries the chat disc, never the notes disc.
+      if (q('.f4s-head .f4s-notes')) out.push(`${variant}: the notes disc is still in the head`);
+      if (variant !== 'whoinvite' && q('.f4s-head') && !q('.f4s-head .f5t-chat')) out.push(`${variant}: no chat disc in the head`);
       if (q('.fr-route, .vr-steps3, .vr-kside, .fr-circle .fr-sub')) out.push(`${variant}: round 3's route line or frame is still drawn`);
     }
     // Wie: the faces on the group's paper horizon, each with its word; your
     // answer in three parts and My limit only with 080.
     if (['circle', 'who', 'whoout', 'whonew'].includes(variant)) {
-      if (!q('.f4s-band > .f4-hz')) out.push(`${variant}: Wie's faces are not on the paper horizon`);
-      const faces = n('.f4s-faces .f4s-face:not(.is-seat)');
+      // Round 5 (comp v13 C): the faces on one soft panel, "Vraag vrienden mee" under it.
+      if (!q('.f5t-who .f5t-faces')) out.push(`${variant}: Wie's faces are not on their panel`);
+      if (!q('.f5t-wide[aria-haspopup="dialog"]')) out.push(`${variant}: no Ask friends along`);
+      const faces = n('.f5t-faces .f5t-face:not(.is-seat)');
       const want = { circle: 5, who: 5, whoout: 6, whonew: 2 }[variant];
       if (faces !== want) out.push(`${variant}: ${faces} faces, not ${want}`);
       // 083: Unif holds one named seat, a dashed face on the band.
-      if (variant !== 'whonew' && n('.f4s-face.is-seat') !== 1) out.push(`${variant}: the named seat is not on the band`);
+      if (variant !== 'whonew' && n('.f5t-face.is-seat') !== 1) out.push(`${variant}: the named seat is not on the panel`);
       if (variant === 'circle') {
-        if (q('.f4s-switch, .f4s-lines')) out.push('circle: an 080 part is drawn while 080 is not applied');
+        if (q('.f4s-switch, .f5t-row')) out.push('circle: an 080 part is drawn while 080 is not applied');
         if (!q('.f4s-youin')) out.push('circle: no "you are in" line');
-        if (n('.f4s-face.is-open') !== 1) out.push('circle: the invited face is not open');
+        if (n('.f5t-face.is-open') !== 1) out.push('circle: the invited face is not open');
       } else {
         if (n('.f4s-switch [role="radio"]') !== 3 || n('.f4s-switch [aria-checked="true"]') !== 1) out.push(`${variant}: your answer is not three parts with one on`);
-        if (!q('.f4s-lines .f4s-line[aria-haspopup="dialog"]')) out.push(`${variant}: My limit does not open its sheet`);
+        if (!q('.f5t-row[aria-haspopup="dialog"]')) out.push(`${variant}: My limit does not open its sheet`);
       }
       if (variant === 'whoout') {
-        const mia = [...document.querySelectorAll('.f4s-face')].find((li) => /Mia/.test(li.textContent));
+        const mia = [...document.querySelectorAll('.f5t-face')].find((li) => /Mia/.test(li.textContent));
         if (!mia || !mia.classList.contains('is-out')) out.push('whoout: Mia does not wear out');
-        if (mia?.querySelector('.f4s-face-tap')) out.push('whoout: Mia can be nudged');
+        if (mia?.querySelector('.f5t-face-tap')) out.push('whoout: Mia can be nudged');
       }
     }
     if (variant === 'whoinvite') {
       if (!q('.f4s-invite.is-step > .f4-hz') || !q('.f4s-invite-face')) out.push('whoinvite: Ana\'s face is not on the paper horizon');
       if (!q('.f4s-invite-acts .btn-go') || n('.f4s-invite-q .f4s-soft-pill') !== 2) out.push('whoinvite: no I am in with Maybe and Not for me');
-      if (q('.f4s-switch, .f4s-band')) out.push('whoinvite: the members\' page shows before you are in');
+      if (q('.f4s-switch, .f5t-who')) out.push('whoinvite: the members\' page shows before you are in');
     }
     // Wanneer: your ranges as ribbons, the best window as two calendar leaves
     // with the faces of who can, and the lanes.
     if (variant === 'when' || variant === 'whenfamily') {
-      if (!q('.f4s-give[aria-haspopup="dialog"]')) out.push(`${variant}: no Give your dates`);
-      const rib = n('.f4s-ribbons .f4s-ribbon');
+      // Round 5 (comp v13 D): your ranges as calendar leaves, Data toevoegen,
+      // the best window's bar and the month as a heat grid, Monday first.
+      if (!q('.f5t-add[aria-haspopup="dialog"]')) out.push(`${variant}: no Add dates`);
+      const rib = n('.f5t-ranges .f5t-range');
       const wantRib = variant === 'whenfamily' ? 2 : 1;
       if (rib !== wantRib) out.push(`${variant}: ${rib} of your date ranges, not ${wantRib}`);
-      const lanes = n('.f4s-lane-list .f4s-lane');
-      if (lanes < 4) out.push(`${variant}: ${lanes} lanes, not one a member`);
-      const win = q('.f4s-win');
-      if (!win) out.push(`${variant}: no best window`);
-      else {
-        if (win.querySelectorAll('.f4s-win-dates .f4s-dt').length !== 2) out.push(`${variant}: the best window is not two calendar leaves`);
-        const faces = [...win.querySelectorAll('.f4s-win-faces .fr-face')];
-        const yes = faces.filter((f) => !f.classList.contains('is-open')).length;
-        const said = Number(win.querySelector('.f4s-win-who em')?.textContent);
-        if (!faces.length || said !== yes) out.push(`${variant}: the window says ${said} can, with ${yes} faces`);
-        // Owner (round 4 look): the faces overlap a few px at most and no face
-        // covers the initial of the one before it.
-        for (let i = 1; i < faces.length; i += 1) {
-          const a = faces[i - 1].getBoundingClientRect();
-          const b = faces[i].getBoundingClientRect();
-          if (a.right - b.left > 4) out.push(`${variant}: best window faces ${i} and ${i + 1} overlap ${Math.round(a.right - b.left)} px`);
-          const r = document.createRange();
-          r.selectNodeContents(faces[i - 1]);
-          const glyphs = [...r.getClientRects()].filter((x) => x.width > 0);
-          if (glyphs.length && Math.max(...glyphs.map((x) => x.right)) > b.left + 0.5) out.push(`${variant}: best window face ${i + 1} covers face ${i}'s initial`);
-        }
-      }
+      for (const r of document.querySelectorAll('.f5t-range')) if (r.querySelectorAll('.f4s-dt').length !== 2) out.push(`${variant}: a range is not two calendar leaves`);
+      if (!q('.f5t-best .f5t-best-d')) out.push(`${variant}: no best window bar`);
+      if (n('.f5t-cal .f5t-cal-wd') !== 7) out.push(`${variant}: the month has no weekday header`);
+      const days = [...document.querySelectorAll('.f5t-cal .f5t-cal-d')];
+      if (days.length < 28) out.push(`${variant}: ${days.length} days in the month`);
+      // The 1st stands in its weekday's column (Monday first).
+      const cal = q('.f5t-cal');
+      const kids = cal ? [...cal.children] : [];
+      const first = kids.indexOf(days[0]) - 7;
+      const ymTxt = variant === 'whenfamily' ? '2027-07-01' : '2027-05-01';
+      const want = (new Date(`${ymTxt}T12:00:00Z`).getUTCDay() + 6) % 7;
+      if (first !== want) out.push(`${variant}: the 1st sits in column ${first}, not ${want}`);
+      if (!n('.f5t-cal-d.is-best.is-a') || !n('.f5t-cal-d.is-best.is-b')) out.push(`${variant}: the best window has no two ends`);
+      if (!q('.f5t-legend .f5t-legend-i')) out.push(`${variant}: no legend`);
     }
     // Waar: the clock (086), the swipe card while you can vote, the Stand
     // with every place and its marks, Propose, and the owner's Choose.
     if (variant.startsWith('where') || variant === 'figure' || variant === 'sbs') {
-      const ranks = n('.f4s-stand .f4s-rank');
+      const ranks = n('.f5t-stand .f5t-rank');
       const wantRanks = variant === 'wheremember' ? 3 : 4;
-      if (ranks !== wantRanks || n('.f4s-rank.is-first') !== 1) out.push(`${variant}: ${ranks} places in the Stand, not ${wantRanks}`);
+      if (ranks !== wantRanks || n('.f5t-rank.is-first') !== 1) out.push(`${variant}: ${ranks} places in the Stand, not ${wantRanks}`);
       const deck = q('.f4s-deck');
       if (variant === 'whereclosed') {
-        if (deck || !q('.f4s-deck-done[role="status"]')) out.push('whereclosed: a vote card while voting is closed');
-        if (!q('.f4s-clock.is-closed')) out.push('whereclosed: the clock does not read closed');
-      } else if (!deck || n('.f4s-twins .f4s-twin') !== 2) out.push(`${variant}: no card with its heart and cross`);
+        if (deck || !q('.f5t-done[role="status"]')) out.push('whereclosed: a vote card while voting is closed');
+        if (!q('.f5t-clock.is-closed')) out.push('whereclosed: the clock does not read closed');
+      } else if (!deck || n('.f4s-deck .f4s-twin') !== 2) out.push(`${variant}: no card with its heart and cross`);
       if (variant === 'where080') {
-        if (q('.f4s-clock, .f4s-clock-set, .fr-voteby')) out.push('where080: a clock or Vote by drawn while 080 is not applied');
-      } else if (!q('.f4s-clock-row .f4s-clock')) out.push(`${variant}: no vote clock`);
-      if (variant === 'where' && !q('.f4s-clock-row .f4s-clock-btn[aria-haspopup="dialog"]')) out.push('where: the owner\'s clock does not open the deadline');
-      if (variant === 'wheremember' && q('.f4s-clock-row button')) out.push('wheremember: a member can set the deadline');
-      if (variant === 'wheresoon' && !q('.f4s-clock.is-near')) out.push('wheresoon: the clock is not near with 5 hours left');
-      const marks = (rank) => rank?.querySelectorAll('.f4s-mark.is-for .fr-face').length || 0;
+        if (q('.f5t-clock')) out.push('where080: a clock or Vote by drawn while 080 is not applied');
+      } else if (!q('.f5t-clock-row .f5t-clock')) out.push(`${variant}: no vote clock`);
+      // Round 5 (note 67 k): the clock is the first thing under the head, not in the middle.
+      const clk = q('.f5t-clock-row');
+      if (clk && clk.previousElementSibling && !clk.previousElementSibling.matches('.f4s-head')) out.push(`${variant}: the clock bar is not at the top`);
+      if (variant === 'where' && !q('.f5t-clock-row button.f5t-clock[aria-haspopup="dialog"]')) out.push('where: the owner\'s clock does not open the deadline');
+      if (variant === 'wheremember' && q('.f5t-clock-row button')) out.push('wheremember: a member can set the deadline');
+      if (variant === 'wheresoon' && !q('.f5t-clock.is-near')) out.push('wheresoon: the clock is not near with 5 hours left');
+      const marks = (rank) => rank?.querySelectorAll('.f5t-rank-faces .fr-face').length || 0;
       if (variant === 'wherenew') {
-        if (n('.f4s-mark') || n('.f4s-rank-tx small')) out.push('wherenew: a mark or a chip with no vote');
+        if (n('.f5t-rank-faces') || n('.f5t-rank-chip')) out.push('wherenew: a mark or a chip with no vote');
         if (q('.f4s-to-done')) out.push('wherenew: Choose with no vote');
       } else if (['where', 'wheresoon', 'whereclosed', 'figure', 'sbs'].includes(variant)) {
-        if (marks(q('.f4s-rank.is-first')) !== 3 || !/Split/.test(q('.f4s-rank.is-first')?.textContent || '')) out.push(`${variant}: Split does not lead with 3 hearts`);
+        if (marks(q('.f5t-rank.is-first')) !== 3 || !/Split/.test(q('.f5t-rank.is-first')?.textContent || '')) out.push(`${variant}: Split does not lead with 3 hearts`);
         if (!q('.f4s-to-done')) out.push(`${variant}: no Choose for the owner`);
       }
-      if (variant === 'wheretie' && n('.f4s-rank-tx small') !== 2) out.push(`wheretie: ${n('.f4s-rank-tx small')} chips, not two tied`);
+      if (variant === 'wheretie' && n('.f5t-rank-chip') !== 2) out.push(`wheretie: ${n('.f5t-rank-chip')} chips, not two tied`);
       if (variant === 'wheremember' && q('.f4s-to-done')) out.push('wheremember: a member can Choose');
-      if (!q('.f4s-where-acts .f4s-soft-pill[aria-haspopup="dialog"]')) out.push(`${variant}: no Propose`);
+      if (variant !== 'figure' && !q('.f5t-propose-go[aria-haspopup="dialog"]')) out.push(`${variant}: no Propose`);
     }
     if (variant === 'figure') {
-      const dtl = q('.f4s-rank.is-first .fr-dtl');
-      if (!dtl || dtl.querySelectorAll(':scope > div').length < 3 || !dtl.querySelector('.is-sum')) out.push('figure: the leading place opens no price lines with their sum');
-      for (const dd of dtl?.querySelectorAll('dd') || []) if (/\d/.test(dd.textContent) && !/€/.test(dd.textContent)) out.push(`figure: a price reads "${dd.textContent}"`);
-      if (!q('.f4s-rank.is-first .fr-for[aria-pressed]') || !q('.f4s-rank.is-first .fr-against[aria-pressed]')) out.push('figure: no heart and cross to change your mark');
+      // Round 5 (comp v13 F): the place full screen, two tiles and a total of the real lines.
+      const pl = q('.f5t-place');
+      if (!pl || pl.querySelectorAll('.f5t-tile').length !== 2 || !pl.querySelector('.f5t-total')) out.push('figure: the leading place opens no tiles with their total');
+      for (const b of pl?.querySelectorAll('.f5t-tile b, .f5t-total b') || []) if (/\d/.test(b.textContent) && !/€/.test(b.textContent)) out.push(`figure: a price reads "${b.textContent}"`);
+      const num = (el) => Number(String(el?.textContent || '').replace(/[^0-9]/g, '')) || 0;
+      const tiles = [...(pl?.querySelectorAll('.f5t-tile b') || [])].filter((b) => /€/.test(b.textContent)).map(num);
+      const total = num(pl?.querySelector('.f5t-total b'));
+      if (tiles.length && tiles.reduce((a, b) => a + b, 0) !== total) out.push(`figure: the tiles ${tiles.join(' + ')} do not add up to ${total}`);
+      if (!pl?.querySelector('.f4s-twin.is-for[aria-pressed]') || !pl?.querySelector('.f4s-twin.is-against[aria-pressed]')) out.push('figure: no heart and cross to change your mark');
+      if (!pl?.querySelector('.f5t-glass[aria-haspopup="menu"]')) out.push('figure: Remove is not reachable from the menu');
+      if (!pl?.querySelector('.f5t-hero') || Math.round(pl.querySelector('.f5t-hero').getBoundingClientRect().top) !== 0) out.push('figure: the photo does not touch the top edge');
     }
     // C11b: side by side is Compare's sheet: two postcards, the tick on the
     // place that leads, a "so far" total never set against another.
@@ -830,10 +847,14 @@ async function stateRules(page, v, lang) {
     // C13 Decided: the stamp, the place, at most four next steps (Open trip
     // only for a stored trip), Costs, shared with 080 (live in the mock).
     if (variant === 'decided' || variant === 'decided081') {
-      if (!q('.fr-dec .fr-dec-stamp') || !/Split/.test(q('.fr-dec-name')?.textContent || '')) out.push(`${variant}: no Decided with the place`);
-      const rows = [...document.querySelectorAll('.fr-nx')].map((x) => x.querySelector('.fr-nx-t b')?.textContent || '');
-      if (rows.length < 3 || rows.length > 4) out.push(`${variant}: ${rows.length} next steps`);
-      if (en && (!rows.some((r) => /Plan the days/.test(r)) || !rows.some((r) => /Book your own/.test(r)) || !rows.some((r) => /Costs/.test(r)))) out.push(`${variant}: next steps are ${rows.join(', ')}`);
+      // Round 5 (comp v13 H): Besloten is the photo with the stamp and a way back, then sand tiles without sublines.
+      if (!q('.f5-dec .f5-stamp') || !/Split/.test(q('.f5-dec-name')?.textContent || '')) out.push(`${variant}: no Besloten with the place`);
+      if (!q('.f5-dec-bar .f4-disc')) out.push(`${variant}: Besloten has no way back`);
+      const rows = [...document.querySelectorAll('.f5-dec-tiles .f5-dt')].map((x) => x.querySelector('b')?.textContent || '');
+      if (rows.length < 3 || rows.length > 4) out.push(`${variant}: ${rows.length} tiles`);
+      if (document.querySelector('.f5-dt small, .f5-dt .fr-nx-t small')) out.push(`${variant}: a tile carries a subline`);
+      if (en && (!rows.some((r) => /Plan the days/.test(r)) || !rows.some((r) => /Book your flight/.test(r)) || !rows.some((r) => /Costs/.test(r)))) out.push(`${variant}: tiles are ${rows.join(', ')}`);
+      if (innerWidth < 1024) { const top = q('.f5-dec-hero')?.getBoundingClientRect().top; if (top == null || Math.abs(top) > 0.5) out.push(`${variant}: Besloten's photo starts ${Math.round(top)} px below the top`); }
       if (q('.fr-make')) out.push(`${variant}: Make the trip still drawn`);
     }
     // Lane G: the group's style page, a full page over the app.
@@ -887,11 +908,14 @@ async function stateRules(page, v, lang) {
     }
     if (variant === 'friend') {
       if (!q('.fr-fhero .fr-face-xl') || !q('.fr-fhero h1')) out.push('friend: no large face or name');
-      if (!q('.fr-invite-go.btn-go')) out.push('friend: no Invite to a trip pill');
+      // K1 round 5, lane P (comp v13 A): the invite moved into "...", Ask to join into her trips sheet.
+      if (!q('.fp-since')) out.push('friend: no "Friends since"');
       if (!q('.fr-fmap svg path.is-both')) out.push('friend: the map draws no country you both know');
       if (n('.fr-fmap-leg li') !== 3) out.push('friend: the map has not three counts');
-      if (!q('.fr-saved-card .fr-on-photo')) out.push('friend: no Plan on a saved place');
-      if (!q('.fr-next .fr-askjoin .fr-mini')) out.push('friend: no Ask to join on the next trip');
+      if (!q('button.fp-tile')) out.push('friend: a saved place does not plan');
+      if (!q('.fp-shared .fp-go')) out.push('friend: no Plan a day together on the trip together');
+      if (n('.fp-go') !== 1) out.push('friend: Plan a day together is not on the one trip together');
+      if (!q('button.fp-stack[aria-haspopup="dialog"]')) out.push('friend: her trips are not one card');
       if (!q('.fr-sub .fr-disc[aria-haspopup="menu"]')) out.push('friend: no "..." menu');
       if (document.querySelector('.fr-friend h1')?.textContent.trim() === '') out.push('friend: an empty heading');
     }
@@ -946,16 +970,26 @@ async function hubRules(page, v) {
     // Five step tiles in their order, each opening its step.
     const views = [...document.querySelectorAll('.f4-tiles .f4-tile')].map((t) => t.dataset.view).join(',');
     if (views !== 'circle,circledates,circlevote,circleflights,circlepick') out.push(`${variant}: the tiles are ${views}`);
-    if (!q('.f4-costs') || !q('.f4-costs button')) out.push(`${variant}: no Kosten with its add row`);
-    const docks = [...document.querySelectorAll('.f4-next')].filter(vis);
-    if (docks.length !== 1) out.push(`${variant}: ${docks.length} next-move lines, not 1`);
-    for (const d of docks) {
-      const b = d.getBoundingClientRect();
-      for (const tx of document.querySelectorAll('.f4-tile-tx')) if (vis(tx) && hit(b, tx.getBoundingClientRect())) { out.push(`${variant}: the next move lies over a tile's words`); break; }
+    if (!q('.f5-costs') || !q('.f5-costs button')) out.push(`${variant}: no Kosten with its add row`);
+    // Round 5 (owner note 67 c): nothing on the group's page scrolls sideways,
+    // the page itself nor any row in it (the round 4 tile row did, on an iPhone).
+    const d = document.documentElement;
+    if (d.scrollWidth > d.clientWidth + 1) out.push(`${variant}: the page is ${d.scrollWidth - d.clientWidth} px wider than the screen`);
+    for (const el of hub.querySelectorAll('*')) {
+      const st = getComputedStyle(el);
+      if (/(auto|scroll)/.test(st.overflowX) && el.scrollWidth > el.clientWidth + 1 && vis(el)) { out.push(`${variant}: "${String(el.className).split(' ')[0] || el.tagName}" scrolls sideways (${el.scrollWidth} in ${el.clientWidth})`); break; }
+      const r2 = el.getBoundingClientRect();
+      if (vis(el) && (r2.right > innerWidth + 1 || r2.left < -1) && !el.closest('.sr-only, .f3-hub-hero, .f4-back-w')) { out.push(`${variant}: "${String(el.className).split(' ')[0] || el.tagName}" reaches past the screen (${Math.round(r2.left)} to ${Math.round(r2.right)})`); break; }
     }
-    const kind = docks[0]?.dataset.kind || '';
-    const want = { hub: 'vote', hubfamily: 'vote', hubnew: 'dates', hubvoted: 'make' }[variant];
-    if (want && kind !== want) out.push(`${variant}: the next move is "${kind}", not "${want}"`);
+    // Round 5 (comp v13 B2, note 68 b): Jullie reis is a ticket with one button to the first open step.
+    const go = q('.f5-tk .f5-tk-go');
+    if (!go) out.push(`${variant}: no ticket button`);
+    // Every tile's words stand clear of its chip.
+    for (const tile of document.querySelectorAll('.f5-tile')) {
+      const chip = tile.querySelector('.f5-chip, .f5-tick');
+      const tx = tile.querySelector('.f4-tile-tx');
+      if (chip && tx && hit(chip.getBoundingClientRect(), tx.getBoundingClientRect())) out.push(`${variant}: a chip lies over "${tile.dataset.view}"'s words`);
+    }
     if (n('.f4-tile.is-mine') < 1 && variant !== 'hubvoted') out.push(`${variant}: no tile waits on you`);
     return out;
   }, v);
@@ -975,7 +1009,7 @@ async function axe(page, v) {
 // Each person's airport is not in the seed, so it is not checked for.
 async function planHandOver(page) {
   const out = [];
-  await page.locator('.fr-nx').first().click();
+  await page.locator('.f5-dt.is-plan').first().click();
   await page.waitForFunction(() => /[?&]tab=plan/.test(location.search), null, { timeout: 8000 }).catch(() => out.push('Plan did not open'));
   await page.waitForTimeout(800);
   const s = await page.evaluate(() => {
@@ -1123,12 +1157,13 @@ async function runOne(browser, v, w, lang) {
     if (v === 'decided081') {
       // A reload keeps Decided with its next steps, not Klaar again.
       await page.reload({ waitUntil: 'domcontentloaded' });
-      const dec = await page.locator('.fr-dec').waitFor({ timeout: 8000 }).then(() => true, () => false);
-      const steps = await page.locator('.fr-nxs .fr-nx').count();
+      const dec = await page.locator('.f5-dec').waitFor({ timeout: 8000 }).then(() => true, () => false);
+      const steps = await page.locator('.f5-dec-tiles .f5-dt').count();
       const make = await page.locator('.fr-make').count();
       if (!dec || steps < 2 || make) fails.push(`after a reload: Decided ${dec}, ${steps} next steps, Make the trip ${make}`);
       // The owner's menu on the group's page has no Leave (no handing over exists).
-      await page.locator('.f4s-head .f4s-back').click();
+      // Owner note 67 m: Besloten has a way back, to the group's page.
+      await page.locator('.f5-dec-bar .f4-disc').first().click();
       await page.locator('.f4-hub .f4-disc[aria-haspopup="menu"]').click();
       await page.waitForTimeout(500);
       const rows = await page.locator('.mte-menu .mte-mrow').count();
@@ -1143,8 +1178,11 @@ async function runOne(browser, v, w, lang) {
       // as the mock cannot make Ana's trip.
       const card = await page.locator('.f4g-now .stp-card-val').first().textContent().catch(() => '');
       await page.goto(`http://127.0.0.1:${PORT}/${VARIANTS.wheremember.replace('friendsmock&', 'friendsmock=groupstyle&')}`, { waitUntil: 'domcontentloaded' });
-      await page.locator('.f4s-rank.is-first .f4s-rank-row').click({ timeout: 25000 });
-      const facts = await page.locator('.f4s-rank.is-first .fr-f3 li b').allTextContents().catch(() => []);
+      // Round 5 (comp v13 F): the leading place opens full screen; its stay
+      // tile prints the day figure under the nights.
+      await page.locator('.f5t-rank.is-first .f5t-rank-row').click({ timeout: 25000 });
+      await page.locator('.f5t-place .f5t-tiles').waitFor({ timeout: 8000 });
+      const facts = await page.locator('.f5t-place .f5t-tile small.num').allTextContents().catch(() => []);
       const digits = (s) => String(s || '').replace(/\D/g, '');
       const day = facts.find((x) => /€/.test(x));
       if (!day || !digits(card) || digits(day) !== digits(card)) fails.push(`group style figure: the card prints "${card}", Waar "${day || 'none'}"`);

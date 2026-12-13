@@ -3,7 +3,7 @@
 // Run: npm test (continent-app/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { whereView, leaderAfter, allIn } from '../src/together/circle/whereView.js';
+import { whereView, leaderAfter, allIn, standRows, placeView, goodInMonth } from '../src/together/circle/whereView.js';
 import { rankProposals } from '../src/lib/circles/rank.js';
 import { compareCircleSays } from '../src/planner/finder/compareWords.js';
 
@@ -122,4 +122,50 @@ test('side by side: warmer and quicker are said only with both figures', () => {
   assert.deepEqual(said.says.find((s) => s.key === 'warmer'), { key: 'warmer', win: 0, each: [27, 25], month: 9, rows: [] });
   assert.equal(said.says.some((s) => s.key === 'there'), false);
   assert.deepEqual(compareCircleSays([col({ high: 25 }), col({ high: 25 })], { month: 9 }).same, [{ key: 'high', c: 25, month: 9 }]);
+});
+
+// K1 round 5 (comp v13 boards E, F and G): the Stand as a ranking, a place
+// full screen, and "Goed in <maand>" in Stel een plek voor.
+test('the Stand as a ranking: place numbers, hearts, and the bar over the joined members', () => {
+  const tally = { a: { for: ['me', 'sam'], against: [] }, b: { for: ['jo'], against: ['ana'] }, c: { for: [], against: [] } };
+  assert.deepEqual(standRows([{ id: 'a' }, { id: 'b' }, { id: 'c' }], tally, 4), [
+    { id: 'a', rank: 1, hearts: 2, share: 0.5 },
+    { id: 'b', rank: 2, hearts: 1, share: 0.25 },
+    { id: 'c', rank: 3, hearts: 0, share: 0 },
+  ]);
+  assert.equal(standRows([{ id: 'a' }], tally, 0)[0].share, 0);
+});
+
+test('a place full screen: the tiles add up to the total, and only real lines count', () => {
+  // Comp v13 F: 24 nights at 110 a day, no fare yet: the total is the stay alone.
+  const v = placeView({ tally: { for: ['me', 'sam'], against: ['jo'] }, fare: null, dayEur: 109.6, nights: 24 });
+  assert.deepEqual(v.going, ['me', 'sam']);
+  assert.deepEqual(v.rather, ['jo']);
+  assert.equal(v.perDay, 110);
+  assert.equal(v.stay, 2640);
+  assert.equal(v.flight, null);
+  assert.equal(v.total, 2640);
+  assert.equal(v.complete, false);
+  const full = placeView({ fare: 96.4, dayEur: 84, nights: 6 });
+  assert.equal(full.total, full.flight + full.stay);
+  assert.equal(full.complete, true);
+  // No window: no nights, no stay, and no total without a fare.
+  const none = placeView({ dayEur: 84, nights: null });
+  assert.deepEqual([none.nights, none.stay, none.total, none.perDay], [null, null, null, 84]);
+  assert.equal(placeView({}).perDay, null);
+});
+
+test('good in a month: best months hold it, with a photo, not proposed, best rated first', () => {
+  const img = { url: 'x.jpg' };
+  const d = {
+    LIS: { id: 'LIS', city: 'Lisbon', image: img, climate: { best: [4, 5, 10, 12] }, rating: { score: 7.1 } },
+    OPO: { id: 'OPO', city: 'Porto', image: img, climate: { best: [5, 12] }, rating: { score: 7.8 } },
+    SPU: { id: 'SPU', city: 'Split', image: img, climate: { best: [6] }, rating: { score: 8 } },
+    NOP: { id: 'NOP', city: 'Nophoto', climate: { best: [12] }, rating: { score: 9 } },
+    GTW: { id: 'GTW', city: 'Gate', image: img, gateway_of: 'LIS', climate: { best: [12] } },
+  };
+  assert.deepEqual(goodInMonth(d, 12).map((x) => x.id), ['OPO', 'LIS']);
+  assert.deepEqual(goodInMonth(d, 12, { skip: ['OPO'] }).map((x) => x.id), ['LIS']);
+  assert.deepEqual(goodInMonth(d, 12, { limit: 1 }).map((x) => x.id), ['OPO']);
+  assert.deepEqual(goodInMonth(d, null), []);
 });

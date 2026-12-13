@@ -110,20 +110,26 @@
 .stp-card-art { position: relative; display: block; height: 172px; }
 /* The left column stays off the objects, which sit right of about 54 %. */
 .stp-card-top { position: absolute; top: var(--space-4); left: 18px; right: 46%; display: grid; justify-items: start; gap: var(--space-2); }
+/* "In gebruik" (comp v13 K): a cream chip at the band's bottom left, the
+   tick in terracotta, so the state reads by word and mark, not colour. */
 .stp-inuse {
+  position: absolute;
+  left: var(--space-4);
+  bottom: var(--space-3);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 26px;
-  padding: 0 10px 0 var(--space-1);
+  max-width: calc(54% - var(--space-4));
+  min-height: 28px;
+  padding: 0 var(--space-3) 0 10px;
   border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
+  background: color-mix(in srgb, var(--plan-cream) 88%, transparent);
+  color: var(--text);
   font-size: var(--text-mt-note);
   font-weight: 800;
   white-space: nowrap;
 }
-.stp-inuse-tick { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--plan-cream); color: var(--action); }
+.stp-inuse-tick { display: grid; place-items: center; flex: none; color: var(--umber-700); }
 .stp-card-name { font-size: var(--text-mt-fig); font-weight: 800; line-height: var(--leading-tight); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .stp-card-fig { position: absolute; left: 18px; bottom: 14px; display: grid; font-size: var(--text-display); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .stp-card-ghost, .stp-card-val { grid-area: 1 / 1; white-space: nowrap; }
@@ -161,10 +167,6 @@
   color: var(--text);
 }
 
-/* Jouw smaak: the chips on the sand, no card around them. */
-.sst-page .tp { margin-top: var(--space-7); }
-.sst-page .tp .tp-card { padding: 0; border: 0; background: none; box-shadow: none; }
-.sst-page .tp-chip { background: var(--plan-disc-bg); border-color: transparent; }
 
 /* ---- The empty page: the fan, the two slides, one button ---- */
 .stp-empty { display: grid; gap: var(--space-4); padding-top: var(--space-4); }

@@ -1,0 +1,399 @@
+/* K1, Friends round 5, lane C (prefix f5c-): a group's one chat (comp v13
+   board I; owner note 67i). A full page on the sand: the head, the album
+   strip, the messages and the composer pill pinned at the foot. Others'
+   bubbles are the sand tile, yours terracotta; no white card anywhere
+   (note 69). The album grid and the photo viewer are full-screen layers.
+
+   Colours are tokens or color-mix of tokens; shadows are the local custom
+   properties below. */
+
+.f5c, .f5c-layer {
+  --f5c-lift: 0 18px 30px -16px rgb(70 35 15 / 0.45), 0 0 0 1px rgb(165 74 38 / 0.12);
+  --f5c-chip: 0 2px 6px rgb(90 40 15 / 0.15);
+  --f5c-tint: color-mix(in srgb, var(--action) 14%, var(--plan-cream));
+  --f5c-glass: color-mix(in srgb, var(--plan-cream) 16%, transparent);
+}
+
+/* ------------------------------------------------------------- the page */
+.tg-panel:has(.f5c) { background: var(--plan-sand); }
+:root:not([data-home-film]):has(.tg-panel .f5c) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+:root:not([data-home-film]):has(.tg-panel .f5c) .top-bar .app-header { --icon-cut: var(--plan-sand); }
+/* A chat is a full screen: below the desktop width the dock gives way to the composer. */
+@media (max-width: 1023px) {
+  body:has(.tg-panel .f5c) :is(.bottom-nav, .bottom-nav-edge) { display: none; }
+  html:has(.tg-panel .f5c) { --bottom-nav-h: 0px; }
+}
+.vr-panel .tg-page.f5c, .tg-page.f5c {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: calc(100dvh - var(--space-9));
+  padding-bottom: 0;
+  background: var(--plan-sand);
+}
+.f5c > :not(.vr-live) { width: 100%; max-width: var(--fr-tab-col); margin-inline: auto; }
+:is(.f5c, .f5c-layer) :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.f5c-viewer :focus-visible { outline-color: var(--focus-on-dark); }
+
+.f5c-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.f5c-disc:disabled { cursor: default; opacity: 0.5; }
+
+/* ------------------------------------------------------------- the head */
+.f5c-head {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0 var(--space-4);
+}
+/* The chat's head stays in view while the messages scroll under it. */
+.f5c > .f5c-head { position: sticky; top: 0; z-index: 3; background: var(--plan-sand); }
+.f5c-head-tx { display: grid; justify-items: center; min-width: 0; text-align: center; }
+.f5c-h { margin: 0; max-width: 100%; font-size: var(--text-title); font-weight: 800; line-height: 1.15; color: var(--text); overflow-wrap: anywhere; }
+.f5c-sub {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.f5c-head-gap { width: var(--tap); }
+
+/* ------------------------------------------------------------- the album strip */
+.f5c-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--plan-hair);
+}
+.f5c-strip-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.f5c-strip-open b { font-size: var(--text-body); font-weight: 800; }
+.f5c-strip-n { font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.f5c-strip-pics { display: flex; gap: var(--space-2); margin-left: auto; }
+.f5c-strip-pic {
+  display: block;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-panel);
+  background: var(--plan-disc-bg);
+  object-fit: cover;
+}
+.f5c-strip-add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--plan-disc-bg);
+  color: var(--action);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------- the messages */
+.f5c-body { display: flex; flex: 1; flex-direction: column; padding-bottom: var(--space-5); }
+/* Scrolled to the end, the last message stops above the composer and its fade, not under them. */
+.f5c-end { display: block; height: 0; scroll-margin-bottom: calc(var(--tap) + var(--space-8) + var(--space-5) + var(--safe-bottom)); }
+.f5c-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.f5c-day { padding: var(--space-2) 0; text-align: center; font-size: var(--text-caption); font-weight: 800; color: var(--text-2); }
+.f5c-run { display: flex; align-items: flex-end; gap: var(--space-2); min-width: 0; }
+.f5c-run.is-mine { justify-content: flex-end; }
+.f5c-face { flex: none; margin-bottom: var(--space-1); }
+.f5c-run-body { display: grid; justify-items: start; gap: var(--space-1); min-width: 0; max-width: min(82%, 30rem); }
+.f5c-run.is-mine .f5c-run-body { justify-items: end; }
+.f5c-by { margin: 0 var(--space-1) var(--space-1); font-size: var(--text-caption); font-weight: 800; color: var(--text-2); }
+.f5c-msg { display: grid; justify-items: start; max-width: 100%; }
+.f5c-msg.is-mine { justify-items: end; }
+
+.f5c-bubble {
+  display: block;
+  max-width: 100%;
+  min-height: var(--tap);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+.f5c-msg.is-mine .f5c-bubble { background: var(--action); color: var(--plan-cream); }
+
+.f5c-photo {
+  display: block;
+  width: min(15rem, 100%);
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--plan-disc-bg);
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+.f5c-photo-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.f5c-card { position: relative; width: min(15rem, 100%); overflow: hidden; border-radius: var(--radius-field); background: var(--plan-disc-bg); }
+.f5c-card-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+}
+.f5c-card-pic { display: block; aspect-ratio: 12 / 5; overflow: hidden; background: var(--plan-sand-mid); }
+.f5c-card-pic > *, .f5c-card-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.f5c-card-blank { display: block; width: 100%; height: 100%; background: var(--plan-disc-bg); }
+.f5c-card-tx {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: var(--space-1) 4.5rem var(--space-1) var(--space-3);
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.f5c-card-vote {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  color: var(--umber-700);
+  font: inherit;
+  font-size: var(--text-label);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* The heart: a small cream chip over the bubble's foot, a 44 px target round it. */
+.f5c-heart {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center start;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  margin: calc(-1 * var(--space-5)) 0 calc(-1 * var(--space-2)) var(--space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.f5c-msg.is-mine .f5c-heart { place-items: center end; margin-right: var(--space-3); margin-left: 0; }
+.f5c-heart-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 1.6rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--f5c-chip);
+  color: var(--text);
+  font-size: var(--text-micro);
+  font-weight: 800;
+}
+.f5c-heart-pill svg { color: var(--action); }
+.f5c-heart.is-mine .f5c-heart-pill { background: var(--f5c-tint); }
+
+.f5c-older {
+  align-self: center;
+  min-height: var(--tap);
+  margin-bottom: var(--space-4);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Loading: three bubbles in grey shapes. */
+.f5c-wait { display: grid; gap: var(--space-3); }
+.f5c-wait-b { display: block; width: 62%; height: 2.75rem; border-radius: var(--radius-row); background: var(--plan-disc-bg); animation: f5c-breathe var(--dur-breathe) var(--ease-in-out) infinite alternate; }
+.f5c-wait-b.is-mine { justify-self: end; width: 48%; background: var(--f5c-tint); }
+@keyframes f5c-breathe { from { opacity: 1; } to { opacity: 0.55; } }
+
+/* The empty chat: three drawn bubbles and the one first thing to do. */
+.f5c-empty { display: grid; justify-items: center; gap: var(--space-5); margin: auto 0; padding: var(--space-8) var(--space-4); text-align: center; }
+.f5c-empty-pic { position: relative; display: block; width: 13rem; height: 8.5rem; }
+.f5c-eb { position: absolute; display: grid; place-items: center start; padding: 0 var(--space-4); border-radius: var(--radius-row); }
+.f5c-eb::before { content: ''; display: block; width: 100%; height: 0.55rem; border-radius: var(--radius-pill); background: currentColor; opacity: 0.28; }
+.f5c-eb.is-a { left: 0; top: 0; width: 9rem; height: 2.9rem; background: var(--plan-disc-bg); color: var(--text); }
+.f5c-eb.is-b { right: 0; top: 3.6rem; width: 8rem; height: 2.9rem; background: var(--action); color: var(--plan-cream); }
+.f5c-eb.is-c { left: 1.5rem; top: 2.4rem; width: auto; height: 1.6rem; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--f5c-chip); color: var(--action); }
+.f5c-eb.is-c::before { display: none; }
+.f5c-empty-h { margin: 0; font-size: var(--text-title); font-weight: 800; color: var(--text); }
+.f5c-go {
+  min-height: var(--plan-go-h);
+  padding: 0 var(--space-7);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--elev-action);
+  color: var(--plan-cream);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------- the composer */
+.f5c-line { margin: 0 0 var(--space-2); text-align: center; }
+.f5c-compose {
+  position: sticky;
+  bottom: calc(var(--safe-bottom) + var(--space-3));
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-bottom: calc(var(--safe-bottom) + var(--space-3));
+  padding: var(--space-2);
+  border-radius: var(--radius-pane);
+  background: var(--plan-cream);
+  box-shadow: var(--f5c-lift);
+}
+/* A shelf of the ground under the pill, so what scrolls under it fades out. */
+.f5c-compose::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: calc(-1 * var(--page-gutter));
+  right: calc(-1 * var(--page-gutter));
+  top: calc(-1 * var(--space-5));
+  bottom: calc(-1 * (var(--safe-bottom) + var(--space-3)));
+  background: linear-gradient(to bottom, transparent, var(--plan-sand) var(--space-6));
+  pointer-events: none;
+}
+.f5c-cam { color: var(--umber-700); }
+.f5c-send { background: var(--action); color: var(--plan-cream); }
+.f5c-in {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  max-height: 9rem;
+  padding: 0.6rem var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 600;
+  line-height: 1.4;
+  resize: none;
+  field-sizing: content;
+}
+.f5c-in::placeholder { color: var(--text-3); opacity: 1; }
+.f5c-spin {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: f5c-spin var(--dur-spin) linear infinite;
+}
+@keyframes f5c-spin { to { transform: rotate(360deg); } }
+
+/* ------------------------------------------------------------- the layers */
+.f5c-layer { position: fixed; inset: 0; z-index: var(--z-modal); overflow-y: auto; overscroll-behavior: contain; }
+.f5c-album {
+  padding: calc(var(--safe-top) + var(--space-3)) var(--page-gutter) calc(var(--safe-bottom) + var(--space-7));
+  background: var(--plan-sand);
+  color: var(--text);
+}
+.f5c-album > * { max-width: var(--fr-tab-col); margin-inline: auto; }
+.f5c-album .f5c-h { font-size: var(--text-title); }
+.f5c-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .f5c-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.f5c-grid-add, .f5c-grid-pic {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--plan-disc-bg);
+  cursor: pointer;
+}
+.f5c-grid-add { place-content: center; justify-items: center; gap: var(--space-1); color: var(--umber-700); font: inherit; font-size: var(--text-label); font-weight: 800; }
+.f5c-grid-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.is-wait.f5c-grid-img, .is-wait.f5c-strip-pic, .is-wait.f5c-photo-img, .is-wait.f5c-viewer-img { background: var(--plan-disc-bg); }
+
+.f5c-viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: var(--safe-top) 0 var(--safe-bottom);
+  background: var(--neutral-900);
+  color: var(--plan-cream);
+}
+.f5c-viewer-bar { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--page-gutter); }
+.f5c-viewer-who { flex: 1; min-width: 0; overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.f5c-disc.is-glass { background: var(--f5c-glass); color: var(--plan-cream); }
+.f5c-disc.is-glass.is-on { background: var(--plan-cream); color: var(--action); }
+.f5c-viewer-n { position: absolute; right: -2px; top: -2px; min-width: 1.25rem; height: 1.25rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--action); color: var(--plan-cream); font-size: var(--text-micro); font-weight: 800; line-height: 1.25rem; }
+.f5c-viewer-pic { display: grid; place-items: center; min-height: 0; padding: 0 var(--space-2); }
+.f5c-viewer-img { display: block; max-width: 100%; max-height: 100%; border-radius: var(--radius-card); object-fit: contain; }
+span.f5c-viewer-img { width: min(90vw, 40rem); aspect-ratio: 4 / 3; }
+.f5c-viewer-nav { display: flex; align-items: center; justify-content: center; gap: var(--space-5); padding: var(--space-3) 0; }
+.f5c-viewer-count { font-size: var(--text-label); font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  .f5c-wait-b, .f5c-spin { animation: none; }
+}

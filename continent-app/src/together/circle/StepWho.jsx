@@ -17,20 +17,24 @@ import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
 import { togetherActions } from '../useTogether.js';
 import { setCircleReply, setCircleReplyBy, setCircleLimit, LIMIT_MAX } from './circlePlans.js';
+import { StepIcon } from './stepIcons.jsx';
 
 /**
- * Wie, a circle's first step (K1, Friends round 4, comp v7 board V7Wie).
+ * Wie, a circle's first step (K1, Friends round 4, comp v7 board V7Wie;
+ * round 5, comp v13 board C and owner note 67 h).
  *
- *   the band     the group's faces on its paper horizon (lane H's picture),
- *                each with a status word: Doet mee, Misschien, Niet,
- *                Gevraagd, or Via de link for a named seat (083). A tap on an
- *                open or maybe face nudges that person; "+" adds a name.
- *   the switch   your answer in three parts (080's reply): Ik doe mee,
+ *   the panel    the group's faces at 64 px on one soft sand panel, each
+ *                with its answer as a chip: Doet mee, Misschien, Niet,
+ *                Gevraagd, or Via de link for a named seat (083); a
+ *                terracotta ring on the ones who go. A tap on an open or
+ *                maybe face nudges that person.
+ *   Vraag vrienden mee  a whole sand button: its sheet shares the group's
+ *                link (share sheet or clipboard) and adds a name (083).
+ *   Ga jij mee?  your answer in three parts (080's reply): Ik doe mee,
  *                Misschien, Niet. Without 080 a joined member is simply in.
- *   Mijn grens   a bare figure line with the lock, "Alleen jij ziet het"; it
- *                opens a sheet with quick amounts.
- *   Antwoord voor  the owner's reply-by date (080), a quiet line like it.
- *   Deel de link the pinned pill (the group's link, share sheet or clipboard).
+ *   Jouw grens   the private figure as a whole-row card; it opens a sheet
+ *                with quick amounts.
+ *   Antwoord voor  the owner's reply-by date (080), a quieter row like it.
  *   Leave        the last quiet line, for a member who is not the owner.
  *
  * An invitee sees the invite instead: the owner's face over the paper
@@ -58,6 +62,7 @@ export function StepWho({ c, me, plan, onGone, onLeave = null }) {
   const [replyState, runReply] = useSend();
   const [shareLine, setShareLine] = useState('');
   const limitRef = useRef(null);
+  const askRef = useRef(null);
   const mine = c.members.find((m) => m.userId === me) || null;
   const people = [...(mine ? [mine] : []), ...c.members.filter((m) => m.userId !== me)];
   const states = new Map(people.map((m) => [m.userId, stateOf(m, plan)]));
@@ -131,91 +136,99 @@ export function StepWho({ c, me, plan, onGone, onLeave = null }) {
     );
   }
 
+  // Round 5 (comp v13 board C, owner note 67 h): big faces on one soft
+  // panel, each with its answer as a chip and a terracotta ring on the ones
+  // who go; "Vraag vrienden mee" as a whole button under it (it was a lone
+  // "+", and Deel de link was the foot pill: both sit in its sheet now).
   return (
     <>
-      <section className="f4s-band" aria-label={t('fr.stepWho')}>
-        <PaperHorizon variant={horizonOf(c.id)} className="f4s-band-pic" />
-        <ul className="f4s-faces">
+      <section className="f5t-who" aria-label={t('fr.stepWho')}>
+        <ul className="f5t-faces">
           {ring.map((m) => {
             if (m.seat) {
               return (
-                <li key={m.userId} className="f4s-face is-seat">
-                  <span className="f4s-face-disc"><SeatFace name={m.name} size="l" /></span>
+                <li key={m.userId} className="f5t-face is-seat">
+                  <span className="f5t-face-disc"><SeatFace name={m.name} size="l" /></span>
                   <b>{firstName(m.name)}</b>
-                  <small>{t('ng.viaLink')}</small>
+                  <small className="f5t-chip">{t('ng.viaLink')}</small>
                 </li>
               );
             }
             const st = m.userId === me ? myState : states.get(m.userId);
             const name = m.userId === me ? t('tg.you') : firstName(m.name);
             const face = (
-              <span className="f4s-face-disc">
+              <span className="f5t-face-disc">
                 <Face id={m.userId} me={me} name={m.name} emoji={m.emoji} size="l" state={st === 'open' ? 'open' : ''} />
               </span>
             );
             return (
-              <li key={m.userId} className={`f4s-face is-${st}${m.userId === me ? ' is-me' : ''}`}>
+              <li key={m.userId} className={`f5t-face is-${st}${m.userId === me ? ' is-me' : ''}`}>
                 {canNudge(m) ? (
-                  <Pressable className="f4s-face-tap" haptic="tick" aria-haspopup="dialog"
+                  <Pressable className="f5t-face-tap" haptic="tick" aria-haspopup="dialog"
                     aria-label={`${firstName(m.name)}, ${word[st]}. ${t('fr.nudgeWho', { who: firstName(m.name) })}`} onClick={() => setNudge(m)}>
                     {face}
                   </Pressable>
                 ) : face}
                 <b>{name}</b>
-                <small>{word[st]}</small>
+                <small className="f5t-chip">{word[st]}</small>
               </li>
             );
           })}
         </ul>
-        {joined && (
-          <Pressable className="f4s-band-add" haptic="tick" aria-haspopup="dialog" aria-label={t('ng.addName')} onClick={() => setSheet('seat')}>
-            <HouseIcon.plus size={20} />
-          </Pressable>
-        )}
       </section>
+      {joined && (
+        <Pressable ref={askRef} className="f5t-wide" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('ask')}>
+          <HouseIcon.invite size={22} />{t('f5t.askFriends')}
+        </Pressable>
+      )}
 
       {joined && plan.ready && (
-        <div className="f4s-switch" role="radiogroup" aria-label={t('fr.yourAnswer')} aria-busy={replyState === 'working' || undefined}>
-          {[['in', t('fr.iAmIn')], ['maybe', t('fr.maybe')], ['out', t('f4.wOut')]].map(([k, label]) => (
-            <Pressable key={k} className={`f4s-switch-b${myState === k ? ' is-on' : ''}`} role="radio" aria-checked={myState === k}
-              haptic="tick" onClick={() => reply(k)}>
-              {myState === k && k === 'in' && <HouseIcon.check size={18} />}
-              <span>{label}</span>
-            </Pressable>
-          ))}
-        </div>
+        <section className="f5t-sect" aria-labelledby="f5t-going-h">
+          <h2 className="f5t-sect-h" id="f5t-going-h">{t('f5t.goingQ')}</h2>
+          <div className="f4s-switch f5t-switch" role="radiogroup" aria-labelledby="f5t-going-h" aria-busy={replyState === 'working' || undefined}>
+            {[['in', t('fr.iAmIn')], ['maybe', t('fr.maybe')], ['out', t('f4.wOut')]].map(([k, label]) => (
+              <Pressable key={k} className={`f4s-switch-b${myState === k ? ' is-on' : ''}`} role="radio" aria-checked={myState === k}
+                haptic="tick" onClick={() => reply(k)}>
+                {myState === k && k === 'in' && <HouseIcon.check size={18} />}
+                <span>{label}</span>
+              </Pressable>
+            ))}
+          </div>
+        </section>
       )}
       {joined && !plan.ready && (
         <p className="f4s-youin" role="status"><HouseIcon.check size={16} /><span>{t('fr.youIn')}</span></p>
       )}
       {replyState === 'failed' && <p className="fr-line-fail" role="alert">{t('fr.failLine')}</p>}
 
-      {plan.ready && (joined || plan.replyBy) && (
-        <div className="f4s-lines">
-          {joined && (
-            <Pressable ref={limitRef} className="f4s-line" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('limit')}>
-              <span className="f4s-line-ic" aria-hidden="true"><LockIcon size={20} /></span>
-              <span className="f4s-line-t"><b>{t('fr.myLimit')}</b><small>{t('f4.onlyYou')}</small></span>
-              <b className={`f4s-line-fig num${plan.limit == null ? ' is-set' : ''}`}>{plan.limit != null ? eur(plan.limit) : t('fr.set')}</b>
-              <ChevronRightIcon size={20} className="f4s-line-go" />
-            </Pressable>
-          )}
-          {(plan.replyBy || isOwner) && (isOwner ? (
-            <Pressable className="f4s-line" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('replyby')}>
-              <span className="f4s-line-ic" aria-hidden="true"><HouseIcon.whenDates size={20} /></span>
-              <span className="f4s-line-t"><b>{t('fr.replyBy')}</b></span>
-              <b className={`f4s-line-fig is-small${plan.replyBy ? '' : ' is-set'}`}>{plan.replyBy ? dayMonth(plan.replyBy, lang) : t('fr.set')}</b>
-              <ChevronRightIcon size={20} className="f4s-line-go" />
-            </Pressable>
-          ) : (
-            <p className="f4s-line">
-              <span className="f4s-line-ic" aria-hidden="true"><HouseIcon.whenDates size={20} /></span>
-              <span className="f4s-line-t"><b>{t('fr.replyBy')}</b></span>
-              <b className="f4s-line-fig is-small">{dayMonth(plan.replyBy, lang)}</b>
-            </p>
-          ))}
-        </div>
+      {plan.ready && joined && (
+        <section className="f5t-sect" aria-labelledby="f5t-limit-h">
+          <h2 className="f5t-sect-h" id="f5t-limit-h">{t('f5t.yourLimit')}</h2>
+          <Pressable ref={limitRef} className="f5t-row" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('limit')}>
+            <span className="f5t-row-ic" aria-hidden="true"><StepIcon.wallet size={24} /></span>
+            <span className="f5t-row-t">
+              <b className={`num${plan.limit == null ? ' is-set' : ''}`}>{plan.limit != null ? eur(plan.limit) : t('fr.set')}</b>
+              <small>{t('f5t.limitLine')}</small>
+            </span>
+            <span className="f5t-row-go" aria-hidden="true"><ChevronRightIcon size={20} /></span>
+          </Pressable>
+        </section>
       )}
+      {plan.ready && (plan.replyBy || isOwner) && (isOwner ? (
+        <Pressable className="f5t-row is-quiet" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('replyby')}>
+          <span className="f5t-row-ic" aria-hidden="true"><HouseIcon.whenDates size={22} /></span>
+          <span className="f5t-row-t">
+            <b className={plan.replyBy ? '' : 'is-set'}>{plan.replyBy ? dayMonth(plan.replyBy, lang) : t('fr.set')}</b>
+            <small>{t('fr.replyBy')}</small>
+          </span>
+          <span className="f5t-row-go" aria-hidden="true"><ChevronRightIcon size={20} /></span>
+        </Pressable>
+      ) : (
+        <p className="f5t-row is-quiet">
+          <span className="f5t-row-ic" aria-hidden="true"><HouseIcon.whenDates size={22} /></span>
+          <span className="f5t-row-t"><b>{dayMonth(plan.replyBy, lang)}</b><small>{t('fr.replyBy')}</small></span>
+        </p>
+      ))}
 
       {onLeave && (
         <p className="f4s-leave">
@@ -224,21 +237,39 @@ export function StepWho({ c, me, plan, onGone, onLeave = null }) {
       )}
       <UndoLine line={pending.line} onUndo={pending.undo} onClose={pending.dismiss} />
 
-      {joined && link && (
-        <div className="fr-circle-foot f4s-foot">
-          <Button variant="primary" block haptic="tick" iconStart={<HouseIcon.share size={20} />} onClick={share}>{t('ng.shareGroup')}</Button>
-          <p className="f4s-foot-line" role="status">{shareLine}</p>
-        </div>
-      )}
-
       {nudge && <NudgeSheet c={c} person={nudge} me={me} onClose={() => setNudge(null)} />}
-      {sheet === 'seat' && <SeatSheet kind="circle" group={c} onClose={() => setSheet('')} />}
+      {sheet === 'ask' && (
+        <AskSheet link={link} shareLine={shareLine} onShare={share} onName={() => setSheet('seat')}
+          onClose={() => { setSheet(''); setShareLine(''); askRef.current?.focus?.(); }} />
+      )}
+      {sheet === 'seat' && <SeatSheet kind="circle" group={c} onClose={() => { setSheet(''); askRef.current?.focus?.(); }} />}
       {sheet === 'limit' && <LimitSheet c={c} me={me} plan={plan} onClose={() => { setSheet(''); limitRef.current?.focus?.(); }} />}
       {sheet === 'replyby' && (
         <DateBySheet title={t('fr.replyBy')} id="fr-replyby" value={plan.replyBy} reload={plan.reload}
           save={(d) => setCircleReplyBy(c.id, d)} onClose={() => setSheet('')} />
       )}
     </>
+  );
+}
+
+/**
+ * "Vraag vrienden mee" (round 5): the group's link for a friend on Viantra,
+ * and a name for someone who is not (083's named seat).
+ */
+function AskSheet({ link, shareLine, onShare, onName, onClose }) {
+  const { t } = useI18n();
+  return (
+    <SheetShell title={t('f5t.askFriends')} labelId="f5t-ask-h" width={440} className="mte-menu-sheet f5t-ask" onClose={onClose}>
+      <div className="f5t-ask-b">
+        {link && (
+          <Button variant="primary" block haptic="tick" iconStart={<HouseIcon.share size={20} />} onClick={onShare}>{t('ng.shareGroup')}</Button>
+        )}
+        <Pressable className="f5t-wide is-in-sheet" haptic="tick" aria-haspopup="dialog" onClick={onName}>
+          <HouseIcon.plus size={20} />{t('ng.addName')}
+        </Pressable>
+        <p className="f4s-foot-line" role="status">{shareLine}</p>
+      </div>
+    </SheetShell>
   );
 }
 

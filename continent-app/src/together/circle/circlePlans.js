@@ -127,7 +127,19 @@ const mockOf = (id) => {
     MOCK[id].p86 = mock086();
     // Lane G, ?friendsmock=groupstyle (comp v8 V8GroepStijlLid): Ana chose
     // Familie's style (a dorm bed, souvenirs), Sam agreed; you have not yet.
-    if (FRIENDS_MOCK === 'groupstyle' && id === 'c-family') {
+    // K1 round 5, lane S, ?friendsmock=groupstyle5: the same, plus Unif's
+    // style chosen by you, so Reisstijlen's "Van je groepen" lists two.
+    if (FRIENDS_MOCK === 'groupstyle5' && id === 'c-unif') {
+      Object.assign(MOCK[id].p86, {
+        style: {
+          name: 'Met z’n allen', nameKey: '', tone: 'mist', who: { kind: 'group', adults: 4, kids: 0, babies: 0 },
+          stay: 'home', lifestyle: null, way: 'train', ways: ['train'], extras: { souvenirs: 0, buffer_pct: 0 },
+        },
+        styleRev: 1,
+        styleOks: {},
+      });
+    }
+    if ((FRIENDS_MOCK === 'groupstyle' || FRIENDS_MOCK === 'groupstyle5') && id === 'c-family') {
       Object.assign(MOCK[id].p86, {
         style: {
           name: 'Met de vrienden', nameKey: '', tone: 'mist', who: { kind: 'group', adults: 4, kids: 0, babies: 0 },

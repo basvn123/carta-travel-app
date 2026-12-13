@@ -5,9 +5,8 @@ import { useSettings } from '../../components/SettingsLine.jsx';
 import { useFocusTrap } from '../../hooks/useFocusTrap.js';
 import { useDialogExit } from '../../lib/motion.js';
 import { useI18n } from '../../i18n/index.jsx';
-import { useStyleFigures, styleName } from './styleBits.jsx';
+import { styleName } from './styleBits.jsx';
 import { StyleOverview } from './StyleOverview.jsx';
-import { StudioTaste } from './StudioTaste.jsx';
 import { StyleWizard } from './StyleWizard.jsx';
 import { SCREENS, STEPS } from './studioSteps.js';
 import '../../styles/79-style-studio.css';
@@ -47,7 +46,6 @@ export function StyleStudio({ onClose }) {
   }, [ts?.open]); // eslint-disable-line react-hooks/exhaustive-deps -- only a new door moves the view
 
   const destinations = app?.data?.destinations || null;
-  const figures = useStyleFigures(ts?.list || [], destinations);
   // Focus goes back where the traveller was. The trap's own return runs
   // while the page is still there, when the corner disc is hidden
   // (89-dock.css hides it under any modal), so it can fail; this one runs
@@ -140,8 +138,7 @@ export function StyleStudio({ onClose }) {
           ) : (
             <StyleOverview
               ts={ts}
-              figures={figures}
-              taste={<StudioTaste destinations={destinations} />}
+              destinations={destinations}
               fresh={after.fresh}
               escRef={escRef}
               onClose={exit.close}

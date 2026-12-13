@@ -1,15 +1,17 @@
 import React from 'react';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, IconButton } from '../../components/ui/index.js';
+import { Button, IconButton, Segmented } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { CopyIcon, PencilIcon, TrashIcon } from '../../components/Icons.jsx';
 import { MAX_STYLES } from '../../lib/travelStyles.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { StyleCards } from './StyleCards.jsx';
+import { GroupStyleCards } from './GroupStyleCards.jsx';
 import { StyleCover, StyleFan } from './StyleCover.jsx';
 import { styleName } from './styleBits.jsx';
 import { subscribeTripStyleDoor, tripStyleDoor } from '../../planner/flow/tripStyleDoor.js';
+import '../../styles/95-friends-r5-styles.css';
 
 /**
  * The Reisstijlen page (G12; K1 round 4, decision-b.md sections 1 and 7,
@@ -18,11 +20,20 @@ import { subscribeTripStyleDoor, tripStyleDoor } from '../../planner/flow/tripSt
  * bar. With no styles: the fan, the two "how it works" slides and one
  * button (note 64). With styles the page explains nothing more: the cards
  * say it (comp v9, note 65).
+ *
+ * K1 round 5 (comp v13 K, owner notes 66 and 67n, 67o): no price on the
+ * cards and no "per dag, per persoon" (the figure arrives once, at the end
+ * of the wizard); "Jouw smaak" left the page (its Yes and No live on in
+ * Account, Jouw reizen); "Van jou" and "Van je groepen" under the title, so
+ * a group's style stands in the same flow (GroupStyleCards).
  */
-export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, onEdit, taste = null }) {
+export function StyleOverview({ ts, destinations = null, fresh, escRef, onClose, onCreate, onEdit }) {
   const { t } = useI18n();
   const [menuFor, setMenuFor] = React.useState('');
   const [confirmFor, setConfirmFor] = React.useState('');
+  const [whose, setWhose] = React.useState('mine');
+  // The group's style page over this one: the page behind is inert.
+  const [groupOpen, setGroupOpen] = React.useState(false);
   // K1 (reel tabs v2): opened from a Plan question, a pick is for that trip
   // (held, with Keep and Undo), not a switch of the app's style.
   const door = React.useSyncExternalStore(subscribeTripStyleDoor, tripStyleDoor);
@@ -87,9 +98,10 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
 
   const sheetOpen = Boolean(menuStyle);
   const empty = list.length === 0;
+  const mine = whose === 'mine';
   return (
-    <div className={`stp-ov${empty ? ' is-empty' : ''}`}>
-      <div className="stp-ov-body" ref={bodyRef} inert={sheetOpen ? '' : undefined}>
+    <div className={`stp-ov${empty && mine ? ' is-empty' : ''}`}>
+      <div className="stp-ov-body" ref={bodyRef} inert={sheetOpen || groupOpen ? '' : undefined}>
         <header className="stp-pbar">
           <IconButton className="stp-disc" label={t('studio.back')} onClick={onClose}>
             <HouseIcon.back size={22} />
@@ -100,9 +112,19 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
             </Button>
           )}
         </header>
-        <h1 className="stp-ptitle" id="sst-title">{t('studio.pageTitle')}</h1>
+        <h1 className="stp-ptitle s5-ptitle" id="sst-title">{t('studio.pageTitle')}</h1>
+        <Segmented
+          label={t('s5.whose')}
+          block
+          className="s5-seg"
+          value={whose}
+          onChange={setWhose}
+          options={[{ value: 'mine', label: t('s5.mine') }, { value: 'groups', label: t('s5.groups') }]}
+        />
 
-        {empty ? (
+        {!mine ? (
+          <GroupStyleCards destinations={destinations} onLeave={onClose} onOpenChange={setGroupOpen} />
+        ) : empty ? (
           <div className="stp-empty">
             <StyleFan />
             <HowSlides t={t} />
@@ -114,13 +136,11 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
           </div>
         ) : (
           <>
-            <p className="stp-subrow"><span className="stp-unit">{t('studio.perDayPerson')}</span></p>
             <StyleCards
               list={list}
               activeId={door ? door.styleId || '' : ts.activeId}
               onPick={(id) => { setMenuFor(''); if (door) door.pick(id); else ts.switchTo(id); }}
               label={t('studio.pageTitle')}
-              figures={figures}
               aside={more}
               below={below}
               fresh={fresh}
@@ -129,7 +149,6 @@ export function StyleOverview({ ts, figures, fresh, escRef, onClose, onCreate, o
             {full && <p className="stp-note">{t('studio.max')}</p>}
           </>
         )}
-        {taste}
       </div>
 
       {menuStyle && (
