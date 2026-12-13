@@ -1,6 +1,6 @@
 # Report: Viantra's opening screen, logo and favicon (G5, K1)
 
-- **Status:** done (shipped when the owner's deploy line below says so)
+- **Status:** done, shipped live 2026-12-13 (`node scripts/ship.mjs --live` from `main` at `a13ab34009`: build, css proof, data, preview, production; the prune found nothing to delete)
 - **Date:** 2026-12-12 to 2026-12-13
 - **Branch:** `p15-opening-screen` (worktree `C:/Users/Gebruiker/Documents/Portfolio/wt/opening-screen`), merged into `main`
 - **Owner's choice:** "Doe A. Merge, deploy push je mag alles aanpassen" (A, "De poort"; the protected `public/` folder may change)
