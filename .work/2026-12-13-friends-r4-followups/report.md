@@ -1,6 +1,6 @@
 # Friends round 4 follow-ups (K1)
 
-Status: built and checked on branch `p15-friends-r4-followups`, not merged or deployed (2026-12-13).
+Status: shipped live 2026-12-13 at the owner's word ("merge, and deploy"): fast-forwarded into main and deployed with `node scripts/ship.mjs --live` (production https://52c53f61.carta-app.pages.dev).
 
 The owner asked to fix the open items of Friends round 4 ("fix all of this"): the extras in Ontdek's trips, the group-screen check script, English place names when proposing a place, older group trips priced for two, and an undo that deletes data.
 
