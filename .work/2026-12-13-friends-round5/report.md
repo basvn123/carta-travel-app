@@ -1,6 +1,6 @@
 # Friends round 5 (K1)
 
-Status: built on branch `p15-friends-round5`, not merged and not deployed. Migration 087 is written and tested, NOT applied.
+Status: merged into main (fast-forward to `e0680332dc`) and shipped live on 2026-12-13 with `node scripts/ship.mjs --live` (build, css, data, preview, main, prune; production deploy `01a28be2.carta-app.pages.dev`). Migration 087 applied live the same day at the owner's word ("ja"), checked after (tables, policies, bucket, `verify_live_policies` passed). The owner chose to keep the status bar as it is ("laat zoals nu").
 
 ## What the owner asked
 Note 67 was a voice note with 16 iPhone screenshots; the owner refined it in notes 68 and 69. Comp v13 was approved on 2026-12-13 with "ga ervoor je mag het bouwen". The asks:

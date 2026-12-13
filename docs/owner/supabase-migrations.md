@@ -201,9 +201,9 @@ How to undo it:
 1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
 2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.
 
-## K1, Friends round 5: migration 087, one chat per group (written 2026-12-13, NOT applied)
+## K1, Friends round 5: migration 087, one chat per group (applied 2026-12-13)
 
-**State: not applied.** Tested on 2026-12-13 on a throwaway local PostgreSQL 18 cluster (deleted afterwards): `T087 all passed` (087 twice, notes and proposal cards moved, the chat, hearts and album by role, down twice, 087 again restores). 078 and 086 must be live (they are).
+**State: applied live on 2026-12-13 at the owner's request ("ja"), with `supabase db query --linked` from the main checkout; checked after: both tables with row security on and 6 policies, the private `circle-album` bucket (3 MB, image/jpeg) with 3 storage policies, the one live proposal carried as a card (no notes were live yet), anon cannot read, nobody can update; `node scripts/verify_live_policies.mjs` all checks passed.** Tested before on 2026-12-13 on a throwaway local PostgreSQL 18 cluster (deleted afterwards): `T087 all passed` (087 twice, notes and proposal cards moved, the chat, hearts and album by role, down twice, 087 again restores). 078 and 086 must be live (they are).
 
 What it does (note 67i): `circle_messages` (text, photo or a proposal card; body 1 to 2000 characters), `circle_reactions` (hearts), and a private storage bucket `circle-album` (JPEG only, at most 3 MB, paths `<group>/<id>.jpg`). Members read their group; each writes and deletes only their own; no anon, no update. Every step note is copied in with its step; `circle_notes` stays as it is. Proposal cards are written by triggers, never by the app. Deleting a moved note in the chat deletes its note too.
 
@@ -211,7 +211,7 @@ Until it is live the app's chat shows the step notes and writes new messages as 
 
 | ID | Step |
 |---|---|
-| K1-087-a | Apply 087 when you want the full chat. Paste `supabase/migrations/087_circle_chat.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`; it must end with `circle chat self-check passed` (pasting twice is safe). In Storage, check the bucket `circle-album` is private, 3 MB, image/jpeg only. Then open a group's chat: the old notes show "bij <stap>", proposals as cards, the album strip and camera appear. Run `node scripts/verify_live_policies.mjs` (in `continent-app/`). |
+| K1-087-a | **Done 2026-12-13.** ~~Apply 087 when you want the full chat.~~ Paste `supabase/migrations/087_circle_chat.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`; it must end with `circle chat self-check passed` (pasting twice is safe). In Storage, check the bucket `circle-album` is private, 3 MB, image/jpeg only. Then open a group's chat: the old notes show "bij <stap>", proposals as cards, the album strip and camera appear. Run `node scripts/verify_live_policies.mjs` (in `continent-app/`). |
 
 How to undo it: paste `087_circle_chat_down.sql`. Messages and hearts are copied into the private schema `archive` first; the photos stay in the bucket. Pasting 087 again restores them. To remove the photos for good, empty and delete the bucket in the Dashboard. The app falls back to the notes by itself.
 
