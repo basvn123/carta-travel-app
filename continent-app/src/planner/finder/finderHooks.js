@@ -175,8 +175,8 @@ export function useTripFinder(settings) {
   // The answer set this run is for; a new one restarts the stages.
   const answers = answersOf(settings);
   const key = useMemo(() => JSON.stringify([answers.guide, settings.when, settings.party, settings.priority, settings.places, settings.way, settings.booked, settings.imports, settings.avoidIso2, origin?.iata, stayTier, lifestyle, taste, choices.baggage_key,
-    (data?.meta?.home_airports || []).map((a) => a.iata), verdictKey]),
-  [settings, origin, stayTier, lifestyle, taste, data, verdictKey]); // eslint-disable-line react-hooks/exhaustive-deps -- answers is settings without old levers
+    choices.extras || null, (data?.meta?.home_airports || []).map((a) => a.iata), verdictKey]),
+  [settings, origin, stayTier, lifestyle, taste, data, verdictKey, choices.extras]); // eslint-disable-line react-hooks/exhaustive-deps -- answers is settings without old levers
 
   useEffect(() => {
     if (!data?.destinations || countryInsights == null) return undefined;
@@ -195,6 +195,8 @@ export function useTripFinder(settings) {
           lifestyle, stayTier, today: todayISO(),
           // The traveller's bag prices the flight (lib/recommend/trips.js).
           baggage: choices.baggage_key || null,
+          // K1 round 4: the style's souvenirs and margin, as the planner adds them.
+          extras: choices.extras || null,
           // G12 L10: a booked flight is the traveller's own fare on every trip.
           ownFlight: bookedOwnFlight(answers, data.destinations),
         };
@@ -336,7 +338,7 @@ export function useDoorRun(settings, kind) {
   const stayTier = choices.stay_tier || null;
   const [run, setRun] = useState({ key: null, stages: { flights: false, priced: false }, result: undefined, error: null });
   const key = JSON.stringify([kind, settings.guide, settings.when, settings.party, settings.priority, settings.places, settings.way, origin?.iata,
-    stayTier, lifestyle, choices.baggage_key, (data?.meta?.home_airports || []).map((a) => a.iata), Object.keys(data?.flightsBy || {})]);
+    stayTier, lifestyle, choices.baggage_key, choices.extras || null, (data?.meta?.home_airports || []).map((a) => a.iata), Object.keys(data?.flightsBy || {})]);
   useEffect(() => {
     if (!data?.destinations || countryInsights == null) return undefined;
     let alive = true;
@@ -351,7 +353,7 @@ export function useDoorRun(settings, kind) {
         setRun((r) => ({ ...r, stages: { ...r.stages, flights: true } }));
         await nextFrame();
         if (!alive) return;
-        const input = { data, countryInsights, layerIndexes, settings: answersOf(settings), taste, origin, flights, lifestyle, stayTier, baggage: choices.baggage_key || null, today: todayISO() };
+        const input = { data, countryInsights, layerIndexes, settings: answersOf(settings), taste, origin, flights, lifestyle, stayTier, baggage: choices.baggage_key || null, extras: choices.extras || null, today: todayISO() };
         const result = kind === 'flight' ? flightRows(input) : knowTrip(input);
         // G12 L6: the input stays beside the result, so the place lander can
         // price its levers and alternatives on the same engine and files.

@@ -9411,6 +9411,8 @@ export const nl = {
   "tf.slot.localSub": "Bus, trein of een auto",
   "tf.slot.activities": "Wat te doen",
   "tf.slot.activitiesSub": "Tickets en tours",
+  "tf.slot.extras": "Extra's",
+  "tf.slot.extrasSub": "Jouw souvenirs en marge",
   "tf.pick.always": "Altijd",
   "tf.pick.notYet": "Nog niet",
   "tf.opt.flight.live": "Vlucht op jouw dag",

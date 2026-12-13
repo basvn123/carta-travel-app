@@ -4,8 +4,9 @@
 -- from the repo root on a scratch cluster, e.g. port 55486:
 --   psql -h 127.0.0.1 -p 55486 -U postgres -d postgres -f supabase/diagnostics/086_circle_plan_test.sql
 -- Expect "circle plan self-check passed" (twice), "T086 old group kept open",
--- "T086 deadline closes and opens", "T086 scenario passed", "circle plan removed", "down ok, group kept", then
--- 086 and its down once more, and at the very end "T086 all passed".
+-- "T086 deadline closes and opens", "T086 scenario passed", "circle plan removed" (twice: the down
+-- pasted twice), "T086 down keeps the data", "down ok, group kept", then 086 again with
+-- "T086 restore passed", its down once more, and at the very end "T086 all passed".
 --
 -- Stubs only what Supabase and the older files give (as 085's test does); on
 -- top it runs the REAL 055, 058, 077, 078, 082, 083, 080, 081, 084 and 085 in
@@ -359,7 +360,35 @@ begin
   raise notice 'T086 scenario passed';
 end $$;
 
+-- 2026-12-13 (K1 round 4 follow-up): the down keeps 086's data in the
+-- private archive and pasting 086 again puts it back. The old group gets a
+-- style, an approval, a closed vote and a note to keep.
+do $$
+declare k record;
+begin
+  select id, owner_id into k from public.circles where name = 'Oud';
+  update public.circles set travel_style = '{"stay": "dorm", "name": "Samen"}', travel_style_rev = 2, votes_closed_at = now() where id = k.id;
+  insert into public.circle_style_ok (circle_id, user_id, style_rev) values (k.id, k.owner_id, 2);
+  insert into public.circle_notes (circle_id, step, body, author) values (k.id, 'where', 'Neem een jas mee', k.owner_id);
+end $$;
+
 \i supabase/migrations/086_circle_plan_down.sql
+\i supabase/migrations/086_circle_plan_down.sql
+do $$
+declare k uuid;
+begin
+  select id into k from public.circles where name = 'Oud';
+  if (select travel_style ->> 'stay' from archive.circle_plan_086_circles where circle_id = k) is distinct from 'dorm' then
+    raise exception 'the down file did not keep the style';
+  end if;
+  if (select count(*) from archive.circle_plan_086_style_ok where circle_id = k) <> 1 then raise exception 'the down file did not keep the approval'; end if;
+  if (select count(*) from archive.circle_plan_086_notes where circle_id = k) <> 1 then raise exception 'the down file did not keep the note'; end if;
+  if has_schema_privilege('authenticated', 'archive', 'usage') or has_schema_privilege('anon', 'archive', 'usage')
+     or has_table_privilege('authenticated', 'archive.circle_plan_086_notes', 'select') then
+    raise exception 'the archive is readable by an app role';
+  end if;
+  raise notice 'T086 down keeps the data';
+end $$;
 do $$
 begin
   if (select count(*) from public.circles where name = 'Oud') <> 1 then raise exception 'the down file lost a group'; end if;
@@ -377,5 +406,22 @@ begin
   raise notice 'down ok, group kept';
 end $$;
 \i supabase/migrations/086_circle_plan.sql
+do $$
+declare k record;
+begin
+  select * into k from public.circles where name = 'Oud';
+  if k.travel_style ->> 'stay' is distinct from 'dorm' or k.travel_style_rev <> 2 or k.votes_closed_at is null then
+    raise exception 'pasting 086 again did not restore the group''s style and close';
+  end if;
+  -- 'Oud' never had a deadline time (no backfill): it stays empty, vote_by stays.
+  if k.vote_ends_at is not null or k.vote_by <> date '2020-01-05' then raise exception 'the restore moved the deadline'; end if;
+  if (select count(*) from public.circle_style_ok where circle_id = k.id and style_rev = 2) <> 1 then raise exception 'the approval did not come back'; end if;
+  if (select count(*) from public.circle_notes where circle_id = k.id) <> 1 then raise exception 'the note did not come back'; end if;
+  if to_regclass('archive.circle_plan_086_circles') is not null or to_regclass('archive.circle_plan_086_notes') is not null
+     or to_regclass('archive.circle_plan_086_style_ok') is not null then
+    raise exception 'the archive was not dropped after the restore';
+  end if;
+  raise notice 'T086 restore passed';
+end $$;
 \i supabase/migrations/086_circle_plan_down.sql
 select 'T086 all passed' as result;

@@ -20,6 +20,7 @@ import { ConfirmSheet } from './ui/ConfirmSheet.jsx';
 import { UndoLine } from './ui/UndoLine.jsx';
 import { useSend } from './ui/MiniButton.jsx';
 import { usePending } from './usePending.js';
+import { usePlaceNames, joinNames } from './PlaceName.jsx';
 
 /**
  * A friend's page (T930; K1 reel tabs v2, checkpoint E, `friends-friend.png`,
@@ -169,6 +170,9 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
     .sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)))[0] || null, [theirTrips, today]);
 
   const invitable = myOwn.filter((p) => !p.end_date || p.end_date >= today).slice(0, 8);
+  // The next trip's places in the reader's language: the trip row keeps the
+  // catalogue's English names ("Lisbon" on a Dutch page, verify_vrienden v4).
+  const placeName = usePlaceNames(destinations, next?.destinationIds || []);
 
   if (!link) {
     // Someone who is gone: one line and the back disc.
@@ -195,7 +199,10 @@ export function FriendView({ headRef, onBack, friendId, destinations, costs, fav
     runBlock(() => togetherActions.block(link.id)).then((ok) => { if (ok) onGone?.(); });
   };
   const nextDest = next ? (next.destinationIds || []).map((id) => destinations?.[id]).find(Boolean) : null;
-  const nextName = next ? next.label || (next.cities || []).join(', ') : '';
+  const nextIds = next?.destinationIds || [];
+  const nextName = !next ? '' : next.label || (nextIds.length
+    ? joinNames(nextIds.map((id, i) => placeName(id, (next.cities || [])[i] || '')), lang)
+    : (next.cities || []).join(', '));
   const dayOf = (d) => costs?.get?.(d.id)?.dayEur;
 
   return (

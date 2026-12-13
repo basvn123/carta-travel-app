@@ -55,16 +55,21 @@ export function VoteClock({ endsAt, closedAt = null, onOpen = null, label = '' }
       </svg>
       <span className="f4s-clock-tx">
         {closed ? (
-          <><LockIcon size={18} /><b>{t('f4.votesClosed')}</b></>
+          <><LockIcon size={18} />{' '}<b>{t('f4.votesClosed')}</b></>
         ) : (
-          <><small>{t('f4.voteUntil')}</small><b className="num">{when}</b></>
+          <><small>{t('f4.voteUntil')}</small>{' '}<b className="num">{when}</b></>
         )}
       </span>
     </span>
   );
+  // The button is named by the words the clock shows (axe
+  // label-content-name-mismatch, verify_vrienden v4: a label beside them
+  // read "Stemmen tot20 dec" against them): "Gesloten" when voting is
+  // closed, else "Stemmen tot" and the time; an extra label follows them.
+  const shown = closed ? t('f4.votesClosed') : `${t('f4.voteUntil')} ${when}`;
   return onOpen ? (
-    <Pressable className="f4s-clock-btn" haptic="tick" aria-haspopup="dialog" aria-label={label || `${t('f4.voteUntil')} ${when}`} onClick={onOpen}>{ring}</Pressable>
+    <Pressable className="f4s-clock-btn" haptic="tick" aria-haspopup="dialog" aria-label={label ? `${shown}, ${label}` : undefined} onClick={onOpen}>{ring}</Pressable>
   ) : (
-    <div className="f4s-clock-btn" role="img" aria-label={closed ? t('f4.votesClosed') : `${t('f4.voteUntil')} ${when}`}>{ring}</div>
+    <div className="f4s-clock-btn" role="img" aria-label={shown}>{ring}</div>
   );
 }

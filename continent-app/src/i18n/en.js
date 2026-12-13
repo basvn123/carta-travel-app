@@ -9993,6 +9993,8 @@ export const en = {
   "tf.slot.localSub": "Bus, train or a car",
   "tf.slot.activities": "Things to do",
   "tf.slot.activitiesSub": "Tickets and tours",
+  "tf.slot.extras": "Extras",
+  "tf.slot.extrasSub": "Your souvenirs and buffer",
   "tf.pick.always": "Always",
   "tf.pick.notYet": "Not yet",
   "tf.opt.flight.live": "Flight on your day",

@@ -32,9 +32,11 @@ function trip(ctx = {}, over = {}) {
 }
 const slot = (slots, id) => slots.find((s) => s.id === id);
 
-test("the registry: five slots in order, things to do not yet", () => {
-  assert.deepEqual(SLOT_ROWS.map((r) => r.id), ["flight", "stay", "food", "local", "activities"]);
+test("the registry: six slots in order, things to do not yet, the style's extras last", () => {
+  assert.deepEqual(SLOT_ROWS.map((r) => r.id), ["flight", "stay", "food", "local", "activities", "extras"]);
   assert.equal(SLOT_ROWS.find((r) => r.id === "activities").status, "notYet");
+  // K1 round 4: the extras are the style's own figures, never a question 7 pick.
+  assert.equal(SLOT_ROWS.find((r) => r.id === "extras").pickable, false);
   for (const r of SLOT_ROWS) assert.ok(r.labelKey.startsWith("tf.slot."), r.id);
   // Question 7 ticks every pickable live slot by default; never a notYet one.
   assert.deepEqual(defaultPick(), ["flight", "stay", "local"]);
@@ -50,7 +52,8 @@ test("question 7's answer is the slot's owner", () => {
 
 test("every trip has every slot; things to do is NotYet and out of the sum", { skip }, () => {
   const { slots } = trip();
-  assert.deepEqual(slots.map((s) => s.id), SLOT_ROWS.map((r) => r.id));
+  // No extras in the style: no extras line (tests/finderExtras.test.mjs).
+  assert.deepEqual(slots.map((s) => s.id), SLOT_ROWS.filter((r) => r.id !== "extras").map((r) => r.id));
   const acts = slot(slots, "activities");
   assert.equal(acts.eur, null);
   assert.equal(acts.options, null);
@@ -138,7 +141,7 @@ test("a new row and its adapter add a slot with no other change", { skip }, () =
   const adapters = { ...ADAPTERS, insurance: { price: () => ({ eurGroup: 50, pick: null, options: null, because: null, quality: "modelled" }) } };
   const base = trip();
   const slots = buildSlots({ trip: null, quote: base.quote, state: base.state, ctx: base.ctx }, { rows, adapters });
-  assert.equal(slots.length, SLOT_ROWS.length + 1);
+  assert.equal(slots.length, base.slots.length + 1);
   assert.equal(slot(slots, "insurance").eur, 25);
   assert.ok(Math.abs(slotTotals(slots).perPerson - (slotTotals(base.slots).perPerson + 25)) <= 0.01);
   assert.ok(defaultPick(rows).includes("insurance"));

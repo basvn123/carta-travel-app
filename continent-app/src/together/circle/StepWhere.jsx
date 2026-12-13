@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { prefersReducedMotion, tokenMs } from '../../lib/motion.js';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button } from '../../components/ui/index.js';
+import { Button, Skeleton } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { ChevronDownIcon } from '../../components/Icons.jsx';
@@ -26,6 +26,8 @@ import { SideBySide } from './SideBySide.jsx';
 import { DateBySheet, dayMonth } from './StepWho.jsx';
 import { setCircleVoteBy } from './circlePlans.js';
 import { VoteClock } from './VoteClock.jsx';
+import { usePlaceNames } from '../PlaceName.jsx';
+import { cachedName } from '../placeNameCache.js';
 import '../../styles/93-friends-r4-steps.css';
 
 /**
@@ -145,6 +147,14 @@ export function StepWhere({ c, me, ranked, lead, win, name, destinations, costs,
       )}
     </>
   );
+
+  // The clock above the deck comes with the group's plan read; drawn
+  // before it, the deck jumped 180 px down when it arrived (verify_vrienden
+  // v4: layout shift 0.13 to 0.19 on a phone). So the step waits for that
+  // one read, holding the place of the clock and the card.
+  if (!plan.settled) {
+    return <Skeleton className="f4s-where-wait" h="var(--f4s-where-wait-h)" />;
+  }
 
   if (!c.proposals.length || view.state === 'none') {
     return (
@@ -487,11 +497,17 @@ export function ProposeSheet({ c = null, destinations, favorites = null, onClose
     const out = [];
     for (const d of Object.values(destinations)) {
       if (!d?.city || taken.has(d.id)) continue;
-      if (d.city.toLowerCase().startsWith(k)) out.push(d);
+      // The catalogue's English name, or the reader's own once it is known
+      // ("Florenz" finds Florence for a German reader).
+      const own = lang !== 'en' ? cachedName(d.id, lang) : null;
+      if (d.city.toLowerCase().startsWith(k) || (own && own.toLowerCase().startsWith(k))) out.push(d);
       if (out.length >= 6) break;
     }
     return out;
-  }, [q, destinations, taken]);
+  }, [q, destinations, taken, lang]);
+  // Every tile and row in the reader's language (K1 round 4 follow-up: the
+  // tiles printed the catalogue's English "Florence" to a Dutch reader).
+  const name = usePlaceNames(destinations, [...saved.map((d) => d.id), ...hits.map((d) => d.id)]);
   const pick = async (d, stay = false) => {
     setBusy(d.id);
     setFailed(false);
@@ -520,14 +536,14 @@ export function ProposeSheet({ c = null, destinations, favorites = null, onClose
             return (
               <li key={d.id}>
                 <Pressable className={`f4s-tile${done ? ' is-done' : ''}`} haptic={done ? null : 'confirm'} aria-busy={busy === d.id || undefined}
-                  aria-disabled={done || undefined} aria-label={done ? `${d.city}, ${t('f4.proposed')}` : t('f4.proposeThis', { place: d.city })}
+                  aria-disabled={done || undefined} aria-label={done ? `${name(d.id, d.city)}, ${t('f4.proposed')}` : t('f4.proposeThis', { place: name(d.id, d.city) })}
                   onClick={() => { if (!done && !busy) pick(d, true); }}>
                   <HeroImage url={d.image?.url || null} image={d.image} city={d.city} iso2={d.iso2} className="f4s-tile-img" maxWidth={480} sizes="(min-width: 769px) 240px, 46vw" ratio={[1, 1]} />
                   <span className="f4s-tile-shade" aria-hidden="true" />
                   <span className="f4s-tile-mark" aria-hidden="true">
                     {busy === d.id ? <span className="fr-mini-spin" /> : done ? <HouseIcon.check size={18} /> : <HouseIcon.plus size={18} />}
                   </span>
-                  <span className="f4s-tile-t"><b>{d.city}</b>{done && <small>{t('f4.proposed')}</small>}</span>
+                  <span className="f4s-tile-t"><b>{name(d.id, d.city)}</b>{done && <small>{t('f4.proposed')}</small>}</span>
                 </Pressable>
               </li>
             );
@@ -546,7 +562,7 @@ export function ProposeSheet({ c = null, destinations, favorites = null, onClose
                 <li key={d.id}>
                   <Pressable className="fr-prop-row" haptic="tick" aria-busy={busy === d.id} disabled={Boolean(busy)} onClick={() => pick(d)}>
                     <HeroImage url={d.image?.url || null} image={d.image} city={d.city} iso2={d.iso2} className="fr-prop-img" maxWidth={160} sizes="56px" ratio={[1, 1]} />
-                    <span className="fr-prop-tx"><b>{d.city}</b><small>{countryName(d, lang)}</small></span>
+                    <span className="fr-prop-tx"><b>{name(d.id, d.city)}</b><small>{countryName(d, lang)}</small></span>
                     <span className="fr-prop-add" aria-hidden="true">{busy === d.id ? <span className="fr-mini-spin" /> : <HouseIcon.plus size={18} />}</span>
                   </Pressable>
                 </li>

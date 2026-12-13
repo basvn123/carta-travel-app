@@ -329,6 +329,48 @@ grant execute on function public.circle_choose(uuid, uuid) to authenticated;
 grant execute on function public.circle_set_style(uuid, jsonb) to authenticated;
 grant execute on function public.circle_style_ok(uuid, integer) to authenticated;
 
+-- ---------------------------------------------------------------- restore
+-- After a roll back (086_circle_plan_down.sql copies 086's data to the
+-- private schema `archive`), pasting this file again puts it back and drops
+-- the copy. Only rows whose group, member and proposal still exist come
+-- back; a deadline comes back only when 080's vote_by has not changed since,
+-- so a date set during the roll back wins. Without the archive (the usual
+-- case) this block does nothing. Added 2026-12-13 (K1 round 4 follow-up),
+-- after this file was applied live; a nothing-to-do paste is unchanged.
+do $$
+begin
+  if to_regclass('archive.circle_plan_086_circles') is not null then
+    update public.circles k set
+      travel_style       = a.travel_style,
+      travel_style_rev   = greatest(k.travel_style_rev, a.travel_style_rev),
+      votes_closed_at    = a.votes_closed_at,
+      chosen_proposal_id = case when exists (select 1 from public.circle_proposals p where p.id = a.chosen_proposal_id)
+                                then a.chosen_proposal_id end,
+      vote_ends_at       = case when k.vote_by is not distinct from a.vote_by then a.vote_ends_at else k.vote_ends_at end
+      from archive.circle_plan_086_circles a
+     where a.circle_id = k.id;
+    drop table archive.circle_plan_086_circles;
+  end if;
+  if to_regclass('archive.circle_plan_086_style_ok') is not null then
+    insert into public.circle_style_ok (circle_id, user_id, style_rev, at)
+    select a.circle_id, a.user_id, a.style_rev, a.at
+      from archive.circle_plan_086_style_ok a
+     where exists (select 1 from public.circles k where k.id = a.circle_id)
+       and exists (select 1 from auth.users u where u.id = a.user_id)
+    on conflict (circle_id, user_id) do nothing;
+    drop table archive.circle_plan_086_style_ok;
+  end if;
+  if to_regclass('archive.circle_plan_086_notes') is not null then
+    insert into public.circle_notes (id, circle_id, step, author, body, created_at)
+    select a.id, a.circle_id, a.step, a.author, a.body, a.created_at
+      from archive.circle_plan_086_notes a
+     where exists (select 1 from public.circles k where k.id = a.circle_id)
+       and exists (select 1 from auth.users u where u.id = a.author)
+    on conflict (id) do nothing;
+    drop table archive.circle_plan_086_notes;
+  end if;
+end $$;
+
 -- ---------------------------------------------------------------- self-check
 do $$
 declare

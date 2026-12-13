@@ -26,6 +26,10 @@ import { localFares } from './adapters/local.js';
 import { round2 } from '../math.js';
 import { destAnchor } from '../origins.js';
 import { movedOnto } from './flightDays.js';
+import { hasExtras, normalizeExtras } from '../price/extras.js';
+
+/** The style's extras (choices.extras) when they add anything, else null. */
+const extrasOfInput = (input) => (hasExtras(input.extras) ? normalizeExtras(input.extras) : null);
 
 /** A short stable hash (FNV-1a, base 36) of a string. */
 export function stableHash(s) {
@@ -50,6 +54,8 @@ export function answerKey(input) {
     s.guide, s.when, s.party, s.priority, tradeoffsOf(s), s.booked || null, s.imports || null, s.avoidIso2 || null, input.origin?.iata || null, input.origin?.lat ?? null, input.origin?.lon ?? null,
     input.lifestyle || null, input.stayTier || null, input.baggage || null, input.ownFlight || null, input.flights?.checked || null,
     input.taste || null, Boolean(input.countryInsights),
+    // K1 round 4: the style's souvenirs and margin are in every total.
+    extrasOfInput(input),
     // T861: the home airports in reach and when each one's file was checked.
     homeAirportsOf(input).map((a) => `${a.iata}:${input.data?.flightsBy?.[a.iata]?.checked || ''}`),
     Object.keys(input.layerIndexes || {}).filter((k) => input.layerIndexes[k]).sort(),
@@ -89,7 +95,10 @@ function plannerState(c, input) {
     // finder's flight is priced with the bag Explore and the place page use.
     baggage: input.baggage || null,
   };
-  return { ...wizardPlannerState(handOver, { lifestyle: input.lifestyle || null }), ...flightStateOf(s) };
+  // K1 round 4: the style's extras, as the planner adds them to the planned
+  // trip (useTripPlanner styleExtras), so the card's total is Finish's.
+  const extras = extrasOfInput(input);
+  return { ...wizardPlannerState(handOver, { lifestyle: input.lifestyle || null }), ...flightStateOf(s), ...(extras ? { extras } : {}) };
 }
 
 /** The data the engine prices with: the catalogue, the origin and its swept flights. */
@@ -285,6 +294,8 @@ export function repriceTrip(trip, liveDays = null) {
   if (!ctx || !st) return keepHidden(trip, { ...trip, total: slotTotals(trip.slots) });
   const plan = planOf(trip);
   const live = new Map([...(st.liveFlights || []), ...plan.liveFlights, ...(liveDays || [])]);
+  // The style's extras ride in `st` (plannerState), so a swap keeps them and
+  // the margin follows the swapped parts.
   const state = {
     ...st,
     stayTier: plan.stayTier || st.stayTier,
@@ -320,7 +331,8 @@ const MEMO_SIZE = 8;
 /**
  * Every priced trip for one answer set, in candidate order (rank.js
  * orders them). input: the candidates' input (candidates.js) plus
- * { lifestyle, stayTier, ownFlight, baggage (choices.baggage_key) }; `registry` ({ rows, adapters })
+ * { lifestyle, stayTier, ownFlight, baggage (choices.baggage_key),
+ * extras (choices.extras, the style's souvenirs and margin) }; `registry` ({ rows, adapters })
  * replaces config/slots.json for a test.
  */
 export function buildTrips(input, registry = null) {

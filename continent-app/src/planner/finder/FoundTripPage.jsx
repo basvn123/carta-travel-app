@@ -40,9 +40,11 @@ const LIKE_ICON = {
   nightlife: MusicIcon, hidden: DiamondIcon, cycling: BikeIcon, ski: SnowIcon, wellness: LotusIcon, islands: PalmIcon,
 };
 
-/** The four cost groups (DESIGN.md "Cost groups") of a finder trip's price lines. */
-const GROUP_OF = { flight: 'travel', local: 'around', stay: 'stay', food: 'food' };
-const GROUP_LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
+/** The four cost groups (DESIGN.md "Cost groups") of a finder trip's price
+ *  lines, plus the style's extras as the planned trip's price names them
+ *  (planner/trip/TripPrice.jsx). */
+const GROUP_OF = { flight: 'travel', local: 'around', stay: 'stay', food: 'food', extras: 'extras' };
+const GROUP_LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food', extras: 'tp.tile.extras' };
 
 /** The POI lists of the trip's places (public/poi shards, cached by appData). */
 function usePlacePois(ids) {
@@ -284,7 +286,7 @@ function FactBand({ trip, destinations, t, lang }) {
 }
 
 /** The icon of each cost group's line (T882). */
-const GROUP_ICON = { travel: HouseIcon.wayFly, around: HouseIcon.aroundTransit, stay: HouseIcon.bookedSleep, food: HouseIcon.goalFood };
+const GROUP_ICON = { travel: HouseIcon.wayFly, around: HouseIcon.aroundTransit, stay: HouseIcon.bookedSleep, food: HouseIcon.goalFood, extras: HouseIcon.edit };
 /** The parts' names as the approved picture says them (judgement plan A): "Getting there", "The bed", "Food". */
 const PART_LABEL = { travel: 'tf.pc.getThere', stay: 'tf.pc.theBed' };
 

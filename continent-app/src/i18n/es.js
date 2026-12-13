@@ -9400,6 +9400,8 @@ export const es = {
   "tf.slot.localSub": "Autobús, tren o coche",
   "tf.slot.activities": "Qué hacer",
   "tf.slot.activitiesSub": "Entradas y visitas",
+  "tf.slot.extras": "Extras",
+  "tf.slot.extrasSub": "Tus recuerdos y tu margen",
   "tf.pick.always": "Siempre",
   "tf.pick.notYet": "Aún no",
   "tf.opt.flight.live": "Vuelo en tu día",

@@ -212,12 +212,13 @@ export async function setMyHomeAirport(circleId, userId, code) {
  * K1 round 4 (lane G): `choices` is the group's style for the first stop
  * (together/circle/groupPricer.js tripChoicesOf: the party, the price
  * request, the way and the style's label), so the trip prices as the group
- * did and not as two people at the viewer's bed. Without it the stop is
- * written as before.
+ * did and not as two people at the viewer's bed. Without it the stop still
+ * holds the group's joined headcount (circleTrip.js).
  */
 export async function makeCircleTrip(circle, userId, { destId, city, country, start, end, choices = null }) {
   const planId = await createTripPlan(userId, circle.name);
-  await saveTripPlanStops(planId, userId, [circleTripStop({ destId, city, country, start, end, choices })]);
+  const party = (circle.members || []).filter((m) => m.status === 'joined').length;
+  await saveTripPlanStops(planId, userId, [circleTripStop({ destId, city, country, start, end, choices, party })]);
   for (const m of circle.members) {
     if (m.userId === userId || m.status !== 'joined') continue;
     try { await inviteCoplanner(planId, userId, m.userId); } catch (err) {

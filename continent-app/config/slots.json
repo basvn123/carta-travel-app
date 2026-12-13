@@ -29,6 +29,10 @@
     {
       "id": "activities", "order": 50, "labelKey": "tf.slot.activities", "subKey": "tf.slot.activitiesSub", "icon": "TicketIcon",
       "adapter": "activities", "pickable": true, "status": "notYet"
+    },
+    {
+      "id": "extras", "order": 60, "labelKey": "tf.slot.extras", "subKey": "tf.slot.extrasSub", "icon": "EditIcon",
+      "adapter": "extras", "pickable": false, "status": "live"
     }
   ]
 }

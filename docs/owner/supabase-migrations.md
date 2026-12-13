@@ -220,4 +220,5 @@ Until it is live the app hides the clock, "Stemmen sluiten", Akkoord and the not
 How to undo it:
 
 1. `git revert` the app commit that uses 086 and ship. An app that probes first also hides it by itself.
-2. Paste `supabase/migrations/086_circle_plan_down.sql`. One-way for this data: the voting end time, the closed mark, the tie pick, the group style, its approvals and every note are deleted. Every group, member, proposal, vote, date range, budget and cover stays.
+2. Paste `supabase/migrations/086_circle_plan_down.sql`. Nothing is lost (since 2026-12-13): before it drops anything it copies the voting end time, the closed mark, the tie pick, the group style, its approvals and every note into the private schema `archive` (not served by the API, no app role can read it). Every group, member, proposal, vote, date range, budget and cover stays in place.
+3. To bring 086 back, paste `086_circle_plan.sql` again: its last block puts the copy back and drops it. To throw the copy away instead, drop the three `archive.circle_plan_086_*` tables. Tested on a throwaway cluster on 2026-12-13 (`T086 down keeps the data`, `T086 restore passed`, `T086 all passed`). The live database needs no change for this: only the files changed.

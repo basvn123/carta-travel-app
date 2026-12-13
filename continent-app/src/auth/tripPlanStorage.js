@@ -1,5 +1,30 @@
 import { getSupabase } from '../lib/supabaseClient.js';
 import { E2E_SEAMS } from '../lib/e2eSeams.js';
+import { partyByPlan, withCircleParty } from '../together/circle/circleTrip.js';
+
+/**
+ * The joined headcount of every group these plans were made from (081's
+ * circles.trip_plan_id), so a group's trip saved without a party prices at
+ * its group's size, not two (K1 round 4 follow-up, circleTrip.js
+ * withCircleParty). Only asked for plans whose first stop holds no party;
+ * any error (a database before 081, a plan not from a group, a reader who
+ * is not in the group) leaves the map empty and the trip as it was.
+ */
+async function circleParties(supabase, planIds) {
+  if (!planIds.length) return new Map();
+  try {
+    const { data: circles, error } = await supabase
+      .from('circles').select('id, trip_plan_id').in('trip_plan_id', planIds);
+    if (error || !circles?.length) return new Map();
+    const { data: members, error: mErr } = await supabase
+      .from('circle_members').select('circle_id, status').in('circle_id', circles.map((c) => c.id)).eq('status', 'joined');
+    if (mErr) return new Map();
+    return partyByPlan(circles, members);
+  } catch {
+    return new Map();
+  }
+}
+const noParty = (choices) => !(Number.isInteger(choices?.groupSize) && choices.groupSize > 0);
 
 /**
  * Every trip this account can open: its own, and any it has accepted an
@@ -35,6 +60,7 @@ export async function fetchTripPlans(userId) {
     .order('position', { ascending: true });
   const byPlan = {};
   (stops || []).forEach((s) => { (byPlan[s.trip_plan_id] = byPlan[s.trip_plan_id] || []).push(s); });
+  const parties = await circleParties(supabase, plans.filter((p) => noParty(byPlan[p.id]?.[0]?.choices)).map((p) => p.id));
 
   // Whose trip it is, for the ones that are not yours. Only asked when there
   // is somebody to name, and only ever answerable for people you have a link
@@ -68,7 +94,7 @@ export async function fetchTripPlans(userId) {
       // The planner's own answers (party, transport, typed figures) ride on
       // the first stop. My trips prices the trip from them (T434), so the
       // card says what the trip planner says when the trip is opened.
-      choices: ss[0]?.choices || null,
+      choices: withCircleParty(ss[0]?.choices || null, parties.get(p.id) || 0),
       // The stops themselves, each with its own window. `start_date` and
       // `end_date` above flatten the trip to one span, which is enough to
       // list it but not to answer "where am I staying next Tuesday": the Day
@@ -124,6 +150,11 @@ async function loadTripPlanWithStops(tripPlanId) {
   ]);
   if (planError) throw planError;
   if (stopsError) throw stopsError;
+  // A group's trip without a party takes its group's headcount (see circleParties).
+  if (stops?.length && noParty(stops[0].choices)) {
+    const party = (await circleParties(supabase, [tripPlanId])).get(tripPlanId) || 0;
+    if (party) return { ...plan, stops: stops.map((s, i) => (i === 0 ? { ...s, choices: withCircleParty(s.choices, party) } : s)) };
+  }
   return { ...plan, stops };
 }
 

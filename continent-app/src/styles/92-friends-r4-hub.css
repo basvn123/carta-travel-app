@@ -154,8 +154,14 @@
 .f4-costs .f4-hub-addrow { margin-top: var(--space-2); }
 /* No costs yet: Reizen's drawn receipt, small, then the add row (V7Leeg). */
 .f4-costs .cst-none { min-height: 0; padding: 0; }
+/* Kosten's place while the ledger loads (CircleHub): between the block with
+   costs (about 210 px) and the drawn empty state (about 177 px), so the
+   tiles under it barely move when it arrives. */
+.f4-costs-hold { min-height: 196px; }
 .f4-costs .cst-none-c { padding-bottom: var(--space-3); }
 .f4-costs .cst-none-art { width: 120px; height: 101px; }
+/* A deep link shows end states (Vrienden's rule): the receipt rises only when the page was opened after the first paint. */
+.tg-panel:not(.vr-draw) .f4-costs .cst-none-art { animation: none; }
 .f4-costs .cst-none-t {
   position: absolute;
   width: 1px;

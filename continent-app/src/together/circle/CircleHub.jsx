@@ -258,7 +258,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
                     <span className="f3-hub-sub">{t('f3.hubPaidTogether')}</span>
                   </Pressable>
                   {wide && (
-                    <Pressable className="f4-paid" haptic="tick" aria-label={t('f3.hubOpenCosts')} onClick={() => openStep('circlecosts')}>
+                    <Pressable className="f4-paid" haptic="tick" onClick={() => openStep('circlecosts')}>
                       {bars.map((b) => (
                         <span key={b.id} className="f4-paid-p">
                           <Face id={b.id} me={me} name={b.face || b.name} size="xs" />
@@ -266,6 +266,8 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
                           <span className="sr-only">{b.name}</span>
                         </span>
                       ))}
+                      {/* The name is what it shows, then where it leads (axe label-content-name-mismatch). */}
+                      <span className="sr-only">{t('f3.hubOpenCosts')}</span>
                     </Pressable>
                   )}
                   <CircleCosts c={c} embed="add" destinations={destinations} />
@@ -275,6 +277,10 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
               )}
             </section>
           )}
+          {/* While the ledger loads, Kosten's place is held, so the tiles under
+              it do not jump down when it arrives (verify_vrienden v4: layout
+              shift 0.14 to 0.17 on a phone). */}
+          {!ledger.ready && !ledger.missing && <div className="f3-hub-sec f4-costs-hold" aria-hidden="true" />}
           {wide && dock('f4-next-side')}
         </div>
       </div>

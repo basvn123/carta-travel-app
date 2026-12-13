@@ -16,8 +16,25 @@
  * voorbeeld", checks the example bar shows, and that nothing is written to
  * storage and no request but a GET for a file goes out from then on.
  *
- * Needs a build with VITE_E2E_SEAMS=1 served with the data:
- *   node scripts/verify_vrienden.mjs --port 5853 [--widths 360,390] [--variants rich,vote]
+ * Version 4 (K1, Friends round 4, comps v7 to v9): a group's page (circlehub)
+ * and its plan as five step pages replace round 3's route line. Variants open
+ * the hub (hub, hubfamily, hubnew, hubvoted), each step (who, when, where,
+ * trip, done and their states), the Klaar gate, Decided, Leave, the group
+ * style page (groupstyle, styleowner) and Groepen with a group that has no
+ * photo (groupsnew). Round 4 rules hold the owner's notes: below 1024 px the
+ * group's photo touches the top edge, a group without a photo wears the
+ * paper horizon (hub, Wie, Groepen), the faces on Wanneer's best window
+ * overlap a few px at most and never cover an initial, a locked Klaar opens
+ * the sheet naming who still votes, and the group style card prints the same
+ * day figure as Waar's leading place (Plan's card is not reachable in the
+ * mock; tests/groupTripStyle.test.mjs holds that one). Checks that read
+ * English words run in en only.
+ *
+ * Needs a build with VITE_E2E_SEAMS=1 served with the data (the build first,
+ * then a full continent-app/public; a worktree's checkout lacks boot.json,
+ * dest/, poi/ and stays/, so serve the main checkout's public):
+ *   node scripts/serve_static.mjs <build> <public> 5853
+ *   node scripts/verify_vrienden.mjs --port 5853 [--widths 360,390] [--variants rich,where]
  *     [--langs nl,en] [--out <dir>] [--shots]
  * --shots saves <variant>-<lang>-<w>.png at 390 and 1440 (and every failure).
  * Exit code 1 on any failure.
@@ -56,43 +73,58 @@ const VARIANTS = {
   settle: '?tab=together&friendsmock&tv=settle&tg=g-summer',
   owed: '?tab=together&friendsmock=owed&tv=settle&tg=g-summer',
   settled: '?tab=together&friendsmock=settled&tv=settle&tg=g-summer',
-  // C9 (friends-circle-1-who.png): Who as the app has it (078 only), and
-  // circle080 with migration 080 answering the probe as applied.
+  // Round 4 (comp v7): a group's page. Unif has Split leading (its photo),
+  // Familie is Ana's with Lisbon leading, hubnew's Unif has no place (the
+  // paper horizon), hubvoted has every vote in (the dock says Make the trip).
+  hub: '?tab=together&friendsmock&tv=circlehub&tg=c-unif',
+  hubfamily: '?tab=together&friendsmock&tv=circlehub&tg=c-family',
+  hubnew: '?tab=together&friendsmock=hubnew&tv=circlehub&tg=c-unif',
+  hubvoted: '?tab=together&friendsmock=hubvoted&tv=circlehub&tg=c-unif',
+  // Groepen with Zeilweek, a group with no photo (the run taps the tab).
+  groupsnew: '?tab=together&friendsmock=hubnew',
+  // Wie: circle is the state before 080 (joined and invited only), who has
+  // 080 and 086 as live, whoout has Mia asked and out, whoinvite is Ana's
+  // invitation into Familie, whonew is hubnew's Unif on its paper horizon.
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
-  circle080: '?tab=together&friendsmock=circle080&tv=circle&tg=c-unif',
-  // C9: the invitation (Ana asked you into Familie).
-  circleinvite: '?tab=together&friendsmock=circleinvite&tv=circle&tg=c-family',
-  vote: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
-  // C11 (friends-circle-3-where-a*.png): a tie (your For on Kotor), nobody
-  // voted yet, and Where with 080 applied (nothing of 080 is drawn there).
-  votetie: '?tab=together&friendsmock=circle-tie&tv=circlevote&tg=c-unif',
-  votenew: '?tab=together&friendsmock=circle-new&tv=circlevote&tg=c-unif',
-  vote080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
-  // Judge 2: Vote by with 080, set by the owner (vote080), read by a member
-  // in Ana's circle (votemember080); and Mia asked and out (circle080out).
-  votemember080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-family',
-  circle080out: '?tab=together&friendsmock=circle080out&tv=circle&tg=c-unif',
-  // C11b (friends-circle-3-side-by-side.png): Where with "See them side by
-  // side" opened (the run taps it); Kotor has no fare from BRU, so its total
-  // is "so far" and the totals are not set against each other.
-  sbs: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
-  sbs080: '?tab=together&friendsmock=circle080&tv=circlevote&tg=c-unif',
-  dates: '?tab=together&friendsmock=circle&tv=circledates&tg=c-unif',
-  flights: '?tab=together&friendsmock=circle&tv=circleflights&tg=c-unif',
-  // C12 (friends-circle-4-travel.png) with 080 applied: a way and a town each.
-  flights080: '?tab=together&friendsmock=circle080&tv=circleflights&tg=c-unif',
-  pick: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
-  // C13 (friends-circle-5-decided.png): the run taps Make the trip; Costs,
-  // shared shows only with 080 (decided080), never as a dead button.
-  decided: '?tab=together&friendsmock=circle&tv=circlepick&tg=c-unif',
-  decided080: '?tab=together&friendsmock=circle080&tv=circlepick&tg=c-unif',
-  // Owner's answer 11 (2026-12-04), with 081 applied (circle081): Make the trip, then a
-  // reload on Who opens on Decided; and leaving Ana's circle from its "..." with the undo line.
+  who: '?tab=together&friendsmock&tv=circle&tg=c-unif',
+  whoout: '?tab=together&friendsmock=circle080out&tv=circle&tg=c-unif',
+  whoinvite: '?tab=together&friendsmock=circleinvite&tv=circle&tg=c-family',
+  whonew: '?tab=together&friendsmock=hubnew&tv=circle&tg=c-unif',
+  // Wanneer: one range each (Unif) and several (Familie, mama has none).
+  when: '?tab=together&friendsmock&tv=circledates&tg=c-unif',
+  whenfamily: '?tab=together&friendsmock&tv=circledates&tg=c-family',
+  // Waar: the deck and the clock (owner), nobody voted, a tie, the clock in
+  // its last hours, voting closed, a member's view, and before 080.
+  where: '?tab=together&friendsmock&tv=circlevote&tg=c-unif',
+  wherenew: '?tab=together&friendsmock=circle-new&tv=circlevote&tg=c-unif',
+  wheretie: '?tab=together&friendsmock=circle-tie&tv=circlevote&tg=c-unif',
+  wheresoon: '?tab=together&friendsmock=circle-soon&tv=circlevote&tg=c-unif',
+  whereclosed: '?tab=together&friendsmock=circle-closed&tv=circlevote&tg=c-unif',
+  wheremember: '?tab=together&friendsmock&tv=circlevote&tg=c-family',
+  where080: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
+  // The run opens the leading place in the Stand (its price lines) and the
+  // side by side sheet (Kotor has no fare from BRU, so its total is "so far").
+  figure: '?tab=together&friendsmock&tv=circlevote&tg=c-unif',
+  sbs: '?tab=together&friendsmock&tv=circlevote&tg=c-unif',
+  // Reis: the group's trip as Reizen draws one.
+  trip: '?tab=together&friendsmock&tv=circleflights&tg=c-unif',
+  tripfamily: '?tab=together&friendsmock&tv=circleflights&tg=c-family',
+  // Klaar: locked while votes are missing; the run taps the pill and the
+  // sheet names who still votes (you in Unif; you, Sam and Ana in Familie).
+  done: '?tab=together&friendsmock&tv=circlepick&tg=c-unif',
+  donemember: '?tab=together&friendsmock&tv=circlepick&tg=c-family',
+  // C13: every vote in, the run taps Make the trip; Decided and Plan's hand-over.
+  decided: '?tab=together&friendsmock=hubvoted&tv=circlepick&tg=c-unif',
+  // Owner's answer 11 with 081: the owner closes voting from the sheet, makes
+  // the trip, and a reload keeps Decided; Leave is Wie's last line, with undo.
   decided081: '?tab=together&friendsmock=circle081&tv=circlepick&tg=c-unif',
   leave081: '?tab=together&friendsmock=circle081&tv=circle&tg=c-family',
-  // Fable judge of Friends: the states a pinned bar covered. figure opens a place's price lines (the run taps
-  // the figure); settledel deletes a cost (the dark undo line). 'owed' presses Mark as paid at its end.
-  figure: '?tab=together&friendsmock=circle&tv=circlevote&tg=c-unif',
+  // Lane G: the group's style page from Reis's style row; Ana chose Familie's
+  // style (you read it and can agree), and Unif has none yet (you own it).
+  groupstyle: '?tab=together&friendsmock=groupstyle&tv=circleflights&tg=c-family',
+  styleowner: '?tab=together&friendsmock=groupstyle&tv=circleflights&tg=c-unif',
+  // Fable judge of Friends: settledel deletes a cost (the dark undo line).
+  // 'owed' presses Mark as paid at its end.
   settledel: '?tab=together&friendsmock&tv=settle&tg=g-summer',
   newcircle: '?tab=together&friendsmock&tv=newcircle',
   // K1 decision 2: a group trip in the route line (Zuid 2027; GR 5 invites you).
@@ -104,6 +136,14 @@ const VARIANTS = {
 };
 const PICK = arg('variants', Object.keys(VARIANTS).join(',')).split(',');
 const HOME = new Set(['rich', 'one', 'empty', 'example', 'many', 'invite']);
+const HUBS = new Set(['hub', 'hubfamily', 'hubnew', 'hubvoted']);
+// A step page: the round 4 head (back, title over the group's name, notes).
+const STEPS = new Set(['circle', 'who', 'whoout', 'whoinvite', 'whonew', 'when', 'whenfamily', 'where', 'wherenew', 'wheretie',
+  'wheresoon', 'whereclosed', 'wheremember', 'where080', 'figure', 'sbs', 'trip', 'tripfamily', 'done', 'donemember', 'decided',
+  'decided081', 'leave081', 'groupstyle', 'styleowner']);
+// The sheet or page a variant opens over the panel: the generic checks read
+// it with the panel, and axe reads it alone (aria-modal hides the rest).
+const SHEET = { sbs: '.fr-sbs', done: '.f4s-missing', donemember: '.f4s-missing', groupstyle: '.f4g-page', styleowner: '.f4g-page' };
 const LOCALE = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
 
 async function open(browser, v, w, lang) {
@@ -141,14 +181,24 @@ async function open(browser, v, w, lang) {
       .map((a) => `${a.animationName || a.constructor.name} on ${String(a.effect.target.className).split(' ')[0]}`);
   });
   await page.waitForTimeout(1800);
-  if (v === 'sbs' || v === 'sbs080') {
-    await page.locator('.fr-sbs-open').click();
+  // Place names outside English come from a gazetteer shard (PlaceName.jsx);
+  // a name still being looked up is a lone no-break space. Under a parallel
+  // run the shard can take seconds, so the checks wait for the names.
+  const named = await page.waitForFunction(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) if (t.data === ' ' && t.parentElement?.closest('.tg-panel')) return false;
+    return true;
+  }, null, { timeout: 15000, polling: 200 }).then(() => true, () => false);
+  if (!named) errors.push('place names still pending after 15 s');
+  if (v === 'sbs') {
+    // Waar's second pill under the Stand opens the two leading places side by side.
+    await page.locator('.f4s-where-acts .f4s-soft-pill[aria-haspopup="dialog"]').last().click();
     await page.locator('.fr-sbs .tff-cmp-pc').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
   }
   if (v === 'figure') {
-    await page.locator('.fr-fig').first().click();
-    await page.locator('.fr-dtl').first().waitFor({ timeout: 5000 });
+    await page.locator('.f4s-rank.is-first .f4s-rank-row').click();
+    await page.locator('.f4s-rank.is-first .fr-dtl').waitFor({ timeout: 5000 });
     await page.waitForTimeout(900);
   }
   if (v === 'settledel') {
@@ -157,9 +207,33 @@ async function open(browser, v, w, lang) {
     await page.locator('[data-fr="dline"]').first().waitFor({ timeout: 5000 });
     await page.waitForTimeout(600);
   }
-  if (v === 'decided' || v === 'decided080' || v === 'decided081') {
-    await page.locator('.fr-make').click();
+  if (v === 'groupsnew') {
+    await page.locator('.f3-tabs [role="tab"]').nth(1).click();
+    await page.locator('.f3-tile').first().waitFor({ timeout: 5000 });
+    await page.waitForTimeout(600);
+  }
+  if (v === 'done' || v === 'donemember') {
+    // Klaar is locked (votes are missing): the owner's pill and a member's
+    // "who still votes" both open the sheet that names them.
+    await page.locator(v === 'done' ? '.f4s-foot .fr-make' : '.f4s-foot .f4s-soft').click();
+    await page.locator('.f4s-missing .f4s-owe').waitFor({ timeout: 5000 });
+    await page.waitForTimeout(700);
+  }
+  if (v === 'decided081') {
+    // The owner closes voting from the sheet; Klaar opens and the trip is made.
+    await page.locator('.f4s-foot .fr-make').click();
+    await page.locator('.f4s-missing .f4s-owe-acts .f4s-soft-pill').click();
+    await page.locator('.f4s-missing').waitFor({ state: 'detached', timeout: 5000 });
+    await page.locator('.f4s-foot .fr-make:not(.is-locked)').waitFor({ timeout: 5000 });
+  }
+  if (v === 'decided' || v === 'decided081') {
+    await page.locator('.f4s-foot .fr-make').click();
     await page.locator('.fr-dec').waitFor({ timeout: 5000 });
+    await page.waitForTimeout(900);
+  }
+  if (v === 'groupstyle' || v === 'styleowner') {
+    await page.locator('.f4s-style').click();
+    await page.locator('.f4g-page .f4g-title').waitFor({ timeout: 8000 });
     await page.waitForTimeout(900);
   }
   let sent = null;
@@ -222,7 +296,9 @@ async function timelineRules(page, v) {
     }
     // K1 (checkpoint E): the status is the count beside "Waiting for you",
     // or with nothing waiting the one line under the strip.
-    if (!root.querySelector('[data-fr="status"][role="status"]')) out.push('no status line');
+    // Round 4: with friends and nothing of theirs, Hun reizen's drawn empty
+    // state is the status (it replaced the "Nothing shared yet" line).
+    if (!root.querySelector('[data-fr="status"][role="status"], .f4-their-none[role="status"]')) out.push('no status line');
     if (root.querySelector('.vr-me-door')) out.push('.vr-me-door present');
     if (/Vraag om mee te gaan/.test(root.innerText) || root.querySelector('.vr-go-ask')) out.push('Vraag om mee te gaan on the home');
     // K1 (checkpoint E): every moment's photo at its token height (the days
@@ -358,13 +434,14 @@ async function timelineRules(page, v) {
 
 const SAFFRON = 'rgb(242, 179, 61)';
 
-async function inspect(page) {
-  return page.evaluate((saffron) => {
+async function inspect(page, sheet) {
+  return page.evaluate(([saffron, sheetSel]) => {
     const root = document.querySelector('.tg-panel');
     const out = { overflow: 0, clipped: [], small: [], blurry: [], saffron: 0, h1: 0 };
     const d = document.documentElement;
-    out.overflow = Math.max(d.scrollWidth - d.clientWidth, root ? root.scrollWidth - root.clientWidth : 0);
-    const scope = [root, document.querySelector('.fr-inv')].filter(Boolean);
+    const sh = sheetSel ? document.querySelector(sheetSel) : null;
+    out.overflow = Math.max(d.scrollWidth - d.clientWidth, root ? root.scrollWidth - root.clientWidth : 0, sh ? sh.scrollWidth - sh.clientWidth : 0);
+    const scope = [root, document.querySelector('.fr-inv'), sh].filter(Boolean);
     const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const all = scope.flatMap((r) => [r, ...r.querySelectorAll('*')]);
     out.h1 = all.filter((el) => el.tagName === 'H1' && vis(el)).length;
@@ -376,7 +453,7 @@ async function inspect(page) {
       // Clipped text: an element that cuts its own text (ellipsis or hidden).
       if (el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
         && (s.overflow === 'hidden' || s.textOverflow === 'ellipsis') && el.scrollWidth > el.clientWidth + 1
-        && !el.closest('.sr-only, .vr-live')) {
+        && !el.closest('.sr-only, .vr-live') && !/rect\(0px/.test(s.clip) && el.clientWidth > 1) {
         out.clipped.push(`${el.className || el.tagName}: ${el.textContent.trim().slice(0, 30)}`);
       }
       const tag = el.tagName;
@@ -393,7 +470,7 @@ async function inspect(page) {
       }
     }
     return out;
-  }, SAFFRON);
+  }, [SAFFRON, sheet || null]);
 }
 
 /* The photo rule (judge 1 fix 5): the file the browser chose is at least
@@ -481,8 +558,8 @@ async function photoRows(page) {
 }
 
 /* K1 (checkpoint E, Friends C5): each state holds what its picture draws. */
-async function stateRules(page, v) {
-  return page.evaluate((variant) => {
+async function stateRules(page, v, lang) {
+  return page.evaluate(([variant, en, step]) => {
     const out = [];
     const q = (sel) => document.querySelector(sel);
     const n = (sel) => document.querySelectorAll(sel).length;
@@ -510,9 +587,14 @@ async function stateRules(page, v) {
       if (q('.f3-home .fr-fab')) out.push('no friends: a pinned New is back (the Groepen tab opens on it)');
       { const t = q('.fr-head .mte-title'); if (t && t.getBoundingClientRect().height > 60) out.push('no friends: the title wraps'); }
     }
-    if (variant === 'one' && !q('.fr-quiet .state-screen-line')) out.push('nothing shared: no state line');
-    // One way on: New lives on the Groepen tab, not a second pair of rows on the page (audit 2026-12-10, round 3).
-    if (variant === 'one' && n('.fr-quiet .btn-go, .fr-quiet a, .fr-quiet button') > 0) out.push('nothing shared: the page repeats New');
+    // Round 4 (owner notes 62 a, 63 e; V8Mensen): friends and nothing of
+    // theirs is the drawn suitcases, one line and See an example, not a
+    // second New (New lives on the Groepen tab).
+    if (variant === 'one') {
+      if (!q('.f4-their-none .f4-their-art') || !q('.f4-their-none .f4-their-line')) out.push('nothing shared: no drawn empty state with its line');
+      if (n('.f4-their-none button, .f4-their-none a') !== 1) out.push(`nothing shared: ${n('.f4-their-none button, .f4-their-none a')} buttons, not See an example`);
+      if (q('.fr-quiet')) out.push('nothing shared: round 3\'s state picture is back');
+    }
     // Round 3: your friends as one block that never scrolls sideways.
     { const ul = q('.fr-strip.f3-grid ul'); if (ul && ul.scrollWidth > ul.clientWidth + 1) out.push('your friends scroll sideways'); }
     if (q('.fr-label .fr-label-n:not(.sr-only)')) out.push('a count after a section label');
@@ -580,8 +662,9 @@ async function stateRules(page, v) {
       if (!q('.fr-settle-foot .btn-go')) out.push(variant + ': no Add a cost pill');
       if (!q('.fr-back')) out.push(variant + ': no back disc');
       const big = [...document.querySelectorAll('.fr-rcp .fr-rcp-pay .cst-sg')];
-      if (variant === 'settle' && !(big.length === 1 && big[0].dataset.side === 'minus' && /owe/.test(big[0].textContent))) out.push('settle: no red owe line with its word');
-      if (variant === 'owed' && !(big.length >= 1 && big.every((el) => el.dataset.side === 'plus') && /get back/.test(big[0].textContent))) out.push('owed: no green get back line with its word');
+      // The words are English: in another language only the sides are read.
+      if (variant === 'settle' && !(big.length === 1 && big[0].dataset.side === 'minus' && (!en || /owe/.test(big[0].textContent)))) out.push('settle: no red owe line with its word');
+      if (variant === 'owed' && !(big.length >= 1 && big.every((el) => el.dataset.side === 'plus') && (!en || /get back/.test(big[0].textContent)))) out.push('owed: no green get back line with its word');
       if (variant !== 'settled' && !q('.fr-rcp-pay .btn-go')) out.push(variant + ': no Mark as paid under the tear');
       if (variant === 'settle' && !q('a.fr-rcp-link[href]')) out.push('settle: no pay link to the payee');
       if (variant === 'settle' && !q('.fr-coin .fr-face-l')) out.push('settle: no faces with the coin');
@@ -590,162 +673,189 @@ async function stateRules(page, v) {
         if (!document.querySelectorAll('.fr-rcp-made [data-settled]').length) out.push('settled: no payments made');
       }
     }
-    // C9: every circle step has the frame: back disc, name and people count,
-    // "...", and the route line of five with the open step marked.
-    if (variant === 'circleinvite') {
-      if (!q('.fr-join .btn-go') || !q('.fr-join .fr-quiet-btn')) out.push('circleinvite: no I am in pill or Not for me');
-      if (!q('.fr-who-p.is-open')) out.push('circleinvite: your face is not open');
-      if (q('.fr-nudge-go')) out.push('circleinvite: a Nudge pill before you are in');
-    }
     if (variant === 'newcircle') {
       if (!q('.fr-ng .fr-ng-field input') || !q('.fr-ng .fr-back')) out.push('newcircle: no name pill or back disc');
       if (!n('.fr-ng-list .fr-ng-row.is-pick[aria-pressed]')) out.push('newcircle: no friends to tick');
       if (!q('.fr-ng-add input') || !q('.fr-ng-add .fr-ng-plus')) out.push('newcircle: no field for a name not on Viantra');
       if (!q('.fr-ng .btn-go[type="submit"]')) out.push('newcircle: no Create pill');
     }
-    // C11: Where. Every place has the same structure; one loud figure with
-    // its meaning at it; For and the cross; at most three facts; the tally in
-    // words; the voted line counts the faces; the pill or the status says the state.
-    if (['vote', 'votetie', 'votenew', 'vote080'].includes(variant)) {
-      const places = [...document.querySelectorAll('.fr-place')];
-      if (places.length < 2) out.push(`${variant}: ${places.length} places`);
-      for (const a of places) {
-        const nm = a.querySelector('.fr-place-t b')?.textContent || '?';
-        if (!a.querySelector('.fr-fig b') || !/for you/.test(a.querySelector('.fr-fig span')?.textContent || '')) out.push(`${variant}: ${nm} has no figure with its meaning`);
-        if (!a.querySelector('.fr-for[aria-pressed]') || !a.querySelector('.fr-against[aria-pressed]')) out.push(`${variant}: ${nm} has no For and cross`);
-        if (a.querySelectorAll('.fr-f3 li').length > 3) out.push(`${variant}: ${nm} has more than three facts`);
-        const fig = a.querySelector('.fr-fig b').textContent;
-        if (/\d/.test(fig) && !/€/.test(fig)) out.push(`${variant}: ${nm} figure without euro`);
-        const fo = a.querySelectorAll('.fr-tly-f .fr-face:not(.is-against)').length;
-        if (!new RegExp(`^${fo} for`).test(a.querySelector('.fr-tly b')?.textContent || '')) out.push(`${variant}: ${nm} tally words do not match its faces`);
+    // Round 4 (comp v7): every step is a page with one head: back, the step's
+    // name over the group's name, and the notes disc. The route line is gone.
+    if (step) {
+      if (!q('.f4s-head .f4s-back') || !q('.f4s-head h1.f4s-h') || !q('.f4s-head .f4s-sub') || !q('.f4s-head .f4s-notes[aria-haspopup="dialog"]')) out.push(`${variant}: the step's head (back, title, group, notes) is not whole`);
+      if (q('.fr-route, .vr-steps3, .vr-kside, .fr-circle .fr-sub')) out.push(`${variant}: round 3's route line or frame is still drawn`);
+    }
+    // Wie: the faces on the group's paper horizon, each with its word; your
+    // answer in three parts and My limit only with 080.
+    if (['circle', 'who', 'whoout', 'whonew'].includes(variant)) {
+      if (!q('.f4s-band > .f4-hz')) out.push(`${variant}: Wie's faces are not on the paper horizon`);
+      const faces = n('.f4s-faces .f4s-face:not(.is-seat)');
+      const want = { circle: 5, who: 5, whoout: 6, whonew: 2 }[variant];
+      if (faces !== want) out.push(`${variant}: ${faces} faces, not ${want}`);
+      // 083: Unif holds one named seat, a dashed face on the band.
+      if (variant !== 'whonew' && n('.f4s-face.is-seat') !== 1) out.push(`${variant}: the named seat is not on the band`);
+      if (variant === 'circle') {
+        if (q('.f4s-switch, .f4s-lines')) out.push('circle: an 080 part is drawn while 080 is not applied');
+        if (!q('.f4s-youin')) out.push('circle: no "you are in" line');
+        if (n('.f4s-face.is-open') !== 1) out.push('circle: the invited face is not open');
+      } else {
+        if (n('.f4s-switch [role="radio"]') !== 3 || n('.f4s-switch [aria-checked="true"]') !== 1) out.push(`${variant}: your answer is not three parts with one on`);
+        if (!q('.f4s-lines .f4s-line[aria-haspopup="dialog"]')) out.push(`${variant}: My limit does not open its sheet`);
       }
-      const voted = n('.fr-voted-f .fr-face:not(.is-open)');
-      if (!new RegExp(`^${voted} of 5 voted`).test(q('.fr-voted b')?.textContent || '')) out.push(`${variant}: the voted line does not count its faces (${voted})`);
-      const chips = [...document.querySelectorAll('.fr-place-chip')].map((x) => x.textContent);
-      const foot = q('.fr-where-foot')?.textContent || '';
-      if (/decides/i.test(document.querySelector('.fr-circle').innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
-      if (variant === 'vote' || variant === 'vote080') {
-        if (chips.join() !== 'Leads') out.push(`${variant}: chips ${chips.join()} not one Leads`);
-        if (!q('.fr-where-foot .btn-go') || !/^Choose Split, 3 of 5/.test(foot)) out.push(`${variant}: the owner's pill is "${foot}"`);
-      }
-      if (variant === 'votetie') {
-        if (chips.join() !== 'Tied,Tied') out.push(`votetie: chips ${chips.join()}`);
-        if (!/^Choose Split/.test(foot)) out.push(`votetie: the owner's pill is "${foot}" (stays Choose, first in rank)`);
-      }
-      if (variant === 'votenew') {
-        if (chips.length) out.push('votenew: a chip with no vote');
-        if (q('.fr-where-foot .btn-go') || !/first vote/.test(foot)) out.push(`votenew: the foot is "${foot}", not the waiting status`);
+      if (variant === 'whoout') {
+        const mia = [...document.querySelectorAll('.f4s-face')].find((li) => /Mia/.test(li.textContent));
+        if (!mia || !mia.classList.contains('is-out')) out.push('whoout: Mia does not wear out');
+        if (mia?.querySelector('.f4s-face-tap')) out.push('whoout: Mia can be nudged');
       }
     }
-    // Judge 2 item 6: Vote by only with 080; the owner's opens a date, a member's is read only.
-    if (['vote', 'votetie', 'votenew', 'vote080', 'votemember080'].includes(variant)) {
-      const vb = q('.fr-voteby');
-      const with080 = variant.endsWith('080');
-      if (!with080 && vb) out.push(`${variant}: Vote by drawn while 080 is not applied`);
-      if (with080 && !/^Vote by\s*20 June/.test(vb?.textContent || '')) out.push(`${variant}: Vote by reads "${vb?.textContent || ''}"`);
-      if (variant === 'vote080' && !(vb?.matches('button[aria-haspopup="dialog"]'))) out.push('vote080: the owner cannot set Vote by');
-      if (variant === 'votemember080' && vb?.matches('button')) out.push('votemember080: a member can set Vote by');
+    if (variant === 'whoinvite') {
+      if (!q('.f4s-invite.is-step > .f4-hz') || !q('.f4s-invite-face')) out.push('whoinvite: Ana\'s face is not on the paper horizon');
+      if (!q('.f4s-invite-acts .btn-go') || n('.f4s-invite-q .f4s-soft-pill') !== 2) out.push('whoinvite: no I am in with Maybe and Not for me');
+      if (q('.f4s-switch, .f4s-band')) out.push('whoinvite: the members\' page shows before you are in');
     }
-    // Judge 2 item 8: Mia asked and out wears the cross, is not counted in, and is not nudged.
-    if (variant === 'circle080out') {
-      const mia = [...document.querySelectorAll('.fr-who-p')].find((p) => /Mia/.test(p.textContent));
-      if (!mia || !mia.classList.contains('is-out') || !mia.querySelector('.fr-who-mark.is-out svg')) out.push('circle080out: Mia does not wear out');
-      if (mia?.querySelector('.fr-who-tap')) out.push('circle080out: Mia can be nudged');
-      if (Number(q('.fr-who-ctr b')?.textContent) !== n('.fr-who-p.is-in')) out.push('circle080out: the count is not the faces that are in');
-      if (n('.fr-who-p:not(.is-seat)') !== 6) out.push(`circle080out: ${n('.fr-who-p:not(.is-seat)')} faces, not 6`);
+    // Wanneer: your ranges as ribbons, the best window as two calendar leaves
+    // with the faces of who can, and the lanes.
+    if (variant === 'when' || variant === 'whenfamily') {
+      if (!q('.f4s-give[aria-haspopup="dialog"]')) out.push(`${variant}: no Give your dates`);
+      const rib = n('.f4s-ribbons .f4s-ribbon');
+      const wantRib = variant === 'whenfamily' ? 2 : 1;
+      if (rib !== wantRib) out.push(`${variant}: ${rib} of your date ranges, not ${wantRib}`);
+      const lanes = n('.f4s-lane-list .f4s-lane');
+      if (lanes < 4) out.push(`${variant}: ${lanes} lanes, not one a member`);
+      const win = q('.f4s-win');
+      if (!win) out.push(`${variant}: no best window`);
+      else {
+        if (win.querySelectorAll('.f4s-win-dates .f4s-dt').length !== 2) out.push(`${variant}: the best window is not two calendar leaves`);
+        const faces = [...win.querySelectorAll('.f4s-win-faces .fr-face')];
+        const yes = faces.filter((f) => !f.classList.contains('is-open')).length;
+        const said = Number(win.querySelector('.f4s-win-who em')?.textContent);
+        if (!faces.length || said !== yes) out.push(`${variant}: the window says ${said} can, with ${yes} faces`);
+        // Owner (round 4 look): the faces overlap a few px at most and no face
+        // covers the initial of the one before it.
+        for (let i = 1; i < faces.length; i += 1) {
+          const a = faces[i - 1].getBoundingClientRect();
+          const b = faces[i].getBoundingClientRect();
+          if (a.right - b.left > 4) out.push(`${variant}: best window faces ${i} and ${i + 1} overlap ${Math.round(a.right - b.left)} px`);
+          const r = document.createRange();
+          r.selectNodeContents(faces[i - 1]);
+          const glyphs = [...r.getClientRects()].filter((x) => x.width > 0);
+          if (glyphs.length && Math.max(...glyphs.map((x) => x.right)) > b.left + 0.5) out.push(`${variant}: best window face ${i + 1} covers face ${i}'s initial`);
+        }
+      }
+    }
+    // Waar: the clock (086), the swipe card while you can vote, the Stand
+    // with every place and its marks, Propose, and the owner's Choose.
+    if (variant.startsWith('where') || variant === 'figure' || variant === 'sbs') {
+      const ranks = n('.f4s-stand .f4s-rank');
+      const wantRanks = variant === 'wheremember' ? 3 : 4;
+      if (ranks !== wantRanks || n('.f4s-rank.is-first') !== 1) out.push(`${variant}: ${ranks} places in the Stand, not ${wantRanks}`);
+      const deck = q('.f4s-deck');
+      if (variant === 'whereclosed') {
+        if (deck || !q('.f4s-deck-done[role="status"]')) out.push('whereclosed: a vote card while voting is closed');
+        if (!q('.f4s-clock.is-closed')) out.push('whereclosed: the clock does not read closed');
+      } else if (!deck || n('.f4s-twins .f4s-twin') !== 2) out.push(`${variant}: no card with its heart and cross`);
+      if (variant === 'where080') {
+        if (q('.f4s-clock, .f4s-clock-set, .fr-voteby')) out.push('where080: a clock or Vote by drawn while 080 is not applied');
+      } else if (!q('.f4s-clock-row .f4s-clock')) out.push(`${variant}: no vote clock`);
+      if (variant === 'where' && !q('.f4s-clock-row .f4s-clock-btn[aria-haspopup="dialog"]')) out.push('where: the owner\'s clock does not open the deadline');
+      if (variant === 'wheremember' && q('.f4s-clock-row button')) out.push('wheremember: a member can set the deadline');
+      if (variant === 'wheresoon' && !q('.f4s-clock.is-near')) out.push('wheresoon: the clock is not near with 5 hours left');
+      const marks = (rank) => rank?.querySelectorAll('.f4s-mark.is-for .fr-face').length || 0;
+      if (variant === 'wherenew') {
+        if (n('.f4s-mark') || n('.f4s-rank-tx small')) out.push('wherenew: a mark or a chip with no vote');
+        if (q('.f4s-to-done')) out.push('wherenew: Choose with no vote');
+      } else if (['where', 'wheresoon', 'whereclosed', 'figure', 'sbs'].includes(variant)) {
+        if (marks(q('.f4s-rank.is-first')) !== 3 || !/Split/.test(q('.f4s-rank.is-first')?.textContent || '')) out.push(`${variant}: Split does not lead with 3 hearts`);
+        if (!q('.f4s-to-done')) out.push(`${variant}: no Choose for the owner`);
+      }
+      if (variant === 'wheretie' && n('.f4s-rank-tx small') !== 2) out.push(`wheretie: ${n('.f4s-rank-tx small')} chips, not two tied`);
+      if (variant === 'wheremember' && q('.f4s-to-done')) out.push('wheremember: a member can Choose');
+      if (!q('.f4s-where-acts .f4s-soft-pill[aria-haspopup="dialog"]')) out.push(`${variant}: no Propose`);
+    }
+    if (variant === 'figure') {
+      const dtl = q('.f4s-rank.is-first .fr-dtl');
+      if (!dtl || dtl.querySelectorAll(':scope > div').length < 3 || !dtl.querySelector('.is-sum')) out.push('figure: the leading place opens no price lines with their sum');
+      for (const dd of dtl?.querySelectorAll('dd') || []) if (/\d/.test(dd.textContent) && !/€/.test(dd.textContent)) out.push(`figure: a price reads "${dd.textContent}"`);
+      if (!q('.f4s-rank.is-first .fr-for[aria-pressed]') || !q('.f4s-rank.is-first .fr-against[aria-pressed]')) out.push('figure: no heart and cross to change your mark');
     }
     // C11b: side by side is Compare's sheet: two postcards, the tick on the
-    // place that leads, every total in euros or Not yet, a "so far" total
-    // never set against another, the votes said, the pill back to the vote.
-    if (variant === 'sbs' || variant === 'sbs080') {
-      const sh = document.querySelector('.fr-sbs');
-      if (!sh) out.push(`${variant}: side by side did not open`);
+    // place that leads, a "so far" total never set against another.
+    if (variant === 'sbs') {
+      const sh = q('.fr-sbs');
+      if (!sh) out.push('sbs: side by side did not open');
       else {
         const pcs = [...sh.querySelectorAll('.tff-cmp-pc')];
-        if (pcs.length !== 2) out.push(`${variant}: ${pcs.length} postcards, not 2`);
-        if (sh.querySelectorAll('.tff-cmp-pc.is-on').length !== 1 || !/Split/.test(sh.querySelector('.tff-cmp-pc.is-on')?.textContent || '')) out.push(`${variant}: the tick is not on Split, the place that leads`);
+        if (pcs.length !== 2) out.push(`sbs: ${pcs.length} postcards, not 2`);
+        if (sh.querySelectorAll('.tff-cmp-pc.is-on').length !== 1 || !/Split/.test(sh.querySelector('.tff-cmp-pc.is-on')?.textContent || '')) out.push('sbs: the tick is not on Split, the place that leads');
         const totals = pcs.map((p) => p.querySelector('.tff-cmp-total')?.textContent || '');
-        if (totals.some((x) => !/€|Not yet/.test(x))) out.push(`${variant}: a total reads ${totals.join(' / ')}`);
-        const soFar = totals.some((x) => /so far|Not yet/.test(x));
-        if (soFar && sh.querySelector('[data-say="price"]')) out.push(`${variant}: a so far total is set against a whole one`);
-        if (soFar && !/not set side by side/.test(sh.querySelector('.tff-cmp-same')?.textContent || '')) out.push(`${variant}: no line says why the totals are not set side by side`);
-        if (!/Split has 3 for\./.test(sh.querySelector('[data-say="votes"]')?.textContent || '')) out.push(`${variant}: the votes are not said`);
-        if (!sh.querySelector('.tff-cmp-foot .btn-go') || !/Back to the vote/.test(sh.querySelector('.tff-cmp-foot')?.textContent || '')) out.push(`${variant}: no pill back to the vote`);
-        if (/decides/i.test(sh.innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
-        // Judge 2 fix 4: the sheet is as tall as what it says, the dimmed vote above it.
+        if (totals.some((x) => /\d/.test(x) && !/€/.test(x))) out.push(`sbs: a total reads ${totals.join(' / ')}`);
+        if (!sh.querySelector('.fr-sbs-back')) out.push('sbs: no pill back to the vote');
+        if (en) {
+          if (totals.some((x) => !/€|Not yet/.test(x))) out.push(`sbs: a total reads ${totals.join(' / ')}`);
+          const soFar = totals.some((x) => /so far|Not yet/.test(x));
+          if (soFar && sh.querySelector('[data-say="price"]')) out.push('sbs: a so far total is set against a whole one');
+          if (/decides/i.test(sh.innerText)) out.push('sbs: a tie line is drawn (owner NO)');
+        }
         const sr = sh.getBoundingClientRect();
         const fr = sh.querySelector('.tff-cmp-foot')?.getBoundingClientRect();
-        if (innerWidth <= 768 && sr.top < 40) out.push(`${variant}: the sheet fills the screen (top ${Math.round(sr.top)})`);
-        if (fr && sr.bottom - fr.bottom > 64) out.push(`${variant}: ${Math.round(sr.bottom - fr.bottom)} px empty under the pill`);
+        if (innerWidth <= 768 && sr.top < 40) out.push(`sbs: the sheet fills the screen (top ${Math.round(sr.top)})`);
+        if (fr && sr.bottom - fr.bottom > 64) out.push(`sbs: ${Math.round(sr.bottom - fr.bottom)} px empty under the pill`);
       }
     }
-    // C13: Done, the place large and three figures; the euro figure is euros
-    // or Not yet; Make the trip is the owner's pill. Decided: the stamp, the
-    // place, at most three next steps, Costs only with 080.
-    if (variant === 'pick') {
-      if (!q('.fr-done-ph .fr-place-t b')) out.push('pick: no place photo with its name');
-      if (n('.fr-sum3 > div') !== 3) out.push(`pick: ${n('.fr-sum3 > div')} figures, not 3`);
-      const eurFig = q('.fr-sum3 .is-eur b')?.textContent || '';
-      if (!/€|Not yet/.test(eurFig)) out.push(`pick: the cost reads "${eurFig}"`);
-      if (!q('.fr-done-foot .fr-make.btn-go')) out.push('pick: no Make the trip pill');
-      if (n('.fr-sum3-f .fr-face') !== 4) out.push(`pick: ${n('.fr-sum3-f .fr-face')} faces, not the 4 joined`);
+    // Reis: the trip as Reizen draws it: the tickets out and back, the days,
+    // the stay, your total and the group's style row (086).
+    if (variant === 'trip' || variant === 'tripfamily' || variant === 'groupstyle' || variant === 'styleowner') {
+      if (n('.f4s-ticket') !== 2) out.push(`${variant}: ${n('.f4s-ticket')} tickets, not out and back`);
+      if (!n('.f4s-days .f4s-day')) out.push(`${variant}: no days`);
+      const tot = q('.f4s-total')?.textContent || '';
+      if (!tot || (/\d/.test(tot) && !/€/.test(tot))) out.push(`${variant}: the total reads "${tot}"`);
+      if (!q('button.f4s-style, .f4s-style[role="button"], .f4s-style')) out.push(`${variant}: no group style row`);
     }
-    // Judge 2 fix 3: the place name and figures in the picture's bold sans, not the plate face.
-    const face = (sel) => { const e = q(sel); return e ? getComputedStyle(e).fontFamily : ''; };
-    if ((variant === 'pick' || variant === 'groupdone') && (face('.fr-sum3 b') !== face('.fr-sub-h') || face('.fr-done-ph .fr-place-t b') !== face('.fr-sub-h'))) out.push(`${variant}: the place or the figures are not in the bold sans`);
-    if (variant === 'decided' || variant === 'decided080') {
-      if (face('.fr-dec-name') !== face('.fr-sub-h')) out.push(`${variant}: the place name is not in the bold sans`);
-      // Judge 2 fix 2: the terracotta fills the top; back and the route line stay, in light marks.
-      const dec = q('.fr-dec');
-      const head = q('.fr-sub-h');
-      if (dec && head && getComputedStyle(head).color !== getComputedStyle(dec).color) out.push(`${variant}: the title is not light on the flood`);
-      // The flood above the band is the band's ::before (it takes no taps, so it is measured, not hit-tested).
-      const reach = dec ? dec.getBoundingClientRect().top - (parseFloat(getComputedStyle(dec, '::before').height) || 0) : Infinity;
-      if (dec && !(reach <= (q('.fr-sub')?.getBoundingClientRect().top ?? 0))) out.push(`${variant}: the terracotta does not reach up under the frame`);
-      if (!q('.fr-sub .fr-back') || document.querySelectorAll('.fr-route .fr-route-b').length !== 5) out.push(`${variant}: back or the route line is gone`);
+    // Klaar while votes are missing: the stamp wears its lock, the status
+    // says how many still vote, and the tap opened the sheet naming them.
+    if (variant === 'done' || variant === 'donemember') {
+      if (!q('.f4s-stamp.is-locked') || !q('.f4s-done-wait[role="status"]')) out.push(`${variant}: Klaar is not locked while votes are missing`);
+      if (n('.f4s-done-facts > div') !== 3) out.push(`${variant}: ${n('.f4s-done-facts > div')} facts, not 3`);
+      const eurFig = q('.f4s-done-facts > div:last-child b')?.textContent || '';
+      if (/\d/.test(eurFig) && !/€/.test(eurFig)) out.push(`${variant}: the cost reads "${eurFig}"`);
+      if (variant === 'done' && !q('.f4s-foot .fr-make.is-locked[aria-haspopup="dialog"]')) out.push('done: the owner\'s Make the trip does not wear its lock');
+      if (variant === 'donemember' && q('.fr-make')) out.push('donemember: a member can make the trip');
+      const owe = n('.f4s-missing .f4s-owe li');
+      const wantOwe = variant === 'done' ? 1 : 3;
+      if (owe !== wantOwe) out.push(`${variant}: the sheet names ${owe}, not the ${wantOwe} who still vote`);
+      const closeBtn = q('.f4s-missing .f4s-owe-acts .f4s-soft-pill');
+      if (variant === 'done' && !closeBtn) out.push('done: the owner cannot close voting');
+      if (variant === 'donemember' && closeBtn) out.push('donemember: a member can close voting');
     }
-    if (variant === 'decided' || variant === 'decided080') {
+    // C13 Decided: the stamp, the place, at most four next steps (Open trip
+    // only for a stored trip), Costs, shared with 080 (live in the mock).
+    if (variant === 'decided' || variant === 'decided081') {
       if (!q('.fr-dec .fr-dec-stamp') || !/Split/.test(q('.fr-dec-name')?.textContent || '')) out.push(`${variant}: no Decided with the place`);
       const rows = [...document.querySelectorAll('.fr-nx')].map((x) => x.querySelector('.fr-nx-t b')?.textContent || '');
-      if (rows.length > 3) out.push(`${variant}: ${rows.length} next steps`);
-      const costs = rows.some((r) => /Costs/.test(r));
-      if (variant === 'decided' && costs) out.push('decided: Costs, shared drawn while 080 is not applied');
-      if (variant === 'decided080' && !costs) out.push('decided080: no Costs, shared with 080');
-      if (!rows.some((r) => /Plan the days/.test(r)) || !rows.some((r) => /Book your own/.test(r))) out.push(`${variant}: next steps are ${rows.join(', ')}`);
+      if (rows.length < 3 || rows.length > 4) out.push(`${variant}: ${rows.length} next steps`);
+      if (en && (!rows.some((r) => /Plan the days/.test(r)) || !rows.some((r) => /Book your own/.test(r)) || !rows.some((r) => /Costs/.test(r)))) out.push(`${variant}: next steps are ${rows.join(', ')}`);
       if (q('.fr-make')) out.push(`${variant}: Make the trip still drawn`);
     }
-    // C12: Travel. One row a joined person; a fare is euros or "Not yet",
-    // never a price by train or car (LATER); 080's way chips only with 080.
-    if (variant === 'flights' || variant === 'flights080') {
-      const rows = [...document.querySelectorAll('.fr-way-row')];
-      if (rows.length !== 4) out.push(`${variant}: ${rows.length} rows, not the 4 joined`);
-      if (!q('.fr-fan svg path') || !q('.fr-fan-dst')) out.push(`${variant}: no fan to the place`);
-      if (!q('.fr-leave')) out.push(`${variant}: no "You leave from"`);
-      if (q('.fr-cal select, .fr-best + label select')) out.push(`${variant}: the airport list is still on When`);
-      for (const r of rows) {
-        const fare = r.querySelector('.fr-way-fare')?.textContent || '';
-        const way = r.querySelector('.fr-way-how b')?.textContent || '';
-        if (!/€|Not yet/.test(fare)) out.push(`${variant}: a fare reads "${fare}"`);
-        if (/Train|Car/.test(way) && /€/.test(fare)) out.push(`${variant}: a price by ${way}`);
-      }
-      if (variant === 'flights') {
-        if (q('.fr-yourway')) out.push('flights: Your way drawn while 080 is not applied');
-        if (rows.some((r) => !/Plane/.test(r.querySelector('.fr-way-how b')?.textContent || ''))) out.push('flights: a way other than plane without 080');
+    // Lane G: the group's style page, a full page over the app.
+    if (variant === 'groupstyle' || variant === 'styleowner') {
+      const pg = q('.f4g-page[role="dialog"][aria-modal="true"]');
+      if (!pg || !pg.querySelector('h1.f4g-title')) out.push(`${variant}: the group style page did not open`);
+      if (n('.f4g-band .f4g-face') !== 4) out.push(`${variant}: ${n('.f4g-band .f4g-face')} faces on the band, not the 4 joined`);
+      if (variant === 'groupstyle') {
+        const fig = q('.f4g-now .f4g-card .stp-card-val')?.textContent || '';
+        if (!/€\s*\d|\d\s*€/.test(fig)) out.push(`groupstyle: the group's style prints "${fig}"`);
+        if (n('.f4g-oks-faces .fr-face') !== 2) out.push(`groupstyle: ${n('.f4g-oks-faces .fr-face')} agreed, not Ana and Sam`);
+        if (!q('.f4g-foot .btn')) out.push('groupstyle: no Agree for you');
+        if (q('.f4g-minis, .f4g-new')) out.push('groupstyle: a member can pick the group\'s style');
       } else {
-        if (n('.fr-way-chip') !== 4) out.push(`flights080: ${n('.fr-way-chip')} way chips`);
-        if (!rows.some((r) => /Car/.test(r.innerText) && /Not yet/.test(r.innerText))) out.push('flights080: no car row with Not yet');
-        if (!rows.some((r) => /Eindhoven/.test(r.innerText))) out.push('flights080: no start town');
+        if (q('.f4g-now')) out.push('styleowner: a style shows before one was chosen');
+        if (!q('.f4g-foot button[disabled]')) out.push('styleowner: Save for the group is not waiting for a pick');
       }
-    }
-    if (['circle', 'circle080', 'circle080out', 'circleinvite', 'vote', 'votetie', 'votenew', 'vote080', 'dates', 'flights', 'flights080', 'pick', 'decided', 'decided080'].includes(variant)) {
-      if (!q('.fr-circle .fr-back') || !q('.fr-circle .fr-sub-l') || !q('.fr-circle .fr-sub .fr-disc[aria-haspopup="menu"]')) out.push(`${variant}: the head (back, people count, "...") is not whole`);
-      if (n('.fr-route li') !== 5 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not five steps with one open`);
-      if (q('.vr-steps3, .vr-kside')) out.push(`${variant}: the old step tiles are still drawn`);
     }
     // K1 decision 2: a group trip walks the same route line in four steps
     // (Who, When, Where, Done), every call kept: the votes, My limit, Add
     // dates, Add a place, Book for n, Plan it and the shared costs.
-    if (variant.startsWith('group')) {
+    if (['groupwho', 'groupinvite', 'groupwhen', 'groupwhere', 'groupdone'].includes(variant)) {
       if (!q('.fr-gtrip .fr-back') || !q('.fr-gtrip .fr-sub-l')) out.push(`${variant}: the head (back, people count) is not whole`);
       if (n('.fr-route li') !== 4 || n('.fr-route [aria-current="step"]') !== 1) out.push(`${variant}: not four steps with one open`);
       if (q('.tg-opt, .tg-poll, .tg-fit, .tg-fitbar, .tg-wr')) out.push(`${variant}: the old group page is still drawn`);
@@ -765,31 +875,14 @@ async function stateRules(page, v) {
       if (variant === 'groupwhere') {
         if (n('.fr-place .fr-for[aria-pressed]') !== 3) out.push(`groupwhere: ${n('.fr-place .fr-for')} votes, not 3`);
         if (n('.fr-place .fr-place-img') !== 3) out.push('groupwhere: a place without its photo');
-        for (const f of document.querySelectorAll('.fr-place .fr-fig b')) if (!/€|Not yet/.test(f.textContent)) out.push(`groupwhere: a figure reads "${f.textContent}"`);
+        for (const f of document.querySelectorAll('.fr-place .fr-fig b')) if (en ? !/€|Not yet/.test(f.textContent) : /\d/.test(f.textContent) && !/€/.test(f.textContent)) out.push(`groupwhere: a figure reads "${f.textContent}"`);
         if (!q('.fr-where-acts .fr-quiet-pill[aria-haspopup="dialog"]')) out.push('groupwhere: no Add a place');
       }
       if (variant === 'groupdone') {
         if (!q('.fr-done-ph .fr-place-t b') || n('.fr-sum3 > div') !== 3) out.push('groupdone: no place with its three figures');
         if (!q('.fr-gbook.btn-go')) out.push('groupdone: no Book for n pill');
         if (!q('.fr-nx')) out.push('groupdone: no Plan it row');
-        if (!/€|Not yet/.test(q('.fr-sum3 .is-eur b')?.textContent || '')) out.push('groupdone: the figure is not euros or Not yet');
-      }
-    }
-    if (variant === 'circle' || variant === 'circle080') {
-      const people = n('.fr-who-p:not(.is-seat)');
-      const ins = n('.fr-who-p.is-in');
-      if (people !== 5) out.push(`${variant}: ${people} faces on the ring, not 5`);
-      if (Number(q('.fr-who-ctr b')?.textContent) !== ins) out.push(`${variant}: the count is not the faces that are in (${ins})`);
-      if (!q('.fr-nudge-go.btn-go')) out.push(`${variant}: no Nudge pill for the one not in yet`);
-      if (/tie|decides/i.test(document.querySelector('.fr-circle').innerText)) out.push(`${variant}: a tie line is drawn (owner NO)`);
-      if (variant === 'circle') {
-        // Without 080: joined and invited only, nothing of 080 drawn.
-        if (q('.fr-facts, .fr-who-mark.is-maybe, .fr-who-mark.is-out, .fr-youin .fr-tl')) out.push('circle: an 080 part is drawn while 080 is not applied');
-        if (n('.fr-who-p.is-open') !== 1) out.push('circle: the invited face is not open');
-      } else {
-        if (n('.fr-facts .fr-fact') !== 2) out.push(`circle080: ${n('.fr-facts .fr-fact')} facts, not Reply by and My limit`);
-        if (!q('.fr-who-p.is-maybe .fr-who-mark.is-maybe')) out.push('circle080: no maybe mark');
-        if (!q('.fr-youin .fr-tl[aria-haspopup="menu"]')) out.push('circle080: no Change on your answer');
+        { const f = q('.fr-sum3 .is-eur b')?.textContent || ''; if (!f || (en ? !/€|Not yet/.test(f) : /\d/.test(f) && !/€/.test(f))) out.push('groupdone: the figure is not euros or Not yet'); }
       }
     }
     if (variant === 'friend') {
@@ -803,12 +896,74 @@ async function stateRules(page, v) {
       if (document.querySelector('.fr-friend h1')?.textContent.trim() === '') out.push('friend: an empty heading');
     }
     return out;
+  }, [v, lang === 'en', STEPS.has(v)]);
+}
+
+/* Round 4 (comp v7, owner note 62): a group's page. Below 1024 px the photo
+ * runs to the very top edge with nothing painted above it; a group without a
+ * photo wears the paper horizon; five step tiles; Kosten with its add row;
+ * your next move under the tiles (in the Kosten column from 1024 px), never
+ * over a tile's words. Groepen: a group with no photo wears the horizon too. */
+async function hubRules(page, v) {
+  return page.evaluate((variant) => {
+    const out = [];
+    const q = (sel) => document.querySelector(sel);
+    const n = (sel) => document.querySelectorAll(sel).length;
+    const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+    const hit = (a, b) => a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5 && a.right > b.left + 0.5 && a.left < b.right - 0.5;
+    if (variant === 'groupsnew') {
+      const tiles = [...document.querySelectorAll('.tg-panel .f3-tile:not(.f3-tile-new)')].filter(vis);
+      const bare = tiles.filter((t) => !t.classList.contains('has-photo'));
+      if (!bare.length) out.push('groupsnew: no group without a photo to check');
+      for (const t of bare) if (!t.querySelector('.f4-hz') || !t.classList.contains('has-paper')) out.push(`groupsnew: "${t.textContent.trim().slice(0, 20)}" has no photo and no paper horizon`);
+      return out;
+    }
+    const hub = q('.tg-panel .f4-hub');
+    const hero = q('.f4-hub .f3-hub-hero');
+    if (!hub || !hero) return [`${variant}: no group page`];
+    const r = hero.getBoundingClientRect();
+    const pic = hero.querySelector('.f3-hub-img');
+    const paper = variant === 'hubnew';
+    if (paper) {
+      if (!hub.classList.contains('is-paper') || !hero.querySelector('.f4-hz') || hero.querySelector('img')) out.push('hubnew: a group without a photo does not wear the paper horizon');
+    } else if (hub.classList.contains('is-paper') || !hero.querySelector('img')) out.push(`${variant}: the group's photo is missing`);
+    if (!pic) out.push(`${variant}: nothing fills the photo box`);
+    else {
+      const p = pic.getBoundingClientRect();
+      if (Math.abs(p.top - r.top) > 0.5 || p.height < r.height - 1) out.push(`${variant}: the picture does not fill its box (${Math.round(p.top - r.top)}, ${Math.round(p.height)} of ${Math.round(r.height)})`);
+    }
+    if (innerWidth < 1024) {
+      // Owner note 62 c: the photo touches the top edge, no gap above it.
+      if (Math.abs(r.top) > 0.5) out.push(`${variant}: the photo starts ${Math.round(r.top)} px below the top edge`);
+      if (r.left > 0.5 || r.right < innerWidth - 0.5) out.push(`${variant}: the photo is not edge to edge (${Math.round(r.left)} to ${Math.round(r.right)})`);
+      // Nothing painted over its top (a bar with a ground would read as a gap).
+      for (const el of document.elementsFromPoint(innerWidth / 2, 1)) {
+        if (el === hero || hero.contains(el)) break;
+        const s = getComputedStyle(el);
+        if (!/rgba\(.*, 0\)|transparent/.test(s.backgroundColor) || s.backgroundImage !== 'none') { out.push(`${variant}: "${String(el.className).split(' ')[0] || el.tagName}" paints over the photo's top`); break; }
+      }
+    }
+    // Five step tiles in their order, each opening its step.
+    const views = [...document.querySelectorAll('.f4-tiles .f4-tile')].map((t) => t.dataset.view).join(',');
+    if (views !== 'circle,circledates,circlevote,circleflights,circlepick') out.push(`${variant}: the tiles are ${views}`);
+    if (!q('.f4-costs') || !q('.f4-costs button')) out.push(`${variant}: no Kosten with its add row`);
+    const docks = [...document.querySelectorAll('.f4-next')].filter(vis);
+    if (docks.length !== 1) out.push(`${variant}: ${docks.length} next-move lines, not 1`);
+    for (const d of docks) {
+      const b = d.getBoundingClientRect();
+      for (const tx of document.querySelectorAll('.f4-tile-tx')) if (vis(tx) && hit(b, tx.getBoundingClientRect())) { out.push(`${variant}: the next move lies over a tile's words`); break; }
+    }
+    const kind = docks[0]?.dataset.kind || '';
+    const want = { hub: 'vote', hubfamily: 'vote', hubnew: 'dates', hubvoted: 'make' }[variant];
+    if (want && kind !== want) out.push(`${variant}: the next move is "${kind}", not "${want}"`);
+    if (n('.f4-tile.is-mine') < 1 && variant !== 'hubvoted') out.push(`${variant}: no tile waits on you`);
+    return out;
   }, v);
 }
 
 async function axe(page, v) {
-  // A sheet opens outside the panel: side by side is checked where it is.
-  const r = await new AxeBuilder({ page }).include(v === 'sbs' || v === 'sbs080' ? '.fr-sbs' : '.tg-panel')
+  // A sheet or page opens outside the panel (aria-modal): it is checked where it is.
+  const r = await new AxeBuilder({ page }).include(SHEET[v] || '.tg-panel')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')
     .map((x) => `${x.id}(${x.nodes.length}): ${x.nodes[0]?.target?.join(' ')}`);
@@ -909,7 +1064,9 @@ async function footClear(page, v) {
         else if (m.matches('.btn-go') && r.bottom > shelf.top + 0.5 && r.top < shelf.bottom) out.push(`"${word(m)}" under the shelf of "${word(el)}" (${Math.round(r.bottom)} > ${Math.round(shelf.top)})`);
       }
     }
-    if (['settle', 'owed', 'vote', 'vote080', 'votetie'].includes(variant) && !document.querySelector('.fr-circle-foot .btn-go, .fr-settle-foot .btn-go')) out.push(`${variant}: no pinned pill`);
+    if (['settle', 'owed'].includes(variant) && !document.querySelector('.fr-settle-foot .btn-go')) out.push(`${variant}: no pinned pill`);
+    // Round 4: Klaar's Make the trip is the step's foot (locked, it is not a go pill).
+    if (variant === 'done' && !document.querySelector('.fr-circle-foot .fr-make')) out.push('done: no Make the trip in the foot');
     return out;
   }, v);
 }
@@ -927,11 +1084,15 @@ async function runOne(browser, v, w, lang) {
       if (writes.length) fails.push(`example wrote storage: ${writes.slice(0, 3).join(', ')}`);
       if (sent.length) fails.push(`example sent: ${sent.slice(0, 2).join(' | ')}`);
     }
-    const r = await inspect(page);
+    const r = await inspect(page, SHEET[v]);
     // The QR's drawing loads its own chunk: give it the time a person would.
     if (v === 'invite') await page.locator('.fr-inv .tg-qr svg').first().waitFor({ timeout: 5000 }).catch(() => {});
-    const st = await stateRules(page, v);
+    const st = await stateRules(page, v, lang);
     if (st.length) fails.push(`state: ${st.join(' | ')}`);
+    if (HUBS.has(v) || v === 'groupsnew') {
+      const hb = await hubRules(page, v);
+      if (hb.length) fails.push(`group page: ${hb.join(' | ')}`);
+    }
     const ft = await footClear(page, v);
     if (ft.length) fails.push(`pinned pill: ${ft.join(' | ')}`);
     if (errors.length) fails.push(`page error: ${errors[0]}`);
@@ -960,20 +1121,33 @@ async function runOne(browser, v, w, lang) {
       await page.screenshot({ path: path.join(OUT, `${v}-${lang}-${w}.png`), fullPage: true });
     }
     if (v === 'decided081') {
-      // A reload keeps Decided with its next steps, not step 5 again (round 3:
-      // a kring opens on its page, so the reload is on Klaar itself).
+      // A reload keeps Decided with its next steps, not Klaar again.
       await page.reload({ waitUntil: 'domcontentloaded' });
       const dec = await page.locator('.fr-dec').waitFor({ timeout: 8000 }).then(() => true, () => false);
       const steps = await page.locator('.fr-nxs .fr-nx').count();
       const make = await page.locator('.fr-make').count();
       if (!dec || steps < 2 || make) fails.push(`after a reload: Decided ${dec}, ${steps} next steps, Make the trip ${make}`);
-      // The owner's menu has Open trip and no Leave (no handing over exists).
-      await page.locator('.fr-disc[aria-haspopup="menu"]').first().click();
+      // The owner's menu on the group's page has no Leave (no handing over exists).
+      await page.locator('.f4s-head .f4s-back').click();
+      await page.locator('.f4-hub .f4-disc[aria-haspopup="menu"]').click();
       await page.waitForTimeout(500);
       const rows = await page.locator('.mte-menu .mte-mrow').count();
       const danger = await page.locator('.mte-menu .mte-mrow.is-danger').count();
-      if (rows < 2 || danger) fails.push(`owner menu: ${rows} rows, ${danger} Leave`);
+      if (rows < 1 || danger) fails.push(`owner menu: ${rows} rows, ${danger} Leave`);
       await page.keyboard.press('Escape');
+    }
+    if (v === 'groupstyle') {
+      // Lane G: one figure for the group's style. The style card's day is
+      // the day Waar prints for the leading place (the same pricer, headcount
+      // and window); Plan's card is held by tests/groupTripStyle.test.mjs,
+      // as the mock cannot make Ana's trip.
+      const card = await page.locator('.f4g-now .stp-card-val').first().textContent().catch(() => '');
+      await page.goto(`http://127.0.0.1:${PORT}/${VARIANTS.wheremember.replace('friendsmock&', 'friendsmock=groupstyle&')}`, { waitUntil: 'domcontentloaded' });
+      await page.locator('.f4s-rank.is-first .f4s-rank-row').click({ timeout: 25000 });
+      const facts = await page.locator('.f4s-rank.is-first .fr-f3 li b').allTextContents().catch(() => []);
+      const digits = (s) => String(s || '').replace(/\D/g, '');
+      const day = facts.find((x) => /€/.test(x));
+      if (!day || !digits(card) || digits(day) !== digits(card)) fails.push(`group style figure: the card prints "${card}", Waar "${day || 'none'}"`);
     }
     if (v === 'owed') {
       // Mark as paid: the receipt grows a line and the tick stays whole above the pinned pill.
@@ -984,13 +1158,11 @@ async function runOne(browser, v, w, lang) {
       if (!(await page.locator('.fr-rcp .btn-go.is-done').count())) fails.push('Mark as paid did not end as done');
     }
     if (v === 'leave081') {
-      // A member leaves from the circle's menu: the undo line; Undo keeps the circle.
-      await page.locator('.fr-disc[aria-haspopup="menu"]').first().click();
-      await page.waitForTimeout(500);
-      const leaveRow = page.locator('.mte-menu .mte-mrow.is-danger');
-      if ((await leaveRow.count()) !== 1) fails.push(`member menu: ${await leaveRow.count()} Leave rows`);
+      // Round 4: a member leaves from Wie's last line: the undo line; Undo keeps the circle.
+      const leave = page.locator('.f4s-leave .f4s-quiet');
+      if ((await leave.count()) !== 1) fails.push(`Wie: ${await leave.count()} Leave lines`);
       else {
-        await leaveRow.click();
+        await leave.click();
         const line = await page.locator('[data-fr="dline"]').first().innerText({ timeout: 3000 }).catch(() => '');
         if (lang === 'en' && !/^You left /.test(line.trim())) fails.push(`leave line: "${line}"`);
         const undo = page.locator('[data-fr="dline"] button').first();
@@ -998,11 +1170,11 @@ async function runOne(browser, v, w, lang) {
         else {
           await undo.click();
           await page.waitForTimeout(800);
-          if (!/tg=c-family/.test(page.url()) || !(await page.locator('.fr-circle').count())) fails.push('Undo did not keep the circle');
+          if (!/tg=c-family/.test(page.url()) || !(await page.locator('.f4s-who').count())) fails.push('Undo did not keep the circle');
         }
       }
     }
-    if (v === 'decided' || v === 'decided080') {
+    if (v === 'decided') {
       const got = await planHandOver(page);
       if (got.length) fails.push(`plan hand-over: ${got.join(' | ')}`);
     }

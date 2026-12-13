@@ -2,7 +2,7 @@
  * The price lines of a priced trip (trip finder TF1, T792).
  *
  * config/slots.json lists the slots (flight, stay, food, getting around,
- * things to do). Each names an adapter in ./adapters/ that prices it from
+ * things to do, the style's extras). Each names an adapter in ./adapters/ that prices it from
  * the engine's quote of the trip (lib/price/trip.js quoteTrip): an adapter
  * reads the quote's parts and asks the engine again for its options, it
  * never prices anything itself. This file turns an adapter's answer into
@@ -30,6 +30,8 @@ import { stay } from './adapters/stay.js';
 import { food } from './adapters/food.js';
 import { local } from './adapters/local.js';
 import { activities } from './adapters/activities.js';
+import { normalizeExtras } from '../price/extras.js';
+import { extras } from './adapters/extras.js';
 
 export const QUALITIES = Object.freeze(['live', 'measured', 'modelled', 'missing']);
 const STATUSES = new Set(['live', 'notYet']);
@@ -49,7 +51,7 @@ function checkRows(rows) {
 export const SLOT_ROWS = checkRows(SLOTS.slots);
 
 /** The adapters by name. A row naming one that is missing prices as missing. */
-export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities });
+export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities, extras });
 
 /** The slot ids question 7 ticks by default: every pickable slot that is live. */
 export function defaultPick(rows = SLOT_ROWS) {
@@ -75,12 +77,15 @@ export const perHead = (eurGroup, head) => (eurGroup == null ? null : cents(eurG
 const priced = (o, head) => ({
   ...o, eur: perHead(o.eurGroup, head), eurGroup: cents(o.eurGroup),
 });
-const withDeltas = (options, eur) => (options
-  ? options.map((o) => ({ ...o, delta: o.eur != null && eur != null ? o.eur - eur : null }))
+// `lift` is 1 + the style's margin (K1 round 4 follow-up): the margin is a
+// percent of every other part, so a swap moves the total by its own change
+// plus that share, and the delta a line picker prints says so.
+const withDeltas = (options, eur, lift = 1) => (options
+  ? options.map((o) => ({ ...o, delta: o.eur != null && eur != null ? cents((o.eur - eur) * lift) : null }))
   : null);
 
 /** One adapter answer as a slot. */
-function toSlot(row, out, head, owner) {
+function toSlot(row, out, head, owner, lift = 1) {
   const eur = perHead(out.eurGroup, head);
   const options = out.options?.length ? out.options.map((o) => priced(o, head)) : null;
   return {
@@ -91,9 +96,10 @@ function toSlot(row, out, head, owner) {
     eur,
     eurGroup: cents(out.eurGroup),
     pick: owner === 'carta' && out.pick ? priced(out.pick, head) : null,
-    options: withDeltas(options, eur),
+    options: withDeltas(options, eur, lift),
     because: out.because ?? null,
     quality: QUALITIES.includes(out.quality) ? out.quality : 'missing',
+    ...(lift !== 1 ? { lift } : {}),
   };
 }
 
@@ -113,16 +119,23 @@ export function prepareState(state, ctx = {}, { rows = SLOT_ROWS, adapters = ADA
  *   quote  the trip's one quoteTrip result
  *   state  the planner state it priced
  *   ctx    { data, countryInsights, pick, priority, stayTier, noCar, ... }
+ *
+ * An adapter answering { skip: true } has no line on this trip at all (the
+ * style's extras when the traveller set none): not a 0, not a "Not yet".
  */
 export function buildSlots(input, { rows = SLOT_ROWS, adapters = ADAPTERS } = {}) {
   const { quote, ctx = {} } = input;
   const head = Math.max(1, quote?.groupSize || 1);
   const pick = Array.isArray(ctx.pick) ? ctx.pick : defaultPick(rows);
-  const slots = rows.map((row) => {
+  const slots = [];
+  const pct = normalizeExtras(input.state?.extras).buffer_pct;
+  const lift = 1 + pct / 100;
+  for (const row of rows) {
     const a = adapters[row.adapter];
     const out = row.status === 'notYet' || !a?.price || !quote ? MISSING : (a.price({ ...input, row }) || MISSING);
-    return toSlot(row, out, head, ownerOf(row, pick));
-  });
+    if (out.skip) continue;
+    slots.push(toSlot(row, out, head, ownerOf(row, pick), row.adapter === 'extras' ? 1 : lift));
+  }
   return balanced(slots, head);
 }
 
@@ -155,7 +168,7 @@ export function chooseOption(slot, optionId) {
     eur: o.eur,
     eurGroup: cents(o.eurGroup),
     pick: slot.owner === 'carta' ? { id: o.id, labelKey: o.labelKey, facts: o.facts, eur: o.eur, eurGroup: o.eurGroup } : null,
-    options: withDeltas(slot.options, o.eur),
+    options: withDeltas(slot.options, o.eur, slot.lift || 1),
   };
 }
 

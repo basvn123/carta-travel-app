@@ -358,19 +358,21 @@ export async function circleCostsGroup(circleId, planId) {
  * One circle's 080 parts for a screen. `ready` is false or null until the
  * probe said yes and the read came back; a screen draws none of them then.
  * With 086 the same state carries `has086` and its fields (loadCircle086).
+ * `settled` turns true once the answer is in, whatever it was (no 080, a
+ * failed read), so a screen that waits for it never waits for good.
  */
 export function useCirclePlan(circleId, userId) {
-  const [st, setSt] = useState({ ready: false, replyBy: null, voteBy: null, replies: {}, limit: null, ways: {}, towns: {}, ...EMPTY_086 });
+  const [st, setSt] = useState({ ready: false, settled: false, replyBy: null, voteBy: null, replies: {}, limit: null, ways: {}, towns: {}, ...EMPTY_086 });
   const load = useCallback(async () => {
     const ok = await circlePlansReady();
-    if (!ok || !circleId) return;
+    if (!ok || !circleId) { setSt((s) => (s.settled ? s : { ...s, settled: true })); return; }
     try {
       const p = await loadCirclePlan(circleId, userId);
       // 086 is its own read, so a project without it still shows all of 080.
       let p86 = EMPTY_086;
       try { p86 = await loadCircle086(circleId); } catch { /* unknown: none of 086 */ }
-      setSt({ ready: true, ...p, ...p86 });
-    } catch { /* unknown: show none of it */ }
+      setSt({ ready: true, settled: true, ...p, ...p86 });
+    } catch { setSt((s) => (s.settled ? s : { ...s, settled: true })); /* unknown: show none of it */ }
   }, [circleId, userId]);
   useEffect(() => {
     let live = true;
