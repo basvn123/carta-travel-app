@@ -252,11 +252,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### REC-033 Price lines, total and trip id
 - Decides: the slots, the total and the identity of a priced trip.
-- Rule: one quoteTrip call prices the trip; slots in registry order flight, stay, food, local, activities. Stay tier by priority (price private, balance home, comfort hotel3). Things to do is notYet: never in a sum. A slot question 7 left to the traveller still counts at its typical price. Lines are to the cent, the rounding cent going to the largest line so lines add to the total; the total is the sum of slots with a figure. Trip id = FNV-1a hash of country, places, gateway, nights and month; builds are memoised per answer set (8 per catalogue).
+- Rule: one quoteTrip call prices the trip; slots in registry order flight, stay, food, local, activities, extras (the style's souvenirs and margin, read from the quote's parts; no line without them). Stay tier by priority (price private, balance home, comfort hotel3). Things to do is notYet: never in a sum. A slot question 7 left to the traveller still counts at its typical price. Lines are to the cent, the rounding cent going to the largest line so lines add to the total; the total is the sum of slots with a figure. Trip id = FNV-1a hash of country, places, gateway, nights and month; builds are memoised per answer set (8 per catalogue).
 - Constant: `slots` in `continent-app/config/slots.json:4`; `byPriority` at `:13` = price private, balance home, comfort hotel3
 - Constant: `buildSlots` / `balanced` / `slotTotals` in `continent-app/src/lib/recommend/slots.js:117`, `:135`, `:167`
 - Constant: `tripId` in `continent-app/src/lib/recommend/trips.js:35`; `MEMO_SIZE` at `:203` = 8
-- Test: `continent-app/tests/recommendSlots.test.mjs` :: "the registry: five slots in order, things to do not yet"
+- Test: `continent-app/tests/recommendSlots.test.mjs` :: "the registry: six slots in order, things to do not yet, the style's extras last"
 - Test: `continent-app/tests/recommendSlots.test.mjs` :: "every trip has every slot; things to do is NotYet and out of the sum"
 - Test: `continent-app/tests/recommendSlots.test.mjs` :: "a slot the traveller chooses still counts at its typical price"
 - Test: `continent-app/tests/recommendTrips.test.mjs` :: "the same answers give the same trips, with the same ids"
