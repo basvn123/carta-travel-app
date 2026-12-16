@@ -50,7 +50,8 @@ export function rememberPlace(where, tripId, value, storage = placeStore()) {
   const mine = { ...(all[id] || {}) };
   const was = Boolean(mine[where]?.paused);
   if (value == null) delete mine[where];
-  else mine[where] = { ...value, trip: id };
+  // `t`: when the step was taken, so the newest step wins across devices (syncPlaces).
+  else mine[where] = { ...value, trip: id, t: Number(value.t) || Date.now() };
   delete all[id];
   // Re-inserted last, so the trips kept longest unused are the first to go.
   if (Object.keys(mine).length) all[id] = mine;
@@ -134,6 +135,76 @@ export function placeOf(tripId, storage = placeStore()) {
     if (v) return { where, at: v.screen || v.phase, paused: Boolean(v.paused), tellRun: Boolean(v.tellRun) };
   }
   return null;
+}
+
+/* ---- The step in the account (K1 Plan round 2, d03) ----
+ * A signed-in traveller's drafts ride the account sync (auth/accountSync.js,
+ * kind 'trip'); the step each draft stands on rides along in its synced
+ * body as `place`, so another device resumes at the same step. Only the
+ * step's ids, a few flags and its time leave the device. */
+
+const SLOT_FIELDS = ['screen', 'phase', 'kindAsked', 'tellRun', 'paused', 'walked', 'quick', 'last', 'back'];
+const SLOTS = ['opening', 'trip'];
+
+/** One slot as it may travel: the known fields only, short ids, its time. */
+function cleanSlot(v) {
+  if (!v || typeof v !== 'object') return null;
+  const out = {};
+  for (const k of SLOT_FIELDS) {
+    if (typeof v[k] === 'string' && v[k].length <= 40) out[k] = v[k];
+    else if (typeof v[k] === 'boolean') out[k] = v[k];
+  }
+  if (!out.screen && !out.phase) return null;
+  out.t = Number(v.t) || 0;
+  return out;
+}
+
+/** Pure: the two slots of one trip, cleaned; null when nothing is kept. */
+export function cleanPlaces(raw) {
+  const out = {};
+  for (const w of SLOTS) { const c = cleanSlot(raw?.[w]); if (c) out[w] = c; }
+  return Object.keys(out).length ? out : null;
+}
+
+/** Pure: per slot, the newer step wins (no time counts as oldest); null when neither holds one. */
+export function mergePlaces(local, remote) {
+  const a = cleanPlaces(local) || {};
+  const b = cleanPlaces(remote) || {};
+  const out = {};
+  for (const w of SLOTS) {
+    const x = a[w];
+    const y = b[w];
+    if (x && y) out[w] = (y.t || 0) > (x.t || 0) ? y : x;
+    else if (x || y) out[w] = x || y;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+/** The newest time among a trip's slots (0 with none). */
+export function placesTime(places) {
+  return Math.max(0, ...SLOTS.map((w) => Number(places?.[w]?.t) || 0));
+}
+
+/** This trip's slots as they ride the account sync, or null. */
+export function placesForSync(tripId, storage = placeStore()) {
+  if (!tripId) return null;
+  return cleanPlaces(readAll(storage)[String(tripId)]);
+}
+
+/** A synced body's slots kept here, the newer step winning per slot. */
+export function applySyncedPlaces(tripId, remote, storage = placeStore()) {
+  if (!tripId || !remote) return false;
+  const id = String(tripId);
+  const all = { ...readAll(storage) };
+  const local = all[id] || null;
+  const merged = mergePlaces(local, remote);
+  if (!merged || JSON.stringify(cleanPlaces(local)) === JSON.stringify(merged)) return false;
+  const mine = {};
+  for (const w of SLOTS) if (merged[w]) mine[w] = { ...merged[w], trip: id };
+  all[id] = mine;
+  writeAll(storage, all);
+  pausedListeners.forEach((fn) => fn());
+  return true;
 }
 
 /** Tests only: forget the memory fallback. */

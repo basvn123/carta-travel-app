@@ -15,7 +15,7 @@ The full description is the round 2 paragraph in `docs/HANDBOOK.md`, "Plan home 
 - **One flow, one back.** History steps run from the questions to the trips list and back. Leeftijden is a normal step, and there are no counters.
 - **The ticket on every question.** The ground is warm sand; the style is a stack of cards; the step you are on is a cream lift with a terracotta ring.
 - **The questions as tile screens.** Start names are local ("Brussel", "Gent", "Antwerpen"), and Tell underlines the words it understood. Prices come after the basics.
-- **Resume per draft on the device.** Drafts with answers are listed under In planning with step circles, and "Je was bezig met een plan" shows on a new door.
+- **Resume per draft, on the device and in the account** (the step rides the trips' account sync, the newer step wins; covered by `tests/planPlaceSync.test.mjs` with two stubbed devices, not tried signed in in a browser). Drafts with answers are listed under In planning with step circles, and "Je was bezig met een plan" shows on a new door.
 - **Reizen voor jou.** It opens with the one-line ticket; you can swipe (photo stamps), switch to the list (Bewaard cards) or the map. Each card has a flight slot (open, none or priced, never a guessed fare). Honest per-day figures; Help me kiezen is a side path; the bare "Mijn reis" became Je concept.
 - **De reis.** One figure with two word flips; the split as circles that always add up; the route with photo stamps; one "Plan deze reis" pill.
 - **Reisinstellingen** on sand. Onderweg without a trip opens "Plan je dag". Reizen and Plan agree on drafts.
@@ -48,7 +48,6 @@ The full description is the round 2 paragraph in `docs/HANDBOOK.md`, "Plan home 
 - The priced flight state live: the flight files are blocked by CORS on the dev origin, so it was only covered in tests.
 
 ## Open (engineering follow-ups, in ROADMAP K1)
-- A draft's step is kept on the device only; another device cannot resume at the step.
 - `verify_plan_trips.mjs`: the planned trip page and days sheet blocks are stale.
 - The `.day-stay-search` rules in `18-detail-panel.css` are unused.
 - White grounds remain on other tabs: Explore's Settings sheet, Explore search, the place rating sheet, the Account panes, and the style studio tile.
