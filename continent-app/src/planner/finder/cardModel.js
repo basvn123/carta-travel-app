@@ -10,10 +10,11 @@
  * clean total. A fit reason names the answer behind it only when the
  * traveller really gave that answer (settings.answered), never a guess.
  */
-import { cardFacts, dayPrice, factText, groupHead, likeLabel, matchBars, shortDuration, totalLeavesOut } from './finderText.js';
+import { cardFacts, factText, groupHead, likeLabel, matchBars, shortDuration, totalLeavesOut } from './finderText.js';
 import { LIKE_MIN } from './whoFor.js';
 import { QUESTIONS } from '../flow/questions.js';
 import { monthName } from '../../lib/dates.js';
+import { dateSpan } from './ticketWhen.js';
 
 /** The question a fit reason answers (reasons.js keys), or null. */
 const REASON_ANSWER = Object.freeze({
@@ -47,6 +48,19 @@ function reasonIcon(item) {
 const answered = (settings, id) => Boolean(id) && (settings?.answered || []).includes(id);
 
 /**
+ * The card's per day figure (K1 Plan round 2, bug 14): the printed total
+ * divided by the nights and the people, so it reconciles with the total as
+ * shown ("€ 1.104 voor 2" over 5 nights is "€ 110 per dag, per persoon").
+ * The engine's own day basis (finderText dayPrice) leaves the way there and
+ * the extras out, so it read lower than the total it stood under. Null when
+ * any of the three is missing.
+ */
+export function perDayFigure(total, nights, head) {
+  if (!Number.isFinite(total) || !(nights > 0) || !(head > 0)) return null;
+  return Math.round(total / nights / head);
+}
+
+/**
  * The card's figures and facts.
  *   -> { total, partial, head, day, nights, dates, month, high, minutes,
  *        stops, way, crowd, pct, goodFor: [like keys], fitReasons: [{ item, answer, icon }] }
@@ -63,11 +77,14 @@ export function cardView(trip, destinations = {}, settings = null) {
     const q = reasonAnswer(item.key);
     return { item, answer: answered(settings, q) ? q : null, icon: reasonIcon(item) };
   });
+  const total = Number.isFinite(group) ? group : null;
+  const head = groupHead(trip);
   return {
-    total: Number.isFinite(group) ? group : null,
+    total,
     partial: totalLeavesOut(trip),
-    head: groupHead(trip),
-    day: dayPrice(trip),
+    head,
+    // Bug 14: the printed whole-euro total over nights and people, never the engine's narrower day basis.
+    day: Number.isFinite(trip.total?.group) ? perDayFigure(Math.round(trip.total.group), trip.nights, head) : null,
     nights: Number.isFinite(trip.nights) ? trip.nights : null,
     dates: trip.dates?.out && trip.dates?.back ? { out: trip.dates.out, back: trip.dates.back } : null,
     month: trip.month || null,
@@ -82,21 +99,8 @@ export function cardView(trip, destinations = {}, settings = null) {
   };
 }
 
-/**
- * A short date range for a card, the way the comp writes it: "12 to 19 May"
- * inside one month, "30 Apr to 6 May" across two; no year (a trip is priced
- * at most a year ahead). Through `t('plan.dateRange')` so each language keeps
- * its own word for "to".
- */
-export function dateSpan(t, out, back, lang = 'en') {
-  if (!out || !back) return '';
-  const d = (iso) => new Date(`${iso}T12:00:00Z`);
-  // English cards read day first ("19 May"), as every English date in the app.
-  const dm = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const sameMonth = out.slice(0, 7) === back.slice(0, 7);
-  const a = sameMonth ? String(d(out).getUTCDate()) : dm.format(d(out));
-  return t('plan.dateRange', { a, b: dm.format(d(back)) });
-}
+/** The card's short date range (ticketWhen.js, shared with the tickets). */
+export { dateSpan };
 
 /**
  * A fit reason's short head for its tile: "24° in May", "2 h 40, direct",

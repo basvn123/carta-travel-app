@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useBcp47, useMonths, whenText } from './flowHooks.js';
 import { formatMoney } from '../../lib/money.js';
 import { useFirstRun } from '../../lib/firstRunContext.js';
@@ -12,6 +12,8 @@ import { FromPanel, fromName, fromPoint } from '../../components/FromPicker.jsx'
 import { StartStep } from '../../browse/settings/StartStep.jsx';
 import { useSettingsModel } from '../../browse/settings/settingsModel.js';
 import { startAsFrom } from '../../browse/settings/startModel.js';
+import { countryCodeOf } from './home/fromLabel.js';
+import { kmBetween } from '../../lib/search/places.js';
 import { countryName } from '../../lib/countryName.js';
 import { AirportReach } from '../../components/AirportReach.jsx';
 import { airportsNear, originsWithin, DEFAULT_REACH } from '../../lib/airportReach.js';
@@ -36,6 +38,12 @@ import { StayTypes } from './StayTypes.jsx';
 import { VisibilityChoice } from './VisibilityChoice.jsx';
 import { PartyEditor } from '../PartyEditor.jsx';
 import { StepFoot } from './PlanStage.jsx';
+import { R2Tiles } from './R2Tiles.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { rangeText } from './ticket/ticketText.js';
+import { useTownName } from './ticket/useTownName.js';
+import { CountryFlag } from '../../components/CountryFlag.jsx';
+import { useWhereabouts } from '../../lib/useWhereabouts.js';
 import { answer, markAnswered, normalizeSettings, withPartyKind, PARTY_KINDS, WAYS } from './tripSettings.js';
 import { MAX_TRIP_NIGHTS, addDaysUTC, nightsBetween, windowFromStart } from '../../lib/tripDates.js';
 
@@ -75,10 +83,12 @@ export function partyKindOptions(t) {
   return Object.keys(PARTY_KINDS).map((k) => ({ value: k, icon: KIND_ICONS[k], label: t(`pf.who.${k}`), sub: t(`pf.who.${k}Sub`) }));
 }
 
-export function WhoScreen({ settings, commit, doneLabel }) {
+export function WhoScreen({ settings, commit, doneLabel, store = null }) {
   const { t } = useI18n();
   const app = useSettings();
   const [s, setS] = useState(settings);
+  // Round 2 (final-02): the child-price rule waits behind one question.
+  const [rule, setRule] = useState(false);
   const p = s.party;
   const setParty = (patch) => setS((cur) => normalizeSettings({ ...cur, party: { ...cur.party, ...patch } }));
   const go = () => {
@@ -90,17 +100,35 @@ export function WhoScreen({ settings, commit, doneLabel }) {
   // pick there re-seeds the trip, party included, so this screen starts
   // again from the trip's settings when the style changes under it.
   useEffect(() => { setS(settings); }, [settings.style]); // eslint-disable-line react-hooks/exhaustive-deps -- only a style change resets the screen
+  // Round 2: the party is kept as it changes, so the ticket and the main
+  // button ("Volgende: Leeftijden" once children come) follow at once.
+  const firstParty = useRef(true);
+  useEffect(() => {
+    if (firstParty.current) { firstParty.current = false; return; }
+    if (!doneLabel && store) store(normalizeSettings({ ...settings, party: s.party }));
+  }, [s.party]); // eslint-disable-line react-hooks/exhaustive-deps -- store each change of the party only
   return (
     <>
-      {/* Five discs on a drawn line (the comp): the same radio group. */}
-      <ChoiceRows
-        className="pf-who-discs"
-        label={t('pf.q.who')}
-        options={partyKindOptions(t)}
-        value={[p.kind]}
-        onPick={(k) => setS((cur) => withPartyKind(cur, k))}
-      />
-      <div className="pf-group">
+      {/* Round 2 (comp v4 final-02): five tiles, the larger group across the
+          row; in a sheet the five discs on a drawn line, as before. */}
+      {doneLabel ? (
+        <ChoiceRows
+          className="pf-who-discs"
+          label={t('pf.q.who')}
+          options={partyKindOptions(t)}
+          value={[p.kind]}
+          onPick={(k) => setS((cur) => withPartyKind(cur, k))}
+        />
+      ) : (
+        <R2Tiles
+          label={t('pf.q.who')}
+          options={partyKindOptions(t).map((o) => ({ ...o, sub: '' }))}
+          value={[p.kind]}
+          wide={['group']}
+          onPick={(k) => setS((cur) => withPartyKind(cur, k))}
+        />
+      )}
+      <div className={`pf-group${doneLabel ? '' : ' r2-card r2-party'}`}>
         {/* Decision 3: no age is filled in for a child; the Ages step (or
             the trip settings) asks each one, so no price rests on a guess. */}
         <PartyEditor
@@ -114,6 +142,14 @@ export function WhoScreen({ settings, commit, doneLabel }) {
           onChange={(v) => setParty({ slowWalkers: v })}
         />
       </div>
+      {!doneLabel && (p.kids > 0 || p.babies > 0) && (
+        <div className="r2-rule">
+          <Pressable className="r2-info" haptic="tick" aria-expanded={rule} onClick={() => setRule((v) => !v)}>
+            <HouseIcon.note size={16} />{t('pf.r2.howKids')}
+          </Pressable>
+          {rule && <p className="r2-rule-text">{t('plan.childRule')}</p>}
+        </div>
+      )}
       <Foot onContinue={go} label={doneLabel} />
     </>
   );
@@ -132,21 +168,12 @@ export function AgesScreen({ settings, commit, doneLabel }) {
   const ready = ages.every((a) => a !== '');
   return (
     <>
-      {!doneLabel && <div className="pf-pic" aria-hidden="true"><HouseIcon.whoFamily size={64} /></div>}
-      <div className="pf-ages-row">
+      {/* Round 2 (comp v4 final-03): a row of ages per child, slid with the
+          thumb, the chosen one large; the app's range (3 to 11, babies have
+          their own count on Who). */}
+      <div className="r2-ages">
         {ages.map((a, i) => (
-          <Field
-            key={i}
-            as="select"
-            label={t('pf.who.ageOf', { n: i + 1 })}
-            value={a}
-            onChange={(e) => setAges((cur) => cur.map((x, k) => (k === i ? (e.target.value === '' ? '' : Number(e.target.value)) : x)))}
-          >
-            <option value="">{t('pf.ages.choose')}</option>
-            {Array.from({ length: 9 }, (_, k) => k + 3).map((n) => (
-              <option key={n} value={n}>{t('pf.who.age', { n })}</option>
-            ))}
-          </Field>
+          <AgeRow key={i} n={i + 1} value={a} onPick={(v) => setAges((cur) => cur.map((x, k) => (k === i ? v : x)))} t={t} />
         ))}
       </div>
       <Foot
@@ -155,6 +182,35 @@ export function AgesScreen({ settings, commit, doneLabel }) {
         label={doneLabel}
       />
     </>
+  );
+}
+
+/** The ages a child may have here (babies are counted apart on Who). */
+const KID_AGES = Array.from({ length: 9 }, (_, k) => k + 3);
+
+/** One child's ages as a row of discs to slide; the chosen one scrolls to the middle. */
+function AgeRow({ n, value, onPick, t }) {
+  const rowRef = useRef(null);
+  useEffect(() => {
+    // The row's own scroll only: scrollIntoView would move the page sideways too.
+    const row = rowRef.current;
+    const el = row?.querySelector('[aria-checked="true"]');
+    if (row && el) row.scrollLeft = el.offsetLeft - row.clientWidth / 2 + el.offsetWidth / 2;
+  }, [value]);
+  const id = `r2-age-${n}`;
+  return (
+    <div className="r2-kid">
+      <div className="r2-kid-k">
+        <b id={id}>{t('pf.who.ageOf', { n })}</b>
+        <span className={`r2-kid-v${value === '' ? ' is-open' : ''}`} aria-hidden="true">{value === '' ? t('pf.ages.choose') : t('pf.who.age', { n: value })}</span>
+      </div>
+      <div className="r2-ruler" role="radiogroup" aria-labelledby={id} ref={rowRef}>
+        {KID_AGES.map((a) => (
+          <Pressable key={a} role="radio" aria-checked={value === a} aria-label={t('pf.who.age', { n: a })} haptic="tick"
+            className="r2-age" onClick={() => onPick(a)}>{a}</Pressable>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -186,7 +242,7 @@ export function StayScreen({ settings, commit, doneLabel }) {
 
 // ---- When ----
 
-export function WhenScreen({ settings, commit, doneLabel }) {
+export function WhenScreen({ settings, commit, doneLabel, store = null }) {
   const { t } = useI18n();
   const app = useSettings();
   const months = useMonths();
@@ -215,11 +271,18 @@ export function WhenScreen({ settings, commit, doneLabel }) {
     setHalf(true);
   };
   const tile = (mode, icon) => {
-    const brief = t(`pf.when.${mode}Short`);
+    // Round 2 (comp final-04): the flow's tiles carry the comp's short words.
+    const brief = doneLabel ? t(`pf.when.${mode}Short`) : t(`pf.r2.when.${mode}`);
     const full = t(`pf.when.${mode}`);
     return { value: mode, icon, label: brief, aria: full === brief ? undefined : `${brief}, ${full}` };
   };
   const ready = w.mode !== 'exact' || (w.start && w.end);
+  // Round 2 (bug 16): a pick is kept at once, so Back keeps it too.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!doneLabel && store) store(normalizeSettings({ ...settings, when: { ...w, mode: w.mode === 'months' && !w.months.length ? 'any' : w.mode } }));
+  }, [w]); // eslint-disable-line react-hooks/exhaustive-deps -- store each change of the answer only
   const go = () => {
     const when = { ...w, mode: w.mode === 'months' && !w.months.length ? 'any' : w.mode };
     // The app-wide When follows, so Explore prices the same days.
@@ -231,13 +294,31 @@ export function WhenScreen({ settings, commit, doneLabel }) {
     <>
       {/* Four tiles in one row: a short word each, the full answer as the
           tile's name and as one line under the row. */}
-      <ChoiceRows
-        className="pf-when-tiles"
-        label={t('pf.q.when')}
-        options={[tile('exact', 'whenDates'), tile('months', 'whenMonths'), tile('any', 'whenAny'), tile('unsure', 'whenUnsure')]}
-        value={[w.mode]}
-        onPick={(mode) => set({ mode })}
-      />
+      {doneLabel ? (
+        <ChoiceRows
+          className="pf-when-tiles"
+          label={t('pf.q.when')}
+          options={[tile('exact', 'whenDates'), tile('months', 'whenMonths'), tile('any', 'whenAny'), tile('unsure', 'whenUnsure')]}
+          value={[w.mode]}
+          onPick={(mode) => set({ mode })}
+        />
+      ) : (
+        <R2Tiles
+          cols={4}
+          className="r2-modes"
+          label={t('pf.q.when')}
+          options={[tile('exact', 'calendar'), tile('months', 'whenMonths'), tile('any', 'euro'), tile('unsure', 'whenUnsure')]}
+          value={[w.mode]}
+          onPick={(mode) => set({ mode })}
+        />
+      )}
+      {/* Round 2 (final-04): the picked range large, its nights in a pill (bug 19: "1 tot 6 mei"). */}
+      {!doneLabel && w.mode === 'exact' && w.start && w.end && (
+        <p className="r2-sum" role="status">
+          <b>{rangeText(w.start, w.end, { t, locale: bcp47 })}</b>
+          <span>{t('pf.nightsN', { n: nightsBetween(w.start, w.end) })}</span>
+        </p>
+      )}
       {/* The chosen tile already says "Set dates" and the months carry their
           own label: the line under the row is for the two answers that say
           more than their tile. */}
@@ -245,7 +326,7 @@ export function WhenScreen({ settings, commit, doneLabel }) {
       {w.mode === 'exact' && (
         <div className="pf-group pf-when-cal">
           {/* The chosen days head the calendar (the approved picture). */}
-          {w.start && w.end && (
+          {doneLabel && w.start && w.end && (
             <p className="pf-when-range" role="status">
               {t('pf.when.range', { a: short(w.start), b: short(w.end), n: nightsBetween(w.start, w.end) })}
             </p>
@@ -303,19 +384,87 @@ export function WhenScreen({ settings, commit, doneLabel }) {
  * Opened again with nothing changed, the trip keeps the From it had.
  */
 export function FromScreen({ settings, commit, doneLabel }) {
+  const { t, lang } = useI18n();
   const app = useSettings();
   const model = useSettingsModel();
   const [touched, setTouched] = useState(false);
   const fromApp = startAsFrom(model.m, fromPoint(app), (iso) => countryName(iso));
   const pt = touched || !settings.from ? fromApp : settings.from;
   const go = () => commit(answer(settings, 'from', { from: pt }));
+  // Round 2 (bug 12, comp final-05): the start as it stands, ticked on top,
+  // in the reader's language, before any search.
+  const ptName = useTownName(pt?.name || '', pt?.lat, pt?.lng ?? pt?.lon, lang);
+  const where = useWhereabouts();
+  // Round 2 (comp final-05): "In de buurt", the catalogue's towns nearest the start.
+  // The towns Viantra prices from (the origins' cities), not every catalogue place.
+  const origins = app?.data?.meta?.origins;
+  const near = useMemo(() => nearStarts(originTowns(origins), pt), [origins, pt?.lat, pt?.lng]); // eslint-disable-line react-hooks/exhaustive-deps -- the point's place is what counts
+  const iso = String(pt?.countryCode || (pt?.name === where.name ? where.iso2 : '') || '').toUpperCase();
+  const nowRow = !doneLabel && pt?.name ? (
+        <p className="r2-from-now" aria-current="true">
+          {iso ? <span className="r2-from-flag" aria-hidden="true"><CountryFlag country={iso} size={22} /></span> : <HouseIcon.pin size={20} />}
+          <span className="r2-from-name"><b>{ptName}</b>{iso && countryName(iso) !== ptName && <small>{countryName(iso)}</small>}</span>
+          <span className="r2-from-tick" aria-hidden="true"><HouseIcon.check size={16} /></span>
+          <span className="sr-only">{t('pf.r2.fromNow')}</span>
+        </p>
+      ) : null;
   return (
     <>
       <div className="pf-from">
-        <StartStep model={model} onChange={() => setTouched(true)} />
+        <StartStep model={model} onChange={() => setTouched(true)} afterSearch={nowRow}
+          afterHere={!doneLabel && near.length ? (
+            <>
+              <p className="r2-lbl" id="r2-near-l">{t('pf.r2.nearby')}</p>
+              <ul className="r2-near" aria-labelledby="r2-near-l">
+                {near.map((town) => (
+                  <li key={town.id}><NearRow town={town} lang={lang} onPick={() => { model.start.setPlace(town); setTouched(true); }} /></li>
+                ))}
+              </ul>
+            </>
+          ) : null} />
       </div>
       <Foot onContinue={go} disabled={!pt} label={doneLabel} />
     </>
+  );
+}
+
+/** The origins' cities as start rows ({ id, name, lat, lon, iso2 }), one row a city. */
+function originTowns(origins) {
+  const seen = new Set();
+  const out = [];
+  for (const [code, o] of Object.entries(origins || {})) {
+    const name = o?.city || o?.name;
+    if (!name || !Number.isFinite(o.lat) || seen.has(name)) continue;
+    seen.add(name);
+    out.push({ id: code, name, lat: o.lat, lon: o.lon, iso2: countryCodeOf(o.country || '') || null, country: o.country || '' });
+  }
+  return out;
+}
+
+/** The start towns nearest a start, the start itself left out: at most three, within reach of a drive. */
+const NEAR_MAX_KM = 160;
+const NEAR_MIN_KM = 20;
+function nearStarts(towns, pt) {
+  if (!pt || !Number.isFinite(pt.lat)) return [];
+  const lon = pt.lng ?? pt.lon;
+  return towns
+    .map((x) => ({ x, km: kmBetween(pt.lat, lon, x.lat, x.lon) }))
+    // The start's own town (its airport may stand 15 km out) is not "nearby".
+    .filter((r) => r.km > NEAR_MIN_KM && r.km < NEAR_MAX_KM && r.x.name.toLowerCase() !== String(pt.name || '').toLowerCase())
+    .sort((a, b) => a.km - b.km)
+    .slice(0, 3)
+    .map((r) => r.x);
+}
+
+/** One nearby start: its flag, its name in the reader's language, the chevron. */
+function NearRow({ town, lang, onPick }) {
+  const name = useTownName(town.name, town.lat, town.lon, lang);
+  return (
+    <Pressable className="r2-near-row" haptic="tick" onClick={onPick}>
+      <span className="r2-from-flag" aria-hidden="true">{town.iso2 ? <CountryFlag country={town.iso2} size={22} /> : <HouseIcon.pin size={18} />}</span>
+      <span className="r2-near-name">{name}</span>
+      <HouseIcon.next size={16} aria-hidden="true" />
+    </Pressable>
   );
 }
 
@@ -343,16 +492,23 @@ export function WayScreen({ settings, commit, doneLabel }) {
     if (!keep) { app?.travelStyles?.hold?.(); app?.setTransportMode?.(picked); }
     commit(answer(settings, 'way', { way: picked }));
   };
-  const WayPic = HouseIcon[WAY_ROW_ICONS[picked]];
   return (
     <>
-      {!doneLabel && WayPic && <div key={picked} className="pf-pic" aria-hidden="true"><WayPic size={64} /></div>}
-      <ChoiceRows
-        label={t('pf.q.way')}
-        options={WAYS.map((w) => ({ value: w, icon: WAY_ROW_ICONS[w], label: t(`pf.way.${w}`) }))}
-        value={[picked]}
-        onPick={setPicked}
-      />
+      {doneLabel ? (
+        <ChoiceRows
+          label={t('pf.q.way')}
+          options={WAYS.map((w) => ({ value: w, icon: WAY_ROW_ICONS[w], label: t(`pf.way.${w}`) }))}
+          value={[picked]}
+          onPick={setPicked}
+        />
+      ) : (
+        <R2Tiles
+          label={t('pf.q.way')}
+          options={WAYS.map((w) => ({ value: w, icon: WAY_ROW_ICONS[w], label: t(`pf.way.${w}`) }))}
+          value={[picked]}
+          onPick={setPicked}
+        />
+      )}
       <Foot onContinue={go} label={doneLabel} />
     </>
   );

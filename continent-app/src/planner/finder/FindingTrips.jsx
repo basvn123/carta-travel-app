@@ -373,10 +373,12 @@ function scrollerOf(el) {
  * The list shows the moment the trips are ranked: back from the planner
  * the run is memoised, so it is there at once (T867: no minimum stand).
  */
-export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onClose = null, onSettings = null, settingsRef = null, heldStrip = null, onWiden, onPlan, refine = null, answersBar = null }) {
+export default function TripFinderScreen({ ui, settings, guide, edits, setEdits, markedId = null, openId: arriveId = null, onBack, onClose = null, onSettings = null, settingsRef = null, heldStrip = null, onWiden, onPlan, refine = null, onHelp = null }) {
   const { lang } = useI18n();
   const finder = useTripFinder(settings);
   const [openId, setOpenId] = useState(arriveId);
+  // K1 Plan round 2: a card's "Zoek vlucht" opens the trip with its flight line open.
+  const [openLine, setOpenLine] = useState(null);
   const cardRefs = useRef(new Map());
   const pushed = useRef(false);
   const underRef = useRef(null);
@@ -448,7 +450,8 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const openTrip = (trip) => {
+  const openTrip = (trip, _el = null, { line = null } = {}) => {
+    setOpenLine(line);
     if (!openId) {
       const el = scrollerOf(underRef.current);
       listAt.current = { el, top: el.scrollTop };
@@ -497,7 +500,8 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
             heldStrip={heldStrip}
             onReopen={onWiden}
             refine={refine}
-            answersBar={answersBar}
+            onHelp={onHelp}
+            onFlight={(trip, el) => openTrip(trip, el, { line: 'flight' })}
             onOpen={openTrip}
             onPlan={planTrip}
             cardRefs={cardRefs}
@@ -519,6 +523,9 @@ export default function TripFinderScreen({ ui, settings, guide, edits, setEdits,
       {open && (
         <FoundTripPage
           trip={open}
+          initialLine={openLine}
+          // K1 round 2: "Trein of auto" reopens the way question, as the list's card does.
+          onWay={onWiden ? () => onWiden('way') : null}
           settings={settings}
           destinations={finder.data?.destinations}
           ui={ui}

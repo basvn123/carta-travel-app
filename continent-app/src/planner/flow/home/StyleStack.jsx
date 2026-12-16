@@ -88,7 +88,10 @@ function GroupCards({ t, onOpen, onStartGroup }) {
  *   ts        the travel styles hook (useSettings().travelStyles)
  *   onClose() the sheet is gone (focus goes back to the Stijl row)
  */
-export function StyleStack({ ts, onClose }) {
+// K1 Plan round 2 (lane F): onPick(id) and activeId make a pick on a
+// question the trip's own style (useTripStyleDoor's holdForTrip), marked by
+// the trip's style; without them a pick is the app's style, as on Plan home.
+export function StyleStack({ ts, onClose, onPick = null, activeId = undefined }) {
   const { t } = useI18n();
   const destinations = useSettings()?.data?.destinations || null;
   const panelRef = useRef(null);
@@ -160,10 +163,10 @@ export function StyleStack({ ts, onClose }) {
           {mine ? (
             <ul className="psw-list" aria-label={t('s5.mine')}>
               {list.map((s, i) => {
-                const on = s.id === ts.activeId;
+                const on = s.id === (activeId === undefined ? ts.activeId : activeId);
                 return (
                   <Card key={s.id} i={i} on={on} aria-pressed={on} haptic={on ? 'tick' : 'confirm'}
-                    onClick={() => { if (!on) ts.switchTo(s.id); close(); }}
+                    onClick={() => { if (!on) { if (onPick) onPick(s.id); else ts.switchTo(s.id); } close(); }}
                     cover={<StyleCover style={s} tone={s.tone} />}
                     name={styleName(t, s)}
                     sub={styleSummary(t, s)} />

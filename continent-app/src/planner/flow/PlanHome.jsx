@@ -20,10 +20,10 @@ import { KindFlow } from './KindFlow.jsx';
 import { PhotoCredits } from './PhotoCredits.jsx';
 import { kindsFrom, startIndex } from './kindFlowModel.js';
 import { Ticket } from './home/Ticket.jsx';
+import { StyleMark } from './ticket/FlowTicket.jsx';
 import { StyleStack } from './home/StyleStack.jsx';
 import { usePullStretch } from './home/usePullStretch.js';
-import { fromLabel } from './home/fromLabel.js';
-import { usePlaceLocalName } from '../../lib/search/localNames.js';
+import { useStartParts } from './ticket/useTownName.js';
 import { QuickTiles } from './home/QuickTiles.jsx';
 import { homePeople } from './home/homePeople.js';
 import { TripsSection } from './trips/TripsSection.jsx';
@@ -188,10 +188,8 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
   // The ticket's Van (note 77 b): a country start names the country once in
   // the app's language; a town keeps its own name (the local one when
   // Viantra knows it, only for the start's own catalogue town) over its country.
-  const startTown = where.id ? destinations?.[where.id] || null : null;
-  const ownTown = startTown && String(startTown.city || '').trim().toLowerCase() === String(where.name || '').trim().toLowerCase() ? startTown : null;
-  const townLocal = usePlaceLocalName(ownTown, lang) || '';
-  const van = fromLabel(where, lang, townLocal);
+  // Round 2 (bug 11): the gazetteer's name when the catalogue has none ("Brussel").
+  const van = useStartParts(lang);
   const active = ts?.active || null;
   // A tile with no photo of its own takes a kind Verras me does not show (its first four).
   const pick = (i) => seasonKinds[i % Math.max(1, seasonKinds.length)]?.hero?.url || '';
@@ -212,7 +210,8 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
               onFrom={() => openSettings({ step: 'start' })}
               onTo={() => onStart({ tell: true })}
               styleName={ts ? (active ? styleName(t, active) : t('pf.style.none')) : null}
-              styleCover={active ? <StyleCover style={active} tone={active.tone} /> : <HouseIcon.style size={24} />}
+              // Round 2 (note 81 a): the same style mark as on every question.
+              styleCover={<StyleMark cover={active ? <StyleCover style={active} tone={active.tone} /> : null} />}
               onStyle={ts ? () => (ts.list?.length ? setStackOpen(true) : openStudio(ts)) : null}
               styleRef={styleRow}
               styleOpen={stackOpen}

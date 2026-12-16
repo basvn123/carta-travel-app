@@ -325,6 +325,18 @@
 .dayw-quick-row small { color: var(--text-2); font-size: var(--text-caption); }
 .dayw-hit-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .dayw-hit-text small { font-size: var(--text-label); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dayw-note { margin: 0; font-size: var(--text-label); color: var(--text-2); }
+.dayw-chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--select-border);
+  border-radius: var(--radius-card);
+  background: var(--select-bg);
+  color: var(--select-ink);
+}
 .dayw-chosen-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .dayw-chosen-text small { font-size: var(--text-label); color: var(--text-2); }
 

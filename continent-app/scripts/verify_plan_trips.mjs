@@ -60,9 +60,28 @@ const check = (name, ok, extra = '') => { results.push({ name, ok }); console.lo
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 // readmock: the booking read answers from the seam (owner's answer 2's check).
+// K1 Plan round 2: Verras me opens the surprise card now, so the trips are
+// reached the way a traveller reaches them: Plan with Viantra, the basics
+// (Nothing yet, a couple, Cheapest, the start as it is), then Show my trips.
+const WALK = {
+  en: { go: /^Plan with Viantra/i, nothing: /^Nothing yet$/, couple: /^As a couple$/, cheapest: 'Cheapest' },
+  nl: { go: /^Plan met Viantra/i, nothing: /^Nog niets$/, couple: /^Met z.n twee.n$/, cheapest: 'Goedkoopst' },
+}[LANG] || null;
+async function toTrips(p) {
+  if (!WALK) throw new Error(`no walk for ${LANG}`);
+  const main = async () => { await p.locator('[data-foot="main"]:visible').first().click({ timeout: 15000 }); await p.waitForTimeout(900); };
+  await p.getByRole('button', { name: WALK.go }).first().click({ timeout: 60000 });
+  await p.waitForTimeout(900);
+  await p.getByText(WALK.nothing).first().click({ timeout: 15000 });
+  await main();
+  await p.getByText(WALK.couple).first().click({ timeout: 15000 });
+  await main();
+  await p.locator(`[aria-label^="${WALK.cheapest}"]`).first().click({ timeout: 15000 });
+  await main();
+  await main();
+}
 await page.goto(`${BASE}/?tab=plan&readmock`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
-await page.locator('[data-quick="surprise"]').click();
+await toTrips(page);
 // The wait.
 // Judgement plan A (the wait against its picture): no dock under it, the
 // three lines from the first frame, no trip or photo on two cards at once.
@@ -105,32 +124,71 @@ check('wait: a card with a photo carries its name', waitSeen.names === 0, `${wai
 await page.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
 await page.waitForFunction(() => !document.querySelector('.tff-trips .tff-pricing'), null, { timeout: 120000 }).catch(() => {});
 await page.waitForTimeout(800);
+// K1 Plan round 2 (lane L, comp v4 final-06 and final-07): the head (back,
+// the title, Swipen / Lijst / Kaart), the one-line ticket, Help me kiezen and
+// Sorteren en filters, then the swipe deck or the list cards, each with the
+// flight's own slot. Swipen opens on a phone; the checks below read the list.
+await shot('swipe');
+const views = page.locator('.r2l-views [role="radio"]');
+check('head: the view switch (Swipen, Lijst' + (W < 1024 ? ', Kaart)' : ')'), (await views.count()) === (W < 1024 ? 3 : 2), String(await views.count()));
+check('head: back and the title, no gear', (await page.locator('.r2l-head .pf-head-back').count()) === 1 && (await page.locator('.r2l-head .r2l-title').count()) === 1
+  && (await page.locator('.r2l-head .pf-round:not(.pf-head-back)').count()) === 0);
+check('list: the one-line ticket', (await page.locator('.r2l-tk-wrap .r2-tk--line').count()) === 1);
+check('list: no old fact cells, no Style tab', (await page.locator('.tff-facts, .tff-trips > .style-tab').count()) === 0);
+check('list: Help me kiezen and Sorteren en filters', (await page.locator('.r2l-tools .r2l-pill').count()) === 2);
+// The swipe deck: one card a trip, a stamp a trip, the arrows move it.
+if (W < 1024) {
+  const deck = await page.evaluate(() => ({ cards: document.querySelectorAll('.r2l-deck .r2s-card').length, stamps: document.querySelectorAll('.r2l-stamp').length }));
+  check('swipe: a stamp for every card', deck.cards > 0 && deck.cards === deck.stamps, JSON.stringify(deck));
+  await page.locator('.r2l-deck').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(900);
+  const on = await page.evaluate(() => [...document.querySelectorAll('.r2l-stamp')].findIndex((s) => s.classList.contains('is-on')));
+  check('swipe: an arrow key moves to the next trip and its stamp', on === 1, String(on));
+  const fsDeck = await page.evaluate(() => [...document.querySelectorAll('.r2s-card')].every((c) => c.querySelector('.r2l-fs.is-open, .r2l-fs.is-none, .r2l-fs.is-priced')));
+  check('swipe: every card has its flight slot', fsDeck);
+}
+// The list.
+await views.nth(1).click();
+await page.waitForTimeout(800);
 await shot('list');
 for (let i = 1; i <= 3; i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(400); await shot(`list-s${i}`); }
 await page.mouse.wheel(0, -5000); await page.waitForTimeout(400);
 check('list: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-const styleTab = await page.locator('.tff-trips > .style-tab').count();
-check(W < 1024 ? 'list: the Style tab' : 'list: no Style tab from 1024', W < 1024 ? styleTab === 1 : styleTab === 0);
-const facts = await page.locator('.tff-facts .pf-abar-chip').count();
-check('list: three fact cells', facts === 3, String(facts));
-check('list: Trip settings in the quiet row', (await page.locator('.tff-tset').count()) === 1);
-check('list: no gear in the head', (await page.locator('.tff-trips > .pf-head .pf-round:not(.pf-head-back)').count()) === 0);
-const cards = await page.locator('.tff-list > li .tff-card').count();
+const cards = await page.locator('.tff-list > li .r2l-card').count();
 check('list: cards', cards > 0, String(cards));
-check('list: one best fit', (await page.locator('.tff-card.is-feat').count()) <= 1);
+const best = await page.evaluate(() => [...document.querySelectorAll('.r2l-card .r2l-tag')].length);
+check('list: one best fit or planned tag at most', best <= 2, String(best));
 check('list: no "AI" text', !(await page.evaluate(() => [...document.querySelectorAll('.tff-trips *')].some((e) => e.childElementCount === 0 && e.textContent.trim() === 'AI'))));
-// Targets under 769.
+// The flight's own slot on every card, in one of its three states.
+const fsList = await page.evaluate(() => [...document.querySelectorAll('.r2l-card')].map((c) => (c.querySelector('.r2l-fs')?.className.match(/is-(open|none|priced)/) || [])[1] || 'missing'));
+check('list: every card has its flight slot (open, none or priced)', fsList.length > 0 && !fsList.includes('missing'), fsList.join(','));
+// The column beside a photo never runs taller than the photo.
+const tall = await page.evaluate(() => [...document.querySelectorAll('.r2l-card')].filter((c) => {
+  const ph = c.querySelector('.r2l-ph').getBoundingClientRect();
+  return Math.max(...[...c.querySelectorAll('.r2l-col *')].map((x) => x.getBoundingClientRect().bottom)) > ph.bottom + 3;
+}).length);
+check('list: no column taller than its photo', tall === 0, String(tall));
+// Targets under 769: a control drawn smaller reaches 44 px through its ::after.
 if (W < 769) {
   const small = await page.evaluate(() => [...document.querySelectorAll('.tff-trips button, .tff-trips a, .tff-trips [role="radio"]')]
-    .filter((e) => !e.matches('.tff-card-open') && !e.closest('.pf-refine')).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.width < 43.5 || r.height < 43.5) && getComputedStyle(e).visibility !== 'hidden'; })
+    .filter((e) => !e.matches('.tff-card-open, .r2l-open') && !e.closest('.pf-refine'))
+    .filter((e) => {
+      const r = e.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0) || getComputedStyle(e).visibility === 'hidden') return false;
+      const a = getComputedStyle(e, '::after');
+      const grow = a.content !== 'none' && a.position === 'absolute'
+        ? { x: -(parseFloat(a.left) || 0) - (parseFloat(a.right) || 0), y: -(parseFloat(a.top) || 0) - (parseFloat(a.bottom) || 0) } : { x: 0, y: 0 };
+      return r.width + Math.max(0, grow.x) < 43.5 || r.height + Math.max(0, grow.y) < 43.5;
+    })
     .map((e) => `${e.className || e.tagName}:${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
   check('list: every control 44 by 44', small.length === 0, small.slice(0, 6).join(' | '));
 }
 // Every printed total equals formatMoney of a number (no NaN, no bare symbol).
-const figs = await page.locator('.tff-card-fig b').allTextContents();
+const figs = await page.locator('.r2l-fig b').allTextContents();
 check('list: figures are money or Not yet', figs.every((f) => /\d/.test(f) || /Not yet|Nog niet|Noch nicht|Pas encore|Todavía no|Non ancora/i.test(f)), figs.slice(0, 4).join(', '));
 // The card menu: two items.
-const dots = page.locator('.tff-list .tff-card-dots').first();
+const dots = page.locator('.r2l-card .tff-card-dots').first();
 if (await dots.count()) {
   const v0 = await page.evaluate(() => window.__vib);
   await dots.tap();
@@ -138,7 +196,7 @@ if (await dots.count()) {
   await shot('menu');
   const items = await page.locator('.tff-card-sheet .tff-card-item').count();
   check('card menu: exactly two items', items === 2, String(items));
-  const names = () => page.locator('.tff-list .tff-card-name').allTextContents();
+  const names = () => page.locator('.r2l-card .r2l-name').allTextContents();
   const first = (await names())[0];
   await page.locator('.tff-card-sheet .tff-card-item').nth(1).tap();
   await page.waitForTimeout(600);
@@ -152,7 +210,7 @@ if (await dots.count()) {
   check('one vibrate a tap (dots, Not for me, Undo)', v1 - v0 === 3, String(v1 - v0));
 }
 // Compare: two ticks raise the dark line.
-const ticks = page.locator('.tff-list .tff-card-cmp');
+const ticks = page.locator('.r2l-card .r2l-cmp');
 if ((await ticks.count()) >= 2) {
   await ticks.nth(0).click();
   await ticks.nth(1).click();
@@ -287,38 +345,45 @@ if ((await ticks.count()) >= 2) {
   await ticks.nth(0).click();
   await ticks.nth(1).click();
 }
-// The sort sheet and the filters sheet.
-await page.locator('.tff-sortbtn').click();
+// The sort and the filters, one sheet (K1 Plan round 2).
+await page.locator('.r2l-tools .r2l-pill:not(.is-main)').click();
 await page.waitForTimeout(500);
-check('sort sheet: five sorts', (await page.locator('.tff-sort-sheet [role="radio"]').count()) === 5);
-await shot('sort');
-await page.keyboard.press('Escape');
-await page.waitForTimeout(400);
-await page.locator('.tff-filters').click();
-await page.waitForTimeout(500);
-check('filters sheet: one main button', (await page.locator('.tff-filters-sheet [data-foot="main"]').count()) === 1);
+check('sort and filters: five sorts in the sheet', (await page.locator('.tff-filters-sheet [role="radio"]').count()) === 5);
+check('sort and filters: one main button', (await page.locator('.tff-filters-sheet [data-foot="main"]').count()) === 1);
 await shot('filters');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(400);
+// Help me kiezen: a sheet over the list, a bar of fixed length, back to the list on close.
+await page.locator('.r2l-tools .r2l-pill.is-main').click();
+await page.waitForTimeout(700);
+const bar = await page.locator('.r2h .r2h-bar i').count();
+check('Help me kiezen: the sheet with its bar', bar > 1, String(bar));
+await shot('help');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(500);
+check('Help me kiezen: closing returns to the list', (await page.locator('.r2h').count()) === 0 && (await page.locator('.r2l-card').count()) > 0);
+// The ticket's tap opens the trip settings (the basics).
+await page.locator('.r2l-tk-wrap .r2-tk--line').click();
+await page.waitForTimeout(700);
+check('the ticket opens the trip settings', (await page.locator('.fsheet, [role="dialog"]').count()) > 0);
+await shot('ticket-settings');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(500);
 // Map view below 1024.
 if (W < 1024) {
-  const tabs = page.locator('.tff-trips > .pf-head .tff-viewtabs');
-  check('head: List and Map', (await tabs.count()) === 1);
-  if (await tabs.count()) {
-    await tabs.getByRole('radio').nth(1).click();
-    await page.waitForTimeout(2500);
-    await shot('map');
-    check('map view shows', await page.locator('.tff-map, .tff-mapview').first().isVisible().catch(() => false));
-    await tabs.getByRole('radio').nth(0).click();
-    await page.waitForTimeout(500);
-  }
+  await views.nth(2).click();
+  await page.waitForTimeout(2500);
+  await shot('map');
+  check('map view shows', await page.locator('.tff-map, .tff-mapview').first().isVisible().catch(() => false));
+  await views.nth(1).click();
+  await page.waitForTimeout(500);
 }
 if (W < 1024) check('dock: the bottom nav shows on the list', await page.locator('.bottom-nav').first().isVisible().catch(() => false));
 // A found trip (plan section 4, checks 3, 5, 8, 9): one main button, no
 // flight source line or Rounding line, the lines add up, no dock below 1024,
 // back left-most.
 const SOURCE = /Google Flights|checked \d|may have changed|Rounding|Live check/i;
-await page.locator('.tff-list .tff-card').first().click({ position: { x: 30, y: 200 } });
+await page.locator('.r2l-card .r2l-ph').first().click({ position: { x: 30, y: 60 } });
 await page.waitForSelector('.tff-tp', { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(1200);
 await shot('found');
@@ -327,95 +392,75 @@ if (await page.locator('.tff-tp').count()) {
   const ft = await page.locator('.tff-tp').innerText();
   check('found trip: no source, checked time or Rounding line', !SOURCE.test(ft), (ft.match(SOURCE) || [''])[0]);
   check('found trip: one main button', (await page.locator('.tff-tp [data-foot="main"]:visible').count()) === 1);
-  check('found trip: no button in the price block', (await page.locator('.tff-tp-price .btn-primary, .tff-tp-acts').count()) === 0);
+  check('found trip: no button in the price block', (await page.locator('.ft2-price .btn-primary, .tff-tp-acts').count()) === 0);
   if (W < 1024) check('found trip: no dock', !(await page.locator('.bottom-nav').first().isVisible().catch(() => false)));
   check('found trip: back is the left-most control', await page.evaluate(() => document.querySelector('.tff-tp-bar button')?.classList.contains('tff-tp-back')));
-  const sums = await page.evaluate(() => {
+  // K1 Plan round 2 (lane D, comp v4): one figure with two words to flip,
+  // the split as circles whose printed figures add up to it, the flight in
+  // its own slot (open, none or priced), one terracotta pill.
+  const reading = () => page.evaluate(() => {
     const num = (x) => Number(String(x).replace(/[^\d]/g, ''));
-    const lines = [...document.querySelectorAll('.tff-tp-price .tff-tp-line-fig .money')].map((e) => num(e.textContent));
-    return { lines, total: num(document.querySelector('.tff-tp-dock .money')?.textContent || '') };
-  });
-  check('found trip: the printed lines add up to the total', sums.lines.reduce((a, b) => a + b, 0) === sums.total, JSON.stringify(sums));
-  // Commit 8: the price a day or the whole trip, a person or the group. Each
-  // view's parts add up to its figure; the switch changes the figure; no
-  // Rounding or source line; the airline's mark on a priced flight; no card ground.
-  const pview = () => page.evaluate(() => {
-    const num = (x) => Number(String(x).replace(/[^\d]/g, ''));
-    const p = document.querySelector('.tff-tp-price');
+    const p = document.querySelector('.ft2-price');
     return {
-      label: p?.querySelector('.tff-tp-plbl')?.textContent || '',
-      total: num(p?.querySelector('.tff-tp-eur')?.textContent || ''),
-      lines: [...(p?.querySelectorAll('.tff-tp-lines.is-sum .tff-tp-line-fig .money') || [])].map((e) => num(e.textContent)),
+      total: num(p?.querySelector('.ft2-fig-n .hs-fig')?.textContent || ''),
+      lines: [...(p?.querySelectorAll('.ft2-split .money') || [])].map((e) => num(e.textContent)),
+      flips: [...(p?.querySelectorAll('.ft2-flip') || [])].map((e) => e.textContent),
       text: p?.innerText || '',
     };
   });
-  const nSeg = await page.locator('.tff-tp-price .tff-tp-seg').count();
-  check('price: the day or whole trip and person or group controls', nSeg >= 1, String(nSeg));
-  // Judgement trips 5: the two controls read as one pair (no hole between them), and "For two", not "For 2".
-  const pair = await page.evaluate(() => {
-    const segs = [...document.querySelectorAll('.tff-tp-price .tff-tp-seg')].map((e) => e.getBoundingClientRect());
-    const txt = document.querySelector('.tff-tp-price')?.textContent || '';
-    return { gap: segs.length === 2 && Math.abs(segs[0].top - segs[1].top) < 4 ? Math.round(segs[1].left - segs[0].right) : 0, digit: /\bfor \d\b/i.test(txt) };
+  const r0 = await reading();
+  check('found trip: the printed parts add up to the figure', r0.lines.length > 0 && r0.lines.reduce((a, b) => a + b, 0) === r0.total, `${r0.lines.join('+')}=${r0.total}`);
+  const pillTotal = await page.evaluate(() => {
+    const txt = String(document.querySelector('.ft2-go-wrap.is-dock .ft2-go small, .ft2-go-wrap.is-side .ft2-go small')?.textContent || '');
+    return Number((txt.match(/\d[\d.,\u00a0\u202f ]*\d|\d/) || [''])[0].replace(/[^\d]/g, ''));
   });
-  // Judgement plan A: on a phone the two switches sit at the row's two edges, as the picture; wider they stay a pair.
-  if (W < 769) {
-    const edges = await page.evaluate(() => {
-      const row = document.querySelector('.tff-tp-price .tff-tp-pctl')?.getBoundingClientRect();
-      const segs = [...document.querySelectorAll('.tff-tp-price .tff-tp-seg')].map((e) => e.getBoundingClientRect());
-      const cs = [...document.querySelectorAll('.tff-tp-price .tff-tp-seg')].map((e) => getComputedStyle(e));
-      return {
-        left: row && segs[0] ? Math.round(segs[0].left - row.left) : null,
-        right: row && segs.length === 2 && Math.abs(segs[0].top - segs[1].top) < 4 ? Math.round(row.right - segs[1].right) : 0,
-        outline: cs.map((c) => parseFloat(c.borderTopWidth) || 0).reduce((a, b) => a + b, 0),
-        h: segs.map((r) => Math.round(r.height)),
-      };
-    });
-    check('price: the two switches at the row\'s two edges', edges.left === 0 && edges.right === 0, JSON.stringify(edges));
-    check('price: the switches have no outline and keep 44 px', edges.outline === 0 && edges.h.every((h) => h >= 44 && h <= 46), JSON.stringify(edges));
-  } else check('price: the two controls sit together', pair.gap <= 24, `${pair.gap}px`);
-  if (LANG === 'en') check('price: a small party in words ("For two")', !pair.digit);
-  const ground = await page.evaluate(() => getComputedStyle(document.querySelector('.tff-tp-price')).backgroundColor);
+  check('found trip: the pill carries the whole trip figure', pillTotal === r0.total, `${pillTotal} / ${r0.total}`);
+  const flipsBox = await page.evaluate(() => [...document.querySelectorAll('.ft2-flip')].map((e) => Math.round(e.getBoundingClientRect().height)));
+  check('price: the two words to flip, each 44 px', flipsBox.length >= 1 && flipsBox.every((h) => h >= 44), flipsBox.join(','));
+  const ground = await page.evaluate(() => getComputedStyle(document.querySelector('.ft2-price')).backgroundColor);
   check('price: no card ground', /rgba\(0, 0, 0, 0\)|transparent/.test(ground), ground);
-  const flightPriced = await page.evaluate(() => document.querySelectorAll('.tff-tp-lines.is-sum .tff-tp-line.is-travel').length > 0);
-  // Judgement plan A: the rows are named as the picture ("Getting there", "The bed", "Food"), each with a solid mark in
-  // a sand disc; the airline's own mark moved with the flight into its sheet (checked below).
-  const rowsNow = await page.evaluate(() => [...document.querySelectorAll('.tff-tp-price .tff-tp-lines.is-sum .tff-tp-line')].map((l) => ({
-    name: l.querySelector('.tff-cost-name b')?.textContent || '',
-    sub: l.querySelector('.tff-cost-name small')?.textContent || '',
-    solid: Boolean(l.querySelector('.tff-cost-ic svg.hs-icon-solid')),
-    h: Math.round(l.getBoundingClientRect().height),
+  const fly = await page.evaluate(() => [...document.querySelectorAll('.ft2-bub[data-part="flight"]')].map((e) => e.dataset.state));
+  check('price: the flight has its own slot in one of three states', fly.length === 1 && ['open', 'none', 'priced'].includes(fly[0]), fly.join(','));
+  const flightPriced = fly[0] === 'priced';
+  const circles = await page.evaluate(() => [...document.querySelectorAll('.ft2-split .ft2-bub')].map((b) => ({
+    icon: Boolean(b.querySelector('svg')),
+    sub: b.querySelector('small')?.textContent || '',
   })));
-  check('price: every part has a solid mark and a short line', rowsNow.length > 0 && rowsNow.every((r) => r.solid && r.sub && r.sub.length <= 28), JSON.stringify(rowsNow));
-  if (LANG === 'en' && flightPriced) check('price: the rows are named as the picture', /^(Getting there|Driving)$/.test(rowsNow[0]?.name || '') && rowsNow.some((r) => r.name === 'The bed'), rowsNow.map((r) => r.name).join(', '));
+  check('price: every circle has its icon and a short word', circles.length > 0 && circles.every((c) => c.icon && c.sub && c.sub.length <= 28), JSON.stringify(circles));
+  const pillLine = await page.evaluate(() => {
+    const e = document.querySelector('.ft2-go-wrap.is-dock .ft2-go small');
+    if (!e || !e.offsetParent) return null;
+    return Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight || '17'));
+  });
+  if (pillLine != null) check('found trip: the pill\'s words on one line', pillLine <= 1, String(pillLine));
   if (W < 769) {
-    // The judge's first complaint: the photo pushed the price off the first screen.
     await scrollStep(0);
     const first = await page.evaluate(() => {
       const r = (q) => document.querySelector(q)?.getBoundingClientRect() || null;
-      const slide = r('.tff-tp .tff-gal-slide');
-      const sum = r('.tff-tp-price .tff-tp-lines.is-sum');
-      const dock = r('.tff-tp-dock');
+      const slide = r('.ft2-hero .tff-gal-slide');
+      const fig = r('.ft2-fig-n');
+      const go = r('.ft2-go-wrap.is-dock .ft2-go');
       return {
         photo: slide ? Math.round(slide.height) : null,
-        sumBottom: sum ? Math.round(sum.bottom) : null,
-        dockTop: dock ? Math.round(dock.top) : null,
-        stroke: document.querySelectorAll('.tff-tp-title .pf-stroke svg').length,
-        solidFacts: [...document.querySelectorAll('.tff-tp-fact')].every((f) => f.querySelector('.tff-tp-fact-ic svg')),
+        figBottom: fig ? Math.round(fig.bottom) : null,
+        goTop: go ? Math.round(go.top) : null,
+        name: parseFloat(getComputedStyle(document.querySelector('.ft2-title')).fontSize),
+        facts: [...document.querySelectorAll('.ft2-fact')].every((f) => f.querySelector('.ft2-fact-ic svg')),
       };
     });
-    check('found trip: the photo is the picture\'s height', first.photo != null && first.photo <= 240, `${first.photo}px`);
-    check('found trip: the price lines are on the first screen', first.sumBottom != null && first.dockTop != null && first.sumBottom <= first.dockTop + 24, `${first.sumBottom} / ${first.dockTop}`);
-    check('found trip: the stroke under the name', first.stroke === 1);
+    check('found trip: the photo carries the screen (the comp\'s 440 px)', first.photo != null && Math.abs(first.photo - 440) <= 2, `${first.photo}px`);
+    check('found trip: the figure is on the first screen', first.figBottom != null && first.goTop != null && first.figBottom <= first.goTop, `${first.figBottom} / ${first.goTop}`);
+    check('found trip: the name large on the photo', first.name >= 36, `${first.name}px`);
+    check('found trip: each fact led by its icon', first.facts);
   }
   // The flight sheet (the picture's "Getting there"): the pass with the airline's own mark, "Book", one plain row that
-  // opens the same choices; no live check line and no grey button as furniture; the cross returns to the row.
-  const flightRow = page.locator('.tff-tp-price .tff-tp-line.is-travel .tff-tp-line-btn.btn').first();
+  // opens the same choices; no live check line and no grey button as furniture; the cross returns to the circle.
+  const flightRow = page.locator('.ft2-bub[data-part="flight"][data-state="priced"]').first();
   if (flightPriced && await flightRow.count()) {
-    // From the page's top, the row in the middle of the screen (clear of the pinned row at every width).
     await page.evaluate(() => {
       window.scrollTo(0, 0);
       document.querySelectorAll('.pf, .pf-stage').forEach((e) => { e.scrollTop = 0; });
-      document.querySelector('.tff-tp-price .tff-tp-line.is-travel .tff-tp-line-btn.btn')?.scrollIntoView({ block: 'center' });
+      document.querySelector('.ft2-bub[data-part="flight"]')?.scrollIntoView({ block: 'center' });
       window.__vib = 0;
     });
     await page.waitForTimeout(400);
@@ -439,7 +484,7 @@ if (await page.locator('.tff-tp').count()) {
         row: sh?.querySelector('.tff-fl-row')?.getAttribute('aria-expanded') || '',
         radios: sh?.querySelectorAll('[role="radio"]').length || 0,
         vib: window.__vib,
-        under: Boolean(document.querySelector('.tff-tp .tff-tp-price')),
+        under: Boolean(document.querySelector('.tff-tp .ft2-price')),
       };
     });
     check('flight sheet: opens over the trip, one vibrate', fs1.open && fs1.under && fs1.vib === 1, JSON.stringify({ open: fs1.open, under: fs1.under, vib: fs1.vib }));
@@ -464,49 +509,41 @@ if (await page.locator('.tff-tp').count()) {
     check('flight sheet: "Other flights" opens the same choices, as plain rows', fs2.row === 'true' && fs2.radios >= 1 && fs2.boxed === 0 && fs2.vib === 1, JSON.stringify(fs2));
     await page.locator('.tff-pick-sheet .fsheet-close').click();
     await page.waitForTimeout(500);
-    check('flight sheet: the cross closes it, the trip stays', (await page.locator('.tff-pick-sheet').count()) === 0 && (await page.locator('.tff-tp .tff-tp-price').count()) === 1);
+    check('flight sheet: the cross closes it, the trip stays', (await page.locator('.tff-pick-sheet').count()) === 0 && (await page.locator('.tff-tp .ft2-price').count()) === 1);
   }
-  await page.locator('.tff-tp-price .tff-tp-lines').first().scrollIntoViewIfNeeded().catch(() => {});
+  await page.locator('.ft2-split').first().scrollIntoViewIfNeeded().catch(() => {});
   await shot('found-price');
-  const seen = [];
-  const span = page.locator('.tff-tp-price .tff-tp-seg.is-span [role="radio"]');
-  const whoSeg = page.locator('.tff-tp-price .tff-tp-seg.is-who [role="radio"]');
-  for (const [s, w] of [[1, 1], [0, 1], [0, 0], [1, 0]]) {
-    if (await span.count()) await span.nth(s).click();
-    if (await whoSeg.count()) await whoSeg.nth(w).click();
-    await page.waitForTimeout(250);
-    const v = await pview();
+  // The four readings: flip the people, then the span, then the people, then the span (back to the start).
+  const seen = [r0.total];
+  const flips = page.locator('.ft2-price .ft2-flip');
+  const nFlips = await flips.count();
+  for (const i of nFlips === 2 ? [0, 1, 0, 1] : nFlips === 1 ? [0, 0] : []) {
+    await flips.nth(i).click();
+    await page.waitForTimeout(300);
+    const v = await reading();
     seen.push(v.total);
-    const name = `${s ? 'trip' : 'day'} ${w ? 'group' : 'person'}`;
-    check(`price view ${name}: the parts add up to the figure`, v.lines.reduce((a, b) => a + b, 0) === v.total, `${v.lines.join('+')}=${v.total} ${v.label}`);
+    const name = v.flips.join(' / ');
+    check(`price view ${name}: the parts add up to the figure`, v.lines.reduce((a, b) => a + b, 0) === v.total, `${v.lines.join('+')}=${v.total}`);
     check(`price view ${name}: no Rounding or source line`, !SOURCE.test(v.text));
-    if (s === 0 && w === 0 && (await span.count())) await shot('found-day');
+    if (seen.length === 3) await shot('found-day');
   }
-  check('price: the switch changes the figure', new Set(seen).size > 1, seen.join(','));
-  if (await span.count()) await span.nth(1).click();
-  if (await whoSeg.count()) await whoSeg.nth(1).click();
-  await page.waitForTimeout(250);
-  // Judgement trips 2, fix 2: the flight's minutes are never "door to door";
-  // the way fact names direct, the stops, or the car.
-  const way = await page.evaluate(() => {
-    const f = document.querySelector('.tff-tp-fact[data-fact="way"]');
-    return { door: document.querySelectorAll('.tff-tp-fact[data-fact="door"]').length, label: f?.querySelector('dt')?.textContent || '' };
-  });
-  check('found trip: no "door to door" fact; the way says direct, stops or driving', way.door === 0 && !/door to door/i.test(ft)
-    && (LANG !== 'en' || !way.label || /^(direct|\d+ stops?|1 stop|Driving|There)$/.test(way.label)), JSON.stringify(way));
+  if (nFlips) check('price: a flip changes the figure', new Set(seen).size > 1, seen.join(','));
+  // Judgement trips 2, fix 2: the flight's minutes are never "door to door".
+  const way = await page.evaluate(() => ({ door: document.querySelectorAll('.ft2-fact[data-fact="door"]').length }));
+  check('found trip: no "door to door" fact', way.door === 0 && !/door to door/i.test(ft), JSON.stringify(way));
   // Fix 3: a Not yet line means the total is "so far", never "all in".
-  foundNotYet = await page.evaluate(() => [...document.querySelectorAll('.tff-tp-lines.is-apart .tff-tp-line')].map((l) => [...l.classList].find((c) => c.startsWith('is-') && c !== 'is-apart')));
-  const allIn = await page.evaluate(() => [document.querySelector('.tff-tp-plbl'), document.querySelector('.tff-dock-total span:last-child'), document.querySelector('.tff-cost-pp')].filter(Boolean).map((e) => e.textContent).join(' | '));
+  const GROUP = { local: 'is-around', stay: 'is-stay', food: 'is-food', extras: 'is-extras', flight: 'is-travel' };
+  foundNotYet = await page.evaluate((g) => [...document.querySelectorAll('.ft2-note.is-apart')].map((l) => g[l.dataset.part] || l.dataset.part), GROUP);
+  const allIn = await page.evaluate(() => [document.querySelector('.ft2-unit'), document.querySelector('.ft2-go small')].filter(Boolean).map((e) => e.textContent).join(' | '));
   check('found trip: "all in" is not printed over a Not yet line', LANG !== 'en' || !foundNotYet.length || !/all in/.test(allIn), `${foundNotYet.join(',')}: ${allIn}`);
   check('found trip: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
-  // The judge's fixes (judgement-trips-1.md): the order, the discs, the band, the line, the cards, the strip.
   const lay = await page.evaluate(() => {
     const r = (s) => document.querySelector(s)?.getBoundingClientRect() || null;
-    const facts = [...document.querySelectorAll('.tff-tp .tff-tp-fact')].map((e) => Math.round(e.getBoundingClientRect().top));
-    const price = r('.tff-tp-price');
-    const intro = r('.tff-tp-intro > *');
-    const hero = r('.tff-tp-hero');
-    const band = r('.tff-tp-facts');
+    const facts = [...document.querySelectorAll('.tff-tp .ft2-fact')].map((e) => Math.round(e.getBoundingClientRect().top));
+    const price = r('.ft2-price');
+    const intro = r('.ft2-intro > *');
+    const hero = r('.ft2-hero');
+    const band = r('.ft2-facts');
     return {
       facts,
       priceTop: price ? Math.round(price.top) : null,
@@ -534,9 +571,9 @@ if (await page.locator('.tff-tp').count()) {
     });
     check('found trip: no alternative card over a label', hits === 0, String(hits));
   }
-  // The page's end: the pinned row sits on the scroller's bottom, no strip under it.
+  // The page's end (comp v4): the pinned pill floats 24 px over the scroller's bottom.
   const strip = await page.evaluate(async () => {
-    const dock = document.querySelector('.tff-tp-dock');
+    const dock = document.querySelector('.ft2-go-wrap.is-dock .ft2-go');
     if (!dock || getComputedStyle(dock).display === 'none') return null;
     let el = dock.parentElement;
     while (el && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
@@ -548,7 +585,7 @@ if (await page.locator('.tff-tp').count()) {
     return Math.round(end - dock.getBoundingClientRect().bottom);
   });
   await shot('found-end');
-  if (strip != null) check('found trip: no strip under the pinned row', Math.abs(strip) <= 1, `${strip}px`);
+  if (strip != null) check('found trip: the pill floats 24 px over the foot', Math.abs(strip - 24) <= 2, `${strip}px`);
 }
 // The trip page (plan section 4, checks 3, 5, 9, 11, 13 and the More sheet):
 // Plan this trip lands on it.
@@ -764,6 +801,7 @@ if (await planBtn.count()) {
       await page.waitForTimeout(700);
       const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.tpf-sheet').length }));
       check('trip page: Change, then "Add your own fare" opens the fare field on the route', own.rows === 1 && own.focused === 'paid-out' && own.sheet === 0, JSON.stringify(own));
+      if (own.sheet) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
       await page.evaluate(() => document.activeElement?.blur?.());
       await page.waitForTimeout(300);
     }
@@ -1478,8 +1516,7 @@ const ctxR = await browser.newContext({ viewport: { width: W, height: 844 }, ser
 const pr = await ctxR.newPage();
 await pr.addInitScript((lang) => { try { localStorage.setItem('continent.lang.v1', lang); localStorage.setItem('continent.homeSeen.v1', '1'); } catch { /* none */ } }, LANG);
 await pr.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await pr.waitForSelector('[data-quick="surprise"]', { timeout: 60000 });
-await pr.locator('[data-quick="surprise"]').click();
+await toTrips(pr);
 await pr.waitForSelector('.tff-wait-line', { timeout: 60000 }).catch(() => {});
 const anim = await pr.evaluate(() => [...document.querySelectorAll('.tff-wait-photo, .tff-wait-line')].map((e) => getComputedStyle(e).animationName));
 check('reduced motion: nothing on the wait animates', anim.length > 0 && anim.every((a) => a === 'none'), anim.join(','));
@@ -1489,8 +1526,11 @@ check('reduced motion: nothing on the wait animates', anim.length > 0 && anim.ev
 // answers it saves cannot move the checks above.
 await pr.waitForSelector('.tff-trips', { timeout: 120000 }).catch(() => {});
 await pr.waitForFunction(() => !document.querySelector('.tff-trips .tff-pricing'), null, { timeout: 120000 }).catch(() => {});
-const guessed = await pr.locator('.tff-facts .tff-fact.is-assumed').count();
-await pr.locator('.tff-tset').click();
+// K1 Plan round 2: the guesses are no longer cells on the list; the trip
+// settings open from the one-line ticket, and the row counts what it finds.
+await pr.locator('.r2l-tk-wrap .r2-tk--line').click();
+await pr.waitForSelector('.pf-settings', { timeout: 5000 }).catch(() => {});
+const guessed = Number(((await pr.locator('.pf-settings.is-short .pf-set-check').innerText().catch(() => '')).match(/\d+/) || ['0'])[0]);
 await pr.waitForSelector('.pf-settings.is-short', { timeout: 5000 }).catch(() => {});
 const checkRow = pr.locator('.pf-settings.is-short .pf-set-check');
 const rowText = (await checkRow.innerText().catch(() => '')).trim();

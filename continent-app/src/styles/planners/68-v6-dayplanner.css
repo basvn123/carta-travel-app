@@ -490,18 +490,6 @@
   box-shadow: none;
 }
 .day-wizard .dayw-search:focus-within { border-color: var(--focus); outline: 2px solid var(--focus); outline-offset: 1px; box-shadow: none; }
-.dayw-note { margin: 0; font-size: var(--text-label); color: var(--text-2); }
-.dayw-chosen {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border: 1px solid var(--select-border);
-  border-radius: var(--radius-card);
-  background: var(--select-bg);
-  color: var(--select-ink);
-}
 .dayw-section.is-lead { margin-top: 0; }
 .dayw-section-h { margin: 0; font-size: var(--text-title); font-weight: 600; color: var(--text); }
 .dtrows { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }

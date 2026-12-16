@@ -30,13 +30,16 @@ const stale = JSON.stringify({
   settings: { answered: ["tell", "who", "when"], note: "two of us in May", party: { kind: "couple", adults: 2 }, trip: { name: "", created: 0 } },
 });
 
-test("T856: a new plan clears an open draft that holds old answers and no trip", () => {
+test("T856: a new plan starts clean; K1 Plan round 2 (bug 7): the paused draft stays listed", () => {
   const s = fakeStorage({ [PD]: stale });
-  assert.equal(listTrips(s, 1000).length, 0, "too empty to be listed, so the old door skipped startNew");
+  // Round 2: a draft with the traveller's own answers is a draft (In planning).
+  assert.equal(listTrips(s, 1000).length, 1, "a paused draft with answers is listed");
   startNewTrip(s, 2000);
-  assert.equal(s.getItem(PD), null, "the old answers are gone");
+  assert.equal(s.getItem(PD), null, "the new plan does not inherit the old answers");
   assert.deepEqual(fromDraft(JSON.parse(s.getItem(PD) || "null")).answered, [], "the new plan has nothing answered");
-  assert.equal(listTrips(s, 2000).length, 0, "nothing listed either");
+  const list = listTrips(s, 2000);
+  assert.equal(list.length, 1, "the old draft stays, not active");
+  assert.equal(list[0].active, false);
 });
 
 test("T856: a new plan keeps an open trip with something in it in the list", () => {

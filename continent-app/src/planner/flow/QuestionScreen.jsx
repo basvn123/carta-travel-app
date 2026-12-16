@@ -18,10 +18,11 @@ import { syncParty, syncWhen } from './appSync.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
 import { StepFoot } from './PlanStage.jsx';
-import { StepNextContext } from './stepNext.js';
+import { StepNextContext, TellLiveContext } from './stepNext.js';
+import { R2Tiles } from './R2Tiles.jsx';
+import { saidPieces, saidRanges } from './ticket/saidMarks.js';
 import { countryName } from '../../lib/countryName.js';
 import { recQuery, toPick, usePlaceRecs } from './placeRecs.js';
-import { TellTicket } from './TellTicket.jsx';
 import '../../styles/96-plan-r1-flow.css';
 import {
   WhoScreen, AgesScreen, SleepScreen, StayScreen, WhenScreen, FromScreen, WayScreen, AirportsScreen, LikesScreen, BudgetScreen, PickScreen,
@@ -59,12 +60,9 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true,
   if (!q) return null;
   const Custom = CUSTOM[id] || (id === 'tell' ? TellBody : null);
   const offered = Custom ? [] : q.options.filter((o) => !q.offered || q.offered(settings, o.value));
-  // K1 (checkpoint D1): a short rows question shows the picture of its
-  // answer, the first chosen one's own glyph on a tint shape (the first
-  // answer's, quiet, until one is chosen, so nothing jumps). Not in a sheet,
-  // and hidden where the answers stand as tiles (from 1024 px).
-  const picOf = !doneLabel && offered.length && offered.length <= 4 ? (offered.find((o) => picked.includes(o.value)) || offered[0]) : null;
-  const Pic = picOf?.icon ? HouseIcon[picOf.icon] || null : null;
+  // K1 Plan round 2 (comp v4): in the flow the answers stand as tiles and
+  // the tile is the picture, so the separate answer picture is gone.
+  const inFlow = !doneLabel;
   const body = (
     <>
       {/* K1 (checkpoint D1, approved 2026-12-01): a question that takes
@@ -72,13 +70,24 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true,
           line under its title (helpKey); the others carry none (T900). */}
       {showHelp && q.helpKey && <p className="pf-help">{t(q.helpKey)}</p>}
       {Custom ? (
-        <Custom id={id} settings={settings} commit={commit} doneLabel={doneLabel} />
+        <Custom id={id} settings={settings} commit={commit} doneLabel={doneLabel} store={store} />
       ) : (
         <>
-          {Pic && (
-            // Keyed by the answer it draws, so a new choice pops it in (CSS pf-pop).
-            <div key={picOf.value} className={`pf-pic${picked.length ? '' : ' is-empty'}`} aria-hidden="true"><Pic size={64} /></div>
-          )}
+          {inFlow ? (
+            // Round 2 (final-01): two columns of tiles; "nothing" spans the
+            // row; answers that carry a line each take the whole row.
+            <R2Tiles
+              label={t(q.titleKey)}
+              multi={!!q.multi}
+              options={offered.map((o) => ({ value: o.value, icon: o.icon, label: t(o.labelKey), sub: o.subKey ? t(o.subKey) : '' }))}
+              value={picked}
+              wide={offered.some((o) => o.subKey) ? offered.map((o) => o.value) : (q.none ? [q.none] : [])}
+              onPick={(v) => setPicked((cur) => toggleValue(q, cur, v))}
+              end={id === 'booked' && store ? (
+                <BookedRead settings={settings} onStored={(next) => { store(next); setPicked(q.read(next)); }} />
+              ) : null}
+            />
+          ) : (
           <ChoiceRows
             label={t(q.titleKey)}
             multi={!!q.multi}
@@ -92,6 +101,7 @@ export function QuestionBody({ id, settings, commit, doneLabel, showHelp = true,
               <BookedRead settings={settings} onStored={(next) => { store(next); setPicked(q.read(next)); }} />
             ) : null}
           />
+          )}
           {/* K1 (checkpoint D1): no Skip beside the button; a skippable
               rows question carries its own "nothing" answer (g:avoid's
               "Nothing in particular" writes the same empty list). */}
@@ -209,13 +219,21 @@ export function BookingRow({ reader }) {
  * the flow). The button says "Verder"; with nothing typed it goes on to the
  * first question still open.
  */
-function TellBody({ settings, commit }) {
+function TellBody({ settings, commit, store = null }) {
   const { t, lang } = useI18n();
   const ctx = useFirstRun();
   const app = useSettings();
   const months = useMonths();
   const bcp47 = useBcp47();
   const [text, setText] = useState(settings.note || '');
+  const mirrorRef = useRef(null);
+  // K1 Plan round 2 (bug 16): the sentence is kept with the draft as it is
+  // typed, so a reload or a pause brings it back; Verder still reads it.
+  useEffect(() => {
+    if (!store || text === (settings.note || '')) return undefined;
+    const id = setTimeout(() => store(normalizeSettings({ ...settings, note: text })), 400);
+    return () => clearTimeout(id);
+  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- keep each change of the words only
   const [read, setRead] = useState(settings);
   // A booking read fills what it booked and its dates (flowHooks useBookingRead).
   const reader = useBookingRead((bookings) => setRead((cur) => {
@@ -243,6 +261,10 @@ function TellBody({ settings, commit }) {
   }, [text, parseCtx]);
 
   const now = useMemo(() => tellSettings(read, parsed, overrides), [read, parsed, overrides]);
+  // K1 Plan round 2 (c02): the flow's ticket on top fills as the words are read.
+  const setLive = useContext(TellLiveContext);
+  useEffect(() => { setLive?.(now.settings); }, [now.settings, setLive]);
+  useEffect(() => () => setLive?.(null), [setLive]);
   const dayFmt = useMemo(() => new Intl.DateTimeFormat(bcp47, { day: 'numeric', month: 'short' }), [bcp47]);
   const stayTier = ctx?.choices?.stay_tier || 'home';
   const chips = useMemo(() => tellChips(now.settings, parsed, {
@@ -253,7 +275,8 @@ function TellBody({ settings, commit }) {
     stayTier,
     choices: now.choices,
     airports: app?.airportHours ? app.airports : null,
-  }), [now, parsed, t, months, dayFmt, stayTier, app?.airportHours, app?.airports]);
+    startKnown: Boolean(app?.fromPlace?.name || app?.origin),
+  }), [now, parsed, t, months, dayFmt, stayTier, app?.airportHours, app?.airports, app?.fromPlace?.name, app?.origin]);
 
   /** The words' stay and way, written app-wide (they are the app's own choices). */
   const writeChoices = (choices) => {
@@ -300,6 +323,8 @@ function TellBody({ settings, commit }) {
   const q = open && open !== 'places' ? QUESTIONS[popBody || open] : null;
 
   const said = chips.filter((c) => !c.missing);
+  // In the flow (a store to keep the words) the open answers stand in view.
+  const inFlowTell = Boolean(store) && settings.kind !== 'now';
   const asks = chips.filter((c) => c.missing);
   const chip = (c) => (
     <li key={c.key}>
@@ -334,11 +359,16 @@ function TellBody({ settings, commit }) {
 
   return (
     <>
-      {/* K1 Plan round 1 (comp v5): the ticket on top fills as the words are read. */}
-      {settings.kind !== 'now' && <TellTicket settings={now.settings} />}
-      <div className="pf-prompt">
+      <div className="pf-prompt r2-tellbox">
+        {/* Round 2 (comp final-00): the words Viantra understood, underlined in
+            terracotta, drawn on a mirror of the field under the typed text. */}
+        <div className="r2-tell-mirror" aria-hidden="true" ref={mirrorRef}>
+          {saidPieces(text, saidRanges(text, parsed?.fields)).map((p, i) => (p.said ? <span key={i} className="r2-said">{p.text}</span> : <React.Fragment key={i}>{p.text}</React.Fragment>))}
+          {'\n'}
+        </div>
         <label className="sr-only" htmlFor="pf-tell">{t('pf.tell.label')}</label>
         <textarea
+          onScroll={(e) => { if (mirrorRef.current) mirrorRef.current.scrollTop = e.currentTarget.scrollTop; }}
           id="pf-tell"
           className="pf-prompt-field"
           rows={3}
@@ -371,15 +401,21 @@ function TellBody({ settings, commit }) {
         {said.length > 0 && (
           <ul className="pf-read-chips" aria-label={t('pf.type.understood')}>{said.map(chip)}</ul>
         )}
-        {asks.length > 0 && (
-          <Pressable className="pf-more" haptic="tick" aria-expanded={more} aria-controls="pf-read-asks" onClick={() => setMore((v) => !v)}>
-            {t('pf.tell.more')}
-            <HouseIcon.next size={14} className="pf-more-chev" aria-hidden="true" />
-          </Pressable>
-        )}
-        {more && asks.length > 0 && (
-          <ul className="pf-read-chips is-asks" id="pf-read-asks" aria-label={t('pf.tell.more')}>{asks.map(chip)}</ul>
-        )}
+        {/* Round 2 (comp v4 final-00): what is still open shows at once, under "Nog open". */}
+        {asks.length > 0 && (inFlowTell ? (
+          <>
+            <p className="r2-lbl" id="pf-read-asks-l">{t('pf.r2.stillOpen')}</p>
+            <ul className="pf-read-chips is-asks r2-asks" id="pf-read-asks" aria-labelledby="pf-read-asks-l">{asks.map(chip)}</ul>
+          </>
+        ) : (
+          <>
+            <Pressable className="pf-more" haptic="tick" aria-expanded={more} aria-controls="pf-read-asks" onClick={() => setMore((v) => !v)}>
+              {t('pf.tell.more')}
+              <HouseIcon.next size={14} className="pf-more-chev" aria-hidden="true" />
+            </Pressable>
+            {more && <ul className="pf-read-chips is-asks" id="pf-read-asks" aria-label={t('pf.tell.more')}>{asks.map(chip)}</ul>}
+          </>
+        ))}
       </div>
       {/* The booking row closes the step, under what was understood (the approved picture). */}
       <BookingRow reader={reader} />

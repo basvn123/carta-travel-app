@@ -249,7 +249,7 @@ export function FlightFirstScreen({ ui, settings, onBack, onPick, onChange, head
  * The found trip prices its levers (G12 L13) and alternatives (R3) on the
  * door run's own input.
  */
-export function KnowBuildScreen({ settings, onBack, onLand, ui = null, onSettings = null, onList = null }) {
+export function KnowBuildScreen({ settings, onBack, onLand, ui = null, onSettings = null, onList = null, onWay = null }) {
   const { t, lang } = useI18n();
   const titleRef = useRef(null);
   const run = useDoorRun(settings, 'know');
@@ -282,6 +282,7 @@ export function KnowBuildScreen({ settings, onBack, onLand, ui = null, onSetting
           ui={ui}
           keepWith={keepWith}
           onSettings={onSettings}
+          onWay={onWay}
           // K1 (checkpoint D2+D3): Compare countries is a row in the dots' sheet (P64).
           menuExtra={countries.length >= 2 ? [{ label: t('cmp.open'), onClick: () => setComparing(true) }] : []}
           others={[]}

@@ -99,6 +99,7 @@ import { loadTripDraft } from './planner/tripDraftStore.js';
 import { tripsStore } from './planner/tripsStore.js';
 import { prefetchTripPlan } from './auth/tripPlanStorage.js';
 import { askResume, onPausedChange, pausedRun } from './planner/flow/flowMemory.js';
+import { requestNowAdd } from './planner/flow/flowBack.js';
 import { loadDeviceTrip } from './planner/deviceTripStore.js';
 import { bindDayPlanCloud } from './planner/dayPlanSync.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
@@ -2204,6 +2205,8 @@ function TravelApp() {
               favorites={favorites}
               onRequestAuth={requestAuth}
               onPlanTrip={planTripFromDay}
+              // K1 Plan round 2 (lane F, a03): "Reis toevoegen" adds the trip under way as it is (Plan's on-trip Tell).
+              onAddTrip={() => { requestNowAdd(); goPlanHome(); }}
               onOpenDest={openDetail}
               onOpenFeature={openFeature}
               daySeed={pendingDaySeed}

@@ -75,9 +75,22 @@ test('every former style door leads into the studio', () => {
   assert.doesNotMatch(read('planner/flow/setupScreens.jsx'), /StyleCards/);
   for (const f of ['planner/flow/PlanFlow.jsx', 'planner/flow/TripFlow.jsx']) {
     assert.match(read(f), /useTripStyleDoor\(/, `${f} sets the trip's style door while a question shows`);
-    assert.match(read(f), /<StyleTab styleId=\{settings\.style \|\| ''\} \/>/, `${f} mounts the Style tab with the trip's style`);
     assert.match(read(f), /<StyleHeld settings=\{settings\} save=\{save\} \/>/, `${f} shows the held strip`);
   }
+  assert.match(read('planner/flow/TripFlow.jsx'), /<StyleTab styleId=\{settings\.style \|\| ''\} \/>/, 'the guide questions mount the Style tab with the trip\'s style');
+  // K1 Plan round 2 (lane F, owner note 81 a): on the setup questions the
+  // style door is the ticket's style mark. It opens the style stack (the
+  // Studio is in it, and with no style yet the mark opens the Studio), and a
+  // pick there holds the style for this trip.
+  const flow = read('planner/flow/PlanFlow.jsx');
+  assert.match(flow, /<QuestionTicket settings=\{[^}]*\} screen=\{screen\} onGo=\{jump\} save=\{save\} \/>/, 'every question carries the ticket with the style mark');
+  const ticket = read('planner/flow/ticket/QuestionTicket.jsx');
+  assert.match(ticket, /ts\.list\?\.length \? setStack\(true\) : openStudio\(ts\)/, 'the mark opens the stack, or the Studio with no style yet');
+  assert.match(ticket, /<StyleStack ts=\{ts\} activeId=\{settings\.style \|\| ''\} onPick=\{pickStyle\}/, 'the stack picks for this trip');
+  assert.match(ticket, /holdForTrip\(settings, 'style', id, hold\)/, 'a pick from the mark is held for the trip');
+  const stack = read('planner/flow/home/StyleStack.jsx');
+  assert.match(stack, /close\(\(\) => openStudio\(ts\)\)/, 'the stack reaches the Studio');
+  assert.match(stack, /if \(onPick\) onPick\(s\.id\); else ts\.switchTo\(s\.id\);/, 'on a question the pick is the trip\'s, on Plan home the app\'s');
   assert.match(read('browse/styles/StyleOverview.jsx'), /if \(door\) door\.pick\(id\); else ts\.switchTo\(id\)/);
   const bar = read('planner/flow/StyleBar.jsx');
   assert.match(bar, /holdForTrip\(cur\.settings, 'style', id, cur\.app\)/, 'a Studio pick is held for the trip');

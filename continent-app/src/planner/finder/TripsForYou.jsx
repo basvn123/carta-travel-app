@@ -1,19 +1,27 @@
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Segmented } from '../../components/ui/index.js';
+import { Button, IconButton, Segmented } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, ListDayIcon, MapPinIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { StyleTab } from '../../components/StyleTab.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { SheetHead, StepTitle } from '../flow/PlanStage.jsx';
-import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
+import { StrokeText } from '../flow/PlanStage.jsx';
+import { FlowTicket } from '../flow/ticket/FlowTicket.jsx';
+import { ticketFields } from '../flow/tellTicket.js';
+import { useStartLabel, useTownName } from '../flow/ticket/useTownName.js';
+import { PlaceNames, usePlaceNames } from './usePlaceNames.js';
+import { useMonths } from '../flow/flowHooks.js';
 import { MAX_COMPARE } from '../../lib/recommend/compare.js';
 import { answersKey } from './finderHooks.js';
 import { readSkips, writeSkips } from '../../lib/recommend/keptStore.js';
 import { TripCard } from './TripCard.jsx';
+import { ListCard, SwipeCard } from './ResultCards.jsx';
+import { TripDeck } from './TripDeck.jsx';
+import { ticketWhen } from './listModel.js';
+import { styleCoverUrl } from './styleCoverUrl.js';
 import { TripCompare } from './TripCompare.jsx';
-import { PAGE, QUICK_FILTERS, SORTS, answersLine, countryLabel, filterTrips, shortDuration, sortTrips, thereMinutes, totalLeavesOut, tripName } from './finderText.js';
+import { PAGE, QUICK_FILTERS, SORTS, countryLabel, filterTrips, groupHead, shortDuration, sortTrips, thereMinutes, totalLeavesOut, tripName } from './finderText.js';
 import { themedRows, rowWhy } from '../../lib/recommend/rows.js';
 import { useKept } from '../../lib/recommend/keptStore.js';
 import { libraryShortlist } from '../../lib/recommend/moreSearch.js';
@@ -66,6 +74,27 @@ const TICKS = new Map();
 const VIEW = new Map();
 // G12 R4: More and Less like this, per answer set for this visit only.
 const MORE_LESS = new Map();
+
+// The one-line ticket's route part is 194 px (the comp): its two words shrink a step when long.
+const tkFit = (from, to) => {
+  const n = String(from).length + String(to).length;
+  return n > 19 ? ' is-tighter' : n > 14 ? ' is-tight' : '';
+};
+
+// K1 Plan round 2 (comp v4): Swipen, Lijst or Kaart, remembered on the
+// device. Swipen is the default on a phone; from 1024 px the map stands
+// beside the trips, so there the choice is Swipen or Lijst (Lijst first).
+const VIEW_KEY = 'viantra.tripsView.v1';
+const VIEWS = ['swipe', 'list', 'map'];
+function readView(wide) {
+  let v = null;
+  try { v = window.localStorage.getItem(VIEW_KEY); } catch { /* private mode */ }
+  if (!VIEWS.includes(v)) return wide ? 'list' : 'swipe';
+  return wide && v === 'map' ? 'list' : v;
+}
+function writeView(v) {
+  try { window.localStorage.setItem(VIEW_KEY, v); } catch { /* private mode */ }
+}
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -192,7 +221,7 @@ function useVisit(store, settings, fallback) {
  *   onSettings, settingsRef   the trip settings and its focus return
  *   heldStrip                 the Style held strip, above the list
  */
-export function TripsForYou({ input = null, settings, trips: found, pricing = 0, pinned = [], destinations, originName, home = null, markedId = null, onBack, onOpen, onReopen, onPlan, cardRefs, keeper, ui, onSettings = null, settingsRef = null, heldStrip = null, refine = null, answersBar = null }) {
+export function TripsForYou({ input = null, settings, trips: found, pricing = 0, pinned = [], destinations, originName, home = null, markedId = null, onBack, onOpen, onReopen, onPlan, cardRefs, keeper, ui, onSettings = null, settingsRef = null, heldStrip = null, refine = null, onHelp = null, onFlight = null, onGround = null }) {
   const { t, lang } = useI18n();
   const [skips, setSkips] = useSkips(settings);
   // G12 early results: a list that opened while pricing fades each new card
@@ -235,10 +264,10 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   const moreCount = moreFound ? moreFound.month.length + moreFound.library.length : 0;
   const [sort, setSortState] = useVisit(VIEW, settings, { sort: 'match', map: false, side: true, quick: [] });
   const wide = useWide();
+  const [view, setViewState] = useState(() => readView(typeof window !== 'undefined' && Boolean(window.matchMedia?.(WIDE).matches)));
+  const setView = (v) => { writeView(v); setViewState(v); };
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersRef = useRef(null);
-  const [sortOpen, setSortOpen] = useState(false);
-  const sortRef = useRef(null);
   // G12 L8: under a ceiling the trips over it leave the list; up to three
   // just over (within 10%) come back apart under "Just over".
   const capped = budgetSplit(found, settings.guide?.budget);
@@ -249,6 +278,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   // G12 R1: in the engine's own order rank 1 stays the pure best and the next
   // five are picked to differ (country, shape, price band); the rest follow.
   const [ml, setMl] = useVisit(MORE_LESS, settings, { more: null, less: [], undo: null });
+  const app = useHoldApp();
   // G12 R4: what was marked "Less like this" sinks softly (capped, never a filter).
   // G12 early results: the cards shown while the list was priced (`pinned`)
   // keep their slots; the rest of the diverse top set continues from them,
@@ -261,11 +291,9 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   const moreOf = ml.more ? found.find((x) => x.id === ml.more) || null : null;
   const likeRow = moreOf ? likeThis(moreOf, trips) : [];
   const hint = lessHint(ml.less);
-  const app = useHoldApp();
   const hidden = capped.list.length - kept.length;
   const focusNext = useRef(null);
   const months = useMonths();
-  const bcp47 = useBcp47();
   const titleRef = useRef(null);
   const markedAt = markedId ? trips.findIndex((x) => x.id === markedId) : -1;
   const [shown, setShown] = useState(() => Math.max(PAGE, markedAt + 1));
@@ -278,11 +306,24 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   const items = useRef(new Map());
   const order = trips.slice(0, shown).map((x) => x.id).join();
   const snapshot = useReorderMotion(order, items);
-  const when = whenText(t, settings.when, months, bcp47);
-  const answers = answersLine(settings, { t, lang, originName, when, trip: found[0] || null, locale: lang });
+  // K1 Plan round 2: the one-line ticket over the trips (Van, Naar, the dates
+  // the trips were priced on, the party, the style mark). Its tap opens the
+  // basics in the trip settings, which save the start as `settings.from`
+  // (bug 4: the old From chip wrote only the app's start).
+  const tk0 = ticketFields(settings, { start: { name: originName } });
+  // The start in the reader's language ("Brussel", not "Brussels"): the
+  // trip's own start through the gazetteer, else the app's start as Plan
+  // home's ticket says it (lane F, ticket/useTownName.js).
+  const ownStart = useTownName(settings.from?.name || '', settings.from?.lat, settings.from?.lng, lang);
+  const appStart = useStartLabel(lang);
+  const tk = { ...tk0, from: settings.from?.name ? ownStart : (appStart || tk0.from) };
+  const whenLine = ticketWhen(settings, found, { t, lang, monthNames: months });
+  const head = found[0] ? groupHead(found[0]) : Math.max(1, (settings.party?.adults || 0) + (settings.party?.kids || 0) + (settings.party?.babies || 0));
+  const style = (app?.travelStyles?.list || []).find((x) => x.id === settings.style) || null;
   // A ticked trip that is no longer in the list is not compared.
   const ticked = ticks.map((id) => trips.find((x) => x.id === id)).filter(Boolean);
-  const onMap = !wide && sort.map;
+  const onMap = !wide && view === 'map';
+  const swipe = view === 'swipe';
   const side = wide && sort.side !== false;
   const picked = (pickedId && trips.find((x) => x.id === pickedId)) || trips[0] || null;
 
@@ -292,7 +333,6 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
     setSortState({ ...sort, sort: value });
   };
   const filtersOn = quick.length;
-  const setMap = (on) => setSortState({ ...sort, map: on });
   const setSide = (on) => setSortState({ ...sort, side: on });
   const toggleQuick = (k) => {
     snapshot();
@@ -333,6 +373,12 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
   const hintText = hint && (hint.kind === 'country'
     ? countryLabel({ iso2: hint.iso2, country: hint.iso2 }, lang)
     : t(SHAPE_LABEL[hint.shape] || 'pf.o.shapeTowns'));
+
+  useEffect(() => {
+    if (!refused) return undefined;
+    const id = setTimeout(() => setRefused(null), 4000);
+    return () => clearTimeout(id);
+  }, [refused]);
 
   const toggle = (id) => {
     const live = ticked.map((x) => x.id);
@@ -416,6 +462,21 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
     />
   );
 
+  // K1 Plan round 2: the list and swipe cards. "Zoek vlucht" opens the trip
+  // with its flight line open (the flight door); "Trein of auto" reopens the
+  // way there (Erheen), which comes straight back to the trips.
+  const r2 = (trip) => ({
+    trip, destinations, settings,
+    feat: trip.id === featId,
+    marked: trip.id === markedId,
+    onOpen,
+    compare: { ticked: ticks.includes(trip.id), onToggle: toggle },
+    keep: { kept: keeper.isKept(trip.id), onKeep: keeper.toggle, onMore: moreLike, onLess: lessLike },
+    onFlight: onFlight ? (x) => onFlight(x, cardRefs.current.get(x.id) || null) : null,
+    onGround: onGround || (onReopen ? () => onReopen('way') : null),
+    ref: (el) => { if (el) cardRefs.current.set(trip.id, el); else cardRefs.current.delete(trip.id); },
+  });
+
   const mapNode = (
     <Suspense fallback={<div className="tff-map is-loading" aria-busy="true"><span className="sr-only">{t('state.loading')}</span></div>}>
       <TripsMap trips={trips} destinations={destinations} pickedId={picked?.id || null} cheapestId={cheapestId} onPick={setPickedId} label={t('tf.map.label')}
@@ -439,29 +500,45 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
     </div>
   ) : body);
 
-  // List or Map below 1024 px: one small control at the right of the head.
-  const viewTabs = !wide && trips.length > 0 && (
-    <Segmented size="sm" className="tff-viewtabs" label={t('tf.view.label')} value={onMap ? 'map' : 'list'}
-      onChange={(v) => { haptic('tick'); setMap(v === 'map'); }}
-      options={[
-        { value: 'list', label: t('explore.viewList'), icon: <HouseIcon.listRows size={18} /> },
-        { value: 'map', label: t('explore.viewMap'), icon: <HouseIcon.dockExplore size={18} /> },
-      ]} />
+  // K1 Plan round 2: Swipen, Lijst, Kaart at the right of the head (from
+  // 1024 px Swipen and Lijst; the map is the column beside them).
+  const viewOptions = [
+    { value: 'swipe', label: t('tf.r2.view.swipe'), icon: <HouseIcon.ticket size={18} /> },
+    { value: 'list', label: t('tf.r2.view.list'), icon: <HouseIcon.listRows size={18} /> },
+    ...(wide ? [] : [{ value: 'map', label: t('tf.r2.view.map'), icon: <HouseIcon.map size={18} /> }]),
+  ];
+  const viewTabs = trips.length > 0 && (
+    <Segmented size="sm" className="r2l-views" label={t('tf.view.label')} value={onMap ? 'map' : swipe ? 'swipe' : 'list'}
+      onChange={(v) => { haptic('tick'); setView(v); }} options={viewOptions} />
   );
   const sortWord = (v) => t(v === 'shortest' ? 'tf.sort.segShortest' : `tf.sort.${v}`);
+  const sortOn = filtersOn > 0 || sort.sort !== 'match';
   // The dark lines above the dock: a trip hidden from its menu, two ticked.
-  const hiddenName = ml.undo ? tripName(found.find((x) => x.id === ml.undo) || { places: [], country: '' }, destinations, lang) : '';
+  // The place names in the app's language for what is on screen (the cards, the deck, the rows).
+  const placeNames = usePlaceNames([...trips.slice(0, shown), ...rows.flatMap((r) => r.trips), ...likeRow, ...nearBy.map((x) => x.trip)]
+    .flatMap((x) => (x.places || []).map((p) => p.id)), destinations, lang);
+  const hiddenName = ml.undo ? tripName(found.find((x) => x.id === ml.undo) || { places: [], country: '' }, destinations, lang, placeNames) : '';
 
   return (
-    <div className={`pf-step tff-trips${side ? ' has-side' : ''}${arriving ? ' is-arriving' : ''}`}>
-      <SheetHead onBack={onBack} backLabel={t('pf.back')} end={viewTabs || null} />
-      {!wide && <StyleTab styleId={settings.style || ''} />}
+    <PlaceNames.Provider value={placeNames}>
+    <div className={`pf-step tff-trips r2l${side ? ' has-side' : ''}${arriving ? ' is-arriving' : ''}`}>
+      {/* K1 Plan round 2 (comp v4 f-list): back, "Reizen voor jou" on the stroke, the view switch. */}
+      <div className="r2l-head">
+        <IconButton tone="surface" label={t('pf.back')} onClick={onBack} haptic="tick" className="pf-round pf-head-back">
+          <HouseIcon.prev size={22} />
+        </IconButton>
+        <h2 className="pf-title r2l-title" tabIndex={-1} ref={titleRef}><StrokeText text={t('tf.list.title')} /></h2>
+        {viewTabs}
+      </div>
+      {/* G12 early results: no count until every trip is priced; the count is said, not printed (no counts in a title). */}
+      <p className="sr-only" role="status">{pricing > 0 ? '' : t(trips.length === 1 ? 'tf.list.titleOne' : 'tf.list.titleN', { n: trips.length })}</p>
       {wrapSide(<>
-      <div className="tff-head">
-        {/* G12 early results: no count until every trip is priced, so the head never claims a partial number. */}
-        {/* K1 step D, stage 3: the comp's big title, its last word on the stroke. */}
-        <StepTitle className="tff-title" live ref={titleRef}
-          text={pricing > 0 ? t('tf.list.title') : t(trips.length === 1 ? 'tf.list.titleOne' : 'tf.list.titleN', { n: trips.length })} />
+      {/* Long Van and Naar words shrink a step so nothing is cut (owner-eye 2). */}
+      <div className={`r2l-tk-wrap${tkFit(tk.from, tk.to || t('tf.r2.anywhere'))}`} ref={settingsRef}>
+        <FlowTicket variant="line" from={tk.from} to={tk.to || t('tf.r2.anywhere')}
+          style={{ cover: styleCoverUrl(style) }}
+          line={{ title: whenLine, sub: t(head === 1 ? 'tf.r2.people1' : 'tf.r2.peopleN', { n: head }) }}
+          onLine={onSettings} />
       </div>
       {spendLine && <p className="tff-spendref">{spendLine}</p>}
       {/* G12 L15: a Vrienden group's band, the trips that fit everyone (only those that can be judged).
@@ -470,35 +547,24 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       {!pricing && band && band.judged > 0 && (
         <p className="tff-spendref" data-band="">{t('tf.band.line', { eur: formatMoney(band.eur, { locale: lang }), n: band.fits, m: band.judged })}</p>
       )}
-      {/* K1 step D, stage 3 (the flow comp, simpler 1): one answers card.
-          Its edit button lists every answer, each reopening its question as
-          the list's own chip row did; the chips under it edit in place. */}
-      {answersBar?.({ answers, onReopen })}
 
       {/* G12 early results: a sort or filter would reorder cards that are still
           arriving, so the toolbar waits for the whole list (React 18 has no
           boolean inert, so it is written as an empty string). */}
-      <div className={`tff-toolbar${pricing > 0 ? ' is-waiting' : ''}`} role="toolbar" aria-label={t('tf.quick.label')}
+      <div className={`tff-toolbar r2l-tools${pricing > 0 ? ' is-waiting' : ''}`} role="toolbar" aria-label={t('tf.quick.label')}
         inert={pricing > 0 ? '' : undefined} aria-disabled={pricing > 0 || undefined}>
-        {/* K1 (checkpoint D2+D3): one quiet row. Trip settings is the trips'
-            door to every answer (the gear's place); the sort word and
-            Filters each open a short sheet. */}
-        {onSettings && (
-          <Button ref={settingsRef} variant="quiet" size="sm" className="tff-tset" haptic="tick" aria-haspopup="dialog"
-            iconEnd={<ChevronRightIcon size={14} />} onClick={onSettings}>
-            {t('pf.settings')}
-          </Button>
+        {/* K1 Plan round 2: Help me kiezen (the side path, a sheet over the
+            list) and one pill for the sort and the filters (the sort moved
+            into the filters sheet). The trip settings are the ticket's tap. */}
+        {onHelp && (
+          <Pressable className="r2l-pill is-main" haptic="tick" aria-haspopup="dialog" onClick={onHelp}>
+            <HouseIcon.ask size={18} />{t('tf.r2.help')}
+          </Pressable>
         )}
-        <span className="tff-toolbar-sp" />
-        <Button ref={sortRef} variant="quiet" size="sm" className="tff-sortbtn" haptic="tick" aria-haspopup="dialog" aria-expanded={sortOpen}
-          aria-label={t('tf.sort.aria', { sort: sortWord(sort.sort) })} iconEnd={<ChevronDownIcon size={16} />} onClick={() => setSortOpen(true)}>
-          {sortWord(sort.sort)}
-        </Button>
-        <Button ref={filtersRef} variant="quiet" size="sm" className={`tff-filters${filtersOn ? ' is-on' : ''}`} haptic="tick"
-          iconStart={<HouseIcon.filters size={18} />} aria-haspopup="dialog" aria-expanded={filtersOpen}
-          aria-label={filtersOn ? t('tf.filters.on', { n: filtersOn }) : undefined} onClick={() => setFiltersOpen(true)}>
-          {filtersOn > 0 ? t('tf.filters.btnN', { n: filtersOn }) : t('tf.filters.btn')}
-        </Button>
+        <Pressable ref={filtersRef} className={`r2l-pill${sortOn ? ' is-on' : ''}`} haptic="tick" aria-haspopup="dialog" aria-expanded={filtersOpen}
+          aria-label={sortOn ? t('tf.r2.sortFilterOn', { sort: sortWord(sort.sort), n: filtersOn }) : undefined} onClick={() => setFiltersOpen(true)}>
+          <HouseIcon.filter size={17} />{t('tf.r2.sortFilter')}
+        </Pressable>
         {wide && !side && (
           <Button variant="secondary" size="sm" className="tff-view" iconStart={<MapPinIcon size={16} />} aria-pressed={false} haptic="tick" onClick={() => setSide(true)}>
             {t('tf.view.showMap')}
@@ -506,27 +572,25 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
         )}
       </div>
       {heldStrip}
-      {sortOpen && (
-        <SheetShell title={t('tf.sort.label')} onClose={() => setSortOpen(false)} anchorRef={sortRef} width={400} className="pf-settings tff-sort-sheet">
-          <ul className="tff-sort-rows" role="radiogroup" aria-label={t('tf.sort.label')}>
-            {SORTS.map((v) => {
-              const on = sort.sort === v;
-              return (
-                <li key={v}>
-                  <Button variant="quiet" role="radio" aria-checked={on} className={`tff-sort-row${on ? ' is-on' : ''}`} haptic="tick"
-                    onClick={() => { setSort(v); setSortOpen(false); }}>
-                    <span className="tff-sort-word">{t(`tf.sort.${v}`)}</span>
-                    <span className="tff-tick is-round" aria-hidden="true">{on && <CheckIcon size={14} />}</span>
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </SheetShell>
-      )}
       {filtersOpen && (
-        <SheetShell title={t('tf.quick.label')} onClose={() => setFiltersOpen(false)} anchorRef={filtersRef} width={420} className="pf-settings tff-filters-sheet">
+        <SheetShell title={t('tf.r2.sortFilter')} onClose={() => setFiltersOpen(false)} anchorRef={filtersRef} width={420} className="pf-settings tff-filters-sheet">
           <div className="tff-filters-body">
+            <h3 className="r2l-sheet-h">{t('tf.r2.sortBy')}</h3>
+            <ul className="tff-sort-rows" role="radiogroup" aria-label={t('tf.sort.label')}>
+              {SORTS.map((v) => {
+                const on = sort.sort === v;
+                return (
+                  <li key={v}>
+                    <Button variant="quiet" role="radio" aria-checked={on} className={`tff-sort-row${on ? ' is-on' : ''}`} haptic="tick"
+                      onClick={() => setSort(v)}>
+                      <span className="tff-sort-word">{t(`tf.sort.${v}`)}</span>
+                      <span className="tff-tick is-round" aria-hidden="true">{on && <CheckIcon size={14} />}</span>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3 className="r2l-sheet-h">{t('tf.r2.filters')}</h3>
             <div className="tff-quicks" role="group" aria-label={t('tf.quick.label')}>
               {Object.keys(QUICK_FILTERS).map((k) => {
                 const on = quick.includes(k);
@@ -551,7 +615,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       {likeRow.length > 0 && (
         <section className="tff-row tff-ml-row" aria-labelledby="tff-ml-h">
           <div className="tff-row-head">
-            <h3 className="tff-row-title" id="tff-ml-h">{t('tf.ml.rowTitle', { name: tripName(moreOf, destinations, lang) })}</h3>
+            <h3 className="tff-row-title" id="tff-ml-h">{t('tf.ml.rowTitle', { name: tripName(moreOf, destinations, lang, placeNames) })}</h3>
             <Button variant="quiet" size="sm" onClick={() => setMl({ ...ml, more: null })}>{t('pf.delta.undo')}</Button>
           </div>
           <ul className="tff-row-cards" aria-labelledby="tff-ml-h">
@@ -583,7 +647,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
           <li key={trip.id} className={[trip.id === featId ? 'is-feat' : '', trip.id === hotId ? 'is-hot' : ''].filter(Boolean).join(' ') || undefined}
             onMouseEnter={side ? () => setHotId(trip.id) : undefined} onMouseLeave={side ? () => setHotId(null) : undefined}
             ref={(el) => { if (el) items.current.set(trip.id, el); else items.current.delete(trip.id); }}>
-            {card(trip, { feat: trip.id === featId })}
+            <ListCard {...r2(trip)} />
           </li>
         );
         // G12 early results: one quiet line while trips are still priced; it
@@ -633,13 +697,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
         );
         // G12 R2: with rows, the best pick and the diverse five, then the
         // rows, then the rest of the list under "Keep looking".
-        const list = rows.length ? (
-          <>
-            <ol className="tff-list">{trips.slice(0, PAGE).map(item)}</ol>
-            {/* T1103: after the short setup, the way to fit the trips closer
-                (K1 step D, stage 3: under the first trips, so the best pick
-                leads the page). */}
-            {refine}
+        const rowsSection = rows.length > 0 && (
             <section className="tff-rows" aria-labelledby="tff-rows-h">
               <h3 className="tff-rows-h" id="tff-rows-h">{t('tf.row.label')}</h3>
               {rows.map((r) => (
@@ -656,13 +714,37 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
                 </div>
               ))}
             </section>
+        );
+        // K1 Plan round 2 (comp v4 final-06): the swipe deck, one trip at a
+        // time; "Toon meer reizen" is the deck's last slot.
+        const deck = (
+          <TripDeck trips={trips.slice(0, shown)} destinations={destinations}
+            renderCard={(trip, current) => <SwipeCard {...r2(trip)} current={current} />}
+            more={trips.length > shown ? <Button variant="quiet" onClick={() => setShown(shown + PAGE)}>{t('tf.list.more')}</Button> : null} />
+        );
+        const list = swipe ? (
+          <>
+            {deck}
+            {pricing > 0 && pricingLine(pricing)}
+            {refine}
+            {rowsSection}
+            {searchMoreSection}
+          </>
+        ) : rows.length ? (
+          <>
+            <ol className="tff-list r2l-list">{trips.slice(0, PAGE).map(item)}</ol>
+            {/* T1103: after the short setup, the way to fit the trips closer
+                (K1 step D, stage 3: under the first trips, so the best pick
+                leads the page). */}
+            {refine}
+            {rowsSection}
             {searchMoreSection}
             {trips.length > PAGE && <h3 className="tff-more-h">{t('tf.list.keepLooking')}</h3>}
-            {shown > PAGE && <ol className="tff-list">{trips.slice(PAGE, shown).map(item)}</ol>}
+            {shown > PAGE && <ol className="tff-list r2l-list">{trips.slice(PAGE, shown).map(item)}</ol>}
           </>
         ) : (
           <>
-            <ol className="tff-list">{trips.slice(0, shown).map(item)}</ol>
+            <ol className="tff-list r2l-list">{trips.slice(0, shown).map(item)}</ol>
             {pricing > 0 && pricingLine(pricing)}
             {refine}
             {searchMoreSection}
@@ -687,8 +769,9 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
           <Button variant="quiet" size="sm" haptic="tick" onClick={() => setSkips([])}>{t('tf.keep.unhide')}</Button>
         </p>
       )}
-      {(ml.undo || ticked.length >= 2) && (
+      {(ml.undo || ticked.length >= 2 || refused) && (
         <div className="tff-lines">
+          {refused && <p className="tff-dline" role="status"><span>{t('tf.cmp.full', { n: MAX_COMPARE })}</span></p>}
           {ml.undo && (
             <p className="tff-dline" role="status">
               <span>{t('tf.line.hidden', { name: hiddenName })}</span>
@@ -703,7 +786,7 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
           )}
         </div>
       )}
-      {(!onMap || side) && trips.length > shown && (
+      {(!onMap || side) && !swipe && trips.length > shown && (
         <div className="tff-more">
           <Button variant="quiet" onClick={() => setShown(shown + PAGE)}>{t('tf.list.more')}</Button>
         </div>
@@ -735,5 +818,6 @@ export function TripsForYou({ input = null, settings, trips: found, pricing = 0,
       )}
       </>)}
     </div>
+    </PlaceNames.Provider>
   );
 }

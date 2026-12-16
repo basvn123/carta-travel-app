@@ -54,6 +54,9 @@ const PAIRS = [
   ['--action', '--surface-page', 4.5, 'action link on the page'],
   ['--action', '--action-tint', 4.5, 'action text on its own tint (T363-a, T418)'],
   ['--action', '--surface-sunken', 4.5, 'action text on a sunken band'],
+  ['--r2-on-tile', '--r2-tile', 4.5, 'Plan round 2: an open answer on the ticket, words on an answer tile'],
+  ['--r2-on-tile', '--r2-tint-worst', 4.5, 'Plan round 2: Boeking toevoegen and the info pills on the terracotta tint'],
+  ['--action', '--plan-sand', 4.5, 'Plan round 2: "Hier ben je" under a step circle on the sand'],
   ['--action', '--dock-tint', 4.5, 'the place showing, on the dock capsule (K1, reel tabs v2)'],
   // The terracotta glass dock (owner, 2026-12-10), at its worst: the glass
   // over a white page, the white pill on it.

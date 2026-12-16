@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  TABS, todayISO, tripState, tripsByState, firstTab, draftFacts, dayBar, MAX_CELLS,
+  TABS, todayISO, tripState, isPlanningMeta, tripsByState, firstTab, draftFacts, dayBar, MAX_CELLS,
   hashSeed, postcardRoute, postmarkDay, POSTCARD_BOX, POSTCARD_SHAPES,
 } from '../src/planner/flow/trips/tripsModel.js';
 
@@ -20,17 +20,29 @@ test('a trip lands in past, upcoming or planning', () => {
   const today = '2026-12-16';
   assert.equal(tripState({ start: '2026-11-18', end: '2026-11-22' }, today), 'past');
   assert.equal(tripState({ start: '2026-12-01', end: '2026-12-25' }, today), 'upcoming', 'under way counts as upcoming');
-  assert.equal(tripState({ start: '2027-01-02', end: '' }, today), 'upcoming');
+  assert.equal(tripState({ start: '2027-01-02', end: '', stopCount: 2 }, today), 'upcoming');
+  // K1 Plan round 2 (bug 6): a dated draft with no route is still in planning.
+  assert.equal(tripState({ start: '2027-01-02', end: '2027-01-09', stopCount: 0 }, today), 'planning');
+  assert.equal(tripState({ start: '2027-01-02', end: '2027-01-09', account: true }, today), 'upcoming');
   assert.equal(tripState({ start: '2026-12-10' }, today), 'past', 'a one-day trip gone by');
   assert.equal(tripState({ months: [5] }, today), 'planning');
   assert.equal(tripState({}, today), 'planning');
 });
 
+test('Reizen reads a device draft as Plan does (bug 21)', () => {
+  const today = '2026-12-16';
+  assert.equal(isPlanningMeta({ start: '', stops: [], name: '' }, today), true, 'a paused draft with answers only');
+  assert.equal(isPlanningMeta({ start: '2027-01-02', end: '2027-01-09', stops: [] }, today), true, 'dated, no route');
+  assert.equal(isPlanningMeta({ start: '2027-01-02', end: '2027-01-09', stops: ['x'] }, today), false, 'a route makes it coming');
+  assert.equal(isPlanningMeta({ start: '2027-01-02', stops: [], planId: 'p1' }, today), false, 'an account plan is coming');
+  assert.equal(isPlanningMeta(null, today), true);
+});
+
 test('the segments sort as before and the first with a trip shows', () => {
   const today = '2026-12-16';
   const by = tripsByState([
-    { id: 'a', start: '2027-02-14', end: '2027-02-18' },
-    { id: 'b', start: '2027-01-02', end: '2027-01-09' },
+    { id: 'a', start: '2027-02-14', end: '2027-02-18', stopCount: 1 },
+    { id: 'b', start: '2027-01-02', end: '2027-01-09', stopCount: 3 },
     { id: 'c', start: '2026-10-02', end: '2026-10-09' },
     { id: 'd', start: '2026-11-18', end: '2026-11-21' },
     { id: 'e', updatedAt: 5 },
