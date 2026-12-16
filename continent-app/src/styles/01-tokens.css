@@ -516,7 +516,7 @@
   --text-face-lg:     38px;
 
   /* The Plan opening (T743): read only by 86-plan-flow.css. */
-  --plan-ground:      var(--surface-page);
+  --plan-ground:      var(--plan-sand);   /* K1 round 2 (owner note 80): the Plan flow stands on the warm sand, never the cool stone */
   --text-plan-hero:   clamp(32px, 3.9vw, 56px);
   --tracking-plan:    -0.025em;
 
@@ -860,7 +860,7 @@
   --plan-photo-melt:  linear-gradient(180deg, var(--mask-solid) 0%, var(--mask-solid) 52%, rgb(0 0 0 / 0.5) 76%, transparent 100%);
   --plan-sand:        #f4ebdf;
   --plan-sand-mid:    #f2ece3;
-  --plan-ground-melt: linear-gradient(180deg, var(--plan-sand) 0%, var(--plan-sand-mid) 46%, var(--surface-page) 100%);
+  --plan-ground-melt: linear-gradient(180deg, var(--plan-sand) 0%, var(--plan-sand-mid) 100%);   /* round 2 (note 80): no stone at its foot */
   --plan-cream:       #fbf5ec;   /* plates, discs, rows and sheets: warm, never white */
   --plan-q-top:       150px;     /* the question starts under the Style tab */
   --plan-go-h:        56px;      /* the one loud pill (owner 2026-12-09: was 62, "not too big") */
@@ -885,6 +885,106 @@
   --radius-flow:     26px;      /* the open sliver and the next trip's card */
   /* The Plan question flow (K1, reel tabs v2, checkpoint D1). */
   --plan-disc-bg:     #ecdfcd;   /* an answer's icon disc on the sand ground */
+  /* K1 Plan round 2 (owner notes 80 to 84): the ticket through the whole flow,
+     the style as a little stack of cards, the step you are on as a cream lift. */
+  --r2-tile:          #ecdcc9;   /* the ticket and the answer tiles on the sand */
+  --r2-mark-back:     #cfa182;   /* the style stack's back card */
+  --r2-mark-mid:      #e2c2a5;   /* its middle card */
+  --radius-r2-ticket: 24px;
+  --radius-r2-mark:   9px;
+  --text-r2-tk:       19px;      /* Van and Naar on the ticket */
+  --text-r2-tk-line:  16px;      /* the same on the one-line ticket */
+  --shadow-r2-now:    0 0 0 2px var(--action), 0 10px 16px -12px rgb(120 50 20 / 0.6);
+  --shadow-r2-open:   inset 0 0 0 1.5px rgb(165 74 38 / 0.45);
+  --shadow-r2-mark:   0 6px 10px -6px rgb(60 30 10 / 0.55);
+  --shadow-r2-mark-on: 0 0 0 2px var(--plan-cream), 0 6px 10px -6px rgb(60 30 10 / 0.55);
+  --shadow-r2-ticket: 0 14px 26px -22px rgb(60 30 10 / 0.6);
+  /* lane F, the question screens (comp v4 final-00 to 05, 11) */
+  --text-r2-q:        33px;      /* a question's title */
+  --text-r2-age:      28px;      /* the chosen age, large */
+  --radius-r2-glyph:  15px;      /* an answer tile's icon square */
+  --r2-glyph-on:      rgb(251 244 234 / 0.18);   /* the icon square on a chosen (terracotta) tile */
+  --r2-cta-h:         62px;      /* the main pill at a question's foot */
+  --r2-step-c:        56px;      /* a draft's step circle */
+  --shadow-r2-cut:    0 0 0 2px var(--plan-sand);   /* a tick badge cut out of the sand */
+  --r2-gap:           10px;      /* between answer tiles (comp .grid2) */
+  --text-r2-setp:     15px;      /* the Reisinstellingen pill */
+  --r2-kid-pad:       14px 0 12px;   /* a child's ages tile */
+  --r2-route-h:       54px;      /* the ticket's Van and Naar row */
+  --r2-on-tile:       var(--umber-700);   /* terracotta words on a tile or the tint (the action colour reads 4.3 there) */
+  --r2-tint-worst:    #ecdbcd;   /* --r2-tint over the sand, solid, for the contrast check */
+  /* Lane D: De reis (comp final-09, f-trip): the photo carries the screen, one figure, the split as circles. */
+  --r2-trip-hero-h:   440px;     /* the photo on a phone */
+  --r2-trip-scrim:    linear-gradient(180deg, rgb(20 12 6 / 0.32) 0%, rgb(20 12 6 / 0) 24%, rgb(20 12 6 / 0) 40%, rgb(20 12 6 / 0.78) 92%);
+  --r2-glass:         rgb(251 245 236 / 0.76);   /* a disc on the photo */
+  --r2-tint:          rgb(165 74 38 / 0.1);      /* a fact's icon circle */
+  --r2-food:          #dcae8b;   /* the food circle, lighter than the bed's terracotta; ink on it 8:1 */
+  --r2-dash:          rgb(165 74 38 / 0.55);     /* the open flight's dashed ring, the plus between circles */
+  --r2-dash-quiet:    rgb(30 36 33 / 0.3);       /* no flight's ring */
+  --r2-bub:           clamp(100px, 31.8vw, 128px); /* the largest circle: 124 at 390 */
+  --radius-r2-lift:   30px;      /* the sand rising over the photo */
+  --r2-trip-lift:     26px;      /* how far the sand rises over it */
+  --r2-trip-inset:    20px;      /* the name and the figure from the screen's edge */
+  --r2-trip-fade:     linear-gradient(180deg, rgb(244 235 223 / 0), var(--plan-sand) 45%);   /* the sand behind the pinned pill */
+  --text-r2-trip:     clamp(36px, 11.8vw, 46px); /* the name on the photo: 46 at 390 */
+  --text-r2-fig:      clamp(48px, 14.88vw, 58px); /* the one figure: 58 at 390 */
+  --text-r2-bub:      19px;      /* a figure in a circle */
+  --text-r2-bub-sm:   15px;      /* the same in a smaller circle */
+  --shadow-r2-bed:    0 18px 26px -16px rgb(120 50 20 / 0.7);
+  --shadow-r2-food:   0 18px 26px -18px rgb(120 50 20 / 0.55);
+  --shadow-r2-stamp:  0 0 0 3px var(--plan-cream), 0 0 0 5px var(--action), 0 14px 20px -12px rgb(60 30 10 / 0.6);
+  --shadow-r2-go:     0 18px 30px -14px rgb(120 50 20 / 0.65);
+  --shadow-r2-ring:   inset 0 0 0 3px var(--action);   /* the route's open end */
+  /* Lane L: Reizen voor jou (comp final-06, final-07), Help me kiezen (final-08), Je concept (final-12). */
+  --r2l-scrim:        linear-gradient(180deg, rgb(20 12 6 / 0.2) 0%, rgb(20 12 6 / 0) 30%, rgb(20 12 6 / 0) 44%, rgb(20 12 6 / 0.74) 100%);
+  --r2l-scrim-tile:   linear-gradient(180deg, rgb(20 12 6 / 0) 35%, rgb(20 12 6 / 0.7) 100%);
+  --r2l-hair:         rgb(30 36 33 / 0.14);      /* the stub's perforation, an empty tick box's edge */
+  --r2l-quiet-ring:   inset 0 0 0 1.5px rgb(30 36 33 / 0.22);
+  --r2l-ph-w:         136px;     /* the list card's photo */
+  --r2l-ph-h:         178px;
+  --r2l-deck-w:       min(310px, calc(100vw - 56px));   /* one swipe card, the next peeking in */
+  --r2l-deck-h:       360px;
+  --r2l-stamp:        54px;      /* a trip's round stamp over the deck */
+  --r2l-stamp-on:     64px;
+  --radius-r2l-photo: 24px;
+  --radius-r2l-deck:  30px;
+  --radius-r2l-disc:  10px;      /* bed, food and flight icon squares */
+  --radius-r2l-box:   7px;       /* the Vergelijk tick box */
+  --text-r2l-pill:    14.5px;    /* Help me kiezen, Sorteren en filters */
+  --text-r2l-unit:    12.5px;    /* "voor 2, zonder de vlucht" under a total */
+  --text-r2l-fs:      13.5px;    /* "Zoek vlucht", "Geen vlucht" on the list card */
+  --r2l-box-ring:     inset 0 0 0 2px rgb(30 36 33 / 0.35);
+  --radius-r2l-tile:  22px;      /* a photo answer in Help me kiezen */
+  --text-r2l-head:    25px;      /* "Reizen voor jou" */
+  --text-r2l-head-fit: clamp(21px, 6.4vw, 25px);   /* the same beside the three-way view switch on a phone */
+  --text-r2l-fig:     28px;      /* the list card's total */
+  --text-r2l-name:    20px;      /* the name on the list card's photo */
+  --text-r2l-deck:    32px;      /* the name on a swipe card */
+  --text-r2l-stub:    30px;      /* the stub's total */
+  --text-r2l-stub-day: 21px;     /* its per day figure */
+  --text-r2l-part:    15.5px;    /* bed, food and the flight's figure */
+  --text-r2l-q:       24px;      /* a Help me kiezen question */
+  --shadow-r2l-photo: 0 18px 30px -24px rgb(60 30 10 / 0.7);
+  --shadow-r2l-deck:  0 24px 40px -30px rgb(60 30 10 / 0.7);
+  --shadow-r2l-stub:  0 16px 26px -14px rgb(60 30 10 / 0.55);
+  --shadow-r2l-stamp: 0 0 0 2px var(--plan-sand), 0 0 0 3.5px rgb(30 36 33 / 0.12);
+  --shadow-r2l-stamp-on: 0 0 0 3px var(--plan-sand), 0 0 0 5.5px var(--action), 0 12px 18px -10px rgb(120 50 20 / 0.6);
+  --shadow-r2l-tile-on: 0 0 0 3px var(--plan-sand), 0 0 0 6px var(--action);
+  --shadow-r2l-card:  0 16px 24px -16px rgb(60 30 10 / 0.5);
+  /* Lane S: Reisinstellingen on the sand, Je reizen, Plan je dag (comp final-10, final-13). */
+  --radius-ps2-card:  24px;      /* a group's rows on one tile card */
+  --radius-ps2-icon:  13px;      /* a row's icon square */
+  --radius-ps2-es:    30px;      /* an empty state's tile */
+  --radius-ps2-pc:    18px;      /* the postcard in it */
+  --text-ps2-es:      22px;      /* an empty state's title */
+  --text-ps2-sub:     13.5px;    /* a short line under a title */
+  --text-ps2-sheet-h: 25px;      /* Reisinstellingen, the sheet's title */
+  --text-ps2-q:       33px;      /* Plan je dag */
+  --text-ps2-dc:      27px;      /* a draft's name on its photo */
+  --ps2-scrim:        linear-gradient(180deg, rgb(20 12 6 / 0) 30%, rgb(20 12 6 / 0.75));
+  --shadow-ps2-pc:    0 16px 24px -16px rgb(60 30 10 / 0.5);
+  --shadow-ps2-cta:   0 14px 24px -14px rgb(120 50 20 / 0.7);
+  --ps2-stamp-ring:   inset 0 0 0 2px rgb(165 74 38 / 0.45);
   --plan-hair:        rgb(30 36 33 / 0.1);   /* the hairline between answer rows, the dash track */
   --plan-hair-ring:   inset 0 0 0 1px var(--plan-hair);       /* a cream field, row or disc's hairline edge */
   --plan-edge-ring:   inset 0 0 0 var(--plan-edge) var(--action);   /* a focused cream field's one terracotta edge */

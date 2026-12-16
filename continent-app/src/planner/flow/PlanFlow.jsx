@@ -5,21 +5,22 @@ import { Button } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { StyleTab } from '../../components/StyleTab.jsx';
 import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
 import { FlowSide, usePersonaFit } from './FlowSide.jsx';
 import { personaOf } from '../../lib/recommend/persona.js';
 import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
-import { askedSetup, askOpen, basicsOf, createCount, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
+import { askedSetup, askOpen, basicsOf, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
 import { exploreAnswers, seedToSettings } from '../../lib/plan/seed.js';
 import { startDoor } from '../../lib/plan/startDoor.js';
 import { bookedLanding } from '../../lib/plan/doors.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { markQuickStart } from './quickStart.js';
-import { onResumeAsked, recallPlace, rememberPlace, takeResume } from './flowMemory.js';
+import { onResumeAsked, placeOf, recallPlace, rememberPlace, takeResume } from './flowMemory.js';
+import { isQuestionScreen, markHandOff, onNowAdd, takeNowAdd } from './flowBack.js';
+import { draftOf } from './draftSteps.js';
 import { todayISO } from '../../lib/dates.js';
 import { tripOnNow } from './home/tripOnNow.js';
 import '../../styles/97-plan-r1b-t.css';
@@ -37,6 +38,16 @@ import { CartaTrips } from './CartaTrips.jsx';
 import { PageBar } from '../../browse/PageBar.jsx';
 import { tripsStore } from '../tripsStore.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import { QuestionTicket } from './ticket/QuestionTicket.jsx';
+import { ResumeSheet } from './ResumeSheet.jsx';
+import { TellLiveContext } from './stepNext.js';
+
+/** The sheets over Plan home that are steps of the run too (not tied to one trip). */
+const SHEETS = ['kind', 'now'];
+
+function histState() {
+  try { return window.history.state || {}; } catch { return {}; }
+}
 
 /**
  * PlanFlow (T654, T655), the Plan place with nothing open yet: the opening
@@ -54,33 +65,53 @@ import { useAuth } from '../../auth/AuthContext.jsx';
  *                      { screen: 'seed', seed, n } from App's openPlan
  *   onLandTrip(shared) G12 B2: a booked trip straight onto the trip page
  *                      (App's pendingSharedTrip)
+ *   onTripToday(trip)  K1 Plan round 2 (a03): the trip under way, opened on
+ *                      today ({ id, device, planId }); without it the day page
  *
  * T809: the opening lists every trip on this device (tripsStore) and, signed
  * in, the account's trips; Start planning always starts a new one.
+ *
+ * K1 Plan round 2 (c01, bugs 1, 5, 8, 15 and 22): every question and the two
+ * sheets are a step in the browser history (state.cartaFlow, the same
+ * same-address entries Explore's place layers push), so the phone's back
+ * gesture, the browser's Back and the flow's own back all go one step back
+ * and never out of the app. The trips sit one step above the last question
+ * (flowBack.js is the way back from there).
  */
 export function PlanFlow({
   onNavigate, onCreated, onAddPast = null, onOpenJourney = null, onOpenPlan = null, destinations = null, pageOver = false,
-  openAt = null, onInnerChange = null, onLandTrip = null,
+  openAt = null, onInnerChange = null, onLandTrip = null, onTripToday = null,
 }) {
   const { t, lang } = useI18n();
   const months = useMonths();
   const bcp47 = useBcp47();
-  const [trips, removePlan] = useHomeTrips(destinations);
   const [settings, save] = useTripSettings();
   const app = useSettings();
   // Your trip so far counts the places that fit, once the answers weigh any (as on the guide questions).
   const fit = usePersonaFit(personaOf(settings.guide));
-  // T1123 (G4): a reload in the middle of the setup comes back to the same
-  // question (the answers were never lost, only the screen), not to the
-  // opening, whose Start planning would begin another trip.
-  const [kept] = useState(() => (settings.trip.created ? null
-    : recallPlace('opening', tripsStore.getActiveId(), ['tell', ...askedSetup(settings), 'create', 'kind', 'now'])));
-  // K1 (reel tabs v2, checkpoint D1): the cross on a question leaves for
-  // Plan home with the place kept as paused; a reload then lands on Plan
-  // home too, and the + ("Continue") or the toast picks the run up again.
-  const [screen, setScreen] = useState(kept?.paused ? 'home' : kept?.screen || 'home');
-  const [pausedAt, setPausedAt] = useState(kept?.paused ? kept.screen : null);
+  // Where the run opens (T1123, round 2): the step the history entry names
+  // (a reload, or Back from the trips), or the question lane L's way back
+  // kept (flowBack `back`); else Plan home, with a run left open offered as
+  // "Ga verder" (the + and the sheet), never reopened by itself (bug 22).
+  const [kept] = useState(() => {
+    const id = tripsStore.getActiveId();
+    const allowed = ['tell', ...askedSetup(settings), 'create', ...SHEETS];
+    const st = histState();
+    const k = recallPlace('opening', id, allowed);
+    if (st.cartaFlow && allowed.includes(st.cartaFlow) && (st.cartaFlowTrip === id || SHEETS.includes(st.cartaFlow))) {
+      return { ...(k || {}), screen: st.cartaFlow, at: true };
+    }
+    if (k?.back) return { ...k, at: true, enter: true };
+    if (k && !k.last && !settings.trip.created && isQuestionScreen(k.screen)) return { ...k, paused: true, at: false };
+    return k?.paused && isQuestionScreen(k.screen) ? { ...k, at: false } : null;
+  });
+  const [screen, setScreen] = useState(kept?.at ? kept.screen : 'home');
+  // Round 2 (bug 7, lane S): the list is read again each time the flow returns to Plan home.
+  const [trips, removePlan] = useHomeTrips(destinations, screen === 'home');
+  const [pausedAt, setPausedAt] = useState(kept && !kept.at ? kept.screen : null);
   const [toast, setToast] = useState(false);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
   // House style: the question settles in when the step changes (presentation only).
   const stepRef = useRef(null);
   useStepIn(stepRef, screen);
@@ -98,14 +129,22 @@ export function PlanFlow({
   // T1103: the trip-kind sheet is asked only while a trip is under way.
   const [kindAsked, setKindAsked] = useState(Boolean(kept?.kindAsked));
   // K1 Plan round 1: the run opened on Tell (Naar, a typed line, a booking),
-  // so Tell stays its first step in the count and on the way back even when
-  // nothing was typed there.
-  const [tellRun, setTellRun] = useState(Boolean(kept?.tellRun));
+  // so Tell stays its first step on the way back even when nothing was typed.
+  // Lane L's "Kies zelf een plek" keeps { screen: 'tell', back: true }: Tell then leads the run.
+  const [tellRun, setTellRun] = useState(Boolean(kept?.tellRun || kept?.screen === 'tell'));
   useEffect(() => {
+    const id = tripsStore.getActiveId();
     const keep = screen !== 'home' && screen !== 'carta';
-    rememberPlace('opening', tripsStore.getActiveId(), keep ? { screen, kindAsked, tellRun } : pausedAt ? { screen: pausedAt, kindAsked, tellRun, paused: true } : null);
+    if (keep) { rememberPlace('opening', id, { screen, kindAsked, tellRun }); return; }
+    if (pausedAt) { rememberPlace('opening', id, { screen: pausedAt, kindAsked, tellRun, paused: true }); return; }
+    // The question a made trip handed over from stays, for the way back from the trips.
+    if (!recallPlace('opening', id, null)?.last) rememberPlace('opening', id, null);
   }, [screen, kindAsked, tellRun, pausedAt]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // "Je was bezig met een plan" (c04, d04): the door taken while a draft waits.
+  const [resumeAsk, setResumeAsk] = useState(null);
+  // Tell's live reading, so the ticket on top fills as the words are read.
+  const [tellLive, setTellLive] = useState(null);
   const gearRef = useRef(null);
   const sheetRef = useRef(null);
   const Title = pageOver ? 'div' : 'h1';
@@ -116,7 +155,7 @@ export function PlanFlow({
   useEffect(() => { onInnerChange?.(screen === 'carta'); }, [screen, onInnerChange]);
   useEffect(() => () => onInnerChange?.(false), [onInnerChange]);
   const pageBar = (
-    <PageBar t={t} className="pf-bar" backLabel={t('dayws.crumbPlan')} onBack={() => setScreen('home')}
+    <PageBar t={t} className="pf-bar" backLabel={t('dayws.crumbPlan')} onBack={() => leave()}
       name={t('pf.carta.title')} nameOn />
   );
   // The toast after the cross stays for --dur-note, shown once.
@@ -132,7 +171,7 @@ export function PlanFlow({
   // screen reader hears the new question and a phone shows its start.
   useEffect(() => {
     // Plan home, and the two sheets over it (a sheet takes the focus itself).
-    if (screen === 'home' || screen === 'kind' || screen === 'now') return;
+    if (screen === 'home' || SHEETS.includes(screen)) return;
     const el = sheetRef.current?.querySelector('.pf-title');
     if (el) el.focus({ preventScroll: true });
     sheetRef.current?.scrollIntoView?.({ block: 'start' });
@@ -144,16 +183,87 @@ export function PlanFlow({
   // kid ages whenever children come; then the trip is made and the planner
   // walks the help-me-choose questions the style leaves open.
   const list = useMemo(() => ['tell', ...askedSetup(settings), 'create'], [settings]);
-  const go = (id) => setScreen(id);
+
+  /* ---- The history: one entry per step (round 2, c01) ---- */
+  const depth = () => Number(histState().cartaFlowDepth) || 0;
+  const pushStep = (id) => {
+    try {
+      const st = histState();
+      window.history.pushState({ ...st, cartaFlow: id, cartaFlowTrip: tripsStore.getActiveId(), cartaFlowDepth: depth() + 1 }, '', window.location.href);
+    } catch { /* sandboxed: the screen still changes */ }
+  };
+  /** The step before `id` on the way back: the questions asked, Tell when the run opened on it, then the sheets. */
+  const stepBefore = (id, s = settings) => {
+    if (id === 'kind') return null;
+    if (id === 'now') return 'kind';
+    const l = ['tell', ...askedSetup(s), 'create'];
+    let k = prevScreen(l, id);
+    while (k && (k === 'tell' ? !(tellRun || (s.note || '').trim() || s.kind === 'now') : !askOpen(s, k))) k = prevScreen(l, k);
+    if (k) return k;
+    if (s.kind === 'now' && kindAsked) return 'now';
+    return kindAsked ? 'kind' : null;
+  };
+  /** A step: one history entry, so Back returns here. */
+  const go = (id) => {
+    if (id === screenRef.current) return;
+    if (id === 'home') { leave(); return; }
+    pushStep(id);
+    setScreen(id);
+  };
+  /** Open the run on `id` with the steps before it under it, so Back walks them in order (resume, lane L's way back). */
+  const enterAt = (id) => {
+    const chain = [];
+    for (let k = id; k && chain.length < 16; k = stepBefore(k)) chain.unshift(k);
+    chain.forEach(pushStep);
+    setScreen(id);
+  };
+  /** Down to Plan home over every step of the run (the cross, a sheet's close). */
+  const leave = () => {
+    const d = histState().cartaFlow ? depth() : 0;
+    if (d > 0) { try { window.history.go(-d); return; } catch { /* sandboxed */ } }
+    setScreen('home');
+  };
+  // The phone's back gesture and the browser's Back land here.
+  useEffect(() => {
+    const onPop = (e) => {
+      const st = e.state || {};
+      const id = tripsStore.getActiveId();
+      const cur = screenRef.current;
+      if (st.cartaFlow && (st.cartaFlowTrip === id || SHEETS.includes(st.cartaFlow))) {
+        setScreen(st.cartaFlow);
+        return;
+      }
+      // Below the run: Plan home. A question left this way is a paused run.
+      if (isQuestionScreen(cur)) {
+        setPausedAt(cur);
+        rememberPlace('opening', id, { screen: cur, kindAsked, tellRun, paused: true });
+      }
+      setScreen('home');
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [kindAsked, tellRun]);
+  // Lane L's way back (flowBack `back`): the steps before the kept question go under it.
+  // Once only: React runs a mount effect twice in development, and a second
+  // run would push the steps again (Back would then stand still).
+  const entered = useRef(false);
+  useEffect(() => {
+    if (entered.current || !kept?.enter || !kept.screen) return;
+    entered.current = true;
+    if (histState().cartaFlow === kept.screen) return;
+    setScreen('home');
+    enterAt(kept.screen);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once, on arrival
+
   /** The cross: out to Plan home, every answer kept, the place paused. */
-  const closeOut = () => { setPausedAt(screen); setToast(true); go('home'); };
+  const closeOut = () => { setPausedAt(screen); setToast(true); leave(); };
   /** "Continue": back to the question the cross left, or the first one still open. */
   const resume = () => {
     const at = pausedAt;
     setPausedAt(null);
     setToast(false);
     if (!at) return;
-    go([...list, 'kind', 'now'].includes(at) ? at : firstAsked(settings) || 'create');
+    enterAt([...list, ...SHEETS].includes(at) ? at : firstAsked(settings) || 'create');
   };
   const resumeRef = useRef(resume);
   resumeRef.current = resume;
@@ -183,7 +293,9 @@ export function PlanFlow({
     if (!nothingBooked(s) && landBooked(s)) return;
     save(normalizeSettings({ ...s, trip: { ...s.trip, name: (s.trip.name || '').trim(), created: s.trip.created || Date.now() } }));
     markQuickStart(mode);
-    rememberPlace('opening', tripsStore.getActiveId(), null);
+    // Round 2 (bug 8): the question the trips came from stays, so their Back returns to it.
+    markHandOff(tripsStore.getActiveId(), screenRef.current, { tellRun, kindAsked });
+    if (!isQuestionScreen(screenRef.current)) rememberPlace('opening', tripsStore.getActiveId(), null);
     if (onCreated) onCreated();
   };
   /** G12 B2 (lane L4, S7): a trip with bookings Viantra can place lands on
@@ -198,6 +310,43 @@ export function PlanFlow({
     onLandTrip(shared);
     return true;
   };
+
+  /* ---- The doors (one entrance, K1 Plan round 1; round 2 c04, bug 2) ---- */
+  const tellNext = useRef(false);
+  // K1 (control audit P19): "Surprise me" is the fast path, straight to the
+  // priced trips; quickStop and the trip-kind sheet still guard it.
+  const fastNext = useRef(false);
+  // The door waiting on the trip-kind sheet: the new trip starts on its
+  // choice, in the same tap as the priced trips (bug 2: started before the
+  // sheet, the trip planner mounted on the new trip before the fast path's
+  // mark was set, and the second Verras me landed on a bare "Mijn reis").
+  const pendingDoor = useRef(null);
+  /** The draft the door would leave: the open trip, still in planning, with answers and a step. */
+  const waitingDraft = () => {
+    const id = tripsStore.getActiveId();
+    const entry = tripsStore.list().find((x) => x.id === id);
+    if (!entry || entry.meta.status !== 'planning' || entry.meta.planId) return null;
+    if (!(entry.meta.answers > 0 || entry.meta.created)) return null;
+    const place = placeOf(id);
+    // A made trip left on its priced list is not paused: only its cross pauses it.
+    if (!place || (place.where === 'trip' && !place.paused)) return null;
+    const d = draftOf(tripsStore.settingsOf(id), place);
+    return d ? { ...d, id, meta: entry.meta, place } : null;
+  };
+  /** A new trip from a door's settings; `kind` 'now' for a trip under way. */
+  const beginTrip = (d, kind = 'new') => {
+    fastNext.current = d.fast;
+    tellNext.current = d.tell;
+    setTellRun(d.tell);
+    tripsStore.startNew();
+    const style = app?.travelStyles?.active || null;
+    const base = seedToSettings(d.seed || {}, { style, explore: exploreAnswers(app?.model || null) });
+    let s = d.text ? normalizeSettings({ ...base, note: d.text }) : base;
+    if (kind === 'now') s = normalizeSettings({ ...s, kind: 'now' });
+    save(s);
+    setKind(kind);
+    return s;
+  };
   /**
    * The one entrance (K1 Plan round 1, owner note 73 b): every door that
    * plans a trip starts it here, on Plan home and from another tab alike.
@@ -205,34 +354,34 @@ export function PlanFlow({
    * door's seed pins what it fixes (seedToSettings: style < Explore < seed);
    * then the flow asks only what is still open. What a door may carry
    * (tell, text, fast, seed, group, kindSheet): lib/plan/startDoor.js.
+   * Round 2 (d04): with a draft waiting, "Je was bezig met een plan" first.
    */
-  const tellNext = useRef(false);
-  // K1 (control audit P19): "Surprise me" is the fast path, straight to the
-  // priced trips; quickStop and the trip-kind sheet still guard it.
-  const fastNext = useRef(false);
-  const startTrip = (door = {}) => {
+  const startTrip = (door = {}, { fresh = false } = {}) => {
     // T1103 (G12, P-33): the choice between a new trip and the one under
     // way is asked only when a trip is under way today.
     const d = startDoor(door, { underWay: tripUnderWay(trips, todayISO()) });
     // A group door with nothing to seed (no id) does nothing, as Vrienden's event did.
     if (!d) return;
-    fastNext.current = d.fast;
-    // Another trip drops a paused run (its answers stay in that trip's draft).
+    if (!fresh) {
+      const waiting = waitingDraft();
+      if (waiting) { setResumeAsk({ door, draft: waiting }); return; }
+    }
     setPausedAt(null);
     setToast(false);
-    // Naar and the booked chip open Tell (its typed sentence and upload) even with no line.
-    tellNext.current = d.tell;
-    setTellRun(d.tell);
-    tripsStore.startNew();
-    const style = app?.travelStyles?.active || null;
-    const base = seedToSettings(d.seed || {}, { style, explore: exploreAnswers(app?.model || null) });
-    const s = d.text ? normalizeSettings({ ...base, note: d.text }) : base;
-    save(s);
-    setKind('new');
-    const ask = d.kindSheet;
-    setKindAsked(ask);
-    if (ask) { go('kind'); return; }
-    afterKind(s);
+    pendingDoor.current = d;
+    setKindAsked(d.kindSheet);
+    if (d.kindSheet) { go('kind'); return; }
+    afterKind(beginTrip(d));
+  };
+  /** "Ga verder" on the sheet: the draft's own step, its answers in the ticket. */
+  const continueDraft = (draft) => {
+    setResumeAsk(null);
+    setPausedAt(null);
+    setToast(false);
+    if (draft.place?.where === 'trip' || draft.next === 'trips') { onNavigate('trip'); return; }
+    setTellRun(Boolean(draft.place?.tellRun));
+    setKindAsked(false);
+    enterAt(draft.next || firstAsked(draft.settings) || 'booked');
   };
   // G12 B2 (lane L3): a seed from another tab (App's openPlan, also
   // Vrienden's carta:plan-group event) enters through the same door, so a
@@ -254,27 +403,46 @@ export function PlanFlow({
     const l = ['tell', ...askedSetup(s), 'create'];
     // Skip what the style, the words or the source page hold (the question
     // rule); a question answered on its own screen is the next stop again.
-    const resume = stopResume.current;
-    const k = nextAfterAnswer(l, id, s, resume);
+    const resumeMode = stopResume.current;
+    const k = nextAfterAnswer(l, id, s, resumeMode);
     // A trip under way keeps its Create screen (it names a trip already
     // travelled); a new trip goes straight to its priced trips.
-    if (k === 'create' && s.kind !== 'now') { quickCreate(s, resume || 'ask'); return; }
+    if (k === 'create' && s.kind !== 'now') { quickCreate(s, resumeMode || 'ask'); return; }
     stopResume.current = null;
     go(k);
   };
-  // Back passes over what was never asked (held by the style, the words or
-  // the source page), and over Tell when the run did not open on it.
+  // Back is one step of the history (round 2): the step before, as the
+  // phone's gesture goes. With no step of the run under it (a sandboxed
+  // history), the step before in the walk.
   const back = () => {
     stopResume.current = null;
-    let k = prevScreen(list, screen);
-    while (k && (k === 'tell' ? !(tellRun || (settings.note || '').trim()) : !askOpen(settings, k))) k = prevScreen(list, k);
-    go(k || (kindAsked ? 'kind' : 'home'));
+    if (histState().cartaFlow === screen && depth() > 1) { window.history.back(); return; }
+    const k = stepBefore(screen);
+    if (k) { try { window.history.replaceState({ ...histState(), cartaFlow: k, cartaFlowTrip: tripsStore.getActiveId() }, '', window.location.href); } catch { /* sandboxed */ } setScreen(k); return; }
+    leave();
+  };
+  // a03 (lane S): the day page's "Reis toevoegen" adds the trip under way as it is.
+  const nowAddRef = useRef(null);
+  nowAddRef.current = () => {
+    setKindAsked(false);
+    beginTrip({ ...startDoor({}), fast: false, tell: true }, 'now');
+    setTellRun(true);
+    go('tell');
+  };
+  useEffect(() => {
+    if (takeNowAdd()) nowAddRef.current();
+    return onNowAdd(() => { takeNowAdd(); nowAddRef.current(); });
+  }, []);
+  /** A tap on the ticket: that step (Naar opens Tell, which then leads the run). */
+  const jump = (id) => {
+    if (id === 'tell') setTellRun(true);
+    go(id);
   };
 
   // The opening is a page of its own on warm paper (T743): no map, no sheet.
   // K1 (checkpoint D1): "What do you want to plan?" and "On a trip now" are
   // sheets over it, not steps of their own.
-  if (screen === 'home' || screen === 'kind' || screen === 'now') {
+  if (screen === 'home' || SHEETS.includes(screen)) {
     return (
       <div className="pf is-opening" ref={sheetRef}>
         <PlanHome
@@ -287,6 +455,13 @@ export function PlanFlow({
           onOpenTrip={(trip) => {
             if (trip.device) tripsStore.open(trip.id);
             if (trip.planId && onOpenPlan) { onOpenPlan(trip.planId); return; }
+            // Round 2 (c04): a draft still in its questions opens on its step.
+            if (trip.device && trip.status === 'planning') {
+              const id = tripsStore.getActiveId();
+              const place = placeOf(id);
+              const d = place ? draftOf(tripsStore.settingsOf(id), place) : null;
+              if (d && place.where === 'opening' && d.next !== 'trips') { continueDraft({ ...d, place }); return; }
+            }
             onNavigate('trip');
           }}
           onDeleteTrip={(trip) => {
@@ -311,29 +486,47 @@ export function PlanFlow({
             <Button variant="quiet" size="sm" className="pf-kept-go" haptic="tick" onClick={resume}>{t('pf.continue')}</Button>
           </div>
         )}
+        {resumeAsk && (
+          <ResumeSheet
+            draft={resumeAsk.draft}
+            onContinue={() => continueDraft(resumeAsk.draft)}
+            onNew={() => { const door = resumeAsk.door; setResumeAsk(null); startTrip(door, { fresh: true }); }}
+            onClose={() => setResumeAsk(null)}
+          />
+        )}
         {screen === 'kind' && (
           // Round 1b (comp v6-7): one tap goes on, no Ga verder; the cross closes.
           <KindSheet
-            onClose={() => go('home')}
+            onClose={() => leave()}
             now={tripOnNow(trips, todayISO())}
             onNow={() => { setKind('now'); go('now'); }}
             onNew={() => {
               setKind('new');
-              const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
-              if (s !== settings) save(s);
-              afterKind(s);
+              afterKind(beginTrip(pendingDoor.current || startDoor({})));
             }}
             onPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
           />
         )}
         {screen === 'now' && (
           <OnTripSheet
-            onBack={() => go('kind')}
-            onClose={() => go('home')}
+            onBack={() => back()}
+            onClose={() => leave()}
             onPick={(v) => {
-              if (v !== 'add') { onNavigate('day'); return; }
+              // a03 (bug 10): a day of the trip under way opens that trip on
+              // today; "today, here" opens the day page for where you are.
+              // With no trip under way both open the day page, whose empty
+              // state lane S draws; its own back returns here.
+              if (v === 'day') {
+                const under = tripUnderWayOf(trips, todayISO());
+                if (under && onTripToday) { onTripToday(under); return; }
+                if (under?.planId && onOpenPlan) { if (under.device) tripsStore.open(under.id); onOpenPlan(under.planId); return; }
+                if (under?.device) { tripsStore.open(under.id); onNavigate('trip'); return; }
+                onNavigate('day');
+                return;
+              }
+              if (v === 'today') { onNavigate('day'); return; }
               // T675: adding a trip under way asks where you are and until when.
-              if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
+              beginTrip({ ...(pendingDoor.current || startDoor({})), fast: false, tell: true }, 'now');
               setTellRun(true);
               go('tell');
             }}
@@ -369,9 +562,9 @@ export function PlanFlow({
     const whenWords = whenText(t, settings.when, months, bcp47);
     const steps = list.filter((id) => id !== 'create');
     const tell = screen === 'tell' || tellRun || Boolean((settings.note || '').trim());
-    // K1 (checkpoint D1): two groups, as the count reads: the basics, then
-    // the fine-tune questions (the rest of the setup and the guide questions
-    // the trip will ask). A trip under way has one list and no fork.
+    // K1 (checkpoint D1): two groups: the basics, then the fine-tune
+    // questions (the rest of the setup and the guide questions the trip will
+    // ask). A trip under way has one list and no fork.
     const now = settings.kind === 'now';
     const railItem = (id, i) => {
       const done = settings.answered.includes(id);
@@ -415,25 +608,27 @@ export function PlanFlow({
         onSettings={() => setSettingsOpen(true)}
       />
     );
-    // K1 (checkpoint D1): the count and the foot come from one place
-    // (flowGraph stepCount, footOf), shared with the guide questions.
+    const head = (
+      <SheetHead
+        onBack={back}
+        backLabel={t('pf.backOne')}
+        onClose={closeOut}
+        closeLabel={t('pf.exit')}
+        onSettings={() => setSettingsOpen(true)}
+        settingsRef={gearRef}
+      />
+    );
+    // c02: the ticket at the top of every question of a new trip; on Tell it
+    // fills as the words are read (TellLiveContext).
+    const ticket = !now ? (
+      <QuestionTicket settings={screen === 'tell' && tellLive ? tellLive : settings} screen={screen} onGo={jump} save={save} />
+    ) : null;
     if (screen === 'create') {
       // "On a trip: create" (checkpoint D1): the last question step, in the
-      // same dress, counted as the last of its run ("On a trip, 7 of 7"); no
-      // Style tab (a trip under way has none), the loud pill "Create trip".
-      const at = createCount(settings, { tell });
+      // same dress; no style (a trip under way has none), the loud pill "Create trip".
       body = (
-        <div className="pf-step pf-q pf-create" ref={stepRef} data-step="create" data-group={at?.group || ''}>
-          <SheetHead
-            onBack={back}
-            backLabel={t('pf.backOne')}
-            onClose={closeOut}
-            closeLabel={t('pf.exit')}
-            dashes={at ? { x: at.x, n: at.n } : null}
-            count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
-            onSettings={() => setSettingsOpen(true)}
-            settingsRef={gearRef}
-          />
+        <div className="pf-step pf-q pf-create r2q" ref={stepRef} data-step="create">
+          {head}
           <StepTitle text={t('pf.create.ask')} />
           <StepNextContext.Provider value={{ main: 'create', label: t('pf.create.go'), quiet: null }}>
             <CreateScreen
@@ -446,7 +641,6 @@ export function PlanFlow({
         </div>
       );
     } else {
-    const at = stepCount(settings, screen, { tell });
     const foot = footOf(settings, screen, { tell, resume: stopResume.current });
     const footCtx = {
       main: foot.main,
@@ -467,43 +661,33 @@ export function PlanFlow({
     };
     const showAfter = foot.main === 'show' && foot.group === 'basics' && !stopResume.current;
     body = (
-      <div className="pf-step pf-q" ref={stepRef} data-step={screen} data-group={at?.group || ''}>
-        <SheetHead
-          onBack={back}
-          backLabel={t('pf.backOne')}
-          onClose={closeOut}
-          closeLabel={t('pf.exit')}
-          dashes={at ? { x: at.x, n: at.n } : null}
-          count={at ? t(`pf.count.${at.group}`, { x: at.x, n: at.n }) : ''}
-          onSettings={() => setSettingsOpen(true)}
-          settingsRef={gearRef}
-        />
-        {/* The trip's style: the tab opens the Studio, where a pick is for this trip.
-            K1 Plan round 1 (comp v5): on Tell the ticket's Stijl row is that door,
-            and the ticket is the step's picture, so its title is for a screen reader. */}
-        {settings.kind !== 'now' && screen !== 'tell' && <StyleTab styleId={settings.style || ''} />}
-        <StepTitle text={q ? t(q.titleKey) : ''} className={screen === 'tell' && settings.kind !== 'now' ? 'sr-only' : ''} />
-        {settings.kind !== 'now' && <StyleHeld settings={settings} save={save} />}
-        <StepNextContext.Provider value={footCtx}>
-          <QuestionBody
-            id={screen}
-            settings={settings}
-            store={save}
-            commit={(s) => {
-              save(s);
-              // The last basic's main button shows the trips; its quiet one walks on.
-              if (showAfter && !viaQuiet.current) quickCreate(s, 'trips');
-              else next(screen, s);
-            }}
-          />
-        </StepNextContext.Provider>
+      <div className="pf-step pf-q r2q" ref={stepRef} data-step={screen} data-group={foot.group || ''}>
+        {head}
+        {ticket}
+        <StepTitle text={q ? t(screen === 'tell' && !now ? 'pf.r2.tellTitle' : q.titleKey) : ''} />
+        {!now && <StyleHeld settings={settings} save={save} />}
+        <TellLiveContext.Provider value={screen === 'tell' ? setTellLive : null}>
+          <StepNextContext.Provider value={footCtx}>
+            <QuestionBody
+              id={screen}
+              settings={settings}
+              store={save}
+              commit={(s) => {
+                save(s);
+                // The last basic's main button shows the trips; its quiet one walks on.
+                if (showAfter && !viaQuiet.current) quickCreate(s, 'trips');
+                else next(screen, s);
+              }}
+            />
+          </StepNextContext.Provider>
+        </TellLiveContext.Provider>
       </div>
     );
     }
   }
 
   return (
-    <div className="pf" ref={sheetRef}>
+    <div className="pf is-r2" ref={sheetRef}>
       <PlanStage rail={rail} side={side} sheetLabel={t('pf.sheet')}>
         {body}
       </PlanStage>
@@ -514,6 +698,11 @@ export function PlanFlow({
   );
 }
 
+/** The trip under way today as a door can open it ({ id, device, planId }), or null. */
+function tripUnderWayOf(trips, today) {
+  return (trips || []).find((x) => x && x.start && x.end && x.start <= today && x.end >= today) || null;
+}
+
 const NO_TRIPS = [];
 
 /**
@@ -521,7 +710,7 @@ const NO_TRIPS = [];
  * first, then the account's trips that no device trip already carries.
  * Re-read whenever the list changes (open, new, delete).
  */
-function useHomeTrips(destinations) {
+function useHomeTrips(destinations, home = true) {
   const { t } = useI18n();
   const { user } = useAuth() || {};
   const tick = useSyncExternalStore(tripsStore.subscribe, tripsStore.getActiveId);
@@ -605,7 +794,7 @@ function useHomeTrips(destinations) {
       };
     });
     return [...device, ...account];
-  }, [destinations, plans, tick, bump, t]); // eslint-disable-line react-hooks/exhaustive-deps -- tick and bump re-read the device list
+  }, [destinations, plans, tick, bump, t, home]); // eslint-disable-line react-hooks/exhaustive-deps -- tick, bump and home re-read the device list
   return [list, removePlan];
 }
 

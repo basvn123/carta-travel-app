@@ -2,11 +2,10 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { useI18n } from '../../i18n/index.jsx';
 import { plannerStore } from '../plannerStore.js';
 import { Button, IconButton } from '../../components/ui/index.js';
-import { ArrowRightIcon, HomeIcon, MapPinIcon, PlusIcon, SettingsIcon } from '../../components/Icons.jsx';
+import { SettingsIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { StyleTab } from '../../components/StyleTab.jsx';
-import { TripHead } from '../TripSummary.jsx';
-import { partyText } from '../../lib/party.js';
-import { PlanStage, SheetHead, StepTitle } from './PlanStage.jsx';
+import { PlanStage, SheetHead, StepTitle, StrokeText } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
 import { usePickTick, useFocusClearOfBar, useStepIn } from './paintGuard.js';
 import { QUESTIONS } from './questions.js';
@@ -19,17 +18,22 @@ import { fineOf } from './flowGraph.js';
 import { TripSettingsSheet } from './TripSettingsSheet.jsx';
 import { selectionOfPlan } from '../../lib/plan/doors.js';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
-import { GUIDE_SKIP, TRIPS_SCREEN, continueTo, footOf, landingOf, openingGuide, guideQuestions, guideScreens, openGuideQuestions, prevScreen, stepCount } from './flowGraph.js';
+import { GUIDE_SKIP, TRIPS_SCREEN, continueTo, footOf, landingOf, openingGuide, guideQuestions, guideScreens, prevScreen, stepCount } from './flowGraph.js';
 import { takePlan } from '../../lib/recommend/keptStore.js';
 import { clearQuickStart, peekQuickMode } from './quickStart.js';
 import { recallPlace, rememberPlace } from './flowMemory.js';
 import { tripsStore } from '../tripsStore.js';
-import { RefineCard } from './RefineCard.jsx';
-import { SaveStyleOffer, StyleHeld, useTripStyleDoor } from './StyleBar.jsx';
-import { AssumptionBar } from './AssumptionBar.jsx';
+import { SaveStyleOffer, StyleHeld, useHoldApp, useTripStyleDoor } from './StyleBar.jsx';
 import NotYet from '../../components/NotYet.jsx';
 import { AirlineMark } from '../../components/flights/Flights.jsx';
 import { useAirlines, airlineName } from '../../lib/flights/useAirlines.js';
+import { FlowTicket } from './ticket/FlowTicket.jsx';
+import { useStartLabel, useTownName } from './ticket/useTownName.js';
+import { ticketFields } from './tellTicket.js';
+import { backToQuestions } from './flowBack.js';
+import { HelpChoose } from '../finder/HelpChoose.jsx';
+import { ticketWhen } from '../finder/ticketWhen.js';
+import { styleCoverUrl } from '../finder/styleCoverUrl.js';
 
 // The trip finder (TF2, T797): the loader and the priced trips behind
 // question 7, with lib/recommend, in a chunk of their own.
@@ -102,6 +106,8 @@ export function TripFlow({ onLand = null, onExit = null }) {
     rememberPlace('trip', tripsStore.getActiveId(), { phase, walked, quick: quick.current });
   }, [phase, walked]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  // K1 Plan round 2: Help me kiezen, the side path over the trips (a sheet).
+  const [helpOpen, setHelpOpen] = useState(false);
   // A question reopened from the trips' answers bar (T798) comes straight
   // back to the trips on Continue, not through the questions after it.
   const [returnTo, setReturnTo] = useState(null);
@@ -234,13 +240,21 @@ export function TripFlow({ onLand = null, onExit = null }) {
     // T1123 (G4): after the short setup the trip's next step is its priced
     // trips, not the ten questions in front of them (Back from the trips
     // lands here, and Start planning used to walk them all again).
-    const toTrips = quick.current && !walked;
+    // K1 Plan round 2 (comp v4 final-12, bug 8): the draft's own page, Je
+    // concept. Its main button shows the trips; "Kies zelf een plek" opens
+    // Naar on Plan (lane F's Tell) for this trip.
+    const pick = () => {
+      rememberPlace('opening', tripsStore.getActiveId(), { screen: 'tell', back: true });
+      onExit?.();
+    };
     body = (
-      <TripHome
+      <DraftPage
         settings={settings}
-        onStart={toTrips ? () => setPhase(landingOf(settings)) : start}
-        startLabel={toTrips ? t('pf.home.seeTrips') : ''}
-        actions={bar}
+        gearRef={gearRef}
+        onSettings={() => setSettingsOpen(true)}
+        onBack={onExit ? exit : null}
+        onSee={() => setPhase(landingOf(settings))}
+        onPick={onExit ? pick : start}
       />
     );
   } else if (phase === 'ff') {
@@ -266,6 +280,8 @@ export function TripFlow({ onLand = null, onExit = null }) {
           onSettings={() => setSettingsOpen(true)}
           onBack={() => setPhase(walked && questions.length ? questions[questions.length - 1] : 'home')}
           onList={() => setPhase(TRIPS_SCREEN)}
+          // K1 round 2: "Trein of auto" reopens the way question and comes back to this trip.
+          onWay={() => { setReturnTo('know'); setPhase('way'); }}
           onLand={(plan) => { setMarkedId(plan.tripId); landPlan(plan, 'know'); }}
         />
       </Suspense>
@@ -273,7 +289,14 @@ export function TripFlow({ onLand = null, onExit = null }) {
   } else if (phase === TRIPS_SCREEN) {
     // T1103: straight from the short setup there is no question behind the
     // trips yet; back is the trip's own page.
-    const tripsBack = () => setPhase(walked ? questions[questions.length - 1] : 'home');
+    // K1 Plan round 2 (lane F's hand-over, flowBack.js): back goes to the last
+    // question asked; with none (Verras me's fast path), Plan home. A walk of
+    // the full-screen guide questions goes back to its last question.
+    const tripsBack = () => {
+      if (walked && questions.length) { setPhase(questions[questions.length - 1]); return; }
+      if (backToQuestions(tripsStore.getActiveId(), onExit)) return;
+      if (onExit) exit(); else setPhase('home');
+    };
     body = (
       // K1 (checkpoint D2+D3): while the finder's chunk loads, the wait's own
       // frame (head, title, Style tab), so the screen never starts blank.
@@ -287,13 +310,11 @@ export function TripFlow({ onLand = null, onExit = null }) {
           onSettings={() => setSettingsOpen(true)}
           settingsRef={gearRef}
           // G12 §12: with no travel style, Save as travel style after the first result.
-          // K1 (checkpoint D2+D3): the answers as one bar of three facts (the
-          // list's "Trip settings" is the settings door, so the bar has no
-          // More), and one help card with Save as travel style as its follow-up line.
-          answersBar={(extra) => <AssumptionBar settings={settings} save={save} {...extra} />}
-          refine={walked
-            ? <SaveStyleOffer settings={settings} />
-            : <RefineCard count={openGuideQuestions(settings).length || questions.length} onFit={start} onSleep={() => reopen('sleep')}><SaveStyleOffer settings={settings} line /></RefineCard>}
+          // K1 Plan round 2: the answers are the list's one-line ticket (its tap
+          // opens the trip settings, where sleep is a row too); the refine card
+          // went, its door is the "Help me kiezen" pill (onHelp).
+          refine={<SaveStyleOffer settings={settings} />}
+          onHelp={questions.length ? () => setHelpOpen(true) : null}
           heldStrip={<StyleHeld settings={settings} save={save} />}
           onWiden={reopen}
           edits={finderEdits}
@@ -355,6 +376,11 @@ export function TripFlow({ onLand = null, onExit = null }) {
         {body}
       </PlanStage>
       {settingsOpen && <TripSettingsSheet anchorRef={gearRef} onClose={() => setSettingsOpen(false)} />}
+      {helpOpen && (
+        <HelpChoose settings={settings} save={(s) => { setWalked(true); save(s); }}
+          onClose={() => setHelpOpen(false)}
+          onFlights={() => { setHelpOpen(false); setPhase('ff'); }} />
+      )}
     </div>
   );
 }
@@ -380,51 +406,63 @@ function WaitFrame({ settings, onBack, onClose }) {
 }
 
 /**
- * The trip's page with no route yet (after the Polarsteps trip view): the
- * trip's head (T814: the same head as the planned trip's summary, so both
- * read as one trip page: the photo, the name, the dates with a calendar,
- * the people), then where it starts, how many of its nights are planned,
- * one dashed slot where the first stop will go (T751: three grey rows read
- * as a page still loading), and Start planning.
+ * Je concept (K1 Plan round 2, comp v4 final-12, bug 8; the old bare "Mijn
+ * reis"): a draft with no place yet. Back and Reisinstellingen; the draft's
+ * name on the stroke; the ticket with Naar open; the postcard "Nog geen
+ * bestemming"; "Bekijk je reizen" and "Kies zelf een plek". Back from the
+ * trips no longer lands here (it goes to the last question); a draft without
+ * stops opened from Je reizen does.
  */
-function TripHome({ settings, onStart, startLabel = '', actions = null }) {
-  const { t } = useI18n();
+function DraftPage({ settings, gearRef, onSettings, onBack, onSee, onPick }) {
+  const { t, lang } = useI18n();
   const months = useMonths();
-  const bcp47 = useBcp47();
-  const w = whenText(t, settings.when, months, bcp47);
-  const nights = settings.when.mode === 'exact' && settings.when.start && settings.when.end
-    ? Math.max(1, Math.round((new Date(`${settings.when.end}T12:00:00`) - new Date(`${settings.when.start}T12:00:00`)) / 86400000))
-    : settings.when.nights;
-  const p = settings.party;
-  const dates = w.start && w.end ? t('plan.dateRange', { a: w.start, b: w.end }) : w.start;
+  const app = useHoldApp();
+  const style = (app?.travelStyles?.list || []).find((x) => x.id === settings.style) || null;
+  const tk0 = ticketFields(settings, { start: { name: app?.model?.fromPlace?.name || '' } });
+  // The start in the reader's language ("Brussel"), as the list's ticket says it.
+  const ownStart = useTownName(settings.from?.name || '', settings.from?.lat, settings.from?.lng, lang);
+  const appStart = useStartLabel(lang);
+  const tk = { ...tk0, from: settings.from?.name ? ownStart : (appStart || tk0.from) };
+  const when = ticketWhen(settings, [], { t, lang, monthNames: months });
+  const p = settings.party || {};
+  const head = Math.max(1, (p.adults || 0) + (p.kids || 0) + (p.babies || 0));
+  const who = t(head === 1 ? 'tf.r2.people1' : 'tf.r2.peopleN', { n: head });
   return (
-    <div className="pf-home">
-      <TripHead
-        name={settings.trip.name || t('pf.create.defaultName')}
-        photos={settings.trip.cover ? [{ url: settings.trip.cover, city: settings.trip.name }] : []}
-        dates={dates}
-        people={partyText(t, { adults: p.adults, children: p.kids, babies: p.babies })}
-        actions={actions}
-      />
-      <div className="pf-home-start">
-        <span className="pf-home-dot" aria-hidden="true"><HomeIcon size={18} /></span>
-        <span className="pf-home-when">
-          <span className="pf-home-label">{settings.from?.name || t('pf.home.starts')}</span>
-          <span className="pf-home-date">{w.start || t('pf.when.unsure')}</span>
-        </span>
-        <span className="pf-home-nights">{t('pf.home.nightsPlanned', { x: 0, n: nights })}</span>
+    <div className="pf-step r2c">
+      <div className="r2c-head">
+        {onBack && (
+          <IconButton tone="surface" label={t('pf.back')} onClick={onBack} haptic="tick" className="pf-round pf-head-back">
+            <HouseIcon.prev size={22} />
+          </IconButton>
+        )}
+        <span className="r2c-sp" />
+        <Button ref={gearRef} variant="quiet" className="r2c-set" haptic="tick" aria-haspopup="dialog"
+          iconStart={<HouseIcon.tune size={18} />} onClick={onSettings}>
+          {t('pf.settings')}
+        </Button>
       </div>
-      <div className="pf-home-slot">
-        <span className="pf-home-slot-icon" aria-hidden="true"><MapPinIcon size={18} /></span>
-        <span className="pf-home-slot-text">
-          <span className="pf-home-slot-title">{t('pf.home.noStops')}</span>
-          <span className="pf-home-slot-sub">{t('pf.home.noStopsSub')}</span>
+      <h2 className="pf-title r2c-title" tabIndex={-1}><StrokeText text={settings.trip?.name || t('pf.create.defaultName')} /></h2>
+      <FlowTicket from={tk.from} to={tk.to} onTo={onPick} style={{ cover: styleCoverUrl(style), onClick: onSettings, name: '' }}
+        now={tk.to ? null : 'to'}
+        pills={[
+          { key: 'when', icon: 'calendar', text: when, onClick: onSettings },
+          { key: 'who', icon: 'people', text: who, onClick: onSettings },
+        ]} />
+      <div className="r2c-es">
+        <span className="r2c-pc" aria-hidden="true">
+          <i />
+          <span className="r2c-pc-front">
+            <span className="r2c-pc-route">{tk.from}<HouseIcon.arrow size={14} /><em>?</em></span>
+            <span className="r2c-pc-ln"><i style={{ width: '80%' }} /><i style={{ width: '60%' }} /><i style={{ width: '70%' }} /></span>
+            <span className="r2c-pc-stamp"><HouseIcon.pin size={26} /></span>
+          </span>
         </span>
+        <b>{t('tf.r2.draft.empty')}</b>
+        <span>{t('tf.r2.draft.sub', { when, who })}</span>
       </div>
-      <div className="pf-foot">
-        {startLabel
-          ? <Button variant="primary" block iconEnd={<ArrowRightIcon size={18} />} onClick={onStart}>{startLabel}</Button>
-          : <Button variant="primary" block iconStart={<PlusIcon size={18} />} onClick={onStart}>{t('pf.home.plan')}</Button>}
+      <div className="r2c-acts">
+        <Button variant="primary" go block haptic="tick" onClick={onSee} iconEnd={<HouseIcon.arrow size={20} />}>{t('tf.r2.draft.see')}</Button>
+        <Button variant="quiet" block className="r2c-quiet" haptic="tick" onClick={onPick}>{t('tf.r2.draft.pick')}</Button>
       </div>
     </div>
   );

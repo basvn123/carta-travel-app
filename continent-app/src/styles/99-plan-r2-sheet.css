@@ -1,0 +1,385 @@
+/* K1 Plan round 2, lane S (owner notes 80 to 84, comp v4 final-10 and
+   final-13): Reisinstellingen on the sand, the style's empty state, and the
+   day page "Plan je dag" with its empty state. No white, no grey: the sand
+   ground, the tile for a group, cream only on what lifts. */
+
+/* ---- Reisinstellingen ------------------------------------------------- */
+.fsheet.ps2-sheet .fsheet-head { padding: 10px var(--space-4) 6px 22px; }
+.fsheet.ps2-sheet .fsheet-grab { margin: 0 auto 12px; }
+.fsheet.ps2-sheet .fsheet-title { font-size: var(--text-ps2-sheet-h); line-height: 1.28; letter-spacing: -0.01em; }
+.fsheet.ps2-sheet .fsheet-close svg { width: 20px; height: 20px; }
+.fsheet.ps2-sheet .fsheet-close { width: 46px; height: 46px; min-width: 46px; margin-right: 0; background: var(--r2-tile); box-shadow: none; }
+.fsheet.ps2-sheet .fsheet-body { padding: 6px var(--space-4) var(--space-8); }
+/* The comp's rhythm (final-10): 22 px from a block to the next label, 8 px from a label to its block. */
+.ps2 { display: grid; gap: 22px; }
+.ps2-group { display: grid; gap: var(--space-2); min-width: 0; }
+.ps2-lbl {
+  margin: 0 6px;
+  color: var(--text-2);
+  font-size: var(--text-label);
+  font-weight: 850;
+  line-height: 16px;
+  letter-spacing: 0.01em;
+}
+.ps2-note { margin: 0 var(--space-1); color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.ps2-notice { padding: var(--space-3) var(--space-4); border-radius: var(--radius-ps2-card); background: var(--r2-tile); }
+
+/* The name: one tile field. */
+.ps2-field {
+  width: 100%;
+  min-height: var(--plan-line-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--r2-tile);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+.ps2-field::placeholder { color: var(--text-2); opacity: 1; }
+.ps2-field:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Who can see it: three tiles. */
+.ps2-vis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.ps2-vis-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  min-height: 74px;
+  padding: var(--space-2) var(--space-1);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--r2-tile);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 850;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-settle), transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-vis-tile span { overflow-wrap: anywhere; }
+.ps2-vis-tile:active { transform: scale(0.97); }
+.ps2-vis-tile[aria-pressed="true"] { background: var(--action); color: var(--plan-cream); }
+.ps2-vis-tile:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* The style: the card the studio draws, on the tile; or the empty state. */
+.ps2-style-wrap { gap: var(--space-2); }
+.ps2-style.f4g-plan { margin: 0; }
+.ps2-style .f4g-plan-cap { margin: 0 6px var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 850; line-height: 16px; letter-spacing: 0.01em; }
+.ps2-style .f4g-plan-card { border-radius: var(--radius-ps2-card); background: var(--r2-tile); }
+.ps2-style-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-ps2-card);
+  background: var(--r2-tile);
+}
+.ps2-fan { position: relative; flex: none; width: 84px; height: 84px; }
+.ps2-fan img {
+  position: absolute;
+  top: 8px;
+  width: 54px;
+  height: 72px;
+  border: 2.5px solid var(--plan-cream);
+  border-radius: var(--radius-panel);
+  object-fit: cover;
+  box-shadow: var(--shadow-r2-mark);
+}
+.ps2-fan img:nth-child(1) { left: 0; transform: rotate(-12deg); }
+.ps2-fan img:nth-child(2) { left: 28px; transform: rotate(12deg); }
+.ps2-fan img:nth-child(3) { left: 14px; top: 4px; }
+.ps2-style-t { display: grid; justify-items: start; min-width: 0; padding: 3px 0 4px; }
+.ps2-style-t b { font-size: var(--text-fr-group); font-weight: 900; line-height: 1.3; }
+.ps2-style-t > span { margin: 3px 0 10px; color: var(--text-2); font-size: var(--text-ps2-sub); font-weight: 700; line-height: 1.3; }
+.ps2-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: var(--tap);
+  padding: 0 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 850;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-pill:active { transform: scale(0.97); }
+.ps2-pill.is-on { background: var(--action); color: var(--plan-cream); }
+.ps2-pill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.ps2-style-wrap > .ps2-pill { justify-self: start; }
+
+/* A group's rows on one tile card. */
+.ps2-card { margin: 0; padding: var(--space-1) 14px; list-style: none; border-radius: var(--radius-ps2-card); background: var(--r2-tile); }
+.ps2-card > li + li { border-top: 1px solid var(--plan-hair); }
+.ps2-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 59px;
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ps2-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-panel); }
+.ps2-row:active .ps2-row-ic { transform: scale(0.94); }
+.ps2-row-ic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-ps2-icon);
+  background: var(--plan-sand);
+  color: var(--text);
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-row-nm { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 850; line-height: 1.2; }
+.ps2-row-nm small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-label); font-weight: 650; }
+.ps2-row-nm small.ps2-row-tag { color: var(--action); font-weight: 700; }
+.ps2-row-val {
+  max-width: 40%;
+  font-size: var(--text-lead);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.ps2-row-val.is-open { color: var(--action); font-weight: 800; }
+.ps2-row-chev { flex: none; color: var(--text-2); }
+.ps2-row.is-locked { cursor: default; }
+.ps2-row.is-plain { min-height: var(--plan-line-h); }
+.ps2-more .ps2-row-nm { font-weight: 800; }
+
+/* ---- Plan je dag (the day page's start, comp final-13) ---------------- */
+.ps2-day {
+  position: relative;
+  min-height: 100%;
+  padding: var(--space-3) var(--space-4) 120px;
+  background: var(--plan-ground);
+  color: var(--text);
+}
+/* The whole day tab stands on the sand while "Plan je dag" shows, to the
+   edges and under the head (one colour all the way up); a kept, hidden day
+   tab leaves the ground alone. */
+.day-flow-screen:has(> .ps2-day) { display: flex; flex-direction: column; background: var(--plan-ground); }
+.day-flow-screen > .ps2-day { flex: 1; width: 100%; }
+body:has(.ps2-day):not(:has(.tab-keep-hidden .ps2-day)),
+body:has(.ps2-day):not(:has(.tab-keep-hidden .ps2-day)) .top-bar { background: var(--plan-ground); }
+.ps2-day-in { display: grid; gap: var(--space-3); max-width: 560px; margin: 0 auto; }
+.ps2-day-top { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); }
+.ps2-disc {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--r2-tile);
+  color: var(--text);
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-disc:active { transform: scale(0.94); }
+.ps2-disc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.ps2-day .pf-title { margin: var(--space-1) var(--space-1) 6px; font-size: var(--text-ps2-q); font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; }
+/* The flow's stroke rules load with the Plan chunk, not the day's: drawn here too. */
+.ps2-day .pf-stroke { position: relative; display: inline-block; max-width: 100%; }
+.ps2-day .pf-stroke svg { position: absolute; left: -4px; bottom: -9px; width: calc(100% + 6px); height: 12px; overflow: visible; pointer-events: none; }
+.ps2-day .pf-stroke path { fill: none; stroke: var(--action); stroke-width: 4; stroke-linecap: round; }
+
+.ps2-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--plan-line-h);
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text-2);
+}
+.ps2-search:focus-within { box-shadow: var(--plan-edge-ring); }
+.ps2-search input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+.ps2-search input::placeholder { color: var(--text-2); opacity: 1; }
+.ps2-search .ps2-pill { min-height: 40px; background: var(--plan-cream); }
+
+.ps2-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ps2-chips .ps2-pill { padding: 0 13px; }
+/* A small phone keeps the three on one line: the dates drop their icon. */
+@media (max-width: 379px) {
+  .ps2-chips { gap: 6px; }
+  .ps2-chips .ps2-pill[aria-pressed] svg { display: none; }
+}
+/* The day picked lifts as a cream chip with a terracotta ring (note 83: a
+   chosen thing is never a second filled block beside the action). */
+.ps2-chips .ps2-pill[aria-pressed="true"] { background: var(--plan-cream); box-shadow: var(--shadow-r2-now); }
+
+.ps2-chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--plan-line-h);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-row);
+  background: var(--plan-cream);
+  box-shadow: var(--shadow-r2-now);
+}
+.ps2-chosen > svg { flex: none; color: var(--action); }
+.ps2-chosen-t { flex: 1; min-width: 0; display: grid; font-weight: 800; overflow-wrap: anywhere; }
+.ps2-chosen-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.ps2-chosen .ps2-pill { min-height: 40px; }
+
+.ps2-hits { margin: 0; padding: var(--space-1) var(--space-3); list-style: none; border-radius: var(--radius-ps2-card); background: var(--r2-tile); }
+.ps2-hits > li + li { border-top: 1px solid var(--plan-hair); }
+.ps2-hits .ps2-row[aria-selected="true"] .ps2-row-ic { background: var(--action); color: var(--plan-cream); }
+.ps2-day-note { margin: 0 var(--space-1); color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+
+/* The empty state: a postcard for today, one title, one line, one way on. */
+.ps2-es {
+  display: grid;
+  justify-items: center;
+  margin-top: var(--space-2);
+  padding: 26px 20px 22px;
+  border-radius: var(--radius-ps2-es);
+  background: var(--r2-tile);
+  text-align: center;
+}
+.ps2-es-t { margin: 18px 0 0; font-size: var(--text-ps2-es); font-weight: 900; line-height: 1.2; letter-spacing: -0.01em; }
+.ps2-es-l { max-width: 270px; margin: 6px 0 0; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 700; line-height: 1.35; }
+.ps2-es-go { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: 14px; }
+.ps2-es-go .ps2-pill { background: var(--plan-sand); }
+.ps2-pc { position: relative; width: 220px; height: 150px; }
+.ps2-pc-back, .ps2-pc-front { position: absolute; inset: 0; border-radius: var(--radius-ps2-pc); box-shadow: var(--shadow-ps2-pc); }
+.ps2-pc-back { background: var(--plan-sand); transform: rotate(-5deg); }
+.ps2-pc-front {
+  display: grid;
+  grid-template-columns: 1fr 58px;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--plan-cream);
+  transform: rotate(3deg);
+  text-align: start;
+}
+.ps2-pc-day { font-size: var(--text-body); font-weight: 900; }
+.ps2-pc-lines { display: grid; align-content: end; gap: var(--space-2); grid-column: 1; grid-row: 1; }
+.ps2-pc-lines i { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--plan-hair); }
+.ps2-pc-day { grid-column: 1; grid-row: 1; align-self: start; }
+.ps2-pc-stamp {
+  display: grid;
+  place-items: center;
+  grid-column: 2;
+  grid-row: 1;
+  height: 70px;
+  border-radius: var(--radius-control);
+  box-shadow: var(--ps2-stamp-ring);
+  color: var(--action);
+}
+
+/* The main action: one terracotta pill at the foot, its arrow in a disc. */
+.ps2-cta-bar {
+  /* Pinned at the foot of the screen as in the comp, just over the dock. */
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--bottom-nav-h) + var(--dock-clear));
+  left: 0;
+  z-index: calc(var(--z-shell) - 1);
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  background: linear-gradient(180deg, transparent, var(--plan-sand) 40%);
+}
+.ps2-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 560px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding: 0 var(--space-2) 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font: inherit;
+  font-size: var(--text-figure);
+  font-weight: 900;
+  box-shadow: var(--shadow-ps2-cta);
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-cta:active { transform: scale(0.98); }
+.ps2-cta:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.ps2-cta-go { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--plan-cream); color: var(--action); }
+
+/* The day page's own cards (day plans, the account's trips) on the sand: no white. */
+.ps2-day .dayw-section { margin-top: var(--space-3); }
+.ps2-day .dtrow, .ps2-day .dtsignin { border-radius: var(--radius-row); background: var(--r2-tile); box-shadow: none; }
+
+/* ---- A draft on Plan home (comp final-11's card) ----------------------- */
+.ptr-draft.ps2-draft { padding: 0; background: none; }
+.ps2-dc { position: relative; display: block; height: 176px; overflow: hidden; border-radius: var(--radius-trip-card); color: var(--plan-cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ps2-dc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.ps2-dc-pic { position: absolute; inset: 0; }
+.ps2-dc-pic > *, .ps2-dc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ps2-dc::after { content: ""; position: absolute; inset: 0; background: var(--ps2-scrim); pointer-events: none; }
+.ps2-dc-tx { position: absolute; right: 18px; bottom: 16px; left: 18px; z-index: 1; display: grid; }
+.ps2-dc-tx small { font-size: var(--text-ps2-sub); font-weight: 800; opacity: 0.92; }
+.ps2-dc-tx b { margin-top: 3px; font-size: var(--text-ps2-dc); font-weight: 900; line-height: 1.05; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.ps2-dc-tx em { margin-top: 6px; font-size: var(--text-body); font-weight: 800; }
+.ps2-draft .r2-steps {
+  grid-auto-columns: minmax(64px, 1fr);
+  margin: var(--space-4) 0 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.ps2-draft .r2-steps::-webkit-scrollbar { display: none; }
+.ps2-draft .r2-step-c { width: 50px; height: 50px; margin-bottom: 6px; }
+.ps2-draft .r2-step-v { font-size: var(--text-mt-note); }
+.ps2-draft .r2-step-k, .ps2-draft .r2-step-v { overflow-wrap: anywhere; }
+.ps2-dc-acts { display: flex; align-items: center; gap: var(--space-2); }
+.ps2-dc-go {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  padding: 0 var(--space-2) 0 26px;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font-size: var(--text-figure);
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow: var(--shadow-ps2-cta);
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ps2-dc-go:active { transform: scale(0.98); }
+.ps2-dc-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.ps2-dc-acts .pf-trip-more .icon-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--r2-tile); color: var(--text); }
+.ps2-dc-disc { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--plan-cream); color: var(--action); }
+@media (prefers-reduced-motion: reduce) { .ps2-dc-go { transition: none; } .ps2-dc-go:active { transform: none; } }

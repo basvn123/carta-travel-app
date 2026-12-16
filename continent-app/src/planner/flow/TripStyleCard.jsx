@@ -9,6 +9,10 @@ import { normalizeStyle } from '../../lib/travelStyles.js';
 import { tripDayEur } from '../../together/circle/groupPricer.js';
 import '../../styles/79-style-page.css';
 import '../../styles/94-friends-r4-style.css';
+import '../../styles/99-plan-r2-sheet.css';
+import solo from '../../assets/styles/solo.webp';
+import couple from '../../assets/styles/couple.webp';
+import friends from '../../assets/styles/friends.webp';
 
 /**
  * The trip's travel style as a small card in Trip settings (K1, Friends
@@ -48,7 +52,29 @@ export function TripStyleCard({ style = null, group = null, onOpen = null, desti
   );
   const cap = locked
     ? t('f4g.planLocked', { name: group.label?.group?.name || '' })
-    : t('pf.set.style');
+    : t('ps.r2.style');
+  // K1 Plan round 2 (comp final-10, owner b05 "reisstijl empty state veel
+  // professioneler"): no style yet is a designed state, three style covers
+  // fanned out and one way on, the same studio door the card opens.
+  if (!shown && !locked && onOpen) {
+    return (
+      <section className="f4g-plan ps2-style" aria-labelledby="ps2-style-none">
+        <p className="f4g-plan-cap" aria-hidden="true">{cap}</p>
+        <div className="ps2-style-empty">
+          <span className="ps2-fan" aria-hidden="true">
+            <img src={friends} alt="" decoding="async" draggable="false" />
+            <img src={couple} alt="" decoding="async" draggable="false" />
+            <img src={solo} alt="" decoding="async" draggable="false" />
+          </span>
+          <span className="ps2-style-t">
+            <b id="ps2-style-none">{t('ps.r2.styleNone')}</b>
+            <span>{t('ps.r2.styleNoneLine')}</span>
+            <Pressable className="ps2-pill is-on" data-set="style" haptic="tick" aria-haspopup="dialog" onClick={onOpen}>{t('ps.r2.stylePick')}</Pressable>
+          </span>
+        </div>
+      </section>
+    );
+  }
   const body = (
     <>
       <span className="f4g-plan-pic">{shown ? <StyleCover tone={shown.tone} /> : null}</span>
@@ -60,7 +86,7 @@ export function TripStyleCard({ style = null, group = null, onOpen = null, desti
     </>
   );
   return (
-    <section className="f4g-plan" aria-label={cap}>
+    <section className="f4g-plan ps2-style" aria-label={cap}>
       <p className="f4g-plan-cap" aria-hidden={locked ? undefined : 'true'}>
         {locked && <LockIcon size={15} className="f4g-lock" />}
         {cap}

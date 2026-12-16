@@ -37,7 +37,8 @@ test('the ticket: Van, Naar, Stijl and the stub, each a door only with its callb
 
 test('the style stack: a pick is the Studio\'s own switch, the foot opens the Studio after the sheet has gone', () => {
   const src = read('src/planner/flow/home/StyleStack.jsx');
-  assert.match(src, /if \(!on\) ts\.switchTo\(s\.id\); close\(\);/);
+  // K1 Plan round 2 (lane F): on a question the pick is for this trip (onPick); on Plan home the Studio's own switch.
+  assert.match(src, /if \(onPick\) onPick\(s\.id\); else ts\.switchTo\(s\.id\); \} close\(\);/);
   assert.match(src, /close\(\(\) => ts\.setOpen\(\{ view: 'create' \}\)\)/, 'a new style opens the Studio once the sheet is gone');
   assert.match(src, /close\(\(\) => openStudio\(ts\)\)/);
   assert.match(src, /list\.length < MAX_STYLES/, 'no new style when the list is full');

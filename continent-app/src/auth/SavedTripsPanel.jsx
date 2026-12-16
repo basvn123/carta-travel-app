@@ -7,6 +7,7 @@ import {
   loadTripExtras, persistTripExtras, hasTripExtras,
 } from '../planner/dayPlanStore.js';
 import { tripsStore } from '../planner/tripsStore.js';
+import { isPlanningMeta } from '../planner/flow/trips/tripsModel.js';
 import { CalendarIcon, CameraIcon, RouteIcon, LinkIcon, PencilIcon, ReceiptIcon } from '../components/Icons.jsx';
 import { shareReceiptOn } from '../lib/share/flag.js';
 import { cityLabel } from '../lib/placeName.js';
@@ -1021,7 +1022,8 @@ export function SavedTripsPanel({
   const planningModels = [
     ...draftPlans.map(draftModel),
     ...deviceDrafts
-      .filter((x) => !x.meta.start && (x.meta.stops?.length || x.meta.name)
+      // K1 Plan round 2 (bug 21): a device draft reads as Plan home reads it.
+      .filter((x) => isPlanningMeta(x.meta)
         && !(x.meta.planId && carried.has(x.meta.planId))
         && !(devicePlan && x.meta.deviceKey && x.meta.deviceKey === devicePlan.deviceKey))
       .map(deviceDraftModel),

@@ -1,8 +1,9 @@
 import React, { useContext } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
-import { ChevronRightIcon } from '../../components/Icons.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
+import '../../styles/99-plan-r2-flow.css';
 import { StepNextContext } from './stepNext.js';
 
 /**
@@ -45,52 +46,42 @@ export function PlanStage({ bar = null, wide = false, rail = null, side = null, 
  * pass `position` (a line of text in the middle) and `end` (their own round
  * control where the cross would stand).
  */
+// K1 Plan round 2 (c01, bugs 13 and 20, comp v4): no "Basis, x van n" and no
+// dashes any more; `dashes` and `count` are still accepted from older
+// callers and drawn as nothing. "Reisinstellingen" is a pill with the
+// sliders, in the head row between back and the cross.
 export function SheetHead({
   onBack, backLabel, onClose, closeLabel, position = '', end = null,
-  dashes = null, count = '', onSettings = null, settingsRef = null,
+  onSettings = null, settingsRef = null,
 }) {
   const { t } = useI18n();
   return (
-    <>
-      <div className="pf-head">
-        <span className="pf-head-side">
-          {onBack && (
-            <IconButton tone="surface" label={backLabel} onClick={onBack} haptic="tick" className="pf-round pf-head-back">
-              <HouseIcon.back size={20} />
-            </IconButton>
-          )}
-        </span>
-        <span className="pf-head-pos">
-          {dashes && dashes.n > 1 && (
-            <span className="pf-dashes" role="img" aria-label={t('pf.count.aria', { x: dashes.x, n: dashes.n })}>
-              {Array.from({ length: dashes.n }, (_, i) => (
-                <span key={i} className={`pf-dash${i + 1 === dashes.x ? ' is-now' : i + 1 < dashes.x ? ' is-done' : ''}`} />
-              ))}
-            </span>
-          )}
-          {position && <span className="pf-pos-text">{position}</span>}
-        </span>
-        <span className="pf-head-side is-end">
-          {end}
-          {!end && onClose && (
-            <IconButton tone="surface" label={closeLabel} onClick={onClose} haptic="tick" className="pf-round pf-head-close">
-              <HouseIcon.close size={20} />
-            </IconButton>
-          )}
-        </span>
-      </div>
-      {(count || onSettings) && (
-        <div className="pf-meta">
-          <span className="pf-count">{count}</span>
-          {onSettings && (
-            <Button ref={settingsRef} variant="secondary" size="sm" className="pf-settings-pill" haptic="tick"
-              aria-haspopup="dialog" iconEnd={<ChevronRightIcon size={14} />} onClick={onSettings}>
-              {t('pf.settings')}
-            </Button>
-          )}
-        </div>
-      )}
-    </>
+    <div className={`pf-head r2-head${onSettings ? ' has-settings' : ''}`}>
+      <span className="pf-head-side">
+        {onBack && (
+          <IconButton tone="surface" label={backLabel} onClick={onBack} haptic="tick" className="pf-round pf-head-back">
+            <HouseIcon.prev size={20} />
+          </IconButton>
+        )}
+      </span>
+      <span className="pf-head-pos">
+        {position && <span className="pf-pos-text">{position}</span>}
+      </span>
+      <span className="pf-head-side is-end">
+        {onSettings && (
+          <Pressable ref={settingsRef} className="r2-setp" haptic="tick" aria-haspopup="dialog" onClick={onSettings}>
+            <HouseIcon.filters size={18} />
+            <span>{t('pf.settings')}</span>
+          </Pressable>
+        )}
+        {end}
+        {!end && onClose && (
+          <IconButton tone="surface" label={closeLabel} onClick={onClose} haptic="tick" className="pf-round pf-head-close">
+            <HouseIcon.close size={20} />
+          </IconButton>
+        )}
+      </span>
+    </div>
   );
 }
 

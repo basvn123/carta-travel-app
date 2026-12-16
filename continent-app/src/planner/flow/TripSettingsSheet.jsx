@@ -21,6 +21,9 @@ import { setTripStyleDoor, tripStyleDoor } from './tripStyleDoor.js';
 import { formatMoney } from '../../lib/money.js';
 import { LockIcon } from '../../components/Icons.jsx';
 import { TripStyleCard } from './TripStyleCard.jsx';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { peopleValue, whenValue } from './tripSettingsText.js';
+import '../../styles/99-plan-r2-sheet.css';
 
 /**
  * Trip settings (T655), behind the gear on the planner's map: every answer
@@ -41,7 +44,7 @@ import { TripStyleCard } from './TripStyleCard.jsx';
 // trip made from a group: Wie and the style show locked (comp v8 V8Plan);
 // `groupAt` is that trip's place and dates, where its style card prices.
 export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned = false, groupStyle = null, groupAt = null }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const app = useSettings();
   // G12 B3: the hold carries the app's choices setter (holdForTrip 'sleep').
   const holdApp = useHoldApp();
@@ -197,139 +200,133 @@ export function TripSettingsSheet({ onClose, anchorRef, onSaved = null, planned 
   }
 
   const noticeBlock = notice && (
-    <div className="pf-set-notice" role="status">
+    <div className="pf-set-notice ps2-notice" role="status">
       <p className="pf-note">{notice.text}</p>
       {notice.actionLabel && (
         <Button variant="secondary" size="sm" onClick={notice.onAction}>{notice.actionLabel}</Button>
       )}
     </div>
   );
-  // The trip's name and who can see it: once the trip exists.
-  const tripBlock = Boolean(s.trip.created) && (
-        <div className="pf-set-trip">
-          <label className="pf-label" htmlFor="pf-set-name">{t('pf.create.name')}</label>
-          <input
-            id="pf-set-name"
-            className="pf-input pf-set-input"
-            value={s.trip.name}
-            maxLength={80}
-            onChange={(e) => save(normalizeSettings({ ...s, trip: { ...s.trip, name: e.target.value } }))}
-          />
-          {/* T847: who can see the trip lives in Share this trip on the
-              trip page; the settings hold what the trip is made of. Before
-              a trip exists (no page yet) it stays here. */}
-          {!planned && (
-            <>
-              <span className="pf-label">{t('pf.create.visibility')}</span>
-              <VisibilityChoice
-                value={s.trip.visibility}
-                onChange={(v) => save(normalizeSettings({ ...s, trip: { ...s.trip, visibility: v } }))}
-              />
-            </>
-          )}
-        </div>
-  );
 
-  if (!all) {
-    const basics = groups[0].rows;
-    const val = (id) => basics.find((r) => r.id === id)?.value || '';
-    const short = [
-      { id: 'who', Icon: HouseIcon.people, label: t('pf.set.who'), value: whoValue || val('who'), onClick: () => setEditing('who'), locked: Boolean(groupStyle) },
-      { id: 'when', Icon: HouseIcon.whenDates, label: t('pf.set.when'), value: val('when'), onClick: () => setEditing('when') },
-      { id: 'from', Icon: HouseIcon.pinSolid, label: t('pf.set.from'), value: val('from'), onClick: () => setEditing('from') },
-    ].filter(Boolean);
-    return (
-      <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings is-short">
-        <div className="pf-set">
-          {noticeBlock}
-          <ul className="pf-set-rows pf-set-short" aria-label={t('pf.settings')}>
-            {short.map((r) => (
-              <li key={r.id}>
-                {r.locked ? (
-                  <div className="pf-set-row is-short is-locked" data-set={r.id}>
-                    <span className="pf-set-main">
-                      <span className="pf-set-icon" aria-hidden="true"><r.Icon size={20} /></span>
-                      <span className="pf-set-text">
-                        <span className="pf-set-label">{r.label}</span>
-                        <span className="pf-set-value">{r.value}</span>
-                      </span>
-                    </span>
-                    <LockIcon size={18} className="f4g-lock" />
-                    <span className="sr-only">{t('f4g.locked')}</span>
-                  </div>
-                ) : (
-                <Button variant="quiet" className="pf-set-row is-short" data-set={r.id} haptic="tick" onClick={r.onClick}
-                  aria-haspopup={r.dialog ? 'dialog' : undefined} iconEnd={<span className="pf-set-change" aria-hidden="true">{t('from.change')}</span>}>
-                  <span className="pf-set-main">
-                    <span className="pf-set-icon" aria-hidden="true"><r.Icon size={20} /></span>
-                    <span className="pf-set-text">
-                      <span className="pf-set-label">{r.label}</span>
-                      <span className={`pf-set-value${r.value ? '' : ' is-empty'}`}>{r.value || t('pf.set.notSet')}</span>
-                    </span>
-                  </span>
-                </Button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {styleCard}
-          {tripBlock}
-          <ul className="pf-set-rows">
-            {toCheck.length > 0 && (
-              <li>
-                <Button variant="quiet" className="pf-set-row pf-set-every pf-set-check" haptic="tick"
-                  onClick={() => { const [first, ...rest] = toCheck; setWalk(rest); setEditing(first); }} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
-                  <span className="pf-set-text"><span className="pf-set-label">{t(toCheck.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: toCheck.length })}</span></span>
-                </Button>
-              </li>
-            )}
-            <li>
-              <Button variant="quiet" className="pf-set-row pf-set-every" haptic="tick" onClick={() => setAll(true)} iconEnd={<ChevronRightIcon size={16} className="pf-ico" />}>
-                <span className="pf-set-text"><span className="pf-set-label">{t('pf.set.all')}</span></span>
-              </Button>
-            </li>
-          </ul>
+  // K1 Plan round 2 (comp final-10): one sheet on the sand. The name and who
+  // can see it come first, then the style, then the answers as rows on one
+  // tile card per group: icon, the name the flow uses (one name per value),
+  // one line about what it does, the value and a chevron. The guide and the
+  // days groups open under "Alle instellingen" in the same sheet.
+  const row = (r) => (
+    <li key={r.id}>
+      {r.locked ? (
+        <div className="ps2-row is-locked" data-set={r.id}>
+          <span className="ps2-row-ic" aria-hidden="true"><r.Icon size={20} /></span>
+          <span className="ps2-row-nm">{r.label}{r.line && <small>{r.line}</small>}</span>
+          <span className="ps2-row-val">{r.value}</span>
+          <LockIcon size={18} className="f4g-lock" />
+          <span className="sr-only">{t('f4g.locked')}</span>
         </div>
-      </SheetShell>
-    );
-  }
+      ) : (
+        <Pressable className="ps2-row" data-set={r.id} haptic="tick" onClick={r.onClick || (() => setEditing(r.id))}>
+          <span className="ps2-row-ic" aria-hidden="true"><r.Icon size={20} /></span>
+          <span className="ps2-row-nm">
+            {r.label}
+            {r.line && <small>{r.line}</small>}
+            {fromStyle(r.id) && tripStyle && <small className="ps2-row-tag">{t('styles.fromStyle', { name: styleName(t, tripStyle) })}</small>}
+          </span>
+          <span className={`ps2-row-val${r.value ? '' : ' is-open'}`}>{r.value || t('pf.set.notSet')}</span>
+          <ChevronRightIcon size={18} className="ps2-row-chev" />
+        </Pressable>
+      )}
+    </li>
+  );
+  const card = (key, title, rows, note = null) => (
+    <section className="ps2-group" key={key} aria-labelledby={`ps2-${key}`}>
+      <h3 className="ps2-lbl" id={`ps2-${key}`}>{title}</h3>
+      {note}
+      <ul className="ps2-card">{rows.map(row)}</ul>
+    </section>
+  );
+  const basicsRows = [
+    { id: 'booked', Icon: HouseIcon.ticket, label: t('pf.step.booked'), line: t('ps.r2.line.booked'), value: booked.length ? many('booked', booked) : t('pf.o.nothing') },
+    { id: 'who', Icon: HouseIcon.people, label: t('pf.step.who'), line: t('ps.r2.line.who'), value: whoValue || peopleValue(t, p), locked: Boolean(groupStyle) },
+    p.kids > 0 && { id: 'ages', Icon: HouseIcon.family, label: t('pf.step.ages'), line: t('ps.r2.line.ages'), value: ages.join(', ') },
+    { id: 'when', Icon: HouseIcon.calendar, label: t('pf.step.when'), line: t('ps.r2.line.when'), value: whenValue(t, s.when, { lang, bcp47, months }) || t('pf.when.unsure') },
+    { id: 'from', Icon: HouseIcon.pin, label: t('pf.step.from'), line: t('ps.r2.line.from'), value: groups[0].rows.find((r) => r.id === 'from')?.value || '' },
+  ].filter(Boolean);
+  const rowOf = (id) => groups[0].rows.find((r) => r.id === id)?.value || '';
+  const howRows = [
+    { id: 'sleep', Icon: HouseIcon.bed, label: t('pf.step.sleep'), line: t('ps.r2.line.sleep'), value: rowOf('sleep') },
+    { id: 'priority', Icon: HouseIcon.prioBalance, label: t('pf.step.priority'), line: t('ps.r2.line.priority'), value: rowOf('priority') },
+    { id: 'way', Icon: HouseIcon.route, label: t('pf.step.way'), line: t('ps.r2.line.way'), value: rowOf('way') },
+    { id: 'airports', Icon: HouseIcon.flight, label: t('pf.step.airports'), line: t('ps.r2.line.airports'), value: rowOf('airports') },
+  ];
+  const GUIDE_ICONS = { 'g:shape': HouseIcon.shapeAny, 'g:likes': HouseIcon.like, 'g:around': HouseIcon.aroundAny, 'g:weather': HouseIcon.sun, 'g:reach': HouseIcon.reachEurope, 'g:avoid': HouseIcon.avoidNothing, 'g:budget': HouseIcon.euro };
+  const DAY_ICONS = { 'r:mornings': HouseIcon.sun, 'r:pace': HouseIcon.walk, 'r:detail': HouseIcon.listRows, 'r:food': HouseIcon.food };
+  const guideRows = groups.find((g) => g.key === 'guide').rows.map((r) => ({ ...r, Icon: GUIDE_ICONS[r.id] || HouseIcon.tune, label: t(`pf.step.${r.id}`) }));
+  const dayGroup = groups.find((g) => g.key === 'days');
+  const dayRows = dayGroup ? dayGroup.rows.map((r) => ({ ...r, Icon: DAY_ICONS[r.id] || HouseIcon.tune })) : [];
+  const setTrip = (patch) => save(normalizeSettings({ ...s, trip: { ...s.trip, ...patch } }));
 
   return (
-    <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings">
-      <div className="pf-set">
+    <SheetShell title={t('pf.settings')} onClose={onClose} anchorRef={anchorRef} className="pf-settings ps2-sheet">
+      <div className="ps2">
         {noticeBlock}
-        {tripBlock}
-        {/* G12 plan rethink: this trip's style, the app's held, never switched
-            from Plan. The Studio is the one place a style is picked or made.
-            K1 round 4: a small card (TripStyleCard), locked for a group trip. */}
-        {styleCard && (
-          <section className="pf-set-group pf-style" aria-label={t('pf.set.style')}>
-            {styleCard}
-            {!groupStyle && s.style && (
-              <Button variant="quiet" size="sm" className="pf-set-nostyle" haptic="tick" onClick={noStyle}>{t('pf.style.without')}</Button>
-            )}
+        <section className="ps2-group">
+          <label className="ps2-lbl" htmlFor="ps2-name">{t('ps.r2.name')}</label>
+          <input
+            id="ps2-name"
+            className="ps2-field"
+            value={s.trip.name}
+            maxLength={80}
+            placeholder={t('pf.create.name')}
+            onChange={(e) => setTrip({ name: e.target.value })}
+          />
+        </section>
+        {/* T847: on a planned trip who can see it lives in Share this trip
+            on the trip page; before that it stays here. */}
+        {!planned && (
+          <section className="ps2-group">
+            <span className="ps2-lbl" aria-hidden="true">{t('pf.create.visibility')}</span>
+            <VisibilityChoice tiles value={s.trip.visibility} onChange={(v) => setTrip({ visibility: v })} />
           </section>
         )}
-        {groups.map((g) => (
-          <section className="pf-set-group" key={g.key} aria-labelledby={`pf-set-${g.key}`}>
-            <h3 className="pf-label" id={`pf-set-${g.key}`}>{g.title}</h3>
-            {planned && g.key === 'guide' && <p className="pf-note pf-set-groupnote">{t('pf.set.guideNote')}</p>}
-            <ul className="pf-set-rows">
-              {g.rows.map((r) => (
-                <li key={r.id}>
-                  <Button variant="quiet" className="pf-set-row" disabled={Boolean(groupStyle) && r.id === 'who'} onClick={() => setEditing(r.id)}
-                    iconEnd={groupStyle && r.id === 'who' ? <LockIcon size={16} className="f4g-lock" /> : <ChevronRightIcon size={16} className="pf-ico" />}>
-                    <span className="pf-set-text">
-                      <span className="pf-set-label">{r.label}</span>
-                      <span className={`pf-set-value${r.value ? '' : ' is-empty'}`}>{r.value || t('pf.set.notSet')}</span>
-                      {fromStyle(r.id) && tripStyle && <span className="pf-style-tag">{t('styles.fromStyle', { name: styleName(t, tripStyle) })}</span>}
-                    </span>
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {/* G12 plan rethink: this trip's style, the app's held, never switched
+            from Plan. The Studio is the one place a style is picked or made. */}
+        {styleCard && (
+          <div className="ps2-group ps2-style-wrap">
+            {styleCard}
+            {!groupStyle && s.style && (
+              <Pressable className="ps2-pill" haptic="tick" onClick={noStyle}>{t('pf.style.without')}</Pressable>
+            )}
+          </div>
+        )}
+        {card('basics', t('pf.set.basics'), basicsRows)}
+        {card('how', t('ps.r2.how'), howRows)}
+        {all ? (
+          <>
+            {card('guide', t('pf.set.guide'), guideRows, planned ? <p className="ps2-note">{t('pf.set.guideNote')}</p> : null)}
+            {dayGroup && card('days', t('pf.set.days'), dayRows)}
+          </>
+        ) : null}
+        {(toCheck.length > 0 || !all) && (
+          <ul className="ps2-card ps2-more">
+            {toCheck.length > 0 && (
+              <li>
+                <Pressable className="ps2-row is-plain" haptic="tick"
+                  onClick={() => { const [first, ...rest] = toCheck; setWalk(rest); setEditing(first); }}>
+                  <span className="ps2-row-nm">{t(toCheck.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: toCheck.length })}</span>
+                  <ChevronRightIcon size={18} className="ps2-row-chev" />
+                </Pressable>
+              </li>
+            )}
+            {!all && (
+              <li>
+                <Pressable className="ps2-row is-plain" haptic="tick" aria-expanded="false" onClick={() => setAll(true)}>
+                  <span className="ps2-row-nm">{t('pf.set.all')}</span>
+                  <ChevronRightIcon size={18} className="ps2-row-chev" />
+                </Pressable>
+              </li>
+            )}
+          </ul>
+        )}
       </div>
     </SheetShell>
   );

@@ -12,6 +12,7 @@ import { budgetBadge, countryLabel, factText, likeLabel, shortDuration, stopsTex
 import { totalUnit } from './priceCard.js';
 import { cardView, dateSpan, reasonHead, reasonSub } from './cardModel.js';
 import { haptic } from '../../lib/haptics.js';
+import { usePlaceNamesOf } from './usePlaceNames.js';
 
 /**
  * The trip's photo on a card (T810, one photo since T869): the first
@@ -34,7 +35,7 @@ export function TripPhotos({ trip, destinations, className = '', sizes = '(max-w
  * moves trips like it down, in one step with one Undo (the list's own
  * lessLike); Compare is the visible tick on the card now.
  */
-function CardMenu({ name, onMore = null, onNot = null }) {
+export function CardMenu({ name, onMore = null, onNot = null, tone = 'photo', className = '' }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
@@ -42,7 +43,7 @@ function CardMenu({ name, onMore = null, onNot = null }) {
   const pick = (fn) => { setOpen(false); fn(); };
   return (
     <>
-      <IconButton ref={btnRef} tone="photo" className="tff-card-dots" label={label} aria-haspopup="dialog" aria-expanded={open} haptic="tick"
+      <IconButton ref={btnRef} tone={tone} className={`tff-card-dots${className ? ` ${className}` : ''}`} label={label} aria-haspopup="dialog" aria-expanded={open} haptic="tick"
         onClick={() => setOpen(true)}>
         <HouseIcon.moreSolid size={18} />
       </IconButton>
@@ -134,7 +135,7 @@ export function FitGauge({ pct }) {
 export const TripCard = forwardRef(function TripCard({ trip, destinations, settings = null, marked = false, onOpen, compare = null, keep = null, feat = false, best = false, why = '', compact = false }, ref) {
   const { t, lang } = useI18n();
   const openRef = useRef(null);
-  const name = tripName(trip, destinations, lang);
+  const name = tripName(trip, destinations, lang, usePlaceNamesOf());
   const v = cardView(trip, destinations, settings);
   const total = v.total != null ? formatMoney(v.total, { locale: lang }) : null;
   // Judgement trips 5: "so far" when a line is Not yet, as the trip's own page says; never "all in".

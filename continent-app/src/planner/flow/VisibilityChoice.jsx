@@ -1,6 +1,7 @@
 import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Chip, ChipGroup, Segmented } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { FriendsIcon, LinkIcon, LockIcon } from '../../components/Icons.jsx';
 import { VISIBILITY } from './tripSettings.js';
 
@@ -15,8 +16,29 @@ const ICONS = { private: LockIcon, friends: FriendsIcon, link: LinkIcon };
  *         as one sand track, the chosen part cream (a question's two-way
  *         switch); the link keeps its whole name for a screen reader.
  */
-export function VisibilityChoice({ value, onChange, className = '', long = false, seg = false }) {
+export function VisibilityChoice({ value, onChange, className = '', long = false, seg = false, tiles = false }) {
   const { t } = useI18n();
+  // K1 Plan round 2 (comp final-10, owner b05 "wie kan hem zien buttons"):
+  // three tiles in Reisinstellingen, the icon over the words, the chosen one
+  // terracotta. The link tile says "Met een link"; a screen reader hears the
+  // whole name.
+  if (tiles) {
+    return (
+      <div className={`ps2-vis ${className}`.trim()} role="group" aria-label={t('pf.create.visibility')}>
+        {VISIBILITY.map((v) => {
+          const Icon = ICONS[v];
+          const on = value === v;
+          return (
+            <Pressable key={v} className="ps2-vis-tile" aria-pressed={on} haptic="tick"
+              aria-label={v === 'link' ? t('pf.vis.link') : undefined} onClick={() => { if (!on) onChange(v); }}>
+              <Icon size={22} />
+              <span>{t(v === 'link' ? 'ps.r2.visLink' : `pf.vis.${v}`)}</span>
+            </Pressable>
+          );
+        })}
+      </div>
+    );
+  }
   if (seg) {
     return (
       <Segmented

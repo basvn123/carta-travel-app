@@ -129,6 +129,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   onOpenTrip = null,
   // T895: the Plan overview, the breadcrumb's first step.
   onPlanHome = null,
+  // K1 Plan round 2 (lane S, final-13): "Reis toevoegen" on the day page's
+  // empty state, Plan's "add my trip as it is"; without it, the trip planner.
+  onAddTrip = null,
   // K1 (trip overview): opened from My trips, the head's Back is App's (to
   // the trip page it came from, or the My trips list) and names where it goes.
   onBack = null, backLabel = '',
@@ -1979,6 +1982,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
       stayTownId={stayTownId} suggestCityAi={suggestCityAi} t={t} today={today}
       togglePoiPick={togglePoiPick} undoPending={undoPending} upcomingStays={upcomingStays}
       useMyLocation={useMyLocation} user={user}
+      onLeave={onBack || onPlanHome} onClose={onPlanHome} onAddTrip={onAddTrip}
     />;
   }
 

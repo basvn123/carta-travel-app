@@ -12,3 +12,10 @@ import { createContext } from 'react';
  * next step.
  */
 export const StepNextContext = createContext(null);
+
+/**
+ * K1 Plan round 2 (c02): Tell hands its live reading (the words, the
+ * popovers, a booking) up to the flow, so the ticket on top of the question
+ * fills as the words are read. The flow passes a setter on Tell, null elsewhere.
+ */
+export const TellLiveContext = createContext(null);

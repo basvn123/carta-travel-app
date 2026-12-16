@@ -41,8 +41,9 @@ export function countWord(t, n) {
 }
 
 /** The trip's name: its places, joined the way the app joins place names. */
-export function tripName(trip, destinations, lang = 'en') {
-  return joinList(trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')), lang);
+export function tripName(trip, destinations, lang = 'en', names = null) {
+  // K1 Plan round 2: `names` holds a place's name in the app's language (usePlaceNames).
+  return joinList(trip.places.map((p) => cityLabel(names?.[p.id] || destinations?.[p.id]?.city || '')), lang);
 }
 
 /** The first place's catalogue record, for the card's photo. */

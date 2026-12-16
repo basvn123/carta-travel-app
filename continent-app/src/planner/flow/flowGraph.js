@@ -117,7 +117,13 @@ export function askedSetup(s) {
   return [...list.filter((id) => BASICS.includes(id)), ...list.filter((id) => !BASICS.includes(id))];
 }
 
-/** Whether question `id` is still to ask: kid ages while one is missing, else not given by words, a seed pin or the style. */
+/**
+ * Whether question `id` is still to ask: kid ages while one is missing, else
+ * not given by words, a seed pin or the style. K1 Plan round 2 (bug 5): Ages
+ * stays reachable once filled through the history (Back walks the screens
+ * that were shown) and the ticket's Wie pill; Volgende from Who passes it
+ * only when every age is already set, so the button names the real next step.
+ */
 export function askOpen(s, id) {
   if (id === 'ages') return kidAgesMissing(s);
   return !givenBy(s, id, SETUP_SKIP);
@@ -152,7 +158,7 @@ export function nextAfterAnswer(list, id, s, resume = null) {
  */
 export const BASICS = ['booked', 'who', 'ages', 'when', 'from'];
 
-/** Ages keep their place in the count once given, so "3 of 5" does not turn into "3 of 4". */
+/** Ages keep their place in the list once given. */
 function counted(s, id) {
   if (id === 'ages') return s.party.kids > 0 && (kidAgesMissing(s) || s.answered.includes('ages'));
   return askOpen(s, id);

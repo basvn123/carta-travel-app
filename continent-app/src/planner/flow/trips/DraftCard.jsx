@@ -9,6 +9,12 @@ import { TripMore } from './TripMore.jsx';
 import { draftFacts } from './tripsModel.js';
 import { editedText, whenFact } from './tripText.js';
 import { door } from './door.js';
+import { tripsStore } from '../../tripsStore.js';
+import { placeOf } from '../flowMemory.js';
+import { draftOf, TRIPS_STEP } from '../draftSteps.js';
+import { StepCircles } from '../ResumeSheet.jsx';
+import '../../../styles/99-plan-r2-sheet.css';
+import { peopleValue } from '../tripSettingsText.js';
 
 const RING_R = 21;
 const RING_C = 2 * Math.PI * RING_R;
@@ -50,13 +56,60 @@ export function DraftCard({ trip, onOpen, onDelete, clearCount = 0, onClear = nu
   const f = draftFacts(trip);
   const edited = editedText(t, trip.updatedAt, lang);
   const where = trip.where || (trip.stopCount > 0 ? t(trip.stopCount === 1 ? 'pf.home.fact.placesOne' : 'pf.home.fact.placesMany', { n: trip.stopCount }) : '');
+  // K1 Plan round 2 (comp final-11, bugs 7 and 9): a device draft shows its
+  // steps as the circles of the resume sheet (draftSteps), and its button
+  // names the step it opens. A trip with no settings on the device (an
+  // account plan) keeps the ring and the three facts.
+  const draft = React.useMemo(
+    () => (trip.device ? draftOf(tripsStore.settingsOf(trip.id), placeOf(trip.id)) : null),
+    [trip.id, trip.device, trip.updatedAt], // eslint-disable-line react-hooks/exhaustive-deps -- the stored draft changes with updatedAt
+  );
+  // Bug 9: a place understood from the words names the draft while it has
+  // no stops and no name of its own ("Kopenhagen", not "Nieuwe reis").
+  const places = draft && !trip.stopCount && !draft.settings.trip.name
+    ? draft.settings.places.map((x) => x.name).filter(Boolean).slice(0, 2).join(', ') : '';
+  const name = places || trip.name;
+  const steps = draft?.steps?.length ? draft.steps : null;
+  const nextLabel = steps
+    ? t('ps.r2.goOn', { step: draft.next === TRIPS_STEP ? t('pf.r2.step.trips') : t(`pf.step.${draft.next}`) })
+    : t(`pf.home.next.${f.next}`);
+  if (steps) {
+    // The comp's card (final-11): the photo carries the name, with where it
+    // starts and the nights over it and who goes under; the circles; one go pill.
+    const ds = draft.settings;
+    const sub = [ds.from?.name ? t('ps.r2.fromPlace', { place: ds.from.name }) : '', trip.nights > 0 ? t('pf.nightsN', { n: trip.nights }) : '']
+      .filter(Boolean).join(', ');
+    return (
+      <li className="ptr-draft ps2-draft">
+        <a className="ps2-dc" href={tabHref('trip')} onClick={door(onOpen)}>
+          <span className="ps2-dc-pic" aria-hidden="true"><TripCover trip={trip} bcp47={bcp47} sizes="(min-width: 1024px) 640px, 100vw" ratio={[2, 1]} maxWidth={1280} /></span>
+          <span className="ps2-dc-tx">
+            {(sub || edited) && <small>{sub || edited}</small>}
+            <b>{name}{trip.account && <CloudIcon size={16} className="ptr-draft-cloud" />}</b>
+            <em>{peopleValue(t, ds.party)}</em>
+          </span>
+        </a>
+        <StepCircles steps={steps} settings={ds} />
+        <span className="ps2-dc-acts">
+          <a className="ps2-dc-go" href={tabHref('trip')} onClick={door(onOpen)}>
+            <span>{nextLabel}</span>
+            <span className="ps2-dc-disc" aria-hidden="true"><HouseIcon.arrow size={22} /></span>
+          </a>
+          {onDelete && (
+            <TripMore trip={trip} sub={edited} onOpen={onOpen} onDelete={onDelete} tone="plain"
+              clearCount={clearCount} onClear={onClear} />
+          )}
+        </span>
+      </li>
+    );
+  }
   return (
     <li className="ptr-draft">
       <a className="ptr-draft-top" href={tabHref('trip')} onClick={door(onOpen)}>
         <span className="ptr-draft-cv"><TripCover trip={trip} bcp47={bcp47} sizes="78px" small /></span>
         <span className="ptr-draft-txt">
           <span className="ptr-draft-name">
-            {trip.name}
+            {name}
             {trip.account && <CloudIcon size={14} className="ptr-draft-cloud" />}
           </span>
           {edited && <span className="ptr-draft-ed">{edited}</span>}
@@ -70,7 +123,7 @@ export function DraftCard({ trip, onOpen, onDelete, clearCount = 0, onClear = nu
       </span>
       <span className="ptr-draft-acts">
         <a className="ptr-draft-go" href={tabHref('trip')} onClick={door(onOpen)}>
-          <span>{t(`pf.home.next.${f.next}`)}</span>
+          <span>{nextLabel}</span>
           <HouseIcon.arrow size={18} />
         </a>
         {onDelete && (

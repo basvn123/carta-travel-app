@@ -1,20 +1,20 @@
 import { tripDaysBetween } from '../../lib/runtime_pricing.js';
 import { addDays, fmtDate as fmtDateFull } from '../../lib/dates.js';
-import { MapPinIcon, CalendarIcon, StarIcon, SearchIcon, BedIcon, TownIcon, HomeIcon, CrosshairIcon, RouteIcon, ClockIcon } from '../../components/Icons.jsx';
+import { MapPinIcon, CalendarIcon, StarIcon } from '../../components/Icons.jsx';
 import { DayRail } from '../DayRail.jsx';
-import { Money, Button, Chip, Card } from '../../components/ui/index.js';
+import { Money, Chip, Card } from '../../components/ui/index.js';
 import { CartaChatPlanner } from '../CartaChatPlanner.jsx';
 import { UndoToast } from '../DayPlanPanel.jsx';
 import { DayExploreBuilder } from '../DayExploreBuilder.jsx';
 import { hasImminentTrip, ContinueTripCards, DayPlanCards } from '../DayTripCards.jsx';
 import { SAVED_MOCK, fmtDate } from './dayPlannerData.js';
 import { DayWizardShell } from '../DayWizardShell.jsx';
-import { geoLines } from '../../lib/geocode.js';
 import { DateField } from '../../components/DateField.jsx';
 import { Stepper } from '../../components/FilterControls.jsx';
 import { DayIdeasStep } from '../DayIdeasStep.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CreditChip } from '../../components/CreditChip.jsx';
+import { DayNow } from './DayNow.jsx';
 
 export function DayPlannerStart({
   DATE_HORIZON_DAYS, addLandingCity, allCityOptions, authConfigured, builderPreview, canLocate,
@@ -31,7 +31,7 @@ export function DayPlannerStart({
   setStayQuery, setStayResults, setStopIdx, shortlistPoints, standalonePlans,
   startExplorePlanning, startName, stayCursor, stayQuery, stayResultRefs, stayResults,
   staySearching, stayTownId, suggestCityAi, t, today, togglePoiPick, undoPending, upcomingStays,
-  useMyLocation, user,
+  useMyLocation, user, onLeave, onClose = null, onAddTrip = null,
 }) {
   const forkKey = landingStep === 'chat' ? 'chat' : landingStep === 'manual' ? 'manual' : null;
   const FLOW = [
@@ -249,6 +249,44 @@ export function DayPlannerStart({
     />
   );
 
+  // K1 Plan round 2 (lane S, comp final-13): the first step is "Plan je
+  // dag", one page with the empty state for no trip under way; the steps
+  // after it keep the wizard.
+  if (landingStep === 'stay') {
+    const signedIn = (Boolean(user) && authConfigured) || SAVED_MOCK;
+    return (
+      <div className="trip-planner-screen day-flow-screen">
+        <DayNow
+          t={t} today={today} canLocate={canLocate} locBusy={locBusy} locErr={locErr} useMyLocation={useMyLocation}
+          stayQuery={stayQuery} setStayQuery={setStayQuery} stayResults={stayResults} staySearching={staySearching}
+          searchStay={searchStay} stayCursor={stayCursor} setStayCursor={setStayCursor} stayResultRefs={stayResultRefs}
+          onStayKeyDown={onStayKeyDown} onStayFocus={onStayFocus} onStayBlur={onStayBlur}
+          pickResult={(r) => { setNewStayWindow(null); setNewStayPoint(r); }}
+          newStayPoint={newStayPoint} startName={startName}
+          clearStart={() => { setNewStayPoint(null); setNewStayWindow(null); setStayResults(null); setStayQuery(''); }}
+          newStartDate={newStartDate} setNewStartDate={setNewStartDate}
+          dayWindowUsable={dayWindowUsable} dayDateMin={dayDateMin} dayDateMax={dayDateMax} newStayWindow={newStayWindow}
+          upcomingStays={upcomingStays} pickUpcomingStay={pickUpcomingStay} recentStays={recentStays} pickRecentStay={pickRecentStay}
+          fmtDate={fmtDate}
+          dayPlans={(
+            <DayPlanCards
+              plans={standalonePlans.filter((sp) => !hiddenPlanIds.has(sp.id))}
+              destinations={destinations}
+              onOpen={openStandalone}
+              onDelete={deleteStandalone}
+            />
+          )}
+          tripCards={tripCards(tripsLead)}
+          savedPlans={savedPlans} signedIn={Boolean(signedIn)} authConfigured={Boolean(authConfigured)}
+          onRequestAuth={onRequestAuth}
+          onLeave={onLeave} onClose={onClose} onAddTrip={onAddTrip || onPlanTrip}
+          goTo={(step) => goFlow(step === 'ideas' ? 2 : 1)}
+        />
+        <UndoToast pending={undoPending} onUndo={doUndo} />
+      </div>
+    );
+  }
+
   return (
     <div className="trip-planner-screen day-flow-screen">
       <DayWizardShell
@@ -268,108 +306,7 @@ export function DayPlannerStart({
         railSummary={railSummary}
         railTitle={t('dayr.title')}
       >
-        {/* STEP 1, where the day starts. */}
-        {landingStep === 'stay' && (
-          <div className="dayw-step">
-            {tripsLead && tripCards(true)}
-            {newStayPoint ? (
-              <div className="dayw-chosen">
-                <MapPinIcon size={18} />
-                <span className="dayw-chosen-text">
-                  <b>{newStayPoint.shortLabel || newStayPoint.label}</b>
-                  {startName && startName !== (newStayPoint.shortLabel || newStayPoint.label) && <small>{startName}</small>}
-                </span>
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  className="dayw-start-change"
-                  onClick={() => { setNewStayPoint(null); setNewStayWindow(null); setStayResults(null); setStayQuery(''); }}
-                >{t('day.change')}</Button>
-              </div>
-            ) : (
-              <div className="day-stay-search day-flow-search dayw-search">
-                <SearchIcon size={18} className="dayw-search-ico" />
-                <input
-                  className="day-stay-input"
-                  type="text"
-                  value={stayQuery}
-                  onChange={(e) => setStayQuery(e.target.value)}
-                  onKeyDown={onStayKeyDown}
-                  onFocus={onStayFocus}
-                  onBlur={onStayBlur}
-                  placeholder={t('day.stayPlaceholder')}
-                  aria-label={t('day.stayAria')}
-                  role="combobox"
-                  aria-expanded={Boolean(stayResults?.length)}
-                  aria-controls="day-stay-results"
-                  aria-autocomplete="list"
-                  autoFocus
-                />
-                <Button className="trip-add-btn" onClick={searchStay} disabled={staySearching || stayQuery.trim().length < 3}>
-                  {staySearching ? t('day.searching') : t('day.find')}
-                </Button>
-              </div>
-            )}
-            {newStayPoint ? null : stayResults ? (
-              stayResults.length ? (
-                <div className="day-stay-results dayw-results" id="day-stay-results" role="listbox">
-                  {stayResults.map((r, i) => {
-                    const lines = geoLines(r);
-                    const KindIcon = r.kind === 'hotel' ? BedIcon : r.kind === 'town' ? TownIcon : HomeIcon;
-                    return (
-                      <button
-                        key={i}
-                        ref={(el) => { stayResultRefs.current[i] = el; }}
-                        className={`day-stay-result dayw-hit${stayCursor === i ? ' on' : ''}`}
-                        role="option"
-                        aria-selected={stayCursor === i}
-                        onFocus={() => setStayCursor(i)}
-                        onKeyDown={onStayKeyDown}
-                        onClick={() => { setNewStayWindow(null); setNewStayPoint(r); }}
-                      >
-                        <span className="dayw-hit-ico" aria-hidden="true"><KindIcon size={18} /></span>
-                        <span className="dayw-hit-text">
-                          <b>{lines.title || r.shortLabel || r.label}</b>
-                          {lines.rest && <small>{lines.rest}</small>}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="dayw-note">{t('day.noAddressMatchTown')}</p>
-              )
-            ) : (
-              <div className="dayw-quick">
-                {canLocate && (
-                  <Button size="sm" className="dayw-quick-row" iconStart={<CrosshairIcon size={18} />} onClick={useMyLocation} disabled={locBusy}>
-                    {locBusy ? t('day.locating') : t('day.useMyLocation')}
-                  </Button>
-                )}
-                {locErr && <p className="dayw-note">{locErr}</p>}
-                {upcomingStays.map((r) => (
-                  <Button key={r.key} size="sm" className="dayw-quick-row" iconStart={<RouteIcon size={18} />} onClick={() => pickUpcomingStay(r)}>
-                    {r.name} <small>{t('day.tripFrom', { date: fmtDate(r.from) })}</small>
-                  </Button>
-                ))}
-                {recentStays.map((r) => (
-                  <Button key={r.key} size="sm" className="dayw-quick-row" iconStart={<ClockIcon size={18} />} onClick={() => pickRecentStay(r)}>
-                    {r.label}
-                  </Button>
-                ))}
-              </div>
-            )}
-
-            {/* Work already started, under the question it continues. */}
-            <DayPlanCards
-              plans={standalonePlans.filter((sp) => !hiddenPlanIds.has(sp.id))}
-              destinations={destinations}
-              onOpen={openStandalone}
-              onDelete={deleteStandalone}
-            />
-            {!tripsLead && tripCards(false)}
-          </div>
-        )}
+        {/* STEP 1, where the day starts, is DayNow (above). */}
 
         {/* STEP 2, which days. */}
         {landingStep === 'when' && (

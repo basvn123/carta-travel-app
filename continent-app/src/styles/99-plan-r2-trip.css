@@ -1,0 +1,466 @@
+/* K1 Plan round 2, lane D (owner notes 81 to 84, comp v4 final-09 and
+   f-trip): De reis, the found trip page. The photo carries the screen with
+   the name on it; the sand rises over it; the facts stand on the ground;
+   one figure with two words to flip; the split as circles; the route as the
+   ticket's arc with photo stamps; one terracotta pill. Every rule is scoped
+   under .tff-tp.ft2, so it wins over the older layers in 87-trip-finder.css
+   (imported before this file by FoundTripPage.jsx). */
+
+/* ---- the ground and the frame ---- */
+.pf:has(.tff-tp.ft2) { background-color: var(--plan-sand); background-image: none; }
+/* The sheet that holds the page takes the sand too (no white column) and,
+   from 769 px, the page's own width. */
+.pf-sheet:has(> .tff-tp.ft2) { background: none; box-shadow: none; border: 0; }
+@media (min-width: 769px) {
+  .pf-stage.is-wide .pf-sheet:has(> .tff-tp.ft2) { width: min(100%, calc(var(--w-detail) + 2 * var(--space-5))); border-radius: 0; }
+}
+.tff-tp.ft2 { gap: 0; }
+.tff-tp.ft2 .ft2-grid {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "hero" "lead" "side" "route" "main";
+}
+.tff-tp.ft2 .ft2-hero { grid-area: hero; position: relative; min-width: 0; }
+.tff-tp.ft2 .ft2-lead { grid-area: lead; min-width: 0; }
+.tff-tp.ft2 .ft2-side { grid-area: side; display: grid; gap: var(--space-5); align-content: start; min-width: 0; }
+.tff-tp.ft2 .ft2-route-sec { grid-area: route; }
+.tff-tp.ft2 .ft2-main { grid-area: main; display: grid; gap: var(--space-7); min-width: 0; }
+
+/* ---- the hero: the photo, the glass discs, the name on it ---- */
+.tff-tp.ft2 .ft2-bar {
+  position: absolute;
+  top: max(var(--space-3), calc(var(--safe-top) + var(--space-1)));
+  left: var(--space-4);
+  right: var(--space-4);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  margin: 0;
+  pointer-events: none;
+}
+.tff-tp.ft2 .ft2-bar > * { pointer-events: auto; }
+.tff-tp.ft2 .ft2-bar .tff-tp-back.icon-btn,
+.tff-tp.ft2 .ft2-bar .tff-tp-heart.icon-btn,
+.tff-tp.ft2 .ft2-bar .tff-tp-dots.icon-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--r2-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: none;
+  color: var(--text);
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.tff-tp.ft2 .ft2-bar .icon-btn:active { transform: scale(0.92); }
+.tff-tp.ft2 .ft2-bar .tff-tp-heart.is-kept { color: var(--action); }
+
+.tff-tp.ft2 .tff-tp-gal { position: relative; }
+.tff-tp.ft2 .tff-tp-gal .tff-gal-track { border-radius: 0; box-shadow: none; }
+.tff-tp.ft2 .tff-tp-gal .tff-gal-slide { height: var(--r2-trip-hero-h); }
+.tff-tp.ft2 .tff-tp-gal .tff-gal-img { filter: var(--photo-grade); }
+.tff-tp.ft2 .tff-tp-gal .tff-gal-prev.icon-btn,
+.tff-tp.ft2 .tff-tp-gal .tff-gal-next.icon-btn { top: calc(var(--r2-trip-hero-h) / 2 - var(--tap) / 2); z-index: 3; background: var(--r2-glass); border: 0; }
+/* The scrim and the head lie over the photo; a swipe still reaches the track. */
+.tff-tp.ft2 .tff-gal-ov {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 var(--r2-trip-inset) calc(var(--radius-r2-lift) + var(--space-4));
+  background: var(--r2-trip-scrim);
+  pointer-events: none;
+}
+.tff-tp.ft2 .ft2-head { display: grid; gap: 10px; color: var(--plan-cream); }
+.tff-tp.ft2 .ft2-title {
+  margin: 0;
+  font-size: var(--text-r2-trip);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: inherit;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.tff-tp.ft2 .ft2-title:focus-visible { outline: 3px solid var(--focus-on-dark); outline-offset: 4px; border-radius: var(--radius-control); }
+.tff-tp.ft2 .ft2-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-fr-req);
+  font-weight: 800;
+  line-height: 1.3;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.tff-tp.ft2 .ft2-flag { display: inline-block; flex: none; width: 24px; height: 16px; overflow: hidden; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
+.tff-tp.ft2 .ft2-flag > .country-flag { display: block; width: 100%; height: 100%; }
+/* No photo at all: the head stands on the sand, in ink. */
+.tff-tp.ft2 .ft2-nophoto { padding: calc(var(--safe-top) + var(--space-9) + var(--space-3)) var(--space-5) var(--space-5); }
+.tff-tp.ft2 .ft2-nophoto .ft2-head { color: var(--text); }
+.tff-tp.ft2 .ft2-nophoto .ft2-title,
+.tff-tp.ft2 .ft2-nophoto .ft2-meta { text-shadow: none; }
+
+/* The sight's name and the dots on the photo. */
+.tff-tp.ft2 .ft2-gal-cap {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--space-3) + var(--tap) + var(--space-3));
+  left: var(--space-4);
+  right: var(--space-4);
+  z-index: 3;
+  margin: 0;
+  pointer-events: none;
+}
+.tff-tp.ft2 .ft2-gal-cap > span {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--r2-glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  font-size: var(--text-label);
+  font-weight: 800;
+  color: var(--text);
+}
+.tff-tp.ft2 .ft2-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--radius-r2-lift) + var(--space-2));
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.tff-tp.ft2 .ft2-dots i { width: 6px; height: 6px; border-radius: var(--radius-pill); background: var(--plan-cream); opacity: 0.55; transition: width var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-out); }
+.tff-tp.ft2 .ft2-dots i.is-on { width: 18px; opacity: 1; }
+
+/* ---- the facts on the ground (note 81 d) ---- */
+.tff-tp.ft2 .ft2-facts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+.tff-tp.ft2 .ft2-fact { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; }
+.tff-tp.ft2 .ft2-fact-ic {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--r2-tint);
+  color: var(--action);
+}
+.tff-tp.ft2 .ft2-fact dd { order: 1; margin: 0; font-size: var(--text-figure); font-weight: 900; line-height: 1.27; letter-spacing: -0.01em; color: var(--text); font-variant-numeric: tabular-nums; }
+.tff-tp.ft2 .ft2-fact dt { order: 2; font-size: var(--text-label); font-weight: 700; line-height: 1.25; color: var(--text-2); overflow-wrap: anywhere; }
+
+/* ---- one figure, two words to flip (note 83) ---- */
+.tff-tp.ft2 .ft2-price { display: grid; gap: 0; padding: 0 var(--space-1); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tff-tp.ft2 .ft2-fig { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.tff-tp.ft2 .ft2-fig-n {
+  font-size: var(--text-r2-fig);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.tff-tp.ft2 .ft2-fig-n .hs-fig { display: inline-block; line-height: 1; }
+.tff-tp.ft2 .ft2-delta { border: 0; background: var(--r2-tint); color: var(--action-hover); font-size: var(--text-label); font-weight: 800; }
+.tff-tp.ft2 .ft2-flips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.tff-tp.ft2 .ft2-flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--tap);
+  padding: 0 10px 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  font: inherit;
+  font-size: var(--text-fr-face-tally);
+  font-weight: 850;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.tff-tp.ft2 .ft2-flip:active { transform: scale(0.95); }
+.tff-tp.ft2 .ft2-flip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tff-tp.ft2 .ft2-flip-ic { display: inline-flex; color: var(--text); }
+.tff-tp.ft2 .ft2-flip-sw {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-sand);
+  color: var(--action);
+  transition: transform var(--dur-pop) var(--ease-pop);
+}
+.tff-tp.ft2 .ft2-flip.is-f .ft2-flip-sw { transform: rotate(180deg); }
+.tff-tp.ft2 .ft2-unit { margin: 10px 0 0; font-size: var(--text-mt-cap); font-weight: 800; line-height: 1.25; color: var(--text-2); }
+.tff-tp.ft2 .ft2-unit::first-letter { text-transform: uppercase; }
+
+/* ---- the split as circles on the ground (notes 82, 83) ---- */
+.tff-tp.ft2 .ft2-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-2) 6px;
+  min-height: 150px;
+  margin: var(--space-2) calc(-1 * var(--space-2)) 0;
+  container-type: inline-size;
+}
+.tff-tp.ft2 .ft2-op { align-self: center; margin-bottom: var(--space-6); font-size: var(--text-title); font-weight: 900; color: var(--r2-dash); }
+.tff-tp.ft2 .ft2-bub {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: var(--tap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+}
+.tff-tp.ft2 button.ft2-bub { cursor: pointer; transition: transform var(--dur-tick) var(--ease-tick); }
+.tff-tp.ft2 button.ft2-bub:active { transform: scale(0.95); }
+.tff-tp.ft2 button.ft2-bub:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-panel); }
+.tff-tp.ft2 .ft2-bub-c {
+  --k: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  --d: min(var(--r2-bub), (100cqi - var(--fixed, 0px)) / var(--sumk, 1));
+  width: calc(var(--d) * var(--k));
+  height: calc(var(--d) * var(--k));
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-4) var(--ease-settle), height var(--dur-4) var(--ease-settle);
+}
+.tff-tp.ft2 .ft2-bub-c b { font-size: var(--text-r2-bub); font-weight: 900; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tff-tp.ft2 .ft2-bub.is-small .ft2-bub-c b,
+.tff-tp.ft2 .ft2-bub-out { font-size: var(--text-r2-bub-sm); }
+.tff-tp.ft2 .ft2-bub-out { font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tff-tp.ft2 .ft2-bub small { display: inline-flex; align-items: center; gap: 2px; line-height: 1.2; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.tff-tp.ft2 .ft2-bub.is-stay .ft2-bub-c { background: var(--action); color: var(--plan-cream); box-shadow: var(--shadow-r2-bed); }
+.tff-tp.ft2 .ft2-bub.is-food .ft2-bub-c { background: var(--r2-food); color: var(--text); box-shadow: var(--shadow-r2-food); }
+.tff-tp.ft2 .ft2-bub.is-local .ft2-bub-c,
+.tff-tp.ft2 .ft2-bub.is-extras .ft2-bub-c,
+.tff-tp.ft2 .ft2-bub.is-activities .ft2-bub-c { background: var(--r2-tile); color: var(--text); }
+.tff-tp.ft2 .ft2-bub.is-flight .ft2-bub-c { background: var(--r2-mark-mid); color: var(--text); box-shadow: var(--shadow-r2-food); }
+/* The flight's two states without a fare: a fixed ring, never sized by an amount. */
+.tff-tp.ft2 .ft2-bub.is-fly-open .ft2-bub-c,
+.tff-tp.ft2 .ft2-bub.is-fly-none .ft2-bub-c {
+  width: 74px;
+  height: 74px;
+  padding: 0 var(--space-1);
+  border: 2px dashed var(--r2-dash);
+  color: var(--action);
+}
+.tff-tp.ft2 .ft2-bub.is-fly-open .ft2-bub-c b { font-size: var(--text-mt-ui); color: var(--action); }
+.tff-tp.ft2 .ft2-bub.is-fly-none .ft2-bub-c { border-color: var(--r2-dash-quiet); color: var(--text-2); }
+.tff-tp.ft2 .ft2-bub.is-fly-none .ft2-bub-c b { font-size: var(--text-label); line-height: 1.1; white-space: normal; color: var(--text-2); }
+.tff-tp.ft2 .ft2-bub small.is-way { color: var(--action); }
+
+.tff-tp.ft2 .ft2-notes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
+.tff-tp.ft2 .ft2-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--plan-hair-ring);
+  font-size: var(--text-label);
+  font-weight: 750;
+  color: var(--text-2);
+}
+.tff-tp.ft2 .ft2-note svg { flex: none; color: var(--action); }
+.tff-tp.ft2 .ft2-note.is-apart svg { color: var(--text-3); }
+.tff-tp.ft2 .ft2-note.is-over svg { color: var(--danger); }
+
+/* ---- the route: the ticket's arc with photo stamps ---- */
+.tff-tp.ft2 .ft2-sec { display: grid; gap: var(--space-3); min-width: 0; }
+.tff-tp.ft2 .ft2-h,
+.tff-tp.ft2 .ft2-sec .tff-tp-h { margin: 0; font-size: var(--text-title); font-weight: 900; letter-spacing: -0.02em; color: var(--text); }
+.tff-tp.ft2 .ft2-route-sec { gap: 10px; margin-top: 2px; }
+.tff-tp.ft2 .ft2-route-sec > .ft2-h { margin: 0 6px; font-size: var(--text-label); line-height: 1.2; font-weight: 850; letter-spacing: 0.01em; color: var(--text-2); }
+.tff-tp.ft2 .ft2-route {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--space-1) 0 var(--space-2);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.tff-tp.ft2 .ft2-route::-webkit-scrollbar { display: none; }
+.tff-tp.ft2 .ft2-route > li { flex: none; }
+.tff-tp.ft2 .ft2-route .ft2-arc { flex: 1 1 var(--space-6); min-width: var(--space-6); margin-top: 36px; }
+.tff-tp.ft2 .ft2-route .ft2-arc .r2-arc { display: block; flex: none; width: 100%; margin: 0; }
+.tff-tp.ft2 .ft2-route .ft2-arc .r2-arc::before,
+.tff-tp.ft2 .ft2-route .ft2-arc .r2-arc::after { display: none; }
+.tff-tp.ft2 .ft2-end,
+.tff-tp.ft2 .ft2-stamp { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.tff-tp.ft2 .ft2-end { min-width: 74px; padding: 22px var(--space-1) 0; }
+.tff-tp.ft2 .ft2-end i { width: 14px; height: 14px; margin-bottom: 6px; border-radius: var(--radius-pill); background: var(--plan-sand); box-shadow: var(--shadow-r2-ring); }
+.tff-tp.ft2 .ft2-end b { font-size: var(--text-fr-face-tally); line-height: 1.25; font-weight: 900; color: var(--text); white-space: nowrap; }
+.tff-tp.ft2 .ft2-end span { font-size: var(--text-mt-note); font-weight: 750; color: var(--text-2); }
+.tff-tp.ft2 .ft2-stamp { width: max-content; min-width: 88px; max-width: 150px; }
+.tff-tp.ft2 .ft2-stamp-ph {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 0 var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--action);
+  box-shadow: var(--shadow-r2-stamp);
+}
+.tff-tp.ft2 .ft2-stamp-ph img,
+.tff-tp.ft2 .ft2-stamp-ph picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tff-tp.ft2 .ft2-stamp-img { filter: var(--photo-grade); }
+.tff-tp.ft2 .ft2-stamp b { font-size: var(--text-fr-req); font-weight: 900; line-height: 1.2; color: var(--text); text-wrap: balance; }
+.tff-tp.ft2 .ft2-stamp span { font-size: var(--text-mt-note); font-weight: 800; color: var(--action-hover); }
+.tff-tp.ft2 .ft2-route-sec .tff-tp-map { margin-top: var(--space-2); border-radius: var(--radius-card); overflow: hidden; }
+
+/* ---- the rest of the page on the sand ---- */
+.tff-tp.ft2 .ft2-intro { display: grid; gap: var(--space-5); }
+.tff-tp.ft2 .ft2-lede { margin: 0; max-width: var(--measure); font-size: var(--text-lead); font-weight: 600; line-height: var(--leading-body); color: var(--text); }
+.tff-tp.ft2 .tff-why-col { border: 0; border-radius: var(--radius-card); background: var(--r2-tile); box-shadow: none; }
+.tff-tp.ft2 .tff-fit-track { background: var(--r2-tile); }
+.tff-tp.ft2 .tff-when-strip { background: none; border: 0; box-shadow: none; }
+.tff-tp.ft2 .tff-when-bar i { background: var(--r2-tile); }
+.tff-tp.ft2 .tff-when-m.is-on .tff-when-bar i { background: var(--action); }
+.tff-tp.ft2 .ft2-sec .btn-secondary { border: 0; background: var(--r2-tile); color: var(--text); box-shadow: none; }
+.tff-tp.ft2 .tff-lever.btn { border: 0; background: var(--r2-tile); box-shadow: none; }
+.tff-tp.ft2 .tff-lever-disc { background: var(--plan-sand); color: var(--action); }
+.tff-tp.ft2 .tff-sight-img { border-radius: var(--radius-card); }
+
+/* ---- the one main action (comp v4): a terracotta pill, no glass bar ---- */
+.tff-tp.ft2 .ft2-go-wrap.is-dock {
+  position: sticky;
+  bottom: calc(var(--safe-bottom) + var(--space-5));
+  z-index: var(--z-sticky);
+  margin: var(--space-6) 0 var(--space-5);
+  pointer-events: none;
+}
+/* The sand fades up behind the pill (comp v4), so the page ends under it softly. */
+.tff-tp.ft2 .ft2-go-wrap.is-dock::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  bottom: calc(-1 * (var(--safe-bottom) + var(--space-5)));
+  height: 130px;
+  background: var(--r2-trip-fade);
+  z-index: -1;
+}
+.tff-tp.ft2 .ft2-go-wrap.is-side { display: none; }
+.tff-tp.ft2 .ft2-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 70px;
+  padding: var(--space-2) var(--space-2) var(--space-2) 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-r2-go);
+  pointer-events: auto;
+  transition: transform var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+.tff-tp.ft2 .ft2-go:hover { background: var(--action-hover); }
+.tff-tp.ft2 .ft2-go:active { transform: scale(0.97); }
+.tff-tp.ft2 .ft2-go:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tff-tp.ft2 .ft2-go-t { display: grid; flex: 1 1 auto; gap: 2px; min-width: 0; white-space: normal; }
+.tff-tp.ft2 .ft2-go-t b { font-size: var(--text-figure); font-weight: 900; }
+.tff-tp.ft2 .ft2-go-t small { font-size: var(--text-label); font-weight: 750; line-height: 1.3; white-space: normal; opacity: 0.88; }
+.tff-tp.ft2 .ft2-go-disc { display: grid; place-items: center; flex: none; width: 54px; height: 54px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+
+/* ---- a phone: the photo to the edges, the sand rising over it ---- */
+@media (max-width: 768px) {
+  /* The photo starts at the very top, under the sheet's own top padding. */
+  .tff-tp.ft2 .ft2-hero { margin: calc(-1 * var(--space-3)) calc(-1 * var(--gutter)) 0; }
+  .tff-tp.ft2 .ft2-lead {
+    position: relative;
+    z-index: 4;
+    margin: calc(-1 * var(--r2-trip-lift) - var(--space-5)) calc(-1 * var(--gutter)) 0;
+    padding: calc(var(--space-4) + var(--space-1)) var(--gutter) 0;
+    border-radius: var(--radius-r2-lift) var(--radius-r2-lift) 0 0;
+    background: var(--plan-sand);
+  }
+  .tff-tp.ft2 .ft2-nophoto + * { margin-top: 0; }
+}
+
+/* ---- from 769 px: the photo as one rounded hero, the name on it ---- */
+@media (min-width: 769px) {
+  .tff-tp.ft2 { --r2-trip-hero-h: 420px; }
+  .tff-tp.ft2 .ft2-hero { margin-top: var(--space-3); }
+  .tff-tp.ft2 .tff-tp-gal { overflow: hidden; border-radius: var(--radius-hero); box-shadow: var(--elev-lift); }
+  .tff-tp.ft2 .tff-tp-gal .tff-gal-track { grid-auto-columns: 100%; }
+  .tff-tp.ft2 .tff-gal-ov { padding-bottom: var(--space-6); }
+  .tff-tp.ft2 .ft2-dots { bottom: var(--space-3); }
+  .tff-tp.ft2 .ft2-split { justify-content: flex-start; }
+  .tff-tp.ft2 .ft2-notes { justify-content: flex-start; }
+}
+
+/* ---- from 1024 px: the price beside the page, its pill in that column ---- */
+@media (min-width: 1024px) {
+  .tff-tp.ft2 { max-width: var(--w-detail); --r2-trip-hero-h: 460px; --r2-bub: 116px; }
+  .tff-tp.ft2 .ft2-grid {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-areas: "hero side" "lead side" "route side" "main side";
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+  .tff-tp.ft2 .ft2-side { position: sticky; top: var(--space-4); margin-top: var(--space-3); padding: var(--space-5) 0; }
+  .tff-tp.ft2 .ft2-go-wrap.is-side { display: block; }
+  .tff-tp.ft2 .ft2-go-wrap.is-dock { display: none; }
+  .tff-tp.ft2 .ft2-facts { justify-content: start; grid-auto-columns: minmax(0, 160px); }
+}
+
+/* ---- the arrival: the sand and the figure settle once; reduced motion shows the end ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .tff-tp.ft2 .ft2-lead,
+  .tff-tp.ft2 .ft2-price,
+  .tff-tp.ft2 .ft2-route-sec { animation: ft2-rise var(--dur-arrival) var(--ease-settle) both; }
+  .tff-tp.ft2 .ft2-price { animation-delay: 80ms; }
+  .tff-tp.ft2 .ft2-route-sec { animation-delay: 160ms; }
+}
+@keyframes ft2-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .tff-tp.ft2 .ft2-bub-c,
+  .tff-tp.ft2 .ft2-flip,
+  .tff-tp.ft2 .ft2-flip-sw,
+  .tff-tp.ft2 .ft2-go,
+  .tff-tp.ft2 .ft2-dots i,
+  .tff-tp.ft2 .ft2-bar .icon-btn { transition: none; }
+}

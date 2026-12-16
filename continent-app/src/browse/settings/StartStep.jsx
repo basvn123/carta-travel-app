@@ -6,6 +6,8 @@ import { geocodeAddress } from '../../lib/geocode.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { orderedCountries, townRows, searchStart } from './startModel.js';
+import { gazetteerHits, mergeTownHits } from './startLocalNames.js';
+import { loadTownsFor } from '../../lib/search/gazetteer.js';
 import { useWhereabouts } from '../../lib/useWhereabouts.js';
 import { whereDiffers } from '../../lib/whereabouts.js';
 import '../../styles/96-plan-r1-flow.css';
@@ -40,7 +42,7 @@ const FIRST_COUNTRIES = 16;
  * country A to Z with its flag, the traveller's own on top. No airports
  * anywhere: the engine picks the airport that suits a flight, quietly.
  */
-export function StartStep({ model, onChange }) {
+export function StartStep({ model, onChange, afterSearch = null, afterHere = null }) {
   const { t, lang } = useI18n();
   const { start, data } = model;
   const [query, setQuery] = React.useState('');
@@ -71,7 +73,23 @@ export function StartStep({ model, onChange }) {
   // the step), and the country list draws its first rows with the step and
   // the rest a frame later, below the fold.
   const towns = React.useMemo(() => (typing ? townRows(data?.destinations) : []), [typing, data?.destinations]);
-  const hits = React.useMemo(() => (typing ? searchStart(query, countries, towns) : null), [typing, query, countries, towns]);
+  // K1 Plan round 2 (bug 11): the gazetteer knows every town's local names,
+  // so "Gent" finds Ghent and a row reads in the reader's language.
+  const [gaz, setGaz] = React.useState({ q: '', rows: [] });
+  React.useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return undefined;
+    let live = true;
+    const id = setTimeout(() => {
+      loadTownsFor(q).then((all) => { if (live) setGaz({ q, rows: gazetteerHits(all, q, lang) }); }).catch(() => {});
+    }, 150);
+    return () => { live = false; clearTimeout(id); };
+  }, [query, lang]);
+  const hits = React.useMemo(() => {
+    if (!typing) return null;
+    const h = searchStart(query, countries, towns);
+    return gaz.q === query.trim() ? { ...h, towns: mergeTownHits(h.towns, gaz.rows) } : h;
+  }, [typing, query, countries, towns, gaz]);
   const [allCountries, setAllCountries] = React.useState(false);
   React.useEffect(() => {
     if (allCountries) return undefined;
@@ -177,6 +195,8 @@ export function StartStep({ model, onChange }) {
           enterKeyHint="search"
         />
       </div>
+      {/* K1 Plan round 2 (comp final-05): the flow's From shows the start as it stands right under the search. */}
+      {afterSearch}
 
       <Pressable className={`set-here${hereOn ? ' is-on' : ''}`} aria-busy={locating || undefined}
         aria-current={hereOn ? 'true' : undefined} onClick={locate} disabled={locating}>
@@ -192,6 +212,7 @@ export function StartStep({ model, onChange }) {
       </Pressable>
       {/* Denied or failed: one plain line, and the list stays. */}
       <p className="set-note" role="status">{locNote}</p>
+      {afterHere}
 
       {away && startName && (
         <p className="set-pick is-on set-your-start" aria-current="true">

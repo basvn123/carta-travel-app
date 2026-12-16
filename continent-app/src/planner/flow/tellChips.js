@@ -95,11 +95,11 @@ const STAY_KEY = { dorm: 'stay.type.hostel', private: 'stay.type.hostel', room: 
  * they like, from where, the budget, the bed and the way, what is booked,
  * what matters most; then the questions still open, dashed.
  *
- *   opts: { t, monthName(m), day(iso), money(eur), stayTier (the app's),
+ *   opts: { t, monthName(m), day(iso), money(eur), stayTier (the app's), startKnown (the app has a start),
  *           choices (the words' stay and way), airports (the ticked home airports, T860) }
  */
 export function tellChips(s, parsed, opts) {
-  const { t, monthName = String, day = String, money = String, stayTier = '', choices = {} } = opts;
+  const { t, monthName = String, day = String, money = String, stayTier = '', choices = {}, startKnown = false } = opts;
   const F = parsed?.fields || {};
   const done = new Set(s.answered);
   const out = [];
@@ -155,6 +155,11 @@ export function tellChips(s, parsed, opts) {
   if (done.has('priority')) add('priority', 'priority', t(`pf.o.${s.priority}`));
   if (done.has('g:weather') && s.guide.weather && s.guide.weather !== 'any') add('weather', 'g:weather', t(`pf.o.${s.guide.weather}`));
 
-  for (const id of openSetup(s)) out.push({ key: `ask:${id}`, screen: id, missing: true, text: t(`pf.chip.ask.${id}`) });
+  // K1 Plan round 2 (bug 12): a start the app already has is not open
+  // (the ticket shows it as Van); its question still confirms it later.
+  for (const id of openSetup(s)) {
+    if (id === 'from' && startKnown) continue;
+    out.push({ key: `ask:${id}`, screen: id, missing: true, text: t(`pf.chip.ask.${id}`) });
+  }
   return out;
 }

@@ -24,8 +24,21 @@ export function todayISO(d = new Date()) {
 export function tripState(trip, today = todayISO()) {
   const end = trip.end || trip.start;
   if (end && end < today) return 'past';
-  if (trip.start) return 'upcoming';
+  // K1 Plan round 2 (bug 6): dates alone do not make a trip coming. A draft
+  // with dates and no route stays in planning; a trip with stops, one in the
+  // account, or one already under way is coming.
+  if (trip.start && (trip.stopCount > 0 || trip.account || trip.start <= today)) return 'upcoming';
   return 'planning';
+}
+
+/**
+ * A device trip's stored facts (tripsStore summarize: start, end, stops,
+ * planId) read the way Plan home reads them: true when Plan lists it under
+ * In planning. Reizen uses it too, so the two tabs agree (bug 21).
+ */
+export function isPlanningMeta(meta = {}, today = todayISO()) {
+  const m = meta || {};
+  return tripState({ start: m.start || '', end: m.end || '', stopCount: (m.stops || []).length, account: Boolean(m.planId) }, today) === 'planning';
 }
 
 /** The trips per segment: upcoming soonest first, past latest first, drafts newest first. */
