@@ -1,0 +1,269 @@
+/* K1, Plan round 1b, lane S (prefix psr-): Verras me as a full-screen
+   surprise, comp v6-2 (owner notes 77 d and 78). The umber ground of a
+   face, three cards that shuffle, the top one flips to one ready-made trip;
+   chips for why it fits, "Plan deze reis" in cream, "Schud opnieuw" in a
+   cream tint, the quiet "Toon alle reizen voor mij" under them. One centred
+   column at every width: on a desktop the card stays a card, never a
+   stretched band. Reduced motion: no shuffle, no flip, the end state. */
+
+:root {
+  --psr-col-w: 440px;
+  --psr-card-w: min(260px, 64vw, 38svh);   /* the trip card: a phone's two thirds, never taller than the screen allows */
+  --psr-card-ratio: 1.44;
+  --radius-psr: 28px;
+  --elev-psr: 0 30px 50px -28px rgb(0 0 0 / 0.8);
+  --psr-scrim: linear-gradient(180deg, rgb(20 12 6 / 0) 40%, rgb(20 12 6 / 0.82) 100%);
+  --psr-tint: color-mix(in srgb, var(--plan-cream) 14%, transparent);
+  --psr-btn-h: 58px;
+  --psr-x: 44px;
+  --psr-dice: 84px;
+  --psr-ribbon-h: 32px;
+  --psr-fit-h: 34px;
+  --psr-fits-h: 76px;          /* two rows of chips, held so the buttons never jump */
+  --text-psr-title: 28px;
+  --text-psr-sub: 15px;
+  --dur-shuffle: 900ms;        /* one swap of the side cards; it plays twice */
+  --dur-flip: 700ms;
+}
+@media (min-width: 1024px) {
+  :root { --psr-card-w: min(300px, 40svh); }
+}
+
+.psr {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--face-a);
+  color: var(--plan-cream);
+  animation: psr-in var(--dur-3) var(--ease-out) both;
+}
+@keyframes psr-in { from { opacity: 0; } }
+
+.psr-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--psr-col-w);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + var(--space-8)) var(--space-5) calc(env(safe-area-inset-bottom) + var(--space-5));
+}
+/* On a phone the column is the screen: the fanned side cards stop at its
+   edge, and the screen can never be pushed sideways (hidden alone still
+   lets a script or a focus scroll it). Wider, they have room. */
+@media (max-width: 600px) {
+  .psr-col { overflow-x: clip; }
+}
+
+.psr-x {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--space-5));
+  right: var(--space-4);
+  display: grid;
+  place-items: center;
+  width: var(--psr-x);
+  height: var(--psr-x);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--psr-tint);
+  color: var(--plan-cream);
+  cursor: pointer;
+}
+
+.psr-title {
+  margin: 0;
+  padding: 0 var(--space-6);
+  font-size: var(--text-psr-title);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.psr-deck {
+  position: relative;
+  flex: none;
+  width: var(--psr-card-w);
+  height: calc(var(--psr-card-w) * var(--psr-card-ratio));
+  margin-top: var(--space-6);
+  perspective: 1200px;
+}
+.psr-card {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-psr);
+  background: var(--primary);
+  box-shadow: var(--elev-psr);
+  transform-style: preserve-3d;
+  transition: transform var(--dur-flip) var(--ease-out), opacity var(--dur-flip) var(--ease-out);
+}
+.psr-card picture { position: absolute; inset: 0; }
+.psr-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-grade);
+}
+.psr-card.is-side { overflow: hidden; }
+.psr-card.is-side .psr-img { border-radius: var(--radius-psr); }
+.psr-card.is-left { transform: rotate(-9deg) translateX(-24px); }
+.psr-card.is-right { transform: rotate(8deg) translateX(22px); }
+.psr-card.is-top { z-index: 1; }
+.psr.is-shuffle .psr-card.is-left { animation: psr-swap-l var(--dur-shuffle) var(--ease-in-out) 2; }
+.psr.is-shuffle .psr-card.is-right { animation: psr-swap-r var(--dur-shuffle) var(--ease-in-out) 2; }
+@keyframes psr-swap-l { 50% { transform: rotate(14deg) translateX(110px); } }
+@keyframes psr-swap-r { 50% { transform: rotate(-14deg) translateX(-110px); } }
+.psr.is-open .psr-card.is-top { transform: rotateY(180deg) scale(1.04); }
+.psr.is-open .psr-card.is-left { opacity: 0.5; transform: rotate(-16deg) translateX(-70px) scale(0.9); }
+.psr.is-open .psr-card.is-right { opacity: 0.5; transform: rotate(16deg) translateX(70px) scale(0.9); }
+
+.psr-back,
+.psr-front {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-psr);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.psr-back { display: grid; place-items: center; background: var(--primary); }
+.psr-dice {
+  display: grid;
+  place-items: center;
+  width: var(--psr-dice);
+  height: var(--psr-dice);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--plan-cream) 16%, transparent);
+  color: var(--plan-cream);
+}
+.psr-front { transform: rotateY(180deg); }
+.psr-front::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--psr-scrim); pointer-events: none; }
+
+.psr-ribbon {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  max-width: calc(100% - 2 * var(--space-3));
+  min-height: var(--psr-ribbon-h);
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--plan-cream) 92%, transparent);
+  color: var(--focus);
+  font-size: var(--text-label);
+  font-weight: 850;
+  line-height: 1.2;
+}
+.psr-ribbon svg { flex: none; }
+.psr-tx {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  z-index: 2;
+  min-width: 0;
+}
+.psr-name {
+  display: block;
+  font-size: var(--text-trip-fig);
+  font-weight: 900;
+  line-height: 1.05;
+  overflow-wrap: break-word;
+  text-shadow: var(--text-on-photo-shadow);
+}
+.psr-sub {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--text-psr-sub);
+  font-weight: 700;
+  opacity: 0.92;
+  text-shadow: var(--text-on-photo-shadow);
+}
+
+.psr-none {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-lead);
+  font-weight: 800;
+  text-align: center;
+}
+
+.psr-fits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  min-height: var(--psr-fits-h);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.psr-fit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--psr-fit-h);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--psr-tint);
+  font-size: var(--text-body);
+  font-weight: 800;
+  animation: psr-fit-in var(--dur-3) var(--ease-out) both;
+  animation-delay: calc(var(--dur-2) + var(--i, 0) * 80ms);
+}
+.psr-fit:nth-child(2) { --i: 1; }
+.psr-fit:nth-child(3) { --i: 2; }
+@keyframes psr-fit-in { from { opacity: 0; transform: translateY(6px); } }
+
+.psr-acts {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--space-5);
+}
+.psr-go,
+.psr-again {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--psr-btn-h);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--plan-go-text);
+  font-weight: 900;
+  cursor: pointer;
+}
+.psr-go { background: var(--plan-cream); color: var(--primary); }
+.psr-again { background: var(--psr-tint); color: var(--plan-cream); }
+.psr-go[aria-disabled="true"],
+.psr-again[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+.psr-x:active,
+.psr-go:active,
+.psr-again:active { scale: var(--press-scale); }
+.psr-x:focus-visible,
+.psr-go:focus-visible,
+.psr-again:focus-visible { outline: var(--stroke-focus) solid var(--plan-cream); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .psr,
+  .psr-card,
+  .psr-fit { animation: none; transition: none; }
+}

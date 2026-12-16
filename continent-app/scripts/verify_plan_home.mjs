@@ -13,8 +13,9 @@
 //   5  the ticket: Van opens the departure sheet (Escape closes it); Naar
 //      lands on Tell with its ticket on top and "Verder", where "Lis"
 //      recommends Lisbon and a pick fills Naar; the stub starts the
-//      questions; Stijl opens the style fan (with styles) or the Studio
-//      (with none), and Escape closes it
+//      questions; Stijl opens the style stack (with styles; a pick makes
+//      that style the one in use, + Nieuwe stijl opens the Studio full
+//      screen) or the Studio (with none), and Escape closes it
 //   6  location: Van is there at once with no busy state; no ask of the
 //      device unless location is already granted; a located town changes
 //      Van without moving the question
@@ -58,7 +59,7 @@ const check = (name, ok, extra = '') => { results.push({ name, ok, extra }); con
 const errors = [];
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 
-// Three styles, as the Studio writes them: the fan shows them and a new card.
+// Three styles, as the Studio writes them: the style stack shows them.
 const STYLES = {
   active: 'c1',
   list: [
@@ -352,21 +353,38 @@ for (const lang of ACT_LANGS) {
     check(`${lang} 5: the stub starts the questions`, left);
     await p.context().close();
 
-    // Stijl with three styles: the fan, Escape closes it and gives focus back.
+    // Stijl with three styles: the style stack (K1 round 1b, comp v6-6).
+    // Escape closes it and gives focus back; a pick switches the style;
+    // + Nieuwe stijl opens the Studio full screen once the sheet has gone.
     p = await openPage({ lang, styles: true });
     await toPlan(p);
     const row = p.locator('.pfx .ptk-style');
     await row.click();
-    await p.locator('.psf[role="dialog"]').waitFor({ timeout: 10000 }).catch(() => {});
+    await p.locator('.psw-panel[role="dialog"]').waitFor({ timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(900);
-    const fan = { dialog: await p.locator('.psf[role="dialog"]').count(), cards: await p.locator('.psf-card').count(), on: await p.locator('.psf-card.is-on').count(), expanded: await row.getAttribute('aria-expanded') };
-    if (lang === 'nl') await shot(p, 'stijl-fan', false);
-    check(`${lang} 5: Stijl opens the fan: three styles and a new card, the one in use marked`, fan.dialog === 1 && fan.cards === 4 && fan.on === 1 && fan.expanded === 'true', JSON.stringify(fan));
-    check(`${lang} 5: the fan: no sideways scroll`, (await overflow(p)) <= 1, `${await overflow(p)}px`);
+    const stack = { dialog: await p.locator('.psw-panel[role="dialog"]').count(), cards: await p.locator('.psw-card').count(), on: await p.locator('.psw-card.is-on').count(), subs: await p.locator('.psw-card .psw-sub').count(), add: await p.locator('.psw-new').count(), expanded: await row.getAttribute('aria-expanded') };
+    if (lang === 'nl') await shot(p, 'stijl-stack', false);
+    check(`${lang} 5: Stijl opens the stack: three styles, each with what sets it apart, the one in use marked`, stack.dialog === 1 && stack.cards === 3 && stack.subs === 3 && stack.on === 1 && stack.add === 1 && stack.expanded === 'true', JSON.stringify(stack));
+    check(`${lang} 5: the stack: no sideways scroll`, (await overflow(p)) <= 1, `${await overflow(p)}px`);
     await p.keyboard.press('Escape');
     await p.waitForTimeout(900);
     const back = await p.evaluate(() => document.activeElement?.classList.contains('ptk-style') || false);
-    check(`${lang} 5: Escape closes the fan, focus back on Stijl`, (await p.locator('.psf').count()) === 0 && back && (await row.getAttribute('aria-expanded')) === 'false');
+    check(`${lang} 5: Escape closes the stack, focus back on Stijl`, (await p.locator('.psw').count()) === 0 && back && (await row.getAttribute('aria-expanded')) === 'false');
+    await row.click();
+    await p.locator('.psw-card').nth(1).waitFor({ timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(700);
+    await p.locator('.psw-card').nth(1).click();
+    await p.waitForTimeout(900);
+    const picked = await p.evaluate(() => document.querySelector('.pfx .ptk-style .ptk-v')?.textContent || '');
+    check(`${lang} 5: a pick in the stack makes that style the one in use`, (await p.locator('.psw').count()) === 0 && picked === 'Solo', picked);
+    await row.click();
+    await p.locator('.psw-new').waitFor({ timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(700);
+    await p.locator('.psw-new').click();
+    await p.locator('.sst-page').waitFor({ timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(900);
+    const studio = await p.evaluate(() => { const r = document.querySelector('.sst-page')?.getBoundingClientRect(); return r ? { top: Math.round(r.top), h: Math.round(r.height), vh: innerHeight } : null; });
+    check(`${lang} 5: + Nieuwe stijl opens the Studio full screen, the stack gone`, Boolean(studio) && studio.top === 0 && studio.h >= studio.vh - 1 && (await p.locator('.psw').count()) === 0, JSON.stringify(studio));
     await p.context().close();
 
     // Stijl with no style: the Studio.
@@ -374,7 +392,7 @@ for (const lang of ACT_LANGS) {
     await toPlan(p);
     await p.locator('.pfx .ptk-style').click();
     await p.locator('.stp-ov').first().waitFor({ timeout: 10000 }).catch(() => {});
-    check(`${lang} 5: with no style Stijl opens the Studio`, (await p.locator('.stp-ov').count()) >= 1 && (await p.locator('.psf').count()) === 0);
+    check(`${lang} 5: with no style Stijl opens the Studio`, (await p.locator('.stp-ov').count()) >= 1 && (await p.locator('.psw').count()) === 0);
     await p.keyboard.press('Escape');
     await p.waitForTimeout(800);
     check(`${lang} 5: Escape closes the Studio`, (await p.locator('.stp-ov').count()) === 0 && (await p.locator('.pfx').count()) === 1);
@@ -404,8 +422,9 @@ for (const lang of ACT_LANGS) {
     // A tap on the side card right of the one in focus, on a point only it covers.
     const at = Number(await cur().first().getAttribute('data-i'));
     const spot = await p.evaluate((i) => {
-      const n = document.querySelectorAll('.kd-track > i').length;
-      const el = document.querySelector(`.kd-card[data-i="${(i + 1) % n}"]`);
+      // Round 1b: the row has ends (no ring), so at the last card tap the one before.
+      const n = document.querySelectorAll('.kd-card').length;
+      const el = document.querySelector(`.kd-card[data-i="${i + 1 < n ? i + 1 : i - 1}"]`);
       if (!el) return null;
       const r = el.getBoundingClientRect();
       const y = r.top + r.height / 2;

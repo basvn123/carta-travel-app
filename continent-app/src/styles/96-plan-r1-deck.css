@@ -1,27 +1,30 @@
 /* K1, Plan round 1, lane K (prefix kd-): Viantra's Custom Trips as a deck of
-   large photo cards (owner note 71 b, comp v2's makeDeck). KindFlow.jsx writes
-   each card's transform and four custom properties every frame while the
-   deck moves (--kd-shade, --kd-pan, --kd-label, --kd-cue); this file only
-   draws them. No card behind the deck, no subline, no black button. */
+   large photo cards (owner note 71 b, comp v2's makeDeck). Round 1b, lane M
+   (owner note 77 f, comp v6-5): the deck is a native horizontal scroller
+   that snaps on the centre; KindFlow.jsx writes each card's transform and
+   four custom properties every frame the row scrolls (--kd-shade, --kd-pan,
+   --kd-label, --kd-cue) and the bar's --kd-at; this file only draws them.
+   Under the deck the kind's name, a slim bar with a sliding thumb, Alles.
+   No card behind the deck, no dots, no count, no black button. */
 
 :root {
   --kd-w: 248px;               /* a card (kindFlowModel DECK.w and h) */
   --kd-h: 350px;
-  --kd-deck-h: 370px;         /* the card with room for its shadow and zoom */
+  --kd-deck-h: 404px;         /* the card with room for its shadow (the row clips below it) */
   --kd-depth: 1100px;          /* the deck's perspective */
   --kd-photo-w: 130%;          /* the photo is wider than its card, so it can pan (DECK.photo) */
   --radius-kd-card: 28px;
   --text-kd-name: 27px;
   --kd-cue-size: 46px;              /* the open disc on the card in focus */
-  --kd-dot: 5px;               /* a dot of the track, and the current one */
-  --kd-dot-on: 20px;
-  --kd-dot-h: 6px;
+  --kd-bar-w: 96px;            /* the slim bar under the deck (comp v6-5) */
+  --kd-bar-h: 4px;
+  --kd-thumb: 0.22;            /* its thumb's share of the bar (kindFlowModel DECK.thumb) */
   --kd-shade-ink: rgb(42 26 16);
   /* Bottom scrim under the name: cream text holds 3:1 (large text) at its
      top line even on a white sky. */
   --kd-scrim: linear-gradient(180deg, rgb(20 14 10 / 0) 38%, rgb(20 14 10 / 0.55) 70%, rgb(20 14 10 / 0.8) 100%);
   --kd-lift: 0 26px 40px -26px rgb(60 28 10 / 0.7);
-  --kd-dot-idle: rgb(30 36 33 / 0.18);
+  --kd-bar-idle: rgb(30 36 33 / 0.12);
 }
 
 .kd { min-width: 0; }
@@ -29,32 +32,61 @@
 
 .kd-deck {
   position: relative;
+  display: flex;
+  align-items: flex-start;
   height: var(--kd-deck-h);
+  padding: var(--space-2) 0 0;
+  /* The browser's own scroller: the thumb is followed natively, with iOS
+     momentum, and it snaps on the centre card. Its perspective origin stays
+     at the middle of the view while the row scrolls. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
   perspective: var(--kd-depth);
-  /* Side cards run past the edge and are cut there; nothing makes the page
-     scroll sideways. clip, unlike hidden, leaves the shadow below alone. */
-  overflow: hidden;
-  overflow-x: clip;
-  overflow-y: visible;
-  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   cursor: grab;
 }
+.kd-deck::-webkit-scrollbar { display: none; }
+/* The room at either end that lets the first and last card stand in the
+   middle (half the deck less half a card's step); spacers, since a
+   scroller's end padding is not counted everywhere. */
+.kd-deck::before,
+.kd-deck::after { content: ""; flex: none; width: var(--kd-pad); height: 1px; }
 .kd-deck[data-drag] { cursor: grabbing; }
 /* On a phone the deck runs to the screen's edges, as in the comp. */
 @media (max-width: 1023px) {
   .kd-deck { margin-inline: calc(-1 * var(--page-gutter)); }
 }
 
+.kd-slot {
+  /* One even step of the row per kind, and its snap point. It never
+     transforms (a browser snaps to the transformed box, which would move
+     the snap while the row scrolls); the card inside turns. preserve-3d
+     lets the card take the deck's perspective; the slot's z-index layers
+     the cards, the centre on top. In that 3D space the empty slot stands in
+     front of its card, so only the card takes a tap. */
+  position: relative;
+  flex: none;
+  width: var(--kd-snap);
+  height: var(--kd-h);
+  scroll-snap-align: center;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
 .kd-card {
+  /* A card is wider than its step, so its sides tuck under the neighbours
+     and the pose draws them apart. */
   position: absolute;
-  top: var(--space-2);
+  top: 0;
   left: 50%;
   width: var(--kd-w);
   height: var(--kd-h);
   margin-left: calc(var(--kd-w) / -2);
   padding: 0;
+  pointer-events: auto;
   border: 0;
   border-radius: var(--radius-kd-card);
   background: var(--plan-disc-bg);
@@ -144,19 +176,22 @@
 .kd-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  gap: var(--space-4);
+  margin-top: 0;
 }
-.kd-track { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
-.kd-track > i {
-  width: var(--kd-dot);
-  height: var(--kd-dot-h);
-  border-radius: var(--radius-pill);
-  background: var(--kd-dot-idle);
-  transition: width var(--dur-3) var(--ease-out), background-color var(--dur-3) var(--ease-out);
+/* The kind in focus, by name; it fades in as the focus changes. */
+.kd-now { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; color: var(--text); }
+@keyframes kd-now-in { from { opacity: 0; transform: translateY(4px); } }
+/* The slim bar: its thumb slides with the scroll, never jumps card by card. */
+.kd-bar { position: relative; flex: none; width: var(--kd-bar-w); height: var(--kd-bar-h); overflow: hidden; border-radius: var(--radius-pill); background: var(--kd-bar-idle); }
+.kd-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--kd-thumb) * 100%);
+  border-radius: inherit;
+  background: var(--action);
+  translate: calc(var(--kd-at, 0) / var(--kd-thumb) * 100%) 0;
 }
-.kd-track > i.is-on { width: var(--kd-dot-on); background: var(--action); }
 
 .kd-all {
   display: inline-flex;
@@ -176,7 +211,10 @@
 }
 .kd-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .kd-now { animation: kd-now-in var(--dur-2) var(--ease-out) both; }
+}
 @media (prefers-reduced-motion: reduce) {
   .kd-card.is-on .kd-photo { animation: none; }
-  .kd-face, .kd-track > i { transition: none; }
+  .kd-face { transition: none; }
 }

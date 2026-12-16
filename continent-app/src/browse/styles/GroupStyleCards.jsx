@@ -122,7 +122,8 @@ function GroupCard({ c, me, t, row, btnRef, onOpen }) {
 /** Each joined group's 086 part (its style), read once the list is there,
  *  again after the group's page closes (its style may have changed). A
  *  failed read shows the group without a style, never a guess. */
-function useGroupStyles(circles, loaded) {
+// eslint-disable-next-line react-refresh/only-export-components -- shared with Plan's style stack (K1 round 1b)
+export function useGroupStyles(circles, loaded) {
   const ids = circles.map((c) => c.id).join(',');
   const [st, setSt] = React.useState({ for: null, rows: null });
   const [tick, setTick] = React.useState(0);
@@ -143,7 +144,7 @@ function useGroupStyles(circles, loaded) {
  *  (CircleView.jsx): its plan, best window and leading place, so the page
  *  prints the same figure from either door. Before 086 there is no page:
  *  the group's own page opens instead. */
-function GroupStyleHost({ c, me, destinations, onClose, onLeave }) {
+export function GroupStyleHost({ c, me, destinations, onClose, onLeave }) {
   const plan = useCirclePlan(c.id, me);
   const ids = React.useMemo(() => c.members.filter((m) => m.status === 'joined').map((m) => m.userId), [c]);
   const ranked = React.useMemo(() => rankProposals(c.proposals || [], c.votes || [], { me }), [c, me]);

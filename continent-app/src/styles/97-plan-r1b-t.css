@@ -1,0 +1,234 @@
+/* K1, Plan round 1b, lane T (prefix psw-, pkd-): comp v6 (owner notes 77
+   and 78). The styles as a wallet stack in a sheet (v6-6) and "Wat wil je
+   plannen?" as three large choices (v6-7), with "Wat heb je nodig
+   onderweg?" in the same look. Sand sheets, cream cards, terracotta for
+   the main choice; never a white card. Tokens only. */
+
+:root {
+  --psw-cover: 76px;          /* a style's cover in its card */
+  --radius-psw-cover: 18px;
+  --radius-psw: 24px;         /* a wallet card */
+  --psw-peek: 64px;           /* how far a card hides under the one before while stacked */
+  --psw-top: 72px;            /* the sheet's top under the clock on a phone */
+  --psw-foot-h: 56px;
+  --elev-psw: 0 -10px 20px -14px rgb(60 30 10 / 0.4);
+  --psw-ring: 0 0 0 3px var(--action);   /* the style in use */
+  --psw-fade: linear-gradient(color-mix(in srgb, var(--plan-sand) 0%, transparent), var(--plan-sand) 34%);
+  --pkd-h: 84px;              /* a choice in the kind sheet */
+  --pkd-sign: 56px;
+  --radius-pkd: 24px;
+  --radius-pkd-sign: 18px;
+}
+
+/* ---------------------------------------------------------- the style stack */
+.psw { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: flex-end; justify-content: center; }
+.psw-dim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--scrim);
+  cursor: default;
+  animation: psw-fade var(--dur-3) var(--ease-out) both;
+}
+.psw.is-leaving .psw-dim { animation: psw-fade-out var(--dur-3) var(--ease-out) both; }
+@keyframes psw-fade { from { opacity: 0; } }
+@keyframes psw-fade-out { to { opacity: 0; } }
+.psw-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  height: calc(100dvh - var(--safe-top) - var(--psw-top));
+  overflow: hidden;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--plan-sand);
+  box-shadow: var(--elev-2);
+  color: var(--text);
+  transition: transform var(--dur-sheet) var(--ease-sheet);
+  animation: psw-up var(--dur-pop) var(--ease-pop) both;
+}
+.psw.is-leaving .psw-panel { animation: psw-down var(--dur-3) var(--ease-sheet) both; }
+@keyframes psw-up { from { transform: translateY(70%) scale(0.92); opacity: 0; } }
+@keyframes psw-down { to { transform: translateY(100%); } }
+.psw-head { flex: none; padding: var(--space-2) var(--space-4) 0 20px; touch-action: none; }
+.psw-grab { display: block; width: 44px; height: 5px; margin: 0 auto var(--space-2); border-radius: var(--radius-pill); background: var(--plan-line); }
+.psw-head-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: var(--tap-main); }
+.psw-title { margin: 0; font-size: var(--text-trip-fig); font-weight: 900; line-height: var(--leading-tight); letter-spacing: var(--tracking-hero-name); }
+.psw-x.btn-icon, .psw-x { flex: none; width: var(--tap-main); height: var(--tap-main); border-radius: 50%; background: var(--plan-disc-bg); color: var(--text); }
+.psw .seg.psw-seg { flex: none; align-self: stretch; width: auto; margin: var(--space-3) var(--space-4); padding: var(--space-1); border: 0; background: var(--plan-disc-bg); }
+.psw .psw-seg .seg-item { min-height: 46px; color: var(--text-2); font-size: var(--text-mt-ui); font-weight: 800; }
+.psw .psw-seg .seg-item.is-selected { background: var(--action); color: var(--action-text); }
+.psw-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-1) var(--space-4) calc(var(--psw-foot-h) + var(--space-7));
+  scrollbar-width: none;
+}
+.psw-body::-webkit-scrollbar { display: none; }
+.psw-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+/* Stacked, each card hides under the one before; fanned, a list. */
+.psw-slot { position: relative; margin-top: calc(-1 * var(--psw-peek)); transition: margin-top var(--dur-pop) var(--ease-pop); transition-delay: calc(var(--i, 0) * 45ms); }
+.psw-slot:first-child { margin-top: 0; }
+.psw.is-fanned .psw-slot + .psw-slot { margin-top: var(--space-3); }
+.psw-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: calc(var(--psw-cover) + var(--space-5));
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-psw);
+  background: var(--plan-disc-bg);
+  box-shadow: var(--elev-psw);
+  color: inherit;
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), box-shadow var(--dur-2) var(--ease-out);
+}
+.psw-card:active { scale: var(--press-scale); }
+@media (hover: hover) { .psw-card:hover { background: color-mix(in srgb, var(--plan-disc-bg) 85%, var(--umber-300)); } }
+.psw-card:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.psw-card.is-on { box-shadow: var(--psw-ring), var(--elev-psw); }
+.psw-cover { position: relative; flex: none; width: var(--psw-cover); height: var(--psw-cover); overflow: hidden; border-radius: var(--radius-psw-cover); background: var(--plan-cream); }
+.psw-cover .scv { position: absolute; inset: 0; display: block; }
+.psw-cover .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 55%; }
+.psw-txt { display: flex; flex: 1; flex-direction: column; align-items: flex-start; min-width: 0; }
+.psw-name { font-size: var(--text-lead); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.psw-sub { margin-top: 3px; font-size: var(--text-label); font-weight: 700; line-height: 1.3; color: var(--text-3); overflow-wrap: anywhere; }
+.psw-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-height: 24px;
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--select-bg);
+  color: var(--umber-800);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+.psw-group svg { flex: none; }
+.psw-tick { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--action); color: var(--plan-cream); }
+.psw-wait { min-height: calc(2 * var(--psw-cover)); }
+.psw-empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-5) var(--space-4); text-align: center; }
+.psw-empty-art { position: relative; width: 140px; height: 104px; overflow: hidden; border-radius: var(--radius-psw); }
+.psw-empty-art .scv { position: absolute; inset: 0; display: block; }
+.psw-empty-art .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.psw-empty-title { margin: 0; font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); }
+.psw-foot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
+  background: var(--psw-fade);
+}
+.psw-foot.is-one { grid-template-columns: 1fr; }
+.psw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--psw-foot-h);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+.psw-btn svg { flex: none; }
+.psw-btn:active { scale: var(--press-scale); }
+.psw-btn:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.psw-btn.is-main { background: var(--primary); color: var(--plan-cream); }
+@media (hover: hover) {
+  .psw-btn:hover { background: color-mix(in srgb, var(--plan-disc-bg) 85%, var(--umber-300)); }
+  .psw-btn.is-main:hover { background: var(--primary-hover); }
+}
+.psw-empty .psw-btn { min-width: min(280px, 100%); }
+
+/* Tablet and desktop: a dialog in the middle, every corner round. */
+@media (min-width: 769px) {
+  .psw { align-items: center; padding: var(--space-6); }
+  .psw-panel { height: min(86dvh, 760px); border-radius: var(--radius-sheet); box-shadow: var(--elev-3); }
+  .psw-grab { visibility: hidden; }
+  .psw-foot { padding-bottom: var(--space-4); }
+}
+
+/* ---------------------------------------------------------- "Wat wil je plannen?" */
+.fsheet.pf-settings.pkd .fsheet-close { background: var(--plan-disc-bg); box-shadow: none; }
+.fsheet.pkd .fsheet-body { padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom)); }
+.pkd-list { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.pkd-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--pkd-h);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pkd);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+.pkd-opt:active { scale: var(--press-scale); }
+.pkd-opt:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.pkd-opt.is-main { background: var(--primary); color: var(--plan-cream); }
+@media (hover: hover) {
+  .pkd-opt:hover { background: color-mix(in srgb, var(--plan-disc-bg) 85%, var(--umber-300)); }
+  .pkd-opt.is-main:hover { background: var(--primary-hover); }
+}
+.pkd-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--pkd-sign);
+  height: var(--pkd-sign);
+  border-radius: var(--radius-pkd-sign);
+  background: var(--plan-sand);
+  color: var(--action);
+}
+.pkd-opt.is-main .pkd-sign { background: color-mix(in srgb, var(--plan-cream) 18%, transparent); color: var(--plan-cream); }
+.pkd-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.pkd-word { font-size: var(--text-lead); font-weight: 900; line-height: 1.2; overflow-wrap: break-word; }
+.pkd-sub { margin-top: 2px; font-size: var(--text-label); font-weight: 700; line-height: 1.3; color: var(--text-2); overflow-wrap: break-word; }
+.pkd-opt.is-main .pkd-sub { color: var(--plan-cream); }
+.pkd-go { flex: none; opacity: 0.8; transition: translate var(--dur-tick) var(--ease-tick); }
+@media (hover: hover) { .pkd-opt:hover .pkd-go { translate: 3px 0; } }
+.pkd-back.btn { margin: 0 0 var(--space-3) calc(-1 * var(--space-2)); }
+
+/* Reduced motion: the stack stands open, the sheets appear at once. */
+@media (prefers-reduced-motion: reduce) {
+  .psw-dim, .psw-panel, .psw.is-leaving .psw-dim, .psw.is-leaving .psw-panel { animation: none; transition: none; }
+  .psw-slot { transition: none; }
+  .psw-card, .psw-btn, .pkd-opt, .pkd-go { transition: none; }
+}

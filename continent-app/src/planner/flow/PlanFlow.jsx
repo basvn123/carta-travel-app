@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import '../../styles/planners.css';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, ChoiceRows } from '../../components/ui/index.js';
-import { ClockIcon } from '../../components/Icons.jsx';
+import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { StyleTab } from '../../components/StyleTab.jsx';
@@ -21,6 +21,8 @@ import { useSettings } from '../../components/SettingsLine.jsx';
 import { markQuickStart } from './quickStart.js';
 import { onResumeAsked, recallPlace, rememberPlace, takeResume } from './flowMemory.js';
 import { todayISO } from '../../lib/dates.js';
+import { tripOnNow } from './home/tripOnNow.js';
+import '../../styles/97-plan-r1b-t.css';
 import { tokenMs } from '../../lib/motion.js';
 import { QuestionBody } from './QuestionScreen.jsx';
 import { useBcp47, useMonths, useTripSettings, whenText } from './flowHooks.js';
@@ -92,7 +94,7 @@ export function PlanFlow({
     setCartaStart({ style: openAt.style || null, cc: openAt.cc || null, n: openAt.n });
     setScreen('carta');
   }, [openAt?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- one open per door tap
-  const [kind, setKind] = useState('new');
+  const [, setKind] = useState('new');
   // T1103: the trip-kind sheet is asked only while a trip is under way.
   const [kindAsked, setKindAsked] = useState(Boolean(kept?.kindAsked));
   // K1 Plan round 1: the run opened on Tell (Naar, a typed line, a booking),
@@ -298,6 +300,8 @@ export function PlanFlow({
           // K1 Plan round 1 (comp v5): the Voorbij empty state's "Een eerdere
           // reis toevoegen", always reachable, not only from the kind sheet.
           onAddPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
+          // Round 1b (lane S): Verras me's "Plan deze reis" opens the journey as Custom Trips does.
+          onOpenJourney={(id) => (onOpenJourney ? onOpenJourney(id) : onNavigate('trips'))}
         />
         {/* After the cross: the answers are kept, and where to pick them up. */}
         {toast && pausedAt && (
@@ -308,12 +312,13 @@ export function PlanFlow({
           </div>
         )}
         {screen === 'kind' && (
+          // Round 1b (comp v6-7): one tap goes on, no Ga verder; the cross closes.
           <KindSheet
-            value={kind}
-            onPick={setKind}
             onClose={() => go('home')}
-            onContinue={() => {
-              if (kind === 'now') { go('now'); return; }
+            now={tripOnNow(trips, todayISO())}
+            onNow={() => { setKind('now'); go('now'); }}
+            onNew={() => {
+              setKind('new');
               const s = settings.kind !== 'new' ? normalizeSettings({ ...settings, kind: 'new' }) : settings;
               if (s !== settings) save(s);
               afterKind(s);
@@ -604,59 +609,65 @@ function useHomeTrips(destinations) {
   return [list, removePlan];
 }
 
+/** One large choice of the kind sheets (comp v6-7): its sign, its words, the arrow. */
+function KindChoice({ icon, word, sub = '', main = false, onClick }) {
+  return (
+    <li>
+      <Pressable className={`pkd-opt${main ? ' is-main' : ''}`} haptic="tick" onClick={onClick}>
+        <span className="pkd-sign" aria-hidden="true">{icon}</span>
+        <span className="pkd-txt">
+          <span className="pkd-word">{word}</span>
+          {sub && <span className="pkd-sub">{sub}</span>}
+        </span>
+        <HouseIcon.arrow size={22} className="pkd-go" />
+      </Pressable>
+    </li>
+  );
+}
+
 /**
  * I'm on a trip now (T659): plan a day of a trip already in Viantra, add the
  * trip as it stands (what is booked, where you are, until when) so it stays
  * up to date even if Viantra was not used before leaving, or plan today right
  * where you are. The first and last open the day planner, whose start offers
  * the saved trips and "Use my location"; the middle runs the setup questions.
+ * Round 1b (comp v6-7): the same three large choices as the kind sheet, one
+ * tap goes on; Terug goes back to the kind sheet.
  */
 function OnTripSheet({ onBack, onClose, onPick }) {
   const { t } = useI18n();
-  const [pick, setPick] = useState('day');
   return (
-    <SheetShell title={t('pf.now.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet is-now">
-      <div className="pf-set-edit pf-q">
-        <Button variant="quiet" size="sm" className="pf-set-back" iconStart={<HouseIcon.back size={16} />} onClick={onBack}>
-          {t('pf.back')}
-        </Button>
-        <ChoiceRows
-          label={t('pf.now.title')}
-          options={[
-            { value: 'day', icon: 'nowDay', label: t('pf.now.day'), sub: t('pf.now.daySub') },
-            { value: 'add', icon: 'nowAdd', label: t('pf.now.add'), sub: t('pf.now.addSub') },
-            { value: 'today', icon: 'nowHere', label: t('pf.now.today'), sub: t('pf.now.todaySub') },
-          ]}
-          value={[pick]}
-          onPick={setPick}
-        />
-        <div className="pf-foot">
-          <Button variant="primary" block haptic="tick" onClick={() => onPick(pick)}>{t('pf.continue')}</Button>
-        </div>
-      </div>
+    <SheetShell title={t('pf.now.title')} onClose={onClose} width={440} className="pf-settings pkd is-now">
+      <Button variant="quiet" size="sm" className="pkd-back" iconStart={<HouseIcon.back size={16} />} onClick={onBack}>
+        {t('pf.back')}
+      </Button>
+      <ul className="pkd-list">
+        <KindChoice main icon={<HouseIcon.nowDay size={26} />} word={t('pf.now.day')} onClick={() => onPick('day')} />
+        <KindChoice icon={<HouseIcon.nowAdd size={26} />} word={t('pf.now.add')} onClick={() => onPick('add')} />
+        <KindChoice icon={<HouseIcon.nowHere size={26} />} word={t('pf.now.today')} onClick={() => onPick('today')} />
+      </ul>
     </SheetShell>
   );
 }
 
-/** "What do you want to plan?", the Polarsteps trip-kind sheet, over Plan home (close = Cancel). */
-function KindSheet({ value, onPick, onClose, onContinue, onPast }) {
+/**
+ * "What do you want to plan?", the Polarsteps trip-kind sheet, over Plan
+ * home. Round 1b (owner note 77 h, comp v6-7): three large choices on sand,
+ * one tap goes on: a new trip (terracotta), the trip under way (its name and
+ * day, from the trips list: tripOnNow), an earlier trip. The cross closes.
+ *
+ *   now   { name, day, days } of the trip under way, or null
+ */
+function KindSheet({ now = null, onNew, onNow, onClose, onPast }) {
   const { t } = useI18n();
-  const options = [
-    { value: 'new', icon: 'kindNew', label: t('pf.kind.new') },
-    { value: 'now', icon: 'kindNow', label: t('pf.kind.now') },
-  ];
+  const nowLine = now ? (now.name ? t('pf.kind.nowDay', { name: now.name, day: now.day, days: now.days }) : t('pf.kind.nowDayOnly', { day: now.day, days: now.days })) : '';
   return (
-    <SheetShell title={t('pf.kind.title')} onClose={onClose} width={440} className="pf-settings pf-kind-sheet">
-      <div className="pf-set-edit pf-q">
-        <ChoiceRows label={t('pf.kind.title')} options={options} value={[value]} onPick={onPick} />
-        <div className="pf-foot">
-          <Button variant="primary" block haptic="tick" onClick={onContinue}>{t('pf.continue')}</Button>
-          <Button variant="secondary" block onClick={onClose}>{t('pf.cancel')}</Button>
-        </div>
-        <Button variant="quiet" size="sm" className="pf-past" iconStart={<ClockIcon size={16} />} onClick={onPast}>
-          {t('pf.kind.past')}
-        </Button>
-      </div>
+    <SheetShell title={t('pf.kind.title')} onClose={onClose} width={440} className="pf-settings pkd">
+      <ul className="pkd-list">
+        <KindChoice main icon={<HouseIcon.plus size={26} />} word={t('pf.kind.new')} onClick={onNew} />
+        <KindChoice icon={<HouseIcon.ticket size={26} />} word={t('pf.kind.now')} sub={nowLine} onClick={onNow} />
+        <KindChoice icon={<HouseIcon.retry size={24} />} word={t('pf.kind.past')} onClick={onPast} />
+      </ul>
     </SheetShell>
   );
 }

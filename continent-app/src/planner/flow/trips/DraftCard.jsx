@@ -41,8 +41,8 @@ function Fact({ icon, label, value, set }) {
  * A trip being planned (K1, Plan round 1, owner note 71d, comp v1 state 0):
  * one sand card with its cover, its name and when it was edited, a ring
  * for how much is chosen (nights, where, when), the three facts, one button
- * to the next open choice (it opens the trip) and More (Delete, and the
- * empty drafts when there are any).
+ * to the next open choice (it opens the trip) and More (round 1b: a sheet
+ * with Keep planning, Delete, and the empty drafts when there are any).
  */
 export function DraftCard({ trip, onOpen, onDelete, clearCount = 0, onClear = null }) {
   const { t, lang } = useI18n();
@@ -74,7 +74,7 @@ export function DraftCard({ trip, onOpen, onDelete, clearCount = 0, onClear = nu
           <HouseIcon.arrow size={18} />
         </a>
         {onDelete && (
-          <TripMore name={trip.name} onDelete={onDelete} tone="plain" account={trip.account}
+          <TripMore trip={trip} sub={edited} onOpen={onOpen} onDelete={onDelete} tone="plain"
             clearCount={clearCount} onClear={onClear} />
         )}
       </span>
