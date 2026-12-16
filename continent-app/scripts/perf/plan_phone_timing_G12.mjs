@@ -70,10 +70,18 @@ async function runOnce(rate, key) {
     }, set.styles || null);
     const cdp = await ctx.newCDPSession(page);
     await page.goto(`${BASE}/?tab=plan`);
-    await page.waitForSelector('.pfx-go', { timeout: 120000 });
+    await page.waitForSelector('.pfx .ptk-go', { timeout: 120000 });
     await page.waitForTimeout(1500);
-    if (set.line) { await page.locator('.pfx-line').first().click(); await page.locator('#pf-type-field').fill(set.line); }
-    await page.locator(set.line ? '.tsh-go' : '.pfx-go').first().click();
+    // K1 Plan round 1: a line is typed on Tell, which the ticket's Naar opens;
+    // with none the ticket's stub starts the questions.
+    if (set.line) {
+      await page.locator('.pfx .ptk-to').first().click();
+      await page.locator('#pf-tell').fill(set.line);
+      await page.waitForTimeout(600);
+      await page.locator('.pf-step[data-step="tell"] [data-foot="main"]').first().click();
+    } else {
+      await page.locator('.pfx .ptk-go').first().click();
+    }
     let last = '';
     for (let i = 0; i < 200; i++) {
       await page.waitForTimeout(300);

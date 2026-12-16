@@ -1,0 +1,85 @@
+// K1, Plan round 1 (comp v5, owner notes 73 to 76): the ticket, the style fan
+// and Snel starten option B on Plan home. Pure helpers, source contracts and
+// the words in six languages.
+// Run: node --test tests/planTicket.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fitSize } from '../src/planner/flow/home/fitText.js';
+import { fanPlace, FAN_CARD_H, FAN_PILL_GAP } from '../src/planner/flow/home/fanPlace.js';
+import { homePeople } from '../src/planner/flow/home/homePeople.js';
+
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+
+test('fitSize: a long place shrinks to fit, then wraps at the floor, never cut', () => {
+  assert.deepEqual(fitSize(100, 140, 30, 18), { size: 30, wrap: false });
+  assert.deepEqual(fitSize(280, 140, 30, 18), { size: 18, wrap: true });
+  assert.deepEqual(fitSize(200, 140, 30, 18), { size: 21, wrap: false });
+  assert.deepEqual(fitSize(0, 140, 30, 18), { size: 30, wrap: false });
+});
+
+test('fanPlace: the fan stands over the ticket, under the clock, above the dock', () => {
+  const p = fanPlace({ top: 445 }, 844);
+  assert.equal(p.top, 445 - 72 - FAN_CARD_H);
+  assert.equal(p.pill, p.top + FAN_CARD_H + FAN_PILL_GAP);
+  assert.equal(fanPlace({ top: 40 }, 844).top, 64, 'a row scrolled up: the fan stays under the clock');
+  const low = fanPlace({ top: 1400 }, 844);
+  assert.ok(low.pill + 48 <= 844 - 120 + 1, 'a row far down: the pill stays above the dock');
+  assert.ok(fanPlace(null, 844).top >= 64);
+});
+
+test('homePeople: joined people of the groups in play, once each, never me, at most three', () => {
+  const g = (members) => ({ group: { members } });
+  const m = (userId, status = 'joined', name = userId) => ({ userId, status, name });
+  const out = homePeople([g([m('me'), m('a'), m('b', 'invited')]), g([m('a'), m('c'), m('d'), m('e')])], 'me');
+  assert.deepEqual(out.map((p) => p.id), ['a', 'c', 'd']);
+  assert.deepEqual(homePeople([], 'me'), []);
+});
+
+test('the ticket: Van, Naar, Stijl and the stub, each a door only with its callback', () => {
+  const src = read('src/planner/flow/home/Ticket.jsx');
+  for (const k of ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.typeOrPick', 'pf.tk.pick', 'pf.tk.style']) assert.match(src, new RegExp(`t\\('${k.replace(/\./g, '\\.')}'\\)`));
+  assert.match(src, /if \(!onClick\) return <span/, 'a part without a callback is words, not a button');
+  assert.match(src, /\{onGo && \(/, 'no onGo, no stub (the Tell step)');
+  assert.match(src, /styleName != null && \(/);
+  assert.match(src, /import '\.\.\/\.\.\/\.\.\/styles\/96-plan-r1-top\.css';/, 'the ticket brings its own CSS');
+});
+
+test('the style fan: a pick is the Studio\'s own switch, the last card a new style, the pill the Studio', () => {
+  const src = read('src/planner/flow/home/StyleFan.jsx');
+  assert.match(src, /ts\.switchTo\(s\.id\)/);
+  assert.match(src, /ts\.setOpen\(\{ view: 'create' \}\)/);
+  assert.match(src, /openStudio\(ts\)/);
+  assert.match(src, /list\.length < MAX_STYLES/, 'no new-style card when the list is full');
+  assert.match(src, /useFocusTrap\(panelRef/, 'focus stays in the fan; Escape closes it');
+  assert.match(src, /role="dialog" aria-modal="true"/);
+  assert.match(src, /prefersReducedMotion\(\)/, 'reduced motion closes at once');
+  const home = read('src/planner/flow/PlanHome.jsx');
+  assert.match(home, /onStyle=\{ts \? \(\) => \(ts\.list\?\.length \? setFanOpen\(true\) : openStudio\(ts\)\) : null\}/, 'no styles yet: the Studio makes the first');
+  assert.doesNotMatch(home, /<StyleTab/, 'the Stijl row replaces the edge tab on Plan home');
+});
+
+test('Snel starten B: Verras me wide over a row that shares its width, no hole', () => {
+  const src = read('src/planner/flow/home/QuickTiles.jsx');
+  assert.match(src, /style=\{\{ '--pq-n': small\.length \}\}/);
+  assert.match(src, /\]\.filter\(Boolean\);/);
+  const css = read('src/styles/96-plan-r1-top.css');
+  assert.match(css, /grid-template-columns: repeat\(var\(--pq-n, 3\), minmax\(0, 1fr\)\);/);
+  assert.match(css, /\.pq-item\.is-wide \{ grid-column: 1 \/ -1; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.doesNotMatch(css.replace(/:root \{[\s\S]*?\n\}/, ''), /#[0-9a-f]{3,8}\b|var\(--surface\)[;,) ]/i, 'no hex and no paper white outside :root');
+});
+
+test('every new string stands in six languages, without a dash', () => {
+  const keys = ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.typeOrPick', 'pf.tk.pick', 'pf.tk.style',
+    'pf.fan.title', 'pf.fan.new', 'pf.fan.studio', 'pf.fan.close', 'pf.fan.one', 'pf.fan.many'];
+  for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
+    const src = read(`src/i18n/${lang}.js`);
+    for (const key of keys) {
+      const v = new RegExp(`^  "${key.replace(/\./g, '\\.')}": "(.*)",\\r?$`, 'm').exec(src)?.[1];
+      assert.ok(v, `${lang} ${key}`);
+      assert.doesNotMatch(v, /[–—·]/, `${lang} ${key}`);
+    }
+    assert.match(src, /"pf\.fan\.many": "[^"]*\{n\}/, `${lang} keeps {n}`);
+  }
+});

@@ -12,8 +12,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { listTrips, startNewTrip } from "../src/planner/tripsStore.js";
-import { fromDraft } from "../src/planner/flow/tripSettings.js";
-import { prefillFromText, screenAnswered } from "../src/planner/flow/prefill.js";
+import { defaultSettings, fromDraft, markAnswered, screenGiven } from "../src/planner/flow/tripSettings.js";
+import { parseTrip, applyTrip } from "../src/lib/plan/parseTrip.js";
 import { prefillMode, wayLegMode, FLY_KM, legKm } from "../src/lib/gettingThere.js";
 
 function fakeStorage(init = {}) {
@@ -52,13 +52,16 @@ test("T856: a new plan keeps an open trip with something in it in the list", () 
 
 test("T856: words typed again replace the earlier words' answers, never a screen's", () => {
   const note = "two of us in May";
-  assert.deepEqual(prefillFromText(note).answered.sort(), ["when", "who"]);
-  // who and when came from the words, priority from its screen.
-  const s = { note, answered: ["tell", "who", "when", "priority"] };
-  assert.deepEqual(screenAnswered(s), ["tell", "priority"]);
-  // No words yet: every answer is a screen's.
-  assert.deepEqual(screenAnswered({ note: "", answered: ["who"] }), ["who"]);
-  assert.deepEqual(screenAnswered(null), []);
+  assert.deepEqual(applyTrip(defaultSettings(), parseTrip(note, {})).answered.sort(), ["when", "who"]);
+  // who and when came from the words, priority from its screen (each answer
+  // carries its source, T857).
+  let s = defaultSettings();
+  for (const id of ["tell", "who", "when"]) s = markAnswered(s, id, "words");
+  s = markAnswered(s, "priority");
+  assert.deepEqual(screenGiven(s), ["priority"]);
+  // No words: every answer is a screen's.
+  assert.deepEqual(screenGiven({ answered: ["who"] }), ["who"]);
+  assert.deepEqual(screenGiven(null), []);
 });
 
 const pt = (iso2, lat, lon) => ({ iso2, lat, lon });

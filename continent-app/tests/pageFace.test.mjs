@@ -34,8 +34,8 @@ test('a guest keeps both doors: the person disc to Account and Sign in', () => {
 test('mounted in the head of the five root pages, and nowhere on Account', () => {
   const mounts = {
     'src/browse/band/ExploreBand.jsx': /<PageFace \/>\s*<\/div>\s*<\/div>\s*<\/div>/,
-    // K1 (reel tabs v2): Plan home is one layout; its face stands beside the plate, in PlaceTop.
-    'src/planner/flow/PlaceTop.jsx': /<\/Pressable>\s*<PageFace \/>\s*<\/div>/,
+    // K1 Plan round 1 (comp v5): the face alone on Plan home's photo, in PlaceTop (the plate moved onto the ticket).
+    'src/planner/flow/PlaceTop.jsx': /<div className="pfx-head pfa"[^>]*>\s*<PageFace \/>\s*<\/div>/,
     // K1 (checkpoint E): Friends' home wears My trips' head through FriendsHead;
     // its "New" plate (`end`, owner 2026-12-09) stands just before the face.
     // Round 3 (comp v6 A4): the home passes your face with the share ring as

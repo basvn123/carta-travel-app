@@ -1,13 +1,14 @@
 import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { CrosshairIcon } from '../../components/Icons.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
+import { geocodeAddress } from '../../lib/geocode.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { orderedCountries, townRows, searchStart } from './startModel.js';
 import { useWhereabouts } from '../../lib/useWhereabouts.js';
 import { whereDiffers } from '../../lib/whereabouts.js';
+import '../../styles/96-plan-r1-flow.css';
 
 /** The reader's own country from the browser's language ("nl-BE" is BE),
  *  for the top of the list before they have picked one. */
@@ -87,6 +88,18 @@ export function StartStep({ model, onChange }) {
   };
   const pickTown = (town) => { start.setPlace(town); setLocNote(''); onChange(); };
 
+  // The words looked up anywhere in Europe (OpenStreetMap), on the press only.
+  const [geo, setGeo] = React.useState(null);
+  const [busy, setBusy] = React.useState(false);
+  const searchEurope = async () => {
+    const words = query.trim();
+    if (words.length < 3 || busy) return;
+    setBusy(true);
+    const found = await geocodeAddress(words, { limit: 6 }).catch(() => []);
+    setGeo((found || []).map((r) => ({ name: r.locality || r.name, lat: r.lat, lon: r.lon, iso2: r.iso2 || null, country: r.country || '' })));
+    setBusy(false);
+  };
+
   const locate = () => {
     if (away && where.point) {
       setLocNote('');
@@ -118,9 +131,9 @@ export function StartStep({ model, onChange }) {
       <li key={c.iso2}>
         <Pressable className={`set-pick${on ? ' is-on' : ''}`} aria-current={on ? 'true' : undefined}
           haptic={on ? null : 'tick'} onClick={() => pickCountry(c.iso2)}>
-          <span className="set-pick-flag" aria-hidden="true"><CountryFlag country={c.iso2} size={16} /></span>
+          <span className="set-pick-flag" aria-hidden="true"><CountryFlag country={c.iso2} size={22} /></span>
           <span className="set-pick-name">{c.name}</span>
-          {on && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>}
+          {on && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={14} /></span>}
         </Pressable>
       </li>
     );
@@ -128,7 +141,7 @@ export function StartStep({ model, onChange }) {
   const townRow = (town) => {
     const on = isTownOn(town);
     return (
-      <li key={town.id}>
+      <li key={town.id || `geo:${town.name}:${town.lat}:${town.lon}`}>
         <Pressable className={`set-pick${on ? ' is-on' : ''}`} aria-current={on ? 'true' : undefined}
           haptic={on ? null : 'tick'} onClick={() => pickTown(town)}>
           <span className="set-pick-pin" aria-hidden="true"><HouseIcon.pin size={18} /></span>
@@ -136,26 +149,46 @@ export function StartStep({ model, onChange }) {
             {town.name}
             <span className="set-pick-sub">{town.iso2 ? countryName(town.iso2, town.country) : town.country}</span>
           </span>
-          {on && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>}
+          {on && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={14} /></span>}
         </Pressable>
       </li>
     );
   };
 
   const hereOn = start.kind === 'here';
+  const words = query.trim();
   return (
+    // K1 Plan round 1 (owner note 72 a, comp v2): the search as a sand pill
+    // first, "Use my current location" as a tinted row with a pulsing dot,
+    // the countries on one sand card with round flags. The same step is the
+    // Plan flow's From question (setupScreens FromScreen): one value, one editor.
     <div className="set-step set-start">
+      <div className="set-search">
+        <HouseIcon.search size={20} className="set-search-ic" />
+        <input
+          className="set-search-input"
+          type="search"
+          value={query}
+          onChange={(e) => { setQuery(e.target.value); setGeo(null); }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && hits && !hits.countries.length && !hits.towns.length) { e.preventDefault(); searchEurope(); } }}
+          placeholder={t('settings.sheet.searchStart')}
+          aria-label={t('settings.sheet.searchStart')}
+          autoComplete="off"
+          enterKeyHint="search"
+        />
+      </div>
+
       <Pressable className={`set-here${hereOn ? ' is-on' : ''}`} aria-busy={locating || undefined}
         aria-current={hereOn ? 'true' : undefined} onClick={locate} disabled={locating}>
         <span className="set-here-ic" aria-hidden="true">
-          {locating ? <span className="set-spin" /> : <CrosshairIcon size={20} />}
+          {locating ? <span className="set-spin" /> : <HouseIcon.pin size={20} />}
         </span>
         <span className="set-here-text">
           {locating ? t('settings.sheet.locating') : t('settings.sheet.here')}
           {hereOn && start.place?.name && <span className="set-pick-sub">{start.place.name}</span>}
           {away && !locating && <span className="set-pick-sub">{where.name}</span>}
         </span>
-        {hereOn && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>}
+        {hereOn && <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={14} /></span>}
       </Pressable>
       {/* Denied or failed: one plain line, and the list stays. */}
       <p className="set-note" role="status">{locNote}</p>
@@ -164,30 +197,26 @@ export function StartStep({ model, onChange }) {
         <p className="set-pick is-on set-your-start" aria-current="true">
           <span className="set-pick-pin" aria-hidden="true"><HouseIcon.pin size={18} /></span>
           <span className="set-pick-name">{t('settings.sheet.yourStart', { name: startName })}</span>
-          <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={12} /></span>
+          <span className="set-pick-tick" aria-hidden="true"><HouseIcon.check size={14} /></span>
         </p>
       )}
-
-      <div className="set-search">
-        <HouseIcon.search size={18} className="set-search-ic" />
-        <input
-          className="set-search-input"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('settings.sheet.searchStart')}
-          aria-label={t('settings.sheet.searchStart')}
-          autoComplete="off"
-          enterKeyHint="search"
-        />
-      </div>
 
       {typing ? (
         <div className="set-results" aria-live="polite">
           {hits.countries.length > 0 && <ul className="set-picks">{hits.countries.map(countryRow)}</ul>}
           {hits.towns.length > 0 && <ul className="set-picks">{hits.towns.map(townRow)}</ul>}
-          {!hits.countries.length && !hits.towns.length && (
-            <p className="set-note">{t('settings.sheet.noMatch', { query: query.trim() })}</p>
+          {/* The words looked up anywhere in Europe, on this press only (the
+              Plan flow's From had it; T577: a town or an address, never an airport). */}
+          {geo && geo.length > 0 && <ul className="set-picks">{geo.map(townRow)}</ul>}
+          {geo && geo.length === 0 && <p className="set-note" role="status">{t('from.noMatch', { query: words })}</p>}
+          {!geo && words.length >= 3 && (
+            <Pressable className="set-pick set-anywhere" haptic="tick" aria-busy={busy || undefined} disabled={busy} onClick={searchEurope}>
+              <span className="set-pick-pin" aria-hidden="true"><HouseIcon.search size={18} /></span>
+              <span className="set-pick-name">{busy ? t('from.searching') : t('from.anywhere', { query: words })}</span>
+            </Pressable>
+          )}
+          {!hits.countries.length && !hits.towns.length && !geo && words.length < 3 && (
+            <p className="set-note">{t('settings.sheet.noMatch', { query: words })}</p>
           )}
         </div>
       ) : (

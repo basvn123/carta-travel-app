@@ -89,11 +89,11 @@ test("several groups: the most recently active first", () => {
   assert.deepEqual(list.map((g) => g.id), ["g-new", "c1", "g-old"]);
 });
 
-test("With friends: each group through planGroupTrip, All friends through Vrienden's door", () => {
+test("With friends: each group through the one Plan entrance, All friends through Vrienden's door", () => {
   const home = readFileSync(new URL("../src/planner/flow/PlanHome.jsx", import.meta.url), "utf8");
-  assert.match(home, /onGroup=\{\(g\) => planGroupTrip\(g\.group, g\.place\)\}/);
+  assert.match(home, /onGroup=\{\(g\) => onStart\(\{ group: \{ group: g\.group, place: g\.place \} \}\)\}/);
   assert.match(home, /onAllFriends=\{\(\) => openVrienden\('home'\)\}/);
-  const quick = readFileSync(new URL("../src/planner/flow/QuickStarts.jsx", import.meta.url), "utf8");
+  const quick = readFileSync(new URL("../src/planner/flow/home/QuickTiles.jsx", import.meta.url), "utf8");
   assert.match(quick, /groups\.map\(\(g\) => \(/);
   assert.match(quick, /onClick=\{\(\) => \{ setOpen\(false\); onGroup\(g\); \}\}/);
   assert.match(quick, /groups\.length \? setOpen\(true\) : onAllFriends\(\)/, "no group in play: Friends itself");

@@ -1,0 +1,182 @@
+/* K1, Plan round 1, lane K (prefix kd-): Viantra's Custom Trips as a deck of
+   large photo cards (owner note 71 b, comp v2's makeDeck). KindFlow.jsx writes
+   each card's transform and four custom properties every frame while the
+   deck moves (--kd-shade, --kd-pan, --kd-label, --kd-cue); this file only
+   draws them. No card behind the deck, no subline, no black button. */
+
+:root {
+  --kd-w: 248px;               /* a card (kindFlowModel DECK.w and h) */
+  --kd-h: 350px;
+  --kd-deck-h: 370px;         /* the card with room for its shadow and zoom */
+  --kd-depth: 1100px;          /* the deck's perspective */
+  --kd-photo-w: 130%;          /* the photo is wider than its card, so it can pan (DECK.photo) */
+  --radius-kd-card: 28px;
+  --text-kd-name: 27px;
+  --kd-cue-size: 46px;              /* the open disc on the card in focus */
+  --kd-dot: 5px;               /* a dot of the track, and the current one */
+  --kd-dot-on: 20px;
+  --kd-dot-h: 6px;
+  --kd-shade-ink: rgb(42 26 16);
+  /* Bottom scrim under the name: cream text holds 3:1 (large text) at its
+     top line even on a white sky. */
+  --kd-scrim: linear-gradient(180deg, rgb(20 14 10 / 0) 38%, rgb(20 14 10 / 0.55) 70%, rgb(20 14 10 / 0.8) 100%);
+  --kd-lift: 0 26px 40px -26px rgb(60 28 10 / 0.7);
+  --kd-dot-idle: rgb(30 36 33 / 0.18);
+}
+
+.kd { min-width: 0; }
+.kd .kd-h { margin-bottom: var(--space-1); }
+
+.kd-deck {
+  position: relative;
+  height: var(--kd-deck-h);
+  perspective: var(--kd-depth);
+  /* Side cards run past the edge and are cut there; nothing makes the page
+     scroll sideways. clip, unlike hidden, leaves the shadow below alone. */
+  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.kd-deck[data-drag] { cursor: grabbing; }
+/* On a phone the deck runs to the screen's edges, as in the comp. */
+@media (max-width: 1023px) {
+  .kd-deck { margin-inline: calc(-1 * var(--page-gutter)); }
+}
+
+.kd-card {
+  position: absolute;
+  top: var(--space-2);
+  left: 50%;
+  width: var(--kd-w);
+  height: var(--kd-h);
+  margin-left: calc(var(--kd-w) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-kd-card);
+  background: var(--plan-disc-bg);
+  color: var(--plan-cream);
+  box-shadow: var(--kd-lift);
+  cursor: inherit;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.kd-card:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+/* The kit's press would shrink and dim every card the finger crosses while
+   dragging; the deck draws its own press, on the card in focus only. */
+.kd-deck .kd-card:active:not(:disabled):not([aria-disabled="true"]) { scale: none; }
+/* The frame loop moves the cards; a transition would only lag behind it. */
+.kd-deck .kd-card { transition: none; }
+
+.kd-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.kd-deck:not([data-drag]) .kd-card.is-on:active .kd-face {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+.kd-face::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--kd-scrim); pointer-events: none; }
+
+.kd-photo {
+  position: absolute;
+  top: 0;
+  left: calc((100% - var(--kd-photo-w)) / 2);
+  display: block;
+  width: var(--kd-photo-w);
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  filter: var(--photo-grade);
+  translate: calc(var(--kd-pan, 0) * 1%) 0;
+  scale: 1.06;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+/* The card in focus breathes: a slow zoom in and out. */
+.kd-card.is-on .kd-photo { animation: kd-zoom var(--dur-film) var(--ease-in-out) infinite alternate; }
+@keyframes kd-zoom { from { scale: 1.06; } to { scale: 1.1; } }
+
+.kd-shade { position: absolute; inset: 0; z-index: 1; background: var(--kd-shade-ink); opacity: var(--kd-shade, 0); pointer-events: none; }
+
+.kd-name {
+  position: absolute;
+  left: var(--space-4);
+  right: calc(var(--kd-cue-size) + var(--space-5));
+  bottom: var(--space-5);
+  z-index: 3;
+  font-size: var(--text-kd-name);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-align: start;
+  /* Words stay whole; KindFlow shrinks a long name instead (fitName). */
+  overflow-wrap: normal;
+  hyphens: manual;
+  text-shadow: var(--text-on-photo-shadow);
+  opacity: var(--kd-label, 1);
+  pointer-events: none;
+}
+.kd-name.is-tight { overflow-wrap: anywhere; }
+.kd-cue {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-4);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: var(--kd-cue-size);
+  height: var(--kd-cue-size);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action);
+  opacity: var(--kd-cue, 1);
+  pointer-events: none;
+}
+
+.kd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.kd-track { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+.kd-track > i {
+  width: var(--kd-dot);
+  height: var(--kd-dot-h);
+  border-radius: var(--radius-pill);
+  background: var(--kd-dot-idle);
+  transition: width var(--dur-3) var(--ease-out), background-color var(--dur-3) var(--ease-out);
+}
+.kd-track > i.is-on { width: var(--kd-dot-on); background: var(--action); }
+
+.kd-all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+}
+.kd-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-card.is-on .kd-photo { animation: none; }
+  .kd-face, .kd-track > i { transition: none; }
+}

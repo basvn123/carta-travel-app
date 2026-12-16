@@ -5,12 +5,13 @@
  * itself, then an optional run about the days. Which screens a trip gets
  * depends on its answers, mostly on what is already booked:
  *
- *   first     T1103 (G12): a new trip from the Plan opening asks only tell, who,
- *             when and from (firstSetup), is made with its defaults and opens on
- *             its priced trips; the rest of setup and guide refine them there
  *   setup     tell (free text and files, skippable), booked, who, sleep, priority, when, from, way, airports
  *             (when, from and the way there drop out when bookings fix them; airports
- *             only when the way there may fly, T860), then create
+ *             only when the way there may fly, T860), then create. K1 (checkpoint D1):
+ *             askedSetup puts the basics (BASICS) first, so the trips can be shown
+ *             after From; askOpen skips what the words, a door's seed pins or the
+ *             travel style hold (SETUP_SKIP). Tell leads the run when the door
+ *             opened it (Plan home's Naar, a typed line, a booking), K1 Plan round 1
  *   guide     persona (how they like to travel; it weighs the trip
  *             finder's places, lib/recommend/persona.js), shape, likes,
  *             weather, reach, around (how they get around on
@@ -69,21 +70,6 @@ export function setupScreens(s) {
     if (id === 'airports') return !s.booked.flights && FLYING_WAYS.includes(s.way || '');
     return true;
   });
-}
-
-/**
- * T1103 (ROADMAP G12, audit P-33): the questions a new trip asks before its
- * first priced trips. Who, when and from are what the prices hang on (the
- * party, the dates, the airport); Tell Viantra can answer all three in one
- * sentence. What is booked, where they sleep, what matters most, the way
- * there and the airports keep their defaults and refine the trips from the
- * trips screen and the trip settings. A trip under way keeps its own run.
- */
-export const FIRST_SETUP = ['tell', 'who', 'when', 'from'];
-
-export function firstSetup(s) {
-  const all = setupScreens(s);
-  return s.kind === 'now' ? all : all.filter((id) => FIRST_SETUP.includes(id));
 }
 
 // G12 plan rethink, the question rule (decision §12, owner, binding): "for
@@ -368,10 +354,11 @@ export function givenBy(s, id, from) {
 
 /**
  * The help-me-choose walk passes over what the traveller's travel style
- * answered (lib/travelStyles.js) as well as Tell Viantra's words: the style is
- * their own earlier answer, shown on the trip's settings and one tap from
- * changing there. The Who screen of the setup is not passed over: it is
- * where the style is chosen for this trip.
+ * answered (lib/travelStyles.js) as well as Tell Viantra's words and a
+ * door's seed pins: the style is their own earlier answer, shown on the
+ * trip's settings and one tap from changing there. The setup skips the same
+ * sources (SETUP_SKIP), so a style that holds the party passes over Who too;
+ * the Style tab on every question is where the style is changed for this trip.
  */
 export const GUIDE_SKIP = ['words', 'style', 'seed'];
 

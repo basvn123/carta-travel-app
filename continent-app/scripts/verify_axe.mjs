@@ -93,7 +93,7 @@ const SCREENS = {
   'account-guest': async (p) => { await go(p, '?tab=account&accountmock=guest', '.account-panel, main'); },
   pricing: async (p) => { await go(p, '?tab=pricing', 'main'); },
   // K1 (reel tabs v2): Plan home and the question flow (checkpoint D1).
-  'plan-home': async (p) => { await go(p, '?tab=plan', '.pfx-go'); },
+  'plan-home': async (p) => { await go(p, '?tab=plan', '.ptk-go'); },
   'plan-q-booked': (p) => planQuestion(p, 0),
   'plan-q-who': (p) => planQuestion(p, 1),
   'plan-q-when': (p) => planQuestion(p, 2),
@@ -110,8 +110,8 @@ const SCREENS = {
 // (a couple on Who, so no Ages step): 0 booked, 1 who, 2 when, 3 from.
 async function planQuestion(p, n) {
   const Q = '.pf-step.pf-q';
-  await go(p, '?tab=plan', '.pfx-go');
-  await p.locator('.pfx-go').first().click();
+  await go(p, '?tab=plan', '.ptk-go');
+  await p.locator('.ptk-go').first().click();
   await p.waitForSelector(Q, { timeout: 60000 }).catch(() => {});
   for (let i = 0; i < n; i++) {
     await sleep(700);

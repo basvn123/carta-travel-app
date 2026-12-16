@@ -10,7 +10,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { parseTrip, tripVocab, applyTrip, answeredBy, placeCountries } from "../src/lib/plan/parseTrip.js";
 import { defaultSettings, markAnswered, normalizeSettings, answer, screenGiven } from "../src/planner/flow/tripSettings.js";
-import { screenAnswered } from "../src/planner/flow/prefill.js";
 
 const TODAY = "2026-10-30";
 const pub = (p) => new URL(`../public/${p}`, import.meta.url);
@@ -323,7 +322,6 @@ test("row T856-c: each answer keeps its source; words typed again replace only t
   s = answer(s, "when", { when: { mode: "months", months: [7], nights: 7 } });
   assert.equal(s.sources.when, undefined);
   assert.deepEqual(screenGiven(s), ["when"]);
-  assert.deepEqual(screenAnswered(s), ["when"]);
   // The sources survive a save; a junk source is dropped.
   const back = normalizeSettings(JSON.parse(JSON.stringify({ ...s, sources: { ...s.sources, x: "magic" } })));
   assert.deepEqual(back.sources, { tell: "words", who: "words" });

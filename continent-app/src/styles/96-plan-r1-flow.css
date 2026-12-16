@@ -1,0 +1,253 @@
+/*
+ * K1 Plan round 1, lane F (owner notes 72 a, 73 b, 75 b; comp v2 and v5):
+ *   1. "Waar vertrek je?": the Settings sheet's start step, which is also the
+ *      Plan flow's From question (one value, one editor). No white anywhere:
+ *      the search is a sand pill, "Use my current location" a terracotta
+ *      tinted row with a pulsing dot, the countries on one sand card with
+ *      round flags and a tick, Klaar a full-width pill on a fade.
+ *   2. Tell, "Zeg het in een zin": the ticket on top, the words in a cream
+ *      field with one terracotta edge, the places Viantra knows under it.
+ * Imported by StartStep.jsx and QuestionScreen.jsx. Tokens only.
+ */
+
+/* ---- 1. The departure ---- */
+.set-start { gap: var(--space-3); }
+
+/* The search: a sand pill, a cream field with one terracotta edge in focus. */
+.set-start .set-search-ic { left: var(--space-4); color: var(--text-2); }
+.set-start .set-search-input {
+  min-height: var(--plan-go-h);
+  padding: 0 var(--space-4) 0 calc(var(--space-4) + 30px);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font-weight: 600;
+  transition: background-color var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+.set-start .set-search-input::placeholder { color: var(--text-2); }
+.set-start .set-search-input:focus { background: var(--plan-cream); box-shadow: var(--plan-edge-ring); }
+.set-start .set-search-input:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* Use my current location: one tinted row, the pin in a terracotta disc that pulses. */
+.set-start .set-here {
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: color-mix(in srgb, var(--action) 11%, var(--plan-sand));
+  color: var(--umber-800);
+  font-weight: 800;
+}
+@media (hover: hover) { .set-start .set-here:hover { border-color: transparent; background: color-mix(in srgb, var(--action) 16%, var(--plan-sand)); } }
+.set-start .set-here.is-on { box-shadow: var(--plan-edge-ring); background: color-mix(in srgb, var(--action) 11%, var(--plan-sand)); }
+.set-start .set-here-ic {
+  position: relative;
+  width: var(--tap);
+  height: var(--tap);
+  background: var(--action);
+  color: var(--action-text);
+}
+.set-start .set-here-ic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: var(--plan-edge-ring);
+  animation: plr1-pulse var(--dur-loop) var(--ease-out) infinite;
+  pointer-events: none;
+}
+.set-start .set-here[aria-busy="true"] .set-here-ic::after { animation: none; opacity: 0; }
+.set-start .set-here-ic .set-spin { border-color: color-mix(in srgb, var(--action-text) 40%, transparent); border-top-color: var(--action-text); }
+@keyframes plr1-pulse {
+  0% { opacity: 0.7; transform: scale(0.9); }
+  70%, 100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* The countries (and a search's towns): one sand card, rows on hairlines. */
+.set-start .set-label { margin: var(--space-3) var(--space-1) 0; font-size: var(--text-body); font-weight: 800; color: var(--text-2); }
+.set-start .set-picks {
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-disc-bg);
+}
+.set-start .set-pick {
+  position: relative;
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 700;
+}
+.set-start .set-picks li + li .set-pick::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--space-4) + 30px + var(--space-3));
+  right: var(--space-4);
+  border-top: var(--stroke-hair) solid var(--plan-hair);
+}
+@media (hover: hover) { .set-start .set-pick:hover { background: color-mix(in srgb, var(--action) 6%, var(--plan-disc-bg)); } }
+/* Chosen: umber text and the tick, not the old outlined box. */
+.set-start .set-pick.is-on { outline-color: transparent; border-radius: 0; background: none; color: var(--umber-800); }
+.set-start .set-pick:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-row); }
+/* A round flag in a whole-pixel frame (Safari draws a fractional, rounded SVG off). */
+.set-start .set-pick-flag {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: var(--elev-1);
+}
+.set-start .set-pick-flag .country-flag { width: 30px; height: 30px; border-radius: 0; box-shadow: none; }
+.set-start .set-pick-pin { width: 30px; color: var(--action); }
+.set-start .set-pick-tick { width: 28px; height: 28px; }
+/* "Your start" and the search anywhere: rows of their own, on the same sand. */
+.set-start .set-your-start,
+.set-start .set-anywhere {
+  margin: 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-disc-bg);
+}
+.set-start .set-your-start { color: var(--umber-800); }
+
+/* The sheet around it: sand all the way, round sand buttons, no rules. */
+.set:has(.set-start) { background: var(--plan-sand); }
+.set:has(.set-start) .set-head { border-bottom: 0; }
+.set:has(.set-start) .set-title { font-size: var(--text-headline); font-weight: 900; }
+.set:has(.set-start) .set-back,
+.set:has(.set-start) .set-close {
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+}
+.set:has(.set-start) .set-body { padding-bottom: var(--space-6); }
+/* Klaar: a full-width pill on a fade over the list, never a white band. */
+.set:has(.set-start) .set-foot {
+  position: relative;
+  z-index: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  margin-top: calc(var(--space-6) * -1);
+  padding: var(--space-6) var(--space-5) calc(var(--space-4) + var(--safe-bottom));
+  border-top: 0;
+  background: linear-gradient(to bottom, transparent, var(--plan-sand) 45%);
+}
+.set:has(.set-start) .set-status:empty { display: none; }
+.set:has(.set-start) .set-done {
+  width: 100%;
+  min-height: var(--plan-go-h);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  box-shadow: var(--elev-soft);
+}
+
+/* In the Plan flow the step stands on the question's own sand. */
+.pf-from .set-start { margin-top: var(--space-1); }
+
+/* ---- 2. Tell, the flow's first question ---- */
+.pf-step[data-step="tell"] .pf-tell-ticket { margin-bottom: var(--space-4); }
+.pf-step[data-step="tell"] .pf-prompt-field {
+  min-height: 96px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--plan-cream);
+  box-shadow: var(--plan-edge-ring);
+  color: var(--text);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+}
+.pf-step[data-step="tell"] .pf-prompt-field::placeholder { color: var(--text-2); font-weight: 700; }
+.pf-step[data-step="tell"] .pf-prompt-field:focus { border-color: transparent; box-shadow: var(--plan-edge-ring); }
+/* The field is always ringed, so focus thickens the ring instead of adding a second one. */
+.pf-step[data-step="tell"] .pf-prompt-field:focus-visible { outline-color: transparent; box-shadow: var(--plan-edge-ring), inset 0 0 0 var(--stroke-focus) var(--focus); }
+
+/* The places Viantra knows while a name is typed: one sand card. */
+.pf-recs {
+  display: grid;
+  margin: var(--space-3) 0 0;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-row);
+  background: var(--plan-disc-bg);
+  list-style: none;
+}
+.pf-rec {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.pf-rec:active { transform: scale(var(--press-scale)); }
+.pf-rec:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; border-radius: var(--radius-row); }
+.pf-rec-pin { display: grid; place-items: center; width: 30px; color: var(--action); }
+.pf-rec-txt { display: grid; gap: 1px; min-width: 0; }
+.pf-rec-name { font-size: var(--text-lead); font-weight: 800; overflow-wrap: anywhere; }
+.pf-rec-sub { font-size: var(--text-label); color: var(--text-2); }
+.pf-rec-add { color: var(--action); }
+.pf-recs + .pf-read { margin-top: var(--space-3); }
+
+/* What was understood: solid sand pills with their chevron, no outline; the
+   open questions the same, behind "Meer vertellen" (no dashes, notes 61, 69, 74). */
+.pf-step[data-step="tell"] .pf-read { gap: var(--space-3); margin-top: var(--space-3); }
+.pf-step[data-step="tell"] .pf-read-chip.ui-chip,
+.pf-step[data-step="tell"] .pf-read-chip.is-missing.ui-chip {
+  border-color: transparent;
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font-weight: 800;
+}
+.pf-step[data-step="tell"] .pf-read-chip.is-missing.ui-chip { color: var(--text-2); font-weight: 700; }
+.pf-step[data-step="tell"] .pf-read-chip .pf-read-arrow { color: var(--action); }
+.pf-step[data-step="tell"] .pf-read-chip.is-missing .ui-chip-icon { color: var(--action); }
+/* The one quiet door to the rest: a sand pill, its chevron turns down when open. */
+.pf-more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-body);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.pf-more:active { transform: scale(var(--press-scale)); }
+.pf-more:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.pf-more-chev { color: var(--action); transition: transform var(--dur-2) var(--ease-out); }
+.pf-more[aria-expanded="true"] .pf-more-chev { transform: rotate(90deg); }
+
+/* The sheet's title takes focus on open for a screen reader; a heading out of
+   the Tab order shows no ring for that programmatic focus. */
+.set:has(.set-start) .set-title[tabindex="-1"]:focus-visible { outline-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-more, .pf-more-chev { transition: none; }
+  .pf-more:active { transform: none; }
+  .set-start .set-here-ic::after { animation: none; opacity: 0; }
+  .set-start .set-search-input, .pf-rec { transition: none; }
+  .pf-rec:active { transform: none; }
+}

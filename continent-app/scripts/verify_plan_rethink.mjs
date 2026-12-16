@@ -99,20 +99,22 @@ const tapCheck = async (where) => {
 
 // ---- The door ----
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.waitForSelector('.pfx .ptk-go', { timeout: 90000 });
 await page.waitForTimeout(400);
 await shot('1-door');
-check('door: one action, one typed line, three or four quick starts, no pills', (await page.locator('.pfx-words > .pfx-go').count()) === 1 && (await page.locator('.pfx-line').count()) === 1 && [3, 4].includes(await page.locator('.pfq-btn').count()) && (await page.locator('.pf-door-chips li, .pf-door-pick').count()) === 0);
-// With no style the door opens the Style Studio from its style line; with one
-// it names it (B3: the door has no trip yet to hold a style for).
-const doorStyle = (await page.locator('.pfx > .style-tab').count()) === 1;
+// K1 Plan round 1 (comp v5): the door is the ticket, its stub the one action,
+// Naar the way to type; Snel starten has three or four tiles.
+check('door: one ticket with one action and a place to type, three or four quick starts, no pills', (await page.locator('.pfx .ptk').count()) === 1 && (await page.locator('.pfx .ptk-go').count()) === 1 && (await page.locator('.pfx .ptk-to').count()) === 1 && [3, 4].includes(await page.locator('.pfx [data-quick]').count()) && (await page.locator('.pf-door-chips li, .pf-door-pick').count()) === 0);
+// With no style the ticket's Stijl row opens the Style Studio; with one it
+// names it (B3: the door has no trip yet to hold a style for).
+const doorStyle = (await page.locator('.pfx .ptk-style').count()) === 1;
 check('door: a style control', doorStyle);
 check('door: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
 check('door: signed out, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').count()) === 1 && (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
 await tapCheck('door');
 
 // ---- The short way to the trips ----
-await page.locator('.pfx-words > .pfx-go').first().click();
+await page.locator('.pfx .ptk-go').first().click();
 const steps = { questions: 0, styleBar: 0 };
 // K1 (reel tabs v2, checkpoint D1): a question's style control is the Style
 // tab; "Show my trips" is the main button on the last basic and the quiet
@@ -318,13 +320,25 @@ const walkTo = async (answer = async () => {}) => {
     const fine = footBtn(/^Fine-tune first$/);
     if ((await fine.count()) && !(await fine.isDisabled())) { await fine.click(); continue; }
     const btn = page.locator('.pf-foot .btn-primary').first();
-    if ((await btn.count()) && !(await btn.isDisabled())) { await btn.click(); continue; }
+    // The step can change between the check and the click, leaving the next
+    // question's button, disabled until answered: try again on the next pass.
+    if ((await btn.count()) && !(await btn.isDisabled())) { await btn.click({ timeout: 5000 }).catch(() => {}); continue; }
     const opt = page.locator('.pf-sheet [role=radio]').first();
     if (await opt.count()) await opt.click();
   }
   return seen;
 };
 const inSheet = (re) => page.locator('.pf-sheet').getByText(re).first();
+// K1 Plan round 1: a typed line is said on Tell, the flow's first question,
+// which the ticket's Naar opens; its main button goes on with the words.
+const sayOnTell = async (words) => {
+  await page.waitForSelector('.pfx .ptk-go', { timeout: 90000 });
+  await page.locator('.pfx .ptk-to').first().click();
+  await page.locator('#pf-tell').waitFor({ timeout: 20000 });
+  await page.locator('#pf-tell').fill(words);
+  await page.waitForTimeout(600);
+  await page.locator('.pf-step[data-step="tell"] [data-foot="main"]').first().click();
+};
 const pickMonth = async (name) => {
   // K1 (checkpoint D1): When is four tiles; the short word shows, the full answer is in the name.
   await page.locator('.pf-sheet').getByRole('radio', { name: /month or two/i }).first().click();
@@ -336,10 +350,7 @@ const pickMonth = async (name) => {
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pfx-go', { timeout: 90000 });
-await page.locator('.pfx-line').first().click();
-await page.locator('#pf-type-field').fill('Porto and Lisbon');
-await page.locator('.tsh-go').first().click();
+await sayOnTell('Porto and Lisbon');
 const landerSeen = await walkTo(async (tt) => {
   if (/^When/.test(tt)) await pickMonth('June');
   if (/budget\?/.test(tt)) await inSheet('No set budget').click();
@@ -418,10 +429,11 @@ const HELD = [/^Who's going/, /^How do you like to travel/, /^What matters most/
 await page.context().close();
 page = await openPage(STYLES);
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pfx-go', { timeout: 90000 });
+await page.waitForSelector('.pfx .ptk-go', { timeout: 90000 });
 await page.waitForTimeout(400);
-check('styled: the Style tab names the style and takes the terracotta', /Food weekends/.test((await page.locator('.style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
-await page.locator('.pfx-words > .pfx-go').first().click();
+// K1 Plan round 1: the ticket's Stijl row names the style in use.
+check('styled: the ticket\'s Stijl row names the style', /Food weekends/.test((await page.locator('.pfx .ptk-style .ptk-v').textContent().catch(() => '')) || ''));
+await page.locator('.pfx .ptk-go').first().click();
 let switchedAt = '';
 const styledSeen = await walkTo(async (tt) => {
   check(`styled "${tt}": the Style tab names the style`, /Food weekends|City sprint/.test((await page.locator('.pf-step.pf-q > .style-tab.is-set').getAttribute('aria-label').catch(() => '')) || ''));
@@ -477,12 +489,9 @@ async function openTripTool(kind) {
 await page.context().close();
 page = await openPage();
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pfx-go', { timeout: 90000 });
-await page.locator('.pfx-line').first().click();
-await page.locator('#pf-type-field').fill('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
-// K1 (checkpoint D1): the interim "I've booked something" row is gone; a typed
-// line goes to Tell through the sheet's own button, as it always did.
-await page.locator('.tsh-go').first().click();
+// K1 (checkpoint D1): the interim "I've booked something" row is gone; K1
+// Plan round 1: the line is typed on Tell itself (Naar opens it).
+await sayOnTell('Flight to Lisbon on 3 May for 280 euros booked, hotel in Lisbon 4 nights for 900 euros booked, budget 3000 for the two of us');
 for (let i = 0; i < 120 && !(await page.locator('.is-trip-page').count()); i++) {
   await page.waitForTimeout(400);
   const btn = page.locator('.pf-foot .btn-primary').first();
@@ -522,13 +531,13 @@ if (FRIENDS) {
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock=empty`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pfx-go', { timeout: 90000 });
+  await page.waitForSelector('.pfx .ptk-go', { timeout: 90000 });
   await page.waitForTimeout(800);
   check('friends: no groups, With friends opens Friends (no list)', (await page.locator('[data-quick="friends"]').getAttribute('aria-haspopup')) === null);
   await page.context().close();
   page = await openPage();
   await page.goto(`${BASE}/?tab=plan&friendsmock`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.pfx-go', { timeout: 90000 });
+  await page.waitForSelector('.pfx .ptk-go', { timeout: 90000 });
   await page.locator('[data-quick="friends"][aria-haspopup="dialog"]').waitFor({ timeout: 10000 }).catch(() => {});
   await tapCheck('friends door');
   await page.locator('[data-quick="friends"]').click();
@@ -541,7 +550,7 @@ if (FRIENDS) {
   check('friends: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
   await card.first().click();
   let left = false;
-  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pfx-go').count()) === 0; }
+  for (let i = 0; i < 50 && !left; i++) { await page.waitForTimeout(200); left = (await page.locator('.pfx .ptk-go').count()) === 0; }
   await shot('12-friends-plan');
   check('friends: the card opens Plan with the group', left);
 }

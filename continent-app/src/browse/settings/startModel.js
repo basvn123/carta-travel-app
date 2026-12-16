@@ -47,6 +47,26 @@ export function townRows(destinations) {
 }
 
 /**
+ * The app's start as a trip's From answer ({ name, lat, lng, countryCode }),
+ * K1 Plan round 1: the flow's From question edits the app's start with this
+ * step (one value, one editor) and stores it on the trip when it goes on.
+ * A country start is named after the country, its point the country's start
+ * town; else the town picked or found. `point` is the fallback ({ name, lat,
+ * lon }, FromPicker fromPoint: the home airport's town). Null with no point.
+ */
+export function startAsFrom(m, point = null, nameOf = (iso) => iso) {
+  const p = m?.fromPlace && Number.isFinite(m.fromPlace.lat) ? m.fromPlace : point;
+  if (!p || !Number.isFinite(p.lat)) return null;
+  const country = m?.originKind === 'country' && m.originCountry ? String(m.originCountry).toUpperCase() : '';
+  return {
+    name: country ? nameOf(country) : String(p.name || ''),
+    lat: p.lat,
+    lng: Number.isFinite(p.lon) ? p.lon : p.lng,
+    countryCode: country || String(p.iso2 || '').toUpperCase(),
+  };
+}
+
+/**
  * What a typed query finds: matching countries first (at most 4), then
  * towns by how well the name matches (placeSearch's ranks), at most `limit`.
  */

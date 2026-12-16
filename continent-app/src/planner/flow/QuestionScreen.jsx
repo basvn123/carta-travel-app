@@ -19,6 +19,10 @@ import { useSettings } from '../../components/SettingsLine.jsx';
 import { plannerStore } from '../plannerStore.js';
 import { StepFoot } from './PlanStage.jsx';
 import { StepNextContext } from './stepNext.js';
+import { countryName } from '../../lib/countryName.js';
+import { recQuery, toPick, usePlaceRecs } from './placeRecs.js';
+import { TellTicket } from './TellTicket.jsx';
+import '../../styles/96-plan-r1-flow.css';
 import {
   WhoScreen, AgesScreen, SleepScreen, StayScreen, WhenScreen, FromScreen, WayScreen, AirportsScreen, LikesScreen, BudgetScreen, PickScreen,
   NowWhereScreen, NowUntilScreen,
@@ -196,9 +200,17 @@ export function BookingRow({ reader }) {
  * still open a dashed one; a tap opens that answer in a popover to change
  * it. A booking is read by parse-booking and fills what it booked and its
  * dates. Continue asks only the questions still open.
+ *
+ * K1 Plan round 1 (owner notes 73 b and 75 b, comp v5): this is "Zeg het in
+ * een zin", the flow's first question, opened by Plan home's Naar. The
+ * ticket stands on top and fills as the words are read; the words are read
+ * here only (Plan home's typed sheet, which read them first, is gone, and
+ * its month and budget chips with it: When and the budget are questions of
+ * the flow). The button says "Verder"; with nothing typed it goes on to the
+ * first question still open.
  */
 function TellBody({ settings, commit }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const ctx = useFirstRun();
   const app = useSettings();
   const months = useMonths();
@@ -210,17 +222,18 @@ function TellBody({ settings, commit }) {
     const s = fromImports(cur, bookings);
     return bookings.length ? markAnswered(s, 'booked') : s;
   }));
-  const state = reader.state;
   // What a popover saved, by question id: the traveller's own, kept over the words.
   const [overrides, setOverrides] = useState({});
   const [open, setOpen] = useState('');
+  // The questions still open, shown on "Meer vertellen".
+  const [more, setMore] = useState(false);
   // The body the popover shows: the question itself, or (T862, row T858-b)
   // the stay types alone for the stay chip, which still answers Where to sleep.
   const [popBody, setPopBody] = useState('');
   // The chip a popover hangs from on a pointer screen.
   const anchorRef = useRef(null);
 
-  // The catalogue's vocabulary (flowHooks useTripVocab, shared with Plan home's typed sheet).
+  // The catalogue's vocabulary (flowHooks useTripVocab).
   const parseCtx = useTripVocab();
   const [parsed, setParsed] = useState(() => parseTrip(settings.note || '', parseCtx));
   // Read again a beat after the last key, and when the vocabulary grows.
@@ -286,8 +299,43 @@ function TellBody({ settings, commit }) {
   const anchor = open ? anchorRef : null;
   const q = open && open !== 'places' ? QUESTIONS[popBody || open] : null;
 
+  const said = chips.filter((c) => !c.missing);
+  const asks = chips.filter((c) => c.missing);
+  const chip = (c) => (
+    <li key={c.key}>
+      <Chip
+        kind="filter"
+        selected={!c.missing}
+        aria-pressed={undefined}
+        aria-haspopup="dialog"
+        aria-expanded={open === c.screen}
+        className={c.missing ? 'pf-read-chip is-missing' : 'pf-read-chip'}
+        icon={c.missing ? <PlusIcon size={14} /> : null}
+        onClick={(e) => openChip(c.screen, e.currentTarget, c.key)}
+      >
+        {c.text}
+        {/* Understood: an arrow says a tap changes it; open: the plus. */}
+        {!c.missing && <HouseIcon.next size={12} className="pf-read-arrow" aria-hidden="true" />}
+      </Chip>
+    </li>
+  );
+
+  // K1 Plan round 1: the places Viantra knows while a name is typed (they
+  // came with Plan home's typed sheet); a pick is the trip's place, kept
+  // over the words like a popover's answer.
+  const recs = usePlaceRecs(overrides.places ? '' : recQuery(text, parsed?.fields?.places?.value), { data: ctx?.data || null, lang });
+  const pickRec = (item) => {
+    const place = toPick(item, recs.places);
+    if (!place) return;
+    setOverrides((cur) => ({ ...cur, places: normalizeSettings({ ...now.settings, places: [place] }) }));
+    // The letters typed were the search for this place: the field shows its name now.
+    setText(place.name);
+  };
+
   return (
     <>
+      {/* K1 Plan round 1 (comp v5): the ticket on top fills as the words are read. */}
+      {settings.kind !== 'now' && <TellTicket settings={now.settings} />}
       <div className="pf-prompt">
         <label className="sr-only" htmlFor="pf-tell">{t('pf.tell.label')}</label>
         <textarea
@@ -300,32 +348,44 @@ function TellBody({ settings, commit }) {
           onChange={(e) => setText(e.target.value)}
         />
       </div>
-      <div className="pf-read">
-        <p className="pf-label" id="pf-read-label">{t('pf.tell.understood')}</p>
-        <ul className="pf-read-chips" aria-labelledby="pf-read-label">
-          {chips.map((c) => (
-            <li key={c.key}>
-              <Chip
-                kind="filter"
-                selected={!c.missing}
-                aria-pressed={undefined}
-                aria-haspopup="dialog"
-                aria-expanded={open === c.screen}
-                className={c.missing ? 'pf-read-chip is-missing' : 'pf-read-chip'}
-                icon={c.missing ? <PlusIcon size={14} /> : null}
-                onClick={(e) => openChip(c.screen, e.currentTarget, c.key)}
-              >
-                {c.text}
-                {/* Understood: an arrow says a tap changes it; open: the plus. */}
-                {!c.missing && <HouseIcon.next size={12} className="pf-read-arrow" aria-hidden="true" />}
-              </Chip>
+      {recs.items.length > 0 && (
+        <ul className="pf-recs" aria-label={t('pf.type.places')}>
+          {recs.items.map((item) => (
+            <li key={item.key}>
+              <Pressable className="pf-rec" haptic="tick" onClick={() => pickRec(item)}>
+                <span className="pf-rec-pin" aria-hidden="true"><HouseIcon.pinSolid size={20} /></span>
+                <span className="pf-rec-txt">
+                  <span className="pf-rec-name">{item.name}</span>
+                  <span className="pf-rec-sub">{[t(`pf.type.kind.${item.type}`), item.cc && item.type !== 'country' ? countryName(item.cc) : ''].filter(Boolean).join(', ')}</span>
+                </span>
+                <HouseIcon.plus size={20} className="pf-rec-add" aria-hidden="true" />
+              </Pressable>
             </li>
           ))}
         </ul>
+      )}
+      {/* K1 Plan round 1 (integration review, owner notes 61, 69, 74): what was
+          understood as calm sand pills, no helper line; the questions still open
+          wait behind one "Meer vertellen" pill (the flow asks them after Verder anyway). */}
+      <div className="pf-read">
+        {said.length > 0 && (
+          <ul className="pf-read-chips" aria-label={t('pf.type.understood')}>{said.map(chip)}</ul>
+        )}
+        {asks.length > 0 && (
+          <Pressable className="pf-more" haptic="tick" aria-expanded={more} aria-controls="pf-read-asks" onClick={() => setMore((v) => !v)}>
+            {t('pf.tell.more')}
+            <HouseIcon.next size={14} className="pf-more-chev" aria-hidden="true" />
+          </Pressable>
+        )}
+        {more && asks.length > 0 && (
+          <ul className="pf-read-chips is-asks" id="pf-read-asks" aria-label={t('pf.tell.more')}>{asks.map(chip)}</ul>
+        )}
       </div>
       {/* The booking row closes the step, under what was understood (the approved picture). */}
       <BookingRow reader={reader} />
-      <StepFoot onGo={go} label={text.trim() || state.phase === 'done' ? '' : t('pf.tell.skip')} />
+      {/* K1 Plan round 1 (owner note 73): one word, "Verder"; with nothing
+          typed it goes on to the first question still open. */}
+      <StepFoot onGo={go} label={t('pf.tell.go')} />
       {open && (
         <SheetShell
           title={open === 'places' ? t('pf.places.title') : t(q?.titleKey || 'pf.q.tell')}

@@ -11,8 +11,8 @@
  *
  * It is built from the two readers the app had: Ask Viantra's parseIntent
  * (lib/ask/intent.js: the catalogue vocabulary, money with its cues, head
- * counts, months and seasons) and the planner's word lists (flow/prefill.js,
- * T654, now a thin wrapper over this file). It reads only what is clearly
+ * counts, months and seasons) and the planner's word lists (T654's
+ * flow/prefill.js, removed in K1 Plan round 1). It reads only what is clearly
  * said; a field it is unsure about stays out, and the planner asks it.
  *
  * Every field keeps where its answer came from: `from: 'words'` and `said`,

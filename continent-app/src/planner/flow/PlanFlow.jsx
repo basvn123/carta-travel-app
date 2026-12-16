@@ -15,6 +15,7 @@ import { QUESTIONS } from './questions.js';
 import { askedSetup, askOpen, basicsOf, createCount, fineOf, firstAsked, footOf, nextAfterAnswer, tripUnderWay, prevScreen, quickStop, stepCount } from './flowGraph.js';
 import { normalizeSettings, nothingBooked } from './tripSettings.js';
 import { exploreAnswers, seedToSettings } from '../../lib/plan/seed.js';
+import { startDoor } from '../../lib/plan/startDoor.js';
 import { bookedLanding } from '../../lib/plan/doors.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
 import { markQuickStart } from './quickStart.js';
@@ -94,10 +95,14 @@ export function PlanFlow({
   const [kind, setKind] = useState('new');
   // T1103: the trip-kind sheet is asked only while a trip is under way.
   const [kindAsked, setKindAsked] = useState(Boolean(kept?.kindAsked));
+  // K1 Plan round 1: the run opened on Tell (Naar, a typed line, a booking),
+  // so Tell stays its first step in the count and on the way back even when
+  // nothing was typed there.
+  const [tellRun, setTellRun] = useState(Boolean(kept?.tellRun));
   useEffect(() => {
     const keep = screen !== 'home' && screen !== 'carta';
-    rememberPlace('opening', tripsStore.getActiveId(), keep ? { screen, kindAsked } : pausedAt ? { screen: pausedAt, kindAsked, paused: true } : null);
-  }, [screen, kindAsked, pausedAt]);
+    rememberPlace('opening', tripsStore.getActiveId(), keep ? { screen, kindAsked, tellRun } : pausedAt ? { screen: pausedAt, kindAsked, tellRun, paused: true } : null);
+  }, [screen, kindAsked, tellRun, pausedAt]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const gearRef = useRef(null);
   const sheetRef = useRef(null);
@@ -191,57 +196,55 @@ export function PlanFlow({
     onLandTrip(shared);
     return true;
   };
-  // G12 B2 (lane L3): a door's seed (App's openPlan) starts a new trip on
-  // the seed's settings (style < Explore < seed, lib/plan/seed.js), and the
-  // flow opens on the first question the seed did not answer, so a place
-  // page's town is the trip's place from the first screen.
-  useEffect(() => {
-    if (openAt?.screen !== 'seed' || !openAt.seed) return;
-    tripsStore.startNew();
-    const style = app?.travelStyles?.active || null;
-    const s = seedToSettings(openAt.seed, { style, explore: exploreAnswers(app?.model || null) });
-    save(s);
-    setKind('new');
-    setKindAsked(false);
-    setPausedAt(null);
-    if (!nothingBooked(s) && landBooked(s)) return;
-    const first = firstAsked(s);
-    if (first) go(first); else quickCreate(s);
-  }, [openAt?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- one start per door tap
   /**
-   * G12 L5: the door starts a trip. The style answers what it holds,
-   * Explore prefills When and From (seedToSettings: style < Explore < seed),
-   * a door chip's budget arrives as a pinned seed field. A typed line opens
-   * Tell with it, where the words are read and shown as chips.
+   * The one entrance (K1 Plan round 1, owner note 73 b): every door that
+   * plans a trip starts it here, on Plan home and from another tab alike.
+   * The style answers what it holds, Explore prefills When and From, a
+   * door's seed pins what it fixes (seedToSettings: style < Explore < seed);
+   * then the flow asks only what is still open. What a door may carry
+   * (tell, text, fast, seed, group, kindSheet): lib/plan/startDoor.js.
    */
   const tellNext = useRef(false);
   // K1 (control audit P19): "Surprise me" is the fast path, straight to the
   // priced trips; quickStop and the trip-kind sheet still guard it.
   const fastNext = useRef(false);
-  const startTrip = ({ text = '', seed = null, tell = false, fast = false } = {}) => {
-    fastNext.current = Boolean(fast) && !text && !tell;
+  const startTrip = (door = {}) => {
+    // T1103 (G12, P-33): the choice between a new trip and the one under
+    // way is asked only when a trip is under way today.
+    const d = startDoor(door, { underWay: tripUnderWay(trips, todayISO()) });
+    // A group door with nothing to seed (no id) does nothing, as Vrienden's event did.
+    if (!d) return;
+    fastNext.current = d.fast;
     // Another trip drops a paused run (its answers stay in that trip's draft).
     setPausedAt(null);
     setToast(false);
-    // The booked chip opens Tell (its upload and typed sentence) even with no line.
-    tellNext.current = Boolean(tell);
+    // Naar and the booked chip open Tell (its typed sentence and upload) even with no line.
+    tellNext.current = d.tell;
+    setTellRun(d.tell);
     tripsStore.startNew();
     const style = app?.travelStyles?.active || null;
-    const base = seedToSettings(seed || {}, { style, explore: exploreAnswers(app?.model || null) });
-    const s = text ? normalizeSettings({ ...base, note: text }) : base;
+    const base = seedToSettings(d.seed || {}, { style, explore: exploreAnswers(app?.model || null) });
+    const s = d.text ? normalizeSettings({ ...base, note: d.text }) : base;
     save(s);
     setKind('new');
-    // T1103 (G12, P-33): the choice between a new trip and the one under
-    // way is asked only when a trip is under way today.
-    const ask = tripUnderWay(trips, todayISO());
+    const ask = d.kindSheet;
     setKindAsked(ask);
     if (ask) { go('kind'); return; }
     afterKind(s);
   };
-  /** After the kind sheet: Tell with a typed line, else the first open question. */
+  // G12 B2 (lane L3): a seed from another tab (App's openPlan, also
+  // Vrienden's carta:plan-group event) enters through the same door, so a
+  // place page's town is the trip's place from the first screen.
+  useEffect(() => {
+    if (openAt?.screen !== 'seed' || !openAt.seed) return;
+    startTrip({ seed: openAt.seed, kindSheet: false });
+  }, [openAt?.n]); // eslint-disable-line react-hooks/exhaustive-deps -- one start per door tap
+  /** After the kind sheet: Tell with a typed line, a booked trip's page, else the first open question. */
   const afterKind = (s) => {
     if ((s.note || '').trim() || tellNext.current) { tellNext.current = false; fastNext.current = false; go('tell'); return; }
     if (fastNext.current) { fastNext.current = false; quickCreate(s, 'trips'); return; }
+    // G12 B2: a seed with bookings Viantra can place lands on their trip page.
+    if (!nothingBooked(s) && landBooked(s)) return;
     const first = firstAsked(s);
     if (first) go(first); else quickCreate(s);
   };
@@ -258,11 +261,11 @@ export function PlanFlow({
     go(k);
   };
   // Back passes over what was never asked (held by the style, the words or
-  // the source page), and over Tell when nothing was typed.
+  // the source page), and over Tell when the run did not open on it.
   const back = () => {
     stopResume.current = null;
     let k = prevScreen(list, screen);
-    while (k && (k === 'tell' ? !(settings.note || '').trim() : !askOpen(settings, k))) k = prevScreen(list, k);
+    while (k && (k === 'tell' ? !(tellRun || (settings.note || '').trim()) : !askOpen(settings, k))) k = prevScreen(list, k);
     go(k || (kindAsked ? 'kind' : 'home'));
   };
 
@@ -292,6 +295,9 @@ export function PlanFlow({
           // K1: the cover-flow's open sliver lands on that kind; its arrow on all of them.
           onOpenTrips={(slug) => { setCartaStart(slug ? { style: slug, cc: null, n: Date.now() } : null); go('carta'); }}
           onOpenKept={() => { showKeptNext(); onNavigate('trips'); }}
+          // K1 Plan round 1 (comp v5): the Voorbij empty state's "Een eerdere
+          // reis toevoegen", always reachable, not only from the kind sheet.
+          onAddPast={() => (onAddPast ? onAddPast() : onNavigate('trips'))}
         />
         {/* After the cross: the answers are kept, and where to pick them up. */}
         {toast && pausedAt && (
@@ -323,6 +329,7 @@ export function PlanFlow({
               if (v !== 'add') { onNavigate('day'); return; }
               // T675: adding a trip under way asks where you are and until when.
               if (settings.kind !== 'now') save({ ...settings, kind: 'now' });
+              setTellRun(true);
               go('tell');
             }}
           />
@@ -356,7 +363,7 @@ export function PlanFlow({
     // T893: from 1024 px the setup questions stand beside their step list.
     const whenWords = whenText(t, settings.when, months, bcp47);
     const steps = list.filter((id) => id !== 'create');
-    const tell = screen === 'tell' || Boolean((settings.note || '').trim());
+    const tell = screen === 'tell' || tellRun || Boolean((settings.note || '').trim());
     // K1 (checkpoint D1): two groups, as the count reads: the basics, then
     // the fine-tune questions (the rest of the setup and the guide questions
     // the trip will ask). A trip under way has one list and no fork.
@@ -466,9 +473,11 @@ export function PlanFlow({
           onSettings={() => setSettingsOpen(true)}
           settingsRef={gearRef}
         />
-        {/* The trip's style: the tab opens the Studio, where a pick is for this trip. */}
-        {settings.kind !== 'now' && <StyleTab styleId={settings.style || ''} />}
-        <StepTitle text={q ? t(q.titleKey) : ''} />
+        {/* The trip's style: the tab opens the Studio, where a pick is for this trip.
+            K1 Plan round 1 (comp v5): on Tell the ticket's Stijl row is that door,
+            and the ticket is the step's picture, so its title is for a screen reader. */}
+        {settings.kind !== 'now' && screen !== 'tell' && <StyleTab styleId={settings.style || ''} />}
+        <StepTitle text={q ? t(q.titleKey) : ''} className={screen === 'tell' && settings.kind !== 'now' ? 'sr-only' : ''} />
         {settings.kind !== 'now' && <StyleHeld settings={settings} save={save} />}
         <StepNextContext.Provider value={footCtx}>
           <QuestionBody

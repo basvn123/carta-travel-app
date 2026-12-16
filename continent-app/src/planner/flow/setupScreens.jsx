@@ -8,7 +8,11 @@ import { syncParty, syncWhen } from './appSync.js';
 import { QUESTIONS, toggleValue } from './questions.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { useSettings } from '../../components/SettingsLine.jsx';
-import { FromCountryPanel, FromPanel, fromName, fromPoint } from '../../components/FromPicker.jsx';
+import { FromPanel, fromName, fromPoint } from '../../components/FromPicker.jsx';
+import { StartStep } from '../../browse/settings/StartStep.jsx';
+import { useSettingsModel } from '../../browse/settings/settingsModel.js';
+import { startAsFrom } from '../../browse/settings/startModel.js';
+import { countryName } from '../../lib/countryName.js';
 import { AirportReach } from '../../components/AirportReach.jsx';
 import { airportsNear, originsWithin, DEFAULT_REACH } from '../../lib/airportReach.js';
 import { nearestOrigin } from '../../lib/origins.js';
@@ -291,26 +295,26 @@ export function WhenScreen({ settings, commit, doneLabel }) {
 
 // ---- Where from ----
 
+/**
+ * "Where do you leave from?" (K1 Plan round 1, owner note 73: one editor for
+ * the departure): the Settings sheet's own start step (StartStep), so the
+ * pill on Plan home and this question are one UI for one value. A pick is
+ * the app's start at once, as on the pill; Continue stores it on the trip.
+ * Opened again with nothing changed, the trip keeps the From it had.
+ */
 export function FromScreen({ settings, commit, doneLabel }) {
   const app = useSettings();
-  const [picked, setPicked] = useState(settings.from);
-  const current = picked ? { name: picked.name, lat: picked.lat, lon: picked.lng, iso2: picked.countryCode } : fromPoint(app);
-  const go = () => {
-    const pt = picked || (current ? { name: current.name, lat: current.lat, lng: current.lon, countryCode: '' } : null);
-    if (picked) app?.setFrom?.({ name: picked.name, lat: picked.lat, lon: picked.lng });
-    commit(answer(settings, 'from', { from: pt }));
-  };
+  const model = useSettingsModel();
+  const [touched, setTouched] = useState(false);
+  const fromApp = startAsFrom(model.m, fromPoint(app), (iso) => countryName(iso));
+  const pt = touched || !settings.from ? fromApp : settings.from;
+  const go = () => commit(answer(settings, 'from', { from: pt }));
   return (
     <>
       <div className="pf-from">
-        <FromCountryPanel
-          data={app?.data}
-          current={current}
-          resume={!!settings.from}
-          onPick={(pt) => setPicked({ name: pt.name, lat: pt.lat, lng: pt.lon, countryCode: pt.iso2 || '' })}
-        />
+        <StartStep model={model} onChange={() => setTouched(true)} />
       </div>
-      <Foot onContinue={go} disabled={!current} label={doneLabel} />
+      <Foot onContinue={go} disabled={!pt} label={doneLabel} />
     </>
   );
 }

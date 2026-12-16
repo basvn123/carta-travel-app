@@ -19,6 +19,7 @@ import { NewCircle } from './circle/NewCircle.jsx';
 import { openCircleChat, useCircleUnread } from './circle/useCircleChat.js';
 import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
+import { restingThemeColor } from '../lib/photoTop.js';
 
 /**
  * Vrienden (G16, decision 0017; was Together, T928): the people you travel
@@ -86,7 +87,7 @@ export function TogetherPage({
     root.classList.add('is-friends-open');
     return () => {
       root.classList.remove('is-friends-open');
-      if (meta) meta.setAttribute('content', meta.dataset.app);
+      if (meta) meta.setAttribute('content', restingThemeColor(root, meta));
     };
   }, []);
   const meets = useOverlaps(s);

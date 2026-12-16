@@ -9,7 +9,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FLOW_PLACE_KEY, recallPlace, rememberPlace, resetFlowMemory } from "../src/planner/flow/flowMemory.js";
-import { firstSetup, guideScreens, TRIPS_SCREEN } from "../src/planner/flow/flowGraph.js";
+import { askedSetup, guideScreens, TRIPS_SCREEN } from "../src/planner/flow/flowGraph.js";
 import { normalizeSettings } from "../src/planner/flow/tripSettings.js";
 
 function fakeStorage() {
@@ -19,7 +19,8 @@ function fakeStorage() {
 
 test("T1123: a setup screen comes back after a reload, for the same trip", () => {
   const st = fakeStorage();
-  const allowed = [...firstSetup(normalizeSettings({})), "create", "kind", "now"];
+  // The screens PlanFlow lets a reload restore: Tell, the asked setup, Create and the two sheets.
+  const allowed = ["tell", ...askedSetup(normalizeSettings({})), "create", "kind", "now"];
   rememberPlace("opening", "trip-1", { screen: "from", kindAsked: false }, st);
   assert.equal(recallPlace("opening", "trip-1", allowed, st)?.screen, "from");
   // Another trip (Start planning began a new one) inherits nothing.
@@ -30,7 +31,7 @@ test("T1123: a screen the flow no longer offers reads as nothing kept", () => {
   const st = fakeStorage();
   rememberPlace("opening", "t", { screen: "when" }, st);
   // Bookings now fix the dates: When is not asked, so it is not restored.
-  const booked = firstSetup(normalizeSettings({ booked: { flights: true } }));
+  const booked = ["tell", ...askedSetup(normalizeSettings({ booked: { flights: true } }))];
   assert.equal(recallPlace("opening", "t", [...booked, "create"], st), null);
 });
 

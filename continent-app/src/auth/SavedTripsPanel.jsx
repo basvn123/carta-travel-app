@@ -10,6 +10,7 @@ import { tripsStore } from '../planner/tripsStore.js';
 import { CalendarIcon, CameraIcon, RouteIcon, LinkIcon, PencilIcon, ReceiptIcon } from '../components/Icons.jsx';
 import { shareReceiptOn } from '../lib/share/flag.js';
 import { cityLabel } from '../lib/placeName.js';
+import { restingThemeColor } from '../lib/photoTop.js';
 // T1175: the receipt sheet loads on first use; it is behind a flag.
 const ShareReceiptSheet = lazy(() => import('../components/ShareReceiptSheet.jsx').then((m) => ({ default: m.ShareReceiptSheet })));
 // K1 round 3 (V2): the card's Plan your day opens the one start over this list.
@@ -322,7 +323,7 @@ export function SavedTripsPanel({
     root.classList.add('is-mytrips-open');
     return () => {
       root.classList.remove('is-mytrips-open');
-      if (meta) meta.setAttribute('content', meta.dataset.app);
+      if (meta) meta.setAttribute('content', restingThemeColor(root, meta));
     };
   }, []);
   // K1 (trip overview): back from a trip opened here, the list stands where it was.

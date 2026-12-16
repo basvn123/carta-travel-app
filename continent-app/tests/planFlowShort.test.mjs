@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { normalizeSettings, markAnswered } from "../src/planner/flow/tripSettings.js";
 import {
   askedSetup, askOpen, firstAsked, nextAsked, nextAfterAnswer, kidAgesMissing, quickStop, openingGuide, landingOf, KNOW_SCREEN, SETUP_SKIP, guideScreens, guideQuestions,
-  openGuideQuestions, firstOpenGuide, tripUnderWay, TRIPS_SCREEN, setupScreens, FIRST_SETUP, firstSetup,
+  openGuideQuestions, firstOpenGuide, tripUnderWay, TRIPS_SCREEN, setupScreens,
 } from "../src/planner/flow/flowGraph.js";
 import { newTripSettings, restyleTrip, holdForTrip, styleDraftOfTrip } from "../src/planner/flow/styleSeed.js";
 import { seedToSettings } from "../src/lib/plan/seed.js";
@@ -145,11 +145,8 @@ test("Save as travel style: a draft from the trip's own answers", () => {
   for (const id of ["who", "sleep", "priority", "way"]) assert.equal(askOpen(next, id), false, id);
 });
 
-test("T1103 kept: the old short setup and the trip-under-way check", () => {
-  assert.deepEqual(firstSetup(s({})), ["tell", "who", "when", "from"]);
-  assert.deepEqual(FIRST_SETUP, ["tell", "who", "when", "from"]);
+test("T1103 kept: a trip under way keeps its own run, and the trip-under-way check", () => {
   const now = s({ kind: "now" });
-  assert.deepEqual(firstSetup(now), setupScreens(now));
   assert.deepEqual(askedSetup(now), setupScreens(now).filter((id) => id !== "tell"));
   const today = "2026-11-06";
   assert.equal(tripUnderWay([], today), false);
