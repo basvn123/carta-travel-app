@@ -76,14 +76,9 @@
 }
 
 /* A trip's More on this section: in flow beside what it belongs to, a cream
-   disc, a cream menu (no white). */
+   disc; it opens a sheet (TripMore, 97-plan-r1b-m.css). */
 .ptr .pf-trip-more { position: relative; top: auto; right: auto; margin: 0; }
 .ptr .pf-trip-more .icon-btn-photo { background: var(--plan-cream); box-shadow: var(--elev-soft); }
-.ptr .pf-trip-pop { right: 0; left: auto; border-radius: var(--radius-panel); background: var(--plan-cream); box-shadow: var(--elev-2); }
-/* Cancel and Delete as pills: Cancel on sand, never a white box with a black edge. */
-.ptr :is(.pf-trip-ask, .ptr-clear) .btn { border-radius: var(--radius-pill); }
-.ptr :is(.pf-trip-ask, .ptr-clear) .btn-secondary { border-color: transparent; background: var(--ptr-tile); color: var(--text); }
-.ptr .ptr-clear .btn-secondary { background: var(--ptr-ground); }
 
 /* ---------------------------------------------------------------- the postcard */
 .ptr-pc {
@@ -287,27 +282,6 @@
 .ptr-draft-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
 @media (hover: hover) { .ptr-draft-go:hover { background: var(--action-hover); } }
 .ptr-draft .pf-trip-more .icon-btn { background: var(--ptr-ground); color: var(--text); }
-.ptr-draft .pf-trip-pop { top: auto; bottom: calc(100% + 4px); }
-
-/* Clear the empty drafts: one small sand card that asks. */
-.ptr-clear {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-mt-card);
-  background: var(--ptr-tile);
-}
-.ptr-clear-icon { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--ptr-ground); color: var(--text); }
-.ptr-clear-q { margin: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); color: var(--text); }
-.ptr-clear-acts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.ptr-clear-acts .btn { min-height: var(--tap); }
-@media (prefers-reduced-motion: no-preference) {
-  .ptr-clear { animation: ptr-in var(--dur-3) var(--ease-out) both; }
-}
-
 /* ---------------------------------------------------------------- an empty segment */
 .ptr-empty { display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0 var(--space-1); text-align: center; }
 .ptr-e-pic { position: relative; display: block; width: 260px; height: 168px; margin-bottom: 6px; }

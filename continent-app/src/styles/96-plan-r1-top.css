@@ -1,14 +1,14 @@
-/* K1, Plan round 1, lane T (prefix ptk-, psf-, pq-, ptop): the top of Plan
+/* K1, Plan round 1, lane T (prefix ptk-, pq-, ptop): the top of Plan
    home as approved on comp v5 (owner notes 73 to 76, "B en optie 1"): the
    photo with only the page face on it, running up under the status bar on a
    phone (the strip takes the photo's top tone, photoTop.js); the question;
-   the ticket (Van, Naar, Stijl, the stub); the style fan; Snel starten as
+   the ticket (Van, Naar, Stijl, the stub); Snel starten as
    photo tiles, option B. Builds on 90-plan-home.css (.pfx). Tokens only;
    the sand tile is the card, never a white one. */
 
 :root {
-  --ptop-photo-h: 336px;      /* the place photo on a phone, under the inset */
-  --ptop-q-top: 184px;        /* the question starts on the photo's fading foot */
+  --ptop-photo-h: 290px;      /* the place photo on a phone, under the inset (round 1b: the top sits higher) */
+  --ptop-q-top: 124px;        /* the question starts on the photo's fading foot (round 1b: 60 px higher, note 77 c) */
   --radius-ptk: 30px;         /* the ticket */
   --text-ptk-big: 30px;       /* Van and Naar, boarding-pass large (shrink to fit, fitText.js) */
   --ptk-arc-w: 64px;
@@ -30,12 +30,6 @@
   --ptop-melt: linear-gradient(180deg, var(--mask-solid) 0%, var(--mask-solid) 36%, rgb(0 0 0 / 0.42) 56%, rgb(0 0 0 / 0.14) 70%, transparent 86%);
   --pq-face-cut: 0 0 0 2.5px var(--primary);
   --elev-pq-sign: 0 8px 16px -10px rgb(0 0 0 / 0.6);
-  --psf-w: 92px;              /* a style card in the fan */
-  --psf-h: 168px;
-  --psf-art-h: 84px;
-  --radius-psf: 24px;
-  --elev-psf: 0 22px 34px -18px rgb(30 15 5 / 0.7);
-  --psf-tick-cut: 0 0 0 3px var(--plan-cream);
 }
 
 /* ---------------------------------------------------------- the photo and the head */
@@ -58,12 +52,31 @@
     background-image: linear-gradient(var(--plan-sand), var(--plan-sand));
   }
   html.pf-photo-top .ptop { background-color: var(--photo-top); }
+  /* Round 1b (note 77 a, comp v6-1): a pull past the top stretches the
+     photo from its foot (usePullStretch sets --ptop-stretch), so it fills
+     what the bounce opens. Above the page the photo's top tone stands, so
+     no frame and no reduced-motion pull ever shows the sand. The sides of
+     the stretched photo are clipped, never scrolled to. */
+  .ptop { position: relative; overflow-x: clip; }
+  .ptop::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 100vh;
+    z-index: -2;               /* under the photo (z -1), which stretches over it */
+    background: var(--photo-top, var(--plan-sand));
+    pointer-events: none;
+  }
+  .ptop .pfx-photo { transform-origin: 50% 100%; transform: scale(var(--ptop-stretch, 1)); }
   html.pf-photo-top .ptop .pfx-photo::before {
     content: "";
     position: absolute;
     inset: 0 0 auto;
     z-index: 1;
-    height: calc(var(--safe-top) + var(--space-9));
+    /* The melt into the strip keeps its height while the photo stretches. */
+    height: calc((var(--safe-top) + var(--space-9)) / var(--ptop-stretch, 1));
     background: linear-gradient(180deg, var(--photo-top) 0%, color-mix(in srgb, var(--photo-top) 0%, transparent) 100%);
   }
 }
@@ -201,10 +214,8 @@ button.ptk-style:active { background-color: var(--select-bg); }
   box-shadow: var(--ptk-ring);
   color: var(--action);
 }
-.ptk-cover .scv,
-.psf-art .scv { position: absolute; inset: 0; display: block; overflow: hidden; }
-.ptk-cover .scv-img,
-.psf-art .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 55%; }
+.ptk-cover .scv { position: absolute; inset: 0; display: block; overflow: hidden; }
+.ptk-cover .scv-img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 70% 55%; }
 .ptk-style-txt { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .ptk-v { font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: break-word; }
 .ptk-chev { flex: none; color: var(--text-3); }
@@ -357,143 +368,6 @@ button.ptk-style:active { background-color: var(--select-bg); }
 }
 .pqt-down { flex: none; rotate: 180deg; }
 
-/* ---------------------------------------------------------- the style fan */
-.psf { position: fixed; inset: 0; z-index: var(--z-modal); }
-.psf-dim {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: var(--scrim);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  opacity: 0;
-  cursor: default;
-  transition: opacity var(--dur-3) var(--ease-out);
-}
-.psf.is-out .psf-dim { opacity: 1; }
-.psf-row {
-  position: absolute;
-  top: var(--psf-top, 25vh);
-  right: 0;
-  left: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: safe center;
-  margin-top: calc(-1 * var(--space-5));
-  padding: var(--space-5) var(--space-4) var(--space-8);
-  overflow-x: auto;
-  scrollbar-width: none;
-  pointer-events: none;
-}
-.psf-row::-webkit-scrollbar { display: none; }
-.psf-card {
-  position: relative;
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: var(--psf-w);
-  min-height: var(--psf-h);
-  margin-inline: calc(-1 * var(--space-1));
-  padding: 0;
-  overflow: hidden;
-  overflow-wrap: break-word;
-  border: 0;
-  border-radius: var(--radius-psf);
-  background: var(--plan-cream);
-  box-shadow: var(--elev-psf);
-  color: var(--text);
-  font-family: var(--font);
-  text-align: start;
-  cursor: pointer;
-  pointer-events: auto;
-  transform-origin: 50% 120%;
-  transform: translate(var(--fx, 0), var(--fy, 0)) scale(0.2);
-  opacity: 0;
-  transition: transform var(--dur-pop) var(--ease-pop), opacity var(--dur-2) var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 40ms);
-}
-.psf.is-out .psf-card {
-  transform: rotate(calc(var(--t, 0) * 4deg)) translateY(calc(var(--t, 0) * var(--t, 0) * 6px));
-  opacity: 1;
-}
-.psf-card:focus-visible { outline: var(--stroke-focus) solid var(--plan-cream); outline-offset: 3px; }
-.psf-art { position: relative; display: block; flex: none; height: var(--psf-art-h); background: var(--plan-disc-bg); }
-.psf-name {
-  display: block;
-  padding: var(--space-2) var(--space-2) 0 var(--space-3);
-  font-size: var(--text-body);
-  font-weight: 900;
-  line-height: 1.15;
-  overflow-wrap: break-word;
-}
-.psf-who {
-  display: block;
-  white-space: nowrap;   /* "2 reizigers" on one line in a 92 px card (the cover already shows who) */
-  padding: var(--space-1) var(--space-2) var(--space-3) var(--space-3);
-  font-size: var(--text-caption);
-  font-weight: 700;
-  line-height: var(--leading-tight);
-  color: var(--text-3);
-}
-.psf-tick {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--plan-cream);
-  box-shadow: var(--psf-tick-cut);
-}
-.psf-card.is-new {
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  background: var(--primary);
-  color: var(--plan-cream);
-  text-align: center;
-}
-.psf-card.is-new .psf-name { padding: 0 var(--space-2); }
-.psf-plus {
-  display: grid;
-  place-items: center;
-  width: var(--tap-main);
-  height: var(--tap-main);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--plan-cream) 18%, transparent);
-}
-.psf-studio {
-  position: absolute;
-  top: var(--psf-pill, 60vh);
-  left: 50%;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--tap-main);
-  padding: 0 var(--space-5);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--plan-cream);
-  color: var(--text);
-  box-shadow: var(--elev-lift);
-  font-family: var(--font);
-  font-size: var(--text-lead);
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  translate: -50% var(--space-5);
-  opacity: 0;
-  transition: translate var(--dur-4) var(--ease-pop), opacity var(--dur-3) var(--ease-out);
-  transition-delay: 120ms;
-}
-.psf.is-out .psf-studio { translate: -50% 0; opacity: 1; }
-.psf-studio:focus-visible { outline: var(--stroke-focus) solid var(--plan-cream); outline-offset: 3px; }
-
 /* ---------------------------------------------------------- tablet and desktop */
 @media (min-width: 769px) and (max-width: 1023px) {
   .ptop .pfx-words,
@@ -520,5 +394,5 @@ button.ptk-style:active { background-color: var(--select-bg); }
 /* Reduced motion: the end state at once; the caret stands, the photos do not fade. */
 @media (prefers-reduced-motion: reduce) {
   .ptk-caret, .ptk-big.is-pop { animation: none; }
-  .psf-card, .psf-studio, .psf-dim, .pqt-img, .ptk-go-disc { transition: none; }
+  .pqt-img, .ptk-go-disc { transition: none; }
 }

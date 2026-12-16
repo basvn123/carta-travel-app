@@ -1,47 +1,60 @@
-// K1 (Plan round 1, owner note 71 b): the Custom Trips deck's maths and its kinds.
+// K1 (Plan round 1, owner note 71 b; round 1b, owner note 77 f): the Custom Trips deck's maths and its kinds.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  kindsFrom, startIndex, stepFocus, windowOf, swipeDir, focusAt, ringOffset, positionFor, cardPose,
-  springStep, dragVelocity, releaseTarget, deckLayout, DECK, DECK_PHOTO_W, KF_SWIPE_PX, KF_SIDE, KF_SIDE_WIDE,
+  kindsFrom, startIndex, focusAt, deckPos, scrollFor, keyTarget, barThumb, slideX, cardPose,
+  dragVelocity, releaseTarget, swipeDir, deckLayout, DECK, DECK_PHOTO_W, KF_SWIPE_PX, KF_SIDE, KF_SIDE_WIDE,
 } from '../src/planner/flow/kindFlowModel.js';
 
 const kinds = Array.from({ length: 15 }, (_, i) => ({ slug: `k${i}`, n: 3, name: `Kind ${i}`, hero: { url: `https://x/${i}.jpg` } }));
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
 
-test('the focus steps along a ring', () => {
-  assert.equal(stepFocus(0, 1, 15), 1);
-  assert.equal(stepFocus(14, 1, 15), 0);
-  assert.equal(stepFocus(0, -1, 15), 14);
-  assert.equal(stepFocus(3, 1, 0), 0);
-});
-
-test('a deck position names the card in focus, round the ring both ways', () => {
+test('the scroll position in cards names the card in focus, never past an end', () => {
+  assert.equal(deckPos(344, 172), 2);
+  assert.equal(deckPos(86, 172), 0.5);
+  assert.equal(deckPos(100, 0), 0);
   assert.equal(focusAt(0, 15), 0);
   assert.equal(focusAt(0.49, 15), 0);
   assert.equal(focusAt(0.51, 15), 1);
-  assert.equal(focusAt(-1, 15), 14);
-  assert.equal(focusAt(31, 15), 1);
+  assert.equal(focusAt(-0.8, 15), 0, 'an overscroll at the start stays on the first');
+  assert.equal(focusAt(16.2, 15), 14, 'and at the end on the last');
   assert.equal(focusAt(4, 0), 0);
 });
 
-test('a card stands at its short way round offset from the deck position', () => {
-  assert.equal(ringOffset(2, 0, 15), 2);
-  assert.equal(ringOffset(14, 0, 15), -1, 'the last card stands left of the first');
-  assert.ok(near(ringOffset(3, 2.25, 15), 0.75));
-  assert.ok(near(ringOffset(0, 29.5, 15), 0.5));
-  assert.equal(positionFor(14, 30, 15), 29, 'card 14 comes one step back, not 14 steps on');
-  assert.equal(positionFor(2, 30, 15), 32);
+test('card i is centred at i snaps; a key moves one card or to an end', () => {
+  assert.equal(scrollFor(0, 172), 0);
+  assert.equal(scrollFor(4, 172), 688);
+  assert.equal(scrollFor(-1, 172), 0);
+  assert.equal(keyTarget('ArrowRight', 3, 15), 4);
+  assert.equal(keyTarget('ArrowLeft', 3, 15), 2);
+  assert.equal(keyTarget('ArrowLeft', 0, 15), 0, 'the row has ends, it does not wrap');
+  assert.equal(keyTarget('ArrowRight', 14, 15), 14);
+  assert.equal(keyTarget('Home', 9, 15), 0);
+  assert.equal(keyTarget('End', 2, 15), 14);
+  assert.equal(keyTarget('Enter', 2, 15), null, 'Enter is the card\'s own click');
+  assert.equal(keyTarget('ArrowRight', 0, 0), null);
 });
 
-test('cards are drawn around the focus, one more than stand in view, at either end too', () => {
-  assert.deepEqual(windowOf(15, 7), [5, 6, 7, 8, 9]);
-  assert.deepEqual(windowOf(15, 0, KF_SIDE + 1), [12, 13, 14, 0, 1, 2, 3]);
-  assert.deepEqual(windowOf(15, 14, KF_SIDE + 1), [11, 12, 13, 14, 0, 1, 2]);
-  assert.deepEqual(windowOf(15, 7, KF_SIDE_WIDE + 1), [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.deepEqual(windowOf(3, 1), [0, 1, 2], 'fewer kinds than the deck holds: all of them, in order');
-  assert.deepEqual(windowOf(0, 0), []);
+test('the bar\'s thumb slides with the scroll, from the start of the bar to its end', () => {
+  assert.equal(barThumb(0, 15), 0);
+  assert.ok(near(barThumb(14, 15), 1 - DECK.thumb), 'the last card: the thumb at the bar\'s end');
+  assert.ok(near(barThumb(7, 15), (1 - DECK.thumb) / 2));
+  assert.ok(barThumb(7.5, 15) > barThumb(7, 15) && barThumb(7.5, 15) < barThumb(8, 15), 'between cards it stands between');
+  assert.equal(barThumb(-2, 15), 0);
+  assert.ok(near(barThumb(30, 15), 1 - DECK.thumb));
+  assert.equal(barThumb(0, 1), 0);
+  const css = readFileSync(new URL('../src/styles/96-plan-r1-deck.css', import.meta.url), 'utf8');
+  assert.match(css, new RegExp(`--kd-thumb: ${DECK.thumb};`), 'the thumb in CSS is the thumb in the maths');
+});
+
+test('a card shifts from its even place in the row to its pose', () => {
+  const lay = deckLayout(390);
+  assert.equal(slideX(0, cardPose(0, lay), lay.snap), 0, 'the centre card stays where the snap puts it');
+  assert.equal(slideX(1, cardPose(1, lay), lay.snap), 0, 'so does its first neighbour: the snap is the first step');
+  assert.equal(slideX(2, cardPose(2, lay), lay.snap), 242 - 344, 'the far cards draw in');
+  assert.equal(slideX(-2, cardPose(-2, lay), lay.snap), 102);
+  for (const d of [3, 6, 14]) assert.ok(slideX(d, cardPose(d, lay), lay.snap) < 0, 'a card right of the centre only ever moves in');
 });
 
 test('the pose: the focus flat and whole, its neighbours turned, back, smaller and shaded (comp v2)', () => {
@@ -62,7 +75,7 @@ test('the pose: the focus flat and whole, its neighbours turned, back, smaller a
   assert.ok(near(cardPose(3).scale, 1 - 2.2 * 0.12), 'and so does the shrink');
   assert.equal(cardPose(3).shade, 0.55);
   assert.ok(cardPose(1).layer > cardPose(2).layer && cardPose(0).layer > cardPose(1).layer, 'the focus on top');
-  assert.ok(near(cardPose(0.5).x, 86), 'halfway between two cards while dragging');
+  assert.ok(near(cardPose(0.5).x, 86), 'halfway between two cards while scrolling');
 });
 
 test('the next card fades in at the edge of the view; more stand in view from 1024 px', () => {
@@ -74,20 +87,23 @@ test('the next card fades in at the edge of the view; more stand in view from 10
 });
 
 test('the deck spreads with its width: the comp on a phone, more and further apart on a tablet and from 1024 px', () => {
-  assert.deepEqual(deckLayout(390), { side: KF_SIDE, first: DECK.first, step: DECK.step });
+  assert.deepEqual(deckLayout(390), { side: KF_SIDE, first: DECK.first, step: DECK.step, snap: DECK.first });
   assert.deepEqual(deckLayout(360), deckLayout(390));
-  assert.deepEqual(deckLayout(759), deckLayout(390));
+  assert.deepEqual(deckLayout(639), deckLayout(390));
   const tab = deckLayout(820);
   const wide = deckLayout(1186);
   assert.equal(tab.side, 3);
   assert.equal(wide.side, KF_SIDE_WIDE);
   // The outer card's far edge, after the perspective (1100 px), stays inside the deck.
-  for (const [w, l] of [[390, deckLayout(390)], [820, tab], [1186, wide], [1024, deckLayout(1024)], [760, deckLayout(760)]]) {
+  assert.equal(deckLayout(639).side, KF_SIDE, 'a phone keeps the comp');
+  assert.equal(deckLayout(730).side, 3, 'a desktop column shows three a side');
+  for (const [w, l] of [[390, deckLayout(390)], [820, tab], [1186, wide], [1024, deckLayout(1024)], [760, deckLayout(760)], [640, deckLayout(640)], [730, deckLayout(730)]]) {
     const p = cardPose(l.side, l);
     const k = 1100 / (1100 - p.z);
     const edge = (p.x + (DECK.w / 2) * p.scale) * k;
-    if (w >= 760) assert.ok(edge < w / 2, `${w}: the outer card ends at ${Math.round(edge)} of ${w / 2}`);
+    if (w >= 640) assert.ok(edge < w / 2, `${w}: the outer card ends at ${Math.round(edge)} of ${w / 2}`);
   }
+  for (const l of [deckLayout(390), tab, wide]) assert.equal(l.snap, l.first, 'one snap per card, the first neighbour\'s distance');
   assert.equal(cardPose(1, wide).x, 250);
   assert.equal(cardPose(2, wide).x, 390);
 });
@@ -101,30 +117,14 @@ test('reduced motion: no turn, no depth, no pan; places and sizes stay', () => {
   assert.ok(near(f.scale, 0.88));
 });
 
-test('the spring settles on the target with a little overshoot, and rests there', () => {
-  let s = { pos: 0, vel: 0, done: false };
-  let max = 0;
-  let frames = 0;
-  while (!s.done && frames < 600) { s = springStep(s.pos, s.vel, 1, 1 / 60); max = Math.max(max, s.pos); frames++; }
-  assert.ok(s.done, 'it comes to rest');
-  assert.equal(s.pos, 1);
-  assert.equal(s.vel, 0);
-  assert.ok(max > 1.001 && max < 1.15, `a small overshoot (${max.toFixed(3)})`);
-  assert.ok(frames < 120, `under two seconds (${frames} frames)`);
-});
-
-test('a long frame does not throw the spring off', () => {
-  const s = springStep(0, 0, 1, 0.5);
-  assert.ok(Number.isFinite(s.pos) && s.pos > 0 && s.pos < 1.3);
-});
-
-test('the drag speed counts the last 100 ms only, in cards per second', () => {
+test('a mouse drag\'s speed counts the last 100 ms only, in cards per second', () => {
   assert.equal(dragVelocity([]), 0);
   assert.equal(dragVelocity([{ x: 0, t: 0 }]), 0);
   // 172 px to the left in 100 ms is one card on in a tenth of a second.
   assert.ok(near(dragVelocity([{ x: 300, t: 0 }, { x: 172, t: 100 }, { x: 0, t: 200 }]), 10));
   assert.ok(dragVelocity([{ x: 0, t: 0 }, { x: 86, t: 50 }]) < 0, 'a drag to the right goes back');
-  assert.equal(dragVelocity([{ x: 0, t: 0 }, { x: -50, t: 10 }, { x: -50, t: 400 }]), 0, 'a finger that stopped flings nothing');
+  assert.equal(dragVelocity([{ x: 0, t: 0 }, { x: -50, t: 10 }, { x: -50, t: 400 }]), 0, 'a hand that stopped flings nothing');
+  assert.ok(near(dragVelocity([{ x: 250, t: 0 }, { x: 0, t: 100 }], 250), 10), 'per card: the layout\'s snap');
 });
 
 test('a release: the nearest card, carried by the speed up to three cards, never back after a real swipe', () => {
@@ -171,13 +171,24 @@ test('the shipped index has a photo for every kind it lists', { skip: !existsSyn
   assert.equal(kindsFrom({ types: live }).length, live.length);
 });
 
-test('the component: one tab stop, aria-current on the focus, no subline, the click after a drag opens nothing', () => {
+test('the component: native scroll-snap, one tab stop, aria-current on the focus, no dots, the click after a drag opens nothing', () => {
   const src = readFileSync(new URL('../src/planner/flow/KindFlow.jsx', import.meta.url), 'utf8');
   assert.match(src, /aria-current=\{on \? 'true' : undefined\} tabIndex=\{on \? 0 : -1\}/);
   assert.doesNotMatch(src, /pf\.custom\.sub/, 'owner note 71 b: no count line');
   assert.match(src, /if \(s\.swiped && e\.detail !== 0\)/, 'the click that ends a drag opens nothing, a key press still does');
   assert.match(src, /t\('pf\.custom\.allPill'\)/, 'Alles as a pill');
   assert.match(src, /onOpenKind\(slug\)/);
-  assert.match(src, /'Home'/);
-  assert.match(src, /'End'/);
+  assert.match(src, /keyTarget\(e\.key/, 'arrows, Home and End');
+  assert.match(src, /addEventListener\('scroll', onScroll, \{ passive: true \}\)/, 'the pose follows the native scroll');
+  assert.match(src, /requestAnimationFrame\(paint\)/, 'one paint a frame');
+  assert.match(src, /deck\.scrollLeft = scrollFor\(to, lay\.snap\)/, 'the season\'s kind is centred before the first paint');
+  assert.match(src, /behavior: flat \? 'auto' : 'smooth'/, 'reduced motion: no glide');
+  assert.match(src, /className="kd-now"/, 'the kind\'s name under the deck');
+  assert.match(src, /className="kd-bar"/, 'a slim bar');
+  assert.doesNotMatch(src, /kd-track/, 'owner note 77 f: no dots');
+  const css = readFileSync(new URL('../src/styles/96-plan-r1-deck.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /scroll-snap-type: x mandatory;/);
+  assert.match(css, /scroll-snap-align: center;/);
+  assert.match(css, /overflow-x: auto;/);
+  assert.match(css, /perspective: var\(--kd-depth\);/);
 });

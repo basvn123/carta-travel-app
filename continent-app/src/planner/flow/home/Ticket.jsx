@@ -26,14 +26,15 @@ const Part = React.forwardRef(function Part({ onClick, className, children, ...r
  * (Naar asks "Waar?"), the flow's Tell step (lane F) shows it filling as
  * the words are read. Wanneer stays a question in the flow (note 74).
  *
- *   from, fromCountry      the departure; no `from` shows "Kies" in terracotta
- *   to, toCountry          the place; no `to` shows "Waar?" with a caret
+ *   from, fromCountry      the departure; no `from` shows "Kies" in terracotta;
+ *                          a country start passes no fromCountry (home/fromLabel.js)
+ *   to, toCountry          the place; no `to` shows only "Waar?" with a caret
  *   styleName, styleCover  the active style's name and a cover node; no
  *                          styleName hides the row
  *   onFrom, onTo, onStyle  taps; a part without one is words, not a button
  *   onGo, goLabel          the stub; no onGo, no stub
- *   styleRef               the Stijl row (the style fan springs out of it)
- *   styleOpen              the fan is open (aria-expanded on the row)
+ *   styleRef               the Stijl row (focus comes back to it)
+ *   styleOpen              the style stack is open (aria-expanded on the row)
  */
 export function Ticket({
   from = '', fromCountry = '', to = '', toCountry = '',
@@ -67,7 +68,9 @@ export function Ticket({
           {to
             ? <Big text={to} className={popped ? 'is-pop' : ''} />
             : <Big text={t('pf.tk.where')} className="is-open"><span className="ptk-caret" aria-hidden="true" /></Big>}
-          <span className="ptk-sub">{to ? toCountry : t('pf.tk.typeOrPick')}</span>
+          {/* Round 1b (note 77 b): an empty Naar says only "Waar?"; a tap
+              lands on the flow's first question. */}
+          {to && toCountry && <span className="ptk-sub">{toCountry}</span>}
         </Part>
       </div>
       {styleName != null && (

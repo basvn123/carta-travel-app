@@ -6,7 +6,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fitSize } from '../src/planner/flow/home/fitText.js';
-import { fanPlace, FAN_CARD_H, FAN_PILL_GAP } from '../src/planner/flow/home/fanPlace.js';
 import { homePeople } from '../src/planner/flow/home/homePeople.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -16,16 +15,6 @@ test('fitSize: a long place shrinks to fit, then wraps at the floor, never cut',
   assert.deepEqual(fitSize(280, 140, 30, 18), { size: 18, wrap: true });
   assert.deepEqual(fitSize(200, 140, 30, 18), { size: 21, wrap: false });
   assert.deepEqual(fitSize(0, 140, 30, 18), { size: 30, wrap: false });
-});
-
-test('fanPlace: the fan stands over the ticket, under the clock, above the dock', () => {
-  const p = fanPlace({ top: 445 }, 844);
-  assert.equal(p.top, 445 - 72 - FAN_CARD_H);
-  assert.equal(p.pill, p.top + FAN_CARD_H + FAN_PILL_GAP);
-  assert.equal(fanPlace({ top: 40 }, 844).top, 64, 'a row scrolled up: the fan stays under the clock');
-  const low = fanPlace({ top: 1400 }, 844);
-  assert.ok(low.pill + 48 <= 844 - 120 + 1, 'a row far down: the pill stays above the dock');
-  assert.ok(fanPlace(null, 844).top >= 64);
 });
 
 test('homePeople: joined people of the groups in play, once each, never me, at most three', () => {
@@ -38,24 +27,28 @@ test('homePeople: joined people of the groups in play, once each, never me, at m
 
 test('the ticket: Van, Naar, Stijl and the stub, each a door only with its callback', () => {
   const src = read('src/planner/flow/home/Ticket.jsx');
-  for (const k of ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.typeOrPick', 'pf.tk.pick', 'pf.tk.style']) assert.match(src, new RegExp(`t\\('${k.replace(/\./g, '\\.')}'\\)`));
+  for (const k of ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.pick', 'pf.tk.style']) assert.match(src, new RegExp(`t\\('${k.replace(/\./g, '\\.')}'\\)`));
   assert.match(src, /if \(!onClick\) return <span/, 'a part without a callback is words, not a button');
   assert.match(src, /\{onGo && \(/, 'no onGo, no stub (the Tell step)');
   assert.match(src, /styleName != null && \(/);
+  assert.doesNotMatch(src, /pf\.tk\.typeOrPick/, 'round 1b: an empty Naar says only "Waar?"');
   assert.match(src, /import '\.\.\/\.\.\/\.\.\/styles\/96-plan-r1-top\.css';/, 'the ticket brings its own CSS');
 });
 
-test('the style fan: a pick is the Studio\'s own switch, the last card a new style, the pill the Studio', () => {
-  const src = read('src/planner/flow/home/StyleFan.jsx');
-  assert.match(src, /ts\.switchTo\(s\.id\)/);
-  assert.match(src, /ts\.setOpen\(\{ view: 'create' \}\)/);
-  assert.match(src, /openStudio\(ts\)/);
-  assert.match(src, /list\.length < MAX_STYLES/, 'no new-style card when the list is full');
-  assert.match(src, /useFocusTrap\(panelRef/, 'focus stays in the fan; Escape closes it');
+test('the style stack: a pick is the Studio\'s own switch, the foot opens the Studio after the sheet has gone', () => {
+  const src = read('src/planner/flow/home/StyleStack.jsx');
+  assert.match(src, /if \(!on\) ts\.switchTo\(s\.id\); close\(\);/);
+  assert.match(src, /close\(\(\) => ts\.setOpen\(\{ view: 'create' \}\)\)/, 'a new style opens the Studio once the sheet is gone');
+  assert.match(src, /close\(\(\) => openStudio\(ts\)\)/);
+  assert.match(src, /list\.length < MAX_STYLES/, 'no new style when the list is full');
+  assert.match(src, /useFocusTrap\(panelRef/, 'focus stays in the sheet; Escape closes it');
   assert.match(src, /role="dialog" aria-modal="true"/);
-  assert.match(src, /prefersReducedMotion\(\)/, 'reduced motion closes at once');
+  assert.match(src, /styleSummary\(t, s\)/, 'each card says what sets it apart');
+  assert.match(src, /GroupStyleHost/, 'a group style opens its page, as on Reisstijlen');
+  assert.match(src, /prefersReducedMotion\(\)/, 'reduced motion: the list stands open');
   const home = read('src/planner/flow/PlanHome.jsx');
-  assert.match(home, /onStyle=\{ts \? \(\) => \(ts\.list\?\.length \? setFanOpen\(true\) : openStudio\(ts\)\) : null\}/, 'no styles yet: the Studio makes the first');
+  assert.match(home, /onStyle=\{ts \? \(\) => \(ts\.list\?\.length \? setStackOpen\(true\) : openStudio\(ts\)\) : null\}/, 'no styles yet: the Studio makes the first');
+  assert.match(home, /usePullStretch\(rootRef\)/, 'the top stretches on a pull');
   assert.doesNotMatch(home, /<StyleTab/, 'the Stijl row replaces the edge tab on Plan home');
 });
 
@@ -71,8 +64,8 @@ test('Snel starten B: Verras me wide over a row that shares its width, no hole',
 });
 
 test('every new string stands in six languages, without a dash', () => {
-  const keys = ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.typeOrPick', 'pf.tk.pick', 'pf.tk.style',
-    'pf.fan.title', 'pf.fan.new', 'pf.fan.studio', 'pf.fan.close', 'pf.fan.one', 'pf.fan.many'];
+  const keys = ['pf.tk.from', 'pf.tk.to', 'pf.tk.where', 'pf.tk.pick', 'pf.tk.style',
+    'pf.fan.title', 'pf.fan.new', 'pf.fan.studio', 'pf.fan.close', 'pf.kind.nowDay', 'pf.kind.nowDayOnly'];
   for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
     const src = read(`src/i18n/${lang}.js`);
     for (const key of keys) {
@@ -80,6 +73,6 @@ test('every new string stands in six languages, without a dash', () => {
       assert.ok(v, `${lang} ${key}`);
       assert.doesNotMatch(v, /[–—·]/, `${lang} ${key}`);
     }
-    assert.match(src, /"pf\.fan\.many": "[^"]*\{n\}/, `${lang} keeps {n}`);
+    assert.match(src, /"pf\.kind\.nowDay": "[^"]*\{name\}[^"]*\{day\}[^"]*\{days\}/, `${lang} keeps {name}, {day}, {days}`);
   }
 });

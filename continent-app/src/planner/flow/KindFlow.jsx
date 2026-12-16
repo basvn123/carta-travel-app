@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -6,96 +6,72 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { haptic } from '../../lib/haptics.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import {
-  DECK_PHOTO_W, KF_TAP_PX, DECK,
-  cardPose, deckLayout, dragVelocity, focusAt, positionFor, releaseTarget, ringOffset, springStep, swipeDir, windowOf,
+  DECK_PHOTO_W, KF_TAP_PX,
+  barThumb, cardPose, deckLayout, deckPos, dragVelocity, focusAt, keyTarget, releaseTarget, scrollFor, slideX,
 } from './kindFlowModel.js';
 import '../../styles/96-plan-r1-deck.css';
 
+/** A mouse release's smooth scroll has surely ended by now (ms), if scrollend never fires. */
+const SNAP_BACK_MS = 900;
+
 /**
  * "Viantra's Custom Trips" on Plan home (K1, Plan round 1, owner note 71 b,
- * comp v2): a deck of large photo cards, one per kind of ready-made trip.
- * The card in focus stands in the middle; its neighbours turn away and step
- * back. The cards follow the finger, a release carries on with its speed
- * and a spring settles them on one card with a little overshoot. A tap on a
- * side card brings it to the middle, a tap on the middle card opens that
- * kind, "Alles" opens them all. A small track under the deck shows where
- * the traveller is.
+ * comp v2; round 1b, owner note 77 f, comp v6-5): a deck of large photo
+ * cards, one per kind of ready-made trip. The card in focus stands in the
+ * middle; its neighbours turn away and step back.
+ *
+ * Round 1b: the deck is the browser's own horizontal scroller with
+ * scroll-snap on the centre, so a thumb is followed natively, with iOS
+ * momentum, and the 3D pose (turn, scale, depth, shade, the photo's pan) is
+ * drawn from the scroll position on requestAnimationFrame. A mouse drags it
+ * on a desktop. A tap on a side card scrolls it to the middle, a tap on the
+ * middle card opens that kind, "Alles" opens them all. Under the deck: the
+ * kind in focus by name, and a slim bar whose thumb slides with the scroll
+ * (no dots, no count). A tick for every card that passes the middle.
  *
  *   kinds          [{ slug, name, hero: { url } }], names already translated
- *   start          the index in focus first (the season's kind)
+ *   start          the index in focus first (the season's kind), centred
+ *                  before the first paint, so it never jumps
  *   onOpenKind     (slug) that kind's trips
  *   onOpenAll      every ready-made trip
  *
- * One tab stop: the middle card. Arrow keys move along the ring, Home and
- * End jump; every card carries its name for a screen reader. Reduced
- * motion: no turn, no depth, no zoom and no spring; a swipe or a key still
- * changes the card, at once.
- *
- * The motion runs outside React: one requestAnimationFrame loop writes each
- * card's transform while the deck moves and stops when it rests. React only
- * re-renders when the card in focus changes.
+ * One tab stop: the middle card. Arrow keys move one card, Home and End go
+ * to the ends; every card carries its name for a screen reader. Reduced
+ * motion: no turn, no depth, no pan, no smooth scroll; it still snaps.
  */
 export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   const { t } = useI18n();
   const n = kinds.length;
   const deckRef = useRef(null);
+  const barRef = useRef(null);
   // The deck's own width sets how far it spreads (deckLayout), so it fits
   // whatever column Plan home gives it.
   const [deckW, setDeckW] = useState(() => (typeof window === 'undefined' ? 390 : window.innerWidth));
-  const { side, first, step } = deckLayout(deckW);
-  // pos: where the deck stands now; target: where the spring takes it.
-  const st = useRef({ pos: start, vel: 0, target: start, at: start, raf: 0, last: 0, drag: null, swiped: false, quiet: false, moved: false });
-  const [at, setAt] = useState(start);
+  const lay = useMemo(() => deckLayout(deckW), [deckW]);
+  const first = Math.min(Math.max(0, start), Math.max(0, n - 1));
+  // pos: the scroll position in cards; quiet: no tick until the traveller
+  // moves the deck; moved: they did, so a late start no longer recentres it.
+  const st = useRef({ pos: first, at: first, raf: 0, quiet: true, moved: false, drag: null, swiped: false, keys: false });
+  const [at, setAt] = useState(first);
   const flat = prefersReducedMotion();
 
-  const paintAll = useCallback(() => {
+  const paint = useCallback(() => {
     const deck = deckRef.current;
     const s = st.current;
+    s.raf = 0;
     if (!deck || !n) return;
-    for (const card of deck.children) paint(card, cardPose(ringOffset(+card.dataset.i, s.pos, n), { flat, side, first, step }));
+    s.pos = deckPos(deck.scrollLeft, lay.snap);
+    for (const slot of deck.children) paintCard(slot, +slot.dataset.i - s.pos, lay, flat);
+    barRef.current?.style.setProperty('--kd-at', barThumb(s.pos, n).toFixed(4));
     const f = focusAt(s.pos, n);
     if (f !== s.at) {
       s.at = f;
       setAt(f);
-      // One tick for every card that passes the middle (never on the arrival).
       if (!s.quiet) haptic('tick');
     }
-  }, [n, flat, side, first, step]);
+  }, [n, lay, flat]);
 
-  const frame = useCallback((now) => {
-    const s = st.current;
-    const dt = s.last ? (now - s.last) / 1000 : 1 / 60;
-    s.last = now;
-    const r = springStep(s.pos, s.vel, s.target, dt);
-    s.pos = r.pos;
-    s.vel = r.vel;
-    paintAll();
-    if (r.done || s.drag?.moving) { s.raf = 0; s.last = 0; s.quiet = false; return; }
-    s.raf = requestAnimationFrame(frame);
-  }, [paintAll]);
-
-  const settle = useCallback(() => {
-    const s = st.current;
-    if (flat) { s.pos = s.target; s.vel = 0; paintAll(); return; }
-    if (!s.raf) s.raf = requestAnimationFrame(frame);
-  }, [flat, frame, paintAll]);
-
-  // The index arrives after the first paint: follow its start until the
-  // traveller has moved the deck themselves.
-  useLayoutEffect(() => {
-    const s = st.current;
-    if (s.moved || !n) return;
-    s.quiet = true;
-    s.pos = s.target = Math.min(start, n - 1);
-    s.vel = 0;
-    // Plan's staged arrival: the deck slides in from the right once.
-    if (!flat && deckRef.current?.closest('.is-arriving')) { s.pos += 2.4; settle(); }
-    else paintAll();
-  }, [start, n, flat, settle, paintAll]);
-
-  // A new window of cards mounts as the focus moves: paint them where they stand.
-  useLayoutEffect(() => { paintAll(); }, [at, paintAll]);
-  useEffect(() => () => cancelAnimationFrame(st.current.raf), []);
+  // Measure the deck before the first paint, and again when it resizes.
   useLayoutEffect(() => {
     const deck = deckRef.current;
     if (!deck) return undefined;
@@ -105,15 +81,49 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
     ro.observe(deck);
     return () => ro.disconnect();
   }, [n]);
-  // Focus follows the card in focus while it is in the deck, through every
-  // card a jump (Home, End) passes, so it never stays behind on a side card.
+
+  // Centre the season's kind before the first paint (and the card in focus
+  // after a resize), without motion and without a tick.
+  useLayoutEffect(() => {
+    const deck = deckRef.current;
+    if (!deck || !n) return;
+    const s = st.current;
+    const to = s.moved ? s.at : first;
+    const quiet = s.quiet;
+    s.quiet = true;
+    deck.scrollLeft = scrollFor(to, lay.snap);
+    paint();
+    s.quiet = quiet;
+  }, [first, n, lay, paint]);
+
+  // The scroll drives the pose, one paint a frame; any input of the
+  // traveller's own ends the quiet arrival.
   useEffect(() => {
     const deck = deckRef.current;
-    // A key jump without motion can unmount the focused card at once, so a
-    // key press keeps the claim even when focus already fell to the page.
+    const s = st.current;
+    if (!deck) return undefined;
+    const onScroll = () => { if (!s.raf) s.raf = requestAnimationFrame(paint); };
+    const woke = () => { s.quiet = false; s.moved = true; };
+    deck.addEventListener('scroll', onScroll, { passive: true });
+    for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) deck.addEventListener(ev, woke, { passive: true });
+    return () => {
+      cancelAnimationFrame(s.raf);
+      s.raf = 0;
+      deck.removeEventListener('scroll', onScroll);
+      for (const ev of ['pointerdown', 'wheel', 'touchstart', 'keydown']) deck.removeEventListener(ev, woke);
+    };
+  }, [paint]);
+
+  // React re-renders the cards' style at the pose of its render: paint the live one over it.
+  useLayoutEffect(() => { paint(); }, [at, paint]);
+
+  // Focus follows the card in focus while it is in the deck.
+  useEffect(() => {
+    const deck = deckRef.current;
     if (!deck || !(st.current.keys || deck.contains(document.activeElement))) return;
     deck.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
   }, [at]);
+
   // A name never breaks inside a word: a long one shrinks until its longest
   // word fits the card (owner-eye: nothing cut, never under the floor).
   useLayoutEffect(() => {
@@ -124,120 +134,110 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
     fit();
     document.fonts?.ready?.then(fit);
     return () => { live = false; };
-  }, [at, n]);
+  }, [n]);
 
   if (!n) return null;
-  const go = (pos) => {
-    const s = st.current;
-    s.moved = true;
-    s.quiet = false;
-    s.target = pos;
-    settle();
+
+  const scrollTo = (i) => {
+    deckRef.current?.scrollTo({ left: scrollFor(i, lay.snap), behavior: flat ? 'auto' : 'smooth' });
   };
 
   const onKeyDown = (e) => {
-    const s = st.current;
-    const base = Math.round(s.target);
-    const next = e.key === 'ArrowRight' ? base + 1 : e.key === 'ArrowLeft' ? base - 1
-      : e.key === 'Home' ? positionFor(0, base, n) : e.key === 'End' ? positionFor(n - 1, base, n) : null;
-    if (next == null) return;
+    const to = keyTarget(e.key, st.current.at, n);
+    if (to == null) return;
     e.preventDefault();
-    s.keys = true;
-    go(next);
+    st.current.keys = true;
+    scrollTo(to);
   };
 
+  // A mouse drags the row on a desktop; touch and trackpads scroll it natively.
   const onPointerDown = (e) => {
-    if (e.button > 0) return;
     const s = st.current;
     s.swiped = false;
     s.keys = false;
-    // A finger on a moving deck catches it where it is; one on a deck that
-    // has all but settled leaves it to rest, so its tap still opens.
-    const caught = s.raf !== 0 && (Math.abs(s.pos - s.target) > 0.08 || Math.abs(s.vel) > 0.6);
-    if (caught) { cancelAnimationFrame(s.raf); s.raf = 0; s.last = 0; s.vel = 0; }
-    s.drag = { id: e.pointerId, x0: e.clientX, pos0: s.pos, from: Math.round(s.pos), moving: false, caught, samples: [{ x: e.clientX, t: e.timeStamp }] };
+    if (e.pointerType !== 'mouse' || e.button > 0) return;
+    const deck = deckRef.current;
+    s.drag = { id: e.pointerId, x0: e.clientX, left0: deck.scrollLeft, from: s.at, moving: false, samples: [{ x: e.clientX, t: e.timeStamp }] };
   };
   const onPointerMove = (e) => {
     const s = st.current;
     const d = s.drag;
-    if (!d || d.id !== e.pointerId) return;
+    const deck = deckRef.current;
+    if (!d || d.id !== e.pointerId || !deck) return;
     const dx = e.clientX - d.x0;
     if (!d.moving) {
       if (Math.abs(dx) < KF_TAP_PX) return;
-      // A drag, not a tap: the deck takes the finger.
       d.moving = true;
-      s.moved = true;
-      s.quiet = false;
-      if (s.raf) { cancelAnimationFrame(s.raf); s.raf = 0; s.last = 0; s.vel = 0; }
-      // Pick up from wherever the deck stands now, without a jump.
-      d.pos0 = s.pos + dx / DECK.drag;
-      deckRef.current?.setPointerCapture?.(e.pointerId);
-      deckRef.current?.setAttribute('data-drag', '');
+      // Snap would pull the row back to a card under the hand.
+      deck.style.scrollSnapType = 'none';
+      deck.setPointerCapture?.(e.pointerId);
+      deck.setAttribute('data-drag', '');
     }
     d.samples.push({ x: e.clientX, t: e.timeStamp });
     if (d.samples.length > 8) d.samples.shift();
-    if (flat) return;
-    s.pos = d.pos0 - dx / DECK.drag;
-    paintAll();
+    deck.scrollLeft = d.left0 - dx;
   };
-  const endDrag = (e, cancelled) => {
+  const endDrag = (e) => {
     const s = st.current;
     const d = s.drag;
-    if (!d || d.id !== e.pointerId) return;
+    const deck = deckRef.current;
+    if (!d || d.id !== e.pointerId || !deck) return;
     s.drag = null;
-    deckRef.current?.removeAttribute('data-drag');
-    // A tap that caught a moving deck only stops it; it settles on and opens nothing.
-    if (!d.moving && d.caught) { s.swiped = true; settle(); return; }
     if (!d.moving) return;
     // The click that ends a drag belongs to the drag.
     s.swiped = true;
-    const dx = e.clientX - d.x0;
-    if (cancelled) { go(Math.round(s.pos)); return; }
-    if (flat) { go(d.from + swipeDir(dx)); return; }
-    s.vel = dragVelocity(d.samples);
-    go(releaseTarget({ pos: s.pos, vel: s.vel, from: d.from, dx }));
+    deck.removeAttribute('data-drag');
+    const vel = dragVelocity(d.samples, lay.snap);
+    const to = Math.min(n - 1, Math.max(0, releaseTarget({ pos: s.pos, vel, from: d.from, dx: e.clientX - d.x0 })));
+    // Snap comes back once the row rests on the card, so it cannot cut the glide short.
+    let timer = 0;
+    const back = () => { clearTimeout(timer); deck.removeEventListener('scrollend', back); deck.style.scrollSnapType = ''; };
+    deck.addEventListener('scrollend', back);
+    timer = setTimeout(back, flat ? 0 : SNAP_BACK_MS);
+    scrollTo(to);
   };
 
   const onPick = (e, i, slug) => {
     const s = st.current;
     // A keyboard click (detail 0) is never the end of a drag.
     if (s.swiped && e.detail !== 0) { s.swiped = false; return; }
-    if (i !== at) { go(positionFor(i, s.pos, n)); return; }
+    if (i !== at) { scrollTo(i); return; }
     haptic('tick');
     onOpenKind(slug);
   };
 
-  // One card more on each side than stand in view, so the next one fades in.
-  const shown = windowOf(n, at, side + 1);
   return (
     <section className="kf kd pfa" style={{ '--t': 360 }} aria-labelledby="kf-h">
       <h2 className="pfx-h kd-h" id="kf-h">{t('pf.custom.title')}</h2>
       <div className="kd-deck" ref={deckRef} role="group" aria-labelledby="kf-h" onKeyDown={onKeyDown}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove}
-        onPointerUp={(e) => endDrag(e, false)} onPointerCancel={(e) => endDrag(e, true)}>
-        {shown.map((i) => {
-          const k = kinds[i];
+        style={{ '--kd-snap': `${lay.snap}px`, '--kd-pad': `${Math.max(0, (deckW - lay.snap) / 2)}px` }}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
+        {kinds.map((k, i) => {
           const on = i === at;
+          const pose = poseOf(i - st.current.pos, lay, flat);
+          // The slot holds the card's even place in the row and its snap
+          // point; only the card inside turns, so the snap never moves.
           return (
-            <Pressable key={k.slug} className={`kd-card${on ? ' is-on' : ''}`} data-kind={k.slug} data-i={i}
-              aria-current={on ? 'true' : undefined} tabIndex={on ? 0 : -1}
-              aria-label={on ? t('pf.custom.open', { name: k.name }) : k.name}
-              style={poseStyle(cardPose(ringOffset(i, st.current.pos, n), { flat, side, first, step }))}
-              onClick={(e) => onPick(e, i, k.slug)}>
-              <span className="kd-face">
-                <HeroImage url={k.hero.url} image={k.hero} className="kd-photo" maxWidth={1280} ratio={[3, 4]} sizes={`${DECK_PHOTO_W}px`} />
-                <span className="kd-shade" />
-                <span className="kd-name" aria-hidden="true">{k.name}</span>
-                <span className="kd-cue" aria-hidden="true"><HouseIcon.arrow size={20} /></span>
-              </span>
-            </Pressable>
+            <div className="kd-slot" key={k.slug} data-i={i} style={{ zIndex: pose.layer }}>
+              <Pressable className={`kd-card${on ? ' is-on' : ''}`} data-kind={k.slug} data-i={i}
+                aria-current={on ? 'true' : undefined} tabIndex={on ? 0 : -1}
+                aria-label={on ? t('pf.custom.open', { name: k.name }) : k.name}
+                style={poseStyle(pose)}
+                onClick={(e) => onPick(e, i, k.slug)}>
+                <span className="kd-face">
+                  <HeroImage url={k.hero.url} image={k.hero} className="kd-photo" maxWidth={1280} ratio={[3, 4]} sizes={`${DECK_PHOTO_W}px`} />
+                  <span className="kd-shade" />
+                  <span className="kd-name" aria-hidden="true">{k.name}</span>
+                  <span className="kd-cue" aria-hidden="true"><HouseIcon.arrow size={20} /></span>
+                </span>
+              </Pressable>
+            </div>
           );
         })}
       </div>
       <div className="kd-foot">
-        <span className="kd-track" aria-hidden="true">
-          {kinds.map((k, i) => <i key={k.slug} className={i === at ? 'is-on' : undefined} />)}
-        </span>
+        <span className="kd-now" key={at} aria-hidden="true">{kinds[at]?.name}</span>
+        <span className="kd-bar" ref={barRef} aria-hidden="true"><i /></span>
         <Pressable className="kd-all" haptic="tick" title={t('pf.custom.all')} onClick={onOpenAll}>
           {t('pf.custom.allPill')}<HouseIcon.arrow size={16} />
         </Pressable>
@@ -246,11 +246,16 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   );
 }
 
+/** Card d cards from the centre: its pose, and the shift from its place in the row to it. */
+function poseOf(d, lay, flat) {
+  const p = cardPose(d, { flat, side: lay.side, first: lay.first, step: lay.step });
+  return { ...p, shift: slideX(d, p, lay.snap) };
+}
+
 /** A pose as React's inline style, for the first paint of a card. */
 function poseStyle(p) {
   return {
     transform: transformOf(p),
-    zIndex: p.layer,
     opacity: p.opacity,
     visibility: p.opacity > 0 ? 'visible' : 'hidden',
     '--kd-shade': p.shade,
@@ -260,11 +265,14 @@ function poseStyle(p) {
   };
 }
 
-/** The same pose written straight onto a mounted card, every frame. */
-function paint(el, p) {
+/** The same pose written straight onto a mounted card and its slot, every frame. */
+function paintCard(slot, d, lay, flat) {
+  const p = poseOf(d, lay, flat);
+  slot.style.zIndex = String(p.layer);
+  const el = slot.firstElementChild;
+  if (!el) return;
   const s = el.style;
   s.transform = transformOf(p);
-  s.zIndex = String(p.layer);
   s.opacity = String(p.opacity);
   s.visibility = p.opacity > 0 ? 'visible' : 'hidden';
   s.setProperty('--kd-shade', String(p.shade));
@@ -287,4 +295,4 @@ function fitName(el) {
 }
 const NAME_FLOOR_PX = 18;
 
-const transformOf = (p) => `translate3d(${p.x.toFixed(2)}px, 0, ${p.z.toFixed(1)}px) rotateY(${p.turn.toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;
+const transformOf = (p) => `translate3d(${p.shift.toFixed(2)}px, 0, ${p.z.toFixed(1)}px) rotateY(${p.turn.toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;

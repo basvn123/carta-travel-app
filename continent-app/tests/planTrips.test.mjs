@@ -113,12 +113,28 @@ test('the section: no counts, a sand thumb that springs, every function kept', (
   assert.match(src, /'--ptr-at': at/);
   assert.match(src, /<EmptyTab tab=\{on\} onGo=\{go\} \/>/);
   assert.match(src, /const go = on === 'past' \? onAddPast : onStart \? \(\) => onStart\(\{\}\) : null;/, 'past adds a past trip, the others start one');
-  assert.match(src, /clearCount=\{empties\.length\} onClear=\{\(\) => setClearing\(true\)\}/, 'the drafts\' More clears the empty ones');
-  assert.match(src, /<ClearEmpty trips=\{empties\} onDelete=\{onDeleteTrip\}/);
+  assert.match(src, /clearCount=\{empties\.length\} onClear=\{clear\}/, 'the drafts\' More clears the empty ones');
+  assert.match(src, /const clear = onDeleteTrip && empties\.length \? \(\) => empties\.forEach\(onDeleteTrip\) : null;/);
   assert.doesNotMatch(src, /TripArt/, 'the postcard, not the teal art');
+  // Round 1b (owner note 77 e, comp v6-3 and v6-4): every More is one sheet with the ask on its row.
+  assert.equal((src.match(/<TripMore trip=\{trip\}/g) || []).length, 2, 'the next trip and the rail open the same sheet');
+  assert.match(src, /onOpen=\{onOpen\}/, 'the sheet opens the trip');
   const more = read('src/planner/flow/trips/TripMore.jsx');
-  assert.match(more, /haptic="confirm" onClick=\{\(\) => \{ close\(false\); onDelete\(\); \}\}/, 'Delete asks, then commits');
-  assert.match(more, /haptic="confirm" onClick=\{\(\) => \{ onClose\(\); trips\.forEach\(onDelete\); \}\}/, 'clearing asks, then commits');
+  assert.match(more, /createPortal\(/, 'a sheet over the page, not a popover in the card');
+  assert.match(more, /role="dialog" aria-modal="true"/);
+  assert.match(more, /useFocusTrap\(panelRef, exit\.close/, 'focus stays in the sheet; Escape closes it');
+  assert.match(more, /if \(e\.target === e\.currentTarget\) exit\.close\(\)/, 'the scrim closes it');
+  assert.match(more, /askRow\('delete', t\(trip\.account \? 'pf\.home\.more\.askAccount' : 'pf\.home\.more\.ask'\), onDelete\)/, 'Delete asks on its row');
+  assert.match(more, /askRow\('clear', t\(clearCount === 1 \? 'pf\.home\.clearAskOne' : 'pf\.home\.clearAsk', \{ n: clearCount \}\), onClear\)/, 'so does clearing');
+  assert.match(more, /className="ptm-yes" haptic="confirm" onClick=\{\(\) => leave\(onYes\)\}/, 'only the yes commits, once the sheet has left');
+  assert.match(more, /className="ptm-keep" onClick=\{\(\) => setAsking\(null\)\}/, 'Keep goes back to the row');
+  assert.doesNotMatch(more, /export function ClearEmpty/, 'no second card to ask');
+  const sheetCss = read('src/styles/97-plan-r1b-m.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(sheetCss, /\.ptm-sheet \.ptm-two \.ptm-yes \{ background: var\(--text\); color: var\(--plan-cream\); \}/, 'Delete in ink');
+  assert.doesNotMatch(sheetCss, /#[0-9a-f]{3,8}\b|var\(--surface\)|dashed|teal/i, 'tokens, no white, no dashed edge, no teal');
+  assert.match(sheetCss, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.ptm-scrim \{ animation/, 'the sheet rises only with motion');
+  const draftSrc = read('src/planner/flow/trips/DraftCard.jsx');
+  assert.match(draftSrc, /<TripMore trip=\{trip\} sub=\{edited\} onOpen=\{onOpen\} onDelete=\{onDelete\}/);
   const draft = read('src/planner/flow/trips/DraftCard.jsx');
   assert.match(draft, /t\(`pf\.home\.next\.\$\{f\.next\}`\)/);
   const empty = read('src/planner/flow/trips/EmptyTab.jsx');
@@ -141,6 +157,8 @@ test('every new string stands in six languages, with its slots and no dash', () 
     'pf.home.next.where': [], 'pf.home.next.when': [], 'pf.home.next.nights': [], 'pf.home.next.go': [],
     'pf.home.empty.upcoming': [], 'pf.home.empty.planning': [], 'pf.home.empty.past': [],
     'pf.home.emptyGo.upcoming': [], 'pf.home.emptyGo.planning': [], 'pf.home.emptyGo.past': [],
+    'pf.home.more.open': [], 'pf.home.more.ask': [], 'pf.home.more.askAccount': [], 'pf.home.more.keep': [],
+    'pf.home.more.clear': [], 'pf.home.more.clearSub': ['{n}'], 'pf.home.more.clearSubOne': [],
   };
   for (const lang of LANGS) {
     const src = read(`src/i18n/${lang}.js`);

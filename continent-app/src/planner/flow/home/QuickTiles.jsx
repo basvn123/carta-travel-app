@@ -8,6 +8,7 @@ import { SheetShell } from '../../../browse/SheetShell.jsx';
 import { Face } from '../../../together/ui/Face.jsx';
 import { prefersReducedMotion } from '../../../lib/motion.js';
 import { haptic } from '../../../lib/haptics.js';
+import { SurpriseScreen } from '../surprise/SurpriseScreen.jsx';
 import '../../../styles/96-plan-r1-top.css';
 
 // Verras me changes its photo by itself, one soft cross-fade a beat (--dur-loop).
@@ -23,14 +24,20 @@ function Photo({ url, sizes, on = true }) {
  * Snel starten (K1, Plan round 1, comp v5 option B, owner notes 75 and 76):
  * every door is a picture of what it opens, with one word and at most one
  * small sign. Verras me wide on top, the season's kinds cross-fading on it
- * with the dice; under it one row of equal tiles: Met vrienden as the one
+ * with the dice, opens the full-screen surprise (surprise/SurpriseScreen.jsx,
+ * Plan round 1b, comp v6-2); under it one row of equal tiles: Met vrienden as the one
  * solid terracotta tile with the faces of the people in play, Uit bewaard
  * on a kept trip's photo with "N goedkoper" when flights dropped, Zoals
  * {trip} on that trip's photo. A tile that has no reason to be there (no
  * kept list door, no past trip) leaves no hole: the row shares its width.
  *
  *   photos               the season's kind photos [{ url }], first is the season's
- *   onSurprise()         the fast path: straight to priced trips
+ *   onSurprise()         the fast path: straight to priced trips; used only
+ *                        when the journey door is missing
+ *   onOpenJourney(id)    one ready-made trip's page with its price, the door
+ *                        Custom Trips uses (App's openFeature('journey')): Verras
+ *                        me's "Plan deze reis". Without it that button takes the
+ *                        fast path, so it never leads nowhere.
  *   groups               the Vrienden groups in play (lib/plan/doorGroup.js)
  *   people               faces for Met vrienden [{ id, name, emoji }], up to 3
  *   me                   the traveller's id, for the faces' tones
@@ -42,11 +49,12 @@ function Photo({ url, sizes, on = true }) {
  *   past                 { name, photo, onPlan } of the latest past trip, or null
  */
 export function QuickTiles({
-  photos = [], onSurprise, groups = [], people = [], me = null, onGroup, onAllFriends,
+  photos = [], onSurprise, onOpenJourney = null, groups = [], people = [], me = null, onGroup, onAllFriends,
   cheaper = 0, onOpenKept = null, keptPhoto = '', past = null,
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [surprise, setSurprise] = useState(false);
   const friendsRef = useRef(null);
   const shown = photos.filter((p) => p?.url).slice(0, 4);
   const [at, setAt] = useState(0);
@@ -100,7 +108,8 @@ export function QuickTiles({
       <h2 className="pq-h" id="pq-h">{t('pf.quick.label')}</h2>
       <ul className="pq-grid" style={{ '--pq-n': small.length }}>
         <li className="pq-item is-wide">
-          <Pressable className="pqt is-wide" haptic="tick" data-quick="surprise" onClick={onSurprise}>
+          <Pressable className="pqt is-wide" haptic="tick" data-quick="surprise" aria-haspopup="dialog"
+            onClick={() => setSurprise(true)}>
             {shown.map((p, i) => <Photo key={p.url} url={p.url} on={i === at} sizes="(min-width: 1024px) 480px, 100vw" />)}
             <span className="pqt-sign" aria-hidden="true"><HouseIcon.surprise size={22} /></span>
             <span className="pqt-word">{t('pf.quick.surprise')}</span>
@@ -108,6 +117,12 @@ export function QuickTiles({
         </li>
         {small}
       </ul>
+      {surprise && (
+        <SurpriseScreen
+          onClose={() => setSurprise(false)}
+          onPlan={(card) => { setSurprise(false); if (onOpenJourney) onOpenJourney(card.id); else onSurprise(); }}
+        />
+      )}
       {open && (
         <SheetShell title={t('pf.quick.groups')} className="pfx-sheet pfq-sheet" labelId="pfq-sheet-title" anchorRef={friendsRef}
           onClose={() => { haptic('tick'); setOpen(false); }}>
