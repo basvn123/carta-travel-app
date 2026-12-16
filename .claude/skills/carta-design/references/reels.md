@@ -467,6 +467,8 @@ Built as the dock (HANDBOOK "The dock"): the same bar, our terracotta for the br
 
 84. Owner, 2026-12-16, on Plan round 2 comp v4 (artifact "Viantra, Plan ronde 2: de flow"): "I love it, thank you." The v4 look is the target for the round 2 build: one sand ground, the growing ticket with the step marked by a cream lift and a terracotta ring, the style as a little stack of cards, the question screens as tiles, the results to swipe with round photo stamps and as Bewaard cards in the list, the flight as its own slot beside bed and food (Zoek vlucht, Geen vlucht with Trein of auto, or its price), the trip page with one figure and two words to flip, the split as circles, the paused plan as a Reizen trip card with step circles.
 
+85. Owner, 2026-12-16, on the first build shot of Plan round 2 (the list "Reizen voor jou" at 360, next to the comp v4 list phone): "try to make it as close as possible to the comp, this is really critical", "a lot of differences in spacing, structure, style!!!!". Seen: a taller, looser header and ticket, "Brussels" in English, the style stack hidden, a white solid heart colliding with "Past het best", a column with wide gaps, a bowl for food, a heavy Vergelijk tile. Take from it: an approved comp is built to its measurements, not its idea; every lane puts the comp phone and the build side by side at the same size and measures the matching boxes until they agree within a couple of pixels, before calling a screen done.
+
 ## References for the opening screen (2026-12-12, G5, K1)
 
 Read in the owner's Chrome on 2026-12-12 (search "splash screen app"), for the owner's ask: "een supermodern loading screen als ik de app open ... clean, professioneel, modern ... iets custom". Described, never copied.
