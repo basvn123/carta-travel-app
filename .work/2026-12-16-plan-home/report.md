@@ -233,3 +233,82 @@ Paths are under `continent-app/` unless they start with `docs/`, `.claude/` or `
 
 ## How to undo
 `git revert` the round's commit on `p15-plan-round1`, or do not merge the branch. There is no migration and no data change.
+
+## Round 1b (K1)
+
+Status: merged into main (`d2ae4fa378`) and shipped live on 2026-12-16 at the owner's word ("ja") with `node scripts/ship.mjs --live` (production deploy `3c29cb0c.carta-app.pages.dev`; the prune found nothing to delete). Not yet seen on the owner's iPhone.
+
+### What the owner asked
+Notes 77 to 79 in `.claude/skills/carta-design/references/reels.md` (2026-12-16), on the live round 1. Comp v6 was approved with "valid comp6". The asks:
+- No sand gap when the page is pulled down.
+- Naar without "Typ of kies"; the top higher; Van naming a country once.
+- Verras me as a real surprise.
+- A better UI for the More menu.
+- A smoother Custom Trips deck with a better position mark.
+- A clearer, professional style picker, with group styles and the Studio full screen.
+- "Wat wil je plannen?" in the new look.
+- Note 79: no "show all trips" pill on the surprise.
+
+### How it was built
+Comp v6 is `comp/gen6.py` in the run folder (not committed). Three lanes worked in one worktree, each with a progress file in this folder (`progress-1b-T.md`, `-S.md`, `-M.md`):
+- **T:** the top, the style stack, the kind sheets.
+- **S:** Verras me.
+- **M:** the More sheet, the deck.
+
+**Integration:**
+- note 79's pill removed;
+- a sand band on the pull found and fixed (pixel check at four pull distances);
+- 7 unused keys removed.
+
+The flow audit ran in parallel (`.work/2026-12-16-plan-audit/`): a code map, a browser walk with 22 bugs, research, an audit page and a click-through review page. Its findings are not built in this round.
+
+### Every function kept
+- **The ticket's doors.**
+- **The style pick** (`ts.switchTo`) and **the Studio doors**, now full screen.
+- **The kind sheet's three targets** and **the on-trip choices**.
+- **Delete with confirm** and **clear empty drafts with confirm**, both now on the row.
+- **The deck:** open a kind, Alles, keys, taps.
+- **The surprise:** opens a priced journey. The fast path (straight to priced trips) is still behind Plan met Viantra and serves as the surprise's fallback when the journey door is missing.
+
+**Changed:**
+- the deck no longer loops, because native scrolling has two ends;
+- its slide-in on arrival is gone;
+- the "show all" pill is gone, at the owner's word.
+
+### Changed files
+Paths under `continent-app/`.
+- **New:**
+  - `src/planner/flow/home/`: `StyleStack.jsx`, `usePullStretch.js`, `fromLabel.js`, `tripOnNow.js`
+  - `src/planner/flow/surprise/`: `pickSurprise.js`, `SurpriseScreen.jsx`, `fitLines.js`
+  - `src/styles/97-plan-r1b-{t,s,m}.css`
+  - `tests/planRound1bTop.test.mjs`, `tests/planSurprise.test.mjs`
+- **Changed:**
+  - `src/planner/flow/`: `PlanHome.jsx`, `PlanFlow.jsx`, `home/Ticket.jsx`, `home/QuickTiles.jsx`, `KindFlow.jsx`, `kindFlowModel.js`
+  - `src/planner/flow/trips/`: `TripMore.jsx`, `DraftCard.jsx`, `TripsSection.jsx`
+  - `src/browse/styles/GroupStyleCards.jsx` (exports only)
+  - `src/styles/96-plan-r1-{top,trips,deck}.css`
+  - the six `src/i18n/*.js`
+  - `tests/kindFlow`, `planTicket`, `planTrips`
+  - `scripts/verify_plan_home.mjs` (the style stack, the deck's track)
+  - `docs/HANDBOOK.md`, `ROADMAP.md` (K1), `.claude/skills/carta-design/references/reels.md` (notes 77 to 79)
+- **Deleted:** `src/planner/flow/home/StyleFan.jsx`, `fanPlace.js`
+
+### Checks
+- **npm test:**
+  - 3147 tests, 9 failing.
+  - 7 of them also fail on main: country covers, set.json, the season strip, the taxonomy adapter, the worktree path case, the boot index size.
+  - The other 2 are the promptRegistry tests. They clear at the commit, because git still tracks the deleted files until then.
+- **Lint:** eslint 0 errors (the same 34 warnings as main). design-lint 0 new. token-contrast 0 under the floor.
+- **Docs and build:** the docs checks are clean and the fast build is OK.
+- **verify_plan_home:** 390 is 122 of 122, 1440 is 128 of 128, no page errors.
+- **verify_axe:** plan-home, booked and from at 390 and 1280 show 0 violations, a ring at every tab stop and no stuck focus.
+- **Pull pixel check:** at 390 and 360 and pulls of 0, 30, 90 and 160 px, the photo runs from y 0 to the question with no sand rows.
+
+### Open
+- **To check on a real iPhone:** the pull stretch in the iOS bounce, the deck's momentum, and the Studio opening full screen. That last one was not reproduced in Chromium.
+- **Town names:** "Brussels" still shows in English in dev. Check that the local name works on the deployed data.
+- **Desktop:** the docked Settings overview is still white.
+- **The audit's bugs:** wait for the owner's review.
+
+### How to undo
+`git revert` this round's commit. There is no migration and no data change.
