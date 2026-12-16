@@ -1,6 +1,6 @@
 # Plan round 1 (K1)
 
-Status: built on branch `p15-plan-round1`, not merged and not deployed.
+Status: merged into main (fast-forward to `d090141d6c`) and shipped live on 2026-12-16 at the owner's word ("ja") with `node scripts/ship.mjs --live` (build, css, data, preview, main, prune; production deploy `be3ad785.carta-app.pages.dev`; the prune found nothing to delete at the top level). Not yet seen on the owner's iPhone.
 
 ## What the owner asked
 Notes 71 to 76 in `.claude/skills/carta-design/references/reels.md` (2026-12-16, voice notes in Dutch with screenshots). The owner approved comp v5 with "B en optie 1 en flow wijzigingen mogen mee". The asks:
