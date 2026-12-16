@@ -56,3 +56,6 @@ The full description is the round 2 paragraph in `docs/HANDBOOK.md`, "Plan home 
 `git revert` the merge commit of `p15-plan-round2`. There is no data migration and no schema change.
 
 Device data stays valid either way. A paused draft's place moved from session storage to localStorage under `carta.plan.place.v2`, and the old code ignores that key.
+
+## Shipped
+Merged into main (`a53023e07e`) and shipped live on 2026-12-16 with `node scripts/ship.mjs --live`: build, css proof, data to R2, preview (`96516f44`), production (`50a34829`), prune; every step done. Checked on www.carta-europetravel.com at 390 (nl-BE): Plan met Viantra opens the new question with the ticket ("Van Brussel"), the sand ground and the tiles; the browser's Back returns to Plan home; no page errors.
