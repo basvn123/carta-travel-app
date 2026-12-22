@@ -251,19 +251,26 @@ export default {
       `SELECT COUNT(*) AS minutes, SUM(jobs) AS jobs, SUM(ok) AS ok, SUM(empty) AS empty,
        SUM(failed) AS failed, SUM(blocked) AS blocked FROM runs WHERE minute >= ?`,
     ).bind(since).first();
-    return Response.json({
+    const status = {
       lastHour: hour,
       pausedUntil: Number(await state(env, 'pause_until')) || null,
       pauseLevel: Number(await state(env, 'pause_level')) || 0,
       publishedAt: Number(await state(env, 'published_at')) || null,
       publishQueued: ((JSON.parse((await state(env, 'publish_queue')) || 'null') || {}).queue || []).length,
+    };
+    const answer = (v) => Response.json(v, { headers: { 'cache-control': 'no-store' } });
+    // The counts read whole tables and D1 bills rows read, so they are for the
+    // token only. Without it the cheap part is answered.
+    if (!(await tokenOk(request.headers.get('authorization'), env.INGEST_TOKEN))) return answer(status);
+    return answer({
+      ...status,
       fares: await env.DB.prepare(Q.fareCount).first('n'),
       found: await env.DB.prepare('SELECT COUNT(*) AS n FROM found').first('n'),
       dormant: await env.DB.prepare(Q.dormantCount).bind(DORMANT_AFTER).first('n'),
       // T798: the late tier's dates (past the far tier's last week), filled from the box.
       lateFares: await env.DB.prepare(Q.faresFromDay)
         .bind(new Date(Date.now() + (14 + 7 * FAR_WEEKS) * 86400000).toISOString().slice(0, 10)).first('n'),
-    }, { headers: { 'cache-control': 'no-store' } });
+    });
   },
 };
 

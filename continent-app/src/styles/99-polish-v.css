@@ -189,7 +189,7 @@
 }
 
 /* The comp's line weights: rounder and heavier than the kit's 1.75. */
-.fv-tick path, .fv-new-plus path, .f3-tile-face path, .fv-row-go path, .fv-now-x em path, .fv-fact-ic path, .fv-wide-go path { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
+.fv-tick path, .fv-new-plus path, .fv-addstop-ic path, .f3-tile-face path, .fv-row-go path, .fv-now-x em path, .fv-fact-ic path, .fv-wide-go path { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
 .fv-tick path { stroke-width: 3.2; }
 .f3-tile-face path { stroke-width: 2.8; }
 .fv-row-go path, .fv-wide-go path { stroke-width: 2.4; }
@@ -263,8 +263,10 @@
 .fv-tk-end b { color: var(--text); font-size: var(--text-tt-code); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
 .fv-tk-end.is-name b { font-size: var(--text-fv-tile); line-height: 1.1; overflow-wrap: anywhere; }
 .fv-tk-end small { margin-top: 3px; color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 16px; }
-.fv-tk-mid { display: grid; flex: 1; justify-items: center; min-width: 0; }
+.fv-tk-mid { position: relative; display: grid; flex: 1; justify-items: center; min-width: 0; }
 .fv-tk-mid small { color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 1.2; text-align: center; }
+/* Under the arc without moving it, so the ticket lies as the trip page's; beside a place's whole name it takes its own line. */
+.fv-tk-leg:not(:has(.is-name)) .fv-tk-mid small { position: absolute; inset: 100% 0 auto; }
 .fv-tk-arc.r2-arc { justify-self: stretch; height: 24px; min-width: 28px; margin: 0 2px; }
 .fv-tk-arc.r2-arc::after { background: var(--r2-tile); box-shadow: var(--shadow-tt-open); }
 .fv-tk-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }

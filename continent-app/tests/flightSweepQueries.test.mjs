@@ -7,6 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import worker from "../workers/flight-sweep/src/index.mjs";
 import { Q, FULL_SCAN_OK } from "../workers/flight-sweep/src/queries.mjs";
 
 const dir = new URL("../workers/flight-sweep/", import.meta.url);
@@ -30,6 +31,30 @@ for (const [name, sql] of Object.entries(Q)) {
 test("the publish reads use the indexes they were made for", () => {
   assert.match(plan(Q.faresTo).join(" "), /fares_dest_date/);
   assert.match(plan(Q.deletePastFares).join(" "), /fares_date/);
+});
+
+// 2026-12-22: D1 walked the whole table for this one although the plan above
+// is by index, so the index is pinned in the query itself.
+test("the changed-airports read pins its index on both halves", () => {
+  assert.equal(Q.changedAirports.match(/INDEXED BY fares_checked/g)?.length, 2);
+  assert.equal(plan(Q.changedAirports).filter((d) => /^SEARCH fares USING INDEX fares_checked/.test(d)).length, 2);
+});
+
+// D1 has no spending limit, so an open address may not start a big read.
+test("GET /status without the token never reads fares or misses", async () => {
+  const run = async (headers) => {
+    const asked = [];
+    const stmt = (sql) => ({ bind: () => stmt(sql), first: async () => { asked.push(sql); return null; } });
+    const env = { INGEST_TOKEN: "t".repeat(40), DB: { prepare: stmt } };
+    const res = await worker.fetch(new Request("https://sweep.test/status", { headers }), env);
+    assert.equal(res.status, 200);
+    return { big: asked.filter((s) => /\b(fares|misses)\b/.test(s)).length, body: await res.json() };
+  };
+  const open = await run({});
+  assert.equal(open.big, 0);
+  assert.ok(!("fares" in open.body));
+  assert.equal((await run({ authorization: "Bearer wrong" })).big, 0);
+  assert.ok((await run({ authorization: `Bearer ${"t".repeat(40)}` })).big >= 3);
 });
 
 test("index.mjs keeps its fares and misses reads in queries.mjs", () => {

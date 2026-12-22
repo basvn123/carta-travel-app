@@ -12,8 +12,12 @@
 export const Q = {
   // publish, every 10 minutes
   deletePastFares: 'DELETE FROM fares WHERE date < ?',
+  // INDEXED BY because D1 plans this UNION as two walks over the whole table
+  // (1.6 million rows a time, 198 million a day on 2026-12-22, 80% of all
+  // reads); a plain SQLite picks fares_checked by itself, so no test saw it.
   changedAirports:
-    'SELECT origin AS code FROM fares WHERE checked > ?1 UNION SELECT dest AS code FROM fares WHERE checked > ?1',
+    `SELECT origin AS code FROM fares INDEXED BY fares_checked WHERE checked > ?1
+     UNION SELECT dest AS code FROM fares INDEXED BY fares_checked WHERE checked > ?1`,
   faresFrom: `SELECT dest, date, price, airline, dep, arr, stops, checked FROM fares
        WHERE origin = ? AND date >= ? ORDER BY dest, date`,
   faresTo: `SELECT origin, date, price, airline, dep, arr, stops, checked FROM fares
@@ -24,7 +28,7 @@ export const Q = {
   dormantKeys: 'SELECT origin || dest AS k FROM misses WHERE n >= ?',
   dormantPairs: 'SELECT origin, dest FROM misses WHERE n >= ?',
   dormantCount: 'SELECT COUNT(*) AS n FROM misses WHERE n >= ?',
-  // GET /status (by hand) and GET /have (the box, once per late-sweep pass)
+  // GET /status with the token (by hand) and GET /have (the box, once per late-sweep pass)
   fareCount: 'SELECT COUNT(*) AS n FROM fares',
   faresFromDay: 'SELECT COUNT(*) AS n FROM fares WHERE date >= ?',
   routesBetween: 'SELECT DISTINCT origin || dest AS k FROM fares WHERE date >= ? AND date <= ?',
@@ -33,5 +37,5 @@ export const Q = {
 // Full scans accepted, with why they stay cheap.
 export const FULL_SCAN_OK = {
   pricedPerOrigin: 'counts every priced fare for _index.json; runs once per finished publish queue',
-  fareCount: 'GET /status only, called by hand',
+  fareCount: 'GET /status only, by hand and behind the token',
 };

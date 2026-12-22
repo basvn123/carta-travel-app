@@ -271,7 +271,7 @@ function HowSlides({ t }) {
   };
   return (
     <div className="stp-slides" role="region" aria-roledescription="carousel" aria-label={t('studio.howItWorks')}>
-      <div className="stp-slides-track" ref={trackRef} onScroll={onScroll}>
+      <div className="stp-slides-track" ref={trackRef} onScroll={onScroll} tabIndex={0} role="group" aria-label={t('studio.howItWorks')}>
         {SLIDES.map(({ key, Icon, head, text }, i) => (
           <div key={key} className="stp-slide" role="group" aria-roledescription="slide"
             aria-label={t('studio.slideGo', { n: i + 1, total: SLIDES.length })}>

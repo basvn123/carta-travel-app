@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
+import { localTownName } from '../../lib/townNames.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
@@ -21,8 +22,9 @@ const toMs = (iso) => { const n = Date.parse(iso || ''); return Number.isFinite(
 /** What is followed, in words: "A bed in Hallstatt", "A day in Bled", or the flight's own label. */
 // eslint-disable-next-line react-refresh/only-export-components -- shared with the sheet
 export function followTitle(t, item) {
-  if (item.kind === 'stay') return t('mte.followStay', { place: item.label });
-  if (item.kind === 'day') return t('mte.followDay', { place: item.label });
+  const place = localTownName(String(item.placeKey || '').replace(/^dest:/, ''), item.label, t.lang);
+  if (item.kind === 'stay') return t('mte.followStay', { place });
+  if (item.kind === 'day') return t('mte.followDay', { place });
   return item.label;
 }
 

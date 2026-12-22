@@ -170,7 +170,7 @@ function Similar({ rows, data, indices, t, view, onSelect }) {
                   <HeroImage url={rec?.image?.url || null} image={rec?.image} city={r.name} iso2={r.iso2 || rec?.iso2} maxWidth={500}
                     sizes="(max-width: 700px) 45vw, 240px" ratio={[4, 3]} />
                 </span>
-                <span className="pt-sim-name">{r.name}</span>
+                <span className="pt-sim-name">{localTownName(r.id, r.name, t.lang)}</span>
               </a>
               <span className="pt-sim-meta">
                 {(r.iso2 || rec?.iso2) && <CountryFlag country={r.iso2 || rec?.iso2} size={13} />}

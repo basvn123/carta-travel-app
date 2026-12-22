@@ -10,9 +10,7 @@
 .f4s-dates, .f4s-missing, .f4s-deadline, .f4s-propose, .f4s-flights, .f4s-limit, .f4n {
   --f4s-ring-me: 0 0 0 3px var(--plan-cream), 0 0 0 5px var(--umber-800);
   --f4s-ring-lead: 0 0 0 3px var(--plan-sand), 0 0 0 5.5px var(--action);
-  --f4s-ring-stop: inset 0 0 0 2px var(--action);
   --f4s-ring-pick: inset 0 0 0 2px var(--action);
-  --f4s-ring-box: inset 0 0 0 1.5px var(--plan-line);
   --f4s-card-lift: 0 18px 30px rgb(60 40 28 / 0.22);
   --f4s-hair: var(--plan-line);
 }
