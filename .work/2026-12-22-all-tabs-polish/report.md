@@ -27,7 +27,7 @@
 | `verify_plan_home` on the build | 1440: 129 of 129; 390: 123 of 123 |
 | `verify_bottom_nav` | 130 of 130, after three stale checks were corrected (Plan's head rises 8 px, Reizen has its own Inloggen, a bar measured too early) |
 | `verify_plan_trips` 390 nl | 4 fail: they look for the English words "Ask Viantra" and "checked" in a Dutch run |
-| `verify_axe` 390 and 1280 | AXE |
+| `verify_axe` 390 and 1280 | 33 screens with 0 violations. The run stopped at its 40 minute limit. Not measured: the Explore map and the trip page, because the script taps buttons that no longer exist (`.xview-toggle` and the old trip opener) |
 | Lanes against the comp at 390 x 844 | every measured box within about 2 px, text width aside |
 
 ## Open
@@ -40,4 +40,6 @@
 `git revert -m 1` the merge commit of `p15-all-tabs-polish`, then ship again. No data migration, no schema change; stored trips stay valid either way.
 
 ## Shipped
-Not yet.
+22 December 2026, from `main` at `02c918da0e`. Checked on www.carta-europetravel.com at 390 and 1440 in Dutch: Explore, Plan, Reizen, Vrienden and Account open without page errors or sideways scroll, on the new ground (`live-check.mjs`).
+
+The last release step (`prune`) ran its folder syncs without asking. Its typed "delete" only guards whole top-level names, so stale files inside a folder can go unasked. A random sample of 220 live data files afterwards: all 220 served. The follow-up is in `ROADMAP.md` K1.
