@@ -1219,6 +1219,69 @@
   --cho-pass-visa:    #9a4a2b;
   --text-cho-tile:    18.5px;
   --text-cho-fine:    15.5px;
+  /* Explore, the final round (comp 2026-12-22): the honey of the score and the
+     guide, the five styles' grounds. Honey belongs to these two things only. */
+  --x-honey:          #f2b441;
+  --x-honey-deep:     #e79d26;
+  --x-honey-soft:     #f5d996;
+  --x-honey-soft-deep: #eac878;
+  --x-honey-pale:     #eadbc7;
+  --x-honey-pale-deep: #dcc8ad;
+  --x-honey-ink:      #2b1610;   /* 6.9 on the deepest honey */
+  --x-sub:            #5c534b;   /* the quiet line on a sand tile: 5.6 */
+  --x-score:          linear-gradient(170deg, var(--x-honey), var(--x-honey-deep));
+  --x-score-2:        linear-gradient(170deg, var(--x-honey-soft), var(--x-honey-soft-deep));
+  --x-score-3:        linear-gradient(170deg, var(--x-honey-pale), var(--x-honey-pale-deep));
+  --x-guide:          radial-gradient(110% 100% at 50% 0, #ffdf97, #f4b845 60%, #e39a24);
+  --x-guide-door:     linear-gradient(#ffe08c, #fffbe4 80%);
+  --x-guide-foot:     radial-gradient(closest-side, rgb(130 60 5 / 0.42), transparent);
+  --x-guide-eye:      #fff3df;
+  --x-picked:         linear-gradient(#f8dc9c, #f3c46a);   /* the picture half of a chosen clay tile */
+  --x-solo-a:         #f7cf72;
+  --x-solo-b:         #e9ae3e;
+  --x-couple-a:       #f3c8b4;
+  --x-couple-b:       #e3a48b;
+  --x-family-a:       #eeb173;
+  --x-family-b:       #d6863f;
+  --x-friends-a:      #efdcb6;
+  --x-friends-b:      #dcbf8c;
+  --x-group-a:        #dcbfa6;
+  --x-group-b:        #bf957a;
+  --x-scrim:          rgb(92 48 22 / 0.5);
+  --x-mask-photo:     linear-gradient(var(--mask-solid) 58%, transparent 99%);   /* a photo melts into its own foot */
+  --x-mask-tile:      linear-gradient(var(--mask-solid) 44%, transparent 97%);
+  --shadow-x-score:   0 7px 12px -6px rgb(60 25 5 / 0.75), inset 0 1.5px 0 rgb(255 244 220 / 0.65), inset 0 -2px 0 rgb(120 60 10 / 0.16);
+  --shadow-x-score-xl: 0 16px 20px -14px rgb(60 25 5 / 0.8), inset 0 2px 0 rgb(255 244 220 / 0.65), inset 0 -3px 0 rgb(120 60 10 / 0.16);
+  --shadow-x-guide:   0 18px 26px -12px rgb(80 35 5 / 0.8), 0 3px 8px -2px rgb(80 35 5 / 0.3);
+  --shadow-x-say:     0 16px 24px -14px rgb(80 35 5 / 0.75), 0 2px 6px -1px rgb(80 35 5 / 0.2);
+  --shadow-x-pane:    0 -18px 30px -22px rgb(40 20 5 / 0.5);
+  --shadow-x-foot:    0 -16px 30px -22px rgb(60 30 10 / 0.55);
+  --drop-x-clay:      drop-shadow(0 8px 6px rgb(90 40 5 / 0.28));
+  --radius-x-card:    24px;
+  --radius-x-tile:    26px;
+  --radius-x-pane:    34px;
+  --radius-x-arch:    22px 22px 11px 11px;
+  --radius-x-arch-sm: 17px 17px 9px 9px;
+  --radius-x-arch-xl: 36px 36px 16px 16px;
+  --radius-x-arch-xxl: 44px 44px 18px 18px;
+  --text-x-arch:      17px;
+  --text-x-arch-sm:   13.5px;
+  --text-x-arch-xl:   28px;
+  --text-x-arch-xxl:  34px;
+  --dur-x-blink:      5600ms;
+  --dur-x-think:      1500ms;
+  --dur-x-lamp:       1000ms;
+  --x-guide-door-xl:  radial-gradient(56% 92% at 50% 100%, #fffdf0, #fff0b8 55%, #ffd978 100%);
+  /* Explore final round, lane F */
+  /* end lane F */
+  /* Explore final round, lane G */
+  /* end lane G */
+  /* Explore final round, lane S */
+  /* end lane S */
+  /* Explore final round, lane C */
+  /* end lane C */
+  /* Explore final round, lane P */
+  /* end lane P */
   /* Money between people, the Costs tab's balances only (owner 2026-12-02):
      green gets money back, red owes, always with a sign and a word. */
   --money-plus:       #2f6b4f;
