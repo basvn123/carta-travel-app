@@ -57,6 +57,7 @@ import '../styles/73-mytrips-reel.css';
 import '../styles/74-mytrips-e.css';
 import '../styles/99-polish-r.css';
 import { InstallHint } from './InstallHint.jsx';
+import { clearTripsAt, peekTripsAt } from './mytrips/openAt.js';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
 import { holdPlan, useKept } from '../lib/recommend/keptStore.js';
@@ -331,8 +332,11 @@ export function SavedTripsPanel({
   // K1 (trip overview): back from a trip opened here, the list stands where it was.
   useEffect(() => { restoreListScroll(); }, []);
 
-  const [tab, setTab] = useState(initialTab);
-  const pickedRef = useRef(false);
+  // A door on Account names the tab it opens; that counts as a pick (openAt.js).
+  const [askedAt] = useState(peekTripsAt);
+  useEffect(() => clearTripsAt(), []);
+  const [tab, setTab] = useState(() => askedAt?.tab || initialTab());
+  const pickedRef = useRef(Boolean(askedAt));
   const pickTab = (v) => { pickedRef.current = true; setTab(v); writeStored(TAB_KEY, v); };
   // K1 round 3 (V10): the content swipes between the three tabs like a pager; the strip's bar follows.
   const tabStripRef = useRef(null);
@@ -1517,7 +1521,7 @@ export function SavedTripsPanel({
     setYcBusy('');
     setYcNote(r === 'saved' ? t('mt.stSaved') : r === 'failed' ? t('mt.stFailed') : '');
   };
-  const [country, setCountry] = useState('');
+  const [country, setCountry] = useState(askedAt?.country || '');
   const countryInfo = useMemo(() => {
     if (!country) return null;
     const there = euTrips.filter((x) => (x.countries || []).includes(country));

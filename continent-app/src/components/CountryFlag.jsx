@@ -15,6 +15,42 @@ const V = (colors, w) => ({ kind: 'v', colors, w });
 const NORDIC = (field, cross, inner) => ({ kind: 'nordic', field, cross, inner });
 
 const FLAGS = {
+  // The passport covers' flags (K1, account comp): the EU's own and six from
+  // outside Europe, reduced the same way. Drawn on 30 by 20, hence the scale.
+  EU: { kind: 'emblem', field: '#003399', draw: (k) => (
+    <g key={k} fill="#ffcc00">
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6;
+        return <circle key={i} cx={(30 + 12.4 * Math.sin(a)).toFixed(2)} cy={(20 - 12.4 * Math.cos(a)).toFixed(2)} r="2.1" />;
+      })}
+    </g>
+  ) },
+  US: { kind: 'emblem', field: '#fff', draw: (k) => (
+    <g key={k} transform="scale(2)">
+      <path stroke="#b22234" strokeWidth="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30" />
+      <path fill="#3c3b6e" d="M0 0h14v10.8H0z" />
+      {[[3, 2.7], [7, 2.7], [11, 2.7], [5, 5.4], [9, 5.4], [3, 8.1], [7, 8.1], [11, 8.1]].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r=".7" fill="#fff" />
+      ))}
+    </g>
+  ) },
+  CA: { kind: 'emblem', field: '#fff', draw: (k) => (
+    <g key={k} transform="scale(2)" fill="#d52b1e">
+      <path d="M0 0h7.5v20H0zM22.5 0H30v20h-7.5z" />
+      <path d="M15 3.2l1.3 2.5 1.5-.7-.6 3.3 1.7-1.7.4 1.1 2.1-.3-.9 2.2 1 .6-3.7 2.9.4 1.3-3-.5v3h-.8v-3l-3 .5.4-1.3-3.7-2.9 1-.6-.9-2.2 2.1.3.4-1.1 1.7 1.7-.6-3.3 1.5.7z" />
+    </g>
+  ) },
+  JP: { kind: 'emblem', field: '#fff', draw: (k) => <circle key={k} cx="30" cy="20" r="12" fill="#bc002d" /> },
+  IN: { kind: 'emblem', field: '#fff', draw: (k) => (
+    <g key={k} transform="scale(2)">
+      <path fill="#ff9933" d="M0 0h30v6.7H0z" />
+      <path fill="#138808" d="M0 13.3h30V20H0z" />
+      <circle cx="15" cy="10" r="2.5" fill="none" stroke="#000080" strokeWidth=".8" />
+    </g>
+  ) },
+  MA: { kind: 'emblem', field: '#c1272d', draw: (k) => (
+    <path key={k} transform="scale(2)" fill="none" stroke="#006233" strokeWidth="1.1" d="M15 4.7l3.1 9.6L9.9 8.4h10.2l-8.2 5.9z" />
+  ) },
   AL: { kind: 'emblem', field: '#e41e20', draw: (k) => ( // black double-eagle silhouette
     <path key={k} d="M30 8 L22 14 L26 16 L18 20 L24 22 L20 28 L30 24 L40 28 L36 22 L42 20 L34 16 L38 14 Z" fill="#000" />
   ) },

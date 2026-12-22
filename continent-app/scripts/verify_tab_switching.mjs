@@ -63,9 +63,9 @@ const READ = () => {
     trip: shown('.trip-planner-screen:not(.day-flow-screen)'),
     day: shown('.day-flow-screen'),
     // T1089: Account, My trips and Together all borrow .saved-trips-panel; the
-    // account page adds .ac-panel, Together .tg-panel.
-    account: !!document.querySelector('.ac-panel'),
-    saved: !!document.querySelector('.saved-trips-panel:not(.ac-panel):not(.tg-panel)'),
+    // account page adds .ap, Together .tg-panel.
+    account: !!document.querySelector('.account-panel.ap'),
+    saved: !!document.querySelector('.saved-trips-panel:not(.ap):not(.tg-panel)'),
     // Style Studio (G12): every style door opens the one studio sheet.
     studio: !!document.querySelector('.sst-page'),
     hdrActive: [...document.querySelectorAll('.header-nav-item.active .header-nav-label')].map((b) => b.textContent.trim()).join(','),

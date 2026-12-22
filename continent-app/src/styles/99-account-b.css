@@ -1,0 +1,240 @@
+/* K1, the account round, lane B (owner note 89, comp v2 phones 01 and 02):
+   the choices behind "Zo reis je" and the passport on a country page. The
+   sheet stands on the sand, an answer is a picture, no white, no grey. */
+
+/* ---- The sheet ---- */
+@media (min-width: 769px) { .fsheet.cho-sheet { border-radius: var(--radius-rz-sheet); } }
+@media (max-width: 768px) { .fsheet.cho-sheet { border-radius: var(--radius-rz-sheet) var(--radius-rz-sheet) 0 0; } }
+.fsheet.cho-sheet .fsheet-head { padding: 10px var(--space-4) 6px 22px; border-bottom: 0; }
+.fsheet.cho-sheet .fsheet-grab { width: 44px; height: 5px; margin: 0 auto 12px; translate: -3px; background: var(--rz-grab); }
+.fsheet.cho-sheet .fsheet-title { font-size: var(--text-rz-sheet); font-weight: 900; line-height: 1.28; letter-spacing: -0.01em; }
+.fsheet.cho-sheet .fsheet-close { flex: none; width: 46px; height: 46px; margin-right: 0; background: var(--r2-tile); color: var(--text); }
+.fsheet.cho-sheet .fsheet-close svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.fsheet.cho-sheet .fsheet-body { padding: var(--space-2) var(--space-4) calc(26px + var(--safe-bottom, 0px)); }
+.fsheet.cho-sheet.is-passport .fsheet-body { padding-top: var(--space-3); }
+.cho-wait { height: 60dvh; }
+.fsheet.cho-sheet .cho-done { min-height: var(--plan-line-h); margin-top: 18px; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 900; }
+
+/* ---- A picture answer ---- */
+.cho-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cho-cell { position: relative; display: grid; min-width: 0; }
+.cho-tile {
+  position: relative;
+  width: 100%;
+  height: 166px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-cho);
+  overflow: hidden;
+  background: var(--cho-ground);
+  color: var(--plan-cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: transform var(--dur-2) var(--ease-tick), box-shadow var(--dur-2) var(--ease-settle);
+}
+.cho-grid.is-low .cho-tile { height: 132px; }
+.cho-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-3) var(--ease-tick); }
+.cho-tile::after { content: ""; position: absolute; inset: 0; background: var(--cho-scrim); }
+.cho-tile b {
+  position: absolute;
+  z-index: 1;
+  left: var(--space-4);
+  right: var(--space-3);
+  bottom: 13px;
+  font-size: var(--text-cho-tile);
+  font-weight: 900;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.cho-tile:active { transform: scale(0.97); }
+.cho-tile.is-on { box-shadow: var(--shadow-cho-on); }
+.cho-tile.is-on img { transform: scale(1.07); }
+.cho-tick {
+  position: absolute;
+  z-index: 2;
+  top: 11px;
+  right: 11px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  color: var(--action);
+  transform: scale(0);
+  transition: transform var(--dur-2) var(--ease-tick);
+}
+.cho-tick svg { stroke-width: 3; }
+[aria-checked="true"] > .cho-tick, [aria-pressed="true"] > .cho-tick { transform: none; }
+
+/* An icon pressed into the same clay, where there is no picture. */
+.cho-tile-ic {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 14px);
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--cho-relief);
+  transform: translate(-50%, -50%);
+  transition: transform var(--dur-3) var(--ease-tick);
+}
+.cho-tile.is-icon::after { background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--cho-ground) 42%, var(--cho-deep))); }
+.cho-tile-ic svg { position: relative; z-index: 1; }
+.cho-tile.is-on .cho-tile-ic { transform: translate(-50%, -50%) scale(1.07); }
+
+/* "Niet ik", on what Viantra guessed only. */
+.cho-tile.is-no > :not(b), .cho-tile.is-no { filter: saturate(0.35); }
+.cho-tile.is-no b { text-decoration: line-through; }
+.cho-no {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  height: var(--tap);
+  padding: 0 7px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.cho-no span { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--r2-tile); font-size: var(--text-label); font-weight: 850; line-height: 1.3; }
+.cho-no[aria-pressed="true"] span { background: var(--action); color: var(--plan-cream); }
+
+/* ---- The finer choice: which bed, how many stars ---- */
+.cho-fine-slot { height: 58px; margin-top: 18px; }
+.cho-fine { display: flex; gap: 6px; height: 100%; padding: 5px; border-radius: var(--radius-pill); background: var(--r2-tile); }
+.cho-fine-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--rz-mute);
+  font: inherit;
+  font-size: var(--text-cho-fine);
+  font-weight: 900;
+  line-height: 1.27;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-settle), color var(--dur-2) var(--ease-settle);
+}
+.cho-fine-item[aria-checked="true"] { background: var(--action); color: var(--plan-cream); }
+
+/* ---- Four passports to pick up ---- */
+.cho-passes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px var(--space-3); }
+.cho-pass {
+  position: relative;
+  height: 206px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-cho-spine) var(--radius-pass) var(--radius-pass) var(--radius-cho-spine);
+  overflow: hidden;
+  background: var(--cho-ground);
+  color: var(--cho-gold);
+  font: inherit;
+  text-align: center;
+  box-shadow: var(--shadow-cho-pass);
+  cursor: pointer;
+  transition: transform var(--dur-3) var(--ease-tick), box-shadow var(--dur-2) var(--ease-settle);
+}
+.cho-pass.is-eu { --cho-ground: var(--cho-pass-eu); }
+.cho-pass.is-uk { --cho-ground: var(--cho-pass-uk); }
+.cho-pass.is-visa_free { --cho-ground: var(--cho-pass-free); }
+.cho-pass.is-visa { --cho-ground: var(--cho-pass-visa); }
+.cho-pass::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 13px; background: var(--cho-spine); }
+.cho-pass::after {
+  content: "";
+  position: absolute;
+  inset: 9px 9px 9px 21px;
+  border: 1.3px solid var(--cho-gold-line);
+  border-radius: var(--radius-cho-line) var(--radius-card) var(--radius-card) var(--radius-cho-line);
+  pointer-events: none;
+}
+.cho-pass-em { position: absolute; left: calc(50% + 6px); top: 25px; width: 74px; height: 74px; margin-left: -37px; }
+.cho-pass-fl { position: absolute; left: 20px; right: 8px; top: 112px; display: flex; justify-content: center; }
+.cho-pass-fl > span {
+  display: block;
+  width: 38px;
+  height: 26px;
+  margin: 4px 3px;
+  border-radius: var(--radius-cho-flag);
+  overflow: hidden;
+  background: var(--plan-cream);
+  box-shadow: var(--shadow-cho-flag);
+}
+.cho-pass-fl > span:nth-child(odd) { transform: rotate(-7deg); }
+.cho-pass-fl > span:nth-child(even) { transform: rotate(6deg) translateY(3px); }
+.cho-pass-fl .country-flag { display: block; width: 38px; height: 26px; border-radius: 0; box-shadow: none; }
+.cho-pass b {
+  position: absolute;
+  left: var(--space-5);
+  right: var(--space-3);
+  bottom: 18px;
+  color: var(--plan-cream);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.cho-pass .cho-tick { top: 15px; right: 15px; }
+.cho-pass:active { transform: scale(0.98); }
+.cho-pass[aria-checked="true"] { transform: translateY(-4px) rotate(-1.2deg); box-shadow: var(--shadow-cho-pass-on); }
+
+/* ---- Wie, Thuis, and what the interests rest on ---- */
+.cho-hero { display: block; width: 100%; height: 168px; margin-bottom: var(--space-3); border-radius: var(--radius-cho); object-fit: cover; object-position: 50% 62%; }
+.cho-sheet .party-row + .party-row { border-top-color: var(--plan-hair); }
+.cho-sheet .party-row-label { font-size: var(--text-lead); font-weight: 850; }
+.cho-sheet .party-rows .fstepper-btn { border: 0; background: var(--r2-tile); }
+@media (hover: hover) { .cho-sheet .party-rows .fstepper-btn:hover:not(:disabled) { background: var(--plan-disc-bg); } }
+.cho-sheet .from-input { min-height: var(--plan-line-h); border: 0; border-radius: var(--radius-pill); background: var(--r2-tile); font-weight: 700; }
+.cho-sheet .from-input:focus { background: var(--r2-tile); box-shadow: var(--plan-edge-ring); }
+.cho-sheet .btn.from-locate { min-height: var(--tap); }
+.cho-sheet .stp-sec { margin-top: var(--space-4); }
+.cho-sheet .stp-fold { min-height: var(--plan-line-h); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-row); background: var(--r2-tile); font-weight: 850; }
+.cho-why { margin-top: var(--space-4); }
+.cho-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--plan-line-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--r2-tile);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 850;
+  cursor: pointer;
+}
+.cho-fold-chev { transform: rotate(90deg); transition: transform var(--dur-2) var(--ease-settle); }
+.cho-fold[aria-expanded="true"] .cho-fold-chev { transform: rotate(-90deg); }
+.cho-why-list { margin: var(--space-2) 0 0; padding: 0 var(--space-4); list-style: none; }
+.cho-why-list > li { padding: var(--space-3) 0; }
+.cho-why-list > li + li { border-top: 1px solid var(--plan-hair); }
+.fsheet.cho-sheet .cho-clear { min-height: var(--tap); margin-top: var(--space-3); }
+
+.cho-tile:focus-visible, .cho-fine-item:focus-visible, .cho-pass:focus-visible, .cho-no:focus-visible, .cho-fold:focus-visible {
+  outline: var(--stroke-focus) solid var(--focus);
+  outline-offset: 2px;
+}
+.cho-tile.is-on:focus-visible, .cho-pass[aria-checked="true"]:focus-visible { outline-offset: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cho-tile, .cho-tile img, .cho-tile-ic, .cho-tick, .cho-fine-item, .cho-pass, .cho-fold-chev { transition: none; }
+  .cho-pass[aria-checked="true"] { transform: none; }
+}

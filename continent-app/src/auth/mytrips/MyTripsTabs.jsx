@@ -20,6 +20,7 @@ import { ExampleBar } from './TripParts.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { JoinsLine } from '../../together/signals.jsx';
 import { SectHead } from './atlas/Ink.jsx';
+import '../../styles/98-countries-sheet.css';
 
 /** A plain click stays in the app; a modified click opens the address. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here

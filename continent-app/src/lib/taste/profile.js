@@ -73,13 +73,15 @@ export function nodesOfDestination(d) {
 export function nodeLabel(id, locale = 'en') {
   const n = TAXONOMY.nodes[id];
   if (!n) return id;
-  return n.label[locale] || n.label.en || id;
+  // The app's locale is "nl-NL", the taxonomy's keys are "nl".
+  return n.label[locale] || n.label[String(locale).slice(0, 2)] || n.label.en || id;
 }
 
 export const nodeFacet = (id) => TAXONOMY.nodes[id]?.facet || null;
 export const isNode = (id) => !!TAXONOMY.nodes[id];
 
-function ancestors(id) {
+/** The node's parents, nearest first. */
+export function parentsOf(id) {
   const out = [];
   let p = TAXONOMY.nodes[id]?.parent;
   while (p) { out.push(p); p = TAXONOMY.nodes[p]?.parent; }
@@ -255,7 +257,7 @@ export function buildProfile({ items, base, verdicts = {}, now = Date.now(), all
   for (const row of scored.values()) {
     const v = verdicts[row.node]?.v || null;
     if (v === 'reject') { hidden.push({ ...row, verdict: 'reject', evidence: evidenceOf(row) }); continue; }
-    const underRejected = ancestors(row.node).some((a) => rejected.has(a));
+    const underRejected = parentsOf(row.node).some((a) => rejected.has(a));
     const ok = v === 'accept' ? row.items.length > 0 : clears(row, underRejected ? 2 : 1);
     if (ok) candidates.push({ ...row, verdict: v, evidence: evidenceOf(row) });
   }
@@ -269,7 +271,7 @@ export function buildProfile({ items, base, verdicts = {}, now = Date.now(), all
   // A node and its own ancestor on the same evidence say the same thing:
   // keep the more specific one unless the ancestor rests on more items.
   const kept = candidates.filter((c) => !candidates.some((d) => d !== c
-    && ancestors(d.node).includes(c.node) && d.items.length >= c.items.length && c.verdict !== 'accept'));
+    && parentsOf(d.node).includes(c.node) && d.items.length >= c.items.length && c.verdict !== 'accept'));
   kept.sort((a, b) => (b.verdict === 'accept') - (a.verdict === 'accept') || b.lift * b.e - a.lift * a.e || (a.node < b.node ? -1 : 1));
   const cap = all ? SHOWN_MAX : SHOWN;
   const perFacet = Object.fromEntries(FACETS.map((f) => [f, 0]));
@@ -314,7 +316,7 @@ export function tasteLeanOf(weights = {}) {
   return (d) => {
     const met = new Set();
     for (const n of nodesOfDestination(d)) {
-      const hit = [n, ...ancestors(n)].find((m) => weights[m] != null);
+      const hit = [n, ...parentsOf(n)].find((m) => weights[m] != null);
       if (hit) met.add(hit);
     }
     let s = 0;

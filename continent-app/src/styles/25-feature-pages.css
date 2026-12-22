@@ -69,20 +69,10 @@
     padding-right: 24px;
   }
 
-  /* The panel names the page, so the content stops naming it too: with the
-     rail up, the "Account" overline above the profile card was the same word
-     twice, one under the other. */
-  .account-shell .panel-header.account-header-bare + .panel-section { padding-top: 22px; }
-
   /* The way out is the header (press the tab again) or Escape, exactly as it
      is on a phone and on My trips. A cross would be the only close control in
      the app that closes a page rather than an overlay. */
   .account-panel .panel-close { display: none; }
-  /* The rail says where you are, so the back link has nothing left to add. */
-  .account-shell .account-back { display: none; }
-  /* And the hub's help rows fold away, the way the browse toolbars do the
-     moment the panel appears: one set of doors, never two. */
-  .account-shell .account-help-section { display: none; }
 
   /* The rail's rows. Modelled on .side-sort: a quiet tile until it is the
      page you are on, and then the full accent. */
@@ -1191,6 +1181,7 @@
 .cpg-entry-src,
 .cpg-entry-advice a { color: var(--action); text-underline-offset: 2px; }
 .cpg-entry-src { font-size: var(--text-caption); align-self: flex-start; min-height: 24px; display: inline-flex; align-items: center; }
+.btn.cpg-entry-all { min-height: var(--tap); padding-inline: 0; }   /* K1: the other passports' lines */
 .cpg-entry-advice { margin: var(--space-3) 0 0; display: flex; flex-wrap: wrap; gap: 2px var(--space-2); font-size: var(--text-body); }
 .cpg-entry-advice a { font-weight: 600; min-height: 24px; display: inline-flex; align-items: center; }
 .cpg-entry-advice span { color: var(--text-2); font-size: var(--text-caption); align-self: center; }

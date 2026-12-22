@@ -66,16 +66,16 @@ test('Van jou and Van je groepen: one segmented control under the title; the gro
   assert.match(g, /openVrienden\('newcircle'\)/);
 });
 
-test('the taste chips stay reachable under Account, Jouw reizen, without a teal side stripe', () => {
-  const tv = read('src/auth/account/TravelView.jsx');
-  assert.match(tv, /<Row icon=\{HeartIcon\} label=\{t\('s5\.interests'\)\} expanded=\{tasteOpen\}/);
-  assert.match(tv, /<AccountTaste destinations=\{destinations\}/);
+test('the taste chips stay reachable under Account, as the Interesses tile, without a teal side stripe', () => {
+  // K1, account round: a picture grid in the choice sheet took the place of the row.
+  assert.match(read('src/auth/account/HowYouTravel.jsx'), /<ChoiceSheet/);
+  assert.match(read('src/auth/account/choices/ChoiceSheet.jsx'), /InterestsChoice/);
   const css = read('src/styles/71-taste.css');
   assert.doesNotMatch(css, /border-left|lagoon/);
 });
 
 test('six languages carry the lane S keys; Jouw smaak\'s heading key is gone', () => {
-  const keys = ['s5.whose', 's5.mine', 's5.groups', 's5.chosenByYou', 's5.noGroupStyle', 's5.groupsEmptyTitle', 's5.groupsEmptyLine', 's5.groupsEmptyGo', 's5.interests'];
+  const keys = ['s5.whose', 's5.mine', 's5.groups', 's5.chosenByYou', 's5.noGroupStyle', 's5.groupsEmptyTitle', 's5.groupsEmptyLine', 's5.groupsEmptyGo'];
   for (const lang of ['nl', 'en', 'de', 'fr', 'es', 'it']) {
     const src = read(`src/i18n/${lang}.js`);
     for (const k of keys) assert.match(src, new RegExp(`"${k.replace('.', '\\.')}": "[^"]+"`), `${lang} ${k}`);

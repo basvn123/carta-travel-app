@@ -1,7 +1,9 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { geocodeAddress, reverseGeocode } from '../lib/geocode.js';
-import { CountryFlag } from './CountryFlag.jsx';
+import { COUNTRY_ISO2, CountryFlag } from './CountryFlag.jsx';
+import { countryName } from '../lib/countryName.js';
+import { localTownName } from '../lib/townNames.js';
 import { Button } from './ui/index.js';
 import { ArrowLeftIcon, CheckIcon, ChevronRightIcon, CrosshairIcon, MapPinIcon, SearchIcon } from './Icons.jsx';
 import { HouseIcon } from './HouseIcons.jsx';
@@ -31,25 +33,36 @@ const NEAR_COUNTRIES = 4;
 function townsByCountry(data) {
   const origins = data?.meta?.origins || {};
   const isoOf = new Map();
+  // The local names hang on the catalogue's place, not on the airport: a town
+  // Viantra knows under another id than its airport's code is found by name.
+  const placeOf = new Map();
   for (const d of Object.values(data?.destinations || {})) {
     if (d?.country && d.iso2 && !isoOf.has(d.country)) isoOf.set(d.country, d.iso2);
+    if (d?.city && !placeOf.has(`${d.country}|${d.city}`)) placeOf.set(`${d.country}|${d.city}`, d.id);
   }
+  // The airports' source still says "Czech Republic", which no table of ours does.
+  const iso2Of = (c) => isoOf.get(c) || COUNTRY_ISO2[c] || (c === 'Czech Republic' ? 'CZ' : null);
   const byCountry = new Map();
   const seen = new Set();
-  for (const o of Object.values(origins)) {
+  for (const [id, o] of Object.entries(origins)) {
     if (o.lat == null || o.lon == null || !o.country) continue;
     const name = o.city || o.name;
     // One row a town: Paris has two airports and is one place to start from.
     const key = `${o.country}|${name}`;
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    if (!byCountry.has(o.country)) byCountry.set(o.country, { country: o.country, iso2: isoOf.get(o.country) || null, towns: [] });
-    byCountry.get(o.country).towns.push({ name, lat: o.lat, lon: o.lon, country: o.country, iso2: isoOf.get(o.country) || null });
+    if (!byCountry.has(o.country)) byCountry.set(o.country, { country: o.country, iso2: iso2Of(o.country), towns: [] });
+    byCountry.get(o.country).towns.push({ id: placeOf.get(key) || id, name, lat: o.lat, lon: o.lon, country: o.country, iso2: iso2Of(o.country) });
   }
   return byCountry;
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Shown, sorted and searched in the reader's language ("Brussel", "Tsjechië");
+// a pick keeps the catalogue's own names, which the rest of the app reads.
+const countryLabel = (c) => countryName(c.iso2, c.country);
+const townLabel = (p, lang) => (p.id ? localTownName(p.id, p.name, lang) : p.name);
 
 export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const { t, lang } = useI18n();
@@ -62,17 +75,18 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const inputRef = useRef(null);
 
   const groups = useMemo(() => townsByCountry(data), [data]);
+  const pick = ({ name, lat, lon, country: c, iso2 }) => onPick({ name, lat, lon, country: c, iso2 });
   const countries = useMemo(
-    () => [...groups.values()].sort((a, b) => a.country.localeCompare(b.country, lang)),
+    () => [...groups.values()].sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang)),
     [groups, lang],
   );
   const q = norm(query.trim());
   const matches = useMemo(() => {
     if (!q) return null;
-    const cs = countries.filter((c) => norm(c.country).includes(q));
+    const cs = countries.filter((c) => norm(c.country).includes(q) || norm(countryLabel(c)).includes(q));
     const ts = [];
-    for (const c of countries) for (const town of c.towns) if (norm(town.name).startsWith(q)) ts.push(town);
-    ts.sort((a, b) => a.name.localeCompare(b.name, lang));
+    for (const c of countries) for (const town of c.towns) if (norm(town.name).startsWith(q) || norm(townLabel(town, lang)).startsWith(q)) ts.push(town);
+    ts.sort((a, b) => townLabel(a, lang).localeCompare(townLabel(b, lang), lang));
     return { countries: cs.slice(0, 4), towns: ts.slice(0, 8) };
   }, [q, countries, lang]);
 
@@ -108,10 +122,10 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const row = (p, { sub = null, key } = {}) => (
     <li key={key || `${p.name}|${p.lat}|${p.lon}`}>
       <button type="button" className={`from-row${isCurrent(p) ? ' is-on' : ''}`}
-        aria-current={isCurrent(p) ? 'true' : undefined} onClick={() => onPick(p)}>
+        aria-current={isCurrent(p) ? 'true' : undefined} onClick={() => pick(p)}>
         <MapPinIcon size={16} className="from-row-icon" />
         <span className="from-row-main">
-          <span className="from-row-name">{p.name}</span>
+          <span className="from-row-name">{townLabel(p, lang)}</span>
           {sub && <span className="from-row-sub">{sub}</span>}
         </span>
         {isCurrent(p) && <CheckIcon size={16} className="from-row-tick" />}
@@ -122,7 +136,7 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
     <li key={c.country}>
       <button type="button" className="from-row" onClick={() => { setCountry(c.country); setQuery(''); setHits(null); }}>
         <span className="from-row-flag" aria-hidden="true">{c.iso2 && <CountryFlag country={c.iso2} size={14} />}</span>
-        <span className="from-row-main"><span className="from-row-name">{c.country}</span></span>
+        <span className="from-row-main"><span className="from-row-name">{countryLabel(c)}</span></span>
         <ChevronRightIcon size={16} className="from-row-chev" />
       </button>
     </li>
@@ -159,7 +173,7 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
           <>
             {matches.countries.length > 0 && <ul className="from-ul">{matches.countries.map(countryRow)}</ul>}
             {matches.towns.length > 0 && (
-              <ul className="from-ul">{matches.towns.map((p) => row(p, { sub: p.country }))}</ul>
+              <ul className="from-ul">{matches.towns.map((p) => row(p, { sub: countryLabel(p) }))}</ul>
             )}
             {hits && hits.length > 0 && (
               <ul className="from-ul">{hits.map((p, i) => row(p, { sub: p.country, key: `hit${i}` }))}</ul>
@@ -184,10 +198,10 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
             </button>
             <h3 className="from-h">
               {open.iso2 && <CountryFlag country={open.iso2} size={14} />}
-              {open.country}
+              {countryLabel(open)}
             </h3>
             <ul className="from-ul">
-              {[...open.towns].sort((a, b) => a.name.localeCompare(b.name, lang)).map((p) => row(p))}
+              {[...open.towns].sort((a, b) => townLabel(a, lang).localeCompare(townLabel(b, lang), lang)).map((p) => row(p))}
             </ul>
           </>
         ) : (

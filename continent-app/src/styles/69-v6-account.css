@@ -105,9 +105,6 @@
   text-transform: none;
   color: var(--text-2);
 }
-/* A setting's current value reads as information, not as an action: ink-soft,
-   never the accent (carta-design "Accent marks"). */
-.account-shell .account-menu-value { color: var(--text-2); }
 /* The pass card is one status line and one door. */
 .account-pass-card .account-pass-cta { width: 100%; margin-top: var(--space-3); min-height: var(--tap); }
 /* Until the balance is known the line holds its place (carta-design
@@ -231,7 +228,6 @@
    and the three small controls on the Visited tab. */
 @media (pointer: coarse) {
   .account-back,
-.account-avatar-edit,
 .account-invite-btn,
 .gld-back,
 .gld-copy,
@@ -308,10 +304,7 @@
    tracking. It replaces the 10 px 0.14em labels these two pages inherited
    from the filter panel (24-destination-workspace.css, rule moved here under
    OWNERSHIP rule 5). */
-.saved-shell .section-title,
-.account-shell .section-title,
-.account-shell .auth-label,
-.account-shell .account-back {
+.saved-shell .section-title {
   font-size: var(--text-caption);
   letter-spacing: 0;
   text-transform: none;
@@ -345,14 +338,10 @@
   .saved-trips-panel { scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--tap) + var(--space-5)); }
 }
 
-.account-avatar-edit,
-.account-avatar-opt,
 .pw-reveal,
 .pw-strength-seg,
 .auth-banner-x { transition-duration: var(--dur-1); transition-timing-function: var(--ease-out); }
 @media (hover: hover) {
-  .account-avatar-edit:hover { border-color: var(--text-2); color: var(--text); background: var(--surface-sunken); }
-  .account-avatar-opt:hover { border-color: var(--text-2); }
   .pw-reveal:hover { color: var(--text); background: var(--surface-sunken); }
   .auth-check:hover { color: var(--text); }
   .auth-banner-x:hover { background: color-mix(in srgb, var(--green) 14%, var(--surface-page)); }

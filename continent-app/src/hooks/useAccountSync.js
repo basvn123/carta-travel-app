@@ -5,6 +5,7 @@ import { readFavList, writeFavList } from '../lib/favorites.js';
 import { useI18n } from '../i18n/index.jsx';
 import { mergeVisitedCountries, useVisitedCountries } from '../lib/visitedCountries.js';
 import { mergeSavedListsIntoDevice, useSavedLists } from '../lib/savedLists.js';
+import { loadPassport, mergePassportIntoDevice, passportNeedsWriteBack, usePassport } from '../lib/passport.js';
 import { mergeAccountChoices, mergeTaste, tasteNeedsWriteBack } from '../lib/taste.js';
 import { mergeStyles } from '../lib/travelStyles.js';
 
@@ -41,6 +42,8 @@ export function useAccountSync({
   // T925: the traveller's saved lists and the price each save was made at,
   // carried the same way (lib/savedLists.js).
   const savedLists = useSavedLists();
+  // The passport group (K1, account round), the later answer of the two wins.
+  const passport = usePassport();
   // The account id we've already pulled settings for (keyed by id, not a bare
   // boolean, so a second sign-in in the same page session re-hydrates for the
   // new account instead of being short-circuited by the first pull).
@@ -84,6 +87,9 @@ export function useAccountSync({
           taste: mergeTaste(prev.taste, accountTaste),
           ...(settings?.choices?.travel_styles ? { travel_styles: { ...mergeStyles(prev.travel_styles, settings.choices.travel_styles), active: prev.travel_styles?.active ?? '' } } : {}),
         }));
+        // So is the passport: without this the push below would clear the account's.
+        if (passportNeedsWriteBack(loadPassport(), settings?.passport)) setWriteBack((n) => n + 1);
+        mergePassportIntoDevice(settings?.passport);
         if (tasteNeedsWriteBack(localTaste, accountTaste)) setWriteBack((n) => n + 1);
       }).catch(() => {}).finally(() => { hydratedRef.current = true; });
       return;
@@ -91,6 +97,7 @@ export function useAccountSync({
     fetchUserSettings(user.id).then((settings) => {
       const localTaste = choicesRef.current?.taste;
       if (tasteNeedsWriteBack(localTaste, settings?.choices?.taste)) setWriteBack((n) => n + 1);
+      if (passportNeedsWriteBack(loadPassport(), settings?.passport)) setWriteBack((n) => n + 1);
       if (!settings) return;
       if (settings.choices) {
         // The departure airport chosen on THIS device wins over the one in the
@@ -141,6 +148,7 @@ export function useAccountSync({
       // that only grows, so a union loses nothing marked on either side.
       if (Array.isArray(settings.visitedCountries)) mergeVisitedCountries(settings.visitedCountries);
       if (settings.savedLists && typeof settings.savedLists === 'object') mergeSavedListsIntoDevice(settings.savedLists);
+      mergePassportIntoDevice(settings.passport);
     }).catch(() => {}).finally(() => { hydratedRef.current = true; });
     // The setters are App's useState setters, stable for the page's life, so
     // listing them never re-runs the pull; appliedForRef guards it regardless.
@@ -169,11 +177,12 @@ export function useAccountSync({
         favorites: writeFavList(favorites),
         visitedCountries,
         savedLists,
+        passport,
       }).catch(() => {});
     }, 1200);
     return () => clearTimeout(t);
     // writeBack (T764): one push after a sign-in merge that added to the account's taste.
-  }, [user, choices, priceMode, countryFilter, tripKinds, ratingRange, gemOnly, unescoOnly, topBeachOnly, sortKey, favorites, lang, visitedCountries, savedLists, writeBack]);
+  }, [user, choices, priceMode, countryFilter, tripKinds, ratingRange, gemOnly, unescoOnly, topBeachOnly, sortKey, favorites, lang, visitedCountries, savedLists, passport, writeBack]);
 
   const handleSaveTrip = useCallback(async (destination) => {
     if (!user) { setAuthModalOpen(true); throw new Error('Sign in to save trips'); }

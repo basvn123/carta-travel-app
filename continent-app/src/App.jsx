@@ -2285,7 +2285,7 @@ function TravelApp() {
         leaveRegionPage={leaveRegionPage} onAccountView={onAccountView}
         openDayForDest={openDayForDest} openDetail={openDetail}
         openExploreSection={openExploreSection} openFeature={openFeature}
-        openFeatureFrom={openFeatureFrom} openGuides={openGuides} openStyleSpend={openStyleSpend}
+        openFeatureFrom={openFeatureFrom} openStyleSpend={openStyleSpend}
         openPlanInList={openPlanInList} openRegionPage={openRegionPage} openSaved={openSaved}
         openTogether={openTogether} openTripForCountry={openTripForCountry}
         openTripInPlanner={openTripInPlanner} openTripStyles={openTripStyles}

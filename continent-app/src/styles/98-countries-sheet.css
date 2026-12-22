@@ -1,0 +1,66 @@
+/* The countries as stamps (VisitedCountriesSheet): its own file because Account
+   opens the sheet too (K1, the account round). Loaded by MyTripsTabs.jsx. */
+.fsheet.mte-menu-sheet.mte-pp .fsheet-title { font-size: var(--text-rz-sheet); letter-spacing: -0.01em; }
+.fsheet.mte-menu-sheet.mte-pp .fsheet-head { padding: 10px var(--space-4) 6px 22px; }
+.fsheet.mte-menu-sheet.mte-pp .fsheet-grab { width: 44px; height: 5px; margin-bottom: 12px; translate: -3px;
+ background: var(--rz-grab); }
+@media (max-width: 768px) { .fsheet.mte-menu-sheet.mte-pp { border-radius: var(--radius-rz-sheet) var(--radius-rz-sheet) 0 0; } }
+.fsheet.mte-menu-sheet.mte-pp .fsheet-close { width: 46px; height: 46px; margin-right: 0; background: var(--r2-tile); }
+.fsheet.mte-menu-sheet.mte-pp .fsheet-close svg { width: 20px; height: 20px; stroke-width: 2.4; }
+
+.fsheet.mte-menu-sheet.mte-pp .fsheet-body { padding: 0 var(--space-4) calc(30px + var(--safe-bottom, 0px)); }
+.mte-pp-hero { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin: 6px 6px 2px; }
+.mte-pp-big { margin: 0; }
+.mte-pp-n { display: flex; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+.mte-pp-n b { display: inline-block; font-size: var(--text-rz-n); font-weight: 900; line-height: 0.82; letter-spacing: -0.045em; color: var(--umber-700); }
+.mte-pp-n small { font-size: var(--text-rz-n-of); font-weight: 900; line-height: 0.82; letter-spacing: -0.01em; color: var(--rz-mute); }
+.mte-pp-land { margin: 0; font-size: var(--text-rz-note); font-weight: 750; line-height: 1.3; text-align: end; color: var(--rz-mute); }
+.mte-pp-land b { display: block; font-size: var(--text-rz-n-of); font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+
+.mte-pp-rg { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-3); margin: 24px 6px 12px; }
+.mte-pp-rg h3 { margin: 0; font-size: var(--text-rz-pass-of); font-weight: 900; line-height: 1.27; color: var(--text); }
+.mte-pp-rc { display: inline-flex; align-items: center; gap: var(--space-1); line-height: 1.27; font-size: var(--text-rz-note); font-weight: 850; color: var(--umber-700); font-variant-numeric: tabular-nums; }
+.mte-pp-seal { display: grid; place-items: center; width: 20px; height: 20px; margin-block: -3px; border-radius: var(--radius-pill); background: var(--umber-700); color: var(--plan-cream); rotate: -10deg; }
+
+.mte-pp-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
+/* The longest name (Liechtenstein) stays on one line, whole, on the narrowest phone. */
+@media (max-width: 375px) {
+  .mte-pp-grid { column-gap: 4px; }
+  .mte-pp-grid .mte-pp-nm { font-size: var(--text-micro); }
+}
+@media (min-width: 560px) { .mte-pp-grid {
+ grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } }
+.mte-pp-st { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; border-radius: var(--radius-card); background: none; color: var(--rz-mute); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mte-pp-st:disabled { cursor: default; }
+.mte-pp-st:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.mte-pp-disc { position: relative; display: grid; place-items: center; width: var(--rz-stamp); height: var(--rz-stamp); border-radius: var(--radius-pill); background: var(--rz-stamp-off); transition: transform var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-settle); }
+.mte-pp-flag { position: relative; z-index: 1; display: block; width: 32px; height: 23px; overflow: hidden; border-radius: var(--radius-rz-flag); filter: grayscale(1); opacity: 0.45; }
+.mte-pp-flag .country-flag { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+.mte-pp-st:active .mte-pp-disc { transform: scale(0.92); }
+.mte-pp-nm { max-width: 100%; font-size: var(--text-mt-note); font-weight: 800; line-height: 1.2; text-align: center; overflow-wrap: break-word; hyphens: auto; }
+.mte-pp-dt { display: inline-flex; align-items: center; gap: 1px; margin-top: -6px; font-size: var(--text-caption); font-weight: 800; line-height: 1.2; color: var(--umber-700); }
+.mte-pp-dt:empty { display: none; }
+
+/* On your record, by a trip or by hand: one brown stamp, stitched and a little turned. */
+.mte-pp-st.is-trip,
+.mte-pp-st.is-hand { color: var(--text); }
+.mte-pp-st.is-trip .mte-pp-disc,
+.mte-pp-st.is-hand .mte-pp-disc { background: var(--rz-stamp-on); transform: rotate(5deg); }
+.mte-pp-st.is-trip .mte-pp-disc::before,
+.mte-pp-st.is-hand .mte-pp-disc::before { content: ""; position: absolute; inset: 5px; border: 1.5px dashed var(--rz-stamp-stitch); border-radius: var(--radius-pill); }
+.mte-pp-st.is-trip .mte-pp-flag,
+.mte-pp-st.is-hand .mte-pp-flag { filter: none; opacity: 1; box-shadow: var(--shadow-rz-flag-ring); }
+.mte-pp-st.is-trip:active .mte-pp-disc,
+.mte-pp-st.is-hand:active .mte-pp-disc { transform: rotate(5deg) scale(0.92); }
+.mte-pp-ink { position: absolute; inset: 0; border-radius: var(--radius-pill); pointer-events: none; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mte-pp-n b.is-roll { animation: mte-pp-roll var(--dur-reveal) var(--ease-pop) both; }
+  .mte-pp-rc.is-bump { animation: mte-pp-bump var(--dur-pop) var(--ease-pop) both; }
+  .mte-pp-st.is-just .mte-pp-disc { animation: mte-pp-slam var(--dur-reveal) var(--ease-pop) both; }
+  .mte-pp-st.is-just .mte-pp-ink { border: 3px solid color-mix(in srgb, var(--umber-600) 55%, transparent); animation: mte-pp-ink var(--dur-reveal) var(--ease-out) var(--dur-1) both; }
+}
+@keyframes mte-pp-roll { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes mte-pp-bump { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
+@keyframes mte-pp-slam { 0% { transform: scale(1.7) rotate(-14deg); opacity: 0; } 50% { transform: scale(0.9) rotate(7deg); opacity: 1; } 72% { transform: scale(1.05) rotate(4deg); } 100% { transform: rotate(5deg); } }
+@keyframes mte-pp-ink { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.75); opacity: 0; } }

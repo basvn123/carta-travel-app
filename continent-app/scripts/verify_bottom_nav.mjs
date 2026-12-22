@@ -169,17 +169,18 @@ await page.waitForTimeout(1200);
 check('Signed out, Sign in is the page pill, once', (await page.locator('.page-face .signin-pill:visible').count()) === 1);
 await page.locator('.page-face .account-door:visible').first().click();
 await page.waitForTimeout(1200);
-check('the face opens the account page', await page.locator('.ac-panel').isVisible());
+check('the face opens the account page', await page.locator('.account-panel.ap').isVisible());
 check('Account has an address', /[?&]tab=account/.test(page.url()), page.url());
 check('on Account the bar marks nothing', (await page.locator('.bottom-nav-item.active').count()) === 0);
-check('Account carries "How Viantra works"', /how viantra works/i.test(await page.locator('.ac-panel').innerText().catch(() => '')));
+// K1 (the account round): "How Viantra works" stands under Help.
+check('Account carries Help', await page.locator('.account-panel.ap a[href*="view=help"]').isVisible());
 check('Account shows no face of its own', (await page.locator('.page-face:visible').count()) === 0);
 await page.screenshot({ path: 'shots/bottom-nav-account.png' });
 
 // Back closes Account (each page is a step in the history).
 await page.goBack();
 await page.waitForTimeout(800);
-check('Back closes Account', !(await page.locator('.ac-panel').isVisible().catch(() => false)));
+check('Back closes Account', !(await page.locator('.account-panel.ap').isVisible().catch(() => false)));
 await page.locator('.page-face .signin-pill:visible').first().click();
 // A build without Supabase keys has no accounts: requestAuth then says so in
 // a status note instead of opening the dialog. Either proves the pill is wired.

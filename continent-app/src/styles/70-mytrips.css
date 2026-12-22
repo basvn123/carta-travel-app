@@ -1036,13 +1036,13 @@
    rises like a sheet, a saved row's new note or list picker reveals. Nothing
    moves at first paint; reduced motion shows the end state. */
 .mt-menu-pop, .mt-name-form, .mt-note-form, .mt-pick-lists, .mt-today-note, .mt-recap-note,
-.mt-sheet-note, .mt-read, .ac-out-ask { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
+.mt-sheet-note, .mt-read { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 
 .mt-tl-item, .mt-step { transition: color var(--dur-1) var(--ease-out); }
 .mt-step-mark, .mt-tl-item .icon-btn { transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), scale var(--dur-tick) var(--ease-tick); }
 @media (prefers-reduced-motion: reduce) {
   .mt-menu-pop, .mt-name-form, .mt-note-form, .mt-pick-lists, .mt-today-note, .mt-recap-note,
-  .mt-sheet-note, .mt-read, .ac-out-ask { animation: none; }
+  .mt-sheet-note, .mt-read { animation: none; }
 }
 /* The trip's day on the signpost plate: the plate's own inks (on-plate for
    the figure, beige for the party's total). */

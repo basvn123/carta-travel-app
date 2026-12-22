@@ -1,7 +1,6 @@
 /**
- * What Jouw smaak (TasteChips) reads, published by My trips (G12 decision 7:
- * the chips moved into the Style Studio, which has no trips or saves of its
- * own). The last inputs are kept for the session and in localStorage, so the
+ * What Account's interests read (choices/InterestsChoice.jsx), published by My
+ * trips, because Account has no trips or saves of its own. The last inputs are kept for the session and in localStorage, so the
  * studio shows the profile on a fresh load too.
  */
 const KEY = 'carta.tasteInputs.v1';

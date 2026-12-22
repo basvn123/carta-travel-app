@@ -10,7 +10,7 @@
  * Pure apart from calling the setters it is given; no React.
  */
 import {
-  withDateMode, withMonth, withTripNights, withWay, withPriceView, withPriceSpan, withStart,
+  withDateMode, withMonth, withTripNights, withWay, withPriceView, withPriceSpan, withStart, withStay, withLifestyle,
   legacyFlex, legacyXm, isYm, addMonth,
 } from './model.js';
 import { nearestTown, countryStartTown, countryAirports } from './start.js';
@@ -92,5 +92,9 @@ export function makeSettingsSetters(deps = {}) {
     setWay(mode) { setChoices(withWay(mode)); },
     setPriceView(view) { setChoices(withPriceView(view)); },
     setPriceSpan(span) { setChoices(withPriceSpan(span)); },
+    // The bed and how you eat (K1, Account's choices): the same two fields the
+    // studio saves, so the style in use follows them (useTravelStyles rule 1).
+    setStay(tier) { setChoices(withStay(tier)); },
+    setLifestyle(ls) { setChoices(withLifestyle(ls)); },
   };
 }

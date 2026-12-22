@@ -124,24 +124,27 @@ const rightEdge = async (page, sel) => {
   // K1 (reel tabs v2): Account is the page face on a phone.
   await page.locator('.page-face .account-door:visible').first().click();
   await page.waitForTimeout(900);
-  // T1089: Account's overview lists Language and Currency as rows (.ac-row);
-  // Language opens Preferences, whose Language row opens a radio list.
-  const rowOf = (name) => page.locator('.ac-row:visible', { hasText: name }).first();
-  check('account overview carries the language row', await rowOf('Language').isVisible());
-  check('account carries the currency row', await rowOf('Currency').isVisible());
-  check('account has a How Viantra works row to Home',
-    /tab=home/.test(await page.locator('a.ac-row[href*="tab=home"]').first().getAttribute('href').catch(() => '') || ''));
-  await rowOf('Language').click();
-  await page.waitForTimeout(1500);
+  // K1 (the account round): Help holds the way to Home; App holds the
+  // language, whose row opens a radio list under itself.
+  const rowOf = (name) => page.locator('.ap-row:visible', { hasText: name }).first();
+  await rowOf('Help').click();
+  await page.waitForTimeout(800);
+  check('Help has a How Viantra works row to Home',
+    /tab=home/.test(await page.locator('a.ap-row[href*="tab=home"]').first().getAttribute('href').catch(() => '') || ''));
+  await page.locator('.ap-back').click();
+  await page.waitForTimeout(800);
+  check('the App row says the language in use', /english/i.test(await rowOf('App').innerText()));
+  await rowOf('App').click();
+  await page.waitForTimeout(800);
   await rowOf('Language').click();
   await page.waitForTimeout(800);
-  const opts = page.locator('.ac-langs [role="radio"]');
+  const opts = page.locator('.ap-open [role="radio"]');
   check('all six languages listed', await opts.count() === 6, String(await opts.count()));
   await page.screenshot({ path: `${SHOTS}/top-bar-account-lang.png` });
 
   await opts.filter({ hasText: 'Deutsch' }).click();
   await page.waitForTimeout(700);
-  const active = await page.locator('.ac-row:visible', { hasText: /Sprache|Language/ }).first().innerText().catch(() => '');
+  const active = await page.locator('.ap-row:visible', { hasText: /Sprache|Language/ }).first().innerText().catch(() => '');
   check('picked language marked active', /deutsch/i.test(active), active.replace(/\s+/g, ' ').trim());
   // T1089: the bottom bar's last label (My trips) is the relabel probe.
   const passDe = await page.locator('.bottom-nav-item .bottom-nav-label').last().innerText().catch(() => '');

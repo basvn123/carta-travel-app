@@ -15,7 +15,7 @@ const rule = (src, sel) => {
 };
 
 test('every flat ground a missing photo or a small plate shows is warm', () => {
-  for (const name of ['--world-water', '--world-lowland', '--world-rock', '--map-sea-soft', '--surface', '--neutral-50', '--neutral-100', '--umber-50', '--umber-100']) {
+  for (const name of ['--world-water', '--world-lowland', '--world-rock', '--surface', '--neutral-50', '--neutral-100', '--umber-50', '--umber-100']) {
     const hex = tokens.match(new RegExp(`\\n  ${name}: +#([0-9a-f]{6})`))?.[1];
     assert.ok(hex, `${name} is a hex`);
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));

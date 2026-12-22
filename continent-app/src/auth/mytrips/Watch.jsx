@@ -7,7 +7,7 @@ import { listWatched, subscribeWatch, syncWatch, browserStorage } from '../../li
    (K1, reel tabs v2, checkpoint E, commit 7). */
 
 /** The followed items, current across tabs; synced once with the account
- *  where Saved mounts (as TasteChips does for taste). */
+ *  where Saved mounts (as useTasteProfile does for taste). */
 export function useWatched({ sync = true } = {}) {
   const { user } = useAuth();
   const [items, setItems] = useState(() => listWatched());
