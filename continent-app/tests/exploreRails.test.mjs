@@ -85,7 +85,9 @@ test('the new rail titles and the named See all exist in all six languages', () 
 test('a rail card: the figure on the name line, the basis after the country, the tile at the end', () => {
   const rails = read('src/browse/ExploreRails.jsx');
   assert.match(rails, /<span className="xrc-head">[\s\S]*<FigureAmount fig=\{fig\} className="xrc-fig" \/>/);
-  assert.match(rails, /<span className="xrc-basis" aria-hidden="true">\{fig\.basis\}<\/span>/);
+  assert.match(rails, /<span className="xrc-basis">\{fig\.basis\}<\/span>/);
+  // Named by its own words, so what is seen and what is spoken agree (WCAG 2.5.3).
+  assert.match(rails, /<ReceiptButton place=\{p\} cost=\{p\.cost\} model=\{fig\.model\} className="xrc-text">/);
   assert.match(rails, /<SeeAllTile r=\{r\} rest=\{r\.rows\.slice\(CAP\)\}/);
   // The stretched link carries the place's name; no button sits inside it.
   const link = rails.slice(rails.indexOf('<a className="hs-rcard-link"'), rails.indexOf('</a>'));

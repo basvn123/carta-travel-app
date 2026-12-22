@@ -12,7 +12,7 @@
 //   1. The bar's contents and order, the + and its word, 48 px targets, the
 //      terracotta, five equal slots, the pill behind the place showing.
 //   2. Centred: the + on the centre line (360, 390, 820, 1023).
-//   3. Floating: 21 px in from each side (centred at 440 px on a tablet), 10
+//   3. Floating: 21 px in from each side (8 px under 390, centred at 440 px on a tablet), 10
 //      px over the bottom edge; with a 34 px bottom inset 21 px over it and
 //      --bottom-nav-h 83 px.
 //   4. No header below 1024; at 1024 the header shows and the dock is gone.
@@ -203,7 +203,7 @@ for (const [width, height] of [[360, 780], [390, 844], [820, 1180], [1023, 800]]
       bare: tb ? tb.classList.contains('is-bare') : false,
     };
   });
-  const side = Math.max(21, (g.iw - 440) / 2);
+  const side = Math.max(width < 390 ? 8 : 21, (g.iw - 440) / 2);   // a small phone's bar is wider, so its words clear the pill
   check(`${width}: five places`, g.n === 5, String(g.n));
   check(`${width}: the + is on the centre line within 1 px`, Math.abs(g.centre - g.iw / 2) <= 1, `${g.centre} vs ${g.iw / 2}`);
   check(`${width}: the bar floats centred, ${Math.round(side)} px in, 10 px over the bottom edge`,

@@ -915,7 +915,7 @@ html.kbd-open .settings-done { display: none; }
 .top-bar { background: var(--surface-page); border-bottom: var(--stroke-hair) solid var(--border); }
 /* K1 note 13 on checkpoint F: the header has no ground of its own. It takes the ground the tab
    starts on, so header and page read as one surface with no edge: stone on Explore, Plan's sand
-   where Plan, My trips and Friends start on the melt, Friends' wash carried up. Home's film keeps
+   where Plan, My trips and Friends start on the melt. Home's film keeps
    its own bar (61-v6-home.css). (:has cannot nest, so each melt screen is named by what it holds.) */
 @media (min-width: 1024px) {
   .top-bar { border-bottom-color: transparent; }
@@ -924,19 +924,16 @@ html.kbd-open .settings-done { display: none; }
   }
   /* the cut-paper icons cut to the ground they stand on */
   :root:not([data-home-film]):has(.pf :is(.pfx, .pf-q, .tff-wait, .tff-trips, .tff-tp), .mytrips.mte .saved-trips-panel.open, .vr-panel .vr-wash) .top-bar .app-header { --icon-cut: var(--plan-sand); }
-  /* as specific as the rule above and after it, so Friends' wash wins */
-  :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
 }
 /* Below 1024 px the bar is bare (only the top inset): on Plan home it goes
    clear, so the place photo runs up under the status bar (owner 2026-12-08;
    90-plan-home.css starts the page at the top edge). */
 @media (max-width: 1023px) {
   :root:has(.pf > .pfx) .top-bar { background: transparent; border-bottom-color: transparent; }
-  /* My trips and Friends start on the sand: the strip under the status bar
+  /* My trips starts on the sand (Friends says so in 99-polish-v.css): the strip under the status bar
      takes it too, so the top of the screen is one colour (owner 2026-12-08:
      "the colour is not aligned"). */
   :root:not([data-home-film]):has(.mytrips.mte .saved-trips-panel.open) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
-  :root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--wash-ground-above), var(--plan-sand); }
 }
 .app-header .app-header-brand { gap: 10px; text-decoration: none; }
 /* K1: the Viantra arch is 5:6, so it is sized by height and keeps its shape.

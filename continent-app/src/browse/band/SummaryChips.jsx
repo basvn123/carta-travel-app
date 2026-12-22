@@ -96,7 +96,7 @@ export function SummaryChips({ items, className = '', lead = null, pinStyle = fa
     const Ico = glyphOf(it.icon);
     const isStyle = it.key === 'style';
     const text = (pin || short) && it.short ? it.short : it.text;
-    const name = t('band.chipAria', { text: it.text }) + (isStyle && changed ? `. ${t('styles.kickerChanged')}` : '');
+    const name = t('band.chipAria', { text }) + (isStyle && changed ? `. ${t('styles.kickerChanged')}` : '');
     return (
       <Pressable key={it.key}
         className={`band-chip${isStyle ? ' is-style' : ''}${pin && pinCut ? ' is-cut' : ''}`}

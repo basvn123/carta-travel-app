@@ -170,8 +170,10 @@ body:has([aria-modal="true"]) .corner-slot { opacity: 0; visibility: hidden; }
    control (verify_map round G). The map keeps its corner (has-map-corner). */
 @media (min-width: 769px) and (max-width: 1023px) {
   html:not(.has-map-corner) .explore-shell { background: var(--surface-page); }
+  /* No `bottom` here: the list is position: relative in its shell from 769 px,
+     so an offset lifted the whole list 72 px and put the category tabs and the
+     List and Map switch under the band. */
   html:not(.has-map-corner) .explore-shell .explore-tab {
-    bottom: var(--bottom-nav-h);
     margin-bottom: calc(var(--corner-size) + var(--corner-gap) + var(--space-2));
     border-bottom: var(--stroke-hair) solid var(--border-soft);
     padding-bottom: 0;

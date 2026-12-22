@@ -177,7 +177,7 @@ export function TravelTicket({ v, href, onOpen, children }) {
         <span className="ac-tk-home">
           <span className="ac-tk-lab">{t('ac.home')}</span>
           {code ? <b className="ac-tk-code">{code}</b> : <b className="ac-tk-town">{v.home}</b>}
-          {code && <span className="ac-tk-city">{v.home}</span>}
+          {code && <span className="ac-tk-city">{localTownName(code, v.home, t.lang)}</span>}
           <span className="ac-tk-leg" aria-hidden="true"><i /><em /><HouseIcon.flight size={16} /></span>
         </span>
         <span className="ac-tk-who">

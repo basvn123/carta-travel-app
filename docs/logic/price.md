@@ -332,7 +332,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 ### PRICE-039 The four cost tiles
 - Decides: the trip's cost in four tiles that always add up to the total.
 - Rule: Flights or Driving = travel + flights + airport (+ drive when driving); Getting around = between + car + daytrips (+ drive when flying); Stay = beds; Food = days. The travel tile is `missing` when a way there or home has no figure (not driving, not a legacy typed pair, nothing typed, no Carta cost, no typed own fare); a tile at 0 that is not missing is `empty` ("not needed"), never EUR 0.
-- Constant: `costTiles`, `tileOfLine` in `continent-app/src/lib/price/tiles.js:14`
+- Rule: Getting around with nothing to price (no leg between stops, no day trip, no hire car, not driving) is `absent`: it has no row and never reads "not yet"; one with a leg or a hire car without a figure reads "not yet" and the total "so far" (K1, 2026-12-22, note 86).
+- Constant: `aroundNeeded`, `costTiles`, `tileOfLine` in `continent-app/src/lib/price/tiles.js:18`
+- Test: `continent-app/tests/aroundAbsent.test.mjs` :: "one town by public transport: getting around is absent, the total is whole"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "tiles add up to the total: ${name}"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "no flight found marks the travel tile missing, never as a €0 price"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "a drive trip's first tile is driving and holds the drive"
