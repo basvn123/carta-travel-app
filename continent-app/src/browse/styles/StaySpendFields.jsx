@@ -29,15 +29,11 @@ import { Head, RadioGroup, Tile, Track } from './studioKit.jsx';
 export function StaySpendFields({ stay, lifestyle, stayTiers, onStay, onLifestyle }) {
   const { t } = useI18n();
   const ls = lifestyle || {};
-  const cadence = ls.cadence || 'week';
   const tiles = React.useMemo(() => offeredSleepGroups(stayTiers).map((g) => ({ ...g, Icon: SLEEP_ICONS[g.key] })), [stayTiers]);
   const group = sleepGroupOf(stay);
   const tile = tiles.find((g) => g.key === group) || null;
   const kinds = tile ? optionsFor(tile) : [];
   const preset = matchProfile(ls);
-  const [tuned, setTuned] = React.useState(false);
-  const setCount = (key, v) => onLifestyle({ ...ls, [key]: v });
-  const maxFor = (key) => PERIOD_FIELDS.find((f) => f.key === key).max[cadence];
 
   return (
     <>
@@ -71,33 +67,47 @@ export function StaySpendFields({ stay, lifestyle, stayTiers, onStay, onLifestyl
         </RadioGroup>
       </section>
 
-      <section className="stp-sec">
-        <Pressable className="stp-fold" aria-expanded={tuned} aria-controls="stp-tune" onClick={() => setTuned(!tuned)}>
-          <HouseIcon.tune size={20} className="stp-fold-ic" />
-          <span className="stp-fold-word">{t('lifestyle.fineTune')}</span>
-          <HouseIcon.next size={18} className="stp-fold-chev" />
-        </Pressable>
-        {tuned && (
-          <div className="stp-tune" id="stp-tune">
-            <Track
-              label={t('studio.cadence')}
-              small
-              value={cadence}
-              onChange={(c) => onLifestyle(toCadence(ls, c))}
-              options={[{ value: 'week', label: t('lifestyle.perWeek') }, { value: 'day', label: t('lifestyle.perDay') }]}
-            />
-            <Count label={t('lifestyle.dinnersOut')} value={ls.dinners_per_week ?? 0} max={maxFor('dinners_per_week')} onChange={(v) => setCount('dinners_per_week', v)} />
-            <Count label={t('lifestyle.casualMeals')} value={ls.lunches_per_week ?? 0} max={maxFor('lunches_per_week')} onChange={(v) => setCount('lunches_per_week', v)} />
-            <Count label={t('lifestyle.fastFood')} value={ls.fastfood_per_week ?? 0} max={maxFor('fastfood_per_week')} onChange={(v) => setCount('fastfood_per_week', v)} />
-            <Count label={t('lifestyle.cookAtHome')} value={ls.self_catered_days_per_week ?? 0} max={maxFor('self_catered_days_per_week')} onChange={(v) => setCount('self_catered_days_per_week', v)} />
-            <Count label={t('lifestyle.drinksAtBars')} value={ls.drinks_per_week ?? 0} max={maxFor('drinks_per_week')} onChange={(v) => setCount('drinks_per_week', v)} />
-            {/* Always a day count, whatever the cadence: nobody plans coffee by the week. */}
-            <Count label={t('lifestyle.coffeesPerDay')} value={ls.coffees_per_day ?? 0} max={COFFEE_MAX} onChange={(v) => setCount('coffees_per_day', v)} />
-            <Count label={t('lifestyle.clubNights')} value={ls.club_nights_per_week ?? 0} max={maxFor('club_nights_per_week')} onChange={(v) => setCount('club_nights_per_week', v)} />
-          </div>
-        )}
-      </section>
+      <LifestyleCounts lifestyle={ls} onLifestyle={onLifestyle} />
     </>
+  );
+}
+
+/** The seven counts behind a preset, closed until asked for. Account's Eten
+ *  en tempo draws the same fold on the live settings (auth/account/choices). */
+export function LifestyleCounts({ lifestyle, onLifestyle }) {
+  const { t } = useI18n();
+  const ls = lifestyle || {};
+  const cadence = ls.cadence || 'week';
+  const [tuned, setTuned] = React.useState(false);
+  const setCount = (key, v) => onLifestyle({ ...ls, [key]: v });
+  const maxFor = (key) => PERIOD_FIELDS.find((f) => f.key === key).max[cadence];
+  return (
+    <section className="stp-sec">
+      <Pressable className="stp-fold" aria-expanded={tuned} aria-controls="stp-tune" onClick={() => setTuned(!tuned)}>
+        <HouseIcon.tune size={20} className="stp-fold-ic" />
+        <span className="stp-fold-word">{t('lifestyle.fineTune')}</span>
+        <HouseIcon.next size={18} className="stp-fold-chev" />
+      </Pressable>
+      {tuned && (
+        <div className="stp-tune" id="stp-tune">
+          <Track
+            label={t('studio.cadence')}
+            small
+            value={cadence}
+            onChange={(c) => onLifestyle(toCadence(ls, c))}
+            options={[{ value: 'week', label: t('lifestyle.perWeek') }, { value: 'day', label: t('lifestyle.perDay') }]}
+          />
+          <Count label={t('lifestyle.dinnersOut')} value={ls.dinners_per_week ?? 0} max={maxFor('dinners_per_week')} onChange={(v) => setCount('dinners_per_week', v)} />
+          <Count label={t('lifestyle.casualMeals')} value={ls.lunches_per_week ?? 0} max={maxFor('lunches_per_week')} onChange={(v) => setCount('lunches_per_week', v)} />
+          <Count label={t('lifestyle.fastFood')} value={ls.fastfood_per_week ?? 0} max={maxFor('fastfood_per_week')} onChange={(v) => setCount('fastfood_per_week', v)} />
+          <Count label={t('lifestyle.cookAtHome')} value={ls.self_catered_days_per_week ?? 0} max={maxFor('self_catered_days_per_week')} onChange={(v) => setCount('self_catered_days_per_week', v)} />
+          <Count label={t('lifestyle.drinksAtBars')} value={ls.drinks_per_week ?? 0} max={maxFor('drinks_per_week')} onChange={(v) => setCount('drinks_per_week', v)} />
+          {/* Always a day count, whatever the cadence: nobody plans coffee by the week. */}
+          <Count label={t('lifestyle.coffeesPerDay')} value={ls.coffees_per_day ?? 0} max={COFFEE_MAX} onChange={(v) => setCount('coffees_per_day', v)} />
+          <Count label={t('lifestyle.clubNights')} value={ls.club_nights_per_week ?? 0} max={maxFor('club_nights_per_week')} onChange={(v) => setCount('club_nights_per_week', v)} />
+        </div>
+      )}
+    </section>
   );
 }
 

@@ -81,6 +81,16 @@ import { formatMoney } from './money.js';
  */
 export const PASSES_ON = false;
 
+/**
+ * The one switch for the two e-mails a traveller can ask for (a saved place
+ * gets cheaper, a trip comes up). Off: Account shows no E-mails row or page,
+ * because nothing is ever sent: no mail provider key is set. What was switched
+ * on before stays stored. The owner's step that ends this is in
+ * docs/owner/supabase-migrations.md (RESEND_API_KEY and the sender names);
+ * then set this to true.
+ */
+export const EMAILS_ON = false;
+
 export const TIER_ORDER = ['free', 'trip', 'year'];
 
 /**

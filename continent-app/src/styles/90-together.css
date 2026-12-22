@@ -235,9 +235,9 @@
    reveal; nothing moves at first paint beyond the view's own arrival, and
    reduced motion shows the end state. */
 .tg-route { animation: hs-route-in var(--dur-2) var(--ease-out) both; }
-.tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
+.tg-panel .auth-error { animation: hs-reveal var(--dur-2) var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
-  .tg-route, .tg-panel .auth-error, .tg-panel .auth-notice-inline { animation: none; }
+  .tg-route, .tg-panel .auth-error { animation: none; }
 }
 
 /* ── One panel grammar (account lane, design pass 1) ─────────────────────

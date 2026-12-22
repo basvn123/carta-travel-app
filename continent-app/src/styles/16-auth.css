@@ -125,7 +125,6 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.auth-form-inline { gap: var(--space-4); }
 
 .auth-field {
   display: flex;
@@ -197,14 +196,6 @@
 .privacy-table th { font-weight: 600; color: var(--text); border-bottom: 1px solid var(--border); }
 .privacy-table td { border-bottom: 1px solid var(--border-soft); }
 
-/* Account deletion and export confirms: the two buttons of an in-place form. */
-.account-delete-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.account-delete-btn { background: var(--danger); border-color: var(--danger); color: var(--action-text); }
-@media (hover: hover) {
-  .account-delete-btn:hover:not(:disabled) { background: var(--danger-dark); border-color: var(--danger-dark); }
-}
-.account-delete-btn:disabled { opacity: 0.6; cursor: default; }
-
 /* Text links in the forms are kit quiet Buttons; these place them. */
 .auth-link.btn { min-height: var(--tap); padding-inline: var(--space-2); }
 .auth-forgot { align-self: flex-end; margin-top: calc(-1 * var(--space-2)); }
@@ -247,12 +238,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-}
-.auth-notice-inline {
-  padding: 0;
-  color: var(--text-2);
-  background: transparent;
-  font-size: var(--text-body);
 }
 
 /* ─── Entry gate (sign in / create account / continue as guest) ─── */

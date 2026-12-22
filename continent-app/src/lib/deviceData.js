@@ -43,6 +43,8 @@ export const DEVICE_THING_KEYS = [
   'carta.accountSync.v1',
   // T1152: the traveller's yes and no on their taste chips.
   'carta.taste.v1',
+  // K1: which passport group the traveller travels on (lib/passport.js).
+  'carta.passport.v1',
 ];
 
 /** IndexedDB databases that hold the traveller's own files. */

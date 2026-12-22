@@ -61,7 +61,8 @@ if (typeof window !== 'undefined') {
   });
 }
 
-function useOnline() {
+// eslint-disable-next-line react-refresh/only-export-components -- the account page asks the same question
+export function useOnline() {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
   useEffect(() => {
     const on = () => setOnline(true);
@@ -71,6 +72,21 @@ function useOnline() {
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
   return online;
+}
+
+/** Is there a way to put Viantra on this device's home screen, and is it not
+ *  there yet? `prompt` calls the browser's own; without one (iOS Safari) the
+ *  caller says how. */
+// eslint-disable-next-line react-refresh/only-export-components -- one module owns the browser's install event
+export function useInstall() {
+  const [deferred, setDeferred] = useState(kept);
+  useEffect(() => { listeners.add(setDeferred); return () => { listeners.delete(setDeferred); }; }, []);
+  const prompt = deferred ? async () => {
+    try { deferred.prompt(); await deferred.userChoice; } catch { /* the browser refused */ }
+    kept = null;
+    listeners.forEach((fn) => fn(null));
+  } : null;
+  return { can: !isStandalone() && (Boolean(deferred) || isIosSafari()), prompt };
 }
 
 export function InstallHint({ hasSavedTrip }) {

@@ -89,8 +89,8 @@ const SCREENS = {
   'plan-wizard': async (p) => { await go(p, '?tab=plan&cc=IT', '.wz-head-menu'); },
   'plan-review': (p) => walkWizard(p, false),
   trip: (p) => walkWizard(p, true),
-  account: async (p) => { await go(p, '?tab=account&accountmock', '.account-panel, main'); },
-  'account-guest': async (p) => { await go(p, '?tab=account&accountmock=guest', '.account-panel, main'); },
+  account: async (p) => { await go(p, '?tab=account&accountmock', '.account-panel'); },
+  'account-guest': async (p) => { await go(p, '?tab=account&accountmock=guest', '.account-panel'); },
   pricing: async (p) => { await go(p, '?tab=pricing', 'main'); },
   // K1 (reel tabs v2): Plan home and the question flow (checkpoint D1).
   'plan-home': async (p) => { await go(p, '?tab=plan', '.ptk-go'); },
@@ -178,7 +178,9 @@ async function openAdmin(p) {
   });
   await p.goto(`${base}/?tab=account`, { waitUntil: 'domcontentloaded', timeout: 120000 });
   await sleep(3500);
-  await p.locator('.account-nav:visible, .ac-row:visible', { hasText: 'Admin' }).first().click({ timeout: 20000 });
+  // K1 (the account round): the staff door stands under Help.
+  await p.locator('.ap-row[href*="view=help"]').click({ timeout: 20000 });
+  await p.locator('.ap-row:visible', { hasText: 'Admin' }).first().click({ timeout: 20000 });
   await p.locator('.adminpage-lock, .adminpage').first().waitFor({ timeout: 20000 });
   const lock = p.locator('#admin-lock-input');
   if (await lock.count()) {

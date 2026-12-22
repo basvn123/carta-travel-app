@@ -834,17 +834,7 @@
   --umber-900:        #2b211b;
   --umber-950:        #1d1713;
   --on-umber:         #f6ede4;   /* 15.6 on --umber-950 */
-  --on-umber-2:       #d8c8b8;   /* second line on umber */
-  --umber-glass:      rgb(255 255 255 / 0.08);
-  --umber-line:       rgb(255 255 255 / 0.14);
-  --umber-glow:       radial-gradient(70% 55% at 80% 12%, rgb(181 83 44 / 0.7) 0%, rgb(181 83 44 / 0) 70%),
-                      radial-gradient(60% 50% at 0% 0%, rgb(120 72 44 / 0.55) 0%, rgb(120 72 44 / 0) 70%),
-                      linear-gradient(180deg, var(--umber-900) 0%, var(--umber-950) 100%);
-  --map-been-soft:    #d8b998;   /* a visited country on a small plate */
-  --map-land-soft:    var(--surface);
-  --map-sea-soft:     #e8dccb;   /* a deeper sand under the cream land: a drawing, not a map, so no blue sea */
   --text-ticket:      64px;      /* the home airport code on the Your travel ticket, plate face */
-  --text-proof:       72px;      /* the day figure on Your travel's photo */
 
   /* Plan home at reel level (K1, reel tabs v2, checkpoint C approved
      2026-12-01): the photo of the traveller's place melting into a sand
@@ -1160,6 +1150,75 @@
   --radius-pass:      24px;      /* a boarding pass */
   --text-trip-fig:    24px;      /* the trip name on its photo, a pass figure, the pinned total: one size at every width */
   --elev-chip:        0 3px 8px rgb(30 36 33 / 0.06);   /* a day pill, a chosen segment: barely lifted */
+  /* The account round, lane B: the ground of each clay picture (comp 2026-12-22),
+     the tile's own colour where the picture fades out. */
+  --clay-house:       #dcc0a4;
+  --clay-table:       #6f4c39;
+  --clay-coffee:      #dcc4a0;
+  --clay-boot:        #7a584d;
+  --clay-passport:    #cf9d62;
+  --clay-bunk:        #c8913f;
+  --clay-room:        #d3a17c;
+  --clay-hotel:       #b8573a;
+  --clay-cottage:     #604235;
+  /* The account round, lane A: your passport and the pages behind it (comp 2026-12-22). */
+  --ap-ground:        radial-gradient(120% 50% at 100% 0%, var(--umber-50), transparent 60%), radial-gradient(90% 40% at 0% 100%, rgb(236 220 201 / 0.6), transparent 70%), var(--plan-sand);
+  --ap-pass-ground:   radial-gradient(130% 110% at 10% 0%, #b5562f, #8e3f20 48%, #64290f);
+  --ap-pass-foot:     linear-gradient(rgb(60 22 6 / 0), rgb(60 22 6 / 0.55) 40%);   /* the shade the stamps stand on */
+  --ap-stamp-ring:    rgb(165 74 38 / 0.5);
+  --ap-door-trips:    #c98a45;
+  --ap-door-saved:    #e8cdac;
+  --ap-door-friends:  #6b4a38;
+  --ap-mute:          #635a52;   /* a value on a sand card: 4.9 on --r2-tile */
+  --ap-field-edge:    rgb(30 36 33 / 0.5);
+  --ap-switch-off:    rgb(30 36 33 / 0.18);
+  --ap-mask-foot:     linear-gradient(var(--mask-solid) 62%, transparent);
+  --ap-mask-side:     linear-gradient(90deg, transparent, var(--mask-solid) 46%);
+  --ap-mask-tile:     linear-gradient(var(--mask-solid) 74%, transparent 96%);
+  --shadow-ap-pass:   0 30px 44px -26px rgb(90 35 12 / 0.9);
+  --shadow-ap-face:   0 18px 22px -16px rgb(30 10 2 / 0.9);
+  --shadow-ap-stamp:  0 8px 12px -7px rgb(30 10 2 / 0.9);
+  --shadow-ap-out:    inset 0 0 0 2px rgb(142 63 32 / 0.3);
+  --shadow-ap-picked: 0 0 0 3px var(--plan-sand), 0 0 0 6px var(--action);
+  --shadow-ap-switch: inset 0 0 0 1.5px var(--ap-mute);   /* an off switch keeps its edge: 3:1 on the card */
+  --radius-ap-pass:   32px;
+  --radius-ap-stitch: 24px;
+  --radius-ap-door:   28px;
+  --radius-ap-card:   26px;
+  --radius-ap-row:    13px;
+  --text-ap-face:     38px;
+  --text-ap-name:     36px;
+  --text-ap-name-m:   29px;      /* a name of 15 to 18 letters */
+  --text-ap-name-s:   24px;      /* up to 26 */
+  --text-ap-count:    18px;      /* "12 van 43 landen", a tile's value */
+  --text-ap-door-big: 50px;
+  --text-ap-door-n:   38px;
+  --text-ap-door-l:   15px;
+  --text-ap-h2:       24px;
+  --text-ap-title:    27px;
+  --text-ap-guest:    26px;
+  --text-ap-step:     16.5px;
+  --text-ap-val:      14.5px;
+  --cho-scrim:        linear-gradient(180deg, rgb(30 12 4 / 0) 46%, rgb(30 12 4 / 0.8));   /* the word at a picture's foot */
+  --cho-deep:         #1e0c04;   /* what a picture's ground sinks into under its word */
+  --cho-relief:       radial-gradient(circle at 34% 28%, rgb(255 236 214 / 0.2), rgb(40 14 4 / 0.18) 72%);   /* the disc pressed in the clay behind an icon */
+  --radius-cho:       26px;      /* a picture answer */
+  --radius-cho-spine: 10px;      /* a passport's spine side */
+  --radius-cho-line:  5px;       /* the frame printed on its cover, at the spine */
+  --radius-cho-flag:  7px;
+  --shadow-cho-on:    0 0 0 3px var(--plan-sand), 0 0 0 6.5px var(--action);
+  --shadow-cho-pass:  0 18px 24px -18px rgb(50 18 6 / 0.9);
+  --shadow-cho-pass-on: 0 0 0 3px var(--plan-sand), 0 0 0 6px var(--action), 0 24px 28px -18px rgb(50 18 6 / 0.9);
+  --shadow-cho-flag:  0 0 0 2.5px var(--plan-cream), 0 9px 11px -6px rgb(20 6 0 / 0.9);
+  --cho-gold:         #f3dfb4;   /* a passport's print */
+  --cho-gold-line:    rgb(243 223 180 / 0.32);
+  --cho-spine:        linear-gradient(90deg, rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.05) 70%, rgb(255 255 255 / 0.12));
+  --cho-pass-eu:      #6d2a22;
+  --cho-pass-uk:      #4b352b;
+  --cho-pass-free:    #8a5a24;
+  --cho-pass-visa:    #9a4a2b;
+  --text-cho-tile:    18.5px;
+  --text-cho-fine:    15.5px;
   /* Money between people, the Costs tab's balances only (owner 2026-12-02):
      green gets money back, red owes, always with a sign and a word. */
   --money-plus:       #2f6b4f;

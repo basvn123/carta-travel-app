@@ -216,30 +216,23 @@ try {
     console.log('SKIP: no Places tab on Explore');
   }
 
-  // ---- And in the account hub ----
-  // The hub's Stay row (a guest has it too) leads to the Travel view, whose
-  // Stay row opens the studio at step 2 (openStyleSpend). When the hub does
-  // not render here, the check is skipped, not failed.
+  // ---- And in Account ----
+  // K1 (the account round): the Sleep tile says the bed in use and opens its
+  // own sheet, for a guest too.
   await page.getByRole('link', { name: 'Account & preferences' }).first().click({ timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(900);
-  const hubStay = page.locator('.account-panel:visible .ac-row', { has: page.locator('.ac-row-label', { hasText: /^Stay$/ }) }).first();
-  if (!(await hubStay.count())) {
-    console.log('SKIP (needs account): the account hub does not render here');
+  const bed = page.locator('.ap-tile').nth(2);
+  if (!(await bed.count())) {
+    console.log('SKIP (needs account): Account does not render here');
   } else {
-    const said = (await hubStay.innerText()).replace(/\s+/g, ' ');
-    console.log('account row reads:', JSON.stringify(said));
-    if (!/5-star hotel/i.test(said)) fail('the account Stay row does not state the current bed');
-    await hubStay.click();
+    const said = (await bed.innerText()).replace(/\s+/g, ' ');
+    console.log('the Sleep tile reads:', JSON.stringify(said));
+    if (!/hotel/i.test(said)) fail('the Sleep tile does not state the current bed');
+    await bed.click();
     await page.waitForTimeout(900);
-    const travelStay = page.locator('.account-panel:visible button.ac-row', { has: page.locator('.ac-row-label', { hasText: /^Stay$/ }) }).first();
-    if (!(await travelStay.count())) fail('the Travel view has no Stay row');
-    else {
-      await travelStay.click();
-      const opened = await page.locator(STUDIO).waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
-      if (!opened) fail('the account Stay row does not open the studio');
-      else if (!/sleep and eat/i.test(await page.locator(`${STUDIO} .stp-screen h2`).first().innerText())) fail('the account Stay row does not open step 2');
-      await page.screenshot({ path: `${SHOTS}/lifestyle-door-account.png` });
-    }
+    if (!(await page.locator('.cho-sheet').isVisible())) fail('the Sleep tile does not open its sheet');
+    await page.screenshot({ path: `${SHOTS}/lifestyle-door-account.png` });
+    await page.keyboard.press('Escape');
   }
 
   // ---- Phone ----

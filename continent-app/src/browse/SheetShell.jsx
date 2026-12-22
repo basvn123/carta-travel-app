@@ -24,6 +24,9 @@ import { useDialogExit } from '../lib/motion.js';
  * The filter sheets are not ported onto it here: they carry drag state and
  * footer actions of their own, and rewriting three working surfaces to add
  * a fourth is how a small change becomes a regression. New sheets take this.
+ *
+ * `children` may be a function: it gets the sheet's own close, so a body that
+ * is done after one tap leaves the way the close button does.
  */
 export function SheetShell({
   title, onClose, anchorRef, width = 520, className = '',
@@ -101,7 +104,7 @@ export function SheetShell({
             </IconButton>
           </div>
         </div>
-        <div className="fsheet-body">{children}</div>
+        <div className="fsheet-body">{typeof children === 'function' ? children(exit.close) : children}</div>
       </div>
     </div>,
     document.body,

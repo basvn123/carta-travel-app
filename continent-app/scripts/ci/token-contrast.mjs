@@ -135,14 +135,18 @@ const PAIRS = [
   ['--text', '--money-plus-wash', 4.5, 'Settle up on the gets back wash'],
   ['--action-text', '--money-plus', 4.5, 'the All settled tick'],
   ['--on-umber', '--umber-900', 4.5, 'text at the top of the umber glow'],
-  ['--on-umber-2', '--umber-950', 4.5, 'second line on the umber Plan view'],
-  ['--text', '--map-been-soft', 4.5, 'a country code over a visited country'],
   // Round 3: the quiet grounds of the Your data and Friends tiles.
   ['--text-2', '--wash-1', 4.5, 'a tile label on the warm wash'],
   ['--text-2', '--wash-2', 4.5, 'a tile label on the cream wash'],
-  ['--text-2', '--map-sea-soft', 4.5, 'a tile label on the plate\'s sand sea'],
-  ['--text-2', '--map-been-soft', 4.5, 'a tile label on the sand ground'],
   ['--text-2', '--select-row', 4.5, 'a plan line on the held plan row'],
+  // Account as a passport (K1, the account round): doors, rows, small heads.
+  ['--text', '--ap-door-trips', 4.5, 'the trip count on its door'],
+  ['--text', '--ap-door-saved', 4.5, 'the saved count on its door'],
+  ['--plan-cream', '--ap-door-friends', 4.5, 'the friend count on its door'],
+  ['--ap-mute', '--r2-tile', 4.5, 'a value on a sand card'],
+  ['--rz-mute', '--plan-sand', 4.5, 'a group heading on the ground'],
+  ['--umber-700', '--r2-tile', 4.5, 'a quiet pill on a sand card'],
+  ['--danger', '--r2-tile', 4.5, 'an error on a sand card'],
   // Plan home at reel level (K1, reel tabs v2): the sand ground, cream, the Style tab.
   ['--text', '--plan-sand', 4.5, 'the question on the sand ground'],
   ['--text-2', '--plan-sand', 4.5, 'second lines on the sand ground'],

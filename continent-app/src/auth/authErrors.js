@@ -17,3 +17,20 @@ export function authErrorText(err, t, fallbackKey = 'auth.errGeneric') {
   if (/failed to fetch|networkerror|load failed|network request/.test(raw)) return t('auth.errNetwork');
   return t(fallbackKey);
 }
+
+/**
+ * Asked for the current password again (change it, download, delete): only
+ * the server's own refusal means the password is wrong. A lost connection or
+ * a rate limit says what it is, so nobody doubts a password that was right.
+ */
+export function reauthErrorText(err, t) {
+  const text = authErrorText(err, t, 'account.errGeneric');
+  return text === t('auth.errBadLogin') ? t('account.errCurrentPassword') : text;
+}
+
+/** Saving the username or the face failed: taken, not allowed, or the reason itself. */
+export function profileErrorText(err, t) {
+  if (err?.code === 'HANDLE_TAKEN') return t('profile.errHandleTaken');
+  if (err?.code === 'HANDLE_INVALID') return t('profile.errHandleChars');
+  return authErrorText(err, t, 'account.errGeneric');
+}

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { getSupabase, authConfigured, mayHaveSession } from '../lib/supabaseClient.js';
 import { clearDeviceThings } from '../lib/deviceData.js';
+import { signOutAll, signOutHere } from './signOut.js';
 
 const AuthContext = createContext(null);
 
@@ -183,13 +184,13 @@ export function AuthProvider({ children }) {
     await supabase.auth.refreshSession();
   }, []);
 
-  // With clearDevice, this device's copy of the traveller's own things goes
-  // too (trips, plans, bookings, crew, chats; lib/deviceData.js). Sign-out asks
-  // first, because device trips are not all in the account (T1054, P-09).
+  // This device only (owner, 2026-12-22). With clearDevice, this device's copy
+  // of the traveller's own things goes too (trips, plans, bookings, crew,
+  // chats; lib/deviceData.js). Sign-out asks first, because device trips are
+  // not all in the account (T1054, P-09).
   const signOut = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    await supabase.auth.signOut();
-    if (clearDevice) clearDeviceThings();
+    await signOutHere(supabase.auth, { clear: clearDevice ? clearDeviceThings : null });
   }, []);
 
   /**
@@ -207,12 +208,11 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  /** Sign out on every device, this one included (T936, Account's Sign-in
-   *  and security). Supabase's 'global' scope revokes every refresh token. */
-  const signOutEverywhere = useCallback(async () => {
+  /** Sign out on every device, this one included (T936, Account's Security
+   *  and data). Asks the same question about this device's trips. */
+  const signOutEverywhere = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    const { error } = await supabase.auth.signOut({ scope: 'global' });
-    if (error) throw error;
+    await signOutAll(supabase.auth, { clear: clearDevice ? clearDeviceThings : null });
   }, []);
 
   const sendPasswordReset = useCallback(async (email) => {

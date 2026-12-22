@@ -11,13 +11,14 @@ import { tripsStore } from '../planner/tripsStore.js';
 import { TabFallback } from './TabFallback.jsx';
 import { PlanHereChoice } from './PlanHereChoice.jsx';
 import { AccountPanel } from '../auth/AccountPanel.jsx';
+import { askTripsAt } from '../auth/mytrips/openAt.js';
 
 export function AppOverlays({
   accountEntry, accountOpen, accountView, adminOpen, authConfigured, authModalMode,
   authModalOpen, backToLabel, choices, closeOverlay, countryPage, data, exploreIndices,
   favDests, favorites, goTo, goToTab, guidesOpen, handleLoadTrip, isFavorite, leaveCountryPage,
   leaveRegionPage, onAccountView, openDayForDest, openDetail, openExploreSection, openFeature,
-  openFeatureFrom, openGuides, openStyleSpend, openPlanInList, openRegionPage, openSaved,
+  openFeatureFrom, openStyleSpend, openPlanInList, openRegionPage, openSaved,
   openTogether, openTripForCountry, openTripInPlanner, openTripStyles, pastAtOpen,
   pendingFriend, pendingGuide, pendingRegion, place, placeRows, planInProgress,
   requestAuth, savedTripsOpen, selectedDest, selectedId, setAdminOpen, setAuthModalOpen,
@@ -243,24 +244,15 @@ export function AppOverlays({
           key={accountEntry}
           initialView={accountView}
           onViewChange={onAccountView}
-          pendingFriendHandle={pendingFriend}
           destinations={data?.destinations}
-          costs={exploreIndices}
           favorites={favorites}
           onClose={closeOverlay}
           onOpenAdmin={() => setAdminOpen(true)}
-          /* The Style Studio is a dialog: it opens over Account, which
-             stays the place on screen (and in the address) behind it. */
-          onOpenStyleSpend={openStyleSpend}
-          onOpenSaved={openSaved}
-          onOpenGuides={openGuides}
+          /* Account's doors: Reizen opens on the tab the door names. */
+          onOpenTrips={(tab, country) => { askTripsAt(tab, country); openSaved(); }}
+          onPlanTrip={() => goToTab('planstart')}
           onOpenTogether={(v) => openTogether(v || 'home')}
           onOpenHome={() => goToTab('home')}
-          stayTier={choices.stay_tier || 'home'}
-          lifestyle={choices.lifestyle}
-          /* For the read-only trip settings rows (T390-g, for T400). */
-          origin={choices.origin}
-          groupSize={choices.group_size}
           /* Signing in keeps Account open behind the dialog, so the
              traveller is back on Account once they are in. */
           onOpenAuth={() => requestAuth('signin')}

@@ -25,19 +25,16 @@ const PARTS = [
   ['ac.aiNotH', 'ac.aiNotP'],
 ];
 
-export function AiView({ head }) {
+export function AiView() {
   const { t } = useI18n();
   return (
-    <>
-      {head}
-      <div className="ac-doc">
-        {PARTS.map(([h, p]) => (
-          <section key={h} aria-labelledby={`ac-${h.replace('.', '-')}`}>
-            <h2 className="ac-doc-h" id={`ac-${h.replace('.', '-')}`}>{t(h)}</h2>
-            <p>{t(p)}</p>
-          </section>
-        ))}
-      </div>
-    </>
+    <div className="ap-doc">
+      {PARTS.map(([h, p]) => (
+        <section key={h} aria-labelledby={`ap-${h.replace('.', '-')}`}>
+          <h2 id={`ap-${h.replace('.', '-')}`}>{t(h)}</h2>
+          <p>{t(p)}</p>
+        </section>
+      ))}
+    </div>
   );
 }

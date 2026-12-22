@@ -183,6 +183,8 @@ export const withWay = (mode) => (prev) => {
   return style && style.way !== mode ? holdChoices(next) : next;
 };
 export const withPriceView = (view) => (prev) => ({ ...prev, price_view: view === 'total' ? 'total' : 'pp' });
+export const withStay = (tier) => (prev) => (tier && tier !== prev.stay_tier ? { ...prev, stay_tier: tier } : prev);
+export const withLifestyle = (ls) => (prev) => (ls ? { ...prev, lifestyle: { ...ls } } : prev);
 export const withPriceSpan = (span) => (prev) => (PRICE_SPANS.includes(span) ? { ...prev, price_span: span } : prev);
 
 /**
