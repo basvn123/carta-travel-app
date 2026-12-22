@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { Button, Rail as HouseRail } from '../components/ui/index.js';
 import { HouseIcon } from '../components/HouseIcons.jsx';
 import '../styles/85-explore-rails.css';
@@ -7,7 +8,7 @@ import { CountryFlag } from '../components/CountryFlag.jsx';
 import { openShared } from '../lib/sharedElement.js';
 import { countryName } from '../lib/countryName.js';
 import { SaveButton } from './ExploreCards.jsx';
-import { FigureAmount, PlaceScore, ReceiptButton, figureSpoken, usePlaceFigure } from './explore/HouseParts.jsx';
+import { FigureAmount, PlaceScore, ReceiptButton, usePlaceFigure } from './explore/HouseParts.jsx';
 import { FriendCardLine } from '../together/signals.jsx';
 import { MatchMark } from './explore/MatchMark.jsx';
 import { STORY_MAX, RAIL_CARD_SIZES } from './StoryRail.jsx';
@@ -97,10 +98,11 @@ const PlaceRailCard = React.memo(function PlaceRailCard({ p, onSelect, fav, onTo
           nests in a button), so it adds no height and the figures stay on
           one line across the strip. */}
       <div className="xrc-body">
-        <ReceiptButton place={p} cost={p.cost} model={fig.model} label={figureSpoken(t, p, fig)} className="xrc-text">
+        {/* Named by its own words, so what is seen and what is spoken agree (WCAG 2.5.3). */}
+        <ReceiptButton place={p} cost={p.cost} model={fig.model} className="xrc-text">
           <span className="xrc-top">
             <span className="xrc-head">
-              <span className="hs-rcard-name" id={`${uid}-n`}>{p.city}</span>
+              <span className="hs-rcard-name" id={`${uid}-n`}>{localTownName(p.id, p.city, t.lang)}</span>
               <PlaceScore rating={p.rating} />
             </span>
             <span className="hs-rcard-where">
@@ -110,15 +112,16 @@ const PlaceRailCard = React.memo(function PlaceRailCard({ p, onSelect, fav, onTo
           </span>
           <span className="xrc-foot">
             <FigureAmount fig={fig} className="xrc-fig" />
-            {fig.f.eur != null && <span className="xrc-basis" aria-hidden="true">{fig.basis}</span>}
+            {fig.f.eur != null && <span className="xrc-basis">{fig.basis}</span>}
           </span>
+          {fig.missing && <span className="sr-only">{fig.missing}</span>}
         </ReceiptButton>
         <MatchMark place={p} className="xrc-match" />
       </div>
       <FriendCardLine destId={p.id} />
       {onToggleFav && (
         <span className="hs-rcard-save">
-          <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={p.city} />
+          <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={localTownName(p.id, p.city, t.lang)} />
         </span>
       )}
     </article>
@@ -355,7 +358,7 @@ const ExploreRail = React.memo(function ExploreRail({ r, onSelect, favorites, on
   const reach = useStripReach(`xrail-${r.key}`, slots);
   // Every name of the list, drawn or not: a waiting rail holds the height
   // its names will need (--xrail-h reads the same lines).
-  useNameLines(`xrail-${r.key}`, React.useMemo(() => r.rows.slice(0, CAP).map((p) => p.city || ''), [r.rows]), near);
+  useNameLines(`xrail-${r.key}`, React.useMemo(() => r.rows.slice(0, CAP).map((p) => localTownName(p.id, p.city, t.lang)), [r.rows, t]), near);
   // h2: the rails sit straight under the page's h1 (T193). The house rail
   // (G1): the heading, See all and the two round arrows; the lead card's
   // facts and the rail lines went (house style 2026-11, owner: no redundant

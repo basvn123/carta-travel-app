@@ -1,0 +1,248 @@
+/* 99-polish-t.css: the trip page's timeline and foot (K1 all-tabs polish,
+   lane T; the approved comp's frame 06, owner notes 86 and 87). The two
+   flights are tickets on the tile tone, one calm dotted line runs from the
+   first to the last through the stays' discs and nothing crosses it, and the
+   foot is one pill with the total inside, on the sand. */
+
+/* ---- the timeline ---- */
+.tpg.tpg-reel .itin-steps { position: relative; display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.tpg.tpg-reel .itin-steps::before {
+  content: "";
+  position: absolute;
+  top: var(--space-5);
+  bottom: var(--space-5);
+  left: var(--tt-line-x);
+  width: 0;
+  border: 0;
+  border-left: var(--tt-line);
+  background: none;
+}
+.tpg.tpg-reel .itin-steps > li { position: relative; z-index: 1; min-width: 0; }
+.tpg.tpg-reel .itin-steps > li::before,
+.tpg.tpg-reel .itin-steps > li::after { content: none; }
+.tpg.tpg-reel .itin-steps > li.itin-end + li:not(.itin-end) { margin-top: var(--tt-air); }
+.tpg.tpg-reel .itin-steps > li:not(.itin-end):has(+ li.itin-end) { margin-bottom: var(--tt-air); }
+
+/* ---- a flight: the ticket ---- */
+.tpg.tpg-reel .itin-steps > li.itin-end.is-pass { display: block; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg.tpg-reel .itin-end.is-pass > .itin-end-main { display: block; }
+.tpg.tpg-reel .itin-flight.ftk {
+  container-type: inline-size;
+  display: block;
+  margin: 0;
+  padding: var(--space-4) 18px;
+  border: 0;
+  border-radius: var(--radius-tt);
+  background: var(--r2-tile);
+  box-shadow: none;
+}
+.ftk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-tt-head); line-height: 19px; }
+.ftk-head b { min-width: 0; color: var(--text); font-size: inherit; font-weight: 900; }
+.ftk-head .flt-mark { flex: none; width: 26px; height: 26px; border-radius: var(--radius-control); }
+.ftk-when { display: inline-flex; flex: none; gap: var(--space-2); margin-left: auto; color: var(--tt-mute); font-weight: 750; font-variant-numeric: tabular-nums; }
+.ftk-leg { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 14px; }
+.ftk-end { display: grid; flex: none; max-width: 42%; }
+.ftk-end.is-to { text-align: end; }
+.ftk-end b { color: var(--text); font-size: var(--text-tt-code); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.ftk-end > span { margin-top: var(--space-1); font-size: var(--text-tt-head); font-weight: 850; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ftk-end small { margin-top: 3px; color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 16px; }
+.ftk-mid { display: grid; flex: 1; justify-items: center; min-width: 0; }
+.ftk-mid small { color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 1.2; }
+.ftk-arc.r2-arc { justify-self: stretch; height: 24px; min-width: 28px; margin: 0 2px; }
+.ftk-arc.r2-arc::after { background: var(--r2-tile); box-shadow: var(--shadow-tt-open); }
+.ftk-fare { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-3); color: var(--tt-mute); font-size: var(--text-body); font-weight: 750; }
+.ftk-fare .money { color: var(--text); font-size: var(--text-figure); font-weight: 900; }
+.ftk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tpg.tpg-reel .ftk-acts .btn.ftk-add {
+  flex: none;
+  gap: 6px;
+  width: auto;
+  height: var(--tt-disc);
+  min-height: var(--tt-disc);
+  margin: 0;
+  padding: 0 15px 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: none;
+  color: var(--plan-cream);
+  font-size: var(--text-tt-btn);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.tpg.tpg-reel .ftk-acts .btn.jr-book { padding-inline: var(--space-4); }
+/* Two buttons share the row, as on the comp, a little closer to their words. */
+.tpg.tpg-reel .ftk-acts:has(.ftk-air) .btn.ftk-add { padding: 0 11px 0 10px; }
+.ftk-add + .ftk-air { padding-inline: 10.5px; }
+.ftk-air {
+  display: grid;
+  flex: none;
+  align-content: center;
+  height: var(--tt-disc);
+  padding: 0 clamp(10px, 4.03cqi, 13px);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-sand);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-tt-air);
+  font-weight: 850;
+  line-height: 1.15;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-tick) var(--ease-tick);
+}
+.ftk-air small { color: var(--r2-on-tile); font-size: var(--text-caption); font-weight: 850; }
+.ftk-air:active { transform: scale(0.97); }
+.ftk-air:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.itin-end-main > .ftk-air { justify-self: start; margin-top: var(--space-2); background: var(--r2-tile); }
+.tpg.tpg-reel .ftk-acts .icon-btn.itin-pass-more { flex: none; width: var(--tt-disc); height: var(--tt-disc); border: 0; background: var(--plan-sand); box-shadow: none; color: var(--text); }
+
+/* A ticket with a flight on it: what it costs and for whom, Change and Book. */
+.tpg.tpg-reel .itin-pass-foot { display: flex; align-items: center; gap: 6px; min-height: var(--tt-disc); margin: 0; padding: 0; border: 0; }
+.tpg.tpg-reel .itin-pass-foot::before,
+.tpg.tpg-reel .itin-pass-foot::after { content: none; }
+.tpg.tpg-reel .itin-pass-foot + .ftk-acts { margin-top: var(--space-2); }
+.tpg.tpg-reel .itin-pass-fig { display: grid; flex: 1 1 auto; gap: var(--space-1); min-width: 0; }
+.tpg.tpg-reel .itin-pass-fig .money { font-size: var(--text-trip-fig); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.itin-pass-for { color: var(--tt-mute); font-size: var(--text-caption); font-weight: 750; line-height: 1; white-space: nowrap; }
+.tpg.tpg-reel .itin-pass-acts { display: flex; flex: none; align-items: center; gap: 6px; }
+.tpg.tpg-reel .itin-pass-acts .btn { width: auto; height: var(--tt-disc); min-height: var(--tt-disc); margin: 0; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill); font-size: var(--text-tt-btn); font-weight: 900; }
+.tpg.tpg-reel .itin-pass-acts .btn.itin-change-flight { background: var(--plan-sand); color: var(--text); }
+.tpg.tpg-reel .itin-pass-acts .btn.jr-book { gap: 6px; background: var(--action); color: var(--plan-cream); }
+
+/* The traveller's own fare, a row on the line once it is asked for. */
+.tpg.tpg-reel .itin-pass-own { position: relative; display: grid; align-items: center; min-height: var(--tt-row-h); padding: var(--space-2) 0 var(--space-2) var(--tt-col); }
+.itin-pass-own-dot { position: absolute; left: var(--space-1); display: grid; place-items: center; width: var(--tt-disc); height: var(--tt-disc); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--shadow-tt-disc); color: var(--action); }
+.tpg.tpg-reel .itin-pass-own > .plan-paid { box-sizing: border-box; width: auto; min-width: 0; }
+.tpg.tpg-reel .itin-pass-own > .btn { justify-self: start; min-height: var(--tap); }
+.tpg.tpg-reel .itin-pass-own .plan-paid-box { max-width: 100%; }
+.tpg.tpg-reel .itin-pass-own:not(:has(.plan-paid, .btn)) { display: none; }
+
+/* A way that is no ticket (a train, their own car, a fare without its airports): a row on the line. */
+.tpg.tpg-reel .itin-steps > li.itin-end:not(.is-pass) { display: block; min-height: var(--tt-row-h); padding: var(--space-2) 0 var(--space-2) var(--tt-col); border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg.tpg-reel .itin-end:not(.is-pass) > .itin-end-icon { position: absolute; top: 9px; left: var(--space-1); display: grid; place-items: center; width: var(--tt-disc); height: var(--tt-disc); border-radius: var(--radius-pill); background: var(--action); box-shadow: var(--shadow-tt-disc); color: var(--plan-cream); }
+.tpg.tpg-reel .itin-end:not(.is-pass) .itin-end-head b { font-size: var(--text-figure); font-weight: 900; }
+.tpg.tpg-reel .itin-end:not(.is-pass) .itin-end-main > small { color: var(--tt-mute); font-size: var(--text-body); font-weight: 750; }
+.tpg.tpg-reel .itin-end-book.btn,
+.tpg.tpg-reel .itin-end-head .btn.itin-change-flight { width: auto; min-height: var(--tap); padding-inline: 14px; border: 0; border-radius: var(--radius-pill); background: var(--r2-tile); box-shadow: none; color: var(--text); font-weight: 850; }
+
+/* The line ends at the last row's disc, never under it. */
+.tpg.tpg-reel .itin-steps > li.itin-end:not(.is-pass):last-child::after { content: ""; position: absolute; top: calc(var(--tt-row-h) - var(--space-1)); bottom: 0; left: 0; right: auto; width: calc(2 * var(--tt-line-x)); height: auto; border: 0; border-radius: 0; background: var(--plan-sand); }
+
+/* ---- a stay: its disc on the line, what and where, the figure ---- */
+.tpg.tpg-reel .itin-steps > li.itin-stopcard { display: block; overflow: visible; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.tpg.tpg-reel .itin-stopcard.is-dragging { opacity: 0.5; }
+.tpg.tpg-reel .itin-stop-top { position: relative; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-3); min-height: var(--tt-row-h); padding: 0 0 0 var(--tt-col); }
+.tpg.tpg-reel .itin-stop-disc {
+  position: absolute;
+  left: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: var(--tt-disc);
+  height: var(--tt-disc);
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--shadow-tt-disc);
+  color: var(--plan-cream);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tpg.tpg-reel .itin-stop-disc.itin-grip { z-index: 2; cursor: grab; }
+  .tpg.tpg-reel .itin-stop-disc.itin-grip:active { cursor: grabbing; }
+}
+.tpg.tpg-reel .itin-stopcard .itin-stop.btn { display: block; flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0; border: 0; border-radius: 0; background: none; text-align: start; white-space: normal; }
+.tpg.tpg-reel .itin-stop-main { display: grid; gap: 2px; min-width: 0; }
+.tpg.tpg-reel .itin-stop-city { color: var(--text); font-family: inherit; font-size: var(--text-figure); font-weight: 900; line-height: 23px; }
+.tpg.tpg-reel .itin-stop-sub { margin: 0; color: var(--tt-mute); font-family: inherit; font-size: var(--text-body); font-weight: 750; line-height: 18px; }
+.tpg.tpg-reel .itin-stop-top > .itin-lodging-fig { flex: none; margin-left: auto; font-size: var(--text-figure); font-weight: 900; letter-spacing: normal; text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more { flex: none; width: var(--tap); height: var(--tap); margin: 0; border: 0; background: none; box-shadow: none; color: var(--text); }
+/* On a phone and a tablet the whole row opens the stay's sheet: the button
+   lies over it and draws nothing, so the row stays as the comp has it. */
+@media (max-width: 1023px) {
+  .tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: var(--radius-card); }
+  .tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more svg { opacity: 0; }
+  .tpg.tpg-reel .itin-stop-top .icon-btn.itin-stop-more:active { background: var(--r2-tint); transform: none; }
+}
+
+/* Add a stop, and a city: the same disc, open. */
+.tpg.tpg-reel .itin-steps > li.itin-add,
+.tpg.tpg-reel .itin-steps > li.itin-empty-town { display: block; padding: 0; border: 0; background: none; }
+.tpg.tpg-reel .itin-add > .btn.itin-add-btn,
+.tpg.tpg-reel .itin-empty-town > .btn.itin-empty-town-add {
+  position: relative;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  min-height: var(--tt-row-h);
+  padding: 0 0 0 var(--tt-col);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--r2-on-tile);
+  font-size: var(--text-figure);
+  font-weight: 900;
+  text-align: start;
+}
+.tpg.tpg-reel .itin-add-btn .btn-icon,
+.tpg.tpg-reel .itin-empty-town-add .btn-icon { position: absolute; left: var(--space-1); display: grid; place-items: center; width: var(--tt-disc); height: var(--tt-disc); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--shadow-tt-add); color: var(--action); transition: transform var(--dur-tick) var(--ease-tick); }
+.tpg.tpg-reel .itin-add-btn:active .btn-icon,
+.tpg.tpg-reel .itin-empty-town-add:active .btn-icon { transform: scale(0.92); }
+.tpg.tpg-reel .itin-add-body { padding: var(--space-3) 0 var(--space-3) var(--tt-col); border: 0; background: none; }
+
+/* The leg between two stays stands right of the line, like the stays' words. */
+.tpg.tpg-reel .itin-steps > li.itin-hop { display: block; padding: var(--space-1) 0 var(--space-1) var(--tt-col); }
+
+/* ---- the foot: one pill, the total inside, on the sand ---- */
+.tpg-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Under the My trips and Account pages (z 56) and every sheet. */
+  z-index: calc(var(--z-shell) - 1);
+  display: grid;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right, 0px)) calc(var(--space-5) + var(--safe-bottom)) max(var(--gutter), env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+.tpg-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; z-index: -1; height: calc(var(--tt-fade-h) + var(--safe-bottom)); background: var(--r2-trip-fade); }
+.tpg-dock-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 30rem;
+  min-height: var(--tt-go-h);
+  margin-inline: auto;
+  padding: 0 var(--space-2) 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: var(--shadow-r2-go);
+  color: var(--plan-cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+@media (hover: hover) { .tpg-dock-go:hover { background: var(--action-hover); } }
+.tpg-dock-go:active { transform: scale(0.97); }
+.tpg-dock-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.tpg-dock-t { display: grid; gap: 2px; min-width: 0; }
+.tpg-dock-t b { font-size: var(--text-figure); font-weight: 900; line-height: 23px; }
+.tpg-dock-fig { font-size: var(--text-label); font-weight: 750; line-height: 16px; opacity: 0.88; }
+.tpg-dock-disc { display: grid; flex: none; place-items: center; width: 54px; height: 54px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+
+/* The page keeps room for the pill, and a focused control never stops under it. */
+.pf.is-trip-page:has(.tpg-dock) { scroll-padding-bottom: calc(var(--tt-fade-h) + var(--safe-bottom)); }
+@media (max-width: 1023px) {
+  body:has(.tpg-dock) .bottom-slot { bottom: calc(var(--tt-go-h) + var(--space-5) + var(--safe-bottom) + var(--space-3)); }
+  /* The dock left this page, so its edge leaves too: one ground to the foot. */
+  html:not(.is-trip-layer) body:has(.pf:not(.tab-keep-hidden .pf):not([inert] .pf) .tpg-reel) .bottom-nav-edge { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ftk-air, .tpg-dock-go, .tpg.tpg-reel .itin-add-btn .btn-icon, .tpg.tpg-reel .itin-empty-town-add .btn-icon { transition: none; }
+}

@@ -3,8 +3,8 @@
 // wizard prices the very state it hands over (wizardPlannerState), so the
 // figure on the last step is the figure the planned trip opens on. These
 // tests walk a matrix of budget shapes through it and check the rules that
-// used to break: an own figure replaces its estimate and never adds to it, a
-// train trip takes no airport transfer, an own car typed one way keeps
+// used to break: an own figure replaces its estimate and never adds to it, no
+// trip takes an airport transfer, an own car typed one way keeps
 // Viantra's figure for the other, and the receipt lines sum to the total.
 // Run: npm test (continent-app/). Uses public/app_data.json; skips without it.
 import test from "node:test";
@@ -129,12 +129,11 @@ test("an own price for a bed replaces the bed estimate and keeps the days", { sk
   assert.equal(tripReadiness(own).yours, 1);
 });
 
-test("a train or a bus there takes no airport transfer", { skip }, () => {
+test("no way there takes an airport transfer", { skip }, () => {
   const trip = [byCity("Berat", "AL"), byCity("Gjirokastër", "AL")];
-  for (const mode of ["train", "bus", "ferry"]) {
+  for (const mode of ["fly", "train", "bus", "ferry"]) {
     const p = price(handOver(trip, { mode, out: 60, back: 60 }));
-    assert.equal(p.flightTransfer, null, `${mode}: no runway transfer`);
-    assert.equal(p.anchorLegs.in, null, `${mode}: no airport hop to the first stop`);
+    assert.equal(p.parts.transfers, 0, `${mode}: no transfer in the total`);
   }
 });
 

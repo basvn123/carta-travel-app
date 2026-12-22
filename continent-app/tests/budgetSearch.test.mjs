@@ -213,7 +213,7 @@ test("fly mode puts the return flight and bags in the total", () => {
   const p = priceForBudget(FLOWN, q, { flights: FLIGHTS });
   // Two seats, 50 out and 60 back, a 10 kg cabin bag (FR 20) each way each.
   assert.equal(p.flight.total, (50 + 60) * 2 + 20 * 2 * 2);
-  assert.equal(p.there, p.flight.total + p.flight.transfers);
+  assert.equal(p.there, p.flight.total, "getting there is the flight alone");
   assert.equal(p.core, ground.core + p.there, "the flight is added to the stay");
   assert.equal(p.dayPp, ground.dayPp, "the day price a person stays the card's basis");
   const r = budgetReceipt(p, q);

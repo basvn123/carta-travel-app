@@ -69,7 +69,7 @@ const WALK = {
 }[LANG] || null;
 async function toTrips(p) {
   if (!WALK) throw new Error(`no walk for ${LANG}`);
-  const main = async () => { await p.locator('[data-foot="main"]:visible').first().click({ timeout: 15000 }); await p.waitForTimeout(900); };
+  const main = async (rest = 900) => { await p.locator('[data-foot="main"]:visible').first().click({ timeout: 15000 }); await p.waitForTimeout(rest); };
   await p.getByRole('button', { name: WALK.go }).first().click({ timeout: 60000 });
   await p.waitForTimeout(900);
   await p.getByText(WALK.nothing).first().click({ timeout: 15000 });
@@ -78,7 +78,8 @@ async function toTrips(p) {
   await main();
   await p.locator(`[aria-label^="${WALK.cheapest}"]`).first().click({ timeout: 15000 });
   await main();
-  await main();
+  // The last tap opens the wait: nobody sleeps through it.
+  await main(0);
 }
 await page.goto(`${BASE}/?tab=plan&readmock`, { waitUntil: 'domcontentloaded' });
 await toTrips(page);
@@ -574,7 +575,8 @@ if (await page.locator('.tff-tp').count()) {
   // The page's end (comp v4): the pinned pill floats 24 px over the scroller's bottom.
   const strip = await page.evaluate(async () => {
     const dock = document.querySelector('.ft2-go-wrap.is-dock .ft2-go');
-    if (!dock || getComputedStyle(dock).display === 'none') return null;
+    // From 1024 px the pill stands in the price column and the pinned one's wrapper is hidden.
+    if (!dock || dock.getBoundingClientRect().height === 0) return null;
     let el = dock.parentElement;
     while (el && !(el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
     const sc = el || document.scrollingElement;
@@ -639,6 +641,25 @@ if (await planBtn.count()) {
     });
     check('trip page: a pass figure is its seats times the fare plus the bags', passOk, pass.length ? JSON.stringify(pass[0]) : 'no pass (no flight priced)');
     check('trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    // K1 all-tabs polish (notes 86, 87): no airport transfer in any row, nothing but discs on the line,
+    // and below 1024 px one pill at the foot with the total inside, no dock edge over it.
+    const calm = await page.evaluate(() => {
+      const steps = document.querySelector('.tpg-reel .itin-steps');
+      const x = steps.getBoundingClientRect().left + 28.5;
+      const onLine = [...steps.querySelectorAll('b, small, span, time')].filter((e) => {
+        if (e.closest('.itin-flight, .sr-only') || !e.textContent.trim() || e.children.length) return false;
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.left < x && r.right > x;
+      }).map((e) => e.textContent.trim().slice(0, 30));
+      const go = document.querySelector('.tpg-dock .tpg-dock-go');
+      const edge = document.querySelector('.bottom-nav-edge');
+      return {
+        transfer: document.querySelectorAll('.transfer-picker, .itin-transfer, .itin-airport-hop, .itin-air').length, onLine,
+        pill: go ? { n: document.querySelectorAll('.tpg-dock button').length, fig: go.querySelector('.money')?.textContent || '', edge: edge ? getComputedStyle(edge).display : 'none' } : null,
+      };
+    });
+    check('trip page: no airport transfer, nothing crosses the line', calm.transfer === 0 && calm.onLine.length === 0, JSON.stringify(calm.onLine));
+    if (W < 1024) check('trip page: the foot is one pill with the total inside, no dock edge over it', Boolean(calm.pill) && calm.pill.n === 1 && /\d/.test(calm.pill.fig) && calm.pill.edge === 'none', JSON.stringify(calm.pill));
     // Commit 5b (P51): a town has one menu, no row of icon buttons.
     check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
       && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
@@ -681,64 +702,22 @@ if (await planBtn.count()) {
     // the strip's next part is not a booking card; the count is on Bookings.
     const once = await page.evaluate(() => ({
       tbp: document.querySelectorAll('.tpg-reel .tbp-track, .tpg-reel .tbp-pass').length,
-      bookings: document.querySelector('.tpg-reel .itin-tool[data-tool="bookings"] .itin-tool-state')?.textContent || '',
+      bookings: document.querySelectorAll('.tpg-reel .itin-tool[data-tool="bookings"]').length,
     }));
     check('trip page: no Still to book cards repeating the route', once.tbp === 0, String(once.tbp));
-    check('trip page: the booked count is on the Bookings row', LANG !== 'en' || /^\d+ of \d+ booked$/.test(once.bookings.trim()), once.bookings);
-    // Judgement trips 4: the row counts the rows of the sheet it opens, and a
-    // tick in that sheet moves the count.
-    const bkRow = page.locator('.tpg-reel .itin-tool[data-tool="bookings"]').first();
-    const bkNums = (s) => (s.match(/\d+/g) || []).map(Number);
-    if (await bkRow.count()) {
-      const before = bkNums(once.bookings);
-      await bkRow.scrollIntoViewIfNeeded().catch(() => {});
-      await bkRow.click();
-      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
-      const sheetRows = await page.locator('.itin-tool-sheet .extras-row').count();
-      check('trip page: the Bookings row counts the rows of its sheet', before.length === 2 && before[1] === sheetRows, `${once.bookings} / ${sheetRows} rows`);
-      const box = page.locator('.itin-tool-sheet .extras-row-head input[type="checkbox"]').first();
-      const was = await box.isChecked().catch(() => false);
-      await box.click().catch(() => {});
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      const after = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
-      check('trip page: a tick in the Bookings sheet moves the row\'s count', after.length === 2 && after[0] === before[0] + (was ? -1 : 1), `${before} to ${after}`);
-      await bkRow.click();
-      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
-      await page.locator('.itin-tool-sheet .extras-row-head input[type="checkbox"]').first().click().catch(() => {});
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      // Owner's answer 2 (2026-12-04): a confirmation the app read ticks the
-      // row it matched (the ?readmock seam reads the first stay's hotel); a
-      // typed price does not tick; the traveller can still untick it.
-      const zero = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
-      await bkRow.click();
-      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
-      const rowsNow = page.locator('.itin-tool-sheet .extras-section > .extras-row');
-      const nRows = await rowsNow.count();
-      const stayIdx = nRows - 1;
-      // A typed price on the first row first: it stays unticked.
-      const priceIn = rowsNow.first().locator('input[inputmode="decimal"], input[type="number"]').first();
-      if (await priceIn.count()) { await priceIn.fill('120').catch(() => {}); await priceIn.blur().catch(() => {}); }
-      await page.locator('.itin-tool-sheet .extras-drop-url input[type="url"]').fill('https://example.com/confirmation');
-      await page.locator('.itin-tool-sheet .extras-drop-url button[type="submit"]').click();
-      await page.waitForTimeout(800);
-      const ticks = await rowsNow.evaluateAll((rs) => rs.map((r) => r.querySelector('.extras-row-head input[type="checkbox"]')?.checked));
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      const read = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
-      check('trip page: a read confirmation ticks the row it matched, a typed price does not ("1 of n booked")',
-        zero[0] === 0 && read[0] === 1 && read[1] === zero[1] && ticks[stayIdx] === true && ticks.filter(Boolean).length === 1
-        && (LANG !== 'en' || /^1 of \d+ booked$/.test((await bkRow.locator('.itin-tool-state').innerText().catch(() => '')).trim())),
-      `${zero} to ${read}, ticks ${JSON.stringify(ticks)}`);
-      await bkRow.click();
-      await page.waitForSelector('.itin-tool-sheet .extras-row', { timeout: 10000 }).catch(() => {});
-      await rowsNow.nth(stayIdx).locator('.extras-row-head input[type="checkbox"]').click().catch(() => {});
-      if (await priceIn.count()) { await priceIn.fill('').catch(() => {}); await priceIn.blur().catch(() => {}); }
-      await page.keyboard.press('Escape');
-      await page.waitForTimeout(400);
-      const unticked = bkNums(await bkRow.locator('.itin-tool-state').innerText().catch(() => ''));
-      check('trip page: the traveller can untick a row a read ticked', unticked[0] === 0, `${read} to ${unticked}`);
+    // K1 round 2 (L11) and round 3 (W12): Bookings left the kit; Notes | Bookings
+    // on the Notes tab opens the document wallet.
+    check('trip page: no Bookings row in the kit', once.bookings === 0, String(once.bookings));
+    {
+      const seg = page.locator('.tpg-seg [role="radio"]');
+      await seg.last().click();
+      await page.locator('.kit-sw [role="tab"]').nth(1).click({ timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      const wallet = (await page.locator('#tnt-panel').innerText().catch(() => '')).trim();
+      check('trip page: Notes, then Bookings shows the document wallet', wallet.length > 0 && (await page.locator('.kit-sw [role="tab"][aria-selected="true"]').count()) === 1, wallet.slice(0, 60).replace(/\n/g, ' | '));
+      await shot('trip-bookings');
+      await seg.first().click();
+      await page.waitForTimeout(500);
     }
     // Fix 4: one cream pass a flight, "Change" as words, one terracotta Book;
     // a whole figure prints no cents; Own fare is not one of the pass's buttons.
@@ -753,10 +732,10 @@ if (await planBtn.count()) {
         ownInActs: acts ? acts.querySelectorAll('.plan-paid-add, .plan-paid').length : 0,
         fig: p.querySelector('.itin-pass-fig .money')?.textContent || '',
         makeup: p.querySelector('.itin-pass-makeup')?.textContent || '',
-        mark: p.querySelectorAll('.tpass-head .flt-mark').length,
-        airline: p.querySelector('.tpass-head b')?.textContent.trim() || '',
-        codes: [...p.querySelectorAll('.tpass-end b')].map((b) => b.textContent.trim()),
-        times: [...p.querySelectorAll('.tpass-end > span')].map((b) => b.textContent.trim()),
+        mark: p.querySelectorAll('.ftk-head .flt-mark').length,
+        airline: p.querySelector('.ftk-head b')?.textContent.trim() || '',
+        codes: [...p.querySelectorAll('.ftk-end b')].map((b) => b.textContent.trim()),
+        times: [...p.querySelectorAll('.ftk-end > span')].map((b) => b.textContent.trim()),
         forH: Math.round(p.querySelector('.itin-pass-for')?.getBoundingClientRect().height || 0),
         footH: Math.round(p.querySelector('.itin-pass-foot')?.getBoundingClientRect().height || 0),
         figTop: Math.round(p.querySelector('.itin-pass-fig')?.getBoundingClientRect().top || 0),
@@ -765,8 +744,9 @@ if (await planBtn.count()) {
       };
     }));
     const cream = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--plan-cream)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
-    // Judgement plan B: the pass is the cream card itself, straight on the ground (no card around it).
-    check('trip page: each pass is one cream pass (no white card, no box around it)', passes.every((p) => p.inner === cream && /rgba\(0, 0, 0, 0\)|transparent/.test(p.li)), passes.length ? `${passes[0].li} / ${passes[0].inner}` : 'no pass');
+    const tile = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--r2-tile)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+    // K1 all-tabs polish (note 87): a booked way is the ticket on the tile tone, straight on the ground (no card around it).
+    check('trip page: each pass is one ticket on the tile tone (no white card, no box around it)', passes.every((p) => p.inner === tile && /rgba\(0, 0, 0, 0\)|transparent/.test(p.li)), passes.length ? `${passes[0].li} / ${passes[0].inner}` : 'no pass');
     check('trip page: a pass shows the airline with its mark, both codes and both times', passes.every((p) => p.mark === 1 && p.airline && p.codes.length === 2 && p.codes.every((c) => /^[A-Z]{3}$/.test(c)) && p.times.length === 2),
       passes.length ? JSON.stringify({ a: passes[0].airline, c: passes[0].codes, t: passes[0].times }) : 'no pass');
     check('trip page: the fare is one line beside Change and Book, Own fare outside the pass', passes.every((p) => p.forH > 0 && p.forH <= 16 && p.footH <= 66 && Math.abs(p.figTop - p.actsTop) <= 24 && p.ownInside === 0),
@@ -776,19 +756,19 @@ if (await planBtn.count()) {
     check('trip page: no Own fare row beside a pass until it is asked for', (await page.locator('.tpg-reel .itin-pass-own:visible').count()) === 0);
     // Judgement plan A2: the flight's length stands over the pass's line when both times are known.
     const lens = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-flight.is-pass')].map((p) => ({
-      times: p.querySelectorAll('.tpass-end > span').length, len: p.querySelector('.tpass-len')?.textContent.trim() || '',
-      above: (p.querySelector('.tpass-len')?.getBoundingClientRect().bottom || 0) <= (p.querySelector('.tpass-mid i')?.getBoundingClientRect().top || 0) + 1,
+      times: p.querySelectorAll('.ftk-end > span').length, len: p.querySelector('.tpass-len')?.textContent.trim() || '',
+      above: (p.querySelector('.tpass-len')?.getBoundingClientRect().bottom || 0) <= (p.querySelector('.ftk-arc')?.getBoundingClientRect().top || 0) + 1,
     })));
     check('trip page: a pass with both times prints the flight\'s length over its line', lens.every((l) => l.times < 2 || (/\d/.test(l.len) && l.above)), JSON.stringify(lens));
-    // Before you go is one kit row; its sheet holds every tip on cream, never white.
+    // Before you go is one kit row; its sheet is a deck, a dash a tip, the card on cream, never white.
     const tipsDoor = page.locator('.tpg-reel [data-testid="bgo-door"]');
     if (await tipsDoor.count()) {
-      check('trip page: no Before you go carousel on the page', (await page.locator('.tpg-reel .bgo-track, .tpg-reel .bgo-card').count()) === 0);
+      const said = Number((await tipsDoor.locator('.itin-tool-state').innerText().catch(() => '')).match(/\d+/)?.[0]);
       await tipsDoor.click();
-      await page.waitForSelector('.bgo-sheet .bgo-card', { timeout: 5000 }).catch(() => {});
-      const tips = await page.evaluate(() => ({ n: document.querySelectorAll('.bgo-sheet .bgo-card').length, bg: [...document.querySelectorAll('.bgo-sheet .bgo-card')].map((c) => getComputedStyle(c).backgroundColor) }));
-      const said = Number((await tipsDoor.locator('.itin-tool-state').innerText().catch(() => '')).replace(/\D/g, ''));
-      check('trip page: Before you go opens its sheet with every tip, on cream', tips.n > 0 && tips.n === said && tips.bg.every((c) => c === cream), JSON.stringify({ n: tips.n, said, bg: tips.bg[0] }));
+      await page.waitForSelector('.bgo-sheet .tps-card', { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(400);
+      const tips = await page.evaluate(() => ({ n: document.querySelectorAll('.bgo-sheet .tps-dash').length, bg: getComputedStyle(document.querySelector('.bgo-sheet .tps-card') || document.body).backgroundColor }));
+      check('trip page: Before you go opens its deck, a dash for every tip it counts, never on white', tips.n > 0 && tips.n === said && tips.bg !== 'rgb(255, 255, 255)', JSON.stringify({ ...tips, said }));
       await shot('trip-tips');
       await page.keyboard.press('Escape');
       await page.waitForTimeout(400);
@@ -796,10 +776,10 @@ if (await planBtn.count()) {
     const changeBtn = page.locator('.tpg-reel .itin-flight.is-pass .itin-change-flight').first();
     if (await changeBtn.count()) {
       await changeBtn.click();
-      await page.waitForSelector('.tpf-own', { timeout: 5000 }).catch(() => {});
-      await page.locator('.tpf-own').click().catch(() => {});
+      await page.waitForSelector('.tfs-own', { timeout: 5000 }).catch(() => {});
+      await page.locator('.tfs-own').click().catch(() => {});
       await page.waitForTimeout(700);
-      const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.tpf-sheet').length }));
+      const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.fsheet.tfs').length }));
       check('trip page: Change, then "Add your own fare" opens the fare field on the route', own.rows === 1 && own.focused === 'paid-out' && own.sheet === 0, JSON.stringify(own));
       if (own.sheet) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
       await page.evaluate(() => document.activeElement?.blur?.());
@@ -950,11 +930,11 @@ if (await daysBtn.count()) {
   await shot('days-sheet');
   if (await page.locator('.pdh').count()) {
     const st = await page.locator('.pdh').innerText();
-    check('days sheet: three ways, each with its Next line', (await page.locator('.pdh-way').count()) === 3 && (await page.locator('.pdh-way-next').count()) === 3);
+    check('days sheet: three ways, each with its line, one chosen', (await page.locator('.pds-way').count()) === 3 && (await page.locator('.pds-way small').count()) === 3 && (await page.locator('.pds-way[aria-checked="true"]').count()) === 1);
     check('days sheet: one main button', (await page.locator('.pdh [data-foot="main"]:visible').count()) === 1);
     check('days sheet: the name is Ask Viantra, no "AI" and no bot', /Ask Viantra/.test(st) && !/\bAI\b/.test(st) && !/Viantra[ -]bot/i.test(st));
     // I plan them myself: the days overview, then day 1.
-    await page.locator('.pdh-way').nth(2).click();
+    await page.locator('.pds-way').nth(2).click();
     await page.locator('.pdh [data-foot="main"]').click();
     await page.waitForSelector('.tdo-day', { timeout: 30000 }).catch(() => {});
     await page.waitForTimeout(1200);
@@ -1106,8 +1086,18 @@ if (await daysBtn.count()) {
     });
     check('empty day More: Your day kit shows its rows in full, clear of the pinned pill, without the old foot', kitSeen.clear && kitSeen.oldFoot === 0, JSON.stringify(kitSeen));
     // Commit 5b: a day with stops. Add three through "Add a stop", then the grid.
-    await page.locator('.day-ws :is(.dayt-add, .dayt-add-big)').first().click().catch(() => {});
-    await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
+    // K1 Reizen round 2 and 3: an empty day asks first how to plan it; "I plan it myself" goes on to the add
+    // sheet. The page may still be scrolling to the kit when the first tap lands, so a missed tap is made again.
+    for (let k = 0; k < 3 && !(await page.locator('.daya .daya-add').count()); k++) {
+      if (!(await page.locator('.pds .pds-way').count())) await page.locator('.day-ws :is(.dayt-add, .dayt-add-big)').first().click({ timeout: 10000 }).catch(() => {});
+      await page.waitForSelector('.pds .pds-way, .daya', { timeout: 10000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      if (await page.locator('.pds .pds-way').count()) {
+        await page.locator('.pds-way').nth(2).click({ timeout: 10000 }).catch(() => {});
+        await page.locator('.pds-go').click({ timeout: 10000 }).catch(() => {});
+      }
+      await page.waitForSelector('.daya .daya-add', { timeout: 20000 }).catch(() => {});
+    }
     const adds = page.locator('.daya .daya-add:not(.on)');
     for (let k = 0; k < 3 && (await adds.count()); k++) { await adds.first().click().catch(() => {}); await page.waitForTimeout(500); }
     // The Fable judgement of the days (fix 3): the picture's dark "<name> added, Undo" line after an add.
@@ -1481,9 +1471,11 @@ if (await daysBtn.count()) {
         if (!f) return null;
         f.focus();
         const cs = getComputedStyle(f);
-        return { focused: document.activeElement === f, outline: cs.outlineStyle === 'none' || cs.outlineColor === 'rgba(0, 0, 0, 0)' || cs.outlineWidth === '0px', border: cs.borderTopWidth, edge: cs.borderTopColor };
+        const form = getComputedStyle(f.closest('.dbot-form'));
+        // The edge is the form's own inset ring now, the field inside it draws none.
+        return { focused: document.activeElement === f, formEdge: /inset/.test(form.boxShadow), formOutline: form.outlineColor, outline: cs.outlineStyle === 'none' || cs.outlineColor === 'rgba(0, 0, 0, 0)' || cs.outlineWidth === '0px', border: cs.borderTopWidth, edge: cs.borderTopColor };
       });
-      check('Ask Viantra: the focused field has one edge, no ring outside it', Boolean(ring && ring.focused && ring.outline && parseFloat(ring.border) >= 2), JSON.stringify(ring));
+      check('Ask Viantra: the focused field has one edge, no ring outside it', Boolean(ring && ring.focused && ring.outline && ring.formEdge && parseFloat(ring.border) === 0), JSON.stringify(ring));
     }
     await page.locator('.dbot .dbot-ask').first().click();
     await page.waitForTimeout(400);

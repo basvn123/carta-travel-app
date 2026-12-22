@@ -28,11 +28,9 @@ function esc(s) {
   ));
 }
 
-// Traveller-facing words for leg/transfer mode keys (the raw keys leak
-// jargon like "by public" or "by rental" into shared text otherwise).
+// Traveller-facing words for the leg mode keys.
 const MODE_WORD = {
   train: 'train', bus: 'bus', car: 'car', fly: 'flight', ferry: 'ferry',
-  public: 'public transport', taxi: 'taxi', rental: 'rental car',
 };
 const modeWord = (mode) => MODE_WORD[mode] || mode;
 
@@ -45,7 +43,7 @@ function cartaLegText(leg, airlines) {
 }
 
 /** Plain-text itinerary, used for sharing. */
-export function tripSummaryText({ label, stopDetails, flight, anchorLegs, driveLegs = null, tripHasCar = false, grandTotal, groupSize, cartaFlight = null, airlines = null }) {
+export function tripSummaryText({ label, stopDetails, flight, driveLegs = null, tripHasCar = false, grandTotal, groupSize, cartaFlight = null, airlines = null }) {
   const lines = [];
   lines.push(label || 'My trip');
   const first = stopDetails[0];
@@ -60,12 +58,10 @@ export function tripSummaryText({ label, stopDetails, flight, anchorLegs, driveL
   else if (flight?.combinable) lines.push(`Fly ${flight.origin} to ${flight.into_anchor}`);
   if (flight?.own) lines.push(`${ownTravelWord(flight)}, booked yourself${flight.out_date ? `, ${fmtLong(flight.out_date)}` : ''}${flight.cost_total ? ` (${eurExact(flight.cost_total)})` : ''}`);
   if (flight?.driving && driveLegs?.out) lines.push(`Drive out${driveLegs.from ? ` from ${driveLegs.from}` : ''} to ${first?.dest?.city} (${driveLegs.out.road_km} km)`);
-  if (anchorLegs?.in?.ground_total) lines.push(`Then ${anchorLegs.inCity || anchorLegs.anchor?.city} to ${first?.dest?.city} by ${modeWord(anchorLegs.in.mode)}`);
   stopDetails.forEach((s, i) => {
     if (!s.dest) return;
     lines.push(`${i + 1}. ${s.dest.city}, ${s.dest.country} - ${s.nights} ${s.nights === 1 ? 'night' : 'nights'} (${fmtLong(s.arriveDate)})`);
   });
-  if (anchorLegs?.out?.ground_total) lines.push(`Then ${last?.dest?.city} to ${anchorLegs.outCity || anchorLegs.anchor?.city} by ${modeWord(anchorLegs.out.mode)}`);
   if (cfBack) lines.push(`Fly home ${cfBack.from} to ${cfBack.to}: ${cartaLegText(cfBack, airlines)} (${eurExact(cfBack.cost.total)})`);
   else if (flight?.combinable) lines.push(`Fly home ${flight.out_anchor} to ${flight.origin}`);
   if (flight?.driving && driveLegs?.home) lines.push(`Drive home from ${last?.dest?.city} (${driveLegs.home.road_km} km)`);
@@ -135,7 +131,7 @@ export const PRINT_CSS = `
 /** Printable HTML for the trip, opened in a new window for print-to-PDF.
  *  The cost table reads chronologically: getting there, each stop (with the
  *  leg to the next one), getting home, then the round-trip items. */
-export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, flightTransfer = null, legs = [], anchorLegs = null, driveLegs = null, stayCosts = [], carRental, carLocal = null, vignettes = null, tripHasCar = false, grandTotal, groupSize, extras = null, bookingRows = [], cartaFlight = null, airlines = null }) {
+export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, legs = [], driveLegs = null, stayCosts = [], carRental, carLocal = null, vignettes = null, tripHasCar = false, grandTotal, groupSize, extras = null, bookingRows = [], cartaFlight = null, airlines = null }) {
   const first = stopDetails[0];
   const last = stopDetails[stopDetails.length - 1];
   const rows = [];
@@ -159,9 +155,6 @@ export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, flight
   if (flight?.driving && driveLegs?.out) {
     rows.push(`<tr><td>Drive out${driveLegs.from ? ` from ${esc(driveLegs.from)}` : ''} to ${esc(first?.dest?.city)} (${driveLegs.out.road_km} km)</td><td>${esc(eurExact(driveLegs.out.ground_total))}</td></tr>`);
   }
-  if (anchorLegs?.in?.ground_total) {
-    rows.push(`<tr><td>${esc(anchorLegs.inCity || anchorLegs.anchor?.city)} &rarr; ${esc(first?.dest?.city)} (${esc(modeWord(anchorLegs.in.mode))}, estimate)</td><td>${esc(eurExact(anchorLegs.in.ground_total))}</td></tr>`);
-  }
   // 2. Each stop in order, the leg to the next stop between them.
   stopDetails.forEach((s, i) => {
     const c = stayCosts[i];
@@ -178,9 +171,6 @@ export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, flight
     }
   });
   // 3. Getting home.
-  if (anchorLegs?.out?.ground_total) {
-    rows.push(`<tr><td>${esc(last?.dest?.city)} &rarr; ${esc(anchorLegs.outCity || anchorLegs.anchor?.city)} (${esc(modeWord(anchorLegs.out.mode))}, estimate)</td><td>${esc(eurExact(anchorLegs.out.ground_total))}</td></tr>`);
-  }
   if (flight?.driving && driveLegs?.home) {
     rows.push(`<tr><td>Drive home from ${esc(last?.dest?.city)} (${driveLegs.home.road_km} km)</td><td>${esc(eurExact(driveLegs.home.ground_total))}</td></tr>`);
   }
@@ -190,9 +180,6 @@ export function tripPrintHtml({ label, stopDetails, dayPlan = [], flight, flight
     rows.push(`<tr><td>Flight home: ${esc(flight.out_anchor)} &rarr; ${esc(flight.origin)}</td><td class="note">not priced</td></tr>`);
   }
   // 4. Round-trip items for the whole journey.
-  // The airport transfers count for a routed flight and for one the
-  // traveller booked (T278), at the mode they picked, as the total does.
-  if ((flight?.combinable || flight?.own) && flight.ground_total > 0) rows.push(`<tr><td>Airport transfers</td><td>${esc(eurExact(flightTransfer ? flightTransfer.ground_total : flight.ground_total))}</td></tr>`);
   if (carRental) rows.push(`<tr><td>Rental car, ${carRental.days} days${carRental.cars > 1 ? `, ${carRental.cars} cars` : ''}</td><td>${esc(eurExact(carRental.eur_total))}</td></tr>`);
   if (carLocal?.eur_total > 0) rows.push(`<tr><td>Parking and driving around</td><td>${esc(eurExact(carLocal.eur_total))}</td></tr>`);
   if (vignettes) rows.push(`<tr><td>Motorway vignettes (${esc(vignettes.items.map((v) => v.iso2).join(', '))})</td><td>${esc(eurExact(vignettes.eur_total))}</td></tr>`);

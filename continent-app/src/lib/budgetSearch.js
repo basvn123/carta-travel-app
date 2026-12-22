@@ -16,7 +16,7 @@
  * quoteTrip prices for a stay, and in 'fly' mode getting there (T518): the
  * return flight from the home airport's swept file (flights/flights.js
  * roundTripNear, the same helper the city cards use, bags included at the
- * traveller's baggage choice) plus quoteTrip's airport transfers. What it
+ * traveller's baggage choice). What it
  * does not price yet, and never folds into the total: getting there by car,
  * train or bus (3.11), local transport and tickets (2.22, 2.23). Those are
  * receipt lines without an amount.
@@ -143,10 +143,9 @@ export function budgetTripState(destId, q, { lifestyle = null, stayTier = 'home'
     children: q.children,
     babies: 0,
     // The stay alone: with 'owncar', no home in the context and no typed
-    // figure, quoteTrip routes no flight, prices no drive and no transfer,
-    // so getting there stays its own line, not priced yet. Flying (T518):
-    // 'auto' routes the flight's airport, so quoteTrip adds the transfer
-    // from the runway to the bed; the fare itself is roundTripNear's.
+    // figure, quoteTrip routes no flight and prices no drive,
+    // so getting there stays its own line, not priced yet. Flying (T518),
+    // the fare is roundTripNear's.
     transportPref: fly ? 'auto' : 'owncar',
     baggage: bagKey || 'priority_10kg',
     ownFlight: null,
@@ -193,9 +192,8 @@ export function priceForBudget(dest, q0, opts = {}) {
   const days = Math.round(priced.parts.days);
   if (!(beds > 0) || !(days > 0)) return null;
   // Getting there by plane: the fare and bags both ways for every seat that
-  // pays, plus the transfer between the airport and the town both ways.
-  const transfers = fly ? Math.round(priced.parts.transfers || 0) : 0;
-  const there = flight ? Math.round(flight.total) + transfers : null;
+  // pays.
+  const there = flight ? Math.round(flight.total) : null;
   const core = beds + days + (there || 0);
   const buffer = Math.round(core * q.buffer);
   const total = core + buffer;
@@ -208,7 +206,7 @@ export function priceForBudget(dest, q0, opts = {}) {
     // checked) and what the bags add, Viantra's estimate.
     flight: flight ? {
       out: flight.out, back: flight.back, total: Math.round(flight.total),
-      bags: flight.bags, bagsKnown: flight.bagsKnown, transfers,
+      bags: flight.bags, bagsKnown: flight.bagsKnown,
     } : null,
     core,
     buffer,
@@ -284,11 +282,11 @@ export function budgetReceipt(result, q) {
   if (!result) return null;
   // Getting there, when it is priced (a flight, T518), leads the receipt
   // and leaves the "not in the total" list. The fare is Google Flights'
-  // own; the line is an estimate when bags or a transfer are added to it.
+  // own; the line is an estimate when bags are added to it.
   const there = result.there != null
     ? [{
       key: 'there', mode: q.mode, eur: result.there,
-      est: (result.flight?.bags || 0) > 0 || (result.flight?.transfers || 0) > 0,
+      est: (result.flight?.bags || 0) > 0,
     }]
     : [];
   return {

@@ -4,7 +4,7 @@
  * Multi-stop trip pricing, built on top of runtime_pricing.js's single-destination
  * data:
  *   1. combineTripLegs   - fly into one destination, out of another: which
- *      airports the round flight uses and the transfers from them. No fare
+ *      airports the round flight uses. No fare
  *      (T511: fares removed; T517 adds flights back).
  *   2. interCityGroundEstimate, a distance-based cost/time estimate for getting
  *      between two stops overland (train/bus/rideshare). No free live pricing API
@@ -16,7 +16,7 @@
  */
 
 import {
-  haversineKm, cityCoords, nearbyAirportIndex, airportLastLeg,
+  haversineKm, cityCoords, nearbyAirportIndex,
   DEFAULT_LIFESTYLE,
 } from './runtime_pricing.js';
 import { preferredPublicMode } from './transport.js';
@@ -26,8 +26,7 @@ import { resolveGroundFare } from './groundFares.js';
 
 
 /** The round flight's airports for flying into `destA` and out of `destB`,
- *  read off each destination's air route (origins.js), plus the transfers
- *  between those airports and the stops. Carries no fare (T511: fares
+ *  read off each destination's air route (origins.js). Carries no fare (T511: fares
  *  removed; T517 adds flights back), so the result is marked `priced: false`.
  *  Both legs must resolve from the SAME origin airport.
  *
@@ -40,7 +39,7 @@ import { resolveGroundFare } from './groundFares.js';
  *  (the whole catalogue) lets a stop with no airport of its own fly into a
  *  served airport within PLANE_REACH_KM (nearbyAirportIndex).
  */
-export function combineTripLegs(destA, arriveDate, destB, departDate, groupSize = 1, preferOrigin = null, opts = {}) {
+export function combineTripLegs(destA, arriveDate, destB, departDate, preferOrigin = null, opts = {}) {
   if (!destA || !destB || !arriveDate || !departDate) {
     return { combinable: false, reason: 'missing_input' };
   }
@@ -58,15 +57,6 @@ export function combineTripLegs(destA, arriveDate, destB, departDate, groupSize 
   const rA = routesA[origin];
   const rB = routesB[origin];
 
-  // Last leg from a nearby served airport into a town with no airport of its
-  // own, on the same scale as composeTrip (zero when the place needs a car).
-  const viaIn = reachA.via ? airportLastLeg(destA, reachA.via.straight_km) : null;
-  const viaOut = reachB.via ? airportLastLeg(destB, reachB.via.straight_km) : null;
-  const intoGround = viaIn ? viaIn.eur_pp_one_way : (rA.ground_transport_one_way_eur || 0);
-  const outGround = viaOut ? viaOut.eur_pp_one_way : (rB.ground_transport_one_way_eur || 0);
-  const group = Math.max(1, groupSize || 1);
-  const groundPerPerson = intoGround + outGround;
-
   return {
     combinable: true,
     priced: false,
@@ -75,42 +65,6 @@ export function combineTripLegs(destA, arriveDate, destB, departDate, groupSize 
     out_anchor: rB.anchor_airport || reachB.dest.iata,
     into_via: reachA.via,
     out_via: reachB.via,
-    into_ground_eur: round2(intoGround),
-    into_ground_minutes: viaIn ? viaIn.minutes : (rA.ground_transport_minutes || 0),
-    out_ground_eur: round2(outGround),
-    out_ground_minutes: viaOut ? viaOut.minutes : (rB.ground_transport_minutes || 0),
-    ground_per_person: round2(groundPerPerson),
-    ground_total: round2(groundPerPerson * group),
-  };
-}
-
-/** The airport side of a flight the traveller booked themselves (T278).
- *  Viantra does not price their seat, but the trip still lands somewhere and
- *  ends somewhere: `inDest` is the airport they fly into (the wizard's
- *  arrival, else the routed flight's), `outDest` the one they fly home from.
- *  The ids let the planner price the airport-to-stop legs (anchorLegs); the
- *  airport-to-centre hop comes from the routed flight's stored transfer, and
- *  only for a direction whose airport the routed flight also uses, since that
- *  transfer belongs to that airport. Returns the same transfer fields
- *  combineTripLegs carries, so flightTransfer reads both shapes alike. */
-export function ownFlightTransfers(routed, inDest, outDest, groupSize = 1) {
-  const inId = inDest?.id ?? null;
-  const outId = outDest?.id ?? null;
-  const ok = Boolean(routed?.combinable);
-  const sameIn = ok && inId != null && routed.in_from_id === inId;
-  const sameOut = ok && outId != null && routed.out_from_id === outId;
-  const intoEur = sameIn ? (routed.into_ground_eur || 0) : 0;
-  const outEur = sameOut ? (routed.out_ground_eur || 0) : 0;
-  const group = Math.max(1, groupSize || 1);
-  return {
-    in_from_id: inId,
-    out_from_id: outId,
-    into_ground_eur: round2(intoEur),
-    into_ground_minutes: sameIn ? (routed.into_ground_minutes || 0) : 0,
-    out_ground_eur: round2(outEur),
-    out_ground_minutes: sameOut ? (routed.out_ground_minutes || 0) : 0,
-    ground_per_person: round2(intoEur + outEur),
-    ground_total: round2((intoEur + outEur) * group),
   };
 }
 

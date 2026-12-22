@@ -32,7 +32,7 @@ test("the whole trip for the group: three parts add up to the whole euro total, 
 });
 
 test("a person: the engine's per person total, the parts still add up", () => {
-  const p = priced({ flights: 174.37, transfers: 41.11, beds: 909.58, days: 868.42 });
+  const p = priced({ flights: 174.37, between: 41.11, beds: 909.58, days: 868.42 });
   const v = tripPriceView(p, { span: "trip", group: false, people: 2, nights: 7 });
   assert.equal(v.total, Math.round(p.perPerson));
   assert.equal(sum(v.sum), v.total);

@@ -10,7 +10,7 @@ import { tripsStore } from '../planner/tripsStore.js';
 import { isPlanningMeta } from '../planner/flow/trips/tripsModel.js';
 import { CalendarIcon, CameraIcon, RouteIcon, LinkIcon, PencilIcon, ReceiptIcon } from '../components/Icons.jsx';
 import { shareReceiptOn } from '../lib/share/flag.js';
-import { cityLabel } from '../lib/placeName.js';
+import { localTownName } from '../lib/townNames.js';
 import { restingThemeColor } from '../lib/photoTop.js';
 // T1175: the receipt sheet loads on first use; it is behind a flag.
 const ShareReceiptSheet = lazy(() => import('../components/ShareReceiptSheet.jsx').then((m) => ({ default: m.ShareReceiptSheet })));
@@ -55,6 +55,7 @@ import '../styles/70-mytrips.css';
 import '../styles/73-mytrips-reel.css';
 // K1 (reel tabs v2, checkpoint E): the approved pictures, after both.
 import '../styles/74-mytrips-e.css';
+import '../styles/99-polish-r.css';
 import { InstallHint } from './InstallHint.jsx';
 import { KeptTrips } from './mytrips/KeptTrips.jsx';
 import { SavedJourneys } from './mytrips/SavedJourneys.jsx';
@@ -434,6 +435,8 @@ export function SavedTripsPanel({
   const [book, setBook] = useState(null);
   const [countriesOpen, setCountriesOpen] = useState(false);
   const countriesRef = useRef(null);
+  // The country's sheet was opened from a stamp: its close goes back to the row too.
+  const fromStamps = useRef(false);
   const manualCountries = useVisitedCountries();
 
   // ── Undo, not confirm: a removal hides the thing at once and is held for six
@@ -622,23 +625,29 @@ export function SavedTripsPanel({
   const dayPlanCountries = useCallback((sp) => orderedUnique((sp.stops || []).map((s) => destinations[s.destinationId]?.country)), [destinations]);
   const dayPlanCities = useCallback((sp) => orderedUnique((sp.stops || []).map((s) => destinations[s.destinationId]?.city)), [destinations]);
 
+  // A town as shown, in the reader's language. A trip keeps its towns by their English names, some without an
+  // id, so a name finds its id through the catalogue; the lists above stay English, they are lookup keys.
+  const cityIds = useMemo(() => new Map(Object.values(destinations || {}).filter((d) => d?.city).map((d) => [d.city, d.id])), [destinations]);
+  const townName = useCallback((id, city = '') => localTownName(id || cityIds.get(city), destinations?.[id]?.city || city, t.lang), [cityIds, destinations, t]); // t changes when the language's names arrive
+  const shownTowns = useCallback((cities) => orderedUnique(cities.map((c) => townName(null, c))).join(', '), [townName]);
+
   // The trip's headline: the country when it stays in one, else its label or route.
   const journeyParts = useCallback((p) => {
     const countries = planCountries(p);
     const cities = planCities(p);
-    if (p.label) return { title: p.label, sub: cities.join(', '), countries };
-    if (countries.length === 1) return { title: countryName(COUNTRY_ISO2[countries[0]], countries[0]), sub: cities.join(', '), countries };
-    const cs = p.cities || [];
+    if (p.label) return { title: p.label, sub: shownTowns(cities), countries };
+    if (countries.length === 1) return { title: countryName(COUNTRY_ISO2[countries[0]], countries[0]), sub: shownTowns(cities), countries };
+    const cs = (p.cities || []).map((c, i) => townName((p.destination_ids || [])[i], c));
     const title = cs.length > 1 ? t('saved.routeTitle', { from: cs[0], to: cs[cs.length - 1] }) : (cs[0] || t('saved.untitledTrip'));
     return { title, sub: countries.map((c) => countryName(COUNTRY_ISO2[c], c)).join(', '), countries };
-  }, [planCountries, planCities, t]);
+  }, [planCountries, planCities, shownTowns, townName, t]);
   const dayJourneyParts = useCallback((sp) => {
     const countries = dayPlanCountries(sp);
     const cities = dayPlanCities(sp);
-    if (sp.label && countries.length !== 1) return { title: sp.label, sub: cities.join(', '), countries };
-    if (countries.length === 1) return { title: countryName(COUNTRY_ISO2[countries[0]], countries[0]), sub: cities.join(', ') || sp.label, countries };
-    return { title: sp.label || t('saved.dayPlanFallbackTitle'), sub: cities.join(', '), countries };
-  }, [dayPlanCountries, dayPlanCities, t]);
+    if (sp.label && countries.length !== 1) return { title: sp.label, sub: shownTowns(cities), countries };
+    if (countries.length === 1) return { title: countryName(COUNTRY_ISO2[countries[0]], countries[0]), sub: shownTowns(cities) || sp.label, countries };
+    return { title: sp.label || t('saved.dayPlanFallbackTitle'), sub: shownTowns(cities), countries };
+  }, [dayPlanCountries, dayPlanCities, shownTowns, t]);
 
   const memoryLine = (m) => {
     const spend = spendSummary(m);
@@ -783,7 +792,7 @@ export function SavedTripsPanel({
     if (vsPlan.stored) {
       const n = vsPlan.nudge;
       if (!n) return null;
-      const city = destinations[n.destId]?.city || '';
+      const city = townName(n.destId);
       let pct = `${Math.round(n.share * 100)}%`;
       try { pct = new Intl.NumberFormat(activeLocale(), { style: 'percent', maximumFractionDigits: 0 }).format(n.share); } catch { /* the plain figure */ }
       return city ? { plan: true, city, pct } : null;
@@ -798,7 +807,7 @@ export function SavedTripsPanel({
   // The trip's first town, where the countdown counts to.
   const firstTown = (p) => {
     const id = tripStops(p)[0]?.id || (p.destination_ids || [])[0];
-    return destinations[id]?.city || (p.cities || [])[0] || '';
+    return townName(id, (p.cities || [])[0]);
   };
 
   // The next missing step as the card's secondary: dates open the trip, a
@@ -812,7 +821,7 @@ export function SavedTripsPanel({
     const stops = tripStops(p);
     const extras = loadTripExtras(p.id);
     const i = stops.findIndex((s, k) => !(extras.bookings?.[`stay-${k}`]?.ref || extras.bookings?.[`stay-${k}`]?.price));
-    const city = destinations[stops[Math.max(0, i)]?.id]?.city || '';
+    const city = townName(stops[Math.max(0, i)]?.id);
     return { label: city ? t('mt.nextBedIn', { city }) : t('mt.nextBed'), onClick: open };
   };
 
@@ -861,7 +870,7 @@ export function SavedTripsPanel({
         countries: parts.countries,
         countdown: n != null && n > 0 ? { n, place: firstTown(p) } : null,
         // G12 atlas: the journey line under the photo, every day still to come.
-        lineStops: tripStops(p).map((s, i) => ({ ...s, city: destinations[s.id]?.city || s.city || planCities(p)[i] || '' })),
+        lineStops: tripStops(p).map((s, i) => ({ ...s, city: townName(s.id, s.city || planCities(p)[i]) })),
         routeStart: p.start_date || null,
         legModes: figure?.legModes || [],
         when,
@@ -934,7 +943,7 @@ export function SavedTripsPanel({
   };
   const deviceDraftModel = (x) => {
     const ids = x.meta.stops || [];
-    const towns = orderedUnique(ids.map((id) => destinations[id]?.city)).slice(0, 2).join(', ');
+    const towns = orderedUnique(ids.map((id) => townName(id))).slice(0, 2).join(', ');
     const nights = Number(x.meta.nights) || 0;
     return {
       id: `dev-${x.id}`,
@@ -1002,7 +1011,7 @@ export function SavedTripsPanel({
           if (extra?.start) {
             setStartDay({
               planId: happening.id, stopIndex, dayIndex, n: todayAt.dayNum, date: todayIso,
-              town: cityLabel(destinations?.[todayAt.stop?.id]?.city || todayAt.stop?.city || ''),
+              town: townName(todayAt.stop?.id, todayAt.stop?.city),
             });
             return;
           }
@@ -1234,7 +1243,7 @@ export function SavedTripsPanel({
   const atlasStopsOf = (ids, cityOf) => ids.map((id, i) => {
     const c = destCoords(id);
     // K1 reel level: each stop's photo, for the next trip's photo pins.
-    return c ? { id, city: cityOf(i) || destinations[id]?.city || '', img: resolveImage({ ids: [id] }) || '', ...c } : null;
+    return c ? { id, city: townName(id, cityOf(i)), img: resolveImage({ ids: [id] }) || '', ...c } : null;
   }).filter(Boolean);
   const atlasTrip = (p) => {
     const st = tripStops(p);
@@ -1335,7 +1344,7 @@ export function SavedTripsPanel({
   // plate and every Your Europe graphic.
   const atlasPast = useMemo(() => pastTrips.map((r) => {
       const mine = (r.mem?.places || []).filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lon));
-      const stops = mine.length ? mine.map((x) => ({ id: x.id, city: x.city, lat: x.lat, lon: x.lon })) : atlasStopsOf(r.ids, () => '');
+      const stops = mine.length ? mine.map((x) => ({ id: x.id, city: townName(x.id, x.city), lat: x.lat, lon: x.lon })) : atlasStopsOf(r.ids, () => '');
       const parts = r.kind === 'plan' ? journeyParts(r.item) : dayJourneyParts(r.item);
       return {
         id: r.id,
@@ -1383,6 +1392,7 @@ export function SavedTripsPanel({
   })), [euExample, exGrades]);
   const euTrips = euExample ? exampleEurope : atlasPast;
   const euBeen = useMemo(() => (euExample ? new Set(exampleEurope.flatMap((x) => x.countries)) : beenIso), [euExample, exampleEurope, beenIso]);
+  const euBeenNames = useMemo(() => new Set(Object.keys(COUNTRY_ISO2).filter((name) => euBeen.has(COUNTRY_ISO2[name]))), [euBeen]);
   const europeMap = useMemo(() => {
     const trips = euTrips;
     return europeLayer({ trips, been: euBeen });
@@ -1390,7 +1400,7 @@ export function SavedTripsPanel({
   const milestones = useMemo(() => {
     const points = [];
     pastTrips.forEach((x) => {
-      x.ids.forEach((id) => { const at = destCoords(id); if (at) points.push({ ...at, city: destinations[id]?.city || '' }); });
+      x.ids.forEach((id) => { const at = destCoords(id); if (at) points.push({ ...at, city: townName(id) }); });
       memoryPoints(x.mem).forEach((pt) => points.push(pt));
     });
     return europeMilestones({
@@ -1788,7 +1798,7 @@ export function SavedTripsPanel({
           <CountrySheet
             info={countryInfo}
             geo={atlasGeo}
-            onClose={() => setCountry('')}
+            onClose={() => { setCountry(''); if (fromStamps.current) { fromStamps.current = false; countriesRef.current?.focus(); } }}
             onToggle={(cc) => { toggleIso(cc); setCountry(''); }}
             onShowSaved={() => { setSavedCc(countryInfo.cc); setCountry(''); pickTab('saved'); }}
             onPlan={() => {
@@ -1826,12 +1836,13 @@ export function SavedTripsPanel({
         )}
         {countriesOpen && (
           <VisitedCountriesSheet
-            fromTrips={allRecord.fromTrips}
-            tripWhen={allRecord.tripWhen}
-            manual={manualCountries}
-            onToggle={(c) => toggleVisitedCountry(c)}
+            // The example shows its own countries and saves nothing; the row and the sheet then count alike.
+            fromTrips={euExample ? euBeenNames : allRecord.fromTrips}
+            tripWhen={euExample ? undefined : allRecord.tripWhen}
+            manual={euExample ? [] : manualCountries}
+            onToggle={euExample ? null : (c) => toggleVisitedCountry(c)}
             // A trip's country opens its sheet (the map's tap, for the keyboard and the small countries).
-            onOpen={(iso) => { setCountriesOpen(false); setCountry(iso); }}
+            onOpen={(iso) => { fromStamps.current = true; setCountriesOpen(false); setCountry(iso); }}
             shareOf={atlasGeo ? (set) => landShare(atlasGeo, set) : null}
             onClose={() => { setCountriesOpen(false); countriesRef.current?.focus(); }}
           />

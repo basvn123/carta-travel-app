@@ -15,6 +15,7 @@ export function TripItineraryView({
               onChangeFlight={tp.planned && sections?.includes('route') ? setFlightSheet : null}
               onSwapAirport={tp.planned && sections?.includes('route') ? tp.setAnchorOrigin : null}
               airportOrigins={data?.meta?.origins}
+              destinations={data?.destinations || null}
               tripStayTier={tp.stayTier}
               onReceiptLine={tp.planned && sections?.includes('receipt') ? onReceiptLine : null}
               routeExtra={tp.planned && sections?.includes('route') && (betweenBlock || cheaperBlock) ? <>{betweenBlock}{cheaperBlock}</> : null}
@@ -44,10 +45,6 @@ export function TripItineraryView({
               flight={tp.flight}
               legs={tp.legs}
               setLegMode={tp.setLegMode}
-              anchorLegs={tp.anchorLegs}
-              flightTransfer={tp.flightTransfer}
-              transferMode={tp.transferMode}
-              setTransferMode={tp.setTransferMode}
               driveLegs={tp.driveLegs}
               stayCosts={tp.stayCosts}
               carRental={tp.carRental}

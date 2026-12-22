@@ -11,7 +11,7 @@ import { groupLink } from '../../auth/groupLinks.js';
 import { firstName } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { SeatFace, SeatSheet, withSeats } from '../ui/Seats.jsx';
-import { PaperHorizon, horizonOf } from '../ui/PaperHorizon.jsx';
+import { ClayCover, clayOf, clayClass } from '../ui/ClayCover.jsx';
 import { MiniButton, useSend } from '../ui/MiniButton.jsx';
 import { UndoLine } from '../ui/UndoLine.jsx';
 import { usePending } from '../usePending.js';
@@ -110,8 +110,8 @@ export function StepWho({ c, me, plan, onGone, onLeave = null }) {
     const asks = t('fr.circleAsks', { name: owner ? firstName(owner.name) : c.name });
     return (
       <>
-        <section className="f4s-invite is-step" aria-labelledby="f4s-invite-h">
-          <PaperHorizon variant={horizonOf(c.id)} className="f4s-invite-pic" />
+        <section className={`f4s-invite is-step ${clayClass(clayOf(c.id))}`} aria-labelledby="f4s-invite-h">
+          <ClayCover variant={clayOf(c.id)} className="f4s-invite-pic" />
           {owner && (
             <span className="f4s-invite-face">
               <Face id={owner.userId} me={me} name={owner.name} emoji={owner.emoji} size="xl" />

@@ -23,7 +23,8 @@ import { circleCostsGroup } from './circlePlans.js';
 import { setCircleDecided } from './circleDecided.js';
 import { MissingVotesSheet } from './MissingVotesSheet.jsx';
 import { ChatGlyph, ReceiptGlyph } from './hubGlyphs.jsx';
-import { usePhotoTop } from './photoTop.js';
+import { usePhotoStrip } from '../ui/usePhotoStrip.js';
+import { fallbackSrc } from '../../lib/heroImage.js';
 import '../../styles/95-friends-r5-hub.css';
 
 const BookSheet = lazy(() => import('./BookSheet.jsx'));
@@ -98,8 +99,10 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
   useEffect(() => {
     if (phase === 'decided' && decided?.planId && made === decided.planId) arrive();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- a circle that opens on Besloten
-  // Besloten's photo runs to the top: the status bar strip takes its dark top (photoTop.js).
-  usePhotoTop(phase === 'decided');
+  // Besloten's photo runs to the top: the status bar strip wears its own top tone while it shows.
+  const heroRef = useRef(null);
+  const heroUrl = lead ? placeOf(destinations, [lead.destId]).photo?.image?.url || '' : '';
+  const tone = usePhotoStrip(heroUrl ? fallbackSrc(heroUrl, 120) : '', heroRef, phase === 'decided');
   // StepPage's own head steps aside for the photo; the place's name takes the focus.
   useEffect(() => {
     if (phase !== 'decided') return;
@@ -210,7 +213,7 @@ export function StepDone({ c, me, lead, name, win, joined, destinations, costs, 
     return (
       <>
         <section className={`f5-dec${flood ? ' is-arriving' : ''}`} aria-labelledby="f5-dec-h">
-          <header className="f5-dec-hero">
+          <header className="f5-dec-hero" ref={heroRef} style={tone ? { '--fv-tone': tone } : undefined}>
             <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="f5-dec-img"
               maxWidth={1600} sizes="(min-width: 1024px) 60vw, 100vw" ratio={[390, 400]} />
             <span className="f5-dec-scrim" aria-hidden="true" />

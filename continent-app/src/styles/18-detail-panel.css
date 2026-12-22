@@ -58,24 +58,11 @@
 
 /* Bag check: the chosen tier as each airline's real allowance + gate fee. */
 
-/* Curated secondary-hub shuttle note under a flight row. */
-.itin-groundlink {
-  display: flex; align-items: flex-start; gap: 6px;
-  padding: 2px 0 4px 24px;
-  font-size: 10.5px; line-height: 1.5;
-  color: var(--ink-mute);
-}
-.itin-groundlink svg { flex: none; margin-top: 2px; }
 
-/* Airport-transfer mode picker (how you get from the plane to your stay). */
-.transfer-mode {
-  flex: 1;
-  display: flex; flex-direction: column; gap: 2px; align-items: center;
-  padding: 7px 4px;
-  border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card);
-  font-family: var(--ui); font-size: var(--text-micro); color: var(--ink-soft); cursor: pointer;
-}
-.transfer-mode b { font-family: var(--mono); font-size: var(--text-caption); color: var(--ink); }
+
+
+
+
 .trip-leg-links a { font-size: 11.5px; color: var(--accent); font-weight: 600; text-decoration: none; }
 @media (hover: hover) {
   .trip-leg-links a:hover { text-decoration: underline; }

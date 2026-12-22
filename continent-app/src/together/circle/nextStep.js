@@ -5,34 +5,25 @@
  * unit test runs it in node.
  *
  *   planFacts(c, me, extra)  the plain facts the tiles and the dock read
- *   planTiles(facts)         the five picture tiles of "Plan een reis", each
- *                            with its state and one state word:
+ *   planTiles(facts)         the five steps of "Jullie plan", each with its
+ *                            state and one state word:
  *                              done    the step has its answer
- *                              mine    it waits on you (the terracotta edge)
+ *                              mine    it waits on you
  *                              open    nothing yet, nothing asked of you
  *                              locked  Reis before Waar is decided, Klaar
  *                                      before every vote is in
  *   nextMove(facts)          the one line of the dock: your next move, or
  *                            who the group waits on (quiet), or null when
  *                            nothing waits at all
- *   calendarLeaf(win)        the Wanneer tile's mini calendar: four weeks of
- *                            seven days, the best window's days lit
  *   owesVotes(c, userId)     a proposal still without that person's vote
  *   whereDecided(facts)      round 5: a place leads and the vote is in
- *   planStep(tiles)          round 5: "stap x van 5"
- *   ticketSteps(facts, style) round 5: Jullie reis's ticket, its ring and
- *                            its one button to the first open step
+ *   planBoard(facts, tiles)  the step that is on, the one count, who it
+ *                            waits on (note 86: the page counts once)
  *   timeLeft(iso, now)       round 5: Waar's deadline chip, "nog 2d 4u"
  *
  * Every step opens in any order (owner note 58); a state only says what is
  * asked, it never closes a step.
  */
-
-const DAY = 86400000;
-const dayOf = (iso) => {
-  const n = Date.parse(`${String(iso || '').slice(0, 10)}T00:00:00Z`);
-  return Number.isFinite(n) ? n : null;
-};
 
 /** True when one proposal or more has no vote of this person (a vote is a heart or a cross). */
 export function owesVotes(c, userId) {
@@ -47,6 +38,7 @@ export function owesVotes(c, userId) {
  *   extra.win      the best window ({ start, end, nights }) or null (window.js)
  *   extra.decided  the trip is made (081)
  *   extra.figure   your trip all in, a whole number, or null (never a guess)
+ *   extra.way      your way there ('plane', 'train', 'car', 'any') or null
  *   extra.now      ms, for the vote deadline (tests pass their own)
  * The vote deadline (086, lane T) is read from c.voteEndsAt and
  * c.votesClosedAt when the store carries them; without them voting is open.
@@ -80,6 +72,7 @@ export function planFacts(c, me, extra = {}) {
     // Round 5: the owner's pick among places tied at the top (086 chosen_proposal_id).
     chosen: Boolean(extra.chosen),
     figure: Number.isFinite(extra.figure) ? extra.figure : null,
+    way: extra.way || null,
   };
 }
 
@@ -98,10 +91,15 @@ export function whereDecided(f) {
 
 /**
  * The five tiles, in their order. `word` is { kind, ... } for the page to
- * say: who-n (n), who-invite, when-yours, when-win (win), when-open,
+ * say: who-n (n, invited), who-invite, when-yours, when-win (win), when-open,
  * where-propose, where-vote, where-lead (place, voted, of), travel-airport,
- * travel-figure (amount), travel-later, travel-locked (win), done-made,
- * done-make, done-owner (ownerId), done-locked (wait: [userId]).
+ * travel-figure (amount), travel-way (way), travel-later, travel-locked (win),
+ * done-made, done-make, done-owner (ownerId), done-locked (wait: [userId]).
+ *
+ * A made trip wins (note 86 (12), 2026-12-22): nothing waits on anyone any
+ * more, so no step says "mine", and Wie is done with only you in. Reis is the
+ * exception that stays honest: without your figure (or a way without one) it
+ * wears no tick, for there is still a flight to find.
  *
  * Round 5 (comp v13 B1, owner notes 68 a and 69): a locked tile is an empty
  * state that already shows what comes. Reis is locked until Waar is decided
@@ -111,32 +109,39 @@ export function whereDecided(f) {
  */
 export function planTiles(f) {
   const me = f.me;
-  const who = f.joined.length <= 1
-    ? { view: 'circle', state: 'mine', word: { kind: 'who-invite' } }
-    : { view: 'circle', state: 'done', word: { kind: 'who-n', n: f.joined.length } };
+  const going = { kind: 'who-n', n: f.joined.length, invited: f.invited.length };
+  let who;
+  if (f.decided || f.joined.length > 1) who = { state: 'done', word: going };
+  // Only you are in, but someone is asked: the step waits on them, not on you.
+  else if (f.invited.length) who = { state: 'open', word: going };
+  else who = { state: 'mine', word: { kind: 'who-invite' } };
 
   let when;
-  if (f.noDates.includes(me)) when = { state: 'mine', word: { kind: 'when-yours' } };
+  if (!f.decided && f.noDates.includes(me)) when = { state: 'mine', word: { kind: 'when-yours' } };
   else if (f.win) when = { state: 'done', word: { kind: 'when-win', win: f.win } };
   else when = { state: 'open', word: { kind: 'when-open' } };
 
   const decidedWhere = whereDecided(f);
   const lead = { kind: 'where-lead', place: f.leadName, voted: f.joined.length - f.noVotes.length, of: f.joined.length };
   let where;
-  if (!f.proposals) where = { state: 'mine', word: { kind: 'where-propose' } };
+  if (f.decided) where = f.lead ? { state: 'done', word: lead } : { state: 'open', word: { kind: 'where-propose' } };
+  else if (!f.proposals) where = { state: 'mine', word: { kind: 'where-propose' } };
   else if (!f.closed && f.noVotes.includes(me)) where = { state: 'mine', word: { kind: 'where-vote' } };
   else if (decidedWhere) where = { state: 'done', word: lead };
   else if (f.lead) where = { state: 'open', word: lead };
   else where = { state: 'open', word: { kind: 'where-propose' } };
   // The deadline chip, while voting runs.
-  if (f.voteEndsAt && !f.closed && !decidedWhere) where.endsAt = f.voteEndsAt;
+  if (f.voteEndsAt && !f.closed && !decidedWhere && !f.decided) where.endsAt = f.voteEndsAt;
 
+  // Your own way there: the priced trip, a train or a car (no fare to find), or a flight still to find.
+  let way = { kind: 'travel-later' };
+  if (f.way === 'train' || f.way === 'car') way = { kind: 'travel-way', way: f.way };
+  else if (f.figure != null) way = { kind: 'travel-figure', amount: f.figure };
   let travel;
-  if (f.decided) travel = { state: 'done', word: f.figure != null ? { kind: 'travel-figure', amount: f.figure } : { kind: 'travel-later' } };
+  if (f.decided) travel = { state: way.kind === 'travel-later' ? 'open' : 'done', word: way };
   else if (!decidedWhere) travel = { state: 'locked', after: 'circlevote', word: { kind: 'travel-locked', win: f.win } };
   else if (f.win && !f.myAirport) travel = { state: 'mine', word: { kind: 'travel-airport' } };
-  else if (f.figure != null) travel = { state: 'open', word: { kind: 'travel-figure', amount: f.figure } };
-  else travel = { state: 'open', word: { kind: 'travel-later' } };
+  else travel = { state: 'open', word: way };
 
   let done;
   if (f.decided) done = { state: 'done', word: { kind: 'done-made' } };
@@ -148,7 +153,7 @@ export function planTiles(f) {
   else done = { state: 'open', word: { kind: 'done-owner', ownerId: f.ownerId } };
 
   return [
-    who,
+    { view: 'circle', ...who },
     { view: 'circledates', ...when },
     { view: 'circlevote', ...where },
     { view: 'circleflights', ...travel },
@@ -183,42 +188,25 @@ export function nextMove(f) {
 }
 
 /**
- * "stap x van 5" over the tiles (comp v13 B1): the first tile that is not
- * done is the step the group is at; the bar fills up to it. All done: 5 of 5.
+ * The board "Jullie plan" (note 86 (12), comp 07 and 08): the step that is on
+ * and the one count of the page.
+ *   now    the made trip's Klaar, else the first step that waits on you, else
+ *          the first one that is not done
+ *   done   how many steps are done (the bar lights that many parts), of five
+ *   wait   who that step waits on, when it is not you: [userId]
  */
-export function planStep(tiles) {
-  const i = tiles.findIndex((x) => x.state !== 'done');
-  return { at: i < 0 ? tiles.length : i + 1, of: tiles.length };
-}
-
-/* What the ticket's button opens for each open step, in the group's order. */
-const STEP_VIEW = { who: 'circle', when: 'circledates', where: 'circlevote', style: 'style' };
-
-/**
- * Jullie reis before the trip (comp v13 B2, owner note 68 b): a ticket that
- * fills as the group decides. Four parts, in this order: Wie (more than you
- * are in), Wanneer (a best window), Waar (whereDecided) and Stijl (a group
- * style that every joined member agreed to; only with 086). The ring counts
- * the done parts; the one button opens the FIRST open part, so the way on
- * follows what the group still has to decide. With every part done it is
- * Klaar's turn (`pick`), and once the trip is made the plan's (`made`).
- *
- *   style  { has, set, agreed, of }: 086 live, a style chosen, how many agreed, of how many
- *   -> { parts: [{ key, done }], done, total, next: { key, view } }
- */
-export function ticketSteps(f, style = {}) {
-  const parts = [
-    { key: 'who', done: f.joined.length > 1 },
-    { key: 'when', done: Boolean(f.win) },
-    { key: 'where', done: whereDecided(f) },
-    ...(style.has ? [{ key: 'style', done: Boolean(style.set) && style.of > 0 && style.agreed >= style.of }] : []),
-  ];
-  const open = parts.find((p) => !p.done);
-  let next;
-  if (f.decided) next = { key: 'made', view: 'circlepick' };
-  else if (open) next = { key: open.key, view: STEP_VIEW[open.key] };
-  else next = { key: 'pick', view: 'circlepick' };
-  return { parts, done: parts.filter((p) => p.done).length, total: parts.length, next };
+export function planBoard(f, tiles) {
+  const done = tiles.filter((x) => x.state === 'done').length;
+  const of = tiles.length;
+  if (f.decided) return { now: 'circlepick', done, of, made: true, wait: [] };
+  const now = tiles.find((x) => x.state === 'mine') || tiles.find((x) => x.state !== 'done') || tiles[of - 1];
+  let wait = [];
+  if (now.state === 'open') {
+    if (now.view === 'circle') wait = f.invited;
+    if (now.view === 'circledates') wait = f.noDates;
+    if (now.view === 'circlevote' && !f.closed) wait = f.noVotes;
+  }
+  return { now: now.view, done, of, made: false, wait };
 }
 
 /**
@@ -234,30 +222,4 @@ export function timeLeft(iso, now = Date.now()) {
   const h = Math.floor(min / 60);
   if (h < 24) return { kind: 'h', h };
   return { kind: 'dh', d: Math.floor(h / 24), h: h % 24 };
-}
-
-/**
- * The Wanneer tile's leaf: four rows of seven days (Monday first) from the
- * week the best window starts in; a day inside the window is lit. Without a
- * window every day is dim.
- */
-export function calendarLeaf(win, rows = 4) {
-  const a = win ? dayOf(win.start) : null;
-  const b = win ? dayOf(win.end || win.start) : null;
-  const out = [];
-  if (a == null || b == null) {
-    for (let r = 0; r < rows; r++) out.push(Array(7).fill(false));
-    return out;
-  }
-  const weekday = (new Date(a).getUTCDay() + 6) % 7;
-  const first = a - weekday * DAY;
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let d = 0; d < 7; d++) {
-      const t = first + (r * 7 + d) * DAY;
-      row.push(t >= a && t <= b);
-    }
-    out.push(row);
-  }
-  return out;
 }

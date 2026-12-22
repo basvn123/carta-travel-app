@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { CloseIcon, HeartIcon } from '../../components/Icons.jsx';
@@ -63,7 +64,7 @@ export function WhyPopover({ f, place, anchorRef, onClose }) {
   const id = React.useId();
   if (!m) return null;
   const body = <WhyBody f={f} m={m} styleName={styleName} t={t} lang={lang} />;
-  const shell = { title: place?.city || '', onClose, anchorRef, labelId: `why-${id}`, closeLabel: t('explore.map.close') };
+  const shell = { title: localTownName(place?.id, place?.city, lang), onClose, anchorRef, labelId: `why-${id}`, closeLabel: t('explore.map.close') };
   if (float) return <WhyFloat {...shell}>{body}</WhyFloat>;
   return <SheetShell {...shell} width={FLOAT_W} className="xwhy-pop">{body}</SheetShell>;
 }

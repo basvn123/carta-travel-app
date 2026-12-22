@@ -52,6 +52,12 @@ export function coverKind(style) {
   return adults <= 1 ? 'solo' : adults === 2 ? 'couple' : 'friends';
 }
 
+/** A tone's template (lib/travelStyles.js TEMPLATES), for a style that names no party. */
+const KIND_OF_TONE = { sun: 'solo', umber: 'couple', sea: 'family', lagoon: 'friends', mist: 'group' };
+
+/** The cover a style wears, by name: its party's, else its tone's template. */
+export const coverOf = (style, tone = style?.tone) => coverKind(style) || KIND_OF_TONE[tone] || 'couple';
+
 /** Which part a step belongs to, and where it stands in that part (1 based). */
 export function stepPlace(step) {
   const stay = STAY_STEPS.indexOf(step);

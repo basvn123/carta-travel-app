@@ -1,9 +1,9 @@
 // K1 Friends round 4: what a group's plan asks of you (src/together/circle/nextStep.js):
-// the five picture tiles, the dock's one line, the Wanneer leaf, and the
+// the five steps, the board that shows them, the dock's one line, and the
 // trip figure seam in hubFacts.js. Run: npm test (continent-app/).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planFacts, planTiles, nextMove, calendarLeaf, owesVotes, whereDecided, planStep, ticketSteps, timeLeft } from '../src/together/circle/nextStep.js';
+import { planFacts, planTiles, nextMove, owesVotes, whereDecided, planBoard, timeLeft } from '../src/together/circle/nextStep.js';
 import { tripFigure } from '../src/together/circle/hubFacts.js';
 
 const NOW = Date.parse('2027-04-01T10:00:00Z');
@@ -94,19 +94,10 @@ test('no home airport: Reis asks for yours once a place and days stand', () => {
   assert.equal(nextMove(f).kind, 'airport');
 });
 
-test('the trip made: every tile done, the dock quiet', () => {
+test('the trip made: Klaar says so, the dock quiet', () => {
   const f = facts(circle({ votes: allVotes(['me', 'ana', 'sam']) }), 'me', { decided: true });
   assert.equal(planTiles(f)[4].word.kind, 'done-made');
   assert.equal(nextMove(f), null);
-});
-
-test('the leaf: four weeks from the window week, Monday first, the window lit', () => {
-  // 12 May 2027 is a Wednesday: the first row lights Wednesday to Sunday.
-  const leaf = calendarLeaf(WIN);
-  assert.equal(leaf.length, 4);
-  assert.deepEqual(leaf[0], [false, false, true, true, true, true, true]);
-  assert.deepEqual(leaf[1], Array(7).fill(false));
-  assert.equal(calendarLeaf(null).flat().some(Boolean), false);
 });
 
 test('the trip figure: only a whole figure when fare and stay are both real', () => {
@@ -164,35 +155,53 @@ test('round 5: a closed vote or the owner\'s pick decides Waar; the deadline chi
   assert.equal(planTiles(chosen)[3].state, 'open');
 });
 
-test('round 5: stap x van 5 is the first tile that is not done', () => {
-  const at = (f) => planStep(planTiles(f));
-  assert.deepEqual(at(facts(circle({ votes: allVotes(['me']) }))), { at: 3, of: 5 });
-  assert.deepEqual(at(planFacts(circle({ members: [member('me')], proposals: [], availability: [] }), 'me', { now: NOW })), { at: 1, of: 5 });
-  assert.deepEqual(at(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) }), 'me', { decided: true })), { at: 5, of: 5 });
+// ---- All-tabs polish (owner note 86 (12), comp 07 and 08): one board, one count ----
+
+const boardOf = (f) => planBoard(f, planTiles(f));
+
+test('the board: the bar counts done steps, the card is what waits on you', () => {
+  // Wie and Wanneer done, your vote missing: two parts lit, Waar is the card.
+  assert.deepEqual(boardOf(facts(circle())), { now: 'circlevote', done: 2, of: 5, made: false, wait: [] });
+  // Only you: Wie first, nothing done.
+  const alone = planFacts(circle({ members: [member('me')], proposals: [], availability: [] }), 'me', { now: NOW });
+  assert.deepEqual(boardOf(alone), { now: 'circle', done: 0, of: 5, made: false, wait: [] });
+  // Every vote in: the owner makes the trip, a member's card is the first open step.
+  const voted = circle({ votes: allVotes(['me', 'ana', 'sam']) });
+  assert.equal(boardOf(facts(voted)).now, 'circlepick');
+  assert.equal(boardOf(facts(voted, 'ana')).now, 'circleflights');
 });
 
-test('round 5: the ticket\'s button opens the FIRST open step, worded for it', () => {
-  const style = { has: true, set: true, agreed: 2, of: 3 };
-  // Wie and Wanneer done, Waar open, the style not agreed by all: 2 of 4, Waar first.
-  const open = ticketSteps(facts(circle({ votes: allVotes(['me']) })), style);
-  assert.equal(open.done, 2);
-  assert.equal(open.total, 4);
-  assert.deepEqual(open.next, { key: 'where', view: 'circlevote' });
-  // No window yet: Wanneer comes before Waar (owner note 68 b: "waarom geen Wanneer").
-  const noWhen = ticketSteps(facts(circle(), 'me', { win: null }), style);
-  assert.deepEqual(noWhen.next, { key: 'when', view: 'circledates' });
-  // Only you: Wie first.
-  const alone = ticketSteps(planFacts(circle({ members: [member('me')] }), 'me', { now: NOW }), style);
-  assert.equal(alone.next.key, 'who');
-  // Everything but the style: the style page.
-  const styleLeft = ticketSteps(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) })), style);
-  assert.deepEqual(styleLeft.next, { key: 'style', view: 'style' });
-  assert.equal(styleLeft.done, 3);
-  // All agreed: Klaar. Without 086 the style is no part of it.
-  assert.deepEqual(ticketSteps(facts(circle({ votes: allVotes(['me', 'ana', 'sam']) })), { ...style, agreed: 3 }).next, { key: 'pick', view: 'circlepick' });
-  assert.equal(ticketSteps(facts(circle()), { has: false }).total, 3);
-  // Made: the trip itself.
-  assert.equal(ticketSteps(facts(circle(), 'me', { decided: true }), style).next.key, 'made');
+test('the board: a step you did your part of names who it waits on', () => {
+  const b = boardOf(facts(circle({ votes: allVotes(['me', 'ana']) })));
+  assert.equal(b.now, 'circlevote');
+  assert.deepEqual(b.wait, ['sam']);
+  // Alone but someone is asked: Wie waits on them, and what is yours comes first.
+  const asked = circle({ members: [member('me'), member('lea', 'invited', null)], proposals: [], availability: [] });
+  const f = planFacts(asked, 'me', { now: NOW });
+  assert.equal(planTiles(f)[0].state, 'open');
+  assert.deepEqual(planTiles(f)[0].word, { kind: 'who-n', n: 1, invited: 1 });
+  assert.equal(boardOf(f).now, 'circledates');
+});
+
+test('a made trip wins over "alone": Wie is done, nothing waits on you (note 86 (12))', () => {
+  // The owner's screenshot: one in, one asked, the trip made, no fare known.
+  const c = circle({ members: [member('me'), member('lea', 'invited', null)], votes: allVotes(['me']), availability: [{ user_id: 'me' }] });
+  const f = facts(c, 'me', { decided: true });
+  assert.deepEqual(states(f), ['done', 'done', 'done', 'open', 'done']);
+  assert.deepEqual(boardOf(f), { now: 'circlepick', done: 4, of: 5, made: true, wait: [] });
+  // No dates or votes of yours, and still nothing says "mine" once it is made.
+  const bare = facts(circle({ availability: [], voteEndsAt: '2027-04-04T18:00:00Z' }), 'me', { decided: true });
+  assert.equal(states(bare).includes('mine'), false);
+  assert.equal(planTiles(bare)[2].endsAt, undefined);
+});
+
+test('Reis wears a tick only with a figure or a way that needs no fare', () => {
+  const c = circle({ votes: allVotes(['me', 'ana', 'sam']) });
+  const reis = (extra) => planTiles(facts(c, 'me', { decided: true, ...extra }))[3];
+  assert.deepEqual([reis({}).state, reis({}).word.kind], ['open', 'travel-later']);
+  assert.deepEqual([reis({ figure: 412 }).state, reis({ figure: 412 }).word.amount], ['done', 412]);
+  assert.deepEqual([reis({ way: 'train' }).state, reis({ way: 'train' }).word], ['done', { kind: 'travel-way', way: 'train' }]);
+  assert.equal(boardOf(facts(c, 'me', { decided: true, figure: 412 })).done, 5);
 });
 
 test('round 5: the deadline chip says days and hours, then hours, then minutes', () => {

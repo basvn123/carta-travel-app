@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import {
   BedIcon, DiningIcon, FriendsIcon, BordersIcon, MapPinIcon, ReceiptIcon, CalendarIcon, PiggyIcon, HeartIcon,
@@ -44,10 +45,10 @@ function PriceProof({ destinations, costs, preferId }) {
   return (
     // K1 reel: the proof is the page's hero, the photo full width with the
     // day figure set huge on its fade (the figure is the product).
-    <section className="ac-proof" aria-label={t('ac.proofAria', { city: d.city })}>
+    <section className="ac-proof" aria-label={t('ac.proofAria', { city: localTownName(d.id, d.city, t.lang) })}>
       <HeroImage url={d.image?.url || null} city={d.city} iso2={d.iso2} className="ac-proof-img" maxWidth={960} sizes="(min-width: 769px) 640px, 100vw" ratio={[4, 3]} />
       <span className="ac-proof-tx">
-        <b>{d.city}</b>
+        <b>{localTownName(d.id, d.city, t.lang)}</b>
         <span>{t('ac.withSettings')}</span>
       </span>
       <span className="ac-proof-fig">

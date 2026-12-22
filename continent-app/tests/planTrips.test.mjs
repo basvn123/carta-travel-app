@@ -1,13 +1,14 @@
 // K1, Plan round 1, lane R: Your trips on Plan home. The pure parts (states,
-// the draft's facts, the day bar, the postcard's route) and the section's
+// the draft's facts, its five steps, the day bar) and the section's
 // contracts, read from source, with its words in six languages.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   TABS, todayISO, tripState, isPlanningMeta, tripsByState, firstTab, draftFacts, dayBar, MAX_CELLS,
-  hashSeed, postcardRoute, postmarkDay, POSTCARD_BOX, POSTCARD_SHAPES,
 } from '../src/planner/flow/trips/tripsModel.js';
+import { draftTrail, TRAIL } from '../src/planner/flow/draftSteps.js';
+import { normalizeSettings } from '../src/planner/flow/tripSettings.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const LANGS = ['en', 'nl', 'de', 'fr', 'es', 'it'];
@@ -80,42 +81,34 @@ test('the day bar shows only while a trip is under way, today marked', () => {
   assert.equal(long.days, 92);
 });
 
-test('the postcard route is the trip\'s own: steady, in the box, one point per stop plus home', () => {
-  assert.equal(hashSeed('trip-1'), hashSeed('trip-1'));
-  assert.notEqual(hashSeed('trip-1'), hashSeed('trip-2'));
-  const a = postcardRoute('trip-1', 3);
-  assert.deepEqual(a, postcardRoute('trip-1', 3), 'the same trip draws the same route');
-  assert.notDeepEqual(a.points, postcardRoute('trip-2', 3).points);
-  assert.equal(a.points.length, 4);
-  assert.equal(postcardRoute('x', 0).points.length, 4, 'no stops: the idea of a route');
-  assert.equal(postcardRoute('x', 1).points.length, 2);
-  assert.equal(postcardRoute('x', 12).points.length, 5, 'never more than five points');
-  for (const seed of ['a', 'b', 'c', 'plan-42', 'device-x']) {
-    const r = postcardRoute(seed, 4);
-    for (const [x, y] of r.points) {
-      assert.ok(x >= 0 && x <= POSTCARD_BOX && y >= 0 && y <= POSTCARD_BOX, `${seed}: ${x},${y} in the box`);
-    }
-    const xs = r.points.map((p) => p[0]);
-    assert.deepEqual([...xs].sort((p, q) => p - q), xs, 'left to right');
-    assert.match(r.d, /^M [\d.]+ [\d.]+( C [\d.-]+ [\d.-]+, [\d.-]+ [\d.-]+, [\d.]+ [\d.]+)+$/);
-    assert.equal((r.d.match(/ C /g) || []).length, r.points.length - 1);
-    assert.match(r.band, /^M -12 /);
+test('a draft card walks five steps at most: ages under Wie, a fine-tune question under Reizen (note 86)', () => {
+  const st = (raw, next) => draftTrail(normalizeSettings(raw), next).map((x) => `${x.id} ${x.state}`);
+  const base = { answered: ['booked', 'who'], party: { kind: 'friends', adults: 5 } };
+  assert.deepEqual(TRAIL, ['booked', 'who', 'when', 'from', 'trips']);
+  assert.deepEqual(st(base, 'when').slice(0, 3), ['booked done', 'who done', 'when now']);
+  const kids = { ...base, party: { kind: 'family', adults: 2, kids: 1, kidAges: [] } };
+  assert.equal(st(kids, 'ages')[1], 'who now');
+  for (const next of ['sleep', 'priority', 'way', 'airports', 'g:likes', 'trips']) assert.equal(st(base, next)[4], 'trips now', next);
+  assert.equal(st({ ...base, answered: [] }, 'tell')[0], 'booked now', 'Tell stands on the first basic still open');
+  for (const next of ['tell', 'ages', 'nowWhere', 'nowUntil', 'g:pick', null]) {
+    const row = draftTrail(normalizeSettings({ ...base, kind: String(next).startsWith('now') ? 'now' : 'new' }), next);
+    assert.equal(row.length, 5);
+    assert.equal(row.filter((x) => x.state === 'now').length, 1, `${next}: one step at a time`);
   }
-  // The wide next-trip card keeps the route in its upper part, clear of the name.
-  const wide = postcardRoute('trip-1', 3, 'wide');
-  assert.equal(wide.w, POSTCARD_SHAPES.wide.w);
-  for (const [x, y] of wide.points) {
-    assert.ok(x > 0 && x < wide.w, `wide x ${x}`);
-    assert.ok(y >= wide.h * 0.24 && y <= wide.h * 0.56, `wide y ${y}`);
-  }
-  assert.deepEqual(postcardRoute('x', 2, 'nope'), postcardRoute('x', 2), 'an unknown shape is the square');
 });
 
-test('the postmark prints the day of the first date', () => {
-  assert.equal(postmarkDay('2026-11-18'), '18');
-  assert.equal(postmarkDay('2026-11-05'), '5');
-  assert.equal(postmarkDay(''), '');
-  assert.equal(postmarkDay(undefined), '');
+test('no drawn route picture on Plan home: a trip without a photo wears a clay scene', () => {
+  assert.equal(existsSync(new URL('../src/planner/flow/trips/Postcard.jsx', import.meta.url)), false);
+  const scene = read('src/planner/flow/trips/Scene.jsx');
+  for (const k of ['calendar', 'map', 'table', 'tickets', 'trunk']) assert.match(scene, new RegExp(`assets/clay/${k}\\.webp`));
+  assert.match(scene, /alt=""/, 'decorative');
+  const draft = read('src/planner/flow/trips/DraftCard.jsx');
+  assert.match(draft, /booked: 'tickets', who: 'table', when: 'calendar', from: 'map', \[TRIPS_STEP\]: 'trunk'/);
+  assert.match(draft, /useFromName\(ds\?\.from, lang\)/, '"Vanuit België", in the app language');
+  const css = read('src/styles/99-polish-p.css');
+  assert.match(css, /\.ptr-drafts \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/, 'the card can never be wider than the screen');
+  assert.match(css, /\.ptr-trail \{[^}]*grid-auto-columns: minmax\(0, 1fr\);/, 'all steps in view');
+  assert.doesNotMatch(css.slice(css.indexOf('.ptr-trail'), css.indexOf('.ptr-draft-go')), /overflow-x: auto/, 'no scroller');
 });
 
 test('the section: no counts, a sand thumb that springs, every function kept', () => {
@@ -127,7 +120,7 @@ test('the section: no counts, a sand thumb that springs, every function kept', (
   assert.match(src, /const go = on === 'past' \? onAddPast : onStart \? \(\) => onStart\(\{\}\) : null;/, 'past adds a past trip, the others start one');
   assert.match(src, /clearCount=\{empties\.length\} onClear=\{clear\}/, 'the drafts\' More clears the empty ones');
   assert.match(src, /const clear = onDeleteTrip && empties\.length \? \(\) => empties\.forEach\(onDeleteTrip\) : null;/);
-  assert.doesNotMatch(src, /TripArt/, 'the postcard, not the teal art');
+  assert.doesNotMatch(src, /TripArt|Postcard/, 'the clay scene, not the teal art or the drawn route');
   // Round 1b (owner note 77 e, comp v6-3 and v6-4): every More is one sheet with the ask on its row.
   assert.equal((src.match(/<TripMore trip=\{trip\}/g) || []).length, 2, 'the next trip and the rail open the same sheet');
   assert.match(src, /onOpen=\{onOpen\}/, 'the sheet opens the trip');

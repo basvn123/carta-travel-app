@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Button } from '../components/ui/index.js';
 import { Pressable } from '../components/ui/Pressable.jsx';
@@ -182,7 +183,7 @@ export function GroupView({ groupId, step = 'group', onView, headRef, destinatio
         {whereT.length ? whereT.map((o) => {
           const d = destinations?.[o.destId] || null;
           const { photo } = placeOf(destinations, [o.destId]);
-          const place = d?.city || o.destId;
+          const place = localTownName(o.destId, d?.city, lang) || o.destId;
           const p = totalAt(o.destId, lead.when);
           return (
             <article key={o.id} className="fr-place" aria-labelledby={`fr-gp-${o.id}`}>
@@ -252,7 +253,7 @@ export function GroupView({ groupId, step = 'group', onView, headRef, destinatio
               maxWidth={1280} sizes="(min-width: 769px) 640px, 92vw" ratio={[4, 5]} />
             <span className="fr-place-t">
               {d.country && <small>{d.country}</small>}
-              <b>{d.city}</b>
+              <b>{localTownName(placeId, d.city, lang)}</b>
             </span>
           </div>
           <dl className="fr-sum3">

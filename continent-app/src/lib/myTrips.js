@@ -173,7 +173,7 @@ export function tripFigure(plan, { data, stayTier, lifestyle } = {}) {
   const total = priced?.grandTotal;
   if (!Number.isFinite(total) || total <= 0) return null;
   const p = priced.parts || {};
-  const est = (p.beds || 0) + (p.days || 0) + (p.transfers || 0) + (p.between || 0) + (p.car || 0) > 0;
+  const est = (p.beds || 0) + (p.days || 0) + (p.between || 0) + (p.car || 0) > 0;
   const c = plan.choices || plan.stops?.[0]?.choices || {};
   // The one figure a trip card prints (owner 1.8: a person a day, whole
   // euros): what the trip costs one person, spread over its nights, each

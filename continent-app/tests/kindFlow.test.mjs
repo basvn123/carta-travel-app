@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  kindsFrom, startIndex, focusAt, deckPos, scrollFor, keyTarget, barThumb, slideX, cardPose,
-  dragVelocity, releaseTarget, swipeDir, deckLayout, DECK, DECK_PHOTO_W, KF_SWIPE_PX, KF_SIDE, KF_SIDE_WIDE,
+  kindsFrom, startIndex, inSeason, focusAt, deckPos, scrollFor, keyTarget, barThumb, cardPose,
+  dragVelocity, releaseTarget, swipeDir, deckLayout, DECK, KF_SWIPE_PX,
 } from '../src/planner/flow/kindFlowModel.js';
 
 const kinds = Array.from({ length: 15 }, (_, i) => ({ slug: `k${i}`, n: 3, name: `Kind ${i}`, hero: { url: `https://x/${i}.jpg` } }));
@@ -48,80 +48,28 @@ test('the bar\'s thumb slides with the scroll, from the start of the bar to its 
   assert.match(css, new RegExp(`--kd-thumb: ${DECK.thumb};`), 'the thumb in CSS is the thumb in the maths');
 });
 
-test('a card shifts from its even place in the row to its pose', () => {
-  const lay = deckLayout(390);
-  assert.equal(slideX(0, cardPose(0, lay), lay.snap), 0, 'the centre card stays where the snap puts it');
-  assert.equal(slideX(1, cardPose(1, lay), lay.snap), 0, 'so does its first neighbour: the snap is the first step');
-  assert.equal(slideX(2, cardPose(2, lay), lay.snap), 242 - 344, 'the far cards draw in');
-  assert.equal(slideX(-2, cardPose(-2, lay), lay.snap), 102);
-  for (const d of [3, 6, 14]) assert.ok(slideX(d, cardPose(d, lay), lay.snap) < 0, 'a card right of the centre only ever moves in');
-});
-
-test('the pose: the focus flat and whole, its neighbours turned, back, smaller and shaded (comp v2)', () => {
-  const c = cardPose(0);
-  assert.deepEqual([c.x, c.z, c.turn, c.scale, c.shade, c.pan, c.label, c.cue, c.opacity], [0, -0, -0, 1, 0, -0, 1, 1, 1]);
-  const r = cardPose(1);
-  assert.equal(r.x, 172, 'the first neighbour 172 px out');
-  assert.equal(r.z, -140);
-  assert.equal(r.turn, -24);
-  assert.ok(near(r.scale, 0.88));
-  assert.ok(near(r.shade, 0.34));
-  assert.equal(r.pan, -11, 'the photo shifts 11 percent per step');
-  assert.equal(r.cue, 0, 'the open disc only on the card in focus');
-  assert.equal(cardPose(2).x, 242, 'then 70 px per step');
-  assert.equal(cardPose(-2).x, -242);
-  assert.equal(cardPose(-1).turn, 24, 'the left side turns the other way');
-  assert.equal(cardPose(3).turn, -24 * 1.6, 'the turn stops growing');
-  assert.ok(near(cardPose(3).scale, 1 - 2.2 * 0.12), 'and so does the shrink');
-  assert.equal(cardPose(3).shade, 0.55);
+test('the pose: the focus whole and on top, its neighbours a tenth smaller, the next ones hidden behind them', () => {
+  assert.deepEqual(cardPose(0), { scale: 1, layer: 100, opacity: 1 });
+  for (const d of [1, -1]) assert.ok(near(cardPose(d).scale, 0.9));
+  assert.ok(near(cardPose(0.5).scale, 0.95), 'halfway between two cards while scrolling');
+  assert.ok(near(cardPose(5).scale, 0.8), 'and no smaller than that');
   assert.ok(cardPose(1).layer > cardPose(2).layer && cardPose(0).layer > cardPose(1).layer, 'the focus on top');
-  assert.ok(near(cardPose(0.5).x, 86), 'halfway between two cards while scrolling');
 });
 
-test('the next card fades in at the edge of the view; more stand in view from 1024 px', () => {
-  assert.equal(cardPose(2, { side: 2 }).opacity, 1);
-  assert.equal(cardPose(2.6, { side: 2 }).opacity, 0);
-  assert.ok(cardPose(2.35, { side: 2 }).opacity > 0 && cardPose(2.35, { side: 2 }).opacity < 1);
-  assert.equal(cardPose(3, { side: 2 }).opacity, 0);
-  assert.equal(cardPose(4, { side: KF_SIDE_WIDE }).opacity, 1);
-});
-
-test('the deck spreads with its width: the comp on a phone, more and further apart on a tablet and from 1024 px', () => {
-  assert.deepEqual(deckLayout(390), { side: KF_SIDE, first: DECK.first, step: DECK.step, snap: DECK.first });
-  assert.deepEqual(deckLayout(360), deckLayout(390));
-  assert.deepEqual(deckLayout(639), deckLayout(390));
-  const tab = deckLayout(820);
-  const wide = deckLayout(1186);
-  assert.equal(tab.side, 3);
-  assert.equal(wide.side, KF_SIDE_WIDE);
-  // The outer card's far edge, after the perspective (1100 px), stays inside the deck.
-  assert.equal(deckLayout(639).side, KF_SIDE, 'a phone keeps the comp');
-  assert.equal(deckLayout(730).side, 3, 'a desktop column shows three a side');
-  for (const [w, l] of [[390, deckLayout(390)], [820, tab], [1186, wide], [1024, deckLayout(1024)], [760, deckLayout(760)], [640, deckLayout(640)], [730, deckLayout(730)]]) {
-    const p = cardPose(l.side, l);
-    const k = 1100 / (1100 - p.z);
-    const edge = (p.x + (DECK.w / 2) * p.scale) * k;
-    if (w >= 640) assert.ok(edge < w / 2, `${w}: the outer card ends at ${Math.round(edge)} of ${w / 2}`);
-  }
-  for (const l of [deckLayout(390), tab, wide]) assert.equal(l.snap, l.first, 'one snap per card, the first neighbour\'s distance');
-  assert.equal(cardPose(1, wide).x, 250);
-  assert.equal(cardPose(2, wide).x, 390);
-});
-
-test('reduced motion: no turn, no depth, no pan; places and sizes stay', () => {
-  const f = cardPose(1, { flat: true });
-  assert.equal(f.turn, 0);
-  assert.equal(f.z, 0);
-  assert.equal(f.pan, 0);
-  assert.equal(f.x, 172);
-  assert.ok(near(f.scale, 0.88));
+test('the deck spreads with its width: the comp on a phone, three whole cards in a desktop column', () => {
+  for (const w of [360, 390, 430, 639, 820, 1186]) assert.equal(deckLayout(w).snap, 268, `${w}`);
+  assert.equal(deckLayout(730).snap, 236);
+  assert.ok(DECK.snapColumn + (DECK.w / 2) * 0.9 <= 730 / 2, 'both neighbours stand whole inside the column');
+  const col = deckLayout(730);
+  assert.deepEqual([0, 1, 2, -2].map((d) => cardPose(d, col).opacity), [1, 1, 0, 0], 'no sliver of a fourth card');
+  assert.equal(cardPose(2, deckLayout(820)).opacity, 1);
 });
 
 test('a mouse drag\'s speed counts the last 100 ms only, in cards per second', () => {
   assert.equal(dragVelocity([]), 0);
   assert.equal(dragVelocity([{ x: 0, t: 0 }]), 0);
-  // 172 px to the left in 100 ms is one card on in a tenth of a second.
-  assert.ok(near(dragVelocity([{ x: 300, t: 0 }, { x: 172, t: 100 }, { x: 0, t: 200 }]), 10));
+  // 268 px to the left in 100 ms is one card on in a tenth of a second.
+  assert.ok(near(dragVelocity([{ x: 400, t: 0 }, { x: 268, t: 100 }, { x: 0, t: 200 }]), 10));
   assert.ok(dragVelocity([{ x: 0, t: 0 }, { x: 86, t: 50 }]) < 0, 'a drag to the right goes back');
   assert.equal(dragVelocity([{ x: 0, t: 0 }, { x: -50, t: 10 }, { x: -50, t: 400 }]), 0, 'a hand that stopped flings nothing');
   assert.ok(near(dragVelocity([{ x: 250, t: 0 }, { x: 0, t: 100 }], 250), 10), 'per card: the layout\'s snap');
@@ -145,15 +93,22 @@ test('a drag past the threshold is a step, a shorter one is not', () => {
   assert.equal(swipeDir(0), 0);
 });
 
-test('the photo is asked for at its drawn width: 1280 px sources, sizes the panned photo', () => {
-  assert.equal(DECK_PHOTO_W, Math.round(DECK.w * DECK.photo));
+test('the photo is asked for at its drawn width: 1280 px sources, sizes the card', () => {
   const src = readFileSync(new URL('../src/planner/flow/KindFlow.jsx', import.meta.url), 'utf8');
   assert.match(src, /maxWidth=\{1280\}/);
-  assert.match(src, /sizes=\{`\$\{DECK_PHOTO_W\}px`\}/);
+  assert.match(src, /sizes=\{`\$\{DECK\.w\}px`\}/);
   const css = readFileSync(new URL('../src/styles/96-plan-r1-deck.css', import.meta.url), 'utf8');
   assert.match(css, new RegExp(`--kd-w: ${DECK.w}px`), 'the card in CSS is the card in the maths');
   assert.match(css, new RegExp(`--kd-h: ${DECK.h}px`));
-  assert.match(css, new RegExp(`--kd-photo-w: ${Math.round(DECK.photo * 100)}%`));
+});
+
+test('"Nu het seizoen": only the kinds the weather decides, in their own months', () => {
+  assert.equal(inSeason('winter-sports', 12), true);
+  assert.equal(inSeason('winter-sports', 7), false);
+  assert.equal(inSeason('beach-week', 7), true);
+  assert.equal(inSeason('hiking', 12), false);
+  for (let m = 1; m <= 12; m += 1) assert.equal(inSeason('city', m), false, 'a city break has no one season');
+  assert.equal(inSeason('nope', 7), false);
 });
 
 test('the kinds come from the index, only those with a photo; the season opens the deck', () => {
@@ -183,12 +138,15 @@ test('the component: native scroll-snap, one tab stop, aria-current on the focus
   assert.match(src, /requestAnimationFrame\(paint\)/, 'one paint a frame');
   assert.match(src, /deck\.scrollLeft = scrollFor\(to, lay\.snap\)/, 'the season\'s kind is centred before the first paint');
   assert.match(src, /behavior: flat \? 'auto' : 'smooth'/, 'reduced motion: no glide');
-  assert.match(src, /className="kd-now"/, 'the kind\'s name under the deck');
+  assert.match(src, /className="kd-name"/, 'the kind\'s name on its photo');
+  assert.doesNotMatch(src, /kd-now/, 'note 86 (7): no name under the deck');
   assert.match(src, /className="kd-bar"/, 'a slim bar');
   assert.doesNotMatch(src, /kd-track/, 'owner note 77 f: no dots');
   const css = readFileSync(new URL('../src/styles/96-plan-r1-deck.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /scroll-snap-type: x mandatory;/);
   assert.match(css, /scroll-snap-align: center;/);
   assert.match(css, /overflow-x: auto;/);
-  assert.match(css, /perspective: var\(--kd-depth\);/);
+  // Note 86 (7): on iPhones a photo that moved by itself lay over the name, the arrow and the scrim.
+  assert.match(css, /\.kd-face \{[^}]*isolation: isolate;/);
+  assert.doesNotMatch(css, /@keyframes|animation:|perspective|preserve-3d/, 'nothing on a card animates by itself, no 3D layers');
 });

@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { openShared } from '../lib/sharedElement.js';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
@@ -119,7 +120,7 @@ export const PlaceTile = React.memo(function PlaceTile({ p, onSelect, fav, onTog
           className="xtile-img" maxWidth={960}
           sizes="(max-width: 768px) 78vw, 280px" ratio={[4, 3]} />
       )}
-      title={p.city}
+      title={localTownName(p.id, p.city, t.lang)}
       href={`#dest=${encodeURIComponent(p.id)}`}
       onOpen={(e) => {
         // A real link (T444): a plain click opens the place here, a
@@ -144,7 +145,7 @@ export const PlaceTile = React.memo(function PlaceTile({ p, onSelect, fav, onTog
       price={<><DayPrice cost={p.cost} t={t} /><FriendCardLine destId={p.id} /></>}
       rating={<ScoreChip rating={p.rating} size="sm" />}
       actions={onToggleFav ? (
-        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={p.city} />
+        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={localTownName(p.id, p.city, t.lang)} />
       ) : null}
     />
   );

@@ -52,7 +52,7 @@ const noSideScroll = (page) => page.evaluate(() => document.documentElement.scro
 
 // ── Desktop: Places ──
 const desk = await open(1600, 900, '?tab=map');
-check('top bar sits on the page ground', (await bg(desk, '.top-bar')) === 'rgb(238, 240, 234)', await bg(desk, '.top-bar'));
+check('top bar sits on the page ground', (await bg(desk, '.top-bar')) === 'rgb(244, 235, 223)', await bg(desk, '.top-bar'));
 check('a header place is active', await desk.locator('.header-nav-item.active').count() === 1);
 check('the band search is in the top bar', await desk.locator('.top-bar .band.is-desk .band-input').isVisible());
 // K1 reel tabs v2 (shell step 5): Ask Viantra stands beside the field, on its

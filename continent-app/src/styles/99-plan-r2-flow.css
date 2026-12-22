@@ -427,9 +427,6 @@
 .r2-from-name small { font-size: var(--text-caption); font-weight: 750; opacity: 0.85; }
 .r2-from-tick { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
 
-/* ---- Plan home: the Stijl row wears the style mark (note 81 a) ---- */
-.ptk-cover:has(.r2-smk-l) { display: grid; place-items: center; overflow: visible; background: transparent; box-shadow: none; border: 0; }
-
 /* ---- Tell: the open answers as quiet pills under "Nog open" ---- */
 .pf-q.r2q .pf-read-chip { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--r2-tile); color: var(--text); font-weight: 850; }
 .pf-q.r2q .r2-asks .pf-read-chip { background: var(--r2-tile); color: var(--text); box-shadow: none; }

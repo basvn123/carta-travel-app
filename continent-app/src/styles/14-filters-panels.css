@@ -96,8 +96,11 @@
 .maplibregl-ctrl-attrib {
   font-family: var(--mono) !important;
   font-size: var(--text-micro) !important;
-  background: rgba(246, 245, 242, 0.8) !important;
-}/* Custom price marker
+  background: var(--glass) !important;
+}
+/* The library paints its buttons pure white; ours stand on cream (note 86). */
+.maplibregl-map .maplibregl-ctrl-group { background: var(--surface); }
+/* Custom price marker
    Structure: <marker-root> contains <price-pill> + <pin-dot>
    marker-root is positioned by MapLibre (anchor: bottom);
    we keep it width:auto so children determine size. */
@@ -119,6 +122,7 @@
   border-left: 1px solid var(--rule);
   border-top: 1px solid var(--rule);
   z-index: calc(var(--z-float) + 3);
+  overflow-x: hidden;
   overflow-y: auto;
   transform: translateX(100%);
   transition: transform var(--dur-3) var(--ease-out);

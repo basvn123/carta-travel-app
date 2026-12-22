@@ -43,9 +43,10 @@ export function countdownParts(tripStart, tripEnd, now = new Date()) {
  * The trip's name as shown (T885): the traveller's own, else its places
  * ("Corfu", "Split and Hvar"). A name that is only the country a finder
  * trip landed with ("Greece" for a week in Corfu) reads as its places too.
+ * `nameOf(stop)` names a place in the reader's language (useStopNames).
  */
-export function shownTripName(name, stopDetails, lang = 'en') {
-  const places = [...new Set(stopDetails.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean))];
+export function shownTripName(name, stopDetails, lang = 'en', nameOf = (s) => cityLabel(s.dest?.city || '')) {
+  const places = [...new Set(stopDetails.map((s) => nameOf(s)).filter(Boolean))];
   const countries = new Set(stopDetails.map((s) => (s.dest?.country || '').trim().toLowerCase()).filter(Boolean));
   const own = (name || '').trim();
   if (own && !countries.has(own.toLowerCase())) return own;

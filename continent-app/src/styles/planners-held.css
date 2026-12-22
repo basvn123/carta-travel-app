@@ -243,17 +243,7 @@
   display: flex; align-items: center; gap: 8px; padding: 5px 0;
   border-bottom: 1px solid var(--rule-soft); font-size: var(--text-label); cursor: pointer;
 }
-.itin-flight-row {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 10px;
-  border: 1px dashed var(--rule);
-  border-radius: var(--radius-control);
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  background: var(--paper-dim);
-}
+
 .cintel {
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -316,7 +306,7 @@
   cursor: pointer;
 }
 .trip-leg-mode.on { border-color: var(--accent); background: var(--accent-bg); }
-.transfer-mode.on { border-color: var(--accent); background: var(--accent-bg); color: var(--ink); }
+
 .trip-savings { border: 1px solid var(--rule); border-radius: 12px; padding: 10px 12px; background: var(--paper-lift); }
 @media (max-width: 768px) {
   .guide-foot-actions .guide-next {
@@ -605,7 +595,7 @@
   padding: 6px;
   border: none;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, .92);
+  background: var(--surface);
   color: var(--ink-soft);
   cursor: pointer;
 }
@@ -1346,7 +1336,7 @@
   width: 44px; height: 44px;
   border-radius: 50%;
   border: 1px solid var(--rule);
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--surface);
   color: var(--ink);
   cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
@@ -2761,7 +2751,7 @@ color: var(--ink-soft);
 .itin-hop { align-items: center; }
 .wstays { display: flex; flex-direction: column; gap: var(--space-4); }
 .wstay-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.itin-airport-hop { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space-3); padding: var(--space-2) 0 var(--space-2) var(--space-6); }
+
 .mcard-check {
   position: static;
   display: inline-flex;
@@ -2835,9 +2825,9 @@ color: var(--ink-soft);
   .wstay-acts { flex-direction: column; align-items: flex-start; gap: var(--space-1); }
 }
 .wstay-acts { grid-area: acts; display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
-.itin-airport-hop-icon { flex: none; color: var(--text-2); }
-.itin-airport-hop-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.itin-airport-hop-eur { flex: none; font-size: var(--text-body); color: var(--text); }
+
+
+
 .trip-device-status {
   display: flex;
   flex-wrap: wrap;
@@ -3756,14 +3746,9 @@ body:has(.day-undo) .fsheet.daya-sheet { padding-bottom: calc(var(--plan-go-h) +
 .extras-price { font-variant-numeric: tabular-nums; }
 .extras-label-input:focus { outline: none; border-color: var(--accent); }
 .extras-notes:focus { outline: none; border-color: var(--accent); }
-.itin-transfer-main {
-  width: 100%;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.itin-transfer-main:disabled { cursor: default; }
-.itin-transfer-modes { padding: 6px 0 2px; }
+
+
+
 .itin-export { margin-top: 10px; }
 .trip-extras { margin-top: 4px; }
 .extras-inbox-count {
@@ -3789,17 +3774,12 @@ body:has(.day-undo) .fsheet.daya-sheet { padding-bottom: calc(var(--plan-go-h) +
 .extras-notes::placeholder { color: var(--ink-mute); }
 .extras-check-row.done .extras-check-text { color: var(--ink-mute); text-decoration: line-through; }
 .extras-check-add { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-.itin-transfer-main .itin-leg-change { flex: none; margin-left: 8px; }
-@media (hover: hover) {
-  .itin-transfer-main:hover .itin-leg-change { color: var(--accent); border-color: var(--accent); }
-}
-.transfer-picker { margin: 6px 0 2px; }
-.transfer-picker-title {
-  display: flex; align-items: center; gap: 5px;
-  font-family: var(--ui); font-size: 11px; color: var(--ink-mute); margin-bottom: 5px;
-}
-.transfer-picker-modes { display: flex; gap: 6px; }
-.transfer-mode-lbl { display: flex; align-items: center; gap: 4px; }
+
+
+
+
+
+
 .trip-saving-row {
   display: flex;
   align-items: center;
@@ -4484,7 +4464,7 @@ body:has(.day-undo) .fsheet.daya-sheet { padding-bottom: calc(var(--plan-go-h) +
   text-shadow: none;
 }
 .guide-overlay.trip-wizard-overlay {
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  background: color-mix(in srgb, var(--umber-900) 28%, transparent);
   backdrop-filter: none;
 }
 .guide-foot button {
@@ -4842,7 +4822,7 @@ body:has(.day-undo) .fsheet.daya-sheet { padding-bottom: calc(var(--plan-go-h) +
 .plan-total-more { border-top: 1px solid var(--border-soft); }
 .plan-paid.is-set .plan-paid-input { border-color: var(--select-border); background: var(--select-bg); }
 .plan-paid-input::placeholder { color: var(--text-3); }
-.itin-hop > .itin-transfer { flex: 1 1 260px; min-width: 0; }
+
 .itin-days-list .itin-day-row-num { width: 56px; flex: none; font-size: var(--text-label); font-weight: 600; color: var(--text-2); }
 .itin-days-list .itin-day-row-meta { display: flex; flex-direction: column; min-width: 0; }
 .itin-days-list .itin-day-row.is-planned .itin-day-row-num::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: var(--space-1); border-radius: 50%; background: var(--status-success); vertical-align: middle; }

@@ -22,7 +22,7 @@
   width: var(--bw);
   height: var(--bh);
   border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
+  background: var(--surface);
   outline: 1px solid var(--blaze-edge);
   outline-offset: -1px;
 }

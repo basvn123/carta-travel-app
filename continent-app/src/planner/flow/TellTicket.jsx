@@ -5,7 +5,7 @@ import { fromName } from '../../components/FromPicker.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { startCountryOf } from '../../lib/settings/index.js';
 import { useSettingsModel } from '../../browse/settings/settingsModel.js';
-import { StyleCover } from '../../browse/styles/StyleCover.jsx';
+import { coverOf } from '../../browse/styles/studioSteps.js';
 import { styleName } from '../../browse/styles/styleBits.jsx';
 import { openStudio } from '../../browse/styles/studioDoors.js';
 import { Ticket } from './home/Ticket.jsx';
@@ -34,8 +34,8 @@ export function TellTicket({ settings }) {
     <Ticket
       className="pf-tell-ticket"
       {...fields}
-      styleName={ts ? (st ? styleName(t, st) : t('pf.style.none')) : null}
-      styleCover={<StyleCover style={st} />}
+      styleName={ts ? (st ? styleName(t, st) : '') : null}
+      styleKind={st ? coverOf(st) : 'solo'}
       onStyle={ts ? () => openStudio(ts) : undefined}
     />
   );

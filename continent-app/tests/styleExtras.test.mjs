@@ -29,13 +29,13 @@ const close = (a, b, msg) => assert.ok(Math.abs(a - b) < 0.011, `${msg}: ${a} vs
 test("B1: day trips count in the trip's shares (getting around)", () => {
   const priced = {
     grandTotal: 1040, perPerson: 520,
-    parts: { travel: 0, flights: 300, transfers: 20, drive: 0, between: 30, car: 0, daytrips: 40, beds: 450, days: 200 },
+    parts: { travel: 0, flights: 300, drive: 0, between: 50, car: 0, daytrips: 40, beds: 450, days: 200 },
     travelSplit: { legacy: false, out: 0, back: 0 },
     cartaFlight: { out: { cost: { total: 150 } }, back: { cost: { total: 150 } } },
-    legs: [{ ground_total: 30 }], stayCosts: [{ ownAccom: false }], flight: null, driveLegs: null,
+    legs: [{ ground_total: 50 }], stayCosts: [{ ownAccom: false }], flight: null, driveLegs: null,
   };
   const by = Object.fromEntries(costOverview(priced, { party: 2, nights: 5 }).parts.map((p) => [p.key, p.eur]));
-  assert.deepEqual(by, { getting: 320, stays: 450, food: 200, around: 70 });
+  assert.deepEqual(by, { getting: 300, stays: 450, food: 200, around: 90 });
   const sum = Object.values(by).reduce((s, v) => s + v, 0);
   assert.equal(sum, priced.grandTotal, "the parts add up to the total");
 });

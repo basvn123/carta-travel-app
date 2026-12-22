@@ -20,6 +20,8 @@ import { openCircleChat, useCircleUnread } from './circle/useCircleChat.js';
 import { WhoAreYou } from './WhoAreYou.jsx';
 import { drawAllowed } from './vrienden.js';
 import { restingThemeColor } from '../lib/photoTop.js';
+// Last, so it wins over the round 4 and 5 sheets its components bring.
+import '../styles/99-polish-v.css';
 
 /**
  * Vrienden (G16, decision 0017; was Together, T928): the people you travel
@@ -83,7 +85,9 @@ export function TogetherPage({
     const meta = document.querySelector('meta[name="theme-color"][data-app]');
     const sand = getComputedStyle(root).getPropertyValue('--plan-sand').trim();
     if (!sand) return undefined;
-    meta?.setAttribute('content', sand);
+    // A group's page opened straight from a link has set its photo's tone just before this.
+    const photo = root.classList.contains('f5-photo-top') ? root.style.getPropertyValue('--photo-top').trim() : '';
+    meta?.setAttribute('content', photo || sand);
     root.classList.add('is-friends-open');
     return () => {
       root.classList.remove('is-friends-open');

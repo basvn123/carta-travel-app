@@ -280,12 +280,12 @@
 .install-hint-x { display: inline-flex; align-items: center; justify-content: center; }
 
 /* 2. Scrims and full-height layouts (brief V5-2, V5-6).
-   Every scrim behind a modal of this surface is --ink at 28 percent with no
+   Every scrim behind a modal of this surface is umber at 28 percent with no
    blur (the pass modal's came from the day planner's rule at 42 percent). The
    sign-in modal and the shared trip scroll inside their overlay and keep clear
    of the notch and the home bar, so the on-screen keyboard never hides the
    submit and a collapsing address bar never hides a button. */
-.pass-overlay { background: color-mix(in srgb, var(--text) 28%, transparent); backdrop-filter: none; }
+.pass-overlay { background: color-mix(in srgb, var(--umber-900) 28%, transparent); backdrop-filter: none; }
 .auth-overlay {
   align-items: flex-start;
   overflow-y: auto;

@@ -29,7 +29,6 @@ const LINE_KEY = {
   travel: 'plan.lineTravel',
   drive: 'plan.lineDrive',
   airport: 'plan.lineAirport',
-  transfers: 'plan.lineTransfers',
   between: 'plan.lineBetween',
   car: 'plan.lineCar',
   daytrips: 'plan.lineDaytrips',

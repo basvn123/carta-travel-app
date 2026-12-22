@@ -6,8 +6,8 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { haptic } from '../../lib/haptics.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import {
-  DECK_PHOTO_W, KF_TAP_PX,
-  barThumb, cardPose, deckLayout, deckPos, dragVelocity, focusAt, keyTarget, releaseTarget, scrollFor, slideX,
+  DECK, KF_TAP_PX,
+  barThumb, cardPose, deckLayout, deckPos, dragVelocity, focusAt, keyTarget, releaseTarget, scrollFor,
 } from './kindFlowModel.js';
 import '../../styles/96-plan-r1-deck.css';
 
@@ -16,20 +16,23 @@ const SNAP_BACK_MS = 900;
 
 /**
  * "Viantra's Custom Trips" on Plan home (K1, Plan round 1, owner note 71 b,
- * comp v2; round 1b, owner note 77 f, comp v6-5): a deck of large photo
- * cards, one per kind of ready-made trip. The card in focus stands in the
- * middle; its neighbours turn away and step back.
+ * round 1b, note 77 f; the all-tabs polish round, note 86 (7), comp
+ * final-03): a deck of large photo cards, one per kind of ready-made trip.
+ * Each carries its name large on the photo with an arrow, and "Nu het
+ * seizoen" in its season. The card in focus stands in the middle, whole;
+ * its neighbours stand a little smaller.
  *
  * Round 1b: the deck is the browser's own horizontal scroller with
  * scroll-snap on the centre, so a thumb is followed natively, with iOS
- * momentum, and the 3D pose (turn, scale, depth, shade, the photo's pan) is
- * drawn from the scroll position on requestAnimationFrame. A mouse drags it
+ * momentum, and each card's size is drawn from the scroll position on
+ * requestAnimationFrame. A mouse drags it
  * on a desktop. A tap on a side card scrolls it to the middle, a tap on the
- * middle card opens that kind, "Alles" opens them all. Under the deck: the
- * kind in focus by name, and a slim bar whose thumb slides with the scroll
- * (no dots, no count). A tick for every card that passes the middle.
+ * middle card opens that kind, "Alles" opens them all. Under the deck: a slim
+ * bar whose thumb slides with the scroll (no dots, no count, no name: it
+ * stands on the photo). A tick for every card that passes the middle.
  *
- *   kinds          [{ slug, name, hero: { url } }], names already translated
+ *   kinds          [{ slug, name, now, hero: { url } }], names already
+ *                  translated; now: this month is its season
  *   start          the index in focus first (the season's kind), centred
  *                  before the first paint, so it never jumps
  *   onOpenKind     (slug) that kind's trips
@@ -37,7 +40,7 @@ const SNAP_BACK_MS = 900;
  *
  * One tab stop: the middle card. Arrow keys move one card, Home and End go
  * to the ends; every card carries its name for a screen reader. Reduced
- * motion: no turn, no depth, no pan, no smooth scroll; it still snaps.
+ * motion: no smooth scroll; it still snaps.
  */
 export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   const { t } = useI18n();
@@ -61,7 +64,7 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
     s.raf = 0;
     if (!deck || !n) return;
     s.pos = deckPos(deck.scrollLeft, lay.snap);
-    for (const slot of deck.children) paintCard(slot, +slot.dataset.i - s.pos, lay, flat);
+    for (const slot of deck.children) paintCard(slot, +slot.dataset.i - s.pos, lay);
     barRef.current?.style.setProperty('--kd-at', barThumb(s.pos, n).toFixed(4));
     const f = focusAt(s.pos, n);
     if (f !== s.at) {
@@ -69,7 +72,7 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
       setAt(f);
       if (!s.quiet) haptic('tick');
     }
-  }, [n, lay, flat]);
+  }, [n, lay]);
 
   // Measure the deck before the first paint, and again when it resizes.
   useLayoutEffect(() => {
@@ -209,26 +212,26 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   return (
     <section className="kf kd pfa" style={{ '--t': 360 }} aria-labelledby="kf-h">
       <h2 className="pfx-h kd-h" id="kf-h">{t('pf.custom.title')}</h2>
-      <div className="kd-deck" ref={deckRef} role="group" aria-labelledby="kf-h" onKeyDown={onKeyDown}
+      <div className={`kd-deck${lay.column ? '' : ' is-cut'}`} ref={deckRef} role="group" aria-labelledby="kf-h" onKeyDown={onKeyDown}
         style={{ '--kd-snap': `${lay.snap}px`, '--kd-pad': `${Math.max(0, (deckW - lay.snap) / 2)}px` }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}>
         {kinds.map((k, i) => {
           const on = i === at;
-          const pose = poseOf(i - st.current.pos, lay, flat);
+          const pose = cardPose(i - st.current.pos, lay);
           // The slot holds the card's even place in the row and its snap
-          // point; only the card inside turns, so the snap never moves.
+          // point; only the card inside changes size, so the snap never moves.
           return (
             <div className="kd-slot" key={k.slug} data-i={i} style={{ zIndex: pose.layer }}>
               <Pressable className={`kd-card${on ? ' is-on' : ''}`} data-kind={k.slug} data-i={i}
                 aria-current={on ? 'true' : undefined} tabIndex={on ? 0 : -1}
                 aria-label={on ? t('pf.custom.open', { name: k.name }) : k.name}
-                style={poseStyle(pose)}
+                style={{ transform: `scale(${pose.scale})`, opacity: pose.opacity }}
                 onClick={(e) => onPick(e, i, k.slug)}>
                 <span className="kd-face">
-                  <HeroImage url={k.hero.url} image={k.hero} className="kd-photo" maxWidth={1280} ratio={[3, 4]} sizes={`${DECK_PHOTO_W}px`} />
-                  <span className="kd-shade" />
+                  <HeroImage url={k.hero.url} image={k.hero} className="kd-photo" maxWidth={1280} ratio={[3, 4]} sizes={`${DECK.w}px`} />
+                  {k.now && <span className="kd-season">{t('pf.custom.now')}</span>}
                   <span className="kd-name" aria-hidden="true">{k.name}</span>
-                  <span className="kd-cue" aria-hidden="true"><HouseIcon.arrow size={20} /></span>
+                  <span className="kd-cue" aria-hidden="true"><HouseIcon.arrow size={22} /></span>
                 </span>
               </Pressable>
             </div>
@@ -236,7 +239,6 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
         })}
       </div>
       <div className="kd-foot">
-        <span className="kd-now" key={at} aria-hidden="true">{kinds[at]?.name}</span>
         <span className="kd-bar" ref={barRef} aria-hidden="true"><i /></span>
         <Pressable className="kd-all" haptic="tick" title={t('pf.custom.all')} onClick={onOpenAll}>
           {t('pf.custom.allPill')}<HouseIcon.arrow size={16} />
@@ -246,39 +248,14 @@ export function KindFlow({ kinds = [], start = 0, onOpenKind, onOpenAll }) {
   );
 }
 
-/** Card d cards from the centre: its pose, and the shift from its place in the row to it. */
-function poseOf(d, lay, flat) {
-  const p = cardPose(d, { flat, side: lay.side, first: lay.first, step: lay.step });
-  return { ...p, shift: slideX(d, p, lay.snap) };
-}
-
-/** A pose as React's inline style, for the first paint of a card. */
-function poseStyle(p) {
-  return {
-    transform: transformOf(p),
-    opacity: p.opacity,
-    visibility: p.opacity > 0 ? 'visible' : 'hidden',
-    '--kd-shade': p.shade,
-    '--kd-pan': p.pan,
-    '--kd-label': p.label,
-    '--kd-cue': p.cue,
-  };
-}
-
-/** The same pose written straight onto a mounted card and its slot, every frame. */
-function paintCard(slot, d, lay, flat) {
-  const p = poseOf(d, lay, flat);
+/** A card's pose written straight onto it and its slot, every frame. */
+function paintCard(slot, d, lay) {
+  const p = cardPose(d, lay);
   slot.style.zIndex = String(p.layer);
   const el = slot.firstElementChild;
   if (!el) return;
-  const s = el.style;
-  s.transform = transformOf(p);
-  s.opacity = String(p.opacity);
-  s.visibility = p.opacity > 0 ? 'visible' : 'hidden';
-  s.setProperty('--kd-shade', String(p.shade));
-  s.setProperty('--kd-pan', String(p.pan));
-  s.setProperty('--kd-label', String(p.label));
-  s.setProperty('--kd-cue', String(p.cue));
+  el.style.transform = `scale(${p.scale.toFixed(4)})`;
+  el.style.opacity = String(p.opacity);
 }
 
 /** Shrinks a card's name one px at a time while a word runs past its box; 18 px is the floor. */
@@ -294,5 +271,3 @@ function fitName(el) {
   if (el.scrollWidth > el.clientWidth + 0.5) el.classList.add('is-tight');
 }
 const NAME_FLOOR_PX = 18;
-
-const transformOf = (p) => `translate3d(${p.shift.toFixed(2)}px, 0, ${p.z.toFixed(1)}px) rotateY(${p.turn.toFixed(2)}deg) scale(${p.scale.toFixed(4)})`;

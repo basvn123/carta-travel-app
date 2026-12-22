@@ -23,10 +23,11 @@ import { SheetShell } from '../../browse/SheetShell.jsx';
  *   sheetClass  a class on the sheet (the pass's More draws its rows as one cream card)
  *   anchored  hang the sheet from the dots on a pointer screen (false: the centred sheet, for a
  *             menu low on the page whose rows would run past the screen's foot)
+ *   onOpen    runs as the sheet opens (a stay's row also shows its town on the map)
  *   children  choices that stay open while they change (a day's "This day":
  *             the detail and the pace), above the rows
  */
-export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc', sheetClass = '', anchored = true, children = null }) {
+export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-btn tpg-disc', sheetClass = '', anchored = true, onOpen = null, children = null }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
@@ -43,7 +44,7 @@ export function MoreMenu({ items, label = '', title = '', btnClass = 'trip-more-
         aria-haspopup="dialog"
         aria-expanded={open}
         haptic="tick"
-        onClick={() => setOpen(true)}
+        onClick={() => { setOpen(true); onOpen?.(); }}
       >
         <HouseIcon.moreSolid size={18} />
       </IconButton>

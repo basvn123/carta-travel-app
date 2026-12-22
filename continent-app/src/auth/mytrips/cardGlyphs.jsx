@@ -19,6 +19,11 @@ export const ReceiptGlyph = (p) => (
   <Glyph {...p}><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h3" /></Glyph>
 );
 
+/** Two arrows chasing each other: a setting you switch (comp phone 05). */
+export const LoopGlyph = (p) => (
+  <Glyph {...p}><path d="M7 4L4 7l3 3" /><path d="M4 7h12a4 4 0 0 1 4 4" /><path d="M17 20l3-3-3-3" /><path d="M20 17H8a4 4 0 0 1-4-4" /></Glyph>
+);
+
 export const PinGlyph = (p) => (
   <Glyph {...p} fill="currentColor"><path d="M14 3l7 7-3 1-4 4 1 5-2 1-4-5-5 5-1-1 5-5-5-4 1-2 5 1 4-4z" /></Glyph>
 );

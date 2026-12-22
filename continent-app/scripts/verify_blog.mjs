@@ -70,7 +70,7 @@ for (const [label, width, height] of [['phone', 390, 844], ['desktop', 1280, 900
     };
   });
   r.face = await page.evaluate(async () => (await document.fonts.load('800 20px Overpass', 'Aa0')).length > 0);
-  check(`${label} post: the house sheet loads under the CSP (stone ground, Overpass)`, r.ground === 'rgb(238, 240, 234)' && r.face, `${r.ground}, Overpass ${r.face}`);
+  check(`${label} post: the house sheet loads under the CSP (sand ground, Overpass)`, r.ground === 'rgb(244, 235, 223)' && r.face, `${r.ground}, Overpass ${r.face}`);
   check(`${label} post: one h1`, r.h1 === 1);
   check(`${label} post: canonical`, r.canonical === `https://www.carta-europetravel.com/blog/${slug}`, r.canonical);
   check(`${label} post: draft is noindex`, /noindex/.test(r.robots || ''));

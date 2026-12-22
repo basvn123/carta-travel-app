@@ -2,7 +2,7 @@ import React from 'react';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { localNameOf } from '../../lib/search/localNames.js';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { useSettledFigure } from '../../lib/figureChange.js';
 import { SaveButton } from '../ExploreCards.jsx';
@@ -36,7 +36,7 @@ export const MapRow = React.memo(function MapRow({
   photoW = 112,
 }) {
   const { lang } = useI18n();
-  const name = localNameOf(p.id, lang) || p.city;
+  const name = localTownName(p.id, p.city, lang);
   const score = rating || p.rating;
   const figRef = React.useRef(null);
   useSettledFigure(figRef, p.cost?.dayEur ?? null);

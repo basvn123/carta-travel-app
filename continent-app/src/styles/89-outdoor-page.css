@@ -360,7 +360,7 @@
 .ox-mo.is-best .ox-mo-bar { background: var(--umber-600); }
 .ox-mo.is-best .ox-mo-t { color: var(--text); font-weight: 800; }
 .ox-mo-l { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
-.ox-mo.is-now { background: var(--select-row); outline: var(--stroke-edge) solid var(--select-border); outline-offset: -1px; }
+.ox-mo.is-now { background: var(--select-row); outline: var(--stroke-edge) solid var(--select-border); outline-offset: 1px; }   /* clear of a winter month's "-25°" */
 @media (max-width: 420px) { .ox-mo:not(.is-best):not(.is-now) .ox-mo-t { visibility: hidden; } }
 .ox-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--text-caption); color: var(--text-2); }
 .ox-legend i { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-sm); margin-right: var(--space-1); vertical-align: -1px; background: var(--umber-600); }

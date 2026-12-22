@@ -16,6 +16,7 @@
   /* Under the glass dock to the bottom edge (owner 2026-12-10); the list
      ends with the dock's strip free (89-dock.css). */
   left: 0; right: 0; bottom: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   /* See .places-tab: the gutter is reserved unconditionally so the toolbar
      card lines up with the top bar above it. */
@@ -1615,6 +1616,7 @@
 .destp-scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;

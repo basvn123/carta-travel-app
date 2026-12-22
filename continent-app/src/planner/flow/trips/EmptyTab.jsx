@@ -2,7 +2,7 @@ import React from 'react';
 import { useI18n } from '../../../i18n/index.jsx';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
-import { Postcard } from './Postcard.jsx';
+import { Scene } from './Scene.jsx';
 
 /** Two blank tickets waiting for a date. */
 function Tickets() {
@@ -14,16 +14,16 @@ function Tickets() {
   );
 }
 
-/** A postcard with a route and nothing on it yet. */
+/** A map nobody has walked yet. */
 function Card() {
-  return <span className="ptr-e-card"><Postcard seed="planning" stops={3} small /></span>;
+  return <span className="ptr-e-card"><Scene name="map" /></span>;
 }
 
-/** A postcard of a trip gone by, and a blank one with a plus: add yours. */
+/** The trunk of a trip gone by, and a blank card with a plus: add yours. */
 function Past() {
   return (
     <>
-      <span className="ptr-e-old"><Postcard seed="past" stops={2} small /></span>
+      <span className="ptr-e-old"><Scene /></span>
       <span className="ptr-e-add"><HouseIcon.plus size={34} /></span>
     </>
   );

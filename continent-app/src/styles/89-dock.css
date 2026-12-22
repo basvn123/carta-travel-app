@@ -168,10 +168,12 @@ body:has([aria-modal="true"]) .corner-slot { opacity: 0; visibility: hidden; }
    From 1024 px the cards start 32 to 48 px in and the disc floats again:
    at most a photo's corner passes under it, never a name, a figure or a
    control (verify_map round G). The map keeps its corner (has-map-corner). */
+/* No `bottom` here: the list is position: relative in its shell from 769 px,
+   so an offset lifted the whole list 72 px and put the category tabs and the
+   List and Map switch under the band. */
 @media (min-width: 769px) and (max-width: 1023px) {
   html:not(.has-map-corner) .explore-shell { background: var(--surface-page); }
   html:not(.has-map-corner) .explore-shell .explore-tab {
-    bottom: var(--bottom-nav-h);
     margin-bottom: calc(var(--corner-size) + var(--corner-gap) + var(--space-2));
     border-bottom: var(--stroke-hair) solid var(--border-soft);
     padding-bottom: 0;

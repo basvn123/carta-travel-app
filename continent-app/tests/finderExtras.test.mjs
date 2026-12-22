@@ -19,7 +19,8 @@ import { normalizeSettings } from "../src/planner/flow/tripSettings.js";
 import { selectionOfPlan } from "../src/lib/plan/doors.js";
 import { planOf } from "../src/planner/finder/planOf.js";
 import { withSlot } from "../src/planner/finder/finderText.js";
-import { priceCardView } from "../src/planner/finder/priceCard.js";
+import { priceCardView, totalUnit } from "../src/planner/finder/priceCard.js";
+import { tripReading } from "../src/planner/finder/tripFigure.js";
 
 const EXTRAS = { souvenirs: 50, buffer_pct: 10 };
 
@@ -114,7 +115,13 @@ function printedAddsUp(trip) {
       assert.ok(Math.abs(l.eur - own) <= v.sum.length, `${trip.id} ${l.id}: printed ${l.eur} against its own ${own}`);
     }
     const shown = new Set(v.sum.map((l) => l.id));
-    for (const s of trip.slots) if (s.eur != null && s.id !== "activities") assert.ok(shown.has(s.id), `${trip.id} prints its ${s.id} line`);
+    // Getting around with nothing to price (one town by public transport, K1
+    // note 86) has no line and no "not yet"; every other slot prints.
+    for (const s of trip.slots) {
+      if (s.eur == null || s.id === "activities") continue;
+      if (s.absent) assert.ok(!shown.has(s.id) && !v.apart.includes(s.id), `${trip.id} leaves ${s.id} out`);
+      else assert.ok(shown.has(s.id), `${trip.id} prints its ${s.id} line`);
+    }
   }
 }
 
@@ -186,4 +193,16 @@ test("a swap's delta carries the margin's share (the total after the swap moves 
   const plain = buildSlots({ quote: { groupSize: 2 }, state: {} }, { rows: rows.slice(0, 1), adapters });
   assert.equal(plain[0].options.find((o) => o.id === "hotel3").delta, 100);
   assert.equal("lift" in plain[0], false);
+});
+
+test("found trips to one town by public transport are never \"so far\" for getting around (K1, note 86)", { skip }, () => {
+  const all = trips(null);
+  const oneTown = all.filter((t) => t.places.length === 1 && t.slots.find((s) => s.id === "local")?.pick?.id === "public");
+  assert.ok(oneTown.length > 0, "the finder has such trips");
+  for (const t of oneTown) {
+    assert.equal(t.slots.find((s) => s.id === "local").absent, true, t.id);
+    assert.ok(!tripReading(t).apart.includes("local"), `${t.id}: no chip`);
+    if (t.slots.find((s) => s.id === "flight").eurGroup > 0) assert.equal(totalUnit(t), "", `${t.id}: the total is whole`);
+  }
+  for (const t of all.filter((x) => x.places.length > 1)) assert.equal(t.slots.find((s) => s.id === "local").absent, undefined, `${t.id} has a leg`);
 });

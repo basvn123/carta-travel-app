@@ -81,7 +81,6 @@ const LINE_KEY = {
   travel: 'plan.lineTravel',
   drive: 'plan.lineDrive',
   airport: 'plan.lineAirport',
-  transfers: 'plan.lineTransfers',
   between: 'plan.lineBetween',
   car: 'plan.lineCar',
   daytrips: 'plan.lineDaytrips',
@@ -250,7 +249,7 @@ export function PlanTotal({
       )}
 
       {hasTrip && grouped && (() => {
-        const tiles = costTiles(priced);
+        const tiles = costTiles(priced).filter((x) => !x.absent);
         return (
           <div className="plan-total-groups" id={`${uid}-lines`}>
             <GroupBar tiles={tiles} />
@@ -359,7 +358,9 @@ export function PaidField({ value, onChange, label, estimate = null, id: idProp,
     // slipped key cannot turn the total into eleven digits (T458).
     const v = Number.isFinite(n) && n > 0 ? Math.min(PAID_MAX, Math.round(n * 100) / 100) : 0;
     setText(show(v));
-    onChange(v);
+    // Leaving the field as it stood changes nothing: an empty one that lost the
+    // focus once marked the trip as booked by the traveller, at no price.
+    if (v !== (Number(value) || 0)) onChange(v);
   };
   // Another door may open a folded field (the flight sheet's "Add your own
   // fare"): it asks by the field's id.

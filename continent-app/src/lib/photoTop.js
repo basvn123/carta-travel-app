@@ -16,7 +16,8 @@
  * status bar), so a caller that samples a photo passes a tone light enough
  * for it (planner/flow/home/photoTone.js).
  *
- *   usePhotoTop(on)                                Friends: the dark forehead
+ *   usePhotoTop(on, { photo })                     with the photo's ref: only while it is on screen
+ *   usePhotoTop(on)                                the page's sand
  *   usePhotoTop(on, { tone: 'rgb(...)', cls })     a tone read from the photo
  *   usePhotoTop(on, { tone: '--plan-sand', cls })  a token, read at run time
  */
@@ -41,22 +42,57 @@ export function restingThemeColor(root, meta) {
   return live || meta?.dataset?.app || '';
 }
 
-/** While `on`, the status bar strip wears the photo's top tone. */
-export function usePhotoTop(on, { tone = '--f5-forehead', cls = 'f5-photo-top' } = {}) {
+/** Is the photo still under the strip? Its foot has to be a clock's height below the top edge. */
+export const STRIP_REACH = 44;
+export function photoUnderStrip(rect, reach = STRIP_REACH) {
+  return Boolean(rect) && rect.height > 0 && rect.bottom > reach && rect.top < reach;
+}
+
+/** The nearest box that scrolls `el`, else the window. */
+export function scrollerOf(el) {
+  for (let n = el?.parentElement; n; n = n.parentElement) {
+    const o = getComputedStyle(n).overflowY;
+    if (o === 'auto' || o === 'scroll') return n;
+  }
+  return window;
+}
+
+/**
+ * While `on`, the status bar strip wears the photo's top tone, and only while
+ * the photo is there: with `photo` (a ref to the photo's box) the strip goes
+ * back to the page's own ground once the photo has scrolled away, and takes
+ * the tone again when it returns (owner note 86, 2026-12-22: "when I scroll,
+ * the image needs to go, obviously").
+ */
+export function usePhotoTop(on, { tone = '--plan-sand', cls = 'f5-photo-top', photo = null } = {}) {
   useEffect(() => {
     if (!on || typeof document === 'undefined') return undefined;
     if (window.matchMedia && !window.matchMedia('(max-width: 1023px)').matches) return undefined;
     const root = document.documentElement;
     const meta = document.querySelector('meta[name="theme-color"][data-app]');
-    const before = meta?.getAttribute('content') || '';
     const hex = toHex(tone.startsWith('--') ? getComputedStyle(root).getPropertyValue(tone) : tone);
-    root.classList.add(cls);
-    if (hex) root.style.setProperty('--photo-top', hex);
-    if (meta && hex) meta.setAttribute('content', hex);
-    return () => {
-      root.classList.remove(cls);
-      if (hex && root.style.getPropertyValue('--photo-top') === hex) root.style.removeProperty('--photo-top');
-      if (meta && hex && meta.getAttribute('content') === hex) meta.setAttribute('content', before);
+    const ground = toHex(getComputedStyle(root).getPropertyValue('--plan-sand')) || meta?.dataset?.app || '';
+    let shown = null;
+    const wear = (want) => {
+      if (want === shown) return;
+      shown = want;
+      root.classList.toggle(cls, want);
+      if (want && hex) root.style.setProperty('--photo-top', hex);
+      else if (hex && root.style.getPropertyValue('--photo-top') === hex) root.style.removeProperty('--photo-top');
+      if (meta && (want ? hex : ground)) meta.setAttribute('content', want ? hex : ground);
     };
-  }, [on, tone, cls]);
+    const el = photo?.current || null;
+    if (!el) { wear(true); return () => wear(false); }
+    const box = scrollerOf(el);
+    let raf = 0;
+    const look = () => { raf = 0; wear(photoUnderStrip(el.getBoundingClientRect())); };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(look); };
+    look();
+    box.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      box.removeEventListener('scroll', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      wear(false);
+    };
+  }, [on, tone, cls, photo]);
 }

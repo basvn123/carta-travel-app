@@ -13,17 +13,17 @@
  * line without a figure is out of every sum and listed apart.
  */
 import { groupHead, wholeParts } from './finderText.js';
-import { PRICE_SLOTS, unpricedSlot } from './priceCard.js';
+import { PRICE_SLOTS, absentSlot, unpricedSlot } from './priceCard.js';
 
 /** Can the trip be read a day? Only with nights to divide by and a total. */
 export function canDay(trip) {
   return Number.isFinite(trip?.total?.group) && Number.isInteger(trip?.nights) && trip.nights > 0;
 }
 
-/** The slots the split shows, in the price's order, then any other priced slot. */
+/** The slots the split shows, in the price's order, then any other priced slot; a line the trip does not have is none of them. */
 function splitSlots(trip) {
   const slots = trip?.slots || [];
-  const known = PRICE_SLOTS.map((id) => slots.find((s) => s.id === id)).filter(Boolean);
+  const known = PRICE_SLOTS.map((id) => slots.find((s) => s.id === id)).filter((s) => s && !absentSlot(s));
   // A priced slot outside the usual five (the activities, when a trip prices
   // them) is in the engine's total, so it is a printed part too.
   const other = slots.filter((s) => !PRICE_SLOTS.includes(s.id) && Number.isFinite(s.eurGroup) && s.eurGroup > 0);

@@ -5,7 +5,7 @@ import { HeroImage } from '../../../components/HeroImage.jsx';
 import { Segmented } from '../../../components/ui/index.js';
 import { countdownText } from '../../trip/tripHead.js';
 import { useBcp47 } from '../flowHooks.js';
-import { Postcard, TripCover } from './Postcard.jsx';
+import { Scene, TripCover } from './Scene.jsx';
 import { TripMore } from './TripMore.jsx';
 import { DraftCard } from './DraftCard.jsx';
 import { EmptyTab } from './EmptyTab.jsx';
@@ -36,8 +36,8 @@ function DayBar({ bar }) {
  * The next trip (T903; Plan round 1, comp v1 phone A): the nearest dated
  * trip as one tall photo card, the countdown a cream chip on it, the name
  * and its dates on the fade, and while the trip is under way one segment
- * per day under them, today marked. A trip with no photo stands on its
- * postcard. More sits beside the link, never inside it.
+ * per day under them, today marked. A trip with no photo stands on
+ * Viantra's packed trunk (Scene). More sits beside the link, never inside it.
  */
 function NextCard({ trip, onOpen, onDelete }) {
   const { t } = useI18n();
@@ -46,12 +46,12 @@ function NextCard({ trip, onOpen, onDelete }) {
   const bar = dayBar(trip.start, trip.end);
   const facts = [whenLine(t, trip, bcp47), nightsText(t, trip)].filter(Boolean).join(', ');
   return (
-    <div className={`ptr-next${trip.cover ? '' : ' is-blank'}`}>
+    <div className="ptr-next">
       <a className="ptr-next-hit" href={tabHref('trip')} onClick={door(onOpen)}>
         <span className="ptr-next-media" aria-hidden="true">
           {trip.cover
             ? <HeroImage url={trip.cover} city={trip.name} className="ptr-img" maxWidth={1280} ratio={[4, 3]} sizes="(min-width: 1024px) 640px, 100vw" />
-            : <Postcard seed={trip.id} stops={trip.stopCount || 0} shape="wide" small />}
+            : <Scene />}
         </span>
         {cd && <span className="ptr-next-cd">{cd}</span>}
         <span className="ptr-next-txt">
@@ -71,17 +71,20 @@ function NextCard({ trip, onOpen, onDelete }) {
 
 /**
  * A dated trip (upcoming or past) as a square tile on the rail (T988): the
- * photo or the postcard with its postmark, the name and the dates under it.
+ * photo, or the packed trunk with its nights on it, the name and the dates
+ * under it.
  */
 function RailCard({ trip, onOpen, onDelete, openKey }) {
   const { t } = useI18n();
   const bcp47 = useBcp47();
   const when = whenLine(t, trip, bcp47);
+  const nights = trip.cover ? '' : nightsText(t, trip);
   return (
     <li className="ptr-tile">
       <a className="ptr-tile-hit" href={tabHref('trip')} onClick={door(onOpen)}>
         <span className="ptr-tile-media">
-          <TripCover trip={trip} bcp47={bcp47} sizes="(min-width: 769px) 200px, 50vw" chip={nightsText(t, trip)} />
+          <TripCover trip={trip} sizes="(min-width: 769px) 200px, 50vw" />
+          {nights && <span className="ptr-tile-chip">{nights}</span>}
         </span>
         <span className="ptr-tile-name">{trip.name}</span>
         <span className="ptr-tile-when">{when}</span>

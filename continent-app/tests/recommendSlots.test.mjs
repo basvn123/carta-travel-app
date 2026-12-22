@@ -66,7 +66,7 @@ test("stay, food and getting around add up to the engine's own parts", { skip },
   const { slots, quote } = trip();
   const { parts } = quote;
   const sum = ["stay", "food", "local"].reduce((n, id) => n + slot(slots, id).eurGroup, 0);
-  const engine = parts.beds + parts.days + parts.transfers + parts.between + parts.car;
+  const engine = parts.beds + parts.days + parts.between + parts.car;
   assert.ok(Math.abs(sum - engine) <= 2, `${sum} against ${engine} (whole-euro rounding only)`);
   for (const id of ["stay", "food", "local"]) {
     const s = slot(slots, id);

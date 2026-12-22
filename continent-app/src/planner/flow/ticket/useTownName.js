@@ -3,7 +3,8 @@ import { townNames } from '../../../lib/search/startNames.js';
 import { usePlaceLocalName } from '../../../lib/search/localNames.js';
 import { useWhereabouts } from '../../../lib/useWhereabouts.js';
 import { useFirstRun } from '../../../lib/firstRunContext.js';
-import { fromLabel } from '../home/fromLabel.js';
+import { countryCodeOf, fromLabel } from '../home/fromLabel.js';
+import { countryName } from '../../../lib/countryName.js';
 import { useSettings } from '../../../components/SettingsLine.jsx';
 import { fromPoint } from '../../../components/FromPicker.jsx';
 
@@ -24,6 +25,17 @@ export function useTownName(name, lat, lon, lang) {
   return (names && names.key === key && names.n?.[lang]) || name;
 }
 
+/**
+ * A trip's own start in the reader's language (owner note 86: "Vanuit
+ * België", never "Vanuit Belgium"): Settings keeps a country start by its
+ * English name, a town by its own. from: { name, lat, lng } or null.
+ */
+export function useFromName(from, lang) {
+  const name = from?.name || '';
+  const town = useTownName(name, from?.lat, from?.lng ?? from?.lon, lang);
+  const iso2 = countryCodeOf(name, lang);
+  return iso2 ? countryName(iso2, name, lang) : town;
+}
 
 /**
  * The app's start as Plan home's ticket says it (home/fromLabel.js): a

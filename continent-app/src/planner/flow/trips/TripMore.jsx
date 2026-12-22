@@ -8,8 +8,7 @@ import { HouseIcon } from '../../../components/HouseIcons.jsx';
 import { useFocusTrap } from '../../../hooks/useFocusTrap.js';
 import { useDialogExit } from '../../../lib/motion.js';
 import { haptic } from '../../../lib/haptics.js';
-import { useBcp47 } from '../flowHooks.js';
-import { TripCover } from './Postcard.jsx';
+import { TripCover } from './Scene.jsx';
 import '../../../styles/97-plan-r1b-m.css';
 
 /** A swipe down the grab this far (px) lets the sheet go. */
@@ -53,7 +52,6 @@ export function TripMore({ trip, sub = '', onOpen = null, openKey = 'pf.home.nex
 
 function TripSheet({ trip, sub, label, onOpen, openKey, onDelete, clearCount, onClear, onClose }) {
   const { t } = useI18n();
-  const bcp47 = useBcp47();
   const panelRef = useRef(null);
   const firstRef = useRef(null);
   // What to run once the sheet has gone (open, delete, clear).
@@ -112,7 +110,7 @@ function TripSheet({ trip, sub, label, onOpen, openKey, onDelete, clearCount, on
           <span aria-hidden="true" />
         </Pressable>
         <div className="ptm-who">
-          <span className="ptm-cv" aria-hidden="true"><TripCover trip={trip} bcp47={bcp47} sizes="56px" small /></span>
+          <span className="ptm-cv" aria-hidden="true"><TripCover trip={trip} sizes="56px" /></span>
           <span className="ptm-who-txt">
             <b className="ptm-name">{trip.name}</b>
             {sub && <small className="ptm-sub">{sub}</small>}

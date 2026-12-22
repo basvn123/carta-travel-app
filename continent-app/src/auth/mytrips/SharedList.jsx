@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, Field } from '../../components/ui/index.js';
 import { Pressable } from '../../components/ui/Pressable.jsx';
@@ -45,7 +46,8 @@ export function SharedItem({
   const [notesOpen, setNotesOpen] = useState(false);
   const vote = voteState(item, me);
   const by = memberOf(list, item.addedBy);
-  const name = row.name || item.name || row.id;
+  const english = row.name || item.name || '';
+  const name = (row.kind === 'dest' ? localTownName(row.id, english, t.lang) : english) || row.id;
   const k = item.key;
   const cc = row.cc || item.cc;
   const votedBy = list.members.filter((m) => item.votes.includes(m.userId));

@@ -204,15 +204,15 @@ export function TripsTab({
 }
 
 /**
- * The countries as a passport (K1 round 6, owner approved 2026-12-09, comp
- * `.work/2026-12-09-mytrips-cards/countries.html` A without the land strip).
- * The count is the page's figure, the share of Europe's land under it, then
- * the six REGIONS as pages of round stamps and the rest of Europe after
- * them. A country a finished trip put on the record is a solid stamp with
- * the month of that trip and opens its country's sheet (K1 commit 9); any
- * other country toggles the hand-marked list (Polarsteps' scratch map) and
- * lands as an inked ring with a tick. Changes save as they are made. This is
- * the keyboard's and the small countries' way to what the map does.
+ * The countries as a passport (K1 round 6; owner 2026-12-22, comp phone 04).
+ * The count and the share of Europe's land lead, then the six REGIONS as
+ * pages of round stamps and the rest of Europe after them; the regions you
+ * are closest to filling come first, in the order they had when the sheet
+ * opened, so no stamp moves under a finger. A country on your record is a
+ * brown stamp. One a finished trip put there says its month and opens its
+ * country's sheet; any other toggles the hand-marked list. Changes save as
+ * they are made, so the close button is the only way out it needs. Without
+ * onToggle (the example) the free stamps are only read.
  */
 export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual, onToggle, onOpen = null, onClose, shareOf = null }) {
   const { t } = useI18n();
@@ -242,8 +242,14 @@ export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual,
   const items = [...all.values()];
   const been = new Set(items.filter((x) => stateOf(x) !== 'off').map((x) => x.iso));
   const inRegion = new Set(REGIONS.flatMap((r) => r.cc));
+  // A region's countries still to go; one you have not started goes last.
+  const toGo = (r) => {
+    const left = r.cc.filter((cc) => !been.has(cc)).length;
+    return left === r.cc.length ? 99 : left === 0 ? 98 : left;
+  };
+  const [order] = useState(() => [...REGIONS].sort((a, b) => toGo(a) - toGo(b)));
   const pages = [
-    ...REGIONS.map((r) => ({ key: r.key, items: r.cc.map((cc) => all.get(cc)).filter(Boolean) })),
+    ...order.map((r) => ({ key: r.key, items: r.cc.map((cc) => all.get(cc)).filter(Boolean) })),
     { key: 'rest', items: items.filter((x) => !inRegion.has(x.iso)).sort((a, b) => a.label.localeCompare(b.label)) },
   ];
   const share = shareOf ? Math.round(shareOf(been)) : null;
@@ -270,17 +276,18 @@ export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual,
         key={x.iso}
         className={`mte-pp-st is-${st}${just === x.iso && st === 'hand' ? ' is-just' : ''}`}
         onClick={tap}
-        disabled={trip && !onOpen}
+        disabled={trip ? !onOpen : !onToggle}
         aria-pressed={trip ? undefined : st === 'hand'}
         aria-haspopup={trip && onOpen ? 'dialog' : undefined}
-        aria-label={trip && month ? t('mt.ccViaTrip', { name: x.label, month }) : undefined}
       >
         <span className="mte-pp-disc" aria-hidden="true">
-          <CountryFlag country={x.c} size={26} />
+          <span className="mte-pp-flag"><CountryFlag country={x.c} size={24} /></span>
           <i className="mte-pp-ink" />
-          {st === 'hand' && <span className="mte-pp-ck"><CheckIcon size={14} /></span>}
         </span>
-        <span className="mte-pp-nm">{x.label}</span>
+        {/* The full sentence is content, not an aria-label: the name then always holds the words on the stamp. */}
+        {month && <span className="sr-only">{t('mt.ccViaTrip', { name: x.label, month })}</span>}
+        <span className="mte-pp-nm" aria-hidden={month ? 'true' : undefined}>{x.label}</span>
+
         <span className="mte-pp-dt" aria-hidden="true">{month && <>{month}<ChevronRightIcon size={12} /></>}</span>
       </Pressable>
     );
@@ -295,13 +302,14 @@ export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual,
             <small>/{all.size}</small>
           </span>
           <span className="sr-only">{t('mt.nOf', { n: been.size, total: all.size })} </span>
-          <span className="mte-pp-lbl">{t('mt.countriesInEurope')}</span>
+          <span className="sr-only">{t('mt.countriesInEurope')}</span>
         </p>
         {share != null && <p className="mte-pp-land"><b>{pctText}</b><span>{t('mt.ofEuropeLand')}</span></p>}
       </div>
       {pages.map((pg) => {
         const on = pg.items.filter((x) => been.has(x.iso)).length;
         const full = on === pg.items.length;
+        const last = on > 0 && pg.items.length - on === 1 ? pg.items.find((x) => !been.has(x.iso)) : null;
         const bump = just && pg.items.some((x) => x.iso === just);
         return (
           <section key={pg.key} className="mte-pp-page" aria-labelledby={`mte-pp-${pg.key}`}>
@@ -309,16 +317,13 @@ export function VisitedCountriesSheet({ fromTrips, tripWhen = new Map(), manual,
               <h3 id={`mte-pp-${pg.key}`}>{t(`mt.ccHead.${pg.key}`)}</h3>
               <span key={on} className={`mte-pp-rc${on ? '' : ' is-zero'}${bump ? ' is-bump' : ''}`}>
                 {full && <span className="mte-pp-seal" aria-hidden="true"><CheckIcon size={13} /></span>}
-                {t('mt.nOf', { n: on, total: pg.items.length })}
+                {last ? t('mt.oneToGo', { country: last.label }) : t('mt.nOf', { n: on, total: pg.items.length })}
               </span>
             </div>
             <div className="mte-pp-grid">{pg.items.map(stamp)}</div>
           </section>
         );
       })}
-      <div className="mt-sheet-foot mte-pp-foot">
-        <Button variant="primary" onClick={onClose}>{t('saved.done')}</Button>
-      </div>
     </SheetShell>
   );
 }

@@ -208,6 +208,7 @@
   overscroll-behavior-x: contain;
 }
 .stp-slides-track::-webkit-scrollbar { display: none; }
+.stp-slides-track:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: calc(-1 * var(--stroke-focus)); }
 .stp-slide { display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); text-align: center; scroll-snap-align: start; }
 .stp-slide-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--plan-disc-bg); color: var(--action); }
 .stp-slide-head { margin: 0; font-size: var(--text-title); font-weight: 800; }

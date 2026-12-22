@@ -11,6 +11,8 @@ import { priceUnit, setSpan, setPeople, stepNights, MAX_PEOPLE } from '../../lib
 import { Frame2 } from './atlas/Ink.jsx';
 import { tokenMs } from '../../lib/motion.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
+import { LineIcon } from './ListCard.jsx';
+import { LoopGlyph } from './cardGlyphs.jsx';
 
 /* Reizen (G12, Phase C): the parts of the approved reference's Trips tab
    that the trip card, the rows and the panel share. */
@@ -182,23 +184,30 @@ export function UnitSheet({ choices, setChoices, onClose }) {
 }
 
 /**
- * The price control's entry (K1 round 2, owner approved 2026-11-28): one
- * paper pill that shows the two settings a figure means, the span ("A day"
- * or "Whole trip") beside a euro disc and the party ("1 person", "{n}
- * people") beside a person disc, then a chevron. It opens Show prices, as
- * before; its name is the words it shows plus Show prices.
+ * The price view as two buttons (owner 2026-12-22, note 86 (16), comp phone
+ * 05): what a figure covers and for how many people, each a pill with its
+ * swap disc. Both open Show prices; a name is the words it shows plus that.
  */
 export function UnitButton({ choices, onOpen }) {
   const { t } = useI18n();
   const u = priceUnit(choices);
-  return (
-    <Pressable className="mt-unit-btn mt-pc" onClick={onOpen}>
-      <span><i aria-hidden="true"><EuroIcon size={14} /></i>{t(u.span === 'trip' ? 'mt.wholeTrip' : 'mt.perDay')}</span>
-      <span><i aria-hidden="true"><PersonIcon size={14} /></i>{u.n === 1 ? t('mt.onePerson') : t('mt.nPeople', { n: u.n })}</span>
-      <ChevronDownIcon size={14} />
+  const span = t(u.span === 'trip' ? 'mt.wholeTrip' : 'mt.perDay');
+  const people = u.n === 1 ? t('mt.onePerson') : t('mt.nPeople', { n: u.n });
+  const pill = (key, icon, label) => (
+    <Pressable className="rz-pv-b" data-mte={`unit-${key}`} haptic="tick" aria-haspopup="dialog" onClick={onOpen}>
+      {icon}
+      <span>{label}</span>
+      <i aria-hidden="true"><LoopGlyph size={16} /></i>
       {/* The name is the words on the pill plus what it opens (axe label-content-name-mismatch). */}
       <span className="sr-only">{`. ${t('ac.showPrices')}`}</span>
     </Pressable>
+  );
+  return (
+    // Long words (Tout le voyage, Ganze Reise) give up the lead icons on a phone, never a letter.
+    <div className={`rz-pv${span.length + people.length > 20 ? ' is-long' : ''}`} data-mte="unit">
+      {pill('span', <CalendarIcon size={18} />, span)}
+      {pill('people', u.n === 1 ? <PersonIcon size={18} /> : <LineIcon name="people" size={18} />, people)}
+    </div>
   );
 }
 

@@ -254,16 +254,25 @@ const run = async () => {
   const stage = page.locator('[data-mte="europe-stage"]');
   if (!await stage.count()) fail('no record map after logging a trip');
   else ok('record map is there');
-  // Owner 2026-12-10 (head comp v1 B): below 1024 px the stage is one summary
-  // row and the counter and map open in a sheet.
-  const sumRow = stage.locator('[data-mte="europe-open"]');
-  let scope = '[data-mte="europe-stage"]';
-  if (await sumRow.count()) { await sumRow.click(); await page.waitForTimeout(900); scope = '.fsheet.mte-mapsheet'; }
-  const been = await page.evaluate((s) => ['AT', 'DE'].filter((cc) => document.querySelector(`${s} path.mt-eumap-land.is-been[data-cc="${cc}"]`)), scope);
-  // Owner 2026-12-09: the figure stands in the counter above the map.
-  const figure = Number(await page.locator(`${scope} .mte-cnt-big b`).textContent().catch(() => '0'));
-  if (scope !== '[data-mte="europe-stage"]') { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
-  if (been.length !== 2 || figure < 2) fail(`ledger did not count the trip: ${been.join(', ')} on the map, figure ${figure}`);
+  // Owner 2026-12-22 (note 86): below 1024 px the stage is the passport's cover, which opens the
+  // countries as stamps; from 1024 px the counter stands above the map.
+  const cover = stage.locator('[data-mte="europe-open"]');
+  let been = [];
+  let figure = 0;
+  if (await cover.count()) {
+    figure = Number(await cover.locator('.rz-pass-top b').textContent());
+    await cover.click();
+    await page.waitForTimeout(900);
+    const stamps = await page.locator('.fsheet.mte-countries .mte-pp-st.is-trip .mte-pp-nm').allInnerTexts();
+    been = ['Austria', 'Germany'].filter((c) => stamps.includes(c));
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+  } else {
+    been = await page.evaluate(() => ['AT', 'DE'].filter((cc) => document.querySelector(`[data-mte="europe-stage"] path.mt-eumap-land.is-been[data-cc="${cc}"]`)));
+    figure = Number(await stage.locator('.mte-cnt-big b').textContent().catch(() => '0'));
+  }
+  if (been.length !== 2 || figure < 2) fail(`ledger did not count the trip: ${been.join(', ')} on the record, figure ${figure}`);
+
   else ok(`ledger counts the logged trip: ${been.join(', ')}, ${figure} countries`);
 
   // ── The card carries what was entered, and opens the trip back up ──

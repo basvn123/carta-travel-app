@@ -2,12 +2,11 @@
    on sand (owner note 77 e, comp v6-3 and v6-4). The trip's cover and name
    on top, then large sand rows: Keep planning in terracotta, Delete trip,
    Clear empty drafts. Delete and Clear ask on the row itself: Keep on sand,
-   Delete in ink. Portalled to <body>, so it sets the Your trips values the
-   postcard cover reads. No white, no dashed edge, no teal. */
+   Delete in ink. Portalled to <body>, so it sets the Your trips values it
+   reads. No white, no dashed edge, no teal. */
 
 .ptm-scrim {
   --ptr-ground: var(--plan-sand);
-  --ptr-grain: radial-gradient(rgb(255 255 255 / 0.5) 1px, transparent 1.2px);
   --ptm-cv: 56px;               /* the trip's cover beside its name */
   --ptm-row-h: 64px;            /* a row (comp v6-3) */
   --ptm-ic: 40px;               /* a row's icon square */

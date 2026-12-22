@@ -77,7 +77,7 @@ function tripsRecord() {
     v: 1,
     activeId: 'tr-verify-open',
     trips: [
-      { id: 'tr-verify-next', keys: {}, updatedAt: now - 1000, meta: meta({ name: 'Lissabon en Porto', start: day(60), end: day(67), nights: 7, status: 'planned' }) },
+      { id: 'tr-verify-next', keys: {}, updatedAt: now - 1000, meta: meta({ name: 'Lissabon en Porto', start: day(60), end: day(67), nights: 7, status: 'planned', stops: ['LIS', 'OPO'] }) },
       { id: 'tr-verify-draft', keys: {}, updatedAt: now - 2000, meta: meta({ name: 'Weekend aan zee', nights: 3 }) },
       { id: 'tr-verify-past', keys: {}, updatedAt: now - 3000, meta: meta({ name: 'Rome', start: day(-120), end: day(-115), nights: 5, status: 'planned' }) },
     ],
@@ -320,9 +320,9 @@ for (const lang of ACT_LANGS) {
     await p.locator('.pf-step[data-step="tell"]').waitFor({ timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(600);
     const tell = await p.evaluate(() => {
-      const tk = document.querySelector('.pf-step[data-step="tell"] .pf-tell-ticket')?.getBoundingClientRect();
+      const tk = document.querySelector('.r2-tk')?.getBoundingClientRect();
       const field = document.querySelector('#pf-tell')?.getBoundingClientRect();
-      return { tk: tk ? tk.top : null, field: field ? field.top : null, stub: document.querySelectorAll('.pf-tell-ticket .ptk-go').length };
+      return { tk: tk ? tk.top : null, field: field ? field.top : null, stub: document.querySelectorAll('.r2-tk .ptk-go').length };
     });
     const goText = ((await p.locator('.pf-step[data-step="tell"] [data-foot="main"]').first().innerText().catch(() => '')) || '').trim();
     if (lang === 'nl') await shot(p, 'naar-tell', false);
@@ -336,7 +336,7 @@ for (const lang of ACT_LANGS) {
     check(`${lang} 5: typing "Lis" recommends Lisbon`, (await rec.count()) >= 1, `${await p.locator('.pf-rec').count()} rows`);
     await rec.first().click().catch(() => {});
     await p.waitForTimeout(600);
-    const naar = ((await p.locator('.pf-tell-ticket .ptk-to .ptk-big').first().textContent().catch(() => '')) || '').trim();
+    const naar = ((await p.locator('.r2-tk').first().textContent().catch(() => '')) || '').trim();
     check(`${lang} 5: the pick fills Naar on the ticket`, LISBON[lang].test(naar), naar);
     await p.locator('.pf-step[data-step="tell"] [data-foot="main"]').first().click();
     let moved = false;

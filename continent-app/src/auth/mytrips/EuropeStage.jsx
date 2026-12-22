@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
@@ -11,12 +11,11 @@ import { REGIONS } from '../../lib/myTrips.js';
 import { activeLocale } from '../../lib/localeState.js';
 import { countryName } from '../../lib/countryName.js';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
-import { ChevronRightIcon } from '../../components/Icons.jsx';
-import { SheetShell } from '../../browse/SheetShell.jsx';
+import { ArrowRightIcon } from '../../components/Icons.jsx';
 
-// Below 1024 px Your Europe's record is one summary row and the map opens in
-// a sheet (owner 2026-12-10, head comp v1 B); from 1024 px the map keeps its
-// own pane beside the trips.
+// Below 1024 px Your Europe's record is one passport cover that opens the
+// countries as stamps (owner 2026-12-22, notes 86 and 87: the map leaves the
+// phone); from 1024 px the map keeps its own pane beside the trips.
 const WIDE = '(min-width: 1024px)';
 function useWide() {
   const read = () => { try { return window.matchMedia(WIDE).matches; } catch { return true; } };
@@ -110,6 +109,36 @@ function Counter({ geo, L, been, total, year, n, onList, listRef }) {
   );
 }
 
+/**
+ * The record below 1024 px (owner 2026-12-22, comp phone 04): the cover of a
+ * passport, stitched, with the count and up to five countries as stamps, the
+ * latest first; a tap opens the countries sheet.
+ */
+const FLAGS_ON_COVER = 5;
+const Passport = forwardRef(function Passport({ been, lastYear = {}, total, onList }, ref) {
+  const { t } = useI18n();
+  const list = [...been].sort((a, b) => (lastYear?.[b] ?? 0) - (lastYear?.[a] ?? 0));
+  const more = list.length - FLAGS_ON_COVER;
+  return (
+    <section className="mte-eu is-compact" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
+      <Pressable ref={ref} className="rz-pass" data-mte="europe-open" haptic="tick" aria-haspopup="dialog" onClick={onList}>
+        <svg className="rz-pass-crest" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" strokeWidth="2.4" />
+          <circle cx="50" cy="50" r="40" strokeWidth="1" strokeDasharray="2 2.4" />
+          <circle cx="50" cy="50" r="26" strokeWidth="1.6" />
+        </svg>
+        <span className="rz-pass-top"><b>{been.size}</b> <span>{t('mte.ofCountries', { n: total })}</span></span>
+        <span className="rz-pass-flags" aria-hidden="true">
+          {list.slice(0, FLAGS_ON_COVER).map((cc) => <span key={cc}><CountryFlag country={cc} size={17} /></span>)}
+          {more > 0 && <span className="is-more">{`+${more}`}</span>}
+        </span>
+        <span className="rz-pass-go" aria-hidden="true"><ArrowRightIcon size={20} /></span>
+        <span className="sr-only">{`. ${t('saved.countriesSheetTitle')}`}</span>
+      </Pressable>
+    </section>
+  );
+});
+
 // A stamp is centred on its place but kept whole inside the stage (Lagos sits on the west edge).
 const at = (x, y) => ({
   left: `clamp(calc(var(--mt-stamp-w) / 2 + 4px), ${(((x - VB[0]) / VB[2]) * 100).toFixed(2)}%, calc(100% - var(--mt-stamp-w) / 2 - 4px))`,
@@ -147,8 +176,10 @@ export const EuropeStage = forwardRef(function EuropeStage({
   // visit, so it does not fold into the row under the first tap.
   const [marking] = useState(empty);
   const wide = useWide();
-  const [open, setOpen] = useState(false);
-  const sumRef = useRef(null);
+  const compact = !empty && !wide && !marking;
+  // The year line stands beside the map only: a year picked on a wide screen is
+  // let go when the window narrows, so nothing stays filtered out of sight.
+  useEffect(() => { if (compact && year != null) onYear?.(null); }, [compact, year, onYear]);
   // The fill by year plays once a session, the first time the tab shows.
   const [fill] = useState(() => {
     if (empty) return false;
@@ -220,49 +251,7 @@ export const EuropeStage = forwardRef(function EuropeStage({
     </div>
   ) : null;
 
-  // Phone and tablet with a record: one row (the map small, the count, how
-  // far along) and the years; the row opens the whole map with its counter
-  // and the region goal in a sheet (owner 2026-12-10, head comp v1 B: "I like
-  // B, but just remove nog 1: Ierland" from the row).
-  // Hand marks alone get the same row (owner 2026-12-11, round 2 L10: without
-  // the example the big page came back); the sheet's map is still where you
-  // tap them, and the year line simply stays away with no dated trip.
-  // The year line lives in the sheet only, beside the map it filters (owner
-  // 2026-12-10: "does this still have value?" on the page); the row always
-  // counts every year, and closing the sheet drops a picked year so nothing
-  // stays filtered without its control in sight.
-  if (!empty && !wide && !marking) {
-    const all = been.size;
-    const share = total > 0 ? Math.round((100 * all) / total) : 0;
-    return (
-      <section className="mte-eu is-compact" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>
-        <Pressable ref={sumRef} className="mte-sum" data-mte="europe-open" haptic="tick" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-          <span className="mte-sum-th atlas-plate" style={plateColours()} aria-hidden="true">
-            <EuropeMap geo={geo} been={been} next={next} saved={EMPTY} showSaved={false} label="" viewBox={VB.join(' ')} classOf={classOf} hatchW={9} dotR={0} />
-          </span>
-          <span className="mte-sum-tx">
-            <span className="mte-sum-big"><b>{all}</b><span>{t('mte.ofCountries', { n: total })}</span></span>
-            <span className="mte-sum-bar" aria-hidden="true"><i style={{ width: `${share}%` }} /></span>
-          </span>
-          <ChevronRightIcon size={20} />
-          <span className="sr-only">{t('mte.openMap')}</span>
-        </Pressable>
-        {open && (
-          <SheetShell
-            title={t('mte.yourEurope')}
-            labelId="mte-map-title"
-            width={640}
-            className="mte-menu-sheet mte-mapsheet"
-            onClose={() => { setOpen(false); if (year != null) onYear?.(null); sumRef.current?.focus(); }}
-          >
-            {counter}
-            {plate}
-            {yearLine}
-          </SheetShell>
-        )}
-      </section>
-    );
-  }
+  if (compact) return <Passport ref={listRef} been={been} lastYear={L.lastYear} total={total} onList={onList} />;
 
   return (
     <section className="mte-eu" data-mte="europe-stage" aria-label={t('mt.mapEurope', { n: been.size, total })}>

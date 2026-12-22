@@ -206,7 +206,7 @@
   gap: 12px;
   padding: 6px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, .92);
+  background: var(--surface);
   border: 1px solid var(--rule);
   font-size: var(--text-micro);
   color: var(--ink-soft);

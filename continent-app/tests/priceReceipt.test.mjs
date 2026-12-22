@@ -76,7 +76,7 @@ test('the insight speaks only at 10% or more off the usual day', () => {
 
 test('the new strings exist in six languages and the retired ones are gone', async () => {
   const want = ['price.basis.day', 'price.basis.dayGroup', 'price.basis.trip', 'price.basis.tripOne', 'price.basis.tripGroup',
-    'price.basis.tripGroupOne', 'card.priceAria', 'price.insightUnder', 'price.insightOver', 'price.perNight', 'price.perDay',
+    'price.basis.tripGroupOne', 'price.insightUnder', 'price.insightOver', 'price.perNight', 'price.perDay',
     'price.total', 'price.flightsTitle', 'price.backToReceipt', 'price.lever.bed', 'price.lever.food', 'price.lever.way'];
   const gone = ['price.stay.basisLocal', 'price.yourSettings', 'price.food.basisCountry', 'price.way.basisCar', 'price.in.covers'];
   for (const code of LOCALES) {

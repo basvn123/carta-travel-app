@@ -13,7 +13,6 @@ import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
 // Redo: the undo hand turned round.
 const RedoGlyph = (p) => <span className="tpg-flip"><HouseIcon.undoSolid {...p} /></span>;
 import { openJawPatch } from '../../lib/plan/openJaw.js';
-import { cityLabel } from '../../lib/placeName.js';
 
 export function TripPageSummary({
   carDelta, carTip, cardMap, data, fullMap, handleSave, handleStartOver, headCount, hist,
@@ -94,8 +93,8 @@ export function TripPageSummary({
       openJaw={tp.openJaw && tp.setReturnAnchorId ? {
         ...tp.openJaw,
         names: {
-          in: cityLabel(data?.destinations?.[tp.openJaw.choice.firstId]?.city || ''),
-          out: cityLabel(data?.destinations?.[tp.openJaw.choice.lastId]?.city || ''),
+          in: cityOf?.(tp.openJaw.choice.firstId) || '',
+          out: cityOf?.(tp.openJaw.choice.lastId) || '',
         },
         onPick: (which) => tp.setReturnAnchorId(openJawPatch(tp.openJaw.choice, which).returnAnchorId),
       } : null}

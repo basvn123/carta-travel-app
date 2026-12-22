@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip, ChipGroup, Field, Segmented } from '../../components/ui/index.js';
@@ -7,7 +8,7 @@ import { HeroImage } from '../../components/HeroImage.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
-import { UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
+import { UnitButton, UnitSheet, ExampleBar, unitShort } from './TripParts.jsx';
 import { useWatched } from './Watch.jsx';
 import { FollowCarousel } from './FollowCarousel.jsx';
 import { FollowSheet } from './FollowSheet.jsx';
@@ -32,7 +33,7 @@ import { scrollBehavior } from '../../lib/motion.js';
 import { SharedItem, PeoplePicker, facesOf } from './SharedList.jsx';
 import { takeSavedList } from './openList.js';
 import {
-  ListCard, PricePill, KmNotch, PhotoButton, PriceRank, PriceMeter, DaySplit, TrailGrade, TrailStats, NotesSheet, KindHead, priceRanks,
+  ListCard, PricePill, KmNotch, PhotoButton, PriceRank, PriceMeter, PriceMove, DaySplit, TrailGrade, TrailStats, NotesSheet, KindHead, priceRanks,
 } from './ListCard.jsx';
 import { useAreaName } from './useAreaName.js';
 import { SavedMore, rowKinds } from './SavedMore.jsx';
@@ -60,6 +61,9 @@ function useWide() {
   }, []);
   return !!wide;
 }
+
+/** A row's name as shown; row.name stays the English key a shared list stores. */
+const rowName = (row, lang) => (row.kind === 'dest' ? localTownName(row.id, row.name, lang) : row.name);
 
 /** The record key a saved row's list membership and save price live under. */
 const metaKey = (row) => (row.kind === 'dest' ? `dest:${row.id}` : row.key);
@@ -133,7 +137,7 @@ function SavedCard({
   const whenMonth = Number(String(basis || '').slice(5, 7)) || null;
   const cheapMonth = months?.length > 0 && months[0] !== whenMonth ? months[0] : null;
   const k = metaKey(row);
-  const name = row.missing ? t('fav.missing') : (row.name || row.id);
+  const name = row.missing ? t('fav.missing') : (rowName(row, t.lang) || row.id);
   const inShared = (l) => l.items.find((it) => it.key === k) || null;
   const inLists = [...lists.filter((l) => l.keys.includes(k)), ...shared.filter(inShared)];
   // The line under the name: a place's country; another kind says its word.
@@ -156,7 +160,6 @@ function SavedCard({
     onFocus: () => onHot(k),
     onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) onHot(''); },
   } : {};
-  const Arrow = move < 0 ? ArrowDownIcon : ArrowUpIcon;
   const stats = row.stats || null;
   const pill = row.kind === 'dest' ? <PricePill value={fig} unit={unitShort(t, choices)} /> : stats ? <KmNotch km={stats.km} /> : null;
   const noteN = meta?.note ? 1 : 0;
@@ -185,15 +188,10 @@ function SavedCard({
         : bare ? <KindHead kind={row.kind} label={kindOne(t, row.kind)} /> : null}
       mid={(
         <>
+          {/* The move leads the facts: it is the news (owner 2026-12-22, note 86 (15)). */}
+          <PriceMove move={move} date={change ? sinceDay(change.at) : ''} />
           {row.kind === 'dest' ? <PriceRank rank={rank} listName={listName} part="rank" /> : stats?.level ? <TrailGrade level={stats.level} /> : null}
           <PriceMeter rank={rank} />
-          {/* How the price moved since saving belongs with the facts (owner 2026-12-09: "inside the background"). */}
-          {move ? (
-            <p className="mte-card-chg mte-lc-chg">
-              <span aria-hidden="true"><Arrow size={13} />{t('mte.sinceSaved', { price: formatMoney(Math.abs(move)) })}</span>
-              <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price: formatMoney(Math.abs(move)), date: sinceDay(change.at) })}</span>
-            </p>
-          ) : null}
           {cost ? <DaySplit day={fig} bed={bed} /> : <TrailStats stats={stats} />}
         </>
       )}
@@ -395,8 +393,8 @@ export function SavedTab({
     const lon = d ? (d.city_lon ?? d.lon) : r.lon;
     const c = costOf(r);
     const fig = c ? inUnit(c.dayEur, choices) : null;
-    return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: r.name || '', img: r.img, key: metaKey(r), cc: r.cc, fig } : null;
-  }).filter(Boolean), [shown, destinations, costs, choices]); // eslint-disable-line react-hooks/exhaustive-deps -- costOf reads costs
+    return Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, name: rowName(r, t.lang) || '', img: r.img, key: metaKey(r), cc: r.cc, fig } : null;
+  }).filter(Boolean), [shown, destinations, costs, choices, t]); // eslint-disable-line react-hooks/exhaustive-deps -- costOf reads costs
   const [hot, setHot] = useState('');
   const ccName = cc ? countryName(cc, NAME_OF[cc] || cc) : '';
   // A pin rings its card: the list filters to the pin's country (a removable
@@ -472,7 +470,7 @@ export function SavedTab({
   }));
   // The card a pin picked leads the list, ringed (K1, `mytrips-saved-map.png`).
   const ordered = chosen ? [...shown].sort((a, b) => (metaKey(b) === chosen) - (metaKey(a) === chosen)) : shown;
-  const pickedNames = picked.map((r) => r.name).filter(Boolean);
+  const pickedNames = picked.map((r) => rowName(r, t.lang)).filter(Boolean);
   const pickedLine = pickedNames.length === sel.length && pickedNames.length > 0
     ? (pickedNames.length <= 2 ? listNames(pickedNames) : `${pickedNames.slice(0, 2).join(', ')} +${pickedNames.length - 2}`)
     : '';
@@ -535,7 +533,7 @@ export function SavedTab({
         </div>
         {watchItems.length > 0 && <div className="mt-saved-watch"><FollowCarousel items={watchItems} imgOf={followImg} onOpen={setWatchOpen} /></div>}
         {watchOpen && (
-          <FollowSheet item={watchOpen} example={example} img={followImg(watchOpen)} placeName={placeRowOf(watchOpen)?.name || ''}
+          <FollowSheet item={watchOpen} example={example} img={followImg(watchOpen)} placeName={rowName(placeRowOf(watchOpen) || {}, t.lang) || ''}
             dest={destinations[String(watchOpen.placeKey || '').replace(/^dest:/, '')] || null}
             onOpenPlace={(w) => { const row = placeRowOf(w); if (row) onOpen(row); }}
             onSignIn={onSignIn}
@@ -668,6 +666,8 @@ export function SavedTab({
           />
         )}
         {shareFailed && <p className="mt-muted" role="alert">{t('mt2.shareFailed')}</p>}
+        {/* The two settings every figure below stands on (owner 2026-12-22, comp phone 05). */}
+        {shown.some((r) => costOf(r)) && <UnitButton choices={choices} onOpen={() => setUnitOpen(true)} />}
         {!wide && mapBlock}
         <div className={`mt-split${wide ? ' is-wide' : ''}`}>
           <div className="mt-split-list">

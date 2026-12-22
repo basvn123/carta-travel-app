@@ -1,53 +1,61 @@
 /**
  * kindFlowModel.js, the maths of Plan home's Custom Trips deck (K1, Plan
- * round 1, owner note 71 b, comp v2's makeDeck; round 1b, owner note 77 f,
- * comp v6-5). Pure, so node tests hold it (tests/kindFlow.test.mjs).
+ * round 1b, owner note 77 f; the all-tabs polish round, owner note 86 (7),
+ * comp final-03). Pure, so node tests hold it (tests/kindFlow.test.mjs).
  *
  * Round 1b puts the deck on the browser's own scrolling: the cards stand in
  * a row that scroll-snaps on the centre, so the thumb is followed natively,
  * with iOS momentum ("stroef" in round 1 was our own spring fighting the
  * finger). `pos` is the scroll position in cards (scrollLeft / snap): the
- * card whose index rounds to it is in focus, and each card's 3D pose is
- * drawn from its distance to `pos`. The row has two ends.
+ * card whose index rounds to it is in focus, and each card's size is drawn
+ * from its distance to `pos`. The row has two ends. The cards stand flat:
+ * the turn, the depth and the zoom of round 1 put the photo on a layer of
+ * its own on iPhones, over the kind's name (owner note 86).
  */
 
-/** How many cards stand on each side of the one in focus on a phone. */
-export const KF_SIDE = 2;
-/** From 1024 px the deck has the room for more on each side. */
-export const KF_SIDE_WIDE = 4;
 /** A mouse drag at least this long always moves one card, however slow. */
 export const KF_SWIPE_PX = 40;
 /** Below this a press is a tap, not a drag. */
 export const KF_TAP_PX = 8;
 
-/** The deck as the owner approved it (comp v2, makeDeck). */
+/** The deck as the owner approved it (comp final-03). */
 export const DECK = Object.freeze({
-  w: 248,              // a card, px
-  h: 350,
-  photo: 1.3,          // the photo is this much wider than its card, so it can pan
-  first: 172,          // px from the centre to the first neighbour
-  step: 70,            // px between the neighbours after it
-  depth: 140,          // px back per step
-  tilt: 24,            // degrees turned per step
-  tiltMax: 1.6,        // steps after which the turn stops growing
-  shrink: 0.12,        // scale lost per step
-  shrinkMax: 2.2,      // steps after which a card stops shrinking
-  pan: 11,             // percent the photo shifts per step
-  shade: 0.34,         // shade per step on a side card
-  shadeMax: 0.55,
-  drag: 172,           // px of scroll per card on a phone (deckLayout snap)
+  w: 280,              // a card, px
+  h: 372,
+  snap: 268,           // px from one card's centre to the next: they tuck 12 px under
+  snapColumn: 236,     // the same in a desktop column, so both neighbours stand inside it
+  shrink: 0.1,         // scale lost per card from the centre, over the first two: the next ones hide behind the neighbours
   fling: 0.18,         // seconds of a mouse release's speed carried
   flingMax: 3,         // at most this many cards per mouse release
-  thumb: 0.22,         // the bar's thumb, as a share of the bar (comp v6-5)
+  thumb: 0.22,         // the bar's thumb, as a share of the bar
 });
-
-/** The photo's drawn width on a card, px: what `sizes` tells the browser. */
-export const DECK_PHOTO_W = Math.round(DECK.w * DECK.photo);
 
 /** The kinds of the journey index that carry a photo: [{ slug, n, name, hero }]. */
 export function kindsFrom(index) {
   return (index?.types || []).filter((tp) => tp?.slug && tp.hero?.url)
     .map((tp) => ({ slug: tp.slug, n: tp.n, name: tp.name || '', hero: tp.hero }));
+}
+
+/**
+ * The months a kind is at its best in Europe, for "Nu het seizoen" on its
+ * card. Only the kinds the weather decides are listed; a city break, small
+ * towns, food, hostels, trains and road trips have no one season.
+ */
+const KIND_MONTHS = {
+  'winter-sports': [12, 1, 2, 3],
+  hiking: [4, 5, 6, 7, 8, 9, 10],
+  cycling: [4, 5, 6, 7, 8, 9, 10],
+  'trail-running': [4, 5, 6, 7, 8, 9, 10],
+  pilgrim: [4, 5, 6, 9, 10],
+  'nature-escape': [5, 6, 7, 8, 9],
+  'island-hopping': [5, 6, 7, 8, 9],
+  'water-sports': [6, 7, 8, 9],
+  'beach-week': [6, 7, 8, 9],
+};
+
+/** Whether `month` (1 to 12) is that kind's season. */
+export function inSeason(slug, month) {
+  return Boolean(KIND_MONTHS[slug]?.includes(month));
 }
 
 /** Where the deck opens: the season's kind, else the first. */
@@ -91,58 +99,23 @@ export function barThumb(pos, n, thumb = DECK.thumb) {
 }
 
 /**
- * The sideways shift that takes a card from its place in the row (d * snap
- * from the centre) to where its pose stands (cardPose x): the row is evenly
- * spaced for the snap, the deck draws the far cards closer in.
- */
-export function slideX(d, pose, snap) {
-  return pose.x - d * snap;
-}
-
-/**
- * How the deck spreads in a deck this wide (px): the phone's comp spacing
- * under 640 px; a column from 640 px and a tablet from 760 px show three a
- * side, the tablet further apart; from 1024 px four
- * a side, wider still, so the far cards read as cards, not slivers. The
- * outer card always stays inside the deck. `snap` is the scroll per card:
- * the first neighbour's distance, so it stands where the row puts it.
+ * The scroll per card in a deck this wide (px): the comp's on a phone and a
+ * tablet; closer in a desktop column (Plan home's lower half beside Your
+ * trips, about 730 px at 1440), where three whole cards fit.
  */
 export function deckLayout(width) {
-  if (width >= 1024) return { side: KF_SIDE_WIDE, first: 250, step: 140, snap: 250 };
-  if (width >= 760) return { side: 3, first: 200, step: 110, snap: 200 };
-  // A desktop column (Plan home's lower half beside Your trips, about 730
-  // px at 1440): three a side, drawn closer, so more kinds show.
-  if (width >= 640) return { side: 3, first: 190, step: 80, snap: 190 };
-  return { side: KF_SIDE, first: DECK.first, step: DECK.step, snap: DECK.first };
+  const column = width >= 640 && width < 760;
+  return { snap: column ? DECK.snapColumn : DECK.snap, column };
 }
 
 /**
- * Where a card stands at signed offset d from the centre. `flat` (reduced
- * motion) keeps the places and sizes but drops the turn, the depth and the
- * photo's shift. `side` is how many cards stand on each side; the next one
- * fades in as it arrives. `first` and `step` come from deckLayout.
- *
- *   x, z     px;  turn  degrees about the vertical axis;  scale
- *   shade    0 to shadeMax over the photo;  pan  percent the photo shifts
- *   label    the name's opacity;  cue  the open disc's opacity
- *   opacity  the card's;  layer  its stacking order (the centre on top)
+ * A card at signed offset d (in cards) from the centre: its scale and its
+ * stacking order, the centre whole and on top. In a column the third card
+ * fades out, so no sliver of it shows at the neighbours' round corners.
  */
-export function cardPose(d, { flat = false, side = KF_SIDE, first = DECK.first, step = DECK.step } = {}) {
+export function cardPose(d, { column = false } = {}) {
   const a = Math.abs(d);
-  const s = Math.sign(d);
-  const x = s * (a < 1 ? a * first : first + (a - 1) * step);
-  return {
-    x,
-    z: flat ? 0 : -a * DECK.depth,
-    turn: flat ? 0 : -clamp(d, -DECK.tiltMax, DECK.tiltMax) * DECK.tilt,
-    scale: 1 - Math.min(a, DECK.shrinkMax) * DECK.shrink,
-    shade: Math.min(DECK.shadeMax, a * DECK.shade),
-    pan: flat ? 0 : -d * DECK.pan,
-    label: Math.max(0, 1 - a * 1.4),
-    cue: Math.max(0, 1 - a * 2),
-    opacity: clamp((side + 0.6 - a) / 0.5, 0, 1),
-    layer: 100 - Math.round(a * 10),
-  };
+  return { scale: 1 - Math.min(a, 2) * DECK.shrink, layer: 100 - Math.round(Math.min(a, 9) * 10), opacity: column ? clamp((1.9 - a) / 0.3, 0, 1) : 1 };
 }
 
 /**
@@ -151,7 +124,7 @@ export function cardPose(d, { flat = false, side = KF_SIDE, first = DECK.first, 
  * a hand that stopped before it let go flings nothing. Positive moves the
  * deck on. perCard: px of scroll per card (deckLayout snap).
  */
-export function dragVelocity(samples, perCard = DECK.drag) {
+export function dragVelocity(samples, perCard = DECK.snap) {
   if (!samples || samples.length < 2) return 0;
   const last = samples[samples.length - 1];
   let first = last;

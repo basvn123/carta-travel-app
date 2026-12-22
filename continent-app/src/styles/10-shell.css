@@ -747,6 +747,14 @@
 @media (max-width: 1023px) {
   :root { --header-h: 0px; }
 }
+/* A small phone: at 360 px a slot is 59 px and the pill 74, so the pill under
+   Plan covered the end of "Entdecken" and the start of its neighbour. The bar
+   takes 13 px more on each side, the pill gives up 2, and every word in the six
+   languages stands clear of it. */
+@media (max-width: 389px) {
+  .bottom-nav { --dock-inset: 8px; --dock-pill-w: 72px; }
+  .bottom-nav-item { letter-spacing: -0.02em; }
+}
 
 /* ───────── Filter bar (Map tab only, sits below the app header) ───────── */
 
