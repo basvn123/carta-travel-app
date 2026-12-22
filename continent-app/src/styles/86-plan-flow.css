@@ -16,7 +16,9 @@
   right: 0;
   bottom: var(--bottom-nav-h);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* none, not contain: iOS paints nothing in the bounce above the page, so a
+     pull opened a sand gap over the photo (owner notes 77 a and 86). */
+  overscroll-behavior: none;
   background: var(--plan-ground);
 }
 

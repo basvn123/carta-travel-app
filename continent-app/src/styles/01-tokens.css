@@ -42,12 +42,12 @@
      umber reads warm; ink green-black. The neutral-* names stay because 34
      files read them directly; they now hold the house greys. */
   --neutral-0:    #ffffff;   /* paper: sheets, fields, cards, the cost post */
-  --neutral-25:   #f7f8f5;   /* a lifted stone */
-  --neutral-50:   #eef0ea;   /* stone: the page ground */
-  --neutral-100:  #e3e7df;   /* band: quiet bands, sticky heads, the relief field */
-  --neutral-150:  #dde2da;   /* the soft hairline */
-  --neutral-200:  #cfd5cc;   /* rule: hairlines, never the only boundary */
-  --neutral-300:  #b4bcb3;   /* a hovered edge */
+  --neutral-25:   #f8f1e7;   /* a lifted sand */
+  --neutral-50:   #f4ebdf;   /* the warm sand: the page ground on every tab (owner note 86, 2026-12-22: no cool stone anywhere) */
+  --neutral-100:  #f0e6d8;   /* band (not darker: --action on it must stay 4.5): quiet bands, sticky heads, the relief field */
+  --neutral-150:  #e6d9c8;   /* the soft hairline */
+  --neutral-200:  #d9cab7;   /* rule: hairlines, never the only boundary */
+  --neutral-300:  #cbb9a3;   /* a hovered edge */
   --neutral-500:  #7a847d;   /* edge: control borders, a mark never text; 3.37 on stone, 3.87 on paper */
   --neutral-600:  #59625c;   /* ink 3: 5.50 on stone, 6.31 on paper, 5.04 on band */
   --neutral-700:  #465049;   /* ink 2: 7.30 on stone, 8.38 on paper */
@@ -77,8 +77,8 @@
      are quiet stone shades, not tints (owner, 2026-11-28). Warm tints are fine
      again where a screen calls for them (owner, 2026-12-10: "warm tints are
      fine!!"); these two stay stone. */
-  --umber-50:     #f4f6f1;
-  --umber-100:    #e9ece5;
+  --umber-50:     #f8f0e5;
+  --umber-100:    #f6e4d8;   /* pinker than the band, so a chosen row stands apart from it */
   --umber-200:    #ecc5b2;
   --umber-300:    #d99f85;
   --umber-500:    #c0643f;
@@ -106,9 +106,9 @@
   /* ---- 2. Roles ---------------------------------------------------------- */
 
   --surface-page:    var(--neutral-50);   /* stone, the ground behind everything */
-  --surface:         var(--neutral-0);    /* paper: sheets, cards, fields, bars */
+  --surface:         #fbf5ec;             /* cream paper: sheets, cards, fields, bars; never white (note 86). --neutral-0 stays white for words on terracotta */
   --surface-sunken:  var(--neutral-100);  /* band: quiet bands and input wells */
-  --surface-hover:   #e6e9e2;             /* hover on a quiet surface */
+  --surface-hover:   #efe4d4;             /* hover on a quiet surface */
   --text:            var(--neutral-900);  /* 13.76 on stone, 15.80 on paper */
   --text-2:          var(--neutral-700);  /* 7.30 on stone, 6.70 on band */
   --text-3:          var(--neutral-600);  /* 13 px and up: 5.50 on stone, 5.04 on band */
@@ -529,7 +529,7 @@
   --wash-2:           #e9e3d6;
   --wash-ground:      radial-gradient(90% 70% at 85% 0%, var(--wash-1) 0%, rgb(243 220 203 / 0) 70%),
                       radial-gradient(70% 60% at 0% 10%, var(--wash-2) 0%, rgb(233 227 214 / 0) 70%),
-                      linear-gradient(180deg, rgb(243 228 214 / 0.55) 0%, rgb(238 240 234 / 0) 100%);
+                      linear-gradient(180deg, rgb(243 228 214 / 0.55) 0%, rgb(244 235 223 / 0) 100%);
   /* The same wash mirrored up into the desktop header, for a wash 560 px tall that starts under it:
      its two glows centred on the header's foot, so header and page meet without a seam (K1 note 13). */
   --wash-ground-above: radial-gradient(90% 392px at 85% 100%, var(--wash-1) 0%, rgb(243 220 203 / 0) 70%),
@@ -579,15 +579,15 @@
   --dock-cut:         var(--umber-600);
   --dock-pill:        rgb(255 255 255 / 0.95);
   --dock-pill-worst:  #fbf6f5;
-  --dock-edge:        linear-gradient(to top, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.4) 45%, rgb(255 255 255 / 0));
+  --dock-edge:        linear-gradient(to top, rgb(244 235 223 / 0.96), rgb(244 235 223 / 0.62) 45%, rgb(244 235 223 / 0));
   --dock-rim:         linear-gradient(135deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.06) 38%, rgb(255 255 255 / 0.04) 62%, rgb(255 255 255 / 0.25));
   --elev-dock:        0 10px 30px -6px rgb(30 36 33 / 0.32), 0 2px 6px rgb(30 36 33 / 0.1);
   --elev-dock-lift:   0 6px 16px -4px rgb(30 36 33 / 0.35), inset 0 1px 0 rgb(255 255 255 / 1);
   --dur-dock:         380ms;     /* the header's marker slides to the next place */
   --radius-action:    13px;      /* the primary inside the lifted field */
   --text-rail-head:   22px;      /* a rail's head on an atmospheric page: 22, 26, 30 */
-  --glass:            rgb(255 255 255 / 0.84);   /* with --glass-blur; solid --surface where blur is off */
-  --glass-quiet:      rgb(255 255 255 / 0.78);   /* quick picks and tabs on the wash */
+  --glass:            rgb(251 245 236 / 0.84);   /* with --glass-blur; solid --surface where blur is off */
+  --glass-quiet:      rgb(251 245 236 / 0.78);   /* quick picks and tabs on the wash */
   --glass-worst:      #d6d6d6;   /* --glass over a black photo */
   --glass-blur:       blur(16px);
   --text-hero-q:      44px;      /* the page's question: 44, 60, 78; Overpass 900 */

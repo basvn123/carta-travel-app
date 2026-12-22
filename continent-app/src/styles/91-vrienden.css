@@ -95,7 +95,9 @@
   /* The first layer melts the wash's top edge into flat sand, the colour of
      the status bar above it, so no seam shows there (owner 2026-12-09). */
   background-image: linear-gradient(180deg, var(--plan-sand) 0, rgb(244 235 223 / 0) 56px), var(--wash-ground), var(--plan-ground-melt);
-  background-repeat: no-repeat; background-size: 100% 56px, 100% 560px, 100% 100%; background-attachment: local, local, scroll;
+  /* --wash-ground is three gradients, so five layers and five sizes; three
+     sizes let the melt end at 560 px and the ground show under it (note 86). */
+  background-repeat: no-repeat; background-size: 100% 56px, 100% 560px, 100% 560px, 100% 560px, 100% 100%; background-attachment: local, local, local, local, scroll;
 }
 .vr-wash { display: none; }
 /* One colour to the very top (owner 2026-12-09, as My trips): the canvas
