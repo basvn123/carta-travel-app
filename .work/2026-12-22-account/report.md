@@ -35,5 +35,9 @@
 ## Open
 - Plan checks that still look for the old button `.pfx-go`: `verify_core_flow`, `verify_paywall`, `verify_phone_chrome`, `verify_plan_flow`, `verify_plan_mocks`, `verify_plan_short`, `lib/verify_planflow`.
 
+## Shipped
+2026-12-22, from `main` at `613e3befad`, with `ship.mjs --live --fail-at prune`: build, css, data, preview and production done. The clean-up of old files on R2 was left out on purpose, because it deletes for good.
+Checked on www.carta-europetravel.com, signed out: Account, Explore, Plan, Reizen and Vrienden at 390 and 1440, no page errors, no sideways overflow.
+
 ## How to undo
 `git revert -m 1` the merge commit of `p15-account-passport`, then ship again. No data migration and no schema change; a stored passport group is simply not read any more.
