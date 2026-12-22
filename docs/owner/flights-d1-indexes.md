@@ -1,17 +1,12 @@
-# Owner steps: stop the flight database read bill (D10, 2026-12-01)
+# Owner steps: keep the Cloudflare bill small (D10, 2026-12-01, updated 2026-12-22)
 
-The November 2026 Cloudflare invoice was $35.06: $5 Workers Paid, $1.79 R2 storage and **$28.27 for D1 rows read** (28.3 billion over the 25 billion included). The flight sweep read the whole fares table up to 60 times every 10 minutes because one column had no index. The fix adds three indexes. Searches, timing and price accuracy do not change.
+The November 2026 invoice was $35.06: $5 Workers Paid, $1.79 R2 storage and **$28.27 for D1 rows read** (28.3 billion over the 25 billion included). Three indexes fixed it. They are live: checked 2026-12-22, 247 million rows in 24 hours against about 1.8 billion a day in November, and about 8 billion for 1 to 22 December. The Worker was deployed on 2026-12-22 (version 336e69fc): the last heavy query uses its index, and the table counts on `GET /status` need the token.
 
 ## Steps
 
-1. **D10-idx-a, apply the indexes (the fix).** From `continent-app/`:
-   `npx wrangler d1 execute carta_flights --remote -c workers/flight-sweep/wrangler.toml --file workers/flight-sweep/schema.sql`
-   Every statement in the file is `IF NOT EXISTS`, so tables and the existing index are untouched. Building the indexes reads the table once (about a million rows, well inside the free amount).
-   Check: `npx wrangler d1 execute carta_flights --remote -c workers/flight-sweep/wrangler.toml --command "SELECT name FROM sqlite_master WHERE type='index'"` lists `fares_dest_date`, `fares_date` and `misses_n`.
-2. **D10-idx-b, deploy the Worker (optional, no hurry).** `npx wrangler deploy -c workers/flight-sweep/wrangler.toml`. The code now keeps its queries in `src/queries.mjs`, but sends the same SQL, so step 1 alone stops the bill. Deploy with the next Worker change.
-3. **D10-idx-c, a usage alert, so a bill like this shows up in days instead of on the invoice.** Cloudflare dashboard → Manage Account → Notifications → Add → **Usage Based Billing**. Product D1, metric rows read, threshold 15 billion (about 60% of the monthly free 25 billion). Add the same alert for Workers CPU time at 20 million ms.
-4. **D10-idx-d, check after two days.** Dashboard → Storage & Databases → D1 → `carta_flights` → Metrics: rows read a day should drop from about 1.7 billion to a few tens of millions.
+1. **D10-idx-c, a budget alert.** Cloudflare dashboard, Manage Account, Billing, Billable Usage, Create budget alert: threshold 10 USD, your e-mail, Save. It covers all usage together and only warns; it stops nothing.
+2. **D10-idx-f, a hard limit on Workers.** Same Billing page, Spend Management, row Workers, Edit the spending limit: 5 USD, Save limit. Above it Workers stop until the next billing period. Cloudflare has no such limit for D1 or R2 yet (their docs, 2026-12-22), which is why step 1 matters.
 
-## Roll back
+## Roll back the indexes
 
-`npx wrangler d1 execute carta_flights --remote -c workers/flight-sweep/wrangler.toml --file workers/flight-sweep/schema-down-2026-12-01.sql` drops the three indexes (the read bill comes back). The code change undoes with `git revert`.
+`npx wrangler d1 execute carta_flights --remote -c workers/flight-sweep/wrangler.toml --file workers/flight-sweep/schema-down-2026-12-01.sql` drops the three indexes (the read bill comes back).
