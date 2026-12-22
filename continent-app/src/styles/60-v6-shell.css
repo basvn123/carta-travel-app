@@ -378,7 +378,7 @@ html.tab-vt::view-transition-new(root) { animation: shell-tab-in var(--dur-2) va
 @keyframes shell-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes shell-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 .shell-scrim {
-  background: color-mix(in srgb, var(--text) 28%, transparent);
+  background: color-mix(in srgb, var(--umber-900) 28%, transparent);
   backdrop-filter: none;
   animation: shell-scrim-in var(--dur-3) var(--ease-out);
 }
@@ -960,7 +960,7 @@ html.kbd-open .settings-done { display: none; }
 .app-header { --icon-cut: var(--surface-page); }
 .header-nav-item { position: relative; color: var(--text-2); font-weight: 700; border-radius: var(--radius-pill); }
 .header-nav-item.active,
-.header-nav-item.active:hover { background: none; color: var(--action); --icon-cut: var(--dock-tint); }
+.header-nav-item.active:hover { background: none; color: var(--dock-ink);   /* --action on the marker over the film was 4.32 */ --icon-cut: var(--dock-tint); }
 @media (hover: hover) {
   .header-nav-item:hover { background: var(--surface-hover); color: var(--text); --icon-cut: var(--surface-hover); }
 }

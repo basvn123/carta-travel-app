@@ -1,0 +1,452 @@
+/* K1, the all-tabs polish round, lane P (prefixes ptop, ptk-, pq-, ptr-):
+   Plan home as approved on the comp (final-00 to final-02, owner notes 86
+   and 87). The photo runs to the very top and melts into the strip behind
+   the clock; the question and the ticket stand on it; Stijl is a field of
+   the ticket filled with the style's own cover; Snel starten is four clay
+   scenes on their own grounds; a draft shows its next step's scene and five
+   steps that always fit. Builds on 90-plan-home.css (.pfx) and
+   96-plan-r1-trips.css (.ptr). Tokens only, no white. */
+
+/* ---------------------------------------------------------- the photo and the question */
+.ptop { background: var(--plan-sand); }
+.ptop .pfx-head { justify-content: flex-end; }
+.ptop .pfx-h,
+.ptop .pfh-mine > .pfx-h {
+  margin: 0 var(--space-1) 14px;
+  font-size: var(--text-pl-h);
+  line-height: 1.25;
+}
+.ptop .pfh-mine { margin-top: 30px; }
+@media (max-width: 1023px) {
+  .ptop {
+    --pfx-top-pad: max(var(--space-3), calc(var(--safe-top) - var(--space-2)));
+    overflow-x: clip;
+  }
+  .ptop .pfx-head { height: var(--tap); min-height: 0; }
+  .ptop .pfx-q { margin: var(--ptop-q-top) var(--space-1) 0; }
+  .ptop .pfx-photo {
+    height: calc(var(--ptop-photo-h) + var(--pfx-top-pad) - var(--space-3));
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .ptop .pfx-photo .pfx-img { object-position: 50% 20%; }
+  /* The sand rises over the photo's foot, so the ink stands on calm ground. */
+  .ptop .pfx-photo::after { content: ""; position: absolute; inset: 0; background: var(--ptop-sand); }
+  /* The photo's top edge is the strip's own tone: no line, no second colour (note 87 a). */
+  html.pf-photo-top .ptop .pfx-photo::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: calc(var(--ptop-strip-h) + var(--pfx-top-pad) - var(--space-3));
+    background: linear-gradient(180deg, var(--photo-top), color-mix(in srgb, var(--photo-top) 72%, transparent) 30%, color-mix(in srgb, var(--photo-top) 0%, transparent));
+  }
+  /* The strip reads the ground's colour (iOS 26) while the photo is there;
+     the page itself is sand everywhere, the foot under the dock too. */
+  html.pf-photo-top:not(.is-mytrips-open):not(.is-friends-open):not(.is-trip-layer),
+  html.pf-photo-top:not(.is-mytrips-open):not(.is-friends-open):not(.is-trip-layer) body {
+    background-color: var(--photo-top);
+    background-image: linear-gradient(180deg, transparent 0, transparent var(--space-9), var(--plan-sand) var(--space-9));
+  }
+  html.pf-photo-top .pf:has(> .ptop) {
+    background-color: var(--photo-top);
+    background-image: linear-gradient(var(--plan-sand), var(--plan-sand));
+  }
+  html.pf-photo-top .ptop {
+    background-color: var(--photo-top);
+    background-image: linear-gradient(var(--plan-sand), var(--plan-sand));
+  }
+}
+/* On a phone the question keeps one line: a long language gets smaller
+   letters (--q-n, its number of letters), never a second row. */
+@media (max-width: 768px) {
+  .ptop .pfx-q {
+    --text-pl-fit: min(var(--text-pl-q), calc((100vw - 2 * var(--page-gutter) - var(--space-2)) / (var(--q-n, 16) * 0.53)));
+    font-size: var(--text-pl-fit);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    white-space: nowrap;
+  }
+}
+
+.ptop .pfx-stroke svg { bottom: -10px; left: -2%; width: 104%; height: 12px; opacity: 0.85; }
+.ptop .pfx-stroke path { fill: var(--action); }
+
+/* ---------------------------------------------------------- the ticket */
+.ptk {
+  position: relative;
+  isolation: isolate;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: var(--radius-ptk);
+  background: var(--r2-tile);
+  box-shadow: var(--shadow-ptk);
+  color: var(--text);
+}
+.ptk-route {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(var(--space-6), 1fr) minmax(0, max-content);
+  align-items: center;
+  gap: var(--space-2);
+  padding: 13px 14px 13px 18px;
+}
+.ptk-cell {
+  display: block;
+  min-width: 0;
+  min-height: var(--tap);
+  /* A 44 px target round the words, which stand where the comp has them. */
+  margin: -2px calc(-1 * var(--space-2));
+  padding: 2px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  color: inherit;
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out), scale var(--dur-tick) var(--ease-tick);
+}
+span.ptk-cell { cursor: default; }
+button.ptk-cell:active { scale: var(--press-scale); background-color: var(--select-bg); }
+@media (hover: hover) { button.ptk-cell:hover { background-color: color-mix(in srgb, var(--select-bg) 60%, transparent); } }
+.ptk-cell:focus-visible,
+.ptk-style:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -3px; }
+.ptk-k { display: block; font-size: var(--text-mt-note); font-weight: 750; line-height: 16px; color: var(--text-2); }
+.ptk-big {
+  display: block;
+  max-width: 100%;
+  font-size: var(--text-pl-tk);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow-wrap: break-word;
+}
+.ptk-big.is-open { color: var(--action); }
+.ptk-big.is-pop { animation: ptk-pop var(--dur-pop) var(--ease-pop) both; }
+@keyframes ptk-pop { from { opacity: 0; transform: scale(0.6); } }
+.ptk-sub { display: block; margin-top: 2px; font-size: var(--text-label); font-weight: 700; line-height: var(--leading-tight); color: var(--text-2); overflow-wrap: break-word; }
+.ptk .ptk-arc { height: 26px; min-width: 0; margin: 0 2px; }
+.ptk .ptk-arc::after { background: var(--r2-tile); box-shadow: var(--shadow-ptk-ring); }
+
+/* Stijl: the row is the style. One backdrop, one picture width (--ptk-cw)
+   and one lift (--ptk-cy) per cover, so nothing in it is cut. */
+.ptk-style {
+  --ptk-cv: var(--ptk-cv-solo);
+  --ptk-cv-k: var(--ptk-cv-ink);
+  --ptk-cw: 150px;
+  --ptk-cy: -56%;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  min-height: var(--ptk-style-h);
+  padding: 13px 14px 13px 18px;
+  overflow: hidden;
+  border: 0;
+  border-top: 2px dotted var(--ptk-perf);
+  background: var(--ptk-cv);
+  color: inherit;
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ptk-style.is-couple { --ptk-cv: var(--ptk-cv-couple); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 154px; --ptk-cy: -59%; }
+.ptk-style.is-family { --ptk-cv: var(--ptk-cv-family); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 136px; --ptk-cy: -50%; }
+.ptk-style.is-friends { --ptk-cv: var(--ptk-cv-friends); --ptk-cw: 146px; --ptk-cy: -52%; }
+.ptk-style.is-group { --ptk-cv: var(--ptk-cv-group); --ptk-cv-k: var(--ptk-cv-ink-deep); --ptk-cw: 108px; --ptk-cy: -51%; }
+span.ptk-style { cursor: default; }
+.ptk-cover { position: absolute; inset: 0; }
+.ptk-cover .scv { background: none; }
+.ptk-cover .scv-img {
+  position: absolute;
+  top: 50%;
+  right: 34px;
+  width: var(--ptk-cw);
+  height: auto;
+  max-width: none;
+  transform: translateY(var(--ptk-cy));
+  -webkit-mask-image: var(--ptk-cv-melt);
+  mask-image: var(--ptk-cv-melt);
+  transition: transform var(--dur-pop) var(--ease-pop);
+}
+button.ptk-style:active .scv-img { transform: translateY(calc(var(--ptk-cy) - 4%)) rotate(-3deg) scale(1.06); }
+@media (hover: hover) { button.ptk-style:hover .scv-img { transform: translateY(calc(var(--ptk-cy) - 2%)) scale(1.03); } }
+.ptk-style-txt { position: relative; z-index: 1; display: block; min-width: 0; width: calc(100% - 150px); }
+.ptk-style .ptk-k { color: var(--ptk-cv-k); }
+.ptk-v { display: block; font-size: var(--text-face); font-weight: 900; line-height: 1.1; letter-spacing: -0.015em; overflow-wrap: break-word; }
+.ptk-chev { position: absolute; top: 50%; right: 14px; z-index: 1; margin-top: -11px; stroke-width: 2.6; }
+
+.ptk-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--ptk-go-h);
+  padding: 7px 7px 7px 20px;
+  border: 0;
+  background: var(--primary);
+  color: var(--plan-cream);
+  font-family: var(--font);
+  font-size: var(--text-pl-go);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+.ptk-go:active { background: var(--primary-press); }
+@media (hover: hover) { .ptk-go:hover { background: var(--primary-hover); } }
+.ptk-go:focus-visible { outline: var(--stroke-focus) solid var(--plan-cream); outline-offset: -6px; }
+.ptk-go-txt { min-width: 0; overflow-wrap: break-word; }
+.ptk-go-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--plan-cream);
+  color: var(--primary);
+  transition: translate var(--dur-tick) var(--ease-tick);
+}
+@media (hover: hover) { .ptk-go:hover .ptk-go-disc { translate: 3px 0; } }
+
+/* ---------------------------------------------------------- Snel starten */
+.pq { margin-top: 30px; min-width: 0; }
+.pq-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pq-n, 3), minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pq-item { min-width: 0; }
+.pq-item.is-wide { grid-column: 1 / -1; }
+.pqt {
+  --pq-ground: var(--pq-table);
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  min-height: var(--pq-h);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pass);
+  background: var(--pq-ground);
+  color: var(--plan-cream);
+  font-family: var(--font);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.pqt.is-cards { --pq-ground: var(--pq-cards); color: var(--text); }
+.pqt.is-trunk { --pq-ground: var(--pq-trunk); color: var(--text); }
+.pqt.is-wide { --pq-ground: var(--pq-dice); min-height: var(--pq-wide-h); }
+.pqt:active { scale: var(--press-scale); }
+.pqt:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+.pqt-img {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  width: 100%;
+  height: var(--pq-pic-h);
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 74%;
+  transition: transform var(--dur-pop) var(--ease-pop);
+}
+.pqt:active .pqt-img { transform: scale(1.05); }
+/* The scene melts into the tile's own ground, so its word always reads. */
+.pqt:not(.is-wide)::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--pq-pic-h) - 34px) 0 auto;
+  height: 36px;
+  background: linear-gradient(color-mix(in srgb, var(--pq-ground) 0%, transparent), var(--pq-ground) 94%);
+  pointer-events: none;
+}
+.pqt.is-wide .pqt-img {
+  inset: 0 0 0 auto;
+  width: 200px;
+  height: 100%;
+  object-position: 50% 60%;
+  -webkit-mask-image: var(--pq-melt);
+  mask-image: var(--pq-melt);
+}
+.pqt-word {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-3);
+  left: 13px;
+  z-index: 2;
+  font-size: var(--text-pl-word);
+  font-weight: 900;
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+/* Two words may take two lines; they never run onto the die. */
+.pqt.is-wide .pqt-word { top: 24px; right: 138px; bottom: auto; left: 20px; font-size: var(--text-pl-wide); letter-spacing: -0.02em; }
+.pqt-go {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action);
+  font-size: var(--text-r2-setp);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.pqt-shuffle { flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+/* The one sign: on the picture, never on the word. */
+.pqt-chip {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: calc(100% - var(--space-4));
+  min-height: var(--space-5);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--plan-cream);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+}
+.pqt-down { flex: none; rotate: 180deg; }
+
+/* ---------------------------------------------------------- a trip's clay scene */
+.ptr-scene { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------------------------------------------------------- a draft */
+/* One column that may shrink: the card always fits the screen (note 86 (5)). */
+.ptr-drafts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ptr-draft {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 14px 14px;
+  border-radius: var(--radius-mt-card);
+  background: var(--r2-tile);
+}
+.ptr-draft-top {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ptr-draft-top:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-row); }
+.ptr-draft-cv { position: relative; display: block; width: 104px; height: 104px; overflow: hidden; border-radius: var(--radius-pl-pic); }
+.ptr-draft-cv .ptr-scene { transform: scale(1.18); }
+.ptr-draft-txt { min-width: 0; margin-bottom: 6px; }
+.ptr-draft-name { display: block; padding-right: 36px; font-size: var(--text-plate); font-weight: 900; line-height: 1.08; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.ptr-draft-cloud { margin-inline-start: var(--space-1); color: var(--text-2); vertical-align: -1px; }
+.ptr-draft-sub { display: block; margin-top: 6px; font-size: var(--text-body); font-weight: 750; line-height: 17px; color: var(--text-2); overflow-wrap: anywhere; }
+.ptr .ptr-draft .pf-trip-more { position: absolute; top: var(--space-2); right: var(--space-2); }
+.ptr-draft .pf-trip-more .icon-btn { width: var(--tap); height: var(--tap); background: none; color: var(--text-2); }
+
+/* Its steps on one line: ink with a tick once done, a terracotta ring where you are. */
+.ptr-trail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: var(--space-4) 0 14px; padding: 0; list-style: none; }
+.ptr-trail li { position: relative; display: grid; justify-items: center; align-content: start; gap: 5px; min-width: 0; font-size: var(--text-caption); font-weight: 800; line-height: 16px; color: var(--text-2); text-align: center; overflow-wrap: anywhere; }
+.ptr-trail li + li::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: calc(50% + 19px);
+  left: calc(-50% + 19px);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--pl-line);
+}
+.ptr-trail li.is-done + li::before { background: var(--pl-line-done); }
+.ptr-trail-c { display: grid; place-items: center; width: var(--pl-node); height: var(--pl-node); border-radius: 50%; background: var(--pl-node-bg); color: var(--text-2); }
+.ptr-trail-c svg { stroke-width: 2.2; }
+.ptr-trail .is-done { color: var(--text); }
+.ptr-trail .is-done .ptr-trail-c { background: var(--text); color: var(--plan-cream); }
+.ptr-trail .is-done svg { stroke-width: 3.2; }
+.ptr-trail .is-now { font-weight: 900; color: var(--r2-on-tile); }
+.ptr-trail .is-now .ptr-trail-c { background: var(--plan-cream); color: var(--action); box-shadow: var(--shadow-pl-now); }
+.ptr-trail-v { font-weight: 650; color: var(--text-2); }
+
+/* At the card's foot, so cards side by side end their buttons level. */
+.ptr-draft-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 52px;
+  margin-top: auto;
+  padding: 6px 6px 6px 20px;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  line-height: var(--leading-tight);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-1) var(--ease-out);
+}
+.ptr-draft-go:active { scale: var(--press-scale); }
+.ptr-draft-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+@media (hover: hover) { .ptr-draft-go:hover { background: var(--action-hover); } }
+.ptr-draft-disc { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--plan-cream); color: var(--action); }
+
+/* ---------------------------------------------------------- wider */
+@media (min-width: 600px) {
+  .ptr-drafts { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .ptop { --ptop-photo-h: 320px; --ptop-q-top: 72px; }
+  .ptop .pfx-words { max-width: 600px; }
+}
+/* From a tablet Snel starten is one row, Verras me twice as wide. */
+@media (min-width: 769px) {
+  .ptop .pq-grid { grid-template-columns: minmax(0, 2fr) repeat(var(--pq-n, 3), minmax(0, 1fr)); gap: var(--space-3); }
+  .ptop .pq-item.is-wide { grid-column: auto; }
+}
+/* From 1024 px: the words and the ticket left, the photo as a card right
+   (90-plan-home.css), Snel starten across the page under both. */
+@media (min-width: 1024px) {
+  .ptop .pfx-top {
+    grid-template-areas: "head photo" "words photo" "quick quick";
+    padding-inline-end: var(--page-gutter);
+  }
+  .ptop .pfx-q { margin: var(--space-6) 0 0; }
+  .ptop .ptk { margin-top: var(--space-6); }
+  .ptop .pq { --pq-h: 212px; --pq-wide-h: 212px; --pq-pic-h: 166px; grid-area: quick; margin-top: var(--space-7); }
+  .ptop .pqt.is-wide .pqt-img { width: 280px; }
+  .ptop .pfx-lower { padding-inline-end: var(--page-gutter); }
+  .pfx.ptop > .pfx-foot { padding-inline-end: var(--page-gutter); }
+}
+
+/* Reduced motion: the end state at once. */
+@media (prefers-reduced-motion: reduce) {
+  .ptk-big.is-pop { animation: none; }
+  .ptk-cover .scv-img, .pqt-img, .ptk-go-disc, .ptr-draft-go { transition: none; }
+  button.ptk-style:active .scv-img, button.ptk-style:hover .scv-img { transform: translateY(var(--ptk-cy)); }
+  .pqt:active .pqt-img { transform: none; }
+}

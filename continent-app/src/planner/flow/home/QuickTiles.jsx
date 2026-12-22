@@ -1,37 +1,33 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useI18n } from '../../../i18n/index.jsx';
 import { HouseIcon } from '../../../components/HouseIcons.jsx';
-import { HeroImage } from '../../../components/HeroImage.jsx';
 import { Button } from '../../../components/ui/index.js';
 import { Pressable } from '../../../components/ui/Pressable.jsx';
 import { SheetShell } from '../../../browse/SheetShell.jsx';
-import { Face } from '../../../together/ui/Face.jsx';
-import { prefersReducedMotion } from '../../../lib/motion.js';
 import { haptic } from '../../../lib/haptics.js';
 import { SurpriseScreen } from '../surprise/SurpriseScreen.jsx';
-import '../../../styles/96-plan-r1-top.css';
+import dice from '../../../assets/clay/dice.webp';
+import table from '../../../assets/clay/table.webp';
+import cards from '../../../assets/clay/cards.webp';
+import trunk from '../../../assets/clay/trunk.webp';
+import '../../../styles/99-polish-p.css';
 
-// Verras me changes its photo by itself, one soft cross-fade a beat (--dur-loop).
-const SHUFFLE_MS = 2800;
-
-/** A photo tile's picture: its photo, graded, under the word's scrim. */
-function Photo({ url, sizes, on = true }) {
-  if (!url) return null;
-  return <HeroImage url={url} className={`pqt-img${on ? ' is-on' : ''}`} maxWidth={1280} ratio={[4, 3]} sizes={sizes} />;
+/** Viantra's own clay scene on a tile; decorative, the word says the door. */
+function Scene({ src }) {
+  return <img className="pqt-img" src={src} alt="" width="640" height="640" decoding="async" draggable="false" />;
 }
 
 /**
- * Snel starten (K1, Plan round 1, comp v5 option B, owner notes 75 and 76):
- * every door is a picture of what it opens, with one word and at most one
- * small sign. Verras me wide on top, the season's kinds cross-fading on it
- * with the dice, opens the full-screen surprise (surprise/SurpriseScreen.jsx,
- * Plan round 1b, comp v6-2); under it one row of equal tiles: Met vrienden as the one
- * solid terracotta tile with the faces of the people in play, Uit bewaard
- * on a kept trip's photo with "N goedkoper" when flights dropped, Zoals
- * {trip} on that trip's photo. A tile that has no reason to be there (no
- * kept list door, no past trip) leaves no hole: the row shares its width.
+ * Snel starten (K1, the all-tabs polish round, owner note 86 (8), comp
+ * final-01): four fixed pictures made for Viantra, the same for every
+ * traveller, so none can turn out ugly. Verras me wide on top (a die over a
+ * trunk, "Trek een reis") opens the full-screen surprise
+ * (surprise/SurpriseScreen.jsx); under it one row of equal tiles: Met
+ * vrienden (a table with empty stools), Uit bewaard (tied postcards) with
+ * "N goedkoper" when flights dropped, Zoals je vorige (a packed trunk). A
+ * tile that has no reason to be there (no kept list door, no past trip)
+ * leaves no hole: the row shares its width.
  *
- *   photos               the season's kind photos [{ url }], first is the season's
  *   onSurprise()         the fast path: straight to priced trips; used only
  *                        when the journey door is missing
  *   onOpenJourney(id)    one ready-made trip's page with its price, the door
@@ -39,53 +35,34 @@ function Photo({ url, sizes, on = true }) {
  *                        me's "Plan deze reis". Without it that button takes the
  *                        fast path, so it never leads nowhere.
  *   groups               the Vrienden groups in play (lib/plan/doorGroup.js)
- *   people               faces for Met vrienden [{ id, name, emoji }], up to 3
- *   me                   the traveller's id, for the faces' tones
  *   onGroup(g)           plan with that group
  *   onAllFriends()       Friends; also what the tile opens with no group
  *   cheaper              kept trips whose flight got cheaper (0: no sign)
  *   onOpenKept()         My trips on the kept trips, or null (no tile)
- *   keptPhoto            a kept trip's photo url, else a kind's
- *   past                 { name, photo, onPlan } of the latest past trip, or null
+ *   onPast()             plan again like the latest past trip, or null (no tile)
  */
 export function QuickTiles({
-  photos = [], onSurprise, onOpenJourney = null, groups = [], people = [], me = null, onGroup, onAllFriends,
-  cheaper = 0, onOpenKept = null, keptPhoto = '', past = null,
+  onSurprise, onOpenJourney = null, groups = [], onGroup, onAllFriends,
+  cheaper = 0, onOpenKept = null, onPast = null,
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [surprise, setSurprise] = useState(false);
   const friendsRef = useRef(null);
-  const shown = photos.filter((p) => p?.url).slice(0, 4);
-  const [at, setAt] = useState(0);
-  useEffect(() => {
-    if (shown.length < 2 || prefersReducedMotion()) return undefined;
-    const id = setInterval(() => {
-      if (typeof document !== 'undefined' && document.hidden) return;
-      setAt((i) => (i + 1) % shown.length);
-    }, SHUFFLE_MS);
-    return () => clearInterval(id);
-  }, [shown.length]);
 
   const small = [
     <li key="friends" className="pq-item">
-      <Pressable ref={friendsRef} className="pqt is-solid" haptic="tick" data-quick="friends"
+      <Pressable ref={friendsRef} className="pqt is-table" haptic="tick" data-quick="friends"
         aria-haspopup={groups.length ? 'dialog' : undefined}
         onClick={() => (groups.length ? setOpen(true) : onAllFriends())}>
-        {people.length > 0 ? (
-          <span className="pqt-faces" aria-hidden="true">
-            {people.slice(0, 3).map((p) => <Face key={p.id} id={p.id} me={me} name={p.name} emoji={p.emoji} size="s" />)}
-          </span>
-        ) : (
-          <span className="pqt-sign" aria-hidden="true"><HouseIcon.dockFriends size={22} /></span>
-        )}
+        <Scene src={table} />
         <span className="pqt-word">{t('pf.quick.friends')}</span>
       </Pressable>
     </li>,
     onOpenKept && (
       <li key="saved" className="pq-item">
-        <Pressable className="pqt" haptic="tick" data-quick="saved" onClick={onOpenKept}>
-          <Photo url={keptPhoto} sizes="(min-width: 1024px) 240px, 34vw" />
+        <Pressable className="pqt is-cards" haptic="tick" data-quick="saved" onClick={onOpenKept}>
+          <Scene src={cards} />
           {cheaper > 0 && (
             <span className="pqt-chip"><HouseIcon.up size={12} className="pqt-down" />{t('pf.quick.cheaper', { n: cheaper })}</span>
           )}
@@ -93,11 +70,11 @@ export function QuickTiles({
         </Pressable>
       </li>
     ),
-    past && (
+    onPast && (
       <li key="like" className="pq-item">
-        <Pressable className="pqt" haptic="tick" data-quick="like" onClick={past.onPlan}>
-          <Photo url={past.photo} sizes="(min-width: 1024px) 240px, 34vw" />
-          <span className="pqt-word">{t('pf.quick.like', { name: past.name })}</span>
+        <Pressable className="pqt is-trunk" haptic="tick" data-quick="like" onClick={onPast}>
+          <Scene src={trunk} />
+          <span className="pqt-word">{t('pf.quick.like')}</span>
         </Pressable>
       </li>
     ),
@@ -105,14 +82,14 @@ export function QuickTiles({
 
   return (
     <section className="pq pfa" style={{ '--t': 300 }} aria-labelledby="pq-h">
-      <h2 className="pq-h" id="pq-h">{t('pf.quick.label')}</h2>
+      <h2 className="pfx-h pq-h" id="pq-h">{t('pf.quick.label')}</h2>
       <ul className="pq-grid" style={{ '--pq-n': small.length }}>
         <li className="pq-item is-wide">
           <Pressable className="pqt is-wide" haptic="tick" data-quick="surprise" aria-haspopup="dialog"
             onClick={() => setSurprise(true)}>
-            {shown.map((p, i) => <Photo key={p.url} url={p.url} on={i === at} sizes="(min-width: 1024px) 480px, 100vw" />)}
-            <span className="pqt-sign" aria-hidden="true"><HouseIcon.surprise size={22} /></span>
+            <Scene src={dice} />
             <span className="pqt-word">{t('pf.quick.surprise')}</span>
+            <span className="pqt-go"><ShuffleIcon />{t('pf.quick.draw')}</span>
           </Pressable>
         </li>
         {small}
@@ -143,5 +120,15 @@ export function QuickTiles({
         </SheetShell>
       )}
     </section>
+  );
+}
+
+/** Two crossing arrows: a trip is drawn at random. */
+function ShuffleIcon() {
+  return (
+    <svg className="pqt-shuffle" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 7h3l9 10h4M4 17h3l2.5-2.8M13.5 9.8L16 7h4" />
+      <path d="M18 4.5L20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5" />
+    </svg>
   );
 }

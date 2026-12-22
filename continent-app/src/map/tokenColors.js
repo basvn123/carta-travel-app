@@ -47,9 +47,9 @@ export const TOKEN_COLOURS = {
   '--amber-ink': '#1e2421',
   '--status-success': '#10b981',
   // The house map (house style 2026-11, src/map/houseBasemap.js).
-  '--map-land': '#f8f9f5',
-  '--map-water': '#d3dfe2',
-  '--map-border': '#d7dcd3',
+  '--map-land': '#f4efe6',
+  '--map-water': '#dfe6e6',
+  '--map-border': '#d9c6ae',
   '--map-route': '#a54a26',
   '--plate': '#1e2421',
   '--action': '#a54a26',

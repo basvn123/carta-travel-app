@@ -801,7 +801,6 @@
 .mt-disc button:focus-visible,
 .mt-disc-row:focus-visible,
 .mt-rate button:focus-visible,
-.mt-unit-btn:focus-visible,
 .mt-share-pop button:focus-visible {
   outline: var(--stroke-focus) solid var(--focus);
   outline-offset: 2px;
@@ -942,20 +941,6 @@
 
 .mt-share-pop button:hover {
   background: var(--surface-hover);
-}
-
-/* The unit, said once by the control (not under each row). */
-.mt-unit-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--tap);
-  padding: 0 var(--space-1);
-  border: 0;
-  background: none;
-  color: var(--umber-800);
-  font: 700 var(--text-label) / 1 var(--ui);
-  cursor: pointer;
 }
 
 /* Ledgers on the ground: rows with hairlines, no white cards. */

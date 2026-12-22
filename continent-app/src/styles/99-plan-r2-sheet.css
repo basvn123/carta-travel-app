@@ -214,6 +214,7 @@ body:has(.ps2-day):not(:has(.tab-keep-hidden .ps2-day)) .top-bar { background: v
   color: var(--text-2);
 }
 .ps2-search:focus-within { box-shadow: var(--plan-edge-ring); }
+.ps2-search input:focus-visible { outline-color: transparent; } /* the pill draws the ring; forced colours still show this one */
 .ps2-search input {
   flex: 1;
   min-width: 0;
@@ -287,7 +288,7 @@ body:has(.ps2-day):not(:has(.tab-keep-hidden .ps2-day)) .top-bar { background: v
 }
 .ps2-pc-day { font-size: var(--text-body); font-weight: 900; }
 .ps2-pc-lines { display: grid; align-content: end; gap: var(--space-2); grid-column: 1; grid-row: 1; }
-.ps2-pc-lines i { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--plan-hair); }
+.ps2-pc-lines i { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); }
 .ps2-pc-day { grid-column: 1; grid-row: 1; align-self: start; }
 .ps2-pc-stamp {
   display: grid;
@@ -338,48 +339,3 @@ body:has(.ps2-day):not(:has(.tab-keep-hidden .ps2-day)) .top-bar { background: v
 /* The day page's own cards (day plans, the account's trips) on the sand: no white. */
 .ps2-day .dayw-section { margin-top: var(--space-3); }
 .ps2-day .dtrow, .ps2-day .dtsignin { border-radius: var(--radius-row); background: var(--r2-tile); box-shadow: none; }
-
-/* ---- A draft on Plan home (comp final-11's card) ----------------------- */
-.ptr-draft.ps2-draft { padding: 0; background: none; }
-.ps2-dc { position: relative; display: block; height: 176px; overflow: hidden; border-radius: var(--radius-trip-card); color: var(--plan-cream); text-decoration: none; -webkit-tap-highlight-color: transparent; }
-.ps2-dc:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
-.ps2-dc-pic { position: absolute; inset: 0; }
-.ps2-dc-pic > *, .ps2-dc-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.ps2-dc::after { content: ""; position: absolute; inset: 0; background: var(--ps2-scrim); pointer-events: none; }
-.ps2-dc-tx { position: absolute; right: 18px; bottom: 16px; left: 18px; z-index: 1; display: grid; }
-.ps2-dc-tx small { font-size: var(--text-ps2-sub); font-weight: 800; opacity: 0.92; }
-.ps2-dc-tx b { margin-top: 3px; font-size: var(--text-ps2-dc); font-weight: 900; line-height: 1.05; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-.ps2-dc-tx em { margin-top: 6px; font-size: var(--text-body); font-weight: 800; }
-.ps2-draft .r2-steps {
-  grid-auto-columns: minmax(64px, 1fr);
-  margin: var(--space-4) 0 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.ps2-draft .r2-steps::-webkit-scrollbar { display: none; }
-.ps2-draft .r2-step-c { width: 50px; height: 50px; margin-bottom: 6px; }
-.ps2-draft .r2-step-v { font-size: var(--text-mt-note); }
-.ps2-draft .r2-step-k, .ps2-draft .r2-step-v { overflow-wrap: anywhere; }
-.ps2-dc-acts { display: flex; align-items: center; gap: var(--space-2); }
-.ps2-dc-go {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 62px;
-  padding: 0 var(--space-2) 0 26px;
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--plan-cream);
-  font-size: var(--text-figure);
-  font-weight: 900;
-  text-decoration: none;
-  box-shadow: var(--shadow-ps2-cta);
-  transition: transform var(--dur-tick) var(--ease-tick);
-}
-.ps2-dc-go:active { transform: scale(0.98); }
-.ps2-dc-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
-.ps2-dc-acts .pf-trip-more .icon-btn { width: 52px; height: 52px; border-radius: 50%; background: var(--r2-tile); color: var(--text); }
-.ps2-dc-disc { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--plan-cream); color: var(--action); }
-@media (prefers-reduced-motion: reduce) { .ps2-dc-go { transition: none; } .ps2-dc-go:active { transform: none; } }

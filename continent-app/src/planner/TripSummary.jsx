@@ -27,12 +27,14 @@ import { useSettings } from '../components/SettingsLine.jsx';
 import { useLifestyleParts } from './planHooks.js';
 import { scrollBehavior } from '../lib/motion.js';
 import { countdownParts, shownTripName } from './trip/tripHead.js';
+import { useStopNames } from './trip/useStopNames.js';
 import { DayStrip } from './trip/DayStrip.jsx';
 import { TripPhotos } from './trip/TripPhotos.jsx';
 import { MoreMenu } from './trip/MoreMenu.jsx';
 import { StartOverSheet } from './trip/StartOverSheet.jsx';
 import { creditFor, creditLine } from '../lib/imageCredit.js';
 import { countWord } from './finder/finderText.js';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { TabStrip } from '../components/ui/TabStrip.jsx';
 import { useSwipeTabs } from '../hooks/useSwipeTabs.js';
 
@@ -210,7 +212,8 @@ export function TripSummary({
   onOpenDay = null,
 }) {
   const { t, lang } = useI18n();
-  const title = shownTripName(name, stopDetails, lang) || t('itin.myTrip');
+  const nameOf = useStopNames(stopDetails);
+  const title = shownTripName(name, stopDetails, lang, nameOf) || t('itin.myTrip');
   const stub = countdownParts(tripStart, tripEnd);
   const settings = useSettings();
   const lifestyle = useLifestyleParts();
@@ -247,7 +250,7 @@ export function TripSummary({
   };
   const photos = stopDetails
     .filter((s) => s.dest?.image?.url)
-    .map((s) => ({ url: s.dest.image.url, city: cityLabel(s.dest.city), credit: s.dest.image }))
+    .map((s) => ({ url: s.dest.image.url, city: nameOf(s), credit: s.dest.image }))
     .filter((p, i, a) => a.findIndex((q) => q.url === p.url) === i)
     .slice(0, 3);
   // The white name and the scrim paint only once the cover photo has loaded;
@@ -327,8 +330,8 @@ export function TripSummary({
   const placeNow = (() => {
     const on = stub?.state === 'on' ? stub.n : 1;
     let n = 0;
-    for (const s of stopDetails) { n += s.nights || 0; if (on <= n) return cityLabel(s.dest?.city || ''); }
-    return cityLabel(stopDetails[0]?.dest?.city || '');
+    for (const s of stopDetails) { n += s.nights || 0; if (on <= n) return nameOf(s); }
+    return nameOf(stopDetails[0]);
   })();
   const tabs = [
     { value: 'itinerary', label: t('tp.tab.itinerary'), sub: nDays ? t(nDays === 1 ? 'tp.tab.day1' : 'tp.tab.daysN', { n: nDays }) : '' },
@@ -371,7 +374,7 @@ export function TripSummary({
       <span className="tpg-row-disc" aria-hidden="true"><CarIcon size={18} /></span>
       <span className="tpg-row-t">
         <b>{t(carTip.verdict === 'yes' ? 'wizard.carAdviceYes' : 'wizard.carAdviceMaybe')}</b>
-        {carTip.carStops?.length > 0 && <small>{t('tp.car.where', { places: carTip.carStops.map((c) => cityLabel(c)).join(', ') })}</small>}
+        {carTip.carStops?.length > 0 && <small>{t('tp.car.where', { places: carTip.carStops.map((c) => { const s = stopDetails.find((x) => x.dest?.city === c); return s ? nameOf(s) : cityLabel(c); }).join(', ') })}</small>}
       </span>
       {onCar && (
         <Button variant="secondary" size="sm" className="ts-car-add" haptic="confirm" onClick={() => { markMine(); onCar(); }}>
@@ -450,7 +453,7 @@ export function TripSummary({
     (inTrips || (tab === 'costs' && !wide)) && onExport && { key: 'share', className: 'trip-share-item', label: t('tp.sh.title'), Icon: HouseIcon.sharePlane, onClick: () => onExport(shareRef) },
     // The guessed answers, one tap to check them (the trip settings); off the photo, which carries the name, the line and the stub only.
     guesses.length > 0 && onCheck && { key: 'check', className: 'tpg-check', label: t(guesses.length === 1 ? 'tp.bar.checkOne' : 'tp.bar.checkMany', { n: guesses.length }), sub: t('pf.abar.check'), Icon: HouseIcon.style, onClick: onCheck },
-    onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang)) },
+    onRename && { key: 'rename', className: 'trip-rename-item', label: t('tp.rename'), Icon: PencilIcon, onClick: () => setNaming(shownTripName(name, stopDetails, lang, nameOf)) },
     // On a phone the strip's map disc gave its room to the days, and from
     // 1024 px the price column has no map card (the picture): the map is a row here.
     (phone || (wide && !umber)) && canMap && { key: 'map', className: 'trip-map-item', label: t('saved.mapExpand'), Icon: HouseIcon.dockExplore, onClick: () => setMapOpen(true) },
@@ -618,18 +621,18 @@ export function TripSummary({
       )}
 
       {/* Plan your days pinned below 1024 px in the planner (not the Reizen
-          layer), the trip's total beside it; the total is the engine's own, or nothing. */}
+          layer), the trip's total inside the pill; the total is the engine's own, or nothing. */}
       {dock && (
         <div className="tpg-dock" data-testid="tpg-dock">
-          {total != null && (
-            <p className="tpg-dock-fig">
-              <Money value={total} />
-              <small>{t(n === 1 ? 'tp.dock.forOne' : 'tp.dock.for', { n: countWord(t, n) })}</small>
-            </p>
-          )}
-          <Button variant="primary" go className="tpg-dock-go" data-foot="main" haptic="confirm" onClick={onPlanDays}>
-            {t('trip.planYourDays')}
-          </Button>
+          <Pressable className="tpg-dock-go" data-foot="main" haptic="confirm" onClick={onPlanDays}>
+            <span className="tpg-dock-t">
+              <b>{t('trip.planYourDays')}</b>
+              {total != null && (
+                <small className="tpg-dock-fig"><Money value={total} /> {t(n === 1 ? 'tp.dock.forOne' : 'tp.dock.for', { n: countWord(t, n) })}</small>
+              )}
+            </span>
+            <span className="tpg-dock-disc" aria-hidden="true"><HouseIcon.arrow size={24} /></span>
+          </Pressable>
         </div>
       )}
     </div>

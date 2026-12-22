@@ -289,7 +289,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-034 The trip total
 - Decides: the planner's grand total and its per-person figure.
-- Rule: parts, each rounded to cents: travel (what was typed for there and home), flights (Carta's legs not typed, bags and lap fees in), airport (home to the airport and back, only when a leg is priced or typed), transfers (runway to bed and back plus a named arrival), drive (own car, legs not typed), between (stop to stop), car (hire, its parking and local driving, plus vignettes), daytrips, beds, days. grandTotal = sum of parts; perPerson = grandTotal / (adults + children). The trip keeps its own price request (`tripRequest`) so a saved trip prices again for the question it was planned with.
+- Rule: parts, each rounded to cents: travel (what was typed for there and home), flights (Carta's legs not typed, bags and lap fees in), airport (home to the airport and back, only when a leg is priced or typed), transfers (always 0 since 2026-12-22, K1 note 86: no total holds the way from the airport to the bed), drive (own car, legs not typed), between (stop to stop), car (hire, its parking and local driving, plus vignettes), daytrips, beds, days. grandTotal = sum of parts; perPerson = grandTotal / (adults + children). The trip keeps its own price request (`tripRequest`) so a saved trip prices again for the question it was planned with.
 - Constant: `quoteTrip` in `continent-app/src/lib/price/trip.js:129`; `parts`, `grandTotal` at `:560`, `:584`; `tripRequest` in `continent-app/src/lib/price/stay.js:27`
 - Test: `continent-app/tests/tripTotal.test.mjs` :: "the receipt lines always add up to the total, across the budget matrix"
 - Test: `continent-app/tests/priceTrip.test.mjs` :: "a saved trip keeps its own request"
@@ -321,16 +321,17 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Test: `continent-app/tests/doorToDoor.test.mjs` :: "without the reach answered nothing moves: one origin, no way-to-the-airport line"
 
 ### PRICE-038 Getting around in a trip
-- Decides: what hops between stops, day trips, airport transfers, the own-car drive and vignettes add.
-- Rule: train, bus, ferry and public fares are scaled by the party's ticket share; cars and taxis are not. A day trip is the hop there and back (2 x the chosen mode); a place with no ground route prices nothing. A runway transfer with no measured km is estimated at 42 km an hour of transfer time, else EUR 0.15 a km. A train, bus or ferry there takes no airport transfer. Own car there and home: each way is half the round-trip estimate, and a direction the traveller typed replaces only that half. Vignettes: one a car (ceil(seats / 4)) for every country a car hop touches, minus the first and last country for an own-car trip.
-- Constant: `halfFor` in `continent-app/src/lib/price/trip.js:152`; `kmOf` at `:430` (42 km/h and 0.15 EUR/km inline); day trips at `:391`; vignettes at `:531`
+- Decides: what hops between stops, day trips, the own-car drive and vignettes add.
+- Rule: train, bus, ferry and public fares are scaled by the party's ticket share; cars and taxis are not. A day trip is the hop there and back (2 x the chosen mode); a place with no ground route prices nothing. No way there takes an airport transfer (K1, 2026-12-22, note 86); a transfer choice stored on an older trip is kept and never read. Own car there and home: each way is half the round-trip estimate, and a direction the traveller typed replaces only that half. Vignettes: one a car (ceil(seats / 4)) for every country a car hop touches, minus the first and last country for an own-car trip.
+- Constant: `halfFor` in `continent-app/src/lib/price/trip.js:192`; day trips at `:398`; vignettes at `:475`
 - Test: `continent-app/tests/stayPerStop.test.mjs` :: "a day trip from a base is priced there and back in Getting around"
-- Test: `continent-app/tests/tripTotal.test.mjs` :: "a train or a bus there takes no airport transfer"
+- Test: `continent-app/tests/tripTotal.test.mjs` :: "no way there takes an airport transfer"
+- Test: `continent-app/tests/noAirportTransfer.test.mjs` :: "no total holds a transfer, every part is a number, the lines and the tiles add up"
 - Test: `continent-app/tests/tripTotal.test.mjs` :: "an own car typed one way keeps Viantra's drive estimate for the other"
 
 ### PRICE-039 The four cost tiles
 - Decides: the trip's cost in four tiles that always add up to the total.
-- Rule: Flights or Driving = travel + flights + airport (+ drive when driving); Getting around = transfers + between + car + daytrips (+ drive when flying); Stay = beds; Food = days. The travel tile is `missing` when a way there or home has no figure (not driving, not a legacy typed pair, nothing typed, no Carta cost, no typed own fare); a tile at 0 that is not missing is `empty` ("not needed"), never EUR 0.
+- Rule: Flights or Driving = travel + flights + airport (+ drive when driving); Getting around = between + car + daytrips (+ drive when flying); Stay = beds; Food = days. The travel tile is `missing` when a way there or home has no figure (not driving, not a legacy typed pair, nothing typed, no Carta cost, no typed own fare); a tile at 0 that is not missing is `empty` ("not needed"), never EUR 0.
 - Constant: `costTiles`, `tileOfLine` in `continent-app/src/lib/price/tiles.js:14`
 - Test: `continent-app/tests/costTiles.test.mjs` :: "tiles add up to the total: ${name}"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "no flight found marks the travel tile missing, never as a €0 price"
@@ -338,7 +339,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-040 The composed trip on Places
 - Decides: what a place costs in the Places list and map for the traveller's dates and way there.
-- Rule: stay = the day price at the dates x nights x group (null day: unpriced). Plane total = swept return for the group (bags in) + airport transfer (route `ground_eur` one way x 2 x group) + hire where `car_needed` + stay; without a fare the flight is left out and `flight` is null. Car = fuel and tolls there and back + stay. Mode: a chosen train or bus prices that way or nothing; `any` weighs the ways on door-to-door time and cost (`chooseWay`), and a route with no fare is picked only when nothing else reaches; `plane` falls back to the car when nothing flies, `car` falls back to the plane when not drivable.
+- Rule: stay = the day price at the dates x nights x group (null day: unpriced). Plane total = swept return for the group (bags in) + hire where `car_needed` + stay; without a fare the flight is left out and `flight` is null. Car = fuel and tolls there and back + stay. Mode: a chosen train or bus prices that way or nothing; `any` weighs the ways on door-to-door time and cost (`chooseWay`), and a route with no fare is picked only when nothing else reaches; `plane` falls back to the car when nothing flies, `car` falls back to the plane when not drivable.
 - Constant: `quoteComposed` in `continent-app/src/lib/price/compose.js:54`; mode pick at `:133`
 - Test: `continent-app/tests/wayChoice.test.mjs` :: "Places (any way): a route with no fare in the sweep is not the cheapest way by leaving the flight out"
 - Test: `continent-app/tests/priceTrip.test.mjs` :: "V1 (trip): the composed Places trip and the calculator read the same day"

@@ -22,8 +22,8 @@
  * trip, done and their states), the Klaar gate, Decided, Leave, the group
  * style page (groupstyle, styleowner) and Groepen with a group that has no
  * photo (groupsnew). Round 4 rules hold the owner's notes: below 1024 px the
- * group's photo touches the top edge, a group without a photo wears the
- * paper horizon (hub, Wie, Groepen), the faces on Wanneer's best window
+ * group's photo touches the top edge, a group without a photo wears its
+ * clay cover (hub, Wie, Groepen; note 86 (14)), the faces on Wanneer's best window
  * overlap a few px at most and never cover an initial, a locked Klaar opens
  * the sheet naming who still votes, and the group style card prints the same
  * day figure as Waar's leading place (Plan's card is not reachable in the
@@ -74,8 +74,8 @@ const VARIANTS = {
   owed: '?tab=together&friendsmock=owed&tv=settle&tg=g-summer',
   settled: '?tab=together&friendsmock=settled&tv=settle&tg=g-summer',
   // Round 4 (comp v7): a group's page. Unif has Split leading (its photo),
-  // Familie is Ana's with Lisbon leading, hubnew's Unif has no place (the
-  // paper horizon), hubvoted has every vote in (the dock says Make the trip).
+  // Familie is Ana's with Lisbon leading, hubnew's Unif has no place (its
+  // clay cover), hubvoted has every vote in (the board says Make the trip).
   hub: '?tab=together&friendsmock&tv=circlehub&tg=c-unif',
   hubfamily: '?tab=together&friendsmock&tv=circlehub&tg=c-family',
   hubnew: '?tab=together&friendsmock=hubnew&tv=circlehub&tg=c-unif',
@@ -84,7 +84,7 @@ const VARIANTS = {
   groupsnew: '?tab=together&friendsmock=hubnew',
   // Wie: circle is the state before 080 (joined and invited only), who has
   // 080 and 086 as live, whoout has Mia asked and out, whoinvite is Ana's
-  // invitation into Familie, whonew is hubnew's Unif on its paper horizon.
+  // invitation into Familie, whonew is hubnew's Unif without a place.
   circle: '?tab=together&friendsmock=circle&tv=circle&tg=c-unif',
   who: '?tab=together&friendsmock&tv=circle&tg=c-unif',
   whoout: '?tab=together&friendsmock=circle080out&tv=circle&tg=c-unif',
@@ -722,7 +722,7 @@ async function stateRules(page, v, lang) {
       }
     }
     if (variant === 'whoinvite') {
-      if (!q('.f4s-invite.is-step > .f4-hz') || !q('.f4s-invite-face')) out.push('whoinvite: Ana\'s face is not on the paper horizon');
+      if (!q('.f4s-invite.is-step > .fv-clay') || !q('.f4s-invite-face')) out.push('whoinvite: Ana\'s face is not on the clay cover');
       if (!q('.f4s-invite-acts .btn-go') || n('.f4s-invite-q .f4s-soft-pill') !== 2) out.push('whoinvite: no I am in with Maybe and Not for me');
       if (q('.f4s-switch, .f5t-who')) out.push('whoinvite: the members\' page shows before you are in');
     }
@@ -820,12 +820,22 @@ async function stateRules(page, v, lang) {
       }
     }
     // Reis: the trip as Reizen draws it: the tickets out and back, the days,
-    // the stay, your total and the group's style row (086).
+    // the stay and the group's style (086) in one card, and Jullie vluchten;
+    // no total block (owner note 86 (11): "removed entirely").
     if (variant === 'trip' || variant === 'tripfamily' || variant === 'groupstyle' || variant === 'styleowner') {
-      if (n('.f4s-ticket') !== 2) out.push(`${variant}: ${n('.f4s-ticket')} tickets, not out and back`);
+      if (n('.fv-tk') !== 2) out.push(`${variant}: ${n('.fv-tk')} tickets, not out and back`);
+      // The trip page's ticket: a time only when it is known, one pill each, nothing of one part over another.
+      if (/--:--/.test(q('.fv-legs')?.textContent || '')) out.push(`${variant}: a ticket shows an empty time`);
+      for (const tk of document.querySelectorAll('.fv-tk')) {
+        const parts = [...tk.querySelectorAll('.fv-tk-end, .fv-tk-mid small, .fv-tk-go, .fv-tk-fare')].map((el) => { const g = document.createRange(); g.selectNodeContents(el); return el.matches('.fv-tk-mid small') ? g.getBoundingClientRect() : el.getBoundingClientRect(); });
+        if (parts.some((a, i) => parts.some((b, k) => k > i && a.right > b.left + 0.5 && a.left < b.right - 0.5 && a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5))) out.push(`${variant}: two parts of a ticket overlap`);
+      }
+      if (!q('.fv-addstop')) out.push(`${variant}: no Add a stop`);
       if (!n('.f4s-days .f4s-day')) out.push(`${variant}: no days`);
-      const tot = q('.f4s-total')?.textContent || '';
-      if (!tot || (/\d/.test(tot) && !/€/.test(tot))) out.push(`${variant}: the total reads "${tot}"`);
+      const land = q('.fv-facts .fv-fact-fig')?.textContent || '';
+      if (!land || (/\d/.test(land) && !/€/.test(land))) out.push(`${variant}: the stay reads "${land}"`);
+      if (q('.f4s-sum, .f4s-total')) out.push(`${variant}: the total block is back`);
+      if (!q('.fv-wide[aria-haspopup="dialog"]')) out.push(`${variant}: no way to everyone's flights`);
       if (!q('button.f4s-style, .f4s-style[role="button"], .f4s-style')) out.push(`${variant}: no group style row`);
     }
     // Klaar while votes are missing: the stamp wears its lock, the status
@@ -925,21 +935,31 @@ async function stateRules(page, v, lang) {
 
 /* Round 4 (comp v7, owner note 62): a group's page. Below 1024 px the photo
  * runs to the very top edge with nothing painted above it; a group without a
- * photo wears the paper horizon; five step tiles; Kosten with its add row;
- * your next move under the tiles (in the Kosten column from 1024 px), never
- * over a tile's words. Groepen: a group with no photo wears the horizon too. */
+ * photo wears its clay cover; Kosten with its add row. All-tabs polish (note
+ * 86 (12), comp 07 and 08): the plan is one board, the step that is on as a
+ * card with one button and the other four as rows, the bar lights as many
+ * parts as steps are done, and the strip under the clock is never brown and
+ * goes with the photo. Groepen: a group with no photo wears a clay cover. */
 async function hubRules(page, v) {
-  return page.evaluate((variant) => {
+  return page.evaluate(async (variant) => {
     const out = [];
     const q = (sel) => document.querySelector(sel);
     const n = (sel) => document.querySelectorAll(sel).length;
     const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
     const hit = (a, b) => a.bottom > b.top + 0.5 && a.top < b.bottom - 0.5 && a.right > b.left + 0.5 && a.left < b.right - 0.5;
     if (variant === 'groupsnew') {
-      const tiles = [...document.querySelectorAll('.tg-panel .f3-tile:not(.f3-tile-new)')].filter(vis);
+      const tiles = [...document.querySelectorAll('.tg-panel .f3-tile')].filter(vis);
       const bare = tiles.filter((t) => !t.classList.contains('has-photo'));
       if (!bare.length) out.push('groupsnew: no group without a photo to check');
-      for (const t of bare) if (!t.querySelector('.f4-hz') || !t.classList.contains('has-paper')) out.push(`groupsnew: "${t.textContent.trim().slice(0, 20)}" has no photo and no paper horizon`);
+      for (const t of bare) if (!t.querySelector('.fv-clay img') || !t.classList.contains('has-clay')) out.push(`groupsnew: "${t.textContent.trim().slice(0, 20)}" has no photo and no clay cover`);
+      const wide = q('.fv-new')?.getBoundingClientRect();
+      const list = q('.f3-tiles')?.getBoundingClientRect();
+      if (!wide || Math.abs(wide.width - list.width) > 1) out.push('groupsnew: Nieuwe groep does not run the full width');
+      for (const t of tiles) {
+        const f = t.querySelector('.f3-tile-faces')?.getBoundingClientRect();
+        const leaf = t.querySelector('.f3-leaf')?.getBoundingClientRect();
+        if (f && leaf && hit(f, leaf)) out.push(`groupsnew: the faces meet the date on "${t.textContent.trim().slice(0, 20)}"`);
+      }
       return out;
     }
     const hub = q('.tg-panel .f4-hub');
@@ -949,8 +969,8 @@ async function hubRules(page, v) {
     const pic = hero.querySelector('.f3-hub-img');
     const paper = variant === 'hubnew';
     if (paper) {
-      if (!hub.classList.contains('is-paper') || !hero.querySelector('.f4-hz') || hero.querySelector('img')) out.push('hubnew: a group without a photo does not wear the paper horizon');
-    } else if (hub.classList.contains('is-paper') || !hero.querySelector('img')) out.push(`${variant}: the group's photo is missing`);
+      if (!hub.classList.contains('is-clay') || !hero.querySelector('.fv-clay img')) out.push('hubnew: a group without a photo does not wear its clay cover');
+    } else if (hub.classList.contains('is-clay') || !hero.querySelector('img')) out.push(`${variant}: the group's photo is missing`);
     if (!pic) out.push(`${variant}: nothing fills the photo box`);
     else {
       const p = pic.getBoundingClientRect();
@@ -967,9 +987,17 @@ async function hubRules(page, v) {
         if (!/rgba\(.*, 0\)|transparent/.test(s.backgroundColor) || s.backgroundImage !== 'none') { out.push(`${variant}: "${String(el.className).split(' ')[0] || el.tagName}" paints over the photo's top`); break; }
       }
     }
-    // Five step tiles in their order, each opening its step.
-    const views = [...document.querySelectorAll('.f4-tiles .f4-tile')].map((t) => t.dataset.view).join(',');
-    if (views !== 'circle,circledates,circlevote,circleflights,circlepick') out.push(`${variant}: the tiles are ${views}`);
+    // One card and four rows, together the five steps, the rows in their order.
+    const ORDER = ['circle', 'circledates', 'circlevote', 'circleflights', 'circlepick'];
+    const card = q('.fv-board .fv-now');
+    const rows = [...document.querySelectorAll('.fv-board .fv-row')];
+    const views = rows.map((t) => t.dataset.view);
+    if (!card || views.join(',') !== ORDER.filter((v2) => v2 !== card.dataset.view).join(',')) out.push(`${variant}: the board is ${card?.dataset.view} over ${views.join(',')}`);
+    // One count: the lit parts are the steps that are done.
+    const lit = n('.fv-segs i.is-on');
+    const done = n('.fv-board [data-state="done"]');
+    if (n('.fv-segs i') !== 5 || lit !== done) out.push(`${variant}: the bar lights ${lit}, ${done} steps are done`);
+    if (n('.fv-board .fv-tick') !== rows.filter((x) => x.dataset.state === 'done').length) out.push(`${variant}: the ticks do not match the done steps`);
     if (!q('.f5-costs') || !q('.f5-costs button')) out.push(`${variant}: no Kosten with its add row`);
     // Round 5 (owner note 67 c): nothing on the group's page scrolls sideways,
     // the page itself nor any row in it (the round 4 tile row did, on an iPhone).
@@ -981,16 +1009,28 @@ async function hubRules(page, v) {
       const r2 = el.getBoundingClientRect();
       if (vis(el) && (r2.right > innerWidth + 1 || r2.left < -1) && !el.closest('.sr-only, .f3-hub-hero, .f4-back-w')) { out.push(`${variant}: "${String(el.className).split(' ')[0] || el.tagName}" reaches past the screen (${Math.round(r2.left)} to ${Math.round(r2.right)})`); break; }
     }
-    // Round 5 (comp v13 B2, note 68 b): Jullie reis is a ticket with one button to the first open step.
-    const go = q('.f5-tk .f5-tk-go');
-    if (!go) out.push(`${variant}: no ticket button`);
-    // Every tile's words stand clear of its chip.
-    for (const tile of document.querySelectorAll('.f5-tile')) {
-      const chip = tile.querySelector('.f5-chip, .f5-tick');
-      const tx = tile.querySelector('.f4-tile-tx');
-      if (chip && tx && hit(chip.getBoundingClientRect(), tx.getBoundingClientRect())) out.push(`${variant}: a chip lies over "${tile.dataset.view}"'s words`);
+    // Every step's words stand clear of its chip, tick and picture.
+    for (const row of [card, ...rows].filter(Boolean)) {
+      const chip = row.querySelector('.fv-chip, .fv-tick');
+      for (const tx of row.querySelectorAll('.fv-now-x > *, .fv-row-tx')) {
+        if (chip && hit(chip.getBoundingClientRect(), tx.getBoundingClientRect())) out.push(`${variant}: a chip lies over "${row.dataset.view}"'s words`);
+      }
     }
-    if (n('.f4-tile.is-mine') < 1 && variant !== 'hubvoted') out.push(`${variant}: no tile waits on you`);
+    if (n('.fv-board [data-state="mine"]') < 1 && variant !== 'hubvoted') out.push(`${variant}: no step waits on you`);
+    if (innerWidth < 1024) {
+      // The strip under the clock: light enough for the dark clock, and the sand once the photo is gone.
+      const strip = () => document.querySelector('meta[name="theme-color"][data-app]')?.content || '';
+      const light = (hex) => { const m = /^#(..)(..)(..)$/.exec(hex); return m ? (0.2126 * parseInt(m[1], 16) + 0.7152 * parseInt(m[2], 16) + 0.0722 * parseInt(m[3], 16)) : -1; };
+      if (light(strip()) < 120) out.push(`${variant}: the strip is dark (${strip()})`);
+      const box = hub.closest('.vr-panel');
+      const was = box.scrollTop;
+      box.scrollTop = 420;
+      await new Promise((ok) => { setTimeout(ok, 250); });
+      const sand = getComputedStyle(document.documentElement).getPropertyValue('--plan-sand').trim();
+      if (box.scrollTop > 300 && strip() !== sand) out.push(`${variant}: the strip keeps ${strip()} after the photo is gone`);
+      box.scrollTop = was;
+      await new Promise((ok) => { setTimeout(ok, 250); });
+    }
     return out;
   }, v);
 }

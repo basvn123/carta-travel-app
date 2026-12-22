@@ -9,7 +9,7 @@ import { tripLines } from '../../lib/tripTotal.js';
 
 /** Receipt lines folded into the parts a traveller budgets by. */
 const PART_OF = {
-  out: 'getting', back: 'getting', travel: 'getting', drive: 'getting', airport: 'getting', transfers: 'getting',
+  out: 'getting', back: 'getting', travel: 'getting', drive: 'getting', airport: 'getting',
   // Day trips are getting around from a base (lib/price/tiles.js puts them
   // in the same tile); without them the shares missed their euros (K1 B1).
   between: 'around', car: 'around', daytrips: 'around',

@@ -1,5 +1,6 @@
 import React from 'react';
 import { toneOf } from '../parts.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 
 /**
  * One face on Friends (K1, reel tabs v2, checkpoint E, `friends-home.png`):
@@ -10,7 +11,8 @@ import { toneOf } from '../parts.jsx';
  *   size    xs 28, s 34, tally 44, m 58, l 62, xl 124 (tokens --fr-face-*)
  *   wait    something waits on you from this person: the terracotta ring
  *   count   the number on the face (what waits, per person); 0 shows none
- *   state   'open' (asked, not yet a friend: dashed and empty)
+ *   state   'open' (asked, not yet a friend: dashed and empty), 'asked' (asked
+ *           into a group, not in yet: a filled face with a plus, note 86 (14))
  */
 const SIZES = ['xs', 's', 'tally', 'm', 'l', 'xl'];
 
@@ -23,10 +25,10 @@ export function initialOf(name) {
 export function Face({ id, me, name, emoji = '', size = 'm', wait = false, count = 0, state = '', className = '', style }) {
   const sz = SIZES.includes(size) ? size : 'm';
   const tone = toneOf(id, me).replace('tg-tone-', 'fr-tone-');
-  const cls = ['fr-face', `fr-face-${sz}`, state === 'open' ? 'is-open' : tone, wait && 'is-wait', className].filter(Boolean).join(' ');
+  const cls = ['fr-face', `fr-face-${sz}`, state === 'open' ? 'is-open' : state === 'asked' ? 'is-asked' : tone, wait && 'is-wait', className].filter(Boolean).join(' ');
   return (
     <span className={cls} aria-hidden="true" style={style}>
-      <span className="fr-face-i">{emoji || initialOf(name)}</span>
+      {state === 'asked' ? <HouseIcon.plus size={16} /> : <span className="fr-face-i">{emoji || initialOf(name)}</span>}
       {count > 0 && <span className="fr-face-n num">{count}</span>}
     </span>
   );

@@ -45,7 +45,10 @@ test('a bar that floats centred over the dock stands clear of the +', () => {
   assert.match(tokens, /--dock-clear:\s+var\(--dock-rise\);/);
   assert.match(shell, /@media \(min-width: 1024px\) \{\s*:root \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}/);
   assert.match(v6, /html\.kbd-open \{ --bottom-nav-h: 0px; --dock-clear: 0px; \}/);
-  assert.match(read('src/planner/TripSummary.css'), /bottom: calc\(var\(--bottom-nav-h\) \+ var\(--dock-clear\) \+ var\(--space-2\)\);/);
+  // K1 all-tabs polish (note 87): the trip page has no dock, so its pill sits at the foot and the dock's edge leaves with it.
+  const trip = read('src/styles/99-polish-t.css');
+  assert.match(trip, /\.tpg-dock \{[^}]*bottom: 0;[^}]*padding: 0 [^;]*var\(--space-5\) \+ var\(--safe-bottom\)/);
+  assert.match(trip, /\.tpg-reel\) \.bottom-nav-edge \{ display: none; \}/);
   assert.match(read('src/planner/days/AutoPlanBar.css'), /var\(--bottom-nav-h, 64px\) \+ var\(--dock-clear, 0px\)/);
 });
 

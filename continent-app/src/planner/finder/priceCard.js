@@ -10,7 +10,7 @@
  * night, the unit Explore prices a place in) and its two parts are the same
  * quote parts it adds (beds, days); for the group it is that figure times
  * the party, as the day budget reads it. What is paid once (the way there,
- * transfers, hops, a hire car and the style's extras) stands apart under "Once"; a line with no
+ * hops, a hire car and the style's extras) stands apart under "Once"; a line with no
  * figure stands under "Not priced yet", out of every sum. The printed parts
  * add up to the printed figure (wholeParts: the leftover on the largest
  * part); there is no Rounding line.
@@ -23,8 +23,12 @@ import { dayPrice, groupHead, totalLeavesOut, wholeParts } from './finderText.js
  *  total, so it is a printed part too. */
 export const PRICE_SLOTS = Object.freeze(['flight', 'local', 'stay', 'food', 'extras']);
 
-/** A line with no figure yet: none at all, or public transport that found no fare. */
-export const unpricedSlot = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
+/** A line this trip does not have: nothing to price in it (adapters/local.js), so it is neither drawn nor "not yet". */
+export const absentSlot = (s) => Boolean(s.absent) && !(s.eurGroup > 0);
+
+/** A line with no figure yet: none at all, or a leg or a hire car that found no fare. */
+export const unpricedSlot = (s) => !absentSlot(s)
+  && (s.eurGroup == null || (s.id === 'local' && ['public', 'car'].includes(s.pick?.id) && s.eurGroup === 0));
 
 /**
  * The word beside a whole trip total, one rule for the list card, the best
@@ -57,7 +61,7 @@ export function hasDay(trip) {
  */
 export function priceCardView(trip, { span = 'trip', group = true } = {}) {
   const head = groupHead(trip);
-  const slots = PRICE_SLOTS.map((id) => trip.slots.find((s) => s.id === id)).filter(Boolean);
+  const slots = PRICE_SLOTS.map((id) => trip.slots.find((s) => s.id === id)).filter((s) => s && !absentSlot(s));
   const apart = slots.filter(unpricedSlot).map((s) => s.id);
   const priced = slots.filter((s) => !unpricedSlot(s));
   const partial = totalLeavesOut(trip);

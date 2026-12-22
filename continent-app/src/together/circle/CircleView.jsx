@@ -10,7 +10,7 @@ import { fmtShort } from '../parts.jsx';
 import { useCircleFares } from './useCircleFares.js';
 import { StepPage } from './StepPage.jsx';
 import { StepWho } from './StepWho.jsx';
-import { PaperHorizon } from '../ui/PaperHorizon.jsx';
+import { ClayCover, clayClass } from '../ui/ClayCover.jsx';
 import { StepWhen } from './StepWhen.jsx';
 import { StepWhere } from './StepWhere.jsx';
 import { StepTravel } from './StepTravel.jsx';
@@ -94,8 +94,8 @@ export function CircleView({ circleId, step = 'circle', onView, headRef, destina
     return (
       <div className="tg-page vr-page fr-page fr-sub-page f4s f4s-gone">
         <SubHead headRef={headRef} title="" onBack={() => onView('home')} />
-        <div className="f4s-invite">
-          <PaperHorizon className="f4s-invite-pic" />
+        <div className={`f4s-invite ${clayClass(0)}`}>
+          <ClayCover className="f4s-invite-pic" />
           <h2 className="f4s-invite-h">{out ? t('f4.outTitle') : t('vr.circleGone')}</h2>
           {out && <p className="f4s-invite-l">{t('f4.outLine')}</p>}
           {out && onOpenAuth && <Button variant="primary" go block haptic="tick" onClick={onOpenAuth}>{t('saved.signIn')}</Button>}

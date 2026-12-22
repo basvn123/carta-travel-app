@@ -8,7 +8,7 @@ import { Button, Card, Chip, ChipGroup, ChoiceRows, IconButton } from '../../com
 import { BookmarkIcon, CheckIcon, ChevronRightIcon, PlusIcon } from '../../components/Icons.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { addDays, fmtDate } from '../../lib/dates.js';
-import { cityLabel } from '../../lib/placeName.js';
+import { useStopNames } from '../trip/useStopNames.js';
 import { usePlannerStore } from '../plannerStore.js';
 import { fromDraft, goalOfGoals } from '../flow/tripSettings.js';
 import { plainRow, buildIdeaSections, poiRowsFor, savedKeys, toggleSaved, placeIdea, dayOfIdea } from './dayIdeas.js';
@@ -64,6 +64,7 @@ export function TripDaysOverview({
   const stop = stops[si] || stops[0];
   const destId = stop?.destination_id;
   const dest = stop?.dest;
+  const nameOf = useStopNames(stops);
 
   useEffect(() => { ensurePois?.(stops.map((s) => s.destination_id)); }, [stops, ensurePois]);
 
@@ -124,7 +125,7 @@ export function TripDaysOverview({
     ].filter(Boolean);
     const at = queued.indexOf(`${d.si}-${d.di}`);
     const state = at === 0 ? 'work' : at > 0 ? 'next' : list.length ? 'done' : '';
-    return { k, si: d.si, di: d.di, n: list.length, names, photos, iso, state, city: cityLabel(s?.dest?.city || '') };
+    return { k, si: d.si, di: d.di, n: list.length, names, photos, iso, state, city: nameOf(s) };
   });
 
   const emptyN = dayCards.filter((d) => !d.n).length;
@@ -254,12 +255,12 @@ export function TripDaysOverview({
       <OwnIdeas store={store} dayPlan={planDays.map((d, k) => ({ dayNum: k + 1, stop: stops[d.si] }))} />
 
       <section className="tdo-ideas" aria-labelledby="tdo-ideas-h">
-        <h2 className="tdo-h2" id="tdo-ideas-h">{t('days.ideasFor', { city: cityLabel(dest?.city || '') })}</h2>
+        <h2 className="tdo-h2" id="tdo-ideas-h">{t('days.ideasFor', { city: nameOf(stop) })}</h2>
         {stops.length > 1 && (
           <ChipGroup label={t('days.whichStop')} className="tdo-stops">
             {stops.map((s, i) => (
               <Chip key={`${s.destination_id}-${i}`} kind="choice" selected={i === si} onClick={() => setSi(i)}>
-                {cityLabel(s.dest?.city || '')}
+                {nameOf(s)}
               </Chip>
             ))}
           </ChipGroup>

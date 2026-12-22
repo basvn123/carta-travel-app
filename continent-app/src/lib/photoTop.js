@@ -17,7 +17,7 @@
  * for it (planner/flow/home/photoTone.js).
  *
  *   usePhotoTop(on, { photo })                     with the photo's ref: only while it is on screen
- *   usePhotoTop(on)                                Friends: the dark forehead
+ *   usePhotoTop(on)                                the page's sand
  *   usePhotoTop(on, { tone: 'rgb(...)', cls })     a tone read from the photo
  *   usePhotoTop(on, { tone: '--plan-sand', cls })  a token, read at run time
  */
@@ -64,7 +64,7 @@ export function scrollerOf(el) {
  * the tone again when it returns (owner note 86, 2026-12-22: "when I scroll,
  * the image needs to go, obviously").
  */
-export function usePhotoTop(on, { tone = '--f5-forehead', cls = 'f5-photo-top', photo = null } = {}) {
+export function usePhotoTop(on, { tone = '--plan-sand', cls = 'f5-photo-top', photo = null } = {}) {
   useEffect(() => {
     if (!on || typeof document === 'undefined') return undefined;
     if (window.matchMedia && !window.matchMedia('(max-width: 1023px)').matches) return undefined;

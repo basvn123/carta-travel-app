@@ -7,13 +7,15 @@ import { ChevronRightIcon } from '../../components/Icons.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { StateScreen } from '../../components/StatePicture.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
+import { useTownName } from '../../planner/flow/ticket/useTownName.js';
+import { RouteArc } from '../../planner/flow/ticket/FlowTicket.jsx';
 import { shortDuration } from '../../planner/finder/finderText.js';
 import { formatMoney } from '../../lib/money.js';
 import { googleFlightsLink } from '../../lib/transportLinks.js';
 import { togetherActions } from '../useTogether.js';
 import { planGroupTrip } from '../signals.jsx';
 import { firstName } from '../parts.jsx';
-import { placeOf, airportsOf } from '../vrienden.js';
+import { airportsOf } from '../vrienden.js';
 import { Face } from '../ui/Face.jsx';
 import { useSend } from '../ui/MiniButton.jsx';
 import { useSweptAirports } from './useCircleFares.js';
@@ -30,17 +32,21 @@ import { StyleCover } from '../../browse/styles/StyleCover.jsx';
  *                  "{place}  {n} nachten". Drawn here, not Reizen's DayStrip:
  *                  its look lives in planner/TripSummary.css.
  *   two tickets    Heenvlucht and Terugvlucht from your airport to the place's,
+ *                  drawn as the trip page's (planner/trip/EmptyPass.jsx, comp
+ *                  06): the codes with their towns, the dotted arc, one pill.
  *                  "nog niet geboekt" and no times (nothing is booked here).
  *                  The fare the app has is a return fare, so it stands once,
  *                  on the outbound, as "retour vanaf"; the return says it is in
  *                  it. Each ticket links to Google Flights for its day.
- *   the stay row   the place's day price times the nights; "Stop toevoegen"
- *                  opens Plan with the group (planGroupTrip).
- *   the figure     your all-in (allIn): Verblijf en eten plus Jouw vlucht. A
- *                  missing part says "Nog niet" and the figure says so.
- *   Reisstijl      the group's travel style (086 travel_style), a seam: lane G
- *                  passes `onStyle`; without it the row only shows the name.
- *   Jullie vluchten  a sheet with everyone's way and fare, your way (080) and
+ *                  Between them "Stop toevoegen" opens Plan with the group
+ *                  (planGroupTrip).
+ *   one card       (comp 10, note 86 (11)) Verblijf en eten, the whole land
+ *                  part (the place's day price times the nights, the style's
+ *                  souvenirs and margin in it), and Stijl van de groep (086
+ *                  travel_style), a seam: lane G passes `onStyle`; without it
+ *                  the row only shows the name. No total here: Waar's place
+ *                  and Klaar carry it.
+ *   Jullie vluchten  a round pill to a sheet with everyone's way and fare, your way (080) and
  *                  where you leave from, as the step had them before.
  *
  * With more than one place in play the top three stay as a switch.
@@ -48,6 +54,13 @@ import { StyleCover } from '../../browse/styles/StyleCover.jsx';
 const ICON = { plane: HouseIcon.wayFly, train: HouseIcon.wayTrain, car: HouseIcon.wayCar, any: HouseIcon.wayAny };
 const WORD = { plane: 'fr.wayPlane', train: 'fr.wayTrain', car: 'fr.wayCar', any: 'fr.wayAny' };
 const DAY_MS = 86400000;
+
+/** A town a member typed, in the reader's language ("Brussel" in Dutch). */
+function Town({ name }) {
+  const { lang } = useI18n();
+  // An airport code is no town: it stays as it is.
+  return useTownName(/^[A-Z]{3}$/.test(name) ? '' : name, undefined, undefined, lang) || name;
+}
 
 function daysOf(start, end) {
   const out = [];
@@ -83,7 +96,6 @@ export function StepTravel({ c, me, top, win, name, destinations, costs, fares, 
   const place = top.find((p) => p.id === pick) || top[0];
   const placeName = name(place.destId);
   const d = destinations?.[place.destId] || null;
-  const { photo } = placeOf(destinations, [place.destId]);
   const row = fares.rows.find((r) => r.id === place.id) || { fares: {}, mins: {} };
   const mine = c.members.find((m) => m.userId === me) || null;
   const wayOf = (uid) => (plan.ready && plan.ways[uid]) || 'plane';
@@ -92,8 +104,7 @@ export function StepTravel({ c, me, top, win, name, destinations, costs, fares, 
   // train and car are LATER, so "Nog niet".
   const fareOf = (m) => (m && ['plane', 'any'].includes(wayOf(m.userId)) ? (row.fares[m.userId] ?? null) : null);
   const myFare = fareOf(mine);
-  // Lane G: the group pricer's lines (the land from the group's style, the
-  // same for all; souvenirs and margin as their own lines; your flight).
+  // Lane G: the group pricer's land (from the group's style, the same for all).
   const priced = costs?.get?.(place.destId) || null;
   const dayEur = priced?.dayEur;
   const sum = tripLines({ fare: myFare, dayEur: Number.isFinite(dayEur) ? dayEur : null, day: priced?.day || null, nights: win.nights });
@@ -114,45 +125,40 @@ export function StepTravel({ c, me, top, win, name, destinations, costs, fares, 
   const ticket = (back) => {
     const a = back ? (there || placeName) : (home || '?');
     const b = back ? (home || '?') : (there || placeName);
-    const aCity = back ? placeName : town;
-    const bCity = back ? town : placeName;
+    const own = town ? <Town name={town} /> : '';
     const link = back ? flightBack : flightOut;
+    const id = `fv-tk-${back ? 'b' : 'o'}`;
+    // A place without a swept airport stands as its name, so the town under it would say it twice.
+    const end = (code, city, isTo) => (
+      <span className={`fv-tk-end${isTo ? ' is-to' : ''}${code.length > 3 ? ' is-name' : ''}`}>
+        <b>{code}</b>{city && city !== code && <small>{city}</small>}
+      </span>
+    );
     return (
-      <article className="f4s-ticket" aria-labelledby={`f4s-tk-${back ? 'b' : 'o'}`}>
-        <header className="f4s-ticket-h">
-          <span className="f4s-ticket-ic" aria-hidden="true"><HouseIcon.wayFly size={20} /></span>
-          <h3 id={`f4s-tk-${back ? 'b' : 'o'}`}>{t(back ? 'f4.inbound' : 'f4.outbound')}</h3>
-          <span className="f4s-ticket-d">{fmt(back ? win.end : win.start, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+      <article className="fv-tk" aria-labelledby={id}>
+        <header className="fv-tk-head">
+          <h3 id={id}>{t(back ? 'f4.inbound' : 'f4.outbound')}</h3>
+          <span className="num">{fmt(back ? win.end : win.start, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
         </header>
-        <div className="f4s-ticket-b">
-          <p className="f4s-route">
-            <b className="f4s-code">{a}</b>
-            <span className="f4s-route-l" aria-hidden="true"><HouseIcon.wayFly size={18} /></span>
-            <b className="f4s-code">{b}</b>
-          </p>
-          <p className="f4s-ticket-row">
-            <span className="num" aria-hidden="true">--:--</span>
-            <span className="f4s-ticket-q">{t('f4.notBooked')}</span>
-            <span className="num" aria-hidden="true">--:--</span>
-          </p>
-          {(aCity || bCity) && (
-            <p className="f4s-ticket-row is-city"><span>{aCity}</span><span>{bCity}</span></p>
-          )}
+        <div className="fv-tk-leg">
+          {end(a, back ? placeName : own, false)}
+          <span className="fv-tk-mid"><RouteArc className="fv-tk-arc" /><small>{t('f4.notBooked')}</small></span>
+          {end(b, back ? own : placeName, true)}
         </div>
-        <footer className="f4s-ticket-f">
-          {back ? (
-            <span className="f4s-ticket-fare"><small>{t('f4.inReturn')}</small></span>
-          ) : (
-            <span className="f4s-ticket-fare">
-              <small>{t('f4.returnFrom')}</small>
-              <b className={`num${myFare == null ? ' is-q' : ''}`}>{myFare != null ? eur(myFare) : t('fr.notYet')}</b>
-            </span>
-          )}
+        <footer className="fv-tk-foot">
           {link && (
-            <Button variant="primary" href={link} external haptic="tick" iconStart={<HouseIcon.search size={18} />} className="f4s-ticket-go">
+            <Button variant="primary" href={link} external haptic="tick" iconStart={<HouseIcon.search size={18} />} className="fv-tk-go">
               {t('f4.findFlight')}
             </Button>
           )}
+          {back
+            ? <span className="fv-tk-fare"><small>{t('f4.inReturn')}</small></span>
+            : (
+              <span className="fv-tk-fare">
+                <small>{t('f4.returnFrom')}</small>
+                <b className={`num${myFare == null ? ' is-q' : ''}`}>{myFare != null ? eur(myFare) : t('fr.notYet')}</b>
+              </span>
+            )}
         </footer>
       </article>
     );
@@ -182,80 +188,46 @@ export function StepTravel({ c, me, top, win, name, destinations, costs, fares, 
         </div>
       )}
 
-      <div className="f4s-legs">
+      <div className="fv-legs">
         {ticket(false)}
-        <div className="f4s-stay">
-          <span className="f4s-stay-d">{fmt(win.start, { day: 'numeric', month: 'short' })}</span>
-          <span className="f4s-stay-ic" aria-hidden="true"><HouseIcon.bookedSleep size={20} /></span>
-          <span className="f4s-stay-t">
-            <b>{styleName || t('f4.stayRow')}</b>
-            <small>{t('f4.stayLine', { place: placeName, nights: nightsText })}</small>
-          </span>
-          <b className={`f4s-stay-fig num${sum.stay == null ? ' is-q' : ''}`}>{sum.stay != null ? eur(sum.stay) : t('fr.notYet')}</b>
-        </div>
-        <Pressable className="f4s-addstop" haptic="tick" onClick={addStop}>
-          <span className="f4s-addstop-ic" aria-hidden="true"><HouseIcon.plus size={20} /></span>
+        <Pressable className="fv-addstop" haptic="tick" onClick={addStop}>
+          <span className="fv-addstop-ic" aria-hidden="true"><HouseIcon.plus size={20} /></span>
           <span>{t('f4.addStop')}</span>
         </Pressable>
         {ticket(true)}
       </div>
 
-      <section className="f4s-sum" aria-labelledby="f4s-sum-h">
-        <h3 className="sr-only" id="f4s-sum-h">{t('f4.yourTrip')}</h3>
-        <p className={`f4s-total num${sum.total == null ? ' is-q' : ''}`}>{sum.total != null ? eur(sum.total) : t('fr.notYet')}</p>
-        {sum.total != null && !sum.complete && <p className="f4s-total-l">{t('f4.soFar')}</p>}
-        <ul className="f4s-sum-l">
-          <li>
-            <span className="f4s-sum-ic" aria-hidden="true"><HouseIcon.bookedSleep size={20} /></span>
-            <span>{t('f4.stayFood')}</span>
-            <b className={`num${sum.stay == null ? ' is-q' : ''}`}>{sum.stay != null ? eur(sum.stay) : t('fr.notYet')}</b>
-          </li>
-          {sum.souvenirs != null && (
-            <li>
-              <span className="f4s-sum-ic" aria-hidden="true"><HouseIcon.souvenirs size={20} /></span>
-              <span>{t('price.item.souvenirs')}</span>
-              <b className="num">{eur(sum.souvenirs)}</b>
-            </li>
-          )}
-          {sum.margin != null && (
-            <li>
-              <span className="f4s-sum-ic" aria-hidden="true"><HouseIcon.margin size={20} /></span>
-              <span>{t('price.item.margin')}</span>
-              <b className="num">{eur(sum.margin)}</b>
-            </li>
-          )}
-          <li>
-            <span className="f4s-sum-ic" aria-hidden="true"><HouseIcon.wayFly size={20} /></span>
-            <span>{t('f4.yourFlight')}</span>
-            <b className={`num${sum.flight == null ? ' is-q' : ''}`}>{sum.flight != null ? eur(sum.flight) : t('fr.notYet')}</b>
-          </li>
-        </ul>
-      </section>
+      <div className="fv-facts">
+        <div className="fv-fact">
+          <span className="fv-fact-ic" aria-hidden="true"><HouseIcon.bed size={20} /></span>
+          <span className="fv-fact-t"><b>{t('f4.stayFood')}</b><small>{t('f6.stayIn', { nights: nightsText, place: placeName })}</small></span>
+          <b className={`fv-fact-fig num${sum.land == null ? ' is-q' : ''}`}>{sum.land != null ? eur(sum.land) : t('fr.notYet')}</b>
+        </div>
+        {plan.has086 && (() => {
+          const inner = (
+            <>
+              {plan.style
+                ? <span className="fv-fact-ic f4g-pic" aria-hidden="true"><StyleCover tone={plan.style.tone} /></span>
+                : <span className="fv-fact-ic" aria-hidden="true"><HouseIcon.star size={20} /></span>}
+              <span className="fv-fact-t"><b>{t('f5h.styleHead')}</b><small>{styleName || t('f4.styleNone')}</small>
+                {chooser && (
+                  <span className="f4g-by is-row"><Face id={chooser.userId} me={me} name={chooser.name} emoji={chooser.emoji} size="xs" />
+                    {t('f4g.chosenBy', { name: chooser.userId === me ? t('vr.you') : firstName(chooser.name || chooser.handle || '') })}</span>
+                )}
+              </span>
+              {onStyle && <ChevronRightIcon size={18} className="fv-fact-go" />}
+            </>
+          );
+          return onStyle
+            ? <Pressable className="fv-fact f4s-style" haptic="tick" onClick={onStyle}>{inner}</Pressable>
+            : <div className="fv-fact f4s-style">{inner}</div>;
+        })()}
+      </div>
 
-      {plan.has086 && (() => {
-        const inner = (
-          <>
-            {plan.style
-              ? <span className="f4s-style-pic f4g-pic"><StyleCover tone={plan.style.tone} /></span>
-              : <HeroImage url={photo?.image?.url || null} image={photo?.image} city={d?.city} iso2={d?.iso2} className="f4s-style-pic" maxWidth={160} sizes="64px" ratio={[1, 1]} />}
-            <span className="f4s-style-t"><small>{t('f4.groupStyle')}</small><b>{styleName || t('f4.styleNone')}</b>
-              {chooser && (
-                <span className="f4g-by is-row"><Face id={chooser.userId} me={me} name={chooser.name} emoji={chooser.emoji} size="xs" />
-                  {t('f4g.chosenBy', { name: chooser.userId === me ? t('vr.you') : firstName(chooser.name || chooser.handle || '') })}</span>
-              )}
-            </span>
-            {onStyle && <ChevronRightIcon size={20} className="f4s-line-go" />}
-          </>
-        );
-        return onStyle
-          ? <Pressable className="f4s-style" haptic="tick" onClick={onStyle}>{inner}</Pressable>
-          : <div className="f4s-style">{inner}</div>;
-      })()}
-
-      <Button variant="secondary" block haptic="tick" className="f4s-soft" aria-haspopup="dialog" iconStart={<HouseIcon.wayFly size={20} />}
-        onClick={() => setSheet('flights')}>
-        {t('f4.yourFlights')}
-      </Button>
+      <Pressable className="fv-wide" haptic="tick" aria-haspopup="dialog" onClick={() => setSheet('flights')}>
+        <span>{t('f4.yourFlights')}</span>
+        <span className="fv-wide-go" aria-hidden="true"><HouseIcon.arrow size={20} /></span>
+      </Pressable>
 
       {sheet === 'flights' && (
         <FlightsSheet c={c} me={me} plan={plan} row={row} wayOf={wayOf} fromOf={fromOf} fareOf={fareOf} eur={eur}
@@ -289,7 +261,7 @@ function FlightsSheet({ c, me, plan, row, wayOf, fromOf, fareOf, eur, onLeave, o
             return (
               <li key={m.userId} className="fr-way-row">
                 <Face id={m.userId} me={me} name={m.name} emoji={m.emoji} size="tally" />
-                <span className="fr-way-who"><b>{m.userId === me ? t('vr.you') : firstName(m.name)}</b><small>{fromOf(m) || t('vr.noAirport')}</small></span>
+                <span className="fr-way-who"><b>{m.userId === me ? t('vr.you') : firstName(m.name)}</b><small>{fromOf(m) ? <Town name={fromOf(m)} /> : t('vr.noAirport')}</small></span>
                 <span className="fr-way-how">
                   <Icon size={18} />
                   <span><b>{t(WORD[way] || 'fr.wayPlane')}</b>{Number.isFinite(mins) && mins > 0 && <small className="num">{shortDuration(t, mins)}</small>}</span>
@@ -321,7 +293,7 @@ function FlightsSheet({ c, me, plan, row, wayOf, fromOf, fareOf, eur, onLeave, o
 
       <Pressable className="fr-leave" haptic="tick" aria-haspopup="dialog" onClick={onLeave}>
         <span className="fr-leave-ic" aria-hidden="true"><HouseIcon.pin size={20} /></span>
-        <span className="fr-leave-tx"><b>{t('fr.leaveFrom')}</b><small>{(mine && fromOf(mine)) || t('vr.noAirport')}</small></span>
+        <span className="fr-leave-tx"><b>{t('fr.leaveFrom')}</b><small>{mine && fromOf(mine) ? <Town name={fromOf(mine)} /> : t('vr.noAirport')}</small></span>
         <span className="fr-leave-end">{t('fr.change')}<HouseIcon.next size={14} /></span>
       </Pressable>
     </SheetShell>

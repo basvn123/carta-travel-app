@@ -505,7 +505,7 @@
   background: var(--surface-page);
 }
 /* The bar stays put (PageBar, T474); the record scrolls under it. */
-.rgnp-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.rgnp-scroll { flex: 1 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .rgnp-inner {
   max-width: calc(var(--w-detail) + 2 * var(--page-gutter));  /* T1041: the detail width */
   margin: 0 auto;
@@ -602,6 +602,9 @@
 /* A rail's tile and the compact rows: the kit's Card; the photo-less slot
    is the flag-and-name placeholder, sized to the 72 px row photo. */
 .rgnp-tile .card-title { font-size: var(--text-lead); }
+/* The Score takes its own line where price and Score do not fit side by side:
+   its word ran under the save button and out of the card on a phone. */
+.rgnp-row .card-figures { flex-wrap: wrap; justify-content: flex-start; gap: var(--space-1) var(--space-3); }
 .rgnp-row .hero-blank { gap: 3px; }
 .rgnp-row .hero-blank-mark { font-size: var(--text-label); }
 .rgnp-sect-head {

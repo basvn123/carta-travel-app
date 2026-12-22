@@ -3,7 +3,7 @@ import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
-import { localNameOf } from '../../lib/search/localNames.js';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { SaveButton } from '../ExploreCards.jsx';
 import { PlaceScore, PlaceFigure } from './HouseParts.jsx';
@@ -21,7 +21,7 @@ import { MatchMark } from './MatchMark.jsx';
  */
 export function MapAnchorCard({ p, overview, fav, onToggleFav, onOpen, onClose, t }) {
   const { lang } = useI18n();
-  const name = localNameOf(p.id, lang) || p.city;
+  const name = localTownName(p.id, p.city, lang);
   React.useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape' && !e.defaultPrevented) onClose(); };
     document.addEventListener('keydown', onKey);

@@ -114,7 +114,13 @@ function printedAddsUp(trip) {
       assert.ok(Math.abs(l.eur - own) <= v.sum.length, `${trip.id} ${l.id}: printed ${l.eur} against its own ${own}`);
     }
     const shown = new Set(v.sum.map((l) => l.id));
-    for (const s of trip.slots) if (s.eur != null && s.id !== "activities") assert.ok(shown.has(s.id), `${trip.id} prints its ${s.id} line`);
+    // Getting around with nothing to price (one town by public transport, K1
+    // note 86) has no line and no "not yet"; every other slot prints.
+    for (const s of trip.slots) {
+      if (s.eur == null || s.id === "activities") continue;
+      if (s.absent) assert.ok(!shown.has(s.id) && !v.apart.includes(s.id), `${trip.id} leaves ${s.id} out`);
+      else assert.ok(shown.has(s.id), `${trip.id} prints its ${s.id} line`);
+    }
   }
 }
 

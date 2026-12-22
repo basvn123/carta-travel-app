@@ -1197,8 +1197,6 @@
 /* Fix 8 (mytrips-add-booking.png): about 25 px between the title and the three ways, not an empty band. */
 .fsheet.mte-book .fsheet-head { padding-bottom: var(--space-1); }
 .fsheet.mte-book .fsheet-body { padding-top: var(--space-2); }
-/* The price unit while a trip runs: quiet, under the cards to come (fix 5). */
-.mte-unit-foot { display: flex; justify-content: flex-end; margin-top: var(--space-3); }
 /* Fix 9: while the dark Undo line shows, the pinned pill steps aside, so the line stands alone (as Friends' feet, 867d6399d4). Below 1024 px only: from there the pill stands beside the steps, clear of the line. */
 @media (max-width: 1023px) {
   body:has(.bottom-slot > .dark-line) .mytrips.mte .mte-pin { visibility: hidden; }
@@ -1349,8 +1347,6 @@
 .mte-card-heart:focus-visible, .mte-card-tick:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 2px; }
 
 /* The move since the save, small under the figure. */
-.mte-card-chg { flex-basis: 100%; margin: 0; font-size: var(--text-mt-note); font-weight: 800; line-height: 1; }
-.mte-card-chg > span[aria-hidden] { display: inline-flex; align-items: center; gap: 3px; }
 
 /* The traveller's own note (owner 2026-12-08): a cream disc top left on the
    photo with the note glyph; it opens the note. */
@@ -2415,47 +2411,27 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 /* Round 7 A and round 8 (owner 2026-12-09): one photo size on every card (132 wide on a phone, 120 on the
    smallest, 150 from the tablet up), whole, never cut; the figure leads the column, which is type only and
    never taller than the photo (the owner: nothing may run below the photo's foot). */
-.mte-lc-in { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
-@media (max-width: 370px) { .mte-lc-in { grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-3); } }
-@media (min-width: 768px) { .mte-lc-in { grid-template-columns: 150px minmax(0, 1fr); gap: var(--space-5); } }
-.mte-lc-ph { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-sand-mid); box-shadow: var(--elev-mt-card); }
-.mte-lc.is-short .mte-lc-ph { aspect-ratio: 4 / 3; }
 .mte-lc.is-on .mte-lc-ph { outline: var(--plan-edge) solid var(--action); outline-offset: 3px; }
 .mte-lc-media { position: absolute; inset: 0; cursor: pointer; }
 .mte-lc-img, .mte-lc-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.mte-lc-media::after { content: ""; position: absolute; inset: 38% 0 0; background: var(--mt-photo-fade); pointer-events: none; }
 .mte-lc-place { --fit: 1; position: absolute; z-index: 2; left: var(--space-3); right: var(--space-3); bottom: var(--space-3); color: var(--action-text); pointer-events: none; text-shadow: var(--text-on-photo-shadow); }
 /* A name wraps between words only, never inside one (owner: "never split"); its longest word sets the size. */
 /* `--fit` (set by ListCard's useFitOnPhoto) steps the words down until each line fits the photo whole. */
-.mte-lc-name { margin: 0; font-size: max(var(--text-micro), calc(var(--text-figure) * var(--fit))); font-weight: 900; line-height: 1.12; letter-spacing: var(--tracking-title); overflow-wrap: normal; word-break: normal; hyphens: manual; }
-.mte-lc-name.is-mid { font-size: max(var(--text-micro), calc(var(--text-lead) * var(--fit))); }
-.mte-lc-name.is-long { font-size: max(var(--text-micro), calc(var(--text-body) * var(--fit))); line-height: 1.2; }
-.mte-lc-name.is-xs { font-size: max(var(--text-micro), calc(var(--text-label) * var(--fit))); line-height: 1.2; }
 .mte-lc-name button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; pointer-events: auto; }
 .mte-lc-name button:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
 /* The flag's frame: whole pixels (3:2), it rounds, clips and rings; the SVG inside only fills it, so Safari
    cannot shift the drawing inside a rounded SVG box (owner 2026-12-09: the French flag lost its blue). */
-.mte-lc-flag { display: inline-block; flex: none; width: 21px; height: 14px; overflow: hidden; border-radius: var(--radius-mark); box-shadow: var(--mt-ring-photo); }
 .mte-lc-flag > .country-flag { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
 /* The flags lead the second line, before the country or the month. */
 /* The flags run inline before the country or the month; the words wrap between words only, and a single
    word too wide for the photo shrinks (never under 12 px). */
-.mte-lc-sub { margin: 5px 0 0; font-size: max(var(--text-micro), calc(var(--text-label) * var(--fit))); font-weight: 700; line-height: 1.35; overflow-wrap: normal; opacity: 0.92; }
-.mte-lc-sub > .mte-lc-flag { margin-inline-end: 6px; vertical-align: -2px; }
-.mte-lc-sub > span:not(.mte-lc-flag) { margin-inline-start: 2px; }
-/* The photo's one control sits in its top right corner, small and inside it. */
-.mte-lc-tl { position: absolute; z-index: 3; top: 2px; right: 2px; }
 .mte-lc-by { display: grid; place-items: center; width: var(--tap); height: var(--tap); }
 .mte-lc-by .mt-face { width: 30px; height: 30px; box-shadow: var(--mt-ring-photo); }
-.mte-lc-fig { display: inline-flex; align-items: baseline; gap: 3px; color: var(--text); font-size: var(--text-figure-lg); font-weight: 900; line-height: 1; letter-spacing: var(--tracking-title); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mte-lc-fig b { font: inherit; }
 .mte-lc-fig small { font-size: var(--text-body); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
 .mte-lc-fig.is-none { font-size: var(--text-title); font-weight: 800; letter-spacing: 0; color: var(--text-3); }
-@media (max-width: 380px) { .mte-lc-fig { font-size: var(--text-mt-fig); } }
 
 /* The round button on the photo: the heart (remove), or the tick in Select. */
-.mte-lc-pbtn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--action-text); cursor: pointer; }
-.mte-lc-pbtn i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 42%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .mte-lc-pbtn.is-tick i { box-sizing: border-box; border: 2px solid var(--action-text); background: color-mix(in srgb, var(--text) 30%, transparent); }
 .mte-lc-pbtn.is-tick.is-on i { background: var(--action); box-shadow: var(--mt-ring-photo); }
 .mte-lc-pbtn:disabled { cursor: default; opacity: 0.55; }
@@ -2465,31 +2441,18 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 /* The column: the groups stacked close with one gap (owner 2026-12-09: "nice and compact", no spreading
    over the photo's height), and built to fit within the photo. The menu
    and the notes keep their 44 px targets but hang into the gaps, so they add no height. */
-.mte-lc-tx { display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; min-width: 0; }
-.mte-lc-top { display: grid; gap: 6px; min-width: 0; }
-/* The unit sits close under its figure on every card (owner 2026-12-09: "closer to the value, really important"),
-   a touch apart from it and always below the notes chip, which it runs under when it is long ("per dag, per
-   persoon"): owner 2026-12-09, round 13. verify_mytrips fails a card whose unit touches the chip or the menu. */
-.mte-lc-hd + .mte-lc-unit { margin-top: -6px; }
-@media (max-width: 370px) { .mte-lc-tx { gap: 6px; } }
 .mte-lc-hd { display: flex; align-items: flex-start; gap: var(--space-2); }
 .mte-lc-head { display: grid; gap: 4px; flex: 1 1 auto; min-width: 0; }
 .mte-lc-hd .mt-menu { flex: none; margin: -13px -12px -9px -4px; }
 .mte-lc-hd .mte-lc-notes { flex: none; margin: -13px -6px -9px 0; }
-/* A walk's grade: its word and its four steps on one line. */
-.mte-lc-tx .mte-lc-grade { display: flex; align-items: center; gap: var(--space-3); }
 .mte-lc-tx .mte-lc-grade .mte-lc-segs { flex: 0 0 64px; }
 .mte-lc-lead { margin: 0; font-size: var(--text-body); font-weight: 800; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 .mte-lc-lead button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .mte-lc-lead button:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
-.mte-lc-unit { margin: 0; font-size: var(--text-label); font-weight: 600; line-height: 1.3; color: var(--text-3); }
 .mte-lc-rank { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; margin: 0; line-height: 1.25; }
-.mte-lc-rank b { font-size: var(--text-lead); font-weight: 800; color: var(--umber-800); }
 .mte-lc-rank svg { color: var(--umber-800); }
 .mte-lc-kind { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--umber-800); }
-.mte-lc-chg { margin: 0; font-size: var(--text-label); font-weight: 700; color: var(--text-2); }
 /* The list's figures from lowest to highest: a 2 px line, every other place a small dot, this one lit. */
-.mte-lc-meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); font-size: var(--text-micro); font-weight: 700; color: var(--text-3); }
 .mte-lc-track { position: relative; height: 2px; border-radius: var(--radius-pill); background: var(--umber-200); }
 .mte-lc-track i { position: absolute; top: 50%; width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--umber-300); translate: -50% -50%; }
 .mte-lc-track i.is-me { width: 11px; height: 11px; background: var(--action); outline: 2.5px solid var(--plan-sand); }
@@ -2498,27 +2461,9 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-lc-segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .mte-lc-segs i { height: 3px; border-radius: var(--radius-pill); background: var(--umber-200); }
 .mte-lc-segs i.is-on { background: var(--umber-800); }
-/* The facts block (round 9 C, owner 2026-12-09 "I love C", then "I don't see C on Hallstatt"): on every card
-   the facts (rank and track, a walk's grade, bed and food, a trip's nights) sit in one soft terracotta tinted
-   panel under the figure and its unit; the figures with their icons, no tiles, no labels. Empty, it hides. */
-.mte-lc-mid { display: grid; gap: 5px; min-width: 0; padding: 7px 10px; border-radius: var(--radius-panel); background: color-mix(in srgb, var(--action) 8%, transparent); }
-.mte-lc-mid:empty { display: none; }
-.mte-lc-mid .mte-lc-p, .mte-lc-mid .mte-lc-rank b { font-size: var(--text-body); }
-/* In the block the figures wrap close, so a narrow column (a tablet's two-up grid) stays within the photo. */
-.mte-lc-mid .mte-lc-parts { gap: 3px var(--space-3); }
-/* The move line's arrow takes the 20 px slot the bed and food icons take, so every figure in the block
-   starts on one line, whatever the price filter (owner 2026-12-09: "better aligned"). */
-.mte-lc-mid .mte-lc-chg > span[aria-hidden] { gap: 6px; }
-.mte-lc-mid .mte-lc-chg > span[aria-hidden] > svg { flex: none; margin-inline: 3.5px; }
-@media (max-width: 370px) { .mte-lc-mid { gap: 4px; padding: 6px 10px; } }
-.mte-lc-parts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; }
 .mte-lc-p { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-lead); font-weight: 800; line-height: 1.2; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mte-lc-p b { font: inherit; }
-.mte-lc-li { flex: none; color: var(--umber-800); }
-/* Overpass sets its letters high in the line box: lift the icon so it centres on the letters (owner 2026-12-09). */
-.mte-lc-p > .mte-lc-li { translate: 0 -2px; }
 /* The action row: the social part clips, the notes own the last 44 px and can never be pushed. */
-.mte-lc-acts { display: grid; grid-template-columns: minmax(0, 1fr) var(--tap); align-items: center; min-height: var(--tap); margin-block: -4px -6px; }
 .mte-lc-acts.no-notes { grid-template-columns: minmax(0, 1fr); }
 .mte-lc-social { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow: hidden; }
 .mte-lc-social > * { flex: none; }
@@ -2547,11 +2492,6 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
    cost a night with the gap to the estimate on its right, the split behind a link; who came on the photo. */
 .mte-pyear { display: grid; gap: var(--space-3); }
 .mte-pyear + .mte-pyear { margin-top: var(--space-6); }
-/* The facts block (round 9 C, owner 2026-12-09 "I love C"): the trip's facts sit in one soft terracotta
-   tinted panel under the head, the nights with their moon on top, the cost a night and the estimate below. */
-/* The block itself is `.mte-lc-mid`, shared with every card. */
-.mte-pc-figs { display: grid; gap: 5px; }
-@media (max-width: 370px) { .mte-pc-figs { gap: 4px; } }
 /* Add the cost: as wide as the facts block, a little apart from it (owner 2026-12-09: "more aligned", "a little more spacing"). */
 .mte-lc-social > .mte-pc-addcost { flex: 1 1 auto; margin-top: 6px; }
 .mte-pc-pair { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: start; }
@@ -2661,103 +2601,6 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
 .mte-notes-send:disabled { opacity: 0.45; cursor: default; }
 .mte-notes-send:active { scale: var(--press-scale-sm); }
 .mte-notes-send:focus-visible { outline: var(--stroke-focus) solid var(--action); outline-offset: 2px; }
-/* ── The countries as a passport (K1 round 6, owner approved 2026-12-09:
-   comp countries.html A without the land strip). No white card and no
-   outlined chips: the count on the sand, then pages of round stamps. ── */
-.fsheet.mte-menu-sheet.mte-pp .fsheet-body { padding-bottom: 0; }
-.mte-pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); border-bottom: 1px solid var(--plan-hair); }
-.mte-pp-big { display: grid; gap: var(--space-2); margin: 0; }
-.mte-pp-n { display: flex; align-items: baseline; gap: var(--space-1); }
-.mte-pp-n b { display: inline-block; font-size: var(--text-count-hero); font-weight: 900; letter-spacing: -0.05em; line-height: 0.8; color: var(--umber-800); font-variant-numeric: tabular-nums; }
-.mte-pp-n small { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.02em; color: var(--text-3); font-variant-numeric: tabular-nums; }
-.mte-pp-lbl { font-size: var(--text-body); font-weight: 800; color: var(--text-2); }
-.mte-pp-land { display: grid; justify-items: end; gap: var(--space-1); margin: 0; padding: var(--space-2) 0 var(--space-1) var(--space-4); border-left: 1px solid var(--plan-hair); text-align: right; }
-.mte-pp-land b { font-size: var(--text-display); font-weight: 900; letter-spacing: -0.03em; line-height: 0.9; color: var(--text); font-variant-numeric: tabular-nums; }
-.mte-pp-land span { max-width: 120px; font-size: var(--text-label); font-weight: 700; line-height: 1.25; color: var(--text-2); }
-
-.mte-pp-page { margin-top: var(--space-5); }
-.mte-pp-rg { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-2); }
-.mte-pp-rg h3 { margin: 0; font-size: var(--text-lead); font-weight: 800; color: var(--text); }
-.mte-pp-rc { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; font-size: var(--text-body); font-weight: 800; color: var(--umber-800); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.mte-pp-rc.is-zero { color: var(--text-3); }
-.mte-pp-seal { display: grid; place-items: center; width: 22px; height: 22px; border-radius: var(--radius-pill); background: var(--umber-800); color: var(--plan-cream); rotate: -10deg; }
-
-.mte-pp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: var(--space-3) var(--space-1); }
-.mte-pp-st { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-height: var(--tap); margin: 0; padding: var(--space-1) 0 0; border: 0; border-radius: var(--radius-card); background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mte-pp-st:disabled { cursor: default; }
-.mte-pp-st:focus-visible { outline: var(--stroke-focus) solid var(--umber-800); outline-offset: 2px; }
-.mte-pp-disc { margin-bottom: var(--space-1); position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--text) 8%, var(--plan-sand)); transition: transform var(--dur-tick) var(--ease-tick); }
-.mte-pp-disc .country-flag { display: block; border-radius: var(--radius-sm); filter: grayscale(1) contrast(0.8); opacity: 0.42; }
-.mte-pp-st:active .mte-pp-disc { transform: scale(0.92); }
-.mte-pp-nm { max-width: 84px; font-size: var(--text-caption); font-weight: 700; line-height: 1.25; text-align: center; color: var(--text-2); overflow-wrap: break-word; hyphens: auto; }
-.mte-pp-dt { display: inline-flex; align-items: center; gap: 2px; margin-top: 0; font-size: var(--text-caption); font-weight: 800; line-height: 1.25; color: var(--umber-800); }
-.mte-pp-dt:empty { display: none; }
-.mte-pp-st.is-hand .mte-pp-nm,
-.mte-pp-st.is-trip .mte-pp-nm { color: var(--text); font-weight: 800; }
-.mte-pp-st.is-hand .country-flag,
-.mte-pp-st.is-trip .country-flag { filter: none; opacity: 1; }
-
-/* A hand mark: an inked double ring, tilted, with a tick. */
-.mte-pp-st.is-hand .mte-pp-disc { background: var(--plan-cream); border: 2.5px solid var(--umber-800); outline: 1.5px solid color-mix(in srgb, var(--umber-800) 55%, transparent); outline-offset: -8px; transform: rotate(-7deg); }
-.mte-pp-st.is-hand:active .mte-pp-disc { transform: rotate(-7deg) scale(0.92); }
-.mte-pp-ck { position: absolute; right: -5px; bottom: -3px; display: grid; place-items: center; width: 24px; height: 24px; border: 2.5px solid var(--plan-sand); border-radius: var(--radius-pill); background: var(--umber-800); color: var(--plan-cream); box-sizing: content-box; }
-
-/* Via a trip: a solid stamp with its month; it opens the country. */
-.mte-pp-st.is-trip .mte-pp-disc { background: radial-gradient(circle at 34% 28%, var(--umber-500), var(--umber-800) 72%); transform: rotate(5deg); }
-.mte-pp-st.is-trip .mte-pp-disc::before { content: ""; position: absolute; inset: 5px; border: 1.5px dashed color-mix(in srgb, var(--plan-cream) 60%, transparent); border-radius: var(--radius-pill); }
-.mte-pp-st.is-trip .country-flag { outline: 2.5px solid var(--plan-cream); }
-.mte-pp-st.is-trip:active .mte-pp-disc { transform: rotate(5deg) scale(0.92); }
-
-.mte-pp-ink { position: absolute; inset: 0; border-radius: var(--radius-pill); pointer-events: none; opacity: 0; }
-
-.mte-pp-foot { position: sticky; bottom: 0; z-index: 1; margin: var(--space-5) calc(var(--space-4) * -1) 0; padding: var(--space-6) var(--space-4) var(--space-5); border-top: 0; background: linear-gradient(color-mix(in srgb, var(--plan-sand) 0%, transparent), var(--plan-sand) 42%); }
-.mte-pp-foot .btn { min-height: 54px; border-radius: var(--radius-pill); }
-@media (max-width: 768px) {
-  .mte-pp-foot .btn { width: 100%; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .mte-pp-n b.is-roll { animation: mte-pp-roll var(--dur-reveal) var(--ease-pop) both; }
-  .mte-pp-rc.is-bump { animation: mte-pp-bump var(--dur-pop) var(--ease-pop) both; }
-  .mte-pp-st.is-just .mte-pp-disc { animation: mte-pp-slam var(--dur-reveal) var(--ease-pop) both; }
-  .mte-pp-st.is-just .mte-pp-ck { animation: mte-pp-pop var(--dur-settle) var(--ease-pop) var(--dur-paint) both; }
-  .mte-pp-st.is-just .mte-pp-ink { border: 3px solid color-mix(in srgb, var(--umber-600) 55%, transparent); animation: mte-pp-ink var(--dur-reveal) var(--ease-out) var(--dur-1) both; }
-}
-@keyframes mte-pp-roll { 0% { transform: translateY(40%); opacity: 0; } 100% { transform: none; opacity: 1; } }
-@keyframes mte-pp-bump { 0% { transform: scale(0.7); } 60% { transform: scale(1.18); } 100% { transform: none; } }
-@keyframes mte-pp-slam { 0% { transform: scale(1.7) rotate(-20deg); opacity: 0; } 50% { transform: scale(0.9) rotate(-5deg); opacity: 1; } 72% { transform: scale(1.05) rotate(-8deg); } 100% { transform: rotate(-7deg); } }
-@keyframes mte-pp-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: none; } }
-@keyframes mte-pp-ink { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.75); opacity: 0; } }
-
-/* Your Europe below 1024 px (owner 2026-12-10, head comp v1 B): the record is
-   one summary row on a soft paint tint (the map small, the count, how far
-   along, a chevron) and the years; the row opens the whole map in a sheet. */
-.mte-eu.is-compact { margin-top: var(--space-3); }
-.mte-sum {
-  display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: var(--space-4);
-  width: 100%; padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-mt-card);
-  background: color-mix(in srgb, var(--action) 6%, var(--plan-sand)); color: var(--text); font: inherit; text-align: start; cursor: pointer;
-  transition: scale var(--dur-press) var(--ease-out);
-}
-.mte-sum:active { scale: var(--press-scale); }
-.mte-sum:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
-.mte-sum > svg { color: var(--text-3); }
-.mte-sum-th { position: relative; display: block; width: 96px; height: 96px; overflow: hidden; border-radius: var(--radius-card); background: color-mix(in srgb, var(--action) 8%, var(--plan-sand)); outline: 1px solid var(--plan-hair); outline-offset: -1px; pointer-events: none; }
-.mte-sum-th svg { position: absolute; left: 50%; top: -2%; width: auto; height: 112%; transform: translateX(-41%); }
-.mte-sum-tx { display: grid; gap: var(--space-3); min-width: 0; }
-.mte-sum-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
-.mte-sum-big > b { font-size: var(--text-signpost); font-weight: 900; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-.mte-sum-big > span { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
-.mte-sum-bar { display: block; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--mt-seg-track); }
-.mte-sum-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--action); transition: width var(--dur-3) var(--ease-out); }
-.mte-eu.is-compact > .mte-yline { margin-top: var(--space-4); }
-/* The whole map: a tall sheet like Statistics, a centred dialog from 769 px. */
-.fsheet.mte-mapsheet { height: 92dvh; }
-@media (min-width: 769px) { .fsheet.mte-mapsheet { height: min(88dvh, 900px); } }
-.fsheet.mte-mapsheet .fsheet-title { font-size: var(--text-headline); }
-.fsheet.mte-mapsheet .mte-eu-stage { margin-top: var(--space-3); }
-.fsheet.mte-mapsheet .mte-yline { margin-top: var(--space-3); }
-
 /* One add for the tab: pinned over the dock below 1024 px; from 1024 px the
    Add in Past trips' head and the empty state's pill. */
 .mytrips.mte .mte-fab-wrap { margin-top: var(--space-4); }
@@ -2772,9 +2615,3 @@ html.is-mytrips-open, html.is-mytrips-open body { background: var(--plan-sand); 
   .mytrips.mte .mte-eu-empty-go { display: none; }
 }
 @media (min-width: 1024px) { .mytrips.mte .mte-fab-wrap { display: none; } }
-
-/* The summary row sits one 16 px step under the head (owner 2026-12-10:
-   "optimize the spacing, so there is no gap"): the panel's own top padding is the
-   step; the stage's and the compact block's tops add none. */
-.mt-europe.mte-europe:has(> .mte-eu.is-compact) { padding-top: 0; }
-.mte-eu.is-compact { margin-top: 0; }

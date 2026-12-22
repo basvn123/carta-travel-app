@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { costTiles, tileNotYet, tileOfLine } from "../src/lib/price/tiles.js";
 
 const base = (over = {}) => ({
-  parts: { travel: 0, flights: 0, transfers: 0, drive: 0, between: 0, car: 0, daytrips: 0, beds: 0, days: 0, ...over.parts },
+  parts: { travel: 0, flights: 0, drive: 0, between: 0, car: 0, daytrips: 0, beds: 0, days: 0, ...over.parts },
   flight: over.flight ?? { combinable: true },
   cartaFlight: over.cartaFlight ?? { out: { cost: { total: 1 } }, back: { cost: { total: 1 } } },
   travelSplit: over.travelSplit ?? { legacy: false, out: 0, back: 0 },
@@ -17,12 +17,12 @@ const withTotal = (p) => ({ ...p, grandTotal: Math.round(Object.values(p.parts).
 const sum = (tiles) => Math.round(tiles.reduce((n, t) => n + t.eur, 0) * 100) / 100;
 
 const SHAPES = {
-  "carta flight, one stop, 2 people": { parts: { flights: 412.4, transfers: 38.2, beds: 1197, days: 571.76 } },
-  "own fare typed": { flight: { own: true, cost_total: 300 }, cartaFlight: {}, parts: { travel: 300, transfers: 20.5, beds: 800, days: 410.33 } },
+  "carta flight, one stop, 2 people": { parts: { flights: 412.4, between: 38.2, beds: 1197, days: 571.76 } },
+  "own fare typed": { flight: { own: true, cost_total: 300 }, cartaFlight: {}, parts: { travel: 300, between: 20.5, beds: 800, days: 410.33 } },
   "drive trip with car hire": { flight: { driving: true }, cartaFlight: {}, parts: { drive: 182.37, car: 64.1, between: 12.5, beds: 640, days: 320.01 } },
-  "three stops with hops": { parts: { flights: 233.33, transfers: 41, between: 87.65, beds: 1501.11, days: 702.29 } },
-  "four people with children, cents everywhere": { parts: { flights: 999.99, transfers: 0.01, between: 33.33, car: 0, beds: 2222.22, days: 1111.11 } },
-  "a stop with day trips (T843)": { parts: { flights: 412.4, transfers: 38.2, between: 16.26, daytrips: 48.6, beds: 1197, days: 571.76 } },
+  "three stops with hops": { parts: { flights: 233.33, between: 128.65, beds: 1501.11, days: 702.29 } },
+  "four people with children, cents everywhere": { parts: { flights: 999.99, between: 33.34, car: 0, beds: 2222.22, days: 1111.11 } },
+  "a stop with day trips (T843)": { parts: { flights: 412.4, between: 54.46, daytrips: 48.6, beds: 1197, days: 571.76 } },
 };
 
 for (const [name, shape] of Object.entries(SHAPES)) {
@@ -35,7 +35,7 @@ for (const [name, shape] of Object.entries(SHAPES)) {
     // Every part is in exactly one tile.
     const seen = tiles.flatMap((t) => t.parts);
     assert.equal(new Set(seen).size, seen.length);
-    assert.equal(seen.length, 10); // T861: the way to the home airport is a part
+    assert.equal(seen.length, 9); // T861: the way to the home airport is a part
   });
 }
 
@@ -65,7 +65,7 @@ test("no priced trip gives no tiles", () => {
 });
 
 test("every receipt line has a tile", () => {
-  for (const k of ["out", "back", "travel", "transfers", "between", "car", "beds", "days"]) {
+  for (const k of ["out", "back", "travel", "between", "car", "beds", "days"]) {
     assert.ok(["travel", "around", "stay", "food"].includes(tileOfLine(k)));
   }
   assert.equal(tileOfLine("drive", true), "travel");
@@ -81,7 +81,7 @@ test("tileNotYet: empty getting around reads Not yet unless the trip drives", ()
   assert.equal(tileNotYet(fly.find((x) => x.key === "stay")), false);
   const drive = costTiles(withTotal(base({ flight: { driving: true }, cartaFlight: {}, parts: { drive: 150, beds: 500, days: 200 } })));
   assert.equal(tileNotYet(drive.find((x) => x.key === "around")), false);
-  const priced = costTiles(withTotal(base({ parts: { flights: 200, transfers: 30, beds: 500, days: 200 } })));
+  const priced = costTiles(withTotal(base({ parts: { flights: 200, between: 30, beds: 500, days: 200 } })));
   assert.equal(tileNotYet(priced.find((x) => x.key === "around")), false);
   assert.equal(tileNotYet(null), false);
 });

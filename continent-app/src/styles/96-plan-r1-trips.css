@@ -1,26 +1,20 @@
 /* K1, Plan round 1, lane R (prefix ptr-): Your trips on Plan home (owner
    notes 71c, 71d, 73a; comp v5, states from v1 and v5). The sand track with
    a terracotta thumb that springs, no counts; the next trip as one tall
-   photo with its day bar; a rail of square tiles; a draft as one sand card
-   with its ring, three facts and one button; a trip without a photo as a
-   terracotta postcard with its own route and a postmark; an empty segment
-   as a drawing on the ground with one line and one button. No white, no
-   teal, no card behind an empty state. */
+   photo with its day bar; a rail of square tiles; an empty segment as a
+   picture on the ground with one line and one button. A draft's card and
+   the clay scene of a trip without a photo are in 99-polish-p.css. No
+   white, no teal, no card behind an empty state. */
 
 .ptr {
-  --ptr-tile: var(--plan-disc-bg);
+  --ptr-tile: var(--r2-tile);
   --ptr-ground: var(--plan-sand);
-  --ptr-tint: color-mix(in srgb, var(--action) 11%, var(--plan-disc-bg));
-  --ptr-cv: 78px;
-  --ptr-ring: 52px;
   --ptr-next-h: 270px;
-  --ptr-go-h: 52px;
   --ptr-lift-thumb: 0 6px 12px -8px rgb(142 63 32 / 0.8);
   --ptr-lift-go: 0 16px 26px -16px rgb(142 63 32 / 0.8);
   --ptr-lift-float: 0 16px 26px -16px rgb(90 40 15 / 0.6);
   --ptr-lift-tkt: 0 14px 24px -16px rgb(90 40 15 / 0.55);
   --ptr-ground-shade: radial-gradient(closest-side, rgb(90 40 15 / 0.22), rgb(90 40 15 / 0));
-  --ptr-grain: radial-gradient(rgb(255 255 255 / 0.5) 1px, transparent 1.2px);
   --ptr-cell-off: rgb(251 245 236 / 0.34);
   --ptr-now-ring: 0 0 0 2px var(--action);
   --ptr-float: calc(var(--dur-loop) * 1.65);
@@ -57,8 +51,8 @@
   padding-inline: var(--space-2);
   background: none;
   color: var(--text-2);
-  font-size: var(--text-mt-ui);
-  font-weight: 800;
+  font-size: var(--text-r2-setp);
+  font-weight: 850;
   white-space: normal;
   text-align: center;
   transition: color var(--dur-paint) var(--ease-out), scale var(--dur-tick) var(--ease-tick);
@@ -69,70 +63,16 @@
 .ptr .ptr-seg .seg-item:focus-visible { outline-offset: -3px; }
 
 /* ---------------------------------------------------------------- the panel */
-.ptr-panel { margin-top: var(--space-4); }
+.ptr-panel { margin-top: 14px; }
 @keyframes ptr-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: no-preference) {
   .ptr-panel { animation: ptr-in var(--dur-3) var(--ease-out) both; }
 }
 
-/* A trip's More on this section: in flow beside what it belongs to, a cream
-   disc; it opens a sheet (TripMore, 97-plan-r1b-m.css). */
+/* A trip's More on this section: beside what it belongs to, a cream
+   disc on a photo; it opens a sheet (TripMore, 97-plan-r1b-m.css). */
 .ptr .pf-trip-more { position: relative; top: auto; right: auto; margin: 0; }
 .ptr .pf-trip-more .icon-btn-photo { background: var(--plan-cream); box-shadow: var(--elev-soft); }
-
-/* ---------------------------------------------------------------- the postcard */
-.ptr-pc {
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-  background: var(--action);
-  color: var(--plan-cream);
-}
-.ptr-pc::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.18;
-  background-image: var(--ptr-grain);
-  background-size: 7px 7px;
-}
-.ptr-pc-art { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-linecap: round; }
-.ptr-pc-band { stroke-width: 16; stroke-opacity: 0.16; }
-.ptr-pc-route { stroke-width: 2.6; stroke-opacity: 0.92; }
-.ptr-pc-end { fill: currentColor; stroke-width: 2.4; }
-.ptr-pc-stop { fill: var(--action); stroke-width: 2.4; }
-.ptr-pc-chip {
-  position: absolute;
-  top: var(--space-3);
-  left: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  max-width: calc(100% - var(--tap) - var(--space-5));
-  min-height: 30px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
-  background: rgb(251 245 236 / 0.2);
-  font-size: var(--text-label);
-  font-weight: 800;
-  line-height: var(--leading-tight);
-}
-.ptr-pc-mark {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  display: grid;
-  place-content: center;
-  width: 62px;
-  height: 62px;
-  border: var(--plan-edge) solid rgb(251 245 236 / 0.78);
-  border-radius: var(--radius-pill);
-  line-height: 1;
-  text-align: center;
-  transform: rotate(-10deg);
-}
-.ptr-pc-mark b { font-size: var(--text-face); font-weight: 900; font-variant-numeric: tabular-nums; }
-.ptr-pc-mark small { margin-top: 2px; font-size: var(--text-micro); font-weight: 800; letter-spacing: 0.06em; }
 
 /* ---------------------------------------------------------------- the next trip */
 .ptr-next { position: relative; display: flex; min-height: var(--ptr-next-h); border-radius: var(--radius-mt-card); background: var(--ptr-tile); box-shadow: var(--elev-lift); }
@@ -154,7 +94,6 @@
 .ptr-next-hit:active { scale: var(--press-scale-lg); }
 .ptr-next-hit:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
 .ptr-next-hit::after { content: ""; position: absolute; inset: 20% 0 0; background: var(--photo-fade); pointer-events: none; }
-.ptr-next.is-blank .ptr-next-hit::after { inset: 45% 0 0; opacity: 0.7; }
 .ptr-next-media { position: absolute; inset: 0; overflow: hidden; }
 .ptr-img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
 .ptr-next-media .ladder-pic,
@@ -220,68 +159,25 @@
 .ptr-tile-hit:active .ptr-tile-media { scale: var(--press-scale); }
 .ptr-tile-name { display: block; margin-top: var(--space-2); font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
 .ptr-tile-when { display: block; margin-top: 2px; font-size: var(--text-body); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+/* A trip without a photo: its nights stand on its scene. */
+.ptr-tile-chip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - var(--tap) - var(--space-5));
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+}
 .ptr-tile-more { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 2; }
 
-/* ---------------------------------------------------------------- a draft */
-.ptr-drafts { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
-.ptr-draft { display: flex; flex-direction: column; padding: 14px; border-radius: var(--radius-mt-card); background: var(--ptr-tile); }
-.ptr-draft-top {
-  display: grid;
-  grid-template-columns: var(--ptr-cv) minmax(0, 1fr) var(--ptr-ring);
-  align-items: center;
-  gap: var(--space-3);
-  color: var(--text);
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.ptr-draft-top:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 4px; border-radius: var(--radius-row); }
-.ptr-draft-cv { position: relative; display: block; width: var(--ptr-cv); height: var(--ptr-cv); overflow: hidden; border-radius: var(--radius-row); }
-.ptr-draft-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.ptr-draft-name { font-size: var(--text-title); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
-.ptr-draft-cloud { margin-inline-start: var(--space-1); color: var(--text-3); vertical-align: -1px; }
-.ptr-draft-ed { font-size: var(--text-mt-cap); font-weight: 650; color: var(--text-2); }
-
-.ptr-ring { position: relative; display: block; width: var(--ptr-ring); height: var(--ptr-ring); }
-.ptr-ring svg { display: block; transform: rotate(-90deg); fill: none; stroke-width: 6; }
-.ptr-ring-track { stroke: color-mix(in srgb, var(--action) 18%, transparent); }
-.ptr-ring-fill { stroke: var(--action); stroke-linecap: round; }
-.ptr-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--text-body); font-weight: 900; font-variant-numeric: tabular-nums; }
-
-.ptr-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin-top: 14px; }
-.ptr-fact { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; padding: 10px 10px 11px; border-radius: var(--radius-field); background: var(--ptr-ground); }
-.ptr-fact.is-set { background: var(--ptr-tint); }
-.ptr-fact-k { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: var(--text-mt-note); font-weight: 750; color: var(--text-2); overflow-wrap: anywhere; }
-.ptr-fact-k svg { flex: none; }
-.ptr-fact-v { font-size: var(--text-lead); font-weight: 900; line-height: var(--leading-tight); color: var(--text); overflow-wrap: anywhere; }
-.ptr-fact:not(.is-set) .ptr-fact-v { color: var(--action); }
-
-/* At the card's foot, so cards side by side end their buttons level. */
-.ptr-draft-acts { display: flex; align-items: center; gap: var(--space-2); margin-top: auto; padding-top: var(--space-3); }
-.ptr-draft-go {
-  display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-width: 0;
-  min-height: var(--ptr-go-h);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
-  font-size: var(--text-lead);
-  font-weight: 900;
-  line-height: var(--leading-tight);
-  text-align: center;
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-1) var(--ease-out);
-}
-.ptr-draft-go svg { flex: none; }
-.ptr-draft-go:active { scale: var(--press-scale); }
-.ptr-draft-go:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
-@media (hover: hover) { .ptr-draft-go:hover { background: var(--action-hover); } }
-.ptr-draft .pf-trip-more .icon-btn { background: var(--ptr-ground); color: var(--text); }
 /* ---------------------------------------------------------------- an empty segment */
 .ptr-empty { display: flex; flex-direction: column; align-items: center; padding: var(--space-2) 0 var(--space-1); text-align: center; }
 .ptr-e-pic { position: relative; display: block; width: 260px; height: 168px; margin-bottom: 6px; }
@@ -357,14 +253,12 @@
   .ptr .ptr-seg .seg-item,
   .ptr-next-hit,
   .ptr-tile-media,
-  .ptr-draft-go,
   .ptr-e-go { transition: none; }
 }
 
 /* ---------------------------------------------------------------- wider */
 @media (min-width: 600px) {
   .ptr-rail { --per: 3; }
-  .ptr-drafts { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 }
 @media (min-width: 769px) {
   .ptr { --ptr-next-h: 320px; }

@@ -1,4 +1,5 @@
 import { bestMonthsFor, guardsHeat } from '../lib/heatRisk.js';
+import { localTownName } from '../lib/townNames.js';
 import React from 'react';
 import { ReportProblem } from '../components/ReportProblem.jsx';
 import { knownFor } from '../lib/knownFor.js';
@@ -351,6 +352,8 @@ export function DestinationPage({
   if (!destination) return null;
 
   const city = baseCity(destination.city);
+  // The page's title in the reader's language, as the card that opened it says; `city` stays the key.
+  const shownCity = baseCity(localTownName(destination.id, destination.city, lang));
   const DEST_REPORT = { layer: 'dest', id: destination.id, cc: destination.iso2, name: city };
   const d = dossier || null;
   const kf = knownFor(destination);
@@ -618,14 +621,14 @@ export function DestinationPage({
       className="destp destp-v5 pt-page"
       role="dialog"
       aria-modal="true"
-      aria-label={city}
+      aria-label={shownCity}
     >
       <PageBar
         t={t}
         backLabel={backLabel || t('detail.backToList')}
         onBack={onClose}
         backRef={backRef}
-        name={city}
+        name={shownCity}
         nameOn={stuck}
         fav={isFavorite}
         onFav={onToggleFavorite || null}
@@ -667,7 +670,7 @@ export function DestinationPage({
               {/* T1024 (owner 2026-11-03: compact, clean, no travel style here):
                   the name, then one line of where it is and how it rates, then
                   the standing as small tags, then the intro, answer first. */}
-              <PlaceHead title={city} titleRef={titleRef} where={countryLabel} iso2={destination.iso2} tags={tags}
+              <PlaceHead title={shownCity} titleRef={titleRef} where={countryLabel} iso2={destination.iso2} tags={tags}
                 score={verdict?.score != null && (
                   // T1029: the Score opens why it rates what it rates.
                   <button type="button" className="pt-score" aria-haspopup="dialog"

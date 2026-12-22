@@ -4,7 +4,8 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Chip, Field, Segmented } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { cityLabel } from '../../lib/placeName.js';
+import { countryName } from '../../lib/countryName.js';
+import { useStopNames } from './useStopNames.js';
 import { LIKES } from '../flow/tripSettings.js';
 import { MAX_LIKES } from '../../lib/taste.js';
 import { swapCandidates, swapPicks } from './swapCity.js';
@@ -32,12 +33,13 @@ export function SwapCity({ stop, destinations, exclude, delta, onPick, onClose }
   const [likes, setLikes] = useState([]);
   const [size, setSize] = useState('mix');
   const [reach, setReach] = useState('mid');
-  const city = cityLabel(stop?.dest?.city || '') || t('itin.unknown');
   const month = stop?.arriveDate ? Number(stop.arriveDate.slice(5, 7)) : null;
   const list = useMemo(() => (door === 'know'
     ? swapCandidates({ destinations, from: stop?.dest, exclude, query, limit: 8 })
     : swapPicks({ destinations, from: stop?.dest, exclude, likes, size: size === 'mix' ? null : size, reach, month, limit: 5 })),
   [door, destinations, stop, exclude, query, likes, size, reach, month]);
+  const nameOf = useStopNames([stop, ...list.map((x) => x.dest)]);
+  const city = nameOf(stop) || t('itin.unknown');
   const toggleLike = (k) => setLikes((cur) => (cur.includes(k) ? cur.filter((x) => x !== k) : cur.length >= MAX_LIKES ? cur : [...cur, k]));
   // Each place's change to the total, priced once per list (T841).
   const deltas = useMemo(() => new Map(list.map(({ dest }) => [dest.id, delta?.(dest.id)])), [list]); // eslint-disable-line react-hooks/exhaustive-deps -- the trip does not change while the sheet is open
@@ -91,12 +93,12 @@ export function SwapCity({ stop, destinations, exclude, delta, onPick, onClose }
               <li key={dest.id}>
                 <button type="button" className="tps-row" onClick={() => onPick(dest.id)}>
                   <span className="tps-thumb">
-                    <HeroImage url={dest.image?.url} city={cityLabel(dest.city)} iso2={dest.iso2} className="tps-img" ratio={[1, 1]} maxWidth={120} />
+                    <HeroImage url={dest.image?.url} city={nameOf(dest)} iso2={dest.iso2} className="tps-img" ratio={[1, 1]} maxWidth={120} />
                   </span>
                   <span className="tps-main">
-                    <span className="tps-name">{cityLabel(dest.city)}</span>
+                    <span className="tps-name">{nameOf(dest)}</span>
                     <span className="tps-sub">
-                      {[dest.country, Number.isFinite(km) ? t('tp.sw.away', { km: Math.round(km), city }) : ''].filter(Boolean).join(', ')}
+                      {[countryName(dest.iso2, dest.country, lang), Number.isFinite(km) ? t('tp.sw.away', { km: Math.round(km), city }) : ''].filter(Boolean).join(', ')}
                     </span>
                   </span>
                   <span className="tps-delta">{deltaText(dest.id)}</span>

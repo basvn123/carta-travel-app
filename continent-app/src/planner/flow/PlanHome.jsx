@@ -2,8 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { loadJourneyIndex, typeLabel } from '../../lib/journeys.js';
 import { useSettings } from '../../components/SettingsLine.jsx';
-import { StyleCover } from '../../browse/styles/StyleCover.jsx';
-import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { coverOf } from '../../browse/styles/studioSteps.js';
 import { styleName } from '../../browse/styles/styleBits.jsx';
 import { openStudio } from '../../browse/styles/studioDoors.js';
 import { useKept, useKeptDrops } from '../../lib/recommend/keptStore.js';
@@ -18,14 +17,11 @@ import { openSettings } from '../../browse/settings/settingsSheetStore.js';
 import { PlaceTop } from './PlaceTop.jsx';
 import { KindFlow } from './KindFlow.jsx';
 import { PhotoCredits } from './PhotoCredits.jsx';
-import { kindsFrom, startIndex } from './kindFlowModel.js';
+import { inSeason, kindsFrom, startIndex } from './kindFlowModel.js';
 import { Ticket } from './home/Ticket.jsx';
-import { StyleMark } from './ticket/FlowTicket.jsx';
 import { StyleStack } from './home/StyleStack.jsx';
-import { usePullStretch } from './home/usePullStretch.js';
 import { useStartParts } from './ticket/useTownName.js';
 import { QuickTiles } from './home/QuickTiles.jsx';
-import { homePeople } from './home/homePeople.js';
 import { TripsSection } from './trips/TripsSection.jsx';
 import { tripsByState, todayISO } from './trips/tripsModel.js';
 
@@ -36,6 +32,8 @@ const SEASON = {
   1: 'winter-sports', 2: 'winter-sports', 3: 'city', 4: 'hiking', 5: 'hiking', 6: 'hiking',
   7: 'water-sports', 8: 'water-sports', 9: 'hiking', 10: 'hiking', 11: 'city', 12: 'winter-sports',
 };
+
+const MONTH = new Date().getMonth() + 1;
 
 /**
  * Plan home's staged arrival (K1 step D, decision 0019): once per session,
@@ -67,18 +65,21 @@ function useArrival() {
  */
 function Question({ text, word }) {
   const at = word ? text.lastIndexOf(word) : -1;
+  // The stroke runs on under the question mark when nothing else follows.
+  const rest = at < 0 ? '' : text.slice(at + word.length);
+  const end = rest.trim().length <= 1 ? rest : '';
   return (
-    <h2 className="pfx-q pfa" id="pfx-q" style={{ '--t': 160 }}>
+    <h2 className="pfx-q pfa" id="pfx-q" style={{ '--t': 160, '--q-n': text.length }}>
       {at < 0 ? text : (
         <>
           {text.slice(0, at)}
           <span className="pfx-stroke">
-            {word}
+            {word}{end}
             <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               <path d="M2 7 C 28 2, 74 2, 118 5 C 119 6, 118 7, 116 7 C 80 6, 40 8, 5 11 C 2 11, 1 8, 2 7 Z" />
             </svg>
           </span>
-          {text.slice(at + word.length)}
+          {end ? '' : rest}
         </>
       )}
     </h2>
@@ -89,16 +90,18 @@ function Question({ text, word }) {
  * PlanHome (T743 to T747, T809; K1 reel tabs v2; K1 Plan round 1, comp v5
  * approved 2026-12-16, owner notes 71 to 76), the Plan place's first page.
  * One layout, with or without trips: the photo of the traveller's place
- * with only the page face on it, running up under the status bar; the
- * question; the ticket (Van opens the departure sheet, Naar opens the flow's
+ * with only the page face on it, running up under the status bar; on it the
+ * question and the ticket (Van opens the departure sheet, Naar opens the flow's
  * first question, Stijl springs the style stack, its stub "Plan met Viantra"
- * starts the questions); Snel starten as photo tiles (option B); "Your
+ * starts the questions); Snel starten as Viantra's own clay tiles; "Your
  * trips" (lane R's TripsSection, always, with its empty states); Viantra's
  * Custom Trips (lane K's deck); the photo credits link at the foot. One
  * staged arrival when the traveller opens Plan (useArrival). Round 1b
- * (comp v6, owner notes 77 and 78): the top stretches on a pull
- * (usePullStretch) and sits higher, Van names a country once
+ * (comp v6, owner notes 77 and 78): Van names a country once
  * (home/fromLabel.js), Stijl opens the style stack (home/StyleStack.jsx).
+ * The all-tabs polish round (owner notes 86 and 87, comp final-00 to 03):
+ * the question and the ticket on the photo, no photo in Snel starten, and
+ * the page no longer bounces at its top (86-plan-flow.css).
  *
  *   trips                [{ id, name, cover, start, end, months, nights,
  *                          stopCount, status, account, iso2s }], ready to draw
@@ -124,8 +127,6 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
   const ts = useSettings()?.travelStyles || null;
   const styleRow = useRef(null);
   const [stackOpen, setStackOpen] = useState(false);
-  const rootRef = useRef(null);
-  usePullStretch(rootRef);
 
   // The kinds of ready-made trips: every one the index lists with a photo.
   const [index, setIndex] = useState(null);
@@ -134,10 +135,8 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
     loadJourneyIndex().then((ix) => { if (live) setIndex(ix); }).catch(() => {});
     return () => { live = false; };
   }, []);
-  const kinds = useMemo(() => kindsFrom(index).map((k) => ({ ...k, name: typeLabel(k.slug, t, k.name) })), [index, t]);
-  const seasonAt = startIndex(kinds, SEASON[new Date().getMonth() + 1]);
-  // The season's kinds first, for Verras me's photos and the tiles' fallbacks.
-  const seasonKinds = useMemo(() => [...kinds.slice(seasonAt), ...kinds.slice(0, seasonAt)], [kinds, seasonAt]);
+  const kinds = useMemo(() => kindsFrom(index).map((k) => ({ ...k, name: typeLabel(k.slug, t, k.name), now: inSeason(k.slug, MONTH) })), [index, t]);
+  const seasonAt = startIndex(kinds, SEASON[MONTH]);
 
   // Where the traveller is, and the photo that stands for it: the place's
   // own, else the season's kind; until either arrives the sand ground shows.
@@ -183,7 +182,6 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
     () => (tg.signedIn ? doorGroups({ groups: tg.groups, circles: tg.circles, destinations, today: todayISO() }) : []),
     [tg.signedIn, tg.groups, tg.circles, destinations],
   );
-  const people = useMemo(() => homePeople(groupsInPlay, tg.userId), [groupsInPlay, tg.userId]);
 
   // The ticket's Van (note 77 b): a country start names the country once in
   // the app's language; a town keeps its own name (the local one when
@@ -191,11 +189,9 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
   // Round 2 (bug 11): the gazetteer's name when the catalogue has none ("Brussel").
   const van = useStartParts(lang);
   const active = ts?.active || null;
-  // A tile with no photo of its own takes a kind Verras me does not show (its first four).
-  const pick = (i) => seasonKinds[i % Math.max(1, seasonKinds.length)]?.hero?.url || '';
 
   return (
-    <div className={`pfx pfh ptop${arriving ? ' is-arriving' : ''}`} ref={rootRef}>
+    <div className={`pfx pfh ptop${arriving ? ' is-arriving' : ''}`}>
       {/* House style (integration, P10): the page's name, for a screen
           reader and the tab's focus; the question is what the eye reads. */}
       <Title className="pf-title sr-only" tabIndex={-1}>{t('pf.home.planTitle')}</Title>
@@ -209,9 +205,8 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
               fromCountry={van.sub}
               onFrom={() => openSettings({ step: 'start' })}
               onTo={() => onStart({ tell: true })}
-              styleName={ts ? (active ? styleName(t, active) : t('pf.style.none')) : null}
-              // Round 2 (note 81 a): the same style mark as on every question.
-              styleCover={<StyleMark cover={active ? <StyleCover style={active} tone={active.tone} /> : null} />}
+              styleName={ts ? (active ? styleName(t, active) : '') : null}
+              styleKind={active ? coverOf(active) : 'solo'}
               onStyle={ts ? () => (ts.list?.length ? setStackOpen(true) : openStudio(ts)) : null}
               styleRef={styleRow}
               styleOpen={stackOpen}
@@ -220,18 +215,14 @@ export function PlanHome({ titleTag = 'h1', trips = [], onStart, onOpenTrip, onD
           </div>
         </div>
         <QuickTiles
-          photos={seasonKinds.slice(0, 4).map((k) => ({ url: k.hero.url }))}
           onSurprise={() => onStart({ fast: true })}
           onOpenJourney={onOpenJourney}
           groups={groupsInPlay}
-          people={people}
-          me={tg.userId}
           onGroup={(g) => onStart({ group: { group: g.group, place: g.place } })}
           onAllFriends={() => openVrienden('home')}
           cheaper={cheaper}
           onOpenKept={onOpenKept}
-          keptPhoto={kept.find((r) => r.image)?.image || pick(4)}
-          past={lastPast ? { name: lastPast.name, photo: lastPast.cover || pick(5), onPlan: () => planAgain(lastPast) } : null}
+          onPast={lastPast ? () => planAgain(lastPast) : null}
         />
       </div>
 

@@ -33,7 +33,8 @@ export function tripHasDay(priced, nights) {
  *      sum:   [{ key, eur }]  the parts of the figure, whole euros, adding up to it
  *      once:  [{ key, eur }]  paid once (day view only), whole euros
  *      apart: [key]           not priced yet
- *      none:  [key]           nothing in it and nothing missing (not needed) }
+ *      none:  [key]           nothing in it and nothing missing (not needed)
+ *      absent: [key]          nothing to price at all (tiles.js aroundNeeded): not drawn }
  * `total` is null when there is no figure.
  */
 export function tripPriceView(priced, { span = 'trip', group = true, people = 1, nights = 0 } = {}) {
@@ -42,7 +43,8 @@ export function tripPriceView(priced, { span = 'trip', group = true, people = 1,
   const tiles = costTiles(priced);
   const driving = Boolean(tiles[0]?.driving);
   const apart = tiles.filter(tileNotYet).map((x) => x.key);
-  const none = tiles.filter((x) => x.empty && !tileNotYet(x)).map((x) => x.key);
+  const absent = tiles.filter((x) => x.absent).map((x) => x.key);
+  const none = tiles.filter((x) => x.empty && !x.absent && !tileNotYet(x)).map((x) => x.key);
   const known = tiles.filter((x) => !x.empty && !tileNotYet(x));
   const soFar = apart.length > 0;
 
@@ -60,6 +62,7 @@ export function tripPriceView(priced, { span = 'trip', group = true, people = 1,
       once: known.filter((x) => x.key === 'travel' || x.key === 'around').map((x) => ({ key: x.key, eur: Math.round(x.eur / div) })),
       apart: apart.filter((k) => k !== 'stay' && k !== 'food'),
       none: none.filter((k) => k !== 'stay' && k !== 'food'),
+      absent,
     };
   }
 
@@ -72,5 +75,6 @@ export function tripPriceView(priced, { span = 'trip', group = true, people = 1,
     once: [],
     apart,
     none,
+    absent,
   };
 }

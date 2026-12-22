@@ -59,6 +59,24 @@ export function draftNext(steps) {
   return (steps || []).find((x) => x.state === 'now')?.id || null;
 }
 
+/** The five steps on a draft's card on Plan home, always these, always all in view (owner note 86 (5)). */
+export const TRAIL = ['booked', 'who', 'when', 'from', TRIPS_STEP];
+/** Where every other question counts: the ages under Wie, a trip under way under its own two; the fine-tune ones under the trips. */
+const TRAIL_OF = { ages: 'who', nowUntil: 'when', nowWhere: 'from' };
+
+/**
+ * A draft's five steps: [{ id, state }], exactly one 'now'.
+ *   next   the step the draft stands on (draftNext); Tell reads the words
+ *          behind every basic, so it stands on the first one still open
+ */
+export function draftTrail(s, next) {
+  const under = s.kind === 'now' ? { when: 'nowUntil', from: 'nowWhere' } : {};
+  const done = (id) => stepDone(s, under[id] || id) && !(id === 'who' && kidAgesMissing(s));
+  const at = next === 'tell' ? TRAIL.find((id) => !done(id)) || TRIPS_STEP
+    : TRAIL.includes(next) ? next : TRAIL_OF[next] || TRIPS_STEP;
+  return TRAIL.map((id) => ({ id, state: id === at ? 'now' : done(id) ? 'done' : 'todo' }));
+}
+
 /**
  * One device trip's circles from what is stored: its settings (tripsStore
  * settingsOf) and its kept place (flowMemory placeOf). Returns

@@ -5,6 +5,7 @@ import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
+import { ArrowDownIcon, ArrowUpIcon } from '../../components/Icons.jsx';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { CardMenu } from './parts.jsx';
@@ -96,7 +97,7 @@ export function ListCard({
       <article className="mte-lc-in" aria-labelledby={`mte-lc-${id}`}>
         <div className="mte-lc-ph">
           <span className="mte-lc-media" onClick={onOpen} aria-hidden="true">
-            {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="(min-width: 768px) 150px, 132px" />}
+            {media || <HeroImage url={img} city={title} iso2={iso2} className="mte-lc-img" maxWidth={480} ratio={[3, 4]} sizes="136px" />}
           </span>
           {corner && <span className="mte-lc-tl">{corner}</span>}
           <div className="mte-lc-place" ref={placeRef}>
@@ -133,7 +134,7 @@ export function ListCard({
             {pill && head}
             {children}
           </div>
-          {/* The facts block (round 9 C): one tinted panel for the card's facts; empty, it does not show. */}
+          {/* The facts stand on the ground, no panel round them (owner 2026-12-22, note 86 (15)); empty, it does not show. */}
           {mid && <div className="mte-lc-mid">{mid}</div>}
           {acts && (
             <div className="mte-lc-acts no-notes">
@@ -149,8 +150,9 @@ export function ListCard({
 
 /** The card's figure, at the top of the column (round 7: the photo is never
  *  cut for it; before, a notch cut into the photo's corner held it). */
-export function Notch({ children, none = false }) {
-  return <span className={`mte-lc-fig${none ? ' is-none' : ''}`} data-mte="fig">{children}</span>;
+export function Notch({ children, none = false, text = '' }) {
+  // A long amount steps down so it never reaches the notes and the menu on its row (comp: 7 signs at 34 px).
+  return <span className={`mte-lc-fig${none ? ' is-none' : ''}`} style={text.length > 7 ? { '--k': (7 / text.length).toFixed(3) } : undefined} data-mte="fig">{children}</span>;
 }
 
 /** The day figure in the notch; "Not yet" when the place has none. */
@@ -159,7 +161,7 @@ export function PricePill({ value, unit = '' }) {
   if (!Number.isFinite(value)) return <Notch none>{t('mte.notYet')}</Notch>;
   return (
     // The unit is said once, as the column's first line; here only for a screen reader.
-    <Notch><b className="num">{formatMoney(value)}</b>{unit && <span className="sr-only">{unit}</span>}</Notch>
+    <Notch text={formatMoney(value)}><b className="num">{formatMoney(value)}</b>{unit && <span className="sr-only">{unit}</span>}</Notch>
   );
 }
 
@@ -180,10 +182,10 @@ export function PhotoButton({ kind = 'heart', on = false, disabled = false, labe
   );
 }
 
-/** Line icons drawn for the card (owner 2026-12-09: "better icons for bed and food"), 1.75 px on a 24 grid. */
+/** Line icons drawn for the card (owner 2026-12-09: "better icons for bed and food"), 2 px on a 24 grid. */
 const LINE = {
-  bed: <><path d="M3.5 5v14M3.5 15.5h17V19M20.5 15.5v-3A2.5 2.5 0 0 0 18 10h-7v5.5" /><circle cx="7.2" cy="12" r="1.7" /></>,
-  food: <><path d="M6 3v5a2.5 2.5 0 0 0 5 0V3M8.5 3v18" /><path d="M18 21V3c-2.3 1.3-3.6 3.9-3.6 7.6V13H18" /></>,
+  bed: <><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="1.8" /></>,
+  food: <path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-1.7 1-2.5 3-2.5 6v3H17V3zM17 12v9" />,
   clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   climb: <><path d="M3.5 18l5.5-5.5 4 4 7-7" /><path d="M15 9.5h5v5" /></>,
   peak: <><path d="M3 19.5L10 8l3.5 5.8 2-3 5.5 8.7z" /><path d="M10 8V3.5l3.5 1.3L10 6" /></>,
@@ -194,9 +196,9 @@ const LINE = {
   noteAdd: <><path d="M5.5 4.5h13a2.5 2.5 0 0 1 2.5 2.5v7.5a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 3.5V17h-2A2.5 2.5 0 0 1 3 14.5V7a2.5 2.5 0 0 1 2.5-2.5z" /><path d="M12 7.8v5.4M9.3 10.5h5.4" /></>,
   people: <><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" /><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.7.6 2.7 2.2 3 4.7" /></>,
 };
-export function LineIcon({ name, size = 20 }) {
+export function LineIcon({ name, size = 22 }) {
   return (
-    <svg className="mte-lc-li" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+    <svg className="mte-lc-li" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{LINE[name]}</svg>
   );
 }
@@ -261,8 +263,8 @@ export function PriceMeter({ rank }) {
 }
 
 /**
- * The day split in two (owner 2026-12-09: "bed and food, a little icon each,
- * in a custom style"): each part as an icon tile with its figure. The parts
+ * The day split in two (owner 2026-12-22, comp phone 05): bed and food as two
+ * rows, the icon on the left and the amounts lined up on the right. The parts
  * are whole units that add up to the day figure exactly.
  */
 export function DaySplit({ day, bed }) {
@@ -272,11 +274,35 @@ export function DaySplit({ day, bed }) {
   const b = Math.min(Math.max(Math.round(bed), 0), total);
   const f = total - b;
   return (
-    // No bar, no tiles (owner 2026-12-09): each figure with its icon says the part.
     <p className="mte-lc-parts">
       <Fig icon="bed"><b className="num">{formatMoney(b)}</b><span className="sr-only">{t('mt.partBed')}</span></Fig>
       <Fig icon="food"><b className="num">{formatMoney(f)}</b><span className="sr-only">{t('mt.partFood')}</span></Fig>
     </p>
+  );
+}
+
+/**
+ * How the price moved since you saved it (owner 2026-12-22, note 86 (15)): the
+ * good news leads. Cheaper wears the terracotta disc; dearer says so with the
+ * arrow up on a quiet disc.
+ *
+ *   move  the difference in the unit the figure uses, negative is cheaper
+ */
+export function PriceMove({ move, date = '' }) {
+  const { t } = useI18n();
+  if (!move) return null;
+  const price = formatMoney(Math.abs(move));
+  const line = t(move < 0 ? 'mte.cheaperBy' : 'mte.dearerBy', { price });
+  const Arrow = move < 0 ? ArrowDownIcon : ArrowUpIcon;
+  return (
+    <div className={`mte-lc-move${move < 0 ? '' : ' is-up'}`} data-mte="move">
+      <i aria-hidden="true"><Arrow size={20} /></i>
+      <p aria-hidden="true" style={line.length > 17 ? { '--k': (17 / line.length).toFixed(3) } : undefined}>
+        <b className="num">{line}</b>
+        <span>{t('mte.sinceSaved')}</span>
+      </p>
+      <span className="sr-only">{t(move < 0 ? 'mt.lowerSince' : 'mt.higherSince', { price, date })}</span>
+    </div>
   );
 }
 

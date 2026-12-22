@@ -5,6 +5,7 @@ import { CameraIcon } from '../../components/Icons.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
 import { Button } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
+import { fallbackSrc } from '../../lib/heroImage.js';
 import { SheetShell } from '../../browse/SheetShell.jsx';
 import { MenuSheet, MenuRow } from '../../auth/mytrips/MenuSheet.jsx';
 import { useMedia } from '../../browse/settings/settingsBits.jsx';
@@ -14,11 +15,12 @@ import { rankProposals } from '../../lib/circles/rank.js';
 import { bestWindow } from '../../lib/circles/window.js';
 import { useTogether } from '../useTogether.js';
 import { usePlaceNames } from '../PlaceName.jsx';
-import { placeOf, airportsOf } from '../vrienden.js';
+import { placeOf } from '../vrienden.js';
 import { firstName, fmtShort, dateLocale } from '../parts.jsx';
 import { Face } from '../ui/Face.jsx';
 import { SubHead } from '../ui/SubHead.jsx';
-import { PaperHorizon, horizonOf } from '../ui/PaperHorizon.jsx';
+import { ClayCover, clayOf, clayClass, clayTone } from '../ui/ClayCover.jsx';
+import { usePhotoStrip } from '../ui/usePhotoStrip.js';
 import { useCircleDecided } from './circleDecided.js';
 import { paidBars, tripsOf, tripFigure } from './hubFacts.js';
 import { useCircleCover, useHubLedger, readCover } from './hubData.js';
@@ -26,15 +28,12 @@ import { useCircleFares } from './useCircleFares.js';
 import { useCirclePlan } from './circlePlans.js';
 import { useGroupPricer } from './useGroupPricer.js';
 import { leadOf } from './whereView.js';
-import { planFacts, planTiles, planStep, ticketSteps } from './nextStep.js';
+import { planFacts, planTiles, planBoard } from './nextStep.js';
 import { CircleCosts } from './CircleCosts.jsx';
-import { PlanTiles } from './PlanTiles.jsx';
-import { HubTrip } from './HubTrip.jsx';
+import { PlanBoard } from './PlanBoard.jsx';
 import { HubStyle } from './HubStyle.jsx';
 import { GroupStylePage } from './GroupStylePage.jsx';
 import { ChatGlyph, ReceiptGlyph } from './hubGlyphs.jsx';
-import { usePhotoTop } from './photoTop.js';
-import { styleName as styleNameOf } from '../../browse/styles/styleBits.jsx';
 import '../../styles/92-friends-r4-hub.css';
 import '../../styles/95-friends-r5-hub.css';
 
@@ -44,20 +43,17 @@ import '../../styles/95-friends-r5-hub.css';
  * bottom on the sand:
  *
  *   the photo      to the very top edge, under the status bar (the top
- *                  inset; photoTop.js tints an iPhone browser's own strip);
- *                  the group's own photo (085), else the leading place's,
- *                  else the drawn paper horizon. Back, Foto (a camera) and
+ *                  inset; the strip wears the photo's own top tone while it
+ *                  is on screen, usePhotoStrip); the group's own photo
+ *                  (085), else the leading place's, else its clay cover. Back, Foto (a camera) and
  *                  "..." on it; the name, the faces and "<n> mensen" under it
  *   two buttons    Vraag mee (opens Wie, where the group asks people along)
  *                  and Chat with its unread count (props.onOpenChat, lane C)
- *   Plan een reis  "stap x van 5", a five part bar and the tile grid
- *                  (PlanTiles: Wie and Wanneer, Waar wide, Reis and Klaar;
- *                  a locked step already shows what comes). Each tile opens
- *                  its step; the one that waits on you wears the terracotta
- *                  edge (round 4's NextDock line merged into the tiles)
+ *   Jullie plan    one brown board (PlanBoard, note 86 (12)): the step that
+ *                  is on as a large card with its one button, the others as
+ *                  rows, one count. Once made, the card opens the trip and
+ *                  the menu keeps the way to Besloten
  *   Stijl          the group's style, its Akkoord (HubStyle, 086)
- *   Jullie reis    a ticket that fills as the group decides, its one button
- *                  to the first open step (HubTrip)
  *   Kosten         compact: the figure or "Nog geen kosten", your balance,
  *                  and the add row (CircleCosts embed="add")
  *   Jullie reizen  the group's trips, coming and earlier, with their facts
@@ -81,7 +77,7 @@ function monthOf(iso, lang) {
   return new Intl.DateTimeFormat(dateLocale(lang), { month: 'long', timeZone: 'UTC' }).format(d);
 }
 
-/* The photo: an own photo, a catalogue place's licensed photo, or the paper horizon. */
+/* The photo: an own photo, a catalogue place's licensed photo, or the group's clay cover. */
 function coverImage(cover, destinations, fallbackId) {
   if (cover.photo) return { own: cover.photo };
   const id = cover.place || fallbackId;
@@ -94,7 +90,7 @@ function Cover({ img, variant, className }) {
     const d = img.dest;
     return <HeroImage url={d.image.url} image={d.image} city={d.city} iso2={d.iso2} className={className} maxWidth={1600} sizes="(min-width: 1024px) 60vw, 100vw" />;
   }
-  return <PaperHorizon variant={variant} className={className} />;
+  return <ClayCover variant={variant} className={className} />;
 }
 
 /* "€ 1.284,60" with the cents small, as Reizen's Kosten draws a total. */
@@ -134,10 +130,12 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
   const [note, setNote] = useState('');
   const moreRef = useRef(null);
   const fotoRef = useRef(null);
+  const heroRef = useRef(null);
   const back = () => onView('home');
   const firstPlace = c ? (lead || c.proposals[0])?.destId || null : null;
   const img = c ? coverImage(cover, destinations, firstPlace) : null;
-  usePhotoTop(Boolean(img));
+  const clay = clayOf(c ? c.id : '');
+  const tone = usePhotoStrip(img?.own || (img?.dest ? fallbackSrc(img.dest.image.url, 120) : ''), heroRef, Boolean(c), img ? '' : clayTone(clay));
 
   if (!c) {
     return (
@@ -153,12 +151,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
     const m = c.members.find((x) => x.userId === uid);
     return firstName(m?.name || m?.handle || '');
   };
-  const person = (uid) => {
-    const m = c.members.find((x) => x.userId === uid);
-    return m ? { id: uid, name: nameOf(uid), face: m.name || m.handle || '', emoji: m.emoji || '' } : null;
-  };
   const isMember = c.ownerId === me || c.myStatus === 'joined';
-  const isOwner = c.ownerId === me;
 
   /* ---- Kosten: the figure, your balance, who paid what (desktop) */
   const people = joined.map((m) => ({ id: m.userId, name: nameOf(m.userId), face: m.name || m.handle }));
@@ -173,26 +166,20 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
   const showCosts = ledger.ready && !ledger.missing;
   const anyCost = ledger.totalCents > 0;
 
-  /* ---- Plan een reis and Jullie reis */
+  /* ---- Jullie plan */
   const leadName = lead ? name(lead.destId) : '';
-  const leadPhoto = lead ? placeOf(destinations, [lead.destId]).photo?.image || null : null;
-  const myFare = fares.rows[0]?.fares?.[me];
+  // By train or car there is no fare to add (StepTravel prices the plane alone).
+  const way = (plan.ready && plan.ways[me]) || 'plane';
+  const myFare = way === 'plane' || way === 'any' ? fares.rows[0]?.fares?.[me] : null;
   const priced = lead ? groupCosts?.get?.(lead.destId) : null;
   const dayEur = priced?.dayEur;
   const figure = lead && win ? tripFigure({ fare: Number.isFinite(myFare) ? myFare : null, dayEur: Number.isFinite(dayEur) ? dayEur : null, day: priced?.day || null, nights: win.nights }) : null;
   // 086's deadline and closing live on the plan; the store's circle may not carry them.
   const withClock = { ...c, voteEndsAt: plan.voteEndsAt || c.voteEndsAt || null, votesClosedAt: plan.votesClosedAt || c.votesClosedAt || null };
-  const facts = planFacts(withClock, me, { lead, leadName, win, decided: Boolean(decided.planId), chosen: Boolean(plan.chosenId), figure });
+  const facts = planFacts(withClock, me, { lead, leadName, win, decided: Boolean(decided.planId), chosen: Boolean(plan.chosenId), figure, way });
   const tiles = planTiles(facts);
-  const step = planStep(tiles);
-  const oks = plan.styleOks || {};
-  const agreedN = plan.style ? joined.filter((m) => m.userId === c.ownerId || oks[m.userId] === plan.styleRev).length : 0;
-  const ticket = ticketSteps(facts, { has: plan.has086, set: Boolean(plan.style), agreed: agreedN, of: joined.length });
-  const meMember = c.members.find((m) => m.userId === me) || null;
-  const codes = lead ? { from: meMember?.homeAirport || '', to: airportsOf(destinations?.[lead.destId], lead.destId)[0] || '' } : null;
-  const faceOf = (m) => ({ id: m.userId, name: m.name || m.handle || '', emoji: m.emoji || '' });
+  const board = planBoard(facts, tiles);
   const invited = c.members.filter((m) => m.status === 'invited');
-  const faces = { joined: joined.map(faceOf), invited: invited.map(faceOf) };
   const headCount = joined.length + invited.length;
 
   /* ---- Jullie reizen */
@@ -236,11 +223,11 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
   );
 
   return (
-    <div className={`tg-page vr-page fr-page fr-sub-page f3-hub f4-hub f5-hub${img ? '' : ' is-paper'}`}>
+    <div className={`tg-page vr-page fr-page fr-sub-page f3-hub f4-hub f5-hub${img ? '' : ` is-clay ${clayClass(clay)}`}`}>
       <div className="f4-top">
-        <header className="f3-hub-hero">
-          <Cover img={img} variant={horizonOf(c.id)} className="f3-hub-img" />
-          {img && <span className="f3-hub-scrim" aria-hidden="true" />}
+        <header className="f3-hub-hero" ref={heroRef} style={tone ? { '--fv-tone': tone } : undefined}>
+          <Cover img={img} variant={clay} className="f3-hub-img" />
+          <span className="f3-hub-scrim" aria-hidden="true" />
           <div className="f3-hub-bar">
             <Pressable className="f4-glass f4-back" haptic="tick" onClick={back}>
               <HouseIcon.back size={20} /><span className="f4-back-w">{t('fr.groups')}</span>
@@ -260,7 +247,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
             <div className="f3-hub-who">
               <span className="f3-hub-faces" aria-hidden="true">
                 {joined.slice(0, 4).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" />)}
-                {invited.slice(0, Math.max(0, 5 - Math.min(4, joined.length))).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" state="open" />)}
+                {invited.slice(0, Math.max(0, 5 - Math.min(4, joined.length))).map((m) => <Face key={m.userId} id={m.userId} me={me} name={m.name || m.handle} size="s" state="asked" />)}
               </span>
               <span className="f3-hub-names">{t(headCount === 1 ? 'f5h.people1' : 'f5h.people', { n: headCount })}</span>
             </div>
@@ -272,25 +259,12 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
         </div>
       </div>
 
-      <section className="f3-hub-sec f4-plan f5-plan" aria-labelledby="f3-hub-plan-h">
-        <div className="f3-hub-lbl">
-          <h2 id="f3-hub-plan-h">{t('f3.hubPlan')}</h2>
-          <span className="f5-stepof">{t('f5h.stepOf', { x: step.at, n: step.of })}</span>
-        </div>
-        <span className="f5-bar" aria-hidden="true">
-          {tiles.map((x, i) => <i key={x.view} className={i < step.at ? 'is-on' : ''} />)}
-        </span>
-        <PlanTiles tiles={tiles} faces={faces} me={me} photo={leadPhoto} codes={codes} person={person} nameOf={nameOf}
-          listNames={(names) => listNames(names, lang)} onOpen={openStep} />
-      </section>
+      <PlanBoard tiles={tiles} board={board} me={me} place={leadName} canOpenTrip={Boolean(madeId)} nameOf={nameOf}
+        listNames={(names) => listNames(names, lang)} onOpen={openStep} onOpenTrip={() => onOpenTripPlan?.(madeId)} />
 
       {!wide && styleBlock}
 
       <div className="f5-lower">
-        <HubTrip ticket={ticket} win={win} lead={lead} leadName={leadName} whereWord={{ voted: facts.joined.length - facts.noVotes.length, of: facts.joined.length }}
-          styleName={plan.style ? styleNameOf(t, plan.style) : ''} faces={faces.joined} me={me} isOwner={isOwner} madeId={madeId}
-          onOpen={openStep} onStyle={() => setStyleOpen(true)} onOpenTripPlan={onOpenTripPlan} />
-
         {showCosts && (
           <section className="f3-hub-sec f5-costs" aria-labelledby="f3-hub-costs-h">
             <div className="f3-hub-lbl"><h2 id="f3-hub-costs-h">{t('f3.hubCosts')}</h2></div>
@@ -349,7 +323,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
                 <Pressable key={x.groupId || x.planId} className="f3-hub-trip" haptic="tick" disabled={!x.planId}
                   onClick={() => { if (x.planId) onOpenTripPlan?.(x.planId); }}>
                   <span className="f3-hub-trip-ph">
-                    {ph?.url ? <HeroImage url={ph.url} image={ph} className="f3-hub-trip-img" maxWidth={480} sizes="45vw" /> : <PaperHorizon variant={horizonOf(x.groupId || x.planId)} className="f3-hub-trip-img" />}
+                    {ph?.url ? <HeroImage url={ph.url} image={ph} className="f3-hub-trip-img" maxWidth={960} sizes="45vw" /> : <ClayCover variant={clayOf(x.groupId || x.planId)} className="f3-hub-trip-img" />}
                     {chip && <span className="f3-hub-chip">{chip}</span>}
                   </span>
                   <b>{place}</b>
@@ -377,7 +351,7 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
                   <span className="f3-hub-place-ph">
                     {photo?.image?.url
                       ? <HeroImage url={photo.image.url} image={photo.image} className="f3-hub-place-img" maxWidth={640} sizes="(min-width: 1024px) 200px, 45vw" ratio={[1, 1]} />
-                      : <PaperHorizon variant={horizonOf(p.id)} className="f3-hub-place-img" />}
+                      : <ClayCover variant={clayOf(p.id)} className="f3-hub-place-img" />}
                     <Face id={p.createdBy} me={me} name={nameOf(p.createdBy)} size="xs" className="f3-hub-by" />
                   </span>
                   <b>{name(p.destId)}</b>
@@ -395,6 +369,8 @@ export function CircleHub({ circleId, onView, headRef, destinations, costs = nul
           {cover.ready && isMember && (
             <MenuRow icon={<HouseIcon.picture size={20} />} onClick={() => { setMenu(false); setCoverOpen(true); }}>{t('f3.hubPhotoTitle')}</MenuRow>
           )}
+          {/* Once made, the board's card opens the trip itself, so Klaar's own page (Besloten) stands here. */}
+          {madeId && <MenuRow icon={<HouseIcon.check size={20} />} onClick={() => { setMenu(false); openStep('circlepick'); }}>{t('fr.decided')}</MenuRow>}
           {madeId && <MenuRow icon={<HouseIcon.route size={20} />} onClick={() => { setMenu(false); onOpenTripPlan?.(madeId); }}>{t('saved.openTrip')}</MenuRow>}
         </MenuSheet>
       )}

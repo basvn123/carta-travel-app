@@ -1,20 +1,21 @@
-// K1, Plan round 1b, lane T (comp v6, owner notes 77 and 78): the top that
-// stretches on a pull, Van naming a country once, and the kind sheet's trip
+// K1, Plan round 1b, lane T (comp v6, owner notes 77 and 78; the all-tabs
+// polish round, notes 86 and 87): the top, Van naming a country once, and the kind sheet's trip
 // under way. Run: node --test tests/planRound1bTop.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { stretchScale } from '../src/planner/flow/home/usePullStretch.js';
+import { existsSync, readFileSync } from 'node:fs';
 import { countryCodeOf, fromLabel } from '../src/planner/flow/home/fromLabel.js';
 import { tripOnNow } from '../src/planner/flow/home/tripOnNow.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('stretchScale: the photo grows by exactly the pull, from its foot; no pull, no change', () => {
-  assert.equal(stretchScale(90, 300), 1.3);
-  assert.equal(stretchScale(0, 300), 1);
-  assert.equal(stretchScale(-20, 300), 1);
-  assert.equal(stretchScale(50, 0), 1);
+test('the top: the photo to the very top, no bounce, no stretch, sand to the foot (notes 86 and 87)', () => {
+  assert.equal(existsSync(new URL('../src/planner/flow/home/usePullStretch.js', import.meta.url)), false);
+  const css = read('src/styles/99-polish-p.css');
+  assert.match(css, /html\.pf-photo-top \.ptop \.pfx-photo::before \{[^}]*linear-gradient\(180deg, var\(--photo-top\)/, 'the photo melts into the strip');
+  assert.match(css, /transparent var\(--space-9\), var\(--plan-sand\) var\(--space-9\)/, 'the ground under it is sand');
+  assert.doesNotMatch(css, /var\(--surface-page\)|ptop-stretch/);
+  assert.match(read('src/styles/86-plan-flow.css'), /overscroll-behavior: none;/);
 });
 
 test('countryCodeOf: a country in English or the app language, never a town', () => {

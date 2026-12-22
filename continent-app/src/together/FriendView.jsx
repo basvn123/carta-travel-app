@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { useI18n } from '../i18n/index.jsx';
 import { Pressable } from '../components/ui/Pressable.jsx';
 import { HouseIcon } from '../components/HouseIcons.jsx';
@@ -249,10 +250,10 @@ export function FriendView({
                 <li key={d.id}>
                   {/* The whole tile plans the place (note 68d: no pill on it). */}
                   {onPlanPlace ? (
-                    <Pressable className="fp-tile" haptic="tick" aria-label={`${t('tg.planTogether')}: ${d.city}`} onClick={() => onPlanPlace(d.id)}>
-                      {img}<b aria-hidden="true">{d.city}</b>
+                    <Pressable className="fp-tile" haptic="tick" aria-label={`${t('tg.planTogether')}: ${localTownName(d.id, d.city, t.lang)}`} onClick={() => onPlanPlace(d.id)}>
+                      {img}<b aria-hidden="true">{localTownName(d.id, d.city, t.lang)}</b>
                     </Pressable>
-                  ) : <span className="fp-tile">{img}<b>{d.city}</b></span>}
+                  ) : <span className="fp-tile">{img}<b>{localTownName(d.id, d.city, t.lang)}</b></span>}
                 </li>
               );
             })}

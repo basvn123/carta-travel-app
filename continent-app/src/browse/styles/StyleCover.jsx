@@ -4,7 +4,7 @@ import couple from '../../assets/styles/couple.webp';
 import family from '../../assets/styles/family.webp';
 import friends from '../../assets/styles/friends.webp';
 import group from '../../assets/styles/group.webp';
-import { coverKind } from './studioSteps.js';
+import { coverOf } from './studioSteps.js';
 
 /**
  * The covers of the travel styles (K1 round 4, comp v9, owner note 65):
@@ -23,13 +23,10 @@ import { coverKind } from './studioSteps.js';
  * effect now.
  */
 const COVERS = { solo, couple, family, friends, group };
-/** A tone's template (lib/travelStyles.js TEMPLATES), for callers that
- *  pass only the tone. */
-const KIND_OF_TONE = { sun: 'solo', umber: 'couple', sea: 'family', lagoon: 'friends', mist: 'group' };
 
 // eslint-disable-next-line no-unused-vars -- `mark` stays in the props for its callers
 export function StyleCover({ style = null, kind = '', tone = 'umber', mark = true, className = '' }) {
-  const k = (COVERS[kind] && kind) || coverKind(style) || KIND_OF_TONE[tone] || 'couple';
+  const k = (COVERS[kind] && kind) || coverOf(style, tone);
   return (
     <span className={`scv is-${k}${className ? ` ${className}` : ''}`} aria-hidden="true">
       <img className="scv-img" src={COVERS[k]} alt="" width="960" height="640" decoding="async" draggable="false" />

@@ -33,6 +33,8 @@ import { CreateScreen } from './setupScreens.jsx';
 import { StyleHeld, useTripStyleDoor } from './StyleBar.jsx';
 import { TripSettingsSheet } from './TripSettingsSheet.jsx';
 import { PlanHome } from './PlanHome.jsx';
+import { usePlaceNames } from '../finder/usePlaceNames.js';
+import { cityLabel, destCityLabel } from '../../lib/placeName.js';
 import { showKeptNext } from '../../lib/recommend/keptStore.js';
 import { CartaTrips } from './CartaTrips.jsx';
 import { PageBar } from '../../browse/PageBar.jsx';
@@ -743,7 +745,19 @@ function useHomeTrips(destinations, home = true) {
       for (const id of ids) { const u = dest[id]?.image?.url; if (u) return u; }
       return '';
     };
-    const towns = (ids) => [...new Set(ids.map((id) => dest[id]?.city).filter(Boolean))].slice(0, 2).join(', ');
+    // The first two towns name a trip that has no name of its own; their ids
+    // go along, so the home says them in the reader's language (note 86).
+    const townIds = (ids) => {
+      const seen = new Set();
+      return ids.filter((id) => { const c = dest[id]?.city; return c && !seen.has(c) && seen.add(c); }).slice(0, 2);
+    };
+    const towns = (ids) => townIds(ids).map((id) => destCityLabel(dest[id])).join(', ');
+    // A stored name that is only the town it goes to counts as no name of its own.
+    const nameIds = (name, ids) => {
+      const own = cityLabel((name || '').trim());
+      const two = townIds(ids);
+      return !named(own, ids) || own === towns(ids) ? two : two.filter((id) => destCityLabel(dest[id]) === own);
+    };
     // G12 L12: a trip's countries, so the door's plan again knows where the traveller has been.
     const isoOf = (ids) => [...new Set(ids.map((id) => String(dest[id]?.iso2 || '').toUpperCase()).filter(Boolean))];
     // T890: a name that is only the country a finder trip landed with
@@ -761,6 +775,7 @@ function useHomeTrips(destinations, home = true) {
       active: x.active,
       planId: x.meta.planId,
       name: named(x.meta.name, x.meta.stops) || towns(x.meta.stops) || untitled(x.meta.nights),
+      nameIds: nameIds(x.meta.name, x.meta.stops),
       updatedAt: x.updatedAt || 0,
       cover: x.meta.cover || photo(x.meta.stops),
       start: x.meta.start,
@@ -781,6 +796,7 @@ function useHomeTrips(destinations, home = true) {
         id: `plan-${p.id}`,
         planId: p.id,
         name: named(p.label, ids) || towns(ids) || (p.cities || []).slice(0, 2).join(', ') || untitled(nights),
+        nameIds: nameIds(p.label, ids),
         updatedAt: Date.parse(p.updated_at || p.created_at || '') || 0,
         cover: photo(ids),
         start: p.start_date || '',
@@ -795,7 +811,11 @@ function useHomeTrips(destinations, home = true) {
     });
     return [...device, ...account];
   }, [destinations, plans, tick, bump, t, home]); // eslint-disable-line react-hooks/exhaustive-deps -- tick, bump and home re-read the device list
-  return [list, removePlan];
+  const { lang } = useI18n();
+  const names = usePlaceNames(list.flatMap((x) => x.nameIds), destinations, lang);
+  const said = useMemo(() => list.map((x) => (x.nameIds.some((id) => names[id])
+    ? { ...x, name: x.nameIds.map((id) => names[id] || destCityLabel(destinations?.[id])).join(', ') } : x)), [list, names, destinations]);
+  return [said, removePlan];
 }
 
 /** One large choice of the kind sheets (comp v6-7): its sign, its words, the arrow. */

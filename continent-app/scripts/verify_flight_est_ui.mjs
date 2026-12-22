@@ -12,10 +12,9 @@
 //   2. a typed fare of EUR 240 (ownFlight): the receipt shows that row at
 //      EUR 240 and its rows, that one included, add up to the total.
 //   3. (T278) the same typed fare landing at Bergamo with Lake Como as the
-//      first stop (anchorId, as the wizard sets it): the receipt prices the
-//      Bergamo to Lake Como transfer, and it counts. A typed fare also keeps
-//      the airport transfers the routed flight would have had (same row or
-//      none, as case 1 shows it on this screen size).
+//      first stop (anchorId, as the wizard sets it): Getting around is the
+//      hop between the stops alone; no total holds the way from the airport
+//      (K1, note 86).
 // T278 also checks that a route row names no carrier and no time (both came
 // from the frozen snapshots), and that the trip editor's own-fare block has
 // a way back to the routed view.
@@ -141,13 +140,13 @@ try {
         else ok(`${where} the route card reads the typed fare`);
         if (/not available yet/i.test(routeText)) fail(`${where} an unpriced flight card shows beside the typed fare`);
         if (c.name === 'own-anchor') {
-          // T278: the typed fare lands at Bergamo, so the Bergamo to Lake Como
-          // transfer counts in Getting around beyond the Como to Venice hop.
+          // K1 (note 86): the typed fare lands at Bergamo; the way from there
+          // to Lake Como is in no total, so Getting around is the hop alone.
           const around = card.rows.find((r) => r.label === 'Getting around')?.eur;
           const hops = await page.locator('.tpg-route .jr-card.is-hop .money').allInnerTexts();
           const hopSum = hops.reduce((t, h) => t + Number(h.replace(/[^\d.]/g, '')), 0);
-          if (!(around > hopSum)) fail(`${where} Getting around (€${around}) holds no transfer beyond the hops (€${hopSum})`);
-          else ok(`${where} the Bergamo to Lake Como transfer is priced (€${Math.round(around)} vs hops €${hopSum})`);
+          if (Math.abs((around || 0) - hopSum) > hops.length + 1) fail(`${where} Getting around (€${around}) is not the hops alone (€${hopSum})`);
+          else ok(`${where} Getting around is the hops alone, no airport transfer (€${Math.round(around || 0)} vs hops €${hopSum})`);
         }
         if (!(Math.abs(sum - card.total) <= card.rows.length)) fail(`${where} rows add up to €${sum}, the total says €${card.total}`);
         else if (!(card.total >= OWN_FARE)) fail(`${where} the total €${card.total} is below the typed fare`);

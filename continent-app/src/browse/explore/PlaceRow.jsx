@@ -3,7 +3,7 @@ import { WaterQualityBadge, swimRelevant } from '../../components/WaterQualityBa
 import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { regionLine } from '../../lib/placeOverview.js';
-import { localNameOf } from '../../lib/search/localNames.js';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { countryName } from '../../lib/countryName.js';
 import { useSettledFigure } from '../../lib/figureChange.js';
@@ -65,8 +65,7 @@ export const PlaceRow = React.memo(function PlaceRow({
 }) {
   const score = rating || p.rating;
   const { lang } = useI18n();
-  // A row a search pick opened says the name picked (Florenz), G12.
-  const name = localNameOf(p.id, lang) || p.city;
+  const name = localTownName(p.id, p.city, lang);
   const figRef = React.useRef(null);
   useSettledFigure(figRef, p.cost?.dayEur ?? null);
   return (

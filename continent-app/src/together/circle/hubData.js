@@ -14,7 +14,7 @@
  * is there (42703 when it is not) and no 085 column is read before that call
  * said yes. Under ?friendsmock the fixture in hubMock.js stands in.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getSupabase } from '../../lib/supabaseClient.js';
 import { IS_FRIENDS_MOCK } from '../friendsMock.js';
 import { MOCK_COVER_APPLIED, mockCover, setMockCover } from './hubMock.js';
@@ -46,6 +46,46 @@ export async function loadCircleCover(circleId) {
   const { data, error } = await supabase.from('circles').select('cover_place, cover_photo').eq('id', circleId).maybeSingle();
   if (error) throw error;
   return { place: data?.cover_place || null, photo: data?.cover_photo || null };
+}
+
+/** The covers of several groups in one read -> { id: { place, photo } }. */
+async function loadCircleCovers(ids) {
+  if (IS_FRIENDS_MOCK) return Object.fromEntries(ids.map((id) => [id, mockCover(id)]));
+  const supabase = await getSupabase();
+  if (!supabase) throw new Error('offline');
+  const { data, error } = await supabase.from('circles').select('id, cover_place, cover_photo').in('id', ids);
+  if (error) throw error;
+  return Object.fromEntries((data || []).map((r) => [r.id, { place: r.cover_place || null, photo: r.cover_photo || null }]));
+}
+
+/* Covers already read, so Groepen draws them at once on the next visit. */
+let seenCovers = {};
+
+/**
+ * The chosen photos for Groepen (note 86 (14): the list ignored 085):
+ * { ready, of(id) }. `ready` is false until the first answer, so a tile holds
+ * its ground instead of showing a cover that a photo then replaces.
+ */
+export function useCircleCovers(circleIds) {
+  const key = [...circleIds].sort().join(',');
+  const [st, setSt] = useState({ key: '', map: seenCovers });
+  useEffect(() => {
+    let live = true;
+    const ids = key ? key.split(',') : [];
+    if (!ids.length) return undefined;
+    circleCoverReady()
+      .then((ok) => (ok ? loadCircleCovers(ids) : {}))
+      .catch(() => ({}))
+      .then((map) => {
+        seenCovers = { ...seenCovers, ...map };
+        if (live) setSt({ key, map: seenCovers });
+      });
+    return () => { live = false; };
+  }, [key]);
+  return useMemo(() => ({
+    ready: !key || st.key === key || key.split(',').every((id) => id in st.map),
+    of: (id) => st.map[id] || null,
+  }), [key, st]);
 }
 
 /** A joined member chooses the group's photo: a place id, or an own photo (a JPEG data URL). */
@@ -85,6 +125,7 @@ export function useCircleCover(circleId) {
     setSt((s) => ({ ...s, place: next.place || null, photo: next.photo || null }));
     try {
       await saveCircleCover(circleId, next);
+      seenCovers = { ...seenCovers, [circleId]: { place: next.place || null, photo: next.photo || null } };
       return true;
     } catch {
       setSt(before);

@@ -639,6 +639,25 @@ if (await planBtn.count()) {
     });
     check('trip page: a pass figure is its seats times the fare plus the bags', passOk, pass.length ? JSON.stringify(pass[0]) : 'no pass (no flight priced)');
     check('trip page: no sideways scroll', (await overflow()) <= 1, `${await overflow()}px`);
+    // K1 all-tabs polish (notes 86, 87): no airport transfer in any row, nothing but discs on the line,
+    // and below 1024 px one pill at the foot with the total inside, no dock edge over it.
+    const calm = await page.evaluate(() => {
+      const steps = document.querySelector('.tpg-reel .itin-steps');
+      const x = steps.getBoundingClientRect().left + 28.5;
+      const onLine = [...steps.querySelectorAll('b, small, span, time')].filter((e) => {
+        if (e.closest('.itin-flight, .sr-only') || !e.textContent.trim() || e.children.length) return false;
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.left < x && r.right > x;
+      }).map((e) => e.textContent.trim().slice(0, 30));
+      const go = document.querySelector('.tpg-dock .tpg-dock-go');
+      const edge = document.querySelector('.bottom-nav-edge');
+      return {
+        transfer: document.querySelectorAll('.transfer-picker, .itin-transfer, .itin-airport-hop, .itin-air').length, onLine,
+        pill: go ? { n: document.querySelectorAll('.tpg-dock button').length, fig: go.querySelector('.money')?.textContent || '', edge: edge ? getComputedStyle(edge).display : 'none' } : null,
+      };
+    });
+    check('trip page: no airport transfer, nothing crosses the line', calm.transfer === 0 && calm.onLine.length === 0, JSON.stringify(calm.onLine));
+    if (W < 1024) check('trip page: the foot is one pill with the total inside, no dock edge over it', Boolean(calm.pill) && calm.pill.n === 1 && /\d/.test(calm.pill.fig) && calm.pill.edge === 'none', JSON.stringify(calm.pill));
     // Commit 5b (P51): a town has one menu, no row of icon buttons.
     check('trip page: one menu a town, no tool row', (await page.locator('.itin-stop-acts').count()) === 0
       && (await page.locator('.itin-stop-more').count()) === (await page.locator('.itin-stopcard.is-editable').count()));
@@ -753,10 +772,10 @@ if (await planBtn.count()) {
         ownInActs: acts ? acts.querySelectorAll('.plan-paid-add, .plan-paid').length : 0,
         fig: p.querySelector('.itin-pass-fig .money')?.textContent || '',
         makeup: p.querySelector('.itin-pass-makeup')?.textContent || '',
-        mark: p.querySelectorAll('.tpass-head .flt-mark').length,
-        airline: p.querySelector('.tpass-head b')?.textContent.trim() || '',
-        codes: [...p.querySelectorAll('.tpass-end b')].map((b) => b.textContent.trim()),
-        times: [...p.querySelectorAll('.tpass-end > span')].map((b) => b.textContent.trim()),
+        mark: p.querySelectorAll('.ftk-head .flt-mark').length,
+        airline: p.querySelector('.ftk-head b')?.textContent.trim() || '',
+        codes: [...p.querySelectorAll('.ftk-end b')].map((b) => b.textContent.trim()),
+        times: [...p.querySelectorAll('.ftk-end > span')].map((b) => b.textContent.trim()),
         forH: Math.round(p.querySelector('.itin-pass-for')?.getBoundingClientRect().height || 0),
         footH: Math.round(p.querySelector('.itin-pass-foot')?.getBoundingClientRect().height || 0),
         figTop: Math.round(p.querySelector('.itin-pass-fig')?.getBoundingClientRect().top || 0),
@@ -765,8 +784,9 @@ if (await planBtn.count()) {
       };
     }));
     const cream = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--plan-cream)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
-    // Judgement plan B: the pass is the cream card itself, straight on the ground (no card around it).
-    check('trip page: each pass is one cream pass (no white card, no box around it)', passes.every((p) => p.inner === cream && /rgba\(0, 0, 0, 0\)|transparent/.test(p.li)), passes.length ? `${passes[0].li} / ${passes[0].inner}` : 'no pass');
+    const tile = await page.evaluate(() => { const d = document.createElement('i'); d.style.background = 'var(--r2-tile)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+    // K1 all-tabs polish (note 87): a booked way is the ticket on the tile tone, straight on the ground (no card around it).
+    check('trip page: each pass is one ticket on the tile tone (no white card, no box around it)', passes.every((p) => p.inner === tile && /rgba\(0, 0, 0, 0\)|transparent/.test(p.li)), passes.length ? `${passes[0].li} / ${passes[0].inner}` : 'no pass');
     check('trip page: a pass shows the airline with its mark, both codes and both times', passes.every((p) => p.mark === 1 && p.airline && p.codes.length === 2 && p.codes.every((c) => /^[A-Z]{3}$/.test(c)) && p.times.length === 2),
       passes.length ? JSON.stringify({ a: passes[0].airline, c: passes[0].codes, t: passes[0].times }) : 'no pass');
     check('trip page: the fare is one line beside Change and Book, Own fare outside the pass', passes.every((p) => p.forH > 0 && p.forH <= 16 && p.footH <= 66 && Math.abs(p.figTop - p.actsTop) <= 24 && p.ownInside === 0),
@@ -776,8 +796,8 @@ if (await planBtn.count()) {
     check('trip page: no Own fare row beside a pass until it is asked for', (await page.locator('.tpg-reel .itin-pass-own:visible').count()) === 0);
     // Judgement plan A2: the flight's length stands over the pass's line when both times are known.
     const lens = await page.evaluate(() => [...document.querySelectorAll('.tpg-reel .itin-flight.is-pass')].map((p) => ({
-      times: p.querySelectorAll('.tpass-end > span').length, len: p.querySelector('.tpass-len')?.textContent.trim() || '',
-      above: (p.querySelector('.tpass-len')?.getBoundingClientRect().bottom || 0) <= (p.querySelector('.tpass-mid i')?.getBoundingClientRect().top || 0) + 1,
+      times: p.querySelectorAll('.ftk-end > span').length, len: p.querySelector('.tpass-len')?.textContent.trim() || '',
+      above: (p.querySelector('.tpass-len')?.getBoundingClientRect().bottom || 0) <= (p.querySelector('.ftk-arc')?.getBoundingClientRect().top || 0) + 1,
     })));
     check('trip page: a pass with both times prints the flight\'s length over its line', lens.every((l) => l.times < 2 || (/\d/.test(l.len) && l.above)), JSON.stringify(lens));
     // Before you go is one kit row; its sheet holds every tip on cream, never white.
@@ -796,10 +816,10 @@ if (await planBtn.count()) {
     const changeBtn = page.locator('.tpg-reel .itin-flight.is-pass .itin-change-flight').first();
     if (await changeBtn.count()) {
       await changeBtn.click();
-      await page.waitForSelector('.tpf-own', { timeout: 5000 }).catch(() => {});
-      await page.locator('.tpf-own').click().catch(() => {});
+      await page.waitForSelector('.tfs-own', { timeout: 5000 }).catch(() => {});
+      await page.locator('.tfs-own').click().catch(() => {});
       await page.waitForTimeout(700);
-      const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.tpf-sheet').length }));
+      const own = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.tpg-reel .itin-pass-own')].filter((e) => e.offsetParent).length, focused: document.activeElement?.id || '', sheet: document.querySelectorAll('.fsheet.tfs').length }));
       check('trip page: Change, then "Add your own fare" opens the fare field on the route', own.rows === 1 && own.focused === 'paid-out' && own.sheet === 0, JSON.stringify(own));
       if (own.sheet) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
       await page.evaluate(() => document.activeElement?.blur?.());

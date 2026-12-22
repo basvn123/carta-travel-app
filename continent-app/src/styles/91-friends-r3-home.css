@@ -92,13 +92,7 @@
   background: linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--umber-950) 74%, transparent) 100%);
   pointer-events: none;
 }
-.f3-tile-ground {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(120% 80% at 20% 10%, color-mix(in srgb, var(--plan-cream) 40%, transparent), transparent 60%),
-    color-mix(in srgb, var(--plan-disc-bg) 70%, var(--umber-300));
-}
+
 .f3-tile-foot {
   position: absolute;
   inset-inline: var(--space-3);
@@ -132,29 +126,6 @@
 }
 .f3-leaf-m { background: var(--action); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; line-height: 18px; text-transform: uppercase; }
 .f3-leaf-d { font-size: var(--text-lead); font-weight: 800; line-height: 26px; }
-
-/* The first tile: a new group. A soft terracotta field with the plus, never a dashed drop zone (owner note 61). */
-.f3-tile-new {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--space-3);
-  background: var(--fr-req-blob);
-  color: var(--action);
-}
-.f3-tile-plus {
-  display: grid;
-  place-items: center;
-  inline-size: 56px;
-  block-size: 56px;
-  border-radius: var(--radius-pill);
-  background: var(--action);
-  color: var(--action-text);
-  box-shadow: var(--elev-plus);
-  transition: transform var(--dur-press) var(--ease-tick);
-}
-.f3-tile-new:active .f3-tile-plus { transform: scale(.94); }
-.f3-tile-new-t { font-size: var(--text-body); font-weight: 800; }
 
 /* ---------------------------------------------------------- the sheet: what friends see */
 .f3-seen .f3-seen-card {
@@ -196,6 +167,6 @@
 .f3-seen-me { margin-block-start: var(--space-1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .f3-ring-arcs circle, .f3-tile-plus { transition: none; }
+  .f3-ring-arcs circle { transition: none; }
 }
 .f3-seen-ground .f3c-purse-lines { z-index: 0; }

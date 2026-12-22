@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
 import { Button, Money } from '../components/ui/index.js';
@@ -82,7 +83,7 @@ export function MapPlacePanel({
   const cls = `mpp${compact ? ' mpp--compact' : ' mpp--float'}${picked ? ' is-picked' : ''}`;
   return (
     <section ref={rootRef} className={cls}
-      aria-label={picked ? picked.city : t('mapPanel.aria')}>
+      aria-label={picked ? localTownName(picked.id, picked.city, t.lang) : t('mapPanel.aria')}>
       {picked ? (
         <PickedPlace p={picked} ov={overviewOf(picked)} headRef={headRef} t={t}
           onBack={onBack} onOpen={() => onOpen(picked.id)}
@@ -155,12 +156,12 @@ function PickedPlace({ p, ov, headRef, t, onBack, onOpen, fav, onToggleFav, comp
         <HeroImage url={p.image} image={p.photo} city={p.city} iso2={p.iso2} className="mpp-img"
           maxWidth={800} sizes={compact ? '100vw' : '400px'} ratio={[4, 3]} />
         {onToggleFav && (
-          <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={p.city}
+          <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={localTownName(p.id, p.city, t.lang)}
             tone="photo" className="mpp-save" />
         )}
       </div>
       <div className="mpp-head">
-        <h2 className="mpp-name" ref={headRef} tabIndex={-1}>{p.city}</h2>
+        <h2 className="mpp-name" ref={headRef} tabIndex={-1}>{localTownName(p.id, p.city, t.lang)}</h2>
         <PlaceScore rating={ov.rating || p.rating} size="lg" />
         <BandWord rating={ov.rating || p.rating} className="mpp-band" />
       </div>
@@ -234,7 +235,7 @@ function TripBox({ p, t, onOpen }) {
       </p>
       <TripParts cost={p.cost} nights={nights} t={t} />
       <Button variant="primary" block onClick={onOpen} className="mpp-open">
-        {t('mapPanel.open', { city: p.city })}
+        {t('mapPanel.open', { city: localTownName(p.id, p.city, t.lang) })}
       </Button>
     </div>
   );

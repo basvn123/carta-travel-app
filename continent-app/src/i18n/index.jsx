@@ -9,8 +9,9 @@
  *     "Swan House" is not.)
  *   - Sight DESCRIPTIONS, city taglines and area guides are English editorial
  *     data from the pipeline, they follow the data, not the UI language.
- *   - City/country names stay in their English/anglicized data form (they are
- *     also lookup keys throughout the dataset).
+ *   - City names are English in the data, where they are lookup keys; what is
+ *     shown goes through localTownName (lib/townNames.js), whose table loads
+ *     with the language. Countries go through countryName (lib/countryName.js).
  *
  * Catalogs are flat key -> string maps with {var} interpolation. English is
  * the source of truth; any missing key falls back to English, then to the
@@ -22,6 +23,7 @@ import React, {
 import { detectBrowserLang } from './detect.js';
 import { langFromPath, withLang } from '../lib/langPath.js';
 import { setActiveLocale } from '../lib/localeState.js';
+import { loadTownNames } from '../lib/townNames.js';
 import { enEager, enWhole } from 'virtual:carta-en';
 
 /* T480: English itself arrives in two parts. en.js stays the one source file;
@@ -68,12 +70,16 @@ const english = (key) => en[key] ?? (enDone ? key : '');
  * The first-paint part of English stays static because it is the fallback
  * for every missing key (see the t() below) and the catalog the app opens on. */
 const LOADERS = {
-  nl: () => import('./nl.js').then((m) => m.nl),
-  de: () => import('./de.js').then((m) => m.de),
-  fr: () => import('./fr.js').then((m) => m.fr),
-  es: () => import('./es.js').then((m) => m.es),
-  it: () => import('./it.js').then((m) => m.it),
+  nl: () => withTowns('nl', import('./nl.js').then((m) => m.nl)),
+  de: () => withTowns('de', import('./de.js').then((m) => m.de)),
+  fr: () => withTowns('fr', import('./fr.js').then((m) => m.fr)),
+  es: () => withTowns('es', import('./es.js').then((m) => m.es)),
+  it: () => withTowns('it', import('./it.js').then((m) => m.it)),
 };
+/** The catalog once the town names are in too, so both change in one paint. */
+function withTowns(code, catalog) {
+  return Promise.all([catalog, loadTownNames(code)]).then(([c]) => c);
+}
 
 /* Catalogs resolved so far this session, English seeded. A language already in
  * here renders synchronously, so switching back and forth never re-fetches and

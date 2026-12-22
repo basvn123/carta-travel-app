@@ -32,6 +32,7 @@
  * topmost layer must eat the key.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { localTownName } from '../lib/townNames.js';
 import {
   loadRegion, loadRegionIndex, regionShareUrl,
   regionCentre, townsNear, nearestPriced, bestMonthsOf,
@@ -152,7 +153,7 @@ function TownRow({ p, onSelect, fav, onToggleFav, t }) {
         <HeroImage url={p.image} city={p.city} iso2={p.iso2}
           className="rgnp-media-img" maxWidth={160} sizes="72px" ratio={[1, 1]} />
       )}
-      title={p.city}
+      title={localTownName(p.id, p.city, t.lang)}
       href={`#dest=${encodeURIComponent(p.id)}`}
       onOpen={(e) => {
         // A real link: a plain click opens the place here, a modifier click
@@ -164,7 +165,7 @@ function TownRow({ p, onSelect, fav, onToggleFav, t }) {
       price={<DayPrice cost={p.cost} t={t} />}
       rating={<ScoreChip rating={p.rating} size="sm" />}
       actions={onToggleFav ? (
-        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={p.city} />
+        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={localTownName(p.id, p.city, t.lang)} />
       ) : null}
     />
   );
@@ -397,9 +398,9 @@ export function RegionPage({
                 <div className="rgnp-fact rgnp-dayfact">
                   {/* G1 (house style): the day as a signpost plate, the town on
                       it and the unit once; the sentence stays for screen readers. */}
-                  <dt className="sr-only">{t('item.dayIn', { city: priced.city })}</dt>
+                  <dt className="sr-only">{t('item.dayIn', { city: localTownName(priced.id, priced.city, lang) })}</dt>
                   <dd>
-                    <Plate name={priced.city} sub={view.unit}
+                    <Plate name={localTownName(priced.id, priced.city, lang)} sub={view.unit}
                       fig={<Money value={view.day(priced.cost.dayEur)} est={isNational(priced.cost)} />} />
                   </dd>
                 </div>

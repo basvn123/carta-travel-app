@@ -80,15 +80,15 @@ test("catalogue POIs become rows, customs and unwalkable ones left out", () => {
 test("the trip's money in parts, read from priceTrip", () => {
   const priced = {
     grandTotal: 1000, perPerson: 500,
-    parts: { travel: 0, flights: 300, transfers: 20, drive: 0, between: 30, car: 0, beds: 450, days: 200 },
+    parts: { travel: 0, flights: 300, drive: 0, between: 50, car: 0, beds: 450, days: 200 },
     travelSplit: { legacy: false, out: 0, back: 0 },
     cartaFlight: { out: { cost: { total: 150 } }, back: { cost: { total: 150 } } },
-    legs: [{ ground_total: 30 }], stayCosts: [{ ownAccom: false }], flight: null, driveLegs: null,
+    legs: [{ ground_total: 50 }], stayCosts: [{ ownAccom: false }], flight: null, driveLegs: null,
   };
   const o = costOverview(priced, { party: 2, nights: 5 });
   assert.equal(o.total, 1000);
   assert.equal(o.perPersonDay, 100);
   const by = Object.fromEntries(o.parts.map((p) => [p.key, p.eur]));
-  assert.deepEqual(by, { getting: 320, stays: 450, food: 200, around: 30 });
+  assert.deepEqual(by, { getting: 300, stays: 450, food: 200, around: 50 });
   assert.equal(costOverview(null), null);
 });

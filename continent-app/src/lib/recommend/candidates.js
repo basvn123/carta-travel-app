@@ -311,8 +311,7 @@ function nearAirports(d, destinations) {
  * swept fare from the origin near the day out (or that month). Each place's
  * airport is the best one pickAirport names (when its getting there is
  * known), else its own anchor; a place with neither (a ground-only gem)
- * tries the catalogue's nearest airports, and the engine prices the
- * transfer from there. With no fare anywhere, the first place's airport,
+ * tries the catalogue's nearest airports. With no fare anywhere, the first place's airport,
  * marked unswept. Null when the trip does not fly. T861: `flights` may be
  * several files (every ticked home airport's); a fare in any one counts.
  */

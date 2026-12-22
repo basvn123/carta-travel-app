@@ -11,7 +11,7 @@ import { useBcp47, useMonths } from './flowHooks.js';
 import { stepAnswer } from './stepText.js';
 import { TRIPS_STEP } from './draftSteps.js';
 import { whenShort } from './ticket/ticketText.js';
-import { useStartLabel, useTownName } from './ticket/useTownName.js';
+import { useFromName, useStartLabel } from './ticket/useTownName.js';
 
 /** Each step's sign on its circle. */
 const ICON = {
@@ -86,7 +86,7 @@ export function ResumeSheet({ draft, onContinue, onNew, onClose }) {
   }, [places, destinations, draft.meta?.cover, where.id]);
   const style = s.style ? (app?.travelStyles?.list || []).find((x) => x.id === s.style) || null : null;
   const own = s.from?.name ? s.from : null;
-  const ownName = useTownName(own?.name || '', own?.lat, own?.lng ?? own?.lon, lang);
+  const ownName = useFromName(own, lang);
   const start = useStartLabel(lang);
   const from = own ? ownName : start;
   const when = whenShort(s.when, { t, locale: bcp47, monthName: (m) => months.find((x) => x.m === m)?.label || '' });

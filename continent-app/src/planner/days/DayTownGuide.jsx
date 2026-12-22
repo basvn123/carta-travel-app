@@ -7,7 +7,7 @@ import { BedIcon, BulbIcon, CalendarIcon, ChevronDownIcon, InfoIcon, MusicIcon, 
 import { PlaneIcon } from '../../components/TransportIcons.jsx';
 import { formatEst } from '../../lib/money.js';
 import { formatRange } from '../../lib/format.js';
-import { cityLabel } from '../../lib/placeName.js';
+import { useStopNames } from '../trip/useStopNames.js';
 import { loadDossier } from '../../lib/dossier.js';
 import { townGuide, townPhotos } from './townGuide.js';
 import { tipText } from '../../browse/destParts.js';
@@ -38,11 +38,12 @@ export function DayTownGuide({ dest, destId, month = null, showHead = true, fold
     loadDossier(destId).then((d) => { if (live) setDossier(d || null); }, () => { if (live) setDossier(null); });
     return () => { live = false; };
   }, [destId]);
+  const nameOf = useStopNames([dest]);
   const rows = useMemo(() => townGuide(dossier, { month }), [dossier, month]);
   const photos = useMemo(() => townPhotos(dossier, dest), [dossier, dest]);
   const monthName = (m) => new Intl.DateTimeFormat(lang, { month: 'short' }).format(new Date(2026, m - 1, 1));
   const est = (v) => formatEst(v, t('money.est'), { precision: 'whole', locale: lang });
-  const city = cityLabel(dest?.city || '');
+  const city = nameOf(dest);
 
   const body = (key, items) => {
     if (!items.length) return <NotYet line as="p" className="dtg-notyet" />;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { COUNTRY_ISO2 } from '../../components/CountryFlag.jsx';
@@ -51,7 +52,7 @@ export function AccountCover({ dest }) {
   return (
     <div className="ac-cover" aria-hidden="true">
       <HeroImage url={dest.image.url} city={dest.city} iso2={dest.iso2} className="ac-cover-img" maxWidth={1280} sizes="100vw" ratio={[16, 9]} eager />
-      <span className="ac-cover-pill"><HouseIcon.pin size={14} />{t('ac.nextTrip', { city: dest.city })}</span>
+      <span className="ac-cover-pill"><HouseIcon.pin size={14} />{t('ac.nextTrip', { city: localTownName(dest.id, dest.city, t.lang) })}</span>
     </div>
   );
 }
@@ -74,8 +75,9 @@ function EuropeMini({ codes }) {
 /**
  * Trips, Countries, Friends as tiles that each carry their proof: the
  * visited countries filled on the Europe plate with their codes, the newest
- * trips' places as polaroids, the friends' faces. A description list, so a
- * screen reader hears "Countries 12" without the pictures.
+ * trips' places as polaroids, the friends' faces. A plain list, not a
+ * description list: a dl may hold only its terms and values, and these hold
+ * pictures too. A screen reader still hears "Countries 12".
  */
 export function FigureTiles({ facts, destinations }) {
   const { t } = useI18n();
@@ -84,22 +86,22 @@ export function FigureTiles({ facts, destinations }) {
   const shots = (facts.tripPlaces || []).map((id) => destinations?.[id]).filter((d) => d?.image?.url).slice(0, 3);
   const tiles = [
     facts.countries != null && (
-      <div className="ac-ft ac-ft-map" key="countries">
+      <li className="ac-ft ac-ft-map" key="countries">
         <EuropeMini codes={codeSet} />
-        <dt>{t('ac.nCountries')}</dt>
-        <dd>{facts.countries}</dd>
+        <span className="ac-ft-t">{t('ac.nCountries')}</span>
+        <b className="ac-ft-n">{facts.countries}</b>
         {codes.length > 0 && (
           <span className="ac-ft-codes" aria-hidden="true">
             {codes.slice(0, 7).map((c) => <i key={c}>{c}</i>)}
             {codes.length > 7 && <i>+{codes.length - 7}</i>}
           </span>
         )}
-      </div>
+      </li>
     ),
     facts.trips != null && (
       // Owner 2026-11-29 ("lots of empty space"): the trips' own photos fill
       // the tile, side by side, the figure in white on their fade.
-      <div className={`ac-ft ac-ft-side ac-ft-trips${shots.length ? ' has-photo' : ''}`} key="trips">
+      <li className={`ac-ft ac-ft-side ac-ft-trips${shots.length ? ' has-photo' : ''}`} key="trips">
         {shots.length > 0 && (
           <span className="ac-ft-mos" aria-hidden="true">
             {shots.map((d) => (
@@ -107,25 +109,25 @@ export function FigureTiles({ facts, destinations }) {
             ))}
           </span>
         )}
-        <dt>{t('ac.nTrips')}</dt>
-        <dd>{facts.trips}</dd>
-        {shots.length > 0 && <span className="ac-ft-sub">{shots.map((d) => d.city).join(', ')}</span>}
-      </div>
+        <span className="ac-ft-t">{t('ac.nTrips')}</span>
+        <b className="ac-ft-n">{facts.trips}</b>
+        {shots.length > 0 && <span className="ac-ft-sub">{shots.map((d) => localTownName(d.id, d.city, t.lang)).join(', ')}</span>}
+      </li>
     ),
     facts.friends != null && (
-      <div className="ac-ft ac-ft-side ac-ft-fr" key="friends">
-        <dt>{t('ac.nFriends')}</dt>
-        <dd>{facts.friends}</dd>
+      <li className="ac-ft ac-ft-side ac-ft-fr" key="friends">
+        <span className="ac-ft-t">{t('ac.nFriends')}</span>
+        <b className="ac-ft-n">{facts.friends}</b>
         {facts.friendPeople?.length > 0 && (
           <span className="ac-ft-sub">{facts.friendPeople.map((p) => p.name).filter(Boolean).join(', ')}</span>
         )}
         {facts.friendPeople?.length > 0 && <ToneFaces people={facts.friendPeople} size="sm" max={3} />}
-      </div>
+      </li>
     ),
   ].filter(Boolean);
   if (!tiles.length) return null;
   const hasMap = facts.countries != null;
-  return <dl className={`ac-figs n-${tiles.length}${hasMap ? ' has-map' : ''}`}>{tiles}</dl>;
+  return <ul className={`ac-figs n-${tiles.length}${hasMap ? ' has-map' : ''}`}>{tiles}</ul>;
 }
 
 /** The person glyphs on the ticket: one per adult, a smaller one per child
@@ -221,7 +223,7 @@ function ShelfArt({ k, facts, destinations }) {
         {ds.map((d, i) => (
           <span key={d.id || d.city} style={{ '--i': i }}>
             <span className="ac-ob-th"><Img d={d} sizes="32px" /></span>
-            <span className="ac-ob-nm">{d.city}</span>
+            <span className="ac-ob-nm">{localTownName(d.id, d.city, t.lang)}</span>
             <i className="ac-ob-mark" />
           </span>
         ))}

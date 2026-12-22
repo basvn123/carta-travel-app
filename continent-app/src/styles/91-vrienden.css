@@ -84,21 +84,10 @@
 .vr-v3 .vr-main { display: grid; min-width: 0; }
 .vr-panel .atlas-example button { min-height: var(--tap); }
 
-/* The wash: Plan's warm ground behind the top, fading into stone. It is
-   painted on the scrolling panel, edge to edge at every width, wherever a
-   Friends view carries the .vr-wash marker; it scrolls with the page.
-   Under it Plan's melt holds the screen (sand at the top of every screenful,
-   stone only at its foot), so the lower page stays warm as the pictures
-   draw it (judge friends 1, fix 6). */
-.vr-panel:has(.vr-wash) {
-  background-color: var(--surface-page);
-  /* The first layer melts the wash's top edge into flat sand, the colour of
-     the status bar above it, so no seam shows there (owner 2026-12-09). */
-  background-image: linear-gradient(180deg, var(--plan-sand) 0, rgb(244 235 223 / 0) 56px), var(--wash-ground), var(--plan-ground-melt);
-  /* --wash-ground is three gradients, so five layers and five sizes; three
-     sizes let the melt end at 560 px and the ground show under it (note 86). */
-  background-repeat: no-repeat; background-size: 100% 56px, 100% 560px, 100% 560px, 100% 560px, 100% 100%; background-attachment: local, local, local, local, scroll;
-}
+/* One plain sand from the clock to the foot (comp 09, note 86 (14)): the page
+   had a wash of pink and grey-green over it, so it read as two grounds.
+   Wherever a Friends view carries the .vr-wash marker. */
+.vr-panel:has(.vr-wash) { background: var(--plan-sand); }
 .vr-wash { display: none; }
 /* One colour to the very top (owner 2026-12-09, as My trips): the canvas
    behind the status bar is sand while Friends is open. */

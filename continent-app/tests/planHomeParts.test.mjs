@@ -28,7 +28,7 @@ test('the plate never waits: the departure lives on the ticket, the photo carrie
   assert.match(src, /<PageFace \/>/);
   assert.doesNotMatch(src, /aria-busy|set-spin|<Skeleton/);
   assert.doesNotMatch(src, /pfx-credit|creditFor/, 'no credit on the photo');
-  assert.match(src, /usePhotoTop\(Boolean\(url\), \{ tone: tone \|\| '--plan-sand', cls: 'pf-photo-top' \}\)/, 'the strip takes the photo tone, else the sand');
+  assert.match(src, /usePhotoTop\(Boolean\(url\), \{ tone: tone \|\| '--plan-sand', cls: 'pf-photo-top', photo: box \}\)/, 'the strip takes the photo tone, else the sand, and only while the photo is on screen (note 86)');
   const hook = read('src/lib/useWhereabouts.js');
   assert.doesNotMatch(hook, /setFrom|setStart|setChoices/, 'it never writes Settings');
 });
@@ -40,7 +40,7 @@ test('quick starts: friends through Vrienden\'s own seams, saved carries the che
   assert.match(src, /t\('pf\.quick\.allFriends'\)/);
   assert.match(src, /cheaper > 0 && \(/);
   assert.match(src, /t\('pf\.quick\.cheaper', \{ n: cheaper \}\)/);
-  assert.match(src, /past && \(/, 'Like joins only with a past trip');
+  assert.match(src, /onPast && \(/, 'Like joins only with a past trip');
   assert.match(src, /onOpenKept && \(/, 'Saved joins only with its door');
 });
 
@@ -58,7 +58,7 @@ test('every new string stands in six languages, with its slots', () => {
     'pf.type.unsure': [], 'pf.type.warm': [], 'pf.type.city': [], 'pf.type.sea': [], 'pf.type.when': [], 'pf.type.anyMonth': [],
     'pf.type.budget': [], 'pf.type.noBudget': [], 'pf.type.remove': ['{name}'], 'pf.type.go': [], 'pf.type.goTo': ['{place}'],
     'pf.quick.label': [], 'pf.quick.surprise': [], 'pf.quick.friends': [], 'pf.quick.groups': [],
-    'pf.quick.saved': [], 'pf.quick.cheaper': ['{n}'], 'pf.quick.like': ['{name}'], 'pf.quick.allFriends': [],
+    'pf.quick.saved': [], 'pf.quick.cheaper': ['{n}'], 'pf.quick.like': [], 'pf.quick.draw': [], 'pf.tk.stylePick': [], 'pf.r2.step.tripsShort': [], 'pf.custom.now': [], 'pf.quick.allFriends': [],
     'pf.custom.title': [], 'pf.custom.all': [], 'pf.custom.open': ['{name}'],
     'pf.home.q': [], 'pf.home.qWord': [], 'pf.home.count1': [], 'pf.home.countN': ['{n}'], 'pf.home.planning1': [],
     'pf.home.planningN': ['{n}'], 'pf.home.listMore': [], 'pf.home.none.upcoming': [], 'pf.home.none.planning': [],

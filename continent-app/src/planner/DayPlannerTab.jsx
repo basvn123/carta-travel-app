@@ -16,6 +16,8 @@ import { prefsAfterAiUndo } from './days/aiUndo.js';
 import { priceDay, atDates } from '../lib/price/index.js';
 import { cityLabel } from '../lib/placeName.js';
 import { shownTripName } from './trip/tripHead.js';
+import { useStopNames } from './trip/useStopNames.js';
+import { countryName } from '../lib/countryName.js';
 import { fetchDestPoiMap } from '../lib/appData.js';
 import { fetchTripPlans, fetchTripPlanWithStops } from '../auth/tripPlanStorage.js';
 import {
@@ -727,6 +729,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   })), [plan, destinations]);
 
   const stop = stops[stopIdx] || null;
+  const nameOf = useStopNames(stops);
   // T666 (F2): what a day at a stop costs one person, at the stop's own
   // dates (arrival to departure, exact) and the traveller's other choices,
   // through the engine; without dates or a request, the app's map row.
@@ -1655,9 +1658,9 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     .filter(([, d]) => !isGateway(d))
     .map(([id, d]) => {
       const c = cityCoords(d);
-      return { value: id, label: `${d.city}, ${d.country}`, lat: c.lat, lon: c.lon };
+      return { value: id, label: `${d.city}, ${countryName(d.iso2, d.country, lang)}`, lat: c.lat, lon: c.lon };
     })
-    .sort((a, b) => a.label.localeCompare(b.label)), [destinations]);
+    .sort((a, b) => a.label.localeCompare(b.label)), [destinations, lang]);
 
   // Snap an arbitrary point (a geocode hit, an AI web discovery) to the
   // nearest real destination, so the day planner always ends up with a
@@ -2012,7 +2015,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     { key: 'city', label: t('dayws.addCityMenu'), onSelect: () => setCityAddOpen(true) },
     ...(stops.length > 1 ? [{
       key: 'drop',
-      label: t('day.removeX', { name: cityLabel(stop.dest?.city || t('day.unknown')) }),
+      label: t('day.removeX', { name: nameOf(stop) || t('day.unknown') }),
       onSelect: () => removeStandaloneCity(stopIdx),
     }] : []),
   ] : [];
@@ -2039,7 +2042,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     }
     : null;
   const dayTicketRows = assignedItems.map(ticketOf);
-  const dayCity = cityLabel(stop?.dest?.city || '') || t('day.thisCity');
+  const dayCity = nameOf(stop) || t('day.thisCity');
   const dayMonth = days[dayIdx] ? Number(days[dayIdx].slice(5, 7)) : null;
   // The town's usual high that month: the old Start your day card showed it
   // (judgement trips 4); the day's pills carry it now.
@@ -2053,7 +2056,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const dayTitle = dayTitleRaw.charAt(0).toLocaleUpperCase(lang) + dayTitleRaw.slice(1);
   // Judgement plan B: the head says the trip's name as the trip page shows
   // it (its places when it has no name of its own), not "Your trip".
-  const tripName = !plan.standalone ? (shownTripName(plan.label === t('ready.yourTrip') ? '' : plan.label, stops, lang) || plan.label || t('ready.yourTrip')) : '';
+  const tripName = !plan.standalone ? (shownTripName(plan.label === t('ready.yourTrip') ? '' : plan.label, stops, lang, nameOf) || plan.label || t('ready.yourTrip')) : '';
   const backToTrip = !plan.standalone && (onOpenTrip || onPlanTrip)
     ? () => (plan.tripDraft || !onOpenTrip ? onPlanTrip?.() : onOpenTrip(plan.id))
     : null;
@@ -2149,7 +2152,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
     <AutoPlanBar
         queue={autoQueue}
         // K1 open points: the town ("Rome"), not the airport's name ("Rome (Fiumicino)").
-        city={cityLabel(stop?.dest?.city || '')}
+        city={nameOf(stop)}
         onStop={() => setAutoQueue((q) => (q ? { ...q, phase: 'stopped' } : q))}
         onResume={() => setAutoQueue((q) => (q ? { ...q, phase: 'run', code: '' } : q))}
         onPass={() => paywall.require('plans')}
@@ -2277,7 +2280,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
   const addPanel = stop ? (
       <DayAddPanel
         // The town ("Rome"), not the airport's name ("Rome (Fiumicino)").
-        city={cityLabel(stop.dest?.city || '')}
+        city={nameOf(stop)}
         deck={browseDeck}
         farDeck={farSights}
         assignedIdx={dayAssignedIdx}
@@ -2452,7 +2455,7 @@ export const DayPlannerTab = React.memo(function DayPlannerTab({
 
       {startAsk && tripDay && (
         <DaysPrompt
-          day={{ n: dayNumber, date: days[dayIdx] || '', town: cityLabel(stop?.dest?.city || '') }}
+          day={{ n: dayNumber, date: days[dayIdx] || '', town: nameOf(stop) }}
           onClose={() => setStartAsk(false)}
           onPlan={(how, scope) => {
             setStartAsk(false);

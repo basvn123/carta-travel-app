@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Money } from '../../components/ui/index.js';
@@ -17,7 +18,6 @@ import { CalGlyph, CalNextGlyph, CamGlyph, GroupGlyph, NoteGlyph } from './spend
 import { ReceiptGlyph } from './cardGlyphs.jsx';
 import { AddRow } from './spend/AddRow.jsx';
 import { TripNowCard } from './TripNowCard.jsx';
-import { cityLabel } from '../../lib/placeName.js';
 import { MoneyBlock } from './MoneyBlock.jsx';
 
 const SKY = {
@@ -158,10 +158,10 @@ export function TodayCard({
       <div className="mte-next">
         <TripNowCard
           id={`today-${plan.id}`}
-          title={ticket?.title || dest?.city || ''}
+          title={ticket?.title || localTownName(dest?.id, dest?.city, t.lang)}
           img={ticket?.img}
           iso2={ticket?.iso2}
-          place={cityLabel(dest?.city || today.stop?.city || '')}
+          place={localTownName(dest?.id, dest?.city || today.stop?.city, t.lang)}
           dates={ticket?.dates || ''}
           dayNum={today.dayNum}
           of={today.of}

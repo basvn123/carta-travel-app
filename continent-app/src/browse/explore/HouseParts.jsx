@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { ratingWords } from '../../lib/rating.js';
 import { formatApprox, formatMoney } from '../../lib/money.js';
@@ -167,10 +168,9 @@ export function usePlaceFigure(cost) {
 
 /** The words a screen reader hears for a figure: the amount, its basis and
  *  the way still missing from it. */
-// eslint-disable-next-line react-refresh/only-export-components -- shared with the rail card (ExploreRails.jsx)
-export function figureSpoken(t, place, fig) {
+function figureSpoken(t, place, fig) {
   const price = fig.f.eur == null ? t('price.notMeasured') : formatMoney(fig.f.eur);
-  const base = t('card.priceAria', { place: place?.city || place?.name || '', price, basis: fig.f.eur == null ? '' : fig.basis }).trim();
+  const base = t('card.priceAria', { place: localTownName(place?.id, place?.city, t.lang) || place?.name || '', price, basis: fig.f.eur == null ? '' : fig.basis }).trim();
   return fig.missing ? `${base}. ${fig.missing}` : base;
 }
 

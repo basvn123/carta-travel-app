@@ -126,12 +126,17 @@ export function TripOverlays({
             setFlightSheet(null);
             setTripTab('itinerary');
             // The route shows no Own fare row beside a pass until it is asked for: ask.
-            window.dispatchEvent(new CustomEvent(PAID_OPEN_EVENT, { detail: { id: dir === 'back' ? 'paid-back' : 'paid-out' } }));
-            window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
-              const el = document.getElementById(dir === 'back' ? 'paid-back' : 'paid-out');
-              el?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
-              el?.focus?.({ preventScroll: true });
-            }));
+            // After the sheet has closed and handed the focus back, so the field keeps it.
+            const id = dir === 'back' ? 'paid-back' : 'paid-out';
+            const later = (fn) => window.requestAnimationFrame(() => window.requestAnimationFrame(fn));
+            later(() => {
+              window.dispatchEvent(new CustomEvent(PAID_OPEN_EVENT, { detail: { id } }));
+              later(() => {
+                const el = document.getElementById(id);
+                el?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+                el?.focus?.({ preventScroll: true });
+              });
+            });
           }}
           onClose={() => setFlightSheet(null)}
         />

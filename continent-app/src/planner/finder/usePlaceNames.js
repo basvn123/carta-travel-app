@@ -12,6 +12,7 @@
  */
 import { createContext, useContext, useEffect, useState } from 'react';
 import { localNameOf } from '../../lib/search/localNames.js';
+import { townNameIn } from '../../lib/townNames.js';
 import { loadTownsFor } from '../../lib/search/gazetteer.js';
 import { foldName } from '../../lib/searchIndex.js';
 import { cityPart, kmBetween } from '../../lib/search/places.js';
@@ -47,6 +48,8 @@ export function usePlaceNames(ids, destinations, lang) {
     if (!want.length || !destinations) return undefined;
     let live = true;
     Promise.all(want.map((id) => {
+      const tabled = townNameIn(id, lang);
+      if (tabled !== undefined) return [id, tabled];
       const known = localNameOf(id, lang);
       if (known) return [id, known];
       const d = destinations[id];

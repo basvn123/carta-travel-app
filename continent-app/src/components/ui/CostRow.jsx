@@ -39,7 +39,6 @@ export const COST_ICON = {
   back: PlaneIcon,
   there: RouteIcon,
   travel: RouteIcon,
-  transfers: BusIcon,
   local: BusIcon,
   between: TrainIcon,
   train: TrainIcon,

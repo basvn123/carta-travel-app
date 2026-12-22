@@ -142,7 +142,8 @@ export function CostCard({
   const total = priced?.grandTotal;
   const shown = per === 'person' ? priced?.perPerson : total;
   const div = per === 'person' ? Math.max(1, people) : 1;
-  const tiles = costTiles(priced);
+  // A part with nothing to price has no row, unless there is advice to give in it (T887).
+  const tiles = costTiles(priced).filter((x) => !x.absent || aroundNote);
   const money = (v) => formatMoney(v, { precision: 'whole', locale: lang });
   // The rows in cents from the Costs tab's own costLines, so a line reads the
   // same on the card and in the tab: they add up to the total, the leftover

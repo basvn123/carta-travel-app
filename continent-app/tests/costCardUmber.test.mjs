@@ -61,7 +61,7 @@ async function render(search) {
       vite.ssrLoadModule('/src/i18n/index.jsx'), vite.ssrLoadModule('/src/planner/trip/CostCard.jsx'),
     ]);
     const priced = {
-      parts: { flights: 412.4, transfers: 38.2, beds: 1197, days: 571.76 },
+      parts: { flights: 412.4, between: 38.2, beds: 1197, days: 571.76 },
       flight: { combinable: true }, cartaFlight: { out: { cost: { total: 1 } }, back: { cost: { total: 1 } } },
       travelSplit: { legacy: false, out: 0, back: 0 }, grandTotal: 2219.36, perPerson: 1109.68,
     };

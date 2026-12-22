@@ -19,6 +19,8 @@
  *             traveller chooses it; a 'you' slot still counts at its
  *             typical price, so the total stays honest
  *   quality   live | measured | modelled | missing: stored, never drawn
+ *   absent    true when the trip has nothing to price in this slot (only
+ *             getting around, adapters/local.js): 0 in the sums, no line
  *
  * A new row plus an adapter adds a slot to every trip, the receipt and
  * question 7, with no other change: everything downstream walks the list.
@@ -99,6 +101,7 @@ function toSlot(row, out, head, owner, lift = 1) {
     options: withDeltas(options, eur, lift),
     because: out.because ?? null,
     quality: QUALITIES.includes(out.quality) ? out.quality : 'missing',
+    ...(out.absent ? { absent: true } : {}),
     ...(lift !== 1 ? { lift } : {}),
   };
 }
@@ -163,8 +166,11 @@ function balanced(slots, head) {
 export function chooseOption(slot, optionId) {
   const o = slot?.options?.find((x) => x.id === optionId);
   if (!o || o.eur == null) return slot;
+  // The option says for itself whether it has anything to price.
+  const { absent: _was, ...rest } = slot;
   return {
-    ...slot,
+    ...rest,
+    ...(o.absent ? { absent: true } : {}),
     eur: o.eur,
     eurGroup: cents(o.eurGroup),
     pick: slot.owner === 'carta' ? { id: o.id, labelKey: o.labelKey, facts: o.facts, eur: o.eur, eurGroup: o.eurGroup } : null,

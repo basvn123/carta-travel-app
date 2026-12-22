@@ -140,7 +140,7 @@ const PAIRS = [
   // Round 3: the quiet grounds of the Your data and Friends tiles.
   ['--text-2', '--wash-1', 4.5, 'a tile label on the warm wash'],
   ['--text-2', '--wash-2', 4.5, 'a tile label on the cream wash'],
-  ['--text-2', '--map-sea-soft', 4.5, 'a tile label on the sage ground'],
+  ['--text-2', '--map-sea-soft', 4.5, 'a tile label on the plate\'s sand sea'],
   ['--text-2', '--map-been-soft', 4.5, 'a tile label on the sand ground'],
   ['--text-2', '--select-row', 4.5, 'a plan line on the held plan row'],
   // Plan home at reel level (K1, reel tabs v2): the sand ground, cream, the Style tab.

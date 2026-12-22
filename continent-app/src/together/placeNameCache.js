@@ -14,12 +14,16 @@
  */
 import { townNames } from '../lib/search/startNames.js';
 import { localNameOf } from '../lib/search/localNames.js';
+import { townNameIn } from '../lib/townNames.js';
 
 const names = new Map();
 const pending = new Map();
 
 export function cachedName(id, lang) {
   if (!id || !lang || lang === 'en') return null;
+  // The catalogue's own table first (townNames.js): one name on every screen, no download.
+  const tabled = townNameIn(id, lang);
+  if (tabled !== undefined) return tabled;
   const picked = localNameOf(id, lang);
   if (picked) return picked;
   const k = `${lang}|${id}`;
@@ -31,7 +35,7 @@ export function resolveNames(destinations, ids, lang) {
   const work = [];
   for (const id of new Set((ids || []).filter(Boolean))) {
     const k = `${lang}|${id}`;
-    if (names.has(k)) continue;
+    if (names.has(k) || townNameIn(id, lang) !== undefined) continue;
     if (!pending.has(k)) {
       const d = destinations?.[id];
       if (!d?.city) { names.set(k, null); continue; }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, IconButton } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
-import { cityLabel } from '../../lib/placeName.js';
+import { useStopNames } from './useStopNames.js';
 import { dayStrip } from './dayStrip.js';
 
 /**
@@ -24,6 +24,7 @@ import { dayStrip } from './dayStrip.js';
 export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onDay = null, home = true, empty = null }) {
   const { t, lang } = useI18n();
   const strip = dayStrip(stopDetails, tripStart);
+  const nameOf = useStopNames(stopDetails);
   // The day planner plans nights, not the way home: `home` false drops that day.
   const days = home ? strip.days : strip.days.slice(0, -1);
   const { brackets } = strip;
@@ -85,7 +86,7 @@ export function DayStrip({ stopDetails, tripStart, chosen = 1, onMap = null, onD
           <span key={`${b.stop}-${b.from}`} className={`daystrip-bracket${on === b ? ' is-on' : ''}`} style={{ gridColumn: `${b.from} / ${b.to + 1}` }}
             data-from={b.from} data-to={b.to} data-nights={b.nights}>
             <HouseIcon.pinSolid size={14} aria-hidden="true" />
-            <b>{cityLabel(b.city)}</b>
+            <b>{nameOf(stopDetails[b.stop])}</b>
             <span>{t(b.nights === 1 ? 'tp.strip.night1' : 'pf.nightsN', { n: b.nights })}</span>
           </span>
         ))}

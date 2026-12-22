@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../lib/townNames.js';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { WaterQualityBadge, swimRelevant } from '../components/WaterQualityBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
@@ -89,7 +90,7 @@ export const PlaceOverview = React.memo(function PlaceOverview({
         </span>
         <span className="xrow-body">
           <span className="xrow-line1">
-            <span className="xrow-name">{p.city}</span>
+            <span className="xrow-name">{localTownName(p.id, p.city, t.lang)}</span>
             <ScoreChip rating={rating || p.rating} size="sm" />
           </span>
           <span className="xrow-line2">
@@ -105,7 +106,7 @@ export const PlaceOverview = React.memo(function PlaceOverview({
         </span>
       </a>
       {onToggleFav && (
-        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={p.city} className="xrow-save" />
+        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={localTownName(p.id, p.city, t.lang)} className="xrow-save" />
       )}
       {children}
     </div>
@@ -152,7 +153,7 @@ function PlaceCard({
           )}
         </span>
         <span className="xpc-body">
-          <span className="xrow-name xpc-name">{p.city}</span>
+          <span className="xrow-name xpc-name">{localTownName(p.id, p.city, t.lang)}</span>
           <span className="xrow-line2 xpc-where">
             <CountryFlag country={p.iso2} size={12} />
             <span className="xrow-country">{where}</span>
@@ -181,7 +182,7 @@ function PlaceCard({
         </span>
       </a>
       {onToggleFav && (
-        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={p.city}
+        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} tone="photo" name={localTownName(p.id, p.city, t.lang)}
           className="xrow-save xpc-save" />
       )}
       {children}

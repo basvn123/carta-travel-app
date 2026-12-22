@@ -42,6 +42,11 @@ import { TripPageSummary } from './trip/TripPageSummary.jsx';
 import { NO_DESTINATIONS } from './trip/tripPlannerConsts.js';
 import { TripOverlays } from './trip/TripOverlays.jsx';
 import { TripItineraryView } from './trip/TripItineraryView.jsx';
+import { usePlaceNames } from '../together/PlaceName.jsx';
+import { useStopNames } from './trip/useStopNames.js';
+import { useFromName } from './flow/ticket/useTownName.js';
+import { countryCodeOf } from './flow/home/fromLabel.js';
+import { countryName } from '../lib/countryName.js';
 import { useTripSave } from './trip/useTripSave.js';
 import { useTripMap } from './trip/useTripMap.js';
 import { useTripPlannerEffects } from './trip/useTripPlannerEffects.js';
@@ -183,7 +188,11 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const tripSet = fromDraft(draft);
   // T819: the trip page names where it starts even when the settings hold no
   // From name (an origin picked on the map or in the address), from the code.
-  const tripOrigin = tripSet.from?.name || originLabel(data, tp.anchorOrigin || data?.meta?.selected_origin) || '';
+  const fromWord = useFromName(tripSet.from || null, lang);
+  // An airport the catalogue knows as a place is named in the reader's language ("Brussel").
+  const originCode = tp.anchorOrigin || data?.meta?.selected_origin || '';
+  const originWord = useStopNames(data?.destinations?.[originCode]?.city ? [{ id: originCode, dest: data.destinations[originCode] }] : []);
+  const tripOrigin = fromWord || (data?.destinations?.[originCode]?.city ? originWord({ id: originCode, dest: data.destinations[originCode] }) : '') || originLabel(data, tp.anchorOrigin || data?.meta?.selected_origin) || '';
   // The name the traveller gave the trip wins over the route's own label (end check).
   const tripName = tripSet.trip?.name || tp.planLabel;
 
@@ -196,10 +205,10 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
 
   // T845: a Costs line's "Change" goes where that line is set: a flight to
   // Change flight, food and drink to the Lifestyle, everything else to its
-  // place on the route (a stay's type, a hop, the transfers, a day trip).
+  // place on the route (a stay's type, a hop, a day trip).
   const ROUTE_SPOT = {
     out: '#paid-out, #itin-fare-out', back: '#paid-back, .itin-end:last-of-type', travel: '#paid-out, #itin-fare-out',
-    drive: '#itin-fare-out', beds: '.itin-stay select, .itin-bed', between: '.itin-hop', transfers: '.transfer-picker, .itin-hop',
+    drive: '#itin-fare-out', beds: '.itin-stay select, .itin-bed', between: '.itin-hop',
     car: '.itin-route-extra, .itin-extras', daytrips: '.itin-daytrips',
   };
   const onReceiptLine = (key) => {
@@ -256,7 +265,8 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
     tp.setPlanLabel(name);
   };
   const closeToast = useCallback(() => setToast(null), [setToast]);
-  const cityOf = (id) => cityLabel(data?.destinations?.[id]?.city || '');
+  const placeName = usePlaceNames(destinations, tp.stopDetails.map((s) => s.destinationId));
+  const cityOf = (id) => (destinations?.[id] ? placeName(id) : '');
   const { handleStartOver } = useTripPlannerEffects({
     destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
     selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast,
@@ -360,7 +370,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       if (already.has(id)) continue;
       const d = destinations[id];
       if (!d) continue;
-      out.push({ id, city: cityLabel(d.city), country: d.country, image: d.image?.url || null, rating: d.rating });
+      out.push({ id, city: cityLabel(d.city), country: d.country, iso2: d.iso2, lat: d.lat, lon: d.lon, city_lat: d.city_lat, city_lon: d.city_lon, image: d.image?.url || null, rating: d.rating });
     }
     return out;
   }, [favorites, destinations, tp.stopDetails]);
@@ -619,7 +629,8 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
     if (fromName && fromName !== (prev.from?.name || '')) {
       // The trip's own departure airport gives way to the new From.
       tp.setAnchorOrigin(null);
-      return { text: t('pf.set.nFrom', { name: fromName }) };
+      const cc = countryCodeOf(fromName, lang);
+      return { text: t('pf.set.nFrom', { name: cc ? countryName(cc, fromName, lang) : fromName }) };
     }
     if (JSON.stringify(s.when) !== JSON.stringify(prev.when)) {
       // T815: a new end moves the trip too (it was ignored when the start

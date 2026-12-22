@@ -120,6 +120,9 @@
 
 .dtab-strip {
   --tile-w: 80%;
+  /* The strip clips only what it positions: without this a card's hidden
+     label escaped it and widened the whole page. */
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--tile-w);

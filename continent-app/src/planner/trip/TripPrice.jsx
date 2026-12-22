@@ -105,8 +105,10 @@ export function TripPrice({
     const body = (
       <>
         <span className="tpc-ic" aria-hidden="true"><Icon size={20} /></span>
-        <span className="tpc-name"><b>{name}</b>{sub && <small>{sub}</small>}</span>
+        {/* The spaces keep the row's text in words ("Bed 5 nights EUR 887"), as its spoken name says it (WCAG 2.5.3). */}
+        <span className="tpc-name"><b>{name}</b>{sub && <small>{` ${sub}`}</small>}</span>
         <span className="tpc-fig">
+          {' '}
           {apart ? <NotYet /> : none ? <span className="tpc-none">{figText}</span> : <span className="money" data-eur={eur}>{figText}</span>}
         </span>
       </>
@@ -116,7 +118,8 @@ export function TripPrice({
         {part === 'sum' && <span className={`tpc-op${i ? '' : ' is-eq'}`} aria-hidden="true">{i ? '+' : '='}</span>}
         {act ? (
           <Button variant="quiet" className="tpc-row" haptic="tick" iconEnd={<ChevronRightIcon size={16} />} onClick={act}
-            aria-label={t('tf.rc.openLine', { line: [name, sub, pick].filter(Boolean).join(', '), price: figText })}>
+            // The row's own words first and unbroken, as they stand on it (WCAG 2.5.3); then the pick.
+            aria-label={[t('tf.rc.openLine', { line: [name, sub].filter(Boolean).join(', '), price: figText }), pick].filter(Boolean).join(', ')}>
             {body}
           </Button>
         ) : <div className="tpc-row is-static">{body}</div>}
@@ -124,7 +127,9 @@ export function TripPrice({
     );
   };
 
-  const rest = [...v.apart.map((k) => [k, 'apart']), ...v.none.map((k) => [k, 'none'])];
+  // A part with nothing to price has no row, unless there is advice to give in it.
+  const none = aroundNote ? [...v.none, ...v.absent] : v.none;
+  const rest = [...v.apart.map((k) => [k, 'apart']), ...none.map((k) => [k, 'none'])];
   return (
     <section className={`tpc${slim ? ' is-slim' : ''}`} aria-labelledby={headId} data-testid="ts-total">
       <h2 className="sr-only" id={headId}>{t('tf.tp.price')}</h2>

@@ -70,7 +70,7 @@ const homeAirportsOf = (input) => (Array.isArray(input.data?.meta?.home_airports
 function plannerState(c, input) {
   const s = input.settings;
   // The flight lands at the gateway's own airport row when the catalogue has
-  // one (the engine then prices the transfer to the first stop), else at the
+  // one, else at the
   // place it serves.
   const gw = c.gateway;
   const at = gw ? (input.data?.destinations?.[gw.iata]?.tier === 'airport' ? gw.iata : gw.placeId) : null;
@@ -134,7 +134,7 @@ function ctxOf(input, qdata) {
  * budget and with price first too. The beds and days are the quote's own
  * (lib/price/trip.js stayCostsOf on the same planner state, so exact); the
  * flight is at least the cheapest swept fare each way to any airport the
- * trip can fly (flightFloor); the transfers, the hops and a car have no
+ * trip can fly (flightFloor); the hops and a car have no
  * sound bound before pricing and count as 0, which they never go under.
  *   -> { perPerson   a floor of total.perPerson, whatever is priced or "Not yet"
  *        full        a floor of total.perPerson once every line is priced (the flight's floor added)

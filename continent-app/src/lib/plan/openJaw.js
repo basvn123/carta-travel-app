@@ -15,12 +15,16 @@
  *   openJawTotals(state, ctx)           -> { choice, round, open, same, diff } | null
  *
  * Honest numbers (decision §3.3): a difference is given only when both
- * quotes have the same live lines; an option whose flight has no price yet
- * says so instead of showing a total that leaves the flight out.
+ * quotes have the same live lines and leave from an airport about as far
+ * from the last stop: Viantra prices no way to an airport (K1, note 86), so a
+ * journey back across the route would sit outside one of the two totals. An
+ * option whose flight has no price yet says so instead of showing a total
+ * that leaves the flight out.
  * Pure: node tests in tests/openJaw.test.mjs.
  */
 import { quoteTrip } from '../tripTotal.js';
 import { destAnchor } from '../origins.js';
+import { cityCoords, haversineKm } from '../runtime_pricing.js';
 
 const routable = (d) => Boolean(d && Object.keys(d.routes || {}).length > 0);
 
@@ -60,6 +64,18 @@ export function openJawPatch(choice, which) {
   return { returnAnchorId: which === 'open' ? choice.outId : choice.inId };
 }
 
+/** Two airports this close to each other (km, seen from the last stop) are a like way home. */
+const LIKE_WAY_KM = 50;
+
+/** Whether both sides leave from an airport about as far from the last stop. */
+export function likeWayHome(choice, destinations) {
+  const at = (id) => (destinations?.[id]?.lat != null ? cityCoords(destinations[id]) : null);
+  const last = at(choice?.lastId);
+  const km = (id) => { const a = at(id); return last && a ? haversineKm(last.lat, last.lon, a.lat, a.lon) : null; };
+  const [round, open] = [km(choice?.inId), km(choice?.outId)];
+  return round != null && open != null && Math.abs(round - open) <= LIKE_WAY_KM;
+}
+
 const flightPriced = (q) => Boolean(q?.flight?.own || q?.flight?.driving || (q?.cartaFlight?.out?.cost && q?.cartaFlight?.back?.cost));
 
 /** The lines a quote prices (its parts above zero, the flight only when both ways are), sorted. */
@@ -85,7 +101,8 @@ export function openJawTotals(state, ctx = {}) {
   };
   const round = side('round');
   const open = side('open');
-  const same = liveLines(round.q).join('|') === liveLines(open.q).join('|');
+  const same = liveLines(round.q).join('|') === liveLines(open.q).join('|')
+    && likeWayHome(choice, ctx.data?.destinations);
   const diff = same && round.flight && open.flight && Number.isFinite(round.total) && Number.isFinite(open.total)
     ? Math.round(open.total - round.total) : null;
   const strip = ({ q: _q, ...rest }) => rest;

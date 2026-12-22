@@ -1,88 +1,16 @@
 /* K1, Friends round 4, lane H (prefix f4-): a group's page as a trip in the
-   making (comp v7 V7Groep, V7Leeg, V7Desktop), the paper horizon (V7Leeg,
-   V7Groepen) and Mensen's designed empty state (V8Mensen). It builds on
-   91-friends-r3-hub.css (f3-hub): the photo now runs to the top edge, Kosten
-   comes first with Reizen's add row, the steps are five picture tiles, the
-   concept trip follows, and NextDock names your next move. */
+   making (comp v7 V7Groep, V7Leeg, V7Desktop) and Mensen's designed empty
+   state (V8Mensen). It builds on 91-friends-r3-hub.css (f3-hub): the photo
+   runs to the top edge. The plan's board and the clay covers are
+   99-polish-v.css. */
 
 .f4-hub {
   --f4-hero-h: 300px;
-  --f4-tile-w: 132px;
-  --f4-tile-h: 150px;
-  --f4-tile-bg: var(--fr-tone-you);
-  --f4-tile-faint: color-mix(in srgb, var(--plan-cream) 20%, transparent);
-  --f4-tile-line: rgb(255 255 255 / 0.13);
-  --f4-tile-lift: 0 8px 18px rgb(60 40 28 / 0.12);
-  --f4-tile-mine: 0 0 0 3px var(--plan-sand), 0 0 0 5.5px var(--action), 0 10px 22px rgb(60 40 28 / 0.22);
   --f4-glass-dark: rgb(30 20 14 / 0.42);
   --f4-glass-ring: inset 0 0 0 1px rgb(255 255 255 / 0.22);
-  --f4-glass-light: color-mix(in srgb, var(--plan-cream) 58%, transparent);
-  --f4-glass-light-ring: inset 0 0 0 1px rgb(255 255 255 / 0.5);
   --f4-next-lift: 0 6px 18px rgb(60 40 28 / 0.14);
-  --f4-ticket-lift: 0 6px 12px rgb(0 0 0 / 0.25);
   --f4-face-cut: 0 0 0 2px var(--plan-cream);
 }
-
-/* ---------------------------------------------------------- the paper horizon */
-.f4-hz {
-  --hz-halo: 0 0 0 10px rgb(251 239 221 / 0.3), 0 0 0 22px rgb(251 239 221 / 0.14);
-  --hz-cut: drop-shadow(0 -3px 3px rgb(58 36 22 / 0.25));
-  --hz-a: color-mix(in srgb, var(--plan-cream) 80%, var(--umber-300));
-  --hz-b: color-mix(in srgb, var(--plan-cream) 58%, var(--umber-300));
-  --hz-c: color-mix(in srgb, var(--plan-cream) 40%, var(--umber-300));
-  --hz-sun: color-mix(in srgb, var(--plan-cream) 92%, var(--umber-300));
-  --hz-1: color-mix(in srgb, var(--umber-300) 58%, var(--fr-tone-you));
-  --hz-2: color-mix(in srgb, var(--umber-300) 24%, var(--fr-tone-you));
-  --hz-3: var(--fr-tone-you);
-  --hz-sun-x: auto;
-  --hz-sun-r: 22%;
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-  background: linear-gradient(180deg, var(--hz-a) 0%, var(--hz-b) 58%, var(--hz-c) 100%);
-}
-/* Rose, the sun on the left. */
-.f4-hz.is-v1 {
-  --hz-a: color-mix(in srgb, var(--plan-cream) 74%, var(--umber-200));
-  --hz-b: color-mix(in srgb, var(--plan-cream) 46%, var(--umber-200));
-  --hz-c: color-mix(in srgb, var(--plan-cream) 18%, var(--umber-200));
-  --hz-1: color-mix(in srgb, var(--umber-200) 46%, var(--fr-tone-you));
-  --hz-2: color-mix(in srgb, var(--umber-200) 18%, var(--fr-tone-you));
-  --hz-3: color-mix(in srgb, var(--fr-tone-you) 86%, var(--umber-950));
-  --hz-sun-x: 18%;
-  --hz-sun-r: auto;
-}
-/* Wheat, the sun in the middle. */
-.f4-hz.is-v2 {
-  --hz-a: color-mix(in srgb, var(--plan-cream) 78%, var(--fr-tone-0));
-  --hz-b: color-mix(in srgb, var(--plan-cream) 48%, var(--fr-tone-0));
-  --hz-c: color-mix(in srgb, var(--fr-tone-0) 72%, var(--umber-300));
-  --hz-1: color-mix(in srgb, var(--fr-tone-0) 44%, var(--fr-tone-you));
-  --hz-2: color-mix(in srgb, var(--fr-tone-0) 16%, var(--fr-tone-you));
-  --hz-sun-x: 38%;
-  --hz-sun-r: auto;
-}
-.f4-hz-sun {
-  position: absolute;
-  top: 22%;
-  left: var(--hz-sun-x);
-  right: var(--hz-sun-r);
-  width: 24%;
-  aspect-ratio: 1;
-  border-radius: var(--radius-pill);
-  background: var(--hz-sun);
-  box-shadow: var(--hz-halo);
-}
-.f4-hz-hills { position: absolute; inset: 0; width: 100%; height: 100%; }
-.f4-hz-h1, .f4-hz-h2, .f4-hz-h3 { filter: var(--hz-cut); }
-.f4-hz-h1 { fill: var(--hz-1); }
-.f4-hz-h2 { fill: var(--hz-2); }
-.f4-hz-h3 { fill: var(--hz-3); }
-
-/* On the group's photo: a smaller sun under the buttons, the name on the walnut hill. */
-.f3-hub-hero .f4-hz-sun { top: calc(var(--safe-top) + 64px); width: min(84px, 22%); }
-.f4-hub.is-paper .f3-hub-hero { background: var(--fr-tone-you); }
 
 /* ---------------------------------------------------------- the photo, to the top edge */
 .f4-hub .f3-hub-hero { height: calc(var(--f4-hero-h)); }
@@ -91,11 +19,10 @@
     rgb(20 14 10 / 0.42) 0%, rgb(20 14 10 / 0) 24%, rgb(20 14 10 / 0) 46%, rgb(20 14 10 / 0.74) 100%);
 }
 .f4-hub .f3-hub-name { font-size: var(--text-display); line-height: 1; letter-spacing: -0.025em; }
-.f4-hub.is-paper .f3-hub-name,
-.f4-hub.is-paper .f3-hub-names { color: var(--action-text); }
+
 .f4-hub .f3-hub-faces .fr-face { box-shadow: var(--f4-face-cut); }
 
-/* The buttons on the photo: glass, white on a dark photo; on the paper sky, light glass with ink. */
+/* The buttons on the photo: glass, light with ink on the group's page (99-polish-v.css). */
 .f4-glass {
   display: inline-flex;
   flex: none;
@@ -119,7 +46,7 @@
 }
 .f4-hub .f3-hub-foto.f4-glass { padding: 0 var(--space-4) 0 var(--space-3); background: var(--f4-glass-dark); box-shadow: var(--f4-glass-ring); color: var(--action-text); }
 .f4-hub .f3-hub-add.f4-glass { width: var(--tap); background: var(--f4-glass-dark); color: var(--action-text); }
-.f4-hub.is-paper .f3-hub-bar .f4-glass { background: var(--f4-glass-light); box-shadow: var(--f4-glass-light-ring); color: var(--text); }
+
 .f4-back { width: var(--tap); }
 .f4-back-w {
   position: absolute;
@@ -187,165 +114,6 @@
 }
 .f4-paid-p { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); }
 .f4-paid-p b { font-size: var(--text-body); font-weight: 800; white-space: nowrap; }
-
-/* ---------------------------------------------------------- Plan een reis: five picture tiles */
-.f4-tiles {
-  display: flex;
-  gap: var(--space-3);
-  margin: 0 calc(-1 * var(--page-gutter));
-  padding: var(--space-2) var(--page-gutter) var(--space-3);
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--page-gutter);
-  scrollbar-width: none;
-}
-.f4-tiles::-webkit-scrollbar { display: none; }
-.f4-tiles > li { flex: none; scroll-snap-align: start; }
-.f4-tile {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  width: var(--f4-tile-w);
-  height: var(--f4-tile-h);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-mt-tile);
-  overflow: hidden;
-  background: var(--f4-tile-bg);
-  color: var(--action-text);
-  box-shadow: var(--f4-tile-lift);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: scale var(--dur-1) var(--ease-out);
-}
-.f4-tile:active { scale: var(--press-scale); }
-.f4-tile.is-mine { box-shadow: var(--f4-tile-mine); }
-.f4-tile-lines {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--f4-tile-line);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-.f4-tile-img,
-.f4-tile-img img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.f4-tile-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(20 14 10 / 0) 40%, rgb(20 14 10 / 0.7) 100%); }
-.f4-tile-pic {
-  position: absolute;
-  top: var(--space-3);
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 120px;
-  height: 92px;
-  transform: translateX(-50%);
-}
-.f4-tile-tx {
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-2);
-  bottom: 11px;
-  display: grid;
-  min-width: 0;
-}
-.f4-tile-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.15; }
-.f4-tile-tx > span:not(.sr-only) { overflow: hidden; font-size: var(--text-label); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-.f4-tile.has-photo .f4-tile-tx { text-shadow: var(--text-on-photo-shadow); }
-
-/* Wie: the faces two by two. */
-.f4-pic-who { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; }
-.f4-pic-who .fr-face { box-shadow: var(--f4-face-cut); }
-.f4-pic-face.is-faint { opacity: 0.45; }
-.f4-pic-seat { display: block; width: var(--fr-face-s); height: var(--fr-face-s); border-radius: var(--radius-pill); background: var(--f4-tile-faint); }
-
-/* Wanneer: a calendar leaf, the best days lit. */
-.f4-pic-when { display: grid; justify-items: center; gap: 7px; }
-.f4-pic-when-bar { display: block; width: 101px; height: 7px; border-radius: var(--radius-pill); background: var(--umber-500); }
-.f4-pic-when-grid { display: grid; grid-template-columns: repeat(7, 11px); gap: 4px; }
-.f4-pic-when-grid > span { display: block; width: 11px; height: 11px; border-radius: var(--radius-mark, var(--radius-sm)); background: var(--f4-tile-faint); }
-.f4-pic-when-grid > span.is-on { background: var(--plan-cream); }
-
-/* Waar without a place: a pin on a hill. */
-.f4-pic-pin { width: 110px; height: 84px; }
-.f4-pic-hill { fill: color-mix(in srgb, var(--plan-cream) 14%, transparent); }
-.f4-pic-pin-head { fill: var(--plan-cream); }
-.f4-pic-pin-dot { fill: var(--f4-tile-bg); }
-
-/* Reis: a ticket stub, tilted. */
-.f4-pic-ticket {
-  position: relative;
-  display: block;
-  width: 98px;
-  height: 58px;
-  border-radius: var(--radius-sm);
-  background: var(--plan-cream);
-  color: var(--f4-tile-bg);
-  box-shadow: var(--f4-ticket-lift);
-  transform: rotate(-8deg);
-}
-.f4-pic-ticket.is-faint { opacity: 0.4; }
-.f4-pic-ticket::before,
-.f4-pic-ticket::after {
-  position: absolute;
-  left: 66px;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--radius-pill);
-  background: var(--f4-tile-bg);
-  content: '';
-}
-.f4-pic-ticket::before { top: -7px; }
-.f4-pic-ticket::after { bottom: -7px; }
-.f4-pic-ticket-codes { position: absolute; top: 9px; left: 9px; display: grid; gap: 3px; }
-.f4-pic-ticket-codes b { font-size: var(--text-caption); font-weight: 800; line-height: 1; }
-.f4-pic-ticket-bars { position: absolute; top: 19px; left: 36px; display: flex; gap: 2px; }
-.f4-pic-ticket-bars i { display: block; width: calc(var(--w) * 1px); height: 20px; background: currentColor; }
-
-/* Klaar: a stamp of the place; a lock ring until it opens, a tick once made. */
-.f4-pic-stamp { position: relative; display: block; width: 60px; height: 72px; transform: rotate(-6deg); }
-.f4-pic-stamp-paper { position: absolute; inset: 0; background: var(--plan-cream); }
-.f4-pic-stamp-paper::before,
-.f4-pic-stamp-paper::after { position: absolute; content: ''; pointer-events: none; }
-/* The perforation: the tile's own ground bitten out of each edge. */
-.f4-pic-stamp-paper::before {
-  inset: -4px -4px;
-  background:
-    radial-gradient(circle 3.4px at 4px 4px, var(--f4-tile-bg) 96%, transparent) 0 0 / 8px 8px repeat-x,
-    radial-gradient(circle 3.4px at 4px 4px, var(--f4-tile-bg) 96%, transparent) 0 100% / 8px 8px repeat-x;
-}
-.f4-pic-stamp-paper::after {
-  inset: -4px -4px;
-  background:
-    radial-gradient(circle 3.4px at 4px 4px, var(--f4-tile-bg) 96%, transparent) 0 0 / 8px 8px repeat-y,
-    radial-gradient(circle 3.4px at 4px 4px, var(--f4-tile-bg) 96%, transparent) 100% 0 / 8px 8px repeat-y;
-}
-.f4-pic-stamp-img,
-.f4-pic-stamp-img img { position: absolute; inset: 7px; display: block; width: calc(100% - 14px); height: calc(100% - 14px); object-fit: cover; }
-span.f4-pic-stamp-img { background: color-mix(in srgb, var(--plan-disc-bg) 60%, var(--umber-300)); }
-.f4-pic-stamp-img img { inset: 0; width: 100%; height: 100%; }
-.f4-pic-stamp.is-locked .f4-pic-stamp-paper { opacity: 0.55; }
-.f4-pic-stamp.is-locked .f4-pic-stamp-img { filter: grayscale(0.7); opacity: 0.55; }
-.f4-pic-stamp-ring {
-  position: absolute;
-  top: -12px;
-  right: -26px;
-  width: 54px;
-  height: 54px;
-  fill: none;
-  stroke: var(--plan-cream);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform: rotate(14deg);
-}
-.f4-pic-stamp-ring .is-thin { stroke-width: 1.2; }
-.f4-pic-stamp-ring .is-mark { stroke-width: 2.6; }
 
 /* ---------------------------------------------------------- Jullie reis */
 .f4-trip-lbl { align-items: baseline; }
@@ -476,24 +244,12 @@ span.f4-pic-stamp-img { background: color-mix(in srgb, var(--plan-disc-bg) 60%, 
    so it never covers a tile's state word. */
 .f4-next-pin { margin-top: var(--space-3); }
 
-@media (prefers-reduced-motion: reduce) {
-  .f4-tile { transition: none; }
-}
-
-/* ---------------------------------------------------------- tablet: five tiles in one row */
+/* ---------------------------------------------------------- tablet */
 @media (min-width: 768px) {
   /* The photo runs up under the clear bar edge to edge, so the hub drops the
      sub-page's 640 column here; from 1024 the desktop board sets its own. */
   .vr-panel .tg-page.fr-sub-page.f4-hub { max-width: none; }
-  .f4-hub { --f4-hero-h: 340px; --f4-tile-h: 156px; }
-  .f4-tiles {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    margin: 0;
-    padding: var(--space-2) 0 var(--space-3);
-    overflow: visible;
-  }
-  .f4-tile { width: 100%; }
+  .f4-hub { --f4-hero-h: 340px; }
   .f4-trip-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .f4-trip-days { grid-column: 1 / -1; }
   .f4-trip-fig { align-self: end; }
@@ -503,7 +259,6 @@ span.f4-pic-stamp-img { background: color-mix(in srgb, var(--plan-disc-bg) 60%, 
 @media (min-width: 1024px) {
   /* The sub-page column stops at the tablet's 640; the hub's desktop board is the wide detail page. */
   .vr-panel .tg-page.fr-sub-page.f4-hub { max-width: var(--w-detail); }
-  .f4-hub { --f4-tile-h: 172px; }
   .f4-top { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: var(--space-7); align-items: stretch; }
   .f4-hub .f3-hub-hero { height: 340px; margin: 0; border-radius: var(--radius-mt-tile); }
   .f4-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
@@ -511,8 +266,7 @@ span.f4-pic-stamp-img { background: color-mix(in srgb, var(--plan-disc-bg) 60%, 
   .f4-side > .f4-costs > .f4-hub-addrow { margin-top: auto; padding-top: var(--space-4); }
   .f4-back { width: auto; padding: 0 var(--space-4) 0 var(--space-3); }
   .f4-back-w { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-  .f4-tile-pic { top: var(--space-4); transform: translateX(-50%) scale(1.15); transform-origin: 50% 0; }
-  .f4-tile-tx b { font-size: var(--text-figure); }
+
   .f4-trip-body { grid-template-columns: auto minmax(0, 1fr) 220px; gap: var(--space-6); }
   .f4-trip-days { grid-column: auto; }
   .f4-trip .daystrip-wrap { margin: 0; padding: 0 0 var(--space-1); }
@@ -527,18 +281,6 @@ span.f4-pic-stamp-img { background: color-mix(in srgb, var(--plan-disc-bg) 60%, 
   .f4-trip-days { grid-column: 1 / -1; }
   .f4-trip-fig { flex-direction: row; align-items: flex-end; align-self: end; }
 }
-
-/* ---------------------------------------------------------- Groepen: a group without a photo */
-.f3-tile.has-paper { color: var(--on-plate); }
-.f3-tile.has-paper::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 36%, color-mix(in srgb, var(--umber-950) 72%, transparent) 100%);
-  content: '';
-  pointer-events: none;
-}
-.f3-tile.has-paper .f3-tile-n,
-.f3-tile.has-paper .f3-tile-s { text-shadow: var(--text-on-photo-shadow); }
 
 /* ---------------------------------------------------------- Mensen: Hun reizen, nothing shared yet (V8Mensen) */
 .f4-their-none { display: grid; justify-items: center; gap: var(--space-4); padding: var(--space-2) 0 var(--space-5); text-align: center; }

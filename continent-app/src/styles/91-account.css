@@ -748,6 +748,8 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 /* The figures, each with its proof. */
 .ac-figs {
   margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-auto-rows: 150px;
@@ -777,7 +779,7 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
   align-items: end;
   column-gap: var(--space-2);
 }
-.ac-ft dd {
+.ac-ft .ac-ft-n {
   grid-area: fig;
   margin: 0;
   position: relative;
@@ -789,7 +791,7 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
-.ac-ft dt { grid-area: lab; position: relative; z-index: 1; margin-top: 6px; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
+.ac-ft .ac-ft-t { grid-area: lab; position: relative; z-index: 1; margin-top: 6px; font-size: var(--text-label); font-weight: 800; color: var(--text-2); }
 .ac-ft .frn-stack, .ac-ft .ac-pol { grid-area: art; align-self: center; }
 .ac-ft .frn-stack .frn-face { width: 34px; height: 34px; font-size: var(--text-label); outline: 2.5px solid var(--surface); }
 .ac-ft .frn-stack .frn-face + .frn-face { margin-left: -10px; }
@@ -800,7 +802,7 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 .ac-eu path.is-been { fill: var(--map-been-soft); stroke: var(--surface); }
 .ac-eu .ac-eu-ctx { fill: var(--surface-page); stroke: none; }
 .ac-ft-map::after { content: ""; position: absolute; inset: 0 0 auto; height: 58%; background: linear-gradient(180deg, var(--surface) 0%, transparent 100%); opacity: 0.94; }
-.ac-ft-map dd, .ac-ft-map dt { z-index: 2; }
+.ac-ft-map .ac-ft-n, .ac-ft-map .ac-ft-t { z-index: 2; }
 .ac-ft-codes { grid-area: codes; align-self: end; position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 3px; }
 .ac-ft-codes i {
   font-style: normal;
@@ -839,7 +841,7 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
    bigger polaroids fanned from the top corner, past its edge; the friends'
    faces large on the warm wash; one line names what the picture shows. */
 .ac-ft-side { grid-template-columns: minmax(0, 1fr); grid-template-areas: "fig" "lab" "sub"; padding-top: 0; }
-.ac-ft-side dd, .ac-ft-side dt, .ac-ft-sub { position: relative; z-index: 2; }
+.ac-ft-side .ac-ft-n, .ac-ft-side .ac-ft-t, .ac-ft-sub { position: relative; z-index: 2; }
 .ac-ft-sub {
   grid-area: sub;
   margin-top: 3px;
@@ -1144,10 +1146,10 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 .ac-page.is-arrive.is-home .ac-me .ac-face { animation: ac-spring var(--dur-pop) var(--ease-pop) both; animation-delay: 520ms; }
 .ac-page.is-arrive.is-home .ac-me-tx { animation: ac-rise var(--dur-arrival) var(--ease-settle) both; animation-delay: 80ms; }
 .ac-page.is-arrive.is-home .ac-me-name .ac-stroke path { animation: ac-draw var(--dur-4) var(--ease-settle) both; animation-delay: 440ms; }
-.ac-page.is-arrive.is-home .ac-figs > div { animation: ac-lift var(--dur-arrival) var(--ease-settle) both; }
-.ac-page.is-arrive.is-home .ac-figs > div:nth-child(1) { animation-delay: 300ms; }
-.ac-page.is-arrive.is-home .ac-figs > div:nth-child(2) { animation-delay: 340ms; }
-.ac-page.is-arrive.is-home .ac-figs > div:nth-child(3) { animation-delay: 380ms; }
+.ac-page.is-arrive.is-home .ac-figs > li { animation: ac-lift var(--dur-arrival) var(--ease-settle) both; }
+.ac-page.is-arrive.is-home .ac-figs > li:nth-child(1) { animation-delay: 300ms; }
+.ac-page.is-arrive.is-home .ac-figs > li:nth-child(2) { animation-delay: 340ms; }
+.ac-page.is-arrive.is-home .ac-figs > li:nth-child(3) { animation-delay: 380ms; }
 .ac-page.is-arrive.is-home :is(.ac-ticket, .ac-group) { animation: ac-rise var(--dur-arrival) var(--ease-settle) both; animation-delay: 420ms; }
 @media (prefers-reduced-motion: reduce) {
   .ac-page.is-arrive * { animation: none !important; }
@@ -1166,7 +1168,7 @@ a.ac-row:focus-visible, .ac-row.btn:focus-visible { outline: 2px solid var(--foc
 .ac-ft-mos img, .ac-ft-mos .ladder-pic, .ac-ft-mos .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--photo-grade); }
 .ac-ft-trips.has-photo { background: var(--text); }
 .ac-ft-trips.has-photo::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--photo-fade); }
-.ac-ft-trips.has-photo dd, .ac-ft-trips.has-photo dt, .ac-ft-trips.has-photo .ac-ft-sub { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
+.ac-ft-trips.has-photo .ac-ft-n, .ac-ft-trips.has-photo .ac-ft-t, .ac-ft-trips.has-photo .ac-ft-sub { color: var(--surface); text-shadow: var(--text-on-photo-shadow); }
 
 /* Friends: a warm ground, the faces large along the top. */
 .ac-panel .ac-ft-fr { background-color: var(--wash-1); background-image: none; }

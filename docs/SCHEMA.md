@@ -242,9 +242,8 @@ accommodation path is `pipeline/stays/` (see "Schema v18" below).
 - **Airport transfer:** when the flight lands at an `anchor_airport` rather than
   the destination itself (curated gems, and auto-anchored places, see below),
   `ground_transport_one_way_eur` is a per-person one-way bus/shuttle fare. The app
-  counts it **round-trip, per person** and includes it in the plane total
-  (`transfer_total`). It is 0 for destinations you fly straight into, and skipped
-  in car mode.
+  has it in no total since 2026-12-22 (K1, owner notes 86 and 87). It is 0 for
+  destinations you fly straight into.
 - **Driving (car mode):** only when `road_connected` and the road distance
   (`haversine(home, dest) * road_detour_factor`) is `<= max_drive_km`. Number of
   cars = `ceil(group / car_capacity)`. Cost = `cars * 2*road_km *
@@ -747,8 +746,8 @@ Google Flights' figure, not Carta's estimate, so it carries no tilde; it
 always shows the airline, the times, when it was checked and a link to
 Google Flights with "prices may have changed". Bag fees per airline (10 kg
 cabin, 20 kg checked, `src/lib/flights/bagFees.js`) are Carta's estimates and
-carry the tilde and "est.". The airport transfers stay ground costs Carta
-prices.
+carry the tilde and "est.". The airport transfers are in no price (K1,
+2026-12-22).
 
 ## Explore completeness, routes and peaks (T630, added 2026-10-23)
 
