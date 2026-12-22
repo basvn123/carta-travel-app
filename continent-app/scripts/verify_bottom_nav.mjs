@@ -213,7 +213,7 @@ for (const [width, height] of [[360, 780], [390, 844], [820, 1180], [1023, 800]]
 
   // Plan, with nothing in the bar above it: the top bar is no taller than the top inset.
   await page.locator('.bottom-nav [data-nav="plan"]').click({ timeout: 60000 });
-  await page.waitForTimeout(1200);
+  await page.waitForFunction(() => document.querySelector('.top-bar').getBoundingClientRect().height <= 1, null, { timeout: 15000 }).catch(() => {});
   const barH = await page.evaluate(() => document.querySelector('.top-bar').getBoundingClientRect().height);
   check(`${width}: on Plan the top bar is only the top inset`, barH <= 1, String(barH));
 
@@ -254,7 +254,11 @@ check('1024: no page face (the header carries the door)', wide.face === 0);
 await page.context().close();
 
 // 5. The face on the five places, at 390 and 820, also with a 47 px top inset.
-const PLACES = { Home: '?tab=home', Explore: '', Plan: '?tab=plan', 'My trips': '?tab=trips', Friends: '?tab=together' };
+// My trips has no face of its own: Account and Sign in stand in its head.
+const PLACES = { Home: '?tab=home', Explore: '', Plan: '?tab=plan', Friends: '?tab=together' };
+// Plan's head rises 8 px into the strip under the clock, as the approved comp
+// (note 87); the clock and the battery end above that.
+const RISE = { Plan: 8 };
 for (const [width, height] of [[390, 844], [820, 1180]]) {
   for (const [name, query] of Object.entries(PLACES)) {
     page = await open({ width, height, query });
@@ -285,7 +289,7 @@ for (const [width, height] of [[390, 844], [820, 1180]]) {
       await page.context().close();
       page = await open({ width, height, query, safeTop: 47 });
       f = await face();
-      check(`${width} ${name}: with a 47 px top inset the face starts at or below it`, f.count === 1 && f.top >= 47 - 0.5, JSON.stringify({ top: f.top }));
+      check(`${width} ${name}: with a 47 px top inset the face starts at or below it`, f.count === 1 && f.top >= 47 - (RISE[name] || 0) - 0.5, JSON.stringify({ top: f.top }));
       check(`${width} ${name}: with a 47 px top inset nothing covers the face`, f.count === 1 && f.covered === 0, JSON.stringify({ covered: f.covered }));
     }
     if (width === 390) await page.screenshot({ path: `shots/bottom-nav-face-${name.replace(/\s+/g, '-').toLowerCase()}.png` });
