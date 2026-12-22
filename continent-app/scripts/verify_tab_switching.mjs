@@ -151,7 +151,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   // one-question flow (mode=new); the day planner is reached by ?mode=day.
   await nav('Plan');
   await page.waitForTimeout(1500);
-  await page.locator('.pfx-go').first().click();
+  await page.locator('.ptk-go').first().click();
   await page.waitForTimeout(2600);
   const onStart = await read();
   check('Plan -> Start planning opens the question flow and writes mode=new',
@@ -160,7 +160,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
     JSON.stringify(onStart).slice(0, 150));
   // The flow is a focus screen: the header steps aside and its Plan back door
   // returns to Plan home.
-  await page.locator('.tpage-back').first().click();
+  await page.locator('.pf-head-close').first().click();
   await page.waitForTimeout(1500);
   await nav('Explore');
   await page.waitForTimeout(2200);
@@ -319,7 +319,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   // T1089: Plan home's Start planning is the door; the question flow is a focus
   // screen (the desktop header steps aside), the system back leaves it.
-  await page.locator('.pfx-go').first().click();
+  await page.locator('.ptk-go').first().click();
   await page.waitForTimeout(2600);
   check('phone: Start planning opens the question flow', await page.locator('h2.pf-title').first().isVisible());
   // T1089: Start planning replaces Plan home's history entry, so one system

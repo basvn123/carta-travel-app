@@ -105,8 +105,9 @@ const rightEdge = async (page, sel) => {
   // Sections come from the bottom bar on a phone; the header keeps none.
   const navVisible = await page.locator('.header-nav-item').locator('visible=true').count();
   check('no section tabs in the phone header', navVisible === 0, `${navVisible} visible`);
-  const slots = page.locator('.bottom-nav-item');
-  check('the dock carries four places and the +', await slots.count() === 4
+  // The sliding marker draws the row a second time as spans, so count what can be tapped.
+  const slots = page.locator('button.bottom-nav-item, a.bottom-nav-item');
+  check('the dock carries four places and the +', await slots.count() === 5
     && await page.locator('.bottom-nav .bottom-nav-plus').count() === 1, `${await slots.count()} items`);
   const slotBox = await box(page, '.bottom-nav-item');
   check('bottom-bar slot >= 44px tall', !!slotBox && slotBox.height >= 43.5,
@@ -230,7 +231,7 @@ const rightEdge = async (page, sel) => {
   // Clicking a tab really moves: Plan is a different surface (T502).
   await page.locator('.app-header .header-plan').click();
   await page.waitForTimeout(1800);
-  check('"Plan a trip" changes the surface', await page.locator('.pfx-go').first().isVisible() && /[?&]tab=plan/.test(page.url()));
+  check('"Plan a trip" changes the surface', await page.locator('.ptk-go').first().isVisible() && /[?&]tab=plan/.test(page.url()));
   await page.screenshot({ path: `${SHOTS}/top-bar-desktop.png` });
   await page.close();
 }

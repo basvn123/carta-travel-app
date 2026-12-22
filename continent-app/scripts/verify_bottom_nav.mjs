@@ -181,7 +181,7 @@ await page.screenshot({ path: 'shots/bottom-nav-account.png' });
 await page.goBack();
 await page.waitForTimeout(800);
 check('Back closes Account', !(await page.locator('.account-panel.ap').isVisible().catch(() => false)));
-await page.locator('.page-face .signin-pill:visible').first().click();
+await page.locator('.signin-pill:visible').first().click();
 // A build without Supabase keys has no accounts: requestAuth then says so in
 // a status note instead of opening the dialog. Either proves the pill is wired.
 const signIn = await page.locator('.auth-modal[role="dialog"], .confirm-toast[role="status"]').first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
