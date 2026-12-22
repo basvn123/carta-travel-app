@@ -4,8 +4,11 @@ The November 2026 invoice was $35.06: $5 Workers Paid, $1.79 R2 storage and **$2
 
 ## Steps
 
-1. **D10-idx-c, a budget alert.** Cloudflare dashboard, Manage Account, Billing, Billable Usage, Create budget alert: threshold 10 USD, your e-mail, Save. It covers all usage together and only warns; it stops nothing.
-2. **D10-idx-f, a hard limit on Workers.** Same Billing page, Spend Management, row Workers, Edit the spending limit: 5 USD, Save limit. Above it Workers stop until the next billing period. Cloudflare has no such limit for D1 or R2 yet (their docs, 2026-12-22), which is why step 1 matters.
+None left. Set on 2026-12-22 with the owner's yes:
+
+- **Budget alerts:** two exist at 10 USD of usage, one of them made by Cloudflare itself. They e-mail and stop nothing.
+- **Workers limit:** 5 USD of usage per billing period. Above it Workers stop (flight prices are no longer refreshed, Ask Viantra and the other Functions answer an error) until the next period or a higher limit: Billing, Spend limits. D1 and R2 have no such limit yet.
+- Usage page on 2026-12-22: 1.83 USD since 1 December, all R2 storage; D1 10.22 billion of the 25 billion free rows.
 
 ## Roll back the indexes
 
