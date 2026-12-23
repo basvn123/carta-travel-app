@@ -48,7 +48,6 @@ test("a desktop rail card asks for about its own width, not the story card's 570
   const story = read("src/browse/StoryRail.jsx");
   assert.match(story, /RAIL_CARD_SIZES = '[^']*, 300px'/);
   assert.match(story, /STORY_SIZES = '[^']*, 570px'/, "story cards keep their own sizes");
-  assert.match(read("src/browse/ExploreRails.jsx"), /sizes=\{RAIL_CARD_SIZES\}/);
 });
 
 test("priceDaysSliced gives exactly what priceDays gives, and stops when aborted", async () => {

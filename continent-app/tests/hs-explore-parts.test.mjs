@@ -1,7 +1,6 @@
 // Explore lane of the house style (G1, 2026-11): the parts that keep every
-// function while the look changed. The raw "pkind.lake" chip is gone; the
-// row, rails, overview and map keep the links, the price items, the units
-// for screen readers and the umber chosen pin.
+// function while the look changed: the raw "pkind.lake" chip is gone, the
+// price formation, the search and the save keep what they do.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,12 +12,7 @@ test('the kind of place chip left with the filter pane (G12), so no raw pkind ke
   assert.equal(fs.existsSync(new URL('../src/browse/explore/kindLabel.js', import.meta.url)), false);
 });
 
-test('the row keeps its link, its price items and the save outside the link', () => {
-  const row = read('src/browse/explore/PlaceRow.jsx');
-  assert.match(row, /className="xrow-hit"/);
-  assert.match(row, /href=\{`#dest=\$\{encodeURIComponent\(p\.id\)\}`\}/);
-  // G12, D10: the formation (buttons) left the link, then the save.
-  assert.match(row, /<\/a>\s*\{\/\*[\s\S]*?\*\/\}\s*<PlaceFigure place=\{p\} t=\{t\} figRef=\{figRef\} \/>\s*\{onToggleFav && \(\s*<SaveButton/);
+test('the price formation keeps its items, its unit and one button to the receipt', () => {
   const parts = read('src/browse/explore/HouseParts.jsx');
   // My trips and the home story keep the plain formation.
   assert.match(parts, /<PriceItems cost=\{cost\} way=\{wayOf\(cost\)\}>/);
@@ -47,20 +41,6 @@ test('the row is the grid: the formation and the save sit in its areas, beside t
   assert.doesNotMatch(css, /\.xrow-hs \.xrow-hit \{\s*grid-template/);
 });
 
-test('the list draws the house row; the map column and the sheet draw the map row', () => {
-  assert.match(read('src/browse/explore/ExploreCard.jsx'), /<PlaceRow/);
-  // G12 map view round 2: one map row (MapRow) in the column and the sheet.
-  assert.match(read('src/browse/MapPlacePanel.jsx'), /<MapRow key=\{p\.id\}/);
-  assert.match(read('src/browse/explore/MapSheet.jsx'), /<MapRow key=\{p\.id\}/);
-});
-
-test('rails are the house rail and keep See all and the arrows', () => {
-  const rails = read('src/browse/ExploreRails.jsx');
-  assert.match(rails, /<HouseRail id=\{`xrail-\$\{r\.key\}`\}/);
-  assert.match(rails, /onSeeAll=\{r\.seeAll\}/);
-  assert.match(rails, /className="hs-rcard-link"/);
-});
-
 test('the search opens its own screen; a question goes on to the guide', () => {
   // Explore's final round (K1): the guide's button took the bar's Ask door.
   assert.match(read('src/browse/band/ExploreBand.jsx'), /onClick=\{openFind\}/);
@@ -70,24 +50,7 @@ test('the search opens its own screen; a question goes on to the guide', () => {
   assert.match(find, /if \(question \|\| !rows\.length\) \{ ask\(\); return; \}/);
 });
 
-test('the chosen pin is the umber mark with its name, drawn by the map', () => {
-  // G12 map view: the pins are map layers (explore/mapPins.js), the picked
-  // one an umber pill with the place's name before its figure.
-  const pins = read('src/browse/explore/mapPins.js');
-  assert.match(pins, /fillStyle = kind === 'p' \? action : surface/);
-  // Round 2: the picked pin's image says its name (a named photo pin or the
-  // umber pill), worked out per place (oneImage).
-  assert.match(pins, /symbol\('xpin-picked', 'dests-pick'/);
-  assert.match(pins, /role === 'pick' \? \['xp', 'p', pr\.city, pr\.fig\]/);
-  const map = read('src/browse/ExploreMap.jsx');
-  assert.doesNotMatch(map, /className=\{`xmap-kpin-label/);
-});
-
 test('a row shows the region with the country, the country never shrinks', () => {
-  const row = read('src/browse/explore/PlaceRow.jsx');
-  assert.match(row, /className="xrow-region"/);
-  assert.match(row, /className="xrow-ctry"/);
-  assert.doesNotMatch(row, /xrow-where-short/);
   const css = read('src/styles/62-v6-explore.css');
   assert.match(css, /\.xrow-hs \.xrow-ctry \{ flex: none; \}/);
 });
@@ -96,17 +59,6 @@ test('the reason stays in the map column and in tablet lists', () => {
   const css = read('src/styles/62-v6-explore.css');
   assert.match(css, /\.mpp-rows \.xrow-hs \.xrow-hit \.xrow-why \{ display: block;/);
   assert.match(css, /"media why why why save"/);
-});
-
-test('the rails carry no head or note line; each figure says its unit', () => {
-  // G12, D10 (owner, 2026-11-17): the head and the note lines went.
-  const rails = read('src/browse/ExploreRails.jsx');
-  assert.doesNotMatch(rails, /<ListHead\b/);
-  assert.doesNotMatch(rails, /<PriceNotes\b/);
-  // G12, D10 (place-prices card A): the two lines under the photo are one
-  // button to the receipt, after the card link.
-  const afterLink = rails.slice(rails.indexOf('</a>'));
-  assert.match(afterLink, /<ReceiptButton place=\{p\} cost=\{p\.cost\}/);
 });
 
 test('save wears the bookmark with one fixed name; the ticket is My trips', () => {
@@ -127,7 +79,6 @@ test('save wears the bookmark with one fixed name; the ticket is My trips', () =
   // The visible word from 1100 px rides inside the same button, so the
   // fixed name stays the accessible name.
   assert.match(cards, /\{word && <span className="xsave-word">\{fav \? t\('detail\.saved'\) : t\('explore\.save'\)\}<\/span>\}/);
-  assert.match(read('src/browse/explore/PlaceRow.jsx'), /className="xrow-save" word \/>/);
   assert.match(css, /\.xsave-word \{ display: none; \}/);
   // Both read --dur-save, 240 ms in 01-tokens.css.
   assert.match(css, /animation: xsave-tick var\(--dur-save\)/);

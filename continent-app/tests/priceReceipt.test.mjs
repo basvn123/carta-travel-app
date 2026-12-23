@@ -94,11 +94,7 @@ test('the new strings exist in six languages and the retired ones are gone', asy
   assert.equal(en['price.basis.tripGroup'], 'for {n}, {nights} nights');
 });
 
-test('cards draw the figure and its basis as one button, no wagons', () => {
-  const rails = read('src/browse/ExploreRails.jsx');
-  assert.match(rails, /<ReceiptButton place=\{p\}/);
-  assert.doesNotMatch(rails, /RowFormation/);
-  assert.match(read('src/browse/explore/PlaceRow.jsx'), /<PlaceFigure place=\{p\} t=\{t\} figRef=\{figRef\} \/>/);
+test('the receipt draws its lines from the engine, with no tabs', () => {
   const sheet = read('src/components/price/PriceSheet.jsx');
   assert.match(sheet, /receiptLines\(\{ cost: s\.cost \}/);
   assert.doesNotMatch(sheet, /<Tabs /);

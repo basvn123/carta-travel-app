@@ -205,12 +205,6 @@ test('the dock words exist in six languages and the retired ones are gone', () =
   }
 });
 
-test('the Map corner says Map', () => {
-  const map = read('src/components/dock/MapCorner.jsx');
-  assert.match(map, /<HouseIcon\.map size=\{22\} \/>\s*<span className="corner-map-word">\{t\('nav\.map'\)\}<\/span>/);
-  assert.doesNotMatch(map, /aria-label/);
-});
-
 test('the bar shrinks while the page scrolls on and grows on a tap, the way back up or a new place', () => {
   // Instagram's bar (owner 2026-12-10): one capture listener reads whichever
   // box scrolled; a run of travel in one direction decides, never a jitter.

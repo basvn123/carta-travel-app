@@ -4066,7 +4066,7 @@ The gazetteer's client half (G12): Europe's towns, regions and countries from Ge
 
 ## `src/lib/search/index.js`
 
-Explore search (G12): the gazetteer, matching, ranking and what a pick means for the list. Pure parts are tested in tests/search.test.mjs; the panel is src/browse/search/SearchPanel.jsx.
+Explore search (G12): the gazetteer, matching, ranking and what a pick means for the list. Pure parts are tested in tests/search.test.mjs; the screen is src/browse/search/FindScreen.jsx.
 
 | Kind | Name | Summary |
 |---|---|---|

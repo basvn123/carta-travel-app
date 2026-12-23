@@ -56,7 +56,8 @@ In a browser, against the development server (all pass on their last run):
 - The guide's written answers ran against a stand-in, not the live model.
 
 ## Open
-- 50 files of the old Explore (rails, old map, old lists, on-device answers) have no reader left. They are not in the build. They were left in place: the owner decides.
+- 49 files of the old Explore (rails, old map, old lists, old styles) were deleted on 2026-12-23, after the owner said yes. They were not in the build, so the site did not change; they are in git at `0bcc5d367b`.
+- `src/lib/ask/onDevice.js` and `onDevice.worker.js` (answers written on the traveller's own device) have no switch in the app since before this round. Kept: a feature, not old Explore code. The owner decides: bring the switch back or delete it.
 - Photo links in the published cycling files still carry `utm_` tracking marks (2,982 of them, live today as well). To be taken off in the pipeline, `ROADMAP.md` K1.
 - My trips on a desktop, signed out: the footer covers the travel style button in the corner, so it cannot be pressed. Live today as well; not part of this round.
 - The insides of the page tabs, tab by tab (owner, note 95).

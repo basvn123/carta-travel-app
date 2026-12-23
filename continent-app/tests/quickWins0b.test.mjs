@@ -206,13 +206,15 @@ test("G-12: the dead handleSaveTrip is gone; handleLoadTrip is live and stays", 
   assert.ok(read("src/shell/AppOverlays.jsx").includes("handleLoadTrip(trip)"));
 });
 
-test("D-7: a trail filter group no row can answer is not drawn, unless it is on", async () => {
-  const { showFacet } = await import("../src/browse/destinations/facetRules.js");
-  assert.equal(showFacet(0, 0), false);
-  assert.equal(showFacet(0, 2), true, "switched on: stays so it can be switched off");
-  assert.equal(showFacet(14, 0), true);
-  const src = read("src/browse/destinations/useFacetGroups.js");
-  assert.ok(/showFacet\(sacTotal, sacs\.length\)/.test(src) && /showFacet\(trailFacets\.reach, reachOnly\)/.test(src));
+test("D-7: a trail option no row can answer yet stays away until one does", async () => {
+  // Explore's one filter (browse/filters) carries the rule as `wait` on the option or its block.
+  const { definition, counts, emptyState } = await import("../src/browse/filters/kindFilters.js");
+  const blocks = definition("trails").blocks.flatMap((b) => [b, ...(b.more || [])]);
+  for (const id of ["sac1", "sac2", "sac3", "reach"]) {
+    assert.ok(blocks.find((b) => b.options?.some((o) => o.id === id))?.wait, `${id} waits for data`);
+  }
+  assert.equal(counts([{ id: "t1", country: "BE", f: {} }], "trails", emptyState()).filled.has("sac1"), false);
+  assert.match(read("src/browse/filters/KindFilterSheet.jsx"), /!\(o\.wait \|\| b\.wait\) \|\| tally\.filled\.has\(o\.id\)/);
 });
 
 test("C-15: the rating sheet's reason effect keys on the reason text, not the rating object", () => {
