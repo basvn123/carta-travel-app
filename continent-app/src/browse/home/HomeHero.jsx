@@ -9,6 +9,7 @@ import { loadGuidedData } from '../../lib/guidedData.js';
 import { FILM } from '../../lib/homeDemo.js';
 import { useAutoAdvance, useInView, usePageVisible, useReducedMotion } from './useHome.js';
 import AiTag from '../../components/AiTag.jsx';
+import { PageFace } from '../../components/PageFace.jsx';
 
 /**
  * The hero (T620 and T621, owner 2026-10-23, after Mindtrip and Komoot): the
@@ -23,9 +24,9 @@ import AiTag from '../../components/AiTag.jsx';
  * control; the film still stops off screen, in a hidden tab and under reduced
  * motion, where the first shot's poster stands still (register T620-a).
  *
- * On the film: the slogan, one line of what Carta does, and Ask Carta's
- * field alone (T621), its "Ask Carta" the page's one primary. What is asked
- * opens Carta's chat on Explore at once, already asking (T566); the chat's
+ * On the film: the slogan, one line of what Viantra does, and Ask Viantra's
+ * field alone (T621), its "Ask Viantra" the page's one primary. What is asked
+ * opens Viantra's chat on Explore at once, already asking (T566); the chat's
  * code is fetched the moment the field is pointed at, so it opens without a
  * wait. The clips' credits stay in homeDemo.js (the Pexels License asks for
  * none on the page; owner, T621).
@@ -49,6 +50,7 @@ export function HomeHero({ onSearch, titleAs = 'h1', flightFor, origin }) {
     <section className="hv-hero" aria-labelledby="hv-title">
       <div className="hv-hero-stage">
         <HomeFilm onShot={setShot} />
+        <PageFace variant="photo" />
         <div className="hv-hero-copy">
           <Title id="hv-title" className="hv-slogan" aria-label={t('home.title')}>
             {[...lead.map((w) => [w, false]), ...accent.map((w) => [w, true])].map(([w, em], i) => (
@@ -103,10 +105,10 @@ function HomePass({ flight, price, from, to }) {
   );
 }
 
-/** Ask Carta's field: what is typed goes to Explore as the question; Ask
+/** Ask Viantra's field: what is typed goes to Explore as the question; Ask
  *  with nothing typed opens the chat there. Explore's vocabulary and the
  *  chat's own code are fetched the moment the field is pointed at or
- *  touched. `primary` makes its button the page's one primary, "Ask Carta"
+ *  touched. `primary` makes its button the page's one primary, "Ask Viantra"
  *  with the spark (the hero); otherwise it is a quiet "Ask". The glyph and
  *  the field share a box (T623): on a phone the hero puts the primary under
  *  it at full width, so the whole placeholder shows in every language. */

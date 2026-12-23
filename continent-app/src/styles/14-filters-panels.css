@@ -96,8 +96,11 @@
 .maplibregl-ctrl-attrib {
   font-family: var(--mono) !important;
   font-size: var(--text-micro) !important;
-  background: rgba(246, 245, 242, 0.8) !important;
-}/* Custom price marker
+  background: var(--glass) !important;
+}
+/* The library paints its buttons pure white; ours stand on cream (note 86). */
+.maplibregl-map .maplibregl-ctrl-group { background: var(--surface); }
+/* Custom price marker
    Structure: <marker-root> contains <price-pill> + <pin-dot>
    marker-root is positioned by MapLibre (anchor: bottom);
    we keep it width:auto so children determine size. */
@@ -119,12 +122,16 @@
   border-left: 1px solid var(--rule);
   border-top: 1px solid var(--rule);
   z-index: calc(var(--z-float) + 3);
+  overflow-x: hidden;
   overflow-y: auto;
   transform: translateX(100%);
   transition: transform var(--dur-3) var(--ease-out);
   box-shadow: var(--shadow-2);
 }
 .panel.open { transform: translateX(0); }
+/* A panel that runs under the floating dock ends with the dock's strip free,
+   so its last line scrolls clear of it (0 where there is no dock). */
+.panel::after { content: ''; display: block; height: var(--bottom-nav-h); }
 
 /* Account & Saved trips slide-overs open over whatever tab is showing, so
    they layer above the tab bodies while staying under the auth overlays
@@ -608,9 +615,9 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  /* The one scrim (T391, carta-design "Dialog family"): --ink at 28 percent,
-     no blur; it was 44 percent. */
-  background: color-mix(in srgb, var(--text) 28%, transparent);
+  /* The one scrim (T391, carta-design "Dialog family"), no blur; warm umber
+     since Reizen round 2 (P1: the cool ink read blue to the owner). */
+  background: var(--scrim);
   animation: fsheet-scrim-in var(--dur-3) var(--ease-out);
 }
 
@@ -620,7 +627,8 @@
   width: 100%;
   max-width: 560px;
   max-height: 92dvh;
-  background: var(--surface);
+  /* Every sheet on the warm sand of the main screens (owner, Reizen round 2 P1: never white, never blue). */
+  background: var(--plan-sand);
   /* House style 2026-11: the sheet radius, the float shadow, the sheet curve. */
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--elev-2);
@@ -1182,3 +1190,34 @@
    ─ sections). They override earlier rules where needed.
    ═══════════════════════════════════════════════════════════════════════ */
 
+
+/* The card's menu (MoreMenu, the trip finder's card): rows on the sheet's ground, a disc each.
+   Global, not in 87-trip-finder.css: that chunk loads lazily, so a trip page reached
+   directly showed "BoekZoek op Google Flights" on one line (K1 round 2, P4). */
+.tff-menu-rows { margin: 0; padding: 0; list-style: none; }
+.tff-menu-rows .tff-card-item.btn {
+  justify-content: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-1);
+  border-bottom: var(--stroke-hair) solid var(--plan-hair);
+  border-radius: 0;
+  color: var(--text);
+  text-align: start;
+}
+.tff-menu-rows .tff-card-item .btn-label { display: flex; align-items: center; gap: var(--space-3); }
+.tff-menu-disc { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); --icon-cut: var(--plan-disc-bg); }
+.tff-menu-t { display: grid; gap: 2px; font-size: var(--text-lead); font-weight: 800; }
+.tff-menu-t small { color: var(--text-2); font-size: var(--text-label); font-weight: 400; }
+
+/* A disabled button inside a sand sheet ("Typ een bedrag") stays warm: the
+   global disabled ground is the cool sunken stone (K1 round 2, P1). */
+.fsheet .btn:disabled,
+.fsheet .btn[aria-disabled="true"],
+.sp-sheet .btn:disabled,
+.sp-sheet .btn[aria-disabled="true"] {
+  background: var(--plan-disc-bg);
+  border-color: transparent;
+  color: var(--text-3);
+}

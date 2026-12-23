@@ -1,0 +1,383 @@
+/* K1, all-tabs polish, lane V: Vrienden (prefix fv-). Owner notes 86 (11),
+   (12), (14) and 87, the approved comp's 07 to 10, built to its measurements.
+   The group's plan as one board, the clay covers, Nieuwe groep, Reis's card
+   and the strip over a group's photo. */
+
+/* The page is one plain sand, so the header over it is the same (60-v6-shell.css mirrored the old wash up). */
+:root:not([data-home-film]):has(.saved-trips-panel.open.vr-panel .vr-wash) .top-bar { background: var(--plan-sand); }
+
+/* ---------------------------------------------------------- the clay covers */
+.fv-is-tent { --fv-clay: var(--fv-tent); --fv-clay-foot: var(--fv-tent-foot); --fv-clay-ink: var(--plan-cream); }
+.fv-is-fire { --fv-clay: var(--fv-fire); --fv-clay-foot: var(--fv-fire-foot); --fv-clay-ink: var(--plan-cream); }
+.fv-is-pot { --fv-clay: var(--fv-pot); --fv-clay-foot: var(--fv-pot-foot); --fv-clay-ink: var(--text); }
+.fv-is-bask { --fv-clay: var(--fv-bask); --fv-clay-foot: var(--fv-bask-foot); --fv-clay-ink: var(--plan-cream); }
+.fv-clay { position: absolute; inset: 0; display: block; overflow: hidden; background: var(--fv-clay); }
+.fv-clay img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------------------------------------------------------- Groepen: Nieuwe groep, wide */
+.fv-new-li { grid-column: 1 / -1; }
+.fv-new {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 124px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-fv-new);
+  overflow: hidden;
+  background: var(--fv-new);
+  color: var(--plan-cream);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.fv-new img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 180px;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 72%;
+  -webkit-mask: linear-gradient(90deg, transparent, var(--text) 34%);
+  mask: linear-gradient(90deg, transparent, var(--text) 34%);
+}
+.fv-new b { position: absolute; top: 20px; left: 20px; font-size: var(--text-fv-new); font-weight: 900; line-height: normal; letter-spacing: -0.015em; }
+.fv-new-plus {
+  position: absolute;
+  bottom: 16px;
+  left: 18px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action);
+  transition: transform var(--dur-press) var(--ease-tick);
+}
+.fv-new:active .fv-new-plus { transform: scale(0.94); }
+
+/* ---------------------------------------------------------- Groepen: a group */
+.f3-tile.fr-gc, span.f3-tile { border-radius: var(--radius-fv-tile); }
+.f3-tile.has-photo { color: var(--plan-cream); }
+.f3-tile.has-photo::after { background: var(--fv-photo-foot); }
+.f3-tile.has-clay { background: var(--fv-clay); color: var(--fv-clay-ink); }
+.f3-tile > .fv-clay img { height: 76%; transform: scale(1.08); }
+.f3-tile .f3-tile-foot { inset: auto 0 0; gap: 2px; padding: 30px 14px 14px; }
+.f3-tile.has-clay .f3-tile-foot { background: linear-gradient(color-mix(in srgb, var(--fv-clay-foot) 0%, transparent), var(--fv-clay-foot) 42%); }
+.f3-tile .f3-tile-n { font-size: var(--text-fv-tile); font-weight: 900; line-height: normal; letter-spacing: -0.01em; }
+.f3-tile .f3-tile-s { font-weight: 800; line-height: normal; }
+.f3-tile .f3-tile-faces { position: absolute; top: 12px; left: 12px; z-index: 2; margin: 0; }
+.f3-tile .f3-tile-faces .fr-face { font-size: var(--text-body); font-weight: 900; box-shadow: var(--f5-cut-cream); }
+.f3-tile .f3-tile-faces .fr-face:not(.is-asked) { background: var(--action); color: var(--plan-cream); }
+.f3-tile .f3-tile-faces .fr-face + .fr-face { margin-inline-start: -6px; }
+/* Four faces beside a calendar leaf: closer, so they never meet it. */
+.f3-tile .f3-tile-faces.is-tight .fr-face + .fr-face { margin-inline-start: -16px; }
+
+/* Asked into a group and not in yet: a filled face with a plus. */
+.fr-face.is-asked { background: var(--r2-tile); color: var(--r2-on-tile); }
+
+/* ---------------------------------------------------------- Jullie plan: one board */
+.fv-board {
+  margin-top: var(--space-2);
+  padding: 18px 14px 12px;
+  border-radius: var(--radius-fv-board);
+  background: var(--fv-board);
+  color: var(--plan-cream);
+  box-shadow: var(--shadow-fv-board);
+  line-height: normal;
+}
+.fv-board-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 0 6px 14px; }
+.fv-board-top h2 { margin: 0; color: inherit; font-size: var(--text-fv-h); font-weight: 900; line-height: normal; letter-spacing: -0.01em; }
+.fv-segs { display: flex; flex: none; gap: 5px; }
+.fv-segs i { width: 22px; height: 6px; border-radius: var(--radius-fv-seg); background: var(--fv-seg-off); }
+.fv-segs i.is-on { background: var(--plan-cream); }
+
+.fv-now {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px;
+  width: 100%;
+  min-height: 148px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-fv-now);
+  overflow: hidden;
+  background: var(--plan-cream);
+  color: var(--text);
+  font: inherit;
+  line-height: normal;
+  text-align: start;
+  cursor: pointer;
+}
+.fv-now-x { display: flex; flex-direction: column; min-width: 0; padding: 16px 4px 14px 16px; }
+.fv-now-x small { color: var(--action-hover); font-size: var(--text-label); font-weight: 850; }
+.fv-now-x small::first-letter, .fv-row-s::first-letter { text-transform: uppercase; }
+.fv-now-x b { margin-top: 3px; font-size: var(--text-fv-now); font-weight: 900; line-height: 1.06; letter-spacing: -0.015em; overflow-wrap: anywhere; }
+.fv-now-x em {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font-size: var(--text-fv-go);
+  font-style: normal;
+  font-weight: 900;
+}
+.fv-now-x em svg { flex: none; }
+/* A title of two lines keeps a breath over the pill. */
+.fv-now-x b + em { margin-top: auto; }
+.fv-now-pic { position: relative; }
+.fv-now-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.fv-rows { margin: 8px 0 0; padding: 0; list-style: none; }
+.fv-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 66px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: normal;
+  text-align: start;
+  cursor: pointer;
+}
+.fv-rows > li + li .fv-row { border-top: 1px solid var(--fv-board-line); }
+.fv-row-pic { flex: none; width: 48px; height: 48px; border-radius: var(--radius-fv-pic); overflow: hidden; }
+.fv-row-pic img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); }
+.fv-row-tx { flex: 1; min-width: 0; }
+.fv-row-tx b { display: block; font-size: var(--text-fv-row); font-weight: 900; }
+.fv-row-s { display: block; margin-top: 1px; color: var(--fv-board-soft); font-size: var(--text-fv-s); font-weight: 750; overflow-wrap: anywhere; }
+.fv-tick { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action-hover); }
+.fv-row-go { flex: none; margin-bottom: 2px; opacity: 0.7; }
+.fv-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action-hover);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.fv-now .fv-chip { position: absolute; top: 10px; right: 10px; }
+.fv-now:focus-visible, .fv-row:focus-visible, .fv-new:focus-visible { outline: 3px solid var(--focus-on-dark); outline-offset: -3px; }
+.fv-row:focus-visible { border-radius: var(--radius-fv-pic); }
+.fv-now:focus-visible { outline-color: var(--focus); }
+
+/* A phone: on the card the time left stands without its clock, inside the picture; on the
+   narrowest also in a row, so a step's word stays whole. */
+@media (max-width: 767px) {
+  .fv-now .fv-chip svg { display: none; }
+}
+@media (max-width: 379px) {
+  .fv-row .fv-chip svg { display: none; }
+}
+
+/* The comp's line weights: rounder and heavier than the kit's 1.75. */
+.fv-tick path, .fv-new-plus path, .fv-addstop-ic path, .f3-tile-face path, .fv-row-go path, .fv-now-x em path, .fv-fact-ic path, .fv-wide-go path { stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.6; }
+.fv-tick path { stroke-width: 3.2; }
+.f3-tile-face path { stroke-width: 2.8; }
+.fv-row-go path, .fv-wide-go path { stroke-width: 2.4; }
+.fv-fact-ic path { stroke-width: 2; }
+
+/* A tablet and a desktop: the step that is on beside the others. */
+@media (min-width: 768px) {
+  .fv-board { padding: 22px 20px 18px; }
+  .fv-board-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+  .fv-rows { display: grid; margin: 0; align-content: space-between; }
+  .fv-now { grid-template-columns: minmax(0, 1fr) 46%; min-height: 264px; }
+  .fv-now-x { padding: 24px 0 24px 24px; }
+}
+
+/* ---------------------------------------------------------- the group's page: the strip and the photo's top */
+.f5-hub .f3-hub-bar .f4-glass,
+.f5-hub .f3-hub-foto.f4-glass,
+.f5-dec-bar .f4-glass { background: var(--r2-glass); color: var(--text); }
+.f4-hub.is-clay .f3-hub-hero { background: var(--fv-clay); }
+/* The scene is 640 px of picture: 320 on screen stays sharp, its sides melt into its own ground. */
+.is-clay .f3-hub-hero .f3-hub-img img {
+  inset: 0 auto auto 50%;
+  width: 320px;
+  height: 320px;
+  transform: translateX(-50%);
+  -webkit-mask: linear-gradient(90deg, transparent, var(--text) 24%, var(--text) 76%, transparent);
+  mask: linear-gradient(90deg, transparent, var(--text) 24%, var(--text) 76%, transparent);
+}
+.f4-hub.is-clay .f3-hub-scrim { background: linear-gradient(180deg, transparent 44%, var(--fv-clay-foot) 82%); }
+.f4-hub.is-clay .f3-hub-name,
+.f4-hub.is-clay .f3-hub-names { color: var(--fv-clay-ink); text-shadow: none; }
+@media (max-width: 1023px) {
+  html.is-friends-open.f5-photo-top,
+  html.is-friends-open.f5-photo-top body { background-color: var(--photo-top, var(--plan-sand)); }
+  /* The panel's colour is the tone the strip samples; a sand layer over it
+     keeps the page's ground sand everywhere it shows. */
+  html.f5-photo-top .panel.saved-trips-panel.vr-panel:has(.f5-hub, .f5-dec) {
+    background-color: var(--photo-top, var(--plan-sand));
+    background-image: linear-gradient(var(--plan-sand), var(--plan-sand));
+  }
+  /* No bounce: a pull never opens a gap between the strip and the photo (note 86 (10)). */
+  .panel.saved-trips-panel.vr-panel:has(.f5-hub, .f5-dec) { overscroll-behavior: none; }
+  /* The photo's top melts into the strip's tone, so no line shows between them. */
+  .f5-hub .f3-hub-hero::before,
+  .f5-dec-hero::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(var(--safe-top) + 96px);
+    background: linear-gradient(var(--fv-tone, transparent), color-mix(in srgb, var(--fv-tone, transparent) 72%, transparent) 30%, color-mix(in srgb, var(--fv-tone, transparent) 0%, transparent));
+    content: '';
+    pointer-events: none;
+  }
+  .f5-hub .f3-hub-bar, .f5-dec-bar { z-index: 2; }
+}
+
+/* ---------------------------------------------------------- Reis: the two tickets on one dotted line */
+/* The trip page's ticket (99-polish-t.css, comp 06) from its own tokens. That
+   sheet is not imported here: it has to load after TripSummary.css, and a
+   visit to Friends first would put it before. */
+.fv-legs { position: relative; display: grid; gap: var(--tt-air); margin-top: var(--space-5); }
+.fv-legs::before { content: ''; position: absolute; top: var(--space-5); bottom: var(--space-5); left: var(--tt-line-x); width: 0; border-left: var(--tt-line); }
+.fv-legs > * { position: relative; }
+.fv-tk { container-type: inline-size; padding: var(--space-4) 18px; border-radius: var(--radius-tt); background: var(--r2-tile); }
+.fv-tk-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--text-tt-head); line-height: 19px; }
+.fv-tk-head h3 { min-width: 0; margin: 0; color: var(--text); font-size: inherit; font-weight: 900; line-height: inherit; }
+.fv-tk-head > span { flex: none; color: var(--tt-mute); font-weight: 750; }
+.fv-tk-leg { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 14px; }
+.fv-tk-end { display: grid; flex: none; max-width: 42%; }
+.fv-tk-end.is-to { text-align: end; }
+.fv-tk-end b { color: var(--text); font-size: var(--text-tt-code); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.fv-tk-end.is-name b { font-size: var(--text-fv-tile); line-height: 1.1; overflow-wrap: anywhere; }
+.fv-tk-end small { margin-top: 3px; color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 16px; }
+.fv-tk-mid { position: relative; display: grid; flex: 1; justify-items: center; min-width: 0; }
+.fv-tk-mid small { color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 1.2; text-align: center; }
+/* Under the arc without moving it, so the ticket lies as the trip page's; beside a place's whole name it takes its own line. */
+.fv-tk-leg:not(:has(.is-name)) .fv-tk-mid small { position: absolute; inset: 100% 0 auto; }
+.fv-tk-arc.r2-arc { justify-self: stretch; height: 24px; min-width: 28px; margin: 0 2px; }
+.fv-tk-arc.r2-arc::after { background: var(--r2-tile); box-shadow: var(--shadow-tt-open); }
+.fv-tk-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.fv-tk-foot .btn.fv-tk-go {
+  flex: none;
+  gap: 6px;
+  width: auto;
+  height: var(--tt-disc);
+  min-height: var(--tt-disc);
+  margin: 0;
+  padding: 0 15px 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  box-shadow: none;
+  color: var(--plan-cream);
+  font-size: var(--text-tt-btn);
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.fv-tk-fare { display: grid; justify-items: end; min-width: 0; margin-left: auto; text-align: end; }
+.fv-tk-fare small { color: var(--tt-mute); font-size: var(--text-label); font-weight: 750; line-height: 1.2; }
+.fv-tk-fare b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 23px; white-space: nowrap; }
+.fv-tk-fare b.is-q { color: var(--tt-mute); font-size: var(--text-body); font-weight: 750; }
+.fv-addstop {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tt-row-h);
+  padding: 0 0 0 var(--tt-col);
+  border: 0;
+  background: none;
+  color: var(--r2-on-tile);
+  font: inherit;
+  font-size: var(--text-figure);
+  font-weight: 900;
+  text-align: start;
+  cursor: pointer;
+}
+.fv-addstop-ic { position: absolute; left: var(--space-1); display: grid; place-items: center; width: var(--tt-disc); height: var(--tt-disc); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--shadow-tt-add); color: var(--action); transition: transform var(--dur-tick) var(--ease-tick); }
+.fv-addstop:active .fv-addstop-ic { transform: scale(0.92); }
+
+/* ---------------------------------------------------------- Reis: the stay and the style in one card, one pill */
+.fv-facts { margin-top: var(--space-5); padding: 4px 16px; border-radius: var(--radius-fv-tile); background: var(--r2-tile); line-height: normal; }
+.fv-fact.fv-fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: normal;
+  text-align: start;
+}
+.fv-fact + .fv-fact.fv-fact { border-top: 1px solid var(--border-soft); }
+.fv-fact-ic { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-fv-ic); overflow: hidden; background: var(--plan-sand); color: var(--r2-on-tile); }
+.fv-fact-t { flex: 1; min-width: 0; padding-block: 8px; }
+.fv-fact-t > b { display: block; font-size: var(--text-lead); font-weight: 850; line-height: 1.2; }
+.fv-fact-t > small { display: block; margin-top: 2px; color: var(--fv-mute); font-size: var(--text-label); font-weight: 650; line-height: 1.2; }
+.fv-fact-fig { flex: none; font-size: var(--text-lead); font-weight: 900; white-space: nowrap; }
+.fv-fact-fig.is-q { color: var(--text-2); font-size: var(--text-label); font-weight: 750; }
+.fv-fact-go { flex: none; }
+.fv-wide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  margin-top: calc(14px - var(--space-4));   /* 14 under the card; the page's own gap is 16 */
+  padding: 0 7px 0 22px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font: inherit;
+  font-size: var(--text-fv-row);
+  font-weight: 900;
+  text-align: start;
+  cursor: pointer;
+  transition: scale var(--dur-1) var(--ease-out);
+}
+.fv-wide:active { scale: var(--press-scale); }
+.fv-wide-go { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+
+/* ---------------------------------------------------------- the invitation on a clay cover: the scene over the face */
+.f4s-invite.is-step .fv-clay img {
+  left: 50%;
+  right: auto;
+  width: 250px;
+  height: 250px;
+  transform: translateX(-50%);
+  -webkit-mask: linear-gradient(90deg, transparent, var(--text) 22%, var(--text) 78%, transparent);
+  mask: linear-gradient(90deg, transparent, var(--text) 22%, var(--text) 78%, transparent);
+}
+.f4s-invite[class*="fv-is-"]::before {
+  position: absolute;
+  z-index: 1;
+  inset: 40% 0 0;
+  background: linear-gradient(color-mix(in srgb, var(--fv-clay-foot) 0%, transparent), var(--fv-clay-foot) 60%);
+  content: '';
+}
+.f4s-invite > .f4s-invite-pic ~ * { z-index: 2; }
+.f4s-invite[class*="fv-is-"] .f4s-invite-h,
+.f4s-invite[class*="fv-is-"] .f4s-invite-l { color: var(--fv-clay-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-new-plus, .fv-wide, .fv-addstop-ic { transition: none; }
+}

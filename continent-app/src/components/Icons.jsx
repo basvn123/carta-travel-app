@@ -286,6 +286,28 @@ export function HomeIcon({ size = 16, className = '' }) {
   );
 }
 
+/** The euro as a line mark (K1, the price control's unit disc): a C open to
+ *  the right with its two bars. Drawn, so no currency sign sits in code. */
+export function EuroIcon({ size = 14, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M17.5 6.2A7 7 0 1 0 17.5 17.8" />
+      <path d="M4.5 10h9M4.5 14h8" />
+    </svg>
+  );
+}
+
 export function PersonIcon({ size = 14, className = '' }) {
   return (
     <svg
@@ -331,24 +353,9 @@ export function FriendsIcon({ size = 15, className = '' }) {
   );
 }
 
-/**
- * Together (T960, owner 2026-10-31: "more Carta alike"): the logo's
- * engraved compass ring twice, overlapping, with the logo's rust north
- * needle in the shared middle. Two travellers whose plans meet, drawn in
- * the brand mark's own language rather than a generic people glyph.
- */
-export function TogetherIcon({ size = 22, className = '' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
-      className={`tg-mark ${className}`.trim()} aria-hidden="true">
-      <circle cx="8.4" cy="12" r="6.6" />
-      <circle cx="15.6" cy="12" r="6.6" />
-      <path d="M12 6.4 L13.5 12 L12 10.9 L10.5 12 Z" fill="#e05a47" stroke="none" />
-      <path d="M12 17.6 L10.5 12 L12 13.1 L13.5 12 Z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
+/* TogetherIcon (T960, two compass rings) is retired (G16, decision 0017):
+ * Vrienden wears HouseIcon.people everywhere, and the house style bans a
+ * compass. */
 
 /** An adult and a child: the "family with kids" answer in the day planner. */
 export function FamilyIcon({ size = 15, className = '' }) {
@@ -834,7 +841,7 @@ export function SettingsIcon({ size = 15, className = '', labelled = false }) {
   );
 }
 
-/* T899: copy an answer of the Carta bot: two sheets, one over the other. */
+/* T899: copy an answer of the Viantra bot: two sheets, one over the other. */
 export function CopyIcon({ size = 15, className = '', labelled = false }) {
   return (
     <Glyph size={size} className={className} labelled={labelled} label="Copy">

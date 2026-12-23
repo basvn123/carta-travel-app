@@ -183,9 +183,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Test: `continent-app/tests/keyStats.test.mjs` :: "crowds: no monthly series is the placeholder for a month, but the flag keeps the yearly level"
 
 ### SEASON-027 Quiet rail only in high season
-- Decides: when Explore shows the "quiet" rail.
-- Rule: only when the rail month is June to September; the rail month is the Explore month filter, else the traveller's month, else the shown departure month, else the current month.
-- Constant: literal `month >= 6 && month <= 9` in `continent-app/src/browse/ExploreTab.jsx:1155`; `railMonth` in `continent-app/src/browse/ExploreTab.jsx:433`
+- Decides: nothing any more. Explore has no rails since its final round (K1, 2026-12-22); quiet places are the filter "Not busy" (`continent-app/src/browse/filters/kindDefs.js`).
+- Rule: none.
+- Constant: none in the app now.
 - Test: no test
 
 ### SEASON-028 Crowd badge on the place page
@@ -212,10 +212,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Constant: literal `peak * 0.6` in `continent-app/src/browse/CountryPage.jsx:137`
 - Test: no test
 
-### SEASON-032 Country brief month verdict
-- Decides: whether the planner's country brief calls the trip month good, shoulder or off.
-- Rule: good when the month is in the country guide's `best_months`; ok (shoulder) when the month before or after is; otherwise off; no verdict without a month or a list.
-- Constant: `monthVerdict` in `continent-app/src/planner/CountryBrief.jsx:139`
+### SEASON-032 Country brief month verdict (retired)
+- Decides: nothing any more.
+- Rule: retired 2026-11-25 with the wizard's country brief (ROADMAP G12, lane L14): the brief lived only on the wizard's Where step. A country's good months show on its country page (SEASON-031).
 - Test: no test
 
 ### SEASON-033 Best months key fact

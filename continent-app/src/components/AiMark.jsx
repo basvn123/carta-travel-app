@@ -1,6 +1,6 @@
 import React from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Chip, ChipGroup } from './ui/index.js';
+import { Button, Chip, ChipGroup, WarnLine } from './ui/index.js';
 import { AiTag } from './AiTag.jsx';
 import { SUPPORT_EMAIL } from '../lib/contact.js';
 import { REASONS, LIMITS, sendAiReport } from '../lib/aiReport.js';
@@ -8,22 +8,24 @@ import '../styles/95-ai-mark.css';
 
 /**
  * The "written by AI" line (T1215, rows T1156-c and T1156-d, ROADMAP F8).
- * One small line under every text a model wrote: Ask Carta's written
+ * One small line under every text a model wrote: Ask Viantra's written
  * sentences, a day plan's summary and its stops' reasons, and the town
  * suggestions. The EU AI Act transparency duty (Article 50) is that a
- * traveller knows the text was written by a model; the "How Carta uses AI"
+ * traveller knows the text was written by a model; the "How Viantra uses AI"
  * page (/?legal=ai, a new tab so the chat or plan is kept) says which model
  * and how it is checked.
  *
  *   report   optional { feature, question, answer, model }: adds the
  *            "Report" button (AiReport below) on the same line.
  */
-export function AiMark({ report = null, className = '' }) {
+// K1, reel tabs v2 (decision 2): `plain` keeps the words and the links
+// without the boxed tag, under a day's summary and in the Ask Viantra sheet.
+export function AiMark({ report = null, className = '', plain = false }) {
   const { t } = useI18n();
   return (
     <div className={`ai-mark${className ? ` ${className}` : ''}`}>
       <p className="ai-mark-line">
-        <AiTag className="ai-mark-icon" />
+        {!plain && <AiTag className="ai-mark-icon" />}
         <span>{t('aiMark.label')}</span>
         <a className="ai-mark-link" href="?legal=ai" target="_blank" rel="noopener noreferrer">
           {t('aiMark.how')}
@@ -83,11 +85,11 @@ export function AiReport({ feature, question = '', answer = '', model = null }) 
         value={note} onChange={(e) => setNote(e.target.value)} />
       <p className="ai-report-what">{t('aiReport.what')}</p>
       {(state === 'not_live' || state === 'error') && (
-        <p className="ai-report-fail" role="alert">
+        <WarnLine as="p" className="ai-report-fail" role="alert">
           {t('aiReport.failed')} <a href={mail}>{t('aiReport.mail')}</a>
-        </p>
+        </WarnLine>
       )}
-      {state === 'too_many' && <p className="ai-report-fail" role="alert">{t('aiReport.tooMany')}</p>}
+      {state === 'too_many' && <WarnLine as="p" className="ai-report-fail" role="alert">{t('aiReport.tooMany')}</WarnLine>}
       <div className="ai-report-actions">
         <Button type="submit" variant="secondary" size="sm" className="ai-report-btn" disabled={!reason} loading={state === 'sending'}>
           {t('aiReport.send')}

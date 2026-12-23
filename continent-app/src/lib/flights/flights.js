@@ -31,7 +31,8 @@ const DEFAULT_BAG = rule('request.default_bag');
  * are checked every 3 days and later dates every 2 weeks, so a near fare may
  * be 5 days old and a far one 16 (were 3 and 8). T798: dates about 6 to 10
  * months out (T805: to day 314) come from the box every 4 weeks, so a late
- * one may be 32.
+ * one may be 32. D10: the far weeks past day 104 are searched every 4 weeks
+ * too, so the late age starts at day 90 (late_after_days).
  */
 const AGE = rule('flights.max_age_days');
 const DAY_MS = 86400000;
@@ -231,6 +232,31 @@ export function cheapestReturnAnyMonth(file, airport, now = Date.now()) {
   return best;
 }
 
+/**
+ * The cheapest week of a month (owner, 2026-11-27): a month picked without
+ * dates starts on the day whose swept flight out plus the flight home
+ * `nights` later costs least a seat, across every file given (each ticked
+ * home airport). Beds move by the month, so the flights decide the week.
+ * Returns { out, back, perSeat } or null when no such pair is swept, and the
+ * caller keeps its first Saturday.
+ */
+export function cheapestWeekIn(files, airport, month, nights, now = Date.now()) {
+  if (!airport || !month || !(nights > 0)) return null;
+  let best = null;
+  for (const file of [].concat(files || []).filter(Boolean)) {
+    const backs = new Map([...sweptLegs(file, 'back', airport, month, now), ...sweptLegs(file, 'back', airport, nextMonth(month), now)]
+      .map((leg) => [leg.date, leg]));
+    for (const out of sweptLegs(file, 'out', airport, month, now)) {
+      const [y, m, d] = out.date.split('-').map(Number);
+      const home = backs.get(new Date(Date.UTC(y, m - 1, d + nights)).toISOString().slice(0, 10));
+      if (!home) continue;
+      const perSeat = out.price + home.price;
+      if (!best || perSeat < best.perSeat || (perSeat === best.perSeat && out.date < best.out.date)) best = { out, back: home, perSeat };
+    }
+  }
+  return best;
+}
+
 export function nextMonth(month) {
   if (!month) return null;
   const [y, m] = month.split('-').map(Number);
@@ -259,6 +285,46 @@ export function sweptNear(file, dir, airport, date, { spread = NEAREST_SPREAD, n
     if (best) return best;
   }
   return null;
+}
+
+const shiftDay = (iso, days) => new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+/**
+ * T855: a whole trip moved onto swept flight days with its nights kept: the
+ * smallest shift (0, then 1 day either way, up to `spread`) for which the
+ * way out on outDate + shift and the way home on backDate + shift both have
+ * a fresh swept fare; of two shifts the same distance away, the cheaper
+ * pair. { shift, out, back } or null. The trip's dates then move by
+ * `shift`, so check-in is the day the flight lands and check-out the day
+ * the flight home leaves.
+ */
+export function sweptShift(file, airport, outDate, backDate, { spread = NEAREST_SPREAD, now = Date.now() } = {}) {
+  if (!outDate || !backDate) return null;
+  for (let k = 0; k <= spread; k++) {
+    let best = null;
+    for (const s of k ? [-k, k] : [0]) {
+      const out = sweptDay(file, 'out', airport, shiftDay(outDate, s), now);
+      const back = out && sweptDay(file, 'back', airport, shiftDay(backDate, s), now);
+      if (out && back && (!best || out.price + back.price < best.out.price + best.back.price)) best = { shift: s, out, back };
+    }
+    if (best) return best;
+  }
+  return null;
+}
+
+/**
+ * T855: the nearest swept flights for a trip whose dates cannot move (an
+ * exact date the traveller set, something booked): the way out nearest
+ * outDate, the way home nearest backDate but never before it, so nobody is
+ * flown home before check-out. { out, back } or null; each leg keeps its
+ * own day, which the card and the trip page name.
+ */
+export function sweptFixedDates(file, airport, outDate, backDate, { spread = NEAREST_SPREAD, now = Date.now() } = {}) {
+  const out = sweptNear(file, 'out', airport, outDate, { spread, now });
+  if (!out || !backDate) return null;
+  const dayBefore = shiftDay(backDate, -1);
+  const back = sweptNear(file, 'back', airport, backDate, { spread, now, after: out.date > dayBefore ? out.date : dayBefore });
+  return back ? { out, back } : null;
 }
 
 /**

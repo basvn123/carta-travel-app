@@ -78,7 +78,12 @@ export function summarize(keys = {}) {
   const answered = Array.isArray(s.answered) ? s.answered : [];
   const stopNights = stops.reduce((n, x) => n + (Number(x.nights) || 0), 0);
   const nights = stopNights || (answered.includes('when') ? Number(w.nights) || null : null);
+  const sources = s.sources && typeof s.sources === 'object' ? s.sources : {};
   return {
+    // K1 Plan round 2 (c04, bug 7): the answers the traveller gave, on a
+    // question or in their own words. What the style or a door filled in is
+    // not their work, so it never makes a draft on its own.
+    answers: answered.filter((id) => OWN_ANSWER_SOURCES.includes(sources[id] || 'screen')).length + (String(s.note || '').trim() ? 1 : 0),
     name: String(tr.name || td.planLabel || ''),
     cover: String(tr.cover || ''),
     start: td.tripStart || w.start || '',
@@ -93,10 +98,26 @@ export function summarize(keys = {}) {
   };
 }
 
-/** A trip worth listing: created in the flow, given stops, or an account plan. */
+/** The answer sources that are the traveller's own (tripSettings ANSWER_SOURCES). */
+export const OWN_ANSWER_SOURCES = Object.freeze(['screen', 'trip', 'words']);
+
+/**
+ * A trip worth listing: created in the flow, given stops, an account plan,
+ * or (K1 Plan round 2, bug 7) a paused draft with at least one answer of the
+ * traveller's own, so it shows under In planning and can be picked up.
+ */
 export function hasContent(keys) {
   const m = summarize(keys);
-  return Boolean(m.created || m.stops.length || m.planId);
+  return Boolean(m.created || m.stops.length || m.planId || m.answers > 0);
+}
+
+/** The stored trip settings of one device trip (raw, as written), or null. */
+export function settingsOf(id, storage = local()) {
+  const rec = readRec(storage);
+  const open = !rec || id === rec.activeId;
+  const raw = open ? readKeys(storage)['carta.plannerDraft.v1'] : rec.trips.find((x) => x.id === id)?.keys?.['carta.plannerDraft.v1'];
+  if (!open && !rec.trips.some((x) => x.id === id)) return null;
+  return parse(raw)?.settings || null;
 }
 
 function readRec(storage) {
@@ -241,6 +262,7 @@ export const tripsStore = {
     return activeCache;
   },
   list: () => listTrips(),
+  settingsOf: (id) => settingsOf(id),
   open(id) { const did = openTrip(id); if (did) changed(); return did; },
   startNew() { const id = startNewTrip(); changed(); return id; },
   openOrStart(match) { const did = openOrStart(match); if (did) changed(); return did; },

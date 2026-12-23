@@ -1,4 +1,4 @@
-// T859: the places Tell Carta's words name carry through. They are the trip
+// T859: the places Tell Viantra's words name carry through. They are the trip
 // finder's only places (lib/recommend/candidates.js namedPool), they skip
 // Help me choose's where questions (flowGraph guideScreens), two or more are
 // a shortlist the trips come from. (The wizard's hand-over test, draftFor,
@@ -33,7 +33,8 @@ test("named places skip the where questions; a town skips what they like too", (
   assert.ok(none.includes("g:weather") && none.includes("g:reach") && none.includes("g:likes"));
   const pt = guideScreens(normalizeSettings({ places: [country("PT", "Portugal")] }));
   assert.ok(!pt.includes("g:weather") && !pt.includes("g:reach"));
-  assert.ok(pt.includes("g:likes") && pt.includes("g:shape") && pt.includes("g:budget") && pt.includes("g:trips"));
+  // G12 §12: the shape is not asked once the place is known either.
+  assert.ok(pt.includes("g:likes") && !pt.includes("g:shape") && pt.includes("g:budget") && pt.includes("g:trips"));
   const lis = guideScreens(normalizeSettings({ places: [{ kind: "place", id: "LIS", name: "Lisbon", country: "Portugal" }] }));
   assert.ok(!lis.includes("g:likes") && !lis.includes("g:weather"));
   assert.ok(lis.includes("g:avoid") && lis.includes("g:pick"));

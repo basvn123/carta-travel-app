@@ -95,7 +95,7 @@ test("the search prices beds and food with quoteTrip, nothing of its own", () =>
     assert.equal(p.days, Math.round(planned.parts.days), `${d.id} food and drink`);
     const own = quoteTrip(budgetTripState(d.id, q), { data: { destinations: { [d.id]: d } } });
     assert.equal(own.parts.travel + own.parts.transfers + own.parts.drive + own.parts.car, 0,
-      "no getting-there figure of Carta's enters the total");
+      "no getting-there figure of Viantra's enters the total");
   }
 });
 
@@ -213,7 +213,7 @@ test("fly mode puts the return flight and bags in the total", () => {
   const p = priceForBudget(FLOWN, q, { flights: FLIGHTS });
   // Two seats, 50 out and 60 back, a 10 kg cabin bag (FR 20) each way each.
   assert.equal(p.flight.total, (50 + 60) * 2 + 20 * 2 * 2);
-  assert.equal(p.there, p.flight.total + p.flight.transfers);
+  assert.equal(p.there, p.flight.total, "getting there is the flight alone");
   assert.equal(p.core, ground.core + p.there, "the flight is added to the stay");
   assert.equal(p.dayPp, ground.dayPp, "the day price a person stays the card's basis");
   const r = budgetReceipt(p, q);

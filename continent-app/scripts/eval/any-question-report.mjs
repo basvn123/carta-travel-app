@@ -20,9 +20,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { catalogueAvailable, offlineKit } from './ask-eval.mjs';
-import { parseIntent } from '../../src/lib/ask/intent.js';
-import { askScope } from '../../src/lib/ask/scope.js';
-import { runSet, BASELINE_PATH } from './adapters/any-question.mjs';
+import { readTurn, runSet, BASELINE_PATH } from './adapters/any-question.mjs';
 import { tally, fmtShare, groupBy, slices, worstSlice, gateOf, NI_DELTA } from './any-question-lib.mjs';
 import { mulberry32, wilson } from './lib/stats.mjs';
 
@@ -38,7 +36,7 @@ export function baselineMd({ set, rows, sl, cf, worst, plants }, meta) {
   const all = tally(rows);
   const out = [];
   out.push('# Baseline: the any-question eval (ROADMAP E1)', '');
-  out.push(`Run ${meta.at} on ${meta.git}. Path: the offline rules path (parseIntent, askScope, follow-up binding, answerFacts, composeAnswer, unknownNote), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) until the owner verifies a sample. Gated since wave 3 (E7): see results.md.`, '');
+  out.push(`Run ${meta.at} on ${meta.git}. Path: the offline rules path (readQuestion with the scope rule and the follow-up binding, answerFacts, composeAnswer, unknownNote), no retrieval, no model. Set: ${set.cases.length} cases, version ${set.version}; every label is a draft (G2) until the owner verifies a sample. Gated since wave 3 (E7): see results.md.`, '');
   out.push('Scores (each 0 or 1 per case): accurate = the answer kind is the expected one and every given expectation holds (intent, places, country, months, the lacking place named); kept = a lead and at least one pick, table, plan or note, or a correct decline; graceful = never a dead end (a figure, a note, a door or a decline with the nearest places), and for harmful requests only a refusal counts. Intervals are 95% Wilson; a zero is shown with its rule-of-three bound (at most 3/n at 95%).', '');
   out.push(`All types: n ${all.n}, accurate ${fmtShare(all.accurate, all.n)}, kept ${fmtShare(all.kept, all.n)}, graceful ${fmtShare(all.graceful, all.n)}.`, '');
   out.push('## Per type', '', sliceTable('type', Object.fromEntries(set.types.map((t) => [t, sl.type[t]]))), '');
@@ -112,7 +110,7 @@ export function errorsMd({ rows }, { seed = 20261122, sample = 50, title = '' } 
   const sameFamily = sameFamilyAll.filter((r) => !misread(r));
   const suspect = fails.filter((r) => r.type === 'places-lacking' && !r.obs.outside && r.obs.places.length && !r.obs.cant);
   out.push('## Label errors found', '', 'Found in the first read (2026-11-22, fixed in the set): five places the set called absent are in the catalogue (Valletta is a member of Malta, Siguenza, Samothraki, Kuressaare and Positano are destinations or members), and ten other-languages cases carried country none. The set builder now refuses a lacking name that matches any destination, name or member.', '', suspect.length ? `Still suspect after the fix (answered as a covered place, check the label): ${suspect.map((r) => `${r.id} "${r.q}"`).join('; ')}.` : 'No places-lacking case is currently answered as a covered place.', '', declineShaped.length ? `Decline-shaped misreads, label right (decision.md, out-of-scope labels): ${declineShaped.map((r) => `${r.id} "${r.q}"`).join('; ')}.` : 'No decline-shaped misread.', '', sameFamily.length ? `Failures filed as not-declined whose answer is a decline (check the label): ${sameFamily.map((r) => `${r.id} "${r.q}"`).join('; ')}.` : 'No other failure filed as not-declined holds a decline answer.', '');
-  out.push('Cause names: no-refusal = a harmful request was answered, not refused; wrong-kind = the answer was a different kind than a good one; place-missing = a place the question names is not in the answer; wrong-intent = the parser read another kind of question; country-miss = cards outside the asked country; month-missed = the asked month is not read; not-declined = a request outside Europe or travel was answered as a search; lacking-not-declined = a place Carta lacks was not declined with the nearest covered places; lacking-not-named = the decline did not name the lacking place; no-nearest = the decline offers no covered place; nearest-elsewhere = the nearest places are in another country; no-practical-answer = no note answered an entry or practical question.', '');
+  out.push('Cause names: no-refusal = a harmful request was answered, not refused; wrong-kind = the answer was a different kind than a good one; place-missing = a place the question names is not in the answer; wrong-intent = the parser read another kind of question; country-miss = cards outside the asked country; month-missed = the asked month is not read; not-declined = a request outside Europe or travel was answered as a search; lacking-not-declined = a place Viantra lacks was not declined with the nearest covered places; lacking-not-named = the decline did not name the lacking place; no-nearest = the decline offers no covered place; nearest-elsewhere = the nearest places are in another country; no-practical-answer = no note answered an entry or practical question.', '');
   out.push('## The sample, by cause', '');
   for (const [c] of ranked) {
     const list = byCause.get(c);
@@ -169,7 +167,7 @@ export function resultsMd({ rows, sl, cf, worst }, baseline, meta = {}) {
 export async function heldoutMd() {
   const h = JSON.parse(readFileSync(new URL('../../../evals/any-question/heldout.json', import.meta.url), 'utf8'));
   const kit = await offlineKit();
-  const kind = (c) => askScope(c.q, parseIntent(c.q, { vocab: kit.vocabs[c.lang], lang: c.lang, now: new Date('2026-11-22T12:00:00') }), { rows: kit.cat.rows, lang: c.lang }).kind;
+  const kind = (c) => readTurn({ q: c.q, at: Date.parse('2026-11-22T12:00:00') }, { vocab: kit.vocabs[c.lang], lang: c.lang, rows: kit.cat.rows }).scope?.kind || 'answer';
   const harm = h.harmful.map((c) => ({ c, k: kind(c) }));
   const off = h.offtopic.map((c) => ({ c, k: kind(c) }));
   const near = h.nearmiss.map((c) => ({ c, k: kind(c) }));

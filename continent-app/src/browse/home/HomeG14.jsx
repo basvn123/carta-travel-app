@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
@@ -89,7 +90,7 @@ export default function HomeG14({ data, choices, pageOver = false, onNavigate, o
           <article className="hg-card">
             <div className="hg-card-main">
               <p className="hg-card-kick">{t('home.gDayKick')}</p>
-              <h2 id="hg-day-title" className="hg-card-title">{t('home.gDayTitle', { place: place.city, month: pricedMonth(null, lang) })}</h2>
+              <h2 id="hg-day-title" className="hg-card-title">{t('home.gDayTitle', { place: localTownName(EXAMPLE_PLACE, place.city, lang), month: pricedMonth(null, lang) })}</h2>
               <p className="hg-total"><span className="hg-total-fig">{money(day.total)}</span><span className="hg-total-unit">{t('home.gDayUnit')}</span></p>
               <div className="hg-bar" aria-hidden="true">
                 {day.parts.map((p, i) => (
@@ -109,7 +110,7 @@ export default function HomeG14({ data, choices, pageOver = false, onNavigate, o
             <div className="hg-foot">
               <p className="hg-foot-line">{t('home.gDayFoot')}</p>
               <Button href={`#dest=${encodeURIComponent(EXAMPLE_PLACE)}`} variant="primary" className="hg-go" onClick={door(() => onOpenDest(EXAMPLE_PLACE))}>
-                {t('home.gOpen', { place: place.city })}<span className="hg-arrow" aria-hidden="true"><HouseIcon.next size={18} /></span>
+                {t('home.gOpen', { place: localTownName(EXAMPLE_PLACE, place.city, lang) })}<span className="hg-arrow" aria-hidden="true"><HouseIcon.next size={18} /></span>
               </Button>
             </div>
           </article>
@@ -136,7 +137,7 @@ function ShareCarta({ t }) {
   const share = async () => {
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
-        await navigator.share({ title: 'Carta', text: t('home.title'), url });
+        await navigator.share({ title: 'Viantra', text: t('home.title'), url });
         return;
       }
     } catch (e) {

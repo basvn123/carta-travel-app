@@ -3,7 +3,7 @@
 //     tripsStore.startNew every time): an open draft too empty to be listed
 //     (answers, no trip made) is cleared, so its old `answered` cannot
 //     block the new plan's words; a draft with a trip in it stays listed.
-//   - Tell Carta's words never overwrite a screen's answer, but words typed
+//   - Tell Viantra's words never overwrite a screen's answer, but words typed
 //     again replace what the earlier words answered (screenAnswered).
 //   - The way of travel (choices.transport_mode) seeds every leg's mode in
 //     Getting there, and a trip-finder trip priced on a flight flies there
@@ -12,8 +12,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { listTrips, startNewTrip } from "../src/planner/tripsStore.js";
-import { fromDraft } from "../src/planner/flow/tripSettings.js";
-import { prefillFromText, screenAnswered } from "../src/planner/flow/prefill.js";
+import { defaultSettings, fromDraft, markAnswered, screenGiven } from "../src/planner/flow/tripSettings.js";
+import { parseTrip, applyTrip } from "../src/lib/plan/parseTrip.js";
 import { prefillMode, wayLegMode, FLY_KM, legKm } from "../src/lib/gettingThere.js";
 
 function fakeStorage(init = {}) {
@@ -30,13 +30,16 @@ const stale = JSON.stringify({
   settings: { answered: ["tell", "who", "when"], note: "two of us in May", party: { kind: "couple", adults: 2 }, trip: { name: "", created: 0 } },
 });
 
-test("T856: a new plan clears an open draft that holds old answers and no trip", () => {
+test("T856: a new plan starts clean; K1 Plan round 2 (bug 7): the paused draft stays listed", () => {
   const s = fakeStorage({ [PD]: stale });
-  assert.equal(listTrips(s, 1000).length, 0, "too empty to be listed, so the old door skipped startNew");
+  // Round 2: a draft with the traveller's own answers is a draft (In planning).
+  assert.equal(listTrips(s, 1000).length, 1, "a paused draft with answers is listed");
   startNewTrip(s, 2000);
-  assert.equal(s.getItem(PD), null, "the old answers are gone");
+  assert.equal(s.getItem(PD), null, "the new plan does not inherit the old answers");
   assert.deepEqual(fromDraft(JSON.parse(s.getItem(PD) || "null")).answered, [], "the new plan has nothing answered");
-  assert.equal(listTrips(s, 2000).length, 0, "nothing listed either");
+  const list = listTrips(s, 2000);
+  assert.equal(list.length, 1, "the old draft stays, not active");
+  assert.equal(list[0].active, false);
 });
 
 test("T856: a new plan keeps an open trip with something in it in the list", () => {
@@ -52,13 +55,16 @@ test("T856: a new plan keeps an open trip with something in it in the list", () 
 
 test("T856: words typed again replace the earlier words' answers, never a screen's", () => {
   const note = "two of us in May";
-  assert.deepEqual(prefillFromText(note).answered.sort(), ["when", "who"]);
-  // who and when came from the words, priority from its screen.
-  const s = { note, answered: ["tell", "who", "when", "priority"] };
-  assert.deepEqual(screenAnswered(s), ["tell", "priority"]);
-  // No words yet: every answer is a screen's.
-  assert.deepEqual(screenAnswered({ note: "", answered: ["who"] }), ["who"]);
-  assert.deepEqual(screenAnswered(null), []);
+  assert.deepEqual(applyTrip(defaultSettings(), parseTrip(note, {})).answered.sort(), ["when", "who"]);
+  // who and when came from the words, priority from its screen (each answer
+  // carries its source, T857).
+  let s = defaultSettings();
+  for (const id of ["tell", "who", "when"]) s = markAnswered(s, id, "words");
+  s = markAnswered(s, "priority");
+  assert.deepEqual(screenGiven(s), ["priority"]);
+  // No words: every answer is a screen's.
+  assert.deepEqual(screenGiven({ answered: ["who"] }), ["who"]);
+  assert.deepEqual(screenGiven(null), []);
 });
 
 const pt = (iso2, lat, lon) => ({ iso2, lat, lon });

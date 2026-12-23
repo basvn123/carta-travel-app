@@ -285,6 +285,13 @@ TRIP_COLS = ("id", "country", "category", "title", "description",
 # without it (or an old one without the new kinds) yields NULL and the wire
 # carries no `transit` key, as before.
 TRANSIT_M = 500
+# D24 (2026-12-05): the geography cast below cannot use the GiST index on
+# transit_stops.geom, so each lookup compared the point with every stop in the
+# country (4.45 million bus stops on the box): 2.6 s a trail end in Germany,
+# a whole export over 11 hours. The bounding box on the plain geometry uses the
+# index first; 0.02 degrees holds 500 m of longitude up to 76 N (Europe ends
+# at 71 N), and the exact ST_DWithin still decides. Same flags, about 0.03 s.
+TRANSIT_BOX_DEG = 0.02
 TRANSIT_COL = """(
         SELECT jsonb_object_agg(q.k, true) FROM (
             SELECT DISTINCT CASE s.kind
@@ -294,6 +301,8 @@ TRANSIT_COL = """(
                        WHEN 'ferry' THEN 'ferry' END AS k
             FROM transit_stops s
             WHERE s.country = t.country
+              AND s.geom && ST_Expand(ST_StartPoint(ST_GeometryN(eff.geom, 1)),
+                                      %(transit_box)s)
               AND ST_DWithin(s.geom::geography,
                              ST_StartPoint(ST_GeometryN(eff.geom, 1))::geography,
                              %(transit_m)s)
@@ -317,6 +326,7 @@ def fetch_trips(conn, statuses, countries, tolerance):
                           TRANSIT_END_COL if has_transit else "NULL::jsonb")
         cur.execute(sql, {
             "transit_m": TRANSIT_M,
+            "transit_box": TRANSIT_BOX_DEG,
             "tol": tolerance,
             "wire_dp": WIRE_DECIMALS,
             "full_dp": FULL_DECIMALS,
@@ -1161,6 +1171,8 @@ def detail_item(t, stops, generated_at, hier=None, name=None):
     here and only here, one file per trip, so nothing serves the lab's
     geometry in bulk. `name` is the country file's name when dedupe_names
     changed it, so the list and the page agree."""
+    if "full" not in t:   # parsed here, one trip at a time (see main)
+        t["full"] = json.loads(t["full_geom"])
     shown = name or names.wire_name(t["title"], t["country"])
     out = {
         "id": t["id"],
@@ -1478,9 +1490,13 @@ def main():
     trips = fetch_trips(conn, statuses, countries, args.tolerance)
     conn.commit()
 
+    # D24 (2026-12-05): the full-resolution line stays the GeoJSON text the
+    # lab sent until detail_item writes that trip's file, and is dropped
+    # after. Parsed up front, 18,800 lines of Python floats took the 4 GB box
+    # past its memory and the OOM killer stopped the chain (2026-12-07); the
+    # text is about a tenth of that. Only detail_item reads it.
     for t in trips:
-        t["wire"] = json.loads(t["wire_geom"])
-        t["full"] = json.loads(t["full_geom"])
+        t["wire"] = json.loads(t.pop("wire_geom"))
         t["n_wire"] = sum(len(part) for part in t["wire"]["coordinates"]) \
             if t["wire"]["type"].startswith("Multi") else len(t["wire"]["coordinates"])
         t["quality"] = float(t["quality"]) if t["quality"] is not None else None
@@ -1653,6 +1669,8 @@ def main():
         total_bytes += write_json(detail_dir / f"{t['id']}.json",
                                   detail_item(t, stops.get(t["id"], []),
                                               generated_at, hier, renamed.get(t["id"])))
+        t.pop("full", None)       # one trip's full line in memory at a time
+        t.pop("full_geom", None)
     # A held-back trip is published but deliberately absent from the wire, so
     # its detail file goes too: nothing is served that no country file lists.
     held_back = {t["id"] for t in no_summary} if args.require_summary else set()

@@ -1,11 +1,12 @@
 import React from 'react';
-import { Blaze } from './ui/Blaze.jsx';
+import { BrandMark, BrandWordmark } from './BrandMarks.jsx';
 import { useI18n } from '../i18n/index.jsx';
 import { tabHref } from '../lib/urlState.js';
 import { SUPPORT_EMAIL } from '../lib/contact.js';
 import { useIsDesktop } from '../hooks/useIsDesktop.js';
 import { ChevronDownIcon, BordersIcon } from './Icons.jsx';
 import '../styles/82-site-footer.css';
+import { PASSES_ON } from '../lib/pricing.js';
 
 /**
  * The site footer (T594): the link columns every tab ends with. Every link is
@@ -47,8 +48,8 @@ const CATS = ['trails', 'beaches', 'lakes', 'mountains', 'cycling'];
 /**
  * T910 (owner, Explore board 2026-10-30): the footer in the order travel
  * sites use. The logo with one line and the language, then four columns
- * (Explore, Plan, Carta, Legal), then one line: the year, that every price
- * is Carta's own estimate, and the legal links. On a phone the columns fold
+ * (Explore, Plan, Viantra, Legal), then one line: the year, that every price
+ * is Viantra's own estimate, and the legal links. On a phone the columns fold
  * (each its own disclosure) and the bottom line stays open.
  */
 export function SiteFooter() {
@@ -71,8 +72,8 @@ export function SiteFooter() {
         <div className="site-footer-brand">
           {/* The wordmark slot, as in the header: the blaze and the name. */}
           <div className="auth-brand site-footer-mark">
-            <Blaze size="md" />
-            <span className="auth-brand-name">Carta</span>
+            <BrandMark className="auth-brand-mark" />
+            <span className="auth-brand-name"><BrandWordmark /></span>
           </div>
           <p className="site-footer-line">{t('footer.tagline')}</p>
           {setLang && languages?.length > 1 && (
@@ -101,7 +102,7 @@ export function SiteFooter() {
           ])}
           {col('carta', t('footer.carta'), [
             <FooterLink to="home" href={() => tabHref('home')}>{t('footer.how')}</FooterLink>,
-            <FooterLink to="pricing" href={() => tabHref('pricing')}>{t('footer.pricing')}</FooterLink>,
+            ...(PASSES_ON ? [<FooterLink to="pricing" href={() => tabHref('pricing')}>{t('footer.pricing')}</FooterLink>] : []),
             <FooterLink to="faq" href={() => tabHref('account', undefined, { view: 'faq' })}>{t('footer.faq')}</FooterLink>,
             <FooterLink href={() => '?legal=support'}>{t('footer.support')}</FooterLink>,
             <a className="site-footer-link" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>,

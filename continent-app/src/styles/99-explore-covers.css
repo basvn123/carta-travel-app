@@ -1,0 +1,15 @@
+/* The travel styles' covers (browse/styles/StyleCover.jsx; K1, Explore's final
+   round, the approved comp's .s-cv): the clay figures of who comes along, on
+   that style's own gradient (99-explore-base.css, --c1 and --c2). A cover
+   fills its positioned parent. On a wide card the figures stand low on the
+   right and the words keep the left half; on a square they stand in the
+   middle, whole. */
+.scv { position: absolute; inset: 0; display: block; overflow: hidden; background: linear-gradient(165deg, var(--c1), var(--c2)); container-type: size; }
+.scv-img { position: absolute; left: 48%; right: 4%; bottom: 8%; display: block; width: 48%; height: 68%; max-width: none; object-fit: contain; object-position: 100% 100%; filter: var(--drop-x-clay); }
+.xs-friends > .scv-img { height: 56%; }
+/* The studio's card has its dots above the figures. */
+.stp-card-art > .xs-solo > .scv-img, .stp-card-art > .xs-couple > .scv-img, .stp-card-art > .xs-family > .scv-img { height: 60%; }
+.scv.is-thumb > .scv-img { left: 9%; right: auto; top: 12%; bottom: auto; width: 82%; height: 76%; object-position: 50% 50%; filter: none; }
+@container (max-aspect-ratio: 5 / 4) {
+  .scv-img, .xs-friends > .scv-img { left: 9%; right: auto; top: 12%; bottom: auto; width: 82%; height: 76%; object-position: 50% 50%; filter: none; }
+}

@@ -1,8 +1,8 @@
-/* Carta chat planner, passes modal, password fields, pass card, danger zone.
+/* Viantra chat planner, passes modal, password fields, pass card, danger zone.
    Part of the modular stylesheet (T191). Load order is set by styles.css and
    must not change: the cascade depends on it. */
 
-/* ───────── Carta chat planner ───────── */
+/* ───────── Viantra chat planner ───────── */
 
 /* The conversation sits on its own card, same treatment as the guided steps
    before it, so the bot reads as a contained thing rather than loose bubbles
@@ -20,7 +20,7 @@
   font-size: var(--text-body);
   line-height: 1.5;
 }
-/* Still the right shape for the town picker's short "ask Carta" wait, which
+/* Still the right shape for the town picker's short "ask Viantra" wait, which
    is one question to one answer. The ROUTE build, which is long and has real
    stages, gets .rbs below instead. */
 .chat-typing span {
@@ -117,7 +117,7 @@
 @media (hover: hover) {
   .chat-town-tab:disabled:hover { border-color: var(--rule); color: var(--ink-soft); }
 }
-/* Researching a town Carta has never held is the answer to what was asked, so
+/* Researching a town Viantra has never held is the answer to what was asked, so
    it leads the card; snapping to a neighbour sits under it as the fallback. */
 .chat-town-resolve .chat-opt-lead b { color: var(--ink); }
 
@@ -222,12 +222,6 @@
   color: var(--ink-soft);
   margin-bottom: 14px;
 }
-.account-wide-btn {
-  width: 100%;
-  min-height: 44px;
-  justify-content: center;
-  text-align: center;
-}
 .account-panel .auth-submit { min-height: 44px; }
 /* The profile form saves an edit somebody already made, so it does not need
    to compete with the two buttons in this panel that start something. */
@@ -275,47 +269,6 @@
   right: 44px;
   transform: translateY(-50%);
 }
-
-/* Avatar: emoji, chosen and saved, because migration 010 rules out uploading
-   a photograph of a person on purpose. */
-.account-avatar-edit {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 6px 12px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-pill);
-  background: var(--paper);
-  font-family: var(--ui);
-  font-size: var(--text-caption);
-  color: var(--ink-soft);
-  cursor: pointer;
-  transition: border-color var(--dur-1), color var(--dur-1), background var(--dur-1);
-}
-.account-avatar-picker {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 12px;
-  max-width: 280px;
-}
-.account-avatar-opt {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  background: var(--paper);
-  font-size: 19px;
-  line-height: 1;
-  cursor: pointer;
-  transition: border-color var(--dur-1), background var(--dur-1);
-}
-.account-avatar-opt.on { border-color: var(--select-border); background: var(--select-bg); }
 
 .auth-hint {
   font-size: var(--text-caption);
@@ -470,27 +423,6 @@
   transition: background var(--dur-1);
 }
 
-/* Forgot your password, as a step rather than a trapdoor. Pressing the link
-   used to mail a reset immediately; this says which address it is going to
-   first, in the same arm-then-confirm shape the delete section uses. */
-.auth-forgot-confirm {
-  margin-top: -4px;
-  padding: 12px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: var(--paper-dim);
-}
-.auth-forgot-text {
-  margin: 0 0 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--ink-soft);
-}
-.auth-forgot-actions { display: flex; gap: 8px; }
-.auth-forgot-actions .book-btn { flex: 1; justify-content: center; min-height: 40px; }
-
-.auth-forgot-inline { margin-top: -6px; padding: 4px 0; }
-
 /* ─── Pass card: what you hold, and what the next one adds ─── */
 
 .account-pass-card {
@@ -524,30 +456,14 @@
 
 .account-danger-title { color: var(--danger); }
 .account-danger-title svg { color: var(--danger); }
-.account-danger {
-  border: 1px solid color-mix(in srgb, var(--danger) 38%, var(--paper));
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--danger) 5%, var(--paper));
-  padding: 14px 16px;
-}
-/* Was mono at 11px in --ink-mute, which read as a caption nobody had to take
-   seriously. This is the most consequential sentence in the panel. */
-.account-danger-text {
-  font-size: var(--text-label);
-  line-height: 1.55;
-  color: var(--ink-soft);
-  margin-bottom: 12px;
-}
 .account-delete-arm {
   background: var(--paper);
   color: var(--danger);
   border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--paper));
   min-height: 44px;
 }
-.account-delete-actions .book-btn { flex: 1; justify-content: center; min-height: 44px; }
 
 @media (max-width: 480px) {
   .account-pass-status { text-align: left; }
-  .account-delete-actions { flex-direction: column; }
 }
 

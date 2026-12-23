@@ -184,9 +184,7 @@
 /* The country brief's photograph carries nothing (rule "Caption band"): the
    flag and name sit in a paper band under it. The rules live in
    24-destination-workspace.css (row T388-c). */
-/* The route's flight rows: the plane is a glyph, not an action (rule
-   "Accent marks"); the rule lives in 17-saved-trips.css. */
-.itin-flight-row svg { color: var(--ink-soft); }
+
 /* Getting there: the picked trip's card and the section glyphs in ink, not
    accent (rule "Accent marks"; the rules live in 24, row T388-c). */
 /* What a leg's figure buys, in words under its mono facts (brief V4-6). */
@@ -393,7 +391,7 @@
 
 /* The phone's price sheet: the card on the sheet's own ground. */
 
-/* Price fields: Carta's figure as help, a folded offer, the review row. */
+/* Price fields: Viantra's figure as help, a folded offer, the review row. */
 
 /* Before you go: each card its own height; nothing scrolls inside a card. */
 @media (max-width: 599px) {
@@ -488,8 +486,7 @@
    as choice chips that wrap; a footer that leads back to the trip. */
 .trip-planner-screen .trip-stop-tools .trip-stop-move,
 .trip-planner-screen .trip-stop-tools .trip-stop-remove { width: var(--tap); height: var(--tap); color: var(--text-2); }
-
-/* The flight transfers in the route (T458): the way from the airport to the
-   first bed and back, a quiet row between the flight and the stops. */
-.itin-airport-hop-main b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
-.itin-airport-hop-main small { font-size: var(--text-caption); color: var(--text-2); }
+/* K1, Explore's final round: not planners-only since the guide's button wears is-page too (css-routes). */
+.trip-planner-screen.is-page .trip-topcard { padding-top: var(--space-4); }
+.trip-planner-screen.is-page .trip-sheet-footer { position: sticky; bottom: 0; z-index: 2; }
+.trip-planner-screen.is-page .trip-sheet-footer { z-index: var(--z-sticky); }  /* T1041 */

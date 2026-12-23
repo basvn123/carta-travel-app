@@ -1,19 +1,21 @@
 import React from 'react';
+import { PASSES_ON } from '../../lib/pricing.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button } from '../../components/ui/index.js';
-import { SparkIcon, CheckIcon, CloseIcon } from '../../components/Icons.jsx';
+import { CheckIcon, CloseIcon } from '../../components/Icons.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import './AutoPlanBar.css';
 
 // The bot's failure codes, said the way its own form says them.
 const FAIL_KEY = {
-  auth: 'ai.signIn', no_auth_config: 'ai.signIn', user_cap: 'ai.quotaUser',
+  auth: 'ai.signIn', no_auth_config: 'ai.signIn', user_cap: PASSES_ON ? 'ai.quotaUser' : 'ai.quotaFree',
   global_cap: 'ai.quotaGlobal', no_ai: 'ai.unavailable', too_few: 'ai.tooFew',
 };
 const RETRYABLE = new Set(['ai_busy', 'ai_timeout', 'ai_error', 'network', 'ai_bad_output']);
 
 /**
- * "Let Carta plan them" at work (T823, owner 2026-10-29: every day, one by
- * one). One bar over the day planner: which day Carta is on, a way to stop,
+ * "Let Viantra plan them" at work (T823, owner 2026-10-29: every day, one by
+ * one). One bar over the day planner: which day Viantra is on, a way to stop,
  * and at the end how many days it planned. A failure says how far it got,
  * why, and offers the rest again (a passing hiccup) or the Trip Pass (the
  * traveller's allowance is spent). aria-live so the progress is heard.
@@ -42,7 +44,7 @@ export function AutoPlanBar({ queue, city, onStop, onResume, onPass, onClose }) 
   return (
     <div className={`autoplan is-${tone}`} role="status" aria-live="polite" data-testid="autoplan">
       <span className="autoplan-icon" aria-hidden="true">
-        {tone === 'done' ? <CheckIcon size={18} /> : <SparkIcon size={18} />}
+        {tone === 'done' ? <CheckIcon size={18} /> : <HouseIcon.ask size={18} />}
       </span>
       <span className="autoplan-text">{text}</span>
       {queue.phase === 'run' && of > 0 && (
@@ -53,7 +55,7 @@ export function AutoPlanBar({ queue, city, onStop, onResume, onPass, onClose }) 
       <span className="autoplan-acts">
         {queue.phase === 'run' && <Button size="sm" variant="secondary" onClick={onStop}>{t('tp.auto.stop')}</Button>}
         {canResume && <Button size="sm" variant="primary" onClick={onResume}>{t('tp.auto.resume')}</Button>}
-        {queue.phase === 'fail' && queue.code === 'user_cap' && (
+        {PASSES_ON && queue.phase === 'fail' && queue.code === 'user_cap' && (
           <Button size="sm" variant="primary" onClick={onPass}>{t('tp.auto.pass')}</Button>
         )}
         {queue.phase !== 'run' && (

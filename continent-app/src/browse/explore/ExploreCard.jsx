@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { scrollBehavior } from '../../lib/motion.js';
 import { knownFor } from '../../lib/knownFor.js';
 import { monthName } from '../../lib/dates.js';
@@ -97,7 +98,7 @@ function CardPreview({ id, p, t, month, place, reveal = false, onOpen }) {
           onOpen?.(e);
         }}
       >
-        <span>{t('card.openPlace', { place: p.city })}</span>
+        <span>{t('card.openPlace', { place: localTownName(p.id, p.city, t.lang) })}</span>
         <ChevronRightIcon size={16} />
       </a>
     </div>

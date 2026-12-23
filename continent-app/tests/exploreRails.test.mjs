@@ -49,10 +49,8 @@ test('every rail with four places is a strip; the theme rails use the vibe filte
   // Before the guided data loads, nothing after Hiking bases shows, so the
   // vibe rails never push the rails below them down under the reader.
   assert.match(src, /guided && !waiting \? list : list\.slice\(0, list\.findIndex\(\(r\) => r\.key === 'hiking'\)\)/);
-  // Round 6: the cut holds while the guided rails' lists are pending, and
-  // Explore draws its footer only once the rails are complete.
+  // Round 6: the cut holds while the guided rails' lists are pending.
   assert.match(src, /const railsSettled = !railsIdle \|\| \(!!guided && !waiting\)/);
-  assert.match(read('src/browse/ExploreTab.jsx'), /\(railsSettled \|\| \(guidedDone && !guided\)\) && <SiteFooter \/>/);
   // Round 6 (lead decision): one card height (two name lines kept), a strip
   // draws the cards near its view and spacers for the rest, focus draws all,
   // and the late swap reaches the rails one per task.
@@ -85,7 +83,9 @@ test('the new rail titles and the named See all exist in all six languages', () 
 test('a rail card: the figure on the name line, the basis after the country, the tile at the end', () => {
   const rails = read('src/browse/ExploreRails.jsx');
   assert.match(rails, /<span className="xrc-head">[\s\S]*<FigureAmount fig=\{fig\} className="xrc-fig" \/>/);
-  assert.match(rails, /<span className="xrc-basis" aria-hidden="true">\{fig\.basis\}<\/span>/);
+  assert.match(rails, /<span className="xrc-basis">\{fig\.basis\}<\/span>/);
+  // Named by its own words, so what is seen and what is spoken agree (WCAG 2.5.3).
+  assert.match(rails, /<ReceiptButton place=\{p\} cost=\{p\.cost\} model=\{fig\.model\} className="xrc-text">/);
   assert.match(rails, /<SeeAllTile r=\{r\} rest=\{r\.rows\.slice\(CAP\)\}/);
   // The stretched link carries the place's name; no button sits inside it.
   const link = rails.slice(rails.indexOf('<a className="hs-rcard-link"'), rails.indexOf('</a>'));
@@ -122,21 +122,22 @@ test('See all keeps its word, wears the disc and is named with its rail', () => 
   assert.match(rail, /t\('rail\.seeAllNamed', \{ title \}\)/);
 });
 
-test('no row of rail chips under the tabs: the shortcuts live in the search (G12 round 2)', () => {
+// Explore's final round (K1): no rails, no rail chips and no question above
+// the list; the themes live in the filter and the search screen.
+test('no rails and no rail chips on the front: the themes live in the filter and the search', () => {
   const tab = read('src/browse/ExploreTab.jsx');
   assert.doesNotMatch(tab, /<TripDock/);
-  // decision.md section 4: the phone's shortcut chip row is gone; the
-  // desktop overview's quick row went with it (Map is at the tab row's end).
-  assert.doesNotMatch(tab, /xsub--rails|xsub-chip|quickRails/);
-  assert.match(tab, /\{railsIdle && <OverviewHero t=\{t\} TitleTag=\{TitleTag\} docked \/>\}/);
+  assert.doesNotMatch(tab, /xsub--rails|xsub-chip|quickRails|<ExploreRails|<OverviewHero/);
+  assert.match(read('src/browse/search/FindScreen.jsx'), /filters\.applyShortcut\(s\.id, !s\.on\)/);
 });
 
 test('signed out, Account and Sign in share one split pill', () => {
   const src = read('src/components/AppHeader.jsx');
-  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('function TogetherDoor'));
+  const acc = src.slice(src.indexOf('function AccountLink'), src.indexOf('// The header: the logo'));
   assert.match(acc, /<span className="acct-split">\s*\{door\}\s*<Button[^>]*signin-pill/);
   const css = read('src/styles/90-together.css');
-  assert.match(css, /\.app-header \.acct-split \{[^}]*border: 1px solid var\(--edge\)/);
+  // Solid terracotta since the owner's choice of 2026-11-28 (K1 step C).
+  assert.match(css, /:is\(\.app-header, \.page-face\) \.acct-split \{[^}]*border: 1px solid var\(--action\);[^}]*background: var\(--action\)/);
 });
 
 test('one spacing rule for Explore: T983 no longer squeezes the rails', () => {

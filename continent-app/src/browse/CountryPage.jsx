@@ -5,44 +5,42 @@ import { ChevronRightIcon } from '../components/Icons.jsx';
 import { kindOf } from '../lib/taxonomy.js';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Money, Plate } from '../components/ui/index.js';
+import { Button, Money } from '../components/ui/index.js';
 import { PlaceTile } from './ExploreCards.jsx';
 import { Strip } from './SectionOpening.jsx';
-import { GalleryStrip } from './CountryGallery.jsx';
 import { countryPhotos, countryKnownKey } from '../lib/countryGallery.js';
 import { countryName as localCountryName } from '../lib/countryName.js';
 import { isNational } from '../components/CostSummary.jsx';
 import { MonthStrip } from '../components/MonthStrip.jsx';
 import { DayPriceDot } from '../components/DayPriceDot.jsx';
-import { PageBar } from './PageBar.jsx';
 import { WeeksRow } from './TripStylesRow.jsx';
 import { EXPLORE_TILES } from './ExploreCategories.jsx';
-import { loadRegionIndex, regionsForCountry } from '../lib/regions.js';
+import { loadRegionIndex, regionName, regionsForCountry } from '../lib/regions.js';
+import { entryRowsFor, loadEntryRules } from '../lib/entryRules.js';
+import { topFacts } from '../lib/placeFrameFacts.js';
 import { countryHash } from '../lib/urlState.js';
-import { useFocusTrap } from '../hooks/useFocusTrap.js';
-import { usePageArrival } from '../hooks/usePageArrival.js';
-import CreditFold from './CreditFold.jsx';
 import { useDayView } from '../hooks/useDayView.js';
+import { openStyleSheet } from './styles/styleSheetStore.js';
 import { CountryEntry } from './CountryEntry.jsx';
+import { FrameCard, PlaceFrame } from './frame/PlaceFrame.jsx';
 
 /**
  * A country as a destination of its own (PLAN.md C9; T450 on the kit; T498
  * a real page, roadmap 1.3b section D).
  *
- * A reading page with the one page bar (back naming where it was opened
- * from, the name once the heading has gone, share) and its own address
- * (#country=IT), hoisted over every view so Explore, an outdoor layer, the
- * planner's country brief and a shared link open the same page.
+ * It opens in the one frame every page has (frame/PlaceFrame.jsx, K1): the
+ * photographs the country is known for to the top, its name, the one line of
+ * what it is known for, what decides a trip in a row of facts, the tabs, and
+ * at the foot the typical day a person at the traveller's Lifestyle with the
+ * page's one primary. Its own address (#country=IT), hoisted over every view,
+ * so Explore, an outdoor layer, the planner's brief and a shared link open
+ * the same page.
  *
- * Top to bottom: the photographs the country is known for, its name and the
- * one line of what it is known for; the fact block (the typical day a person
- * at the traveller's Lifestyle with the day-price dot, the best months with
- * the month strip, how you get around) with the page's one primary, "Plan a
- * trip in {country}", a sticky side column from 1024 px; three rails (its
- * best, its weeks, its cities); the doors to its outdoor layers and to its
- * coasts and ranges; every place on Places; the credits in one closed row.
- * Before the doors, "Check before you go": what each traveller group needs
- * to enter, with the official page and the date checked (T1199).
+ * Overview: the best months, how you get around, its best places and its
+ * weeks. Places: its cities, and every place it has. Outdoors: the doors to
+ * its layers and to its coasts and ranges. Practical: "Check before you go",
+ * what each traveller group needs to enter, with the official page and the
+ * date checked (T1199).
  *
  * Every section renders only when it has content: a thin country shows a
  * shorter page, never an empty row.
@@ -97,23 +95,14 @@ export function CountryPage({
     return () => { live = false; };
   }, [iso2]);
 
-  // Focus, Escape and the name in the bar, the one page rule (T474).
-  const pageRef = React.useRef(null);
-  const backRef = React.useRef(null);
-  const scrollEl = React.useRef(null);
-  const headEl = React.useRef(null);
-  const arrivalRef = usePageArrival(pageRef, iso2);
-  useFocusTrap(pageRef, onClose, { initialFocusRef: arrivalRef });
-  const [nameOn, setNameOn] = React.useState(false);
+  // The practical tab only stands when the rules file holds this country.
+  const [entry, setEntry] = React.useState(false);
   React.useEffect(() => {
-    const el = headEl.current;
-    const root = scrollEl.current;
-    if (!el || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([entry]) => setNameOn(!entry.isIntersecting), { root, threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
+    let live = true;
+    setEntry(false);
+    loadEntryRules().then((doc) => { if (live) setEntry(Boolean(entryRowsFor(doc, iso2))); }, () => {});
+    return () => { live = false; };
   }, [iso2]);
-  React.useEffect(() => { scrollEl.current?.scrollTo?.(0, 0); }, [iso2]);
 
   const [copied, setCopied] = React.useState(false);
   const share = async () => {
@@ -146,143 +135,128 @@ export function CountryPage({
     : 0;
   const carKey = carShare > 0.6 ? 'cpage.carMost'
     : carShare > 0.3 ? 'cpage.carSome' : 'cpage.carFew';
-  const hasFacts = day != null || goodMonths.length > 0 || mine.length > 0;
+
+  const facts = topFacts([
+    goodMonths.length > 0 && { key: 'best', icon: 'calendar', value: fmtMonthRanges(goodMonths, t), label: t('xp.f.best') },
+    mine.length > 0 && { key: 'places', icon: 'pin', value: mine.length.toLocaleString(lang), label: t('xp.f.places') },
+    mine.length > 0 && carKey === 'cpage.carFew' && { key: 'nocar', icon: 'bus', value: t('xp.f.noCar'), label: t('xp.f.doable') },
+  ]);
+  const price = day == null ? null : {
+    value: <Money value={view.day(day)} est={dayEst} />,
+    label: t('cpage.kDay'),
+    onClick: () => openStyleSheet(),
+  };
+  const plan = onPlanTrip ? { label: t('xp.plan'), onClick: () => onPlanTrip(iso2) } : null;
+  const every = onShowAll && mine.length > 0 ? (
+    <Button variant="quiet" className="cpg-every" iconEnd={<ChevronRightIcon size={16} />} onClick={() => onShowAll(iso2)}>
+      {t('cpage.showAll', { country })}
+    </Button>
+  ) : null;
+
+  const tabs = [
+    {
+      key: 'overview',
+      node: (
+        <div className="xp-stack">
+          {mine.length > 0 && (
+            <dl className="rgnp-facts">
+              {goodMonths.length > 0 && (
+                <div className="rgnp-fact">
+                  <dt>{t('cpage.kWhen')}</dt>
+                  <dd>
+                    {fmtMonthRanges(goodMonths, t)}
+                    <MonthStrip good={goodMonths} className="cpg-months" />
+                  </dd>
+                </div>
+              )}
+              <div className="rgnp-fact">
+                <dt>{t('cpage.kCar')}</dt>
+                <dd className="cpg-fact-text">{t(carKey)}</dd>
+              </div>
+              {day != null && (
+                <div className="rgnp-fact">
+                  <dt>{t('cpage.kDay')}<DayPriceDot /></dt>
+                  <dd><Money value={view.day(day)} est={dayEst} /> <span className="rgnp-unit">{view.unit}</span></dd>
+                </div>
+              )}
+            </dl>
+          )}
+          <Rail id={`cpg-best-${iso2}`} title={t('cpage.best', { country })} rows={badged}
+            onSelect={onSelect} favorites={favorites} onToggleFav={onToggleFav} t={t} />
+          {onOpenJourney && (
+            <WeeksRow t={t} lang={lang} id={`cpg-weeks-${iso2}`} title={t('cpage.weeks', { country })}
+              country={iso2} onOpen={onOpenJourney}
+              onSeeAll={onSeeAllWeeks ? () => onSeeAllWeeks(iso2) : null} />
+          )}
+        </div>
+      ),
+    },
+    {
+      key: 'towns',
+      node: (cities.length > 0 || every) && (
+        <div className="xp-stack">
+          <Rail id={`cpg-cities-${iso2}`} title={t('cpage.cities')} rows={cities}
+            onSelect={onSelect} favorites={favorites} onToggleFav={onToggleFav} t={t} />
+          {every}
+        </div>
+      ),
+    },
+    {
+      key: 'outdoors',
+      node: (onOpenLayer || (onOpenRegion && regions.length > 0)) && (
+        <div className="xp-stack">
+          {onOpenLayer && (
+            <section className="rgnp-sect cpg-door-row" aria-labelledby={`cpg-out-${iso2}`}>
+              <h2 className="rgnp-sect-head" id={`cpg-out-${iso2}`}>{t('cpage.outdoorsHead', { country })}</h2>
+              <div className="rgnp-neigh">
+                {OUTDOOR.map(({ key, labelKey, Icon }) => (
+                  <Button key={key} variant="secondary" size="sm" iconStart={<Icon size={16} />}
+                    onClick={() => onOpenLayer(key, iso2)}>
+                    {t(labelKey)}
+                  </Button>
+                ))}
+              </div>
+            </section>
+          )}
+          {onOpenRegion && regions.length > 0 && (
+            <section className="rgnp-sect cpg-door-row" aria-labelledby={`cpg-reg-${iso2}`}>
+              <h2 className="rgnp-sect-head" id={`cpg-reg-${iso2}`}>{t('cpage.regionsHead')}</h2>
+              <div className="rgnp-neigh">
+                {regions.map((r) => (
+                  <Button key={r.id} variant="secondary" size="sm" onClick={() => onOpenRegion(r.id)}>
+                    {regionName(r.name)}
+                  </Button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      ),
+    },
+    { key: 'practical', node: entry && <CountryEntry iso2={iso2} country={country} t={t} /> },
+  ].map((x) => ({ ...x, label: t(`xp.tab.${x.key}`) }));
 
   return (
-    <div className="rgnp cpg-page" role="dialog" aria-modal="true" aria-label={country} ref={pageRef}>
-      <PageBar
-        t={t}
-        backLabel={backLabel || t('cpage.back')}
-        onBack={onClose}
-        backRef={backRef}
-        name={country}
-        nameOn={nameOn}
-        onShare={share}
-        shareLabel={t('cpage.share')}
-        copied={copied}
-        copiedLabel={t('cpage.shareDone')}
-      />
-      <div className="rgnp-scroll" ref={scrollEl}>
-        <div className="rgnp-inner">
-          <div className="rgnp-grid">
-            {photos.length > 0 && (
-              <div className="rgnp-hero cpg-hero">
-                <GalleryStrip cc={iso2} name={country} t={t} eager
-                  sizes="(max-width: 768px) 100vw, min(92vw, 1180px)" />
-              </div>
-            )}
-
-            <header className="rgnp-head">
-              <h1 ref={headEl} className="cpg-name">
-                <CountryFlag country={iso2} size={22} />
-                <span>{country}</span>
-              </h1>
-              {knownKey && <p className="cpg-line">{t(knownKey)}</p>}
-            </header>
-
-            {(hasFacts || onPlanTrip) && (
-              <aside className="rgnp-side" aria-label={country}>
-                {hasFacts && (
-                  <dl className="rgnp-facts">
-                    {day != null && (
-                      <div className="rgnp-fact rgnp-dayfact">
-                        <dt>{t('cpage.kDay')}<DayPriceDot /></dt>
-                        <dd>
-                          {/* G1 (house style): the day as a signpost plate. */}
-                          <Plate name={country} sub={view.unit} fig={<Money value={view.day(day)} est={dayEst} />} />
-                        </dd>
-                      </div>
-                    )}
-                    {goodMonths.length > 0 && (
-                      <div className="rgnp-fact">
-                        <dt>{t('cpage.kWhen')}</dt>
-                        <dd>
-                          {fmtMonthRanges(goodMonths, t)}
-                          <MonthStrip good={goodMonths} className="cpg-months" />
-                        </dd>
-                      </div>
-                    )}
-                    {mine.length > 0 && (
-                      <div className="rgnp-fact">
-                        <dt>{t('cpage.kCar')}</dt>
-                        <dd className="cpg-fact-text">{t(carKey)}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-                {onPlanTrip && (
-                  <Button variant="primary" block className="rgnp-plan" onClick={() => onPlanTrip(iso2)}>
-                    {t('cpage.planTrip', { country })}
-                  </Button>
-                )}
-                {onShowAll && mine.length > 0 && (
-                  <Button variant="quiet" className="cpg-every" iconEnd={<ChevronRightIcon size={16} />}
-                    onClick={() => onShowAll(iso2)}>
-                    {t('cpage.showAll', { country })}
-                  </Button>
-                )}
-              </aside>
-            )}
-
-            <Rail id={`cpg-best-${iso2}`} title={t('cpage.best', { country })} rows={badged}
-              onSelect={onSelect} favorites={favorites} onToggleFav={onToggleFav} t={t} />
-            {onOpenJourney && (
-              <WeeksRow t={t} lang={lang} id={`cpg-weeks-${iso2}`} title={t('cpage.weeks', { country })}
-                country={iso2} onOpen={onOpenJourney}
-                onSeeAll={onSeeAllWeeks ? () => onSeeAllWeeks(iso2) : null} />
-            )}
-            <Rail id={`cpg-cities-${iso2}`} title={t('cpage.cities')} rows={cities}
-              onSelect={onSelect} favorites={favorites} onToggleFav={onToggleFav} t={t} />
-
-            {/* Entry rules and official advice per traveller group (T1199, D19). */}
-            <CountryEntry iso2={iso2} country={country} t={t} />
-
-            {/* Further cuts are one row of door buttons each (carta-design
-                "Rails and cuts"): the outdoor layers in this country, then
-                its coasts and ranges. */}
-            {onOpenLayer && (
-              <section className="rgnp-sect cpg-door-row" aria-labelledby={`cpg-out-${iso2}`}>
-                <h2 className="rgnp-sect-head" id={`cpg-out-${iso2}`}>{t('cpage.outdoorsHead', { country })}</h2>
-                <div className="rgnp-neigh">
-                  {OUTDOOR.map(({ key, labelKey, Icon }) => (
-                    <Button key={key} variant="secondary" size="sm" iconStart={<Icon size={16} />}
-                      onClick={() => onOpenLayer(key, iso2)}>
-                      {t(labelKey)}
-                    </Button>
-                  ))}
-                </div>
-              </section>
-            )}
-            {onOpenRegion && regions.length > 0 && (
-              <section className="rgnp-sect cpg-door-row" aria-labelledby={`cpg-reg-${iso2}`}>
-                <h2 className="rgnp-sect-head" id={`cpg-reg-${iso2}`}>{t('cpage.regionsHead')}</h2>
-                <div className="rgnp-neigh">
-                  {regions.map((r) => (
-                    <Button key={r.id} variant="secondary" size="sm" onClick={() => onOpenRegion(r.id)}>
-                      {r.name}
-                    </Button>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {photos.length > 0 && (
-              <div className="dtab-sources">
-                <CreditFold t={t}>
-                  <p className="dtab-sources-head">{t('dtab.photoCredits')}</p>
-                  <ul className="dtab-sources-list">
-                    {photos.map((p) => (
-                      <li key={p.u}>
-                        {p.place}: <a href={p.page} target="_blank" rel="noreferrer">{p.author}</a>, {p.licence}
-                      </li>
-                    ))}
-                  </ul>
-                </CreditFold>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    </div>
+    <PlaceFrame
+      className="rgnp cpg-page"
+      subject={{ kind: 'country', id: iso2, name: country, photo: photos[0]?.u || '', cc: iso2 }}
+      photos={photos.map((x) => ({ url: x.u, caption: x.place, author: x.author, licence: x.licence, page: x.page }))}
+      photoFallback={{ city: country, iso2 }}
+      claimKey={`country:${iso2}`}
+      resetKey={iso2}
+      title={<>{country} <span className="xp-h1-flag"><CountryFlag country={iso2} size={18} /></span></>}
+      name={country}
+      line={knownKey ? t(knownKey) : ''}
+      facts={facts}
+      tabs={tabs}
+      foot={{ price: price && { ...price, unit: view.total ? view.unit : t('cost.perDay') }, go: plan }}
+      aside={(price || plan) && <FrameCard price={price && { ...price, unit: view.unit }} go={plan} after={every} />}
+      onBack={onClose}
+      backLabel={backLabel || t('cpage.back')}
+      onShare={share}
+      shareLabel={t('cpage.share')}
+      copied={copied}
+      copiedLabel={t('cpage.shareDone')}
+    />
   );
 }

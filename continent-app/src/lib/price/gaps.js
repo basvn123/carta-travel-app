@@ -17,6 +17,7 @@
  * they answer as the app did before, so one switch moves every site.
  */
 import { isOn } from '../flags.js';
+import { rule } from './config.js';
 
 const known = (n) => typeof n === 'number' && Number.isFinite(n);
 
@@ -62,6 +63,27 @@ export function budgetStanding(total, budget, party = {}) {
   return { state: 'fits', ...base };
 }
 
+/** Within half a euro of the budget is on budget, never "1 over" for the cents. */
+const { slack_eur: SLACK_EUR } = rule('budget.verdict');
+
+/**
+ * One person's spend against their budget, on the budget's own basis
+ * (lib/budgetBasis.js): the answer behind the finder's list, its cards and
+ * the trip page (lib/recommend/budgetCompass.js, planner/flow/budget.js).
+ *   eur       what a person spends on the basis, null when not known
+ *   complete  false when a line on the basis has no price yet
+ *   state     'fits', 'over', or 'partial' (a gap, so neither)
+ *   delta     eur minus budget, unrounded; null when the spend is not known
+ *   overAlready  the priced lines alone pass the budget: more parts only add
+ */
+export function spendStanding(eur, budget, { complete = true, slack = SLACK_EUR } = {}) {
+  if (!known(eur) || !known(budget) || budget <= 0) return { state: 'partial', delta: null, overAlready: false };
+  const delta = eur - budget;
+  const overAlready = delta > slack;
+  if (!complete) return { state: 'partial', delta, overAlready };
+  return { state: overAlready ? 'over' : 'fits', delta, overAlready };
+}
+
 /** Like budgetStanding, with 'tight' (the buffer is what tips it) and the old rule when the flag is not on. */
 export function standingOf(total, budget, party = {}) {
   // Flag off: the shipped rule, which never looked at completeness.
@@ -102,18 +124,7 @@ export function orderByTotal(rows, valueOf = (r) => r.eur) {
 
 const slotEur = (slots, id) => (slots || []).find((s) => s.id === id)?.eur ?? null;
 
-/**
- * What a finder trip's budget is held against (E1, H-8). A budget of a whole
- * trip is held against the whole total; a budget of a day (kind 'day') against
- * what a day is: bed plus food a person a night, never the flights. With E1
- * off it is the whole total either way, as before.
- */
-export function budgetCompared(trip, kind) {
-  if (kind === 'day' && isOn('E1')) return (slotEur(trip.slots, 'stay') || 0) + (slotEur(trip.slots, 'food') || 0);
-  return trip.total?.perPerson;
-}
-
-/** Does the part of the trip its budget is held against leave something out? False with E1 off. */
+/** Does the part of the trip its budget is held against (lib/budgetBasis.js) leave something out? False with E1 off. */
 export function budgetPartial(trip, kind) {
   if (!isOn('E1')) return false;
   if (kind === 'day') return slotEur(trip.slots, 'stay') == null || slotEur(trip.slots, 'food') == null;

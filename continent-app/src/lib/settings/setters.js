@@ -10,7 +10,7 @@
  * Pure apart from calling the setters it is given; no React.
  */
 import {
-  withDateMode, withMonth, withTripNights, withWay, withPriceView, withPriceSpan, withStart,
+  withDateMode, withMonth, withTripNights, withWay, withPriceView, withPriceSpan, withStart, withStay, withLifestyle,
   legacyFlex, legacyXm, isYm, addMonth,
 } from './model.js';
 import { todayISO } from '../dates.js';
@@ -35,7 +35,7 @@ export function makeSettingsSetters(deps = {}) {
   };
 
   return {
-    /** Use my current location: the nearest Carta town to `pos` ({ lat, lon }).
+    /** Use my current location: the nearest Viantra town to `pos` ({ lat, lon }).
      *  Returns the town, or null when the catalogue has none (the UI then
      *  shows its plain message and the list). */
     setStartHere(pos) {
@@ -54,7 +54,7 @@ export function makeSettingsSetters(deps = {}) {
     },
     /** A whole country (ISO2): ground ways from its start town, flights from
      *  every airport in it the sweep covers. Returns { town, airports } or
-     *  null when Carta has no airport town there. */
+     *  null when Viantra has no airport town there. */
     setStartCountry(iso2) {
       const code = String(iso2 || '').toUpperCase();
       const town = countryStartTown(data, code);
@@ -93,5 +93,9 @@ export function makeSettingsSetters(deps = {}) {
     setWay(mode) { setChoices(withWay(mode)); },
     setPriceView(view) { setChoices(withPriceView(view)); },
     setPriceSpan(span) { setChoices(withPriceSpan(span)); },
+    // The bed and how you eat (K1, Account's choices): the same two fields the
+    // studio saves, so the style in use follows them (useTravelStyles rule 1).
+    setStay(tier) { setChoices(withStay(tier)); },
+    setLifestyle(ls) { setChoices(withLifestyle(ls)); },
   };
 }

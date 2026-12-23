@@ -144,13 +144,16 @@ test("without the reach answered nothing moves: one origin, no way-to-the-airpor
   assert.ok(!tripLines(q).some((l) => l.key === "airport"));
 });
 
-test("one tap swaps to the cheapest, else back to the nearest, else the next cheapest", async () => {
-  const { swapTarget } = await import("../src/planner/trip/airportLine.js");
+test("Another airport: the one it flies from first, then the cheapest, a missing fare never a saving", async () => {
+  const { airportChoices } = await import("../src/planner/trip/airportChoices.js");
   const a = (iata, total, priced = true) => ({ iata, total, priced });
-  const airports = [a("BRU", 500), a("CRL", 450), a("EIN", 420), a("LGG", 0, false)];
-  assert.equal(swapTarget({ home: "BRU", nearest: "BRU", airports }), "EIN");
-  assert.equal(swapTarget({ home: "EIN", nearest: "BRU", airports }), "BRU");
-  assert.equal(swapTarget({ home: "EIN", nearest: "EIN", airports }), "CRL");
-  assert.equal(swapTarget({ home: "BRU", nearest: "BRU", airports: [a("BRU", 500)] }), null);
-  assert.equal(swapTarget({ home: "BRU", airports: null }), null);
+  const airports = [a("BRU", 500), a("CRL", 480), a("EIN", 420), a("DUS", 0, false)];
+  const at = (home) => airportChoices({ home, nearest: "BRU", airports });
+  assert.deepEqual(at("BRU").rows.map((r) => [r.iata, r.current, r.diff]), [["BRU", true, null], ["EIN", false, -80], ["CRL", false, -20], ["DUS", false, null]]);
+  assert.equal(at("BRU").saving, 80);
+  assert.equal(at("EIN").saving, 0, "the cheapest airport saves nothing by a swap");
+  assert.equal(at("EIN").rows.find((r) => r.iata === "BRU").diff, 80);
+  assert.equal(at("DUS").saving, 0, "an airport without a fare compares nothing");
+  assert.ok(at("DUS").rows.every((r) => r.diff == null));
+  assert.equal(airportChoices({ home: "BRU", airports: null }).rows.length, 0);
 });

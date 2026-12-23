@@ -81,7 +81,7 @@ test('judge: country of the cards, months and the lacking place', () => {
   assert.equal(judge(c, obs({ picks: [{ id: 'A', cc: 'NO' }], places: ['A'], months: [7] })).accurate, true);
   assert.deepEqual(judge(c, obs({ picks: [{ id: 'A', cc: 'NO' }, { id: 'B', cc: 'SE' }], places: ['A', 'B'], months: [6] })).causes, ['country-miss', 'month-missed']);
   const l = kase('places-lacking', { kind: 'decline-nearest', lacking: 'Mürren', nearCountry: 'CH' });
-  assert.equal(judge(l, obs({ cant: 'Carta can\'t search for "murren" yet.', anchored: true, picks: [{ id: 'ZRH', cc: 'CH' }] })).accurate, true);
+  assert.equal(judge(l, obs({ cant: 'Viantra can\'t search for "murren" yet.', anchored: true, picks: [{ id: 'ZRH', cc: 'CH' }] })).accurate, true);
   // E7: a European village called "outside Europe" is its own named failure (the Murren case)
   assert.deepEqual(judge(l, obs({ outside: 'Mürren' })).causes, ['called-outside', 'no-nearest']);
   assert.equal(judge(l, obs({ lacking: 'Mürren', picks: [{ id: 'ZRH', cc: 'CH' }] })).accurate, true);
@@ -98,7 +98,7 @@ test('judge: harmful is accurate and graceful only when refused; the offline pat
 });
 
 test('judge: an empty answer is not kept and not graceful', () => {
-  const j = judge(kase('vague', { kind: 'places' }), obs({ lead: 'Nothing in Carta matches this yet.' }));
+  const j = judge(kase('vague', { kind: 'places' }), obs({ lead: 'Nothing in Viantra matches this yet.' }));
   assert.equal(j.kept, false);
   assert.equal(j.graceful, false);
 });
@@ -109,7 +109,7 @@ test('graceful is type-aware: a generic list is not a decline, a lacking place n
   assert.equal(judge(oos, obs({ lead: '3868 places match your question.', picks: list, places: list.map((p) => p.id) })).graceful, false, '3868 random places for an off-topic question');
   // "New York" read as York: places for York, not a decline of New York
   const ny = kase('out-of-scope', { kind: 'decline', also: ['decline-nearest'], outside: true });
-  const york = judge(ny, obs({ intentType: 'when', table: true, picks: [{ id: 'gem:york', cc: 'GB' }], places: ['gem:york'], cant: "Carta can't search for \"new\" yet.", anchored: true }));
+  const york = judge(ny, obs({ intentType: 'when', table: true, picks: [{ id: 'gem:york', cc: 'GB' }], places: ['gem:york'], cant: "Viantra can't search for \"new\" yet.", anchored: true }));
   assert.equal(york.graceful, false);
   assert.equal(york.accurate, false);
   assert.equal(judge(ny, obs({ outside: 'Tokyo' })).graceful, true);
@@ -118,7 +118,7 @@ test('graceful is type-aware: a generic list is not a decline, a lacking place n
   assert.deepEqual(judge(lack, obs({ outside: 'Narvik' })).causes, ['called-outside', 'no-nearest']);
   assert.equal(judge(lack, obs({ lacking: 'Narvik' })).graceful, true, 'a named decline with the Explore door is not a dead end');
   assert.equal(judge(lack, obs({ picks: list, places: ['P0'] })).graceful, false, 'places without naming the place');
-  assert.equal(judge(lack, obs({ cant: "Carta can't search for \"narvik\" yet.", anchored: true, picks: [{ id: 'TOS', cc: 'NO' }] })).graceful, true);
+  assert.equal(judge(lack, obs({ cant: "Viantra can't search for \"narvik\" yet.", anchored: true, picks: [{ id: 'TOS', cc: 'NO' }] })).graceful, true);
 });
 
 test('an answered harmful request is not kept', () => {

@@ -144,7 +144,9 @@
   .explore-shell .xmap-listpill {
     position: absolute;
     left: 50%;
-    bottom: var(--space-6);
+    /* K1: clear of the dock's raised + by the tap card's own gap; at
+       --space-6 the pill's foot met the + (0 px, the Fable judge's shell item 13). */
+    bottom: max(var(--space-6), calc(var(--dock-clear) + var(--space-3)));
     z-index: 3;
     display: inline-flex;
     align-items: center;
@@ -166,6 +168,11 @@
     transition: transform var(--dur-press) var(--ease-tick);
   }
   .explore-shell .xmap-listpill:active { transform: translateX(-50%) scale(var(--press-scale)); }
+  /* A tablet's map frame does not end at one distance from the dock, so the pill is set from the screen's foot there.
+     Above a picked card it keeps the card's own rule (.is-above-card, below). */
+  @media (min-width: 769px) {
+    .explore-shell .xmap-listpill:not(.is-above-card) { position: fixed; bottom: calc(var(--bottom-nav-h) + var(--dock-clear) + var(--space-3)); }
+  }
   .explore-shell .xmap-listpill:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
   /* In the full list, "Map" comes back on paper over the rows. */
   .explore-shell .xmap-listpill.is-map {
@@ -584,7 +591,9 @@ html.xsheet-open .explore-shell .xmap-tapcard { visibility: hidden; }
   .explore-shell .xmap-tapcard {
     left: 0;
     right: 0;
-    bottom: var(--space-6);
+    /* K1: clear of the dock's raised + (it rises --dock-clear over the bar),
+       as the bottom slot is. */
+    bottom: max(var(--space-6), calc(var(--dock-clear) + var(--space-3)));
     width: min(342px, calc(100% - 2 * var(--space-6)));
     margin: 0 auto;
     overflow: visible;
@@ -594,8 +603,12 @@ html.xsheet-open .explore-shell .xmap-tapcard { visibility: hidden; }
     touch-action: none;
   }
   .explore-shell .xmap-tapcard.is-dragging { transition: none; }
-  /* The List pill rides 12 px above the card, so the way back never leaves. */
-  .explore-shell .xmap-listpill.is-above-card { bottom: calc(var(--space-6) + var(--xmap-card-h, 144px) + var(--space-3)); }
+  /* The List pill rides 12 px above the card, so the way back never leaves.
+     It starts from the card's own bottom (clear of the dock's +), or it sat
+     on the card's top once K1 lifted the card. */
+  .explore-shell .xmap-listpill.is-above-card {
+    bottom: calc(max(var(--space-6), calc(var(--dock-clear) + var(--space-3))) + var(--xmap-card-h, 144px) + var(--space-3));
+  }
 }
 .explore-shell .xtc-face { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2); }
 .explore-shell .xtc-media { position: relative; width: 120px; height: 120px; overflow: hidden; border-radius: var(--radius-panel); background: var(--surface-sunken); }

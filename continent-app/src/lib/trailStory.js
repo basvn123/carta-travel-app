@@ -108,6 +108,8 @@ export function trailClimb(src) {
  *  when the first exists: the two disagree on rows like Korab (9/1)
  *  (moderate against very_hard), and the facts strip prints f.g. */
 export function trailGrade(src) {
+  // Our own grade never says alpine: that is the ground, not the effort.
+  if (src?.f?.g === 'alpine' && src.f.gs === 'derived') return 'very_hard';
   return src?.f?.g || src?.difficulty || null;
 }
 

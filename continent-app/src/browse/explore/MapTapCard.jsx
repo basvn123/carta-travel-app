@@ -3,7 +3,7 @@ import { CountryFlag } from '../../components/CountryFlag.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { Pressable } from '../../components/ui/Pressable.jsx';
-import { localNameOf } from '../../lib/search/localNames.js';
+import { localTownName } from '../../lib/townNames.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { SaveButton } from '../ExploreCards.jsx';
@@ -29,7 +29,7 @@ const SIDE_PX = 64;
 
 function CardFace({ p, overview, fav, onToggleFav, onOpen, t, ghost = false }) {
   const { lang } = useI18n();
-  const name = localNameOf(p.id, lang) || p.city;
+  const name = localTownName(p.id, p.city, lang);
   const score = overview?.rating || p.rating;
   return (
     <div className={`xtc-face${ghost ? ' is-ghost' : ''}`} aria-hidden={ghost || undefined}>
@@ -142,7 +142,7 @@ export function MapTapCard({ p, prev = null, next = null, overviewOf, fav, onTog
 
   const moving = d.x || d.y;
   return (
-    <div ref={ref} className={`xmap-tapcard${moving ? ' is-dragging' : ''}`} role="group" aria-label={p.city}
+    <div ref={ref} className={`xmap-tapcard${moving ? ' is-dragging' : ''}`} role="group" aria-label={localTownName(p.id, p.city, t.lang)}
       aria-roledescription="carousel"
       style={moving ? { transform: `translate(${d.x}px, ${d.y}px)`, opacity: d.y ? Math.max(0.4, 1 - d.y / 160) : 1 } : undefined}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>

@@ -3,12 +3,12 @@
  * "beach" and "country": a coastal stretch, a mountain range, or a NUTS2
  * region, composed from /region/{ID}.json exactly as the export wrote it.
  *
- * Since T498 (roadmap 1.3b section E) the page reads as the item pages do
- * (carta-design "Detail page grammar"): the photo first, then the name and
- * what kind of region it is, then what decides a trip (the day price of the
- * nearest priced town, the best months, one "Plan a trip here" primary; a
- * sticky side column from 1024 px), then one rail per layer, the towns here,
- * the weeks through it, the unscored items and the regions next door.
+ * It opens in the one frame every page has (frame/PlaceFrame.jsx, K1): the
+ * photos of its best members, the name, what kind of region it is and where,
+ * its facts, the tabs, and at the foot the day in the nearest priced town
+ * with "Plan a trip". Overview: the best months, one rail per layer, the
+ * weeks through it, the unscored items and the regions next door. Places:
+ * the towns here.
  *
  *   editorial   seed picks a person vouched for, pinned first in their rail
  *   rated       published rows, ranked; each carries its own score
@@ -31,18 +31,17 @@
  * escape-stack lesson: this page can sit over other overlays and the
  * topmost layer must eat the key.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { localTownName } from '../lib/townNames.js';
 import {
-  loadRegion, loadRegionIndex, regionShareUrl,
+  loadRegion, loadRegionIndex, regionName, regionShareUrl,
   regionCentre, townsNear, nearestPriced, bestMonthsOf,
 } from '../lib/regions.js';
 import { nearestRegions } from '../lib/coverageEmpty.js';
 import { useI18n } from '../i18n/index.jsx';
-import { LoadingBlock, ErrorBlock } from '../components/StateBlocks.jsx';
-import { useFocusTrap } from '../hooks/useFocusTrap.js';
-import { usePageArrival } from '../hooks/usePageArrival.js';
-import { Button, Card, Chip, Money, Plate } from '../components/ui/index.js';
-import { PageBar } from './PageBar.jsx';
+import { ErrorBlock } from '../components/StateBlocks.jsx';
+import { Button, Card, Chip, Money } from '../components/ui/index.js';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { ScoreChip } from '../components/RatingBadge.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
 import { isNational } from '../components/CostSummary.jsx';
@@ -53,6 +52,10 @@ import { DayPrice, SaveButton } from './ExploreCards.jsx';
 import { fmtMonthRanges } from './ClimateStrip.jsx';
 import { WeeksRow } from './TripStylesRow.jsx';
 import { useDayView } from '../hooks/useDayView.js';
+import { toIso2 } from '../lib/iso3.js';
+import { topFacts } from '../lib/placeFrameFacts.js';
+import { openStyleSheet } from './styles/styleSheetStore.js';
+import { FrameCard, PlaceFrame } from './frame/PlaceFrame.jsx';
 
 const KIND_KEY = {
   coast: 'region.kind.coast',
@@ -81,6 +84,8 @@ const LAYER_RAILS = [
   ['cycling', 'places.catCycling'],
 ];
 
+const PEAK_NAME = 12;   // a summit's name that fits a fact's tile
+const PHOTOS_MAX = 7;
 const RAIL_MAX = 12;
 const TOWN_KM = 25;
 const PRICE_KM = 40;
@@ -152,7 +157,7 @@ function TownRow({ p, onSelect, fav, onToggleFav, t }) {
         <HeroImage url={p.image} city={p.city} iso2={p.iso2}
           className="rgnp-media-img" maxWidth={160} sizes="72px" ratio={[1, 1]} />
       )}
-      title={p.city}
+      title={localTownName(p.id, p.city, t.lang)}
       href={`#dest=${encodeURIComponent(p.id)}`}
       onOpen={(e) => {
         // A real link: a plain click opens the place here, a modifier click
@@ -164,7 +169,7 @@ function TownRow({ p, onSelect, fav, onToggleFav, t }) {
       price={<DayPrice cost={p.cost} t={t} />}
       rating={<ScoreChip rating={p.rating} size="sm" />}
       actions={onToggleFav ? (
-        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={p.city} />
+        <SaveButton fav={fav} onToggle={() => onToggleFav(p.id)} t={t} name={localTownName(p.id, p.city, t.lang)} />
       ) : null}
     />
   );
@@ -211,31 +216,10 @@ export function RegionPage({
     return () => { on = false; };
   }, [id, tries]);
 
-  // Escape (capture phase, per the escape-stack rule) plus the focus
-  // management this dialog's aria-modal has always promised. Arrival focus
-  // follows the one page rule (hooks/usePageArrival.js, T474).
-  const pageRef = useRef(null);
-  const backRef = useRef(null);
-  const arrivalRef = usePageArrival(pageRef, data?.region?.id ?? (data === null ? 'missing' : null));
-  useFocusTrap(pageRef, onClose, { initialFocusRef: arrivalRef });
-
-  // The bar takes over the name once the heading has scrolled away.
-  const scrollEl = useRef(null);
-  const headEl = useRef(null);
-  const [nameOn, setNameOn] = useState(false);
-  const loaded = Boolean(data?.region);
-  useEffect(() => {
-    const el = headEl.current;
-    const root = scrollEl.current;
-    if (!el || !root || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver(([entry]) => setNameOn(!entry.isIntersecting), { root, threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [id, loaded]);
-
   // Everything the page borrows from the catalogue, derived once per region.
   const region = data?.region || null;
-  const iso2 = region?.country || null;
+  // The ranges carry a three letter code (CHE); the app speaks two.
+  const iso2 = toIso2(region?.country);
   const derived = useMemo(() => {
     if (!data?.region) return null;
     const all = [...(data.editorial || []), ...(data.rated || []), ...(data.listed || [])];
@@ -258,11 +242,27 @@ export function RegionPage({
       });
       return { layer, key, cards };
     }).filter((r) => r.cards.length > 0);
-    // The page's photograph: its best member's own, with its credit.
-    const best = [...rails.flatMap((r) => r.cards)]
-      .sort((a, b) => (cardScore(b) ?? -1) - (cardScore(a) ?? -1));
-    const heroCard = [...(data.editorial || []), ...best].find((c) => cardImage(c)) || null;
-    return { centre, towns, priced, months, rails, heroCard };
+    // The page's photographs: its best members' own, with their credit. What
+    // the region is comes first (a range its summits, a coast its beaches);
+    // a walk's or a ride's picture is of the way, so it follows.
+    const own = { range: 'mountain', coast: 'beach' }[data.region.kind];
+    const turn = (c) => (c.layer === own ? 0 : c.layer === 'trail' || c.layer === 'cycling' ? 2 : 1);
+    const cards = rails.flatMap((r) => r.cards)
+      .sort((a, b) => turn(a) - turn(b) || (cardScore(b) ?? -1) - (cardScore(a) ?? -1));
+    const seenUrl = new Set();
+    const photos = [];
+    for (const c of [...(data.editorial || []), ...cards]) {
+      const url = cardImage(c);
+      if (!url || seenUrl.has(url)) continue;
+      seenUrl.add(url);
+      const meta = firstImage(c);
+      photos.push({
+        url, caption: c.name, author: meta.by || '', licence: meta.lic || '',
+        page: String(meta.page || '').startsWith('https://') ? meta.page : '',
+      });
+      if (photos.length === PHOTOS_MAX) break;
+    }
+    return { centre, towns, priced, months, rails, photos };
   }, [data, rows, iso2]);
 
   const open = (card) => {
@@ -270,7 +270,7 @@ export function RegionPage({
     if (feature && onOpenFeature) {
       // The region's name rides along, so the page it opens names this
       // region in its back control (T504, row T498-c).
-      onOpenFeature(feature, { id: card.id, cc: card.cc || card.country }, region?.name || null);
+      onOpenFeature(feature, { id: card.id, cc: card.cc || card.country }, regionName(region?.name) || null);
     }
   };
 
@@ -286,157 +286,134 @@ export function RegionPage({
   };
 
 
-  // One shell for every state (T474, row T435-e): the bar the item pages
-  // wear (back naming the tab it returns to, the name once the heading has
-  // gone, share), then the scrolling body.
-  const shell = (body, { name = '', canShare = false } = {}) => (
-    <div className="rgnp" role="dialog" aria-modal="true"
-      aria-label={name || t('region.kind.nuts2')} ref={pageRef}>
-      <PageBar
-        t={t}
-        backLabel={backLabel || t('glyph.back')}
-        onBack={onClose}
-        backRef={backRef}
-        name={name}
-        nameOn={nameOn}
-        fav={fav}
-        onFav={canShare ? onFav : null}
-        onShare={canShare ? share : null}
-        shareLabel={t('region.share')}
-        copied={copied}
-        copiedLabel={t('region.shareDone')}
+  const frame = {
+    className: 'rgnp',
+    subject: { kind: 'region', id, name: regionName(region?.name), photo: '', cc: iso2 || '' },
+    claimKey: `region:${id}`,
+    onBack: onClose,
+    backLabel: backLabel || t('glyph.back'),
+  };
+
+  if (data === null || failed || data === undefined || !region || !derived) {
+    // Three states without a record. Still fetching holds the tabs' place; a
+    // dropped request offers another try; an id that resolves to no file at
+    // all (a stale link, or a region that left the spine) says so and shows
+    // the nearest ones.
+    const wait = data === undefined && !failed;
+    const missing = !wait && !failed;
+    const body = failed
+      ? <ErrorBlock message={t('layer.loadFailed')} onRetry={() => setTries((n) => n + 1)} retryLabel={t('layer.retry')} />
+      : missing && nearIds.length > 0 && (
+        <div className="cov-empty" data-testid="region-nearest">
+          <p className="cov-empty-head">{t('region.nearestHead')}</p>
+          <ul className="cov-near">
+            {nearIds.map((r) => (
+              <li key={r.id}>
+                <Pressable className="cov-near-row" onClick={() => onOpenRegion?.(r.id)}>
+                  <span className="cov-near-name">{regionName(r.name)}</span>
+                  <span className="cov-near-meta"><span className="mono">{r.id}</span></span>
+                </Pressable>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    return (
+      <PlaceFrame
+        {...frame}
+        className="rgnp is-bare"
+        resetKey={`${id}:${wait ? 'wait' : missing ? 'missing' : 'failed'}`}
+        name={wait ? t('region.loading') : missing ? t('region.notFound') : t('region.kind.nuts2')}
+        line={missing ? t('region.notFoundHint') : ''}
+        loading={wait}
+        tabs={[{ key: 'overview', label: t('xp.tab.overview'), node: body }]}
       />
-      <div className="rgnp-scroll" ref={scrollEl}>
-        <div className="rgnp-inner">{body}</div>
-      </div>
-    </div>
-  );
-
-  if (failed) {
-    return shell(<ErrorBlock message={t('layer.loadFailed')} onRetry={() => setTries((n) => n + 1)} retryLabel={t('layer.retry')} />);
-  }
-
-  if (data === undefined) {
-    // Still fetching. Without this the page rendered its container with a
-    // back button and nothing else, which reads as a page that broke rather
-    // than one that has not arrived.
-    return shell(<LoadingBlock label={t('region.loading')} rows={4} />);
-  }
-
-  if (data === null || !region || !derived) {
-    // An id that resolves to no file at all: a stale link, or a region
-    // that left the spine. Say which, rather than showing an empty shell
-    // that reads as a broken page.
-    return shell(
-      <div className="rgnp-missing">
-        <h1 ref={headEl}>{t('region.notFound')}</h1>
-        <p className="rgnp-sub">{t('region.notFoundHint')}</p>
-        {nearIds.length > 0 && (
-          <div className="cov-empty" data-testid="region-nearest">
-            <p className="cov-empty-head">{t('region.nearestHead')}</p>
-            <ul className="cov-near">
-              {nearIds.map((r) => (
-                <li key={r.id}>
-                  <button type="button" className="cov-near-row" onClick={() => onOpenRegion?.(r.id)}>
-                    <span className="cov-near-name">{r.name}</span>
-                    <span className="cov-near-meta"><span className="mono">{r.id}</span></span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>,
     );
   }
 
-  const { centre, towns, priced, months, rails, heroCard } = derived;
-  const heroUrl = heroCard ? cardImage(heroCard) : null;
-  const heroMeta = heroCard ? firstImage(heroCard) : null;
-  const credit = heroMeta && typeof heroMeta === 'object'
-    ? [heroMeta.by, heroMeta.lic].filter(Boolean).join(', ')
-    : '';
-  const creditPage = heroMeta && typeof heroMeta.page === 'string' && heroMeta.page.startsWith('https://')
-    ? heroMeta.page : null;
-  const canPlan = Boolean(onPlanTrip && iso2);
-  const hasFacts = Boolean(priced) || months.length > 0;
+  const { centre, towns, priced, months, rails, photos } = derived;
+  const name = regionName(region.name);
 
-  return shell(
-    <div className="rgnp-grid">
-      {heroUrl && (
-        <figure className="rgnp-hero">
-          <div className="rgnp-hero-frame">
-            <HeroImage url={heroUrl} city={region.name} iso2={iso2} className="rgnp-hero-img"
-              maxWidth={1280} sizes="(max-width: 1180px) 100vw, 1180px" ratio={[3, 2]} eager />
-          </div>
-          {credit && (
-            <figcaption className="rgnp-credit">
-              {creditPage
-                ? <a href={creditPage} target="_blank" rel="noopener noreferrer">{t('region.photoBy', { credit })}</a>
-                : t('region.photoBy', { credit })}
-            </figcaption>
+  // The highest scored summit here, under its own name: a figure that stays
+  // true whatever else the range holds.
+  const top = (data.rated || []).filter((c) => c.layer === 'mountain')
+    .map((c) => ({ name: c.name, m: (c.why || []).find((w) => w.k === 'height')?.m }))
+    .filter((c) => c.m > 0 && c.name?.length <= PEAK_NAME)
+    .sort((a, b) => b.m - a.m)[0];
+  const facts = topFacts([
+    top && { key: 'top', icon: 'mountain', value: `${Math.round(top.m).toLocaleString(lang)} m`, label: top.name },
+    months.length > 0 && { key: 'best', icon: 'calendar', value: fmtMonthRanges(months, t), label: t('xp.f.best') },
+  ]);
+
+  const town = priced ? localTownName(priced.id, priced.city, lang) : '';
+  const price = priced ? {
+    value: <Money value={view.day(priced.cost.dayEur)} est={isNational(priced.cost)} />,
+    unit: view.total ? `${view.unit}, ${town}` : t('xp.perDayIn', { city: town }),
+    label: t('item.dayIn', { city: town }).replace(/:$/, ''),
+    onClick: () => openStyleSheet({ dest: priced.id }),
+  } : null;
+  const plan = onPlanTrip && iso2 ? { label: t('xp.plan'), onClick: () => onPlanTrip(iso2, priced?.id || null) } : null;
+
+  const tabs = [
+    {
+      key: 'overview',
+      label: t('xp.tab.overview'),
+      node: (
+        <div className="xp-stack">
+          {rails.map(({ layer, key, cards }) => {
+            const feature = LAYER_TO_FEATURE[layer];
+            const more = onSeeAllLayer && iso2 && feature ? () => onSeeAllLayer(feature, iso2) : null;
+            return (
+              <Strip key={layer} id={`rgnp-rail-${layer}`} title={t(key)} onSeeAll={more} t={t} className="rgnp-rail">
+                {cards.slice(0, RAIL_MAX).map((card) => (
+                  <li key={`${card.layer}-${card.id}`} className="dtab-item">
+                    <RegionTile card={card} onOpen={open} />
+                  </li>
+                ))}
+              </Strip>
+            );
+          })}
+
+          {onOpenJourney && centre && (
+            <WeeksRow t={t} lang={lang} id="rgnp-weeks" title={t('region.weeksHead')}
+              country={iso2} near={{ lat: centre.lat, lon: centre.lon, km: WEEKS_KM }}
+              onOpen={(card) => onOpenJourney(card, name)} />
           )}
-        </figure>
-      )}
 
-      {/* The name first, then what kind of region it is and where
-          (T474, row T435-e), as the item pages' head reads. */}
-      <header className="rgnp-head">
-        <h1 ref={headEl}>{region.name}</h1>
-        <p className="rgnp-kind">
-          {t(KIND_KEY[region.kind] || 'region.kind.nuts2')}
-          {iso2 ? `, ${countryName(iso2, iso2)}` : ''}
-        </p>
-      </header>
-
-      {(hasFacts || canPlan) && (
-        <aside className="rgnp-side" aria-label={region.name}>
-          {hasFacts && (
-            <dl className="rgnp-facts">
-              {priced && (
-                <div className="rgnp-fact rgnp-dayfact">
-                  {/* G1 (house style): the day as a signpost plate, the town on
-                      it and the unit once; the sentence stays for screen readers. */}
-                  <dt className="sr-only">{t('item.dayIn', { city: priced.city })}</dt>
-                  <dd>
-                    <Plate name={priced.city} sub={view.unit}
-                      fig={<Money value={view.day(priced.cost.dayEur)} est={isNational(priced.cost)} />} />
-                  </dd>
-                </div>
-              )}
-              {months.length > 0 && (
-                <div className="rgnp-fact">
-                  <dt>{t('dest.keyBest')}</dt>
-                  <dd>{fmtMonthRanges(months, t)}</dd>
-                </div>
-              )}
-            </dl>
+          {data.listed?.length > 0 && (
+            <section className="rgnp-sect" aria-labelledby="rgnp-listed">
+              <h2 className="rgnp-sect-head" id="rgnp-listed">{t('region.listedHead')}</h2>
+              <ul className="rgnp-list">
+                {data.listed.map((card) => (
+                  <li key={`l-${card.layer}-${card.id}`}>
+                    <ListedRow card={card} t={t} onOpen={open} />
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          {canPlan && (
-            <Button variant="primary" block className="rgnp-plan" onClick={() => onPlanTrip(iso2, priced?.id || null)}>
-              {t('region.planTrip')}
-            </Button>
+
+          {data.neighbours?.length > 0 && (
+            <section className="rgnp-sect" aria-labelledby="rgnp-neigh">
+              <h2 className="rgnp-sect-head" id="rgnp-neigh">{t('region.neighboursHead')}</h2>
+              <div className="rgnp-neigh">
+                {data.neighbours.map((n) => (
+                  <Button key={n.id} variant="secondary" size="sm" onClick={() => onOpenRegion?.(n.id)}>
+                    {regionName(n.name)}
+                  </Button>
+                ))}
+              </div>
+            </section>
           )}
-        </aside>
-      )}
-
-      {rails.map(({ layer, key, cards }) => {
-        const feature = LAYER_TO_FEATURE[layer];
-        const more = onSeeAllLayer && iso2 && feature ? () => onSeeAllLayer(feature, iso2) : null;
-        return (
-          <Strip key={layer} id={`rgnp-rail-${layer}`} title={t(key)} onSeeAll={more} t={t} className="rgnp-rail">
-            {cards.slice(0, RAIL_MAX).map((card) => (
-              <li key={`${card.layer}-${card.id}`} className="dtab-item">
-                <RegionTile card={card} onOpen={open} />
-              </li>
-            ))}
-          </Strip>
-        );
-      })}
-
-      {towns.length > 0 && onSelectDest && (
+        </div>
+      ),
+    },
+    {
+      key: 'towns',
+      label: t('xp.tab.towns'),
+      node: towns.length > 0 && onSelectDest && (
         <section className="rgnp-sect" aria-labelledby="rgnp-towns">
-          <h2 className="rgnp-sect-head" id="rgnp-towns">{t('region.townsHead')}</h2>
+          <h2 className="sr-only" id="rgnp-towns">{t('region.townsHead')}</h2>
           <ul className="rgnp-list">
             {towns.map((p) => (
               <li key={p.id}>
@@ -447,40 +424,30 @@ export function RegionPage({
             ))}
           </ul>
         </section>
-      )}
+      ),
+    },
+  ];
 
-      {onOpenJourney && centre && (
-        <WeeksRow t={t} lang={lang} id="rgnp-weeks" title={t('region.weeksHead')}
-          country={iso2} near={{ lat: centre.lat, lon: centre.lon, km: WEEKS_KM }}
-          onOpen={(card) => onOpenJourney(card, region.name)} />
-      )}
-
-      {data.listed?.length > 0 && (
-        <section className="rgnp-sect" aria-labelledby="rgnp-listed">
-          <h2 className="rgnp-sect-head" id="rgnp-listed">{t('region.listedHead')}</h2>
-          <ul className="rgnp-list">
-            {data.listed.map((card) => (
-              <li key={`l-${card.layer}-${card.id}`}>
-                <ListedRow card={card} t={t} onOpen={open} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {data.neighbours?.length > 0 && (
-        <section className="rgnp-sect" aria-labelledby="rgnp-neigh">
-          <h2 className="rgnp-sect-head" id="rgnp-neigh">{t('region.neighboursHead')}</h2>
-          <div className="rgnp-neigh">
-            {data.neighbours.map((n) => (
-              <Button key={n.id} variant="secondary" size="sm" onClick={() => onOpenRegion?.(n.id)}>
-                {n.name}
-              </Button>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>,
-    { name: region.name, canShare: true },
+  return (
+    <PlaceFrame
+      {...frame}
+      subject={{ ...frame.subject, photo: photos[0]?.url || '' }}
+      photos={photos}
+      photoFallback={{ city: name, iso2 }}
+      resetKey={id}
+      name={name}
+      iso2={iso2}
+      where={[t(KIND_KEY[region.kind] || 'region.kind.nuts2'), iso2 ? countryName(iso2, iso2) : ''].filter(Boolean).join(', ')}
+      facts={facts}
+      tabs={tabs}
+      foot={{ price, go: plan }}
+      aside={(price || plan) && <FrameCard price={price} go={plan} />}
+      fav={fav}
+      onFav={onFav}
+      onShare={share}
+      shareLabel={t('region.share')}
+      copied={copied}
+      copiedLabel={t('region.shareDone')}
+    />
   );
 }

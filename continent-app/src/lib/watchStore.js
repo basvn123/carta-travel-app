@@ -1,7 +1,7 @@
 /**
  * Volgen: prices the traveller follows (G12, decision 6 of the My trips
  * redesign). A stay, a flight or a place's own day, each with the prices
- * Carta measured since the traveller started following it.
+ * Viantra measured since the traveller started following it.
  *
  * On the device under carta.watch.v1:
  *   { v: 1, owner: userId | null, items: { [id]: item }, removed: { [id]: ms } }
@@ -14,7 +14,7 @@
  * accountSync.js, so a project without 076 (the kind check answers 23514)
  * turns only this off and the trips keep syncing.
  *
- * A point is added only when Carta measures a price that differs from the
+ * A point is added only when Viantra measures a price that differs from the
  * last point or falls on a new day; a price that did not move on the same
  * day is the same observation.
  */
@@ -37,7 +37,7 @@ export const watchId = (kind, ref) => `${kind}:${ref}`;
 
 /* ---- the rules (pure) ---- */
 
-/** The item with Carta's new measurement { at, eur } appended, or the same
+/** The item with Viantra's new measurement { at, eur } appended, or the same
  *  item when it adds nothing. */
 export function appendPoint(item, point) {
   const eur = Number(point?.eur);
@@ -93,6 +93,20 @@ export function listWatched(storage = browserStorage()) {
   return Object.values(items).sort((a, b) => toMs(b.pts?.[0]?.at) - toMs(a.pts?.[0]?.at));
 }
 
+/** The carousel's order (K1, judge mytrips 2): a price with a line leads, the
+ *  biggest move first; the one-point prices last. Ties keep the given order
+ *  (newest first from listWatched). Order only: no item changes. */
+export function followOrder(items) {
+  const moved = (it) => Math.abs(deltaSinceStart(it) || 0);
+  return (items || []).map((it, i) => ({ it, i })).sort((a, b) => {
+    const la = (a.it.pts?.length || 0) >= 2 ? 0 : 1;
+    const lb = (b.it.pts?.length || 0) >= 2 ? 0 : 1;
+    if (la !== lb) return la - lb;
+    if (!la && moved(b.it) !== moved(a.it)) return moved(b.it) - moved(a.it);
+    return a.i - b.i;
+  }).map((x) => x.it);
+}
+
 export const isWatched = (id, storage = browserStorage()) => !!readWatchState(storage).items[id];
 
 /** Start following: the first point is today's price when there is one. */
@@ -121,7 +135,7 @@ export function unwatch(id, { storage = browserStorage(), now = Date.now() } = {
   writeWatchState(storage, st);
 }
 
-/** Carta measured a price for a followed thing (the place re-priced, the
+/** Viantra measured a price for a followed thing (the place re-priced, the
  *  stay price or the flight sweep changed). True when a point was added. */
 export function recordPrice(id, point, { storage = browserStorage() } = {}) {
   const st = readWatchState(storage);
@@ -172,7 +186,7 @@ const mergePts = (a = [], b = []) => {
 
 /** Merge the device's items with the account's rows. The newer `at` wins
  *  an item's fields and a removal; the points of both copies are kept, as
- *  each is a price Carta really measured. Returns { state, rows }. */
+ *  each is a price Viantra really measured. Returns { state, rows }. */
 export function mergeWatch(local, remoteRows, userId) {
   const st = local.owner && local.owner !== userId
     ? { v: 1, owner: userId, items: {}, removed: {} }

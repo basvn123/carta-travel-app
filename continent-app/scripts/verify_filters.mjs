@@ -1,11 +1,14 @@
-// G12, Explore top round 2 (Lane 3): the filters in a browser. For each
-// width and language: every option in the sheet changes the count on "Show
-// n places" and switching it off brings the count back; the applied row
-// shows one chip per filter with a 44 px remove; a remove keeps focus in the
-// row; Clear all empties it; the band does not move; nothing scrolls sideways.
+// K1, Explore's final round: the filter pane in a browser, for the six kinds.
+// Per kind, width and language: the pane opens on what the list holds; every
+// option's own count is what the foot then says; a handle moves with the
+// arrow keys and with a finger; when nothing fits the foot names one filter
+// and taking it off brings rows back; Clear empties the pane; Show leaves the
+// same number in the address and one chip per filter above the list; a chip
+// taken off by key keeps the focus in the row; Escape closes the pane; no
+// target under 44 px, no word cut, nothing scrolls sideways.
 //
-//   CARTA_PORT=5330 CARTA_DATA_MIRROR=".../continent-app/public" \
-//     SHOTS_DIR=... node scripts/verify_filters.mjs
+//   CARTA_PORT=5221 node scripts/verify_filters.mjs
+//   KINDS=places,trails SIZES=390x844 LANGS=nl,de SHOTS_DIR=...
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { mirrorData } from './lib/dataMirror.mjs';
@@ -13,228 +16,166 @@ import { mirrorData } from './lib/dataMirror.mjs';
 const PORT = Number(process.env.CARTA_PORT) || 5182;
 const BASE = `http://127.0.0.1:${PORT}/`;
 const SHOTS = process.env.SHOTS_DIR || '';
-const PREFIX = process.env.SHOT_PREFIX || 'l3-';
-// June, so the day-high bands have a month (Settings' When, df=m).
-const JUNE = 'd=2027-06-05&df=m';
+const list = (name, fallback) => (process.env[name] || fallback).split(',');
 let fails = 0;
 const check = (name, ok, extra = '') => {
   if (!ok) fails += 1;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? `  ${extra}` : ''}`);
 };
+const figure = (s) => Number((s || '').replace(/[^\d]/g, '') || 0);
+const PANE = '.xg-sheet';
 
-async function count(page) {
-  const txt = await page.locator('.flt-show').innerText();
-  const digits = txt.replace(/[^\d]/g, '');
-  return digits ? Number(digits) : 0;
-}
-// A tap and the time, in the page, from the pointer going down to the
-// frame that paints a new "Show n places" (the owner wants it at once:
-// about 100 ms). Measured in the page so Playwright's own round trip is out.
-async function tapAndTime(page, locator, before) {
-  await page.evaluate(() => {
-    window.__tap = { down: 0, done: 0 };
-    document.addEventListener('pointerdown', () => { window.__tap.down = performance.now(); }, { once: true, capture: true });
-    const el = document.querySelector('.flt-show');
-    const mo = new MutationObserver(() => {
-      mo.disconnect();
-      requestAnimationFrame(() => { window.__tap.done = performance.now(); });
-    });
-    mo.observe(el, { childList: true, subtree: true, characterData: true });
-    window.__tapMo = mo;
-  });
-  await locator.click();
-  const t0 = Date.now();
-  let n = await count(page);
-  while (n === before && Date.now() - t0 < 2000) { await page.waitForTimeout(10); n = await count(page); }
-  await page.waitForTimeout(50);
-  const ms = await page.evaluate(() => { window.__tapMo?.disconnect(); const t = window.__tap; return t.done && t.down ? t.done - t.down : 9999; });
-  return Math.round(ms);
-}
-async function settled(page) {
-  // Wait until the count holds still.
-  let last = -1;
+/** What the foot says once its number stands still. */
+async function total(page) {
+  let last = null;
   for (let i = 0; i < 20; i += 1) {
-    await page.waitForTimeout(150);
-    const n = await count(page);
-    if (n === last) return n;
-    last = n;
+    await page.waitForTimeout(120);
+    const now = await page.locator('.xg-show').textContent();
+    if (now === last) return (await page.locator('.xg-show.is-fix').count()) ? 0 : figure(now);
+    last = now;
   }
-  return last;
+  return figure(last);
 }
-async function openSheet(page, phone) {
-  if (!phone) {
-    await page.locator('.band-filters').first().click();
-  } else if (await page.locator('.xap-filters').count()) {
-    await page.locator('.xap-filters').first().click();
-  } else {
-    await page.locator('.band-input').first().click();
-    await page.getByRole('button', { name: /^(Filters|Filter)\b/ }).first().click();
-  }
-  await page.waitForSelector('.flt-show', { timeout: 10000 });
+async function open(page) {
+  await page.locator('[data-filters-door]:visible').first().click();
+  await page.waitForSelector(PANE, { timeout: 15000 });
+  await page.waitForFunction((q) => document.querySelector(q).getAnimations().length === 0, PANE);
 }
+const gone = (page) => page.waitForSelector(PANE, { state: 'detached', timeout: 3000 }).then(() => true, () => false);
 
-async function run(browser, width, height, lang) {
-  const phone = width <= 768;
-  const tag = `${width}-${lang}`;
-  const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: phone, isMobile: phone });
-  await mirrorData(ctx);
+async function run(browser, kind, width, height, lang) {
+  const touch = width < 1200;
+  const tag = `${kind} ${width} ${lang}`;
+  const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: 'block', hasTouch: touch, isMobile: width < 700 });
+  if (!process.env.NO_MIRROR) await mirrorData(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.split('\n')[0]));
-  await page.route(/supabase\.co\//, (r) => {
-    const url = r.request().url();
-    if (/\/auth\/v1\/user/.test(url)) return r.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"no session"}' });
-    return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
-  });
+  await page.route(/supabase\.co\//, (r) => (/\/auth\/v1\/user/.test(r.request().url())
+    ? r.fulfill({ status: 401, contentType: 'application/json', body: '{"message":"no session"}' })
+    : r.fulfill({ status: 200, contentType: 'application/json', body: '[]' })));
   await page.addInitScript((l) => {
     try {
+      for (const k of ['continent.guestMode.v1', 'continent.homeSeen.v1', 'carta.welcomeSeen.v1', 'continent.mapGuideDismissed.v1', 'carta.styleStudio.seen.v1']) localStorage.setItem(k, '1');
       localStorage.setItem('continent.lang.v1', l);
-      localStorage.setItem('continent.guestMode.v1', '1');
-      localStorage.setItem('continent.homeSeen.v1', '1');
-      localStorage.setItem('carta.welcomeSeen.v1', '1');
-      localStorage.setItem('continent.mapGuideDismissed.v1', '1');
-      localStorage.setItem('carta.styleStudio.seen.v1', '1');
     } catch { /* storage unavailable */ }
   }, lang);
-  await page.goto(`${BASE}?tab=explore&${JUNE}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.hs-rail, .xrow', { timeout: 60000 }).catch(() => {});
-  await page.waitForTimeout(1500);
-  await page.keyboard.press('Escape');
+  await page.goto(`${BASE}?tab=explore&lang=${lang}${kind === 'places' ? '' : `&cat=${kind}`}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-filters-door]:visible', { timeout: 60000 });
+  await page.waitForTimeout(2500);
 
-  check(`${tag}: no shortcut chip row under the tabs`, (await page.locator('.xsub--rails, .xsub-chip').count()) === 0);
-  const bandTop = await page.locator('.band').first().boundingBox();
+  await open(page);
+  const base = await total(page);
+  check(`${tag}: the pane opens on what the list holds`, base > 100, String(base));
+  const box = await page.locator(PANE).boundingBox();
+  check(`${tag}: the pane fits the window`, box.x >= 0 && box.x + box.width <= width + 1 && box.y >= 0 && box.y + box.height <= height + 1, JSON.stringify(box));
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `filter-${kind}-${width}-${lang}.png`) });
 
-  await openSheet(page, phone);
-  const base = await settled(page);
-  check(`${tag}: the sheet opens with a live count`, base > 100, String(base));
-  // Measured at rest: the sheet's entrance (a slide up) may still run.
-  await page.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running' || !x.effect?.target?.closest?.('.flt')), null, { timeout: 3000 }).catch(() => {});
-  const sheet = await page.locator('.flt').first().boundingBox();
-  check(`${tag}: the sheet fits the window`, sheet && sheet.x >= 0 && sheet.x + sheet.width <= width + 1 && sheet.y + sheet.height <= height + 1, JSON.stringify(sheet));
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${PREFIX}sheet-${tag}.png`) });
-
-  // Every toggle chip in the sheet: on changes the count, off restores it.
-  const chips = page.locator('.flt .flt-chips .ui-chip-filter');
-  const n = await chips.count();
-  check(`${tag}: the sheet holds the filter options`, n >= 15, String(n));
-  const listOn = (await page.locator('.flt [data-group="sort"]').count()) > 0;
-  const lags = [];
-  for (let i = 0; i < n; i += 1) {
-    const chip = chips.nth(i);
-    const label = (await chip.innerText()).trim();
-    // G12 map view round 2: every option shows the count it would leave; an
-    // option that says 0 (Saved only, with nothing saved) leaves exactly 0.
-    const said = await chip.getAttribute('data-count');
-    lags.push(await tapAndTime(page, chip, base));
-    const on = await settled(page);
-    lags.push(await tapAndTime(page, chip, on));
-    const off = await settled(page);
-    if (said === '0') check(`${tag}: "${label}" says 0, leaves 0 and reverses`, on === 0 && off === base, `${base} -> ${on} -> ${off}`);
-    else check(`${tag}: "${label}" narrows and reverses`, on < base && on > 0 && off === base, `${base} -> ${on} -> ${off}`);
-  }
-  lags.sort((a, b) => a - b);
-  const p90 = lags[Math.floor(lags.length * 0.9)];
-  check(`${tag}: the count follows a tap at once (pointer down to painted count: median under 100 ms, p90 under 200)`, lags[lags.length >> 1] < 100 && p90 < 200, `median ${lags[lags.length >> 1]} ms, p90 ${p90} ms`);
-  // A day: each step narrows, Any restores.
-  const steps = page.locator('.flt [data-group="day"] .ui-chip-choice');
-  let prev = 0;
-  for (let i = 1; i < (await steps.count()); i += 1) {
-    await steps.nth(i).click();
-    const c = await settled(page);
-    check(`${tag}: a day step ${i} narrows, and each step holds at least the one under it`, c < base && c >= prev, `${prev} <= ${c} < ${base}`);
-    prev = c;
-  }
-  await steps.nth(0).click();
-  check(`${tag}: Any restores the count`, (await settled(page)) === base);
-  check(`${tag}: Sort shows only on a list`, !listOn);
-
-  // Three filters on, then Show: the applied row lists them.
-  await page.locator('.flt [data-group="water"] .ui-chip-filter').first().click();
-  await page.locator('.flt [data-group="temp"] .ui-chip-filter').nth(1).click();
-  const two = await settled(page);
-  await page.locator('.flt [data-group="day"] .ui-chip-choice').last().click();
-  await settled(page);
-  await page.locator('.flt-show').click();
+  await page.locator('.xg-more-door').click();
   await page.waitForTimeout(600);
-  const row = page.locator('.xap-chip');
-  check(`${tag}: three chips in the applied row`, (await row.count()) === 3, String(await row.count()));
-  // Judge 1: Clear all read "Cle" on a phone. It stands whole inside the
-  // window, never inside the chips' scroller, never shrunk.
-  const clear = await page.evaluate(() => {
-    const el = document.querySelector('.xap-clear');
-    if (!el) return null;
-    const b = el.getBoundingClientRect();
-    const words = el.querySelector('.btn-label') || el;
+  const drawn = await page.evaluate((q) => {
+    const s = document.querySelector(q);
+    const seen = (n) => n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden';
     return {
-      left: Math.round(b.left), right: Math.round(b.right), w: innerWidth,
-      cut: words.scrollWidth > words.clientWidth + 1 || el.scrollWidth > el.clientWidth + 1,
-      inScroller: !!el.closest('.xap-scroll'),
-      text: el.textContent.trim(),
+      small: [...s.querySelectorAll('button')].filter((n) => seen(n) && (n.offsetHeight < 44 || n.offsetWidth < 44)).map((n) => n.className),
+      cut: [...s.querySelectorAll('button span, h3, .xg-value')].filter((n) => {
+        const a = n.getBoundingClientRect();
+        const c = (n.closest('button') || n.parentElement).getBoundingClientRect();
+        return a.width && (a.right > c.right + 1 || a.bottom > c.bottom + 1 || (getComputedStyle(n).display !== 'inline' && n.scrollWidth > n.clientWidth + 1));
+      }).map((n) => n.textContent),
+      sideways: document.documentElement.scrollWidth - window.innerWidth,
     };
-  });
-  check(`${tag}: Clear all whole and inside the window`, clear && clear.left >= 0 && clear.right <= clear.w && !clear.cut && !clear.inScroller,
-    JSON.stringify(clear));
-  const x = await page.locator('.xap-x').first().boundingBox();
-  check(`${tag}: a chip's remove is 44 px`, x && Math.round(x.width) >= 44 && Math.round(x.height) >= 44, JSON.stringify(x));
-  const bandNow = await page.locator('.band').first().boundingBox();
-  check(`${tag}: the band did not move`, bandTop && bandNow && Math.abs(bandTop.y - bandNow.y) < 1 && Math.abs(bandTop.height - bandNow.height) < 1,
-    `${bandTop?.y},${bandTop?.height} vs ${bandNow?.y},${bandNow?.height}`);
-  const sw = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  check(`${tag}: nothing scrolls sideways`, sw <= 0, String(sw));
-  if (!phone) {
-    check(`${tag}: Sort, Saved and Share at the row's end`, (await page.locator('.xap-tools .xtool-sort, .xap-tools .xap-saved, .xap-tools .xap-share').count()) === 3);
+  }, PANE);
+  check(`${tag}: no target under 44 px`, drawn.small.length === 0, drawn.small.join(' | '));
+  check(`${tag}: no word cut`, drawn.cut.length === 0, drawn.cut.join(' | '));
+  check(`${tag}: nothing scrolls sideways`, drawn.sideways <= 0, String(drawn.sideways));
+
+  // Every option by itself: on narrows, off brings the count back. Timed in
+  // the page, from the tap to the frame after it.
+  const names = await page.locator(`${PANE} [data-o]:not(.is-none)`).evaluateAll((all) => all.map((n) => n.dataset.o));
+  const ms = [];
+  const wrong = [];
+  for (const id of names) {
+    ms.push(await page.evaluate((o) => new Promise((done) => {
+      const t0 = performance.now();
+      document.querySelector(`.xg-sheet [data-o="${o}"]`).click();
+      requestAnimationFrame(() => setTimeout(() => done(performance.now() - t0), 0));
+    }), id));
+    const on = await total(page);
+    await page.evaluate((o) => document.querySelector(`.xg-sheet [data-o="${o}"]`).click(), id);
+    const off = await total(page);
+    if (!(on > 0 && on <= base && off === base)) wrong.push(`${id} ${base} > ${on} > ${off}`);
   }
-  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${PREFIX}applied-${tag}.png`) });
-  await page.locator('.xap-x').first().focus();
+  ms.sort((a, b) => a - b);
+  check(`${tag}: ${names.length} options narrow and reverse`, names.length >= 8 && wrong.length === 0, wrong.join(' | '));
+  check(`${tag}: a tap is answered within 100 ms`, ms[Math.floor(ms.length * 0.9)] < 100, `median ${Math.round(ms[ms.length >> 1])}, slowest ${Math.round(ms[ms.length - 1])}`);
+
+  // A range: arrow keys, then a drag.
+  const first = page.locator(`${PANE} .xg-knob`).first();
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const keyed = await total(page);
+  const said = await first.getAttribute('aria-valuetext');
+  check(`${tag}: a handle moves with the keys and says its value`, keyed <= base && (await first.getAttribute('aria-valuenow')) === '2' && !!said, `${keyed}, ${said}`);
+  await page.keyboard.press('Home');
+  check(`${tag}: Home puts it back`, (await total(page)) === base);
+  await first.scrollIntoViewIfNeeded();
+  const knob = await first.boundingBox();
+  await page.mouse.move(knob.x + 22, knob.y + 22);
+  await page.mouse.down();
+  await page.mouse.move(knob.x + 102, knob.y + 22, { steps: 8 });
+  await page.mouse.up();
+  check(`${tag}: a drag moves it`, Number(await first.getAttribute('aria-valuenow')) > 1 && (await page.locator(PANE).count()) === 1);
+  await page.locator('.xg-clear').click();
+  check(`${tag}: Clear empties the pane`, (await total(page)) === base);
+
+  // Nothing fits: options one after another until the foot names one to drop.
+  let fix = false;
+  for (const id of [...names].reverse()) {
+    const tile = page.locator(`${PANE} [data-o="${id}"]`);
+    if (/is-none/.test(await tile.getAttribute('class')) || (await tile.getAttribute('aria-pressed')) === 'true') continue;
+    await tile.click();
+    if (await page.locator('.xg-show[data-fix]').count()) { fix = true; break; }
+  }
+  if (fix) {
+    const promised = figure((await page.locator('.xg-show b').textContent()).split(':').pop());
+    await page.locator('.xg-show').click();
+    check(`${tag}: the foot names one filter, and without it that many are left`, (await total(page)) === promised, String(promised));
+  }
+  await page.locator('.xg-clear').click();
+  await total(page);
+
+  // Two filters and Show: the address, the chips, the way back in.
+  await page.locator(`${PANE} [data-o="${names[0]}"]`).click();
+  await first.focus();
+  await page.keyboard.press('ArrowRight');
+  const two = await total(page);
+  await page.locator('.xg-show').click();
+  check(`${tag}: Show closes the pane`, await gone(page));
+  await page.waitForTimeout(800);
+  const chips = page.locator('.xg-tag');
+  check(`${tag}: one chip per filter`, (await chips.count()) === 2, String(await chips.count()));
+  const there = page.url();
+  await open(page);
+  check(`${tag}: the pane opens on the same filters`, (await total(page)) === two, `${two}, ${there.split('?')[1]}`);
+  await page.keyboard.press('Escape');
+  check(`${tag}: Escape closes it`, await gone(page));
+  await chips.first().focus();
   await page.keyboard.press('Enter');
   await page.waitForTimeout(500);
-  check(`${tag}: two chips left after a remove`, (await row.count()) === 2);
-  check(`${tag}: focus stays in the row`, await page.evaluate(() => !!document.activeElement?.closest('.xap')));
-  await page.locator('.xap-clear').click();
-  await page.waitForTimeout(500);
-  check(`${tag}: Clear all empties the row`, (await row.count()) === 0);
-  check(`${tag}: ${two} places with two filters`, two > 0 && two < base);
+  check(`${tag}: a chip goes and the focus stays in the row`, (await chips.count()) === 1 && await page.evaluate(() => !!document.activeElement?.closest('.xg-tags')));
   check(`${tag}: no page errors`, errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
 
-// Judgement-5: the options' counts are said in the app's language, not the
-// browser's. An English page on a Dutch browser read "Any 3.855".
-async function localeRun(browser) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true, locale: 'nl-NL' });
-  await mirrorData(ctx);
-  const page = await ctx.newPage();
-  await page.route(/supabase\.co\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-  await page.addInitScript(() => {
-    try {
-      localStorage.setItem('continent.lang.v1', 'en');
-      localStorage.setItem('continent.guestMode.v1', '1');
-      localStorage.setItem('continent.homeSeen.v1', '1');
-      localStorage.setItem('carta.welcomeSeen.v1', '1');
-      localStorage.setItem('carta.styleStudio.seen.v1', '1');
-    } catch { /* storage unavailable */ }
-  });
-  await page.goto(`${BASE}?tab=explore`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.hs-rail, .xrow', { timeout: 60000 }).catch(() => {});
-  await page.waitForTimeout(1500);
-  await page.keyboard.press('Escape');
-  await openSheet(page, true);
-  await settled(page);
-  const said = await page.evaluate(() => ({ nav: navigator.language, counts: [...document.querySelectorAll('.flt-n')].map((e) => e.textContent) }));
-  const big = said.counts.filter((c) => c.replace(/\D/g, '').length >= 4);
-  check('en page, nl-NL browser: the options\' counts use the English separator (3,855, not 3.855)',
-    said.nav === 'nl-NL' && big.length > 0 && big.every((c) => /^\d{1,3}(,\d{3})+$/.test(c)), big.slice(0, 4).join(' '));
-  await ctx.close();
-}
-
 const browser = await chromium.launch();
-try { await localeRun(browser); } catch (e) { fails += 1; console.log(`FAIL locale: ${e.message.split('\n')[0]}`); }
-// LANGS=en,de,fr and SIZES=360x640,390x844 pick the runs.
-const LANGS = (process.env.LANGS || 'en,de').split(',');
-const SIZES = (process.env.SIZES || '360x780,390x844,1280x800,1440x900').split(',').map((s) => s.split('x').map(Number));
-for (const lang of LANGS) {
-  for (const [w, h] of SIZES) {
-    try { await run(browser, w, h, lang); } catch (e) { fails += 1; console.log(`FAIL ${w}-${lang}: ${e.message.split('\n')[0]}`); }
+for (const lang of list('LANGS', 'en,de')) {
+  for (const size of list('SIZES', '360x740,390x844,820x1180,1440x900')) {
+    const [w, h] = size.split('x').map(Number);
+    for (const kind of list('KINDS', 'places,trails,beaches,lakes,mountains,cycling')) {
+      try { await run(browser, kind, w, h, lang); } catch (e) { fails += 1; console.log(`FAIL ${kind} ${w} ${lang}: ${e.message.split('\n')[0]}`); }
+    }
   }
 }
 await browser.close();

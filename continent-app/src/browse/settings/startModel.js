@@ -2,7 +2,7 @@
  * The Start step's lists, without React (G12 Settings): every country a
  * traveller in Europe may start from, A to Z in the reader's language with
  * theirs on top, and a search over those countries and the towns in
- * Carta's data. The nearest town to "here" is the engine's
+ * Viantra's data. The nearest town to "here" is the engine's
  * (lib/settings/start.js nearestTown).
  */
 import { foldName, nameRank } from '../../lib/placeSearch.js';
@@ -28,7 +28,7 @@ export function orderedCountries(nameOf, home = '', locale = 'en') {
   return rows;
 }
 
-/** The towns in Carta's data as start rows, one a name and country. */
+/** The towns in Viantra's data as start rows, one a name and country. */
 export function townRows(destinations) {
   const out = [];
   const seen = new Set();
@@ -44,6 +44,26 @@ export function townRows(destinations) {
     out.push({ id, name, lat, lon, iso2: d.iso2 || null, country: d.country || '' });
   }
   return out;
+}
+
+/**
+ * The app's start as a trip's From answer ({ name, lat, lng, countryCode }),
+ * K1 Plan round 1: the flow's From question edits the app's start with this
+ * step (one value, one editor) and stores it on the trip when it goes on.
+ * A country start is named after the country, its point the country's start
+ * town; else the town picked or found. `point` is the fallback ({ name, lat,
+ * lon }, FromPicker fromPoint: the home airport's town). Null with no point.
+ */
+export function startAsFrom(m, point = null, nameOf = (iso) => iso) {
+  const p = m?.fromPlace && Number.isFinite(m.fromPlace.lat) ? m.fromPlace : point;
+  if (!p || !Number.isFinite(p.lat)) return null;
+  const country = m?.originKind === 'country' && m.originCountry ? String(m.originCountry).toUpperCase() : '';
+  return {
+    name: country ? nameOf(country) : String(p.name || ''),
+    lat: p.lat,
+    lng: Number.isFinite(p.lon) ? p.lon : p.lng,
+    countryCode: country || String(p.iso2 || '').toUpperCase(),
+  };
 }
 
 /**

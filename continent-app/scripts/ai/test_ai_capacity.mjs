@@ -1,5 +1,5 @@
 /**
- * Real-SQL test of migration 078 (ai fix program wave 1, QUOTA-005, S3 and
+ * Real-SQL test of migration 088 (ai fix program wave 1, QUOTA-005, S3 and
  * S4 of the gemini-rag decision): ai_consume_v2, the cached-aware ai_refund,
  * day_cap in ai_cap_events, the two Ask funnel steps, the S2 event columns,
  * and the down file.
@@ -87,10 +87,10 @@ function run() {
     writeFileSync(stub, STUBS, 'utf8');
     psql(DB, ['-f', stub]);
     for (const m of CHAIN) psql(DB, ['-f', resolve(migrations, m)]);
-    psql(DB, ['-f', resolve(migrations, '078_ai_hygiene.sql')]);
-    check('078 applies on top of 006 to 071', true);
-    psql(DB, ['-f', resolve(migrations, '078_ai_hygiene.sql')]);
-    check('078 applies twice (idempotent paste)', true);
+    psql(DB, ['-f', resolve(migrations, '088_ai_hygiene.sql')]);
+    check('088 applies on top of 006 to 071', true);
+    psql(DB, ['-f', resolve(migrations, '088_ai_hygiene.sql')]);
+    check('088 applies twice (idempotent paste)', true);
     for (const u of [FREE, PASS, FREE2, DAY, HIT]) psql(DB, ['-c', `insert into auth.users (id) values ('${u}')`]);
     // A Year Pass for PASS: a grant row the tier resolver reads.
     const tier = scalar(`select tier from public.plan_tiers where tier <> 'free' order by ai_plans desc limit 1`);
@@ -169,14 +169,14 @@ function run() {
     check('ai_consume_v2 is not callable by anon', anonCall);
 
     // 6. The down file.
-    psql(DB, ['-f', resolve(migrations, '078_ai_hygiene_down.sql')]);
+    psql(DB, ['-f', resolve(migrations, '088_ai_hygiene_down.sql')]);
     check('down: applies', true);
     check('down: ai_consume_v2 is gone', scalar("select count(*) from pg_proc where proname = 'ai_consume_v2'") === '0');
     check('down: the S2 columns are gone', scalar("select count(*) from information_schema.columns where table_name = 'ai_model_events' and column_name in ('tokens_thought','tokens_cached','grounded_queries','thinking')") === '0');
     check('down: ai_usage_days.cached is gone', scalar("select count(*) from information_schema.columns where table_name = 'ai_usage_days' and column_name = 'cached'") === '0');
     check('down: the Ask funnel rows are gone', scalar("select count(*) from public.funnel_counts where step like 'ask_%'") === '0');
     check('down: the 044 ai_consume still grants', JSON.parse(scalar(`select public.ai_consume('${PASS}'::uuid, 'plan', 100000)`)).status === 'ok');
-    psql(DB, ['-f', resolve(migrations, '078_ai_hygiene.sql')]);
+    psql(DB, ['-f', resolve(migrations, '088_ai_hygiene.sql')]);
     check('up again after down: applies', true);
   } finally {
     try { psql('postgres', ['-c', `drop database if exists ${DB} with (force)`]); } catch { /* left for inspection */ }

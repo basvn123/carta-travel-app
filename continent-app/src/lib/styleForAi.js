@@ -1,5 +1,5 @@
 /**
- * styleForAi.js, the active travel style as Ask Carta and the plan-day Edge
+ * styleForAi.js, the active travel style as Ask Viantra and the plan-day Edge
  * Function receive it (G12, decision.md "AI"). Enum values and head counts
  * only: no name, no free text, nothing the traveller typed, so the request
  * carries no personal words and the server can check every value against
@@ -24,7 +24,9 @@ export const STYLE_AI_ENUMS = Object.freeze({
   avoid: AVOID,
   shapes: SHAPES,
   size: SIZES,
-  quiet: QUIET,
+  // K1 round 4: 'mix' (Beide) says no preference, so it is never sent and
+  // the servers keep their two values (no function deploy for a middle).
+  quiet: QUIET.filter((v) => v !== 'mix'),
   around: AROUND,
   mornings: MORNINGS,
   pace: PACE,
@@ -50,7 +52,7 @@ export function styleForAi(style) {
   put('avoid', s.explore.avoid);
   put('shapes', s.explore.shapes);
   put('size', s.explore.size);
-  put('quiet', s.explore.quiet);
+  put('quiet', s.explore.quiet === 'mix' ? '' : s.explore.quiet);
   put('around', s.explore.around);
   put('mornings', s.days.mornings);
   put('pace', s.days.pace);

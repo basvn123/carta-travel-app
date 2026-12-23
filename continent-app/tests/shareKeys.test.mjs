@@ -10,6 +10,9 @@ const {
   shareBase, shareViewUrl, tripForShare, roundHomePoint,
 } = await import('../src/lib/shareKeys.js');
 
+const { personUrlKeys } = await import('../src/lib/stateKeys.js');
+const { listLink } = await import('../src/browse/explore/front/shareLink.js');
+
 const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 
 test('no person, date, way or price view key is on the share allow-list', () => {
@@ -60,10 +63,10 @@ test('the address and the From setter keep the home point at two decimals', asyn
 });
 
 test('every share builder calls the helper and none reads the address', () => {
-  const explore = src('browse/ExploreTab.jsx');
-  const shareView = explore.slice(explore.indexOf('const shareView = '), explore.indexOf('const shareView = ') + 400);
-  assert.match(shareView, /shareViewUrl\(/);
-  assert.doesNotMatch(shareView, /location\.(href|search)/);
+  // Explore's list link (K1) has its own allow-list: none of its keys may name the person.
+  assert.match(src('browse/explore/front/Foot.jsx'), /const url = listLink\(window\.location\);/);
+  const person = personUrlKeys().map((k) => `${k}=1`).join('&');
+  assert.equal(listLink({ origin: 'https://x.test', pathname: '/nl/', search: `?tab=explore&fo=loop&${person}` }), 'https://x.test/nl/?tab=explore&fo=loop');
 
   const together = src('lib/recommend/together.js');
   const tu = together.slice(together.indexOf('export function togetherUrl'));

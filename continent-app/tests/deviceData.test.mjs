@@ -99,15 +99,17 @@ test('the address mirror and every other person key are cleared', () => {
 test('sign-out with a clear and account delete stop persisting and leave for the clean address', () => {
   const auth = readFileSync(new URL('../src/auth/AuthContext.jsx', import.meta.url), 'utf8');
   const signOut = auth.slice(auth.indexOf('const signOut = useCallback('), auth.indexOf('}, []);', auth.indexOf('const signOut = useCallback(')));
-  assert.ok(signOut.indexOf('stopPersisting()') > 0 && signOut.indexOf('stopPersisting()') < signOut.indexOf('clearDeviceThings()'));
+  assert.match(auth, /const clearForGood = \(\) => \{ stopPersisting\(\); clearDeviceThings\(\); \};/);
+  assert.match(signOut, /clear: clearDevice \? clearForGood : null/);
+  assert.match(auth.slice(auth.indexOf('const signOutEverywhere = useCallback(')), /^[^;]*;\s*await signOutAll\(supabase\.auth, \{ clear: clearDevice \? clearForGood : null \}\)/);
   const del = auth.slice(auth.indexOf('const deleteAccount = useCallback('), auth.indexOf('}, []);', auth.indexOf('const deleteAccount = useCallback(')));
   assert.ok(del.indexOf('stopPersisting()') > 0 && del.indexOf('stopPersisting()') < del.indexOf('clearDeviceThings()'));
-  const panel = readFileSync(new URL('../src/auth/AccountPanel.jsx', import.meta.url), 'utf8');
-  const fin = panel.slice(panel.indexOf('const finishSignOut = async'), panel.indexOf('const signOutEverywhere'));
-  assert.match(fin, /leaveForCleanAddress\(\)/);
-  assert.doesNotMatch(fin, /reload\(/);
-  assert.match(panel, /await deleteAccount\(\);\s*onClose\(\);\s*leaveForCleanAddress\(\);/);
-  const leave = panel.slice(panel.indexOf('function leaveForCleanAddress'), panel.indexOf('function leaveForCleanAddress') + 300);
+  const out = readFileSync(new URL('../src/auth/account/useSignOut.js', import.meta.url), 'utf8');
+  assert.match(out, /if \(clearDevice\) leaveForCleanAddress\(\);/);
+  assert.doesNotMatch(out, /reload\(/);
+  const data = readFileSync(new URL('../src/auth/account/YourData.jsx', import.meta.url), 'utf8');
+  assert.match(data, /remove\.run\(deleteAccount\)\) \{ onDeleted\(\); leaveForCleanAddress\(\); \}/);
+  const leave = readFileSync(new URL('../src/auth/signOut.js', import.meta.url), 'utf8');
   assert.match(leave, /location\.assign\(window\.location\.origin \+ window\.location\.pathname\)/);
 });
 
@@ -134,11 +136,17 @@ test('after stopPersisting the address and the mirror are left alone', async () 
   }
 });
 
-// Judge 1 (N5): a failed remote sign-out still clears the device, because
-// AccountPanel leaves for the clean address in its own `finally`.
-test('sign-out with remove clears the device even when the remote sign-out fails', () => {
-  const auth = readFileSync(new URL('../src/auth/AuthContext.jsx', import.meta.url), 'utf8');
-  const start = auth.indexOf('const signOut = useCallback(');
-  const body = auth.slice(start, auth.indexOf('}, []);', start));
-  assert.match(body, /try \{\s*await supabase\.auth\.signOut\(\);\s*\} finally \{[\s\S]*if \(clearDevice\) \{ stopPersisting\(\); clearDeviceThings\(\); \}/);
+// K1 (owner, 2026-12-22) replaced "a failed sign-out still clears": the things
+// go only once the session is really gone, or the sync could read the empty
+// device as deleted trips. Offline the session does drop, so they still go.
+test('sign-out with remove clears once the session is gone, offline too, and never while signed in', async () => {
+  const { signOutHere } = await import('../src/auth/signOut.js');
+  const auth = (session) => ({
+    signOut: async () => ({ error: new Error('offline') }), getSession: async () => ({ data: { session }, error: null }),
+  });
+  let cleared = 0;
+  await signOutHere(auth(null), { clear: () => { cleared += 1; } });
+  assert.equal(cleared, 1);
+  await assert.rejects(signOutHere(auth({ user: {} }), { clear: () => { cleared += 1; } }), /offline/);
+  assert.equal(cleared, 1);
 });

@@ -242,9 +242,8 @@ accommodation path is `pipeline/stays/` (see "Schema v18" below).
 - **Airport transfer:** when the flight lands at an `anchor_airport` rather than
   the destination itself (curated gems, and auto-anchored places, see below),
   `ground_transport_one_way_eur` is a per-person one-way bus/shuttle fare. The app
-  counts it **round-trip, per person** and includes it in the plane total
-  (`transfer_total`). It is 0 for destinations you fly straight into, and skipped
-  in car mode.
+  has it in no total since 2026-12-22 (K1, owner notes 86 and 87). It is 0 for
+  destinations you fly straight into.
 - **Driving (car mode):** only when `road_connected` and the road distance
   (`haversine(home, dest) * road_detour_factor`) is `<= max_drive_km`. Number of
   cars = `ceil(group / car_capacity)`. Cost = `cars * 2*road_km *
@@ -747,8 +746,8 @@ Google Flights' figure, not Carta's estimate, so it carries no tilde; it
 always shows the airline, the times, when it was checked and a link to
 Google Flights with "prices may have changed". Bag fees per airline (10 kg
 cabin, 20 kg checked, `src/lib/flights/bagFees.js`) are Carta's estimates and
-carry the tilde and "est.". The airport transfers stay ground costs Carta
-prices.
+carry the tilde and "est.". The airport transfers are in no price (K1,
+2026-12-22).
 
 ## Explore completeness, routes and peaks (T630, added 2026-10-23)
 
@@ -1201,7 +1200,7 @@ All additive. Existing keys keep their meaning.
 |---|---|---|---|
 | `dest.airports[]` | `{iata, straight_km, road_km, ryanair, options[], transfer_min, transfer_mode, transfer_source}` | `pipeline/airport_access.py` (airport tier rows, GTFS) | up to 4 airports within 110 km, nearest first, the anchor always kept. `options[]` is `{mode, minutes, source}` with source `road_estimate` (mode `car`, haversine x 1.3 at 65 km/h) or `gtfs:<feed>+access_estimate` (mode `train`, median door to door over a Wednesday, 07:00 to 21:00 every 30 min). |
 | `dest.transfer.transfer_mode` / `transfer_mode_source` | `"car"` / `"road_estimate"` | `apply_airport_anchors.py` | the existing `transfer_minutes_one_way` is the road estimate, now labelled. |
-| `practical.getting_there.airports[]` | `{iata, km, transfer_min, transfer_mode, options[]}` | `build_dossier.py` | read by `GettingThere` in `planner/CountryBrief.jsx` and the Airport key fact. |
+| `practical.getting_there.airports[]` | `{iata, km, transfer_min, transfer_mode, options[]}` | `build_dossier.py` | read by `browse/DestinationPage.jsx` and `browse/TripPractical.jsx` (the Airport key fact). |
 | `dest.local_transport.car_basis` | `"category"` or `"transit_lines"` | `car_layer.py` | `transit_lines` when `practical.transit.*` decided the value. |
 | `dest.local_transport.car_useful_for` | string | `car_layer.py` | what a car still adds where it is optional (remote valleys, trailheads). |
 | `dest.local_transport.parking_hard` | bool | `cache/parking_osm.json` | fewer than 2 public lots within 1.5 km of the centre; absent without a parking harvest. |

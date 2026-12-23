@@ -196,27 +196,10 @@ export const GRADES = [
   { key: 'alpine', labelKey: 'trails.gradeAlpine' },
 ];
 
-export const tripGrade = (tr) => tr?.f?.g ?? null;
 export const gradeIsDerived = (tr) => (tr?.f?.gs ?? null) === 'derived';
-export const gradeIsTagged = (tr) => (tr?.f?.gs ?? null) === 'tagged';
-
-/** Carta's grade as a T step. */
-const GRADE_STEP = { easy: 1, moderate: 2, hard: 3, very_hard: 4, alpine: 5 };
-
-/**
- * The T step the trail page prints and whether it is our estimate
- * (REQ-data-7, D-4). A mapper's SAC tag is the step, exact. Otherwise Carta's
- * grade gives it, exact only where `f.gs` says a tag stands behind it. A
- * derived alpine is no step at all: the pipeline never derives one now, and a
- * file from before that must not print "T5, estimated" for a walk nobody
- * tagged.
- */
-export function gradeStepOf({ sacTag = 0, grade = null, tagged = false, derived = false } = {}) {
-  if (sacTag) return { step: sacTag, est: false };
-  if (!grade) return { step: 0, est: true };
-  if (derived && grade === 'alpine') return { step: 0, est: true };
-  return { step: GRADE_STEP[grade] || 0, est: !tagged };
-}
+/** "Alpine" speaks of the ground, so it stands only where a mapper wrote it;
+ *  our own reading of length and climb tops out at very hard. */
+export const tripGrade = (tr) => (tr?.f?.g === 'alpine' && gradeIsDerived(tr) ? 'very_hard' : tr?.f?.g ?? null);
 
 /**
  * Waymarked and the walking season, as the key facts band reads them (T386).

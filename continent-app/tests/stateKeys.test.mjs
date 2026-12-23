@@ -43,11 +43,15 @@ test('the table gives the lists the modules kept by hand: owned keys differ only
   assert.equal(ownUrlKeys().includes('pm'), false);
   assert.equal(scopeOf('pm', 'url'), 'preview');
 });
-// W2-L1: the old list plus the three keys that name the person.
-const DEVICE_NOW = [...OLD_DEVICE_THING_KEYS, 'carta.watch.v1', 'carta.tasteInputs.v1', 'carta.kas.faces.v1'];
-test('share view keys and the sync WATCHED set are the old lists; the device things are those plus the W2-L1 three', () => {
-  assert.deepEqual(sorted(shareViewKeys()), sorted(OLD_SHARE_VIEW_KEYS));
-  assert.deepEqual(sorted(SHARE_VIEW_KEYS), sorted(OLD_SHARE_VIEW_KEYS));
+// Explore's own filters (K1) travel with a shared list.
+const FILTER_KEYS = ['xt', 'fr', 'fo', 'fm', 'fc'];
+// W2-L1: the old list plus the three keys that name the person, and the
+// account, friends and ask rounds' own (K1).
+const DEVICE_NOW = [...OLD_DEVICE_THING_KEYS, 'carta.watch.v1', 'carta.tasteInputs.v1', 'carta.kas.faces.v1',
+  'carta.passport.v1', 'carta.whereabouts.v1', 'carta.pendingGroupLink', 'carta.pendingFriend', 'carta.ask.here'];
+test('share view keys (with the K1 filters) and the sync WATCHED set are the old lists; the device things are those plus the named later ones', () => {
+  assert.deepEqual(sorted(shareViewKeys()), sorted([...OLD_SHARE_VIEW_KEYS, ...FILTER_KEYS]));
+  assert.deepEqual(sorted(SHARE_VIEW_KEYS), sorted([...OLD_SHARE_VIEW_KEYS, ...FILTER_KEYS]));
   assert.deepEqual(sorted(deviceKeys()), sorted(DEVICE_NOW));
   assert.deepEqual(sorted(DEVICE_THING_KEYS), sorted(DEVICE_NOW));
   assert.deepEqual(sorted(syncKeys()), sorted(OLD_WATCHED));

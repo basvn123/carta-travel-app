@@ -3,7 +3,9 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Button, Field, Money, Segmented } from '../../components/ui/index.js';
 import NotYet from '../../components/NotYet.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { budgetCheck, daySpent } from '../flow/budget.js';
+import { budgetCheck, budgetHeads, daySpent } from '../flow/budget.js';
+import { moneyLeft } from '../../lib/recommend/budgetCompass.js';
+import { costTiles } from '../../lib/price/tiles.js';
 
 /**
  * The trip's total against its budget (T846, owner board panel 3, after
@@ -24,24 +26,35 @@ import { budgetCheck, daySpent } from '../flow/budget.js';
  *   onSave(budget)
  *   compact  T886: inside the cost card, so no title and no second total;
  *            the bar, the line and Edit budget (or Set a budget) only
+ *   startEditing  the trip page's More, Set a budget (Reizen round 2, L4):
+ *            with no budget yet the two fields show at once
+ *
+ * G12 plan rethink (lane L8, decision §3.4): the budget is a ceiling or a
+ * guide (`mode`, kept on save); under it the card says the money left
+ * ("Geld over") for the group, only when every line on the budget's basis
+ * has a price (a missing flight never reads as money left).
  */
-export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, compact = false }) {
+export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, compact = false, startEditing = false }) {
   const { t, lang } = useI18n();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => Boolean(startEditing && !(budget?.eur > 0)));
   // A first budget is for the whole trip (the card's own figure); a set one keeps its kind.
   const [kind, setKind] = useState(budget?.eur > 0 && budget?.kind === 'day' ? 'day' : 'total');
   const [eur, setEur] = useState(budget?.eur > 0 ? String(budget.eur) : '');
+  const [mode, setMode] = useState(budget?.mode === 'cap' ? 'cap' : 'soft');
   const total = priced?.grandTotal;
   const has = budget?.eur > 0;
   const check = has ? budgetCheck(priced, budget, { party, nights }) : null;
   const spent = has
     ? (budget.kind === 'total' ? priced?.perPerson : daySpent(priced, party, nights))
     : null;
+  const missing = has ? costTiles(priced).filter((x) => x.missing).map((x) => x.key) : [];
+  const left = has && check && !check.over ? moneyLeft(priced, budget, { party: budgetHeads(priced, party), nights, missing }) : null;
   const share = has && Number.isFinite(spent) ? Math.min(1, spent / budget.eur) : 0;
-  const money = (v, p = 'cents') => formatMoney(v, { precision: p, locale: lang });
+  // K1 step D, stage 5: inside the price card every figure is whole euros.
+  const money = (v, p = compact ? 'whole' : 'cents') => formatMoney(v, { precision: p, locale: lang });
   const save = () => {
     const n = Math.round(Number(String(eur).replace(',', '.')) || 0);
-    onSave({ kind, eur: Math.max(0, Math.min(100000, n)) });
+    onSave({ ...(budget || {}), kind, mode, eur: Math.max(0, Math.min(100000, n)) });
     setEditing(false);
   };
 
@@ -63,7 +76,26 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
           <span className="tpbud-for">{t('receipt.total', { people: party === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: party }) })}</span>
         </p>
       )}
-      {has && check && !editing && (
+      {has && check && !editing && compact && (
+        <>
+          {/* K1 step D, stage 5 (the comp's budget line): a ring for the
+              share spent, the gap first, what it is measured on under it. */}
+          <div className="tpbud-ringline">
+            <span className={`tpbud-ring${check.over ? ' is-over' : ''}`} role="img" style={{ '--p': Math.round(share * 100) }}
+              aria-label={t('tp.bud.barAria', { spent: money(spent), budget: money(budget.eur, 'whole') })} />
+            <span className="tpbud-txt">
+              <b className={`tpbud-gap${check.over ? ' is-over' : ''}`}>{t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') })}</b>
+              <small>{t(budget.kind === 'total' ? 'tp.bud.ofTrip' : 'tp.bud.ofDay', { spent: money(spent), budget: money(budget.eur, 'whole') })}</small>
+            </span>
+          </div>
+          {left && (
+            <p className="tpbud-left" data-testid="tp-budget-left">
+              {t(party > 1 ? 'tp.bud.leftGroup' : 'tp.bud.left', { eur: money(left.group, 'whole') })}
+            </p>
+          )}
+        </>
+      )}
+      {has && check && !editing && !compact && (
         <>
           <div className="tpbud-bar" role="img" aria-label={t('tp.bud.barAria', { spent: money(spent), budget: money(budget.eur, 'whole') })}>
             <span style={{ width: `${Math.round(share * 100)}%` }} className={check.over ? 'is-over' : ''} />
@@ -74,23 +106,38 @@ export function BudgetCard({ priced, party = 1, nights = 0, budget, onSave, comp
               {t(check.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: money(check.gap, 'whole') })}
             </span>
           </p>
+          {left && (
+            <p className="tpbud-left" data-testid="tp-budget-left">
+              {t(party > 1 ? 'tp.bud.leftGroup' : 'tp.bud.left', { eur: money(left.group, 'whole') })}
+            </p>
+          )}
         </>
       )}
-      {compact && !editing && (
+      {compact && !editing && has && (
         <Button variant="quiet" size="sm" className="tpbud-edit" onClick={() => setEditing(true)}>
-          {t(has ? 'tp.bud.edit' : 'tp.bud.set')}
+          {t('tp.bud.edit')}
+        </Button>
+      )}
+      {/* Stage 5 review: no budget yet is the budget line's empty state, an
+          outlined ring with Set a budget, not a loose link. */}
+      {compact && !editing && !has && (
+        <Button variant="quiet" className="tpbud-edit tpbud-ringline is-empty" onClick={() => setEditing(true)}>
+          <span className="tpbud-ring is-empty" aria-hidden="true" />
+          <span className="tpbud-txt"><b>{t('tp.bud.set')}</b></span>
         </Button>
       )}
       {editing && (
         <div className="tpbud-form">
           <Segmented block size="sm" label={t('tp.bud.kind')} value={kind} onChange={setKind}
             options={[{ value: 'total', label: t('tp.bud.kindTrip') }, { value: 'day', label: t('tp.bud.kindDay') }]} />
+          <Segmented block size="sm" label={t('tp.bud.mode')} value={mode} onChange={setMode}
+            options={[{ value: 'soft', label: t('tp.bud.modeSoft') }, { value: 'cap', label: t('tp.bud.modeCap') }]} />
           <Field label={t(kind === 'total' ? 'tp.bud.eurTrip' : 'tp.bud.eurDay')} value={eur} inputMode="numeric" autoComplete="off"
             onChange={(e) => setEur(e.target.value.replace(/[^\d]/g, ''))}
             onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
           <div className="tpbud-acts">
             <Button variant="secondary" size="sm" onClick={save}>{t('tp.ed.save')}</Button>
-            {has && <Button variant="quiet" size="sm" onClick={() => { onSave({ kind, eur: 0 }); setEur(''); setEditing(false); }}>{t('tp.bud.clear')}</Button>}
+            {has && <Button variant="quiet" size="sm" onClick={() => { onSave({ ...(budget || {}), kind, mode, eur: 0 }); setEur(''); setEditing(false); }}>{t('tp.bud.clear')}</Button>}
             <Button variant="quiet" size="sm" onClick={() => setEditing(false)}>{t('tp.bal.cancel')}</Button>
           </div>
         </div>

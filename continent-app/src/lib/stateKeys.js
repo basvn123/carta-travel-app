@@ -1,5 +1,5 @@
 /**
- * The one table of every address key and storage key Carta writes, with its
+ * The one table of every address key and storage key Viantra writes, with its
  * scope (logic wave 2, E9 phase A; ROADMAP C9, I5, I12, G12, G4).
  *
  * The audit found the same fact kept in four hand lists that drifted apart:
@@ -18,7 +18,7 @@
  *                  seed      a hand-off read once at load (cc, dest, feat, deep links)
  *                  legacy    an old key a link may still carry; read-only or only cleared
  *                  preview   a developer or owner flag, never written by the app
- *                  external  a key another site sends, or one Carta puts on a link out
+ *                  external  a key another site sends, or one Viantra puts on a link out
  *   storage keys   person    the traveller's things: cleared by "remove from this device"
  *                  setting   how the app looks and behaves; says nothing about the person
  *                  note      a one-off: a dismissed hint, a guard, a route cache
@@ -72,6 +72,8 @@ export const URL_KEYS = Object.freeze([
   url('rh', 'view', { own: true, share: true }),
   ...['xk', 'xv', 'xr', 'xb', 'xp', 'xe', 'xa', 'xn', 'xd', 'xg', 'xu', 'xw', 'xi', 'xall', 'xc', 'xo', 'xs']
     .map((k) => url(k, 'view', { share: true })),
+  // Explore's own filters (K1, browse/filters/kindFilters.js): temperature, ranges, options, month, countries.
+  ...['xt', 'fr', 'fo', 'fm', 'fc'].map((k) => url(k, 'view', { share: true })),
   url('xq', 'view'),
   url('xy', 'view'),
   url('tt', 'view'),
@@ -113,10 +115,10 @@ export const URL_KEYS = Object.freeze([
   // moment preview (pass/passMoment.js); it is no longer an own key, so the
   // writer leaves it standing (J-17).
   ...['pm', 'pic', 'link', 'receipt', 'home', 'styleguide', 'seedError', 'pricealerts',
-    'accountmock', 'aiplanmock', 'badgemock', 'coplanmock', 'friendsmock', 'guidesmock',
+    'accountmock', 'aiplanmock', 'badgemock', 'coplanmock', 'costsmock', 'readmock', 'friendsmock', 'guidesmock',
     'paymock', 'savedmock', 'sharemock', 'uploadmock']
     .map((k) => url(k, 'preview')),
-  // What other sites send or what Carta puts on a link out: the checkout
+  // What other sites send or what Viantra puts on a link out: the checkout
   // return, campaign tags and the partner links' own parameters.
   ...['pass', 'utm_source', 'utm_medium', 'u', 'campaign', 'cmp', 'pid', 'partner_id', 'marker', 'subId',
     'checkin', 'checkout', 'date_from', 'date_to', 'group_children', 'inboundDate', 'locale', 'waypoints']
@@ -160,6 +162,13 @@ export const STORAGE_KEYS = Object.freeze([
   store('carta.dock.recent', 'person'),
   store('carta.search.recent', 'person'),
   store('carta.search.picked', 'person'),
+  // K1 (accounts, friends, ask): the passport group, where the traveller is
+  // right now, an invite or a group link held across a sign-in, the chat in hand.
+  store('carta.passport.v1', 'person'),
+  store('carta.whereabouts.v1', 'person'),
+  store('carta.pendingGroupLink', 'person'),
+  store('carta.pendingFriend', 'person'),
+  store('carta.ask.here', 'person'),
   // Settings: say nothing about the person, so a sign-out keeps them.
   store('continent.lang.v1', 'setting'),
   store('carta.tripLength', 'setting'),
@@ -180,6 +189,9 @@ export const STORAGE_KEYS = Object.freeze([
   store('carta.shareReceipt', 'setting'),
   store('carta.savedmock.variant', 'setting'),
   store('carta.plan.place.v1', 'setting'),
+  store('carta.plan.place.v2', 'setting'),
+  store('carta.savedTripsAhead', 'setting'),
+  store('carta.friendsTab.v1', 'setting'),
   store('carta.plan.quickStart', 'setting'),
   store('carta.studio.explainer', 'setting'),
   // W2-L1 (ROADMAP C9, I5): each holds the person, so each is cleared with
@@ -204,6 +216,12 @@ export const STORAGE_KEYS = Object.freeze([
   store('carta.firstResultSeen', 'note'),
   store('carta.spend.speechNotice.v1', 'note'),
   store('carta.splash.seen.v1', 'note'),
+  store('carta.splash.lastOpen.v2', 'note'),
+  store('carta.surpriseSeen.v1', 'note'),
+  store('carta.savedList', 'note'),
+  store('carta.planArrived.v1', 'note'),
+  store('carta.mtArrived', 'note'),
+  store('carta.friendsArrived.v1', 'note'),
   store('continent.chunkReloaded.v1', 'note'),
   store('continent.preloadReloadAt.v1', 'note'),
   store('continent.homeSeen.v1', 'note'),

@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { useI18n } from '../../i18n/index.jsx';
 import { ratingWords } from '../../lib/rating.js';
 import { formatApprox, formatMoney } from '../../lib/money.js';
@@ -165,15 +166,6 @@ export function usePlaceFigure(cost) {
   }, [cost, model, t]);
 }
 
-/** The words a screen reader hears for a figure: the amount, its basis and
- *  the way still missing from it. */
-// eslint-disable-next-line react-refresh/only-export-components -- shared with the rail card (ExploreRails.jsx)
-export function figureSpoken(t, place, fig) {
-  const price = fig.f.eur == null ? t('price.notMeasured') : formatMoney(fig.f.eur);
-  const base = t('card.priceAria', { place: place?.city || place?.name || '', price, basis: fig.f.eur == null ? '' : fig.basis }).trim();
-  return fig.missing ? `${base}. ${fig.missing}` : base;
-}
-
 /**
  * The door to a place's receipt (components/price/PriceSheet.jsx). A card
  * is one stretched link, so the button keeps its press to itself: opening
@@ -181,7 +173,7 @@ export function figureSpoken(t, place, fig) {
  * receipt is open it follows this card's figures, so a lever or a Settings
  * step shows its effect there at once.
  */
-export function ReceiptButton({ place, cost, model, label, className = '', children }) {
+export function ReceiptButton({ place, cost, model, className = '', children }) {
   const ref = React.useRef(null);
   const anchor = usePriceSheetAnchor();
   const id = place?.id ?? null;
@@ -195,7 +187,7 @@ export function ReceiptButton({ place, cost, model, label, className = '', child
     openPriceSheet({ place: place || { id: null }, cost, model, anchor: button });
   };
   return (
-    <Pressable ref={ref} className={`xreceipt-btn ${className}`.trim()} aria-label={label}
+    <Pressable ref={ref} className={`xreceipt-btn ${className}`.trim()}
       aria-haspopup="dialog" aria-expanded={!!anchor && anchor === ref.current} onClick={onClick}>
       {children}
     </Pressable>
@@ -218,14 +210,15 @@ export function FigureAmount({ fig, figRef = null, className = '' }) {
 /** Explore's list row's price (PlaceRow): the figure over its basis, one
  *  button to the receipt, in the row's day column. `short` draws the
  *  abbreviated basis (the map's rows and cards, under a head that says it
- *  in full); the spoken name keeps the whole basis. */
+ *  in full). The button is named by its own words, then the place (WCAG 2.5.3). */
 export function PlaceFigure({ place, t, figRef = null, className = '', short = false }) {
   const fig = usePlaceFigure(place?.cost);
   return (
-    <ReceiptButton place={place} cost={place?.cost} model={fig.model} label={figureSpoken(t, place, fig)}
+    <ReceiptButton place={place} cost={place?.cost} model={fig.model}
       className={`xprice xfig hs-formation-day ${className}`.trim()}>
       <FigureAmount fig={fig} figRef={figRef} />
-      {fig.f.eur != null && <span className="xfig-basis" aria-hidden="true">{short ? fig.short : fig.basis}</span>}
+      {fig.f.eur != null && <span className="xfig-basis">{short ? fig.short : fig.basis}</span>}
+      <span className="sr-only">{[localTownName(place?.id, place?.city, t.lang) || place?.name, fig.missing].filter(Boolean).join('. ')}</span>
     </ReceiptButton>
   );
 }

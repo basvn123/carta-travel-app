@@ -15,6 +15,7 @@ import { rule } from './config.js';
 import { atDates, priceRequest } from './request.js';
 import { priceDay } from './priceDay.js';
 import { carHire } from './car.js';
+import { extrasFor, hasExtras } from './extras.js';
 import { chooseWay, transferMinutesOf, legDuration, wayKm } from '../wayChoice.js';
 
 /** Hiring a car at a destination that needs one (local_transport.car_needed)
@@ -37,10 +38,10 @@ function needHire(dest, nights, groupSize, departDate) {
  *      destination or an airport within PLANE_REACH_KM of it). The total is
  *      the return flight when the home airport's swept file has one near
  *      these dates (T518: `opts.flights`, flights/flights.js roundTripNear,
- *      fare and bags for every seat), the last leg in (shuttle or a rental
- *      car), a rental at the destination when one is needed there, and the
- *      stay. Without a flight near the dates the plane total leaves it out,
- *      as before (T511), and `flight` is null so the screen can say so.
+ *      fare and bags for every seat), a rental at the destination when one is
+ *      needed there, and the stay. The way from the airport into town is not
+ *      in it (K1, note 86), as it is in no planned trip (trip.js). Without
+ *      a flight near the dates the plane total leaves it out, as before (T511), and `flight` is null so the screen can say so.
  *    - car  : fuel + tolls to drive there and back (only if road-reachable and
  *      within max_drive_km); no rental, you brought your own car.
  *  Accommodation + on-the-ground are added the same way for both. Returns null
@@ -78,18 +79,10 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
 
   const stayTotal = accomTotal + groundTotal;
 
-  // --- Plane option: the last leg in, and a rental if a car is needed there.
+  // --- Plane option, and a rental if a car is needed there.
   const { route, via: viaAirport } = airRoute(dest, choices, allDests);
   const rental = needHire(dest, nights, groupSize, departDate); // null if not needed
   const rentalTotal = rental ? rental.total : 0;
-
-  // Airport transfer: for gems / anchored dests the flight lands at an anchor
-  // airport and you finish the trip by bus/shuttle. ground_eur is a per-person
-  // one-way fare, so count it round-trip and per person. Zero for dests you fly
-  // straight into (ground_eur = 0).
-  const transferPpOneWay = route ? (route.ground_eur || 0) : 0;
-  const transferPerPerson = transferPpOneWay * 2;          // there + back
-  const transferTotal = transferPerPerson * groupSize;
 
   // The return flight (T518): out near the first day, home near the last,
   // into the airport the route lands at, for every seat that pays, with the
@@ -101,7 +94,7 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     : null;
   const flightTotal = flightRt ? flightRt.total : 0;
 
-  const planeGrand = route ? flightTotal + transferTotal + rentalTotal + stayTotal : null;
+  const planeGrand = route ? flightTotal + rentalTotal + stayTotal : null;
 
   // --- Car option: drive there & back. You have your car, so no rental.
   const driving = drivingEstimate(dest, home, choices, carModel, opts?.tollFrom || null); // null if not drivable
@@ -159,7 +152,21 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     }
   }
 
-  const grandTotal = { plane: planeGrand, car: carGrand, train: trainGrand, bus: busGrand }[mode];
+  // K1 round 4 (lane G, decision-b.md section 3): the travel style's own
+  // extras, as trip.js adds them to a planned trip: the souvenirs for every
+  // seat, then the margin on every other part. Their own fields, so the
+  // parts and the total still agree; none without extras.
+  const extrasOf = (g) => (g != null && hasExtras(choices.extras)
+    ? extrasFor(choices.extras, g, { people: groupSize })
+    : { souvenirsEur: 0, marginEur: 0 });
+  const withExtras = (g) => {
+    if (g == null) return null;
+    const x = extrasOf(g);
+    return g + x.souvenirsEur + x.marginEur;
+  };
+  const baseTotal = { plane: planeGrand, car: carGrand, train: trainGrand, bus: busGrand }[mode];
+  const extras = extrasOf(baseTotal);
+  const grandTotal = withExtras(baseTotal);
   const grandPerPerson = grandTotal / groupSize;
   const lt = dest.local_transport || null;
 
@@ -184,8 +191,6 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     // The air route (present when one exists; no fare, T511)
     origin:             route?.origin || null,
     anchor_airport:     route?.anchor_airport || null,
-    ground_one_way_eur: route?.ground_eur || 0,
-    ground_minutes:     route?.ground_minutes || 0,
 
     // The return flight in the plane total (T518), or null when none was
     // found near these dates: { out, back, total } for the group, the legs
@@ -197,12 +202,6 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     flight_total:       round2(flightTotal),
     // E1 (B-4): a plane total with no fare in it leaves the flight out; callers sort it after complete totals and keep it out of price bounds.
     no_fare:            mode === 'plane' && planeGrand != null && !flightRt,
-
-    // Airport->destination transfer (bus/shuttle), round-trip. 0 when you fly
-    // straight in (no anchor). Included in the plane total.
-    transfer_one_way_eur: round2(transferPpOneWay),
-    transfer_per_person:  round2(transferPerPerson),
-    transfer_total:       round2(transferTotal),
 
     // Driving (present when drivable)
     driving:            driving,         // group-total breakdown (fuel + tolls)
@@ -235,8 +234,12 @@ export function quoteComposed(dest, departDate, returnDate, choices, allDests = 
     ground_total:       round2(groundTotal),
 
     // The plane and car totals (for the comparison) + the selected one.
-    plane_grand_total:  planeGrand != null ? round2(planeGrand) : null,
-    car_grand_total:    carGrand != null ? round2(carGrand) : null,
+    // The style's own extras for the whole party (0 when not set).
+    souvenirs_total:    round2(extras.souvenirsEur),
+    margin_total:       round2(extras.marginEur),
+
+    plane_grand_total:  planeGrand != null ? round2(withExtras(planeGrand)) : null,
+    car_grand_total:    carGrand != null ? round2(withExtras(carGrand)) : null,
     grand_total:        round2(grandTotal),
     grand_total_pp:     round2(grandPerPerson),
   };

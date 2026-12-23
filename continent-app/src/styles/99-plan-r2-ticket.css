@@ -1,0 +1,80 @@
+/* K1 Plan round 2 (owner notes 80 to 84, comp v4): the ticket through the whole
+   flow, the route arc with round ends, the style as a little stack of cards.
+   Shared by every lane; FlowTicket.jsx imports it. */
+
+/* the route arc: the line stretches, its two ends never do (note 83) */
+.r2-arc { position: relative; flex: 1 1 auto; min-width: var(--space-6); height: var(--space-6); margin: 0 var(--space-1); }
+.r2-arc svg { position: absolute; inset: 0 var(--space-1); width: calc(100% - 2 * var(--space-1)); height: 100%; overflow: visible; }
+.r2-arc path { fill: none; stroke: var(--action); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 6; }
+.r2-arc::before,
+.r2-arc::after { content: ""; position: absolute; bottom: 1px; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--action); }
+.r2-arc::before { left: 0; }
+.r2-arc::after { right: 0; background: var(--plan-sand); box-shadow: var(--shadow-r2-open); }
+
+/* the style mark: a little stack of cards (note 81 a) */
+.r2-smk-l { display: inline-grid; justify-items: center; gap: 3px; flex: none; font-size: var(--text-caption); font-weight: 800; color: var(--text); }
+.r2-smk { position: relative; display: block; width: 38px; height: 44px; }
+.r2-smk i { position: absolute; inset: 0; display: block; border-radius: var(--radius-r2-mark); }
+.r2-smk-c3 { background: var(--r2-mark-back); transform: rotate(-14deg) translate(-7px, 2px); }
+.r2-smk-c2 { background: var(--r2-mark-mid); transform: rotate(11deg) translate(7px, 1px); }
+.r2-smk .r2-smk-c1 { display: grid; place-items: center; overflow: hidden; background: var(--plan-cream); color: var(--action); box-shadow: var(--shadow-r2-mark); }
+.r2-smk-c1 > img { width: 100%; height: 100%; object-fit: cover; }
+.r2-smk.is-on .r2-smk-c1 { box-shadow: var(--shadow-r2-mark-on); }
+
+/* the ticket */
+.r2-tk { position: relative; display: block; border-radius: var(--radius-r2-ticket); background: var(--r2-tile); color: var(--text); }
+.r2-tk--full {
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  /* the two notches at the perforation */
+  -webkit-mask: radial-gradient(circle 9px at 0 74px, transparent 98%, var(--mask-solid)), radial-gradient(circle 9px at 100% 74px, transparent 98%, var(--mask-solid));
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 9px at 0 74px, transparent 98%, var(--mask-solid)) intersect, radial-gradient(circle 9px at 100% 74px, transparent 98%, var(--mask-solid));
+}
+.r2-tk-route { display: flex; align-items: center; gap: var(--space-2); height: var(--r2-route-h); }
+.r2-tk-c { display: grid; line-height: 1.1; padding: 2px var(--space-1); border-radius: var(--radius-control); min-width: 0; text-align: start; transition: box-shadow var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out); }
+.r2-tk-k { font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+.r2-tk-v { font-size: var(--text-r2-tk); font-weight: 900; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.r2-tk-v.is-open { color: var(--r2-on-tile); }
+/* the step you are on: a cream lift with a terracotta ring (note 83) */
+.r2-tk-c.is-now,
+.r2-tk-p.is-now { background: var(--plan-cream); box-shadow: var(--shadow-r2-now); }
+.r2-tk-c.is-now { padding: var(--space-1) var(--space-3); }
+.r2-tk-c.is-now .r2-tk-k { color: var(--action); }
+.r2-tk-sty { display: grid; flex: none; margin-left: var(--space-1); border-radius: var(--radius-control); min-width: 44px; min-height: 44px; place-items: center; }
+
+.r2-tk-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.r2-tk-p { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 11px; border-radius: var(--radius-pill); background: var(--plan-sand); font-size: var(--text-body); font-weight: 850; white-space: nowrap; color: var(--text); }
+.r2-tk-p svg { color: var(--text-2); }
+.r2-tk-p.is-now svg { color: var(--action); }
+.r2-tk-p.is-open { background: transparent; color: var(--r2-on-tile); box-shadow: var(--shadow-r2-open); }
+.r2-tk-p.is-open svg { color: var(--action); }
+button.r2-tk-c:active,
+button.r2-tk-p:active,
+button.r2-tk-sty:active { scale: var(--press-scale); }
+.r2-tk-c:focus-visible,
+.r2-tk-p:focus-visible,
+.r2-tk-sty:focus-visible,
+.r2-tk--line:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* the one-line ticket over the trips (note 81 b) */
+.r2-tk--line {
+  --r2-cut: 58%;
+  display: flex; align-items: center; width: 100%; min-height: 72px; text-align: start; box-shadow: var(--shadow-r2-ticket);
+  -webkit-mask: radial-gradient(circle 8px at var(--r2-cut) 0, transparent 98%, var(--mask-solid)), radial-gradient(circle 8px at var(--r2-cut) 100%, transparent 98%, var(--mask-solid));
+  -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle 8px at var(--r2-cut) 0, transparent 98%, var(--mask-solid)) intersect, radial-gradient(circle 8px at var(--r2-cut) 100%, transparent 98%, var(--mask-solid));
+}
+.r2-tk--line .r2-tk-rt { display: flex; align-items: center; gap: var(--space-1); flex: 0 0 var(--r2-cut); min-width: 0; padding: 0 var(--space-2) 0 var(--space-4); }
+.r2-tk--line .r2-tk-v { font-size: var(--text-r2-tk-line); }
+.r2-tk--line .r2-tk-c { padding: 2px 0; }
+.r2-tk-perf { align-self: stretch; width: 0; border-left: 2px dotted rgb(30 36 33 / 0.18); margin: var(--space-3) 0; }
+/* the full ticket's perforation runs across (after the vertical rule above, so it wins) */
+.r2-tk-perf.r2-tk-perf--h { display: block; align-self: auto; width: auto; height: 0; border-left: 0; border-top: 2px dotted rgb(30 36 33 / 0.16); margin: var(--space-2) calc(-1 * var(--space-1)); }
+.r2-tk-st { display: flex; flex: 1 1 auto; align-items: center; gap: var(--space-1); min-width: 0; padding: 0 var(--space-2) 0 var(--space-3); }
+.r2-tk-lines { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.15; }
+.r2-tk-lines b { font-size: var(--text-body); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.r2-tk-lines small { font-size: var(--text-caption); font-weight: 750; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+
+@media (prefers-reduced-motion: reduce) {
+  .r2-tk-c, .r2-tk-p { transition: none; }
+}

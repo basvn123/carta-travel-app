@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ME, kasPeople, splitEqual, equalAmounts, draftRateOf, splitSum, splitFromAmounts, makeSpend, readSpend, readLedger,
-  mineOnDay, kasBalances, kasTransfers, kasExtremes, roadSpendByCat, tripSpendPP,
+  mineOnDay, kasBalances, kasTransfers, kasExtremes, roadSpendByCat, tripSpendPP, tripSpendPPByCat,
 } from '../src/lib/spend/model.js';
 import { spendOnDay } from '../src/lib/myTrips.js';
 import { toEur } from '../src/lib/currency.js';
@@ -158,6 +158,12 @@ test('ledger bridge: your share only, never the group total, never twice', () =>
   // With nothing logged, it is exactly the old memory figure.
   assert.equal(tripSpendPP(mem, {}, toEur), spendPerPerson(mem));
   assert.equal(tripSpendPP(null, {}, toEur), null);
+  // K1 2026-12-09: the same figure by category, for the cost chart's chosen
+  // trip; its parts add up to tripSpendPP.
+  assert.deepEqual(tripSpendPPByCat(mem, road, toEur), { stay: 300, food: 50, transport: 5, other: 6 });
+  const by = tripSpendPPByCat(mem, road, toEur);
+  assert.equal(Object.values(by).reduce((n, v) => n + v, 0), tripSpendPP(mem, road, toEur));
+  assert.equal(tripSpendPPByCat(null, {}, toEur), null);
 });
 
 test('draftRateOf: Aanpassen keeps the stored rate while the currency stays', () => {

@@ -1,4 +1,5 @@
 import { bestMonthsFor, guardsHeat } from '../lib/heatRisk.js';
+import { localTownName } from '../lib/townNames.js';
 import React from 'react';
 import { ReportProblem } from '../components/ReportProblem.jsx';
 import { knownFor } from '../lib/knownFor.js';
@@ -14,23 +15,19 @@ import { useI18n } from '../i18n/index.jsx';
 import { ScoreChip, HiddenGemTag } from '../components/RatingBadge.jsx';
 import { CountryFlag } from '../components/CountryFlag.jsx';
 import { HeroImage } from '../components/HeroImage.jsx';
-import { classRankLine, poiLabel } from '../lib/rating.js';
+import { classRankLine, poiLabel, ratingWhy } from '../lib/rating.js';
 import { fetchDestPois } from '../lib/appData.js';
 import { visitLength } from '../lib/nearby.js';
 import { countryName } from '../lib/countryName.js';
 import { usePaywall, useResume } from '../hooks/usePaywall.jsx';
-import { useFocusTrap } from '../hooks/useFocusTrap.js';
 import { useFirstRun } from '../lib/firstRunContext.js';
 import { MatchLine } from './WhyItMatches.jsx';
 import { WhyPlace, PricesRefreshed } from './WhyChips.jsx';
-import { PhotoGallery } from './PhotoGallery.jsx';
 import { DestPriceCard } from './DestPriceCard.jsx';
 import { flightFiles } from '../lib/settings/ways.js';
-import { PageBar } from './PageBar.jsx';
 import { RatingSheet } from './RatingSheet.jsx';
 import { KeyFacts } from './KeyFacts.jsx';
-import { usePageArrival } from '../hooks/usePageArrival.js';
-import { Button, Money, MoneyUnit, PlaceHead, PlaceTag } from '../components/ui/index.js';
+import { Button, Money, MoneyUnit, PlaceTag } from '../components/ui/index.js';
 import { sentences } from '../lib/journeys.js';
 import { BedIcon, CompassIcon, RouteIcon } from '../components/Icons.jsx';
 import { PlaneIcon } from '../components/TransportIcons.jsx';
@@ -38,7 +35,7 @@ import { FriendsWentHere } from '../components/FriendsWentHere.jsx';
 import { tabFromHash, aroundCategories } from '../lib/destOverview.js';
 import { featureHref, linkOpener } from '../lib/featureHref.js';
 import {
-  baseCity, monthOf, photoMatcher, thumb500, NOT_A_VIEW, isArea, useDoPhotos,
+  baseCity, photoMatcher, thumb500, NOT_A_VIEW, isArea, useDoPhotos,
 } from './destParts.js';
 import { DestOverview } from './DestOverview.jsx';
 import { DestSee, DestAround } from './DestNearby.jsx';
@@ -54,37 +51,33 @@ import { homePoint, partyOf } from '../lib/travelWay.js';
 import { destAnchor } from '../lib/origins.js';
 import { homeFlightSetup } from './cartaFlight.js';
 import { waysThere } from './placeWays.js';
-import { JumpBar, PSection, PriceDock, scrollToSection, useWide } from './PageTemplate.jsx';
+import { PSection } from './PageTemplate.jsx';
+import { FrameCard, PageTools, PlaceFrame } from './frame/PlaceFrame.jsx';
+import { placeFacts } from '../lib/placeFrameFacts.js';
+import { climateExtras } from '../lib/waterFacts.js';
+import { DayTiles } from './styles/DayTiles.jsx';
+import { openStyleSheet } from './styles/styleSheetStore.js';
 
 /**
- * The full-screen destination page, v5 (T912, the owner's approved spec of
- * 2026-10-30, "Place and trip pages: one long page, one price, one button";
- * v4 was T499 with four tabs).
+ * The place page (K1, Explore's final round; owner notes 90 to 100, comp v2).
  *
  * Renders from the dossier contract (public/dossier/{id}.json, built by
  * pipeline/dossier/build_dossier.py). The PDF export renders from the SAME
  * file (lib/destinationPdf.js): one contract, two renderers, zero drift.
  *
- * Top to bottom: the page bar (back, save, share); the photographs (a swipe
- * carousel on a phone, a 1 + 4 mosaic from 700 px); the head (the name, the
- * flag and the country, the Score with its rank, UNESCO and hidden gem as
- * badges, the match, the intro); the facts row (best time, crowds, the hours
- * of sights, getting around, the airport); then ONE long page under a sticky
- * jump bar: Overview (Good to know, Eat and drink), What to see, Around, When
- * to go, Where to stay, Getting there, Practical, and Places like this at
- * the foot. The tabs are gone; a link or an address that named a tab
- * (#dest=OPO&tab=when) scrolls to its section; the Score opens the rating
- * sheet (T1029).
+ * It stands in the shared page frame (frame/PlaceFrame.jsx): the photo to the
+ * top, the pane with the arch, the name, one line about this place
+ * (why_i18n), four facts, the tabs, the foot with the day price and the one
+ * action. The day price opens the travel style sheet at this place. What
+ * stands in the tabs is the page as it was (T912 to T1208), one part a tab:
+ * Overview, What to see, Around, When to go, Where to stay, Getting there
+ * (the price card: dates, party, ways, receipt, follow the price, one day
+ * here) and Practical. A link or an address that names a part
+ * (#dest=OPO&tab=when) opens its tab.
  *
- * The price card holds the page's one primary ("Plan a trip here"): a sticky
- * right column from 1024 px; below that it sits in the page ("What a day
- * costs") and a fixed bar at the foot carries the price, the dates and the
- * party, and the primary. That bar stands where the phone's bottom nav
- * stands, since the page covers the app while it is open.
- *
- * A section, a row or a cell without data is not drawn, and its jump link
- * goes with it: no "Not available yet" and no "nothing within 20 km" lines
- * on this page (the owner, 2026-10-30).
+ * A section, a row, a cell or a tab without data is not drawn: no "Not
+ * available yet" and no "nothing within 20 km" lines on this page (the
+ * owner, 2026-10-30).
  */
 
 /** The address the app booted on (#dest=FCO&tab=nearby). The app's boot
@@ -98,7 +91,7 @@ function initialTab(id) {
     || (!bootTabSpent && tabFromHash(BOOT_HASH, id))
     || null;
 }
-/** The section an old tab id (an address, a caller) now scrolls to. */
+/** The section an old tab id (an address, a caller) now opens at. */
 const TAB_SECTION = { overview: 'pt-overview', nearby: 'pt-see', when: 'pt-when', practical: 'pt-practical' };
 
 /**
@@ -123,16 +116,22 @@ function writeFolds(id, set) {
   } catch { /* storage unavailable: the defaults still hold */ }
 }
 
-/** The page's photographs: the shared PhotoGallery in its mosaic layout, the
- *  one the trip page opens on too. A caption that is the record's own name
- *  ("Rome (Fiumicino)") names the town, not its airport (T385). */
-function GalleryStrip({ gallery, city, iso2, fallbackUrl, destId }) {
+/** The page's photographs. The card's own picture leads, so the photo that
+ *  flew out of the card is the one the page opens on. A caption that is the
+ *  record's own name ("Rome (Fiumicino)") names the town, not its airport
+ *  (T385). */
+function pagePhotos(gallery, city, own) {
   const capOf = (cap) => (cap && baseCity(cap) === city ? city : (cap || ''));
-  const photos = (gallery?.length ? gallery : (fallbackUrl ? [{ url: fallbackUrl }] : []))
-    .map((g) => ({ ...g, caption: capOf(g.caption) || city }));
-  return (
-    <PhotoGallery layout="mosaic" photos={photos} label={city} claimKey={destId} fallback={{ city, iso2 }} />
-  );
+  const rows = gallery?.length ? [...gallery] : (own?.url ? [own] : []);
+  const at = own?.url ? rows.findIndex((g) => photoFile(g.url) === photoFile(own.url)) : -1;
+  if (at > 0) rows.unshift(...rows.splice(at, 1));
+  else if (at < 0 && own?.url) rows.unshift(own);
+  return rows.map((g) => ({ ...g, caption: capOf(g.caption) || city }));
+}
+/** A picture's own file name, whatever its size and host path. */
+function photoFile(url) {
+  const last = String(url || '').split('?')[0].split('/').pop().replace(/^\d+px-/, '');
+  try { return decodeURIComponent(last).toLowerCase(); } catch { return last.toLowerCase(); }
 }
 
 /** The Where to stay data (T534): beds, the measured month shape and the
@@ -169,7 +168,7 @@ function Similar({ rows, data, indices, t, view, onSelect }) {
                   <HeroImage url={rec?.image?.url || null} image={rec?.image} city={r.name} iso2={r.iso2 || rec?.iso2} maxWidth={500}
                     sizes="(max-width: 700px) 45vw, 240px" ratio={[4, 3]} />
                 </span>
-                <span className="pt-sim-name">{r.name}</span>
+                <span className="pt-sim-name">{localTownName(r.id, r.name, t.lang)}</span>
               </a>
               <span className="pt-sim-meta">
                 {(r.iso2 || rec?.iso2) && <CountryFlag country={r.iso2 || rec?.iso2} size={13} />}
@@ -198,32 +197,25 @@ export function DestinationPage({
   // What the back control names: the tab the page closes back to (T474).
   backLabel = '',
 }) {
-  const { t, lang, languages } = useI18n();
+  const { t, lang } = useI18n();
   const paywall = usePaywall();
   // W1-L1: back from a pass bought at the PDF button, "Do it now" prints the page.
   const exportRef = React.useRef(null);
   useResume('export', () => exportRef.current?.());
-  const pageRef = React.useRef(null);
-  const scrollRef = React.useRef(null);
-  const [stuck, setStuck] = React.useState(false);
+  const frameRef = React.useRef(null);
+  const scrollRef = React.useMemo(() => ({ get current() { return frameRef.current?.scroller?.current || null; } }), []);
   const [copied, setCopied] = React.useState(false);
   const [pdfBusy, setPdfBusy] = React.useState(false);
   const [ratingOpen, setRatingOpen] = React.useState(false);
   // One-line status for a failed PDF or a blocked clipboard (T405).
   const [notice, setNotice] = React.useState(null);
   const [open, setOpen] = React.useState(() => readFolds(destination?.id) || new Set());
-  // The chosen Around chip; null until the traveller picks.
-  // A section to scroll to once the page has drawn it: the tab an address
-  // named, or a jump asked before the dossier answered.
+  // A section to open once the page has drawn it: the tab an address named,
+  // or a jump asked before the dossier answered.
   const [pendingJump, setPendingJump] = React.useState(() => {
     const tab = initialTab(destination?.id);
     return tab && tab !== 'overview' ? { id: TAB_SECTION[tab] } : null;
   });
-  const [cardSignal, setCardSignal] = React.useState(0);
-  const wide = useWide();
-  // G1: whether the cost post's day row is on screen (the dock's figure
-  // shows only once it has scrolled away). Display only.
-  const [postInView, setPostInView] = React.useState(true);
   const firstRun = useFirstRun();
   const view = useDayView();   // T694: per person or the group's total
   const defaults = firstRun?.defaultDates || null;
@@ -266,13 +258,11 @@ export function DestinationPage({
   React.useEffect(() => {
     if (lastId.current === destId) return;
     lastId.current = destId;
-    setStuck(false);
     setCopied(false);
     setNotice(null);
     const tab = initialTab(destId);
     setPendingJump(tab && tab !== 'overview' ? { id: TAB_SECTION[tab] } : null);
     setOpen(readFolds(destId) || new Set());
-    if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [destId]);
 
   React.useEffect(() => {
@@ -280,24 +270,26 @@ export function DestinationPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- writes on a fold change only
   }, [open]);
 
-  /** A jump within the page: what used to show a tab (a caller, an address,
-   *  a See all) now scrolls to that tab's section, or to `anchor`. */
+  /** A jump within the page: a caller, an address or a See all opens the tab
+   *  that holds the section, or `anchor`. */
   const goTab = React.useCallback((next, anchor = null) => {
     setPendingJump({ id: anchor || TAB_SECTION[next] || null, n: Date.now() });
   }, []);
 
-  // Escape closes it, capture phase; the same hook gives the dialog its
-  // focus management. An open dropdown keeps its own Escape.
-  const backRef = React.useRef(null);
+  // An open dropdown keeps its own Escape.
   const skipEscape = React.useCallback(
-    () => !!pageRef.current?.querySelector('.dropdown-menu'), []);
-  const titleRef = React.useRef(null);
-  const arrivalRef = usePageArrival(pageRef, destination?.id ?? null);
-  useFocusTrap(pageRef, onClose, {
-    initialFocusRef: arrivalRef,
-    skipEscapeWhen: skipEscape,
-    enabled: !!destination,
-  });
+    () => !!document.querySelector('.destp .dropdown-menu'), []);
+
+  // Why this place, in the reader's language: the pane's one line.
+  const [why, setWhy] = React.useState('');
+  const ownRating = destination?.rating || null;
+  React.useEffect(() => {
+    setWhy('');
+    if (!destId) return undefined;
+    let live = true;
+    ratingWhy(destId, ownRating, lang).then((w) => { if (live) setWhy(w || ''); }).catch(() => {});
+    return () => { live = false; };
+  }, [destId, ownRating, lang]);
 
   // Photographs for the things to do.
   const doPhotos = useDoPhotos(destination?.id);
@@ -334,27 +326,15 @@ export function DestinationPage({
   // A queued jump runs once its section is on the page.
   React.useEffect(() => {
     if (!pendingJump?.id || !settled) return;
-    const sc = scrollRef.current;
-    if (!sc) return;
-    const id = pendingJump.id;
     setPendingJump(null);
-    requestAnimationFrame(() => { scrollToSection(sc, id); });
+    frameRef.current?.goTo(pendingJump.id);
   }, [pendingJump, settled]);
-
-  // G1: watch the cost post's day row in the page's scroller (below 1024 px).
-  React.useEffect(() => {
-    const root = scrollRef.current;
-    if (wide || !settled || !root || typeof IntersectionObserver === 'undefined') { setPostInView(false); return undefined; }
-    const row = root.querySelector('#pt-cost .tcard-each');
-    if (!row) { setPostInView(false); return undefined; }
-    const io = new IntersectionObserver(([e]) => setPostInView(e.isIntersecting), { root, threshold: 0 });
-    io.observe(row);
-    return () => io.disconnect();
-  }, [wide, settled, destination?.id, firstRun?.indices]);
 
   if (!destination) return null;
 
   const city = baseCity(destination.city);
+  // The page's title in the reader's language, as the card that opened it says; `city` stays the key.
+  const shownCity = baseCity(localTownName(destination.id, destination.city, lang));
   const DEST_REPORT = { layer: 'dest', id: destination.id, cc: destination.iso2, name: city };
   const d = dossier || null;
   const kf = knownFor(destination);
@@ -484,12 +464,6 @@ export function DestinationPage({
       setPdfBusy(false);
     }
   };
-  exportRef.current = exportPdf;
-
-  const onScroll = (e) => {
-    const next = e.currentTarget.scrollTop > 160;
-    setStuck((cur) => (cur === next ? cur : next));
-  };
 
   // Day trips: the dossier's trips, then the places it pairs with that are
   // not already among them, never the place itself.
@@ -547,11 +521,9 @@ export function DestinationPage({
       dest={destination}
       city={city}
       onOpenStyleSpend={onOpenStyleSpend}
-      onPlanTrip={onPlanTrip}
       onPlanDay={onPlanDay}
       doItems={doItems}
       ways={ways}
-      openSignal={cardSignal}
       saved={!!isFavorite}
       onSave={onToggleFavorite || null}
     />
@@ -577,6 +549,8 @@ export function DestinationPage({
     ),
   ].filter(Boolean);
 
+  const photos = pagePhotos(d?.gallery, city, destination.image);
+
   const p = {
     t, lang, city, destination, data, d, lat: destination.city_lat ?? destination.lat,
     lon: destination.city_lon ?? destination.lon, scrollRef, view,
@@ -591,58 +565,115 @@ export function DestinationPage({
   };
 
   // T1026: the trip card carries the ways there wherever a day prices; the
-  // section (and its jump) stays only for a place without one.
+  // section stays only for a place without one.
   const waysInCard = costRow?.dayEur != null;
-  const jumps = [
-    ['overview', 'pt-overview'], ['see', 'pt-see'], ['around', 'pt-around'], ['when', 'pt-when'],
-    ['stay', 'pt-stay'], ...(waysInCard ? [] : [['getting', 'pt-getting']]), ['practical', 'pt-practical'],
-  ].map(([key, id]) => ({ key, id, label: t(`destx.jump.${key}`) }));
 
-  // The foot bar's line: the dates and the party, as the card's fields say it.
-  const bcp47 = languages?.find?.((l) => l.code === lang)?.bcp47 || 'en-GB';
-  const shortDate = (iso) => {
-    try {
-      return new Intl.DateTimeFormat(bcp47, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-        .format(new Date(`${iso}T00:00:00Z`));
-    } catch { return iso; }
+  const facts = placeFacts({
+    carFree: /^car[- ]free\b/i.test(getting?.why || ''),
+    isVillage: destination.place?.class === 'village',
+    elevM: climateExtras(destination.climate).elevM,
+    visitH,
+    normals: d?.when?.normals || destination.climate?.normals || null,
+    best: bestMonths,
+    bestText: bestMonths?.length ? monthList(bestMonths) : '',
+    walkKm: d?.walk?.km ?? null,
+    hiking: routeRows.hiking || null,
+    crowdTier: crowd?.kind === 'tier' ? crowdText : '',
+    noCar: getting?.car_needed === false,
+  }, t, lang);
+
+  const dayEur = costRow?.dayEur;
+  const price = {
+    value: Number.isFinite(dayEur) ? <Money value={view.day(dayEur)} /> : t('money.onRequest'),
+    label: t('destx.dayCosts'),
+    onClick: () => openStyleSheet({ dest: destination.id }),
   };
-  const fromIso = firstRun?.departDate || defaults?.start || null;
-  const toIso = firstRun?.returnDate || defaults?.end || null;
-  const people = Math.max(1, Math.round(firstRun?.choices?.group_size || 2));
-  const dockInputs = [
-    fromIso && toIso ? t('settings.datesRange', { start: shortDate(fromIso), end: shortDate(toIso) }) : null,
-    people === 1 ? t('receipt.onePerson') : t('receipt.nPeople', { n: people }),
-  ].filter(Boolean).join(', ');
-  const openCard = () => {
-    scrollToSection(scrollRef.current, 'pt-cost');
-    setCardSignal((n) => n + 1);
+  const plan = onPlanTrip ? { label: t('xp.plan'), onClick: onPlanTrip } : null;
+  const tile = (extra) => (costRow ? <DayTiles id={destination.id} cost={costRow} {...extra} /> : null);
+
+  const has = {
+    see: highlights.length > 0 || doRows.length > 0 || (d?.walk?.stops || []).filter((x) => x?.name).length >= 2,
+    around: cats.some((c) => c.count > 0) || members?.length > 0,
+    when: Boolean(destination.climate || destination.crowding || festivals.length || water || destination.season || sleep),
+    getting: waysInCard || ways?.rows?.length > 0,
   };
+  const tabs = !settled ? [] : [
+    {
+      key: 'overview',
+      ids: ['pt-overview', 'pt-good', 'pt-eat', 'pt-why', 'pt-similar', 'dsk-sec-facts'],
+      node: (
+        <>
+          {tags.length > 0 && <ul className="xp-tags">{tags}</ul>}
+          {/* T765: the match, never merged into the Score. */}
+          <MatchLine place={destination} month={tripMonth} />
+          {tile()}
+          {/* The intro is written in English; in another language the page
+              shows nothing rather than an English paragraph (T446). */}
+          {leadFirst && (
+            <div className="pt-lead">
+              <p className="pt-lead-first">{leadFirst}</p>
+              {leadRest.length > 0 && <p className="pt-lead-rest">{leadRest.join(' ')}</p>}
+            </div>
+          )}
+          <KeyFacts cells={keyFacts} className="pt-facts" />
+          {/* T1208 (G9): why this place, with evidence and confidence in words. */}
+          <WhyPlace destination={destination} />
+          <DestOverview p={p} />
+          {/* Friends here (T466, T929): where the decision is made. */}
+          <FriendsWentHere destId={destination.id} destinations={data?.destinations} />
+          <Similar rows={d?.similar} data={data} indices={firstRun?.indices} t={t} view={view} onSelect={onSelect} />
+          <PageTools onPdf={d ? exportPdf : null} pdfBusy={pdfBusy} report={DEST_REPORT} />
+        </>
+      ),
+    },
+    { key: 'see', ids: ['pt-see'], solo: true, node: has.see && <DestSee p={p} /> },
+    { key: 'around', ids: ['pt-around', 'pt-trips-rail'], node: has.around && <DestAround p={p} /> },
+    { key: 'when', ids: ['pt-when'], solo: true, node: has.when && <DestWhen p={p} /> },
+    { key: 'stay', ids: ['pt-stay'], solo: true, node: city && <DestStay p={p} /> },
+    {
+      key: 'getting',
+      ids: ['pt-getting', 'pt-cost'],
+      node: has.getting && (waysInCard ? (
+        <section id="pt-cost" className="pt-inlinecost" aria-labelledby="pt-cost-h">
+          <h2 className="sr-only" id="pt-cost-h">{t('destx.dayCosts')}</h2>
+          {priceCard}
+          <PricesRefreshed record={destination} />
+        </section>
+      ) : <DestGetting p={p} />),
+    },
+    { key: 'practical', ids: ['pt-practical'], solo: true, node: <DestPractical p={p} /> },
+  ].map((x) => ({ ...x, label: t(`xp.tab.${x.key}`) }));
 
   return (
-    <div
-      ref={pageRef}
-      className="destp destp-v5 pt-page"
-      role="dialog"
-      aria-modal="true"
-      aria-label={city}
+    <PlaceFrame
+      frameRef={frameRef}
+      className="destp destp-v5"
+      subject={{ kind: 'place', id: destination.id, name: shownCity, photo: destination.image?.url || d?.gallery?.[0]?.url || '', cc: destination.iso2 }}
+      photos={photos}
+      photoFallback={{ city, iso2: destination.iso2 }}
+      claimKey={destination.id}
+      resetKey={destination.id}
+      name={shownCity}
+      iso2={destination.iso2}
+      where={countryLabel}
+      line={why}
+      facts={settled ? facts : []}
+      rating={verdict?.score != null ? verdict : null}
+      onWhy={() => setRatingOpen(true)}
+      tabs={tabs}
+      loading={!settled}
+      foot={{ price: { ...price, unit: view.total ? view.unit : t('cost.perDay') }, go: plan }}
+      aside={<FrameCard price={{ ...price, unit: view.unit }} go={plan}>{tile({ compact: true })}</FrameCard>}
+      onBack={onClose}
+      backLabel={backLabel || t('detail.backToList')}
+      skipEscapeWhen={skipEscape}
+      fav={isFavorite}
+      onFav={onToggleFavorite || null}
+      onShare={share}
+      shareLabel={t('dest.share')}
+      copied={copied}
+      copiedLabel={t('dest.linkCopied')}
     >
-      <PageBar
-        t={t}
-        backLabel={backLabel || t('detail.backToList')}
-        onBack={onClose}
-        backRef={backRef}
-        name={city}
-        nameOn={stuck}
-        fav={isFavorite}
-        onFav={onToggleFavorite || null}
-        onShare={share}
-        shareLabel={t('dest.share')}
-        onPdf={d ? exportPdf : null}
-        pdfBusy={pdfBusy}
-        copied={copied}
-        copiedLabel={t('dest.linkCopied')}
-      />
-
       {ratingOpen && (
         <RatingSheet rating={verdict} destination={destination} city={city} country={countryLabel}
           fmtScore={fmtScore} onClose={() => setRatingOpen(false)} />
@@ -655,113 +686,6 @@ export function DestinationPage({
           <Button variant="quiet" size="sm" className="destp-notice-x" onClick={() => setNotice(null)}>{t('dest.noticeDismiss')}</Button>
         </p>
       )}
-
-      <div className="destp-scroll pt-scroll" ref={scrollRef} onScroll={onScroll}>
-        <div className="pt-wrap">
-          <div className="pt-body">
-            <div className="pt-main">
-              {/* G1 (house style): the photos sit in the main column, so from
-                  1024 px the cost post's column starts at the top of the page
-                  beside them and the price is in the first view. */}
-              <GalleryStrip
-                gallery={d?.gallery}
-                city={city}
-                iso2={destination.iso2}
-                fallbackUrl={destination.image?.url}
-                destId={destination.id}
-              />
-              {/* T1024 (owner 2026-11-03: compact, clean, no travel style here):
-                  the name, then one line of where it is and how it rates, then
-                  the standing as small tags, then the intro, answer first. */}
-              <PlaceHead title={city} titleRef={titleRef} where={countryLabel} iso2={destination.iso2} tags={tags}
-                score={verdict?.score != null && (
-                  // T1029: the Score opens why it rates what it rates.
-                  <button type="button" className="pt-score" aria-haspopup="dialog"
-                    onClick={() => setRatingOpen(true)}>
-                    {/* Read as its figure and word, then what it opens (T1128,
-                        WCAG 2.5.3: the old name left out "Exceptional"). */}
-                    <ScoreChip rating={verdict} size="lg" band asText />
-                    <span className="sr-only">{`. ${t('dest.ratingTitle', { score: fmtScore(verdict.score) })}`}</span>
-                  </button>
-                )}>
-                {/* T765: the match after the rank lines, never merged into the Score. */}
-                <MatchLine place={destination} month={tripMonth} />
-              </PlaceHead>
-
-              {!settled && (
-                <div className="destp-wait" aria-busy="true">
-                  <span className="sr-only">{t('state.loading')}</span>
-                </div>
-              )}
-
-              {/* G1 (house style, orchestrator: "the day cost the first thing
-                  after the photo and the name"): below 1024 px the cost post
-                  follows the head, before the tabs; its heading is for screen
-                  readers only (the post's figures say what it is). */}
-              {settled && !wide && priceCard && waysInCard && (
-                <section id="pt-cost" className="pt-inlinecost" aria-labelledby="pt-cost-h">
-                  <h2 className="sr-only" id="pt-cost-h">{t('destx.dayCosts')}</h2>
-                  {priceCard}
-                  <PricesRefreshed record={destination} />
-                </section>
-              )}
-
-              {settled && (
-                <>
-                  {/* T1024 (owner): the tabs right under the name, so a phone
-                      shows them on its first screen; the intro and the facts
-                      open the page under them. */}
-                  <JumpBar items={jumps} scrollRef={scrollRef} ready={`${destination.id}:${!!d}`}
-                    label={t('dest.subnavAria')} />
-                  {/* The intro is written in English; in another language the
-                      page shows nothing rather than an English paragraph (T446).
-                      Its first sentence leads, the rest follows quieter. */}
-                  {leadFirst && (
-                    <div className="pt-lead">
-                      <p className="pt-lead-first">{leadFirst}</p>
-                      {leadRest.length > 0 && <p className="pt-lead-rest">{leadRest.join(' ')}</p>}
-                    </div>
-                  )}
-                  <KeyFacts cells={keyFacts} className="pt-facts" />
-                  {/* T1208 (G9): why this place, with evidence and confidence in words. */}
-                  <WhyPlace destination={destination} />
-                  <DestOverview p={p} />
-                  {/* Friends here (T466, T929), right after Good to know: the
-                      approved place for it, where the decision is made. */}
-                  <FriendsWentHere destId={destination?.id} destinations={data?.destinations} />
-                  <DestSee p={p} />
-                  <DestAround p={p} />
-                  <DestWhen p={p} />
-                  <DestStay p={p} />
-                  {!waysInCard && <DestGetting p={p} />}
-                  <DestPractical p={p} />
-                  <Similar rows={d?.similar} data={data} indices={firstRun?.indices} t={t} view={view} onSelect={onSelect} />
-                  <div className="destp-utility">
-                    <ReportProblem item={DEST_REPORT} />
-                  </div>
-                </>
-              )}
-            </div>
-            {settled && wide && <aside className="pt-side" aria-label={t('destx.dayCosts')}>{priceCard}<PricesRefreshed record={destination} /></aside>}
-          </div>
-        </div>
-      </div>
-
-      {settled && !wide && (
-        <PriceDock
-          className={postInView ? 'is-post-in-view' : ''}
-          price={Number.isFinite(costRow?.dayEur) ? <Money value={view.day(costRow.dayEur)} /> : null}
-          unit={view.unit}
-          inputs={dockInputs}
-          inputsLabel={t('destx.dockInputs', { what: dockInputs })}
-          onInputs={openCard}
-          primary={onPlanTrip ? (
-            <Button variant="primary" className="pt-dock-cta" iconStart={<RouteIcon size={18} />} onClick={onPlanTrip}>
-              {t('dest.planTrip')}
-            </Button>
-          ) : null}
-        />
-      )}
-    </div>
+    </PlaceFrame>
   );
 }

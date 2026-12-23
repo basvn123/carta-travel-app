@@ -4,6 +4,7 @@ import { Button, Switch } from '../../components/ui/index.js';
 import { ArrowLeftIcon, ShareIcon, DownloadIcon } from '../../components/Icons.jsx';
 import { formatMoney } from '../../lib/money.js';
 import { THEMES, pngSize } from './yearCardModel.js';
+import { GATE_ARCH_16, GATE_V_16 } from '../../lib/share/receipt.js';
 
 const W = 1080;
 const H = 1350;
@@ -94,15 +95,17 @@ export async function drawYearCard({ model, geo, exampleLabel = '' }) {
   ctx.textBaseline = 'top';
   ctx.fillStyle = T.fg;
   let y = 14;
-  // The Carta mark: a small plate with one stripe, then the name.
-  roundRect(ctx, 16, y + 1, 13, 9, 2);
-  ctx.fill();
-  ctx.fillStyle = T.bg;
-  ctx.fillRect(18, y + 4.5, 9, 2);
-  ctx.fillStyle = T.fg;
+  // The Viantra mark, the Gate V (the favicon's paths) in the card's ink,
+  // 8.5 x 9.8 at x 16 and centred on the name's line, then the name. The
+  // preview draws the same box (YearStudio .atlas-yc3-mk svg).
   ctx.globalAlpha = 0.9;
+  ctx.save();
+  ctx.translate(16 - 3 * 0.85, y + 0.6 - 2.5 * 0.85);
+  ctx.scale(0.85, 0.85);
+  ctx.fill(new Path2D(`${GATE_ARCH_16} ${GATE_V_16}`), 'evenodd');
+  ctx.restore();
   ctx.font = `800 11px ${font}`;
-  ctx.fillText('Carta', 34, y);
+  ctx.fillText('Viantra', 30, y);
   ctx.globalAlpha = 1;
   if (exampleLabel) {
     ctx.font = `800 10px ${font}`;
@@ -227,7 +230,7 @@ export async function exportYearCard({ model, geo, share = false, exampleLabel =
  * The recap as a PNG, drawn on a canvas in the browser (T926): no external
  * service sees it. The traveller's own photo (a data URL from a memory) or
  * the deep umber ground, the year's figures as large type, the lines under
- * them, Carta's name small at the foot.
+ * them, Viantra's name small at the foot.
  */
 async function drawRecap({ title, cells, lines, photo, foot }) {
   const canvas = document.createElement('canvas');
@@ -305,7 +308,7 @@ export async function shareRecap({ recap, t, on = null }) {
   const all = on || { countries: true, nights: true, cost: Number.isFinite(recap.avgDay), great: !!recap.cheapestGreat, best: !!recap.best, photo: !!recap.photo };
   const { title, cells, lines } = recapParts(recap, all, t);
   try {
-    const blob = await drawRecap({ title, cells, lines, photo: all.photo ? recap.photo : null, foot: 'Carta' });
+    const blob = await drawRecap({ title, cells, lines, photo: all.photo ? recap.photo : null, foot: 'Viantra' });
     if (!blob) throw new Error('canvas');
     const file = new File([blob], `carta-${recap.year}.png`, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
@@ -372,7 +375,7 @@ export function YearRecap({ recap, onBack }) {
               ))}
             </dl>
             {lines.map((l) => <p key={l} className="mt-story-line">{l}</p>)}
-            <p className="mt-story-foot">Carta</p>
+            <p className="mt-story-foot">Viantra</p>
           </div>
         </figure>
         <div className="mt-recap-side">

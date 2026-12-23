@@ -131,25 +131,50 @@ export function plannerStateFromPlan(plan, { stayTier = 'home', lifestyle = null
     carHome: c.carHome || null,
     stayTier: c.priceRequest?.stay || stayTier,
     lifestyle: c.priceRequest?.lifestyle || lifestyle,
+    // K1 round 4: the travel style's extras the trip was planned with.
+    extras: c.priceRequest?.extras || null,
   };
+}
+
+/**
+ * English picks "a" or "an" by how a number sounds: "an 8", "an 11", "an
+ * 18", "an 80", "a 10". The rating's Undo line says "You gave Germany an 8"
+ * (K1); the other languages do not use it.
+ */
+export function enArticle(n) {
+  const s = String(n);
+  return s.startsWith('8') || s === '11' || s === '18' ? 'an' : 'a';
+}
+
+/**
+ * A saved trip's whole quote (quoteTrip()'s result), the one tripFigure()
+ * reads: what the money block on My trips hands to the Costs tab's own hook
+ * (K1, reel tabs v2). Null when the catalogue cannot price any of it.
+ */
+export function tripPriced(plan, { data, stayTier, lifestyle, countryInsights = null, liveFlights = null } = {}, state = plannerStateFromPlan(plan, { stayTier, lifestyle })) {
+  if (!state || !data?.destinations) return null;
+  if (!state.stops.some((s) => data.destinations[s.destinationId])) return null;
+  // Live flight answers price the flights as the trip page does
+  // (useTripPlanner): without them My trips said ~€ 2.281 and Kosten
+  // ~€ 1.702 for one trip (K1 phase 5a; planner/trip/costs/useTripQuote.js).
+  const s = liveFlights?.size ? { ...state, liveFlights } : state;
+  try { return quoteTrip(s, { data, countryInsights }) || null; } catch { return null; }
 }
 
 /**
  * What a saved trip costs the whole party now: { total, perPerson, party,
  * est } or null when the catalogue cannot price any of it. `est` is true
- * when any part is Carta's estimate rather than the traveller's own figure,
- * which is every trip with a bed or a day Carta priced.
+ * when any part is Viantra's estimate rather than the traveller's own figure,
+ * which is every trip with a bed or a day Viantra priced.
  */
 export function tripFigure(plan, { data, stayTier, lifestyle } = {}) {
   const state = plannerStateFromPlan(plan, { stayTier, lifestyle });
-  if (!state || !data?.destinations) return null;
-  if (!state.stops.some((s) => data.destinations[s.destinationId])) return null;
-  let priced;
-  try { priced = quoteTrip(state, { data }); } catch { return null; }
+  const priced = tripPriced(plan, { data, stayTier, lifestyle }, state);
+  if (!priced) return null;
   const total = priced?.grandTotal;
   if (!Number.isFinite(total) || total <= 0) return null;
   const p = priced.parts || {};
-  const est = (p.beds || 0) + (p.days || 0) + (p.transfers || 0) + (p.between || 0) + (p.car || 0) > 0;
+  const est = (p.beds || 0) + (p.days || 0) + (p.between || 0) + (p.car || 0) > 0;
   const c = plan.choices || plan.stops?.[0]?.choices || {};
   // The one figure a trip card prints (owner 1.8: a person a day, whole
   // euros): what the trip costs one person, spread over its nights, each
@@ -166,8 +191,11 @@ export function tripFigure(plan, { data, stayTier, lifestyle } = {}) {
     foodDayPP: Number.isFinite(p.days) && p.days > 0 ? p.days / nights / head : null,
     // T943: each stop's bed a person a night at its own dates, as the plan
     // price is stored (planBedOf), or null where the traveller typed their
-    // own stay or Carta has no bed price.
+    // own stay or Viantra has no bed price.
     bedNights: (priced.stayCosts || []).map(bedNightOf),
+    // K1: the mode the engine priced for each leg between stops (train, bus,
+    // car, fly, ferry or null), for the route on the trip card.
+    legModes: (priced.legs || []).map((l) => l?.mode || null),
   };
 }
 
@@ -303,10 +331,14 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   const countries = new Set();
   const cities = new Set();
   const fromTrips = new Set();
+  // The last day of the latest trip that took the traveller to each country
+  // (K1 round 6: the countries sheet prints its month on the stamp).
+  const tripWhen = new Map();
+  const seen = (c, day) => { if (c && day && !(tripWhen.get(c) > day)) tripWhen.set(c, day); };
   let nights = 0;
   pastPlans.forEach((p) => {
     orderedUnique([...(p.countries || []), ...(p.destination_ids || []).map((id) => destinations[id]?.country)])
-      .forEach((c) => { countries.add(c); fromTrips.add(c); });
+      .forEach((c) => { countries.add(c); fromTrips.add(c); seen(c, p.end_date || p.start_date); });
     orderedUnique([...(p.cities || []), ...(p.destination_ids || []).map((id) => destinations[id]?.city)])
       .forEach((c) => cities.add(c));
     nights += nightsBetween(p.start_date, p.end_date);
@@ -314,7 +346,7 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   pastDayPlans.forEach((sp) => {
     (sp.stops || []).forEach((s) => {
       const d = destinations[s.destinationId];
-      if (d?.country) { countries.add(d.country); fromTrips.add(d.country); }
+      if (d?.country) { countries.add(d.country); fromTrips.add(d.country); seen(d.country, dayPlanEndDate(sp)); }
       if (d?.city) cities.add(d.city);
     });
     nights += Math.max(0, (sp.stops || []).reduce((n, s) => n + (s.days || 1), 0) - 1);
@@ -329,6 +361,7 @@ export function visitedRecord({ pastPlans = [], pastDayPlans = [], memories = {}
   return {
     countries: [...countries].sort((a, b) => a.localeCompare(b)),
     fromTrips,
+    tripWhen,
     cities: [...cities],
     trips: pastPlans.length + pastDayPlans.length,
     nights,
@@ -522,7 +555,7 @@ export function europeMilestones({ beenIso = [], nextIso = [], trips = [], point
 /**
  * The record's money (T926), from the spend logged on past trips only:
  *   avgDay         what a day cost a person on the trips with spend and nights
- *   vsEstimate     that figure minus Carta's estimate for the same trips, only
+ *   vsEstimate     that figure minus Viantra's estimate for the same trips, only
  *                  when every trip counted has both
  *   cheapestGreat  the lowest day a person on a trip whose place scores in
  *                  the Excellent band or above: { eur, title, score, when }

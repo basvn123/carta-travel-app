@@ -84,7 +84,7 @@ if sys.platform == "win32":
 
 sys.path.insert(0, str(HERE.parents[1] / "pipeline"))
 
-from pipeline_io import in_europe  # noqa: E402
+from pipeline_io import in_europe, write_export_drops  # noqa: E402
 from water_sources import haversine_km, load_cache  # noqa: E402
 from harvest_lakes import COUNTRIES, fold, name_tokens  # noqa: E402
 import lake_index as li  # noqa: E402
@@ -764,6 +764,46 @@ def listable(lake):
     return bool(name_tokens(lake.get("name")))
 
 
+def drop_reasons(scored, gated, deduped, rows, listed, min_score):
+    """{qid: reason} for the scored lakes that are on neither tier (D25 b;
+    pipeline/famous/coverage.py names the gate from it).
+
+    `gated` holds the ids that cleared every rated gate including the score,
+    `deduped` those still there after the dedupe. Reasons: outside_europe;
+    no_name (not even listable); dedupe and quota_cap (a rated candidate cut
+    by the dedupe, or by the region quota and the country cap); photo and
+    no_reason (the rated gate it failed, and the region floor did not take
+    it as listed: ":not_listed"); score (it cleared the photo and reason
+    gates but not the score, and the country floor did not take it:
+    ":under_floor" below FLOOR_MIN_SCORE, else ":not_in_floor")."""
+    kept = {r["id"] for r in rows} | {r["id"] for r in listed}
+    out = {}
+    for lake, comps, score10 in scored:
+        qid = lake.get("wd")
+        if not qid:
+            continue
+        if not in_europe(lake.get("lat"), lake.get("lon")):
+            out[qid] = "outside_europe"
+            continue
+        lid = li.lake_id(lake)
+        if lid in kept:
+            continue
+        if lid in gated:
+            out[qid] = "quota_cap" if lid in deduped else "dedupe"
+        elif not listable(lake):
+            out[qid] = "no_name"
+        elif not publishable(lake):
+            out[qid] = "photo:not_listed"
+        elif not li.reasons_for(lake, comps):
+            out[qid] = "no_reason:not_listed"
+        elif score10 < min_score:
+            out[qid] = ("score:under_floor" if score10 < FLOOR_MIN_SCORE
+                        and not lake.get("seed") else "score:not_in_floor")
+        else:
+            out[qid] = "other"
+    return out
+
+
 def country_water_default(lakes):
     """What an unmeasured lake in this country is worth: the median class of
     the lakes around it that DO have a reading."""
@@ -774,11 +814,88 @@ def country_water_default(lakes):
     return statistics.median(values)
 
 
+# D25 (2026-12-08): sea beaches on the lake tab. The OSM spine keeps a small
+# named water area when a beach is on its shore (osm_water.keepable), and at
+# the coast mappers draw such an area named after the beach itself: Praia do
+# Magoito, 2.8 ha, came in as a lake. The EEA bathing site beside it says what
+# water it is: `Lake` at a lake, `Coastal` or `Transitional` at the sea. A row
+# is the sea when that site is coastal and either its name says beach, marina
+# or campsite (within SEA_NAMED_KM), or it is small, close to the site and has
+# no real article (within SEA_NEAR_KM). A lake word in the name, a seed or a
+# size of SEA_MAX_KM2 keeps it whatever the site says (Lille Vejleso, Butrint).
+# Measured on the box's caches: 2,566 of 22,394 rows, nearly all beaches,
+# campsites and marinas.
+SEA_TYPES = ("Coastal", "Transitional")
+SEA_NAMED_KM = 3.0
+SEA_NEAR_KM = 1.0
+SEA_MAX_KM2 = 0.5
+SEA_MAX_SITELINKS = 5
+LAKE_WORDS = re.compile(
+    r"\b(lake|lakes|loch|lough|llyn|tarn|pond|reservoir|lago|laghetto|lac|"
+    r"etang|see|weiher|teich|meer|plas|so|soen|sjo|sjon|tjern|vatn|vatnet|"
+    r"vann|vannet|jarvi|jarv|ezers|ezeras|jezero|jazero|jezioro|liqeni|"
+    r"liqen|lagoa|lagoon|laguna|lagune|limni|embalse|estany|albufera|barragem|"
+    r"albufeira|ezer|lacul|salt lake|salina|salinas|saline|salines|salins|"
+    r"stagno|stagni|pantano)\b"
+    # Compounds (Vejleso, Bodensee, Lohjanjarvi): the ending after a stem of
+    # three letters or more.
+    r"|\b\w{3,}(soen|so|sjon|sjo|see|meer|weiher|teich|jarvi|vatnet|vatn|"
+    r"vannet|tjern|tjarn)\b")
+LAKE_WORDS_RAW = re.compile(r"λίμνη|λιμνη|λιμνοθάλασσα|езеро|озеро|язовир|блато")
+SEA_WORDS = re.compile(
+    r"\b(beach|praia|playa|platja|plage|spiaggia|spaggia|plazhi|plaza|plaz|"
+    r"paralia|strand|stranden|plaj|plaja|cala|caleta|marina|havn|havnebad|"
+    r"porto|porticciolo|port|portua|harbour|harbor|camping|campsite|campismo|"
+    r"agricampeggio|lido|bagno|badezone|badestrand|kamp|parking|car park|"
+    r"carpark|estacionamento|aparcamiento|parcare|parkplatz)\b")
+# Nordic sea names are compounds (Meri-Rastilan venesatama, Aurinkolahti,
+# Gasthamnen): the ending after a stem of three letters or more. Only checked
+# beside a coastal site, so a lake bay named -lahti or -vik stays.
+SEA_COMPOUND = re.compile(
+    r"\b\w{3,}(satama|lahti|ranta|hamn|hamnen|vik|viken|havn|havnen|bugt|"
+    r"bucht|badet|stranda|stranden)\b")
+SEA_WORDS_RAW = re.compile(r"παραλία|παραλια|πλαζ|плаж|пляж|марина|къмпинг")
+# A sea inlet is the sea whatever its size or fame (Ria de Betanzos): these
+# need only the coastal site, not the small-and-near test.
+SEA_INLET_WORDS = re.compile(
+    r"\b(ria|fjord|fjorden|fiord|bay|baia|baie|bahia|golfo|gulf|kolpos)\b")
+SEA_INLET_RAW = re.compile(r"κόλπος|κολπος|залив")
+
+
+def sea_beach(lake):
+    """True when this row is a sea beach, a marina or a campsite at the coast,
+    not a lake (see SEA_TYPES above)."""
+    water = lake.get("water") or {}
+    if water.get("type") not in SEA_TYPES or lake.get("seed"):
+        return False
+    raw = (lake.get("name") or "").lower()
+    folded = fold(lake.get("name"))
+    if LAKE_WORDS.search(folded) or LAKE_WORDS_RAW.search(raw):
+        return False
+    km = water.get("km")
+    km = 99.0 if km is None else float(km)
+    if km <= SEA_NAMED_KM and (SEA_INLET_WORDS.search(folded) or SEA_INLET_RAW.search(raw)):
+        return True
+    if (lake.get("area_km2") or 0) >= SEA_MAX_KM2:
+        return False
+    if km <= SEA_NAMED_KM and (SEA_WORDS.search(folded) or SEA_COMPOUND.search(folded)
+                               or SEA_WORDS_RAW.search(raw)):
+        return True
+    return km <= SEA_NEAR_KM and (lake.get("sitelinks") or 0) < SEA_MAX_SITELINKS
+
+
 def score_country(cc):
     rich = load_cache("rich", cc)
     if not rich or not rich.get("lakes"):
         return []
-    lakes = rich["lakes"]
+    sea = [lake for lake in rich["lakes"] if sea_beach(lake)]
+    lakes = [lake for lake in rich["lakes"] if not sea_beach(lake)]
+    if sea:
+        print(f"  {cc}: {len(sea)} sea beach(es), marina(s) or campsite(s) at the coast "
+              f"left out (EEA site Coastal), e.g. "
+              + ", ".join(str(lake.get("name")) for lake in sea[:3]))
+    if not lakes:
+        return []
     water_default = country_water_default(lakes)
     fames = [li.fame_raw(b) for b in lakes] or [1.0]
     country_max = max(fames) or 1.0
@@ -1234,6 +1351,7 @@ def main():
     filled = {}
     total = 0
     credits = set()
+    drops = {}
 
     for cc in countries:
         scored = scored_by_cc.get(cc) or []
@@ -1283,7 +1401,9 @@ def main():
                 spare.append(row)
                 if (lake.get("seed") or {}).get("why") == "famous":
                     famous_spare.append(row)
+        gated = {r["id"] for r in rows}
         rows = dedupe(rows)
+        deduped = {r["id"] for r in rows}
         kept = quota_ordered(rows, qmod)[:args.max_per_country]
         # D25: a famous lake that passed every gate is not cut by the region
         # quota or the country ceiling; it ships rated, beyond them.
@@ -1322,6 +1442,8 @@ def main():
             if row["id"] not in have:
                 listed.append(row)
                 have.add(row["id"])
+        drops.update(drop_reasons(scored, gated, deduped, rows, listed,
+                                  args.min_score))
         if not rows and not listed:
             if args.verbose:
                 print(f"  {cc}: nothing clears the gate")
@@ -1540,6 +1662,7 @@ def main():
                    ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8")
     nature_tiers.save_parts("lakes")
+    write_export_drops("lakes", drops, generated, merge=bool(wanted))
     print(f"[lakes] published {total} water bodies across {len(index)} "
           f"countries into {out_dir} (top.json holds {len(top)})")
     if filled:

@@ -23,12 +23,30 @@ export function countdownText(t, tripStart, tripEnd, now = new Date()) {
 }
 
 /**
+ * The countdown as parts for the stub on the trip's photo (K1, reel tabs v2,
+ * checkpoint D2+D3): a number and its state, so the stub prints the number
+ * big and the words small. The same calendar-day rule as countdownText.
+ *   -> null without dates, else { state: 'before', n } (n days to go, 1 is
+ *      tomorrow), { state: 'on', n, of } (day n of the trip), { state: 'past' }
+ */
+export function countdownParts(tripStart, tripEnd, now = new Date()) {
+  if (!tripStart) return null;
+  const today = dayNum(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`);
+  const start = dayNum(tripStart);
+  const end = tripEnd ? dayNum(tripEnd) : start;
+  if (today < start) return { state: 'before', n: start - today };
+  if (today <= end) return { state: 'on', n: today - start + 1, of: end - start + 1 };
+  return { state: 'past' };
+}
+
+/**
  * The trip's name as shown (T885): the traveller's own, else its places
  * ("Corfu", "Split and Hvar"). A name that is only the country a finder
  * trip landed with ("Greece" for a week in Corfu) reads as its places too.
+ * `nameOf(stop)` names a place in the reader's language (useStopNames).
  */
-export function shownTripName(name, stopDetails, lang = 'en') {
-  const places = [...new Set(stopDetails.map((s) => cityLabel(s.dest?.city || '')).filter(Boolean))];
+export function shownTripName(name, stopDetails, lang = 'en', nameOf = (s) => cityLabel(s.dest?.city || '')) {
+  const places = [...new Set(stopDetails.map((s) => nameOf(s)).filter(Boolean))];
   const countries = new Set(stopDetails.map((s) => (s.dest?.country || '').trim().toLowerCase()).filter(Boolean));
   const own = (name || '').trim();
   if (own && !countries.has(own.toLowerCase())) return own;
@@ -37,15 +55,12 @@ export function shownTripName(name, stopDetails, lang = 'en') {
 }
 
 /**
- * What is booked of what can be (T885): the flight each way (one booking
- * covers both) and each stay; a drive or a stay the traveller put in as
- * their own counts as nothing to book.
+ * What is booked of what can be (T885): counted over the trip's bookable
+ * rows (ReadyToBook.jsx bookRows), the same rows Still to book lists. G12
+ * browser pass 2: the head once counted on its own rule and said "2 of 3
+ * booked" while the list said "0 of 1"; one source keeps the two equal.
  */
-export function bookedCount({ flight, priced, ownFlight, stopDetails, stayCosts = [], booked }) {
-  const flies = !flight?.driving && Boolean(priced?.cartaFlight?.out || priced?.cartaFlight?.back || flight?.combinable || ownFlight);
-  const stays = stopDetails.map((s, i) => ({ s, i })).filter(({ s, i }) => s.dest && !stayCosts[i]?.ownAccom);
-  const bookedStays = new Set(booked?.stays || []);
-  const of = (flies ? 2 : 0) + stays.length;
-  const n = (flies && booked?.flights ? 2 : 0) + stays.filter(({ s }) => bookedStays.has(s.destinationId)).length;
-  return { n, of };
+export function bookedCount(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return { n: list.filter((r) => r?.booked).length, of: list.length };
 }

@@ -5,6 +5,8 @@
  * as a place's day price on Explore; a trip budget is the whole trip's figure
  * a person. Returns { over, gap } in euros, or null without a budget.
  */
+import { budgetKind, dayBasisSpend } from '../../lib/budgetBasis.js';
+import { spendStanding } from '../../lib/price/gaps.js';
 import { isOn } from '../../lib/flags.js';
 
 /** The people a day budget divides by. `party` is every head the caller counts, babies too; E2 (H-8, V-9,
@@ -16,19 +18,13 @@ export function budgetHeads(priced, party = 1) {
 
 /** The day figure a day budget compares: bed plus food and drink a person a day. */
 export function daySpent(priced, party, nights) {
-  return ((priced?.parts?.beds || 0) + (priced?.parts?.days || 0)) / budgetHeads(priced, party) / Math.max(1, nights);
+  return dayBasisSpend(priced?.parts, budgetHeads(priced, party), nights);
 }
 
 export function budgetCheck(priced, budget, { party = 1, nights = 0 } = {}) {
   if (!priced || !budget || !(budget.eur > 0)) return null;
-  let spent;
-  if (budget.kind === 'total') {
-    spent = priced.perPerson;
-  } else {
-    if (!(nights > 0)) return null;
-    spent = daySpent(priced, party, nights);
-  }
-  if (!Number.isFinite(spent)) return null;
-  const gap = Math.abs(budget.eur - spent);
-  return { over: spent > budget.eur, gap: Math.round(gap) };
+  // G12 (L1): the same basis the finder's ruler uses (lib/budgetBasis.js).
+  const spent = budgetKind(budget) === 'total' ? priced.perPerson : daySpent(priced, party, nights);
+  const { state, delta } = spendStanding(spent, Number(budget.eur), { slack: 0 });
+  return delta == null ? null : { over: state === 'over', gap: Math.round(Math.abs(delta)) };
 }

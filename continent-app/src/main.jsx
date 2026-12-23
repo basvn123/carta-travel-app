@@ -1,4 +1,7 @@
 import './lib/pathBoot.js';
+// K1, G15 phase 2: a costs link (#costs=) is taken out of the address before
+// anything below can read or report it; GUEST_ROUTE draws the guest page.
+import { GUEST_ROUTE } from './costs/guestBoot.js';
 // G5: the opening screen in index.html starts drawing its relief as soon as
 // the bundle runs, before React does any work.
 import { settleBootSplash } from './lib/bootSplash.js';
@@ -46,6 +49,9 @@ window.addEventListener('vite:preloadError', (event) => {
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 const StyleGuide = lazy(() => import('./styleguide/StyleGuide.jsx'));
 const showStyleGuide = new URLSearchParams(window.location.search).has('styleguide');
+// The guest page of shared costs: its own lazy chunk, no shell, no dock, no map.
+// eslint-disable-next-line react-refresh/only-export-components -- as StyleGuide above
+const GuestCosts = lazy(() => import('./costs/GuestCosts.jsx'));
 
 // After the first commit the opening screen lifts unless LoadingScreen holds
 // it (its layout effect runs before this passive one). Outside the error
@@ -60,7 +66,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BootSplashSettle />
     <ErrorBoundary>
-      {showStyleGuide ? (
+      {GUEST_ROUTE ? (
+        <I18nProvider>
+          <Suspense fallback={null}><GuestCosts /></Suspense>
+        </I18nProvider>
+      ) : showStyleGuide ? (
         <I18nProvider>
           <Suspense fallback={null}><StyleGuide /></Suspense>
         </I18nProvider>

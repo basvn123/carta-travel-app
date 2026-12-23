@@ -16,11 +16,24 @@ import { authConfigured, getSupabase } from '../lib/supabaseClient.js';
 import { reportEdgeFailure } from './edgeFailure.js';
 import { trackAiCall } from '../lib/launchEvents.js';
 import { importMime, MAX_IMPORT_FILES, MAX_IMPORT_BYTES, MAX_IMPORT_TOTAL_BYTES } from './bookingImportLogic.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
+
+/* The verify seam (?readmock, same precedent as ?coplanmock): the read answers
+ * with the trip's first stay as a confirmation, so verify_plan_trips can
+ * check that a read ticks its row (owner's answer 2) without a key. Never on
+ * unless typed, and compiled out of the production build. */
+const READ_MOCK = E2E_SEAMS && typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).has('readmock');
+function readMockAnswer(payload) {
+  const city = payload?.context?.stops?.[0]?.city || '';
+  if (!city) return { ok: false, code: 'nothing_found' };
+  return { ok: true, result: { bookings: [{ kind: 'stay', city, title: `Hotel ${city}`, code: 'MOCK-1' }], activities: [] } };
+}
 
 export {
   IMPORT_MIMES, IMPORT_ACCEPT, MAX_IMPORT_FILES, MAX_IMPORT_BYTES,
   MAX_IMPORT_TOTAL_BYTES, importMime, matchBookingRow, applyParsedBookings,
-  toInboxItems,
+  toInboxItems, readTick, handTick,
 } from './bookingImportLogic.js';
 
 /**
@@ -33,18 +46,60 @@ export async function filesToPayload(fileList) {
   let total = 0;
   const files = [];
   for (const f of list) {
-    const mime = importMime(f);
+    let mime = importMime(f);
     if (!mime) return { error: 'type', name: f.name };
-    if (f.size > MAX_IMPORT_BYTES) return { error: 'size', name: f.name };
-    total += f.size;
+    // K1 (owner 2026-12-09, "it took too long"): a phone photo is 3 to 8 MB
+    // and 12 megapixels; the model reads a booking just as well at 1600 px,
+    // and the upload and the model's image tiles shrink about tenfold. Done
+    // before the size check, so a big photo that shrinks under the cap reads.
+    let blob = f;
+    if (mime.startsWith('image/')) {
+      const small = await shrinkImage(f);
+      if (small) { blob = small; mime = 'image/jpeg'; }
+    }
+    if (blob.size > MAX_IMPORT_BYTES) return { error: 'size', name: f.name };
+    total += blob.size;
     if (total > MAX_IMPORT_TOTAL_BYTES) return { error: 'total' };
     try {
-      files.push({ mime, data: await fileToB64(f), name: f.name || '' });
+      files.push({ mime, data: await fileToB64(blob), name: f.name || '' });
     } catch {
       return { error: 'read', name: f.name };
     }
   }
   return { files };
+}
+
+const SHRINK_EDGE = 1600;
+const SHRINK_QUALITY = 0.85;
+
+/** A JPEG of the image at most SHRINK_EDGE px on its long side, or null to
+ *  send the original: one the browser cannot decode (HEIC in Chrome), one
+ *  already small, or a canvas that fails. Never throws. */
+async function shrinkImage(file) {
+  if (typeof createImageBitmap !== 'function' || typeof document === 'undefined') return null;
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file);
+    const long = Math.max(bmp.width, bmp.height);
+    if (long <= SHRINK_EDGE && file.size <= 900 * 1024) return null;
+    const k = Math.min(1, SHRINK_EDGE / long);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * k);
+    canvas.height = Math.round(bmp.height * k);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    // A PNG screenshot with transparency would turn black as a JPEG.
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const out = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', SHRINK_QUALITY));
+    // Keep whichever is smaller: a tiny PNG screenshot can beat its JPEG.
+    return out && out.size < file.size ? out : null;
+  } catch {
+    return null;
+  } finally {
+    bmp?.close?.();
+  }
 }
 
 const fileToB64 = (file) => new Promise((resolve, reject) => {
@@ -124,6 +179,7 @@ function analyzePayload(payload) {
  * plus 'nothing_found' / 'nothing_to_parse' from this endpoint.
  */
 export async function requestBookingImport(payload) {
+  if (READ_MOCK) return readMockAnswer(payload);
   // The client loads on first use; a chunk that fails to arrive is the
   // network failing, and reads as one.
   const supabase = await getSupabase().catch(() => false);

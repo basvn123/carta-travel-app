@@ -20,7 +20,7 @@ The branch was made from `origin/main` `2130dd56ee` with three `--no-ff` merges.
 | logic, wave 0a | `96fd0f9135` share links carry no person keys, the device clear is complete, co-planned trips are never counted, open-jaw flies home after out, K-1/K-3/K-4/V-5; `e71375523c` judge fixes (a failed remote sign-out still clears the device; DOM check of the `?pass=ok` strip) | Yes, judged, with the judge's fixes applied. |
 | ai, wave 1 (hygiene) | `08e05f9302` pinned Gemini chains, thinking minimal, one price table, truthful telemetry, capacity that never refuses Pass holders, Ask funnel steps; `e20d48ac13`, `dce9a6544c`, `6270fecc39` judge and follow-up fixes (`ai_consume_v2`, quota contract tests) | Judged once; the re-judge was running when halted. |
 
-New migration on the branch: `supabase/migrations/078_ai_hygiene.sql` with `_down`. It is not applied anywhere.
+New migration on the branch: `supabase/migrations/088_ai_hygiene.sql` (078 before the merge with main) with `_down`. It is not applied anywhere.
 
 ## Checks run on the combined branch (2026-11-19)
 | Check | Result |
@@ -62,7 +62,7 @@ The backlogs, progress files and wave folders are saved in the main checkout at 
 ## Owner steps raised so far
 - Re-publish the stopgap bed data (`93987631ff` place wire). Production still shows 243 measured beds.
 - After merge, pull the publish guard on the box.
-- Apply migration 078 when wave 1 merges.
+- Apply migration 088 when wave 1 merges.
 - The AI owner checks in `.work/2026-11-17-ai-north-star/handoff.md`.
 
 ## Undo

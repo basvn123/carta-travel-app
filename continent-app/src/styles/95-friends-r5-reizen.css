@@ -1,0 +1,200 @@
+/* ==== K1 round 5, lane R: Reizen (owner notes 67p and 67q, comp v13 L) ====
+   The head: a calm big title with the dock's word for the place, at the
+   right Add a booking as a round sand button and your face (MtHead.jsx).
+   The trip you are on: its photo card with the weather and the day as cream
+   chips, the menu, the name over the place and dates, and "Open reis", which
+   opens the whole trip (TripNowCard.jsx). Tokens only. */
+
+/* ---- The head ---- */
+.mte-top.r5-top {
+  gap: var(--space-3);
+  min-height: var(--mt-plate-h);
+  padding: var(--space-3) 0 var(--space-4);
+}
+
+.r5-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-fr-head);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: var(--tracking-plan);
+  overflow-wrap: break-word;
+}
+
+/* Add a booking: a sand disc, the page with a plus in terracotta. */
+.r5-book {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--mt-plate-h);
+  height: var(--mt-plate-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-disc-bg);
+  color: var(--action);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+  --icon-cut: var(--plan-disc-bg);
+}
+.r5-book:active { scale: var(--press-scale); }
+.r5-book:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .r5-book:hover { background: color-mix(in srgb, var(--action) 10%, var(--plan-disc-bg)); }
+}
+
+/* Your face: only the disc now, as big as the booking button. */
+.r5-top .mte-me,
+.r5-top .mte-me.is-guest { flex: none; margin-right: 0; }
+.r5-top .mte-me-disc {
+  width: var(--mt-plate-h);
+  height: var(--mt-plate-h);
+}
+.r5-top .mte-me-disc,
+.r5-top .mte-me-door { border-radius: var(--radius-pill); }
+
+/* ---- The trip you are on ---- */
+.r5-now {
+  position: relative;
+  height: var(--mt-hero-h);
+  margin: var(--space-4) 0 0;
+  overflow: hidden;
+  border-radius: var(--radius-mt-hero);
+  background: var(--mt-photo-ink);
+  box-shadow: var(--elev-mt-plate);
+  color: var(--action-text);
+}
+
+.r5-now-media { position: absolute; inset: 0; cursor: pointer; }
+.r5-now-media > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r5-now-media img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The fade under the words; the chips on top are cream and need none. */
+.r5-now::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  background: var(--mt-photo-fade);
+  pointer-events: none;
+}
+
+.r5-now-top {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-4);
+  left: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.r5-now-top > * { pointer-events: auto; }
+.r5-now-top:has([aria-expanded="true"]) { z-index: 5; }
+
+.r5-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--mt-menu-disc);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.r5-chip svg { color: var(--action); }
+
+.mytrips.mte .r5-now .mt-menu > .icon-btn {
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--text);
+}
+.mytrips.mte .r5-now .mt-menu > .icon-btn::before { display: none; }
+
+/* The name and where over the fade; "Open reis" at the right, or under
+   them when the name needs the room (a narrow phone, a long name). */
+.r5-now-on {
+  position: absolute;
+  z-index: 2;
+  left: var(--mte-g, var(--space-4));
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  pointer-events: none;
+}
+.r5-now-on > * { pointer-events: auto; }
+.r5-now-tx { flex: 1 1 10rem; min-width: 0; pointer-events: none; }
+
+.r5-now-name {
+  margin: 0;
+  font-size: var(--text-mt-name);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: var(--tracking-plan);
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.r5-now-where {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-body);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.r5-now-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--tap);
+  padding: 2px var(--space-4) 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  box-shadow: var(--elev-mt-disc);
+  color: var(--action);
+  font: inherit;
+  font-size: var(--text-mt-ui);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.r5-now-go svg { margin-top: -2px; }
+.r5-now-go:active { scale: var(--press-scale); }
+.r5-now-go:focus-visible { outline: var(--stroke-focus) solid var(--action-text); outline-offset: 3px; }
+
+/* Vandaag under the card: its own row on the sand tile (comp v13 L, note 69:
+   the sand tile is the card; the terracotta tint marks a locked surface). */
+.mytrips.mte .mte-today .mte-dayrow {
+  margin-top: var(--space-3);
+  background: var(--plan-disc-bg);
+}
+.mytrips.mte .mte-today .mte-dayrow-ic { border-radius: var(--radius-pill); }
+
+@media (min-width: 1024px) {
+  .r5-now { height: var(--mt-hero-h-wide); }
+  .r5-now-name { font-size: var(--text-mt-name-wide); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r5-book, .r5-now-go { transition: none; }
+  .r5-book:active, .r5-now-go:active { scale: none; }
+}

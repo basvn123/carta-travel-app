@@ -47,13 +47,16 @@ async function run(width, height) {
   await page.waitForSelector('.app', { timeout: 60000 });
   await page.waitForTimeout(1500);
 
-  const door = page.locator('.tg-door').first();
+  // K1: Friends is a place in the header (from 1024 px) and the dock (below),
+  // both `[data-nav="together"]`; the header's old `.tg-door` pill is gone.
+  const door = page.locator('[data-nav="together"]:visible').first();
   const doorVisible = await door.isVisible().catch(() => false);
   if (doorVisible) await door.click();
   else await page.goto(BASE + '?tab=together', { waitUntil: 'domcontentloaded' });
-  const how = doorVisible ? 'header door' : '?tab=together';
+  const how = doorVisible ? 'the Friends place' : '?tab=together';
 
-  const go = page.locator('.tg-out-go');
+  // The signed-out page's pill (K1 comp eOut, TogetherPage `.vr-out-go`).
+  const go = page.locator('.vr-out-go');
   const goShown = await go.waitFor({ state: 'visible', timeout: 20000 }).then(() => true).catch(() => false);
   check(`${width}: signed-out Together card shows its Sign in (${how})`, goShown);
   if (!goShown) { await page.close(); return; }

@@ -14,13 +14,22 @@
  * by rank.js. The same answers give the same trips with the same ids, and
  * are built once (memoised per answer set).
  */
-import { quoteTrip } from '../price/trip.js';
+import { quoteTrip, stayCostsOf, tripParty, tripStopDetails } from '../price/trip.js';
 import { wizardPlannerState } from '../tripTotal.js';
 import { flightStateOf, partySize, tradeoffsOf } from '../../planner/flow/tripSettings.js';
 import { buildCandidates, wantsNoCar, FINDER_INPUTS } from './candidates.js';
 import { SLOT_ROWS, ADAPTERS, buildSlots, prepareState, slotTotals } from './slots.js';
 import { planOf, finderState } from '../../planner/finder/planOf.js';
-import { budgetCompared } from '../price/gaps.js';
+import { budgetRulerFor, dayBasisSpend } from '../budgetBasis.js';
+import { foodOf } from './adapters/food.js';
+import { localFares } from './adapters/local.js';
+import { round2 } from '../math.js';
+import { destAnchor } from '../origins.js';
+import { movedOnto } from './flightDays.js';
+import { hasExtras, normalizeExtras } from '../price/extras.js';
+
+/** The style's extras (choices.extras) when they add anything, else null. */
+const extrasOfInput = (input) => (hasExtras(input.extras) ? normalizeExtras(input.extras) : null);
 
 /** A short stable hash (FNV-1a, base 36) of a string. */
 export function stableHash(s) {
@@ -41,9 +50,12 @@ export function tripId(c) {
 export function answerKey(input) {
   const s = input.settings;
   return stableHash(JSON.stringify([
+    // Every settings field the finder reads (H-3); G12 L10: what is booked fixes the dates and the places.
     FINDER_INPUTS.map((k) => s[k] ?? null), tradeoffsOf(s), input.origin?.iata || null, input.origin?.lat ?? null, input.origin?.lon ?? null,
     input.lifestyle || null, input.stayTier || null, input.baggage || null, input.ownFlight || null, input.flights?.checked || null,
     input.taste || null, Boolean(input.countryInsights),
+    // K1 round 4: the style's souvenirs and margin are in every total.
+    extrasOfInput(input),
     // T861: the home airports in reach and when each one's file was checked.
     homeAirportsOf(input).map((a) => `${a.iata}:${input.data?.flightsBy?.[a.iata]?.checked || ''}`),
     Object.keys(input.layerIndexes || {}).filter((k) => input.layerIndexes[k]).sort(),
@@ -58,7 +70,7 @@ const homeAirportsOf = (input) => (Array.isArray(input.data?.meta?.home_airports
 function plannerState(c, input) {
   const s = input.settings;
   // The flight lands at the gateway's own airport row when the catalogue has
-  // one (the engine then prices the transfer to the first stop), else at the
+  // one, else at the
   // place it serves.
   const gw = c.gateway;
   const at = gw ? (input.data?.destinations?.[gw.iata]?.tier === 'airport' ? gw.iata : gw.placeId) : null;
@@ -83,11 +95,14 @@ function plannerState(c, input) {
     // finder's flight is priced with the bag Explore and the place page use.
     baggage: input.baggage || null,
   };
-  return { ...wizardPlannerState(handOver, { lifestyle: input.lifestyle || null }), ...flightStateOf(s) };
+  // K1 round 4: the style's extras, as the planner adds them to the planned
+  // trip (useTripPlanner styleExtras), so the card's total is Finish's.
+  const extras = extrasOfInput(input);
+  return { ...wizardPlannerState(handOver, { lifestyle: input.lifestyle || null }), ...flightStateOf(s), ...(extras ? { extras } : {}) };
 }
 
 /** The data the engine prices with: the catalogue, the origin and its swept flights. */
-function quoteData(input) {
+export function quoteData(input) {
   const { data, flights, origin } = input;
   return {
     ...data,
@@ -96,10 +111,10 @@ function quoteData(input) {
   };
 }
 
-/** One candidate priced: the trip, with its quote kept beside it (not enumerable). */
-export function priceCandidate(c, input, qdata = quoteData(input), registry = {}) {
+/** What every adapter reads beside the quote. */
+function ctxOf(input, qdata) {
   const s = input.settings;
-  const ctx = {
+  return {
     data: qdata,
     countryInsights: input.countryInsights || null,
     flights: input.flights || null,
@@ -111,6 +126,97 @@ export function priceCandidate(c, input, qdata = quoteData(input), registry = {}
     ownFlight: input.ownFlight || null,
     settings: s,
   };
+}
+
+/**
+ * G12 early results (owner decision 2026-11-25, "go on"): a price floor of a
+ * candidate before it is priced, so rank 1 can be proven final early under a
+ * budget and with price first too. The beds and days are the quote's own
+ * (lib/price/trip.js stayCostsOf on the same planner state, so exact); the
+ * flight is at least the cheapest swept fare each way to any airport the
+ * trip can fly (flightFloor); the hops and a car have no
+ * sound bound before pricing and count as 0, which they never go under.
+ *   -> { perPerson   a floor of total.perPerson, whatever is priced or "Not yet"
+ *        full        a floor of total.perPerson once every line is priced (the flight's floor added)
+ *        day         the exact day-basis spend a person a night (lib/budgetBasis.js), or null
+ *        stay, food  whether those lines will have a price
+ *        flight      false when no fare exists for the trip at all (its line will be "Not yet"), else null (not known) }
+ * A wrong floor would let a wrong rank 1 through, so tests/recommendEarly.test.mjs
+ * checks it against every priced trip.
+ */
+export function priceFloor(c, input, qdata = quoteData(input)) {
+  const ctx = ctxOf(input, qdata);
+  const state = prepareState(plannerState(c, input), ctx);
+  const destinations = qdata?.destinations || {};
+  const stopDetails = tripStopDetails(state.stops, destinations, state.tripStart);
+  const stayCosts = stayCostsOf(stopDetails, state, destinations);
+  const live = (id) => SLOT_ROWS.some((r) => r.id === id && r.status === 'live');
+  // The same tests as the stay and food adapters.
+  const stay = live('stay') && stayCosts.some((x) => x?.accom);
+  const per = stayCosts.filter((x) => x && x.nights);
+  const food = live('food') && per.length > 0 && per.every((x) => foodOf(x) != null);
+  const head = Math.max(1, tripParty(state).groupSize);
+  const group = (stay ? stayCosts.reduce((n, x) => n + (x?.accomTotal || 0), 0) : 0)
+    + (food ? per.reduce((n, x) => n + foodOf(x), 0) : 0)
+    + (live('local') ? localFares({ stayCosts }) : 0);
+  // The slots round to the cent a line (slots.js), so the floor gives a few cents.
+  const perPerson = Math.max(0, group / head - 0.05);
+  // The day basis reads the quote's parts as quoteTrip sums them.
+  const parts = {
+    beds: round2(stayCosts.reduce((n, x) => n + (x?.accomTotal || 0), 0)),
+    days: round2(stayCosts.reduce((n, x) => n + (x?.groundTotal || 0), 0)),
+  };
+  const day = dayBasisSpend(parts, partySize(input.settings), c.nights);
+  const fl = live('flight') ? flightFloor(c, state, stopDetails, qdata, input) : { eur: 0, none: true };
+  return { perPerson, full: perPerson + fl.eur / head, day, stay, food, flight: fl.none ? false : null };
+}
+
+/** The cheapest fare a seat in a swept file, one way, to or from any of `airports`, any day. */
+function cheapestFare(files, dir, airports) {
+  let min = Infinity;
+  for (const f of files) {
+    for (const a of airports) {
+      for (const v of Object.values(f?.[dir]?.[a] || {})) if (Array.isArray(v) && v[0] < min) min = v[0];
+    }
+  }
+  return min;
+}
+
+/**
+ * G12 early results: the floor of the flight line for the party, before
+ * pricing, { eur, none }. The flight adapter (adapters/flight.js) prices
+ * both ways from a swept file: quoteTrip's routed airports (the arrival
+ * anchor or the first stop in, the return anchor, the last stop or the
+ * anchor home) or the gateway's own (nearLegs). Each way costs at least the
+ * cheapest fare to any of those airports on any day, a seat, times the
+ * seats that pay (bags and a lap fee only add). A typed or booked flight
+ * and driving their own car are the traveller's figures: no floor (0).
+ * `none`: no file holds a fare for those airports at all, so the line will
+ * be "Not yet" (the finder has no live fares and holds no flight).
+ */
+function flightFloor(c, state, stopDetails, qdata, input) {
+  if (state.transportPref === 'owncar' || input.ownFlight || state.ownFlight) return { eur: 0, none: false };
+  const destinations = qdata?.destinations || {};
+  const first = stopDetails[0]?.dest;
+  const last = stopDetails[stopDetails.length - 1]?.dest;
+  const anchor = state.anchorId ? destinations[state.anchorId] : null;
+  const back = state.returnAnchorId ? destinations[state.returnAnchorId] : null;
+  const gw = c.gateway?.iata || null;
+  const ins = [destAnchor(anchor), destAnchor(first), gw].filter(Boolean);
+  const outs = [destAnchor(back), destAnchor(last), destAnchor(anchor), gw].filter(Boolean);
+  const files = [...new Set([qdata?.flights, ...Object.values(qdata?.flightsBy || {})].filter(Boolean))];
+  const there = cheapestFare(files, 'to', ins);
+  const home = cheapestFare(files, 'back', outs);
+  // Both ways or no flight line at all (the adapter never prices half).
+  if (!Number.isFinite(there) || !Number.isFinite(home)) return { eur: 0, none: true };
+  const paying = Math.min(tripParty(state).groupSize, partySize(input.settings));
+  return { eur: Math.max(0, (there + home) * paying), none: false };
+}
+
+/** One candidate priced: the trip, with its quote kept beside it (not enumerable). */
+export function priceCandidate(c, input, qdata = quoteData(input), registry = {}) {
+  const s = input.settings;
+  const ctx = ctxOf(input, qdata);
   const reg = { rows: registry.rows || SLOT_ROWS, adapters: registry.adapters || ADAPTERS };
   const state = prepareState(plannerState(c, input), ctx, reg);
   const quote = quoteTrip(state, { data: qdata, countryInsights: ctx.countryInsights });
@@ -119,11 +225,15 @@ export function priceCandidate(c, input, qdata = quoteData(input), registry = {}
     country: c.country,
     iso2: c.iso2,
     places: c.places,
-    gateway: c.gateway ? { iata: c.gateway.iata, minutes: c.gateway.minutes, mode: c.gateway.mode, placeId: c.gateway.placeId, swept: c.gateway.swept } : null,
+    gateway: c.gateway ? { iata: c.gateway.iata, minutes: c.gateway.minutes, mode: c.gateway.mode, placeId: c.gateway.placeId, swept: c.gateway.swept, ...(c.gateway.booked ? { booked: true } : {}) } : null,
     // T861: the home airport the trip flies from (the cheapest door to door).
     origin: quote.cartaFlight?.home || input.origin?.iata || null,
     month: c.month,
     dates: c.dates,
+    // T855: dates the traveller fixed (an exact date, something booked) or
+    // already moved onto the flight's days do not move again.
+    datesFixed: Boolean(c.datesFromSetup || c.movedOntoFlight),
+    ...(c.shiftedBy ? { shiftedBy: c.shiftedBy } : {}),
     nights: c.nights,
     party: { adults: s.party.adults, children: s.party.kids, babies: s.party.babies, head: partySize(s) },
     shape: c.shape,
@@ -138,6 +248,12 @@ export function priceCandidate(c, input, qdata = quoteData(input), registry = {}
     signals: c.signals,
   };
   trip.slots = buildSlots({ trip, quote, state, ctx }, reg);
+  // T855: the fare sat on nearby days: the trip moves onto the flight's
+  // days and is priced again, so check-in is the day the flight lands and
+  // check-out the day the flight home leaves. The same shift both ways keeps
+  // the nights; otherwise the last place gains or loses the difference.
+  const moved = c.movedOntoFlight ? null : movedOnto(c, trip.slots.find((s) => s.id === 'flight')?.pick?.facts?.moveTo);
+  if (moved) return priceCandidate(moved, input, qdata, registry);
   // T861: the flight slot may fly from another ticked airport (the nearest
   // swept days were cheaper from there): the trip flies from where it does.
   const flownFrom = trip.slots.find((s) => s.id === 'flight')?.pick?.facts?.home;
@@ -168,14 +284,18 @@ export function keepHidden(from, to) {
  * that one quote, so the slots, the total and Finish agree to the cent:
  * pricing a swap one slot at a time missed how the lines move together.
  * A trip without its pricing context comes back with its sum only.
+ * T855: `liveDays` ([key, answer] pairs, keyed like useLiveFlights) adds
+ * the exact-day live answers the found trip looked up.
  */
-export function repriceTrip(trip) {
+export function repriceTrip(trip, liveDays = null) {
   const base = trip.base || trip;
   const ctx = trip.ctx || base.ctx;
   const st = finderState(trip);
   if (!ctx || !st) return keepHidden(trip, { ...trip, total: slotTotals(trip.slots) });
   const plan = planOf(trip);
-  const live = new Map([...(st.liveFlights || []), ...plan.liveFlights]);
+  const live = new Map([...(st.liveFlights || []), ...plan.liveFlights, ...(liveDays || [])]);
+  // The style's extras ride in `st` (plannerState), so a swap keeps them and
+  // the margin follows the swapped parts.
   const state = {
     ...st,
     stayTier: plan.stayTier || st.stayTier,
@@ -195,7 +315,8 @@ export function repriceTrip(trip) {
     ...trip,
     slots: owned,
     total,
-    budget: trip.budget ? { ...trip.budget, delta: budgetCompared({ slots: owned, total }, trip.budget.kind) - trip.budget.eur } : trip.budget,
+    // G12 (L1): the ruler keeps its basis; a day budget reads the new quote.
+    budget: trip.budget ? budgetRulerFor({ ...trip, total }, trip.budget, quote) : trip.budget,
   };
   Object.defineProperty(out, 'quote', { value: quote, enumerable: false });
   Object.defineProperty(out, 'state', { value: state, enumerable: false });
@@ -210,7 +331,8 @@ const MEMO_SIZE = 8;
 /**
  * Every priced trip for one answer set, in candidate order (rank.js
  * orders them). input: the candidates' input (candidates.js) plus
- * { lifestyle, stayTier, ownFlight, baggage (choices.baggage_key) }; `registry` ({ rows, adapters })
+ * { lifestyle, stayTier, ownFlight, baggage (choices.baggage_key),
+ * extras (choices.extras, the style's souvenirs and margin) }; `registry` ({ rows, adapters })
  * replaces config/slots.json for a test.
  */
 export function buildTrips(input, registry = null) {

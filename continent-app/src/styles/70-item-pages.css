@@ -733,4 +733,4 @@
 /* What the price covers: two columns, in and out, so the card stays short. */
 /* Full titles in the compact list rows too (owner, 2026-10-15). */
 .places-list .card.card-row .card-title { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-.places-list .card.card-row .card-title .card-open { overflow: visible; text-overflow: clip; white-space: normal; text-wrap: balance; }
+.places-list .card.card-row .card-title :is(.card-open, .places-card-name) { overflow: visible; text-overflow: clip; white-space: normal; text-wrap: balance; }   /* the name's own span too: its nowrap ran a long trail out of the row */

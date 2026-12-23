@@ -1,6 +1,6 @@
 """One grade vocabulary for every outdoor row (D24, D7).
 
-Carta's five words, one SAC table and one mountain table, and the single rule
+Viantra's five words, one SAC table and one mountain table, and the single rule
 that keeps a grade the DEM guessed from reading as alpine. Pure: no database,
 no file reads, so attributes.py, nature_tiers.py and the replay import it
 without pulling anything in.

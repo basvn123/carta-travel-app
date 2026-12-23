@@ -71,7 +71,7 @@ test("flight-first words choose the door in six languages, and only those words"
   const { patch, answered } = applyTrip(normalizeSettings({}), parseTrip("just a cheap flight", { lang: "en" }));
   assert.equal(patch.door, "flight");
   assert.ok(answered.includes("doors"));
-  // Through Tell Carta's chips the door is the words', and leaves with them.
+  // Through Tell Viantra's chips the door is the words', and leaves with them.
   const a = tellSettings(normalizeSettings({}), parseTrip("just a cheap flight", { lang: "en" }));
   assert.equal(a.settings.door, "flight");
   const b = tellSettings(a.settings, parseTrip("a week away", { lang: "en" }));
@@ -134,13 +134,14 @@ test("a flight row picked becomes a trip that prices the same flight", { skip },
   assert.equal(q.cartaFlight.back.price, row.flight.facts.back.price);
 });
 
-test("I know where: the named towns are the route, in the order named, the nights split", { skip }, () => {
+test("I know where: the named towns are the route, routed from home, the nights split", { skip }, () => {
   const lj = { kind: "place", id: "LJU", name: "Ljubljana", iso2: "SI", country: "Slovenia" };
   const one = knowTrip(inputOf(answers({ places: [lj] })));
   assert.deepEqual(one.places, [{ id: "LJU", nights: 7 }]);
   assert.ok(one.total.group > 0);
   const two = knowTrip(inputOf(answers({ places: [lj, { kind: "place", id: "PRG", name: "Prague", iso2: "CZ", country: "Czechia" }] })));
-  assert.deepEqual(two.places.map((p) => p.id), ["LJU", "PRG"]);
+  // G12 L6: routeOrder from Brussels takes Prague, the nearer, first.
+  assert.deepEqual(two.places.map((p) => p.id), ["PRG", "LJU"]);
   assert.equal(two.places.reduce((n, p) => n + p.nights, 0), 7);
   const pt = knowTrip(inputOf(answers({ places: [{ kind: "country", id: "PT", name: "Portugal", iso2: "PT", country: "Portugal" }] })));
   assert.equal(pt.iso2, "PT");
@@ -165,7 +166,7 @@ test("I've booked part of it: the bookings anchor the trip, the booked parts the
   assert.equal(made.selection.anchorId, "LIS");
   assert.deepEqual(made.booked, { flights: true, stays: ["LIS", "OPO"] });
 
-  // Only a flight: the town it lands in is the one base for the nights; Carta fills the rest.
+  // Only a flight: the town it lands in is the one base for the nights; Viantra fills the rest.
   const f = bookedTrip(fromImports(answers({ answered: [] }), [{ kind: "flight_out", city: "Prague", date: "2026-11-21", eur: null }]), destinations);
   assert.deepEqual(f.selection.stops.map((x) => x.destinationId), ["PRG"]);
   assert.equal(f.selection.ownFlight.booked, true);
@@ -177,7 +178,7 @@ test("I've booked part of it: the bookings anchor the trip, the booked parts the
   const q = quoteTrip(state, { data: { ...data, flights: sweep(), meta: { ...data.meta, selected_origin: "BRU" } } });
   assert.equal(q.cartaFlight, null);
   const free = quoteTrip({ ...state, ownFlight: null }, { data: { ...data, flights: sweep(), meta: { ...data.meta, selected_origin: "BRU" } } });
-  assert.ok(free.cartaFlight, "without the booking Carta prices the flight");
+  assert.ok(free.cartaFlight, "without the booking Viantra prices the flight");
 
   assert.equal(bookedTrip(fromImports(answers(), [{ kind: "stay", city: "Atlantis", date: "2027-05-08" }]), destinations), null);
 });

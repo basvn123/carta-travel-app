@@ -4,13 +4,57 @@
  * the node tests hold the rules without a DOM.
  */
 
-import { STUDIO_STEPS } from '../../lib/travelStyles.js';
+import { ANSWERED_LISTS, STUDIO_STEPS, kindOfCounts } from '../../lib/travelStyles.js';
 
 /** The ten steps in order (the store's own list, so a door's step and the
  *  wizard agree): four for how you stay, six for how you explore. */
 export const STEPS = STUDIO_STEPS;
 export const STAY_STEPS = STEPS.slice(0, 4);
 export const EXPLORE_STEPS = STEPS.slice(4);
+
+/**
+ * K1 round 4 (decision-b.md section 2, comp v8): the ten steps merged into
+ * five screens, nothing removed. The steps stay the doors' words (a price's
+ * "where you sleep and eat" still asks for 'spend'); a screen holds them:
+ *   who     the name, who goes and the party (step name)
+ *   stay    the bed and the table (spend)
+ *   way     the ways there, getting around, what counts most and the
+ *           trade-offs (way, around, priority)
+ *   extras  souvenirs and the margin (new, no step of its own before)
+ *   taste   shapes, likes, avoid, the kind of place and the days
+ * A group's style (mode 'group', lane G) has no taste screen: the taste is
+ * each member's own.
+ */
+export const SCREENS = ['who', 'stay', 'way', 'extras', 'taste'];
+export const GROUP_SCREENS = SCREENS.filter((s) => s !== 'taste');
+const SCREEN_OF = {
+  name: 'who', spend: 'stay', way: 'way', priority: 'way', around: 'way',
+  shapes: 'taste', likes: 'taste', avoid: 'taste', place: 'taste', days: 'taste', extras: 'extras',
+};
+/** The screen a door's step opens on ('name' and unknown steps: who). */
+export function screenOf(step, screens = SCREENS) {
+  const s = SCREEN_OF[step] || (SCREENS.includes(step) ? step : 'who');
+  return screens.includes(s) ? s : screens[0];
+}
+
+/**
+ * K1 round 4, comp v9 (note 65): which clay cover a style shows, by its
+ * party. A group's style (who.kind 'group', the group page's) is 'group';
+ * any child or baby is 'family'; then one adult 'solo', two 'couple', three
+ * to five 'friends', more a 'group' (kindOfCounts, as Explore's cards). Null with no style (the cover falls back on its tone).
+ */
+export function coverKind(style) {
+  const w = style?.who;
+  if (!w) return null;
+  if (w.kind === 'group') return 'group';
+  return kindOfCounts(Number(w.adults) || 1, Number(w.kids) || 0, Number(w.babies) || 0);
+}
+
+/** A tone's template (lib/travelStyles.js TEMPLATES), for a style that names no party. */
+const KIND_OF_TONE = { sun: 'solo', umber: 'couple', sea: 'family', lagoon: 'friends', mist: 'group' };
+
+/** The cover a style wears, by name: its party's, else its tone's template. */
+export const coverOf = (style, tone = style?.tone) => coverKind(style) || KIND_OF_TONE[tone] || 'couple';
 
 /** Which part a step belongs to, and where it stands in that part (1 based). */
 export function stepPlace(step) {
@@ -72,6 +116,19 @@ export function togglePick(list, value, max = Infinity) {
 export function draftToSave(draft) {
   if (draft.name?.trim() || draft.nameKey) return draft;
   return { ...draft, nameKey: `styles.t.${draft.who?.kind || 'couple'}` };
+}
+
+/**
+ * G12 browser pass 2 (decision §12): the draft as saved marks the list
+ * steps the traveller passed (`seen`: left with Next, or saved on), so a
+ * likes or avoid step passed with nothing picked holds as "no preference"
+ * and the trip does not ask it again. A step skipped by an early Save stays
+ * unanswered and the trip asks it. What an earlier save marked is kept.
+ */
+export function withAnswered(draft, seen) {
+  const had = draft.explore?.answered || [];
+  const answered = ANSWERED_LISTS.filter((k) => had.includes(k) || seen.has(k));
+  return { ...draft, explore: { ...draft.explore, answered } };
 }
 
 /** Whether the draft differs from where it started (the close asks first). */

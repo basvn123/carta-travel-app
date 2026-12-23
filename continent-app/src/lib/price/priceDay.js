@@ -30,6 +30,7 @@ import { foodShare, ticketShare } from '../party.js';
 import { DEFAULT_PRICE_REQUEST, carSeatsOf, costChoices, seatsOf } from './request.js';
 import { carHire } from './car.js';
 import { rule } from './config.js';
+import { extrasFor, normalizeExtras } from './extras.js';
 
 const RIDES = rule('transport.rides_per_day');
 const THIN = rule('stay.thin_obs');
@@ -143,8 +144,38 @@ function linesOf(row, req, iso2, dest = null) {
   ];
 }
 
+/**
+ * K1 round 4 (decision-b.md section 3): the style's own extras as two lines
+ * of the traveller's own (quality 'yours', never an estimate), only when
+ * set: the souvenirs a person for the trip spread over the request's nights,
+ * and the margin, a percent of the day's other included lines. Without
+ * extras there is no line and the day is what it was.
+ */
+function extraLines(lines, req, st) {
+  const x = normalizeExtras(req.extras);
+  if (!x.souvenirs && !x.buffer_pct) return [];
+  const out = [];
+  const nights = Math.max(1, req.nights || 1);
+  if (x.souvenirs > 0) {
+    out.push({ key: 'souvenirs', status: st('souvenirs', 'included'), eur: cents(x.souvenirs / nights),
+      quality: 'yours', basis: { trip_eur: x.souvenirs, nights }, provenance: null });
+  }
+  if (x.buffer_pct > 0) {
+    // The margin is a percent of every other line in the day, the
+    // souvenirs too; with one of them unpriced it has no figure either.
+    const parts = [...lines, ...out].filter((l) => l.status === 'included');
+    const known = parts.every((l) => l.eur != null);
+    const { marginEur } = extrasFor({ buffer_pct: x.buffer_pct }, parts.reduce((s, l) => s + (l.eur || 0), 0));
+    out.push({ key: 'margin', status: st('margin', 'included'), eur: known ? marginEur : null,
+      quality: known ? 'yours' : 'missing', basis: { pct: x.buffer_pct }, provenance: null });
+  }
+  return out;
+}
+
 function answer(row, req, iso2 = null, dest = null) {
-  const lines = linesOf(row, req, iso2, dest);
+  const base = linesOf(row, req, iso2, dest);
+  const off = new Set(req.excluded || []);
+  const lines = [...base, ...extraLines(base, req, (key, status) => (off.has(key) ? 'excluded' : status))];
   const counted = lines.filter((l) => l.status === 'included');
   // A day needs every included line priced: a bed or food line without data
   // leaves the day unpriced rather than cheaper (rule 8).

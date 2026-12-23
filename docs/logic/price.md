@@ -213,11 +213,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-025 Fare freshness
 - Decides: a stale fare is never shown as current.
-- Rule: a swept fare is ignored when older than: 5 days for a date up to 14 days ahead, 16 days for later dates, 32 days for dates more than 181 days ahead.
-- Constant: `flights.max_age_days` in `continent-app/config/pricing.json:1038` = { near: 5, far: 16, far_after_days: 14, late: 32, late_after_days: 181 }
+- Rule: a swept fare is ignored when older than: 5 days for a date up to 14 days ahead, 16 days for later dates, 32 days for dates more than 90 days ahead (D10: the far weeks past day 104 are searched every 4 weeks).
+- Constant: `flights.max_age_days` in `continent-app/config/pricing.json:1038` = { near: 5, far: 16, far_after_days: 14, late: 32, late_after_days: 90 }
 - Constant: `maxAgeMs` in `continent-app/src/lib/flights/flights.js:39`
 - Test: `continent-app/tests/flights.test.mjs` :: "a price older than its sweep cycle is never shown: 5 days near, 16 days far (T692, T780)"
-- Test: `continent-app/tests/flights.test.mjs` :: "a late date (past day 181, from the box every 4 weeks) may be 32 days old (T798)"
+- Test: `continent-app/tests/flights.test.mjs` :: "a late date (past day 90: the slow far weeks and the box, every 4 weeks) may be 32 days old (T798, D10)"
 - Test: `continent-app/tests/flights.test.mjs` :: "a fare at day 300, from the late tier's last weeks, is kept and found near its day (T805)"
 
 ### PRICE-026 The swept day nearest a wanted day
@@ -289,7 +289,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-034 The trip total
 - Decides: the planner's grand total and its per-person figure.
-- Rule: parts, each rounded to cents: travel (what was typed for there and home), flights (Carta's legs not typed, bags and lap fees in), airport (home to the airport and back, only when a leg is priced or typed), transfers (runway to bed and back plus a named arrival), drive (own car, legs not typed), between (stop to stop), car (hire, its parking and local driving, plus vignettes), daytrips, beds, days. grandTotal = sum of parts; perPerson = grandTotal / (adults + children). The trip keeps its own price request (`tripRequest`) so a saved trip prices again for the question it was planned with.
+- Rule: parts, each rounded to cents: travel (what was typed for there and home), flights (Carta's legs not typed, bags and lap fees in), airport (home to the airport and back, only when a leg is priced or typed), transfers (always 0 since 2026-12-22, K1 note 86: no total holds the way from the airport to the bed), drive (own car, legs not typed), between (stop to stop), car (hire, its parking and local driving, plus vignettes), daytrips, beds, days. grandTotal = sum of parts; perPerson = grandTotal / (adults + children). The trip keeps its own price request (`tripRequest`) so a saved trip prices again for the question it was planned with.
 - Constant: `quoteTrip` in `continent-app/src/lib/price/trip.js:129`; `parts`, `grandTotal` at `:560`, `:584`; `tripRequest` in `continent-app/src/lib/price/stay.js:27`
 - Test: `continent-app/tests/tripTotal.test.mjs` :: "the receipt lines always add up to the total, across the budget matrix"
 - Test: `continent-app/tests/priceTrip.test.mjs` :: "a saved trip keeps its own request"
@@ -309,7 +309,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Rule: "120,50" and "120.50" read as 120.5; blank, zero, negative or not a number reads as 0 (not typed); capped at EUR 99,999 and rounded to cents. An own price for a hop between stops (fly, ferry, train, bus, car) replaces Carta's estimate for that mode and keeps the other modes priced.
 - Constant: `paidEur` in `continent-app/src/lib/price/trip.js:59`; `OWN_LEG_MODES` in `continent-app/src/lib/price/trip.js`
 - Test: `continent-app/tests/tripTotal.test.mjs` :: "money typed with a comma or as text reads as euros, blanks as nothing"
-- Test: `continent-app/tests/tripTotal.test.mjs` :: "an own price for a leg replaces Carta's estimate, never adds to it"
+- Test: `continent-app/tests/tripTotal.test.mjs` :: "an own price for a leg replaces Viantra's estimate, never adds to it"
 
 ### PRICE-037 Carta's flight in a trip
 - Decides: which flight and which home airport the planner prices, and when Carta's fare stays out.
@@ -321,24 +321,27 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Test: `continent-app/tests/doorToDoor.test.mjs` :: "without the reach answered nothing moves: one origin, no way-to-the-airport line"
 
 ### PRICE-038 Getting around in a trip
-- Decides: what hops between stops, day trips, airport transfers, the own-car drive and vignettes add.
-- Rule: train, bus, ferry and public fares are scaled by the party's ticket share; cars and taxis are not. A day trip is the hop there and back (2 x the chosen mode); a place with no ground route prices nothing. A runway transfer with no measured km is estimated at 42 km an hour of transfer time, else EUR 0.15 a km. A train, bus or ferry there takes no airport transfer. Own car there and home: each way is half the round-trip estimate, and a direction the traveller typed replaces only that half. Vignettes: one a car (ceil(seats / 4)) for every country a car hop touches, minus the first and last country for an own-car trip.
-- Constant: `halfFor` in `continent-app/src/lib/price/trip.js:152`; `kmOf` at `:430` (42 km/h and 0.15 EUR/km inline); day trips at `:391`; vignettes at `:531`
+- Decides: what hops between stops, day trips, the own-car drive and vignettes add.
+- Rule: train, bus, ferry and public fares are scaled by the party's ticket share; cars and taxis are not. A day trip is the hop there and back (2 x the chosen mode); a place with no ground route prices nothing. No way there takes an airport transfer (K1, 2026-12-22, note 86); a transfer choice stored on an older trip is kept and never read. Own car there and home: each way is half the round-trip estimate, and a direction the traveller typed replaces only that half. Vignettes: one a car (ceil(seats / 4)) for every country a car hop touches, minus the first and last country for an own-car trip.
+- Constant: `halfFor` in `continent-app/src/lib/price/trip.js:192`; day trips at `:398`; vignettes at `:475`
 - Test: `continent-app/tests/stayPerStop.test.mjs` :: "a day trip from a base is priced there and back in Getting around"
-- Test: `continent-app/tests/tripTotal.test.mjs` :: "a train or a bus there takes no airport transfer"
-- Test: `continent-app/tests/tripTotal.test.mjs` :: "an own car typed one way keeps Carta's drive estimate for the other"
+- Test: `continent-app/tests/tripTotal.test.mjs` :: "no way there takes an airport transfer"
+- Test: `continent-app/tests/noAirportTransfer.test.mjs` :: "no total holds a transfer, every part is a number, the lines and the tiles add up"
+- Test: `continent-app/tests/tripTotal.test.mjs` :: "an own car typed one way keeps Viantra's drive estimate for the other"
 
 ### PRICE-039 The four cost tiles
 - Decides: the trip's cost in four tiles that always add up to the total.
-- Rule: Flights or Driving = travel + flights + airport (+ drive when driving); Getting around = transfers + between + car + daytrips (+ drive when flying); Stay = beds; Food = days. The travel tile is `missing` when a way there or home has no figure (not driving, not a legacy typed pair, nothing typed, no Carta cost, no typed own fare); a tile at 0 that is not missing is `empty` ("not needed"), never EUR 0.
-- Constant: `costTiles`, `tileOfLine` in `continent-app/src/lib/price/tiles.js:14`
+- Rule: Flights or Driving = travel + flights + airport (+ drive when driving); Getting around = between + car + daytrips (+ drive when flying); Stay = beds; Food = days. The travel tile is `missing` when a way there or home has no figure (not driving, not a legacy typed pair, nothing typed, no Carta cost, no typed own fare); a tile at 0 that is not missing is `empty` ("not needed"), never EUR 0.
+- Rule: Getting around with nothing to price (no leg between stops, no day trip, no hire car, not driving) is `absent`: it has no row and never reads "not yet"; one with a leg or a hire car without a figure reads "not yet" and the total "so far" (K1, 2026-12-22, note 86).
+- Constant: `aroundNeeded`, `costTiles`, `tileOfLine` in `continent-app/src/lib/price/tiles.js:18`
+- Test: `continent-app/tests/aroundAbsent.test.mjs` :: "one town by public transport: getting around is absent, the total is whole"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "tiles add up to the total: ${name}"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "no flight found marks the travel tile missing, never as a €0 price"
 - Test: `continent-app/tests/costTiles.test.mjs` :: "a drive trip's first tile is driving and holds the drive"
 
 ### PRICE-040 The composed trip on Places
 - Decides: what a place costs in the Places list and map for the traveller's dates and way there.
-- Rule: stay = the day price at the dates x nights x group (null day: unpriced). Plane total = swept return for the group (bags in) + airport transfer (route `ground_eur` one way x 2 x group) + hire where `car_needed` + stay; without a fare the flight is left out and `flight` is null. Car = fuel and tolls there and back + stay. Mode: a chosen train or bus prices that way or nothing; `any` weighs the ways on door-to-door time and cost (`chooseWay`), and a route with no fare is picked only when nothing else reaches; `plane` falls back to the car when nothing flies, `car` falls back to the plane when not drivable.
+- Rule: stay = the day price at the dates x nights x group (null day: unpriced). Plane total = swept return for the group (bags in) + hire where `car_needed` + stay; without a fare the flight is left out and `flight` is null. Car = fuel and tolls there and back + stay. Mode: a chosen train or bus prices that way or nothing; `any` weighs the ways on door-to-door time and cost (`chooseWay`), and a route with no fare is picked only when nothing else reaches; `plane` falls back to the car when nothing flies, `car` falls back to the plane when not drivable.
 - Constant: `quoteComposed` in `continent-app/src/lib/price/compose.js:54`; mode pick at `:133`
 - Test: `continent-app/tests/wayChoice.test.mjs` :: "Places (any way): a route with no fare in the sweep is not the cheapest way by leaving the flight out"
 - Test: `continent-app/tests/priceTrip.test.mjs` :: "V1 (trip): the composed Places trip and the calculator read the same day"
@@ -404,7 +407,7 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### PRICE-049 One missing-value rule for money (E1)
 - Decides: what a total, a "fits" and a price sort do when a part has no price.
-- Rule: a null is never 0 in a sum; the chain (typed, measured, country repair, typical fare) is walked first and nothing is invented below it; when it ends empty the total is partial and names what it leaves out (`sumParts`, `quoteTrip().missing`). A partial total is never "fits" or "under budget" (`budgetStanding`, `standingOf`), sorts after complete totals (`comparePartialLast`, `orderByTotal`) and stays out of price bounds, the histogram and the price filter; over budget it stays over, with its over-by figure. A day budget is held against bed plus food, never the flights (`budgetCompared`, H-8). An item the Lifestyle uses and the basket lacks makes the food spend null (A-13); an unknown currency is not converted (A-20); the budget search prices inside the whole catalogue (A-9) and says getting there is not in the total unless it prices the flight (A-10, owner default 1). The figure stays the engine's number (V1); only the label and the order are new. `gaps.js` is the only place that decides fits, tight, over and partial: the budget search's `verdictOf` and the finder's priority sort call `standingOf` and `partialLastKey`, and a test fails on a fits or tight verdict assigned anywhere else in `src/`. Behind flag E1 (`config/flags.json`, default old); with old every site answers as before.
+- Rule: a null is never 0 in a sum; the chain (typed, measured, country repair, typical fare) is walked first and nothing is invented below it; when it ends empty the total is partial and names what it leaves out (`sumParts`, `quoteTrip().missing`). A partial total is never "fits" or "under budget" (`budgetStanding`, `standingOf`), sorts after complete totals (`comparePartialLast`, `orderByTotal`) and stays out of price bounds, the histogram and the price filter; over budget it stays over, with its over-by figure. A day budget is held against bed plus food, never the flights (`lib/budgetBasis.js`, H-8); one person's verdict on it is `spendStanding`, which the finder (`budgetCompass.js`) and the trip page (`flow/budget.js`) both read. An item the Lifestyle uses and the basket lacks makes the food spend null (A-13); an unknown currency is not converted (A-20); the budget search prices inside the whole catalogue (A-9) and says getting there is not in the total unless it prices the flight (A-10, owner default 1). The figure stays the engine's number (V1); only the label and the order are new. `gaps.js` is the only place that decides fits, tight, over and partial: the budget search's `verdictOf` and the finder's priority sort call `standingOf` and `partialLastKey`, and a test fails on a fits or tight verdict assigned anywhere else in `src/`. Behind flag E1 (`config/flags.json`, default old); with old every site answers as before.
 - Constant: `continent-app/src/lib/price/gaps.js`
 - Test: `continent-app/tests/honestTotals.test.mjs` and the `totals` golden set (`tests/fixtures/logic-golden/totals.json`)
 

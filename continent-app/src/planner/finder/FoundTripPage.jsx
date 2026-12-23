@@ -1,28 +1,44 @@
-import React, { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
-import { Button, Figure, IconButton, Plate } from '../../components/ui/index.js';
+import { Button, Figure, IconButton } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
 import { HeroImage } from '../../components/HeroImage.jsx';
+import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { CountryFlag } from '../../components/CountryFlag.jsx';
+import { SheetShell } from '../../browse/SheetShell.jsx';
 import {
-  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BedIcon, BikeIcon, BootIcon, BusIcon, CalendarIcon, CarIcon, CheckIcon, ChevronDownIcon, ChevronRightIcon, CityIcon, ClockIcon, DiamondIcon, DiningIcon, FriendsIcon, HeartIcon, LakeIcon, LotusIcon, MapPinIcon, MoonIcon, MuseumIcon, MusicIcon, PalmIcon, PlaneIcon, SnowIcon, SunIcon, SwimIcon,
+  AlertIcon, ArrowLeftIcon, ArrowRightIcon, BeachIcon, BikeIcon, BootIcon, CheckIcon, ChevronRightIcon, CityIcon, DiamondIcon, DiningIcon, HeartIcon, LakeIcon, LotusIcon, MuseumIcon, MusicIcon, PalmIcon, PersonIcon, SnowIcon, SwapIcon, SwimIcon,
 } from '../../components/Icons.jsx';
+import { RouteArc } from '../flow/ticket/FlowTicket.jsx';
+import { destAnchor } from '../../lib/origins.js';
 import { prefersReducedMotion } from '../../lib/motion.js';
 import { fetchDestPoiMap } from '../../lib/appData.js';
 import { creditFor, creditLine } from '../../lib/imageCredit.js';
 import { formatMoney } from '../../lib/money.js';
 import { monthName } from '../../lib/dates.js';
 import { cityLabel } from '../../lib/placeName.js';
+import { localNameOf } from '../../lib/search/localNames.js';
+import { townNames } from '../../lib/search/startNames.js';
+import { useTownName } from '../flow/ticket/useTownName.js';
 import { CROWD_KEYS, crowdTier, dayHighs } from '../../lib/recommend/compare.js';
 import { slotTotals } from '../../lib/recommend/slots.js';
 import { useBcp47, useMonths, whenText } from '../flow/flowHooks.js';
-import { useKeepTrip } from './finderHooks.js';
+import { useExactDayFlights, useFoundMore, useKeepTrip } from './finderHooks.js';
+import { alternatives } from '../../lib/recommend/alternatives.js';
 import { useTotalDelta } from '../planHooks.js';
 import { LinePicker } from './LinePicker.jsx';
-import { MatchRing, TripCard } from './TripCard.jsx';
+import { TripCard } from './TripCard.jsx';
+import { dateSpan } from './cardModel.js';
+import { flightSlot } from './flightSlot.js';
+import { canDay, circleSizes, tripReading, unitWords } from './tripFigure.js';
 import { whoFor } from './whoFor.js';
 import {
-  budgetBadge, countryLabel, factText, groupHead, likeLabel, matchBars, pickLine, signedMoney, thereMinutes, topSights, totalLeavesOut, tripName, tripPhotos, withSlot,
+  budgetBadge, cardFacts, countryLabel, factText, groupHead, joinList, lessMore, likeLabel, matchBars, signedMoney, thereMinutes, topSights, tripPhotos, withSlot,
 } from './finderText.js';
+// The finder's own sheet first, then this page's round 2 look over it
+// (K1 Plan round 2, lane D), so the cascade holds whichever screen imports first.
+import '../../styles/87-trip-finder.css';
+import '../../styles/99-plan-r2-trip.css';
 
 // The route map rides in the map's own chunk (TripsMap.jsx), so maplibre
 // arrives only with a map and no chunk is added.
@@ -34,10 +50,6 @@ const LIKE_ICON = {
   nightlife: MusicIcon, hidden: DiamondIcon, cycling: BikeIcon, ski: SnowIcon, wellness: LotusIcon, islands: PalmIcon,
 };
 
-/** The four cost groups (DESIGN.md "Cost groups") of a finder trip's price lines. */
-const GROUP_OF = { flight: 'travel', local: 'around', stay: 'stay', food: 'food' };
-const GROUP_LABEL = { travel: 'tp.tile.flights', around: 'tp.tile.around', stay: 'tp.tile.stay', food: 'tp.tile.food' };
-
 /** The POI lists of the trip's places (public/poi shards, cached by appData). */
 function usePlacePois(ids) {
   const key = ids.join('|');
@@ -48,6 +60,28 @@ function usePlacePois(ids) {
     return () => { alive = false; };
   }, [key]);
   return state.key === key ? state.map : null;
+}
+
+/**
+ * The trip's places in the app's language (K1 Plan round 2: "Lissabon", not
+ * "Lisbon"), from a remembered pick or lane F's gazetteer lookup
+ * (lib/search/startNames.js); the catalogue's English name until one arrives.
+ */
+function usePlaceNames(ids, destinations, lang) {
+  const want = lang && lang !== 'en' ? `${lang}|${ids.join('|')}` : '';
+  const [got, setGot] = useState({ want: '', names: {} });
+  useEffect(() => {
+    if (!want) return undefined;
+    let live = true;
+    Promise.all(ids.map((id) => {
+      const known = localNameOf(id, lang);
+      const d = destinations?.[id];
+      if (known || !d?.city) return [id, known || null];
+      return townNames(d.city, d.city_lat ?? d.lat, d.city_lon ?? d.lon).then((n) => [id, n?.[lang] || null], () => [id, null]);
+    })).then((pairs) => { if (live) setGot({ want, names: Object.fromEntries(pairs) }); });
+    return () => { live = false; };
+  }, [want, destinations]); // eslint-disable-line react-hooks/exhaustive-deps -- want holds the ids and the language
+  return got.want === want ? got.names : {};
 }
 
 /**
@@ -67,14 +101,72 @@ function useCredit(url) {
   return state.url === url ? state.credit : null;
 }
 
-function Credit({ url, t }) {
+function Credit({ url, t, caption = '' }) {
   const credit = useCredit(url);
   if (!credit?.page) return null;
   const who = creditLine(credit) || t('tf.tp.commons');
   return (
     <a className="tff-tp-credit" href={credit.page} target="_blank" rel="noopener noreferrer">
+      {caption && <b>{caption}</b>}
       {t('region.photoBy', { credit: who })}
+      <HouseIcon.outLink size={16} />
     </a>
+  );
+}
+
+/**
+ * The found trip's dots (K1, reel tabs v2, checkpoint D2+D3): a sheet with
+ * Trip settings (the answers, where the list's bar was, P23), any extra row
+ * the page's caller has (the lander's Compare countries, P64) and the photo
+ * credits (moved off the photo).
+ */
+function TripMenu({ name, photos, onSettings, extra = [], t }) {
+  const [open, setOpen] = useState(false);
+  const [credits, setCredits] = useState(false);
+  const btnRef = useRef(null);
+  const pick = (fn) => { setOpen(false); fn(); };
+  return (
+    <>
+      <IconButton ref={btnRef} tone="surface" className="tff-tp-dots" label={t('tf.card.more', { name })} aria-haspopup="dialog" aria-expanded={open} haptic="tick"
+        onClick={() => setOpen(true)}>
+        <HouseIcon.moreSolid size={18} />
+      </IconButton>
+      {open && (
+        <SheetShell title={name} onClose={() => { setOpen(false); setCredits(false); }} anchorRef={btnRef} width={420} className="tff-card-sheet tff-tp-menu">
+          <ul className="tff-menu-rows">
+            {onSettings && (
+              <li>
+                <Button variant="quiet" className="tff-card-item" haptic="tick" onClick={() => pick(onSettings)}>
+                  <span className="tff-menu-disc" aria-hidden="true"><HouseIcon.style size={20} /></span>
+                  <span className="tff-menu-t">{t('pf.settings')}<small>{t('tf.tp.settingsSub')}</small></span>
+                </Button>
+              </li>
+            )}
+            {extra.map((x) => (
+              <li key={x.label}>
+                <Button variant="quiet" className="tff-card-item" haptic="tick" onClick={() => pick(x.onClick)}>
+                  <span className="tff-menu-disc" aria-hidden="true"><HouseIcon.borders size={20} /></span>
+                  <span className="tff-menu-t">{x.label}</span>
+                </Button>
+              </li>
+            ))}
+            {photos.length > 0 && (
+              <li>
+                <Button variant="quiet" className="tff-card-item" haptic="tick" aria-expanded={credits} onClick={() => setCredits((c) => !c)}>
+                  <span className="tff-menu-disc" aria-hidden="true"><HouseIcon.upload size={20} /></span>
+                  <span className="tff-menu-t">{t('tp.more.credits')}</span>
+                </Button>
+                {credits && (
+                  <div className="tff-tp-credits">
+                    {photos.map((p) => <Credit key={p.url} url={p.url} t={t} caption={p.caption} />)}
+                  </div>
+                )}
+              </li>
+            )}
+          </ul>
+        </SheetShell>
+      )}
+    </>
   );
 }
 
@@ -85,9 +177,28 @@ function Credit({ url, t }) {
  * the page's head lies on the first photo over an ink fade (`children`,
  * T881), so the name is the first thing read.
  */
-function Gallery({ photos, name, t, children = null }) {
+function Gallery({ photos, name, t, children = null, onFirst = null }) {
   const track = useRef(null);
   const [at, setAt] = useState(0);
+  // Stage 4 review: a photo still loading is the shimmer and fades in once
+  // it has loaded (as on the ranking moment), never a flat grey block. Load
+  // does not bubble, so one capture listener on the track hears every img.
+  const [ready, setReady] = useState(() => new Set());
+  const urls = photos.map((p) => p.url).join('|');
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return undefined;
+    const mark = (img) => {
+      const url = img?.closest?.('[data-url]')?.dataset.url;
+      if (url) setReady((r) => (r.has(url) ? r : new Set(r).add(url)));
+    };
+    const onLoad = (e) => { if (e.target.tagName === 'IMG') mark(e.target); };
+    el.addEventListener('load', onLoad, true);
+    el.querySelectorAll('img').forEach((img) => { if (img.complete && img.naturalWidth) mark(img); });
+    return () => el.removeEventListener('load', onLoad, true);
+  }, [urls]);
+  const firstReady = photos.length > 0 && ready.has(photos[0].url);
+  useEffect(() => { onFirst?.(firstReady); }, [firstReady, onFirst]);
   const step = () => {
     const el = track.current;
     const slide = el?.firstElementChild;
@@ -112,7 +223,7 @@ function Gallery({ photos, name, t, children = null }) {
       {children && <div className="tff-gal-ov">{children}</div>}
       <div className="tff-gal-track" ref={track} onScroll={onScroll} onKeyDown={onKeyDown} tabIndex={0} role="region" aria-label={t('tf.pv.gallery', { name })}>
         {photos.map((p, i) => (
-          <div className="tff-gal-slide" key={p.url}>
+          <div className={`tff-gal-slide${ready.has(p.url) ? ' is-ready' : ''}`} key={p.url} data-url={p.url}>
             <HeroImage url={p.url} city={p.city} iso2={p.iso2} className="tff-gal-img" maxWidth={1280} sizes="(max-width: 768px) 100vw, 640px" ratio={[3, 2]} eager={i === 0} />
           </div>
         ))}
@@ -127,14 +238,19 @@ function Gallery({ photos, name, t, children = null }) {
           </IconButton>
         </>
       )}
-      <p className="tff-gal-cap">
-        {/* House style: a caption that only repeats the page title steps back. */}
-        <span className="tff-gal-name">{cur.caption && cur.caption !== name ? cur.caption : ''}</span>
-        <span className="tff-tp-cap-end">
-          <Credit url={cur.url} t={t} />
-          {photos.length > 1 && <span className="tff-gal-pos">{t('tf.pv.pos', { n: at + 1, total: photos.length })}</span>}
-        </span>
-      </p>
+      {/* K1 Plan round 2 (lane D): the sight's name as a small glass chip at
+          the top, the position as dots on the photo (no "x of n" counter);
+          a screen reader still hears the position. A caption that only
+          repeats the page title steps back. */}
+      {cur.caption && cur.caption !== name && <p className="ft2-gal-cap"><span>{cur.caption}</span></p>}
+      {photos.length > 1 && (
+        <>
+          <span className="ft2-dots" aria-hidden="true">
+            {photos.map((p, i) => <i key={p.url} className={i === at ? 'is-on' : ''} />)}
+          </span>
+          <span className="sr-only" aria-live="polite">{t('tf.pv.pos', { n: at + 1, total: photos.length })}</span>
+        </>
+      )}
     </div>
   );
 }
@@ -149,38 +265,35 @@ function durationText(t, min) {
 }
 
 /**
- * The fact band: door to door, the weather that month, the sea, the
- * crowds, getting around and the airport, as tiles (T881): an icon on a
- * light umber ground, the label over the value. A fact the data does not hold is left out (carta-design,
- * detail page grammar), never "Not recorded".
+ * The facts (K1 Plan round 2, owner note 81 d: "lose their background"):
+ * the weather that month, the places and the crowds stand on the ground,
+ * each led by its icon in a tint circle, no panel and no dividers. The fit
+ * and then the sea fill in when one of the three is missing. The way there
+ * moved into the flight's circle (TripFigure). A fact the data does not
+ * hold is left out, never "Not recorded".
  */
-function FactBand({ trip, destinations, t, lang }) {
+function FactBand({ trip, destinations, placeName, t, lang }) {
   const month = monthName(trip.month, lang);
   const facts = [];
-  const door = durationText(t, thereMinutes(trip));
-  if (door) facts.push({ key: 'door', Icon: ClockIcon, label: t('tf.tp.door'), value: door });
   const highs = dayHighs(trip, destinations);
-  if (highs && month) facts.push({ key: 'weather', Icon: SunIcon, label: t('tf.tp.weather', { month }), value: t(highs.lo === highs.hi ? 'tf.cmp.high' : 'tf.cmp.highs', { lo: highs.lo, hi: highs.hi }) });
+  if (highs && month) facts.push({ key: 'weather', Icon: HouseIcon.sun, label: t('tf.fact.inMonth', { month }), value: t(highs.lo === highs.hi ? 'tf.fact.deg' : 'tf.fact.degs', { lo: highs.lo, hi: highs.hi }) });
+  const bases = trip.places.length;
+  facts.push({ key: 'places', Icon: HouseIcon.pin, label: trip.places.map((p) => placeName(p.id)).filter(Boolean).join(', '), value: t(bases === 1 ? 'tf.fact.place1' : 'tf.fact.places', { n: bases }) });
+  const crowd = crowdTier(trip, destinations);
+  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: HouseIcon.people, label: t('tf.fact.crowds'), value: t(CROWD_KEYS[crowd]) });
+  if (Number.isFinite(trip.match?.pct)) facts.push({ key: 'match', Icon: HouseIcon.prioBalance, label: t('tf.tp.fit'), value: `${trip.match.pct}%` });
   // The sea that month (climate.water_c, NASA MUR SST) where the wire carries
   // it; read here rather than through lib/waterFacts.js, whose import split a
   // preloaded chunk (37 preloads).
   const sea = trip.places.map((p) => destinations?.[p.id]?.climate?.water_c?.[trip.month - 1]).find(Number.isFinite);
-  if (Number.isFinite(sea) && month) facts.push({ key: 'sea', Icon: SwimIcon, label: t('tf.tp.sea', { month }), value: t('tf.cmp.high', { lo: Math.round(sea) }) });
-  const crowd = crowdTier(trip, destinations);
-  if (crowd != null && CROWD_KEYS[crowd] && month) facts.push({ key: 'crowds', Icon: FriendsIcon, label: t('tf.pv.crowds', { month }), value: t(CROWD_KEYS[crowd]) });
-  const local = trip.slots.find((s) => s.id === 'local');
-  if (local?.pick?.labelKey) facts.push({ key: 'around', Icon: BusIcon, label: t('tp.tile.around'), value: t(local.pick.labelKey) });
-  const gw = trip.gateway;
-  const airportCity = gw?.iata ? cityLabel(destinations?.[gw.iata]?.city || destinations?.[gw.placeId]?.city || '') : '';
-  if (gw?.iata && trip.slots.find((s) => s.id === 'flight')?.pick?.id !== 'drive') {
-    facts.push({ key: 'airport', Icon: PlaneIcon, label: t('tf.tp.airport'), value: airportCity ? t('tf.tp.airportVal', { city: airportCity, iata: gw.iata }) : gw.iata });
-  }
+  if (Number.isFinite(sea) && month) facts.push({ key: 'sea', Icon: SwimIcon, label: t('tf.fact.sea', { month }), value: t('tf.fact.deg', { lo: Math.round(sea) }) });
   if (!facts.length) return null;
   return (
-    <dl className="tff-tp-facts" aria-label={t('tf.tp.factsLabel')}>
-      {facts.map(({ key, Icon, label, value }) => (
-        <div key={key} className="tff-tp-fact" data-fact={key}>
-          <dt><span className="tff-tp-fact-ic" aria-hidden="true"><Icon size={18} /></span>{label}</dt>
+    <dl className="ft2-facts" aria-label={t('tf.tp.factsLabel')}>
+      {facts.slice(0, 4).map(({ key, Icon, label, value }) => (
+        <div key={key} className="ft2-fact" data-fact={key}>
+          <span className="ft2-fact-ic" aria-hidden="true"><Icon size={22} /></span>
+          <dt>{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -188,138 +301,273 @@ function FactBand({ trip, destinations, t, lang }) {
   );
 }
 
-/** The icon of each cost group's line (T882). */
-const GROUP_ICON = { travel: PlaneIcon, around: BusIcon, stay: BedIcon, food: DiningIcon };
+/** The traveller's chosen reading on a found trip, kept on the device: the
+ *  whole trip for the group until they flip it (the figure the list shows).
+ *  Display only; the trip and its sums do not change. */
+const PRICE_VIEW_KEY = 'viantra.foundPrice.v1';
+function usePriceView() {
+  const [view, setView] = useState(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem(PRICE_VIEW_KEY) || 'null');
+      return { span: raw?.span === 'day' ? 'day' : 'trip', group: raw?.group !== false };
+    } catch { return { span: 'trip', group: true }; }
+  });
+  const change = (next) => setView((prev) => {
+    const out = { ...prev, ...next };
+    try { window.localStorage.setItem(PRICE_VIEW_KEY, JSON.stringify(out)); } catch { /* storage off */ }
+    return out;
+  });
+  return [view, change];
+}
+
+/** Each part's circle: its icon and its name for a screen reader. */
+// Food as a fork and knife, as the comp draws it.
+const PART_ICON = { stay: HouseIcon.bed, food: DiningIcon, local: HouseIcon.aroundTransit, extras: HouseIcon.souvenirs, activities: HouseIcon.pickActivities };
+const PART_NAME = { stay: 'tf.pc.theBed', food: 'tp.tile.food', local: 'tp.tile.around', extras: 'tp.tile.extras' };
+
+/** The way there as the card has it: "2 h 40, direct", or the drive's time. */
+function wayText(trip, destinations, t) {
+  const way = cardFacts(trip, destinations);
+  if (!Number.isFinite(way.minutes) || way.minutes <= 0) return '';
+  const time = way.minutes >= 60
+    ? t('tf.pick.duration', { h: Math.floor(way.minutes / 60), m: String(Math.round(way.minutes % 60)).padStart(2, '0') })
+    : durationText(t, way.minutes);
+  if (way.way === 'car' || way.stops == null) return time;
+  return [time, way.stops === 0 ? t('tf.fact.direct') : way.stops === 1 ? t('flight.stop1') : t('flight.stops', { n: way.stops })].join(', ');
+}
+
+/** One word you can flip: its icon, the word, and a small swap disc that turns. */
+function Flip({ icon, word, to, flipped, onFlip, t }) {
+  return (
+    <Pressable className={`ft2-flip${flipped ? ' is-f' : ''}`} haptic="tick" aria-label={`${word}, ${t('ft.r2.flipTo')}: ${to}`} onClick={onFlip}>
+      <span className="ft2-flip-ic" aria-hidden="true">{icon}</span>
+      <span className="ft2-flip-w">{word}</span>
+      <span className="ft2-flip-sw" aria-hidden="true"><SwapIcon size={15} /></span>
+    </Pressable>
+  );
+}
 
 /**
- * The price card (T882, the owner's "Wat het kost" review 2026-10-30):
- * compact by default, the total for the group, the price a person, the
- * cost bar in the four cost colours and the budget line; one Breakdown
- * button at its top opens the four lines, each with its icon on its cost
- * colour, a line with choices opening its picker. Public transport that
- * finds no fare shows NotYet, never a zero (the opened price rule). Then
- * save and Plan this trip, the page's one primary, which on a phone lives
- * in the bar pinned above the nav (PlanDock) instead. Sticky beside the
- * page from 1024 px.
+ * The price on a found trip (K1 Plan round 2, owner notes 82 and 83, comp
+ * v4): one figure, large; under it two words to flip, "Voor 2" and "Per
+ * persoon", "Hele reis" and "Per dag" (kept on the device); the words say
+ * what is in it ("zonder de vlucht"). No row of other figures. Then the
+ * split as circles on the ground: the bed, the food, any other priced line,
+ * and the flight in its own slot in one of three states (flightSlot.js):
+ * open (a dashed ring, "Zoek", opening the flight sheet), none ("Geen
+ * vlucht" with "Trein of auto", opening the trip's settings) or priced (its
+ * fare in the sum). Each circle's area follows its amount, the circles
+ * follow the flips, their printed figures add up to the big figure
+ * (tripFigure.js), and each is a button to the sheet it opened before. A
+ * line with no figure yet stands apart as a quiet chip, out of the sum.
  */
-function PriceCard({ trip, t, lang, onLine, onPlan, keeper, name, ui, delta = null }) {
-  const { NotYet } = ui;
-  const [open, setOpen] = useState(false);
-  const bodyId = useId();
-  const airlines = ui.useAirlines();
-  const airline = (code) => ui.airlineName(airlines, code);
+function TripFigure({ trip, settings, destinations, t, lang, onLine, onGround, delta = null }) {
+  const [pv, setPv] = usePriceView();
+  const [moved, setMoved] = useState(false);
   const head = groupHead(trip);
-  const partial = totalLeavesOut(trip);
-  const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
-  const lines = trip.slots.filter((s) => GROUP_OF[s.id]);
-  const parts = lines.filter((s) => (s.eurGroup ?? 0) > 0);
-  const sum = parts.reduce((n, s) => n + s.eurGroup, 0);
-  const money = (eur) => formatMoney(eur, { precision: 'cents', locale: lang });
-  const flight = trip.slots.find((s) => s.id === 'flight');
-  const driving = flight?.pick?.id === 'drive';
-  const codes = !driving && trip.origin && trip.gateway?.iata ? t('tf.tp.codes', { from: trip.origin, to: trip.gateway.iata }) : '';
-  const pp = head > 1 && Number.isFinite(trip.total?.perPerson) ? formatMoney(trip.total.perPerson, { locale: lang }) : null;
-  const badge = budgetBadge(trip, { locale: lang });
-  const unpriced = (s) => s.eurGroup == null || (s.id === 'local' && s.pick?.id === 'public' && s.eurGroup === 0);
-  return (
-    <section className="tff-tp-price" aria-labelledby="tff-tp-price-h">
-      <div className="tff-cost-top">
-        <h2 className="tff-tp-price-h" id="tff-tp-price-h">{t('tf.tp.price')}</h2>
-        <Button variant="secondary" size="sm" className="tff-cost-tog" aria-expanded={open} aria-controls={bodyId}
-          iconEnd={<ChevronDownIcon size={16} />} onClick={() => setOpen((v) => !v)}>
-          {t(open ? 'tf.cost.close' : 'tf.cost.open')}
-        </Button>
-      </div>
-      {/* House style: the trip total on the signpost plate, as the trip page
-          prints its total; it rolls once only after the traveller's own swap
-          of a line (useTotalDelta), never on its own. */}
-      <Plate variant="total" className="tff-tp-total"
-        name={<span className="tff-tp-unit">{t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head })}</span>}
-        fig={(
-          <span className="tff-tp-eur money">
-            {Number.isFinite(group)
-              ? <Figure value={group} mine={delta != null} still={delta == null} />
-              : t('money.onRequest')}
-          </span>
-        )}
-      >
-        {/* What the last swap did to the total, for three seconds (useTotalDelta). */}
-        {delta != null && Math.abs(delta) >= 1 && <span className="tff-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
-      </Plate>
-      {pp && <p className="tff-cost-pp">{t(partial ? 'tf.card.ppPartial' : 'tf.card.ppAll', { eur: pp })}</p>}
-      {parts.length > 1 && sum > 0 && (
-        <span className="tff-tp-costbar" aria-hidden="true">
-          {parts.map((s) => <span key={s.id} className={`is-${GROUP_OF[s.id]}`} style={{ flexGrow: s.eurGroup / sum }} />)}
+  const dayOk = canDay(trip);
+  const r = tripReading(trip, { group: pv.group, day: dayOk && pv.span === 'day' });
+  const fs = flightSlot(trip, settings);
+  const money = (eur) => formatMoney(eur, { locale: lang });
+  const words = unitWords(fs, r.apart).map((k) => t(`ft.r2.u.${k}`));
+  const groupWord = t('ft.r2.forN', { n: head });
+  const whoWord = r.group ? groupWord : t('ft.r2.perPerson');
+  const spanWord = r.day ? t('ft.r2.perDay') : t('ft.r2.wholeTrip');
+  const flip = (next) => { setMoved(true); setPv(next); };
+  const sizes = circleSizes(r.parts);
+  const slotOf = (id) => trip.slots.find((s) => s.id === id);
+  const opens = (id) => { const s = slotOf(id); return Boolean(s && (s.options?.length || s.id === 'flight')); };
+  const sub = (id) => {
+    if (r.day) return t(id === 'stay' ? 'ft.r2.aNight' : 'ft.r2.aDay');
+    if (id === 'stay') return t('tf.keep.nights', { n: trip.nights });
+    if (id === 'food') return t('tf.pc.days', { n: trip.nights });
+    return t(PART_NAME[id] || slotOf(id)?.labelKey || id);
+  };
+  // The fig's own change note after a line was swapped (useTotalDelta), on the group's whole trip only.
+  const showDelta = !r.day && r.group && delta != null && Math.abs(delta) >= 1;
+
+  const part = ({ id, eur }) => {
+    const Icon = PART_ICON[id] || HouseIcon.euro;
+    const { k, inside } = sizes[id] || { k: 1, inside: true };
+    const name = t(PART_NAME[id] || slotOf(id)?.labelKey || id);
+    const body = (
+      <>
+        <span className="ft2-bub-c" style={{ '--k': k }} aria-hidden={inside ? undefined : 'true'}>
+          <Icon size={inside ? 22 : 18} />
+          {inside && <b className="money" data-eur={eur}>{money(eur)}</b>}
         </span>
+        {!inside && <b className="money ft2-bub-out" data-eur={eur}>{money(eur)}</b>}
+        <small>{sub(id)}</small>
+      </>
+    );
+    const cls = `ft2-bub is-${id}${inside ? '' : ' is-small'}`;
+    return opens(id) ? (
+      <Pressable key={id} className={cls} haptic="tick" data-part={id}
+        aria-label={t('tf.rc.openLine', { line: [name, sub(id) !== name ? sub(id) : ''].filter(Boolean).join(', '), price: money(eur) })}
+        onClick={() => onLine(id)}>
+        {body}
+      </Pressable>
+    ) : <div key={id} className={cls} data-part={id}>{body}</div>;
+  };
+
+  const flightPart = r.parts.find((p) => p.id === 'flight');
+  const flightItem = () => {
+    if (fs.state === 'priced' && flightPart) {
+      const { k, inside } = sizes.flight || { k: 1, inside: true };
+      const Icon = fs.kind === 'car' ? HouseIcon.car : HouseIcon.flight;
+      const name = t(fs.kind === 'car' ? 'tp.tile.driving' : 'tf.pc.getThere');
+      const under = r.day ? t('ft.r2.aDay') : fs.estimate ? t('ft.r2.estimate') : (wayText(trip, destinations, t) || t('ft.r2.thereBack'));
+      return (
+        <Pressable key="flight" className={`ft2-bub is-flight${inside ? '' : ' is-small'}`} haptic="tick" data-part="flight" data-state="priced"
+          aria-label={t('tf.rc.openLine', { line: `${name}, ${under}`, price: money(flightPart.eur) })} onClick={() => onLine('flight')}>
+          <span className="ft2-bub-c" style={{ '--k': k }}>
+            <Icon size={inside ? 22 : 18} />
+            {inside && <b className="money" data-eur={flightPart.eur}>{money(flightPart.eur)}</b>}
+          </span>
+          {!inside && <b className="money ft2-bub-out" data-eur={flightPart.eur}>{money(flightPart.eur)}</b>}
+          <small>{under}</small>
+        </Pressable>
+      );
+    }
+    if (fs.state === 'none') {
+      const inner = (
+        <>
+          <span className="ft2-bub-c" aria-hidden="true"><HouseIcon.flight size={20} /><b>{t('ft.r2.fly.none')}</b></span>
+          <small className={onGround ? 'is-way' : ''}>{t('ft.r2.fly.ground')}{onGround && <ChevronRightIcon size={14} />}</small>
+        </>
+      );
+      return onGround ? (
+        <Pressable key="flight" className="ft2-bub is-fly-none" haptic="tick" data-part="flight" data-state="none" aria-label={t('ft.r2.fly.noneLabel')} onClick={onGround}>{inner}</Pressable>
+      ) : <div key="flight" className="ft2-bub is-fly-none" data-part="flight" data-state="none" role="note" aria-label={t('ft.r2.fly.noneLabel')}>{inner}</div>;
+    }
+    // Open: the trip flies, no fare yet. The flight sheet searches the day live.
+    return (
+      <Pressable key="flight" className="ft2-bub is-fly-open" haptic="tick" data-part="flight" data-state="open" aria-label={t('ft.r2.fly.findLabel')} onClick={() => onLine('flight')}>
+        <span className="ft2-bub-c" aria-hidden="true"><HouseIcon.flight size={20} /><b>{t('ft.r2.fly.find')}</b></span>
+        <small>{t('ft.r2.fly.name')}</small>
+      </Pressable>
+    );
+  };
+
+  const items = [...r.parts.filter((p) => p.id !== 'flight').map(part), flightItem()];
+  // The row fits the width: the largest circle shrinks so the sized circles,
+  // the flight's fixed ring and the plus signs sit on one line (CSS reads
+  // --sumk and --fixed against the row's own width).
+  const sized = r.parts.filter((p) => p.id !== 'flight' || fs.state === 'priced');
+  const splitFit = {
+    '--sumk': Math.max(1, sized.reduce((a, p) => a + (sizes[p.id]?.k || 0), 0)),
+    '--fixed': `${(items.length - 1) * 24 + (fs.state === 'priced' ? 0 : 78)}px`,
+  };
+  const apart = r.apart.filter((id) => id !== 'flight');
+  const badge = budgetBadge(trip, { locale: lang });
+  const readLabel = [spanWord, head > 1 ? whoWord : ''].filter(Boolean).join(', ');
+
+  return (
+    <section className="ft2-price tff-tp-price" aria-labelledby="tff-tp-price-h">
+      <h2 className="sr-only" id="tff-tp-price-h">{t('tf.tp.price')}</h2>
+      <p className="ft2-fig">
+        <span className="ft2-fig-n money" data-eur={r.total ?? undefined}>
+          {r.total != null ? <Figure value={r.total} mine={moved || delta != null} still={!moved && delta == null} label={readLabel} /> : t('money.onRequest')}
+        </span>
+        {showDelta && <span className="tff-delta ft2-delta" role="status">{signedMoney(delta, { locale: lang })}</span>}
+      </p>
+      {(head > 1 || dayOk) && (
+        <div className="ft2-flips">
+          {head > 1 && (
+            <Flip t={t} flipped={!r.group} word={whoWord} to={r.group ? t('ft.r2.perPerson') : groupWord}
+              icon={r.group ? <HouseIcon.people size={18} /> : <PersonIcon size={18} />} onFlip={() => flip({ group: !r.group })} />
+          )}
+          {dayOk && (
+            <Flip t={t} flipped={r.day} word={spanWord} to={r.day ? t('ft.r2.wholeTrip') : t('ft.r2.perDay')}
+              icon={<HouseIcon.calendar size={18} />} onFlip={() => flip({ span: r.day ? 'trip' : 'day' })} />
+          )}
+        </div>
       )}
-      <div className={`tff-cost-body${open ? ' is-open' : ''}`} id={bodyId} inert={open ? undefined : ''}>
-        <ul className="tff-tp-lines" aria-label={t('tf.cost.lines')}>
-          {lines.map((s) => {
-            const g = GROUP_OF[s.id];
-            const Icon = g === 'travel' && driving ? CarIcon : GROUP_ICON[g];
-            const label = g === 'travel' && driving ? t('tp.tile.driving') : t(GROUP_LABEL[g]);
-            const none = unpriced(s);
-            const opens = !none && (s.options?.length || s.id === 'flight');
-            const sub = s.id === 'flight' && codes ? [codes, s.eur != null ? pickLine(s, { t, airline }) : ''].filter(Boolean).join(', ') : (s.eur != null ? pickLine(s, { t, airline }) : '');
-            const body = (
-              <>
-                <span className={`tff-cost-ic is-${g}`} aria-hidden="true"><Icon size={18} /></span>
-                <span className="tff-cost-name"><b>{label}</b>{sub && <small>{sub}</small>}</span>
-                <span className="tff-tp-line-fig">{none ? <NotYet /> : <span className="money">{money(s.eurGroup)}</span>}</span>
-              </>
-            );
-            return (
-              <li key={s.id} className={`tff-tp-line is-${g}`}>
-                {opens ? (
-                  <Button variant="quiet" className="tff-tp-line-btn" iconEnd={<ChevronRightIcon size={16} />}
-                    aria-label={t('tf.rc.openLine', { line: label, price: money(s.eurGroup ?? s.eur) })} onClick={() => onLine(s.id)}>
-                    {body}
-                  </Button>
-                ) : <div className="tff-tp-line-btn is-static">{body}</div>}
-              </li>
-            );
+      {words.length > 0 && <p className="ft2-unit">{words.join(', ')}</p>}
+      <div className="ft2-split" role="group" aria-label={t('tf.cost.lines')} style={splitFit}>
+        {items.map((node, i) => (
+          <React.Fragment key={node.key}>
+            {i > 0 && <span className="ft2-op" aria-hidden="true">+</span>}
+            {node}
+          </React.Fragment>
+        ))}
+      </div>
+      {(apart.length > 0 || badge) && (
+        <ul className="ft2-notes">
+          {apart.map((id) => {
+            const Icon = PART_ICON[id] || HouseIcon.euro;
+            return <li key={id} className="ft2-note is-apart" data-part={id}><Icon size={16} />{t('ft.r2.notYet', { line: t(PART_NAME[id] || slotOf(id)?.labelKey || id) })}</li>;
           })}
+          {badge && (
+            <li className={`ft2-note${badge.over ? ' is-over' : ''}`}>
+              {badge.over ? <AlertIcon size={16} /> : <CheckIcon size={16} />}{t(badge.key, badge.vars)}
+            </li>
+          )}
         </ul>
-      </div>
-      {badge && (
-        <p className={`tff-cost-fit${badge.over ? ' is-over' : ''}`}>
-          {badge.over ? <AlertIcon size={14} /> : <CheckIcon size={14} />}{t(badge.key, badge.vars)}
-        </p>
       )}
-      <div className="tff-tp-acts">
-        <IconButton
-          tone="surface"
-          className={`tff-pv-heart${keeper.isKept(trip.id) ? ' is-kept' : ''}`}
-          pressed={keeper.isKept(trip.id)}
-          label={t('tf.keep.one', { name })}
-          onClick={() => keeper.toggle(trip)}
-        >
-          <HeartIcon size={18} />
-        </IconButton>
-        <Button variant="primary" className="tff-tp-plan" onClick={() => onPlan(trip)}>{t('tf.rc.plan')}</Button>
-      </div>
     </section>
   );
 }
 
 /**
- * The phone's pinned bar (T882): the total and Plan this trip above the
- * nav, so the decision is one tap away while reading; under 1024 px only,
- * where the price card's own button hides (one primary at a time).
+ * The page's one main action (comp v4): one terracotta pill, "Plan deze
+ * reis" with the group's whole-trip total and its words inside, and an arrow
+ * disc. No glass bar. Pinned at the foot under 1024 px (`dock`), in the
+ * price column beside the page from 1024 px (`side`); CSS shows one.
+ * Planning lands at once (planOf), so the pill has no working state.
  */
-function PlanDock({ trip, t, lang, onPlan }) {
+function PlanGo({ trip, settings, t, lang, onPlan, where }) {
   const head = groupHead(trip);
-  const partial = totalLeavesOut(trip);
-  const group = Number.isFinite(trip.total?.group) ? trip.total.group : trip.total?.perPerson;
+  const r = tripReading(trip, { group: true });
+  // The pill says the flight's word only; "tot nu toe" stays under the figure, beside its chip (one line at 360).
+  const words = unitWords(flightSlot(trip, settings), r.apart).filter((k) => k !== 'soFar').map((k) => t(`ft.r2.u.${k}`));
+  const who = head === 1 ? t('ft.r2.go.forYou') : t('ft.r2.go.forN', { n: head });
+  const line = r.total != null ? [`${formatMoney(r.total, { locale: lang })} ${who}`, ...words].join(', ') : t('money.onRequest');
   return (
-    <div className="tff-tp-dock">
-      <p className="tff-dock-total">
-        <span className="money">{Number.isFinite(group) ? formatMoney(group, { locale: lang }) : t('money.onRequest')}</span>
-        <span>{t(`tf.card.${head === 1 ? 'forYou' : 'forN'}${partial ? 'Partial' : ''}`, { n: head })}</span>
-      </p>
-      <Button variant="primary" className="tff-dock-plan" onClick={() => onPlan(trip)}>{t('tf.rc.plan')}</Button>
+    <div className={`ft2-go-wrap is-${where}`}>
+      <Pressable className="ft2-go" data-foot="main" haptic="confirm" onClick={() => onPlan(trip)}>
+        <span className="ft2-go-t"><b>{t('tf.rc.plan')}</b><small className="money">{line}</small></span>
+        <span className="ft2-go-disc" aria-hidden="true"><HouseIcon.arrow size={24} /></span>
+      </Pressable>
     </div>
   );
+}
+
+/**
+ * The route (comp v4): the ticket's own arc (RouteArc, round ends that never
+ * stretch) from the start to each place and home again; each place a round
+ * photo stamp with its name and nights, the start with its dates at both
+ * ends. Several places, several stamps; a long route scrolls sideways.
+ */
+function RouteStamps({ trip, settings, destinations, airportNames, placeName, t, lang }) {
+  const start = settings?.from;
+  const from = cityLabel(useTownName(start?.name || airportNames?.[trip.origin] || '', start?.lat, start?.lng, lang) || '') || '';
+  const day = (iso) => (iso ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`)) : '');
+  const arc = (k) => <li key={`arc-${k}`} className="ft2-arc" aria-hidden="true"><RouteArc /></li>;
+  const end = (k, iso) => (
+    <li key={k} className="ft2-end">
+      <i aria-hidden="true" />
+      <b>{from}</b>
+      {iso && <span>{day(iso)}</span>}
+    </li>
+  );
+  const stops = [];
+  if (from) stops.push(end('from', trip.dates?.out));
+  trip.places.forEach((p, i) => {
+    const d = destinations?.[p.id];
+    if (stops.length) stops.push(arc(i));
+    stops.push(
+      <li key={p.id} className="ft2-stamp">
+        <span className="ft2-stamp-ph">
+          {d?.image?.url ? <HeroImage url={d.image.url} city={d.city} iso2={d.iso2} className="ft2-stamp-img" maxWidth={320} sizes="80px" ratio={[1, 1]} /> : <HouseIcon.pin size={26} />}
+        </span>
+        <b>{placeName(p.id)}</b>
+        <span>{t('tf.keep.nights', { n: p.nights })}</span>
+      </li>,
+    );
+  });
+  if (from) { stops.push(arc('home')); stops.push(end('home', trip.dates?.back)); }
+  return <ol className={`ft2-route${trip.places.length > 1 ? ' is-many' : ''}`}>{stops}</ol>;
 }
 
 /**
@@ -438,141 +686,176 @@ function WhenStrip({ trip, destinations, t, lang }) {
  *   onPlan(trip)    "Plan this trip"
  *   onEdit(next)    the trip with a line swapped (a picker)
  *   onOpen(trip)    an alternative opened in its place
+ *   onWay()         K1 round 2: "Trein of auto" reopens the way question, the list's own door
+ *                   (else Reisinstellingen)
+ *   initialLine     a line whose sheet opens on arrival ('flight' from a card's "Zoek vlucht")
+ *   onSearchMore()  G12 B7a: with no list behind the page (the place lander),
+ *                   prices other trips for the alternatives on request
  */
-export function FoundTripPage({ trip, settings, destinations, ui, others = [], keepWith = null, onBack, onPlan, onEdit, onOpen }) {
+export function FoundTripPage({ trip, settings, destinations, ui, others = [], keepWith = null, onBack, onPlan, onEdit, onOpen, onSettings = null, onWay = null, initialLine = null, menuExtra = [], input = null, onSearchMore = null, airportNames = null }) {
   const { t, lang } = useI18n();
   const months = useMonths();
   const bcp47 = useBcp47();
   const titleRef = useRef(null);
   const rowFocus = useRef(null);
-  const [line, setLine] = useState(null);
+  // initialLine: a card's "Zoek vlucht" opens the page with that line's sheet open (lane L).
+  const [line, setLine] = useState(initialLine || null);
+  useEffect(() => { if (initialLine) setLine(initialLine); }, [trip.id, initialLine]);
+  // The fade and the white name on the photo paint only once the first
+  // photo is there (stage 4 review); until then the head is ink on the shimmer.
+  const [photoOn, setPhotoOn] = useState(false);
   const keeper = useKeepTrip({ destinations, lang, keepWith });
   // A swapped line moves the group total; another trip opened in place does not count as a change.
   const delta = useTotalDelta(trip.total?.group ?? null);
   const shownFor = useRef(trip.id);
   const sameTrip = shownFor.current === trip.id;
   useEffect(() => { shownFor.current = trip.id; }, [trip.id]);
-  const name = tripName(trip, destinations, lang);
-  const pct = trip.match?.pct;
-  const bases = trip.places.length;
-  const when = settings ? whenText(t, settings.when, months, bcp47) : null;
-  const dates = settings?.when?.mode === 'exact' && when?.start ? (when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start) : monthName(trip.month, lang);
   const placeIds = useMemo(() => trip.places.map((p) => p.id), [trip.places]);
+  const localNames = usePlaceNames(placeIds, destinations, lang);
+  const placeName = (id) => localNames[id] || cityLabel(destinations?.[id]?.city || '');
+  const name = joinList(trip.places.map((p) => placeName(p.id)), lang);
+  const when = settings ? whenText(t, settings.when, months, bcp47) : null;
+  const dates = trip.dates?.out && trip.dates?.back ? dateSpan(t, trip.dates.out, trip.dates.back, lang)
+    : settings?.when?.mode === 'exact' && when?.start ? (when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start) : monthName(trip.month, lang);
   const pois = usePlacePois(placeIds);
   const who = useMemo(() => whoFor(trip, { settings, destinations, t, lang }), [trip, settings, destinations, t, lang]);
   const photos = useMemo(() => {
-    const out = tripPhotos(trip, destinations).map((p) => ({ ...p, caption: cityLabel(p.city) }));
+    const out = tripPhotos(trip, destinations).map((p) => ({ ...p, caption: (p.id && localNames[p.id]) || cityLabel(p.city) }));
     const seen = new Set(out.map((p) => p.url));
     for (const id of placeIds) {
       const d = destinations?.[id];
       for (const s of topSights(pois?.[id], 2)) {
         if (seen.has(s.img)) continue;
         seen.add(s.img);
-        out.push({ url: s.img, city: s.name, iso2: d?.iso2 || null, caption: `${s.name}, ${cityLabel(d?.city || '')}` });
+        out.push({ url: s.img, city: s.name, iso2: d?.iso2 || null, caption: `${s.name}, ${localNames[id] || cityLabel(d?.city || '')}` });
       }
     }
     return out.slice(0, 8);
-  }, [trip, destinations, pois, placeIds]);
-  const alts = others.filter((x) => x.id !== trip.id).slice(0, 3);
+  }, [trip, destinations, pois, placeIds, localNames]);
+  // G12 L13: the levers, each this trip priced again with one thing cheaper.
+  const more = useFoundMore(trip, input);
+  // G12 R3: one alternative per relation (cheaper, another month, another
+  // country, closer), replacing the list's next three.
+  // G12 B7a: the lander's own pool, priced only on Search more (L0 leaves
+  // no room for more pricing before the page shows). null = not asked.
+  const [searched, setSearched] = useState(null);
+  useEffect(() => { setSearched(null); }, [input]);
+  const pool = useMemo(() => (others.length ? others : Array.isArray(searched) ? searched : []), [others, searched]);
+  const canSearch = !others.length && Boolean(onSearchMore) && !Array.isArray(searched);
+  const searchMore = () => {
+    setSearched('busy');
+    // One frame first, so the button can say it is searching before the pricing blocks.
+    requestAnimationFrame(() => setSearched(onSearchMore() || []));
+  };
+  const alts = useMemo(
+    () => alternatives(trip, pool, { levers: more.levers, minutes: thereMinutes, windows: more.windows }),
+    [trip, pool, more.levers, more.windows],
+  );
+  const money = (d) => signedMoney(d, { locale: lang });
+  // T855: the flight looked up live on the trip's exact days.
+  const exactNote = useExactDayFlights(trip, onEdit, money);
+  const leverLabel = (l) => (l.key === 'nearby'
+    ? t('tf.lever.nearby', { place: placeName(l.placeId) })
+    : l.key === 'week' ? t('tf.lever.week', { month: monthName(l.month, lang) }) : t('tf.lever.tier'));
 
   // Arriving on the page (or on another trip from Not quite right?) puts
   // the page at its top and focus on its heading.
   useEffect(() => {
-    if (line) return;
     titleRef.current?.focus({ preventScroll: true });
-  }, [trip.id, line]);
+  }, [trip.id]);
   const pageRef = useRef(null);
   useEffect(() => { pageRef.current?.scrollIntoView?.({ block: 'start', behavior: 'auto' }); }, [trip.id]);
 
+  // Judgement plan A: a price row opens its choices as a sheet over the page
+  // (the picture's "Getting there" with its cross), not a page of its own.
   const openSlot = line ? trip.slots.find((s) => s.id === line) : null;
-  const back = () => { rowFocus.current = line; setLine(null); };
-  if (openSlot) {
-    return (
-      <div className="tff-tp is-picking">
-        <LinePicker
-          trip={trip}
-          slot={openSlot}
-          ui={ui}
-          onBack={back}
-          onApply={(next) => { onEdit(withSlot(trip, next, slotTotals)); back(); }}
-        />
-      </div>
-    );
-  }
+  const back = () => setLine(null);
+  const openLine = (id) => { rowFocus.current = document.activeElement; setLine(id); };
+  // The town under each airport code, only where it is known: the home
+  // airports by their own row, the gateway when it is its place's own airport.
+  const gatewayPlace = destinations?.[trip.gateway?.placeId];
+  const cityOf = {
+    ...(airportNames || {}),
+    ...(trip.gateway?.iata && gatewayPlace && destAnchor(gatewayPlace) === trip.gateway.iata ? { [trip.gateway.iata]: cityLabel(gatewayPlace.city || '') } : {}),
+  };
+  const sheetTitle = !openSlot ? ''
+    : openSlot.id === 'flight' ? t(openSlot.pick?.id === 'drive' ? 'tp.tile.driving' : 'tf.pc.getThere')
+      : ['stay', 'food', 'local'].includes(openSlot.id) ? t(`tf.pick.title.${openSlot.id}`) : t('tf.pick.titleAny', { line: t(openSlot.labelKey) });
+
+  // The head on the photo (comp v4): the name large, then the flag in a
+  // whole-pixel frame with the country, the dates and the nights.
+  const head = (
+    <header className="ft2-head">
+      <h1 className="ft2-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
+      <p className="ft2-meta">
+        {trip.iso2 && <span className="ft2-flag"><CountryFlag country={trip.iso2} size={16} /></span>}
+        <span>{[countryLabel(trip, lang), dates, t('tf.keep.nights', { n: trip.nights })].filter(Boolean).join(', ')}</span>
+      </p>
+    </header>
+  );
 
   return (
-    <article className="tff-tp" aria-labelledby="tff-tp-title" ref={pageRef}>
-      <div className="tff-tp-bar">
-        <Button variant="quiet" className="tff-tp-back" iconStart={<ArrowLeftIcon size={20} />} onClick={onBack}>
-          {t('tf.tp.back')}
-        </Button>
-      </div>
-
-      {(() => {
-        // The head (T881) follows the gallery at every width (house style:
-        // text never sits on a photo). Rendered once, so the page keeps one h1.
-        const head = (
-          <header className="tff-tp-head">
-            <div className="tff-tp-titlerow">
-              {pct != null && <MatchRing pct={pct} label={t('tf.card.match', { pct })} className="is-head" />}
-              <h1 className="pf-title tff-tp-title" id="tff-tp-title" tabIndex={-1} ref={titleRef}>{name}</h1>
-            </div>
-            <p className="tff-pv-meta">
-              <span className="tff-meta-item">{trip.iso2 && <CountryFlag country={trip.iso2} size={13} />}{countryLabel(trip, lang)}</span>
-              <span className="tff-meta-item"><CalendarIcon size={14} />{dates}</span>
-              <span className="tff-meta-item"><MoonIcon size={14} />{t('tf.keep.nights', { n: trip.nights })}</span>
-              <span className="tff-meta-item"><MapPinIcon size={14} />{t(bases === 1 ? 'tf.card.base1' : 'tf.card.bases', { n: bases })}</span>
-            </p>
-          </header>
-        );
-        return (
-          <>
-            <Gallery photos={photos} name={name} t={t}>{null}</Gallery>
-            {head}
-          </>
-        );
-      })()}
-
-      <div className="tff-tp-grid">
-        <div className="tff-tp-lead">
-          {who && <p className="tff-tp-prose tff-tp-lede">{who}</p>}
-          <FactBand trip={trip} destinations={destinations} t={t} lang={lang} />
-          <FitAndCatch trip={trip} t={t} lang={lang} />
-          <WhenStrip trip={trip} destinations={destinations} t={t} lang={lang} />
+    <article className="tff-tp ft2" aria-labelledby="tff-tp-title" ref={pageRef}>
+      <div className="ft2-grid">
+        {/* K1 Plan round 2 (comp v4): the photo carries the screen, with the
+            name large on it, the flag, the country, the dates and the nights;
+            glass discs for back, the heart and More on the photo. One h1. */}
+        <div className={`ft2-hero${photos.length ? ' has-gal' : ''}${photoOn ? ' is-photo' : ''}`}>
+          <div className="tff-tp-bar ft2-bar">
+            <IconButton tone="surface" className="tff-tp-back" label={t('tf.tp.back')} haptic="tick" onClick={onBack}>
+              <HouseIcon.back size={20} />
+            </IconButton>
+            <span className="tff-tp-bar-sp" />
+            <IconButton
+              tone="surface"
+              className={`tff-pv-heart tff-tp-heart${keeper.isKept(trip.id) ? ' is-kept' : ''}`}
+              pressed={keeper.isKept(trip.id)}
+              label={t('tf.keep.one', { name })}
+              haptic="confirm"
+              onClick={() => keeper.toggle(trip)}
+            >
+              <HouseIcon.heartSolid size={18} />
+            </IconButton>
+            <TripMenu name={name} photos={photos} onSettings={onSettings} extra={menuExtra} t={t} />
+          </div>
+          {photos.length ? <Gallery photos={photos} name={name} t={t} onFirst={setPhotoOn}>{head}</Gallery> : <div className="ft2-nophoto">{head}</div>}
         </div>
 
-        <aside className="tff-tp-side">
-          <PriceCard trip={trip} t={t} lang={lang} ui={ui} name={name} keeper={keeper} onPlan={onPlan} onLine={setLine} delta={sameTrip ? delta : null} />
+        <div className="ft2-lead">
+          <FactBand trip={trip} destinations={destinations} placeName={placeName} t={t} lang={lang} />
+        </div>
+
+        <aside className="ft2-side">
+          <TripFigure trip={trip} settings={settings} destinations={destinations} t={t} lang={lang} onLine={openLine}
+            onGround={onWay || onSettings} delta={sameTrip ? delta : null} />
+          <PlanGo trip={trip} settings={settings} t={t} lang={lang} onPlan={onPlan} where="side" />
         </aside>
 
-        <div className="tff-tp-main">
-          <section className="tff-sec" aria-labelledby="tff-tp-route">
-            <h2 className="tff-tp-h" id="tff-tp-route">{t('tf.pv.route')}</h2>
-            <Suspense fallback={<div className="tff-tp-map is-loading" aria-busy="true" />}>
-              <RouteMap trip={trip} destinations={destinations} label={t('tf.tp.mapLabel')} />
-            </Suspense>
-            <ol className="tff-route">
-              {trip.places.map((p, i) => {
-                const d = destinations?.[p.id];
-                return (
-                  <li key={p.id} className="tff-route-stop">
-                    <span className="tff-tp-stop-n" aria-hidden="true">{i + 1}</span>
-                    <span className="tff-route-name">{cityLabel(d?.city || '')}</span>
-                    <span className="tff-route-n"><MoonIcon size={14} />{t('tf.keep.nights', { n: p.nights })}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+        <section className="ft2-sec ft2-route-sec" aria-labelledby="tff-tp-route">
+          <h2 className="ft2-h" id="tff-tp-route">{t('ft.r2.route')}</h2>
+          <RouteStamps trip={trip} settings={settings} destinations={destinations} airportNames={airportNames} placeName={placeName} t={t} lang={lang} />
+          <Suspense fallback={<div className="tff-tp-map is-loading" aria-busy="true" />}>
+            <RouteMap trip={trip} destinations={destinations} label={t('tf.tp.mapLabel')} />
+          </Suspense>
+        </section>
 
-          <section className="tff-sec" aria-labelledby="tff-tp-do">
-            <h2 className="tff-tp-h" id="tff-tp-do">{t('tf.tp.doTitle')}</h2>
+        <div className="ft2-main">
+          {(who || trip.reasons?.length || trip.match?.conflicts?.length || trip.catch) && (
+            <div className="ft2-intro">
+              {who && <p className="ft2-lede">{who}</p>}
+              <FitAndCatch trip={trip} t={t} lang={lang} />
+            </div>
+          )}
+          <WhenStrip trip={trip} destinations={destinations} t={t} lang={lang} />
+
+          <section className="tff-sec ft2-sec" aria-labelledby="tff-tp-do">
+            <h2 className="tff-tp-h ft2-h" id="tff-tp-do">{t('tf.tp.doTitle')}</h2>
             {trip.places.map((p) => {
               const d = destinations?.[p.id];
               const sights = pois ? topSights(pois[p.id], 6) : null;
               return (
                 <div key={p.id} className="tff-see">
-                  {trip.places.length > 1 && <h3 className="tff-see-place">{cityLabel(d?.city || '')}</h3>}
+                  {trip.places.length > 1 && <h3 className="tff-see-place">{placeName(p.id)}</h3>}
                   {sights == null ? (
                     <div className="tff-see-row is-loading" aria-busy="true"><span className="sr-only">{t('tf.pv.loading')}</span></div>
                   ) : sights.length ? (
@@ -591,27 +874,74 @@ export function FoundTripPage({ trip, settings, destinations, ui, others = [], k
             })}
           </section>
 
-          {alts.length > 0 && (
-            <section className="tff-sec" aria-labelledby="tff-tp-alts">
-              <h2 className="tff-tp-h" id="tff-tp-alts">{t('tf.tp.alts')}</h2>
+          {more.levers.length > 0 && (
+            <section className="tff-sec ft2-sec" aria-labelledby="tff-tp-levers" data-levers="">
+              <h2 className="tff-tp-h ft2-h" id="tff-tp-levers">{t('tf.tp.cheaper')}</h2>
+              <ul className="tff-levers">
+                {more.levers.map((l) => (
+                  <li key={l.key}>
+                    <Button variant="quiet" className="tff-lever" haptic="tick" iconEnd={<ChevronRightIcon size={16} />} onClick={() => onOpen(l.trip)}>
+                      <span className="tff-lever-disc" aria-hidden="true"><HouseIcon.coin size={22} /></span>
+                      {/* G12 B5 owner rule: with the flight Not yet, the saving is on the lines that moved, never the whole trip;
+                          those lines sit under the name, the figure alone on the right (judgement trips 2). */}
+                      <span className="tff-lever-t">
+                        {leverLabel(l)}
+                        {l.partial && <small className="tff-lever-sub">{t('tf.lever.forLines', { lines: l.lines.map((id) => t(`pf.delta.l.${id}`)).join(', ') })}</small>}
+                      </span>
+                      <span className="tff-lever-diff money">{l.partial
+                        ? t('tp.cx.less', { eur: formatMoney(Math.abs(l.diff), { locale: lang }) })
+                        : lessMore(t, l.diff, { locale: lang })}</span>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(alts.length > 0 || canSearch || Array.isArray(searched)) && (
+            <section className="tff-sec ft2-sec" aria-labelledby="tff-tp-alts" aria-live="polite">
+              <h2 className="tff-tp-h ft2-h" id="tff-tp-alts">{t('tf.tp.alts')}</h2>
               <ol className="tff-list tff-tp-alts">
-                {alts.map((x) => (
-                  <li key={x.id}>
+                {alts.map(({ key, trip: x, diff }) => (
+                  <li key={x.id} data-alt={key}>
+                    <p className="tff-alt-rel">
+                      <span>{t(`tf.alt.${key}`)}</span>
+                      {Number.isFinite(diff) && Math.round(diff) !== 0 && <span className="tff-alt-diff money">{lessMore(t, diff, { locale: lang })}</span>}
+                    </p>
                     <TripCard
                       trip={x}
                       destinations={destinations}
+                      settings={settings}
                       onOpen={onOpen}
-                      ui={ui}
+                      compact
                       keep={{ kept: keeper.isKept(x.id), onKeep: keeper.toggle }}
                     />
                   </li>
                 ))}
               </ol>
+              {canSearch && (
+                <Button variant="secondary" size="sm" haptic="tick" loading={searched === 'busy'} onClick={searchMore}>
+                  {t(searched === 'busy' ? 'tf.more.busy' : 'tf.more.search')}
+                </Button>
+              )}
+              {Array.isArray(searched) && !alts.length && <p className="tff-spendref">{t('tf.alt.none')}</p>}
             </section>
           )}
         </div>
       </div>
-      <PlanDock trip={trip} t={t} lang={lang} onPlan={onPlan} />
+      <PlanGo trip={trip} settings={settings} t={t} lang={lang} onPlan={onPlan} where="dock" />
+      {openSlot && (
+        <SheetShell title={sheetTitle} onClose={back} anchorRef={rowFocus} width={440} className="tff-card-sheet tff-pick-sheet" labelId="tff-pick-title">
+          <LinePicker
+            trip={trip}
+            slot={openSlot}
+            ui={ui}
+            cityOf={cityOf}
+            note={openSlot.id === 'flight' && exactNote ? t(exactNote.key, exactNote.vars) : ''}
+            onApply={(next) => { onEdit(withSlot(trip, next, slotTotals)); back(); }}
+          />
+        </SheetShell>
+      )}
     </article>
   );
 }

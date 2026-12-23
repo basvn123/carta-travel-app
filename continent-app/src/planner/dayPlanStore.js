@@ -211,6 +211,14 @@ const EMPTY_EXTRAS = {
   // ([{ id, text, day }], day null while it waits), and a day's plan in a
   // few words ({ [dayNum]: text }), the high-level way to plan a day.
   ideas: [], dayNotes: {},
+  // The trip's notes as rows (K1 trip overview phase 4, the Notities tab):
+  // [{ id, day, title, text, at, by, name }], day null for the whole trip,
+  // at in ms, by the writer's account id (null on a guest's phone) and name
+  // the writer's name when it is someone else's.
+  noteRows: [],
+  // The tips kept from Voor je vertrekt's deck (K1 round 2, L11): the tip
+  // keys, so a kept tip stays kept on this trip after a reload.
+  savedTips: [],
   // A trip that already happened, told by hand: who came, how you travelled,
   // what it cost, how it was, the photographs (see auth/pastTripMemory.js).
   // Null on every trip the app itself planned.
@@ -239,11 +247,16 @@ export function loadTripExtras(planId) {
       dayExtras: raw.dayExtras && typeof raw.dayExtras === 'object' ? raw.dayExtras : {},
       ideas: Array.isArray(raw.ideas) ? raw.ideas.filter((x) => x && typeof x.text === 'string') : [],
       dayNotes: raw.dayNotes && typeof raw.dayNotes === 'object' ? raw.dayNotes : {},
+      noteRows: Array.isArray(raw.noteRows) ? raw.noteRows.filter((x) => x && typeof x.id === 'string') : [],
+      savedTips: Array.isArray(raw.savedTips) ? raw.savedTips.filter((x) => typeof x === 'string') : [],
       memory: raw.memory && typeof raw.memory === 'object' ? raw.memory : null,
       kas: raw.kas && typeof raw.kas === 'object' ? {
         settled: Array.isArray(raw.kas.settled) ? raw.kas.settled : [],
         nudged: raw.kas.nudged && typeof raw.kas.nudged === 'object' ? raw.kas.nudged : {},
         remind: raw.kas.remind && typeof raw.kas.remind === 'object' ? raw.kas.remind : {},
+        // G15 phase 2: where the costs went when they were shared ({ backend, id, at, ids, map });
+        // dropped here, the next read would show the phone's rows and the shared rows twice.
+        ...(raw.kas.moved && typeof raw.kas.moved === 'object' ? { moved: raw.kas.moved } : {}),
       } : { settled: [], nudged: {}, remind: {} },
     };
   } catch {
@@ -257,13 +270,18 @@ export function hasTripExtras(planId) {
   return window.localStorage.getItem(extrasKey(planId)) != null;
 }
 
+/** Writes the extras; false when the phone refused them (K1 trip overview
+ *  phase 4: photos are data URLs here, so a full localStorage is real, and a
+ *  caller that just added one must say so instead of "1 photo added"). */
 export function persistTripExtras(planId, extras, { remote = false } = {}) {
-  if (!planId || typeof window === 'undefined') return;
+  if (!planId || typeof window === 'undefined') return false;
+  let ok = true;
   try {
     window.localStorage.setItem(extrasKey(planId), JSON.stringify(extras));
-  } catch { /* ignore */ }
+  } catch { ok = false; }
   if (!remote) touch(planId);
   notify(planId, 'change', remote);
+  return ok;
 }
 
 export function loadPrefs(planId) {

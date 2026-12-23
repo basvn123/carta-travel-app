@@ -23,15 +23,18 @@ export const TOKEN_COLOURS = {
   '--ink': '#1e2421',
   '--ink-soft': '#465049',
   '--ink-mute': '#59625c',
-  '--accent': '#8c5a2b',
-  '--rule-soft': '#dde2da',
-  '--rate-bg': '#e3e7df',
+  '--accent': '#a54a26',
+  // The logo tile's colours, for the PDFs' print fallback (K1, 2026-12-12).
+  '--brand-mark': '#b5532c',
+  '--brand-cream': '#f5ede1',
+  '--rule-soft': '#e6d9c8',
+  '--rate-bg': '#f0e6d8',
   '--green': '#3f6332',
-  '--paper-dim': '#e3e7df',
-  '--rule': '#cfd5cc',
-  '--accent-bg': '#f6e7d3',
-  '--rate': '#744820',
-  '--bg-card': '#ffffff',
+  '--paper-dim': '#f0e6d8',
+  '--rule': '#d9cab7',
+  '--accent-bg': '#f6e4d8',
+  '--rate': '#8e3f20',
+  '--bg-card': '#fbf5ec',
   '--on-fill': '#ffffff',
   '--trail-pin': '#2f7a45',
   '--swim-ink': '#2c6376',
@@ -39,19 +42,19 @@ export const TOKEN_COLOURS = {
   '--water-link': '#2b5fa8',
   '--beach-ink': '#0e7c86',
   '--mountain-ink': '#6248a8',
-  '--gem-ink': '#744820',
+  '--gem-ink': '#8e3f20',
   // T430: the PDF kit's warning and tick colours (lib/pdfKit.js).
-  '--amber-ink': '#a8400f',
+  '--amber-ink': '#1e2421',
   '--status-success': '#10b981',
   // The house map (house style 2026-11, src/map/houseBasemap.js).
-  '--map-land': '#f8f9f5',
-  '--map-water': '#d3dfe2',
-  '--map-border': '#d7dcd3',
-  '--map-route': '#8c5a2b',
+  '--map-land': '#f4efe6',
+  '--map-water': '#dfe6e6',
+  '--map-border': '#d9c6ae',
+  '--map-route': '#a54a26',
   '--plate': '#1e2421',
-  '--action': '#8c5a2b',
+  '--action': '#a54a26',
   // The airline badge's house colour and its two inks (lib/flights/airlineColours.js).
-  '--umber-800': '#5a3716',
+  '--umber-800': '#73321a',
   '--neutral-0': '#ffffff',
   '--neutral-900': '#1e2421',
 };
@@ -70,7 +73,7 @@ export const MAP_ONLY_COLOURS = {
 };
 
 /**
- * The Carta basemap (G12, .work/2026-11-20-map-view/decision.md "Base map"):
+ * The Viantra basemap (G12, .work/2026-11-20-map-view/decision.md "Base map"):
  * the Protomaps tiles drawn by src/lib/map/cartaMapStyle.js. Map-only, like
  * the ramp above: a warm paper land so the pins read first, and a dark
  * equivalent. `label` on `land` is 7:1 light and 8:1 dark; `waterLabel` on

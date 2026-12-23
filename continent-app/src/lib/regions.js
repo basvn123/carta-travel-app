@@ -37,6 +37,7 @@ const RESERVED = new Set([
 
 
 import { makeCache } from './publishedJson.js';
+import { toIso2 } from './iso3.js';
 
 const cached = makeCache();
 
@@ -348,6 +349,9 @@ function regionTotal(r) {
   return Object.values(r?.counts || {}).reduce((s, n) => s + (Number.isFinite(n) ? n : 0), 0);
 }
 
+/** A range's name without the inventory's own mark for "no official name". */
+export const regionName = (name) => String(name || '').replace(/ \(nn\)$/, '');
+
 /**
  * One country's regions of the given kinds, the fullest first (item counts
  * summed over the layers), empty ones left out. `index` is what
@@ -358,7 +362,9 @@ export function regionsForCountry(index, iso2, { kinds = ['coast', 'range'], lim
   if (!index || !Array.isArray(index.regions) || !iso2) return [];
   const want = new Set(kinds);
   return index.regions
-    .filter((r) => r.country === iso2 && want.has(r.kind) && regionTotal(r) > 0)
+    // The ranges carry three-letter codes: without toIso2 no country page
+    // listed a single one of them.
+    .filter((r) => toIso2(r.country) === iso2 && want.has(r.kind) && regionTotal(r) > 0)
     .sort((a, b) => (regionTotal(b) - regionTotal(a)) || String(a.name).localeCompare(String(b.name)))
     .slice(0, limit);
 }

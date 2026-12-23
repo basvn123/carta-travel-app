@@ -582,7 +582,7 @@
 }
 .pasttrip-save {
   border: 1px solid var(--ink);
-  background: var(--action);
+  background: var(--primary);
   color: var(--paper);
 }
 @media (hover: hover) {
@@ -837,14 +837,11 @@
 }
 .day-save-btn.saved, .day-save-btn:disabled { color: var(--good-ink-soft); border-color: color-mix(in srgb, var(--good-ink-soft) 40%, transparent); cursor: default; }
 
-/* Itinerary overview: the arrival/return flight rows around the stops list. */
-.itin-flight-row svg { color: var(--accent); flex: none; }
-.itin-flight-row b { color: var(--ink); font-weight: 600; }
-.itin-flight-row small { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--ink-mute); white-space: nowrap; }
 
-/* Airport-transfer rows are buttons: tap to open the public/taxi/rental
-   comparison right in the route view (same look as the plain flight rows). */
-.itin-transfer-main small { margin-left: auto; }
+
+
+
+
 
 /* Home<->first/last-stop drive rows (own-car trips): title stacked over the
    distance/time, rather than side by side like the short flight rows above -

@@ -1,7 +1,7 @@
 /* G12 Style Studio: the wizard's draft rules (src/browse/styles/studioSteps.js). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, STAY_STEPS, EXPLORE_STEPS, applyTemplate, draftToSave, stepPlace, togglePick, toggleWay } from '../src/browse/styles/studioSteps.js';
+import { STEPS, STAY_STEPS, EXPLORE_STEPS, SCREENS, GROUP_SCREENS, screenOf, coverKind, applyTemplate, draftToSave, stepPlace, togglePick, toggleWay } from '../src/browse/styles/studioSteps.js';
 import { draftFromTemplate, emptyDraft } from '../src/lib/travelStyles.js';
 import { en } from '../src/i18n/en.js';
 
@@ -53,10 +53,37 @@ test('every step has its question and short name in English', () => {
   for (const s of EXPLORE_STEPS) assert.ok(en[`studio.why.${s}`], s);
 });
 
+test('K1 round 4: ten steps on five screens, nothing removed; a group has no taste screen', () => {
+  assert.deepEqual(SCREENS, ['who', 'stay', 'way', 'extras', 'taste']);
+  assert.deepEqual(GROUP_SCREENS, ['who', 'stay', 'way', 'extras']);
+  // Every G12 step (a door's word) lands on a screen.
+  for (const s of STEPS) assert.ok(SCREENS.includes(screenOf(s)), s);
+  assert.equal(screenOf('spend'), 'stay');
+  assert.equal(screenOf('priority'), 'way');
+  assert.equal(screenOf('around'), 'way');
+  assert.equal(screenOf('likes'), 'taste');
+  assert.equal(screenOf('extras'), 'extras');
+  assert.equal(screenOf('nonsense'), 'who');
+  assert.equal(screenOf(undefined), 'who');
+  assert.equal(screenOf('likes', GROUP_SCREENS), 'who', 'a group opens on Wie, never on a taste it has not');
+  for (const s of SCREENS) assert.ok(en[`studio.w.${s}`], s);
+});
+
 test('studio copy keeps the house rules', () => {
   const banned = /\b(seamless|unlock|effortless|elevate|leverage|empower|curated|simply|just|easy)\b/i;
   for (const [k, v] of Object.entries(en).filter(([k]) => k.startsWith('studio.'))) {
     assert.ok(!/[–—·•€]/.test(v), `${k}: ${v}`);
     assert.ok(!banned.test(v), `${k}: ${v}`);
   }
+});
+
+test('K1 round 4, comp v9: the cover follows the party', () => {
+  assert.equal(coverKind({ who: { adults: 1 } }), 'solo');
+  assert.equal(coverKind({ who: { adults: 2 } }), 'couple');
+  assert.equal(coverKind({ who: { adults: 4 } }), 'friends');
+  assert.equal(coverKind({ who: { adults: 6 } }), 'group', 'the same picture as on Explore');
+  assert.equal(coverKind({ who: { adults: 2, kids: 2 } }), 'family');
+  assert.equal(coverKind({ who: { adults: 2, babies: 1 } }), 'family');
+  assert.equal(coverKind({ who: { kind: 'group', adults: 6 } }), 'group', 'a group style takes the group cover');
+  assert.equal(coverKind(null), null);
 });

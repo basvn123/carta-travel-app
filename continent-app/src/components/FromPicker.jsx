@@ -1,16 +1,24 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { geocodeAddress, reverseGeocode } from '../lib/geocode.js';
-import { CountryFlag } from './CountryFlag.jsx';
+import { COUNTRY_ISO2, CountryFlag } from './CountryFlag.jsx';
+import { countryName } from '../lib/countryName.js';
+import { localTownName } from '../lib/townNames.js';
 import { Button } from './ui/index.js';
 import { ArrowLeftIcon, CheckIcon, ChevronRightIcon, CrosshairIcon, MapPinIcon, SearchIcon } from './Icons.jsx';
+import { HouseIcon } from './HouseIcons.jsx';
+import { Pressable } from './ui/Pressable.jsx';
+
+/** How many countries lead the Plan question's chips before "More". */
+const NEAR_COUNTRIES = 4;
 
 /**
  * Where the trip starts (T577, the owner 2026-10-22): a town, not an airport.
- * Carta prices a plane, a train, a bus and a car from here, so the picker
+ * Viantra prices a plane, a train, a bus and a car from here, so the picker
  * speaks of places only: no airport codes and no "airport" in a label.
  *
- *   - one search field (no placeholder; it is named for screen readers)
+ *   - one search field, named for screen readers; in the Plan flow's panel
+ *     a placeholder says what to type (K1 comp; still no "airport")
  *   - "Use my location", the device's own position
  *   - with nothing typed, the countries; a country opens its towns
  *   - typed, the countries and towns that match, then one row that looks
@@ -21,29 +29,40 @@ import { ArrowLeftIcon, CheckIcon, ChevronRightIcon, CrosshairIcon, MapPinIcon, 
  * airport for the flight (lib/origins.js nearestOrigin).
  */
 
-/** The towns Carta has fares from, grouped by country, with flags. */
+/** The towns Viantra has fares from, grouped by country, with flags. */
 function townsByCountry(data) {
   const origins = data?.meta?.origins || {};
   const isoOf = new Map();
+  // The local names hang on the catalogue's place, not on the airport: a town
+  // Viantra knows under another id than its airport's code is found by name.
+  const placeOf = new Map();
   for (const d of Object.values(data?.destinations || {})) {
     if (d?.country && d.iso2 && !isoOf.has(d.country)) isoOf.set(d.country, d.iso2);
+    if (d?.city && !placeOf.has(`${d.country}|${d.city}`)) placeOf.set(`${d.country}|${d.city}`, d.id);
   }
+  // The airports' source still says "Czech Republic", which no table of ours does.
+  const iso2Of = (c) => isoOf.get(c) || COUNTRY_ISO2[c] || (c === 'Czech Republic' ? 'CZ' : null);
   const byCountry = new Map();
   const seen = new Set();
-  for (const o of Object.values(origins)) {
+  for (const [id, o] of Object.entries(origins)) {
     if (o.lat == null || o.lon == null || !o.country) continue;
     const name = o.city || o.name;
     // One row a town: Paris has two airports and is one place to start from.
     const key = `${o.country}|${name}`;
     if (!name || seen.has(key)) continue;
     seen.add(key);
-    if (!byCountry.has(o.country)) byCountry.set(o.country, { country: o.country, iso2: isoOf.get(o.country) || null, towns: [] });
-    byCountry.get(o.country).towns.push({ name, lat: o.lat, lon: o.lon, country: o.country, iso2: isoOf.get(o.country) || null });
+    if (!byCountry.has(o.country)) byCountry.set(o.country, { country: o.country, iso2: iso2Of(o.country), towns: [] });
+    byCountry.get(o.country).towns.push({ id: placeOf.get(key) || id, name, lat: o.lat, lon: o.lon, country: o.country, iso2: iso2Of(o.country) });
   }
   return byCountry;
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+// Shown, sorted and searched in the reader's language ("Brussel", "Tsjechië");
+// a pick keeps the catalogue's own names, which the rest of the app reads.
+const countryLabel = (c) => countryName(c.iso2, c.country);
+const townLabel = (p, lang) => (p.id ? localTownName(p.id, p.name, lang) : p.name);
 
 export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const { t, lang } = useI18n();
@@ -56,17 +75,18 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const inputRef = useRef(null);
 
   const groups = useMemo(() => townsByCountry(data), [data]);
+  const pick = ({ name, lat, lon, country: c, iso2 }) => onPick({ name, lat, lon, country: c, iso2 });
   const countries = useMemo(
-    () => [...groups.values()].sort((a, b) => a.country.localeCompare(b.country, lang)),
+    () => [...groups.values()].sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang)),
     [groups, lang],
   );
   const q = norm(query.trim());
   const matches = useMemo(() => {
     if (!q) return null;
-    const cs = countries.filter((c) => norm(c.country).includes(q));
+    const cs = countries.filter((c) => norm(c.country).includes(q) || norm(countryLabel(c)).includes(q));
     const ts = [];
-    for (const c of countries) for (const town of c.towns) if (norm(town.name).startsWith(q)) ts.push(town);
-    ts.sort((a, b) => a.name.localeCompare(b.name, lang));
+    for (const c of countries) for (const town of c.towns) if (norm(town.name).startsWith(q) || norm(townLabel(town, lang)).startsWith(q)) ts.push(town);
+    ts.sort((a, b) => townLabel(a, lang).localeCompare(townLabel(b, lang), lang));
     return { countries: cs.slice(0, 4), towns: ts.slice(0, 8) };
   }, [q, countries, lang]);
 
@@ -102,10 +122,10 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
   const row = (p, { sub = null, key } = {}) => (
     <li key={key || `${p.name}|${p.lat}|${p.lon}`}>
       <button type="button" className={`from-row${isCurrent(p) ? ' is-on' : ''}`}
-        aria-current={isCurrent(p) ? 'true' : undefined} onClick={() => onPick(p)}>
+        aria-current={isCurrent(p) ? 'true' : undefined} onClick={() => pick(p)}>
         <MapPinIcon size={16} className="from-row-icon" />
         <span className="from-row-main">
-          <span className="from-row-name">{p.name}</span>
+          <span className="from-row-name">{townLabel(p, lang)}</span>
           {sub && <span className="from-row-sub">{sub}</span>}
         </span>
         {isCurrent(p) && <CheckIcon size={16} className="from-row-tick" />}
@@ -116,7 +136,7 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
     <li key={c.country}>
       <button type="button" className="from-row" onClick={() => { setCountry(c.country); setQuery(''); setHits(null); }}>
         <span className="from-row-flag" aria-hidden="true">{c.iso2 && <CountryFlag country={c.iso2} size={14} />}</span>
-        <span className="from-row-main"><span className="from-row-name">{c.country}</span></span>
+        <span className="from-row-main"><span className="from-row-name">{countryLabel(c)}</span></span>
         <ChevronRightIcon size={16} className="from-row-chev" />
       </button>
     </li>
@@ -153,7 +173,7 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
           <>
             {matches.countries.length > 0 && <ul className="from-ul">{matches.countries.map(countryRow)}</ul>}
             {matches.towns.length > 0 && (
-              <ul className="from-ul">{matches.towns.map((p) => row(p, { sub: p.country }))}</ul>
+              <ul className="from-ul">{matches.towns.map((p) => row(p, { sub: countryLabel(p) }))}</ul>
             )}
             {hits && hits.length > 0 && (
               <ul className="from-ul">{hits.map((p, i) => row(p, { sub: p.country, key: `hit${i}` }))}</ul>
@@ -178,10 +198,10 @@ export function FromPanel({ data, current, onPick, autoFocus = true }) {
             </button>
             <h3 className="from-h">
               {open.iso2 && <CountryFlag country={open.iso2} size={14} />}
-              {open.country}
+              {countryLabel(open)}
             </h3>
             <ul className="from-ul">
-              {[...open.towns].sort((a, b) => a.name.localeCompare(b.name, lang)).map((p) => row(p))}
+              {[...open.towns].sort((a, b) => townLabel(a, lang).localeCompare(townLabel(b, lang), lang)).map((p) => row(p))}
             </ul>
           </>
         ) : (
@@ -249,6 +269,8 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
   // own From is a guess, ticked in the list but not picked for them.
   const [country, setCountry] = useState(resume ? startCountry : null);
   const [filter, setFilter] = useState('');
+  // Every country shown, after "More".
+  const [all, setAll] = useState(false);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -297,11 +319,24 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
 
   const exact = current && open && current.name !== open.country ? current : null;
   const f = norm(filter.trim());
-  const shown = f ? countries.filter((c) => norm(c.country).includes(f)) : countries;
+  // K1 (checkpoint D1, the approved picture): the countries are chips, the
+  // four nearest the start first; "More" (or a search) shows every country.
+  const startAt = current && Number.isFinite(current.lat) && Number.isFinite(current.lon) ? current : null;
+  const nearFirst = useMemo(() => {
+    if (!startAt) return countries;
+    const far = (c) => {
+      const at = countryAnchor(c);
+      return at ? (at.lat - startAt.lat) ** 2 + ((at.lon - startAt.lon) * Math.cos((startAt.lat * Math.PI) / 180)) ** 2 : Infinity;
+    };
+    return [...countries].sort((a, b) => far(a) - far(b));
+  }, [countries, startAt?.lat, startAt?.lon]); // eslint-disable-line react-hooks/exhaustive-deps -- the start's point, not its object
+  const brief = !f && !all && countries.length > NEAR_COUNTRIES;
+  const shown = f ? countries.filter((c) => norm(c.country).includes(f)) : (brief ? nearFirst.slice(0, NEAR_COUNTRIES) : countries);
+  const startGroup = startCountry ? groups.get(startCountry) : null;
 
   const locate = (
     <>
-      <Button variant="quiet" size="sm" className="from-locate" iconStart={<CrosshairIcon size={16} />}
+      <Button variant="quiet" size="sm" className="from-locate" iconStart={<span className="from-locate-disc"><MapPinIcon size={20} /></span>}
         onClick={useLocation} loading={locating}>
         {locating ? t('from.locating') : t('from.useLocation')}
       </Button>
@@ -314,12 +349,27 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
       <div className="from-panel">
         <div className="from-field">
           <SearchIcon size={18} className="from-field-icon" />
+          {/* K1: the comp's field says what to type; it filters countries,
+              so it says that (no "airport", T577), in the aria key's words. */}
           <input className="from-input" type="search" value={filter} onChange={(e) => setFilter(e.target.value)}
+            placeholder={t('from.searchCountryAria')}
             aria-label={t('from.searchCountryAria')} autoComplete="off" enterKeyHint="search" />
         </div>
+        {/* The start the app holds, as the chosen row: the same tap as its country below. */}
+        {!f && startGroup && current && (
+          <Pressable className="from-row from-start is-on" haptic="tick" aria-current="true" onClick={() => pickCountry(startGroup)}>
+            <span className="from-start-disc" aria-hidden="true"><HouseIcon.home size={22} /></span>
+            <span className="from-row-main">
+              <span className="from-row-name">{current.name}</span>
+              <span className="from-row-sub">{t('pf.loc.start')}</span>
+            </span>
+            <CheckIcon size={16} className="from-row-tick" />
+          </Pressable>
+        )}
         {locate}
         <div className="from-list">
-          <ul className="from-ul">
+          <h3 className="from-h from-or">{t('from.orCountry')}</h3>
+          <ul className="from-ul is-chips">
             {shown.map((c) => {
               const on = c.country === startCountry;
               return (
@@ -332,6 +382,13 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
                 </li>
               );
             })}
+            {brief && (
+              <li>
+                <Pressable className="from-row from-more" haptic="tick" aria-expanded="false" onClick={() => setAll(true)}>
+                  <span className="from-row-main"><span className="from-row-name">{t('pf.abar.more')}</span></span>
+                </Pressable>
+              </li>
+            )}
           </ul>
         </div>
       </div>
@@ -359,7 +416,7 @@ export function FromCountryPanel({ data, current, onPick, resume = false }) {
         <input id="from-exact" className="from-input" type="search" value={query}
           onChange={(e) => { setQuery(e.target.value); setHits(null); }}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } }}
-          autoComplete="off" enterKeyHint="search" />
+          placeholder={t('from.exactPh')} autoComplete="off" enterKeyHint="search" />
       </div>
       {locate}
       <div className="from-list">

@@ -2,11 +2,12 @@ import { TripItinerary } from '../TripItinerary.jsx';
 import { MAX_PARTY } from '../../lib/tripTotal.js';
 import { RECEIPT_ID } from './tripPlannerConsts.js';
 import { TRIP_DRAFT_PLAN_ID } from '../dayPlanStore.js';
+import { cityLabel } from '../../lib/placeName.js';
 
 export function TripItineraryView({
   addStopBlock, beforeYouGo, betweenBlock, cheaperBlock, data, downloadPdf, grouped,
   isDayPlanned, onPlanDay, onReceiptLine, receiptKey, sections, selectedStop, setFlightSheet,
-  setSelectedStop, setTravelPaid, sharePayload, stopEdit, tp,
+  setSelectedStop, setTravelPaid, sharePayload, stopEdit, tp, setAskDays = null,
 }) {
   return (
     <TripItinerary
@@ -14,6 +15,7 @@ export function TripItineraryView({
               onChangeFlight={tp.planned && sections?.includes('route') ? setFlightSheet : null}
               onSwapAirport={tp.planned && sections?.includes('route') ? tp.setAnchorOrigin : null}
               airportOrigins={data?.meta?.origins}
+              destinations={data?.destinations || null}
               tripStayTier={tp.stayTier}
               onReceiptLine={tp.planned && sections?.includes('receipt') ? onReceiptLine : null}
               routeExtra={tp.planned && sections?.includes('route') && (betweenBlock || cheaperBlock) ? <>{betweenBlock}{cheaperBlock}</> : null}
@@ -43,10 +45,6 @@ export function TripItineraryView({
               flight={tp.flight}
               legs={tp.legs}
               setLegMode={tp.setLegMode}
-              anchorLegs={tp.anchorLegs}
-              flightTransfer={tp.flightTransfer}
-              transferMode={tp.transferMode}
-              setTransferMode={tp.setTransferMode}
               driveLegs={tp.driveLegs}
               stayCosts={tp.stayCosts}
               carRental={tp.carRental}
@@ -58,6 +56,11 @@ export function TripItineraryView({
               isDayPlanned={isDayPlanned}
               extrasPlanId={tp.planId || TRIP_DRAFT_PLAN_ID}
               sharePayload={sharePayload}
+              // K1 Reizen round 2 (L9): an unplanned day's Add a stop opens the one start for that day.
+              onStartDay={onPlanDay && setAskDays ? (day) => setAskDays({
+                stopIndex: day.stopIndex, dayIndex: day.dayOfStay - 1, n: day.dayNum, date: day.date || '',
+                town: cityLabel(day.stop?.dest?.city || ''),
+              }) : null}
               onPlanDay={onPlanDay ? (day) => onPlanDay({
                 planId: tp.planId,
                 stopIndex: day.stopIndex,

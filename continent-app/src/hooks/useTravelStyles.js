@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  MAX_STYLES, STYLES_KEY, activeStyle, afterChoicesChange, holdChoices, keepChoices, newTripChoices, switchChoices, choicesMatchStyle, commitChoices, createChoices,
+  MAX_STYLES, STYLES_KEY, activeStyle, afterChoicesChange, holdChoices, holdStyleChoices, keepChoices, newTripChoices, switchChoices, choicesMatchStyle, commitChoices, createChoices,
   draftFromTemplate, duplicateStyle, emptyDraft, exploreFromTaste, normalizeStyles, removeChoices, studioOpen, styleFromDraft, tasteFromStyle, tasteMatchesStyle, updateStyle,
 } from '../lib/travelStyles.js';
 import { normalizeTaste } from '../lib/taste.js';
@@ -40,7 +40,7 @@ export function loadStoredStyles() {
  *     whole app or a head count on the settings line is written into
  *     the active style, so there is no "save to style" step for them.
  *     Except while the style is held (`choices.style_held`): a change made
- *     for one trip (the planner's Who, Tell Carta's words, the way there of
+ *     for one trip (the planner's Who, Tell Viantra's words, the way there of
  *     a trip, the trip page's party) holds the style instead, so the trip's
  *     party never becomes the style's. The header then says "changed" and
  *     the sheet offers Keep (write the changes into the style) and Back
@@ -79,7 +79,10 @@ export function useTravelStyles(choices, setChoices) {
   // style_held too: a hold placed while nothing differs (Continue on Who
   // with the style's own party, an undo, the tile already picked) lifts in
   // the same pass, so no hold lingers unseen (judge round 3).
-  }, [choices.stay_tier, choices.lifestyle, choices.transport_mode, choices.group_size, choices.children, choices.babies, choices.style_held, setChoices]);
+  // K1 round 4: the style's extras ride in the choices too (choicesFromStyle),
+  // so the price engine reads them (lib/price/request.js) and a change to
+  // them follows the same rule.
+  }, [choices.stay_tier, choices.lifestyle, choices.transport_mode, choices.group_size, choices.children, choices.babies, choices.extras, choices.style_held, setChoices]);
 
   // Rule 4. `seen` holds what each side looked like when they last agreed.
   const seen = useRef({ taste: null, explore: null, id: null });
@@ -154,6 +157,11 @@ export function useTravelStyles(choices, setChoices) {
   const hold = useCallback(() => {
     setChoices(holdChoices);
   }, [setChoices]);
+  /** Another style for one trip (G12): its stay half prices the trip and
+   *  the active style is held; Keep makes it active (holdStyleChoices). */
+  const holdStyle = useCallback((id) => {
+    setChoices((prev) => holdStyleChoices(prev, id));
+  }, [setChoices]);
   /** The held changes written into the active style, and the hold lifted. */
   const keep = useCallback(() => {
     setChoices(keepChoices);
@@ -181,10 +189,12 @@ export function useTravelStyles(choices, setChoices) {
     remove,
     duplicate,
     hold,
+    holdStyle,
     keep,
     revert,
     newTrip,
     changed,
     held,
-  }), [store, active, openNow, setOpen, switchTo, createFrom, commit, update, remove, duplicate, hold, keep, revert, newTrip, changed, held]);
+    heldFor: held ? (choices.style_held_for || '') : '',
+  }), [store, active, openNow, setOpen, switchTo, createFrom, commit, update, remove, duplicate, hold, holdStyle, keep, revert, newTrip, changed, held, choices.style_held_for]);
 }

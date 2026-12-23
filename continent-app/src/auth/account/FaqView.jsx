@@ -2,21 +2,22 @@ import React, { useMemo, useState } from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Field } from '../../components/ui/index.js';
 import { FeedbackIcon, SearchIcon } from '../../components/Icons.jsx';
-import { TIERS, formatPrice } from '../../lib/pricing.js';
+import { PASSES_ON, TIERS, formatPrice } from '../../lib/pricing.js';
 import { CONTACT } from '../../lib/contact.js';
 
 /**
  * Common questions (T461), written from what a traveller asks rather than
- * what Carta measures: no catalogue counts, no method paragraphs. Four groups,
+ * what Viantra measures: no catalogue counts, no method paragraphs. Four groups,
  * a search that filters as you type, and native disclosure rows, so every
  * question opens with the keyboard and a screen reader for free. Figures in
- * the answers come from lib/pricing.js, never typed into a string.
+ * the answers come from lib/pricing.js, never typed into a string. The
+ * questions about passes show only while passes are sold (PASSES_ON).
  */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export const FAQ = [
   { group: 'account.fqgPlanning', items: ['different', 'plan', 'together', 'book', 'missing'] },
   { group: 'account.fqgPrices', items: ['day', 'est', 'lifestyle', 'flights'] },
-  { group: 'account.fqgPasses', items: ['adds', 'difference', 'cancel', 'refund'] },
+  ...(PASSES_ON ? [{ group: 'account.fqgPasses', items: ['adds', 'difference', 'cancel', 'refund'] }] : []),
   { group: 'account.fqgAccount', items: ['need', 'where', 'delete'] },
 ];
 

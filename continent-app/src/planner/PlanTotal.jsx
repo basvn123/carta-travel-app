@@ -2,13 +2,13 @@ import NotYet from '../components/NotYet.jsx';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
 import { useSettings } from '../components/SettingsLine.jsx';
-import { Button, CostRow, Money } from '../components/ui/index.js';
+import { Button, CostRow, Money, WarnLine } from '../components/ui/index.js';
 import { PartyEditor } from './PartyEditor.jsx';
 import { partyText } from '../lib/party.js';
 import { useSettledFigure } from '../lib/figureChange.js';
 import { formatMoney, formatEst } from '../lib/money.js';
 import { tripLines } from '../lib/tripTotal.js';
-import { costTiles, tileOfLine } from '../lib/price/tiles.js';
+import { costTiles, tileNotYet, tileOfLine } from '../lib/price/tiles.js';
 import { useLifestyleLabel, useTotalDelta } from './planHooks.js';
 import { ChevronDownIcon, ChevronRightIcon, PlusIcon } from '../components/Icons.jsx';
 import { AirlineMark } from '../components/flights/Flights.jsx';
@@ -28,7 +28,7 @@ import { RouteCodes } from './trip/RouteCodes.jsx';
  *                the last answer did to it
  *   inputs       dates, people and Lifestyle: the three answers that move
  *                every line, each changeable from here at any step
- *   lines        the receipt, each line marked for what it is: Carta's
+ *   lines        the receipt, each line marked for what it is: Viantra's
  *                estimate, the traveller's own figure, or a part only they can
  *                price (their fare), which is named and counted as not in
  *   readiness    how many of the trip's prices are the traveller's own
@@ -81,13 +81,15 @@ const LINE_KEY = {
   travel: 'plan.lineTravel',
   drive: 'plan.lineDrive',
   airport: 'plan.lineAirport',
-  transfers: 'plan.lineTransfers',
   between: 'plan.lineBetween',
   car: 'plan.lineCar',
   daytrips: 'plan.lineDaytrips',
   beds: 'plan.lineBeds',
   bedsMissing: 'plan.lineBedsMissing',
   days: 'plan.lineDays',
+  // K1 round 4: the travel style's own extras.
+  souvenirs: 'price.item.souvenirs',
+  margin: 'price.item.margin',
 };
 
 function LineValue({ line, lang, t, onAddFare }) {
@@ -97,7 +99,7 @@ function LineValue({ line, lang, t, onAddFare }) {
       ? <Button variant="quiet" size="sm" className="plan-line-add" onClick={onAddFare}>{t('plan.addYourFare')}</Button>
       : <span className="plan-line-out">{t('plan.notIn')}</span>;
   }
-  // Google Flights' fare (T518): a measured price, not Carta's estimate, so
+  // Google Flights' fare (T518): a measured price, not Viantra's estimate, so
   // it carries no tilde; the airline's mark says whose flight it is.
   if (line.kind === 'flight') return <Money value={line.eur} precision="cents" />;
   if (line.kind === 'yours') {
@@ -241,20 +243,21 @@ export function PlanTotal({
           method line (carta-design, Numbers and money). */}
       {hasTrip && budget && (
         <p className="plan-total-note">
-          <span className={budget.over ? 'is-over' : ''}>
-            {t(budget.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: formatEst(budget.gap, t('money.est'), { precision: 'whole', locale: lang }) })}
-          </span>
+          {(() => {
+            const line = t(budget.over ? 'plan.budgetOver' : 'plan.budgetUnder', { price: formatEst(budget.gap, t('money.est'), { precision: 'whole', locale: lang }) });
+            return budget.over ? <WarnLine className="is-over">{line}</WarnLine> : <span>{line}</span>;
+          })()}
         </p>
       )}
 
       {hasTrip && grouped && (() => {
-        const tiles = costTiles(priced);
+        const tiles = costTiles(priced).filter((x) => !x.absent);
         return (
           <div className="plan-total-groups" id={`${uid}-lines`}>
             <GroupBar tiles={tiles} />
             {tiles.map((tile) => {
               const mine = lines.filter((l) => tileOfLine(l.key, tile.driving) === tile.key);
-              const head = tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food' }[tile.key]}`;
+              const head = tile.key === 'travel' && tile.driving ? 'tp.tile.driving' : `tp.tile.${{ travel: 'flights', around: 'around', stay: 'stay', food: 'food', extras: 'extras' }[tile.key]}`;
               const isOpen = !folded[tile.key];
               return (
                 <section className={`plan-total-group is-${tile.key}`} key={tile.key} id={`tp-cost-${tile.key}`} tabIndex={-1} aria-labelledby={`${uid}-g-${tile.key}`}>
@@ -263,13 +266,14 @@ export function PlanTotal({
                       type="button"
                       className="plan-total-group-btn"
                       aria-expanded={isOpen}
-                      aria-controls={`${uid}-gl-${tile.key}`}
+                      // Only while the list is drawn: an id that names nothing is an axe error.
+                      aria-controls={mine.length > 0 && isOpen ? `${uid}-gl-${tile.key}` : undefined}
                       onClick={() => setFolded((f) => ({ ...f, [tile.key]: isOpen }))}
                     >
                       <span className="plan-total-dot" aria-hidden="true" />
                       <span className="plan-total-group-name">{t(head)}</span>
                       {/* A group the engine has no figure for says Not yet, never "0.00" (house style, honest numbers; the same flag the cost post reads). */}
-                      <span className="plan-total-group-n">{tile.empty ? t('tp.tile.notNeeded') : tile.missing ? <NotYet /> : <Money value={tile.eur} est precision="cents" />}</span>
+                      <span className="plan-total-group-n">{tileNotYet(tile) ? <NotYet /> : tile.empty ? t('tp.tile.notNeeded') : <Money value={tile.eur} est precision="cents" />}</span>
                       <ChevronDownIcon size={16} className={isOpen ? 'plan-chev is-open' : 'plan-chev'} />
                     </button>
                   </h3>
@@ -334,11 +338,13 @@ export function PlanTotal({
 
 /**
  * Money a traveller paid, typed in where the thing it paid for is shown: a
- * leg, a bed, the way there. A blank field means "use Carta's estimate".
+ * leg, a bed, the way there. A blank field means "use Viantra's estimate".
  */
 const PAID_MAX = 1000000;
+/** Ask a folded PaidField to open: window event, detail { id }. */
+export const PAID_OPEN_EVENT = 'viantra:paid-open';
 
-export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null }) {
+export function PaidField({ value, onChange, label, estimate = null, id: idProp, folded = false, hint = true, addLabel = null, door = true }) {
   const { t, lang } = useI18n();
   const auto = useId();
   const id = idProp || auto;
@@ -354,10 +360,22 @@ export function PaidField({ value, onChange, label, estimate = null, id: idProp,
     // slipped key cannot turn the total into eleven digits (T458).
     const v = Number.isFinite(n) && n > 0 ? Math.min(PAID_MAX, Math.round(n * 100) / 100) : 0;
     setText(show(v));
-    onChange(v);
+    // Leaving the field as it stood changes nothing: an empty one that lost the
+    // focus once marked the trip as booked by the traveller, at no price.
+    if (v !== (Number(value) || 0)) onChange(v);
   };
+  // Another door may open a folded field (the flight sheet's "Add your own
+  // fare"): it asks by the field's id.
+  useEffect(() => {
+    if (!folded || typeof window === 'undefined') return undefined;
+    const onAsk = (e) => { if (e.detail?.id === id) setOpen(true); };
+    window.addEventListener(PAID_OPEN_EVENT, onAsk);
+    return () => window.removeEventListener(PAID_OPEN_EVENT, onAsk);
+  }, [folded, id]);
   // Folded, the field is one quiet offer until it is used: the planned trip
   // carries a dozen of them and an open box on each read as a form to fill.
+  // `door` false leaves the offer to that other door.
+  if (folded && !open && !(value > 0) && !door) return null;
   if (folded && !open && !(value > 0)) {
     return (
       <Button variant="quiet" size="sm" className="plan-paid-add" onClick={() => setOpen(true)} iconStart={<PlusIcon size={16} />}>

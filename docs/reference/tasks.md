@@ -255,7 +255,7 @@ Beaches: named coves + the beauty index -> public/beaches
 - Commands:
 
 ```
-python <PUBLISH> --layer beaches <...> -- python pipeline/beaches/build_beaches.py --no-context --max-hours 24
+python <PUBLISH> --layer beaches <...> -- python pipeline/beaches/build_beaches.py --no-context --max-hours 24 :: python pipeline/outdoor/derive_outdoor_pages.py --layers beaches
 ```
 
 ### <a id="lakes"></a>`lakes`
@@ -271,7 +271,7 @@ Lakes: the best water bodies in Europe -> public/lakes
 - Commands:
 
 ```
-python <PUBLISH> --layer lakes <...> -- python pipeline/lakes/build_lakes.py
+python <PUBLISH> --layer lakes <...> -- python pipeline/lakes/build_lakes.py :: python pipeline/outdoor/derive_outdoor_pages.py --layers lakes
 ```
 
 ### <a id="mountains"></a>`mountains`
@@ -291,7 +291,7 @@ python pipeline/mountains/osm_spine.py
 python pipeline/mountains/build_peaks.py --skip-export
 python pipeline/mountains/terrain.py --workers 4
 python pipeline/mountains/season.py
-python <PUBLISH> --layer peaks <...> -- python pipeline/mountains/export_peaks.py
+python <PUBLISH> --layer peaks <...> -- python pipeline/mountains/export_peaks.py :: python pipeline/outdoor/derive_outdoor_pages.py --layers mountains
 ```
 
 ### <a id="trips"></a>`trips`
@@ -1212,7 +1212,7 @@ Beaches: context v2 (rentals, kids pool), walks, sea temp -> public/beaches
 ```
 python pipeline/beaches/enrich_beaches.py --max-hours 6
 python pipeline/beaches/harvest_beach_walks.py
-python <PUBLISH> --layer beaches -- python pipeline/beaches/export_beaches.py
+python <PUBLISH> --layer beaches -- python pipeline/beaches/export_beaches.py :: python pipeline/outdoor/derive_outdoor_pages.py --layers beaches
 ```
 
 ### <a id="peak_context"></a>`peak_context`

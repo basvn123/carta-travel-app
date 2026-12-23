@@ -19,7 +19,7 @@
  * The home tour (T952) adds four chapters; until they are recorded the
  * page plays the older clip named after each (HomeTour.jsx):
  *
- *   ask       the home page's Ask Carta field, "A week by the sea in
+ *   ask       the home page's Ask Viantra field, "A week by the sea in
  *             September" typed in the clip's language and asked, then the
  *             answer (down it when it is longer than the sheet)
  *   explore   Lake Bled's page, down past what a day costs to what to see,
@@ -86,11 +86,11 @@ const DAY = link({
 
 // Toasts and notices are moments, not the step.
 const QUIET_CSS = `
-  .bottom-slot, .confirm-toast, .undo-toast, .trip-save-toast, .tpage-toast,
+  .bottom-slot, .confirm-toast, .dark-line, .trip-save-toast, .tpage-toast,
   .maplibregl-ctrl-attrib-inner { visibility: hidden !important; }
   *, *::before, *::after { caret-color: transparent !important; }
 `;
-// Ask Carta's question, typed in the clip's own language. No budget in it:
+// Ask Viantra's question, typed in the clip's own language. No budget in it:
 // the answer ranks places by fit and states each one's own day cost, so a
 // typed "under €80 a day" sat over €126 to €166 answers (G14).
 const ASK_QUESTION = {
@@ -203,17 +203,17 @@ const CHAPTERS = {
       // Until the answer's places and their photos are drawn, not a fixed
       // 6 s: a slow answer filmed 4 s of still dots and grey photos.
       await page.waitForFunction(() => {
-        const imgs = [...document.querySelectorAll('.ac-body .ac-places img')];
+        const imgs = [...document.querySelectorAll('.xc-t:last-child .xc-c img')];
         return imgs.length > 0 && imgs.every((i) => i.complete && i.naturalWidth > 0);
       }, null, { timeout: 30000 });
       await page.waitForTimeout(1500);
       // The answer scrolls in the chat sheet, not the Explore list under it;
       // a short answer fits the sheet and is held while it reads instead.
       const long = await page.evaluate(() => {
-        const b = document.querySelector('.ac-body');
+        const b = document.querySelector('.xc-scr');
         return !!b && b.scrollHeight > b.clientHeight + 40;
       });
-      if (long) await glide(page, 900, 4200, '.ac-body'); else await page.waitForTimeout(3000);
+      if (long) await glide(page, 900, 4200, '.xc-scr'); else await page.waitForTimeout(3000);
       await page.waitForTimeout(900);
     },
   },

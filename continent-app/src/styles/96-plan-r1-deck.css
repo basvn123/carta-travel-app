@@ -1,0 +1,216 @@
+/* K1, Viantra's Custom Trips (prefix kd-): a deck of large photo cards
+   (owner notes 71 b, 77 f and 86 (7), comp final-03). The deck is a native
+   horizontal scroller that snaps on the centre; KindFlow.jsx writes each
+   card's scale every frame the row scrolls and the bar's --kd-at; this file
+   only draws them. The kind's name stands large on its photo. Under the deck
+   a slim bar with a sliding thumb and Alles. No dots, no count. */
+
+:root {
+  --kd-w: 280px;               /* a card (kindFlowModel DECK.w and h) */
+  --kd-h: 372px;
+  --kd-deck-h: 394px;          /* the card with room for its shadow (the row clips below it) */
+  --radius-kd-card: 30px;
+  --text-kd-name: 33px;
+  --kd-cue-size: 50px;         /* the open disc on a card */
+  --kd-bar-w: 130px;           /* the slim bar under the deck */
+  --kd-bar-h: 5px;
+  --kd-thumb: 0.22;            /* its thumb's share of the bar (kindFlowModel DECK.thumb) */
+  --kd-scrim: linear-gradient(180deg, rgb(20 12 6 / 0) 46%, rgb(20 12 6 / 0.78));
+  --kd-lift: 0 24px 40px -28px rgb(60 30 10 / 0.8);
+  --kd-bar-idle: rgb(30 36 33 / 0.12);
+  --kd-edges: linear-gradient(90deg, transparent, var(--mask-solid) 24px, var(--mask-solid) calc(100% - 24px), transparent);
+}
+
+.ptop .kf { min-width: 0; margin-top: 30px; }
+
+.kd-deck {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  height: var(--kd-deck-h);
+  padding: var(--space-2) 0 0;
+  /* The browser's own scroller: the thumb is followed natively, with iOS
+     momentum, and it snaps on the centre card. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.kd-deck::-webkit-scrollbar { display: none; }
+/* The room at either end that lets the first and last card stand in the
+   middle (half the deck less half a card's step); spacers, since a
+   scroller's end padding is not counted everywhere. */
+.kd-deck::before,
+.kd-deck::after { content: ""; flex: none; width: var(--kd-pad); height: 1px; }
+.kd-deck[data-drag] { cursor: grabbing; }
+/* On a phone the deck runs to the screen's edges; in a column too narrow
+   for three whole cards its ends melt away. */
+@media (max-width: 1023px) {
+  .kd-deck { margin-inline: calc(-1 * var(--page-gutter)); }
+}
+@media (min-width: 1024px) {
+  .kd-deck.is-cut { -webkit-mask-image: var(--kd-edges); mask-image: var(--kd-edges); }
+}
+
+.kd-slot {
+  /* One even step of the row per kind, and its snap point. It never
+     transforms (a browser snaps to the transformed box, which would move
+     the snap while the row scrolls); the card inside does. Its z-index
+     layers the cards, the centre on top; only the card takes a tap. */
+  position: relative;
+  flex: none;
+  width: var(--kd-snap);
+  height: var(--kd-h);
+  scroll-snap-align: center;
+  pointer-events: none;
+}
+.kd-card {
+  /* A card is wider than its step, so its sides tuck under the neighbours. */
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--kd-w);
+  height: var(--kd-h);
+  margin-left: calc(var(--kd-w) / -2);
+  padding: 0;
+  pointer-events: auto;
+  border: 0;
+  border-radius: var(--radius-kd-card);
+  background: var(--plan-disc-bg);
+  color: var(--plan-cream);
+  box-shadow: var(--kd-lift);
+  cursor: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.kd-card:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 3px; }
+/* The kit's press would shrink and dim every card the finger crosses while
+   dragging; the deck draws its own press, on the card in focus only. */
+.kd-deck .kd-card:active:not(:disabled):not([aria-disabled="true"]) { scale: none; }
+/* The frame loop moves the cards; a transition would only lag behind it. */
+.kd-deck .kd-card { transition: none; }
+
+.kd-face {
+  /* Its own stacking context, and nothing in it animates: a photo that
+     moved by itself became a layer above the name on iPhones, so the name,
+     the arrow and the scrim did not show (owner note 86 (7)). */
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.kd-deck:not([data-drag]) .kd-card.is-on:active .kd-face {
+  scale: var(--press-scale);
+  transition-duration: var(--dur-press);
+  transition-timing-function: var(--ease-out);
+}
+.kd-face::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--kd-scrim); pointer-events: none; }
+
+.kd-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.kd-season {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 2 * var(--space-4));
+  height: 34px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--r2-on-tile);
+  font-size: var(--text-mt-cap);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.kd-name {
+  position: absolute;
+  right: 78px;
+  bottom: 22px;
+  left: 20px;
+  z-index: 2;
+  font-size: var(--text-kd-name);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  text-align: start;
+  /* Words stay whole; KindFlow shrinks a long name instead (fitName). */
+  overflow-wrap: normal;
+  hyphens: manual;
+  pointer-events: none;
+}
+.kd-name.is-tight { overflow-wrap: anywhere; }
+.kd-cue {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 18px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--kd-cue-size);
+  height: var(--kd-cue-size);
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action);
+  pointer-events: none;
+}
+
+.kd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 2px var(--space-1) 0;
+}
+/* The slim bar: its thumb slides with the scroll, never jumps card by card. */
+.kd-bar { position: relative; flex: none; width: var(--kd-bar-w); height: var(--kd-bar-h); overflow: hidden; border-radius: var(--radius-pill); background: var(--kd-bar-idle); }
+.kd-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--kd-thumb) * 100%);
+  border-radius: inherit;
+  background: var(--action);
+  translate: calc(var(--kd-at, 0) / var(--kd-thumb) * 100%) 0;
+}
+
+.kd-all {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: var(--tap);
+  padding: 0 15px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--text-mt-ui);
+  font-weight: 850;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--dur-tick) var(--ease-tick);
+}
+.kd-all:active { scale: var(--press-scale); }
+.kd-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kd-face, .kd-all { transition: none; }
+}

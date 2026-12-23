@@ -11,7 +11,7 @@ const ICON = { day: SunIcon, stay: BedIcon, flight: PlaneIcon };
  * the stay and the flight, where the card has them. Following saves the
  * place too, so it shows on Saved's Gevolgd rail.
  *
- * Here is also where Carta re-prices them: each render with a figure for a
+ * Here is also where Viantra re-prices them: each render with a figure for a
  * followed thing offers it to the store, which appends only a changed price
  * or a new day's (lib/watchStore appendPoint).
  *
@@ -36,15 +36,16 @@ export function WatchChips({ items, placeKey, saved = false, onSave = null }) {
         const id = watchId(it.kind, it.ref);
         const on = isWatched(id);
         const Icon = on ? BellIcon : ICON[it.kind];
+        const words = `${t(on ? 'watch.following' : 'watch.follow')} ${t(`watch.kind.${it.kind}`).toLocaleLowerCase()}`;
         return (
           <Chip key={id} kind="filter" selected={on} icon={<Icon size={14} />}
-            aria-label={t(on ? 'watch.unfollowAria' : 'watch.followAria', { what: t(`watch.kind.${it.kind}`), name: it.label })}
+            aria-label={`${words}, ${it.label}`}
             onClick={() => {
               if (on) { unwatch(id); return; }
               watch({ ...it, eur: Math.round(it.eur), placeKey });
               if (!saved) onSave?.();
             }}>
-            {t(on ? 'watch.following' : 'watch.follow')} {t(`watch.kind.${it.kind}`).toLocaleLowerCase()}
+            {words}
           </Chip>
         );
       })}

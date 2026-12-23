@@ -1,0 +1,127 @@
+/* K1, Plan round 1b, lane M (prefix ptm-): a trip's More as a bottom sheet
+   on sand (owner note 77 e, comp v6-3 and v6-4). The trip's cover and name
+   on top, then large sand rows: Keep planning in terracotta, Delete trip,
+   Clear empty drafts. Delete and Clear ask on the row itself: Keep on sand,
+   Delete in ink. Portalled to <body>, so it sets the Your trips values it
+   reads. No white, no dashed edge, no teal. */
+
+.ptm-scrim {
+  --ptr-ground: var(--plan-sand);
+  --ptm-cv: 56px;               /* the trip's cover beside its name */
+  --ptm-row-h: 64px;            /* a row (comp v6-3) */
+  --ptm-ic: 40px;               /* a row's icon square */
+  --radius-ptm-ic: 14px;
+  --ptm-grab-w: 44px;
+  --ptm-grab-h: 5px;
+  --ptm-max-w: 480px;           /* from a tablet up the sheet keeps a phone's width */
+  --ptm-row-bg: var(--plan-disc-bg);
+  --ptm-row-hover: color-mix(in srgb, var(--text) 5%, var(--plan-disc-bg));
+  --ptm-grab-ink: rgb(30 36 33 / 0.18);
+  --ptm-lift: 0 -20px 40px -20px rgb(60 30 10 / 0.4);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: var(--scrim);
+  overscroll-behavior: contain;
+}
+
+.ptm-sheet {
+  position: relative;
+  width: 100%;
+  max-width: var(--ptm-max-w);
+  max-height: calc(100dvh - var(--space-6));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-4) calc(var(--space-6) + var(--safe-bottom));
+  border-radius: var(--radius-pane) var(--radius-pane) 0 0;
+  background: var(--plan-sand);
+  box-shadow: var(--ptm-lift);
+  color: var(--text);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+@media (min-width: 769px) {
+  .ptm-sheet { margin-bottom: var(--space-6); padding-bottom: var(--space-4); border-radius: var(--radius-pane); }
+}
+
+/* The grab: a full-width 44 px button that closes, and on touch a swipe down. */
+.ptm-grab {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: none;
+}
+.ptm-grab span { width: var(--ptm-grab-w); height: var(--ptm-grab-h); border-radius: var(--radius-pill); background: var(--ptm-grab-ink); }
+.ptm-grab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -4px; border-radius: var(--radius-row); }
+
+.ptm-who { display: flex; align-items: center; gap: var(--space-3); margin: 0 var(--space-1) var(--space-4); }
+.ptm-cv { position: relative; flex: none; display: block; width: var(--ptm-cv); height: var(--ptm-cv); overflow: hidden; border-radius: var(--radius-card); }
+.ptm-who-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ptm-name { font-size: var(--text-title); font-weight: 900; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.ptm-sub { font-size: var(--text-mt-cap); font-weight: 650; color: var(--text-2); }
+
+.ptm-rows { display: grid; gap: var(--space-2); }
+.ptm-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--ptm-row-h);
+  margin: 0;
+  padding: var(--space-2) 14px;
+  border: 0;
+  border-radius: var(--radius-row);
+  background: var(--ptm-row-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lead);
+  font-weight: 850;
+  line-height: var(--leading-tight);
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-1) var(--ease-out);
+}
+button.ptm-row:active { scale: var(--press-scale); }
+button.ptm-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { button.ptm-row:hover { background: var(--ptm-row-hover); } }
+.ptm-ic { display: grid; flex: none; place-items: center; width: var(--ptm-ic); height: var(--ptm-ic); border-radius: var(--radius-ptm-ic); background: var(--plan-sand); color: var(--text); }
+.ptm-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ptm-txt small { font-size: var(--text-mt-cap); font-weight: 650; color: var(--text-2); }
+.ptm-row.is-go { color: var(--action-hover); }
+.ptm-row.is-go .ptm-ic { background: var(--action); color: var(--action-text); }
+
+/* The ask, on the row itself: the question, then Keep and Delete side by side. */
+.ptm-row.is-asking { flex-direction: column; align-items: stretch; gap: var(--space-3); padding: var(--space-3) 14px 14px; cursor: default; }
+.ptm-ask { margin: 0; font-size: var(--text-lead); font-weight: 850; line-height: var(--leading-tight); }
+.ptm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.ptm-sheet .ptm-two .btn { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); font-weight: 850; }
+.ptm-sheet .ptm-two .ptm-keep { background: var(--plan-sand); color: var(--text); }
+.ptm-sheet .ptm-two .ptm-yes { background: var(--text); color: var(--plan-cream); }
+@media (hover: hover) {
+  .ptm-sheet .ptm-two .ptm-keep:hover { background: var(--plan-cream); }
+  .ptm-sheet .ptm-two .ptm-yes:hover { background: color-mix(in srgb, var(--text) 86%, var(--action)); }
+}
+
+@keyframes ptm-fade { from { opacity: 0; } }
+@keyframes ptm-rise { from { transform: translateY(100%); } }
+@keyframes ptm-sink { to { transform: translateY(100%); } }
+@keyframes ptm-out { to { opacity: 0; } }
+@keyframes ptm-ask-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ptm-scrim { animation: ptm-fade var(--dur-2) var(--ease-out) both; }
+  .ptm-sheet { animation: ptm-rise var(--dur-sheet) var(--ease-sheet) both; }
+  .ptm-scrim.is-leaving { animation: ptm-out var(--dur-2) var(--ease-in) both; }
+  .ptm-sheet.is-leaving { animation: ptm-sink var(--dur-2) var(--ease-in) both; }
+  .ptm-row.is-asking > * { animation: ptm-ask-in var(--dur-2) var(--ease-out) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptm-sheet, .ptm-row { transition: none; }
+}

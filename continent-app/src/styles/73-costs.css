@@ -1,0 +1,540 @@
+/* The trip's Costs tab (K1 reel tabs v2, G15 phase 2), built to its approved
+   picture (comp checkpoint-d23 round 5, comp/r5/r5.css): on the page's own
+   ground, no card, hairline rows; cream discs and plates, never white. Green
+   and red only in money between people, each with a sign and a word
+   (--money-plus, --money-minus); terracotta stays the action. */
+
+.cst { display: flex; flex-direction: column; min-width: 0; }
+
+.cst-lbl { color: var(--text-2); font-size: var(--text-label); font-weight: 800; line-height: 1; }
+.cst-bar { display: block; height: 6px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; }
+.cst-bar i { display: block; height: 100%; border-radius: inherit; background: var(--action); }
+
+/* Where you stand, one line (K1 trip overview, comp v2 section 3): owing is
+   the one tinted line, terracotta, "You pay Sam" and the amount; money back is quiet,
+   green words on the ground with the sign, a hairline under it. Settle up
+   at the end of both. */
+.cst-stand { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 48px; margin-top: var(--space-3); padding: var(--space-2) 10px var(--space-2) 14px; border: 0; border-radius: var(--radius-card); font: inherit; font-size: var(--text-body); font-weight: 800; line-height: 1.2; text-align: left; cursor: pointer; }
+.cst-stand-l { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; }
+.cst-stand-n { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-stand .cst-sg { font-size: inherit; }
+.cst-stand.is-minus { background: color-mix(in srgb, var(--umber-200) 50%, var(--plan-cream)); color: var(--money-minus); }
+.cst-stand.is-plus { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--plan-hair); border-radius: 0; background: none; color: var(--money-plus); }
+.cst-stand em { display: inline-flex; flex: none; align-items: center; gap: 2px; margin-left: auto; color: inherit; font-style: normal; font-size: var(--text-label); font-weight: 800; white-space: nowrap; }
+.cst-stand.is-plus em { color: var(--text-2); }
+.cst-stand:focus-visible, .cst-line:focus-visible, .cst-bw:focus-visible, .cst-settle:focus-visible, .cst-all:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* A signed figure: sign, amount, word; the colour only says it twice. */
+.cst-sg { display: inline-flex; align-items: baseline; gap: 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-sg small { font-size: var(--text-caption); font-weight: 800; color: inherit; }
+.cst-sg.is-plus { color: var(--money-plus); }
+.cst-sg.is-minus { color: var(--money-minus); }
+.cst-sg.is-even { color: var(--text-2); }
+
+.cst-tabs [role="tab"] { min-width: var(--tap); }
+.cst-panel { min-width: 0; }
+
+/* The lines: the mark on its disc, the name over its line, the payer's face, the figure. */
+.cst-lines, .cst-bws { display: grid; }
+.cst-line { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto auto; align-items: center; gap: 0 10px; width: 100%; min-height: 58px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; text-align: left; }
+button.cst-line { cursor: pointer; }
+.cst-ico { display: grid; place-items: center; box-sizing: border-box; width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); font-style: normal; }
+.cst-nm { display: grid; gap: 2px; min-width: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); }
+.cst-nm small { display: flex; align-items: center; gap: 4px; color: var(--text-3); font-size: var(--text-label); font-weight: 400; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cst-nm .sp-row-nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cst-wh { display: inline-flex; min-width: 26px; justify-content: center; }
+.cst-amt { display: grid; justify-items: end; min-width: 68px; font-size: var(--text-lead); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-amt small { margin-top: 4px; color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+/* An estimate is not a payment: dashed, lighter, and it says so. */
+.cst-line.is-est, .cst-line.is-ny { color: var(--text-2); }
+.cst-line.is-est .cst-ico, .cst-line.is-ny .cst-ico { border: var(--plan-edge) dashed var(--plan-mark); background: none; color: var(--text-2); }
+.cst-line.is-est .cst-amt, .cst-line.is-ny .cst-amt { color: var(--text-3); font-weight: 700; }
+.cst-line.is-ny { border-bottom-color: transparent; }
+/* A cost just saved lands on top, lit with a terracotta wash that fades
+   (K1 trip overview, decision phase 2 point 3). */
+.cst-line.is-fresh { animation: sp-in var(--dur-3) var(--ease-out), cst-fresh var(--dur-pulse) var(--ease-out); }
+@keyframes cst-fresh { from, 40% { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
+/* Without motion the wash stays still while the line is new. */
+@media (prefers-reduced-motion: reduce) { .cst-line.is-fresh { background-color: color-mix(in srgb, var(--umber-200) 45%, transparent); } }
+
+/* Spending per day, folded: today's food against the plan on one slim bar,
+   then a line a day, today first. */
+.cst-days { display: grid; margin-top: var(--space-1); }
+.cst-food { display: grid; gap: 0; padding: var(--space-2) 0 var(--space-3); border-bottom: 1px solid var(--plan-hair); }
+.cst-food-h { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); font-size: var(--text-label); font-weight: 800; }
+.cst-food-h b { font-variant-numeric: tabular-nums; }
+.cst-food .cst-bar { margin-top: var(--space-2); }
+.cst-day { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; border-bottom: 1px solid var(--plan-hair); color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.cst-day b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* A trip of a Friends group: one row on a terracotta tint to the group in Vrienden. */
+.cst-grp { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 0 10px; width: 100%; min-height: 60px; margin-top: var(--space-3); padding: var(--space-2) 14px var(--space-2) 10px; border: 0; border-radius: var(--radius-hero); background: color-mix(in srgb, var(--umber-200) 35%, var(--plan-cream)); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-grp .cst-ico { background: var(--plan-cream); }
+.cst-grp > svg { color: var(--text-2); }
+.cst-grp:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* The estimate's sheet: the figure once, then a line for each part. */
+.cst-est { display: grid; }
+.cst-est-fig { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-est-fig b { color: var(--text); font-size: var(--text-figure); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cst-est .cst-line.is-ny { border-bottom-color: var(--plan-hair); }
+
+.cst-all { display: flex; align-items: center; gap: var(--space-2); width: 100%; min-height: 52px; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cst-all > span:first-child { flex: 1; }
+.cst-cnt { color: var(--text-2); font-variant-numeric: tabular-nums; }
+.cst-all > svg { color: var(--text-3); }
+
+/* Balances: one row a person, one signed figure. */
+.cst-bws { margin-top: 6px; }
+.cst-bw { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 16px; align-items: center; gap: 0 var(--space-3); width: 100%; min-height: 68px; padding: 0; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-bw > svg { color: var(--text-3); }
+.cst-bn { min-width: 0; font-size: var(--text-lead); font-weight: 800; line-height: var(--leading-tight); overflow-wrap: anywhere; }
+.cst-settle { display: flex; align-items: center; width: 100%; min-height: var(--plan-go-h); margin-top: 14px; padding: var(--space-2) var(--space-4) var(--space-2) 18px; border: var(--plan-edge) solid var(--action); border-radius: var(--radius-hero); background: none; color: var(--action); font: inherit; font-size: var(--text-lead); font-weight: 800; line-height: 1.1; text-align: left; cursor: pointer; }
+.cst-settle > span { display: grid; flex: 1; gap: 5px; }
+.cst-settle small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-square { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; font-weight: 800; }
+.cst-square svg { color: var(--money-plus); }
+.cst-nobody { display: grid; gap: var(--space-3); padding: var(--space-4) 0; }
+.cst-nobody p { margin: 0; color: var(--text-2); font-weight: 700; }
+/* Who came along: a row in the people's own shape, a cream disc with a plus
+   where their face is and the words where their name is; the whole row is
+   the button (owner, checkpoint F note 3). */
+.cst-crew .mt-crew { gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cst-crew .mt-crew-row { position: relative; display: grid; grid-template-columns: 44px auto minmax(0, 1fr); align-items: center; gap: 0 var(--space-3); min-height: 68px; }
+.cst-crew .mt-crew-row .icon-btn { order: -1; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text); }
+.cst-crew .mt-crew-row .icon-btn::after { content: ""; position: absolute; inset: 0; }
+.cst-crew .mt-crew-row:not(:has(.mt-faces)) { grid-template-columns: 44px minmax(0, 1fr); }
+.cst-crew .mt-crew-line { color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: var(--leading-tight); }
+.cst-crew .mt-crew-pop { padding: 0 0 var(--space-3); }
+.cst-nobody .cst-crew .mt-crew-row { border-top: 1px solid var(--plan-hair); }
+
+/* 44 px targets at every width, the estimate's receipt included: a laptop can
+   have a touch screen, and the kit's sm controls are 32 px on a fine pointer. */
+.cst .btn-sm, .cst .seg-sm .seg-item, .cst-layer .btn-sm { min-height: var(--tap); }
+
+/* Pinned: the add row (75-add-row.css), one line, the mic and the camera as round icons. */
+.cst-bar-pin { display: flex; align-items: center; }
+.cst-bar-pin > .qa { flex: 1; }
+@media (max-width: 1023px) {
+  .cst-bar-pin {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-shell) - 1);
+    padding: 26px max(20px, env(safe-area-inset-right, 0px)) calc(26px + var(--safe-bottom)) max(20px, env(safe-area-inset-left, 0px));
+    background: linear-gradient(180deg, transparent, var(--plan-sand) 30%);
+  }
+  /* The page ends clear of the bar: Settle up and the last line stay in reach. */
+  .tpg-reel.is-costs .tpg-main, .gc-main { padding-bottom: calc(var(--plan-go-h) + 26px + 26px + var(--space-4) + var(--safe-bottom)); }
+}
+@media (min-width: 1024px) {
+  /* A dock of its own: the rows pass under its melt, never under the buttons alone. */
+  .cst-bar-pin { position: sticky; bottom: 0; z-index: var(--z-sticky); justify-content: flex-end; margin-top: var(--space-4); padding: 26px 0 var(--space-4); background: linear-gradient(180deg, transparent, var(--plan-sand-mid) 36%); }
+  .cst-bar-pin > .qa { flex: 0 1 420px; }
+}
+
+/* The sheets ride over the pinned bar, on the viewport, not the page. */
+.cst-layer { position: fixed; inset: 0; z-index: calc(var(--z-shell) + 1); }
+.cst-layer .sp-scrim { position: absolute; inset: 0; }
+
+/* Payments made, each with its own Undo. */
+.cst-pays { margin-top: var(--space-5); }
+.cst-pays-h { margin: 0 0 var(--space-1); font-size: var(--text-label); font-weight: 800; color: var(--text-3); }
+.cst-pay-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); min-height: 52px; border-bottom: 1px solid var(--plan-hair); font-weight: 700; }
+.cst-pay-row b { font-variant-numeric: tabular-nums; }
+
+/* Who paid what: a small sum, the result on its own heavy line. */
+.cst-ps, .cst-st { display: grid; gap: 0; }
+.cst-ps-h { display: flex; align-items: center; gap: var(--space-2); }
+.cst-sumr { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px solid var(--plan-hair); font-size: var(--text-lead); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cst-sumr b { font-size: var(--text-lead); font-weight: 800; }
+.cst-sumr.is-fin { border-top: 2px solid var(--text); border-bottom: 0; margin-top: -1px; font-size: var(--text-figure); font-weight: 900; }
+.cst-sumr.is-fin:has(.is-plus) { color: var(--money-plus); }
+.cst-sumr.is-fin:has(.is-minus) { color: var(--money-minus); }
+.cst-sumr.is-fin .cst-sg { font-size: var(--text-headline); }
+.cst-sumr.is-fin > span { display: inline-block; }
+.cst-sumr.is-fin > span::first-letter { text-transform: uppercase; }
+.cst-facebtn { justify-self: start; min-height: var(--tap); margin-top: var(--space-2); padding: 0; border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+
+/* Settle up: who pays whom, drawn once on a cream card; under each face where
+   that person stands; one button a payment. */
+.cst-prog { margin: 0 0 var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-mom { display: grid; gap: 0; }
+.cst-mom + .cst-mom { margin-top: var(--space-5); }
+.cst-mom-r { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); padding: 18px 14px var(--space-4); border-radius: var(--radius-flow); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.cst-who { display: grid; justify-items: center; gap: 6px; max-width: 96px; font-size: var(--text-label); font-weight: 800; line-height: 1; text-align: center; overflow-wrap: anywhere; }
+.cst-who .cst-sg { display: grid; justify-items: center; gap: 4px; margin-top: 3px; font-size: var(--text-body); }
+.cst-mid { display: grid; justify-items: center; gap: 0; padding-top: 4px; min-width: 0; text-align: center; color: var(--text); }
+.cst-mid small { margin-bottom: 7px; color: var(--text-2); font-size: var(--text-label); font-weight: 700; line-height: 1; }
+.cst-mid b { font-size: var(--text-display); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.cst-arw { display: block; width: 100%; height: 16px; margin-top: var(--space-2); }
+.cst-mom .cst-mark.btn { margin-top: var(--space-4); }
+.cst-mom-a { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
+.cst-pay, .cst-nudge { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: var(--tap); padding: 0 var(--space-3); border: 0; background: none; color: var(--text-2); font: inherit; font-size: var(--text-lead); font-weight: 800; text-decoration: none; cursor: pointer; }
+.cst-nudge.is-due { color: var(--action); }
+.cst-nudged { display: inline-flex; align-items: center; gap: 4px; min-height: var(--tap); color: var(--text-2); font-weight: 700; }
+
+/* All settled: the sheet turns calm green, a tick in a ring of rays, two
+   words and what happened, the two faces, Done, Undo. */
+.cst-layer .sp-sheet[data-kind="done"] { background: linear-gradient(180deg, var(--money-plus-wash) 0%, color-mix(in srgb, var(--money-plus-wash) 50%, var(--surface-page)) 46%, var(--surface-page) 100%); }
+.cst-done { display: grid; justify-items: center; gap: 0; text-align: center; }
+.cst-burst { position: relative; display: block; width: 160px; height: 160px; margin: 0 auto 10px; color: var(--money-plus); }
+.cst-burst svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cst-burst i { position: absolute; inset: 36px; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--money-plus); color: var(--action-text); }
+.cst-burst i svg { position: static; width: 44px; height: 44px; }
+.cst-done h2 { margin: 0 0 6px; color: var(--text); font-size: var(--text-signpost); font-weight: 900; line-height: 1.08; letter-spacing: -0.02em; }
+.cst-done p { margin: 0; color: var(--text-2); font-size: var(--text-lead); font-weight: 700; line-height: 1.3; }
+.cst-dfaces { display: flex; justify-content: center; margin: 14px 0 2px; }
+.cst-dfaces .sp-face { outline: 3px solid var(--money-plus-wash); }
+.cst-dfaces .sp-face + .sp-face { margin-left: -8px; }
+.cst-done .sp-go.btn { margin-top: var(--space-4); }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-burst svg { animation: cst-rays var(--dur-arrival) var(--ease-settle) both; }
+  .cst-burst i { animation: cst-tick var(--dur-pop) var(--ease-pop) both; }
+}
+@keyframes cst-rays { from { opacity: 0; scale: 0.7; rotate: -20deg; } }
+@keyframes cst-tick { from { opacity: 0; scale: 0.6; } }
+
+.cst-toast { position: fixed; left: var(--space-4); right: var(--space-4); z-index: calc(var(--z-shell) + 2); bottom: calc(var(--plan-go-h) + 26px + var(--space-6) + var(--safe-bottom)); }
+/* Over an open sheet the line moves to the top, clear of the sheet's buttons. */
+body:has(.cst-layer) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
+/* On a phone the Balances pane ends in Settle up right above the pinned bar:
+   the line moves to the top there too, so Settle up stays tappable. */
+@media (max-width: 1023px) {
+  body:has(.cst-panel[data-pane="balances"]) .cst-toast { top: calc(var(--space-4) + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
+@media (min-width: 1024px) {
+  .cst-toast { left: auto; right: var(--space-6); width: min(420px, 40vw); bottom: var(--space-6); }
+  /* On the Balances pane the line moves up under the header here too: with who
+     came along as the list's last row, Settle up stands where the line was
+     (verify_costs at 1180 by 900 failed on it). */
+  body:has(.cst-panel[data-pane="balances"]) .cst-toast { top: calc(var(--header-h) + var(--space-4)); bottom: auto; }
+}
+
+/* Share these costs with a group (K1, G15 phase 2; the comp's "With my group"). */
+.cst-shared { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--tap); margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-takeback { min-height: var(--tap); padding: 0 var(--space-2); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-share { display: grid; gap: var(--space-2); }
+.cst-share .cst-ps-h { margin-bottom: 0; }
+.cst-share-lab { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-share-groups { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.cst-share-new { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-2); border: 0; background: none; color: var(--action); font: inherit; font-weight: 800; cursor: pointer; }
+/* Who is who (owner, checkpoint F note 5): the two sides named once, then a
+   row a person: who on this phone on the left, who in the group on the
+   right with room for the value at 390 px, and a round tick that confirms
+   (a ring until tapped, filled once confirmed; never colour alone). */
+.cst-mp-h, .cst-mp { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 11fr) auto; align-items: center; gap: 0 var(--space-3); }
+.cst-mp-h { padding-right: calc(var(--tap) + var(--space-3)); grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); color: var(--text-3); font-size: var(--text-label); font-weight: 700; line-height: 1; }
+.cst-mp-h { margin-top: var(--space-1); }
+.cst-mp-h span { display: inline-block; }
+.cst-mp-h span::first-letter { text-transform: uppercase; }
+.cst-mp { min-height: 64px; border-bottom: 1px solid var(--plan-hair); font-size: var(--text-body); font-weight: 800; line-height: var(--leading-tight); }
+.cst-mp-who { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-2); min-width: 0; }
+.cst-mp-who b, .cst-mp-as { min-width: 0; font-weight: 800; overflow-wrap: anywhere; }
+.cst-mp-as { padding-left: var(--space-3); }
+.cst-mp-pick { position: relative; display: block; min-width: 0; }
+.cst-mp-pick select { width: 100%; min-height: var(--tap); padding: 0 var(--space-6) 0 var(--space-3); border: var(--stroke-edge) solid var(--plan-mark); border-radius: var(--radius-card); background: var(--plan-cream); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 800; text-overflow: ellipsis; appearance: none; cursor: pointer; }
+.cst-mp-pick.is-none select { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-mp-pick select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-mp-pick > svg { position: absolute; top: 50%; right: var(--space-2); translate: 0 -50%; color: var(--text-2); pointer-events: none; }
+.cst-mp-none { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-cf { display: grid; place-items: center; box-sizing: border-box; width: var(--tap); height: var(--tap); padding: 0; border: var(--plan-edge) solid var(--action); border-radius: var(--radius-pill); background: none; color: var(--action); font: inherit; font-size: var(--text-label); font-weight: 800; cursor: pointer; }
+.cst-cf.is-word { width: auto; padding: 0 14px; }
+.cst-cf.is-ok { border-color: var(--text); background: var(--text); color: var(--surface); }
+.cst-cf:disabled { border-color: var(--plan-mark); color: var(--plan-mark); cursor: default; }
+.cst-cf:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-share-note { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-share-go { margin-top: var(--space-2); }
+
+/* Share these costs: the two ways, and With a link (K1, G15 phase 2, comp "With a link"). */
+.cst-mrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); width: 100%; min-height: 64px; padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--border-soft); background: none; color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.cst-mrow > i { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: var(--radius-pill); background: var(--action-tint); color: var(--text); font-style: normal; }
+.cst-mrow small { display: block; margin-top: 2px; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-mrow > svg:last-child { color: var(--action); }
+.cst-mrow:disabled { opacity: .5; cursor: default; }
+.cst-mrow.is-big { min-height: 72px; }
+.cst-lk-one { display: grid; gap: var(--space-1); }
+.cst-lk-url { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); min-height: 64px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-field); background: var(--surface); }
+.cst-lk-url input { min-width: 0; width: 100%; min-height: var(--tap); border: 0; background: none; color: var(--text); font: inherit; font-weight: 800; text-overflow: ellipsis; }
+.cst-lk-copy { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--text); color: var(--surface); font: inherit; font-weight: 800; cursor: pointer; }
+.cst-lk-sh { display: grid; place-items: center; width: var(--tap); height: var(--tap); border: 0; border-radius: var(--radius-pill); background: none; color: var(--text); cursor: pointer; }
+.cst-lk-plain { margin: 0; color: var(--text); font-weight: 700; }
+.cst-lk-else { margin: 0; color: var(--text-2); font-size: var(--text-caption); font-weight: 600; }
+.cst-lk-f { display: grid; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-lk-f input { min-width: 0; min-height: var(--tap); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 700; }
+.cst-lk-name { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+
+/* The guest page: the costs and nothing else of the app (comp "The guest page"). */
+.gc { min-height: 100vh; min-height: 100dvh; background: var(--plan-sand); color: var(--text); }
+.gc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); max-width: 640px; margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-2); }
+.gc-t { min-width: 0; font-size: var(--text-lead); font-weight: 800; overflow-wrap: anywhere; }
+.gc-t small { display: block; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-main { max-width: 640px; margin: 0 auto; padding: 0 var(--gutter) calc(var(--tap-main) + var(--space-8)); }
+.gc-q { margin: var(--space-3) 0 var(--space-4); font-size: var(--text-headline); font-weight: 900; line-height: 1.1; }
+.gc-names { display: grid; gap: var(--space-2); }
+.gc-name { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-2) var(--space-3); border: 2px solid transparent; border-radius: var(--radius-row); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.gc-name.is-on { border-color: var(--action); }
+.gc-mk { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--text-3); border-radius: var(--radius-pill); color: transparent; font-style: normal; }
+.gc-name.is-on .gc-mk { border-color: var(--action); background: var(--action); color: var(--action-text); }
+.gc-type { display: grid; gap: var(--space-1); margin-top: var(--space-4); color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-type input { min-height: var(--tap-main); padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-field); background: var(--surface); color: var(--text); font: inherit; font-size: var(--text-body); font-weight: 600; }
+.gc-line, .gc-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.gc-note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-field); background: var(--surface); }
+.gc-foot { position: fixed; left: 0; right: 0; bottom: 0; padding: var(--space-3) var(--gutter) calc(var(--space-3) + var(--safe-bottom)); background: var(--plan-sand); }
+.gc-foot .btn { max-width: 640px; margin: 0 auto; }
+.gc-calm { display: grid; justify-items: start; gap: var(--space-3); padding: var(--space-8) 0; }
+.gc-calm p { margin: 0; font-size: var(--text-lead); font-weight: 700; }
+@media (min-width: 1024px) {
+  .gc .cst-bar-pin { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: var(--space-3) max(var(--gutter), calc((100vw - 640px) / 2)); }
+}
+
+/* ---- K1 reel tabs v2: share sheets and guest page built to their approved
+   pictures (comp "Share these costs", "With my group", "With a link", "The
+   guest page"): rows with a sand disc on a hairline, cream pills and fields,
+   the dark Copy pill, the question with its stroke. Never white. ---- */
+.cst-share { gap: 0; }
+.cst-share-lab { margin: 14px 0 var(--space-2); color: var(--text-3); font-size: var(--text-label); font-weight: 800; line-height: 1; }
+.cst-share-groups { gap: var(--space-2); }
+.cst-share-groups .ui-chip { min-height: var(--tap); padding-inline: var(--space-4); font-weight: 700; }
+.cst-share-groups .ui-chip:not(.is-selected) { border-color: transparent; background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.cst-share-new { min-height: var(--tap); padding: 0 var(--space-4); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--elev-chip); color: var(--text); font-size: var(--text-body); font-weight: 700; }
+.cst-share-note { margin: var(--space-2) 0 0; color: var(--text-2); font-size: var(--text-label); }
+.cst-share-go.btn { margin-top: var(--space-4); }
+
+.cst-mrow { min-height: 56px; padding: 6px 0; border-bottom-color: var(--plan-hair); font-size: var(--text-lead); line-height: var(--leading-tight); }
+.cst-mrow > i { width: 40px; height: 40px; background: var(--plan-disc-bg); }
+.cst-mrow small { color: var(--text-3); font-size: var(--text-label); font-weight: 400; }
+.cst-mrow.is-big { min-height: 64px; }
+.cst-mrow.is-big > i { width: 48px; height: 48px; }
+.cst-lk-url { min-height: 58px; padding: 0 7px 0 14px; border-radius: var(--radius-field); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.cst-lk-url > svg { color: var(--text-2); }
+.cst-lk-url input { font-size: var(--text-body); font-weight: 700; }
+.cst-lk-copy { padding: 0 14px; font-size: var(--text-label); }
+.cst-lk-plain { margin: var(--space-3) 0 6px; font-size: var(--text-body); line-height: 1.35; }
+.cst-lk-else { margin: var(--space-2) 0; }
+.cst-lk-f { margin-top: var(--space-3); color: var(--text-3); font-weight: 800; }
+.cst-lk-f input { min-height: 54px; padding: 0 var(--space-4); border: var(--stroke-edge) solid var(--plan-mark); background: var(--plan-cream); }
+
+/* the guest page */
+.gc { background: var(--plan-ground-melt); }
+.gc-head { padding: var(--space-5) 20px 0; min-height: var(--tap); }
+.gc-main { padding-inline: 20px; }
+.gc-t { line-height: 1.15; }
+.gc-t small { margin-top: 2px; color: var(--text-3); font-size: var(--text-caption); }
+.gc-q { margin: var(--space-3) 0 14px; font-size: var(--text-signpost); line-height: 1.06; letter-spacing: -0.03em; }
+.gc-stroke { position: relative; display: inline-block; }
+.gc-stroke svg { position: absolute; right: 0; bottom: -7px; left: 0; width: 100%; height: 9px; fill: none; stroke: var(--plan-stroke); stroke-width: 4; stroke-linecap: round; }
+.gc-names { gap: 6px; }
+.gc-name { gap: var(--space-3); padding: 6px 14px 6px 8px; border: var(--plan-edge) solid transparent; border-bottom-color: var(--plan-hair); border-radius: 0; background: none; font-size: var(--text-lead); }
+.gc-name.is-on { border-color: var(--action); border-radius: var(--radius-row); background: var(--plan-cream); box-shadow: var(--elev-chip); }
+.gc-mk { width: 24px; height: 24px; border-color: var(--plan-mark); }
+.gc-type { margin-top: var(--space-4); color: var(--text-3); font-weight: 800; }
+.gc-type input { min-height: 54px; border: var(--stroke-edge) solid var(--plan-mark); background: var(--plan-cream); font-size: var(--text-lead); font-weight: 400; }
+.gc-note { background: var(--plan-cream); }
+.gc-foot { padding: 26px 20px calc(26px + var(--safe-bottom)); background: linear-gradient(180deg, transparent, var(--surface-page) 30%); }
+.gc .cst { margin-top: var(--space-3); }
+
+/* fix2:costs K1, reel tabs v2, judgement plan B2 part 4: the undo line is a
+   dark pill at the foot, never over the head: over an open sheet it stands
+   just above the sheet's own pill (on the Balances pane it stays at the top,
+   clear of Settle up). Scan: "From your photos" whole, left of the shutter. */
+body:has(.cst-layer) .cst-toast { top: auto; bottom: calc(var(--plan-go-h) + var(--space-6) + var(--safe-bottom)); }
+.sp-sheet.is-dark .sp-camb .sp-quiet { font-size: var(--text-body); }
+/* fix2:costs end */
+
+/* ---- K1 trip overview, phase 5a (comp v4 sections 3 and 4, owner notes 47
+   to 50): the list by day with no lines; the Overview sheet with bubbles;
+   Balances on a centre line; Verrekenen as a slide. Tints are the plan's
+   own (disc, cream), green and red only between people, each with its sign.
+   K1 Reizen round 2 (comp v6, owner L2 and L3): the head is the switch,
+   centred and bigger than the line under it; nothing paid is a drawing. ---- */
+.cst-head { display: grid; justify-items: center; gap: var(--space-2); padding-top: var(--space-2); }
+/* Kosten | Saldo's: a cream track with a hairline, 48 px buttons, the chosen one terracotta. */
+.cst-tabs.ui-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(310px, 100%); gap: 0; margin: 0; padding: 5px; border: 1px solid var(--plan-hair); border-radius: var(--radius-pill); background: var(--plan-cream); overflow: visible; }
+.cst-tabs .ui-tab { justify-content: center; min-height: 48px; padding: 0 var(--space-3); color: var(--text-2); font-size: var(--text-figure); font-weight: 700; }
+.cst-tabs .ui-tab::after { inset: 0; z-index: -1; height: auto; border-radius: var(--radius-pill); background: transparent; transform: none; transition: background-color var(--dur-2) var(--ease-out); }
+.cst-tabs .ui-tab.is-selected { color: var(--action-text); font-weight: 800; }
+.cst-tabs .ui-tab.is-selected::after { background: var(--action); }
+/* K1 round 3 (comp v9 A, owner W11): under the switch one centred block like a
+   wallet balance: a small "Paid so far", the figure large with smaller cents,
+   one sand chip with the blaze and the estimate. No dot, no bar, no tile
+   ground. The whole block opens the Overview. */
+.cst-sum { display: grid; justify-items: center; gap: 6px; max-width: 100%; min-height: var(--tap); margin-top: var(--space-1); padding: var(--space-1) var(--space-4) var(--space-2); border: 0; border-radius: var(--radius-card); background: none; color: var(--text-2); font: inherit; font-size: var(--text-body); font-weight: 700; line-height: 1.3; text-align: center; cursor: pointer; }
+.cst-sum b { color: var(--text); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-sum-l { color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+/* The hero tokens grow on wide screens; the balance stays about the comp's 46 px. */
+.cst-sum .cst-paid { font-size: min(var(--text-hero-q), var(--text-stat)); line-height: 1; letter-spacing: -0.03em; }
+.cst-sum .cst-paid small { font-size: min(var(--text-headline), var(--text-figure-lg)); font-weight: 800; letter-spacing: -0.01em; }
+.cst-sum-est { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 34px; margin-top: var(--space-1); padding: 0 var(--space-2) 0 10px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--text-2); font-size: var(--text-body); font-weight: 700; }
+.cst-sum-mark { display: grid; flex: none; place-items: center; }
+.cst-sum svg { flex: none; color: var(--text-2); }
+.cst-sum:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Nothing paid yet: the drawn receipt with its coin, the title, the add row.
+   K1 round 3 (comp v8, owner V8/W7): the picture smaller, centred in the
+   space between the switch and the add row, which sits at the foot. */
+.cst-none { display: flex; flex-direction: column; align-items: center; min-height: max(300px, calc(100dvh - 330px)); padding: var(--space-4) 0 var(--space-4); text-align: center; }
+.cst-none-c { display: grid; flex: 1; align-content: center; justify-items: center; gap: var(--space-3); padding-bottom: var(--space-4); }
+.cst-none-art { display: block; width: 150px; height: 126px; }
+.cst-none-art .is-shade { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.cst-none-art .is-paper { fill: var(--plan-cream); stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-linejoin: round; }
+.cst-none-art .is-head { fill: var(--umber-300); }
+.cst-none-art .is-line { fill: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 5%); }
+.cst-none-art .is-cut { fill: none; stroke: color-mix(in srgb, var(--plan-disc-bg), var(--umber-900) 12%); stroke-width: 2; stroke-dasharray: 4 4; }
+.cst-none-art .is-total { fill: var(--action); }
+.cst-none-art .is-coin { fill: var(--umber-500); }
+.cst-none-art .is-coin-ring { fill: none; stroke: var(--umber-200); stroke-width: 2; }
+.cst-none-art .is-coin-mark { fill: none; stroke: var(--action-text); stroke-width: 2.5; stroke-linecap: round; }
+.cst-none-art .is-dot { fill: var(--plan-disc-bg); }
+.cst-none-t { margin: 0; color: var(--text); font-size: var(--text-title); font-weight: 800; line-height: 1.15; }
+.cst-none-add { width: 100%; margin-top: var(--space-3); }
+.cst-none-add > .qa { width: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-none-art { animation: sp-in var(--dur-3) var(--ease-out) both; }
+}
+
+/* The list by day: the day's heading and total, rows with no lines. */
+.cst-lines { margin-top: var(--space-1); }
+.cst-dayg { display: grid; }
+.cst-dg { display: flex; align-items: baseline; gap: var(--space-2); margin: var(--space-4) 0 6px; font-size: var(--text-lead); font-weight: 900; line-height: 1.2; }
+.cst-dg small { color: var(--text-3); font-size: var(--text-label); font-weight: 700; }
+.cst-dg em { margin-left: auto; color: var(--text-2); font-style: normal; font-size: var(--text-label); font-weight: 800; font-variant-numeric: tabular-nums; }
+.cst-line { min-height: 54px; padding: 7px 0; border-bottom: 0; }
+.cst-row { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 0 var(--space-3); }
+.cst-line .cst-ico { width: 40px; height: 40px; border-radius: var(--radius-control); background: var(--plan-disc-bg); color: var(--umber-700); }
+.cst-by { display: flex; align-items: center; gap: 5px; color: var(--text-2); font-size: var(--text-label); font-weight: 600; }
+.cst-by .sp-face.is-xs { width: 18px; height: 18px; font-size: var(--text-micro); }
+.cst-row .cst-amt { font-weight: 900; line-height: 1.2; }
+.cst-row .cst-amt small { margin-top: 1px; color: var(--text-3); font-size: var(--text-caption); font-weight: 700; }
+.cst-est .cst-line { border-bottom: 1px solid var(--plan-hair); }
+
+/* The Overview: one full-width segmented control, the figure, the bubbles, one tinted panel. */
+.cst-layer .sp-sheet[data-kind="overview"], .cst-layer .sp-sheet[data-kind="settle"], .cst-layer .sp-sheet[data-kind="days"] { background: var(--plan-sand); }
+.cst-layer .sp-sheet:is([data-kind="overview"], [data-kind="settle"], [data-kind="days"]) .sp-x { background: var(--plan-disc-bg); box-shadow: none; }
+.cst-ov { display: grid; }
+.cst-oseg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: var(--radius-control); background: var(--plan-disc-bg); }
+.cst-oseg-b { min-height: var(--tap); border: 0; border-radius: var(--radius-control); background: none; color: var(--text-2); font: inherit; font-size: var(--text-body); font-weight: 800; cursor: pointer; }
+.cst-oseg-b.is-on { background: var(--plan-cream); color: var(--text); box-shadow: var(--elev-chip); }
+.cst-oseg-b:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-ofig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 14px 0 0; }
+.cst-ofig b { font-size: var(--text-headline); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cst-ofig small { color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+.cst-bub { position: relative; height: 178px; margin-top: var(--space-3); }
+.cst-bubble { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: var(--radius-pill); text-align: center; line-height: 1.1; }
+.cst-bubble b { font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cst-bubble small { font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+.cst-bubble.is-t0 { background: var(--action); color: var(--action-text); }
+.cst-bubble.is-t1 { background: var(--umber-300); color: var(--text); }
+.cst-bubble.is-t2 { background: var(--umber-200); color: var(--text); }
+.cst-bubble.is-t3 { background: var(--umber-800); color: var(--action-text); }
+.cst-bubble.is-t4 { background: var(--umber-500); color: var(--action-text); }
+.cst-bubble.is-t5 { background: var(--umber-700); color: var(--action-text); }
+.cst-bub-lab { position: absolute; top: 50%; translate: 0 -50%; color: var(--text); font-size: var(--text-caption); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.cst-bub-lab.is-left { text-align: right; }
+.cst-bub-lab small { display: block; color: var(--text-3); font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-bubble { animation: cst-bub-in var(--dur-pop) var(--ease-pop) both; }
+  .cst-bubble:nth-child(2) { animation-delay: var(--dur-1); }
+  .cst-bubble:nth-child(n+3) { animation-delay: var(--dur-2); }
+}
+@keyframes cst-bub-in { from { opacity: 0; scale: 0.6; } }
+.cst-ovgrp { margin-top: var(--space-4); padding: 2px 14px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--umber-200) 22%, var(--plan-cream)); }
+.cst-ovrow { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 58px; padding: 0; border: 0; border-bottom: 1px solid var(--plan-hair); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cst-ovrow:last-child { border-bottom: 0; }
+.cst-ovrow > b:not(.cst-sg) { flex: 1; min-width: 0; font-size: var(--text-lead); font-weight: 800; }
+.cst-ovrow > svg { flex: none; color: var(--text-3); }
+.cst-ovrow:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-ovic { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-control); background: var(--plan-disc-bg); color: var(--umber-700); font-style: normal; }
+.cst-ovrow.is-plus .cst-ovic { background: var(--money-plus-wash); color: var(--money-plus); }
+.cst-ovrow.is-minus .cst-ovic { background: var(--money-minus-wash); color: var(--money-minus); }
+.cst-ovrow .cst-sg { font-size: var(--text-body); }
+.cst-ovv { font-size: var(--text-body); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Balances on a centre line: the axis' two words, a person a row, the face on the line. */
+.cst-axhead { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; color: var(--text-3); font-size: var(--text-caption); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.cst-axhead span:last-child { text-align: right; }
+.cst-sxwrap { position: relative; margin-top: 6px; }
+.cst-sxwrap::before { content: ""; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; translate: -1px 0; background: var(--plan-hair); }
+.cst-bw.cst-sx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 0; min-height: 56px; border-bottom: 0; }
+.cst-sx-l, .cst-sx-r { display: flex; align-items: center; gap: var(--space-2); min-width: 0; height: 100%; }
+.cst-sx-l { justify-content: flex-end; }
+.cst-sx-r { justify-content: flex-start; }
+.cst-sx .sp-face { position: relative; z-index: 1; outline: 3px solid var(--plan-sand); }
+.cst-sx-bar { display: block; flex: none; height: 12px; font-style: normal; }
+.cst-sx-l .cst-sx-bar { margin-right: -4px; border-radius: var(--radius-pill) 0 0 var(--radius-pill); background: var(--money-minus); }
+.cst-sx-r .cst-sx-bar { margin-left: -4px; border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: var(--money-plus); }
+.cst-sx .cst-sg { font-size: var(--text-body); }
+.cst-sx .cst-bn { color: var(--text-2); font-size: var(--text-label); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cst-sx-l .cst-bn { margin-right: 10px; }
+.cst-sx-r .cst-bn { margin-left: 10px; }
+/* Who came along on the same line: the faces left, the plus on the line, the words right. */
+.cst-axis .cst-crew { margin-top: var(--space-1); }
+.cst-axis .cst-crew .mt-crew-row { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); gap: 0; }
+.cst-axis .cst-crew .mt-crew-row > * { grid-row: 1; }
+.cst-axis .cst-crew .mt-faces { grid-column: 1; justify-self: end; margin-right: 10px; }
+.cst-axis .cst-crew .mt-crew-row .icon-btn { grid-column: 2; order: 0; }
+.cst-axis .cst-crew .mt-crew-line { grid-column: 3; margin-left: 10px; font-size: var(--text-label); }
+/* Round 3 (owner shot 2): with nobody in yet there is no face to balance the
+   words, so the plus and "Voeg toe wie meeging" stand together, centred. */
+.cst-axis .cst-crew .mt-crew-row:not(:has(.mt-faces)) { grid-template-columns: 44px auto; justify-content: center; }
+.cst-axis .cst-crew .mt-crew-row:not(:has(.mt-faces)) .icon-btn { grid-column: 1; }
+.cst-axis .cst-crew .mt-crew-row:not(:has(.mt-faces)) .mt-crew-line { grid-column: 2; }
+.cst-settle { justify-content: center; min-height: 50px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); font-size: var(--text-lead); text-align: center; }
+.cst-settle > span { display: inline; flex: none; }
+
+/* Verrekenen: what is left counts down over a progress of one part a payment. */
+.cst-vr { position: relative; }
+.cst-vtop { display: grid; justify-items: center; text-align: center; }
+.cst-vbig { font-size: var(--text-display); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; transition: color var(--dur-3) var(--ease-out); }
+.cst-vbig.is-zero { color: var(--money-plus); }
+.cst-vprog.cst-prog { display: flex; justify-content: center; gap: 5px; margin: var(--space-2) 0 0; }
+.cst-vprog i { width: 28px; height: 6px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); transition: background var(--dur-4) var(--ease-out); }
+.cst-vprog i.is-on { background: var(--money-plus); }
+.cst-cards { display: grid; gap: 10px; margin-top: 14px; }
+.cst-vr .cst-mom { padding: 12px 12px 10px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--umber-200) 22%, var(--plan-cream)); }
+.cst-vr .cst-mom + .cst-mom { margin-top: 0; }
+.cst-vr .cst-mom.is-paid { padding: 10px 12px; background: var(--money-plus-wash); }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-vr .cst-mom.is-paid { animation: cst-fold var(--dur-4) var(--ease-out); }
+}
+@keyframes cst-fold { from { opacity: 0.4; transform: scaleY(0.6); } }
+.cst-vr .cst-mom-r { grid-template-columns: 56px minmax(0, 1fr) 56px; align-items: center; gap: 6px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.cst-vr .cst-who { gap: 3px; font-size: var(--text-caption); }
+.cst-vr .cst-mid b { margin-bottom: 6px; font-size: var(--text-headline); }
+.cst-arw { width: 100%; height: 12px; margin: 0; overflow: visible; fill: none; stroke: var(--action); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cst-arw-dash { stroke-dasharray: 4 6; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-arw-dash { animation: cst-flow var(--dur-loop) linear infinite; }
+}
+@keyframes cst-flow { to { stroke-dashoffset: -60; } }
+.cst-srow { display: flex; align-items: center; gap: var(--space-2); margin-top: 10px; }
+.cst-srow-sp { flex: 1; }
+/* The slide: a round handle on a track, the fill following it, the words fading. */
+.cst-slide { position: relative; flex: 1; height: 50px; border-radius: var(--radius-pill); background: var(--plan-disc-bg); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cst-slide-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 50px; border-radius: var(--radius-pill); background: var(--money-plus); opacity: 0; }
+.cst-slide-txt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 40px; color: var(--text-2); font-size: var(--text-body); font-weight: 800; pointer-events: none; }
+.cst-slide-h.cst-mark { position: absolute; left: 3px; top: 3px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--action); color: var(--action-text); box-shadow: var(--elev-action); cursor: grab; touch-action: none; }
+.cst-slide-h:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Let go early: the handle springs back (no transition while the finger holds it). */
+.cst-slide:not(.is-drag) .cst-slide-h { transition: transform var(--dur-settle) var(--ease-pop); }
+.cst-slide:not(.is-drag) .cst-slide-fill { transition: width var(--dur-settle) var(--ease-out), opacity var(--dur-settle) var(--ease-out); }
+.cst-slide.is-drag .cst-slide-h { cursor: grabbing; scale: 1.06; }
+.cst-slide.is-done { background: var(--money-plus); }
+.cst-slide.is-done .cst-slide-txt { padding-left: 0; color: var(--action-text); }
+.cst-slide.is-done .cst-slide-h { background: var(--plan-cream); color: var(--money-plus); box-shadow: none; }
+.cst-bell { display: grid; flex: none; place-items: center; width: 50px; height: 50px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--plan-disc-bg); color: var(--umber-700); cursor: pointer; }
+.cst-bell.is-due { background: var(--action); color: var(--action-text); }
+.cst-bell.is-done { color: var(--money-plus); }
+.cst-bell:focus-visible, .cst-paidrow-u:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cst-vr .cst-pay { display: flex; margin: 6px auto 0; }
+/* Paid: the card folds to one green row with Undo. */
+.cst-paidrow { display: flex; align-items: center; gap: 10px; color: var(--money-plus); font-size: var(--text-body); font-weight: 800; }
+.cst-paidrow-ck { display: grid; flex: none; place-items: center; width: 34px; height: 34px; border-radius: var(--radius-pill); background: var(--money-plus); color: var(--action-text); }
+.cst-paidrow-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cst-paidrow b { font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cst-paidrow-u { display: grid; flex: none; place-items: center; width: var(--tap); height: var(--tap); margin: -5px -6px -5px 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-2); cursor: pointer; }
+/* Coins fly from the payer to the receiver (made in SettleUp.jsx, removed when they land). */
+.cst-coin { position: fixed; left: 0; top: 0; z-index: var(--z-max); display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--radius-pill); box-sizing: border-box; border: 2px solid var(--umber-600); background: var(--umber-300); pointer-events: none; }
+/* The stamp after the last payment: everyone is at zero. */
+.cst-stamp { position: absolute; left: 50%; top: 50%; z-index: 3; display: grid; place-items: center; width: 220px; height: 220px; margin: -110px 0 0 -110px; border: 4px solid var(--money-plus); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--plan-sand) 92%, transparent); color: var(--money-plus); font-size: var(--text-title); font-weight: 900; line-height: 1.1; text-align: center; rotate: -12deg; pointer-events: none; }
+.cst-stamp::before { content: ""; position: absolute; inset: 8px; border: 2px dashed var(--money-plus); border-radius: var(--radius-pill); }
+.cst-stamp span { max-width: 150px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cst-stamp.is-in { animation: cst-stamp var(--dur-pop) var(--ease-pop) both; }
+}
+@keyframes cst-stamp { from { opacity: 0; scale: 2.2; } }

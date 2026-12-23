@@ -366,7 +366,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   // The car's fuel-split price only exists if there IS a car: unless the trip
   // says so (hasCar: a rental or the traveller's own car), recommending it
   // sells a mode the traveller would first have to go and arrange, so it
-  // carries an arrangement friction. It stays offered - just not Carta's pick.
+  // carries an arrangement friction. It stays offered - just not Viantra's pick.
   const score = (m, key) => m.eur_pp + m.hours * VALUE_OF_TIME_EUR_H
     + (key === 'train' ? (RAIL_SCORE_BONUS[railQuality] || 0) : 0)
     + (key === 'car' && !hasCar ? 8 : 0);
@@ -395,7 +395,7 @@ export function legTransportOptions(destA, destB, groupSize = 1, { carModel = nu
   };
 }
 
-/** Of a leg's public modes, the one Carta would pick (the trip planner's
+/** Of a leg's public modes, the one Viantra would pick (the trip planner's
  *  "Train & bus" preference): the recommended mode when it's already public,
  *  else the better-scoring of train and bus. */
 export function preferredPublicMode(opts) {
@@ -409,127 +409,6 @@ export function preferredPublicMode(opts) {
     return s(train) <= s(bus) ? 'train' : 'bus';
   }
   return train ? 'train' : (bus ? 'bus' : null);
-}
-
-// --- Airport <-> accommodation transfer -----------------------------------
-// The leg from the plane to where you sleep is NOT an inter-city drive: you
-// just landed, so unless you rented a car you don't have one. The honest ways
-// to cover it are public transport (airport train / bus / shuttle), a taxi or
-// rideshare, or - only when the trip includes a rental you collect at the
-// airport - that car (fuel for the short hop; its day rate is a separate line).
-// It must NEVER be priced as your own car with tolls, which is what the generic
-// legTransportOptions recommender does for a short hop, and the very thing that
-// made the transfer read as "you drive from the airport" when you flew in.
-// Speeds, overheads and taxi economics; the public FARE band lives with the
-// other ground-fare priors in groundFares.js.
-const TRANSFER = {
-  publicKmh: 42, publicOverheadH: 0.35,
-  taxiBase: 4, taxiPerKm: 2.0, taxiMin: 14, taxiKmh: 55, taxiMaxKm: 90,
-  rentalKmh: 70,
-};
-
-/** Priced transfer modes for a `roadKm` airport hop, `groupSize` people.
- *  petrol/consumption/capacity come from the car model; `hasRental` toggles the
- *  "drive the car you rented" option; `transitPoor` drops public transport
- *  where the stay has no real rail/bus; `publicOverride` pins the per-person
- *  public fare to one we already stored (a destination's own
- *  ground_transport_one_way_eur) instead of re-deriving it from distance.
- *  Returns `{ road_km, modes: { public?, taxi?, rental? }, recommended,
- *  estimated }`. */
-export function transferModesFromKm(roadKm, groupSize = 1, {
-  petrol = CAR.fuel_price_eur_per_l, consumption = CAR.consumption_l_per_100km, capacity = CAR.car_capacity, hasRental = false,
-  transitPoor = false, publicOverride = null,
-} = {}) {
-  const group = Math.max(1, groupSize || 1);
-  const km = Math.max(0.5, roadKm || 0);
-  const cap = Math.max(1, capacity || 4);
-
-  // A stored per-person fare (a destination's own ground_transport_one_way_eur)
-  // resolves as a real quote; without one the resolver prices the transfer band.
-  const publicFare = resolveGroundFare({ mode: 'public', quote: publicOverride, km });
-  const publicMode = {
-    mode: 'public',
-    eur_pp: round2(publicFare.eur),
-    eur_total: round2(publicFare.eur * group),
-    hours: round2(km / TRANSFER.publicKmh + TRANSFER.publicOverheadH),
-    est: publicFare.est,
-    src: publicFare.src,
-  };
-
-  // Taxi / rideshare is priced per cab (up to `cap` seats), so a family splits
-  // one fare rather than paying a "per person" rate that doesn't exist.
-  const cabs = Math.max(1, Math.ceil(group / cap));
-  const perCab = Math.max(TRANSFER.taxiMin, TRANSFER.taxiBase + TRANSFER.taxiPerKm * km);
-  const taxiTotal = perCab * cabs;
-  const taxiMode = {
-    mode: 'taxi',
-    eur_pp: round2(taxiTotal / group),
-    eur_total: round2(taxiTotal),
-    cabs,
-    hours: round2(km / TRANSFER.taxiKmh),
-    est: true,
-    src: 'model',
-  };
-
-  const modes = {};
-  if (!transitPoor) modes.public = publicMode;          // no train/bus where transit is poor
-  if (km <= TRANSFER.taxiMaxKm) modes.taxi = taxiMode;   // nobody taxis 200 km
-
-  if (hasRental) {
-    const cars = Math.max(1, Math.ceil(group / cap));
-    const fuel = cars * (km / 100) * consumption * petrol;
-    modes.rental = {
-      mode: 'rental',
-      eur_pp: round2(fuel / group),
-      eur_total: round2(fuel),
-      hours: round2(km / TRANSFER.rentalKmh),
-      included_with_rental: true,
-      est: true,
-      src: 'model',
-    };
-  }
-
-  // Carta's default: the car you already rented if you have one, otherwise the
-  // cheapest sensible public option, falling back to a taxi where there's no
-  // public transport at all.
-  const recommended = modes.rental ? 'rental' : (modes.public ? 'public' : 'taxi');
-  return { road_km: Math.round(km), modes, recommended, estimated: true };
-}
-
-/** Airport-transfer options between a fly-in airport city and the stay it
- *  serves (or the last stop and the fly-home airport). Measured centre to
- *  centre, the same withCityCoords rule the rest of the planner uses, and
- *  priced with transferModesFromKm so it can never come out as "your own car".
- *  @returns the transferModesFromKm shape plus `straight_km` and per-mode
- *           `links`, or null when either endpoint lacks coordinates. */
-export function airportTransferOptions(fromDest, toDest, groupSize = 1, { carModel = null, hasRental = false } = {}) {
-  fromDest = withCityCoords(fromDest);
-  toDest = withCityCoords(toDest);
-  if (!fromDest || !toDest || !isNum(fromDest.lat) || !isNum(fromDest.lon)
-    || !isNum(toDest.lat) || !isNum(toDest.lon)) return null;
-  const straightKm = haversineKm(fromDest.lat, fromDest.lon, toDest.lat, toDest.lon);
-  if (!isNum(straightKm)) return null;
-  const roadKm = straightKm * DETOUR;
-  const cm = carModel || {};
-  const fuelByIso = cm.fuel_price_by_iso2 || {};
-  const petrol = fuelByIso[toDest.iso2] ?? cm.fuel_price_eur_per_l ?? CAR.fuel_price_eur_per_l;
-  // If EITHER end has no real rail/bus, don't pretend a public transfer exists.
-  const transitPoor = (fromDest.local_transport || {}).transit_quality === 'poor'
-    || (toDest.local_transport || {}).transit_quality === 'poor';
-  const opts = transferModesFromKm(roadKm, groupSize, {
-    petrol,
-    consumption: cm.consumption_l_per_100km ?? 6.5,
-    capacity: cm.car_capacity ?? 4,
-    hasRental,
-    transitPoor,
-  });
-  opts.straight_km = Math.round(straightKm);
-  const links = [
-    { label: 'Google Maps (transit)', url: gmapsDir(fromDest, toDest, 'transit') },
-    { label: 'Google Maps (taxi/drive)', url: gmapsDir(fromDest, toDest, 'driving') },
-  ];
-  for (const m of Object.values(opts.modes)) m.links = links;
-  return opts;
 }
 
 /**

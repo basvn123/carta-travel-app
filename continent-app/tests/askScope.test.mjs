@@ -1,11 +1,11 @@
-// What Ask Carta may answer, and how it ends when it cannot (ROADMAP E7, E1; wave 3 of the ai fix program).
-// askScope is one pure function; the chat (AskTurn.jsx) and the any-question eval both call it.
+// What Ask Viantra may answer, and how it ends when it cannot (ROADMAP E7, E1; wave 3 of the ai fix program).
+// askScope is one pure function, asked by read.js readQuestion, which the chat (useAnswer.js) and the any-question eval both call.
 // Hand-made intents and a hand-made catalogue: no shipped data needed, so CI runs it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { askScope, refusalFor, isOfftopic, needsGazetteer, nearestCovered, mentionedBy, townNamed, coveredName } from '../src/lib/ask/scope.js';
-import { scopeLines } from '../src/lib/ask/compose.js';
+import { scopeLine } from '../src/lib/ask/compose.js';
 import { gateOf, FLOORS } from '../scripts/eval/any-question-lib.mjs';
 
 const intent = (unknown = [], extra = {}) => ({ type: 'find', places: [], facets: {}, unknown, budget: {}, ...extra });
@@ -114,7 +114,7 @@ test('a town the gazetteer knows is lacking, with the nearest covered places of 
   assert.equal(townNamed(towns, 'Konstanz').cc, 'DE');
 });
 
-test('a covered country nickname or travel area is never a place Carta lacks (E7 re-judge)', () => {
+test('a covered country nickname or travel area is never a place Viantra lacks (E7 re-judge)', () => {
   const towns = [town(['UK'], 'GB', 54, -2), town(['Riviera'], 'IT', 44, 8)];
   // The words the catalogue's own text never uses stay on AREA_NAMES: UK, VK, Schengen, Benelux.
   const asked = [
@@ -132,7 +132,7 @@ test('a covered country nickname or travel area is never a place Carta lacks (E7
 const named = (region, extra = {}) => ['a', 'b', 'c'].map((x, i) => ({ id: `gem:${region.toLowerCase()}-${x}`, city: `${region} ${x}`, iso2: 'FR', lat: 47 + i / 10, lon: 4 + i / 10, blurb: `A small town in ${region}, known for its food.`, ...extra }));
 const REGION_ROWS = [...ROWS, ...['Burgundy', 'Loire', 'Galicia', 'Eifel', 'Veluwe', 'Champagne', 'Riviera', 'Cotswolds', 'Ardennes'].flatMap((r) => named(r))];
 
-test('a region the catalogue covers is answered, never "Carta does not have it yet" (E7, wave 3b)', () => {
+test('a region the catalogue covers is answered, never "Viantra does not have it yet" (E7, wave 3b)', () => {
   const asked = [
     ['Wine tasting in Burgundy', ['burgundy', 'wine', 'tasting']], ['Les châteaux de la Loire', ['loire', 'chateaux']], ['Qué ver en Galicia', ['galicia']],
     ['Wandern in der Eifel', ['eifel', 'wandern']], ['Fietsen in de Veluwe', ['veluwe', 'fietsen']], ['Week-end en Champagne', ['champagne', 'week', 'end']],
@@ -150,7 +150,7 @@ test('a region the catalogue covers is answered, never "Carta does not have it y
   assert.equal(askScope('Wine tasting in Rioja', intent(['rioja']), { rows: ROWS, towns: [], areas }).kind, 'answer');
   assert.equal(askScope('Kayaking in Masuria', intent(['masuria']), { rows: ROWS, towns: [], areas }).kind, 'answer');
   assert.equal(askScope('Wine tasting in Rioja', intent(['rioja']), { rows: ROWS, towns: [] }).kind, 'lacking'); // no areas, no text: the old verdict
-  // places Carta truly lacks still decline: not in the text, not a region (Gimmelwald, Mürren, Husum)
+  // places Viantra truly lacks still decline: not in the text, not a region (Gimmelwald, Mürren, Husum)
   for (const [q, name, cc] of [['What is there to do in Gimmelwald?', 'gimmelwald', null], ['Is Husum worth a visit?', 'husum', 'DE'], ['Wat kan ik doen in Mürren?', 'murren', null]]) {
     const s = askScope(q, intent([name]), { rows: REGION_ROWS, areas, towns: cc ? [town(['Husum'], 'DE', 54.5, 9.05, 23000)] : [] });
     assert.equal(s.kind, 'lacking', q);
@@ -162,7 +162,7 @@ test('a region the catalogue covers is answered, never "Carta does not have it y
 
 test('the catalogue knows its own place names, multi-word admin names and head nouns (E7, wave 3b judge fixes)', () => {
   const rows = [...ROWS, { id: 'gem:lofoten', city: 'Lofoten Islands', iso2: 'NO', lat: 68.2, lon: 14.5 }, ...['a', 'b', 'c'].map((x) => ({ id: `gem:tatra-${x}`, city: `Zakopane ${x}`, iso2: 'PL', lat: 49.3, lon: 19.9, blurb: 'Gateway to the High Tatra, with hikes in the Tatra mountains.' }))];
-  // a place Carta has under its own name, however rarely the text says it
+  // a place Viantra has under its own name, however rarely the text says it
   assert.equal(askScope('Northern lights in Lofoten', intent(['lofoten']), { rows, towns: [] }).kind, 'answer');
   // "alto adige" is a run inside the admin name "trentino alto adige"
   const areas = { regions: [{ folds: ['trentino alto adige', 'trentin haut adige'] }], countries: [] };
@@ -195,7 +195,7 @@ test('a famous place outside Europe stays outside, even with a tiny European nam
   assert.equal(needsGazetteer('Two weeks in Bali', intent(['bali'])), null); // no gazetteer lookup for a name known to be outside
 });
 
-test('a common word is not a place Carta lacks: a language, a lowercase word', () => {
+test('a common word is not a place Viantra lacks: a language, a lowercase word', () => {
   const rows = ROWS;
   const j = askScope('Translate good morning into Japanese', intent(['translate', 'good', 'morning', 'japanese']), { rows, towns: [] });
   assert.notEqual(j.kind, 'lacking');
@@ -223,34 +223,50 @@ test('nearestCovered reads the catalogue: same country first, else nearest anywh
   assert.deepEqual(mentionedBy(ROWS, 'Zz'), []);
 });
 
-test('every kind of decline has its words in six languages, each ending in a door', async () => {
-  const keys = ['askChat.refuse.lead', 'askChat.refuse.note', 'askChat.offtopic.lead', 'askChat.offtopic.note', 'askChat.lacking.lead', 'askChat.lacking.note', 'askChat.scope.near'];
+test('every kind of decline has its one line in six languages', async () => {
+  const keys = ['askChat.refuse.lead', 'askChat.offtopic.lead', 'askChat.lacking.lead', 'askChat.lacking.near'];
   for (const lang of ['en', 'nl', 'de', 'fr', 'es', 'it']) {
     const cat = (await import(`../src/i18n/${lang}.js`))[lang];
     const t = (k, v) => String(cat[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] != null ? v[x] : m));
     for (const k of keys) {
       assert.ok(cat[k], `${lang} ${k}`);
-      assert.ok(!/[—–€]/.test(cat[k]), `${lang} ${k} holds a dash or euro sign`);
+      assert.ok(!/[—–·€]/.test(cat[k]), `${lang} ${k} holds a dash, a middot or a euro sign`);
+      assert.match(cat[k], /Viantra/, `${lang} ${k} names the product`);
     }
     assert.match(cat['askChat.lacking.lead'], /\{place\}/, lang);
     for (const scope of [{ kind: 'refuse' }, { kind: 'offtopic' }, { kind: 'lacking', place: 'Husum', nearest: [] }, { kind: 'lacking', place: 'Husum', nearest: [{ id: 'x', city: 'Y' }] }, { kind: 'outside', place: 'Tokyo', nearest: [] }]) {
-      const lines = scopeLines(scope, t);
-      assert.ok(lines.lead && !lines.lead.includes('askChat.'), `${lang} ${scope.kind}`);
-      if (scope.kind === 'lacking') assert.ok(lines.lead.includes('Husum'));
+      const line = scopeLine(scope, t);
+      assert.ok(line && !line.includes('askChat.') && !line.includes('{'), `${lang} ${scope.kind}`);
+      if (scope.kind === 'lacking') assert.ok(line.includes('Husum'));
     }
-    // with covered places the door is those places under a label; without, the note points to Explore and the example questions follow
-    assert.equal(scopeLines({ kind: 'lacking', place: 'Husum', nearest: [{}] }, t).near, cat['askChat.scope.near']);
-    assert.ok(scopeLines({ kind: 'lacking', place: 'Husum', nearest: [] }, t).note);
+    // the line says what the cards under it are, and says nothing of them when there are none
+    assert.notEqual(scopeLine({ kind: 'lacking', place: 'Husum', nearest: [{}] }, t), scopeLine({ kind: 'lacking', place: 'Husum', nearest: [] }, t));
   }
 });
 
 test('the chat and the eval ask the same function: no second copy of the rule', () => {
-  const turn = readFileSync(new URL('../src/browse/ask/AskTurn.jsx', import.meta.url), 'utf8');
-  const adapter = readFileSync(new URL('../scripts/eval/adapters/any-question.mjs', import.meta.url), 'utf8');
-  for (const src of [turn, adapter]) {
-    assert.match(src, /lib\/ask\/scope\.js/);
-    assert.doesNotMatch(src, /outsidePlace\(/);
+  const file = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+  for (const src of [file('../src/browse/ask/useAnswer.js'), file('../scripts/eval/adapters/any-question.mjs')]) {
+    assert.match(src, /readQuestion\(/);
+    assert.doesNotMatch(src, /outsidePlace\(|askScope\(/);
   }
+  assert.match(file('../src/lib/ask/read.js'), /askScope\(/);
+});
+
+test('a covered town under a name only the gazetteer has is answered as that town; a state overseas is outside', () => {
+  const towns = [town(['Bern', 'Berna', 'Berne'], 'CH', 46.95, 7.44, 121000)];
+  assert.deepEqual(askScope('Vuelos a Berna', intent(['berna']), { rows: ROWS, towns, lang: 'es' }), { kind: 'answer', is: { id: 'BRN', city: 'Bern' } });
+  assert.equal(askScope('road trip to California', intent(['california'])).kind, 'outside');
+});
+
+test('the app itself is never a place it lacks, and a lake is no town', () => {
+  for (const [q, unknown] of [['What can I do in Viantra?', ['viantra']], ['Wat kan ik doen in Carta?', ['carta']], ['Is Viantra free?', ['viantra', 'free']]]) {
+    assert.equal(askScope(q, intent(unknown), { rows: ROWS, towns: [] }).kind, 'answer', q);
+    assert.equal(needsGazetteer(q, intent(unknown)), null, q);
+  }
+  assert.equal(askScope('Zwemmen in het Comomeer', intent(['comomeer']), { rows: ROWS, towns: [], lang: 'nl' }).kind, 'answer');
+  const towns = [town(['Zoetermeer'], 'NL', 52.06, 4.49, 125000)];
+  assert.equal(askScope('Wat is er te doen in Zoetermeer?', intent(['zoetermeer']), { rows: ROWS, towns, lang: 'nl' }).kind, 'lacking');
 });
 
 // ---- the gate ---------------------------------------------------------------

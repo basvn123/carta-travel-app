@@ -11,10 +11,11 @@
 // which is the old behaviour, never a loop of home pages.
 export const HOME_SEEN_KEY = 'continent.homeSeen.v1';
 
-// Temporarily off (owner, 2026-11-22): no visit opens on the home page and
-// `?tab=home` or a link to it opens Explore. App.jsx reads this. Set it back
-// to false to bring the home page back; nothing else changed.
-export const HOME_OFF = true;
+// Home is a place again (K1, reel tabs v2): the dock, the header and
+// `?tab=home` open it. A first visit with no link still opens on Explore
+// until Home is redesigned (checkpoint G of that run); App.jsx reads this.
+// Set it to true to send a first visit to Home.
+export const FIRST_VISIT_OPENS_HOME = false;
 
 export function readFirstVisit(storage, search, hash) {
   if (search || hash) return false;

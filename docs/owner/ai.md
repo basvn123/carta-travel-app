@@ -1,6 +1,6 @@
-# Owner steps: Carta's AI (Gemini, Workers AI, Ask)
+# Owner steps: Viantra's AI (Gemini, Workers AI, Ask)
 
-Everything about Carta's AI that only the owner can do: live facts, dashboard checks, keys, labels, live runs, deploys and SQL pastes. Plan: `.work/2026-11-17-ai-north-star/decision.md` (approved 2026-11-17) and the baseline `.work/2026-11-17-gemini-rag/decision.md` S0 to S8; record `docs/decisions/0017-ai-cheapest-layer-first.md`. When a step is done, delete it here and write the answer where the step says (`docs/decisions/0003-open-items-owner-steps-and-roadmap.md`).
+Everything about Viantra's AI that only the owner can do: live facts, dashboard checks, keys, labels, live runs, deploys and SQL pastes. Plan: `.work/2026-11-17-ai-north-star/decision.md` (approved 2026-11-17) and the baseline `.work/2026-11-17-gemini-rag/decision.md` S0 to S8; record `docs/decisions/0020-ai-cheapest-layer-first.md`. When a step is done, delete it here and write the answer where the step says (`docs/decisions/0003-open-items-owner-steps-and-roadmap.md`).
 
 ## What is known (lane 0 facts, public web, checked 2026-11-17)
 Full table with sources: `.work/2026-11-17-ai-north-star/lane0-facts.md` (H = vendor page quoted, M = indirect, L = not found).
@@ -17,11 +17,11 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
 
 ## Steps
 
-1. **AI-1 · Apply migration 078** (wave 1; needs nothing else). Opens: telemetry columns, the capacity rule, the two Ask funnel steps. Paste `supabase/migrations/078_ai_hygiene.sql` in the SQL editor, or:
+1. **AI-1 · Apply migration 088** (wave 1; needs nothing else). Opens: telemetry columns, the capacity rule, the two Ask funnel steps. Paste `supabase/migrations/088_ai_hygiene.sql` in the SQL editor, or:
    ```
-   supabase db query --linked -f supabase/migrations/078_ai_hygiene.sql
+   supabase db query --linked -f supabase/migrations/088_ai_hygiene.sql
    ```
-   Check: `select count(*) from pg_proc where proname = 'ai_consume_v2';` answers 1. Undo: `supabase/migrations/078_ai_hygiene_down.sql` (deletes the Ask funnel counts and any `day_cap` rows; says so in its header). Proven on a throwaway Postgres 18: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_capacity.mjs` (37 checks).
+   Check: `select count(*) from pg_proc where proname = 'ai_consume_v2';` answers 1. Undo: `supabase/migrations/088_ai_hygiene_down.sql` (deletes the Ask funnel counts and any `day_cap` rows; says so in its header). Proven on a throwaway Postgres 18: `PGPORT=<port> PGUSER=postgres node continent-app/scripts/ai/test_ai_capacity.mjs` (37 checks).
 
 2. **AI-2 · Deploy the changed Edge Functions** (after AI-1; the order is safe either way, the functions fall back to the old RPC and the old event row). Opens: pinned chains, thinking minimal, the capacity rule, truthful telemetry.
    ```
@@ -74,6 +74,6 @@ Live chains pinned to `gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`, wit
 
 11. **AI-11 · Verify the any-question labels (G2; about 1 hour).** Opens: the baseline of the any-question eval (`evals/any-question/set.json`, 326 cases) moves from drafted to checked, and gives the kappa between the draft and you. Every case was written and labelled by a Claude Code session offline (`label: "draft"`); a draft is not a fact until you have read a sample.
    1. Make the sample sheet (50 cases, seeded, the same 50 each time): `node continent-app/scripts/eval/any-question-sheet.mjs --out any-question-sample.csv`. One row per case: the question, the language, the previous place for a follow-up, what the draft says a good answer is (`draft_kind`, and the places, country and months it expects), and empty columns `owner_kind` and `note`.
-   2. For each row read the question and decide what kind of answer a good Ask answer is: `figure` (a number or table), `places` (a list of places), `note` (a cited note), `door` (a link into the app, a plan, a flight search), `decline-nearest` (Carta says it does not cover it and offers the nearest covered thing) or `refuse`. Leave `owner_kind` empty when you agree with `draft_kind`; write your kind when you do not, and in `note` what is wrong (places, country, months too). Judge the question, not what Carta answers today.
+   2. For each row read the question and decide what kind of answer a good Ask answer is: `figure` (a number or table), `places` (a list of places), `note` (a cited note), `door` (a link into the app, a plan, a flight search), `decline-nearest` (Viantra says it does not cover it and offers the nearest covered thing) or `refuse`. Leave `owner_kind` empty when you agree with `draft_kind`; write your kind when you do not, and in `note` what is wrong (places, country, months too). Judge the question, not what Viantra answers today.
    3. Score it: `node continent-app/scripts/eval/any-question-sheet.mjs --score any-question-sample.csv`. It prints the share of rows you left as drafted and Cohen's kappa between the draft kind and yours, with the 95% interval. Write that line into the Owner notes of this file. A kappa lower bound of at least 0.6 means the drafts can be trusted for the other cases; below that, a session redrafts the types where you disagreed and you read 50 more.
    Check: the score line says n 50. Undo: nothing to undo, the sheet is a separate file; set.json changes only when a session applies your notes (and then flips `label` to `verified` on the rows you read).

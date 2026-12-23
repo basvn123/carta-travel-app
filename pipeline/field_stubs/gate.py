@@ -78,11 +78,13 @@ RANGES = {
     "price": (0, 100000, False), "value_eur": (0, 100000, False),
     "sunshine_h": (0, 24 * 31, True),
     # T640 wiring: the T641 key names as they ship (beach `sst`, climate `sun_h`).
-    "sst": (0, 32, True), "sun_h": (0, 24 * 31, True),
+    # Sea water freezes near -1.9 C, so a Baltic winter month reads just under
+    # 0 (MUR SST, Finland and Estonia, 2026-12-07: -0.2): -2 is the floor.
+    "sst": (-2, 32, True), "sun_h": (0, 24 * 31, True),
     "elev_m": (-450, 8900, True),
     "slope_deg": (0, 90, True), "slopeDeg": (0, 90, True),
     # T918 outdoor page keys (pipeline/outdoor/derive_outdoor_pages.py).
-    "sea_temp": (0, 32, True), "alt_m": (-450, 5000, True),
+    "sea_temp": (-2, 32, True), "alt_m": (-450, 5000, True),
     "entry_eur": (0, 500, True), "eur_day": (0, 1000, False),
     "eur_hour": (0, 500, False), "return_eur": (0, 500, False),
 }

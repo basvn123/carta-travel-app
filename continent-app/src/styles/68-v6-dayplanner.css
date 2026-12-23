@@ -76,7 +76,7 @@
 /* The pin filters live in the same overlay column, so they can never land on
    top of the two bars above them. */
 
-/* ---- The Carta bot ----
+/* ---- The Viantra bot ----
    T389: the floating bot and its menu went (rule N3, carta-design "Day list");
    its prompts are in the plan toolbar's Add menu. */
 
@@ -90,7 +90,7 @@
    The stop count is NOT repeated here, it is already in the header strip and
    on the tab itself, and a number printed three times stops being read. */
 /* Deep slate, not action-brown. On this screen the accent is spoken for: the
-   Carta button floats over the map in it, and a second filled action-brown
+   Viantra button floats over the map in it, and a second filled action-brown
    circle a thumb away would make neither of them the answer. */
 .dayp-menu-item svg { flex: none; margin-top: 2px; color: var(--ink-mute); }
 .dayp-menu-item b { display: block; font-size: 13.5px; font-weight: 600; }
@@ -145,7 +145,6 @@
 @media (max-width: 420px) {
   .dayws-stay { max-width: calc(100% - 58px); }
 }
-
 
 /* ============================================================
    D6 "Build it myself": the guided builder around a stay
@@ -292,13 +291,6 @@
   /* CountryIntel is tripplanner's; only its head inside this surface's tips dialog is lifted. */
 }
 
-/* ---- Undo toast (rule N6, brief V5-3) ----
-   Sits above the bottom bar and its safe area, takes touches (the shared
-   save toast does not), and holds one Undo button at --tap. */
-@keyframes day-undo-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(6px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
 
 /* ---- The builder's map could not load its style (brief V5-6) ---- */
 
@@ -333,6 +325,18 @@
 .dayw-quick-row small { color: var(--text-2); font-size: var(--text-caption); }
 .dayw-hit-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .dayw-hit-text small { font-size: var(--text-label); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dayw-note { margin: 0; font-size: var(--text-label); color: var(--text-2); }
+.dayw-chosen {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--select-border);
+  border-radius: var(--radius-card);
+  background: var(--select-bg);
+  color: var(--select-ink);
+}
 .dayw-chosen-text b { font-size: var(--text-body); font-weight: 600; color: var(--text); }
 .dayw-chosen-text small { font-size: var(--text-label); color: var(--text-2); }
 
@@ -362,7 +366,7 @@
 .credit-chip svg { color: var(--text-2); }
 .credit-chip.is-out { color: var(--select-ink); background: var(--select-bg); }
 
-/* ── Carta's questions ────────────────────────────────────────────────── */
+/* ── Viantra's questions ────────────────────────────────────────────────── */
 .daychat-dots > span { width: 16px; height: 4px; border-radius: var(--radius-sm); background: var(--border); }
 .daychat-tile-text small { font-size: var(--text-caption); font-weight: 400; color: var(--text-2); }
 /* On a phone the footer is one row: the cost sits on the summary, not in it. */
@@ -422,7 +426,6 @@
 .dayws-head .dayws-back { flex: none; margin-left: calc(-1 * var(--space-2)); }
 
 /* The day's card: the time it spans, the stops, the walking, the figure. */
-.days-time > b { font-size: var(--text-headline); font-weight: 600; line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--text); }
 .days-cost.btn { flex: none; height: auto; min-height: var(--tap); padding: var(--space-1) var(--space-2); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) 0 0; }
 /* T435: a verdict is ink with the success tick, never green text in a sentence. */
 
@@ -510,3 +513,5 @@
 /* On a phone the recap is one line that scrolls sideways, so the question
    and the first places stay in the first screen (T459 critique: three
    wrapped rows took 140 px). */
+/* K1, Explore's final round: its classes are named outside the planners now (css-routes). */
+.dayr .plan-total-fig .plan-total-pp { font-size: var(--text-label); }

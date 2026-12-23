@@ -38,7 +38,9 @@ test("T867: the stages name the airports' towns, the dates or months, who goes a
   const lines = stageLines(s, { t, lang: "en", when: { start: "December", end: "7 nights" }, data, stayTier: "hotel3" });
   assert.deepEqual(lines.map((l) => l.key), ["flights", "stays", "likes"], "three stages of real work, no separate food stage");
   assert.ok(lines[0].text.startsWith("tf.stage.flightsIn"));
-  assert.ok(lines[0].text.includes("Brussels, Charleroi and Eindhoven") && lines[0].text.includes("December"));
+  // K1 open points: the line names the home airport and counts the rest; the full list is the title.
+  assert.ok(lines[0].text.includes("tf.load.cityMoreN") && lines[0].text.includes("Brussels") && !lines[0].text.includes("Eindhoven") && lines[0].text.includes("December"));
+  assert.ok(lines[0].full.includes("Brussels, Charleroi and Eindhoven"));
   assert.ok(lines[1].text.startsWith("tf.stage.stay.hotel3") && lines[1].text.includes("plan.partyAdultMany"));
   assert.ok(lines[2].text.startsWith("tf.load.likes"));
 });
@@ -63,7 +65,7 @@ test("T868: the answers line names the places first (row T859-b), then from, whe
   assert.ok(a.line.startsWith("Prague and Austria, tf.chip.from"), a.line);
   assert.ok(a.line.includes("plan.partyAdultMany"));
   assert.equal(a.rest, 2, "the weather and the budget wait under Edit answers");
-  assert.deepEqual(placeChips(s).map((c) => c.q), ["tell", "tell"], "a place reopens Tell Carta");
+  assert.deepEqual(placeChips(s).map((c) => c.q), ["tell", "tell"], "a place reopens Tell Viantra");
   assert.ok(a.chips.some((c) => c.q === "who"), "who goes can be changed too");
   assert.equal(new Set(a.chips.map((c) => c.id)).size, a.chips.length, "each answer once");
 });

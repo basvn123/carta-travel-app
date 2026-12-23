@@ -39,8 +39,8 @@ How plan-day and suggest-city spend units (quota before cache, free refines, gro
 
 ### QUOTA-005 Shared daily ceiling
 - Decides: when every traveller is refused for the rest of the day, whatever they have left.
-- Rule (ai fix program wave 1, migration 078): one counter per calendar day across both kinds and across plan-day, suggest-city and parse-booking, written only by UNCACHED grants: a cache hit spends the traveller's unit but never the shared count. The spend breaker on it: a free account is refused at the ceiling (`global_cap`, its unit and day row rolled back); a Pass holder (any tier but free) is counted but never refused by it. Ask's guests are cut first, at `guest_share` of the ceiling, once Ask has sessions (lane 6); until then the rule is the pure `breakerAllows` in `aiCapacity.mjs`. Until 078 is applied, `consume` falls back to 044's `ai_consume`, where a cache hit counts and every tier is refused at the ceiling.
-- Constant: `AI_GLOBAL_DAILY_CAP` secret, else `capacity.global_daily_cap_default` 200 and `capacity.breaker` (`guest_share` 0.5, `free_share` 1.0, `pass` never) in `continent-app/config/ai_models.json`, generated into `supabase/functions/_shared/aiConfig.mjs`; `globalCapFrom` and `breakerCaps` in `supabase/functions/_shared/aiCapacity.mjs`; `ai_consume_v2` in `supabase/migrations/078_ai_hygiene.sql`
+- Rule (ai fix program wave 1, migration 088): one counter per calendar day across both kinds and across plan-day, suggest-city and parse-booking, written only by UNCACHED grants: a cache hit spends the traveller's unit but never the shared count. The spend breaker on it: a free account is refused at the ceiling (`global_cap`, its unit and day row rolled back); a Pass holder (any tier but free) is counted but never refused by it. Ask's guests are cut first, at `guest_share` of the ceiling, once Ask has sessions (lane 6); until then the rule is the pure `breakerAllows` in `aiCapacity.mjs`. Until 088 is applied, `consume` falls back to 044's `ai_consume`, where a cache hit counts and every tier is refused at the ceiling.
+- Constant: `AI_GLOBAL_DAILY_CAP` secret, else `capacity.global_daily_cap_default` 200 and `capacity.breaker` (`guest_share` 0.5, `free_share` 1.0, `pass` never) in `continent-app/config/ai_models.json`, generated into `supabase/functions/_shared/aiConfig.mjs`; `globalCapFrom` and `breakerCaps` in `supabase/functions/_shared/aiCapacity.mjs`; `ai_consume_v2` in `supabase/migrations/088_ai_hygiene.sql`
 - Test: `continent-app/scripts/ai/test_ai_capacity.mjs` :: "free: refused at the ceiling with global_cap"
 - Test: `continent-app/scripts/ai/test_ai_capacity.mjs` :: "Pass: granted above the free ceiling"
 - Test: `continent-app/scripts/ai/test_ai_capacity.mjs` :: "Pass: granted even with a zero free ceiling"
@@ -64,7 +64,7 @@ How plan-day and suggest-city spend units (quota before cache, free refines, gro
 
 ### QUOTA-006 Refunds go back to the day they were spent
 - Decides: that a failed AI call gives the unit back, to the right day.
-- Rule: the unit comes off the traveller's latest day row that holds an UNCACHED grant (078: `n - cached > 0`) and off that day's shared counter; never below zero; a spend with no day row (before 044) returns the period unit and leaves the shared counter alone; an unknown kind does nothing.
+- Rule: the unit comes off the traveller's latest day row that holds an UNCACHED grant (088: `n - cached > 0`) and off that day's shared counter; never below zero; a spend with no day row (before 044) returns the period unit and leaves the shared counter alone; an unknown kind does nothing.
 - Constant: `ai_refund` in `supabase/migrations/044_payments_quota.sql:248`; `refund` in `supabase/functions/_shared/passes.mjs:93`
 - Test: `continent-app/scripts/ai/test_ai_quota.mjs` :: "refund cross-day: the unit comes off the day it was spent on"
 - Test: `continent-app/scripts/ai/test_ai_quota.mjs` :: "refund: a double refund never drives ai_usage below zero"
@@ -79,7 +79,7 @@ How plan-day and suggest-city spend units (quota before cache, free refines, gro
 
 ### QUOTA-008 Refusals are counted
 - Decides: what the owner can see of travellers turned away.
-- Rule: only `user_cap`, `global_cap` and `day_cap` (078) are logged to `ai_cap_events` with kind and tier, no user id; a free traveller with 0 grounded units is not logged as a refusal.
+- Rule: only `user_cap`, `global_cap` and `day_cap` (088) are logged to `ai_cap_events` with kind and tier, no user id; a free traveller with 0 grounded units is not logged as a refusal.
 - Constant: `logCapRejection` in `supabase/functions/_shared/passes.mjs:123`
 - Test: no test
 

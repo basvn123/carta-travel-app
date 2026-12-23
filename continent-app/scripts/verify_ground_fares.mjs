@@ -10,7 +10,7 @@
 // formulas: if one fails, the resolver changed PRICES, not just structure,
 // which is exactly what this refactor promised not to do.
 
-import { legTransportOptions, transferModesFromKm, airportTransferOptions } from '../src/lib/transport.js';
+import { legTransportOptions } from '../src/lib/transport.js';
 import { resolveGroundFare, setGroundFareCalibration, getGroundFareCalibration } from '../src/lib/groundFares.js';
 import { haversineKm } from '../src/lib/runtime_pricing.js';
 import { round2 } from '../src/lib/math.js';
@@ -137,9 +137,9 @@ console.log('\n--- numeric identity with the pre-resolver formulas ---');
   ok(irish.modes.car?.ferry_eur === 130, 'Irish Sea car ferry deck price identical (130/car)');
 
   // Airport transfer band: clamp(0.15*km, 10, 60).
-  const t = transferModesFromKm(35, 2, {});
-  ok(t.modes.public?.eur_pp === round2(Math.max(10, 0.15 * 35)), 'transfer public band identical');
-  ok(t.modes.public?.est === true && t.modes.public?.src === 'prior', 'transfer public flagged prior');
+  const t = resolveGroundFare({ mode: 'public', km: 35 });
+  ok(round2(t.eur) === round2(Math.max(10, 0.15 * 35)), 'transfer public band identical');
+  ok(t.est === true && t.src === 'prior', 'transfer public flagged prior');
 }
 
 console.log('\n--- resolution order: quote beats calibration beats prior ---');
@@ -147,10 +147,6 @@ console.log('\n--- resolution order: quote beats calibration beats prior ---');
   const quote = resolveGroundFare({ mode: 'public', quote: 12.5, km: 30 });
   ok(quote.eur === 12.5 && quote.est === false && quote.src === 'quote',
     'a stored fare resolves as a real quote (est false)', JSON.stringify(quote));
-
-  const t = transferModesFromKm(30, 1, { publicOverride: 12.5 });
-  ok(t.modes.public.eur_pp === 12.5 && t.modes.public.est === false && t.modes.public.src === 'quote',
-    'publicOverride rides through transferModesFromKm as a quote');
 
   const before = resolveGroundFare({ mode: 'train', isoA: 'BE', isoB: 'FR', km: 300 });
   ok(before.src === 'prior' && before.est === true, 'no artifact: train prices from priors');
@@ -184,8 +180,6 @@ console.log('\n--- NaN and junk can never become a price ---');
   const nanCentre = D('nc', 'Halfgeocoded', 'Belgium', 'BE', 50.9, 4.4, { city_lat: Number.NaN, city_lon: Number.NaN });
   ok(legTransportOptions(nanCentre, DEST.paris, 1, {}) === null,
     'a NaN city-centre coordinate yields a null leg');
-  ok(airportTransferOptions(nanDest, DEST.brussels, 2, {}) === null,
-    'a NaN transfer endpoint yields a null transfer');
   const junkQuote = resolveGroundFare({ mode: 'public', quote: Number.NaN, km: 30 });
   ok(junkQuote.src === 'prior' && Number.isFinite(junkQuote.eur),
     'a NaN stored quote falls through to the band instead of pricing NaN');

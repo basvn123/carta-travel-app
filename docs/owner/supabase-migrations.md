@@ -4,7 +4,7 @@ Project Carta, `ntssxktaduxzpsmejwyv` only (never Horizon-App or the inactive pr
 
 ## State on 2026-11-12 (owner sweep, supabase lane)
 
-- **Live:** migrations 001 to 075 (there is no 068).
+- **Live:** migrations 001 to 078 (there is no 068).
 - **Deployed:** all ten Edge Functions from `main` as of 2026-11-12. These five run without the JWT check: stripe-webhook, notify, price-alerts, waitlist, upload-scan. Each was smoke-tested.
   - The AI trio answers 401 without a signed-in user.
   - Without their provider keys, the others answer "not configured" and send nothing: billing (removed from the code by round 2; deleted with the next deploy, step 1), checkout, stripe-webhook, notify, price-alerts, waitlist, upload-scan.
@@ -15,6 +15,7 @@ Project Carta, `ntssxktaduxzpsmejwyv` only (never Horizon-App or the inactive pr
 The sweep could not apply migrations or write secrets: the session's permission guard refuses production DB and secret-store writes. So step 1 is one run for whoever holds that permission, a Claude session the owner allows or the owner.
 
 - **Applied 2026-11-12 by the orchestrator (owner sweep):** migrations 063 to 075, one at a time, no error; `carta_privacy_retention`, `carta_ai_events_prune` and `carta_ai_reports_prune` are scheduled. A JSON copy of the tables 069 prunes was taken first (local only, `.work/2026-11-12-owner-sweep/db-backup-before-069/`). The app was shipped the same evening, so 064 and the admin page match.
+- **Applied 2026-11-24 by a Claude session the owner allowed:** migrations 076 (followed prices), 077 (Reiskas splits) and 078 (kringen), in order, no error. Checked live: the `watch` kind, the three split columns, five circle tables with RLS on, 18 policies, the four circle functions pin `search_path`, anon cannot read them.
 - **Step 1 below is one command:** `python -I .work/2026-11-12-owner-sweep/set_shared_secrets.py` makes the four values, sets them, fills Vault and runs only the cron blocks of 060 and 061; it prints no secret. The session permission check refused to run it for Claude.
 
 ## Steps
@@ -53,11 +54,14 @@ The sweep could not apply migrations or write secrets: the session's permission 
      ```
      `source_header` must be `cf-connecting-ip`. That also closes T068-c.
 
-4. **Migration 076: followed prices across devices (G12, My trips atlas).** Paste `supabase/migrations/076_account_things_watch.sql` in the Supabase SQL editor and run it. It adds the kind `watch` to the `account_things` check. Undo: `076_account_things_watch_down.sql`. Until it runs, followed prices stay on the device. Check: follow a price signed in on one device and see it under Saved, Followed on another.
-
-5. **Migration 077: per-person splits for a shared Reiskas (G15, Uitgaven).** Paste `supabase/migrations/077_group_expenses_split.sql` in the Supabase SQL editor after 058 and run it; look for "group expenses split self-check passed". It adds per-person shares, the currency, the category, a client id, the day and a column-level update grant with an update policy to `group_trip_expenses`. Nothing in the app writes these columns yet: phase 1 keeps the Reiskas in the trip on one phone, and phase 2 (join by link) will. Undo: `077_group_expenses_split_down.sql` (one-way for the new columns' data). Check: `supabase db query --linked "select column_name from information_schema.columns where table_name = 'group_trip_expenses' and column_name in ('shares','currency','client_id')"` answers three rows. Not run against a database by the build session.
-
-6. **Migration 078 and the three AI Edge Functions (ai fix program wave 1).** The exact commands, the check and the undo are steps AI-1 and AI-2 in `docs/owner/ai.md`: apply `078_ai_hygiene.sql`, then deploy plan-day, suggest-city and parse-booking.
+4. **Migration 088 and the three AI Edge Functions (ai fix program wave 1; written 2026-11-19, NOT applied).** Apply the migration, then deploy the functions:
+   ```
+   supabase db query --linked -f supabase/migrations/088_ai_hygiene.sql
+   supabase functions deploy plan-day
+   supabase functions deploy suggest-city
+   supabase functions deploy parse-booking
+   ```
+   Until then the app and the functions work without it: `consume` falls back to `ai_consume` when `ai_consume_v2` is missing, a call event is written without the four new columns, and the two Ask funnel steps are not counted. The checks are steps AI-1 and AI-2 in `docs/owner/ai.md`. Undo: `088_ai_hygiene_down.sql` (one-way for the Ask funnel counts, the `day_cap` rows and the split of free grants).
 
 ## Moved from unsorted.md (owner sweep 2026-11-12)
 
@@ -66,3 +70,178 @@ T1110-b and T1205-b were merged into steps 2 and 3 by owner sweep round 2.
 | ID | Item | Order |
 |---|---|---|
 | T1205-c | After step 1 (073), step 2 (`PRICE_ALERTS_BOX_SECRET`) and step 3 (Resend): a session turns price alerts on for a preview. Sign in with your own account, open a place, press Price alert, open the confirmation mail and click the link. It worked when the place shows the alert as active. Tell a session "T1205-c done" and it switches the flags on for everyone (`PRICE_ALERTS_ENABLED=1`, `VITE_PRICE_ALERTS=1`). | after steps 1 to 3 |
+
+## K1 step C: the new mail frame (2026-11-28)
+
+The trip reminder, price drop, price alert and waitlist mails and their result pages now share one frame (`supabase/functions/_shared/mailFrame.mjs`): the Gate V arch, a terracotta button, the figure first. Nothing changes for senders until these three run in Supabase.
+
+| ID | Step |
+|---|---|
+| K1-c-mail | The three functions were deployed on 2026-11-28. Left for you: send yourself one waitlist confirmation and check the arch shows; it loads from `https://carta-europetravel.com/icon-192.png`, so after the domain move (K1-a) change `MAIL.logo` in `supabase/functions/_shared/mailFrame.mjs` and deploy again. |
+
+## K1, G15 phase 2: migration 079, costs shared by link (written 2026-12-02, NOT applied)
+
+**State: `supabase/migrations/079_cost_ledgers.sql` is written and has NOT been applied to the live project.** It was run once, on 2026-12-02, on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test below ended with `T079 all passed` (079 twice in a row, the full scenario, the down file with nothing left behind, 079 again, down again). That run used stand-ins for `auth` and the older tables, not Supabase itself, so step K1-079-a is still worth doing; it is a second run, no longer the first. What the run found and what it does not prove: `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md`, sections 5 and 6. Link sharing stays hidden in the app until 079 is live: the link back end (`continent-app/src/costs/backends/link.js`) is switched off and no screen offers "Share by link".
+
+What 079 does, in plain words:
+
+- It adds a costs ledger that is shared by a link, like Tricount. Whoever has the link can read the trip's costs and add one under a name they pick. They need no account. The owner of the ledger needs one.
+- Seven new tables: `cost_ledgers`, `cost_ledger_people`, `cost_ledger_entries`, `cost_ledger_settlements`, `cost_ledger_links`, `cost_ledger_attempts`, `cost_ledger_salt`. All are closed: row level security is on, there is no policy and no grant, so nobody reads or writes them directly. Everything goes through checked functions.
+- The link's secret (the token) is stored only as a hash, so a copy of the database opens no ledger. The token is shown once, when the link is made.
+- A person in a ledger is a display name and nothing else: no email, no account. A network address is kept only as a salted hash, for 24 hours, for the rate limits.
+- The owner can lock a ledger, withdraw or replace a link, reset or remove a person, and delete the ledger.
+- It adds one nullable column, `about`, to `group_trip_expenses` (which plan line a group cost pays for). Nothing else that exists changes.
+
+The detail is in the header of the migration and in `.work/2026-11-29-reel-tabs-v2/migration-079-notes.md` (function list, security decisions, what was not verified).
+
+| ID | Step |
+|---|---|
+| K1-079-a | **Test it on a scratch database first.** Use a throwaway Postgres, never the live project: the test creates and drops a database named `t079`. From the repo root: `psql -h 127.0.0.1 -p 55433 -U postgres -d postgres -f supabase/diagnostics/079_cost_ledgers_test.sql`. It must end with `T079 all passed`, after `cost ledgers self-check passed`, `T079 scenario passed`, `cost ledgers removed` and `down ok, group costs kept: 2`. If it stops with an error, do not apply 079 and give the error to a session. It passed on PostgreSQL 18.1 on 2026-12-02; the live project may run an older version, which is the main reason to repeat it. |
+| K1-079-b | **Apply it.** Paste the whole of `supabase/migrations/079_cost_ledgers.sql` in the SQL editor of `ntssxktaduxzpsmejwyv` (never `db push`). It runs in one transaction, so it goes on whole or not at all. Look for `cost ledgers self-check passed`. Pasting twice is safe. |
+| K1-079-c | **Check it live.** From `continent-app/`: `node scripts/verify_live_policies.mjs`. Then in the SQL editor: `select public.costs_open(repeat('0', 64));` must answer `{"error": "gone"}`. The script does not probe the seven new tables yet; the migration's own self-check does (it fails the paste if a client role holds any grant on them). |
+| K1-079-d | **Tell a session "079 is live".** It then switches link sharing on in the app (the `LINK_LEDGERS` flag and the guest page) and you ship with `node scripts/ship.mjs` as usual. There is nothing to deploy in Supabase and no secret to set: 079 uses no Edge Function. |
+| K1-079-e | **Before real use, add one line to the privacy register** (`docs/legal/`): a link ledger holds display names typed by guests, and a salted hash of a network address for 24 hours. |
+
+How to undo it:
+
+1. `git revert` the app commits that switched link sharing on, and ship. The app then hides link sharing again.
+2. If guests have written costs, export first: the down file deletes them and they exist nowhere else. In the SQL editor run `select * from public.cost_ledger_entries;`, then the same for `cost_ledger_people` and `cost_ledger_settlements`, and save each as CSV.
+3. Paste `supabase/migrations/079_cost_ledgers_down.sql`. Look for `cost ledgers removed`. It is one-way for the data of link ledgers. The owner's phone keeps the copy it made a ledger from, and group costs (058, 077) keep everything except the `about` value.
+
+Known limits, so they do not surprise you:
+
+- A link is a bearer secret (whoever holds it gets in). Anyone it is forwarded to can read and add. Lock and revoke are the answers.
+- The rate limits in SQL slow abuse and do not stop a determined sender. A hard limit per address belongs in Cloudflare.
+- A guest who loses their phone asks you to reset their name.
+
+## K1, Friends: migration 080, kring plans (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/080_circle_plans.sql`: It was run on 2026-12-03 on a throwaway local PostgreSQL 18.1 cluster that was deleted afterwards: the test ended with `T080 all passed` (080 twice in a row, the full scenario, the down file with nothing left behind, 080 again, down again). The run used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, and the real 055, 058, 077 and 078 on top of them, not Supabase itself, so step K1-080-a is still worth doing. Details and what the run does not prove: `.work/2026-11-29-reel-tabs-v2/migration-080-notes.md`.
+
+The app hides all five features until 080 is live. Once a session it calls `circle_budget_fit`; "function not found" means 080 is not there, and no face shows in, maybe or out, no date, no My limit, no way or town, and no "Costs, shared". Nothing is faked meanwhile.
+
+What 080 does, in plain words (the five things you said yes to on 2026-12-03):
+
+- **In, maybe, out.** Each member of a kring answers for themselves. Everyone in the kring sees the answers on the faces. Saying "in" to an invitation also joins the kring. An invited person may say "maybe" without joining.
+- **Reply by and Vote by.** Two dates on a kring. Only its owner sets them; everyone in it reads them.
+- **My limit, private.** Each member may set the most they want to spend on the whole trip. Nobody else can read that number: not the other members, not the owner of the kring. The kring only learns a count, such as "3 of 4 fit" for a price, and only once at least three members set a limit. With two, the answer would give away the other person's number.
+- **A way and a town per person.** Each member picks their way (any, plane, train or car, as in Plan) and their start town. The town's point is kept to about a kilometre. The kring reads them; only the member writes them.
+- **Costs, shared.** After "Make the trip", the kring's owner can open shared costs. This makes a Friends group trip tied to that trip, with the kring's people in it (not the ones who said "out"). It uses the group costs ledger that is already live (058, 077), so the trip's Costs tab and Settle up work as for any group. No third ledger, and it does not need 079.
+- It adds one table (`circle_budgets`), nine nullable columns on `circle_members` and `circles`, one nullable column on `group_trips` (`circle_id`), two guard triggers and three functions. Nothing that exists changes meaning.
+
+| ID | Step |
+|---|---|
+| K1-080-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commits that use 080, and ship. An app that probes first also hides the features by itself.
+2. Paste `supabase/migrations/080_circle_plans_down.sql`. Look for `circle plans removed`. It is one-way for this data: every in, maybe or out answer, both dates, every private limit, every way and town are deleted. Every kring, member, proposal, vote and date range stays. Group trips a kring made stay too, with their members and costs; they only lose their tie to the kring and show as ordinary group trips.
+
+Known limits, so they do not surprise you:
+
+- The limit count can be worked back a little: a member who asks for many prices learns the set of limits to 10 euros, without names, and one who compares the count before and after a change can tell whether that change fit. 055's group budget has the same edges. The floor of three limits is the defence.
+- A member removed from a kring stays in a group trip the kring already made, because costs may name them. The group's owner removes them there if needed.
+
+## K1, Friends: migration 081, a kring remembers its trip (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/081_circle_decided_leave.sql`: It was run on 2026-12-04 on a throwaway local PostgreSQL 18 cluster on 127.0.0.1:55435 that was deleted afterwards: the test ended with `T081 all passed` (081 twice, the scenario, the down file with nothing left behind, 081 again, down again). Like 080's test it used stand-ins for `auth`, `profiles`, friendships and `trip_plans`, with the real 055, 058, 077, 078 and 080 on top. 080 must be live first.
+
+What it does, in plain words (your answer 11, "Decided remembered after a reload"): when the kring's owner taps "Make the trip", the kring now keeps which trip it made and when. After a reload the kring opens on Decided with its next steps, for everyone in it, instead of step 5 again. Only the owner writes it, only with a trip of their own; a deleted trip makes the kring undecided again. Two nullable columns on `circles` (`trip_plan_id`, `decided_at`) and one guard trigger. Until it is live the app hides this by itself (a read of `circles.trip_plan_id` fails, so step 5 shows after a reload as today).
+
+Leaving a kring (the other half of answer 11) needs nothing new: a member could always delete their own row. It is in the app now, in the kring's "...", with the undo line; the kring's owner has no Leave, because there is no way to hand a kring over yet.
+
+| ID | Step |
+|---|---|
+| K1-081-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 081 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/081_circle_decided_leave_down.sql`. One-way for this data: which trip each kring made, and when, is deleted. Every kring and every trip stays; the trips stay in their owner's trips.
+
+## K1, Friends: migration 082, join a group by link (applied 2026-12-09)
+
+**State: applied to the live project on 2026-12-09 by a session, with the owner's leave ("you can run the supabase queries").** It adds a secret `invite_token` to `circles` and `group_trips`, and two functions, `join_circle_by_link` and `join_group_by_link`, that add a signed-in person to the group when the link's token matches. Tested in a rolled-back transaction on the live project before and after.
+
+| ID | Step |
+|---|---|
+| K1-082-a | **Done 2026-12-09.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/082_group_links_down.sql`. One-way for this data: the tokens are deleted, so links already shared stop working; everyone who joined stays a member.
+
+## K1, Friends: migration 083, named seats (applied 2026-12-10)
+
+**State: applied to the live project on 2026-12-10 by a session, with the owner's leave ("build everything and then deploy").** It adds `circle_seats` and `group_trip_seats` (a name for someone not on Viantra yet, in a group) and two functions: `link_seats` (what a group's link opens to: its name, the owner's name and the open names) and `claim_seat` (joins through 082 and marks the name as yours). Tested before on the live project in a rolled-back transaction: a non-member sees no seats, a wrong token answers nothing, a claim works once and then answers "taken", the claimer is a joined member.
+
+| ID | Step |
+|---|---|
+| K1-083-a | **Done 2026-12-10.** Nothing left to do. |
+
+How to undo it: `git revert` the app commit and ship, then paste `supabase/migrations/083_group_seats_down.sql`. One-way for this data: every named seat is deleted; whoever claimed one stays a member.
+
+## K1, Friends round 3: migration 084, costs without a trip (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/084_circle_purse.sql`: It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T084 all passed` (084 twice, the scenario, the down file keeping the cost, 084 again, down again). It runs the real 055, 058, 077, 078 and 080. 080 must be live first.
+
+What it does, in plain words (your yes of 2026-12-12, "a cost belongs to a trip or to Zonder reis"): each group gets one more ledger for costs that belong to no trip, next to the ledger each of its trips already has through 080. It reuses the existing cost tables and their rules (058, 077), so no new money table. One column `group_trips.is_purse` and two functions: `circle_purse_group` (finds or makes the group's Zonder reis ledger, with the group's joined people in it) and `circle_ledgers` (the group's ledgers the caller is in, with each trip's first place and dates). Until it is live the app hides the group's Kosten by itself.
+
+| ID | Step |
+|---|---|
+| K1-084-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 084 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/084_circle_purse_down.sql`. One-way for the flag only: the Zonder reis ledgers lose their mark and become ordinary group trips; every cost in them is kept.
+
+## K1, Friends round 3: migration 085, each group chooses its photo (applied 2026-12-12)
+
+**State: applied to the live project on 2026-12-12 by a session, with the owner's leave ("kan jij dit doen: ... migraties 080, 081, 084 en 085 toepassen, in die volgorde"), in the order 080, 081, 084, 085, with no error.** Before that, all four tests passed on a throwaway cluster with 082 and 083 applied first, as on the live project. `supabase/migrations/085_circle_cover.sql`: It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T085 all passed` (085 twice, the scenario, the down file with the group kept, 085 again, down again). It runs the real 055, 058, 077, 078, 080 and 081. 078 must be live (it is); the app's group page needs 080 and 081 for the rest.
+
+What it does, in plain words (your yes of 2026-12-12, "each group chooses its own cover photo"): any joined member of a group picks the photo at the top of its page, one of the group's places or a photo of their own (made small in the browser, seen only by the group's members, never published). Three columns on `circles` (`cover_place`, `cover_photo`, `cover_by`) and one function, `circle_set_cover`; nobody writes the columns directly. Until it is live the app hides the Foto pill and shows the first place's photo.
+
+| ID | Step |
+|---|---|
+| K1-085-a | **Done 2026-12-12.** Checked live: the columns and functions are there, every function pins its `search_path`, anon may not call them, no client writes the cover columns directly, `circle_budget_fit` answers no rows for a stranger, and `node scripts/verify_live_policies.mjs` passes. Nothing left to do. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 085 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/085_circle_cover_down.sql`. One-way for this data: the photo or place each group chose, and who chose it, is deleted. Every group, member, proposal, vote and date range stays.
+
+## K1, Friends round 5: migration 087, one chat per group (applied 2026-12-13)
+
+**State: applied live on 2026-12-13 at the owner's request ("ja"), with `supabase db query --linked` from the main checkout; checked after: both tables with row security on and 6 policies, the private `circle-album` bucket (3 MB, image/jpeg) with 3 storage policies, the one live proposal carried as a card (no notes were live yet), anon cannot read, nobody can update; `node scripts/verify_live_policies.mjs` all checks passed.** Tested before on 2026-12-13 on a throwaway local PostgreSQL 18 cluster (deleted afterwards): `T087 all passed` (087 twice, notes and proposal cards moved, the chat, hearts and album by role, down twice, 087 again restores). 078 and 086 must be live (they are).
+
+What it does (note 67i): `circle_messages` (text, photo or a proposal card; body 1 to 2000 characters), `circle_reactions` (hearts), and a private storage bucket `circle-album` (JPEG only, at most 3 MB, paths `<group>/<id>.jpg`). Members read their group; each writes and deletes only their own; no anon, no update. Every step note is copied in with its step; `circle_notes` stays as it is. Proposal cards are written by triggers, never by the app. Deleting a moved note in the chat deletes its note too.
+
+Until it is live the app's chat shows the step notes and writes new messages as notes; the album and hearts stay hidden.
+
+| ID | Step |
+|---|---|
+| K1-087-a | **Done 2026-12-13.** ~~Apply 087 when you want the full chat.~~ Paste `supabase/migrations/087_circle_chat.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`; it must end with `circle chat self-check passed` (pasting twice is safe). In Storage, check the bucket `circle-album` is private, 3 MB, image/jpeg only. Then open a group's chat: the old notes show "bij <stap>", proposals as cards, the album strip and camera appear. Run `node scripts/verify_live_policies.mjs` (in `continent-app/`). |
+
+How to undo it: paste `087_circle_chat_down.sql`. Messages and hearts are copied into the private schema `archive` first; the photos stay in the bucket. Pasting 087 again restores them. To remove the photos for good, empty and delete the bucket in the Dashboard. The app falls back to the notes by itself.
+
+## K1, Friends round 4: migration 086, a group's plan from start to finish (done 2026-12-12)
+
+**State: applied live on 2026-12-12 at the owner's request ("Yes"), with `supabase db query --linked` from the main checkout; checked after: the five columns, `circle_style_ok` and `circle_notes` with row security on, the four functions not executable by anon, and `node scripts/verify_live_policies.mjs` all checks passed.** It was run on 2026-12-12 on a throwaway local PostgreSQL 18 cluster that was deleted afterwards: the test ended with `T086 all passed` (086 twice, an old group kept open, the scenario, the down file with the group kept, 086 again, down again). It runs the real 055, 058, 077, 078, 082, 083, 080, 081, 084 and 085 in the live order. 078 and 080 must be live (they are).
+
+What it does, in plain words (your yes of 2026-12-12 night, "je mag bouwen", note 64):
+- **Voting gets an end.** The owner sets a day and time (`circles.vote_ends_at`, kept in step with the old date `vote_by`, in Brussels time) and can close voting at once with "Stemmen sluiten" (`votes_closed_at`). After that nobody can cast or change a vote. Taking a vote back, leaving the group and removing a place keep working. Groups that are live now stay open: an old date does not close them.
+- **The owner's pick at a tie** (`chosen_proposal_id`), only through a function.
+- **One travel style for the group** (`travel_style`, at most 2 KB, only the priced fields, never anyone's taste), set by the owner through `circle_set_style`. Each member can tap Akkoord (`circle_style_ok`); a new pick clears the approvals.
+- **Notes per step** (`circle_notes`): a few lines on Wie, Wanneer, Waar, Reis or Klaar. Members read them; each person adds and deletes only their own. Documents stay on the device.
+
+Until it is live the app hides the clock, "Stemmen sluiten", Akkoord and the notes by itself.
+
+| ID | Step |
+|---|---|
+| K1-086-a | **Done 2026-12-12.** ~~Apply 086 when you want the round 4 group features live.~~ Paste `supabase/migrations/086_circle_plan.sql` in the SQL editor of project `ntssxktaduxzpsmejwyv`. It must end with the notice `circle plan self-check passed`. Then check: `node scripts/verify_live_policies.mjs` (in `continent-app/`) passes, and anon cannot call `circle_set_style`. Ship the app after it. |
+
+How to undo it:
+
+1. `git revert` the app commit that uses 086 and ship. An app that probes first also hides it by itself.
+2. Paste `supabase/migrations/086_circle_plan_down.sql`. Nothing is lost (since 2026-12-13): before it drops anything it copies the voting end time, the closed mark, the tie pick, the group style, its approvals and every note into the private schema `archive` (not served by the API, no app role can read it). Every group, member, proposal, vote, date range, budget and cover stays in place.
+3. To bring 086 back, paste `086_circle_plan.sql` again: its last block puts the copy back and drops it. To throw the copy away instead, drop the three `archive.circle_plan_086_*` tables. Tested on a throwaway cluster on 2026-12-13 (`T086 down keeps the data`, `T086 restore passed`, `T086 all passed`). The live database needs no change for this: only the files changed.

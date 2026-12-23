@@ -1,92 +1,84 @@
 import React from 'react';
-import { ChevronRightIcon } from '../../components/Icons.jsx';
-import { Button } from '../../components/ui/index.js';
+import { Pressable } from '../../components/ui/Pressable.jsx';
+import { Switch } from '../../components/ui/index.js';
+import { ApIcon } from './icons.jsx';
 
 /**
- * The Account page's own pieces (T933, the owner-approved spec "Account:
- * who you are, what you pay, what Carta knows"). Every row is a label, its
- * current value and one action; no captions under rows.
- * Styles: src/styles/91-account.css (class prefix .ac-), imported by
+ * The Account page's own pieces (K1, the account round, comp v2): a group is
+ * one sand card, a row is an icon square, one name, its value and one thing
+ * it does. No captions under rows.
+ * Styles: src/styles/99-account-a.css (class prefix .ap-), loaded by
  * AccountPanel.jsx.
  */
 
 /** A plain left click, the one a link may turn into an in-app step. */
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function plainClick(e) {
+function plainClick(e) {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
+/** An in-app link: a plain click steps inside the app, any other opens the address. */
+export const StepLink = React.forwardRef(function StepLink({ href, onStep, children, ...rest }, ref) {
+  return (
+    <a
+      ref={ref}
+      href={href}
+      onClick={(e) => { if (!plainClick(e)) return; e.preventDefault(); onStep(e); }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+});
+
 /**
- * One row. With `href` it is a link (it changes the view: a section, a page
- * outside the app); with `onClick` a button (an action, an editor); with
- * neither it is a static row whose `children` hold its control (a switch,
- * a segmented choice). `expanded` makes it a disclosure for an editor that
- * opens in place under it.
+ * One row. With `href` it is a link (it opens a page), with `onClick` alone a
+ * button (it does something, or opens its editor right under it when
+ * `expanded` is given); with neither it is static and its `children` hold
+ * the control.
  */
-export function Row({
-  icon: Icon, label, value = null, href, onClick, danger = false, expanded, rowRef,
-  children = null, ariaLabel, external = false, chevron = true, className = '',
-}) {
+export function Row({ icon: Icon, label, value = null, href, onClick, expanded, rowRef, children = null, external = false }) {
   const inner = (
     <>
-      {Icon && <Icon size={20} className="ac-row-icon" />}
-      <span className="ac-row-label">{label}</span>
-      {/* Always drawn on a row that acts, so the chevron keeps its column. */}
-      {((value != null && value !== '') || href || onClick) && <span className="ac-row-v">{value}</span>}
+      {Icon && <span className="ap-row-i"><Icon /></span>}
+      <span className="ap-row-nm">{label}</span>
+      {value != null && value !== '' && <span className="ap-row-v">{value}</span>}
       {children}
-      {(href || onClick) && chevron && (
-        <ChevronRightIcon size={16} className={`ac-row-chev${expanded ? ' is-open' : ''}`} />
-      )}
+      {(href || onClick) && <span className={`ap-row-go${expanded ? ' is-open' : ''}`}><ApIcon.chev size={18} /></span>}
     </>
   );
-  const cls = `ac-row${danger ? ' is-danger' : ''}${!href && !onClick ? ' is-static' : ''} ${className}`.trim();
-  if (href) {
-    return (
-      <a
-        className={cls}
-        href={href}
-        ref={rowRef}
-        aria-label={ariaLabel}
-        {...(external ? {} : {
-          onClick: (e) => {
-            if (!onClick || !plainClick(e)) return;
-            e.preventDefault();
-            onClick(e);
-          },
-        })}
-      >
-        {inner}
-      </a>
-    );
-  }
+  if (href && external) return <a className="ap-row" href={href} ref={rowRef}>{inner}</a>;
+  if (href) return <StepLink className="ap-row" href={href} onStep={onClick} ref={rowRef}>{inner}</StepLink>;
   if (onClick) {
-    return (
-      <Button variant="quiet" block className={cls} onClick={onClick} ref={rowRef} aria-label={ariaLabel} aria-expanded={expanded}>
-        {inner}
-      </Button>
-    );
+    return <Pressable className="ap-row" haptic="tick" onClick={onClick} ref={rowRef} aria-expanded={expanded}>{inner}</Pressable>;
   }
-  return <div className={cls}>{inner}</div>;
+  return <div className="ap-row">{inner}</div>;
 }
 
-/** A group of rows under an optional 12 px heading, on one white list. */
-export function Group({ id, title, children, className = '' }) {
+/** A setting that applies at once; the whole row is the switch. */
+export function SwitchRow(props) {
+  return <div className="ap-row is-switch"><Switch {...props} /></div>;
+}
+
+/** Rows together on one card, under their small heading. */
+export function Group({ id, title, children }) {
   const kids = React.Children.toArray(children).filter(Boolean);
   if (!kids.length) return null;
   return (
-    <section className={`ac-group ${className}`.trim()} aria-labelledby={title ? id : undefined}>
-      {title && <h2 className="ac-group-h" id={id}>{title}</h2>}
-      <div className="ac-list">{kids}</div>
+    <section className="ap-group" aria-labelledby={title ? id : undefined}>
+      {title && <h2 className="ap-group-h" id={id} tabIndex={-1} data-focus-quiet="">{title}</h2>}
+      <div className="ap-card">{kids}</div>
     </section>
   );
 }
 
-/** A whole-word list of values, "Trips, countries, tips". */
-// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
-export function listValue(words, lang) {
-  const list = words.filter(Boolean);
-  if (!list.length) return '';
-  try { return new Intl.ListFormat(lang, { style: 'short', type: 'unit' }).format(list); } catch { return list.join(', '); }
+/** Something could not be read: one line and the way to try again. */
+export function ReadFailed({ line, again, onAgain }) {
+  return (
+    <div className="ap-failed" role="alert">
+      <span>{line}</span>
+      <Pressable className="ap-again" haptic="tick" onClick={onAgain}><ApIcon.again size={18} stroke={2.4} />{again}</Pressable>
+    </div>
+  );
 }
 
 /** A date as "12 Mar 2027" in the reader's language. */

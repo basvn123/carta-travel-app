@@ -58,24 +58,11 @@
 
 /* Bag check: the chosen tier as each airline's real allowance + gate fee. */
 
-/* Curated secondary-hub shuttle note under a flight row. */
-.itin-groundlink {
-  display: flex; align-items: flex-start; gap: 6px;
-  padding: 2px 0 4px 24px;
-  font-size: 10.5px; line-height: 1.5;
-  color: var(--ink-mute);
-}
-.itin-groundlink svg { flex: none; margin-top: 2px; }
 
-/* Airport-transfer mode picker (how you get from the plane to your stay). */
-.transfer-mode {
-  flex: 1;
-  display: flex; flex-direction: column; gap: 2px; align-items: center;
-  padding: 7px 4px;
-  border: 1px solid var(--rule); border-radius: var(--radius-control); background: var(--bg-card);
-  font-family: var(--ui); font-size: var(--text-micro); color: var(--ink-soft); cursor: pointer;
-}
-.transfer-mode b { font-family: var(--mono); font-size: var(--text-caption); color: var(--ink); }
+
+
+
+
 .trip-leg-links a { font-size: 11.5px; color: var(--accent); font-weight: 600; text-decoration: none; }
 @media (hover: hover) {
   .trip-leg-links a:hover { text-decoration: underline; }
@@ -482,7 +469,7 @@
     align-items: flex-end;
   }
   .guide-modal { border-radius: 18px; max-height: 88vh; }
-  /* The footer's action buttons ("Next", "Let Carta arrange it") take the
+  /* The footer's action buttons ("Next", "Let Viantra arrange it") take the
      full row on phones instead of squeezing into a tall skinny pill. */
   .guide-foot-actions .guide-next { flex: 1; }
   /* T8.2: 10px of padding around 13.5px type is a 39px button, and the whole
@@ -536,7 +523,7 @@
 /* "Known for" reads like every other fact row - same body font, just ink-dark
    so it still leads the card without the cramped serif wrapping. */
 
-/* Wizard: "Let Carta pick my cities" questionnaire */
+/* Wizard: "Let Viantra pick my cities" questionnaire */
 .guide-quiz-q .trip-field-label { display: block; margin-bottom: 7px; }/* Keep the step label ("1 Where are you staying?") on a single line - the
    step-number chip + text would otherwise wrap on a narrow field column. */
 .day-build-field .trip-field-label {
@@ -633,7 +620,7 @@
   .day-changeplaces-btn:hover { border-color: var(--accent); color: var(--accent); }
 }
 .day-changeplaces-btn svg { color: var(--accent); }
-/* Two ways back to the map: adjust by hand, or with Carta's guide open. */
+/* Two ways back to the map: adjust by hand, or with Viantra's guide open. */
 .day-stay-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .day-stay-actions .day-changeplaces-btn { margin-top: 10px; }
 /* Re-enter the shape-your-day questions after a day is already planned. */
@@ -651,7 +638,7 @@
 /* A leg that demands over an hour on foot gets an honest warning. */
 .day-timeline-longwalk { color: var(--warn-ink); font-size: var(--text-micro); }
 
-/* "Let Carta plan this city" (replaces the ambiguous Shape-my-day chip) */
+/* "Let Viantra plan this city" (replaces the ambiguous Shape-my-day chip) */
 .day-carta-btn {
   display: inline-flex;
   align-items: center;
@@ -659,7 +646,7 @@
   margin-top: 10px;
   padding: 9px 15px;
   border-radius: var(--radius-pill);
-  background: var(--action);
+  background: var(--primary);
   color: var(--paper);
   font-size: 12.5px;
   font-weight: 600;

@@ -75,12 +75,26 @@ export const EXPLORE_CATS = Object.freeze(['trips', 'trails', 'beaches', 'lakes'
  *  section, plus the views under them). `yourdata` is the old address of
  *  `data` and `friends` opens Together; both still open. */
 export const ACCOUNT_VIEWS = Object.freeze([
-  'home', 'travel', 'plan', 'prefs', 'together', 'security', 'data', 'ai', 'help',
+  'home', 'travel', 'plan', 'prefs', 'emails', 'together', 'security', 'data', 'ai', 'help',
   'profile', 'yourdata', 'friends', 'faq', 'feedback',
 ]);
 /** The Together sub-screens an address may name (`tv=`, T928); `tg=` is the
  *  friend or group it is about. */
-export const TOGETHER_VIEWS = Object.freeze(['home', 'add', 'privacy', 'friend', 'group', 'newgroup', 'settle']);
+// G16 (decision 0017): `me` (Jij) replaced `privacy`, which an old address
+// still names and which lands on Jij; `invite` is home with the invite open;
+// the kring screens are `circle` and its four steps.
+export const TOGETHER_VIEWS = Object.freeze([
+  'home', 'add', 'privacy', 'friend', 'group', 'newgroup', 'settle',
+  'me', 'invite', 'circle', 'circlevote', 'circledates', 'circleflights', 'circlepick', 'newcircle',
+  // K1: a group trip's steps after Who (`group`), as a circle's.
+  'groupwhen', 'groupwhere', 'groupdone',
+  // K1 (083): "Who are you?" from a group's link; without its held link it goes home.
+  'who',
+  // K1, Friends round 3: a kring's page (its hub) and its Kosten across its trips.
+  'circlehub', 'circlecosts',
+  // K1, Friends round 5 (lane C): a group's one chat (087).
+  'circlechat',
+]);
 const TOGETHER_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Every retired `tab=` value and the view it opens now (1.15 section 3). */
@@ -133,7 +147,7 @@ export function routeFromSearch(search, { hasPlan = false } = {}) {
   } else if (raw === 'together') {
     out.overlay = 'together';
     const tv = q.get('tv');
-    out.togetherView = TOGETHER_VIEWS.includes(tv) ? tv : 'home';
+    out.togetherView = TOGETHER_VIEWS.includes(tv) ? (tv === 'privacy' ? 'me' : tv) : 'home';
     const id = q.get('tg');
     if (id && TOGETHER_ID_RE.test(id)) out.togetherId = id;
   }
@@ -205,7 +219,7 @@ export function encodeState({
   // when it is not the default: the price span (ps=t, the whole trip), the
   // When mode (wm: d dates, m month, a any time, c cheapest), its month
   // (wy, 'YYYY-MM') and the trip length (wn), the Start kind (sk: h here,
-  // c country), its country (sc) and the Carta town 'here' resolved to (sh).
+  // c country), its country (sc) and the Viantra town 'here' resolved to (sh).
   if (choices?.price_span === 'trip') q.set('ps', 't');
   else if (choices?.price_span === 'day' && choices?.price_view === 'total') q.set('ps', 'd');
   const WM = { dates: 'd', month: 'm', any: 'a', cheapest: 'c' };
@@ -401,6 +415,9 @@ export function seedQuery(seed) {
 export function tabHref(key, search = (typeof window !== 'undefined' ? window.location.search : ''), opts = {}) {
   const q = new URLSearchParams(search);
   for (const k of PLACE_PARAM_KEYS) q.delete(k);
+  // K1 round 3 (G4): the trip page's tab (`tt`, TripPlannerTab) is the trip
+  // page's own; any other place drops it (tt=costs rode into Reizen and Vrienden).
+  if (key !== 'trip') q.delete('tt');
   for (const [k, v] of Object.entries(placeParams(key, opts))) q.set(k, v);
   if (key === 'account' && opts.view && opts.view !== 'home' && ACCOUNT_VIEWS.includes(opts.view)) q.set('view', opts.view);
   if (key === 'together' && opts.view && opts.view !== 'home' && TOGETHER_VIEWS.includes(opts.view)) {
@@ -593,11 +610,12 @@ export function persistState(state) {
   // week stays open across a reload, so this writer keeps that one hash
   // rather than dropping it (T391, row T387-a). An open place's is too
   // (#dest=, T444), with the history step that opened it (its state), so
-  // Back still closes the place. A finder trip's page (#tf=, T870) is kept the
-  // same way, and so are a country's and a region's page (#country=,
-  // #region=, logic wave 0a: they closed 300 ms after any change). Every
-  // other hash is read once at startup and is meant to go.
-  const hash = /(?:^#|&)(?:journey|dest|tf|country|region)=/.test(window.location.hash || '') ? window.location.hash : '';
+  // Back still closes the place. A finder trip's page (#tf=, T870), a country's
+  // and a region's page (#country=, #region=, logic wave 0a: they closed 300 ms
+  // after any change) and an outdoor page's (#trail=, #beach=, #lake=, #mtn=,
+  // #cycle=, #tour=) are kept the same way. Every other hash is read once at
+  // startup and is meant to go.
+  const hash = /(?:^#|&)(?:journey|dest|tf|country|region|trail|beach|lake|mtn|cycle|tour)=/.test(window.location.hash || '') ? window.location.hash : '';
   const url = (ms ? `${window.location.pathname}?${ms}` : window.location.pathname) + hash;
   try { window.history.replaceState(window.history.state, '', url); } catch { /* ignore */ }
   try { window.localStorage.setItem(STORAGE_KEY, qs); } catch { /* ignore */ }

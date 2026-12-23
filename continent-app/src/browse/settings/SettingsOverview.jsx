@@ -48,13 +48,11 @@ export function SettingsOverview({ model, focusRow, onOpen, onStyle }) {
     <ul className="set-rows" ref={listRef}>
       {rows.map((r) => {
         const Icon = r.icon;
-        const said = [r.value, r.sub, r.held ? t('studio.heldTitle') : ''].filter(Boolean).join(', ');
         return (
           <li key={r.key}>
             <Pressable
               data-row={r.key}
               className={`set-row set-row-${r.key}`}
-              aria-label={t('settings.changeAria', { label: r.label, value: said })}
               onClick={() => (r.key === 'style' ? onStyle() : onOpen(r.key))}
             >
               <span className="set-row-ic" aria-hidden="true"><Icon size={22} /></span>

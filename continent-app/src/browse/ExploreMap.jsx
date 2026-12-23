@@ -1,4 +1,5 @@
 import { isGateway } from '../lib/rating.js';
+import { localTownName } from '../lib/townNames.js';
 import { MatchMark } from './explore/MatchMark.jsx';
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
@@ -417,7 +418,8 @@ export function ExploreMap({
         geometry: { type: 'Point', coordinates: [lon, lat] },
         properties: {
           id: p.id,
-          city: p.city,
+          // The name the pin, its card and its spoken label show; the id is the key.
+          city: localTownName(p.id, p.city, t.lang),
           country: p.country,
           cc: p.iso2 || '',
           score: p.rating?.score ?? null,
@@ -457,7 +459,7 @@ export function ExploreMap({
       });
     }
     return { type: 'FeatureCollection', features };
-  }, [source, pins, costs, model, keepIds, rankOf, pinFig]);
+  }, [source, pins, costs, model, keepIds, rankOf, pinFig, t]);
   const geojsonRef = useRef(geojson);
   geojsonRef.current = geojson;
   const featureById = useRef(new Map());
@@ -803,7 +805,7 @@ export function ExploreMap({
   const fitRef = useRef(null);
   useEffect(() => {
     if (mapRef.current) return undefined;
-    // G12: the Carta basemap from our own PMTiles; CARTO only if it fails.
+    // G12: the Viantra basemap from our own PMTiles; CARTO only if it fails.
     registerPmtiles(maplibregl);
     const map = new maplibregl.Map({
       container: containerRef.current,

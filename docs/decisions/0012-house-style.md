@@ -6,6 +6,8 @@ decided-by: Bas
 
 # 0012 · The house style: Waymark, in Line's colours, rounder
 
+> Superseded in part by [0019](0019-picture-first.md) (2026-11-28): its look bans (no gradient, glass, glow, tint or entrance motion; panels always flat) become tools that an owner-approved target picture may call for. Its palette, type, signature parts and fixed rules stand.
+
 ## Context
 The owner asked on 2026-11-13 for "a full custom housestyle" that is "beyond top level", unique and modern, with rich motion, every page clean and clear, checked at phone, tablet and desktop, and no AI look. Four binding rules came with it: visual only (no logic removed), the umber brown stays, minimal text, and every function kept (Ask included). The look the app had (warm grey ground, white rounded cards, Figtree, a structure close to booking apps) read as a template: with the logo hidden it could have been any travel app (`G1` in `ROADMAP.md`).
 

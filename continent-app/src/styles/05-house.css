@@ -22,7 +22,7 @@
   width: var(--bw);
   height: var(--bh);
   border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
+  background: var(--surface);
   outline: 1px solid var(--blaze-edge);
   outline-offset: -1px;
 }
@@ -348,18 +348,18 @@ button.hs-plate, a.hs-plate { cursor: pointer; width: 100%; }
   width: 24px;
   height: 24px;
   border-radius: var(--radius-pill);
-  background: var(--select-bg);
-  color: var(--select-ink);
-  transition: background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+  background: transparent; /* no tint (K1 step C): the arrow alone, in the accent */
+  color: var(--action);
+  transition: color var(--dur-2) var(--ease-out);
 }
 .hs-go-disc svg { transition: translate var(--dur-2) var(--ease-out); }
 .hs-go-disc.is-lg { width: var(--tap); height: var(--tap); }
 @media (hover: hover) {
   .hs-rail-head .hs-see-all:hover { background: transparent; color: var(--action-press); }
-  .hs-see-all:hover .hs-go-disc { background: var(--action); color: var(--action-text); }
+  .hs-see-all:hover .hs-go-disc { color: var(--action-press); }
   .hs-see-all:hover .hs-go-disc svg { translate: 2px 0; }
 }
-.hs-see-all:active .hs-go-disc { background: var(--action-press); color: var(--action-text); }
+.hs-see-all:active .hs-go-disc { color: var(--action-press); }
 .hs-see-all:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
 /* The rail arrows (G12, Explore top round 2): a 44 px paper disc on the
    photos, floating, so it casts the one shadow and draws no edge. */
@@ -612,12 +612,6 @@ button.hs-plate, a.hs-plate { cursor: pointer; width: 100%; }
   animation: hs-fade-in var(--dur-2) var(--ease-out);
 }
 
-/* ---- A switch as a Settings row (HapticsSetting) --------------------- */
-.hs-setting-row { gap: var(--space-3); }
-.hs-setting-row .hs-setting-switch { flex: 1; min-width: 0; min-height: var(--tap); padding: 0; }
-/* The label reads like its sibling rows' labels (91-account.css .ac-row-label). */
-.hs-setting-row .ui-switch-label { font-size: var(--text-lead); font-weight: 600; }
-
 /* ---- Toast and sheet grip --------------------------------------------- */
 .hs-toast {
   display: flex;
@@ -704,3 +698,59 @@ button.hs-plate, a.hs-plate { cursor: pointer; width: 100%; }
   .hs-rcard-photo img { transition: none; }
   .hs-go-disc, .hs-go-disc svg { transition: none; }
 }
+
+/* WarnLine (K1 step C): an outline warning icon and ink words at 700, no box,
+   no second colour. Inline, so it sits in a sentence, a hint or a flag. */
+.hs-warn { display: inline-flex; align-items: flex-start; gap: var(--space-1); color: var(--text); font-weight: 700; }
+.hs-warn-icon { flex: none; margin-top: 0.1em; }
+p.hs-warn { display: flex; margin: 0; }
+.field.is-unsure .field-control input,
+.field.is-unsure .field-control select { border-color: var(--text); }
+
+/* The Style button (K1, reel tabs v2; the owner's note 15 on checkpoint F
+   replaced the half circle cut by the screen's edge, "the UI really needs to
+   be better"): one floating capsule that holds the icon and its word, in the
+   family of the dock and the cream pills, at the right of a positioned page;
+   the door to the Style Studio. Cream with ink when no style is chosen;
+   terracotta with the style's own glyph and the word in cream with one
+   (owner, 2026-12-01: terracotta as its ground). Never white. The word is
+   inside the capsule, so it reads on a photo as on the sand. The capsule and
+   its --space-2 from the edge take the old tab's width, so every page's room
+   for it holds. The page sets --style-tab-top so it sits as high as it goes. */
+.style-tab {
+  position: absolute;
+  top: var(--style-tab-top, var(--space-4));
+  right: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  width: calc(var(--style-tab-w) - var(--space-2));
+  min-height: var(--style-tab-h);
+  margin-right: var(--space-2);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--text);
+  --icon-cut: var(--plan-cream);
+  box-shadow: var(--elev-soft);
+  font-family: var(--font);
+  font-size: var(--text-caption);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale var(--dur-tick) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+.style-tab.is-set { background: var(--primary); color: var(--plan-cream); --icon-cut: var(--primary); box-shadow: var(--elev-style-tab); }
+@media (hover: hover) {
+  .style-tab.is-set:hover { background: var(--primary-hover); }
+}
+.style-tab:active { scale: var(--press-scale-sm); }
+.style-tab:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.style-tab-icon { display: grid; place-items: center; }
+.style-tab-word { max-width: 100%; }
+@media (prefers-reduced-motion: reduce) { .style-tab { transition: none; } .style-tab:active { scale: none; } }

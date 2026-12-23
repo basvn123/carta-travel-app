@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useSyncExternalStore, Suspense, startTransition, useDeferredValue } from 'react';
 import { AppHeader } from './components/AppHeader.jsx';
+import { ShellFaceContext } from './shell/ShellFaceContext.js';
+import { useHasHeader } from './hooks/useIsDesktop.js';
 import { setFooterNavigate } from './components/SiteFooter.jsx';
 import { AnnouncementBar, PassExpiryBanner, BottomSlot } from './components/AnnouncementBar.jsx';
 import { SettingsContext } from './components/SettingsLine.jsx';
@@ -32,6 +34,22 @@ function HomeG14(props) {
   if (Ready) return <Ready {...props} />;
   return <Suspense fallback={<TabFallback />}><HomeG14Lazy {...props} /></Suspense>;
 }
+// K1 round 3 (V7, V12): resolves once the shown trip or day page is drawn
+// (mounted, not loading its plan, no loading block), or after `capMs`. The
+// tab change's fade waits on it, so it never fades into a loading block.
+// Polled by timer: a view transition holds rendering, and so rAF, meanwhile.
+function pageDrawn(capMs = 1200) {
+  const t0 = Date.now();
+  const shown = (sel) => [...document.querySelectorAll(`main.app-main ${sel}`)].some((el) => !el.closest('.tab-keep-hidden'));
+  return new Promise((resolve) => {
+    const check = () => {
+      const drawn = shown('.trip-planner-screen') && !shown('[aria-busy="true"]') && !shown('.tab-fallback');
+      if (drawn || Date.now() - t0 > capMs) resolve();
+      else setTimeout(check, 16);
+    };
+    check();
+  });
+}
 const homeVariantNow = () => {
   let store = null;
   try { store = window.sessionStorage; } catch { store = null; }
@@ -60,7 +78,12 @@ import { basisOf } from './lib/price/priceView.js';
 import { trackFunnel, stepOfTab } from './lib/funnelCounts.js';
 import { readTripShareFromUrl, decodeTripShare, readDayShareFromUrl } from './lib/shareLink.js';
 import { readShareTokenFromUrl, stripShareTokenFromUrl } from './auth/tripShares.js';
-import { readFriendHandleFromUrl, stripFriendHandleFromUrl } from './auth/friends.js';
+import { readFriendHandleFromUrl, stripFriendHandleFromUrl, holdFriendHandle } from './auth/friends.js';
+import { readGroupLink, stripGroupLink, holdGroupLink, joinByLink } from './auth/groupLinks.js';
+import { linkSeats, holdClaim } from './auth/groupSeats.js';
+import { OPEN_VRIENDEN } from './together/openVrienden.js';
+import { resolveNames } from './together/placeNameCache.js';
+import { togetherDestIds, refreshTogether } from './together/useTogether.js';
 import { IconButton } from './components/ui/index.js';
 import { readCoplanTokenFromUrl, stripCoplanTokenFromUrl, holdCoplanToken, acceptCoplanLink } from './auth/coplanners.js';
 import { readGuideIdFromUrl, stripGuideIdFromUrl } from './community/guides.js';
@@ -75,6 +98,9 @@ import { readCycleFromUrl } from './lib/cycling.js';
 import { readTripFromUrl } from './lib/trips.js';
 import { loadTripDraft } from './planner/tripDraftStore.js';
 import { tripsStore } from './planner/tripsStore.js';
+import { prefetchTripPlan } from './auth/tripPlanStorage.js';
+import { askResume, onPausedChange, pausedRun } from './planner/flow/flowMemory.js';
+import { requestNowAdd } from './planner/flow/flowBack.js';
 import { loadDeviceTrip } from './planner/deviceTripStore.js';
 import { bindDayPlanCloud } from './planner/dayPlanSync.js';
 import { AuthProvider, useAuth } from './auth/AuthContext.jsx';
@@ -91,7 +117,8 @@ import { loadSweptOrigins } from './lib/flights/flightData.js';
 import { useAppData } from './hooks/useAppData.js';
 import { Button } from './components/Button.jsx';
 import { CATALOGUE_MODE, loadFullCatalogue } from './lib/appData.js';
-import { readFirstVisit, markHomeSeen, HOME_OFF } from './lib/homeVisit.js';
+import { readFirstVisit, markHomeSeen, FIRST_VISIT_OPENS_HOME } from './lib/homeVisit.js';
+import { PASSES_ON } from './lib/pricing.js';
 import { useDestinationSearch } from './hooks/useDestinationSearch.js';
 import { useAccountSync } from './hooks/useAccountSync.js';
 import { useUrlSync } from './hooks/useUrlSync.js';
@@ -110,22 +137,25 @@ import { loadEmailPrefs } from './auth/account/emailPrefs.js';
 import { ExploreBand } from './browse/band/ExploreBand.jsx';
 // G12: the Settings sheet loads on its first open.
 const SettingsSheet = React.lazy(() => import('./browse/settings/SettingsSheet.jsx').then((m) => ({ default: m.SettingsSheet })));
-import { requestShowAll } from './browse/searchDockStore.js';
 import { TabFallback } from './shell/TabFallback.jsx';
-import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab } from './shell/lazyScreens.js';
+import { DayPlannerTab, PlanFlow, PricingPage, TripPlannerTab, screenReady, warmScreens, whenScreen } from './shell/lazyScreens.js';
 import { AppOverlays } from './shell/AppOverlays.jsx';
 import { useAppOpeners } from './shell/useAppOpeners.js';
 import { useAppSettingsValue } from './shell/useAppSettingsValue.js';
+import { markArrival } from './auth/mytrips/arrival.js';
+import { keepListScroll, dropListScroll } from './auth/mytrips/listScroll.js';
+import { LAYER_VIEWS, layerOf, layerState, layerStep, stepsToList, dayBackIsStep } from './shell/tripsLayer.js';
 
 // Once someone picks "continue without an account" on the entry gate, don't
 // ask again on this device, only a fresh sign-in should bring accounts back.
 const GUEST_KEY = 'continent.guestMode.v1';
-// A first visit with no link opens on the home page (T194, lib/homeVisit.js).
+// A first visit with no link can open on the home page (T194); for now it
+// opens on Explore (lib/homeVisit.js FIRST_VISIT_OPENS_HOME).
 // Read here, once, at module load: a component initializer runs twice under
 // StrictMode and the dossier reader strips the hash between the two passes,
 // so a hash link would read as a first visit on the second pass.
 const FIRST_VISIT = (() => {
-  if (HOME_OFF) return false;
+  if (!FIRST_VISIT_OPENS_HOME) return false;
   try { return readFirstVisit(window.localStorage, window.location.search, window.location.hash); } catch { return false; }
 })();
 
@@ -191,7 +221,7 @@ function useLatestHandlers(fns) {
 }
 
 function TravelApp() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const {
     configured: authConfigured, user, recoveryMode,
     loading: authLoading, emailConfirmed, dismissEmailConfirmed,
@@ -258,13 +288,71 @@ function TravelApp() {
   // in is, and the handle waits: dropping it would waste the one tap the
   // sender was trying to save.
   // T928: the link opens Together's Add screen, the handle looked up there.
+  // G16: a guest's handle is held through sign-in (holdFriendHandle) and
+  // cleared once the signed-in Add screen has it.
   useEffect(() => {
     if (!pendingFriend) return;
     setSavedTripsOpen(false);
     setAccountOpen(false);
     setTogetherView({ view: user ? 'add' : 'home', id: '' });
     setTogetherOpen(true);
+    holdFriendHandle(user ? null : pendingFriend);
   }, [pendingFriend, user, setAccountOpen, setSavedTripsOpen]);
+
+  // G16 (block 6): any surface can open a friend or a Vrienden view
+  // (together/openVrienden.js) without a prop chain.
+  useEffect(() => {
+    const on = (e) => openTogether(e.detail?.view || 'home', e.detail?.id || '');
+    window.addEventListener(OPEN_VRIENDEN, on);
+    return () => window.removeEventListener(OPEN_VRIENDEN, on);
+  });
+
+  // A kring link (#circle=<id>, G16): held through sign-in like the friend
+  // handle, then the kring opens for its members. RLS answers nothing to a
+  // non-member, so the page says the kring was not found and shows nothing.
+  // K1 (owner 2026-12-09, migration 082): the link may carry a key
+  // (#circle=<id>&k=<token>, #gtrip=<id>&k=<token>) that lets anyone with it
+  // join, someone new to Viantra too: held through sign-up, then answered
+  // once, and the group opens. A wrong or old key opens the group's "not
+  // found" page, as a link without a key does for a non-member.
+  const [pendingGroupLink, setPendingGroupLink] = useState(() => readGroupLink());
+  useEffect(() => {
+    const link = pendingGroupLink;
+    if (!link) return undefined;
+    stripGroupLink();
+    if (!user) { holdGroupLink(link); setTogetherView({ view: 'home', id: '' }); setTogetherOpen(true); return undefined; }
+    holdGroupLink(null);
+    let live = true;
+    const open = () => {
+      if (!live) return;
+      setSavedTripsOpen(false);
+      setAccountOpen(false);
+      setTogetherView({ view: link.kind === 'gtrip' ? 'group' : 'circle', id: link.id });
+      setTogetherOpen(true);
+      setPendingGroupLink(null);
+    };
+    if (!link.key) { open(); return () => { live = false; }; }
+    const join = () => joinByLink(link)
+      .then(() => refreshTogether())
+      .catch((e) => console.warn('[group link] could not join:', e?.message || e))
+      .finally(open);
+    // 083 (owner 2026-12-10, "a bit like Tricount"): a group with named
+    // seats asks "Who are you?" first; without open seats, or before 083
+    // is applied, the link joins at once as before.
+    linkSeats(link)
+      .then((preview) => {
+        if (!live) return;
+        if (!preview?.seats?.length) { join(); return; }
+        holdClaim({ link, ...preview });
+        setSavedTripsOpen(false);
+        setAccountOpen(false);
+        setTogetherView({ view: 'who', id: link.id });
+        setTogetherOpen(true);
+        setPendingGroupLink(null);
+      })
+      .catch(() => { if (live) join(); });
+    return () => { live = false; };
+  }, [pendingGroupLink, user, setAccountOpen, setSavedTripsOpen]);
 
   // An invite to plan a trip together (#coplan=<token>, migration 052, T434).
   // Held in session storage until it is used, so a guest can sign in or
@@ -345,7 +433,7 @@ function TravelApp() {
 
   // My trips and Account are places with an address (T496, roadmap 1.15):
   // opening one writes one history step, so Back, and a phone's swipe back,
-  // close it onto the view under it instead of leaving Carta. A second press
+  // close it onto the view under it instead of leaving Viantra. A second press
   // on the door no longer closes it: a place is left by going to another
   // place or by Back, the way every section is.
   const pushOverlay = (key, opts) => {
@@ -382,7 +470,7 @@ function TravelApp() {
     setAccountOpen(false);
     setTogetherOpen(false);
     setGuidesOpen(false);
-    if (!savedTripsOpen) pushOverlay('trips');
+    if (!savedTripsOpen) { pushOverlay('trips'); markArrival(); }
     setSavedTripsOpen(true);
   };
   // Closed by its own control (Escape, a panel's close), a page steps back
@@ -401,6 +489,9 @@ function TravelApp() {
   // each sub-screen one more, so Back walks out of a friend's page onto the
   // page, then off the page.
   function openTogether(view = 'home', id = '') {
+    // G16 (judge 3 fix 1): the place names start loading with the press, so
+    // Vrienden opens with them in the reader's language.
+    resolveNames(data?.destinations, togetherDestIds(), lang);
     setGuidesOpen(false);
     setSavedTripsOpen(false);
     setAccountOpen(false);
@@ -434,7 +525,7 @@ function TravelApp() {
   //
   // A section change also writes one history entry (T381, the navigation
   // rule), so the browser's and the phone's Back return to the previous
-  // section instead of leaving Carta. `replace` is for the doors that open a
+  // section instead of leaving Viantra. `replace` is for the doors that open a
   // section at boot from a shared link: they must not add an entry the
   // traveller never asked for.
   const activeTabRef = useRef(null);
@@ -442,25 +533,62 @@ function TravelApp() {
   // below: leaving one for the view under it is still a step in the history.
   const overlayOpenRef = useRef(false);
   overlayOpenRef.current = accountOpen || savedTripsOpen || togetherOpen;
+  const savedOpenRef = useRef(false);
+  savedOpenRef.current = savedTripsOpen;
+  // K1 (trip overview, decision 2026-12-10): a trip opened from My trips is a
+  // layer of Reizen (shell/tripsLayer.js). Read from the history entry, so a
+  // reload or a step back onto the trip keeps it.
+  const [tripsLayer, setTripsLayer] = useState(() => {
+    try { return layerOf(window.history.state); } catch { return null; }
+  });
+  const tripsLayerRef = useRef(tripsLayer);
+  // B4: the trip page (or day) of the layer a dock tap left, { view, id }, or null.
+  const lastTripRef = useRef(null);
+  // Back on the layer any other way (Back, Forward, a door) makes the memory moot.
+  useEffect(() => { if (tripsLayer) lastTripRef.current = null; }, [tripsLayer]);
   //
   // A real section change by the traveller moves (T391, rule R5): the new
   // tab fades in and rises 8 px through crossTab() in lib/sharedElement.js,
   // while the header and the bar stay put. A boot door (`replace`) and a
   // press on the section already showing change nothing on screen, so they
   // commit at once.
+  // K1 round 3 (V12): a section whose chunk is not in yet is waited for
+  // (whenScreen, capped) before anything changes, so the tap goes straight
+  // from this screen to that one instead of through a loading block.
+  // The planners also wait for the full catalogue (they read every place).
+  const goToTabRef = useRef(null);
+  const partialRef = useRef(false);
   const goToTab = useCallback((key, opts = {}) => {
-    if (HOME_OFF && key === 'home') key = 'map';
+    if (!PASSES_ON && key === 'pricing') key = 'map'; // no pricing page while the app is free
+    const needAll = partialRef.current && (key === 'trip' || key === 'day');
+    if (!opts.replace && !opts.ready && (!screenReady(key) || needAll)) {
+      const all = needAll ? Promise.race([loadFullCatalogue().catch(() => {}), new Promise((r) => { setTimeout(r, 1500); })]) : null;
+      Promise.all([whenScreen(key), all])
+        // One frame for the catalogue's snapshot to reach `data`.
+        .then(() => new Promise((r) => { requestAnimationFrame(() => r()); }))
+        .then(() => goToTabRef.current(key, { ...opts, ready: true }));
+      return;
+    }
     const from = activeTabRef.current;
+    const pushed = Boolean(!opts.replace && from && (key !== from || overlayOpenRef.current));
+    // K1: the trip layer of Reizen. A My trips door (opts.from 'trips') opens
+    // it; a move between the trip page and its days keeps it; anything else
+    // leaves it. The list's scroll is kept for the way back.
+    const layer = layerStep({ key, from, via: opts.from, current: tripsLayerRef.current, listOpen: savedOpenRef.current, pushed });
+    if (opts.from === 'trips' && savedOpenRef.current) keepListScroll();
+    const layerChanged = JSON.stringify(layer) !== JSON.stringify(tripsLayerRef.current);
+    tripsLayerRef.current = layer;
     const commit = () => {
       setSavedTripsOpen(false);
       setAccountOpen(false);
       setTogetherOpen(false);
+      setTripsLayer(layer);
       setActiveTab(key);
     };
-    if (!opts.replace && from && (key !== from || overlayOpenRef.current)) {
+    if (pushed) {
       // The Explore category rides along (T498), so the address names the
       // layer on screen, not a default.
-      try { window.history.pushState({ cartaTab: key }, '', tabHref(key, undefined, opts.cat ? { cat: opts.cat, q: opts.q } : {})); } catch { /* sandboxed */ }
+      try { window.history.pushState({ cartaTab: key, ...layerState(layer) }, '', tabHref(key, undefined, opts.cat ? { cat: opts.cat, q: opts.q } : {})); } catch { /* sandboxed */ }
     }
     else if (opts.cat && key === from) {
       // One layer to another inside Explore: the same step, a new name.
@@ -469,10 +597,19 @@ function TravelApp() {
           `${tabHref(key, undefined, { cat: opts.cat, q: opts.q })}${window.location.hash}`);
       } catch { /* sandboxed */ }
     }
+    else if (layerChanged) {
+      // No new step, but the trip layer came or went: the entry says so.
+      try {
+        const st = { ...(window.history.state || {}) };
+        delete st.cartaFrom; delete st.cartaDepth; delete st.cartaList;
+        window.history.replaceState({ ...st, ...layerState(layer) }, '', window.location.href);
+      } catch { /* sandboxed */ }
+    }
     activeTabRef.current = key;
     if (opts.replace || !from || key === from) commit();
-    else crossTab(commit);
+    else crossTab(commit, key === 'trip' || key === 'day' ? pageDrawn : null);
   }, [setSavedTripsOpen, setAccountOpen]);
+  goToTabRef.current = goToTab;
   // The entry gate is NOT a front door any more.
   //
   // It used to be the first thing every visitor saw: a full-screen sign-in
@@ -523,8 +660,7 @@ function TravelApp() {
   // (owner decision 2026-10-07); a first visit with no link opens on it (T194).
   // T496: the places are Explore, Plan, My trips and Account; Explore opens
   // on Places (owner T489-h), so a return visit with no link lands there.
-  // While the home page is off (lib/homeVisit.js HOME_OFF) a link to it opens Explore.
-  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? (HOME_OFF && bootRoute.view === 'home' ? 'map' : bootRoute.view) : null;
+  const urlTab = bootRoute && VIEW_KEYS.includes(bootRoute.view) ? (!PASSES_ON && bootRoute.view === 'pricing' ? 'map' : bootRoute.view) : null;
   const [activeTab, setActiveTab] = useState(urlTab || (firstVisit ? 'home' : 'map'));
   if (activeTabRef.current === null) activeTabRef.current = activeTab;
 
@@ -553,22 +689,63 @@ function TravelApp() {
   const activeTripId = useSyncExternalStore(tripsStore.subscribe, tripsStore.getActiveId);
   /** Load an account plan (or the device's kept trip) into the list: its own
    *  entry when it has one, else a new trip, never over another trip. */
-  const openPlanInList = useCallback((planId) => {
+  // K1 (trip overview): `from` 'trips' opens the trip as a layer of Reizen
+  // (every My trips door, Plan's own saved trip and Vrienden's trips).
+  const openPlanInListRef = useRef(null);
+  const openPlanInList = useCallback((planId, from, fetched = false) => {
+    // K1 round 3 (V7): a trip this device holds no entry for opens empty and
+    // loads after; its plan is fetched first (capped), so the page draws
+    // with its trip and not a loading block.
+    const wantId = planId && typeof planId === 'object' ? planId.id : planId;
+    if (!fetched && typeof wantId === 'string' && wantId && !tripsStore.list().some((x) => x.meta?.planId === wantId)) {
+      prefetchTripPlan(wantId).then(() => openPlanInListRef.current(planId, from, true));
+      return;
+    }
     if (planId && typeof planId === 'object' && planId.device) {
       const key = loadDeviceTrip()?.key;
       tripsStore.openOrStart((m) => Boolean(key) && m.deviceKey === key);
+    } else if (planId && typeof planId === 'object' && planId.id) {
+      // K1 (G15 phase 2): a door to one tab of the trip, Costs from Today.
+      // K1 round 3 (V12): and Edit ({ id, edit }); it used to match no entry,
+      // so every Edit started a new empty trip and showed the new-trip
+      // question for a moment before the trip loaded into it.
+      tripsStore.openOrStart((m) => m.planId === planId.id);
     } else if (planId) {
       tripsStore.openOrStart((m) => m.planId === planId);
     }
     setPendingTripPlanId(planId);
-    goToTab('trip');
+    goToTab('trip', from ? { from } : {});
   }, [goToTab]);
+  openPlanInListRef.current = openPlanInList;
 
   // The one door for a place or a view, whatever pressed it: the header, the
-  // bottom nav, the logo, Account's "How Carta works" and the home page.
+  // dock, the page face, the logo, Account's "How Viantra works" and the
+  // home page.
   // A view key (map, places, trip, day) passes straight to goToTab.
   const goTo = (key) => {
-    if (key === 'trips') { openSaved(); return; }
+    // K1 round 3 (V12): Reizen, Vrienden and Plan wait for their chunk first
+    // (capped), so the old screen stays until the new one can draw.
+    const screenKey = key === 'plan' ? 'planstart' : key;
+    if (!screenReady(screenKey)) { whenScreen(screenKey).then(() => goToRef.current(key)); return; }
+    // K1 (trip overview): a place chosen here leaves the trip layer; Reizen
+    // itself shows the list, where it stood.
+    // K1 Reizen round 2 (B4): a place chosen from a trip page (or its day)
+    // keeps where the trip stood, so Reizen comes back to it; Reizen pressed
+    // on the trip page itself is a plain re-tap and opens the list.
+    const inLayerNow = Boolean(tripsLayerRef.current) && !overlayOpenRef.current && LAYER_VIEWS.includes(activeTabRef.current);
+    if (key !== 'trips') {
+      if (inLayerNow) lastTripRef.current = { view: activeTabRef.current, id: tripsStore.getActiveId() };
+      dropListScroll();
+      tripsLayerRef.current = null;
+      setTripsLayer(null);
+    }
+    if (key === 'trips') {
+      const back = lastTripRef.current;
+      lastTripRef.current = null;
+      if (!inLayerNow && back && back.id === tripsStore.getActiveId()) { goToTab(back.view, { from: 'trips' }); return; }
+      openSaved();
+      return;
+    }
     if (key === 'together') { openTogether('home'); return; }
     if (key === 'account') {
       // Pressing Account on Account goes back to its first page.
@@ -579,9 +756,19 @@ function TravelApp() {
     if (key === 'explore') { goToTab('map'); return; }
     // T895 (owner, plan days board 2026-10-30): Plan always opens the Plan
     // overview, from inside a trip or a day too, so it is never a dead end.
-    if (key === 'plan') { goToTab('planstart'); return; }
+    if (key === 'plan') {
+      // K1 (reel tabs v2): with a question run paused by its cross, the +
+      // ("Continue") picks it up: in the trip, or on the Plan question.
+      const run = pausedRun(tripsStore.getActiveId());
+      if (run?.where === 'trip') { goToTab('trip'); return; }
+      if (run) askResume();
+      goToTab('planstart');
+      return;
+    }
     goToTab(key);
   };
+  const goToRef = useRef(goTo);
+  goToRef.current = goTo;
   // The site footer's links (T594) go through this same door: a place or view
   // key, an Explore category (opts.cat) or the FAQ in Account.
   useEffect(() => {
@@ -719,11 +906,10 @@ function TravelApp() {
   // `?tab=day&feat=trail:AT:63478`, see lib/urlState.js). Each is consumed by
   // the planner it names and cleared again, the same pattern as
   // pendingSharedTrip: the tab reads it once, does its thing, and calls back.
-  //   tripSeed: { iso2 }
   //   daySeed:  { destId } | { feature: { kind, cc, id, name?, lat?, lon? } }
-  const [pendingTripSeed, setPendingTripSeed] = useState(() => (
-    init.tripSeedCc ? { iso2: init.tripSeedCc } : null
-  ));
+  // G12 L14: `?tab=trip&cc=BE` is no longer a seed the wizard reads; it goes
+  // through openPlan like a country page's Plan a trip here (see below).
+  const linkTripCc = useRef(init.tripSeedCc || '');
   const [pendingDaySeed, setPendingDaySeed] = useState(() => (
     init.daySeedDest ? { destId: init.daySeedDest }
       : init.daySeedFeat ? { feature: init.daySeedFeat } : null
@@ -823,17 +1009,23 @@ function TravelApp() {
     if (pendingTrip) goToTab('places', { replace: true });
   }, [pendingTrip, goToTab]);
 
+  // G12 B2 (S15): "Add to <trip>" from a place page, for the trip page's Add stop.
+  const [pendingAddStop, setPendingAddStop] = useState(null);
+  const clearPendingAddStop = useCallback(() => setPendingAddStop(null), []);
+  // What openPlan reads at the tap (the catalogue, Explore's settings), set below once known.
+  const planCtxRef = useRef({});
   const {
+    openPlan, planChoice, resolvePlanChoice,
     openExploreSection, pendingStyle, setPendingStyle, planOpen, planInner, setPlanInner,
     openTripStyles, onJourneyClosed, pendingJourney, clearPendingJourney, bootJourney,
-    openTripInPlanner, openTripPage, openTripForCountry, openDayForDest, openDayForFeature,
+    openTripInPlanner, openTripForCountry, openDayForDest, openDayForFeature,
     openTripFromDay, openFeature, openJourneyPage, countryPage, setCountryPage, openCountryPage,
     leaveCountryPage, regionPushedRef, regionHandoffRef, openRegionPage,
   } = useAppOpeners({
     goToTab, setCountryFilter, setPendingBeach, setPendingCategory, setPendingCountry,
     setPendingCycle, setPendingDaySeed, setPendingLake, setPendingMountain, setPendingRegion,
     setPendingSharedTrip, setPendingTrail, setPendingTrip, setPendingTripPlanId,
-    setPendingTripSeed,
+    setPendingAddStop, planCtxRef,
   });
   // Leaving the region page for another surface: its entry stays.
   const leaveRegionPage = useCallback(() => {
@@ -889,7 +1081,7 @@ function TravelApp() {
   // `cc` is required for the layers published one file per country (a trail,
   // a beach, a lake, a mountain, a cycle route); without it favKey refuses to
   // write a key it could never resolve again, and the star would do nothing.
-  // T925: a save records the day price Carta shows at that moment, so My
+  // T925: a save records the day price Viantra shows at that moment, so My
   // trips can say how it moved since (lib/savedLists.js); an unsave keeps
   // the record a minute for an Undo.
   const favoritesRef = useRef(favorites);
@@ -991,6 +1183,11 @@ function TravelApp() {
       setSavedTripsOpen(route.overlay === 'trips');
       setTogetherOpen(route.overlay === 'together');
       if (route.overlay === 'together') setTogetherView({ view: route.togetherView || 'home', id: route.togetherId || '' });
+      // K1 (trip overview): a step onto the trip page or a day of the trip
+      // layer opens it as part of Reizen again; any other step leaves it.
+      const lay = !route.overlay && LAYER_VIEWS.includes(route.view) ? layerOf(st) : null;
+      tripsLayerRef.current = lay;
+      setTripsLayer(lay);
       if (route.overlay) return;
       if (route.cat) setPendingCategory(route.cat);
       activeTabRef.current = route.view;
@@ -1002,7 +1199,7 @@ function TravelApp() {
 
   // Opening a place is one step in the history (T444, the Explore check):
   // Back, and a phone's swipe back, close the page onto the list it came
-  // from instead of leaving Carta, and the address names the place (#dest=,
+  // from instead of leaving Viantra, and the address names the place (#dest=,
   // the deep link readDestFromUrl reads at boot), so it can be shared or
   // reopened. Stable, so every Explore card's memo survives parent renders.
   const openDetail = useCallback((id) => {
@@ -1075,6 +1272,7 @@ function TravelApp() {
     // default screen in this sense and does not hold the shards up.
     if (linkedAtLoad || !['places', 'map', 'home', 'planstart', 'pricing'].includes(activeTab)) loadFullCatalogue().catch(() => {});
   }, [partial, activeTab, linkedAtLoad]);
+  partialRef.current = partial;
   useEffect(() => {
     if (selectedId && (CATALOGUE_MODE === 'viewport' || partial)) needRecords([selectedId]).catch(() => {});
   }, [selectedId, partial, needRecords]);
@@ -1159,7 +1357,6 @@ function TravelApp() {
   const clearPendingTripPlan = useCallback(() => setPendingTripPlanId(null), []);
   const clearPendingSharedTrip = useCallback(() => setPendingSharedTrip(null), []);
   const clearPendingDayPlan = useCallback(() => setPendingDayPlanId(null), []);
-  const clearPendingTripSeed = useCallback(() => setPendingTripSeed(null), []);
   const clearPendingDaySeed = useCallback(() => setPendingDaySeed(null), []);
   // T659: Plan's "Add a past trip" opens My trips on the past-trip form.
   const [pastAtOpen, setPastAtOpen] = useState(false);
@@ -1167,6 +1364,54 @@ function TravelApp() {
     setPendingDayPlanId(target); // { planId|null, stopIndex, dayIndex }
     goToTab('day');
   }, [goToTab]);
+
+  // K1 (trip overview, decision 2026-12-10): the trip layer of Reizen. It is
+  // on while the trip page or a day shows with no page over it.
+  const inTripsLayer = Boolean(tripsLayer) && !savedTripsOpen && !accountOpen && !togetherOpen
+    && LAYER_VIEWS.includes(activeTab);
+  // K1 round 3 (V12): while Reizen, Vrienden or a trip shows, the screens
+  // their doors open load on idle, so a tap draws the next screen at once.
+  useEffect(() => {
+    if (!savedTripsOpen && !togetherOpen && !inTripsLayer) return undefined;
+    const idle = window.requestIdleCallback || ((f) => window.setTimeout(f, 400));
+    const stop = window.cancelIdleCallback || window.clearTimeout;
+    const id = idle(() => {
+      warmScreens('trip', 'day', 'together', 'trips');
+      // Every trip and day door needs the full catalogue (T271), so it comes in now.
+      if (partial) loadFullCatalogue({ background: true }).catch(() => {});
+    });
+    return () => stop(id);
+  }, [savedTripsOpen, togetherOpen, inTripsLayer, partial]);
+  const openSavedRef = useRef(openSaved);
+  openSavedRef.current = openSaved;
+  // Back on the trip page, and All trips: the My trips list. Steps back over
+  // the layer when the list is under it (where it stood is kept), else opens it.
+  const leaveTripsLayer = useCallback(() => {
+    const n = stepsToList(tripsLayerRef.current);
+    if (n) { try { window.history.go(-n); return; } catch { /* sandboxed */ } }
+    openSavedRef.current();
+  }, []);
+  // A day's Back: one step to the trip page when it came from there, else the list.
+  const dayLayerBack = useCallback(() => {
+    if (dayBackIsStep(tripsLayerRef.current)) { try { window.history.back(); return; } catch { /* sandboxed */ } }
+    leaveTripsLayer();
+  }, [leaveTripsLayer]);
+  const goPlanHome = useCallback(() => goToTab('planstart'), [goToTab]);
+  // One colour to the very top (owner 2026-12-10, as My trips): while the
+  // layer shows, the status bar and the ground under it are the page's sand.
+  useEffect(() => {
+    if (!inTripsLayer) return undefined;
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"][data-app]');
+    const sand = getComputedStyle(root).getPropertyValue('--plan-sand').trim();
+    if (!sand) return undefined;
+    meta?.setAttribute('content', sand);
+    root.classList.add('is-trip-layer');
+    return () => {
+      root.classList.remove('is-trip-layer');
+      if (meta) meta.setAttribute('content', meta.dataset.app);
+    };
+  }, [inTripsLayer]);
 
   // choices.drive_home is set by setFrom above (the From picker in the
   // settings line, T577); the URL key `dh` restores it. T370-c closed
@@ -1348,7 +1593,7 @@ function TravelApp() {
   // T534: the bed prices night by night for the traveller's own dates (a
   // week across July and August pays both months); repriced when a
   // country's stays arrive. T663: every price on every screen comes from one
-  // price request (lib/price/), so Carta's suggested week reads as any time,
+  // price request (lib/price/), so Viantra's suggested week reads as any time,
   // a month as that month, and the Explore month filter wins (B5, B7, V7).
   const staysVersion = useStaysVersion();
   useEffect(() => {
@@ -1460,7 +1705,7 @@ function TravelApp() {
   // The settings line's values (T381, components/SettingsLine.jsx): every
   // global input a price depends on, given once so any surface can show or
   // read them. The dates count as the traveller's own only when they differ
-  // from the pair Carta picked, which is also when there is a travel month.
+  // from the pair Viantra picked, which is also when there is a travel month.
   const setParty = useCallback((n) => {
     setChoices((prev) => ({ ...prev, group_size: Math.max(1, Math.round(n)) }));
   }, []);
@@ -1499,6 +1744,15 @@ function TravelApp() {
     setFrom, setOrigin, setParty, setPartyParts, setPriceExcluded, setPriceView, setReturnDate,
     setTransportMode, sweptOrigins, travelMonth, when, setChoices,
   });
+  planCtxRef.current = { destinations: data?.destinations, exploreModel: settings.model };
+  // G12 L14: a `?tab=trip&cc=XX` link opens Plan on that country through the
+  // one door, once the catalogue can name it (openPlan reads it at the tap).
+  useEffect(() => {
+    const cc = linkTripCc.current;
+    if (!cc || !data?.destinations) return;
+    linkTripCc.current = '';
+    openTripForCountry(cc);
+  }, [data?.destinations, openTripForCountry]);
   // The travel styles ride on the same context, so the style disc, the
   // planner's Who screen and the trip settings read one store.
   const settingsValue = useMemo(() => ({ ...settings, travelStyles, openStyleSpend }), [settings, travelStyles, openStyleSpend]);
@@ -1527,14 +1781,13 @@ function TravelApp() {
   // reads these, so neither shows a line. Hidden under My trips and Account,
   // which are pages of their own.
   // T961: on a phone, Explore and its five layers search from the dock (one
-  // pill and Ask Carta) in place of the line's four buttons. A search moves
+  // pill and Ask Viantra) in place of the line's four buttons. A search moves
   // to the kind's view with the Where text; Places with none opens every
   // place, as its overview's empty Search did.
   const dockSearch = useCallback(({ kind, q }) => {
     if (kind === 'places') {
       openExploreSection('places');
       setLocationQuery(q);
-      if (!q) requestShowAll();
       return;
     }
     openExploreSection(kind, undefined, q);
@@ -1545,29 +1798,40 @@ function TravelApp() {
       // Who step (T432), so the shell's line would only repeat it.
       : null;
 
-  // The two nav badges (carta-design, count chip): the shortlist's size after
-  // My trips, and a dot on the planner door while an unsaved trip plan with
-  // stops is on this device. Re-read when the traveller moves between
-  // sections, which is when the planner has just written its draft.
-  const savedCount = favorites.size;
+  // The Plan door's state: an unsaved trip plan with stops is on this device
+  // (the dot on the dock's + and on the header's "Plan a trip"). Re-read
+  // when the traveller moves between sections, which is when the planner has
+  // just written its draft.
   // The place on screen, which the header and the bottom nav mark.
-  const place = accountOpen ? 'account' : savedTripsOpen ? 'trips' : togetherOpen ? 'together' : placeOf(activeTab);
+  // K1 (trip overview): the trip layer is Reizen, never Plan.
+  const place = accountOpen ? 'account' : savedTripsOpen ? 'trips' : togetherOpen ? 'together'
+    : inTripsLayer ? 'trips' : placeOf(activeTab);
+  // K1 (reel tabs v2): a question run paused by its cross counts too.
+  const [pausedTick, setPausedTick] = useState(0);
+  useEffect(() => onPausedChange(() => setPausedTick((n) => n + 1)), []);
   const planInProgress = useMemo(() => {
     const d = loadTripDraft();
-    return !!(d && !d.planId && d.stops?.length);
+    return !!(d && !d.planId && d.stops?.length) || !!pausedRun(tripsStore.getActiveId());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a localStorage read, refreshed on a section change and when a page over the tab closes
-  }, [activeTab, savedTripsOpen, accountOpen]);
+  }, [activeTab, savedTripsOpen, accountOpen, pausedTick]);
 
-  const appHeader = (
+  // The header carries the places from 1024 px; below it the dock and the
+  // page face do, and no header is drawn at all (K1, reel tabs v2).
+  const hasHeader = useHasHeader();
+  const appHeader = !hasHeader ? null : (
     <AppHeader
       user={user}
       place={place}
       onNavigate={goTo}
-      savedCount={savedCount}
       planInProgress={planInProgress}
       onSignIn={requestAuth}
     />
   );
+
+  // What the page face reads (components/PageFace.jsx): the same four
+  // things the header's account door gets. A new object each render, like
+  // the header's props: goTo is this render's own closure.
+  const shellFace = { user, place, onNavigate: goTo, onSignIn: requestAuth };
 
   if (recoveryMode) {
     return <ResetPasswordScreen />;
@@ -1618,7 +1882,7 @@ function TravelApp() {
     return (
       <div className="loading-screen">
         <Logo size={56} />
-        <div className="name">Carta</div>
+        <div className="name">Viantra</div>
         <div className="sub">{t('shell.loadErrorHelp')}</div>
         <Button variant="primary" style={{ marginTop: 18 }} onClick={() => window.location.reload()}>
           {t('shell.retry')}
@@ -1643,6 +1907,7 @@ function TravelApp() {
     >
     <FirstRunContext.Provider value={firstRun}>
     <SettingsContext.Provider value={settingsValue}>
+    <ShellFaceContext.Provider value={shellFace}>
     <div className="app" onClick={() => setSelectedId(null)}>
       {/* The one way past the chrome for a keyboard (T496, 1.3a): first in
           the tab order, out of sight until it has focus. */}
@@ -1657,14 +1922,17 @@ function TravelApp() {
       >
         {t('a11y.skipToContent')}
       </a>
-      <header className={`top-bar${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
+      {/* Below 1024 px the bar is bare: no header in it, only Explore's
+          band. The element stays, because it is what --filter-h measures
+          and it carries the top inset. */}
+      <header className={`top-bar${hasHeader ? '' : ' is-bare'}${place === 'plan' && planInner ? ' is-hidden' : ''}`} ref={filterBarRef} onClick={(e) => e.stopPropagation()}>
         {/* G12 (Explore top, decision.md APPROVED 2026-11-18): on Explore
             and its five layers the band under the header holds the search,
             Settings and the settings in one line, on every width, so it
-            never scrolls away; on a phone the header folds into it. */}
+            never scrolls away. */}
         {settingsParts === undefined ? (
           <ExploreBand head={appHeader} places={activeTab === 'map'} onSearch={dockSearch}
-            onPickCategory={openExploreSection} />
+            onPickCategory={openExploreSection} onOpenPlace={openDetail} />
         ) : appHeader}
       </header>
 
@@ -1794,11 +2062,11 @@ function TravelApp() {
           <StyleStudio onClose={() => travelStyles.setOpen(false)} />
         </Suspense>
       )}
-      {/* G12: the style disc, the travel style's corner door on Explore,
-          Destinations and My trips; a tap opens the studio. Plan's bar owns the bottom there, and a
+      {/* G12: the style disc, the travel style's corner door on My
+          trips (Explore has its style cards); a tap opens the studio. Plan's bar owns the bottom there, and a
           full page (a place, a country, a region, the account) has its own
           foot, so the corner stays empty on those. */}
-      <StyleDock hidden={!(place === 'explore' || place === 'trips') || !!selectedDest || !!countryPage || !!pendingRegion} />
+      <StyleDock hidden={!(place === 'trips' && !inTripsLayer) || !!selectedDest || !!countryPage || !!pendingRegion} />
       {/* G12 (Explore top): Settings, mounted once so every door (the band's
           button and chips, the search's "You search as" rows) reaches it. */}
       <Suspense fallback={null}>
@@ -1810,7 +2078,7 @@ function TravelApp() {
       <PriceSheet data={data} onPlan={planFromReceipt} />
 
       {/* The home page (T462, which replaced the T209 landing receipt): what
-          Carta does, a live demo of it, and a door to each part. Not kept
+          Viantra does, a live demo of it, and a door to each part. Not kept
           alive like the tabs: it holds nothing worth keeping. */}
       {activeTab === 'home' && (
         <div inert={behindPanel} onClick={(e) => e.stopPropagation()}>
@@ -1869,6 +2137,7 @@ function TravelApp() {
             openTrip={pendingTrip}
             onOpenTripConsumed={() => setPendingTrip(null)}
             onOpenTripInPlanner={openTripInPlanner}
+            onPlanSeed={openPlan}
             openCountry={pendingCountry}
             onOpenCountryConsumed={() => setPendingCountry(null)}
             openCategory={pendingCategory}
@@ -1898,10 +2167,10 @@ function TravelApp() {
       {visitedTabs.has('trip') && (
         <div className={activeTab === 'trip' ? undefined : 'tab-keep-hidden'} inert={behindPanel}>
           <SectionBoundary name="trip">
-          <Suspense fallback={<TabFallback />}>
+          <Suspense fallback={<TabFallback warm />}>
             {/* The planners read every place in full, so a tab opened while
                 the catalogue is still partial (T271) waits for the rest. */}
-            {partial ? <TabFallback /> : <TripPlannerTab
+            {partial ? <TabFallback warm /> : <TripPlannerTab
               key={activeTripId}
               data={data}
               user={user}
@@ -1911,20 +2180,19 @@ function TravelApp() {
               onOpenPlanConsumed={clearPendingTripPlan}
               openSharedTrip={pendingSharedTrip}
               onSharedTripConsumed={clearPendingSharedTrip}
-              tripSeed={pendingTripSeed}
-              onTripSeedConsumed={clearPendingTripSeed}
+              addStopSeed={pendingAddStop}
+              onAddStopConsumed={clearPendingAddStop}
               origin={choices.origin}
               onChangeOrigin={setOrigin}
               lifestyle={choices.lifestyle}
               stayTier={choices.stay_tier || 'home'}
               favorites={favorites}
               onPlanDay={planDay}
-              onOpenDest={openDetail}
-              onOpenCountry={openCountryPage}
-              onOpenTrip={openTripPage}
               onOpenJourney={openJourneyPage}
               onOpenStyleSpend={openStyleSpend}
-              onPlanHome={() => goToTab('planstart')}
+              onPlanHome={inTripsLayer ? leaveTripsLayer : goPlanHome}
+              inTrips={inTripsLayer}
+              active={activeTab === 'trip' && behindPanel === undefined}
             />}
           </Suspense>
           </SectionBoundary>
@@ -1933,8 +2201,8 @@ function TravelApp() {
       {visitedTabs.has('day') && (
         <div className={activeTab === 'day' ? undefined : 'tab-keep-hidden'} inert={behindPanel}>
           <SectionBoundary name="day">
-          <Suspense fallback={<TabFallback />}>
-            {partial ? <TabFallback /> : <DayPlannerTab
+          <Suspense fallback={<TabFallback warm />}>
+            {partial ? <TabFallback warm /> : <DayPlannerTab
               key={activeTripId}
               data={data}
               user={user}
@@ -1944,12 +2212,16 @@ function TravelApp() {
               favorites={favorites}
               onRequestAuth={requestAuth}
               onPlanTrip={planTripFromDay}
+              // K1 Plan round 2 (lane F, a03): "Reis toevoegen" adds the trip under way as it is (Plan's on-trip Tell).
+              onAddTrip={() => { requestNowAdd(); goPlanHome(); }}
               onOpenDest={openDetail}
               onOpenFeature={openFeature}
               daySeed={pendingDaySeed}
               onDaySeedConsumed={clearPendingDaySeed}
               onOpenTrip={openTripFromDay}
-              onPlanHome={() => goToTab('planstart')}
+              onPlanHome={inTripsLayer ? leaveTripsLayer : goPlanHome}
+              onBack={inTripsLayer ? dayLayerBack : null}
+              backLabel={inTripsLayer && !dayBackIsStep(tripsLayer) ? t('dayws.backToTripNamed', { name: t('nav.dockTrips') }) : ''}
               onOpenStyleSpend={openStyleSpend}
               costs={exploreIndices}
               priceRequest={pricedRequest}
@@ -1977,8 +2249,10 @@ function TravelApp() {
               onCreated={() => goTo('trip')}
               onAddPast={() => { setPastAtOpen(true); goTo('trips'); }}
               onOpenJourney={(id) => openFeature('journey', { id })}
-              onOpenPlan={openPlanInList}
+              /* K1 (trip overview): a saved trip opened from Plan lands in Reizen. */
+              onOpenPlan={(id) => openPlanInList(id, 'trips')}
               openAt={planOpen}
+              onLandTrip={(shared) => { setPendingSharedTrip(shared); goTo('trip'); }}
               destinations={data?.destinations}
               onInnerChange={setPlanInner}
             />
@@ -1988,7 +2262,7 @@ function TravelApp() {
       )}
 
       {/* The Trip Pass prices, a place with its own address (T496). */}
-      {activeTab === 'pricing' && (
+      {activeTab === 'pricing' && PASSES_ON && (
         <div inert={behindPanel} onClick={(e) => e.stopPropagation()}>
           <SectionBoundary name="pricing">
           <Suspense fallback={<TabFallback />}>
@@ -2019,13 +2293,14 @@ function TravelApp() {
         leaveRegionPage={leaveRegionPage} onAccountView={onAccountView}
         openDayForDest={openDayForDest} openDetail={openDetail}
         openExploreSection={openExploreSection} openFeature={openFeature}
-        openFeatureFrom={openFeatureFrom} openGuides={openGuides} openStyleSpend={openStyleSpend}
+        openFeatureFrom={openFeatureFrom} openStyleSpend={openStyleSpend}
         openPlanInList={openPlanInList} openRegionPage={openRegionPage} openSaved={openSaved}
         openTogether={openTogether} openTripForCountry={openTripForCountry}
         openTripInPlanner={openTripInPlanner} openTripStyles={openTripStyles}
+        openPlan={openPlan} planChoice={planChoice} resolvePlanChoice={resolvePlanChoice}
         pastAtOpen={pastAtOpen} pendingFriend={pendingFriend} pendingGuide={pendingGuide}
         pendingRegion={pendingRegion} place={place} placeRows={placeRows}
-        planInProgress={planInProgress} savedCount={savedCount} savedTripsOpen={savedTripsOpen}
+        planInProgress={planInProgress} savedTripsOpen={savedTripsOpen}
         selectedDest={selectedDest} selectedId={selectedId} setAdminOpen={setAdminOpen}
         requestAuth={requestAuth} setAuthModalOpen={setAuthModalOpen}
         setCountryPage={setCountryPage} setGuidesOpen={setGuidesOpen}
@@ -2035,7 +2310,6 @@ function TravelApp() {
         setSavedTripsOpen={setSavedTripsOpen} setSelectedId={setSelectedId}
         setTogetherCode={setTogetherCode} togetherCode={togetherCode}
         togetherOpen={togetherOpen} togetherView={togetherView} toggleFav={toggleFav}
-        user={user}
       />
 
       {/* One bottom slot for every transient message (T381, carta-design
@@ -2080,6 +2354,7 @@ function TravelApp() {
         )}
       </BottomSlot>
     </div>
+    </ShellFaceContext.Provider>
     </SettingsContext.Provider>
     </FirstRunContext.Provider>
     {/* ?legal=terms|privacy|imprint opens the matching text on load; the

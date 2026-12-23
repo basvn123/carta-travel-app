@@ -2,8 +2,10 @@ import { useState, useMemo, useCallback, useEffect } from 'react';
 import { tripDaysBetween, DEFAULT_LIFESTYLE, haversineKm } from '../lib/runtime_pricing.js';
 import { suggestNextStops } from '../lib/trip_planner_pricing.js';
 import { quoteTrip, normalizeTransferMode, tripStopDetails, MAX_PARTY, PLANNER_BAG } from '../lib/tripTotal.js';
+import { openJawTotals } from '../lib/plan/openJaw.js';
 import { reorderSavings } from '../lib/tripCostOptimizer.js';
 import { planBedOf, localToday } from '../lib/myTrips.js';
+import { styleOverrideOf } from '../lib/groupTripStyle.js';
 import { addDays } from '../lib/dates.js';
 import { isOn } from '../lib/flags.js';
 import { rule } from '../lib/price/config.js';
@@ -16,7 +18,7 @@ import { assignmentsKey, prefsKey, extrasKey, persistAssignments, persistPrefs, 
 import { loadRestorableDraft, persistTripDraft, clearTripDraft } from '../planner/tripDraftStore.js';
 import { plannerStore, usePlannerStore } from '../planner/plannerStore.js';
 import { fromDraft, flightPrefsFor, flightRanking } from '../planner/flow/tripSettings.js';
-import { pickedLive } from '../planner/wizard/flightChoices.js';
+import { pickedLive } from '../lib/flights/flightChoices.js';
 import { fitsPrefs, NO_FLIGHT_PREFS } from '../lib/flights/flights.js';
 
 
@@ -31,12 +33,14 @@ const NO_DESTINATIONS = Object.freeze({});
  *  Arrival/departure dates chain automatically from the trip start, so there's
  *  no per-stop date juggling: bumping a stop's nights just shifts everything
  *  after it. The flight route comes from each destination's stored routes
- *  (combineTripLegs: fly into the first stop, out of the last), but Carta does
+ *  (combineTripLegs: fly into the first stop, out of the last), but Viantra does
  *  not price flights (T273): the route carries no fare, and the only flight
  *  figure in a total is the one the traveller typed (ownFlight). Overland legs
  *  between consecutive stops are estimated (interCityGroundEstimate).
  */
-export function useTripPlanner(data, countryInsights = null, preferredStayTier = 'home', appLifestyle = null) {
+// K1 round 4: `styleExtras` is the travel style's own extras ({ souvenirs,
+// buffer_pct }, lib/price/extras.js), priced once for the whole trip.
+export function useTripPlanner(data, countryInsights = null, preferredStayTier = 'home', appLifestyle = null, styleExtras = null) {
   const destinations = data?.destinations || NO_DESTINATIONS;
   const carModel = data?.meta?.car_model || null;
 
@@ -57,7 +61,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // E2 (G-9): the baby cap is config party.limits max_babies, the one every screen reads.
     if (b != null) setBabies(Math.max(0, Math.min(isOn('E2') ? rule('party.limits').max_babies : MAX_PARTY, b)));
   }, []);
-  // How the traveller wants to get between stops: 'auto' lets Carta pick the
+  // How the traveller wants to get between stops: 'auto' lets Viantra pick the
   // best mode per leg, 'car' assumes one rental for the whole trip, 'owncar'
   // means they DRIVE from home in their own car (no flight, no rental - fuel
   // and tolls only), 'public' sticks to trains/buses. Individual legs can
@@ -65,7 +69,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   const [transportPref, setTransportPref] = useState(draft?.transportPref || 'auto');
   const [legModes, setLegModes] = useState(draft?.legModes || {}); // { [legIndex]: 'train'|'bus'|'car' }
   // Hops the traveller booked themselves: a flight between two stops, a ferry
-  // out to an island. Carta holds no fares for either, so instead of inventing
+  // out to an island. Viantra holds no fares for either, so instead of inventing
   // one it carries the price they typed, keyed the same way as legModes:
   // { [legIndex]: { mode: 'fly'|'ferry', eur } } where eur is the party total.
   const [ownLegs, setOwnLegs] = useState(draft?.ownLegs || {});
@@ -74,7 +78,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // ranking's. Keyed by day: a moved trip no longer reads a stale pick.
   const [flightPicks, setFlightPicks] = useState(draft?.flightPicks || null);
   // The trip's flight preferences (T840): only direct flights, leaving
-  // between two hours. Kept on the trip; Carta prices the cheapest flight
+  // between two hours. Kept on the trip; Viantra prices the cheapest flight
   // that fits them, each way.
   const [flightPrefs, setFlightPrefsRaw] = useState(draft?.flightPrefs || NO_FLIGHT_PREFS);
   // New preferences drop a picked flight that no longer fits them, so the
@@ -88,26 +92,16 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
       return keep.out || keep.back ? keep : null;
     });
   }, []);
-  // One flight picked on Change flight (T840), or null for Carta's pick.
+  // One flight picked on Change flight (T840), or null for Viantra's pick.
   const setFlightPick = useCallback((dir, f) => {
     setFlightPicks((prev) => {
       const next = { out: prev?.out || null, back: prev?.back || null, [dir]: f || null };
       return next.out || next.back ? next : null;
     });
   }, []);
-  // How the traveller gets from the plane to where they sleep, one choice per
-  // DIRECTION ({ in, out }): 'auto' lets Carta pick (the rental car they
-  // collect at the airport if the trip has one, else public transport),
-  // 'public' = airport train/bus/shuttle, 'taxi' = taxi/rideshare, 'rental' =
-  // drive the rental. Priced per mode so the total reflects the real choice.
-  // Older drafts/saved trips stored a single string; normalize keeps them.
-  const [transferMode, setTransferModeRaw] = useState(() => normalizeTransferMode(draft?.transferMode));
-  // setTransferMode(mode) sets both directions (the receipt's one-tap picker);
-  // setTransferMode(mode, 'in'|'out') overrides just that transfer (the
-  // itinerary's per-leg rows), so "taxi there, train back" prices honestly.
-  const setTransferMode = useCallback((mode, dir = null) => {
-    setTransferModeRaw((prev) => (dir ? { ...prev, [dir]: mode } : { in: mode, out: mode }));
-  }, []);
+  // The airport-transfer choice an older trip stored. Viantra prices no
+  // transfer since K1 (note 86): it is carried and saved again, never read.
+  const [transferMode, setTransferMode] = useState(() => normalizeTransferMode(draft?.transferMode));
   const [pace, setPace] = useState(draft?.pace || 'balanced'); // 'relaxed' | 'balanced' | 'packed'
   // How expensive the traveller wants to sleep: 'dorm' | 'private' | 'home' |
   // 'hotel3' | 'hotel4' | 'hotel5'. Home (entire place) is the default; other
@@ -116,10 +110,18 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // preferredStayTier and every later change to it re-prices the open trip:
   // the planner has no picker of its own, and a plan that priced dorm beds
   // while the map priced hotel rooms would be two different answers.
-  const [stayTier, setStayTier] = useState(draft?.stayTier || preferredStayTier || 'home');
+  const [ownStayTier, setStayTier] = useState(draft?.stayTier || preferredStayTier || 'home');
   useEffect(() => {
     if (preferredStayTier) setStayTier(preferredStayTier);
   }, [preferredStayTier]);
+  // K1 round 4 (lane G, decision-b.md section 5): a trip made from a group
+  // prices at the group's style, whoever opens it (lib/groupTripStyle.js):
+  // its bed, table and extras win over the traveller's own, and a save
+  // writes them back unchanged, so a member's save never turns the group's
+  // figure into their own.
+  const [styleOverride, setStyleOverride] = useState(draft?.styleOverride || null);
+  const stayTier = styleOverride?.stay || ownStayTier;
+  const tripExtras = styleOverride ? styleOverride.extras : styleExtras;
   // The bag the traveller expects to book (T702: the 10 kg cabin bag until
   // they pick, PLANNER_BAG): 'cabin' (free small bag),
   // 'priority' (10 kg cabin bag) or 'checked' (20 kg hold bag). Priced per
@@ -171,9 +173,10 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   // app's own wins again, as above.
   const [tripLifestyle, setTripLifestyle] = useState(draft?.tripLifestyle || null);
   const appLifestyleKey = JSON.stringify(appLifestyle || null);
-  const lifestyle = tripLifestyle?.profile && tripLifestyle.base === appLifestyleKey
+  const ownLifestyle = tripLifestyle?.profile && tripLifestyle.base === appLifestyleKey
     ? tripLifestyle.profile
     : (appLifestyle || DEFAULT_LIFESTYLE);
+  const lifestyle = styleOverride?.lifestyle || ownLifestyle;
   // Beds the traveller has booked and typed in, keyed by destination id so a
   // reorder keeps them on the right town: { [destinationId]: eurTotal }.
   const [ownStays, setOwnStays] = useState(draft?.ownStays || {});
@@ -189,11 +192,11 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     persistTripDraft({
       tripStart, tripEnd, stops, groupSize, transportPref, legModes, ownLegs, transferMode, pace,
       baggage, anchorId, anchorOrigin, returnAnchorId, ownFlight, carHome, planId, planLabel, planned,
-      stayTier, ownStays, children, babies, deviceKey, flightHours, flightPicks, flightPrefs, tripLifestyle,
+      stayTier, ownStays, children, babies, deviceKey, flightHours, flightPicks, flightPrefs, tripLifestyle, styleOverride,
     });
   }, [children, babies, tripStart, tripEnd, stops, groupSize, transportPref, legModes, ownLegs, transferMode, pace,
       flightHours, baggage, anchorId, anchorOrigin, returnAnchorId, ownFlight, carHome, planId, planLabel, planned,
-      stayTier, ownStays, deviceKey, flightPicks, flightPrefs, tripLifestyle]);
+      stayTier, ownStays, deviceKey, flightPicks, flightPrefs, tripLifestyle, styleOverride]);
 
   // Each stop with its chained dates (the same chain quoteTrip prices).
   const stopDetails = useMemo(
@@ -311,7 +314,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   }, []);
 
   // Reorder the stops into an efficient nearest-neighbour route from the first
-  // stop (the "let Carta plan this" payoff). Keeps stop 1 as the entry point.
+  // stop (the "let Viantra plan this" payoff). Keeps stop 1 as the entry point.
   const optimizeRoute = useCallback(() => {
     setStops((prev) => {
       if (prev.length < 3) return prev;
@@ -348,7 +351,8 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setOwnLegs({});
     setFlightPicks(null);
     setTripLifestyle(null);
-    setTransferMode('auto');
+    setStyleOverride(null);
+    setTransferMode(normalizeTransferMode('auto'));
     setAnchorId(null);
     setAnchorOrigin(null);
     setReturnAnchorId(null);
@@ -359,7 +363,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setPlanned(false);
     setOwnStays({});
     setDeviceKey(null);
-  }, [setTransferMode]);
+  }, []);
 
   // Load a whole itinerary the guided wizard just assembled: a start date, an
   // ordered list of { destinationId, nights, activities }, an optional name,
@@ -393,7 +397,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setCarHome(wizardCarHome || null);
     // The "everything is booked" path asks how each hop is travelled, so the
     // wizard can hand over per-leg choices; every other path leaves them to
-    // Carta and hands over nothing.
+    // Viantra and hands over nothing.
     setLegModes(wizardLegModes || {});
     setOwnLegs(wizardOwnLegs || {});
     setOwnStays(wizardOwnStays || {});
@@ -405,9 +409,8 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // Review's total and the planned trip's are one figure.
     if (wizardStayTier) setStayTier(wizardStayTier);
     setTripLifestyle(wizardLifestyle ? { profile: wizardLifestyle, base: appLifestyleKey } : null);
-    // A fresh wizard trip must not inherit the previous draft's airport
-    // transfer choice (a leftover "taxi" would silently reprice this one).
-    setTransferMode('auto');
+    setStyleOverride(null);
+    setTransferMode(normalizeTransferMode('auto'));
     setPlanId(null);
     setDeviceKey(null);
     setPlanned(false);
@@ -418,7 +421,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     persistAssignments(TRIP_DRAFT_PLAN_ID, {});
     persistPrefs(TRIP_DRAFT_PLAN_ID, {});
     persistTripExtras(TRIP_DRAFT_PLAN_ID, {});
-  }, [setTransferMode, appLifestyleKey]);
+  }, [appLifestyleKey]);
 
   // Candidate next stops from wherever the itinerary currently ends, ranked to
   // surface the most beautiful/characterful places (see suggestNextStops).
@@ -451,7 +454,8 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // T855: the picked flights price their direction as held legs (quoteTrip
     // heldLeg), so a flight on another day or airport than the routed one holds.
     flightPicks,
-  }), [flightPrefs, flightPicks, stops, tripStart, tripEnd, groupSize, children, babies, transportPref, legModes, ownLegs,
+    extras: tripExtras,
+  }), [tripExtras, flightPrefs, flightPicks, stops, tripStart, tripEnd, groupSize, children, babies, transportPref, legModes, ownLegs,
     ownStays, transferMode, baggage, anchorId, anchorOrigin, returnAnchorId, ownFlight, carHome, stayTier,
     lifestyle, flightHours, flightRank]);
   // T1074: the live Xotelo ask per stop is gone; a country's stays arriving
@@ -470,7 +474,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     ? quoteTrip({ ...tripState, liveFlights }, { data, countryInsights })
     : pricedSwept), [liveFlights, pricedSwept, tripState, data, countryInsights]);
   const {
-    flight, legs, anchorLegs, flightTransfer, driveLegs, carRental, carLocal, vignettes, stayCosts,
+    flight, legs, driveLegs, carRental, carLocal, vignettes, stayCosts,
     grandTotal, tripHasCar,
   } = priced;
   // T943: the bed a person a night the planner prices each stop at now, so
@@ -490,6 +494,14 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     return Number.isFinite(now) && Number.isFinite(then) ? then - now : null;
   }, [tripState, data, countryInsights]);
 
+  // G12 L11 (open jaw): both ways home quoted on the swept fares, like
+  // quoteDelta, so the trip page can offer flying home from the last stop
+  // with both totals. Only a trip of two or more stops has the choice.
+  const openJaw = useMemo(
+    () => (stops.length >= 2 ? openJawTotals(tripState, { data, countryInsights }) : null),
+    [stops.length, tripState, data, countryInsights],
+  );
+
   const setLegMode = useCallback((index, mode) => {
     setLegModes((prev) => ({ ...prev, [index]: mode }));
   }, []);
@@ -505,7 +517,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
   }, []);
 
   // A bed the traveller booked themselves, as the whole stay's price for the
-  // party; a blank or zero clears it back to Carta's estimate.
+  // party; a blank or zero clears it back to Viantra's estimate.
   const setOwnStay = useCallback((destinationId, eurTotal) => {
     setOwnStays((prev) => {
       const next = { ...prev };
@@ -518,7 +530,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
 
   // "Take this trip cheaper": a cheaper stop ORDER when reordering
   // meaningfully shortens the overland route. The cheaper-start-dates sweep
-  // is gone (T273): it ranked dates by frozen flight fares, and Carta does
+  // is gone (T273): it ranked dates by frozen flight fares, and Viantra does
   // not price flights.
   const cheaperOrder = useMemo(
     () => reorderSavings(stops, destinations, groupSize, {
@@ -597,16 +609,18 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // the saved party size/pace, and the headline total comes out wrong.
     setGroupSize(sorted[0]?.choices?.groupSize || 2);
     setTransportPref(sorted[0]?.choices?.transportPref || 'auto');
-    setTransferModeRaw(normalizeTransferMode(sorted[0]?.choices?.transferMode));
+    setTransferMode(normalizeTransferMode(sorted[0]?.choices?.transferMode));
     setPace(sorted[0]?.choices?.pace || 'balanced');
     // Per-leg choices are answers, not derivations: a reopened trip that
-    // silently reverted to Carta's pick threw away the flight the traveller
+    // silently reverted to Viantra's pick threw away the flight the traveller
     // told us about and repriced the hop as a coach.
     setLegModes(sorted[0]?.choices?.legModes || {});
     setOwnLegs(sorted[0]?.choices?.ownLegs || {});
     setOwnStays(sorted[0]?.choices?.ownStays || {});
     setChildren(sorted[0]?.choices?.children || 0);
     setBabies(sorted[0]?.choices?.babies || 0);
+    // A trip made from a group: the group's style prices it (lane G).
+    setStyleOverride(styleOverrideOf(sorted[0]?.choices));
     setPlanned(false);
   }, []);
 
@@ -637,7 +651,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
             ...(s.stayTier ? { stayTier: s.stayTier } : {}),
             ...(s.dayTrips?.length ? { dayTrips: s.dayTrips } : {}),
             ...(planBeds[i] ? { planBed: planBeds[i] } : {}),
-            ...(i === 0 ? { baggage, transportPref, transferMode, pace, ...(anchorId ? { anchorId } : {}), ...(anchorOrigin ? { anchorOrigin } : {}), ...(returnAnchorId ? { returnAnchorId } : {}), ...(ownFlight ? { ownFlight } : {}), ...(carHome ? { carHome } : {}), ...(Object.keys(legModes).length ? { legModes } : {}), ...(Object.keys(ownLegs).length ? { ownLegs } : {}), ...(Object.keys(ownStays).length ? { ownStays } : {}), ...(children ? { children } : {}), ...(babies ? { babies } : {}), priceRequest: { stay: stayTier, lifestyle } } : {}),
+            ...(i === 0 ? { baggage, transportPref, transferMode, pace, ...(anchorId ? { anchorId } : {}), ...(anchorOrigin ? { anchorOrigin } : {}), ...(returnAnchorId ? { returnAnchorId } : {}), ...(ownFlight ? { ownFlight } : {}), ...(carHome ? { carHome } : {}), ...(Object.keys(legModes).length ? { legModes } : {}), ...(Object.keys(ownLegs).length ? { ownLegs } : {}), ...(Object.keys(ownStays).length ? { ownStays } : {}), ...(children ? { children } : {}), ...(babies ? { babies } : {}), priceRequest: { stay: stayTier, lifestyle, ...(tripExtras ? { extras: tripExtras } : {}) }, ...(styleOverride?.label ? { style: styleOverride.label } : {}) } : {}),
           },
         };
       }));
@@ -673,7 +687,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
       setSaveState('idle');
       throw e;
     }
-  }, [planId, planLabel, stops, stopDetails, groupSize, legs, flight, anchorId, anchorOrigin, returnAnchorId, ownFlight, carHome, baggage, transportPref, transferMode, pace, legModes, ownLegs, ownStays, children, babies, stayTier, lifestyle, planBeds]);
+  }, [planId, planLabel, stops, stopDetails, groupSize, legs, flight, anchorId, anchorOrigin, returnAnchorId, ownFlight, carHome, baggage, transportPref, transferMode, pace, legModes, ownLegs, ownStays, children, babies, stayTier, lifestyle, tripExtras, styleOverride, planBeds]);
 
   // The trip as the device keeps it (T500): the same fields the draft holds,
   // so a device trip reopens exactly as it was saved.
@@ -707,7 +721,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setTransportPref(d.transportPref || 'auto');
     setLegModes(d.legModes || {});
     setOwnLegs(d.ownLegs || {});
-    setTransferModeRaw(normalizeTransferMode(d.transferMode));
+    setTransferMode(normalizeTransferMode(d.transferMode));
     setPace(d.pace || 'balanced');
     setBaggage(d.baggage || PLANNER_BAG);
     setFlightHoursRaw(d.flightHours || { out: 'any', back: 'any' });
@@ -733,7 +747,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setTransportPref(d.transportPref || 'auto');
     setLegModes(d.legModes || {});
     setOwnLegs(d.ownLegs || {});
-    setTransferModeRaw(normalizeTransferMode(d.transferMode));
+    setTransferMode(normalizeTransferMode(d.transferMode));
     setPace(d.pace || 'balanced');
     if (d.stayTier) setStayTier(d.stayTier);
     setBaggage(d.baggage || PLANNER_BAG);
@@ -746,6 +760,7 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     setCarHome(d.carHome || null);
     setOwnStays(d.ownStays || {});
     setPlanLabel(d.planLabel || '');
+    setStyleOverride(null);
     setPlanId(null);
     setDeviceKey(key);
     setPlanned(d.planned !== false);
@@ -756,14 +771,14 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     tripStart, setTripStart, tripEnd, setTripEnd,
     stops, stopDetails, plannedNights, windowNights,
     groupSize, setGroupSize, children, babies, setParty,
-    transportPref, setTransportPref, transferMode, setTransferMode, pace, setPace, setLegMode, setOwnLeg, carRental,
+    transportPref, setTransportPref, pace, setPace, setLegMode, setOwnLeg, carRental,
     // The raw share-link ingredients (the same fields the draft persists).
-    anchorId, anchorOrigin, setAnchorOrigin, returnAnchorId, legModes, ownLegs, ownStays, setOwnStay,
+    anchorId, anchorOrigin, setAnchorOrigin, returnAnchorId, setReturnAnchorId, openJaw, legModes, ownLegs, ownStays, setOwnStay,
     priced, lifestyle,
     cheaperOrder, applyCheaperOrder,
     addStop, removeStop, setStopNights, setStopActivities, moveStop, reorderStop, swapStop, setStopStay, setStopDayTrips,
     optimizeRoute, clearPlan, loadFromWizard,
-    nextStopSuggestions, flight, legs, anchorLegs, flightTransfer, driveLegs, stayCosts, planBeds, grandTotal, dayPlan,
+    nextStopSuggestions, flight, legs, driveLegs, stayCosts, planBeds, grandTotal, dayPlan,
     // Parking and driving around with the hire (quoteTrip carLocal), its own
     // row so the rows add up to the car part of the total.
     vignettes, carLocal, tripHasCar,
@@ -773,6 +788,8 @@ export function useTripPlanner(data, countryInsights = null, preferredStayTier =
     // live answers for the trip's days (Change flight lists them).
     flightPrefs, setFlightPrefs, flightPicks, setFlightPick, liveAnswers,
     stayTier, setStayTier,
+    // Lane G: the group's style when the trip was made from a group, else null.
+    styleOverride,
     ownFlight, setOwnFlight,
     carHome, setCarHome,
     planned, setPlanned,

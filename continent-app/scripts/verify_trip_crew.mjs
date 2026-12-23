@@ -73,7 +73,7 @@ const openVisited = async (page) => {
 
 const openPastForm = async (page) => {
   await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-  await page.locator('.pf-open-start').first().click({ timeout: 60000 });
+  await page.locator('.pfx-go').first().click({ timeout: 60000 });
   await page.locator('.pf-past').click();
   await page.locator('.pasttrip-form').waitFor({ timeout: 8000 });
 };

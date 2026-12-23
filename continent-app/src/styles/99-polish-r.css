@@ -1,0 +1,119 @@
+/* Reizen, the all-tabs polish round (K1, owner notes 86 and 87, comp phones 04
+   and 05): Your Europe as a passport cover, the countries as stamps, the list
+   card without its panel, the price view as two pills. */
+
+/* The tab's blocks stand 16 px from a phone's edge, as on Plan home; the head keeps its 20. */
+@media (max-width: 767px) {
+  .mytrips.mte .mt-panel { --mte-g: var(--space-4); }
+}
+
+/* ---- Your Europe below 1024 px: the passport's cover ---- */
+.mt-europe.mte-europe:has(> .mte-eu.is-compact) { padding-top: 0; }
+.mte-eu.is-compact { margin-top: 0; }
+.rz-pass {
+  position: relative; display: block; width: 100%; height: var(--rz-pass-h); margin: 0; padding: 0; overflow: hidden;
+  border: 0; border-radius: var(--radius-rz-pass); background: var(--rz-pass-ground); box-shadow: var(--shadow-rz-pass);
+  color: var(--plan-cream); font: inherit; text-align: start; cursor: pointer; transition: scale var(--dur-tick) var(--ease-tick);
+}
+.rz-pass::before { content: ""; position: absolute; inset: 8px; border: 1.5px dashed var(--rz-pass-stitch); border-radius: var(--radius-rz-stitch); pointer-events: none; }
+.rz-pass:active { scale: var(--press-scale); }
+.rz-pass:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.rz-pass-crest { position: absolute; right: -46px; top: -58px; width: 230px; height: 230px; color: var(--rz-pass-crest); }
+.rz-pass-top { position: absolute; left: 24px; top: 23px; display: flex; gap: 10px; align-items: flex-start; }
+.rz-pass-top > b { font-size: var(--text-rz-pass-n); font-weight: 900; line-height: 0.8; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+/* Two lines beside the count: "van 43" over "landen", in every language. */
+.rz-pass-top > span { width: min-content; min-width: 84px; margin-top: 3px; font-size: var(--text-rz-pass-of); font-weight: 900; line-height: 1.12; }
+.rz-pass-flags { position: absolute; left: 22px; bottom: 20px; display: flex; gap: 6px; }
+.rz-pass-flags > span { display: grid; place-items: center; width: var(--rz-pass-flag); height: var(--rz-pass-flag); border-radius: var(--radius-pill); background: var(--plan-cream); box-shadow: var(--shadow-rz-flag); }
+.rz-pass-flags > span:nth-child(odd) { rotate: -8deg; }
+.rz-pass-flags > span:nth-child(even) { rotate: 7deg; }
+.rz-pass-flags .country-flag { display: block; width: 23px; height: 16px; border-radius: var(--radius-rz-flag-sm); box-shadow: none; }
+.rz-pass-flags > .is-more { background: var(--rz-pass-more); box-shadow: none; font-size: var(--text-rz-note); font-weight: 900; font-variant-numeric: tabular-nums; }
+.rz-pass-go { position: absolute; right: 20px; bottom: 20px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+.rz-pass-go svg { stroke-width: 2.4; }
+@media (max-width: 375px) {
+  .rz-pass-flags { gap: 5px; }
+  .rz-pass-flags > span { width: 32px; height: 32px; }
+}
+
+/* ---- The price view: two pills that open one sheet ---- */
+.rz-pv { display: flex; gap: var(--space-2); margin: 0 0 var(--space-4); }
+.rz-pv-b { display: flex; flex: 1 1 0; align-items: center; gap: var(--space-2); min-width: max-content; height: 48px; padding: 0 8px 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--r2-tile); color: var(--text); font: 850 var(--text-r2-setp) / 1.2 var(--ui); text-align: start; white-space: nowrap; cursor: pointer; transition: scale var(--dur-tick) var(--ease-tick); }
+.rz-pv-b > svg { flex: none; stroke-width: 2; color: inherit; }
+
+.rz-pv-b > i { display: grid; flex: none; place-items: center; width: 32px; height: 32px; margin-inline-start: auto; border-radius: var(--radius-pill); background: var(--surface-page); color: var(--action); }
+.rz-pv-b > i svg { stroke-width: 2.2; }
+.rz-pv-b:active { scale: var(--press-scale-sm); }
+.rz-pv-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) { .rz-pv-b:hover { background: color-mix(in srgb, var(--r2-tile), var(--text) 4%); } }
+@media (max-width: 429px) { .rz-pv.is-long .rz-pv-b > svg { display: none; } }
+@media (max-width: 370px) { .rz-pv-b { gap: 6px; padding: 0 6px 0 12px; font-size: var(--text-body); } }
+@media (min-width: 768px) { .rz-pv { max-width: 380px; } }
+.mte-unit-foot { margin-top: var(--space-4); }
+.mte-unit-foot .rz-pv { margin-bottom: 0; }
+
+/* ---- The list card: one photo size, the figures on the ground ---- */
+.mte-lc { --rz-ph-w: 136px; --rz-ph-h: 214px; }
+@media (max-width: 370px) { .mte-lc { --rz-ph-w: 124px; } }
+.mte-lc-in { display: grid; grid-template-columns: var(--rz-ph-w) minmax(0, 1fr); gap: var(--space-4); align-items: stretch; }
+.mte-lc-ph { position: relative; align-self: start; height: var(--rz-ph-h); overflow: hidden; border-radius: var(--radius-r2l-photo); background: var(--plan-sand-mid); }
+.mte-lc.is-short { --rz-ph-h: 112px; }
+.mte-lc-media::after { content: ""; position: absolute; inset: 0; background: var(--rz-photo-scrim); pointer-events: none; }
+.mte-lc-name { --rz-size: max(var(--text-micro), calc(var(--text-r2l-name) * var(--fit))); margin: 0; font-size: var(--rz-size); font-weight: 900; line-height: 1.12; letter-spacing: 0; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+.mte-lc-flag { display: inline-block; flex: none; width: 22px; height: 16px; overflow: hidden; border-radius: var(--radius-rz-flag); }
+.mte-lc-sub { --rz-size: max(var(--text-micro), calc(var(--text-label) * var(--fit))); margin: 5px 0 0; font-size: var(--rz-size); font-weight: 800; line-height: 1.23; overflow-wrap: normal; }
+.mte-lc-sub > .mte-lc-flag { margin-inline-end: 6px; vertical-align: -3px; }
+.mte-lc-sub > span:not(.mte-lc-flag) { margin-inline-start: 0; }
+/* The 44 px target round a 40 px disc, 8 px in from the photo's corner. */
+.mte-lc-tl { position: absolute; z-index: 3; top: 6px; right: 6px; }
+.mte-lc-pbtn { display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--action); cursor: pointer; }
+.mte-lc-pbtn i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--r2-glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* The column is exactly as tall as the photo: the lines on top take what they need, the rows at its foot
+   share the rest (42 px each, down to 28), so nothing ever runs below the photo. */
+.mte-lc-tx { display: flex; flex-direction: column; min-width: 0; height: var(--rz-ph-h); }
+.mte-lc-top { display: grid; flex: none; min-width: 0; }
+.mte-lc-fig { --rz-size: calc(var(--text-rz-fig) * var(--k, 1)); display: inline-flex; align-items: baseline; gap: 3px; color: var(--text); font-size: var(--rz-size); font-weight: 900; line-height: 1; letter-spacing: -0.025em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mte-lc-unit { margin: 4px 0 0; font-size: var(--text-label); font-weight: 750; line-height: 1.3; color: var(--rz-mute); }
+.mte-lc-top > .mte-lc-lead { margin-top: 6px; }
+.mte-lc-mid { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.mte-lc-mid:empty { display: none; }
+
+.mte-lc-move { display: flex; flex: none; align-items: center; gap: 10px; margin-top: 14px; }
+.mte-lc-move i { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-pill); background: var(--action); color: var(--plan-cream); }
+.mte-lc-move i svg { stroke-width: 2.6; }
+.mte-lc-move p { min-width: 0; margin: 0; white-space: nowrap; }
+.mte-lc-move b { --rz-size: calc(var(--text-rz-move) * var(--k, 1)); display: block; font-size: var(--rz-size); font-weight: 900; line-height: 1.1; color: var(--umber-700); font-variant-numeric: tabular-nums; }
+.mte-lc-move p > span { display: block; margin-top: 2px; font-size: var(--text-mt-note); font-weight: 750; color: var(--rz-mute); }
+/* Dearer is no good news: the same place, a quiet disc and ink words. */
+.mte-lc-move.is-up i { background: var(--r2-tile); color: var(--umber-700); }
+.mte-lc-move.is-up b { color: var(--text); }
+
+.mte-lc-rank { flex: none; margin: 14px 0 0; line-height: 1.2; }
+.mte-lc-rank b { font-size: var(--text-r2-setp); font-weight: 900; color: var(--umber-700); }
+.mte-lc-tx .mte-lc-grade { display: flex; flex: none; align-items: center; gap: var(--space-3); margin-top: 10px; }
+.mte-lc-tx .mte-lc-grade .mte-lc-rank { margin: 0; }
+.mte-lc-meter { display: grid; flex: none; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); margin-top: 4px; font-size: var(--text-micro); font-weight: 750; line-height: 1.2; color: var(--rz-mute); }
+/* With the move above it, the rank keeps its place in two small lines. */
+.mte-lc-move + .mte-lc-rank { margin-top: 8px; }
+.mte-lc-move + .mte-lc-rank b { font-size: var(--text-label); }
+.mte-lc-move + .mte-lc-rank + .mte-lc-meter { margin-top: 1px; }
+.mte-lc-move:has(+ .mte-lc-rank) { margin-top: 10px; }
+
+.mte-lc-parts { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; margin: auto 0 0; }
+.mte-lc-parts > .mte-lc-p { display: flex; flex: 0 1 42px; gap: 10px; min-height: 28px; font-size: var(--text-rz-part); font-weight: 900; line-height: 1.2; }
+.mte-lc-parts > .mte-lc-p + .mte-lc-p { border-top: 1px solid var(--plan-hair); }
+.mte-lc-parts > .mte-lc-p > b { margin-inline-start: auto; }
+.mte-lc-li { flex: none; color: var(--umber-700); }
+.mte-lc-acts { display: grid; flex: none; grid-template-columns: minmax(0, 1fr) var(--tap); align-items: center; min-height: var(--tap); }
+
+/* A shared list's votes under the rows: a step apart, the lines above them a little closer. */
+.mte-lcards.is-shared .mte-lc-rank { margin-top: 10px; }
+.mte-lc-parts + .mte-lc-acts, .mte-lc-mid + .mte-lc-acts { margin-top: 4px; }
+
+/* A past trip on the same skeleton:
+ the nights and the cost a night as rows on the ground. */
+.mte-pc-figs { display: grid; margin-top: 10px; }
+.mte-pc-figs > .mte-lc-p { min-height: 34px; gap: 10px; font-size: var(--text-r2-setp); font-weight: 900; }
+.mte-pc-figs > .mte-pc-pair { padding-top: 8px; border-top: 1px solid var(--plan-hair); }
+.mte-pc .mte-lc-acts { margin-top: auto; }

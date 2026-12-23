@@ -61,7 +61,7 @@ async function render(search) {
       vite.ssrLoadModule('/src/i18n/index.jsx'), vite.ssrLoadModule('/src/planner/trip/CostCard.jsx'),
     ]);
     const priced = {
-      parts: { flights: 412.4, transfers: 38.2, beds: 1197, days: 571.76 },
+      parts: { flights: 412.4, between: 38.2, beds: 1197, days: 571.76 },
       flight: { combinable: true }, cartaFlight: { out: { cost: { total: 1 } }, back: { cost: { total: 1 } } },
       travelSplit: { legacy: false, out: 0, back: 0 }, grandTotal: 2219.36, perPerson: 1109.68,
     };
@@ -72,10 +72,12 @@ async function render(search) {
   }
 }
 
-test('default look unchanged: the arc card, no umber variant (DOM check)', async () => {
+// K1 step D, stage 5: the default card is figure first; the icon-only train (ccard-arc) is gone.
+test('default look: the figure-first card, no umber variant (DOM check)', async () => {
   const html = await render(null);
   assert.match(html, /class="ccard"/);
-  assert.match(html, /ccard-arc/);
+  assert.match(html, /ccard-plbl/);
+  assert.doesNotMatch(html, /ccard-arc/);
   assert.doesNotMatch(html, /is-umber|ccu-/);
   const plain = await render('');
   assert.doesNotMatch(plain, /is-umber|ccu-/, 'a browser with no query keeps the arc');
@@ -108,7 +110,7 @@ test('contrast: text on the umber ground and band, segments against the cream tr
   const ground = hex('--home-ground-deep');
   const band = hex('--umber-700');
   const cream = hex('--umber-50');
-  const ink2 = mix(cream, hex('--umber-800'), 0.76);
+  const ink2 = mix(cream, hex('--umber-800'), 0.82);
   const text = [
     [cream, ground, 4.5, 'cream text on the ground'], [cream, band, 4.5, 'cream text on the band'],
     [ink2, ground, 4.5, 'quiet text on the ground'], [ink2, band, 4.5, 'quiet text on the band'],

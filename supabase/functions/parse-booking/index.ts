@@ -196,7 +196,7 @@ Deno.serve(withCors(async (req) => {
   const cachedSafe = cached?.payload && Date.now() - Date.parse(cached.created_at) < 86400_000
     ? guardBookingPayload(cached.payload) : null;
   // ---- quota gate: same allowance as a bot day plan (see header) ----
-  // After the cache peek (S3, migration 078): a hit still spends the
+  // After the cache peek (S3, migration 088): a hit still spends the
   // traveller's unit but not the shared ceiling or the daily limit.
   const quota = await consume(service, user.id, 'plan', GLOBAL_CAP, { cached: !!cachedSafe });
   if (quota.status === 'quota_check') return json(503, { code: 'quota_check' });

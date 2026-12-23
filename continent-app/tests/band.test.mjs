@@ -14,17 +14,17 @@ test('the band sits in the top bar on Explore and its layers, Settings mounted o
   assert.equal(app.match(/<SettingsSheet \/>/g)?.length, 1);
 });
 
-test('Settings is a desktop Places button; chips open their step or the studio', () => {
+// K1, Explore's final round (owner notes 90 to 100): the bar holds the search,
+// the filter and, on a computer, the map. What Settings held lives on in the
+// style sheet, the filter's months and Account.
+test('the bar holds the search, the filter and, on a computer, the map', () => {
   const band = read('src/browse/band/ExploreBand.jsx');
-  assert.match(band, /\{places && isDesktop && \(/);
-  assert.match(band, /toggleSettings\(\{ step: 'overview' \}\)/);
-  assert.match(band, /<HouseIcon\.fader size=\{22\} \/>/);
+  assert.match(band, /className=\{`xf-ask\$\{query \? ' has-words' : ''\}`\} aria-haspopup="dialog" aria-expanded=\{find\}/);
+  assert.match(band, /\{listed && \(\s*<Pressable className=\{`xf-filter\$\{count \? ' is-on' : ''\}`\} data-filters-door/);
+  assert.match(band, /\{wide && listed && \(\s*<Pressable className="xf-pill is-bar" \{\.\.\.mapDoor\}>/);
+  assert.doesNotMatch(band, /toggleSettings/);
   const chips = read('src/browse/band/SummaryChips.jsx');
-  assert.match(chips, /isStyle \? openStudio\(ts\) : openSettings\(\{ step: it\.step \|\| 'overview' \}\)/);
   assert.match(chips, /settingsSummary\(s\.model \?\? s, style, t/);
-  const css = read('src/styles/80-band.css');
-  assert.match(css, /scroll-snap-type: x proximity/);
-  assert.match(css, /min-height: var\(--tap\)/);
 });
 
 test('the style door is always the heart', () => {
@@ -49,7 +49,7 @@ test('the filter pane and its doors left the top of Explore', () => {
     assert.doesNotMatch(tab, re);
   }
   assert.doesNotMatch(read('src/browse/explore/OverviewHero.jsx'), /allFilters|<TripDock|strongChip/);
-  assert.match(tab, /useFrozenOrder\(frozen, toFreeze\)/);
+  assert.match(tab, /useFrozenOrder\(isActive && \(settingsOpen \|\| styleOpen\), /);
 });
 
 test('the frozen order keeps known rows in place and new ones after', () => {
@@ -61,17 +61,17 @@ test('the frozen order keeps known rows in place and new ones after', () => {
 
 // G12 round 2, m1: the phone fold resized its rows, so the top bar and the
 // list's column moved with it (CLS 0.42 at 360 de over one scroll).
-test('the phone fold slides the band with a transform; the list never moves', () => {
-  const css = read('src/styles/80-band.css');
-  assert.doesNotMatch(css, /grid-template-rows: 0fr/);
-  assert.match(css, /\.band\.is-phone\.is-tucked > \* \{ transform: translateY\(calc\(var\(--fold-a, 0px\) \* -1\)\); \}/);
-  assert.match(css, /transition: transform var\(--dur-2\) var\(--ease-out\), opacity var\(--dur-2\) var\(--ease-out\);/);
-  // The lists scroll under the band, its height their top padding and scroll padding.
-  assert.match(css, /html\.has-phone-band \.places-tab \{\s*top: 0;\s*padding-top: var\(--filter-h\);\s*scroll-padding-top: var\(--filter-h\);/);
-  assert.match(css, /prefers-reduced-motion: reduce\) \{[\s\S]*?\.band\.is-phone > \*,/);
+// K1, Explore's final round: the six kinds fold into a small row that hangs
+// outside the bar's own box, so the list under it still never moves.
+test('the folded row slides in with a transform; the list never moves', () => {
+  const css = read('src/styles/99-explore-f.css');
+  const row = css.match(/\.xf-minis\.is-folded \{([^}]*)\}/)[1];
+  assert.match(row, /position: absolute;/);
+  assert.match(row, /transform: translateY\(-14px\); pointer-events: none; visibility: hidden;/);
+  assert.match(css, /\.explore-tab\.xf-tab, \.places-tab\.xf-tab \{[^}]*padding: var\(--filter-h\) 0 0;/);
   const band = read('src/browse/band/ExploreBand.jsx');
-  assert.match(band, /band\.style\.setProperty\('--fold-a'/);
-  assert.match(band, /root\.classList\.add\('has-phone-band'\)/);
+  assert.match(band, /<FrontMinis className="is-folded" current=\{kind\} onPick=\{pickKind\} hidden=\{!past && !map\} \/>/);
+  assert.match(band, /setProperty\('--filter-h', `\$\{bar\.offsetHeight\}px`\)/);
 });
 
 // G12 judgement-9: the desktop tab row was overflow hidden (the phone rule),
@@ -92,14 +92,13 @@ test('every chip word is trimmed to its capitals and padded back to one line', (
   const css = read('src/styles/03-button.css');
   const block = css.match(/@supports \(text-box: trim-both cap alphabetic\) \{([\s\S]*?)\n\}/)[1];
   const [list] = block.split('{');
-  // Judgement-10: Settings, the List/Map switch, Together and the applied
-  // row's Clear all joined the list.
+  // Judgement-10: Settings, the List/Map switch and the applied row's Clear
+  // all joined the list (Together's door word left with the door, K1).
   for (const sel of ['.band-chip-text', '.band-filters-word', '.band-ask-word', '.band-settings-word', '.xquick-word', '.xap-text',
-    '.xap-clear > .btn-label', '.seg-icon + .seg-word', '.tg-door-word']) assert.ok(list.includes(sel), sel);
+    '.xap-clear > .btn-label', '.seg-icon + .seg-word']) assert.ok(list.includes(sel), sel);
   assert.match(block, /^\s*text-box: trim-both cap alphabetic;\s*padding-block: calc\(\(1lh - 1cap\) \/ 2\);/m);
   // The tabs and the header nav only where the icon stands beside the word.
   assert.match(block, /@media \(min-width: 769px\) \{\s*\.xcats-tab-label \{\s*text-box: trim-both cap alphabetic;\s*padding-block: calc\(\(1lh - 1cap\) \/ 2\);/);
   assert.match(block, /@media \(min-width: 1280px\) \{\s*\.header-nav-label \{\s*text-box: trim-both cap alphabetic;\s*padding-block: calc\(\(1lh - 1cap\) \/ 2\);/);
   assert.match(read('src/components/ui/Segmented.jsx'), /<span className="seg-word">\{o\.label\}<\/span>/);
-  assert.match(read('src/browse/filters/QuickChips.jsx'), /<span className="xquick-word">\{t\('filters\.clearAll'\)\}<\/span>/);
 });

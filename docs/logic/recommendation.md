@@ -252,11 +252,11 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### REC-033 Price lines, total and trip id
 - Decides: the slots, the total and the identity of a priced trip.
-- Rule: one quoteTrip call prices the trip; slots in registry order flight, stay, food, local, activities. Stay tier by priority (price private, balance home, comfort hotel3). Things to do is notYet: never in a sum. A slot question 7 left to the traveller still counts at its typical price. Lines are to the cent, the rounding cent going to the largest line so lines add to the total; the total is the sum of slots with a figure. Trip id = FNV-1a hash of country, places, gateway, nights and month; builds are memoised per answer set (8 per catalogue).
+- Rule: one quoteTrip call prices the trip; slots in registry order flight, stay, food, local, activities, extras (the style's souvenirs and margin, read from the quote's parts; no line without them). Stay tier by priority (price private, balance home, comfort hotel3). Things to do is notYet: never in a sum. A slot question 7 left to the traveller still counts at its typical price. Lines are to the cent, the rounding cent going to the largest line so lines add to the total; the total is the sum of slots with a figure. Trip id = FNV-1a hash of country, places, gateway, nights and month; builds are memoised per answer set (8 per catalogue).
 - Constant: `slots` in `continent-app/config/slots.json:4`; `byPriority` at `:13` = price private, balance home, comfort hotel3
 - Constant: `buildSlots` / `balanced` / `slotTotals` in `continent-app/src/lib/recommend/slots.js:117`, `:135`, `:167`
 - Constant: `tripId` in `continent-app/src/lib/recommend/trips.js:35`; `MEMO_SIZE` at `:203` = 8
-- Test: `continent-app/tests/recommendSlots.test.mjs` :: "the registry: five slots in order, things to do not yet"
+- Test: `continent-app/tests/recommendSlots.test.mjs` :: "the registry: six slots in order, things to do not yet, the style's extras last"
 - Test: `continent-app/tests/recommendSlots.test.mjs` :: "every trip has every slot; things to do is NotYet and out of the sum"
 - Test: `continent-app/tests/recommendSlots.test.mjs` :: "a slot the traveller chooses still counts at its typical price"
 - Test: `continent-app/tests/recommendTrips.test.mjs` :: "the same answers give the same trips, with the same ids"
@@ -301,15 +301,15 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### REC-038 Doors: flight first and "I know where"
 - Decides: the trips the "Find my flight first" and "I know where I'm going" doors show.
-- Rule: flight first builds one-base trips from up to 48 places (named places, else up to 4 per matched country, else the 4 best rated places with a photo per country), only where a swept gateway exists, one row per arrival airport; drops a trip whose flight or total a person is over the budget; sorts by the group flight price, then stops, then id; at most 30 rows. "I know where": the named towns (up to 4) are the route in the order named, nights split the planner's way; with only countries named, the finder's top-ranked trip.
+- Rule: flight first builds one-base trips from up to 48 places (named places, else up to 4 per matched country, else the 4 best rated places with a photo per country), only where a swept gateway exists, one row per arrival airport; drops a trip whose flight or total a person is over the budget; sorts by the group flight price, then stops, then id; at most 30 rows. "I know where": the named towns (up to 4) are the route, ordered from home by `routeOrder` (G12 B4), nights split the planner's way; with only countries named, the finder's top-ranked trip.
 - Constant: `FLIGHT_FIRST` in `continent-app/src/lib/recommend/doorTrips.js:36` = pool 48, perCountry 4, rows 30
 - Constant: `flightRows` / `knowTrip` in `continent-app/src/lib/recommend/doorTrips.js:139` and `:177`
 - Test: `continent-app/tests/doors.test.mjs` :: "Find my flight first: one row a place, cheapest flight for the group first, each with both legs"
 - Test: `continent-app/tests/doors.test.mjs` :: "Find my flight first is narrowed by the answers: a named country, the budget"
-- Test: `continent-app/tests/doors.test.mjs` :: "I know where: the named towns are the route, in the order named, the nights split"
+- Test: `continent-app/tests/doors.test.mjs` :: "I know where: the named towns are the route, routed from home, the nights split"
 
 ### REC-039 For you is offered only where it can score
-- Decides: when the Explore sort and the filter sheet list "For you".
+- Decides: when the Explore sort lists "For you".
 - Rule: only for a taste with a like, a size other than mix, or a quiet answer (`forYouOffered`, owner default 10, E-10). A party, a lifestyle or no car alone cannot move the order, so the sort is not offered. Equal ratings sort by fame, then id (`byRating`, E-6). The finder's memo key holds every settings field the build reads (`FINDER_INPUTS`, H-3); ready trips fold into one card only when shape, way and cities match (`variantKey`, H-14); with flights booked the whole-trip-or-flights-first question is not asked (H-9).
 - Test: `continent-app/tests/quickWins0b.test.mjs` :: "E-10: For you is offered only to a taste the match can score"
 

@@ -34,11 +34,12 @@
    }
   },
   "ask/scope.js": {
-   "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Carta lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Counts and head counts, not a euro amount",
+   "why": "Ask scope rule thresholds, measured on the shipped catalogue and gazetteer in wave 3b (E7): 3 catalogue places naming a region separates regions from towns Viantra lacks (Burgundy 3, Murren 2); a gazetteer town of 10000 people is a town, a village namesake of a region (Zeeland 4750) is not; a lower-case word is a place only for a town of 20000. Two records of one town stand at most 30 km apart. Counts, head counts and km, not a euro amount",
    "names": [
     "REGION_MENTIONS",
     "TOWN_POP",
-    "LOWERCASE_TOWN_POP"
+    "LOWERCASE_TOWN_POP",
+    "SAME_KM"
    ]
   },
   "ask/reply.js": {
@@ -101,9 +102,13 @@
   "bootSplash.js": {
    "why": "screen, layout, image, storage or protocol size or timing; not a euro amount",
    "names": [
-    "INTRO_MS",
     "SLOW_MS",
-    "LIFT_MS"
+    "FADE_MS",
+    "LAST_FADE_MS",
+    "NAME_MS",
+    "OPEN_AT",
+    "RECENT_MS",
+    "ZOOM_MS"
    ]
   },
   "cardFillings.js": {
@@ -585,7 +590,8 @@
    "names": [
     "FLIGHT_PULL",
     "TASTE_STEP",
-    "TASTE_CAP"
+    "TASTE_CAP",
+    "CENT"
    ],
    "ruleNumbers": {
     "TASTE_STEP": "E6 one place ranker: a ranker weight; moves to config with E6 (ROADMAP G4)",
@@ -909,11 +915,130 @@
     "KNOWN_MAX"
    ]
   },
-  "wizardTransit.js": {
-   "why": "a limit, threshold, share or scoring cut that is not a euro amount (counts, scores, hours, distances); a number in it that behaves like a rule is tagged per name under ruleNumbers with its engine wave",
+  "ask/kinds.js": {
+   "why": "Ask's own cuts: water of 22 C counts as warm, a place named beside another is near within 50 km; degrees and km, not a euro amount",
    "names": [
-    "AIRPORT_SEARCH_KM",
-    "MAX_AIRPORTS"
+    "NEAR_KM",
+    "WATER_C"
+   ],
+   "ruleNumbers": {
+    "WATER_C": "E5 one month: the warm-water cut-off in Ask; moves to config with E5 (ROADMAP G4)"
+   }
+  },
+  "circles/window.js": {
+   "why": "milliseconds in a day; not a euro amount",
+   "names": [
+    "DAY"
+   ]
+  },
+  "photoTop.js": {
+   "why": "the status bar strip in px; not a euro amount",
+   "names": [
+    "STRIP_REACH"
+   ]
+  },
+  "placeFrameFacts.js": {
+   "why": "how many facts a place's frame shows, the height in m that is worth naming, the letters a short name has; not a euro amount",
+   "names": [
+    "FRAME_FACTS",
+    "HIGH_PLACE_M",
+    "SHORT_NAME"
+   ]
+  },
+  "plan/openJaw.js": {
+   "why": "two airports within 50 km are a like way home; km, not a euro amount",
+   "names": [
+    "LIKE_WAY_KM"
+   ]
+  },
+  "plan/seed.js": {
+   "why": "the seed's version and how many places and stops it carries; not a euro amount",
+   "names": [
+    "MAX_PLACES",
+    "MAX_STOPS",
+    "SEED_VERSION"
+   ]
+  },
+  "plan/seedWriters.js": {
+   "why": "a stop on a walk sleeps in the catalogue town within 25 km; km, not a euro amount",
+   "names": [
+    "NEAR_KM"
+   ]
+  },
+  "price/extras.js": {
+   "why": "the most a traveller can type for souvenirs a person, an input cap, never a price we set",
+   "names": [
+    "SOUVENIR_MAX"
+   ]
+  },
+  "price/receiptDiff.js": {
+   "why": "a difference under one euro reads as no difference on the receipt; a display floor, never a price",
+   "names": [
+    "MIN_DIFF"
+   ]
+  },
+  "recommend/alternatives.js": {
+   "why": "how many nearby bases and checked windows the levers try, days and months, and one euro as the least saving worth showing; search limits and a display floor, never a price",
+   "names": [
+    "DAY_MS",
+    "MIN_SAVING",
+    "MIN_WINDOWS",
+    "NEARBY_TRIES",
+    "WEEK_MONTHS",
+    "WEEK_NEAR_DAYS"
+   ]
+  },
+  "recommend/early.js": {
+   "why": "a rounding tolerance for comparing floats; not a euro amount",
+   "names": [
+    "EPS"
+   ]
+  },
+  "recommend/flightDays.js": {
+   "why": "how many nights a cheaper flight may move the trip; nights, not a euro amount",
+   "names": [
+    "MAX_NIGHTS_CHANGE"
+   ]
+  },
+  "recommend/moreLess.js": {
+   "why": "how far a more or less tap moves a taste weight and its caps; shares and counts, not a euro amount",
+   "names": [
+    "LESS_CAP",
+    "LESS_FROM",
+    "LESS_STEP",
+    "LIKE_MAX",
+    "LIKE_MIN"
+   ]
+  },
+  "recommend/moreSearch.js": {
+   "why": "how many trips a wider search tries and adds, nights and milliseconds; counts, not a euro amount",
+   "names": [
+    "DAY_MS",
+    "LANDER_SAME",
+    "LANDER_TRIES",
+    "LIBRARY_MAX",
+    "LIBRARY_TRIES",
+    "NIGHTS_SLACK",
+    "ROW_MIN"
+   ]
+  },
+  "recommend/rows.js": {
+   "why": "how many rows and cards the result shows, 20 C as warm and crowd tier 1 as quiet; counts and cut-offs, not a euro amount",
+   "names": [
+    "MAX_ROWS",
+    "QUIET_MAX",
+    "ROW_CARDS",
+    "ROW_MIN_NEW",
+    "WARM_MIN"
+   ],
+   "ruleNumbers": {
+    "WARM_MIN": "E5 one month: the warm-day cut-off of the result rows; moves to config with E5 (ROADMAP G4)"
+   }
+  },
+  "whereabouts.js": {
+   "why": "how far away still reads as near the home area, 250 km; km, not a euro amount",
+   "names": [
+    "WHERE_NEAR_KM"
    ]
   }
  }

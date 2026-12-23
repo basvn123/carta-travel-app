@@ -4,12 +4,12 @@ import { Button, Chip } from '../../components/ui/index.js';
 import { HouseIcon } from '../../components/HouseIcons.jsx';
 import { usePaywall } from '../../hooks/usePaywall.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { TIERS, TIER_ORDER, formatPrice, monthlyCents } from '../../lib/pricing.js';
+import { TIERS, TIER_ORDER, PASSES_ON, formatPrice, monthlyCents } from '../../lib/pricing.js';
 import { useMedia, useReveal } from './useHome.js';
 
 /**
  * The plans (T606, owner D9: they stay on the home page; the owner's Linear
- * pricing reference, in Carta's light colours). The three plans as columns
+ * pricing reference, in Viantra's light colours). The three plans as columns
  * split by hairlines, no boxes (the free sentence left the home page, owner
  * 2026-10-31, T959): name, price, what it is for, and
  * what it holds as a short tick list. One secondary door opens the prices;
@@ -34,6 +34,7 @@ export function HomePlans() {
     if (tier.id === 'year') return t('pass.yearNote', { n: tier.periodDays, month: formatPrice(monthlyCents(tier.id)) });
     return null;
   };
+  if (!PASSES_ON) return null; // no pass to show while the app is free
   return (
     <section className="hv-section hv-plans" aria-labelledby="hv-plans-title" {...reveal}>
       <h2 id="hv-plans-title" className="hv-h2">{t('home.priceTitle')}</h2>

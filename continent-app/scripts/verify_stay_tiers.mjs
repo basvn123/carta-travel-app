@@ -78,7 +78,7 @@ const waitForServer = async () => {
 };
 
 
-const STUDIO = '.fsheet.sst[role="dialog"]';
+const STUDIO = '.sst-page[role="dialog"]';
 
 // Style Studio (G12, 2026-11-18): the bed is set in the studio's step 2,
 // "Where do you sleep and eat?", behind the corner disc. A first visit has
@@ -158,7 +158,7 @@ try {
   if (!sheet) throw new Error('the corner disc does not lead to the studio');
   // T1089: three sleep tiles (Hostel, Home, Hotel); the exact bed is a
   // segmented row under the chosen tile (Dorm bed / Private room; 2 to 5 star).
-  const stayTiles = sheet.locator('.sst-spend .sst-tiles').first().locator('[role="radio"]');
+  const stayTiles = sheet.locator('.stp-screen.is-stay .stp-tiles').first().locator('[role="radio"]');
   const nTiles = await stayTiles.count();
   console.log('studio sleep tiles:', nTiles);
   if (nTiles !== 3) fail(`expected 3 sleep tiles in the studio, got ${nTiles}`);
@@ -167,23 +167,23 @@ try {
   // All the star grades still reachable, one tap deeper.
   await stayTiles.filter({ hasText: 'Hotel' }).first().click();
   await page.waitForTimeout(500);
-  const nGrades = await sheet.locator('.sst-kind [role="radio"]').count();
+  const nGrades = await sheet.locator('.stp-screen.is-stay .stp-sec:first-of-type .stp-track [role="radio"]').count();
   if (nGrades !== 4) fail(`expected 4 hotel grades (2 to 5 star) behind the hotel tile, got ${nGrades}`);
   await page.screenshot({ path: `${SHOTS}/stay-tiers-studio.png` });
 
   await stayTiles.filter({ hasText: 'Hostel' }).first().click();
   await page.waitForTimeout(500);
-  await sheet.locator('.sst-kind [role="radio"]', { hasText: 'Dorm bed' }).first().click();
+  await sheet.locator('.stp-screen.is-stay .stp-sec:first-of-type .stp-track [role="radio"]', { hasText: 'Dorm bed' }).first().click();
   await page.waitForTimeout(500);
-  // Save from step 4 ("Save style").
+  // Save from the bar's Save pill on step 4.
   for (let i = 0; i < 2; i += 1) {
     await sheet.getByRole('button', { name: 'Next', exact: true }).click();
     await page.waitForTimeout(400);
   }
-  await sheet.getByRole('button', { name: 'Save style', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForTimeout(1200);
   if (!/[?&]st=dorm/.test(page.url())) fail(`stay tier not in the URL after Save: ${page.url()}`);
-  const meta = (await sheet.locator('.sst-meta').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const meta = (await sheet.locator('.stp-card-facts').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   if (!/Dorm bed/i.test(meta)) fail(`the style card says "${meta}", not Dorm bed`);
   await page.keyboard.press('Escape');
   await page.waitForTimeout(600);

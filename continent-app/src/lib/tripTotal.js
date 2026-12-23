@@ -30,7 +30,7 @@ export {
 
 /**
  * The trip's receipt lines in one fixed order, each marked for what it is:
- * 'est' a Carta estimate, 'yours' a figure the traveller typed, 'flight'
+ * 'est' a Viantra estimate, 'yours' a figure the traveller typed, 'flight'
  * Google Flights' price with its airline and check time (`leg`), 'missing'
  * a way there or home nobody has priced yet (no flight found, or not flown).
  * Every screen and the PDF render these lines; none adds its own.
@@ -56,7 +56,6 @@ export function tripLines(priced) {
   }
   // T861: the way to the home airport and back, an estimate.
   if (parts.airport > 0) lines.push({ key: 'airport', eur: parts.airport, kind: 'est', access: cartaFlight?.access || null });
-  if (parts.transfers > 0) lines.push({ key: 'transfers', eur: parts.transfers, kind: 'est' });
   if (parts.between > 0 || legs.some(Boolean)) {
     const legRows = legs.filter((l) => l && l.ground_total != null);
     const allOwn = legRows.length > 0 && legRows.every((l) => l.own);
@@ -69,6 +68,9 @@ export function tripLines(priced) {
   const bedsOwn = bedRows.length > 0 && bedRows.every((s) => s.ownAccom);
   lines.push({ key: 'beds', eur: parts.beds, kind: bedsOwn ? 'yours' : 'est', mixed: !bedsOwn && bedRows.some((s) => s.ownAccom) });
   lines.push({ key: 'days', eur: parts.days, kind: 'est' });
+  // K1 round 4: the travel style's own extras, the traveller's figures.
+  if (parts.souvenirs > 0) lines.push({ key: 'souvenirs', eur: parts.souvenirs, kind: 'yours' });
+  if (parts.margin > 0) lines.push({ key: 'margin', eur: parts.margin, kind: 'yours' });
   // E1 (price/gaps.js): a stop with no bed price added nothing to the beds line
   // above, so the receipt names it ("Without beds in {city}") and the total
   // reads as partial. The figure itself stays the engine's (V1).

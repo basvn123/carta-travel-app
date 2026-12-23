@@ -64,7 +64,7 @@ async function waitPriced(ms = 60000) {
 }
 
 await page.goto(`${BASE}/?tab=plan`, { waitUntil: 'domcontentloaded' });
-await page.waitForSelector('.pf-open, .pfh-new', { timeout: 60000 });
+await page.waitForSelector('.pfx-go', { timeout: 60000 });
 await page.getByRole('button', { name: 'Start planning' }).first().click();
 
 // Tell, then Who, on their defaults.

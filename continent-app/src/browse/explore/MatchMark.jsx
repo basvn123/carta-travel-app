@@ -1,4 +1,5 @@
 import React from 'react';
+import { localTownName } from '../../lib/townNames.js';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../i18n/index.jsx';
 import { CloseIcon, HeartIcon } from '../../components/Icons.jsx';
@@ -63,7 +64,7 @@ export function WhyPopover({ f, place, anchorRef, onClose }) {
   const id = React.useId();
   if (!m) return null;
   const body = <WhyBody f={f} m={m} styleName={styleName} t={t} lang={lang} />;
-  const shell = { title: place?.city || '', onClose, anchorRef, labelId: `why-${id}`, closeLabel: t('explore.map.close') };
+  const shell = { title: localTownName(place?.id, place?.city, lang), onClose, anchorRef, labelId: `why-${id}`, closeLabel: t('explore.map.close') };
   if (float) return <WhyFloat {...shell}>{body}</WhyFloat>;
   return <SheetShell {...shell} width={FLOAT_W} className="xwhy-pop">{body}</SheetShell>;
 }
@@ -111,7 +112,12 @@ function WhyFloat({ title, labelId, closeLabel, anchorRef, onClose, children }) 
     if (!a || !el) return;
     const r = a.getBoundingClientRect();
     const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    // K1 (reel tabs v2): below 1024 px the dock holds the window's foot, so
+    // the room below ends at its top (at 820 a mark near the foot opened
+    // down, behind the dock; verify_map round2 why).
+    const dock = document.querySelector('.bottom-nav');
+    const dockTop = dock && dock.getClientRects().length ? dock.getBoundingClientRect().top : Infinity;
+    const vh = Math.min(window.innerHeight, dockTop);
     const w = Math.min(FLOAT_W, vw - 2 * EDGE);
     const h = el.offsetHeight;
     const below = vh - r.bottom - GAP - EDGE;

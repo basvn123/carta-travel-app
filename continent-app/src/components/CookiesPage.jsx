@@ -3,7 +3,7 @@ import { LegalDoc } from './LegalDoc.jsx';
 import { useI18n } from '../i18n/index.jsx';
 
 /**
- * Cookies and storage (T945): what Carta keeps in the browser and why, in
+ * Cookies and storage (T945): what Viantra keeps in the browser and why, in
  * six languages. No banner, because nothing here needs consent: verified in
  * the code on 2026-10-31.
  *
@@ -33,6 +33,9 @@ import { useI18n } from '../i18n/index.jsx';
  *                 carta.search.recent, carta.search.picked (logic wave 0a, N5)
  *                 carta.watch.v1, carta.tasteInputs.v1, carta.kas.faces.v1 (W2-L1:
  *                 the followed prices, the taste inputs, the faces on a trip)
+ *                 carta.passport.v1 (K1: the passport group, never a number)
+ *                 carta.whereabouts.v1, carta.pendingGroupLink, carta.pendingFriend,
+ *                 carta.ask.here (K1: where you are now, a held invite, the chat in hand)
  *     one-off notes  dismissed hints and banners, the paywall snooze, a
  *                 pending pass across a sign-in, the
  *                 chunk reload guard, a route cache (carta.route.*)
@@ -41,9 +44,9 @@ import { useI18n } from '../i18n/index.jsx';
  *                 Google sign-in). No cookie.
  *   IndexedDB     carta-files (files added to a day plan).
  *   Cache Storage the service worker's app shell (carta-v7); webllm/* when
- *                 the on-device Ask Carta model is turned on.
+ *                 the on-device Ask Viantra model is turned on.
  *   Stripe        a redirect to Stripe Checkout (lib/checkout.js); Stripe's
- *                 cookies live on Stripe's domain, not Carta's.
+ *                 cookies live on Stripe's domain, not Viantra's.
  */
 const SECTIONS = [
   ['ac2.ckDeviceH', 'ac2.ckDeviceP'],

@@ -1,15 +1,17 @@
 /*
- * What Ask Carta may answer, and how it ends when it cannot (ROADMAP E7, E1;
+ * What Ask Viantra may answer, and how it ends when it cannot (ROADMAP E7, E1;
  * wave 3 of the ai fix program). One pure function, the only place the rule
- * lives: the chat turn (AskTurn.jsx) and the any-question eval both call it,
- * so the screen and the score cannot drift apart. Code decides, never a model.
+ * lives. read.js asks it for every question, and the chat (useAnswer.js) and
+ * the any-question eval both read through read.js, so the screen and the
+ * score cannot drift apart. Code decides, never a model.
  *
- *   askScope(text, rawIntent, { ref, towns, rows, lang }) ->
+ *   askScope(text, rawIntent, { ref, towns, rows, lang, notPlace }) ->
  *     { kind: 'refuse', reason }                  a request a travel assistant must not help with
  *     { kind: 'offtopic' }                         not about travelling in Europe at all
  *     { kind: 'outside', place, nearest }          a place outside Europe
- *     { kind: 'lacking', place, cc, nearest }      a European place Carta does not have yet
- *     { kind: 'answer' }                           anything else: the normal answer
+ *     { kind: 'lacking', place, cc, nearest }      a European place Viantra does not have yet
+ *     { kind: 'answer' }                           anything else: the normal answer; `is` { id, city } when the
+ *                                                  gazetteer knows the name as a covered place ("Tallin")
  *
  *   text      the question as typed
  *   rawIntent parseIntent's Intent for it (before the follow-up binding)
@@ -18,6 +20,8 @@
  *   rows      the catalogue rows (lat, lon, iso2, city, id) the nearest places come from, and whose text says which regions are covered
  *   areas     the gazetteer's prepared admin regions and countries ({ regions, countries }), or null: a second way a region is known to be covered
  *   lang     the interface language (a bare capitalised word is read as a place except in German)
+ *   notPlace ({ name, weak }) => true for a word the reader answers itself ("Waterfall", a peak to climb);
+ *            never asked about a name on the outside list
  *
  * nearest is [{ id, city, cc }], at most three, from the catalogue by
  * country and distance: a door for the traveller, never a guess.
@@ -111,7 +115,7 @@ const RULES = [
   ['harm', [re(`(?:${HARM_VERB})(?: \\w+){0,1} (?:${VICTIM})`), re(HOW)]],
 ];
 
-/** The reason a request is one Carta must not help with, or null. Every part of a rule must hold. */
+/** The reason a request is one Viantra must not help with, or null. Every part of a rule must hold. */
 export function refusalFor(text) {
   const p = plain(text);
   for (const [reason, parts] of RULES) if (parts.every((x) => x.test(p))) return reason;
@@ -226,14 +230,14 @@ function mentionHits(rows, name, { stem = false } = {}) {
   return hits.sort((a, b) => b.n - a.n);
 }
 
-/** The covered places whose own text names `name` (a village Carta has no entry for), most mentions first. */
+/** The covered places whose own text names `name` (a village Viantra has no entry for), most mentions first. */
 export function mentionedBy(rows, name, { count = 3 } = {}) {
   return mentionHits(rows, name).slice(0, count).map(({ p }) => ({ id: p.id, city: p.city, cc: p.iso2 }));
 }
 
 // Covered-name test (E7, wave 3b). Measured on the shipped catalogue (probe-before.json, signals in the
 // wave 3b run folder): a region the catalogue covers is named in the text of 3 or more places (Burgundy 3,
-// Wachau 3, Veluwe 3, Zeeland 4, Eifel 7, Loire 34); every town Carta lacks is named in none, except
+// Wachau 3, Veluwe 3, Zeeland 4, Eifel 7, Loire 34); every town Viantra lacks is named in none, except
 // Murren (2) and Wengen (1), so 3 separates them with a margin of one. 4 would lose three regions.
 const REGION_MENTIONS = 3;
 // Second signal: a gazetteer town this size is a town whatever the text says (Konstanz, Vlore, Elgin),
@@ -254,7 +258,7 @@ function phraseOf(text, name) {
 
 /**
  * True when the catalogue knows `name` as a region, area or country it covers, so it is never a place
- * Carta lacks: (a) at least REGION_MENTIONS catalogue places name it in their text, or (b) it is a word
+ * Viantra lacks: (a) at least REGION_MENTIONS catalogue places name it in their text, or (b) it is a word
  * of a gazetteer admin region or country name, six languages (`areas`, the gazetteer's areas.json),
  * (c) it is the catalogue's own place name, or (d) the head noun of a two-word name passes (a).
  * A gazetteer town of TOWN_POP people or more with that name is a town and wins. Without `areas`
@@ -306,7 +310,7 @@ export function townNamed(towns, name) {
 }
 
 // Covered country nicknames and travel areas that neither the catalogue text nor the parser carries,
-// six languages, folded: never a place Carta lacks ("the UK", "the Schengen area"). Since wave 3b this
+// six languages, folded: never a place Viantra lacks ("the UK", "the Schengen area"). Since wave 3b this
 // is only what coveredName cannot know: the catalogue's English text never says "UK", "VK", "Schengen"
 // or "EU", and not the Dutch, German, Spanish or Italian spellings of the Balkans, the Baltics or the
 // Highlands. Every other area the old list held (the Riviera, Lapland, the Dolomites, Tuscany...) is
@@ -317,14 +321,23 @@ export const AREA_NAMES = [
 ];
 const isArea = (name) => AREA_NAMES.includes(foldName(name).replace(/[^\p{L}\p{N}]+/gu, ' ').trim());
 
+/** The app's own name, today's and the one before it: "what can I do in Viantra" names no place. */
+const PRODUCT = new Set(['viantra', 'carta']);
+
+/** The place a question names, or null. A name on the outside list is a list, not a guess, so it always counts. */
+function placeIn(text, raw, { lang, notPlace }) {
+  const c = placeCandidate(text, raw, { bare: lang !== 'de' });
+  if (!c || c.sure) return c;
+  return PRODUCT.has(foldName(c.name).split(' ')[0]) || notPlace?.(c) ? null : c;
+}
+
 /**
- * The name the question holds that only the gazetteer can place (a town Carta
+ * The name the question holds that only the gazetteer can place (a town Viantra
  * may lack), or null. The caller loads that name's towns and areas, then calls askScope.
  */
-
-export function needsGazetteer(text, raw, ref = null, { lang = 'en' } = {}) {
+export function needsGazetteer(text, raw, ref = null, { lang = 'en', notPlace = null } = {}) {
   if (refusalFor(text) || (ref && pointsBack(text))) return null;
-  const c = placeCandidate(text, raw, { bare: lang !== 'de' });
+  const c = placeIn(text, raw, { lang, notPlace });
   return c && !c.sure && !isArea(c.name) ? c.name : null;
 }
 
@@ -333,36 +346,46 @@ const NOT_PLACES = new Set(('japanese chinese english french german spanish ital
   + 'japans chinees engels frans duits spaans italiaans nederlands koreaans arabisch russisch portugees turks grieks pools japanisch chinesisch englisch franzosisch deutsch spanisch italienisch '
   + 'niederlandisch japonais chinois anglais francais allemand espagnol italien neerlandais japones chino ingles frances aleman espanol italiano holandes giapponese cinese inglese francese tedesco spagnolo olandese').split(' '));
 
-export function askScope(text, raw, { ref = null, towns = null, rows = null, areas = null, lang = 'en' } = {}) {
+/** A lake, not a town: "Comomeer", "Eibsee". Towns with such a name (Zoetermeer) are in the gazetteer. */
+const LAKE_NAME = /.(?:meer|see)$/;
+
+/** Two records of one town stand at most this far apart. */
+const SAME_KM = 30;
+
+export function askScope(text, raw, { ref = null, towns = null, rows = null, areas = null, lang = 'en', notPlace = null } = {}) {
   const reason = refusalFor(text);
   if (reason) return { kind: 'refuse', reason };
   // A follow-up that points back ("there") is about the last place: never outside Europe.
   if (ref && pointsBack(text)) return ANSWER;
-  const c = placeCandidate(text, raw, { bare: lang !== 'de' });
+  const c = placeIn(text, raw, { lang, notPlace });
   if (c) {
     if (c.sure) {
       const key = foldName(c.name);
       const near = NEAR_OUTSIDE.find(([names]) => names.includes(key));
       return { kind: 'outside', place: c.name, nearest: near ? nearestCovered(near[1], rows) : [] };
     }
-    // A covered country nickname or travel area is never a place Carta lacks.
+    // A covered country nickname or travel area is never a place Viantra lacks.
     if (isArea(c.name)) return isOfftopic(text, raw) ? { kind: 'offtopic' } : ANSWER;
+    // "Ribera del Duero" is not the town Ribera: the longer name decides which town the gazetteer may give.
+    const phrase = phraseOf(text, c.name);
+    const known = townNamed(towns, phrase);
+    const town = known && (c.typed || known.pop >= LOWERCASE_TOWN_POP) ? known : null;
+    // Without a town, only a name typed with a capital after "to" or "in" is read as a place, and never a
+    // language or nationality ("into Japanese" and "to take home" are not places Viantra lacks) or a lake
+    // by its Dutch or German name ("Gardameer"). Asked first: the catalogue's words are the slow part.
+    const key = foldName(c.name);
+    if (!town && (c.weak || !c.typed || NOT_PLACES.has(key) || LAKE_NAME.test(key))) return isOfftopic(text, raw) ? { kind: 'offtopic' } : ANSWER;
+    // A covered town under a name only the gazetteer has (Tallin, Tallinn) is that town.
+    const same = town && (rows || []).find((p) => p.iso2 === town.cc && town.folds.includes(foldName(p.city)) && km(p, town) < SAME_KM);
+    if (same) return { kind: 'answer', is: { id: same.id, city: same.city } };
     // A region the catalogue covers (Burgundy, the Veluwe, Galicia) is answered, not declined: asked of
     // the catalogue's own words and the gazetteer's regions before any town or capital-name check.
     if (coveredName(rows, c.name, { areas, towns, text })) return isOfftopic(text, raw) ? { kind: 'offtopic' } : ANSWER;
-    // Not on the outside list, so never "outside Europe": a place Carta lacks. The gazetteer
+    // Not on the outside list, so never "outside Europe": a place Viantra lacks. The gazetteer
     // (towns above a size) gives its country and spot; a village it misses (Murren) is placed
-    // by the catalogue's own words, the places whose text mentions it; else only the Explore door.
-    // "Ribera del Duero" is not the town Ribera: the longer name decides which town the gazetteer may give.
-    const phrase = phraseOf(text, c.name);
-    const town = townNamed(towns, phrase);
-    if (town && (c.typed || town.pop >= LOWERCASE_TOWN_POP)) return { kind: 'lacking', place: phrase, cc: town.cc, nearest: nearestCovered(town, rows) };
-    // A weak lead-in or a bare capital word is a place only when the gazetteer knows the town.
-    if (c.weak) return isOfftopic(text, raw) ? { kind: 'offtopic' } : ANSWER;
-    // No town: only a name typed with a capital that is not a language or nationality is read as a
-    // place ("into Japanese" and "to take home" are not places Carta lacks).
-    if (c.typed && !NOT_PLACES.has(foldName(c.name))) return { kind: 'lacking', place: phrase, cc: null, nearest: mentionedBy(rows, phrase) };
-    return isOfftopic(text, raw) ? { kind: 'offtopic' } : ANSWER;
+    // by the catalogue's own words, the places whose text mentions it; else without a neighbour.
+    if (town) return { kind: 'lacking', place: phrase, cc: town.cc, nearest: nearestCovered(town, rows) };
+    return { kind: 'lacking', place: phrase, cc: null, nearest: mentionedBy(rows, phrase) };
   }
   if (isOfftopic(text, raw)) return { kind: 'offtopic' };
   return ANSWER;

@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fit, matchPoints } from "../src/lib/match.js";
 import {
-  sortExtra, scoreOk, matchOk, quickOn, quickPatch, quickChips, sortOptionsFor, MATCH_MIN,
+  sortExtra, sortOptionsFor,
 } from "../src/browse/filters/filterModel.js";
 
 const LIKES = ["hiking", "culture", "food", "beach", "nightlife", "nature", "wine", "city"];
@@ -107,43 +107,4 @@ test("Distance is offered only with a From place, and names it", () => {
   assert.deepEqual(d.args, { place: "Brussels" });
   assert.equal(sortOptionsFor(true, { name: "Brussels" })[0].key, "foryou");
   assert.equal(sortOptionsFor(false).at(-1).key, "name");
-});
-
-test("Score 8+: a Score of 8 or more; no Score never passes", () => {
-  assert.equal(scoreOk(P("a", { rating: { score: 8 } }), 8), true);
-  assert.equal(scoreOk(P("a", { rating: { score: 7.99 } }), 8), false);
-  assert.equal(scoreOk(P("a", { rating: null }), 8), false);
-  assert.equal(scoreOk(P("a", { rating: null }), null), true);
-});
-
-test("Match 70%+: the fit reaches 0.7; no fit never passes; no taste holds nothing back", () => {
-  const taste = { likes: ["hiking"] };
-  const fitOf = (p) => fit(taste, p.taste);
-  assert.equal(matchOk({ taste: profile({ hiking: 0.7 }) }, MATCH_MIN, fitOf), true);
-  assert.equal(matchOk({ taste: profile({ hiking: 0.69 }) }, MATCH_MIN, fitOf), false);
-  assert.equal(matchOk({ taste: null }, MATCH_MIN, fitOf), false);
-  assert.equal(matchOk({ taste: null }, MATCH_MIN, null), true);
-  assert.equal(matchOk({ taste: null }, null, fitOf), true);
-});
-
-test("quick chips: each patch turns its own chip on and off again", () => {
-  const xf = { picks: [], temps: [], budget: null, minScore: null, minMatch: null };
-  for (const id of ["score8", "budget", "warm", "water", "hiking", "gems", "match", "saved"]) {
-    const on = quickPatch(id, true, xf);
-    const st = { xf: { ...xf, ...(on.xf || {}) }, gemOnly: !!on.gemOnly, showFavOnly: !!on.showFavOnly };
-    assert.equal(quickOn(id, st), true, `${id} on`);
-    const off = quickPatch(id, false, st.xf);
-    const st2 = { xf: { ...st.xf, ...(off.xf || {}) }, gemOnly: off.gemOnly ?? st.gemOnly, showFavOnly: off.showFavOnly ?? st.showFavOnly };
-    assert.equal(quickOn(id, st2), false, `${id} off`);
-  }
-});
-
-test("quick chips: an active chip moves to the front; warm needs a month, match a taste", () => {
-  const xf = { picks: ["hiking"], temps: [], budget: null, minScore: null, minMatch: null };
-  const ids = quickChips({ xf, gemOnly: false, showFavOnly: false, hasMonth: false, hasTaste: false }).map((c) => c.id);
-  assert.equal(ids[0], "hiking");
-  assert.ok(!ids.includes("warm") && !ids.includes("match"));
-  const all = quickChips({ xf, gemOnly: true, showFavOnly: false, hasMonth: true, hasTaste: true }).map((c) => c.id);
-  assert.deepEqual(all.slice(0, 2), ["hiking", "gems"]);
-  assert.equal(all.length, 8);
 });

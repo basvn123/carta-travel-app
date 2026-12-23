@@ -4,7 +4,7 @@
  *
  * Four things a traveller makes live in this browser first, so they work
  * signed out: the trips kept from the trip finder (carta.keptTrips.v1),
- * Carta's trips they bookmarked (carta.savedJourneys.v1), the trips in
+ * Viantra's trips they bookmarked (carta.savedJourneys.v1), the trips in
  * progress on the Plan home (carta.trips.v1) and the one trip kept without an
  * account (carta.deviceTrip.v1). Signed in, this module mirrors them into the
  * account (table account_things, migration 065), so a second device gets
@@ -47,6 +47,7 @@ import {
 import { DEVICE_TRIP_KEY, loadDeviceTrip } from '../planner/deviceTripStore.js';
 import { syncKeys } from '../lib/stateKeys.js';
 import { THINGS_CHANGED } from '../lib/thingsChanged.js';
+import { applySyncedPlaces, placesForSync, placesTime } from '../planner/flow/flowMemory.js';
 
 export const SYNC_KEY = 'carta.accountSync.v1';
 export const KINDS = ['kept', 'journey', 'trip', 'device_trip'];
@@ -174,7 +175,13 @@ const tripAdapter = {
         const live = readKeys(storage);
         if (hasContent(live)) body = { ...e, keys: live };
       }
-      out.set(e.id, { body, stamp: toMs(e.updatedAt) || null });
+      // K1 Plan round 2 (d03): the step the draft stands on rides along, so
+      // another device resumes there; a newer step is a newer copy.
+      const { place: _old, ...rest } = body;
+      const place = placesForSync(e.id, storage);
+      body = place ? { ...rest, place } : rest;
+      const stamp = Math.max(toMs(e.updatedAt) || 0, placesTime(place)) || null;
+      out.set(e.id, { body, stamp });
     }
     return out;
   },
@@ -189,8 +196,12 @@ const tripAdapter = {
     const byId = new Map(rec.trips.map((e) => [e.id, e]));
     const trips = [];
     for (const [id, x] of next) {
+      // The step lives in the place memory (flowMemory), not in the entry;
+      // the newer step wins there, the open trip's included.
+      const { place, ...body } = x.body || {};
+      if (place) applySyncedPlaces(id, place, storage);
       if (id === rec.activeId && byId.has(id)) trips.push(byId.get(id));
-      else trips.push({ ...x.body, id });
+      else trips.push({ ...body, id });
     }
     const out = { ...rec, trips };
     const changed = writeRaw(storage, TRIPS_KEY, JSON.stringify(out));

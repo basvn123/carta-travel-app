@@ -24,6 +24,7 @@ import {
   BedIcon, DiningIcon, BusIcon, TrainIcon, CarIcon, TicketIcon, PiggyIcon, RouteIcon, FerryIcon,
 } from '../Icons.jsx';
 import { PlaneIcon } from '../TransportIcons.jsx';
+import { HouseIcon } from '../HouseIcons.jsx';
 
 // eslint-disable-next-line react-refresh/only-export-components -- the icon table is part of the primitive's contract
 export const COST_ICON = {
@@ -38,7 +39,6 @@ export const COST_ICON = {
   back: PlaneIcon,
   there: RouteIcon,
   travel: RouteIcon,
-  transfers: BusIcon,
   local: BusIcon,
   between: TrainIcon,
   train: TrainIcon,
@@ -49,6 +49,9 @@ export const COST_ICON = {
   car: CarIcon,
   tickets: TicketIcon,
   buffer: PiggyIcon,
+  // K1 round 4 (lane G): the travel style's own extras, a bag and a shield.
+  souvenirs: HouseIcon.souvenirs,
+  margin: HouseIcon.margin,
 };
 
 export function CostRow({ kind = null, label, sub = null, value, tone = null, mark = null, className = '' }) {

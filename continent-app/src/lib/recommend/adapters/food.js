@@ -5,13 +5,13 @@
  *
  * The options are three Lifestyle presets of config/pricing.json (cook
  * some, a mix, eat out), each priced by the engine's own stay quote with
- * that Lifestyle. Carta's pick is the Lifestyle the traveller has set.
+ * that Lifestyle. Viantra's pick is the Lifestyle the traveller has set.
  */
 import { quoteStay } from '../../price/stay.js';
 import { PROFILES } from '../../lifestyleProfiles.js';
 
 /** Food and drink of one stop's quote for the party, or null without a food price. */
-const foodOf = (sc) => (sc?.day?.foodEur != null ? sc.day.foodEur * sc.nights * sc.seats : null);
+export const foodOf = (sc) => (sc?.day?.foodEur != null ? sc.day.foodEur * sc.nights * sc.seats : null);
 
 function foodAt(quote, lifestyle, destinations) {
   const req = { ...quote.request, lifestyle };

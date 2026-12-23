@@ -4,8 +4,7 @@ import React, {
 import { useI18n } from '../i18n/index.jsx';
 import { DateField } from './DateField.jsx';
 import { Stepper } from './FilterControls.jsx';
-import { Button, Chip, ChipGroup, Segmented } from './ui/index.js';
-import { SheetShell } from '../browse/SheetShell.jsx';
+import { Chip, ChipGroup, Segmented } from './ui/index.js';
 import { BusIcon, CarIcon, MapPinIcon, TrainIcon } from './Icons.jsx';
 import { PlaneIcon } from './TransportIcons.jsx';
 import { FromPanel, fromPoint } from './FromPicker.jsx';
@@ -24,8 +23,8 @@ import { partsAfter } from '../lib/partyParts.js';
  * The settings line itself (one row of parts on every priced view) left the
  * app in commit 4a68a45e2d and was removed here in G12: Explore's controls
  * are the band's chips and the Settings sheet (browse/band, browse/settings).
- * What stays is shared: the When and People controls, the one-part editor
- * sheet Account opens and the formatters.
+ * What stays is shared: the When, People and Origin controls (Account's
+ * choices open the last two, auth/account/choices) and the formatters.
  */
 
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -39,7 +38,7 @@ export function useSettings() {
 
 /**
  * The traveller's month (1 to 12), read from their own dates or the month
- * they picked, or null while the dates are Carta's or any time: a month fact
+ * they picked, or null while the dates are Viantra's or any time: a month fact
  * is shown only when the traveller has a month (carta-design "Month").
  */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -101,7 +100,7 @@ function nextMonths(today = new Date()) {
  *  on a phone's one sentence, which has no room for them).
  *
  *  T667 (owner, 2026-10-24): the value says what the prices are for, from
- *  the one price request (lib/price/). Carta's own suggested dates are not
+ *  the one price request (lib/price/). Viantra's own suggested dates are not
  *  the traveller's, so the prices are the year's average and the value reads
  *  "Any time"; the Explore month filter, while on, names its month. */
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
@@ -125,7 +124,7 @@ export function whenValue(t, s, shortDate, { nightsToo = true } = {}) {
  * A month moves the dates into it (the first day it can, the length kept),
  * so every screen that needs a pair still has one; Explore prices the
  * month's cheapest flight and the month's beds, and any time the cheapest
- * flight Carta has and the year's beds.
+ * flight Viantra has and the year's beds.
  */
 export function DatesControl({ s, pickEnd, setPickEnd, pickDate, shortDate }) {
   const { t } = useI18n();
@@ -262,55 +261,29 @@ export function PartyControl({ s }) {
   );
 }
 
-/**
- * One part of the line as a sheet of its own (T934): Account's Your travel
- * opens From and Who here, the same controls on the same store the line
- * opens, so a change in either place shows in both. Every change holds at
- * once; Done only closes.
- *   part     'origin' or 'party'
- */
-export function SettingsEditorSheet({ part, onClose, anchorRef = null }) {
-  const s = useSettings();
+/** Where the traveller leaves from: the town, and the airports in reach of
+ *  it while they may fly (T860). */
+export function OriginControl({ s }) {
   const { t } = useI18n();
   const baseId = useId();
-  if (!s) return null;
   const mayFly = !['train', 'bus', 'car'].includes(s.transportMode);
   return (
-    <SheetShell
-      title={part === 'origin' ? t('settings.from') : t('settings.party')}
-      labelId={`${baseId}-ed`}
-      className="settings-sheet"
-      closeLabel={t('a11y.close')}
-      anchorRef={anchorRef}
-      onClose={onClose}
-    >
-      {part === 'origin' && (
-        <section className="settings-sheet-sec">
-          <FromPanel data={s.data} current={fromPoint(s)} autoFocus={false} onPick={(p) => s.setFrom(p)} />
-          {s.setAirports && s.fromPlace && mayFly && (
-            <section className="settings-airports" aria-labelledby={`${baseId}-airports`}>
-              <h3 className="settings-sheet-h" id={`${baseId}-airports`}>{t('pf.q.airports')}</h3>
-              <AirportReach
-                meta={s.data?.meta}
-                point={s.fromPlace}
-                covered={s.sweptOrigins}
-                hours={s.airportHours}
-                codes={s.airports}
-                labelId={`${baseId}-airports-list`}
-                onChange={(codes, hours) => s.setAirports(codes, hours)}
-              />
-            </section>
-          )}
+    <section className="settings-sheet-sec">
+      <FromPanel data={s.data} current={fromPoint(s)} autoFocus={false} onPick={(p) => s.setFrom(p)} />
+      {s.setAirports && s.fromPlace && mayFly && (
+        <section className="settings-airports" aria-labelledby={`${baseId}-airports`}>
+          <h3 className="settings-sheet-h" id={`${baseId}-airports`}>{t('pf.q.airports')}</h3>
+          <AirportReach
+            meta={s.data?.meta}
+            point={s.fromPlace}
+            covered={s.sweptOrigins}
+            hours={s.airportHours}
+            codes={s.airports}
+            labelId={`${baseId}-airports-list`}
+            onChange={(codes, hours) => s.setAirports(codes, hours)}
+          />
         </section>
       )}
-      {part === 'party' && (
-        <section className="settings-sheet-sec">
-          <PartyControl s={s} />
-        </section>
-      )}
-      <Button variant="primary" block className="settings-done" onClick={onClose}>
-        {t('settings.done')}
-      </Button>
-    </SheetShell>
+    </section>
   );
 }

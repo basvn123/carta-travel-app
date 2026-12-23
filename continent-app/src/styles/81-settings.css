@@ -532,3 +532,7 @@
   .set-row:active, .set-here:active, .set-month:active { transform: none; }
   .set-spin { animation-duration: calc(var(--dur-spin) * 3); }
 }
+
+/* The start as it stands, named above the search when the traveller is
+   somewhere else (K1, reel tabs v2): a row to read, not to press. */
+.set-your-start { margin: 0 0 var(--space-2); cursor: default; }

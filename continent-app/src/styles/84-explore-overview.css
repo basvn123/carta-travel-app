@@ -360,7 +360,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-5);
-  background: color-mix(in srgb, var(--text) 28%, transparent);
+  background: color-mix(in srgb, var(--umber-900) 28%, transparent);
   animation: xov-fade-a var(--dur-3) var(--ease-out);
 }
 .xstart-scrim.is-leaving { opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
@@ -562,11 +562,6 @@
     align-items: center;
     gap: var(--space-1);
     max-width: min(60vw, 220px);
-  }
-  .explore-shell.is-focus .xbar.xbar .xtools--phone > .dock.trip-dock {
-    position: static;
-    padding-left: 0;
-    background: none;
   }
 }
 .xchip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,499 @@
+/* K1 Plan round 2, lane F (owner notes 80 to 84, comp v4 final-00 to 05, 11):
+   the flow's questions on one sand ground. The head (back, Reisinstellingen,
+   the cross), the ticket on top, the title, the answers as tiles, the step
+   circles of a waiting draft. PlanStage.jsx imports it. Every value is a
+   token (01-tokens.css); no white, no cool grey, no counter. */
+
+/* ---- The head: back, the settings pill with the sliders, the cross ---- */
+.pf-q > .pf-head.r2-head,
+.pf-head.r2-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.pf-head.r2-head .pf-head-pos { display: block; flex: 1 1 auto; min-width: 0; }
+.pf-head.r2-head .pf-head-side.is-end { display: flex; align-items: center; gap: var(--space-2); }
+.pf-q > .pf-head.r2-head .icon-btn,
+.pf-head.r2-head .icon-btn {
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  box-shadow: none;
+  color: var(--text);
+}
+.r2-setp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 46px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+  font-size: var(--text-r2-setp);
+  font-weight: 850;
+  white-space: nowrap;
+  transition: scale var(--dur-1) var(--ease-tick);
+}
+.r2-setp svg { color: var(--text); flex: none; }
+.r2-setp:active { scale: var(--press-scale); }
+.r2-setp:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+/* The old meta row (the count, the old pill) is gone with round 2. */
+.pf-q.r2q > .pf-meta { display: none; }
+
+/* ---- The ground: the warm sand all the way down ---- */
+.pf.is-r2,
+.pf.is-r2 .pf-stage,
+.pf.is-r2 .pf-sheet { background: var(--plan-ground); }
+
+/* ---- The ticket on top of every question ---- */
+.pf.is-r2 .pf-step.pf-q.r2q { gap: 0; }
+.pf-q.r2q > .r2q-ticket { margin: var(--space-4) 0 0; }
+
+/* ---- The title: large, tight, the stroke under its last word ---- */
+.pf-stage .pf-step.pf-q.r2q > .pf-title {
+  margin: var(--space-5) var(--space-1) calc(var(--r2-gap) + var(--space-2));
+  font-size: var(--text-r2-q);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.pf-q.r2q > .pf-help { display: none; }
+
+/* ---- The answers as tiles (comp .tl) ---- */
+.pf-q.r2q .r2-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--r2-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r2-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 108px;
+  padding: var(--space-3);
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: start;
+  transition: scale var(--dur-2) var(--ease-tick), background-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+.r2-tile:active { scale: var(--press-scale); }
+.r2-tile:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.r2-tiles > .is-wide { grid-column: 1 / -1; }
+.r2-tile.is-wide { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 76px; }
+.r2-tile-gl {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-r2-glyph);
+  background: var(--plan-sand);
+  color: var(--action);
+}
+.r2-tile-txt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.r2-tile.is-wide .r2-tile-txt { padding-right: var(--space-6); }
+.r2-tile-sub { font-size: var(--text-caption); font-weight: 700; color: var(--text-2); }
+.r2-tile-tick {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--plan-cream);
+  color: var(--action);
+}
+.r2-tile[aria-pressed="true"],
+.r2-tile[aria-checked="true"] { background: var(--action); color: var(--plan-cream); }
+.r2-tile[aria-pressed="true"] .r2-tile-gl,
+.r2-tile[aria-checked="true"] .r2-tile-gl { background: var(--r2-glyph-on); color: var(--plan-cream); }
+.r2-tile[aria-pressed="true"] .r2-tile-sub,
+.r2-tile[aria-checked="true"] .r2-tile-sub { color: var(--plan-cream); }
+.r2-tile[aria-pressed="true"] .r2-tile-tick,
+.r2-tile[aria-checked="true"] .r2-tile-tick { display: grid; }
+/* "Boeking toevoegen" as a tinted wide tile */
+.pf-q.r2q .pf-book-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 76px;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tint);
+  color: var(--r2-on-tile);
+  box-shadow: none;
+}
+.pf-q.r2q .pf-book-disc {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-r2-glyph);
+  background: var(--action);
+  color: var(--plan-cream);
+}
+.pf-q.r2q .pf-book-label { font-weight: 900; color: var(--r2-on-tile); }
+.pf-q.r2q .pf-book-sub { font-size: var(--text-caption); font-weight: 700; color: var(--r2-on-tile); }
+
+/* ---- One card holding rows (steppers, the stroller switch, places) ---- */
+.r2-card {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+}
+
+/* ---- Tell: the sentence on a tile ---- */
+.pf-q.r2q .pf-prompt {
+  border: 0;
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+  box-shadow: none;
+}
+.pf-q.r2q .pf-prompt-field {
+  min-height: 124px;
+  padding: var(--space-4);
+  border: 0;
+  background: transparent;
+  font-size: var(--text-title);
+  font-weight: 850;
+  line-height: 1.45;
+  color: var(--text);
+}
+.r2-lbl { margin: var(--space-5) var(--space-1) var(--space-2); font-size: var(--text-caption); font-weight: 850; color: var(--text-2); }
+
+/* ---- The draft's step circles (the resume sheet; lane S may reuse) ---- */
+.r2-steps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.r2-step { display: grid; justify-items: center; align-content: start; gap: 2px; min-width: 0; text-align: center; }
+.r2-step-c {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--r2-step-c);
+  height: var(--r2-step-c);
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+}
+.r2-step.is-now .r2-step-c { background: var(--plan-cream); color: var(--action); box-shadow: var(--shadow-r2-now); }
+.r2-step.is-todo .r2-step-c { background: transparent; color: var(--text-2); box-shadow: var(--r2l-quiet-ring); }
+.r2-step-ok {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--plan-cream);
+  box-shadow: var(--shadow-r2-cut);
+}
+.r2-step-k { font-size: var(--text-body); font-weight: 900; color: var(--text); overflow-wrap: anywhere; }
+.r2-step-v { font-size: var(--text-caption); font-weight: 750; color: var(--text-2); overflow-wrap: anywhere; }
+.r2-step.is-now .r2-step-v { color: var(--action); }
+
+/* ---- "Je was bezig met een plan": the draft as a Reizen trip card ---- */
+.r2-rcard {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 176px;
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+}
+.r2-rcard > img,
+.r2-rcard-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.r2-rcard::after { content: ""; position: absolute; inset: 0; background: var(--r2l-scrim); pointer-events: none; }
+.r2-rcard-words {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-3);
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  color: var(--plan-cream);
+}
+.r2-rcard-line { font-size: var(--text-caption); font-weight: 800; }
+.r2-rcard-name { font-size: var(--text-headline); font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.r2-rcard-who { font-size: var(--text-caption); font-weight: 800; font-style: italic; }
+.r2-resume-btns { display: grid; gap: var(--space-2); margin-top: var(--space-5); }
+.r2-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--r2-cta-h);
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--plan-cream);
+  font-size: var(--text-title);
+  font-weight: 900;
+  box-shadow: var(--shadow-r2-go);
+  transition: scale var(--dur-1) var(--ease-tick);
+}
+.r2-cta-go { display: grid; place-items: center; width: 46px; height: 46px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+.r2-sec {
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 850;
+  transition: scale var(--dur-1) var(--ease-tick);
+}
+.r2-cta:active,
+.r2-sec:active { scale: var(--press-scale); }
+.r2-cta:focus-visible,
+.r2-sec:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .r2-tile, .r2-setp, .r2-cta, .r2-sec { transition: none; }
+}
+
+/* ---- Who: the steppers and the stroller switch on one tile card ---- */
+.pf-q.r2q .r2-party { display: grid; gap: 0; }
+.pf-q.r2q .pf-group.r2-card { background: var(--r2-tile); border: 0; box-shadow: none; }
+.r2-ruler { position: relative; }
+.pf-q.r2q .r2-party .party { margin: 0; padding: 0; border: 0; background: none; }
+.pf-q.r2q .r2-party .party-row { min-height: 60px; border-bottom: 1px solid var(--plan-hair); }
+.pf-q.r2q .r2-party .party-rule { display: none; }
+.pf-q.r2q .r2-party .party-label > span + span,
+.pf-q.r2q .r2-party .party-sub { display: none; }
+.pf-q.r2q .r2-party .switch-hint,
+.pf-q.r2q .r2-party .ui-switch-hint { display: none; }
+.pf-q.r2q .r2-party .stepper button,
+.pf-q.r2q .r2-party .stepper-btn { background: var(--plan-sand); border: 0; }
+.r2-rule { margin-top: var(--space-2); }
+.r2-info {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--r2-tint);
+  color: var(--r2-on-tile);
+  font-size: var(--text-body);
+  font-weight: 850;
+}
+.r2-info:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.r2-rule-text { margin: var(--space-2) var(--space-1) 0; font-size: var(--text-body); font-weight: 650; line-height: 1.45; color: var(--text-2); }
+
+/* ---- Ages: a row of discs per child, the chosen one large ---- */
+.r2-ages { display: grid; gap: var(--r2-gap); }
+.r2-kid { padding: var(--r2-kid-pad); border-radius: var(--radius-r2-ticket); background: var(--r2-tile); }
+.r2-kid-k { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); padding: 0 var(--space-4) var(--space-2); }
+.r2-kid-k b { font-size: var(--text-lead); font-weight: 900; }
+.r2-kid-v { font-size: var(--text-r2-age); font-weight: 900; line-height: 1.2; color: var(--action); }
+.r2-kid-v.is-open { font-size: var(--text-lead); color: var(--text-2); }
+.r2-ruler {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: var(--space-1) var(--space-4);
+}
+.r2-ruler::-webkit-scrollbar { display: none; }
+.r2-age {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lead);
+  font-weight: 850;
+  color: var(--text-2);
+  scroll-snap-align: center;
+  transition: scale var(--dur-2) var(--ease-tick), background-color var(--dur-2) var(--ease-out);
+}
+.r2-age[aria-checked="true"] { background: var(--action); color: var(--plan-cream); scale: 1.12; }
+.r2-age:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+/* ---- When: four mode tiles, the range large, the calendar on a tile ---- */
+.pf-q.r2q .r2-tiles.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+.r2-tiles.is-4 .r2-tile {
+  min-height: 90px;
+  padding: var(--space-2) var(--space-1);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-r2-ticket);
+  font-size: var(--text-caption);
+  font-weight: 850;
+  text-align: center;
+}
+.r2-tiles.is-4 .r2-tile-gl { width: 36px; height: 36px; border-radius: var(--radius-control); }
+.r2-tiles.is-4 .r2-tile-txt { padding: 0; }
+.r2-tiles.is-4 .r2-tile-tick { display: none; }
+.r2-sum { display: flex; align-items: baseline; gap: var(--space-3); margin: var(--space-4) var(--space-1) var(--space-2); }
+.r2-sum b { font-size: var(--text-headline); font-weight: 900; letter-spacing: -0.01em; }
+.r2-sum span { display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--r2-tint); color: var(--r2-on-tile); font-size: var(--text-body); font-weight: 850; }
+.pf-q.r2q .pf-when-cal,
+.pf-q.r2q .pf-months,
+.pf-q.r2q .pf-line {
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+  box-shadow: none;
+}
+.pf-q.r2q .pf-when-cal .set-cal { background: transparent; box-shadow: none; border: 0; padding: 0; }
+.pf-q.r2q .pf-when-full { margin: var(--space-3) var(--space-1) 0; font-weight: 750; color: var(--text-2); }
+
+/* ---- The other setup questions keep their parts, on the same tiles ---- */
+.pf-q.r2q .pf-group,
+.pf-q.r2q .pf-from,
+.pf-q.r2q .lifestyle,
+.pf-q.r2q .pf-life {
+  border: 0;
+  box-shadow: none;
+}
+.pf-q.r2q .pf-group:not(.r2-card):not(.pf-when-cal):not(.pf-months):not(.pf-line) { background: transparent; }
+.pf-q.r2q .ui-crows .ui-crow,
+.pf-q.r2q .ui-crow {
+  border: 0;
+  border-radius: var(--radius-r2-ticket);
+  background: var(--r2-tile);
+  box-shadow: none;
+}
+.pf-q.r2q .ui-crow.is-on { background: var(--action); color: var(--plan-cream); }
+
+/* ---- Ages: the row scrolls inside its tile, never the page ---- */
+.r2-ages { grid-template-columns: minmax(0, 1fr); }
+.r2-kid { min-width: 0; overflow: hidden; }
+
+/* ---- The foot: on the sand, the quiet way a real pill (final-05) ---- */
+.pf.is-r2 .pf-stage .pf-step.pf-q.r2q > .pf-foot.is-step { padding-bottom: max(var(--space-5), env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent 0, var(--plan-sand) var(--space-5)); }
+.pf.is-r2 .pf-q.r2q > .pf-foot.is-step > .btn.pf-foot-quiet {
+  align-self: stretch;
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--radius-pill);
+  background: var(--r2-tile);
+  color: var(--text);
+  font-size: var(--text-lead);
+  font-weight: 850;
+}
+
+/* ---- From: the start as it stands, ticked on top (bug 12) ---- */
+.r2-from-now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  margin: var(--r2-gap) 0 0;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-r2-ticket);
+  background: var(--action);
+  color: var(--plan-cream);
+}
+.r2-from-flag { display: inline-flex; flex: none; }
+.r2-from-name { display: grid; flex: 1 1 auto; min-width: 0; line-height: 1.15; }
+.r2-from-name b { font-size: var(--text-lead); font-weight: 900; }
+.r2-from-name small { font-size: var(--text-caption); font-weight: 750; opacity: 0.85; }
+.r2-from-tick { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--plan-cream); color: var(--action); }
+
+/* ---- Tell: the open answers as quiet pills under "Nog open" ---- */
+.pf-q.r2q .pf-read-chip { min-height: var(--tap); border: 0; border-radius: var(--radius-pill); background: var(--r2-tile); color: var(--text); font-weight: 850; }
+.pf-q.r2q .r2-asks .pf-read-chip { background: var(--r2-tile); color: var(--text); box-shadow: none; }
+.pf-q.r2q .pf-prompt:focus-within { box-shadow: var(--shadow-r2-now); }
+
+/* The main pill: the comp's height */
+.pf.is-r2 .pf-q.r2q > .pf-foot.is-step > .btn.btn-go { min-height: var(--r2-cta-h); }
+.pf.is-r2 .pf-q.r2q .r2-tiles + .pf-book-row,
+.pf.is-r2 .pf-q.r2q .pf-group.r2-card { margin-top: var(--r2-gap); }
+
+/* ---- When: the range band in the terracotta tint, the month arrows on sand discs (final-04) ---- */
+.pf-q.r2q .set-cal-day.is-in { background: var(--r2-tint); }
+.pf-q.r2q .set-cal-day.is-in .set-cal-n { color: var(--text); }
+.pf-q.r2q .set-cal-day.is-start.has-end { background: linear-gradient(to right, transparent 50%, var(--r2-tint) 50%); }
+.pf-q.r2q .set-cal-day.is-end.has-start { background: linear-gradient(to left, transparent 50%, var(--r2-tint) 50%); }
+.pf-q.r2q .set-cal-pages button,
+.pf-q.r2q .set-cal-pages .icon-btn { border-radius: var(--radius-pill); background: var(--plan-sand); }
+
+/* ---- From 1024 px: "Je reis tot nu toe" on a tile, never white ---- */
+.pf.is-r2 .pf-side .pf-side-in,
+.pf.is-r2 .pf-side > div:first-child { background: var(--r2-tile); box-shadow: none; border: 0; }
+
+/* ---- Tell: the understood words underlined in terracotta (final-00) ---- */
+.pf-q.r2q .r2-tellbox { position: relative; overflow: hidden; }
+.pf-q.r2q .r2-tellbox .pf-prompt-field,
+.pf-q.r2q .r2-tell-mirror {
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-4);
+  border: 0;
+  font-family: inherit;
+  font-size: var(--text-title);
+  font-weight: 850;
+  line-height: 1.45;
+  letter-spacing: normal;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.pf-q.r2q .r2-tellbox .pf-prompt-field { position: relative; z-index: 1; display: block; width: 100%; background: transparent; resize: none; }
+.pf-q.r2q .r2-tell-mirror { position: absolute; inset: 0; overflow: hidden; color: transparent; pointer-events: none; }
+.r2-said {
+  text-decoration-line: underline;
+  text-decoration-color: var(--action);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  text-decoration-skip-ink: none;
+}
+
+/* ---- From: "In de buurt" on one tile card (final-05) ---- */
+.r2-near { margin: 0; padding: var(--space-1) var(--space-4); list-style: none; border-radius: var(--radius-r2-ticket); background: var(--r2-tile); }
+.r2-near > li + li { border-top: 1px solid var(--plan-hair); }
+.r2-near-row { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 60px; color: var(--text); font-size: var(--text-lead); font-weight: 850; text-align: start; }
+.r2-near-row:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+.r2-near-name { flex: 1 1 auto; min-width: 0; }
+.r2-near-row svg:last-child { color: var(--text-2); flex: none; }
+
+/* ---- Tablet and desktop (820, 1440): the question column keeps a phone's
+   proportions beside its step list, the ticket's arc never stretches across
+   a wide column, the rail stands on the sand. ---- */
+@media (min-width: 769px) {
+  .pf.is-r2 .pf-sheet > .pf-step.pf-q.r2q { width: 100%; max-width: 600px; margin-inline: auto; }
+  .pf-q.r2q .r2q-ticket .r2-arc { flex: 0 1 180px; }
+  .pf-q.r2q .r2q-ticket .r2-tk-sty { margin-left: auto; }
+  .pf-q.r2q .r2-tiles.is-4 { gap: var(--r2-gap); }
+}
+.pf.is-r2 .pf-rail-dot { background: var(--plan-sand); border-color: var(--r2l-hair); }
+.pf.is-r2 .pf-rail-step.is-done .pf-rail-dot { background: var(--action); border-color: var(--action); color: var(--plan-cream); }
+.pf.is-r2 .pf-rail-step.is-now .pf-rail-dot { background: var(--plan-cream); border-color: var(--action); }
+.pf.is-r2 .pf-rail-line,
+.pf.is-r2 .pf-rail-list::before { background: var(--r2l-hair); }

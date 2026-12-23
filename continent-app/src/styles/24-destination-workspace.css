@@ -13,7 +13,10 @@
 .explore-tab {
   position: absolute;
   top: var(--filter-h);
-  left: 0; right: 0; bottom: var(--bottom-nav-h);
+  /* Under the glass dock to the bottom edge (owner 2026-12-10); the list
+     ends with the dock's strip free (89-dock.css). */
+  left: 0; right: 0; bottom: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   /* See .places-tab: the gutter is reserved unconditionally so the toolbar
      card lines up with the top bar above it. */
@@ -1025,7 +1028,7 @@
    Trip planner v2: countries you read, trips you pick, travel you book
    elsewhere.
 
-   Three screens changed shape when Carta stopped pricing transport:
+   Three screens changed shape when Viantra stopped pricing transport:
 
      Where   the country cards lost their fare badge and their all-in line,
              and gained a brief that opens beside the grid (what to visit,
@@ -1397,7 +1400,6 @@
    (display: contents) and the tab keeps its own absolute layout. */
 .places-shell, .explore-shell { display: contents; }
 .side-panel { display: none; }
-.header-search-slot { display: none; }
 
 /* The photo-forward Explore card furniture: built into the DOM at every
    width, shown only on desktop. */
@@ -1438,44 +1440,6 @@
   .header-nav-label { display: inline; }
 
   /* Friends folds to its icon; the avatar already says who. */
-
-  /* The search field the active browse tab portals in. */
-  .header-search-slot {
-    display: flex;
-    flex: 0 1 320px;
-    min-width: 150px;
-  }
-  .header-search-slot:empty { display: none; }
-  .header-search-slot .places-search {
-    flex: 1;
-    min-width: 0;
-    max-width: none;
-    margin: 0;
-    position: relative;
-  }
-  /* The header's search is a field like every other (T474, row T435-h):
-     the control radius, the field's focus (the ring and an action edge). */
-  .header-search-slot .places-search input {
-    height: 38px;
-    border-radius: var(--radius-control);
-    border-color: var(--border);
-    background: var(--surface-sunken);
-  }
-  .header-search-slot .places-search input:focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 1px;
-    border-color: var(--action);
-    background: var(--surface);
-  }
-  .header-search-slot .places-search input:focus { background: var(--surface); }
-  /* The suggestion list needs more room than the field: hang it from the
-     right edge so it grows leftwards into the bar's empty middle. */
-  .header-search-slot .places-sugg {
-    left: auto;
-    right: 0;
-    width: 430px;
-    max-width: calc(100vw - 48px);
-  }
 
   /* ── The shells: side panel plus scrolling content, one hairline. ── */
   .places-shell, .explore-shell {
@@ -1582,7 +1546,6 @@
   .app-header { gap: 10px; padding: 9px 16px; }
   .header-nav { gap: 0; }
   .header-nav-item { margin: 0 2px; }
-  .header-search-slot { flex: 0 1 180px; min-width: 110px; }
 }
 @media (min-width: 769px) and (max-width: 1023px) {
   .app-header { gap: 8px; }
@@ -1590,11 +1553,6 @@
   .app-header-brand .brand-name { display: none; }
 }
 
-/* Wrapping is decided on flex-basis, not on the shrunken size, so on the
-   narrowest desktop step the slot's base width has to come down too. */
-@media (min-width: 769px) and (max-width: 1023px) {
-  .header-search-slot { flex-basis: 110px; }
-}
 
 /* ==========================================================================
    Mobile browse chrome v4: the phone face of the same design language the
@@ -1605,7 +1563,7 @@
    and photo-forward cards two abreast. Destinations and Explore only.
    ========================================================================== */
 @media (max-width: 768px) {
-  /* ── The bar: Carta and its mark on the left, the chips on the right. ── */
+  /* ── The bar: Viantra and its mark on the left, the chips on the right. ── */
   .top-bar { background: var(--paper); }
   .app-header { align-items: center; }
   .app-header-brand {
@@ -1613,23 +1571,11 @@
     gap: 8px;
     padding: 8px 0 8px 14px;
   }
-  .app-header-brand .brand-mark { width: 32px; height: 32px; }
+  .app-header-brand .brand-mark { width: auto; height: 30px; }
   .app-header-brand .brand-name { font-size: 22px; color: var(--accent); }
 
-  /* ── The bottom panel: the accent tick and the accent colour mark where
-     you are. The other tabs are --ink-soft: --accent-soft as text is
-     2.6:1 on the paper, under the 4.5:1 floor (T186). ── */
-  .bottom-nav {
-    background: var(--paper);
-    border-top: 1px solid var(--rule-soft);
-  }
-  .bottom-nav-item { color: var(--ink-soft); }
-  /* Hover only where a pointer hovers (T444): on touch the tapped item
-     kept the brown, so two items looked active. */
-  @media (hover: hover) {
-    .bottom-nav-item:hover { color: var(--accent); }
-  }
-  .bottom-nav-item.active { color: var(--accent); }
+  /* The bottom panel's old paper bar and accent colours are gone: the
+     floating glass dock (10-shell.css, K1 step D) is the one look. */
 
   /* ── Explore: the same bands, the same tiles, the same cards. ── */
   .explore-wrap { padding-top: 8px; }
@@ -1670,6 +1616,7 @@
 .destp-scroll {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
@@ -1839,75 +1786,4 @@
 /* Deleting an account is the one control in the app that keeps its own
    colour, and the quiet Save is deliberately not a primary. */
 
-/* Fields stand on the dim ground and lift to paper when they are being
-   typed into, which is the way round every field on Destinations and Explore
-   works. They were the other way round here: a paper field on a paper page,
-   going dim under the cursor. The 10px corner is this design's radius; 6px
-   was the old chrome's. */
-.account-shell .auth-field input,
-.account-shell .account-feedback-input {
-  border-radius: var(--radius-control);
-  background: var(--paper-dim);
-}
-.account-shell .auth-field input:focus,
-.account-shell .account-feedback-input:focus {
-  outline: none;
-  border-color: var(--accent);
-  background: var(--paper);
-  box-shadow: 0 0 0 3px var(--accent-bg);
-}
-.account-shell .auth-submit,
-.account-shell .account-invite-btn,
-.account-shell .book-btn { border-radius: var(--radius-control); }
-
-/* A door with nothing on it. The route out of the FAQ was a bare line of text
-   with an icon, because .account-wide-btn only ever set a width. Given no
-   other button class, it takes the outlined shape the panel's other quiet
-   actions wear. */
-.account-shell button.account-wide-btn:not(.auth-submit):not(.book-btn):not(.admin-btn-secondary) {
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-control);
-  background: var(--paper-dim);
-  font-size: var(--text-label);
-  font-weight: 600;
-  color: var(--ink);
-  transition: border-color var(--dur-1), color var(--dur-1);
-}
-@media (hover: hover) {
-  .account-shell button.account-wide-btn:not(.auth-submit):not(.book-btn):not(.admin-btn-secondary):hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-}
-
-/* Cards on a beige ground need a beige card and a quieter hairline, and a
-   hover that is lighter than the card rather than the same colour as it. */
-.account-shell .account-profile-card,
-.account-shell .account-signin-card,
-.account-shell .account-pass-card,
-.account-shell .account-menu { border-color: var(--rule-soft); }
-@media (hover: hover) {
-  .account-shell .account-profile-card:hover,
-  .account-shell .account-menu-row:hover { background: var(--paper); }
-}
-
-/* Language: a tile like every other tile, and the full accent when it is the
-   one in use. A tinted chip was the last "selected" state in the app that did
-   not look like the rest of them. */
-.account-shell .account-lang-opt {
-  border-color: var(--border);
-  background: var(--surface);
-}
-@media (hover: hover) {
-  .account-shell .account-lang-opt:hover { border-color: var(--rule); color: var(--ink); }
-}
-.account-shell .account-lang-opt.on {
-  /* A picked option is a pressed toggle: --ink-fill, as DESIGN.md says, so
-     the accent stays with the view's one primary action (T186). */
-  border-color: var(--select-border);
-  background: var(--select-bg);
-  color: var(--select-ink);
-}
-.account-shell .account-lang-opt.on svg { color: var(--select-ink); }
-.account-shell .account-lang-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 

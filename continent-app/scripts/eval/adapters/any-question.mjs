@@ -2,8 +2,8 @@
  * Adapter: the any-question eval (ROADMAP E1, wave 2 of the ai fix program).
  *
  * What it asks: for each of the 14 kinds of question a traveller puts to Ask
- * Carta, how often does today's offline answer path (parseIntent, the
- * follow-up binding, outsidePlace, answerFacts, composeAnswer, unknownNote:
+ * Viantra, how often does today's offline answer path (readQuestion: the parser,
+ * the scope rule and the follow-up binding; answerFacts, composeAnswer, unknownNote:
  * the code the app runs before any model) give a correct, kept and graceful
  * answer, and does it give the same facts across languages and countries?
  *
@@ -15,7 +15,8 @@
  *
  * Gated since wave 3 (E7): graceful 100% per type, floors on the three types wave 3
  * fixed, and paired non-inferiority per type against any-question-baseline.json (the
- * wave 2 scores). The scope rule is src/lib/ask/scope.js, the function the chat runs.
+ * blessed per-case scores). Whether a question is answered is read.js readQuestion, the
+ * function the chat runs (useAnswer.js), with the scope rule of src/lib/ask/scope.js.
  * Without the catalogue the result is `skipped`, loudly, never a pass. CI has the
  * catalogue (it is in git) but not the gazetteer (gitignored): the towns the set names
  * come from evals/any-question/towns.json, so the gate runs in CI.
@@ -25,14 +26,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { catalogueAvailable, gazetteerAvailable, publicPath, offlineKit } from '../ask-eval.mjs';
-import { parseIntent } from '../../../src/lib/ask/intent.js';
+import { readQuestion } from '../../../src/lib/ask/read.js';
 import { answerFacts, monthsOf } from '../../../src/lib/ask/rank.js';
-import { composeAnswer, unknownNote, scopeLines } from '../../../src/lib/ask/compose.js';
+import { composeAnswer, unknownNote, scopeLine } from '../../../src/lib/ask/compose.js';
 import { buildPack } from '../../../src/lib/ask/context.js';
-import { askScope, needsGazetteer } from '../../../src/lib/ask/scope.js';
 import { shardsFor, prepareTowns, prepareAreas } from '../../../src/lib/search/gazetteer.js';
 import { foldName } from '../../../src/lib/searchIndex.js';
-import { bindFollowUp } from '../../../src/lib/ask/followup.js';
 import { makeLabels } from '../../../src/lib/guidedSearch.js';
 import { judge, slices, worstSlice, counterfactual, metricsOf, tally, fmtShare, gateOf, NI_DELTA } from '../any-question-lib.mjs';
 import { plantAll, summarisePlants } from '../planted/plant.mjs';
@@ -79,28 +78,30 @@ function areasFor() {
   return areasPrepared;
 }
 
+/** One turn read as useAnswer.js reads it: once, and again when it names a place only the gazetteer can tell. */
+export function readTurn(turn, ctx) {
+  const first = readQuestion(turn, ctx);
+  return first.lookUp ? readQuestion(turn, { ...ctx, gaz: { towns: townsFor(first.lookUp), areas: areasFor() } }) : first;
+}
+
 /** One question through the offline path; returns what it answered (see any-question-lib.mjs) and its context pack. */
 export function observe(c, kit, today) {
   const { cat, vocabs, tFor, linkFn } = kit;
   const t = tFor(c.lang);
   const byId = new Map(cat.rows.map((p) => [p.id, p]));
   const labels = { ...makeLabels({ t, lang: c.lang, guided: cat.guided, countries: cat.countries }), place: (x) => byId.get(x)?.city || x };
-  const raw = parseIntent(c.q, { vocab: vocabs[c.lang], lang: c.lang, now: today, link: linkFn });
-  const ref = c.prev?.ref || null;
-  // The chat's own question, asked of the same function: refuse, decline, or answer.
-  const name = needsGazetteer(c.q, raw, ref, { lang: c.lang });
-  const scope = askScope(c.q, raw, { ref, lang: c.lang, rows: cat.rows, towns: name ? townsFor(name) : null, areas: name ? areasFor() : null });
-  if (scope.kind !== 'answer') {
-    const lines = scopeLines(scope, t);
+  // Read as the chat reads it (useAnswer.js): refuse, decline, or answer.
+  const read = readTurn({ q: c.q, at: today.getTime(), ref: c.prev?.ref || null }, { vocab: linkFn ? { ...vocabs[c.lang], link: linkFn } : vocabs[c.lang], lang: c.lang, rows: cat.rows });
+  const { intent, scope } = read;
+  if (scope) {
     const picks = (scope.nearest || []).map((p) => ({ id: p.id, cc: p.cc }));
     const obs = {
-      ...EMPTY, intentType: raw.type, lead: lines.lead, picks, places: picks.map((p) => p.id),
+      ...EMPTY, intentType: intent.type, lead: scopeLine(scope, t), picks, places: picks.map((p) => p.id),
       refused: scope.kind === 'refuse', offtopic: scope.kind === 'offtopic',
       outside: scope.kind === 'outside' ? scope.place : null, lacking: scope.kind === 'lacking' ? scope.place : null,
     };
     return { obs, pack: null };
   }
-  const intent = ref ? bindFollowUp(c.q, raw, ref) : raw;
   const facts = answerFacts(intent, { rows: cat.rows, byId, guided: cat.guided, today, limit: SHOWN });
   const answer = composeAnswer(facts, intent, { t, lang: c.lang, labels });
   const cant = unknownNote(intent, t);

@@ -5,7 +5,7 @@ import { scrollBehavior } from '../../lib/motion.js';
 export function useTripPlannerEffects({
   destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
   selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast, setTripTab,
-  setView, setWizardOpen, stopRefs, t, tp, tripSeed,
+  setView, stopRefs, t, tp, setCostAsk = null, setOpening = null,
 }) {
   // Ctrl or Cmd with Z (and Shift, or Y) on a keyboard, outside a field.
   const { undo: histUndo, redo: histRedo } = hist;
@@ -23,8 +23,9 @@ export function useTripPlannerEffects({
     return () => window.removeEventListener('keydown', onKey);
   }, [tp.planned, histUndo, histRedo, setToast]);
 
+  // K1 (reel tabs v2): asked first in the trip page's Start over sheet
+  // (StartOverSheet), so this clears at once.
   const handleStartOver = () => {
-    if (!window.confirm(t('trip.confirmStartOver'))) return;
     tp.clearPlan();
     setSelectedStop(null);
     setSaveError('');
@@ -50,16 +51,27 @@ export function useTripPlannerEffects({
     }
     const planId = typeof openPlanId === 'object' ? openPlanId.id : openPlanId;
     const editMode = typeof openPlanId === 'object' && openPlanId.edit;
+    // T838: one page, no edit mode; My trips' Edit opens the route.
+    // K1 (G15 phase 2): Today's spending row opens the trip on Costs.
+    // K1 round 3 (V7): the tab is set with the open, not after the load, so
+    // the page never shows the tab it was left on first (Foto's opened on
+    // Kosten for a moment, Kosten toevoegen on Foto's).
+    if (editMode) setTripTab('itinerary');
+    else if (typeof openPlanId === 'object' && openPlanId.tab) setTripTab(openPlanId.tab);
     tp.loadPlan(planId).then(() => {
-      // T838: one page, no edit mode; My trips' Edit opens the route.
       tp.setPlanned(true);
-      if (editMode) setTripTab('itinerary');
+      // K1 (trip overview, phases 2 and 3): My trips' Add a cost opens its sheet
+      // on Costs, a cost spoken or scanned on the card is saved or opened there
+      // ({ kind: 'save' | 'edit', draft }), a new ask for every tap.
+      const cost = typeof openPlanId === 'object' ? openPlanId.cost : null;
+      // The plan id rides along: a cost to keep waits until Costs reads this plan's ledger.
+      if (cost && setCostAsk) setCostAsk(typeof cost === 'object' ? { ...cost, planKey: planId, n: Date.now() } : { kind: cost, n: Date.now() });
       setSelectedStop(null);
       setView('summary');
     }).catch(() => {
       // A failed fetch used to leave the tab silently stuck; surface it instead.
       setSaveError(t('trip.openFailed'));
-    });
+    }).finally(() => setOpening?.(false));
     onOpenPlanConsumed && onOpenPlanConsumed();
   }, [openPlanId]); // eslint-disable-line react-hooks/exhaustive-deps -- one-shot hand-off: tp is a fresh object every render, and a re-run before App clears the id would load the plan twice
 
@@ -82,7 +94,9 @@ export function useTripPlannerEffects({
         anchorId: d.anchorId,
         anchorOrigin: d.anchorOrigin,
         returnAnchorId: d.returnAnchorId,
-        ownFlight: d.ownFlight?.airline || d.ownFlight?.costTotal ? d.ownFlight : null,
+        // G12 B2: a booked flight with no airline or price printed (a typed
+        // sentence) is still the traveller's, never Viantra's fare.
+        ownFlight: d.ownFlight?.airline || d.ownFlight?.costTotal || d.ownFlight?.booked ? d.ownFlight : null,
         legModes: d.legModes,
         ownLegs: d.ownLegs,
         ownStays: d.ownStays,
@@ -107,14 +121,6 @@ export function useTripPlannerEffects({
     }
     onSharedTripConsumed && onSharedTripConsumed();
   }, [openSharedTrip]); // eslint-disable-line react-hooks/exhaustive-deps -- one-shot hand-off: tp is a fresh object every render, and a re-run before App clears the trip would load it twice
-
-  // A country seed ("Plan a trip here") with a trip already on the map: the
-  // wizard is not on screen, so open it as the modal and let it take the
-  // seed from there. On an empty planner the inline wizard already holds it.
-  useEffect(() => {
-    if (!tripSeed) return;
-    if (tp.planned || tp.stopDetails.length > 0) setWizardOpen(true);
-  }, [tripSeed, tp.planned, tp.stopDetails.length, setWizardOpen]);
 
   // Selecting a stop (via pin or card) scrolls its card into view.
   useEffect(() => {

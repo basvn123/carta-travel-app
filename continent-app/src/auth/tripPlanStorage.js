@@ -1,4 +1,30 @@
 import { getSupabase } from '../lib/supabaseClient.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
+import { partyByPlan, withCircleParty } from '../together/circle/circleTrip.js';
+
+/**
+ * The joined headcount of every group these plans were made from (081's
+ * circles.trip_plan_id), so a group's trip saved without a party prices at
+ * its group's size, not two (K1 round 4 follow-up, circleTrip.js
+ * withCircleParty). Only asked for plans whose first stop holds no party;
+ * any error (a database before 081, a plan not from a group, a reader who
+ * is not in the group) leaves the map empty and the trip as it was.
+ */
+async function circleParties(supabase, planIds) {
+  if (!planIds.length) return new Map();
+  try {
+    const { data: circles, error } = await supabase
+      .from('circles').select('id, trip_plan_id').in('trip_plan_id', planIds);
+    if (error || !circles?.length) return new Map();
+    const { data: members, error: mErr } = await supabase
+      .from('circle_members').select('circle_id, status').in('circle_id', circles.map((c) => c.id)).eq('status', 'joined');
+    if (mErr) return new Map();
+    return partyByPlan(circles, members);
+  } catch {
+    return new Map();
+  }
+}
+const noParty = (choices) => !(Number.isInteger(choices?.groupSize) && choices.groupSize > 0);
 
 /**
  * Every trip this account can open: its own, and any it has accepted an
@@ -34,6 +60,7 @@ export async function fetchTripPlans(userId) {
     .order('position', { ascending: true });
   const byPlan = {};
   (stops || []).forEach((s) => { (byPlan[s.trip_plan_id] = byPlan[s.trip_plan_id] || []).push(s); });
+  const parties = await circleParties(supabase, plans.filter((p) => noParty(byPlan[p.id]?.[0]?.choices)).map((p) => p.id));
 
   // Whose trip it is, for the ones that are not yours. Only asked when there
   // is somebody to name, and only ever answerable for people you have a link
@@ -67,7 +94,7 @@ export async function fetchTripPlans(userId) {
       // The planner's own answers (party, transport, typed figures) ride on
       // the first stop. My trips prices the trip from them (T434), so the
       // card says what the trip planner says when the trip is opened.
-      choices: ss[0]?.choices || null,
+      choices: withCircleParty(ss[0]?.choices || null, parties.get(p.id) || 0),
       // The stops themselves, each with its own window. `start_date` and
       // `end_date` above flatten the trip to one span, which is enough to
       // list it but not to answer "where am I staying next Tuesday": the Day
@@ -84,7 +111,38 @@ export async function fetchTripPlans(userId) {
   });
 }
 
-export async function fetchTripPlanWithStops(tripPlanId) {
+// K1 round 3 (V7, V12): a door into a trip or a day fetches the plan before
+// it switches the screen (prefetchTripPlan), and the page's own load takes
+// that answer once, so the page draws with its trip instead of a loading
+// block. One read only and 15 s at most, so nothing stale is ever kept.
+const prefetched = new Map();
+/** Resolves when the plan is in or after `capMs`, whichever is first; never rejects. */
+export function prefetchTripPlan(tripPlanId, capMs = 1200) {
+  if (!tripPlanId || typeof tripPlanId !== 'string') return Promise.resolve(null);
+  const p = loadTripPlanWithStops(tripPlanId);
+  prefetched.set(tripPlanId, { at: Date.now(), p });
+  return Promise.race([p.catch(() => null), new Promise((r) => { setTimeout(() => r(null), capMs); })]);
+}
+
+export function fetchTripPlanWithStops(tripPlanId) {
+  const hit = prefetched.get(tripPlanId);
+  prefetched.delete(tripPlanId);
+  if (hit && Date.now() - hit.at < 15000) return hit.p;
+  return loadTripPlanWithStops(tripPlanId);
+}
+
+async function loadTripPlanWithStops(tripPlanId) {
+  // The ?savedmock seam (dev and verify builds only): the fixture trip My
+  // trips shows opens on the trip page too, so Today's door to the Costs tab
+  // can be walked without an account (K1, G15 phase 2, verify_spend.mjs).
+  if (E2E_SEAMS && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('savedmock')) {
+    const { SPEND_PLANS } = await import('./mytrips/savedMocks.js');
+    const p = SPEND_PLANS.find((x) => x.id === tripPlanId);
+    // The fixture's answers ride on the first stop, as a real trip's do
+    // (fetchTripPlans' `choices`): with `{}` the trip page priced the
+    // spend trip for two while My trips priced it for its four (K1 phase 5a).
+    if (p) return { ...p, stops: p.stops.map((s, i) => ({ ...s, position: i, choices: i === 0 ? (p.choices || {}) : {} })) };
+  }
   const supabase = await getSupabase();
   const [{ data: plan, error: planError }, { data: stops, error: stopsError }] = await Promise.all([
     supabase.from('trip_plans').select('*').eq('id', tripPlanId).single(),
@@ -92,6 +150,11 @@ export async function fetchTripPlanWithStops(tripPlanId) {
   ]);
   if (planError) throw planError;
   if (stopsError) throw stopsError;
+  // A group's trip without a party takes its group's headcount (see circleParties).
+  if (stops?.length && noParty(stops[0].choices)) {
+    const party = (await circleParties(supabase, [tripPlanId])).get(tripPlanId) || 0;
+    if (party) return { ...plan, stops: stops.map((s, i) => (i === 0 ? { ...s, choices: withCircleParty(s.choices, party) } : s)) };
+  }
   return { ...plan, stops };
 }
 

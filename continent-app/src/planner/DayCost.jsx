@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useI18n } from '../i18n/index.jsx';
-import { Button, Money, Plate } from '../components/ui/index.js';
+import { Button, Money } from '../components/ui/index.js';
 import { SheetShell } from '../browse/SheetShell.jsx';
 import { ReceiptCard } from '../components/ReceiptCard.jsx';
 import { PriceNotes } from '../components/PriceNotes.jsx';
@@ -18,7 +18,7 @@ import { dayReceiptFigures } from '../lib/dayTickets.js';
  *   DayStrip        the phone drawer's 72 px strip: the day's name and facts,
  *                   and the figure, a tap away from the receipt
  *   DayReceiptSheet the compact receipt: bed, food and drink, the tickets
- *                   Carta knows, the total for the party, the figure a person
+ *                   Viantra knows, the total for the party, the figure a person
  *
  * The day's figure is the cost index's bed plus food a person a day at the
  * traveller's Lifestyle (the figure Explore prints for the town), plus the
@@ -78,13 +78,14 @@ export function DayCostBar({ dayCost, dayNumber, trip = null, onOpen, onOpenTrip
           onClick={onOpenTrip || undefined}
           disabled={!onOpenTrip}
           aria-label={t('dayws.costBarTripName', {
-            price: t('money.estSpoken', { price: formatMoney(priced.grandTotal, { precision: 'cents', locale: lang }) }),
+            price: t('money.estSpoken', { price: formatMoney(priced.grandTotal, { locale: lang }) }),
             people: peopleWord(tripPeople, t),
           })}
         >
           <span className="dcb-lbl">{t('plan.yourTrip')}</span>
           <span className="dcb-fig">
-            <span ref={tripRef} className="dcb-n"><Money value={priced.grandTotal} est precision="cents" /></span>
+            {/* K1 open points: whole euros, as the trip page prints the total. */}
+            <span ref={tripRef} className="dcb-n"><Money value={priced.grandTotal} est /></span>
             <span className="dcb-unit">{t('receipt.total', { people: peopleWord(tripPeople, t) })}</span>
           </span>
         </Button>
@@ -108,37 +109,6 @@ export function DayCostBar({ dayCost, dayNumber, trip = null, onOpen, onOpenTrip
         </Button>
       )}
     </div>
-  );
-}
-
-export function DayStrip({ title, sub, dayCost, onOpen, dayNumber }) {
-  const { t, lang } = useI18n();
-  // House style (G1): the strip is the day's signpost plate, the place and
-  // the day, its stops and hours and the day's figure as one unit; the
-  // figure stays the button that opens the receipt.
-  return (
-    <Plate
-      as="div"
-      className="day-strip-plate"
-      name={<b className="day-strip-title">{title}</b>}
-      sub={sub ? <span className="day-strip-sub">{sub}</span> : null}
-      fig={dayCost ? (
-        <Button
-          variant="quiet"
-          className="day-strip-cost"
-          onClick={onOpen}
-          aria-haspopup="dialog"
-          aria-label={t('dayws.costBarName', {
-            n: dayNumber,
-            price: dayCost.est
-              ? t('money.estSpoken', { price: formatMoney(dayCost.eur, { locale: lang }) })
-              : formatMoney(dayCost.eur, { locale: lang }),
-          })}
-        >
-          <DayFigure dayCost={dayCost} t={t} />
-        </Button>
-      ) : null}
-    />
   );
 }
 

@@ -225,7 +225,7 @@ test('consume asks ai_consume_v2 with the config limits and the cached flag', as
   assert.deepEqual(s.calls[0].args, { p_user: 'u', p_kind: 'plan', p_free_cap: 200, p_user_day_cap: CFG.capacity.user_daily_limit.plan, p_cached: true });
 });
 
-test('consume falls back to ai_consume only when v2 is missing (migration 078 not applied)', async () => {
+test('consume falls back to ai_consume only when v2 is missing (migration 088 not applied)', async () => {
   const s = stubService([{ data: null, error: { code: 'PGRST202' } }, { data: { status: 'ok', tier: 'free' }, error: null }]);
   assert.equal((await consume(s, 'u', 'plan', 200)).ok, true);
   assert.deepEqual(s.calls.map((c) => c.fn), ['ai_consume_v2', 'ai_consume']);

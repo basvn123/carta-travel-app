@@ -6,8 +6,8 @@ import '../styles/80-story-rail.css';
 
 /**
  * StoryRail (T587, owner decisions 1 to 3 of 2026-10-22): every browse rail
- * in Carta as one moving strip, after the Komoot rail the owner pointed at,
- * in Carta's colours.
+ * in Viantra as one moving strip, after the Komoot rail the owner pointed at,
+ * in Viantra's colours.
  *
  *   lead card   the rail's own card, first in the strip: a warm sunken box,
  *               tilted a little at rest, that holds the rail's heading, a
@@ -174,7 +174,7 @@ export function StoryRail({
 
 /**
  * A photo card in a StoryRail, on the kit Card (layout tile), in the house
- * rail card grammar (house style 2026-11, DESIGN.md "Rail and RailCard"):
+ * rail card grammar (house style 2026-11, docs/design/components.md "Rail and RailCard"):
  * the photo with only the save disc on it (text never sits on a photo), then
  * the title with the Score beside it, the meta line with the status after
  * it, and the price, on the page ground.

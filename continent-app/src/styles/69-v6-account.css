@@ -105,9 +105,6 @@
   text-transform: none;
   color: var(--text-2);
 }
-/* A setting's current value reads as information, not as an action: ink-soft,
-   never the accent (carta-design "Accent marks"). */
-.account-shell .account-menu-value { color: var(--text-2); }
 /* The pass card is one status line and one door. */
 .account-pass-card .account-pass-cta { width: 100%; margin-top: var(--space-3); min-height: var(--tap); }
 /* Until the balance is known the line holds its place (carta-design
@@ -125,9 +122,9 @@
    "Continue with Google" and the gate's "Create an account" stay secondary. */
 .auth-modal .auth-submit:not(.auth-google):not(.auth-submit-ghost) {
   min-height: var(--tap);
-  background: var(--action);
-  border-color: var(--action);
-  color: var(--action-text);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
 }
 @media (hover: hover) {
   .auth-modal .auth-submit:not(.auth-google):not(.auth-submit-ghost):hover:not(:disabled) { background: var(--action-hover); }
@@ -165,41 +162,7 @@
    card"). Its name is a section-size name (22 / 26 px), its countdown number
    a step larger in mono. From 769 px the photograph sits beside the band. */
 
-/* 3. The Undo toast in the shell's bottom slot (carta-design "Undo, not
-   confirm"): one line, the Undo secondary, the house close. It arrives like
-   a surface (8 px rise, --dur-3) and leaves at once when it is done. */
-.undo-toast {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  max-width: 100%;
-  min-height: var(--tap);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--ui);
-  font-size: var(--text-body);
-  box-shadow: var(--elev-2);
-  animation: acc-rise var(--dur-3) var(--ease-out) backwards;
-}
-.undo-toast-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.undo-toast button:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
-
-/* From 769 px My trips and Account are pages at z-index 56 (25-feature-
-   pages.css), above the shell's bottom slot at 40, so a toast in the slot
-   would sit under the page that raised it. While this surface's Undo toast
-   is in the slot, the slot rises above the page; every other time the
-   shell's own stacking stands (register row T400-c asks shell for the
-   general fix). */
-@media (min-width: 769px) {
-  .bottom-slot:has(> .undo-toast) { z-index: calc(var(--z-shell) + 2); }
-}
-@keyframes acc-rise {
-  from { opacity: 0; transform: translateY(8px); }
-}
+/* 3. The Undo toast is the app's one dark line now (DarkLine, 04-ui.css). */
 
 /* 4. The record's receipt carries the cost bar above its lines. */
 .memo-receipt .costbar { margin-bottom: var(--space-2); }
@@ -250,9 +213,7 @@
    place. */
 
 @media (prefers-reduced-motion: reduce) {
-  
-  .undo-toast,
-.pass-overlay { animation: none; }
+  .pass-overlay { animation: none; }
 }
 
 /* ── V5 (T410): harden, adapt and polish ──────────────────────────────────
@@ -267,7 +228,6 @@
    and the three small controls on the Visited tab. */
 @media (pointer: coarse) {
   .account-back,
-.account-avatar-edit,
 .account-invite-btn,
 .gld-back,
 .gld-copy,
@@ -316,12 +276,12 @@
 .install-hint-x { display: inline-flex; align-items: center; justify-content: center; }
 
 /* 2. Scrims and full-height layouts (brief V5-2, V5-6).
-   Every scrim behind a modal of this surface is --ink at 28 percent with no
+   Every scrim behind a modal of this surface is umber at 28 percent with no
    blur (the pass modal's came from the day planner's rule at 42 percent). The
    sign-in modal and the shared trip scroll inside their overlay and keep clear
    of the notch and the home bar, so the on-screen keyboard never hides the
    submit and a collapsing address bar never hides a button. */
-.pass-overlay { background: color-mix(in srgb, var(--text) 28%, transparent); backdrop-filter: none; }
+.pass-overlay { background: color-mix(in srgb, var(--umber-900) 28%, transparent); backdrop-filter: none; }
 .auth-overlay {
   align-items: flex-start;
   overflow-y: auto;
@@ -344,10 +304,7 @@
    tracking. It replaces the 10 px 0.14em labels these two pages inherited
    from the filter panel (24-destination-workspace.css, rule moved here under
    OWNERSHIP rule 5). */
-.saved-shell .section-title,
-.account-shell .section-title,
-.account-shell .auth-label,
-.account-shell .account-back {
+.saved-shell .section-title {
   font-size: var(--text-caption);
   letter-spacing: 0;
   text-transform: none;
@@ -370,24 +327,21 @@
 @media (max-width: 768px) {
   .pasttrip-actions {
     position: sticky;
-    bottom: 0;
+    /* The panel runs under the floating dock (owner 2026-12-10). */
+    bottom: var(--bottom-nav-h);
     z-index: 3;
     padding: var(--space-2) 0;
     background: var(--surface-page);
     border-top: 1px solid var(--border-soft);
   }
   /* A focused field scrolls clear of that bar, not under it. */
-  .saved-trips-panel { scroll-padding-bottom: calc(var(--tap) + var(--space-5)); }
+  .saved-trips-panel { scroll-padding-bottom: calc(var(--bottom-nav-h) + var(--tap) + var(--space-5)); }
 }
 
-.account-avatar-edit,
-.account-avatar-opt,
 .pw-reveal,
 .pw-strength-seg,
 .auth-banner-x { transition-duration: var(--dur-1); transition-timing-function: var(--ease-out); }
 @media (hover: hover) {
-  .account-avatar-edit:hover { border-color: var(--text-2); color: var(--text); background: var(--surface-sunken); }
-  .account-avatar-opt:hover { border-color: var(--text-2); }
   .pw-reveal:hover { color: var(--text); background: var(--surface-sunken); }
   .auth-check:hover { color: var(--text); }
   .auth-banner-x:hover { background: color-mix(in srgb, var(--green) 14%, var(--surface-page)); }
@@ -631,13 +585,12 @@
    the buttons beside it keep the browser's normal line height, a link would
    take the body's and stand 3 px taller. */
 
-/* T980 (owner 2026-11-01): on a phone My trips and Account start under the
-   shell's header, so the logo, Together and the account door sit at the top
-   as on every other tab. 60 px is the phone header row (96-search-dock.css,
-   T960 .top-bar .app-header); 23-places-pages.css pinned these to top: 0. */
+/* On a phone My trips, Friends and Account start at the top of the screen,
+   under the device's inset only: the phone has no header row (K1, reel tabs
+   v2; it was 60 px of header, T980). */
 @media (max-width: 768px) {
   .saved-trips-panel.saved-trips-panel,
-  .account-panel.account-panel { top: calc(60px + env(safe-area-inset-top, 0px)); padding-top: 0; }
+  .account-panel.account-panel { top: var(--safe-top); padding-top: 0; }
 }
 
 /* T1108: Help and contact page. */

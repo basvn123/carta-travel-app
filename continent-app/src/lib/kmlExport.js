@@ -23,9 +23,9 @@ const cdata = (html) => `<![CDATA[${String(html ?? '').replace(/\]\]>/g, ']]]]><
 
 // KML colours are aabbggrr. A small rotating palette so each day's pins and
 // line share a colour and days stay tellable-apart after import. The first
-// (a one-day file, the trip's route) is the house umber 600, #8c5a2b, the
+// (a one-day file, the trip's route) is the house umber 600 (terracotta since K1 step C), #a54a26, the
 // route's colour on every map of the app (house style G1, 2026-11).
-const DAY_COLORS = ['ff2b5a8c', 'ff2e8b57', 'ff1478b4', 'ff8b3a9e', 'ffb4641e', 'ff507896'];
+const DAY_COLORS = ['ff264aa5', 'ff2e8b57', 'ff1478b4', 'ff8b3a9e', 'ffb4641e', 'ff507896'];
 const dayColor = (i) => DAY_COLORS[i % DAY_COLORS.length];
 
 const PIN_ICON = 'https://maps.google.com/mapfiles/kml/paddle/wht-blank.png';
@@ -137,7 +137,7 @@ export function tripKml({ label, stopDetails = [], dayPlan = [], fmtDate = (d) =
   }] : [];
   return buildKml({
     name,
-    description: 'Planned with Carta. Import at mymaps.google.com to see every stop with dates, nights and day plans.',
+    description: 'Planned with Viantra. Import at mymaps.google.com to see every stop with dates, nights and day plans.',
     styles: [{ id: 'trip', color: dayColor(0) }],
     folders: [{ name: 'Trip stops', placemarks, paths }],
   });

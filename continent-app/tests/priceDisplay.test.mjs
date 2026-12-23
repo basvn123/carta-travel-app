@@ -1,4 +1,4 @@
-// T689 (F4): what a price says on screen, plan "Carta prijslogica Explore"
+// T689 (F4): what a price says on screen, plan "Viantra prijslogica Explore"
 // rule 2 and invariant V4: one amount and its unit, no tilde, no "about",
 // no "live", no estimate dot, no assumption line. Whether a price is
 // measured, live or estimated stays in the engine's lines (lib/price/) and
@@ -60,7 +60,9 @@ test("V4: no screen prints the live mark, the estimate dot or a tilde before a f
     if (/t\(\s*['"]stay\.live['"]/.test(text)) bad.push(`${rel}: stay.live`);
     if (/<InfoDot\s+term="estimate"/.test(text)) bad.push(`${rel}: InfoDot estimate`);
     if (/['"`]~['"`]\s*\+\s*\w*(eur|money|price|fig)/i.test(text)
-      || /\$\{[^}]*\?\s*'~'\s*:\s*''\}\$\{[^}]*(eur|money|price|fig)/i.test(text)) bad.push(`${rel}: tilde before a figure`);
+      || /\$\{[^}]*\?\s*'~'\s*:\s*''\}\$\{[^}]*(eur|money|price|fig)/i.test(text)
+      // JSX: {est ? '~' : ''}{formatMoney(...)} (the card's ticket and photo card, Reizen round 2 P3).
+      || /\{[^{}]*\?\s*'~'\s*:\s*''\}\s*\{[^}]*(eur|money|price|fig)/i.test(text)) bad.push(`${rel}: tilde before a figure`);
   }
   assert.deepEqual(bad, []);
 });

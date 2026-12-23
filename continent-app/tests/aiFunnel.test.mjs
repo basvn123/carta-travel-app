@@ -1,5 +1,5 @@
 // S4 funnel events (ai fix program wave 1): one definition, the two new Ask
-// steps land in funnel_step, and migration 078 accepts them.
+// steps land in funnel_step, and migration 088 accepts them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -40,16 +40,15 @@ test('the older four counters still exist where AI_FUNNEL says', () => {
   assert.match(read('continent-app/src/lib/launchEvents.js'), /'affiliate_click'/);
 });
 
-test('migration 078 lets funnel_step and funnel_counts take the Ask steps, and its down file takes them back', () => {
-  const up = read('supabase/migrations/078_ai_hygiene.sql');
-  const down = read('supabase/migrations/078_ai_hygiene_down.sql');
+test('migration 088 lets funnel_step and funnel_counts take the Ask steps, and its down file takes them back', () => {
+  const up = read('supabase/migrations/088_ai_hygiene.sql');
+  const down = read('supabase/migrations/088_ai_hygiene_down.sql');
   for (const s of OWN_STEPS) assert.ok((up.match(new RegExp(`'${s}'`, 'g')) || []).length >= 2, s);
   assert.match(down, /delete from public\.funnel_counts where step in \('ask_answer', 'ask_to_plan'\)/);
 });
 
-test('Ask fires the steps: an answer in the chat, the plan door in the chat and the search panel', () => {
+test('the chat fires the steps: a question asked, a plan started from an answer', () => {
   const chat = read('continent-app/src/browse/ask/AskChat.jsx');
   assert.match(chat, /aiFunnel\('ask_answer'\)/);
   assert.match(chat, /aiFunnel\('ask_to_plan'\)/);
-  assert.match(read('continent-app/src/browse/AskSearchFull.jsx'), /aiFunnel\('ask_to_plan'\)/);
 });

@@ -157,3 +157,13 @@ test('persistState keeps the country and region page hashes', async () => {
     }
   }
 });
+
+// K1 round 3 (G4): the trip page's tab stays on the trip page.
+test('the trip tab (tt) belongs to the trip page', () => {
+  const from = '?tab=plan&mode=trip&tt=costs&g=2';
+  for (const k of ['trips', 'together', 'account', 'home', 'explore', 'planstart', 'day']) {
+    assert.equal(new URLSearchParams(tabHref(k, from)).has('tt'), false, k);
+  }
+  assert.equal(new URLSearchParams(tabHref('trip', from)).get('tt'), 'costs');
+  assert.equal(new URLSearchParams(tabHref('together', from)).get('g'), '2');
+});

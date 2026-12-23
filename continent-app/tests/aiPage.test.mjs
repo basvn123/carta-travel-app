@@ -1,4 +1,4 @@
-// T1156 (F8): the "How Carta uses AI" page is wired (route, footer), every key
+// T1156 (F8): the "How Viantra uses AI" page is wired (route, footer), every key
 // it reads exists under aiPage.*, its text has no em or en dash, and its Ask and
 // plan-day figures still match the blessed baseline and the model cards.
 import test from 'node:test';
@@ -63,7 +63,6 @@ test('T1215: the page names the AI label and the Report button as live, not plan
   assert.match(wrong, /without your account/);
   assert.doesNotMatch(wrong, /planned/);
   // The label and the button exist where the page says they are.
-  assert.match(read('src/browse/AskSearchFull.jsx'), /<AiMark /);
   assert.match(read('src/browse/ask/AskTurn.jsx'), /<AiMark /);
   assert.match(read('src/planner/days/DayBotChat.jsx'), /<AiMark report=/);
   assert.match(read('src/planner/DayPlanPanel.jsx'), /<AiMark /);

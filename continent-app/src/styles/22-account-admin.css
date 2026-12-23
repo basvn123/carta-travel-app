@@ -28,41 +28,11 @@
   .account-back:hover { color: var(--text); background: var(--surface-sunken); }
 }
 .account-back svg { color: currentColor; }
-
-/* The monogram disc. Initials, not a photo: there is no image storage behind
-   this, and a coloured circle with letters never arrives broken. Named
-   account-hub-avatar because .account-avatar is already the header button. */
-.account-hub-avatar {
-  flex: none;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: color-mix(in srgb, var(--action) 14%, var(--surface-page));
-  border: 1px solid color-mix(in srgb, var(--action) 30%, var(--surface-page));
-  color: var(--action);
-  font-size: var(--text-lead);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-}
 .account-hub-avatar-guest {
   background: var(--surface-sunken);
   border-color: var(--border);
   color: var(--text-2);
 }
-.account-hub-avatar-lg { width: 64px; height: 64px; font-size: var(--text-headline); }
-.account-profile-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-top: 24px;
-  padding-bottom: 6px;
-  border-bottom: none;
-}
-.account-profile-head .account-hub-avatar-lg { font-size: var(--text-headline); }
 
 /* The door to profile details: who you are, and a chevron promising the rest. */
 .account-profile-card {
@@ -225,7 +195,6 @@ a.account-menu-row:focus-visible { outline: 2px solid var(--focus); outline-offs
 }
 /* The way out of the FAQ when the FAQ has not answered it. */
 .account-faq-foot { margin-top: 24px; }
-.account-faq-foot .account-wide-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
 
 /* Data credits (Account > Data sources). License notices, so they are set to
    be read rather than decorated: a hairline list, one credit per row. */

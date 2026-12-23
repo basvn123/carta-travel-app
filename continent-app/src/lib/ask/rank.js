@@ -1,5 +1,5 @@
 /*
- * Ask Carta, stage 3: an Intent and the retrieved passages become the facts
+ * Ask Viantra, stage 3: an Intent and the retrieved passages become the facts
  * of an answer (T555). Pure, no React and no i18n: every number here comes
  * from code that already prices and filters Explore (guidedSearch.js
  * predicates, budgetSearch.js on tripTotal.js quoteTrip, cartaRoute.js),
@@ -245,7 +245,9 @@ export function budgetFacts(intent, ctx) {
   const origin = originId && q.mode !== 'fly' ? ctx.byId.get(originId) : null;
   const key = (r) => (intent.facets.vibe ? vibeScore(ctx.guided, r.id, intent.facets.vibe) / 10 : 0)
     + (r.score ?? 0) + (fitOf(r.dest, ctx, q.month)?.F ?? 0) * 2 - (origin ? kmBetween(origin, r.dest) / 300 : 0);
-  const ranked = [...result.fits, ...result.tight]
+  // A total over the budget never stands under "fits": the places that only
+  // fit by spending the buffer show when nothing fits with it.
+  const ranked = [...(result.fits.length ? result.fits : result.tight)]
     .filter((r) => !origin || r.id !== origin.id)
     .sort((a, b) => (Number(b.inSeason) - Number(a.inSeason)) || (key(b) - key(a)));
   const kept = [];
@@ -257,7 +259,7 @@ export function budgetFacts(intent, ctx) {
     ...pickOf(r.dest, { ...intent, facets: { ...intent.facets, month: q.month } }, ctx, r.score ?? 0),
     price: r,
   }));
-  return { picks, count: result.fits.length + result.tight.length, budget: result, query: q, relaxed: [] };
+  return { picks, count: result.fits.length, budget: result, query: q, relaxed: [] };
 }
 
 /** A when answer: the twelve months of one place, its best and cheapest. */

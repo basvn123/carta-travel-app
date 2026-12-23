@@ -5,7 +5,7 @@
  * The numbers live in continent-app/config/ai_models.json `capacity` and
  * reach this module through the generated aiConfig.mjs. The atomic version of
  * the same rule for signed-in features is the SQL function ai_consume_v2
- * (migration 078); this module turns the config into the arguments it takes
+ * (migration 088); this module turns the config into the arguments it takes
  * and states the rule once for code that has no database (Ask's guests, lane
  * 6). Byte-identical copy: continent-app/functions/_lib/aiCapacity.mjs.
  *

@@ -1,13 +1,15 @@
 /*
- * A follow-up in an Ask Carta chat (T572). "Where to stay there?" after an
+ * A follow-up in an Ask Viantra chat (T572). "Where to stay there?" after an
  * answer about Porto names no place, so the parser reads it as a question
  * about all of Europe. This binds such a question to the place the last
  * answer was about: a question that names no place and either points back
  * ("there", "daar", "dort", "là", "allí", "lì") or asks nothing of its own
  * (no vibe, area, country, budget or other facet, a month at most).
  *
- *   bindFollowUp(text, intent, prev) -> intent (bound or as it was)
+ *   bindFollowUp(text, intent, prev, { more }) -> intent (bound or as it was)
  *   prev = { id, city } the place the last answer was about, or null
+ *   more = true when the question opens with "and" or "also": "And in July?"
+ *          after Porto is Porto in July
  *
  * A bound intent is about that place (or keeps `when` and `plan`, which take
  * a place too) and carries `followOf: prev.id`, so the turn can say which
@@ -29,13 +31,13 @@ export function pointsBack(text) {
   return String(text || '').toLowerCase().split(/[\s,.;:!?()"']+/).some((w) => BACK.has(w));
 }
 
-export function bindFollowUp(text, intent, prev) {
+export function bindFollowUp(text, intent, prev, { more = false } = {}) {
   if (!intent || !prev?.id) return intent;
   if (intent.places?.length || intent.compare?.length || intent.type === 'budget') return intent;
   const f = intent.facets || {};
   const own = OWN.some((k) => (Array.isArray(f[k]) ? f[k].length : !!f[k]));
   if (own && !pointsBack(text)) return intent;
-  if (!own && !pointsBack(text) && intent.type !== 'about' && (intent.unknown || []).length === 0) return intent;
+  if (!own && !more && !pointsBack(text) && intent.type !== 'about' && (intent.unknown || []).length === 0) return intent;
   return {
     ...intent,
     type: KEEPS_PLACE.has(intent.type) ? intent.type : 'about',

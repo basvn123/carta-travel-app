@@ -4,7 +4,8 @@ import { useI18n } from '../../i18n/index.jsx';
 import { Field } from '../../components/ui/index.js';
 import { HeroImage } from '../../components/HeroImage.jsx';
 import { formatMoney } from '../../lib/money.js';
-import { cityLabel } from '../../lib/placeName.js';
+import { countryName } from '../../lib/countryName.js';
+import { useStopNames } from './useStopNames.js';
 import { swapCandidates } from './swapCity.js';
 
 /** How far a day out from a base may reach, in km as the crow flies. */
@@ -24,11 +25,12 @@ export function DayTripPicker({ stop, destinations, cost, onPick, onClose }) {
   const { t, lang } = useI18n();
   const [day, setDay] = useState(Math.min(2, Math.max(1, stop?.nights || 1)));
   const [query, setQuery] = useState('');
-  const city = cityLabel(stop?.dest?.city || '') || t('itin.unknown');
   const list = useMemo(
     () => swapCandidates({ destinations, from: stop?.dest, exclude: [stop?.destinationId], query, maxKm: query ? null : DAY_TRIP_KM, limit: 8 }),
     [destinations, stop, query],
   );
+  const nameOf = useStopNames([stop, ...list.map((x) => x.dest)]);
+  const city = nameOf(stop) || t('itin.unknown');
   const costs = useMemo(() => new Map(list.map(({ dest }) => [dest.id, cost?.(dest.id, day)])), [list, day]); // eslint-disable-line react-hooks/exhaustive-deps -- the trip does not change while the sheet is open
   const days = Array.from({ length: Math.max(1, stop?.nights || 1) }, (_, i) => i + 1);
   return (
@@ -48,11 +50,11 @@ export function DayTripPicker({ stop, destinations, cost, onPick, onClose }) {
                 <li key={dest.id}>
                   <button type="button" className="tps-row" onClick={() => onPick(dest.id, day)}>
                     <span className="tps-thumb">
-                      <HeroImage url={dest.image?.url} city={cityLabel(dest.city)} iso2={dest.iso2} className="tps-img" ratio={[1, 1]} maxWidth={120} />
+                      <HeroImage url={dest.image?.url} city={nameOf(dest)} iso2={dest.iso2} className="tps-img" ratio={[1, 1]} maxWidth={120} />
                     </span>
                     <span className="tps-main">
-                      <span className="tps-name">{cityLabel(dest.city)}</span>
-                      <span className="tps-sub">{Number.isFinite(km) ? t('tp.sw.away', { km: Math.round(km), city }) : dest.country}</span>
+                      <span className="tps-name">{nameOf(dest)}</span>
+                      <span className="tps-sub">{Number.isFinite(km) ? t('tp.sw.away', { km: Math.round(km), city }) : countryName(dest.iso2, dest.country, lang)}</span>
                     </span>
                     <span className="tps-delta">
                       {Number.isFinite(c) && c > 0 ? t('tp.bal.more', { price: formatMoney(c, { precision: 'cents', locale: lang }) }) : ''}

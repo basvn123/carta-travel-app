@@ -1,5 +1,7 @@
 # Trip rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 > The look rules below ("The look") were written by the trip lane of the house style run (2026-11-16, G1). The product rules after them are what these screens keep (what they show, what each control does, how numbers behave). Both bind; `DESIGN.md` and the carta-design `SKILL.md` win on anything not said here.
 
 Covers the planned trip page, the day planner and workspace, stays, and flights in a trip.

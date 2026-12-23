@@ -7,14 +7,14 @@ import { favDestIds } from '../lib/favorites.js';
 import { Button } from '../components/Button.jsx';
 import { ErrorBlock } from '../components/StateBlocks.jsx';
 import { TripMap } from '../map/TripMap.jsx';
-import { GuidedTripWizard } from './GuidedTripWizard.jsx';
+import { trackLaunch } from '../lib/launchEvents.js';
+import { trackFunnel } from '../lib/funnelCounts.js';
 import { TripFlow } from './flow/TripFlow.jsx';
 import { usePlannerStore, plannerStore } from './plannerStore.js';
 import { fromDraft } from './flow/tripSettings.js';
 import { useTripSettings } from './flow/flowHooks.js';
 import { syncParty, syncWhen } from './flow/appSync.js';
 import { useSettings } from '../components/SettingsLine.jsx';
-import { useMedia } from '../browse/home/useHome.js';
 import { offeredStayTiers } from '../lib/runtime_pricing.js';
 import { offeredSleepGroups, optionsFor } from '../lib/sleepGroups.js';
 import { PlanStage } from './flow/PlanStage.jsx';
@@ -42,10 +42,22 @@ import { TripPageSummary } from './trip/TripPageSummary.jsx';
 import { NO_DESTINATIONS } from './trip/tripPlannerConsts.js';
 import { TripOverlays } from './trip/TripOverlays.jsx';
 import { TripItineraryView } from './trip/TripItineraryView.jsx';
+import { usePlaceNames } from '../together/PlaceName.jsx';
+import { useStopNames } from './trip/useStopNames.js';
+import { useFromName } from './flow/ticket/useTownName.js';
+import { countryCodeOf } from './flow/home/fromLabel.js';
+import { countryName } from '../lib/countryName.js';
 import { useTripSave } from './trip/useTripSave.js';
 import { useTripMap } from './trip/useTripMap.js';
 import { useTripPlannerEffects } from './trip/useTripPlannerEffects.js';
 import { useTripHistory } from './trip/useTripHistory.js';
+import { TabFallback } from '../shell/TabFallback.jsx';
+import { AssumptionBar } from './flow/AssumptionBar.jsx';
+import { checkWalk } from './flow/assumptions.js';
+
+// The trip page's settings cell for each guess the flow can make.
+const GUESS_CELL = Object.freeze({ who: 'people', when: 'dates', from: 'from' });
+import { receiptOfQuote } from '../lib/price/receiptDiff.js';
 
 // The trip page's map card and its full-size view (T819): room above each
 // pin, which is drawn about 38 px over its point (tripmap-embed gotchas).
@@ -56,7 +68,9 @@ const FULL_MAP_PAD = { top: 110, left: 80, right: 200, bottom: 80 };
 // The trip page's tabs, in order (T819); the address carries one (T828).
 // T1015: 'notes' was missing, so every tap on the Notes tab fell back to
 // the Overview (the tab never opened).
-const TRIP_TABS = ['overview', 'itinerary', 'costs', 'days', 'notes'];
+// K1, reel tabs v2: three tabs; a stored or linked 'overview' opens the Itinerary.
+// K1 (trip overview): Photos is the fourth tab of a trip opened in Reizen.
+const TRIP_TABS = ['itinerary', 'costs', 'notes', 'photos'];
 
 
 
@@ -66,7 +80,7 @@ const TRIP_TABS = ['overview', 'itinerary', 'costs', 'days', 'notes'];
 
 
 
-export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, tripSeed = null, onTripSeedConsumed = null, stayTier = 'home', lifestyle = null, favorites = null, onOpenDest = null, onOpenCountry = null, onOpenTrip = null, onOpenJourney = null, onPlanHome = null }) {
+export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, authConfigured, onRequestAuth, openPlanId, onOpenPlanConsumed, onPlanDay, openSharedTrip, onSharedTripConsumed, stayTier = 'home', lifestyle = null, favorites = null, onOpenJourney = null, onPlanHome = null, addStopSeed = null, onAddStopConsumed = null, inTrips = false, active = true }) {
   const { t, lang } = useI18n();
   const paywall = usePaywall();
   const countryInsights = useCountryInsights();
@@ -75,7 +89,10 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   // prices its stays from the same setting as the map and the receipt.
   // The days are priced at the Lifestyle panel's habits, live, the same
   // value the wizard's estimate reads (T432).
-  const tp = useTripPlanner(data, countryInsights, stayTier, lifestyle || data?.meta?.defaults?.lifestyle || null);
+  // K1 round 4: the travel style's own extras (souvenirs, margin) price the
+  // trip too, from the same choices as the bed and the table.
+  const styleExtras = useSettings()?.choices?.extras || null;
+  const tp = useTripPlanner(data, countryInsights, stayTier, lifestyle || data?.meta?.defaults?.lifestyle || null, styleExtras);
   // No offer opens when a trip is finished (T488-c): the pass appears only
   // when something paid is tapped.
   const destinations = data?.destinations || NO_DESTINATIONS;
@@ -85,7 +102,6 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const [saveError, setSaveError] = useState('');
   const [saveNotice, setSaveNotice] = useState('');
   const [selectedStop, setSelectedStop] = useState(null);
-  const [wizardOpen, setWizardOpen] = useState(false);
   // The receipt's lines open on a new key (T432).
   const [receiptKey] = useState(0);
   // The trip kept on this device without an account (T500, 2.19).
@@ -100,17 +116,21 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const migrating = useRef(false);
   const stopRefs = useRef({});
 
-  // The wizard hands over a trip Carta already arranged (routed from the
+  // The wizard hands over a trip Viantra already arranged (routed from the
   // fly-in, days filled from the interests), show it planned right away, with
   // the route on the map. Edit / Replan / Start over stay one tap away.
   const handleWizardComplete = (selection) => {
     tp.loadFromWizard(selection);
     tp.setPlanned(true);
-    setWizardOpen(false);
     setSelectedStop(null);
     // T814 (owner 2026-10-29): Finish lands on the trip's summary, with no
     // sheet over it; Plan your days is one of its buttons (T658 asked here).
     setView('summary');
+    // The launch metric "priced-trip completions" (migration 048, T215-b) and
+    // the funnel step: the wizard's Finish fired them; G12 L14 moved them
+    // here, where every landing of the flow passes, when the wizard went.
+    trackLaunch('trip_priced', '', 'built');
+    trackFunnel('priced_draft');
   };
   const [askDays, setAskDays] = useState(false);
   // T814: a planned trip opens on its summary (photos, dates, the route, the
@@ -123,23 +143,56 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const [tripTab, setTripTabState] = useState(() => {
     try {
       const v = new URLSearchParams(window.location.search).get('tt');
-      return TRIP_TABS.includes(v) ? v : 'overview';
-    } catch { return 'overview'; }
+      return TRIP_TABS.includes(v) ? v : 'itinerary';
+    } catch { return 'itinerary'; }
   });
   const setTripTab = useCallback((v) => {
-    const next = TRIP_TABS.includes(v) ? v : 'overview';
+    const next = TRIP_TABS.includes(v) ? v : 'itinerary';
     setTripTabState(next);
     try {
       const url = new URL(window.location.href);
-      if (next === 'overview') url.searchParams.delete('tt'); else url.searchParams.set('tt', next);
+      if (next === 'itinerary') url.searchParams.delete('tt'); else url.searchParams.set('tt', next);
       if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
     } catch { /* sandboxed: the tab still works, the address just does not follow */ }
   }, []);
+  // K1 round 3 (G4 follow-up): the page stays mounted while another tab shows,
+  // and leaving drops `tt` from the address; coming back (the dock's Reizen)
+  // writes it again, so a reload keeps the tab the traveller was on.
+  useEffect(() => {
+    if (!active || tripTab === 'itinerary') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('tt') === tripTab) return;
+      url.searchParams.set('tt', tripTab);
+      window.history.replaceState(window.history.state, '', url);
+    } catch { /* sandboxed */ }
+  }, [active, tripTab]);
+  // K1 (trip overview, phase 2): My trips' card asked the Costs tab for one of
+  // its add ways; it rides with the open (useTripPlannerEffects) and the tab
+  // takes it once. `n` makes every tap a new ask.
+  const [costAsk, setCostAsk] = useState(null);
+  const takeCostAsk = useCallback(() => setCostAsk(null), []);
+  // K1 round 3 (V7): a saved trip opened into a new entry loads after the
+  // page mounts; until it lands the page is loading, not the new-trip question.
+  const [opening, setOpening] = useState(() => Boolean(openPlanId) && !openPlanId.device);
+  // K1 round 3 (V7): a door to one tab (Costs, Photos, Edit's route) takes it
+  // in the same render as the open, so the page kept alive never paints the
+  // tab it was left on first. The open effect still writes the address.
+  const [seenOpen, setSeenOpen] = useState(null);
+  if (openPlanId && typeof openPlanId === 'object' && openPlanId !== seenOpen) {
+    setSeenOpen(openPlanId);
+    const want = openPlanId.edit ? 'itinerary' : openPlanId.tab;
+    if (TRIP_TABS.includes(want) && want !== tripTab) setTripTabState(want);
+  }
   const draft = usePlannerStore();
   const tripSet = fromDraft(draft);
   // T819: the trip page names where it starts even when the settings hold no
   // From name (an origin picked on the map or in the address), from the code.
-  const tripOrigin = tripSet.from?.name || originLabel(data, tp.anchorOrigin || data?.meta?.selected_origin) || '';
+  const fromWord = useFromName(tripSet.from || null, lang);
+  // An airport the catalogue knows as a place is named in the reader's language ("Brussel").
+  const originCode = tp.anchorOrigin || data?.meta?.selected_origin || '';
+  const originWord = useStopNames(data?.destinations?.[originCode]?.city ? [{ id: originCode, dest: data.destinations[originCode] }] : []);
+  const tripOrigin = fromWord || (data?.destinations?.[originCode]?.city ? originWord({ id: originCode, dest: data.destinations[originCode] }) : '') || originLabel(data, tp.anchorOrigin || data?.meta?.selected_origin) || '';
   // The name the traveller gave the trip wins over the route's own label (end check).
   const tripName = tripSet.trip?.name || tp.planLabel;
 
@@ -147,16 +200,15 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   // planner's fields and the trip's own settings (dates, people, from,
   // name), so a chip, a stepper or a typed price all go back the same way.
   const app = useSettings();
-  const [, saveTripSet] = useTripSettings();
-  const wideTrip = useMedia('(min-width: 1024px)');
-  const { hist, toast, setToast, noteRef, headCount, carTip, carDelta } = useTripHistory({ app, countryInsights, lang, saveTripSet, t, tp, tripSet, wizardOpen });
+  const [tripSettings, saveTripSet] = useTripSettings();
+  const { hist, toast, setToast, noteRef, headCount, carTip, carDelta } = useTripHistory({ app, countryInsights, lang, saveTripSet, t, tp, tripSet });
 
   // T845: a Costs line's "Change" goes where that line is set: a flight to
   // Change flight, food and drink to the Lifestyle, everything else to its
-  // place on the route (a stay's type, a hop, the transfers, a day trip).
+  // place on the route (a stay's type, a hop, a day trip).
   const ROUTE_SPOT = {
     out: '#paid-out, #itin-fare-out', back: '#paid-back, .itin-end:last-of-type', travel: '#paid-out, #itin-fare-out',
-    drive: '#itin-fare-out', beds: '.itin-stay select, .itin-bed', between: '.itin-hop', transfers: '.transfer-picker, .itin-hop',
+    drive: '#itin-fare-out', beds: '.itin-stay select, .itin-bed', between: '.itin-hop',
     car: '.itin-route-extra, .itin-extras', daytrips: '.itin-daytrips',
   };
   const onReceiptLine = (key) => {
@@ -213,12 +265,28 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
     tp.setPlanLabel(name);
   };
   const closeToast = useCallback(() => setToast(null), [setToast]);
-  const cityOf = (id) => cityLabel(data?.destinations?.[id]?.city || '');
+  const placeName = usePlaceNames(destinations, tp.stopDetails.map((s) => s.destinationId));
+  const cityOf = (id) => (destinations?.[id] ? placeName(id) : '');
   const { handleStartOver } = useTripPlannerEffects({
     destinations, hist, onOpenPlanConsumed, onSharedTripConsumed, openPlanId, openSharedTrip,
     selectedStop, setChipOpen, setDeviceTrip, setSaveError, setSelectedStop, setToast,
-    setTripTab, setView, setWizardOpen, stopRefs, t, tp, tripSeed,
+    setTripTab, setView, stopRefs, t, tp, setCostAsk, setOpening,
   });
+  // S15 (G12 B2): "Add to <trip>" from a place page while this trip is open.
+  // The town becomes a stop through the route's own Add stop; a country
+  // without a town opens that Add stop on the country to pick one. Either
+  // way the route is shown, so the change is seen.
+  useEffect(() => {
+    if (!addStopSeed) return;
+    if (addStopSeed.destId && destinations[addStopSeed.destId]) {
+      tp.addStop(addStopSeed.destId);
+    } else if (addStopSeed.iso2) {
+      const name = Object.values(destinations).find((d) => d?.iso2 === addStopSeed.iso2)?.country;
+      if (name) handlePendingCountry(name);
+    }
+    setTripTab('itinerary');
+    onAddStopConsumed?.();
+  }, [addStopSeed]); // eslint-disable-line react-hooks/exhaustive-deps -- one-shot hand-off: tp is a fresh object every render
 
   // Manual "Add stop": country first, then city within it, picking both at once
   // made the combined list noisy, and country-first mirrors how travellers
@@ -243,7 +311,9 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
 
   // Know before you go: the countries' rules and this trip's savings, as one
   // track (planner/CheapTipsSection.jsx, T432).
-  const beforeYouGo = tp.stopDetails.length > 0 ? (() => {
+  // K1 round 2 (L11): a function of the trip's extras, so the deck's kept
+  // tips are saved with the trip (TripItinerary calls it with them).
+  const beforeYouGo = tp.stopDetails.length > 0 ? ({ extras, saveExtras } = {}) => {
     const tripCountries = [...new Set(tp.stopDetails.map((s) => s.dest?.country).filter(Boolean))];
     const withIntel = countryInsights ? tripCountries.filter((c) => countryInsights[c]) : [];
     return (
@@ -253,9 +323,11 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
         transportPref={tp.transportPref}
         groupSize={tp.groupSize}
         intelRecs={withIntel.map((c) => ({ country: c, rec: countryInsights[c] }))}
+        saved={extras ? extras.savedTips || [] : null}
+        onSaved={saveExtras ? (next) => saveExtras({ ...extras, savedTips: next }) : null}
       />
     );
-  })() : null;
+  } : null;
 
   // What the traveller paid to get there or home (T432), typed on the
   // overview's route. One record holds both directions, kept apart.
@@ -298,7 +370,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       if (already.has(id)) continue;
       const d = destinations[id];
       if (!d) continue;
-      out.push({ id, city: cityLabel(d.city), country: d.country, image: d.image?.url || null, rating: d.rating });
+      out.push({ id, city: cityLabel(d.city), country: d.country, iso2: d.iso2, lat: d.lat, lon: d.lon, city_lat: d.city_lat, city_lon: d.city_lon, image: d.image?.url || null, rating: d.rating });
     }
     return out;
   }, [favorites, destinations, tp.stopDetails]);
@@ -334,35 +406,23 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   const { planned: isPlanned, setPlanned: setIsPlanned } = tp;
   const stopCount = tp.stops.length;
   useEffect(() => {
-    if (stopCount > 0 && !isPlanned && !wizardOpen) setIsPlanned(true);
-  }, [stopCount, isPlanned, wizardOpen, setIsPlanned]);
+    if (stopCount > 0 && !isPlanned) setIsPlanned(true);
+  }, [stopCount, isPlanned, setIsPlanned]);
   const emptyPlanner = tp.stopDetails.length === 0;
-  const renderWizard = ({ flowSteps = null, initialWhereTab = null, lockWhereTab = false, onCancel = null } = {}) => (
-    <GuidedTripWizard
-      inline
-      data={data}
-      stayTier={tp.stayTier}
-      lifestyle={lifestyle}
-      favorites={favorites}
-      onOpenDest={onOpenDest}
-      onOpenCountry={onOpenCountry}
-      onOpenTrip={onOpenTrip}
-      onCancel={onCancel || (() => setWizardOpen(false))}
-      onComplete={handleWizardComplete}
-      seed={tripSeed}
-      onSeedConsumed={onTripSeedConsumed}
-      flowSteps={flowSteps}
-      initialWhereTab={initialWhereTab}
-      lockWhereTab={lockWhereTab}
-    />
-  );
+  if (emptyPlanner && opening) {
+    return (
+      <div className="trip-planner-screen trip-planner-blank is-opening" aria-busy="true">
+        <TabFallback warm />
+      </div>
+    );
+  }
   if (emptyPlanner) {
     return (
       <div className="trip-planner-screen trip-planner-blank">
-        {/* T656: the trip's page before a route (TripFlow), which hands the
-            wizard only its planning steps. T675: a "Plan a trip here" seed
-            enters there too, on the I know where door. */}
-        <TripFlow renderEngine={renderWizard} seed={tripSeed} onOpenJourney={onOpenJourney} onLand={handleWizardComplete} />
+        {/* T656: the trip's page before a route (TripFlow). G12 L14: the
+            wizard it once handed its planning steps to is folded; every
+            door lands on a priced trip (onLand). */}
+        <TripFlow onOpenJourney={onOpenJourney} onLand={handleWizardComplete} onExit={onPlanHome} />
         {saveNotice && <div className="trip-save-toast" role="status">{saveNotice}</div>}
         {keepChoice && (
           <KeepTripChoice
@@ -415,11 +475,12 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       receiptKey={receiptKey} sections={sections} selectedStop={selectedStop}
       setFlightSheet={setFlightSheet} setSelectedStop={setSelectedStop}
       setTravelPaid={setTravelPaid} sharePayload={sharePayload} stopEdit={stopEdit} tp={tp}
+      setAskDays={setAskDays}
     />
   );
 
   // The list: the planned trip, or the stop editor (T500: the same place).
-  // Adding a stop (T837): your own wishes first, then Carta's suggestions,
+  // Adding a stop (T837): your own wishes first, then Viantra's suggestions,
   // then any town by country. The same block in the first-stops editor and
   // on the trip page's route.
   const addStopBlock = (
@@ -545,7 +606,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
   // did, with the next move where there is one: From prices the flights from
   // the new place; booked flights or stays ask for what was paid; a When
   // that is not two dates keeps the trip's dates; the help-me-choose answers
-  // steer Carta's suggestions and leave the stops alone.
+  // steer Viantra's suggestions and leave the stops alone.
   const goToTripPart = (id) => {
     setSettingsOpen(false);
     window.requestAnimationFrame(() => {
@@ -568,7 +629,8 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
     if (fromName && fromName !== (prev.from?.name || '')) {
       // The trip's own departure airport gives way to the new From.
       tp.setAnchorOrigin(null);
-      return { text: t('pf.set.nFrom', { name: fromName }) };
+      const cc = countryCodeOf(fromName, lang);
+      return { text: t('pf.set.nFrom', { name: cc ? countryName(cc, fromName, lang) : fromName }) };
     }
     if (JSON.stringify(s.when) !== JSON.stringify(prev.when)) {
       // T815: a new end moves the trip too (it was ignored when the start
@@ -623,6 +685,7 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
       setShareOpen={setShareOpen} setSwapAt={setSwapAt} setToast={setToast}
       setTripTab={setTripTab} settingsGearRef={settingsGearRef} settingsOpen={settingsOpen}
       shareOpen={shareOpen} sharePayload={sharePayload} swapAt={swapAt} t={t} toast={toast}
+      shareExports={tp.planned ? renderItinerary(['export']) : null}
       tp={tp} tripName={tripName} tripSet={tripSet}
     />
   );
@@ -658,6 +721,15 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
         <div className="pf is-trip is-trip-page">
           {saveError && <ErrorBlock className="trip-footer-error" message={saveError} />}
           <TripPageSummary
+            // G12 §3.3: the shared assumption bar; its chips open the trip
+            // settings, which keep the route, dates and party in step. K1
+            // step D, stage 5: the style switch is the foot of the "What the
+            // price depends on" card; More is the menu's Trip settings. Stage
+            // 5 review: a guessed cell carries its own dashed mark and one
+            // Check in the card head opens the settings, as the chips did.
+            assume={<AssumptionBar settings={tripSettings} save={saveTripSet} foot onEdit={() => setSettingsOpen(true)} receipt={tp.stops.length ? receiptOfQuote(tp.priced) : null} />}
+            guesses={checkWalk(tripSettings).map((id) => GUESS_CELL[id])}
+            onCheck={() => setSettingsOpen(true)}
             carDelta={carDelta} carTip={carTip} cardMap={cardMap} data={data} fullMap={fullMap}
             handleSave={handleSave} handleStartOver={handleStartOver} headCount={headCount}
             hist={hist} onPlanDay={onPlanDay} onPlanHome={onPlanHome} renameTrip={renameTrip}
@@ -667,13 +739,12 @@ export const TripPlannerTab = React.memo(function TripPlannerTab({ data, user, a
             setSettingsOpen={setSettingsOpen} setShareOpen={setShareOpen} setToast={setToast}
             setTravelPaid={setTravelPaid} setTripTab={setTripTab}
             settingsGearRef={settingsGearRef} t={t} tp={tp} trace={trace} tripName={tripName}
-            tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} wideTrip={wideTrip}
+            tripOrigin={tripOrigin} tripSet={tripSet} tripTab={tripTab} toast={toast} cityOf={cityOf}
+            inTrips={inTrips}
+            costAsk={costAsk} onCostAskTaken={takeCostAsk}
           />
         </div>
         {overlays}
-        {wizardOpen && (
-          <GuidedTripWizard data={data} stayTier={tp.stayTier} lifestyle={lifestyle} favorites={favorites} onOpenDest={onOpenDest} onOpenCountry={onOpenCountry} onOpenTrip={onOpenTrip} onCancel={() => setWizardOpen(false)} onComplete={handleWizardComplete} seed={tripSeed} onSeedConsumed={onTripSeedConsumed} />
-        )}
       </div>
     );
   }

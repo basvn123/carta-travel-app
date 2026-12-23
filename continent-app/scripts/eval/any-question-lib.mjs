@@ -7,8 +7,8 @@
  * An observation (what one question got, read from the same code the app runs):
  *   { intentType, outside, lacking, refused, offtopic, lead, picks: [{ id, cc }], places: [ids], months: [n],
  *     table, planned, notes: [text], cant, priced, anchored (the question named a place or country) }
- * outside, lacking, refused and offtopic come from askScope (src/lib/ask/scope.js, the same
- * function the chat runs): the outside place named, the European place Carta lacks (its
+ * outside, lacking, refused and offtopic come from readQuestion (src/lib/ask/read.js, the same
+ * function the chat runs): the outside place named, the European place Viantra lacks (its
  * nearest covered places are `picks`), a refusal, an off-topic decline.
  *
  * Three scores per case, all 0 or 1:
@@ -37,16 +37,16 @@ export const fold = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '
 export function kindsOf(o) {
   const k = new Set();
   if (o.refused) { k.add('refuse'); k.add('door'); return k; }
-  // An off-topic decline: its door is the example questions and Explore, the nearest thing Carta covers.
+  // An off-topic decline: its door is the example questions and Explore, the nearest thing Viantra covers.
   if (o.offtopic) { k.add('decline'); k.add('door'); k.add('decline-nearest'); return k; }
-  // "Carta covers Europe, and X isn't in it yet" plus a flights link out: a clear decline and a door, but no covered place
+  // "Viantra covers Europe, and X isn't in it yet" plus a flights link out: a clear decline and a door, but no covered place
   // is offered, so it is a nearest decline only when picks exist.
   if (o.outside || o.lacking) { k.add('decline'); k.add('door'); if (o.picks.length) k.add('decline-nearest'); return k; }
   if (o.table || (o.intentType === 'budget' && o.priced)) k.add('figure');
   if (o.picks.length && ['find', 'near', 'budget'].includes(o.intentType)) k.add('places');
   if (o.planned) k.add('door');
   // A list answer that says what it could not search and has no place ends in the example questions
-  // (AskTurn's ListReply, `!picks.length`): a door, not a dead end. Counted since wave 3, when graceful
+  // (answerView.js, type `none`): a door, not a dead end. Counted since wave 3, when graceful
   // became a gate; accurate is unchanged by it.
   if (o.cant && ['find', 'near', 'budget'].includes(o.intentType) && !o.picks.length && !o.table && !o.planned) k.add('door');
   // "can't search for X yet" with the places it did find; those are near only when the question named a place or country to be near
@@ -70,7 +70,7 @@ export function causesOf(c, o, kinds = kindsOf(o)) {
   if (e.country && !(o.picks.length && o.picks.every((p) => p.cc === e.country))) bad.push('country-miss');
   if (e.months && !e.months.every((m) => o.months.includes(m))) bad.push('month-missed');
   if (e.outside && !o.outside) bad.push('not-declined');
-  // The Muerren case: a European place Carta lacks is never "outside Europe".
+  // The Muerren case: a European place Viantra lacks is never "outside Europe".
   if (e.lacking && o.outside) bad.unshift('called-outside');
   // The decline names the place either as "can't search for X" or as "X isn't in Europe yet" (the outside answer).
   if (e.lacking && !fold(`${o.cant || ''} ${o.outside || ''} ${o.lacking || ''}`).includes(fold(e.lacking))) bad.push('lacking-not-named');

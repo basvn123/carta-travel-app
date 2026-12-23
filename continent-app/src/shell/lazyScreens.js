@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { createElement, lazy, useState } from 'react';
 
 // A failed dynamic import is almost always a stale bundle: the client is still
 // running an old index.html whose chunk hashes no longer exist on the server
@@ -29,16 +29,42 @@ function lazyWithReload(factory) {
   });
 }
 
+// K1 round 3 (V12, owner: never a flash of another screen first): a screen a
+// door can load ahead (`load()`) and wait for (`whenScreen`). React 18's lazy
+// suspends on its first render even when the chunk is already in, which
+// showed the loading block for a frame; once `load()` has resolved, a new
+// instance draws the module directly. Each instance keeps the kind it
+// mounted with, so a screen kept alive never remounts when the chunk lands.
+function screen(factory, pick, withReload = true) {
+  let Comp = null;
+  let pending = null;
+  const load = () => {
+    if (!pending) {
+      pending = factory().then((m) => { Comp = pick(m); return m; });
+      pending.catch(() => { pending = null; });
+    }
+    return pending;
+  };
+  const Lazy = (withReload ? lazyWithReload : lazy)(() => load().then((m) => ({ default: pick(m) })));
+  function Screen(props) {
+    const [Kind] = useState(() => Comp || Lazy);
+    return createElement(Kind, props);
+  }
+  Screen.load = load;
+  Screen.isReady = () => Boolean(Comp);
+  return Screen;
+}
+
 // Code-split the two planner tabs (maplibre-gl rides along with them), so the
 // first paint only ships the browse UI shell. The Explore tab itself no
 // longer mounts a map at all.
-export const TripPlannerTab = lazyWithReload(() => import('../planner/TripPlannerTab.jsx').then((m) => ({ default: m.TripPlannerTab })));
+export const TripPlannerTab = screen(() => import('../planner/TripPlannerTab.jsx'), (m) => m.TripPlannerTab);
 
-export const DayPlannerTab = lazyWithReload(() => import('../planner/DayPlannerTab.jsx').then((m) => ({ default: m.DayPlannerTab })));
+export const DayPlannerTab = screen(() => import('../planner/DayPlannerTab.jsx'), (m) => m.DayPlannerTab);
 
 // The Plan place with nothing open (T654): the opening, the trip-kind sheet
 // and a new trip's setup questions. Lazy, with the planners' sheet.
-export const PlanFlow = lazyWithReload(() => import('../planner/flow/PlanFlow.jsx').then((m) => ({ default: m.PlanFlow })));
+export const PlanFlow = screen(() => import('../planner/flow/PlanFlow.jsx'), (m) => m.PlanFlow);
 
 // The back office. Lazy because it ships to one account in the whole user
 // base, and every traveller would otherwise pay for its bytes.
@@ -58,8 +84,31 @@ export const CountryPage = lazy(() => import('../browse/CountryPage.jsx').then((
 
 // My trips is its own chunk with its own stylesheet (T434): nothing of it is
 // needed before the traveller opens it.
-export const SavedTripsPanel = lazy(() => import('../auth/SavedTripsPanel.jsx').then((m) => ({ default: m.SavedTripsPanel })));
+export const SavedTripsPanel = screen(() => import('../auth/SavedTripsPanel.jsx'), (m) => m.SavedTripsPanel, false);
 
-export const TogetherPage = lazy(() => import('../together/TogetherPage.jsx').then((m) => ({ default: m.TogetherPage })));
+export const TogetherPage = screen(() => import('../together/TogetherPage.jsx'), (m) => m.TogetherPage, false);
+
+// The screen behind each place key a door opens (App's goTo and goToTab).
+const SCREEN_OF = { trip: TripPlannerTab, day: DayPlannerTab, planstart: PlanFlow, trips: SavedTripsPanel, together: TogetherPage };
+
+/** Start loading the screens behind these place keys (the doors on screen). */
+export function warmScreens(...keys) {
+  keys.forEach((k) => { SCREEN_OF[k]?.load().catch(() => { /* the door's own load reports it */ }); });
+}
+
+/** True when the place key's screen can draw at once (or has no chunk of its own). */
+export function screenReady(key) {
+  return !SCREEN_OF[key] || SCREEN_OF[key].isReady();
+}
+
+/**
+ * Resolves when the place key's screen can draw, or after `capMs`, whichever
+ * is first, so a slow network still moves on (to the loading block). Never rejects.
+ */
+export function whenScreen(key, capMs = 1500) {
+  const s = SCREEN_OF[key];
+  if (!s || s.isReady()) return Promise.resolve();
+  return Promise.race([s.load().catch(() => {}), new Promise((r) => { setTimeout(r, capMs); })]);
+}
 
 export const TogetherSheet = lazy(() => import('../planner/finder/FindingTrips.jsx').then((m) => ({ default: m.TogetherSheet })));

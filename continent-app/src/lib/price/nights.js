@@ -19,7 +19,7 @@
  *   nights    whole nights, at least 1
  *   people    the party, at least 1
  *   fare      the fare the traveller typed for the whole party, or null
- *   carta     Carta's return flight for the party near the dates, from
+ *   carta     Viantra's return flight for the party near the dates, from
  *             flights/flights.js roundTripNear(), or null (T517); a typed
  *             fare wins over it
  *
@@ -41,7 +41,7 @@ const round2 = (v) => Math.round(v * 100) / 100;
  * `way` (T1026): the way there the traveller picked on the place page when it
  * is not the plane, { mode: 'train' | 'bus' | 'car', total } for the party,
  * return (browse/placeWays.js). It stands where the flight would, so the
- * total is the trip by that way; without it the flight (typed or Carta's) is
+ * total is the trip by that way; without it the flight (typed or Viantra's) is
  * the way there, as before.
  */
 const bedOf = (row) => (row?.lines || []).find((l) => l.key === 'bed');
@@ -79,6 +79,15 @@ export function quoteNights(costRow, nights, people, fare = null, carta = null, 
   if (local) lines.push({ key: 'transport', eur: round2(local.eur * n * p), est: local.quality !== 'measured' });
   const acts = (activities || []).filter((a) => Number.isFinite(a?.eur) && a.eur > 0);
   if (acts.length) lines.push({ key: 'activities', eur: round2(acts.reduce((s2, a) => s2 + a.eur, 0) * p), est: false });
+  // K1 round 4: the style's own extras, the traveller's figures (never est),
+  // as the day row holds them (priceDay extraLines).
+  let extraDay = 0;
+  for (const key of ['souvenirs', 'margin']) {
+    const x = (costRow.lines || []).find((l) => l.key === key && l.status === 'included' && l.eur != null);
+    if (!x) continue;
+    extraDay += x.eur;
+    lines.push({ key, eur: round2(x.eur * n * p), est: false });
+  }
 
   const total = round2(lines.reduce((s, l) => s + l.eur, 0));
   return {
@@ -86,9 +95,9 @@ export function quoteNights(costRow, nights, people, fare = null, carta = null, 
     total,
     each: p > 1 ? round2(total / p) : null,
     est: lines.some((l) => l.est),
-    // E1 (A-17): no flight, typed way or Carta's line is in this total, so it does not include getting there; the card says so.
+    // E1 (A-17): no flight, typed way or Viantra's line is in this total, so it does not include getting there; the receipt says so.
     noWay: !lines.some((l) => l.key === 'flight' || l.key === 'way'),
-    dayEur: (off.has('bed') ? 0 : stay) + (off.has('food') ? 0 : food) + (car ? car.eur : 0) + (local ? local.eur : 0),
+    dayEur: (off.has('bed') ? 0 : stay) + (off.has('food') ? 0 : food) + (car ? car.eur : 0) + (local ? local.eur : 0) + extraDay,
     nights: n,
     people: p,
   };

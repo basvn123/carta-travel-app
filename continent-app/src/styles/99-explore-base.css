@@ -1,0 +1,72 @@
+/* Explore's final round (K1, comp 2026-12-22): the three things every lane shares.
+   The score's arch, the guide, and the style covers' grounds. */
+
+/* The score: the logo's arch in honey, always top left on the picture. */
+.xs-arch {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 44px;
+  height: 46px;
+  margin: 0;
+  padding: 7px 0 0;
+  border: 0;
+  border-radius: var(--radius-x-arch);
+  display: grid;
+  place-items: center;
+  background: var(--x-score);
+  color: var(--x-honey-ink);
+  box-shadow: var(--shadow-x-score);
+  font-family: inherit;
+  font-size: var(--text-x-arch);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.xs-arch.is-2 { background: var(--x-score-2); }
+.xs-arch.is-3 { background: var(--x-score-3); }
+.xs-arch.is-sm { left: -5px; top: -5px; width: 33px; height: 34px; padding-top: 5px; border-radius: var(--radius-x-arch-sm); font-size: var(--text-x-arch-sm); }
+.xs-arch.is-xl { left: auto; right: 22px; top: -41px; z-index: 4; width: 72px; height: 76px; padding-top: 12px; border-radius: var(--radius-x-arch-xl); box-shadow: var(--shadow-x-score-xl); font-size: var(--text-x-arch-xl); }
+button.xs-arch { cursor: pointer; transition: transform var(--dur-2) var(--ease-tick); }
+button.xs-arch:active { transform: scale(0.94); }
+@media (min-width: 1024px) {
+  .xs-arch.is-xl { top: -44px; width: 88px; height: 92px; border-radius: var(--radius-x-arch-xxl); font-size: var(--text-x-arch-xxl); }
+}
+
+/* The guide in a lit doorway. */
+.xs-guide { --s: 62px; position: relative; display: block; flex: none; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; background: var(--x-guide); line-height: 0; }
+.xs-guide::before { content: ""; position: absolute; left: 14%; right: 14%; bottom: 8%; height: 13%; border-radius: 50%; background: var(--x-guide-foot); }
+.xs-guide-door { position: absolute; left: 50%; bottom: 14%; width: 34%; height: 42%; transform: translateX(-50%); background: var(--x-guide-door); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.xs-guide-fig { position: absolute; left: 50%; top: 13%; width: 63%; aspect-ratio: 517 / 620; transform: translateX(-50%); transform-origin: 50% 100%; }
+.xs-guide-fig img { display: block; width: 100%; height: 100%; }
+.xs-guide-fig u { position: absolute; top: 19%; width: 11%; height: 12.5%; margin-left: -5.5%; border-radius: 50%; background: var(--x-honey-ink); text-decoration: none; animation: xs-blink var(--dur-x-blink) infinite; }
+.xs-guide-fig u::after { content: ""; position: absolute; left: 50%; top: 14%; width: 36%; height: 30%; border-radius: 50%; background: var(--x-guide-eye); }
+.xs-guide-fig u:nth-of-type(1) { left: 35%; }
+.xs-guide-fig u:nth-of-type(2) { left: 65%; }
+.xs-guide.is-sm { --s: 38px; }
+.xs-guide.is-sm .xs-guide-fig u { width: 13%; height: 15%; margin-left: -6.5%; }
+.xs-guide.is-xl { width: 176px; height: 211px; border-radius: 0; overflow: visible; background: none; }
+.xs-guide.is-xl::before { display: none; }
+.xs-guide.is-xl .xs-guide-fig { left: 0; top: 0; width: 100%; transform: none; filter: drop-shadow(0 12px 9px rgb(130 60 5 / 0.28)); }
+.xs-guide.is-xl .xs-guide-fig u { width: 9.5%; height: 11%; margin-left: -4.7%; }
+.xs-guide.is-xl .xs-guide-door { bottom: 0; width: 58%; height: 66%; background: var(--x-guide-door-xl); }
+.xs-guide.is-thinking .xs-guide-fig { animation: xs-think var(--dur-x-think) var(--ease-in-out, ease) infinite; }
+.xs-guide.is-thinking .xs-guide-door { animation: xs-lamp var(--dur-x-lamp) var(--ease-in-out, ease) infinite alternate; }
+@keyframes xs-blink { 0%, 94%, 100% { transform: scaleY(1); } 96.5% { transform: scaleY(0.08); } }
+@keyframes xs-think { 0%, 100% { transform: translateX(-50%) rotate(-6deg); } 50% { transform: translateX(-50%) rotate(6deg); } }
+@keyframes xs-lamp { to { opacity: 0.35; } }
+
+/* The five styles' grounds: set by a class on the cover, the thumb or the tile. */
+.xs-solo { --c1: var(--x-solo-a); --c2: var(--x-solo-b); }
+.xs-couple { --c1: var(--x-couple-a); --c2: var(--x-couple-b); }
+.xs-family { --c1: var(--x-family-a); --c2: var(--x-family-b); }
+.xs-friends { --c1: var(--x-friends-a); --c2: var(--x-friends-b); }
+.xs-group { --c1: var(--x-group-a); --c2: var(--x-group-b); }
+
+@media (prefers-reduced-motion: reduce) {
+  .xs-guide *, .xs-guide { animation: none !important; }
+  button.xs-arch { transition: none; }
+}

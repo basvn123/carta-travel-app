@@ -1,5 +1,7 @@
 # Outdoors rules (reference)
 
+> **Decision 0019, picture first:** the look rules in this file are defaults. An owner-approved comp built from `references/reels.md`, and the owner's newest words or references, win over them. Product rules, honest numbers, accessibility and every function kept still bind.
+
 ## The look (house style, outdoors lane 2026-11)
 
 The trail, cycle, beach, lake and mountain pages wear the place page's template (`.pt-*`, `88-place-template.css`, the place lane's); `src/styles/89-outdoor-page.css` adds what only they draw, scoped to the root `.oxp`. Shell: `OutdoorPage` in `src/browse/OutdoorParts.jsx`.

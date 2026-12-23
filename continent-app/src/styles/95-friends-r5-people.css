@@ -1,0 +1,294 @@
+/* K1, Friends round 5, lane P (prefix fp-): a friend's page, her trips sheet
+   and their empty states (comp v13 boards A, A2, A3 and A4; owner notes 67a,
+   68d, 68e and 69). Builds on 91-friends-reel.css (.fr-friend, .fr-fsect).
+   The sand tile is the card (note 69): no white or cream card anywhere; the
+   cream is only the calendar leaf, the chip on a photo and the ask disc. */
+
+.fp-page,
+.fp-sheet {
+  --fp-tile: var(--plan-disc-bg);
+  --fp-card-r: var(--radius-pass);
+  --fp-photo-h: 190px;
+  --fp-shade: linear-gradient(180deg, rgb(20 12 6 / 0) 40%, rgb(20 12 6 / 0.7) 100%);
+  --fp-tile-shade: linear-gradient(180deg, rgb(20 12 6 / 0) 50%, rgb(20 12 6 / 0.66) 100%);
+  --fp-go-lift: 0 12px 22px -12px rgb(120 50 20 / 0.7);
+  --fp-fan-ring: 0 0 0 2.5px var(--plan-cream), 0 6px 12px -6px rgb(60 30 10 / 0.5);
+  --fp-leaf-lift: 0 6px 14px -8px rgb(90 40 15 / 0.45);
+  --fp-face-cut: 0 0 0 2.5px var(--fp-tile);
+  --fp-photo-cut: 0 0 0 2.5px var(--plan-cream);
+}
+
+/* ---------------------------------------------------------------- the page (A, A3) */
+/* The warm sand ground all the way down, as the group page (91-friends-r3-hub.css). */
+.tg-panel:has(.fp-page) { background: var(--plan-sand); }
+:root:not([data-home-film]):has(.tg-panel .fp-page) .top-bar { background: var(--plan-sand); border-bottom-color: transparent; }
+/* The discs sit on their own row over the face, as drawn (no overlap any more). */
+.fr-friend.fp-page .fr-sub { margin-bottom: 0; }
+.fp-page .fr-sub .fr-disc { background: var(--fp-tile); box-shadow: none; }
+
+.fp-hero { gap: var(--space-2); margin-top: calc(-1 * var(--space-3)); }
+.fp-hero::before { display: none; }
+.fp-face.fr-found-ring { padding: 0; background: none; box-shadow: none; }
+.fp-face .fr-face-xl { --fr-f: 88px; --fr-fs: var(--text-fr-q); }
+.fp-hero .fr-fhero-h { margin: 0; }
+
+.fp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--fp-tile);
+  color: var(--text);
+  font-size: var(--text-mt-cap);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.fp-chip svg { flex: none; color: var(--umber-700); }
+
+.fp-sect .fr-fsect-h { font-weight: 800; }
+.fp-sect .fr-fsect-h small { color: var(--umber-700); font-weight: 800; }
+
+/* Samen op reis: the photo card and "Plan samen een dag" under it. */
+.fp-shared { display: grid; gap: 10px; min-width: 0; }
+.fp-shared-ph {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--fp-photo-h);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--fp-card-r);
+  background: var(--fp-tile);
+  color: var(--on-plate);
+  text-align: start;
+  isolation: isolate;
+}
+button.fp-shared-ph { cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fp-shared-ph .fp-shared-img,
+.fp-shared-ph .hero-blank { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-shared-ph img { width: 100%; height: 100%; object-fit: cover; }
+.fp-shared-ph::after { position: absolute; inset: 0; z-index: 0; background: var(--fp-shade); content: ""; pointer-events: none; }
+.fp-shared-chip { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 1; background: var(--plan-cream); }
+.fp-shared-tx { position: absolute; right: 96px; bottom: 14px; left: var(--space-4); z-index: 1; display: grid; gap: 2px; text-shadow: var(--text-on-photo-shadow); }
+.fp-shared-tx b { font-size: var(--text-mt-sliver); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+.fp-shared-tx span { font-size: var(--text-body); font-weight: 800; }
+.fp-shared-duo { position: absolute; right: 14px; bottom: var(--space-4); z-index: 1; }
+
+.fp-duo { display: inline-flex; flex: none; }
+.fp-duo .fr-face + .fr-face { margin-inline-start: -7px; }
+.fp-shared-duo .fr-face { box-shadow: var(--fp-photo-cut); }
+
+.fp-go.btn { min-height: 54px; border-radius: var(--radius-pill); font-size: var(--text-lead); font-weight: 800; box-shadow: var(--fp-go-lift); }
+
+/* Allebei bewaard: three photo tiles, the whole tile plans the place. */
+.fp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.fp-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1.08;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: var(--fp-tile);
+  isolation: isolate;
+}
+button.fp-tile { cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fp-tile .fp-tile-img,
+.fp-tile .hero-blank { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fp-tile img { width: 100%; height: 100%; object-fit: cover; }
+.fp-tile::after { position: absolute; inset: 0; z-index: 0; background: var(--fp-tile-shade); content: ""; pointer-events: none; }
+.fp-tile b {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  left: 10px;
+  z-index: 1;
+  overflow: hidden;
+  color: var(--on-plate);
+  font-size: var(--text-body);
+  font-weight: 800;
+  text-align: start;
+  text-overflow: ellipsis;
+  text-shadow: var(--text-on-photo-shadow);
+  white-space: nowrap;
+}
+
+/* Reizen van <naam>: one sand card, the whole card the button (note 68d). */
+.fp-stack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 86px;
+  padding: 14px var(--space-4) 14px 18px;
+  border: 0;
+  border-radius: var(--fp-card-r);
+  background: var(--fp-tile);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.fp-fan { position: relative; flex: none; width: 86px; height: 58px; }
+.fp-fan.is-1 { width: 56px; }
+.fp-fan.is-0 { display: none; }
+.fp-fan-i { position: absolute; top: 4px; width: 48px; height: 48px; overflow: hidden; border-radius: var(--radius-panel); background: var(--plan-cream); box-shadow: var(--fp-fan-ring); }
+.fp-fan-i img, .fp-fan-i .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The soonest on top in the middle; the next two fan out to the left and right. */
+.fp-fan-i.is-0 { top: 2px; left: 18px; z-index: 2; }
+.fp-fan-i.is-1 { left: 0; rotate: -9deg; }
+.fp-fan-i.is-2 { left: 36px; rotate: 8deg; }
+.fp-fan.is-1 .fp-fan-i.is-0 { left: 4px; }
+.fp-stack-tx { display: grid; flex: 1; gap: 2px; min-width: 0; margin-inline-start: var(--space-1); }
+.fp-stack-tx b { font-size: var(--text-fr-group); font-weight: 800; line-height: 1.2; }
+.fp-stack-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; overflow-wrap: anywhere; }
+.fp-stack-go { display: grid; flex: none; place-items: center; color: var(--text); }
+
+/* ---------------------------------------------------------------- the empty state (A3, A4) */
+.fp-none {
+  display: grid;
+  justify-items: center;
+  padding: 22px 18px 18px;
+  border-radius: var(--fp-card-r);
+  background: var(--fp-tile);
+  text-align: center;
+}
+.fp-cards { display: block; width: 132px; height: 96px; }
+.fp-card { fill: var(--plan-cream); stroke: color-mix(in srgb, var(--umber-300) 46%, var(--plan-cream)); stroke-width: 2; }
+.fp-card.is-back { stroke: color-mix(in srgb, var(--umber-300) 40%, var(--plan-cream)); }
+.fp-card-line { fill: none; stroke: color-mix(in srgb, var(--umber-300) 26%, var(--plan-cream)); stroke-width: 4; stroke-linecap: round; }
+.fp-card-stamp { fill: none; stroke: color-mix(in srgb, var(--umber-300) 56%, var(--plan-cream)); stroke-width: 2; }
+.fp-card-stamp.is-on { fill: var(--action); stroke: none; opacity: 0.9; }
+.fp-card-mark { fill: none; stroke: var(--plan-cream); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fp-none-t { margin: var(--space-3) 0 0; color: var(--text); font-size: var(--text-figure); font-weight: 800; line-height: 1.25; }
+.fp-none-l { margin: var(--space-1) 0 0; color: var(--text-2); font-size: var(--text-body); font-weight: 700; line-height: 1.35; }
+.fp-none-go.btn { justify-self: stretch; min-height: 50px; margin-top: var(--space-4); }
+
+/* ---------------------------------------------------------------- her trips sheet (A2, A4) */
+.fp-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--plan-sand);
+  color: var(--text);
+  animation: fp-rise var(--dur-3) var(--ease-out);
+}
+@keyframes fp-rise { from { opacity: 0; translate: 0 var(--space-6); } }
+.fp-sheet-in {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  width: 100%;
+  max-width: var(--fr-tab-col);
+  margin-inline: auto;
+  padding: calc(env(safe-area-inset-top) + var(--space-3)) var(--page-gutter) calc(env(safe-area-inset-bottom) + var(--space-7));
+}
+.fp-sheet-head { display: flex; align-items: center; gap: var(--space-3); min-height: 46px; margin-bottom: 2px; }
+.fp-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fp-tile);
+  color: var(--text);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.fp-sheet-gap { flex: none; width: 46px; }
+.fp-sheet-ttl { flex: 1; min-width: 0; text-align: center; }
+.fp-sheet-ttl h2 { margin: 0; font-size: var(--text-title); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
+.fp-sheet-ttl p { margin: 2px 0 0; color: var(--text-2); font-size: var(--text-label); font-weight: 700; }
+
+.fp-seg.seg { padding: var(--space-1); border: 0; background: var(--fp-tile); }
+.fp-seg .seg-item { min-height: 46px; font-size: var(--text-mt-ui); font-weight: 800; }
+
+.fp-trips { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.fp-trip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 88px;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: var(--fp-card-r);
+  background: var(--fp-tile);
+  color: var(--text);
+  text-align: start;
+}
+button.fp-trip { cursor: pointer; transition: scale var(--dur-press) var(--ease-out); }
+.fp-trip-ph { flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: var(--radius-card); background: var(--plan-cream); }
+.fp-trip-ph img, .fp-trip-ph .hero-blank { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fp-trip-tx { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.fp-trip-tx b { font-size: var(--text-lead); font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.fp-trip-tx small { color: var(--text-2); font-size: var(--text-fr-small); font-weight: 700; }
+.fp-trip-duo { margin-inline-end: var(--space-1); }
+.fp-trip-duo .fr-face { box-shadow: var(--fp-face-cut); }
+
+/* The calendar leaf: the month on a terracotta band, the day big. */
+.fp-leaf {
+  display: grid;
+  flex: none;
+  width: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-action);
+  background: var(--plan-cream);
+  box-shadow: var(--fp-leaf-lift);
+  color: var(--text);
+  text-align: center;
+}
+.fp-leaf-m { height: 19px; background: var(--action); color: var(--action-text); font-size: var(--text-micro); font-weight: 800; letter-spacing: 0.06em; line-height: 20px; text-transform: uppercase; }
+.fp-leaf-d { display: grid; place-items: center; height: 32px; font-size: var(--text-plate); font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
+
+/* Vraag mee: the 44 px cream disc with a person and a plus. */
+.fp-ask { position: relative; flex: none; }
+.fp-ask-b {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--plan-cream);
+  color: var(--umber-700);
+  cursor: pointer;
+  transition: scale var(--dur-press) var(--ease-out);
+}
+.fp-ask-b.is-done { cursor: default; }
+.fp-ask-b .fr-mini-spin { border-color: var(--action); border-top-color: transparent; }
+.fp-ask .fr-askjoin-err { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 2; width: max-content; max-width: 220px; text-align: start; }
+
+/* ---------------------------------------------------------------- shared */
+.fp-stack:focus-visible,
+.fp-tile:focus-visible,
+.fp-shared-ph:focus-visible,
+.fp-trip:focus-visible,
+.fp-disc:focus-visible,
+.fp-ask-b:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .fp-stack:hover, button.fp-trip:hover { background: color-mix(in srgb, var(--fp-tile) 86%, var(--umber-300)); }
+}
+.fp-stack:active, button.fp-tile:active, button.fp-shared-ph:active, button.fp-trip:active, .fp-disc:active, .fp-ask-b:active { scale: 0.98; }
+
+@media (min-width: 768px) {
+  .fp-page, .fp-sheet { --fp-photo-h: 240px; }
+  .fp-sheet-in { padding-top: calc(env(safe-area-inset-top) + var(--space-6)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fp-sheet { animation: none; }
+  .fp-stack, .fp-tile, .fp-shared-ph, .fp-trip, .fp-disc, .fp-ask-b { transition: none; }
+}

@@ -68,8 +68,8 @@ const brokenImages = (page) => page.evaluate(() => Array.from(document.querySele
 // The page first, then the dossier: a check run before the page mounts
 // would find no loading block and pass too early.
 const settle = async (page) => {
-  await page.waitForSelector('.destp .pt-title', { timeout: 90000 });
-  await page.waitForFunction(() => !document.querySelector('.destp-wait'), null, { timeout: 90000 });
+  await page.waitForSelector('.destp .xp-head h1', { timeout: 90000 });
+  await page.waitForFunction(() => !document.querySelector('.destp .xp-sk'), null, { timeout: 90000 });
 };
 const scrollTo = (page, sel) => page.evaluate((s) => {
   document.querySelector(s)?.scrollIntoView({ block: 'start' });
@@ -83,11 +83,11 @@ const openDest = async (page, id) => {
   await page.evaluate((d) => { window.location.hash = `dest=${d}`; }, id);
   await settle(page);
 };
-// T502: the page is four tabs since T499 (Overview, Nearby, When to go,
-// Practical); a section is only in the DOM on its own tab.
+// K1: the page is seven tabs in the one frame (browse/frame/PlaceFrame.jsx);
+// a section is only in the DOM once its tab has been opened.
 const tab = async (page, name) => {
-  await page.locator('.destp [role="tab"]', { hasText: name }).first().click();
-  await page.waitForTimeout(1500);
+  await page.locator(`.destp [data-tab="${name}"]`).click();
+  await page.waitForTimeout(900);
 };
 const openFold = async (page, id) => {
   const t = page.locator(`#sec-${id} .dsec-toggle`);
@@ -105,14 +105,18 @@ const destp = page.locator('.destp');
 check('hash #dest= opens the page at boot', await destp.isVisible());
 await openDest(page, 'gem:valbona');
 await page.waitForTimeout(1500);
-check('title says Valbona', /valbona/i.test(await page.locator('.pt-title').textContent().catch(() => '')));
-check('score chip sits in the head', await page.locator('.pt-head .score-chip').count() >= 1);
-const jump = (await page.locator('.pt-jump-link').allInnerTexts()).map((s) => s.trim());
-check('jump bar names the sections', jump.length >= 4 && jump[0] === 'Overview' && jump.includes('Practical'), jump.join('|'));
+check('title says Valbona', /valbona/i.test(await page.locator('.xp-head h1').textContent().catch(() => '')));
+check('the arch with the score stands on the pane', await page.locator('.xp-lead .xs-arch').count() === 1);
+const four = await page.locator('.xp-facts > div').count();
+check('one to four facts on the pane', four >= 1 && four <= 4, `${four} facts`);
+const tabs = (await page.locator('.destp [role="tab"]').allInnerTexts()).map((s) => s.trim());
+check('the tabs name the parts', tabs.length >= 5 && tabs[0] === 'Overview' && tabs.includes('Practical'), tabs.join('|'));
 check('short intro reads from our facts', /valbona/i.test(await page.locator('.pt-lead-first').textContent().catch(() => '')));
 const keyN = await page.locator('.pt-facts .dsk-kf').count();
 check('key facts render (4 to 6)', keyN >= 4 && keyN <= 6, `${keyN} facts`);
-const secs = (await page.locator('.pt-sec-title').allInnerTexts()).map((s) => s.trim());
+check('Places like this lists places', await page.locator('.pt-sim').count() > 0);
+for (const name of ['see', 'around', 'when', 'stay', 'practical', 'getting']) await tab(page, name);
+const secs = (await page.locator('.pt-sec-title').allTextContents()).map((s) => s.trim());
 check('sections render (Good to know, What to see, When to go, Practical)',
   ['Good to know', 'What to see', 'When to go', 'Practical'].every((n) => secs.includes(n)), secs.join('|'));
 
@@ -121,14 +125,13 @@ check('price card renders', await page.locator('.tcard').count() === 1);
 check('price card has dates and party pills', await page.locator('.tcard .dpc-pill').count() === 2);
 check('price card total is an amount', /€\s?\d/.test(await page.locator('.tcard-total .money').textContent().catch(() => '')));
 check('price card says what a person pays a day', /a person a day/i.test(await page.locator('.tcard-each').textContent().catch(() => '')));
-check('one primary on the page', await page.locator('.destp .btn-primary:visible').count() === 1);
-check('the primary is Plan a trip here', /plan a trip here/i.test(await page.locator('.destp .btn-primary').first().textContent().catch(() => '')));
-check('desktop: the price card is a side column', await page.locator('.pt-side .tcard').count() === 1);
-check('desktop back names the list', (await page.locator('.destp .ipage-back').innerText()).trim().length > 0);
+check('one primary on the page', await page.locator('.destp :is(.xp-go, .btn-primary):visible').count() === 1);
+check('the primary is Plan a trip', /plan a trip/i.test(await page.locator('.destp .xp-go').first().textContent().catch(() => '')));
+check('desktop: the day and the primary stand in the card beside the pane', await page.locator('.xp-card .xp-card-price').count() === 1);
+check('desktop back names the list', (await page.locator('.destp .ipage-back').getAttribute('aria-label') || '').trim().length > 0);
 
 check('twelve month strip in When to go', await page.locator('.when-strip .when-m').count() === 12);
 check('Where to stay lists stay kinds', await page.locator('.stay-kind').count() > 0);
-check('Places like this lists places', await page.locator('.pt-sim').count() > 0);
 
 let broken = await brokenImages(page);
 check('no broken same-origin image on the page (desktop)', broken.length === 0, broken.slice(0, 3).join(' | '));
@@ -148,7 +151,8 @@ await page.locator('.tcard .dpc-pill').first().click();
 
 // ── The PDF download ─────────────────────────────────────────────────────
 const dlPromise = page.waitForEvent('download', { timeout: 25000 }).catch(() => null);
-await page.locator('.destp button[aria-label="Download PDF guide"]').click();
+await tab(page, 'overview');
+await page.locator('.xp-util .btn').first().click();
 const dl = await dlPromise;
 if (!dl) {
   const gated = await page.locator('[role=dialog]').filter({ hasText: /pass/i }).first()
@@ -178,10 +182,12 @@ await openDest(page, 'FCO');
 await page.waitForTimeout(1500);
 const shortText = await page.locator('.pt-lead-first').textContent().catch(() => '');
 check('Rome intro is short and names the place', /rome/i.test(shortText) && shortText.length < 460 && !/airport/i.test(shortText.slice(0, 60)), shortText.slice(0, 60));
+await tab(page, 'getting');
 const romeDay = await page.locator('.tcard-each .money').last().textContent().catch(() => '');
 // Plan rule 2 (owner, 2026-10-24): the day figure is one amount, no tilde, no "est.".
 check('Rome prints its day figure as a plain amount, no estimate mark',
   /€\s?\d/.test(romeDay) && !/~|\best\b/i.test(romeDay), romeDay);
+await tab(page, 'see');
 check('Rome: sights are numbered spots', await page.locator('#pt-see .spot').count() >= 3);
 const cdgText = await (async () => {
   await openDest(page, 'CDG');
@@ -192,15 +198,13 @@ check('gateway record describes the city, not the airport',
 
 // Opened from an Explore card, the page opens and back returns to the list.
 await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 90000 });
-// The house style's Explore rows link through .xrow-hit (same #dest= href, same open behaviour).
-// Explore's overview opens on the house rails (.hs-rcard-link); a kept-alive
-// list behind them may hold hidden rows, so the first VISIBLE link is used.
-const OPEN = ['a.card-open', 'a.xrow-hit', 'a.hs-rcard-link'].map((c) => `${c}[href^="#dest="]:visible`).join(', ');
+// K1: Explore's front draws its own cards (explore/front/FrontCard.jsx).
+const OPEN = '.xf-hit:visible';
 await page.locator(OPEN).first().waitFor({ state: 'visible', timeout: 90000 });
 await page.waitForTimeout(1500);
 await page.locator(OPEN).first().click();
 await settle(page);
-check('a card opens the place page', await page.locator('.destp .pt-title').isVisible());
+check('a card opens the place page', await page.locator('.destp .xp-head h1').isVisible());
 await page.close();
 
 // ── Phone ────────────────────────────────────────────────────────────────
@@ -210,9 +214,9 @@ await seed(phone);
 await openDest(phone, 'gem:valbona');
 await phone.waitForTimeout(1500);
 check('phone page opens', await phone.locator('.destp').isVisible());
-check('phone back names the list', (await phone.locator('.destp .ipage-back').innerText()).trim().length > 0);
+check('phone back names the list', (await phone.locator('.destp .ipage-back').getAttribute('aria-label') || '').trim().length > 0);
 const hscroll = await phone.evaluate(() => {
-  const s = document.querySelector('.destp-scroll');
+  const s = document.querySelector('.destp .xp-scroll');
   return s ? s.scrollWidth - s.clientWidth : 0;
 });
 check('no horizontal scroll on phone', hscroll <= 1, `${hscroll}px overflow`);
@@ -221,7 +225,7 @@ const covers = await phone.evaluate(() => {
   return r.width >= window.innerWidth - 1 && r.height >= window.innerHeight - 1;
 });
 check('phone page covers the viewport', covers);
-check('phone: the foot bar carries the primary', await phone.locator('.pt-dock-cta').isVisible().catch(() => false));
+check('phone: the foot bar carries the primary', await phone.locator('.xp-foot .xp-go').isVisible().catch(() => false));
 await phone.screenshot({ path: 'shots/destp-phone.png' });
 await phone.locator('.destp .ipage-back').click();
 await phone.waitForTimeout(400);

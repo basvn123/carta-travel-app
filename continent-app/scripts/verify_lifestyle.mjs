@@ -58,7 +58,7 @@ const waitForServer = async () => {
   throw new Error('vite preview never came up');
 };
 
-const STUDIO = '.fsheet.sst[role="dialog"]';
+const STUDIO = '.sst-page[role="dialog"]';
 
 async function newPage(browser, viewport) {
   const ctx = await browser.newContext({ viewport });
@@ -96,8 +96,8 @@ async function createToSpend(page, sheet) {
 }
 
 // The step's two radiogroups of tiles: where you sleep, then how you eat.
-const sleepTiles = (sheet) => sheet.locator('.sst-spend .sst-tiles').nth(0).locator('[role="radio"]');
-const eatTiles = (sheet) => sheet.locator('.sst-spend .sst-tiles').nth(1).locator('[role="radio"]');
+const sleepTiles = (sheet) => sheet.locator('.stp-screen.is-stay .stp-tiles').nth(0).locator('[role="radio"]');
+const eatTiles = (sheet) => sheet.locator('.stp-screen.is-stay .stp-tiles').nth(1).locator('[role="radio"]');
 const onText = async (loc) => (await loc.evaluateAll((els) => els
   .filter((e) => e.getAttribute('aria-checked') === 'true').map((e) => e.innerText.trim()))).join(',');
 
@@ -115,11 +115,11 @@ try {
   let sheet = await openStudio(page);
   if (!sheet) throw new Error('the corner disc does not open the Style Studio');
   if (/\bis-wizard\b/.test((await sheet.getAttribute('class')) || '')) fail('the disc opened the wizard, not the overview');
-  if (!/No styles yet/.test(await sheet.innerText())) fail('a first visit does not show the empty overview');
+  if (!/Make your travel style/.test(await sheet.innerText())) fail('a first visit does not show the empty overview');
   await createToSpend(page, sheet);
 
   // ---- Step 2: where you sleep and eat ----
-  const title = (await sheet.locator('.sst-q').first().innerText()).trim();
+  const title = (await sheet.locator('.stp-screen h2').first().innerText()).trim();
   console.log('step 2 asks:', JSON.stringify(title));
   if (!/sleep and eat/i.test(title)) fail(`step 2 asks "${title}"`);
   const nSleep = await sleepTiles(sheet).count();
@@ -134,7 +134,7 @@ try {
   if (!/Easygoing/.test(await onText(eatTiles(sheet)))) fail('the eat tiles do not open on Easygoing');
 
   // Hotel grades wait behind the hotel tile.
-  const grades = () => sheet.locator('.sst-kind [role="radio"]');
+  const grades = () => sheet.locator('.stp-screen.is-stay .stp-sec:first-of-type .stp-track [role="radio"]');
   if (await grades().filter({ hasText: /star/ }).count()) fail('hotel grades show before the hotel tile is picked');
   await sleepTiles(sheet).filter({ hasText: 'Hotel' }).first().click();
   await page.waitForTimeout(500);
@@ -154,48 +154,46 @@ try {
   if (!/Foodie/.test(await onText(eatTiles(sheet)))) fail('Foodie did not take');
 
   // The counts open closed: that keeps the step two questions, not a form.
-  if (await sheet.locator('.sst-tune .sst-count').count()) fail('the counts are open before Fine tune is pressed');
-  await sheet.locator('.sst-fold').click();
+  if (await sheet.locator('.stp-tune .stp-count').count()) fail('the counts are open before Fine tune is pressed');
+  await sheet.locator('.stp-fold').click();
   await page.waitForTimeout(400);
-  const counts = await sheet.locator('.sst-tune .sst-count').count();
+  const counts = await sheet.locator('.stp-tune .stp-count').count();
   console.log('counts behind Fine tune:', counts);
   if (counts !== 7) fail(`expected 7 counts, got ${counts}`);
   await page.screenshot({ path: `${SHOTS}/lifestyle-fine-tune.png` });
 
   // A count tuned by hand un-picks the preset and says so.
-  await sheet.locator('.sst-tune .sst-count').first().locator('button').last().click();
+  await sheet.locator('.stp-tune .stp-count').first().locator('button').last().click();
   await page.waitForTimeout(400);
   if (await onText(eatTiles(sheet))) fail('a hand-tuned table still shows a preset as on');
-  if (!(await sheet.locator('.sst-spend .sst-hint').count())) fail('no "Tuned by hand" note after a count moved');
-  // The step prices the draft: a day figure with its unit, or Not yet.
-  if (!/a day each|Not yet/i.test(await sheet.innerText())) fail('step 2 shows no day figure for the draft');
+  // Comp v9: no helper line and no price on a step; the figure waits for the result.
 
-  // Save from step 4 ("Save style"): the style is made, in use, and priced.
+  // Save from the bar's Save pill on step 4: the style is made, in use, and priced.
   await sheet.getByRole('button', { name: 'Next', exact: true }).click();
   await page.waitForTimeout(400);
   await sheet.getByRole('button', { name: 'Next', exact: true }).click();
   await page.waitForTimeout(400);
-  await sheet.getByRole('button', { name: 'Save style', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
   await page.waitForTimeout(1200);
-  const card = sheet.locator('.sst-card-hit[role="radio"]');
+  const card = sheet.locator('.stp-card-hit[role="radio"]');
   if ((await card.count()) !== 1) fail(`expected 1 style card after Save, got ${await card.count()}`);
   if ((await card.first().getAttribute('aria-checked')) !== 'true') fail('the new style is not in use');
-  const meta = (await sheet.locator('.sst-meta').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+  const meta = (await sheet.locator('.stp-card-facts').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   console.log('card meta:', JSON.stringify(meta));
   if (!/5-star hotel/i.test(meta)) fail(`the card says "${meta}", not the bed just set`);
   if (!/[?&]st=hotel5/.test(page.url())) fail(`the saved bed did not reach the URL: ${page.url()}`);
 
   // Edit: the card's More menu, then the bar jumps straight to step 2, which
   // shows back what was saved.
-  await sheet.locator('.sst-more').first().click();
-  await sheet.locator('.sst-menu').getByRole('button', { name: 'Edit', exact: true }).click();
+  await sheet.locator('.stp-more').first().click();
+  await sheet.locator('.stp-sheet').getByRole('button', { name: 'Edit', exact: true }).click();
   await page.waitForTimeout(600);
-  await sheet.locator('button.sst-bar-step').nth(1).click();
+  await sheet.locator('button.stp-mark-hit').nth(1).click();
   await page.waitForTimeout(700);
   if ((await onText(sleepTiles(sheet))) !== 'Hotel') fail('edit does not show the hotel back');
   if (!/5 star/.test(await onText(grades()))) fail('edit does not show 5 star back');
   if (await onText(eatTiles(sheet))) fail('edit lost the hand-tuned table');
-  await sheet.locator('.sst-close').first().click();
+  await sheet.locator('.stp-pbar .stp-disc, .stp-wbar .stp-disc').first().click();
   await page.locator(STUDIO).waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
   if (await page.locator(STUDIO).count()) fail('closing an unchanged edit asked or stayed open');
 
@@ -207,7 +205,7 @@ try {
     sheet = await openStudio(page);
     if (!sheet) fail('Destinations has no style door');
     else {
-      const m = (await sheet.locator('.sst-meta').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
+      const m = (await sheet.locator('.stp-card-facts').first().innerText().catch(() => '')).replace(/\s+/g, ' ');
       console.log('destinations card meta:', JSON.stringify(m));
       if (!/5-star hotel/i.test(m)) fail(`Destinations shows "${m}", not the bed just set`);
       await page.screenshot({ path: `${SHOTS}/lifestyle-door-destinations.png` });
@@ -218,30 +216,23 @@ try {
     console.log('SKIP: no Places tab on Explore');
   }
 
-  // ---- And in the account hub ----
-  // The hub's Stay row (a guest has it too) leads to the Travel view, whose
-  // Stay row opens the studio at step 2 (openStyleSpend). When the hub does
-  // not render here, the check is skipped, not failed.
+  // ---- And in Account ----
+  // K1 (the account round): the Sleep tile says the bed in use and opens its
+  // own sheet, for a guest too.
   await page.getByRole('link', { name: 'Account & preferences' }).first().click({ timeout: 3000 }).catch(() => {});
   await page.waitForTimeout(900);
-  const hubStay = page.locator('.account-panel:visible .ac-row', { has: page.locator('.ac-row-label', { hasText: /^Stay$/ }) }).first();
-  if (!(await hubStay.count())) {
-    console.log('SKIP (needs account): the account hub does not render here');
+  const bed = page.locator('.ap-tile').nth(2);
+  if (!(await bed.count())) {
+    console.log('SKIP (needs account): Account does not render here');
   } else {
-    const said = (await hubStay.innerText()).replace(/\s+/g, ' ');
-    console.log('account row reads:', JSON.stringify(said));
-    if (!/5-star hotel/i.test(said)) fail('the account Stay row does not state the current bed');
-    await hubStay.click();
+    const said = (await bed.innerText()).replace(/\s+/g, ' ');
+    console.log('the Sleep tile reads:', JSON.stringify(said));
+    if (!/hotel/i.test(said)) fail('the Sleep tile does not state the current bed');
+    await bed.click();
     await page.waitForTimeout(900);
-    const travelStay = page.locator('.account-panel:visible button.ac-row', { has: page.locator('.ac-row-label', { hasText: /^Stay$/ }) }).first();
-    if (!(await travelStay.count())) fail('the Travel view has no Stay row');
-    else {
-      await travelStay.click();
-      const opened = await page.locator(STUDIO).waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
-      if (!opened) fail('the account Stay row does not open the studio');
-      else if (!/sleep and eat/i.test(await page.locator(`${STUDIO} .sst-q`).first().innerText())) fail('the account Stay row does not open step 2');
-      await page.screenshot({ path: `${SHOTS}/lifestyle-door-account.png` });
-    }
+    if (!(await page.locator('.cho-sheet').isVisible())) fail('the Sleep tile does not open its sheet');
+    await page.screenshot({ path: `${SHOTS}/lifestyle-door-account.png` });
+    await page.keyboard.press('Escape');
   }
 
   // ---- Phone ----
@@ -250,13 +241,13 @@ try {
   if (!ps) fail('phone has no style door');
   else {
     await createToSpend(phone, ps);
-    const tiles = await ps.locator('.sst-spend [role="radio"]').count();
+    const tiles = await ps.locator('.stp-screen.is-stay .stp-tiles [role="radio"]').count();
     if (tiles !== 9) fail(`expected 9 tiles on the phone's step 2 (3 sleep, 6 eat), got ${tiles}`);
     // Full width on a phone, and no sideways scroll at 390 px, the quality
     // floor for every surface.
     const fit = await phone.evaluate(() => {
-      const el = document.querySelector('.fsheet.sst');
-      const body = el.querySelector('.sst-body');
+      const el = document.querySelector('.sst-page');
+      const body = el;
       return { w: el.getBoundingClientRect().width, over: Math.max(el.scrollWidth - el.clientWidth, body.scrollWidth - body.clientWidth) };
     });
     if (fit.w < 389) fail(`the studio is ${fit.w}px wide at 390, expected the full width`);

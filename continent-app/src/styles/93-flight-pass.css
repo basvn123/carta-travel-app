@@ -15,7 +15,6 @@
 .jr-time { font-size: var(--text-body); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .jr-line { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; min-height: 28px; color: var(--umber-700); }
 .jr-line::before { content: ''; position: absolute; top: 13px; right: 0; left: 0; border-top: 2px dashed var(--umber-200); }
-.jr-line-note { font-size: var(--text-micro); font-weight: 600; color: var(--text-3); white-space: nowrap; }
 .jr-line svg { position: relative; box-sizing: content-box; padding: 5px; border-radius: 50%; background: var(--umber-100); }
 .jr-line.is-quiet::before { top: 50%; border-top: 1px solid var(--border); }
 .jr-book.btn { gap: 6px; text-decoration: none; }

@@ -62,7 +62,7 @@
 }
 .pass-holding { color: var(--text); }
 
-/* Two plans, one choice, drawn as leg plates (DESIGN.md "Plate"): paper in a
+/* Two plans, one choice, drawn as leg plates (docs/design/components.md "Plate"): paper in a
    1.5 px control edge; the chosen plan takes the umber edge, the umber 50
    row wash and the filled tick. The price is the loudest line. Equal weight:
    the free plan is never dimmed. */
@@ -195,7 +195,7 @@
   margin-top: 7px;
   border: 0;
   border-radius: calc(var(--radius-sm) / 3);
-  background: var(--neutral-0);
+  background: var(--surface);
   outline: 1px solid var(--blaze-edge);
   outline-offset: -1px;
 }

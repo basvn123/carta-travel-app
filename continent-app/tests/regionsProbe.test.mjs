@@ -1,4 +1,4 @@
-// The region probe (ROADMAP E7, E1; wave 3b): ordinary questions that name a region Carta covers must not be
+// The region probe (ROADMAP E7, E1; wave 3b): ordinary questions that name a region Viantra covers must not be
 // declined, called outside Europe or refused; the lacking and outside names must stay so. The questions are
 // evals/any-question/regions.json, written before scope.js was fixed. It needs the shipped catalogue
 // (public/ or CARTA_PUBLIC): without one it skips loudly, never passes silently. The gazetteer is optional:

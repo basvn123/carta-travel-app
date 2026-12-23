@@ -15,8 +15,10 @@ import { SLOT_ROWS, slotTotals } from '../../lib/recommend/slots.js';
 import { stayTierFor } from '../../lib/recommend/adapters/stay.js';
 import { keepHidden, repriceTrip } from '../../lib/recommend/trips.js';
 import { crowdTier, dayHighs, doorMinutes } from '../../lib/recommend/compare.js';
-import { budgetCompared, budgetPartial, slotsLeaveOut } from '../../lib/price/gaps.js';
+import { budgetPartial, slotsLeaveOut } from '../../lib/price/gaps.js';
 import { partyText } from '../../lib/party.js';
+import { budgetRulerFor, tripSpendOn } from '../../lib/budgetBasis.js';
+import { missingLines } from '../../lib/recommend/budgetCompass.js';
 
 /** How many trips before "Show more trips" (the CountryMatchCards page). */
 export const PAGE = 6;
@@ -31,9 +33,18 @@ export function joinList(items, lang = 'en') {
   }
 }
 
+/**
+ * A small party as a person says it: "two", "three", "four" (judgement
+ * trips 5: "for the two of you", "For two"); larger parties as figures.
+ */
+export function countWord(t, n) {
+  return Number.isInteger(n) && n >= 2 && n <= 4 ? t(`tf.n.${n}`) : String(n);
+}
+
 /** The trip's name: its places, joined the way the app joins place names. */
-export function tripName(trip, destinations, lang = 'en') {
-  return joinList(trip.places.map((p) => cityLabel(destinations?.[p.id]?.city || '')), lang);
+export function tripName(trip, destinations, lang = 'en', names = null) {
+  // K1 Plan round 2: `names` holds a place's name in the app's language (usePlaceNames).
+  return joinList(trip.places.map((p) => cityLabel(names?.[p.id] || destinations?.[p.id]?.city || '')), lang);
 }
 
 /** The first place's catalogue record, for the card's photo. */
@@ -122,11 +133,20 @@ export function topSights(pois, n = 4) {
 export function budgetBadge(trip, { locale } = {}) {
   const b = trip.budget;
   if (!b?.eur || !Number.isFinite(b.delta)) return null;
-  // E1 (H-2): a total that leaves a part out is never "under budget"; over budget it stays, the part we know is already over.
-  if (b.delta <= 0 && budgetPartial(trip, b.kind)) return null;
   // Totals carry cents (T818): within half a euro is on budget, never "0 under".
-  if (Math.round(b.delta) === 0) return { key: 'tf.budget.on', vars: { eur: formatMoney(b.eur, { locale }) }, over: false };
-  return { key: b.delta < 0 ? 'tf.card.under' : 'tf.card.over', vars: { eur: formatMoney(Math.abs(b.delta), { locale }) }, over: b.delta > 0 };
+  // G12 (L1): a day budget's gap is a day's, and the badge says so.
+  const day = b.kind === 'day' ? 'Day' : '';
+  // G12 L8 (decision §3.4): like with like. A trip figure with a line still
+  // "Not yet" is not judged (a missing flight would read as under budget);
+  // an under-budget trip figure names what it never holds (things to do).
+  if (!day && totalLeavesOut(trip)) return null;
+  // G12 judge round 3: the day basis counts a missing bed as 0
+  // (budgetBasis dayBasisSpend), so a day budget is judged only when its
+  // own lines (bed and days) are priced, as budgetCompass tripVerdict does.
+  if (day && missingLines(trip, 'day').length) return null;
+  if (Math.round(b.delta) === 0) return { key: `tf.budget.on${day}`, vars: { eur: formatMoney(b.eur, { locale }) }, over: false };
+  if (b.delta < 0 && !day) return { key: 'tf.card.underNoTickets', vars: { eur: formatMoney(Math.abs(b.delta), { locale }) }, over: false };
+  return { key: `${b.delta < 0 ? 'tf.card.under' : 'tf.card.over'}${day}`, vars: { eur: formatMoney(Math.abs(b.delta), { locale }) }, over: b.delta > 0 };
 }
 
 /** Does the trip's total leave a line out (a slot with no figure, things to do aside)? */
@@ -134,11 +154,50 @@ export function totalLeavesOut(trip) {
   return slotsLeaveOut(trip.slots);
 }
 
+/**
+ * What a day of the trip costs a person (K1 step D, stage 3 review): the
+ * engine's own day basis (lib/budgetBasis.js, bed and the day's spend a
+ * night, the unit Explore prices a place in), read only when the bed and
+ * the days are priced, as the day budget is judged. Null otherwise, so the
+ * card falls back to the trip total.
+ */
+export function dayPrice(trip) {
+  if (!trip || missingLines(trip, 'day').length) return null;
+  const v = tripSpendOn(trip, 'day');
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/**
+ * Whole-euro parts that add up to the whole-euro total (carta-design 1,
+ * owner 2026-12-02: no "Rounding" line). Each part is rounded; what the
+ * rounding leaves goes to the largest part, so the printed lines sum to the
+ * total exactly. A part without a figure stays null and out of the sum.
+ *   parts   [number | null], the engine's own amounts
+ *   total   the engine's total of the parts that have a figure
+ *   -> [number | null]
+ */
+export function wholeParts(parts, total) {
+  const out = parts.map((v) => (Number.isFinite(v) ? Math.round(v) : null));
+  if (!Number.isFinite(total)) return out;
+  const known = out.map((v, i) => (v == null ? -1 : i)).filter((i) => i >= 0);
+  if (!known.length) return out;
+  const left = Math.round(total) - known.reduce((s, i) => s + out[i], 0);
+  const big = known.reduce((a, i) => (parts[i] > parts[a] ? i : a), known[0]);
+  out[big] += left;
+  return out;
+}
+
 /** A signed whole-euro difference, the way the plan total writes one: "+€24", "-€24". */
 export function signedMoney(delta, { precision = 'whole', locale } = {}) {
   if (!Number.isFinite(delta)) return '';
   const abs = formatMoney(Math.abs(delta), { precision, locale });
   return `${delta < 0 ? '-' : '+'}${abs}`;
+}
+
+/** A difference in words, as the comp writes it: "€90 less", "€40 more" (K1 judge, trips 1). */
+export function lessMore(t, delta, { locale } = {}) {
+  if (!Number.isFinite(delta) || Math.round(delta) === 0) return '';
+  return t(delta < 0 ? 'tp.cx.less' : 'tp.cx.more', { eur: formatMoney(Math.abs(delta), { precision: 'whole', locale }) });
 }
 
 /** A like's own label, the one question 2 shows. */
@@ -237,24 +296,15 @@ export function withSlot(trip, next, sumSlots = slotTotals) {
   return keepHidden(trip, {
     ...swapped,
     total,
-    budget: trip.budget ? { ...trip.budget, delta: budgetCompared({ slots, total }, trip.budget.kind) - trip.budget.eur } : null,
+    // G12 (L1): the ruler keeps its basis (a day budget, bed and days a night).
+    budget: trip.budget ? budgetRulerFor({ ...trip, total }, trip.budget) : null,
   });
-}
-
-/** "Google Flights, checked 14:05" or "... checked 26 Oct": the flight row's own words. */
-export function checkedText(t, checked, lang = 'en', now = Date.now()) {
-  if (!Number.isFinite(checked)) return '';
-  const at = new Date(checked);
-  const today = new Date(now).toDateString() === at.toDateString();
-  return today
-    ? t('flight.checked', { time: at.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })
-    : t('flight.checkedDay', { date: at.toLocaleDateString(lang, { day: 'numeric', month: 'short' }) });
 }
 
 /** A flight's stops in words: "Direct", "1 stop", "2 stops". */
 export const stopsText = (t, n) => (n == null ? '' : n === 0 ? t('flight.direct') : n === 1 ? t('flight.stop1') : t('flight.stops', { n }));
 
-/** Carta's pick on a receipt row, in a few words. */
+/** Viantra's pick on a receipt row, in a few words. */
 export function pickLine(slot, { t, airline = (c) => c }) {
   if (slot.owner === 'you') return t('tf.rc.yours');
   const p = slot.pick;
@@ -265,27 +315,6 @@ export function pickLine(slot, { t, airline = (c) => c }) {
     return o.dep && o.arr ? t('tf.rc.flightPick', { airline: name, dep: o.dep, arr: o.arr }) : name || t(p.labelKey);
   }
   return t(p.labelKey);
-}
-
-/** "Why this price": one plain line per slot on where its figure comes from. */
-export function whyLine(slot, trip, { t, lang = 'en', destinations = {} }) {
-  if (slot.eur == null) return t(slot.id === 'activities' ? 'tf.why.activities' : 'tf.why.missing');
-  if (slot.owner === 'you') return t('tf.why.typical');
-  const p = slot.pick || {};
-  switch (slot.id) {
-    case 'flight':
-      if (p.id === 'yours') return t('tf.why.flightYours');
-      if (p.id === 'drive') return t('tf.why.drive');
-      return checkedText(t, p.facts?.checked, lang) || t('tf.why.flightSwept');
-    case 'stay':
-      return t('tf.why.stay', { tier: t(p.labelKey), n: trip.nights, places: tripName(trip, destinations, lang) });
-    case 'food':
-      return t(`tf.why.food.${['cook', 'mix', 'out'].includes(p.id) ? p.id : 'custom'}`);
-    case 'local':
-      return t(`tf.why.local.${['public', 'car', 'owncar'].includes(p.id) ? p.id : 'public'}`);
-    default:
-      return '';
-  }
 }
 
 /**
@@ -299,7 +328,7 @@ export function airportTowns(data, origin = null) {
   return [...new Set(towns)];
 }
 
-/** The places the traveller named (T859), as chips that reopen Tell Carta. */
+/** The places the traveller named (T859), as chips that reopen Tell Viantra. */
 export function placeChips(settings) {
   return (settings.places || [])
     .map((p) => ({ id: `place:${p.kind}:${p.id}`, q: 'tell', label: p.kind === 'place' ? cityLabel(p.name) : p.name }))
@@ -361,6 +390,20 @@ export function thereMinutes(trip) {
   if (dep != null && arr != null) return ((arr - dep + 1440) % 1440) + (transfer || 0);
   if (!out && flight?.pick?.id === 'drive' && transfer != null) return transfer;
   return null;
+}
+
+/**
+ * A flight leg's length in minutes for its pass: the leg's own minutes where
+ * it carries them, else its clock times, the way thereMinutes reads them
+ * (local times, so a time zone crossed reads an hour off); null when neither
+ * is known.
+ */
+export function legMinutes(leg) {
+  if (Number.isFinite(leg?.minutes) && leg.minutes > 0) return leg.minutes;
+  if (Number.isFinite(leg?.min) && leg.min > 0) return leg.min;
+  const dep = clock(leg?.dep);
+  const arr = clock(leg?.arr);
+  return dep != null && arr != null ? (arr - dep + 1440) % 1440 || null : null;
 }
 
 /** A short duration for a card (T879): "2u 50", "45 min"; '' when unknown. */
@@ -486,15 +529,22 @@ export function stageLines(settings, { t, lang = 'en', when, data = null, origin
     const from = settings.from?.name || origin?.name || '';
     if (from) out.push({ key: 'flights', text: t('tf.load.overland', { city: from }) });
   } else if (towns.length) {
-    const city = joinList(towns, lang);
+    // K1 open points: the line names the home airport and counts the rest
+    // ("Brussels and 8 more airports"); every town stays in `full`, the
+    // step's accessible name and title.
+    const rest = towns.length - 1;
+    const short = rest > 0
+      ? t(rest === 1 ? 'tf.load.cityMoreOne' : 'tf.load.cityMoreN', { city: towns[0], n: new Intl.NumberFormat(lang).format(rest) })
+      : towns[0];
     const w = settings.when;
-    let text = t('tf.load.flightsAny', { city });
-    if (w.mode === 'exact' && when?.start) {
-      text = t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
-    } else if (w.mode === 'months' && when?.start) {
-      text = t('tf.stage.flightsIn', { city, months: when.start });
-    }
-    out.push({ key: 'flights', text });
+    const line = (city) => {
+      if (w.mode === 'exact' && when?.start) {
+        return t('tf.load.flights', { city, dates: when.end ? t('tf.chip.dates', { start: when.start, end: when.end }) : when.start });
+      }
+      if (w.mode === 'months' && when?.start) return t('tf.stage.flightsIn', { city, months: when.start });
+      return t('tf.load.flightsAny', { city });
+    };
+    out.push(rest > 0 ? { key: 'flights', text: line(short), full: line(joinList(towns, lang)) } : { key: 'flights', text: line(short) });
   }
   const stayRow = SLOT_ROWS.find((r) => r.id === 'stay');
   const tier = stayTierFor({ stayTier: stayTier || null, priority: settings.priority, settings }, stayRow);

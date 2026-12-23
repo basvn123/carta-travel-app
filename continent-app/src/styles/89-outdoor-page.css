@@ -4,48 +4,28 @@
    88-place-template.css (the place lane's); this sheet adds the parts only
    they draw and, scoped to .oxp, how the template reads on them. Class
    prefix .ox-, the page root .oxp.
-   The grammar: the board of measured figures right under the head (paper,
-   one hairline frame, label over a tabular figure, the figure loudest), the
-   one umber primary in the side card or the foot bar, rows on hairlines
+   The page itself is the frame every page has (99-explore-p.css, K1); this is
+   what stands in its tabs: the board of measured figures (paper, one
+   hairline frame, label over a tabular figure, the figure loudest), rows on hairlines
    with bare icons (no sunken tiles), panels on paper with a hairline, the
    umber ramp for steepness, months and the water class, the world tile for
    a card without a photograph (G8: never a grey tile). */
 
 .oxp { background: var(--surface-page); }
 
-/* ── First view: a lower mosaic from 1024 px, so the board is read beside
-   the side card before the fold at 1440 x 900. ── */
-@media (min-width: 1024px) {
-  .oxp .pmos-grid { height: 320px; }
-  .oxp .pt-body { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--space-7); }
-}
-
 /* ── The board: the measured figures as one instrument ── */
-.oxp .ox-board { margin-top: var(--space-4); }
-.oxp .ox-board:empty { display: none; }
 .oxp .pt-facts.dsk-keyfacts { margin: 0; }
 /* The board grammar itself lives in 88-place-template.css (.pt-page .pt-facts),
    shared with the place and journey pages (outdoors FR1). */
 /* The lake's swim verdict leads the board in its own words. */
 .oxp .pt-facts > .lpage-swim { margin: 0 0 var(--space-3); }
 
-/* The jump bar follows the board; the hook follows the jump bar. */
-.oxp .pt-jump { margin-top: var(--space-4); }
 .oxp .pt-lead { margin-top: var(--space-4); }
 .oxp .pt-lead-first { font-size: var(--text-lead); font-weight: 600; line-height: 1.5; color: var(--text); }
 @media (min-width: 700px) { .oxp .pt-lead-first { font-size: var(--text-title); } }
 
 /* ── The side card (1024 px up) and its phone and tablet half ── */
 .oxp .ox-card { gap: var(--space-3); }
-.oxp .pt-side { top: var(--space-3); margin-top: var(--space-3); }
-.oxp .pt-side .pt-card {
-  padding: var(--space-5);
-  background: var(--surface);
-  border: var(--stroke-hair) solid var(--border);
-  border-radius: var(--radius-panel);
-  box-shadow: none;
-}
-.ox-card-title { margin: 0; font-size: var(--text-lead); font-weight: 700; color: var(--text); }
 .ox-kv { margin: 0; display: grid; }
 .ox-kv > div {
   display: flex;
@@ -59,7 +39,6 @@
 .ox-kv > div:first-child { border-top: 0; padding-top: 0; }
 .ox-kv dt { color: var(--text-2); }
 .ox-kv dd { margin: 0; color: var(--text); font-size: var(--text-figure); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums lining-nums; }
-.oxp .ox-add { width: 100%; }
 .ox-card-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ox-card-row > .btn { flex: 1 1 auto; }
 .oxp .ox-card-row > .btn { min-height: var(--tap); }
@@ -96,17 +75,6 @@
 @media (prefers-reduced-motion: reduce) { .ox-stay .ox-stay-plate { transition: none; } }
 
 .ox-linkbtn { text-decoration: none; }
-.ox-dock-sub { font-size: var(--text-label); color: var(--text-2); }
-
-/* The foot bar: its figures wait while the board is in view (the place
-   page's is-post-in-view rule), then rise once. */
-.oxp .pt-dock.is-post-in-view .pt-dock-inputs,
-.oxp .pt-dock.is-post-in-view .ox-dock-sub { display: none; }
-.oxp .pt-dock:not(.is-post-in-view) .pt-dock-text { animation: ox-rise var(--dur-2) var(--ease-out); }
-@keyframes ox-rise { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
-@media (prefers-reduced-motion: reduce) { .oxp .pt-dock .pt-dock-text { animation: none; } }
-.oxp .pt-dock .pt-dock-cta { margin-left: auto; }
-
 /* ── Route: the map, then the profile, in one paper panel ── */
 .ox-route {
   display: grid;
@@ -360,7 +328,7 @@
 .ox-mo.is-best .ox-mo-bar { background: var(--umber-600); }
 .ox-mo.is-best .ox-mo-t { color: var(--text); font-weight: 800; }
 .ox-mo-l { font-size: var(--text-micro); font-weight: 600; color: var(--text-2); }
-.ox-mo.is-now { background: var(--select-row); outline: var(--stroke-edge) solid var(--select-border); outline-offset: -1px; }
+.ox-mo.is-now { background: var(--select-row); outline: var(--stroke-edge) solid var(--select-border); outline-offset: 1px; }   /* clear of a winter month's "-25°" */
 @media (max-width: 420px) { .ox-mo:not(.is-best):not(.is-now) .ox-mo-t { visibility: hidden; } }
 .ox-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; font-size: var(--text-caption); color: var(--text-2); }
 .ox-legend i { display: inline-block; width: 10px; height: 10px; border-radius: var(--radius-sm); margin-right: var(--space-1); vertical-align: -1px; background: var(--umber-600); }
@@ -476,10 +444,6 @@ a.ox-stage:focus-visible { outline: var(--stroke-focus) solid var(--focus); outl
 /* The score fold near the sources. */
 .ox-why { margin-top: var(--space-6); }
 .ox-why-body { padding: 0 0 var(--space-4); display: grid; gap: var(--space-3); font-size: var(--text-label); color: var(--text-2); }
-
-/* Following the walk: the map takes the page, so the bars step aside. */
-.oxp.following .pt-jump,
-.oxp.following .pt-dock { display: none; }
 
 /* No "Not available yet" on these pages: a cell without data is left out. */
 .oxp .not-yet { display: none; }

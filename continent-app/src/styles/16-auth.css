@@ -22,16 +22,16 @@
   min-height: var(--tap);
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
-  border: var(--stroke-edge) solid var(--action);
-  background: var(--action);
-  color: var(--action-text);
+  border: var(--stroke-edge) solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-text);
   font-family: inherit;
   font-size: var(--text-label);
   font-weight: 700;
   transition: background var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
 }
 @media (hover: hover) {
-  .account-signin-btn:hover { background: var(--action-hover); border-color: var(--action-hover); }
+  .account-signin-btn:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
 }
 
 @media (max-width: 1023px) {
@@ -76,13 +76,23 @@
   right: var(--space-2);
 }
 
-/* The wordmark slot, as in the header: a blaze and the name in the plate face. */
+/* The wordmark slot, as in the header: the Viantra arch and the outlined
+   wordmark (K1, decision 0018). The arch is 5:6, so it is sized by height:
+   1.15em of the name's own size token, the lockup's arch to capitals. */
 .auth-brand {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-5);
 }
+.auth-brand-mark {
+  display: block;
+  flex-shrink: 0;
+  width: auto;
+  font-size: var(--text-plate);
+  height: 1.15em;
+}
+.auth-gate .auth-brand-mark { font-size: var(--text-headline); }
 .auth-brand-name {
   font-family: var(--plate-face);
   font-weight: 700;
@@ -115,7 +125,6 @@
   flex-direction: column;
   gap: var(--space-4);
 }
-.auth-form-inline { gap: var(--space-4); }
 
 .auth-field {
   display: flex;
@@ -187,14 +196,6 @@
 .privacy-table th { font-weight: 600; color: var(--text); border-bottom: 1px solid var(--border); }
 .privacy-table td { border-bottom: 1px solid var(--border-soft); }
 
-/* Account deletion and export confirms: the two buttons of an in-place form. */
-.account-delete-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
-.account-delete-btn { background: var(--danger); border-color: var(--danger); color: var(--action-text); }
-@media (hover: hover) {
-  .account-delete-btn:hover:not(:disabled) { background: var(--danger-dark); border-color: var(--danger-dark); }
-}
-.account-delete-btn:disabled { opacity: 0.6; cursor: default; }
-
 /* Text links in the forms are kit quiet Buttons; these place them. */
 .auth-link.btn { min-height: var(--tap); padding-inline: var(--space-2); }
 .auth-forgot { align-self: flex-end; margin-top: calc(-1 * var(--space-2)); }
@@ -237,12 +238,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-}
-.auth-notice-inline {
-  padding: 0;
-  color: var(--text-2);
-  background: transparent;
-  font-size: var(--text-body);
 }
 
 /* ─── Entry gate (sign in / create account / continue as guest) ─── */

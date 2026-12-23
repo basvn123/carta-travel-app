@@ -1,4 +1,4 @@
-/* Carta stylesheet entry (T191). The rules live in src/styles/, one file per
+/* Viantra stylesheet entry (T191). The rules live in src/styles/, one file per
    domain, imported here in the original source order. Vite inlines the imports
    into one stylesheet, so the cascade is exactly what the single file had. Add
    new rules to the file that owns the domain; never reorder these lines, and
@@ -77,6 +77,14 @@
 @import './styles/73-mytrips-ink.css';
 /* T928: Together, the header door and the friend signals. */
 @import './styles/90-together.css';
+/* G16, decision 0017: Vrienden and the kring tool in ink and photo. */
+@import './styles/91-vrienden.css';
+/* K1, reel tabs v2, checkpoint E: Friends at reel level (prefix fr-). */
+@import './styles/91-friends-reel.css';
+/* K1, Friends round 3 (prefix f3-): the home, the group hub, the group's Kosten. */
+@import './styles/91-friends-r3-home.css';
+@import './styles/91-friends-r3-hub.css';
+@import './styles/91-friends-r3-costs.css';
 @import './styles/86-plan-flow.css';
 /* T1019: the umber cost card and the flight pass, shared by the plan tab and
    the place page. */
@@ -90,6 +98,8 @@
 @import './styles/admin-held.css';
 /* T481: route rules held in the first paint by css-routes --hold. */
 @import './styles/items-held.css';
+/* Explore's final round: the score's arch, the guide and the style grounds, used on every tab. */
+@import './styles/99-explore-base.css';
 
 /* T1106: a crash that stays inside one screen, section or card. */
 .section-crash { margin: var(--space-5, 24px) auto; padding: 0 var(--space-4, 16px); max-width: 560px; }

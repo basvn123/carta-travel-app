@@ -40,8 +40,9 @@ export function PartyEditor({ value, onChange, compact = false, size = '', withT
             max={r.v + Math.max(0, room)}
             onChange={(n) => onChange(partsAfter({ adults, teens, children, babies }, r.key, n, withTeens))}
             ariaLabel={r.label}
-            decLabel={t('trip.fewer')}
-            incLabel={t('trip.more')}
+            // Each row's buttons say which count they change (axe: no two tab stops with one name).
+            decLabel={`${t('trip.fewer')}: ${r.label}`}
+            incLabel={`${t('trip.more')}: ${r.label}`}
           />
         </div>
       ))}

@@ -1,0 +1,127 @@
+/* Vrienden (G16, decision 0017): the friends page and the kring tool in ink
+   and photo. Scoped to the Vrienden panel (.vr-panel); the kit and the old .tg- rules stay as
+   they are for the screens this build did not redraw (Add, a friend, a
+   group trip, Settle up).
+   Saffron (--sun-400) marks one thing a screen: the soonest overlap on the
+   home, the best date window in a kring. Figures draw in only under
+   .vr-draw (the page opened after the app's first paint) and only without
+   reduced motion; otherwise they show their end state. */
+
+.vr-panel .tg-page.vr-page { max-width: 1280px; display: grid; gap: var(--space-6); align-content: start; }
+.vr-panel .num { font-variant-numeric: tabular-nums; }
+.vr-panel .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Every control on these screens is at least 44 px (the kit's small
+   button is 32 on a fine pointer); scoped here, the kit stays as it is. */
+.vr-panel .btn, .vr-panel .ui-chip { min-height: var(--tap); min-width: var(--tap); }
+.vr-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Outside the panel (block 6): a friend's face that opens Vrienden, and
+   "Stel voor in kring" on a place. */
+.tg-face-link { display: grid; place-items: center; flex: none; width: var(--tap); height: var(--tap); margin: calc((24px - var(--tap)) / 2); padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.tg-face-link:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: -2px; }
+.mt-people-who { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.mt-people-who:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+
+/* ── the head ───────────────────────────────────────────────────────── */
+
+.vr-invite { position: relative; display: inline-flex; }
+
+/* ── sections ───────────────────────────────────────────────────────── */
+
+/* HeroImage puts the class on the img (its picture is display: contents)
+   or on the world tile, so the class alone sizes either. */
+.fr-fan-pic {
+  display: block; width: 100%; height: 100%; object-fit: cover;
+}
+/* While a photo loads its box shows the stone band (judge 3 fix 2). */
+.fr-place-ph { background: var(--border-soft); }
+/* It fades in on load, only after the traveller opened the page (a deep
+   link is the first paint and shows each photo as it comes). */
+@media (prefers-reduced-motion: no-preference) {
+  .vr-draw :is(.fr-place-img, .fr-fan-pic) { transition: opacity var(--dur-3) var(--ease-out); }
+  .vr-draw img:is(.fr-place-img, .fr-fan-pic):not(.is-loaded) { opacity: 0; }
+}
+
+   
+
+/* ── Jij ────────────────────────────────────────────────────────────── */
+
+/* An inset, so a row's words never touch the rules (judge 2 fix 7). */
+.vr-stamps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); }
+.vr-stamp { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); min-height: var(--tap); padding: 0; border: 0; background: none; font: inherit; color: var(--text-2); cursor: pointer; text-align: center; min-width: 0; }
+.vr-stamp:focus-visible { outline: var(--stroke-focus) solid var(--focus); outline-offset: 2px; border-radius: var(--radius-control); }
+/* The ring only (judge 2 fix 1): the icon inside keeps its own 22 px. */
+.vr-stamp > svg { width: 56px; height: 56px; }
+.vr-stamp-track { fill: none; stroke: var(--border); stroke-width: 2; }
+.vr-stamp.is-got .vr-stamp-track { fill: var(--umber-800); stroke: var(--umber-800); }
+.vr-stamp-fill { fill: none; stroke: var(--umber-600); stroke-width: 3.5; stroke-linecap: round; }
+/* Centred on the 56 px ring: (56 - 22) / 2 from its top. */
+.vr-stamp-ic { position: absolute; top: 17px; left: 50%; width: 22px; height: 22px; transform: translateX(-50%); line-height: 0; color: var(--text-3); }
+.vr-stamp-ic > svg { width: 22px; height: 22px; display: block; }
+.vr-stamp.is-got .vr-stamp-ic { color: var(--surface); }
+.vr-stamp-n { font-size: var(--text-micro); font-weight: 700; overflow-wrap: anywhere; hyphens: auto; max-width: 100%; }
+.vr-stamp.is-got .vr-stamp-n { color: var(--text); }
+.vr-stamp-p { font-size: var(--text-micro); color: var(--text-3); }
+.vr-stamp-how { margin: 0; font-size: var(--text-caption); color: var(--text-2); }
+
+/* ── motion: only when the traveller opened the page or changed a value ── */
+/* The house route arrival also waits: a deep link shows the page at rest. */
+.vr-panel:not(.vr-draw) > .tg-route { animation: none; }
+
+@keyframes vr-grow { from { transform: scaleX(0); } }
+@keyframes vr-pop { from { transform: scale(0.92); opacity: 0; } }
+@keyframes vr-rise { from { transform: translateY(8px); opacity: 0; } }
+
+/* ── the home at reel level (K1, decision 0019; the approved comp of
+   2026-11-28, .work/2026-11-28-trips-friends-reel-redesign/comp) ─────────
+   Version 3's one timeline keeps its order and every control (decision
+   0017); the page frame and the wash stay here. The head, the faces, what
+   waits, the moments, Groups and the two panes from 1024 px are
+   91-friends-reel.css (K1, checkpoint E). */
+.vr-panel .tg-page.vr-v3 { position: relative; isolation: isolate; }
+.vr-panel .tg-page.vr-v3 { gap: var(--space-4); }
+.vr-v3 .vr-left, .vr-v3 .vr-side { display: contents; }
+.vr-v3 .vr-main { display: grid; min-width: 0; }
+.vr-panel .atlas-example button { min-height: var(--tap); }
+
+/* One plain sand from the clock to the foot (comp 09, note 86 (14)): the page
+   had a wash of pink and grey-green over it, so it read as two grounds.
+   Wherever a Friends view carries the .vr-wash marker. */
+.vr-panel:has(.vr-wash) { background: var(--plan-sand); }
+.vr-wash { display: none; }
+/* One colour to the very top (owner 2026-12-09, as My trips): the canvas
+   behind the status bar is sand while Friends is open. */
+html.is-friends-open, html.is-friends-open body { background: var(--plan-sand); }
+
+/* Faces wear the neutral ramp, all light so a face never reads as a slab. */
+.vr-panel .frn-face.tg-tone-3 { background: var(--neutral-300); color: var(--text); }
+
+/* the bands and their heads */
+.vr-band { display: grid; min-width: 0; scroll-margin-top: 64px; }
+
+/* Glass needs blur; without it the glass is paper. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+}
+
+/* motion: every move follows a tap, except the one staged arrival */
+
+@keyframes vr-roll { from { transform: translateY(60%); opacity: 0; } }
+@keyframes vr-tick { from { transform: scale(0.4); } }
+
+/* One staged arrival on one clock (the comp's .play rules), only under
+   .is-arriving (VriendenHome useArrival: once a session, through the door,
+   never at first paint or on a deep link): the headline rises and
+   its stroke paints, the faces lift 40 ms apart, the Now rows lift, the
+   soonest overlap settles and its saffron pill springs (the only overshoot),
+   the cards rise 60 ms apart. Never a figure. Reduced motion: none of it. */
+@keyframes vr-a-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes vr-a-lift { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+@keyframes vr-a-settle { from { opacity: 0; transform: scale(1.045); } }
+@keyframes vr-a-stroke { from { stroke-dashoffset: 1; } }
+@keyframes vr-a-spring { 0% { opacity: 0; transform: scale(0.4); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: no-preference) {
+  .vr-home.is-arriving .vr-a { animation: vr-a-rise var(--dur-4) var(--ease-settle) both; animation-delay: calc(var(--t, 0) * 1ms); }
+  .vr-home.is-arriving .vr-a.is-lift { animation-name: vr-a-lift; }
+  .vr-home.is-arriving .vr-a.vr-a-hero { animation-name: vr-a-settle; animation-duration: var(--dur-arrival); }
+}
+

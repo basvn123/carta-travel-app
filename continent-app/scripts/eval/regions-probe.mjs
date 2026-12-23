@@ -1,9 +1,9 @@
 /*
  * The region probe (ROADMAP E7, E1; wave 3b of the ai fix program): ordinary questions naming a
- * region Carta covers must be answered, never declined as a place Carta lacks, called outside Europe
+ * region Viantra covers must be answered, never declined as a place Viantra lacks, called outside Europe
  * or refused. The set is evals/any-question/regions.json, written before scope.js was fixed.
  * One function, probe(), scores it through the same observe() the any-question eval uses, so the
- * probe, the eval and the chat share askScope. tests/askScope.test.mjs runs it when the catalogue
+ * probe, the eval and the chat share readQuestion and its scope rule. tests/askScope.test.mjs runs it when the catalogue
  * is there; `node scripts/eval/regions-probe.mjs <out.json>` writes the numbers. No model is called.
  */
 import { readFileSync, writeFileSync } from 'node:fs';

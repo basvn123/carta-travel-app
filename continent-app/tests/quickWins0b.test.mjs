@@ -104,7 +104,7 @@ test("H-3: the finder memo key changes with every field the build reads", () => 
 
 test("H-3: every settings field candidates.js reads is a FINDER_INPUTS entry", () => {
   const src = read("src/lib/recommend/candidates.js").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
-  const read_ = new Set([...src.matchAll(/\bsettings\??\.([a-zA-Z]+)/g)].map((m) => m[1]));
+  const read_ = new Set([...src.matchAll(/\bsettings\??\.([a-zA-Z0-9]+)/g)].map((m) => m[1]));
   for (const f of read_) assert.ok(FINDER_INPUTS.includes(f), `settings.${f} is read but not in FINDER_INPUTS`);
 });
 
@@ -167,7 +167,6 @@ test("F-10: a hot month with unknown crowds is hot, not hot and busy", () => {
 
 test("call sites: E-10, F-10, I-14 and I-16 are wired where a traveller meets them", () => {
   assert.ok(/canForYou = forYouOffered\(matchTaste\)/.test(read("src/browse/ExploreTab.jsx")) && /sortOptionsFor\(canForYou/.test(read("src/browse/ExploreTab.jsx")), "E-10 Explore");
-  assert.ok(/sortOptionsFor\(canForYou\)/.test(read("src/browse/filters/FilterSheet.jsx")), "E-10 filter sheet");
   assert.ok(/when\.hotOnly/.test(read("src/browse/DestWhen.jsx")) && /hotUnknown/.test(read("src/browse/DestWhen.jsx")), "F-10");
   assert.ok(/placedIndex\(dayItems\)/.test(read("src/lib/dayPdf.js")), "I-14");
   assert.ok(/limit: deckSize\(newDayCount\)/.test(read("src/planner/days/useDayChatAi.js")), "I-16");

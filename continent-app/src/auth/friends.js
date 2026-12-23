@@ -20,6 +20,16 @@
  * the trip" have to stay different permissions.
  */
 import { getSupabase } from '../lib/supabaseClient.js';
+import { E2E_SEAMS } from '../lib/e2eSeams.js';
+
+// The ?coplanmock verify seam (coplanners.js) also hands the share sheet two
+// friends to ask, so its friend picker can be checked headlessly.
+const COPLAN_MOCK = E2E_SEAMS && typeof window !== 'undefined'
+  && new URLSearchParams(window.location.search).get('coplanmock');
+const MOCK_FRIENDS = [
+  { id: 'fl-1', kind: 'friend', userId: 'u-b1', handle: 'lien_c', displayName: 'Lien Claes', avatarEmoji: '', createdAt: '2026-08-01T10:00:00Z' },
+  { id: 'fl-2', kind: 'friend', userId: 'u-b2', handle: 'sam_d', displayName: 'Sam De Smet', avatarEmoji: '', createdAt: '2026-08-02T10:00:00Z' },
+];
 
 /** What one edge means from the reader's side. `incoming` is a request you
  *  have not answered; `outgoing` is one you sent and they have not. */
@@ -42,6 +52,7 @@ function kindOf(row, userId) {
  * stays a stranger.
  */
 export async function fetchFriendLinks(userId) {
+  if (COPLAN_MOCK) return MOCK_FRIENDS;
   const supabase = await getSupabase();
   if (!supabase || !userId) return [];
   const { data, error } = await supabase
@@ -169,7 +180,7 @@ export async function getFriendTrip(planId) {
 const INVITE_PARAM = 'friend';
 
 /**
- * A link that opens Carta on the friends page with your handle already looked
+ * A link that opens Viantra on the friends page with your handle already looked
  * up. Sending "@bas_v" and hoping somebody types it correctly is a worse
  * version of the same act, and typing is where handles get lost.
  *
@@ -186,9 +197,24 @@ export function buildFriendInviteUrl(handle) {
 export function readFriendHandleFromUrl() {
   if (typeof window === 'undefined') return null;
   const hash = (window.location.hash || '').replace(/^#/, '');
-  if (!hash.includes(`${INVITE_PARAM}=`)) return null;
-  const handle = new URLSearchParams(hash).get(INVITE_PARAM);
+  const fromHash = hash.includes(`${INVITE_PARAM}=`) ? new URLSearchParams(hash).get(INVITE_PARAM) : null;
+  let held = null;
+  try { held = sessionStorage.getItem(FRIEND_HOLD_KEY); } catch { /* private mode */ }
+  const handle = fromHash || held;
   return /^[a-z0-9_]{3,24}$/.test(handle || '') ? handle : null;
+}
+
+/* G16 (decision 0017): the handle is kept in this tab's session storage
+ * until it is used, so a guest who signs in with Google (the browser leaves
+ * and comes back) still lands on the request, as holdCoplanToken does for a
+ * coplan link (coplanners.js). Cleared once the signed-in Add screen has it. */
+const FRIEND_HOLD_KEY = 'carta.pendingFriend';
+
+export function holdFriendHandle(handle) {
+  try {
+    if (handle && /^[a-z0-9_]{3,24}$/.test(handle)) sessionStorage.setItem(FRIEND_HOLD_KEY, handle);
+    else sessionStorage.removeItem(FRIEND_HOLD_KEY);
+  } catch { /* private mode */ }
 }
 
 /** Strips our param without disturbing the rest of the hash or the history. */

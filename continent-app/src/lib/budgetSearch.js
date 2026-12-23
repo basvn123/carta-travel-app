@@ -16,7 +16,7 @@
  * quoteTrip prices for a stay, and in 'fly' mode getting there (T518): the
  * return flight from the home airport's swept file (flights/flights.js
  * roundTripNear, the same helper the city cards use, bags included at the
- * traveller's baggage choice) plus quoteTrip's airport transfers. What it
+ * traveller's baggage choice). What it
  * does not price yet, and never folds into the total: getting there by car,
  * train or bus (3.11), local transport and tickets (2.22, 2.23). Those are
  * receipt lines without an amount.
@@ -25,7 +25,7 @@
  */
 import { quoteTrip, MAX_PARTY } from './tripTotal.js';
 import { addDays } from './dates.js';
-import { roundTripNear } from './flights/flights.js';
+import { roundTripNear, cheapestWeekIn } from './flights/flights.js';
 import { destAnchor } from './origins.js';
 import { rule } from './price/config.js';
 import { isOn } from './flags.js';
@@ -102,7 +102,7 @@ export function nextMonth(today = new Date()) {
 /**
  * Every input of a search, filled in and clamped. Only the budget has no
  * default; a query without one is not run.
- *   budget   whole euros for the whole group, everything Carta prices
+ *   budget   whole euros for the whole group, everything Viantra prices
  *   adults   12 and over; children 2 to 11 share the parents' room (up to 2 a room) and take a child's share of food (E3 owner default 4; a baby is under 2)
  *   days     trip days; nights = days - 1 (5 days is 4 nights)
  *   month    1 to 12
@@ -149,10 +149,9 @@ export function budgetTripState(destId, q, { lifestyle = null, stayTier = 'home'
     children: q.children,
     babies: 0,
     // The stay alone: with 'owncar', no home in the context and no typed
-    // figure, quoteTrip routes no flight, prices no drive and no transfer,
-    // so getting there stays its own line, not priced yet. Flying (T518):
-    // 'auto' routes the flight's airport, so quoteTrip adds the transfer
-    // from the runway to the bed; the fare itself is roundTripNear's.
+    // figure, quoteTrip routes no flight and prices no drive,
+    // so getting there stays its own line, not priced yet. Flying (T518),
+    // the fare is roundTripNear's.
     transportPref: fly ? 'auto' : 'owncar',
     baggage: bagKey || 'priority_10kg',
     ownFlight: null,
@@ -174,9 +173,13 @@ export function isEstimate(dest) {
  * price it (no bed rate or no food basket: "no figure when the data is too
  * thin"). Every euro is whole; the total is the sum of the lines as shown.
  */
-export function priceForBudget(dest, q, opts = {}) {
+export function priceForBudget(dest, q0, opts = {}) {
   if (!dest?.id || !dest.accommodation || !dest.costs) return null;
-  const fly = fliesPriced(q, opts);
+  const fly = fliesPriced(q0, opts);
+  // A month without dates starts on its cheapest week to this place (owner,
+  // 2026-11-27), else on its first Saturday (startForMonth).
+  const week = fly ? cheapestWeekIn(opts.flights, destAnchor(dest), q0.start.slice(0, 7), q0.nights) : null;
+  const q = week ? { ...q0, start: week.out.date, end: addDays(week.out.date, q0.nights) } : q0;
   // The return flight first: flying with the flights loaded, a place with
   // no flight near these dates has no total ("no figure when the data is
   // too thin"), never a total that quietly leaves the flight out.
@@ -202,9 +205,8 @@ export function priceForBudget(dest, q, opts = {}) {
   const days = Math.round(priced.parts.days);
   if (!(beds > 0) || !(days > 0)) return null;
   // Getting there by plane: the fare and bags both ways for every seat that
-  // pays, plus the transfer between the airport and the town both ways.
-  const transfers = fly ? Math.round(priced.parts.transfers || 0) : 0;
-  const there = flight ? Math.round(flight.total) + transfers : null;
+  // pays.
+  const there = flight ? Math.round(flight.total) : null;
   // W1-L2: a bed or a food line the quote could not price. `quoteTrip` names
   // it in `missing`; the guards above catch the plain cases, this one carries
   // the rest into the verdict instead of a claimed `complete: true`.
@@ -218,10 +220,10 @@ export function priceForBudget(dest, q, opts = {}) {
     days,
     there,
     // The flight behind `there`, for the receipt: the legs (airline, day,
-    // checked) and what the bags add, Carta's estimate.
+    // checked) and what the bags add, Viantra's estimate.
     flight: flight ? {
       out: flight.out, back: flight.back, total: Math.round(flight.total),
-      bags: flight.bags, bagsKnown: flight.bagsKnown, transfers,
+      bags: flight.bags, bagsKnown: flight.bagsKnown,
     } : null,
     core,
     buffer,
@@ -232,6 +234,10 @@ export function priceForBudget(dest, q, opts = {}) {
     // without the flight.
     dayPp: Math.round((beds + days) / Math.max(1, q.head) / Math.max(1, q.nights)),
     est: isEstimate(dest),
+    // The trip's own dates: the month's cheapest week when the flights found one.
+    start: q.start,
+    end: q.end,
+    cheapestWeek: !!week,
   };
 }
 
@@ -295,18 +301,18 @@ export function budgetSearch(dests, query, opts = {}, today = new Date()) {
 
 /**
  * The receipt of one result, in its fixed order: the priced lines, the
- * buffer, the total, then the lines Carta does not price yet. Every screen
+ * buffer, the total, then the lines Viantra does not price yet. Every screen
  * that shows a search total renders these lines and adds none of its own.
  */
 export function budgetReceipt(result, q) {
   if (!result) return null;
   // Getting there, when it is priced (a flight, T518), leads the receipt
   // and leaves the "not in the total" list. The fare is Google Flights'
-  // own; the line is an estimate when bags or a transfer are added to it.
+  // own; the line is an estimate when bags are added to it.
   const there = result.there != null
     ? [{
       key: 'there', mode: q.mode, eur: result.there,
-      est: (result.flight?.bags || 0) > 0 || (result.flight?.transfers || 0) > 0,
+      est: (result.flight?.bags || 0) > 0,
     }]
     : [];
   return {

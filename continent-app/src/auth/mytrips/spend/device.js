@@ -44,14 +44,52 @@ export function speechRecognition() {
   return window.SpeechRecognition || window.webkitSpeechRecognition || null;
 }
 
+/** An iPhone or iPad (an iPad says it is a Mac with touch): its blocked-mic
+ *  advice points at the device's Settings, and its "service-not-allowed"
+ *  means Dictation is off. */
+export function isIosDevice() {
+  if (typeof navigator === 'undefined') return false;
+  return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+/**
+ * What a recogniser's error code means for the traveller: 'nothing' (no
+ * speech, or it was stopped), 'blocked' (the microphone is not allowed),
+ * 'dictation' (iOS: Dictation is off, its "service-not-allowed"), 'noMic',
+ * 'offline' (Chrome's recogniser needs its server), or 'failed'.
+ */
+export function speechErrKind(err) {
+  if (!err || err === 'no-speech' || err === 'aborted') return 'nothing';
+  if (err === 'not-allowed') return 'blocked';
+  if (err === 'service-not-allowed') return isIosDevice() ? 'dictation' : 'blocked';
+  if (err === 'audio-capture') return 'noMic';
+  if (err === 'network') return 'offline';
+  return 'failed';
+}
+
+/** The i18n keys of a speech notice: [title, line]. */
+export function troubleKeys(kind) {
+  return {
+    nothing: ['qa.nothing', 'qa.nothingSub'],
+    blocked: ['qa.blocked', isIosDevice() ? 'qa.blockedIos' : 'qa.blockedSub'],
+    dictation: ['qa.dictation', 'qa.dictationSub'],
+    noMic: ['qa.noMic', 'qa.typeSub'],
+    offline: ['qa.offline', 'qa.typeSub'],
+  }[kind] || ['qa.failed', 'qa.typeSub'];
+}
+
 /**
  * Starts listening. Call it inside the tap (Safari needs the gesture).
- * Returns { stop }. `onText(text, final)` gets the live transcript; `onEnd`
- * runs once with the last text ('' when nothing was heard) or an error code.
+ * Returns { stop, abort }. `onText(text, final)` gets the live transcript;
+ * `onSound()` runs when the recogniser hears sound or speech (the add row's
+ * wave grows); `onEnd` runs once with the last text ('' when nothing was
+ * heard) and the recogniser's error code ('no-speech', 'not-allowed',
+ * 'service-not-allowed', 'audio-capture', 'network', 'aborted'), or 'start'
+ * when it would not start.
  */
-export function listen(lang, { onText, onEnd }) {
+export function listen(lang, { onText, onEnd, onSound }) {
   const Rec = speechRecognition();
-  if (!Rec) { onEnd?.('', 'unsupported'); return { stop() {} }; }
+  if (!Rec) { onEnd?.('', 'unsupported'); return { stop() {}, abort() {} }; }
   const rec = new Rec();
   rec.lang = SPEECH_LANG[lang] || 'en-GB';
   rec.interimResults = true;
@@ -64,8 +102,13 @@ export function listen(lang, { onText, onEnd }) {
     text = [...e.results].map((r) => r[0]?.transcript || '').join(' ');
     onText?.(text.trim(), e.results[e.results.length - 1]?.isFinal);
   };
+  rec.onspeechstart = () => onSound?.();
+  rec.onsoundstart = () => onSound?.();
   rec.onerror = (e) => finish(e.error || 'error');
   rec.onend = () => finish(null);
   try { rec.start(); } catch { finish('start'); }
-  return { stop() { try { rec.stop(); } catch { finish(null); } } };
+  return {
+    stop() { try { rec.stop(); } catch { finish(null); } },
+    abort() { try { (rec.abort || rec.stop).call(rec); } catch { /* ended already */ } finish('aborted'); },
+  };
 }

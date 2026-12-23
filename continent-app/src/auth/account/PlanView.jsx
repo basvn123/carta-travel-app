@@ -2,13 +2,14 @@ import React from 'react';
 import { useI18n } from '../../i18n/index.jsx';
 import { Button, Chip } from '../../components/ui/index.js';
 import { CheckIcon } from '../../components/Icons.jsx';
-import { TIERS, TIER_ORDER, formatPrice } from '../../lib/pricing.js';
-import { fmtDate } from './parts.jsx';
+import { PASSES_ON, TIERS, TIER_ORDER, formatPrice } from '../../lib/pricing.js';
+import { ReadFailed, fmtDate } from './parts.jsx';
 
 /**
- * Plan (T935, the owner-approved spec): the plan held, its price and when it
- * ends, the allowances Carta counts, Change plan, and the plans from the real
- * catalogue (lib/pricing.js TIERS, the client mirror of plan_tiers).
+ * Vraag Viantra: how many plans and live searches are left. While passes are
+ * sold (PASSES_ON), the pass held, its price and end date, and every pass
+ * from the real catalogue (lib/pricing.js TIERS, the client mirror of
+ * plan_tiers) stand around them; while they are not, no pass is named.
  *
  * Both passes are one payment that runs to its end date and never renews
  * (decision 0010, ROADMAP I-f), so there is nothing to cancel: the Cancel
@@ -24,12 +25,12 @@ function Meter({ label, used, cap, resetsAt, locale }) {
     ? t('ac.usedOfResets', { used, cap, date: fmtDate(resetsAt, locale) })
     : t('ac.usedOf', { used, cap });
   return (
-    <div className="ac-meter">
-      <div className="ac-meter-row">
+    <div className="ap-meter">
+      <div className="ap-meter-row">
         <span>{label}</span>
         <b>{value}</b>
       </div>
-      <span className="ac-meter-bar" aria-hidden="true">
+      <span className="ap-meter-bar" aria-hidden="true">
         <span style={{ transform: `scaleX(${share})` }} />
       </span>
     </div>
@@ -48,7 +49,7 @@ const FEATURES = {
   ],
 };
 
-export function PlanView({ head, entitlement: e, onChangePlan }) {
+export function PlanView({ entitlement: e, onChangePlan }) {
   const { t, lang, languages } = useI18n();
   const locale = (languages.find((l) => l.code === lang) || languages[0]).bcp47;
   const tierKey = TIERS[e.tier] ? e.tier : 'free';
@@ -57,52 +58,60 @@ export function PlanView({ head, entitlement: e, onChangePlan }) {
     ? t('ac.until', { date: fmtDate(e.expiresAt, locale) }) : '';
   const unit = (key) => (key === 'free' ? '' : t('pass.perOnce'));
 
+  const meters = (
+    <>
+      {/* No reset date: a pass ends rather than refills, and Free's two
+          plans are once for the life of the account. */}
+      <Meter label={t('ac.meterPlans')} used={e.plansUsed} cap={e.plansCap} locale={locale} />
+      <Meter label={t('ac.meterSearches')} used={e.groundUsed} cap={e.groundCap} locale={locale} />
+    </>
+  );
+  if (!e.known) {
+    if (e.loading) return <div className="ap-allow is-loading" role="status"><span className="sr-only">{t('state.loading')}</span></div>;
+    return <ReadFailed line={t('acp.readFailed')} again={t('acp.again')} onAgain={e.refresh} />;
+  }
+  if (!PASSES_ON) return <div className="ap-allow">{meters}</div>;
+
   return (
     <>
-      {head}
-      {!e.known ? (
-        <div className="ac-plancard is-loading" aria-hidden="true" />
-      ) : (
-        <section className="ac-plancard" aria-labelledby="ac-plan-name">
-          <div className="ac-plan-hd">
-            <span className="ac-plan-name">
-              <b id="ac-plan-name">{t(tier.labelKey)}</b>
+        <section className="ap-allow" aria-labelledby="ap-plan-name">
+          <div className="ap-plan-hd">
+            <span className="ap-plan-name">
+              <b id="ap-plan-name">{t(tier.labelKey)}</b>
               {tierKey !== 'free' && <span>{formatPrice(tier.priceCents, locale)} {unit(tierKey)}</span>}
             </span>
             {when && <Chip kind="status" tone="neutral">{when}</Chip>}
           </div>
-          {tierKey === 'free' && <p className="ac-plan-free">{t('pass.freeSentence')}</p>}
-          {/* No reset date: a pass ends rather than refills, and Free's two
-              plans are once for the life of the account. */}
-          <Meter label={t('ac.meterPlans')} used={e.plansUsed} cap={e.plansCap} locale={locale} />
-          <Meter label={t('ac.meterSearches')} used={e.groundUsed} cap={e.groundCap} locale={locale} />
-          <div className="ac-plan-acts">
-            <Button onClick={onChangePlan}>{t('ac.changePlan')}</Button>
-          </div>
+          {tierKey === 'free' && <p className="ap-plan-free">{t('pass.freeSentence')}</p>}
+          {meters}
+          {onChangePlan && (
+            <div className="ap-plan-acts">
+              <Button onClick={onChangePlan}>{t('ac.changePlan')}</Button>
+            </div>
+          )}
         </section>
-      )}
 
-      <section className="ac-group" aria-labelledby="ac-plans-h">
-        <h2 className="ac-group-h" id="ac-plans-h">{t('ac.allPlans')}</h2>
-        <div className="ac-plans">
+      <section className="ap-group" aria-labelledby="ap-plans-h">
+        <h2 className="ap-group-h" id="ap-plans-h">{t('ac.allPlans')}</h2>
+        <div className="ap-plans">
           {TIER_ORDER.map((key) => {
             const x = TIERS[key];
             const mine = e.known && key === tierKey;
             return (
-              <div key={key} className={`ac-pc${mine ? ' is-mine' : ''}`}>
-                <div className="ac-pc-hd">
+              <div key={key} className={`ap-pc${mine ? ' is-mine' : ''}`}>
+                <div className="ap-pc-hd">
                   <b>{t(x.labelKey)}</b>
                   {mine ? <Chip kind="status" tone="neutral">{t('ac.yours')}</Chip>
                     : x.featured ? <Chip kind="status" tone="neutral">{t('pass.recommended')}</Chip> : null}
                 </div>
-                <span className="ac-pc-p">
+                <span className="ap-pc-p">
                   {formatPrice(x.priceCents, locale)}
                   {key !== 'free' && <small>{key === 'trip' ? t('pass.tripNote', { n: x.periodDays }) : unit(key)}</small>}
                 </span>
                 <ul>
                   {FEATURES[key](t, x).map((f) => <li key={f}><CheckIcon size={16} />{f}</li>)}
                 </ul>
-                {!mine && key !== 'free' && (
+                {onChangePlan && !mine && key !== 'free' && (
                   <Button size="sm" onClick={onChangePlan}>{t('ac.choose')}</Button>
                 )}
               </div>

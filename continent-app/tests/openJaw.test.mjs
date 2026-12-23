@@ -1,56 +1,81 @@
-// Logic wave 0a (QW#6, ROADMAP D13): the T1019 rule (the way home flies after
-// the way out) now holds for the open-jaw trip (browse/cartaFlight.js) and
-// the trip finder's nearest swept days (lib/recommend/adapters/flight.js).
-// The fixture copies tests/flights.test.mjs "T1019"; no later flight in the
-// spread is no price, never a wrong one.
-// Run: node --test tests/openJaw.test.mjs (continent-app/).
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { openJawNear } from '../src/browse/cartaFlight.js';
-import { flight } from '../src/lib/recommend/adapters/flight.js';
+// G12 plan rethink, lane L11 (decision §3.6, §7 N6): fly home from the last
+// stop. The choice is named (openJawChoice), each side is quoted through
+// quoteTrip with the same state (openJawTotals), a difference shows only like
+// for like, and the planner's return airport survives the device draft.
+// Run: npm test (continent-app/). The catalogue test skips without public/.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { liveLines, openJawChoice, openJawPatch, openJawTotals } from "../src/lib/plan/openJaw.js";
+import { loadRestorableDraft, persistTripDraft, clearTripDraft } from "../src/planner/tripDraftStore.js";
+import { wizardPlannerState } from "../src/lib/tripTotal.js";
 
-const fresh = Math.floor(Date.now() / 60000) - 60;
-const leg = (eur) => [eur, 'U2', '08:00', '10:00', 0, fresh];
+const DESTS = {
+  LIS: { id: "LIS", city: "Lisbon", routes: { BRU: {} } },
+  OPO: { id: "OPO", city: "Porto", routes: { BRU: {} } },
+  SIN: { id: "SIN", city: "Sintra", anchor_airport: "LIS" },
+  EVO: { id: "EVO", city: "Evora" },
+};
+const stops = (...ids) => ids.map((destinationId) => ({ destinationId, nights: 2 }));
 
-// Out to Rome on the 11th; a cheaper flight home on the 9th, the right one on the 12th.
-const file = (backTo) => ({
-  v: 1, from: 'BRU',
-  to: { FCO: { '2027-01-11': leg(40) } },
-  back: { [backTo]: { '2027-01-09': leg(20), '2027-01-12': leg(35) } },
+test("openJawChoice: two stops with their own airports offer the choice", () => {
+  const c = openJawChoice({ stops: stops("LIS", "OPO") }, DESTS);
+  assert.deepEqual(c, { inId: "LIS", outId: "OPO", firstId: "LIS", lastId: "OPO", current: "open" }, "the engine already flies home from a routed last stop");
+  assert.equal(openJawChoice({ stops: stops("LIS", "OPO"), returnAnchorId: "LIS" }, DESTS).current, "round");
+  assert.equal(openJawChoice({ stops: stops("LIS", "OPO"), returnAnchorId: "OPO" }, DESTS).current, "open");
+  assert.deepEqual(openJawPatch(c, "round"), { returnAnchorId: "LIS" });
+  assert.deepEqual(openJawPatch(c, "open"), { returnAnchorId: "OPO" });
+  // A stop with no routes flies through its anchor airport.
+  assert.equal(openJawChoice({ stops: stops("OPO", "SIN") }, DESTS).outId, "LIS");
 });
 
-test('open-jaw: the way home is after the way out', () => {
-  const r = openJawNear(file('NAP'), 'FCO', 'NAP', '2027-01-11', '2027-01-10');
-  assert.equal(r.out.date, '2027-01-11');
-  assert.equal(r.back.date, '2027-01-12');
+test("openJawChoice: no choice for one stop, their own car, a booked flight, one shared airport or no airport", () => {
+  assert.equal(openJawChoice({ stops: stops("LIS") }, DESTS), null);
+  assert.equal(openJawChoice({ stops: stops("LIS", "OPO"), transportPref: "owncar" }, DESTS), null);
+  assert.equal(openJawChoice({ stops: stops("LIS", "OPO"), ownFlight: { booked: true } }, DESTS), null);
+  assert.equal(openJawChoice({ stops: stops("LIS", "SIN") }, DESTS), null, "Sintra flies through Lisbon");
+  assert.equal(openJawChoice({ stops: stops("LIS", "EVO") }, DESTS), null, "no airport for Evora");
+  assert.equal(openJawChoice(null, DESTS), null);
 });
 
-test('open-jaw: no flight home after the way out is no price', () => {
-  const f = file('NAP');
-  delete f.back.NAP['2027-01-12'];
-  assert.equal(openJawNear(f, 'FCO', 'NAP', '2027-01-11', '2027-01-10'), null);
+test("liveLines: the flight counts only when both ways are priced", () => {
+  assert.deepEqual(liveLines({ parts: { beds: 300, days: 200, flights: 0 }, cartaFlight: { out: { cost: { total: 90 } } } }), ["beds", "days"]);
+  assert.deepEqual(liveLines({ parts: { beds: 300, flights: 180 }, cartaFlight: { out: { cost: {} }, back: { cost: {} } } }), ["beds", "flights"]);
+  assert.deepEqual(liveLines(null), []);
 });
 
-const priceNear = (f) => flight.price({
-  trip: {
-    gateway: { iata: 'FCO' }, origin: 'BRU', nights: 0,
-    dates: { out: '2027-01-11', back: '2027-01-10' },
-    party: { head: 1, adults: 1, children: 0, babies: 0 },
-  },
-  quote: { parts: { drive: 0, travel: 0, flights: 0 } },
-  state: {},
-  ctx: { data: { meta: {} }, flights: f, origin: { iata: 'BRU' }, lang: 'en' },
+test("the return airport survives the device draft (round trip)", () => {
+  const mem = new Map();
+  globalThis.window = { localStorage: { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) } };
+  try {
+    persistTripDraft({ tripStart: "2027-05-01", stops: stops("LIS", "OPO"), anchorId: "LIS", returnAnchorId: "OPO" });
+    const back = loadRestorableDraft();
+    assert.equal(back.returnAnchorId, "OPO");
+    assert.equal(back.anchorId, "LIS");
+    clearTripDraft();
+    assert.equal(loadRestorableDraft(), null);
+  } finally {
+    delete globalThis.window;
+  }
 });
 
-test('trip finder: the nearest swept way home is after the way out', () => {
-  const p = priceNear(file('FCO'));
-  assert.ok(p, 'priced from the nearest days');
-  assert.equal(p.pick.facts.out.date, '2027-01-11');
-  assert.equal(p.pick.facts.back.date, '2027-01-12');
-});
+const pub = (p) => new URL(`../public/${p}`, import.meta.url);
+const raw = existsSync(pub("app_data.json")) ? JSON.parse(readFileSync(pub("app_data.json"), "utf8")) : null;
+const skip = raw ? false : "public/app_data.json is not on this machine";
 
-test('trip finder: no flight home after the way out is no price', () => {
-  const f = file('FCO');
-  delete f.back.FCO['2027-01-12'];
-  assert.equal(priceNear(f), null);
+test("openJawTotals: both ways home quoted with the same state; a difference only like for like", { skip }, () => {
+  const destinations = Array.isArray(raw.destinations) ? Object.fromEntries(raw.destinations.map((d) => [d.id, d])) : raw.destinations;
+  const data = { ...raw, destinations, meta: { ...(raw.meta || {}), selected_origin: "BRU" } };
+  const ids = ["LIS", "OPO"].filter((id) => destinations[id]);
+  if (ids.length < 2) return;
+  const state = wizardPlannerState({ startDate: "2027-05-01", stops: stops(...ids), groupSize: 2, transport: "public" }, {});
+  const res = openJawTotals(state, { data });
+  assert.ok(res, "Lisbon and Porto have a choice");
+  assert.ok(Number.isFinite(res.round.total) && Number.isFinite(res.open.total));
+  if (res.diff != null) {
+    assert.ok(res.same && res.round.flight && res.open.flight);
+    assert.equal(res.diff, Math.round(res.open.total - res.round.total));
+  } else {
+    assert.ok(!res.same || !res.round.flight || !res.open.flight, "no difference without like for like");
+  }
 });

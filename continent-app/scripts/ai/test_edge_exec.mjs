@@ -88,8 +88,8 @@ const consumeCount = {};
 function rpc(name, args) {
   world.rpcCalls.push({ name, args });
   events.push(`rpc:${name}:${args.p_kind || ''}`);
-  // consume calls ai_consume_v2 first (migration 078); the stub answers both the same way.
-  // Migration 078 not applied: PostgREST answers PGRST202 and consume falls back.
+  // consume calls ai_consume_v2 first (migration 088); the stub answers both the same way.
+  // Migration 088 not applied: PostgREST answers PGRST202 and consume falls back.
   if (name === 'ai_consume_v2' && world.v2Missing) return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'not found' } });
   if (name === 'ai_consume' || name === 'ai_consume_v2') {
     if (world.consumeError) return Promise.resolve({ data: null, error: { message: 'boom' } });
@@ -325,7 +325,7 @@ async function sharedContract(spec) {
   check(`${name}: a cache hit answers 200 without calling Gemini`, r.status === 200 && world.fetchCalls.length === 0);
   check(`${name}: a cache hit still spends the unit`, consumed('plan') === 1 && refunded().length === 0);
   check(`${name}: a cache hit is flagged cached`, r.json?.meta?.cached === true);
-  // S3 (migration 078): the hit is consumed as cached, so it spends no shared capacity.
+  // S3 (migration 088): the hit is consumed as cached, so it spends no shared capacity.
   const hitCall = world.rpcCalls.find((c) => c.name === 'ai_consume_v2' && c.args.p_kind === 'plan');
   check(`${name}: a cache hit is consumed with p_cached true`, hitCall?.args?.p_cached === true);
   const readAt = events.indexOf('read:ai_plan_cache');
@@ -338,11 +338,11 @@ async function sharedContract(spec) {
   const missCall = world.rpcCalls.find((c) => c.name === 'ai_consume_v2' && c.args.p_kind === 'plan');
   check(`${name}: a miss is consumed with p_cached false`, r.status === 200 && missCall?.args?.p_cached === false);
 
-  // 15 migration 078 not applied: v2 is missing and ai_consume answers
+  // 15 migration 088 not applied: v2 is missing and ai_consume answers
   base({ gemini: [spec.good], v2Missing: true });
   r = await call(name, spec.body());
   const names = world.rpcCalls.filter((c) => c.name.startsWith('ai_consume')).map((c) => c.name);
-  check(`${name}: without 078 consume falls back to ai_consume and still grants`,
+  check(`${name}: without 088 consume falls back to ai_consume and still grants`,
     r.status === 200 && names.join() === 'ai_consume_v2,ai_consume', names.join());
 }
 

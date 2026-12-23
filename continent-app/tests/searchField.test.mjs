@@ -13,31 +13,25 @@ const value = (lang, key) => {
   return m ? m[2] : null;
 };
 
-test('the band field names itself; Ask Carta stands outside it (round 2)', () => {
+// Explore's final round (K1): the bar's field is a door to the search screen;
+// the guide's button is where you ask, so the bar has no Ask of its own.
+test('the bar opens the search screen and names what the list is narrowed to', () => {
   const band = read('src/browse/band/ExploreBand.jsx');
-  // The long hint only while it fits the field, else the short one, never
-  // cut (judgement-5 follow-up); the name stays whole. Judgement-6: a
-  // one-word hint when even the short one would be cut. Judgement-7: a
-  // phone measures too (Back and Share narrow its field with a filter on),
-  // and no hint at all when even the one word would be cut.
-  assert.match(band, /placeholder=\{\{ long: longHint, short: shortHint, tiny: tinyHint \}\[hint\] \|\| ''\} aria-label=\{t\('band\.searchPh'\)\}/);
-  assert.match(band, /const next = fits\(longHint\) \? 'long' : fits\(shortHint\) \? 'short' : fits\(tinyHint\) \? 'tiny' : 'none';/);
-  assert.doesNotMatch(band, /if \(!isDesktop \|\| !el\) return undefined;/);
-  // The search button closes the field at its right end; no magnifier on the left.
-  assert.match(band, /<Pressable type="submit" className="band-go"/);
-  assert.match(band, /type="search"[\s\S]*enterKeyHint="search"/);
-  assert.doesNotMatch(band, /band-mag/);
-  // Ask leaves the form: after </form>, a popup button lit while open.
-  const afterForm = band.slice(band.indexOf('</form>'));
-  assert.match(afterForm, /className=\{`band-ask\$\{ask\.open \? ' is-on' : ''\}`\} aria-label=\{t\('dock\.ask'\)\}\s+aria-haspopup="dialog" aria-expanded=\{ask\.open\}/);
-  assert.doesNotMatch(band.slice(0, band.indexOf('</form>')), /className=\{?["`]band-ask/);
+  assert.match(band, /aria-label=\{query \? `\$\{t\('xf\.search'\)\}: \$\{query\}` : undefined\}/);
+  assert.match(band, /<span>\{query \|\| t\('xf\.search'\)\}<\/span>/);
+  assert.doesNotMatch(band, /band-ask|openAsk/);
+  const find = read('src/browse/search/FindScreen.jsx');
+  assert.match(find, /<input ref=\{input\} type="search"[^>]*aria-label=\{t\('xf\.search'\)\} enterKeyHint="search"/);
+  assert.match(find, /<Pressable type="submit" className="xf-go" aria-label=/);
   assert.equal(fs.existsSync(new URL('../src/components/SearchDock.jsx', import.meta.url)), false);
 });
 
-test('the field is a combobox whose aria-controls names the panel listbox', () => {
-  const band = read('src/browse/band/ExploreBand.jsx');
-  assert.match(band, /aria-controls=\{open \? `\$\{panelId\}-list` : undefined\}/);
-  assert.doesNotMatch(band, /className="band-search-panel" id=/, 'the wrapper has no id of its own');
+test('the results are said, and the arrows walk them from the field and back', () => {
+  const find = read('src/browse/search/FindScreen.jsx');
+  assert.match(find, /<p className="sr-only" role="status">\{typed \? t\(countKey\(/);
+  assert.match(find, /onKeyDown=\{walk\}/);
+  assert.match(find, /const all = \[input\.current, \.\.\.panel\.current\.querySelectorAll\(/);
+  assert.match(find, /useFocusTrap\(panel, \(\) => leave\(\), /);
 });
 
 test('the band strings, in six languages, the old dock pill strings gone', () => {

@@ -264,13 +264,6 @@
   .kind-rail-chip { padding: 6px 4px; font-size: var(--text-micro); }
 }
 
-@media (max-width: 768px) {
-  /* No header row on a phone (T496, 1.3a): the logo, the places and Account
-     live in the bottom nav and in Account, and the pass left the bar, so
-     the settings band is the top of the screen. */
-  .app-header { display: none; }
-}
-
 /* ───────── Guidance tip: a compact, collapsible pill for first-time visitors.
    It floats at the bottom-right of the header (position: absolute inside
    .top-bar), so - unlike the old full-width strip - its height is NOT folded
@@ -530,82 +523,237 @@
      the viewport, not a dropdown hung off the left edge of the pill. */
 }
 
-/* ───────── Bottom nav, PHONE only: Explore | Plan | My trips | Account
-   (T496, roadmap 1.3a T1). Four equal slots of --tap-main; no plus. On
-   desktop the places live in the app header (.header-nav), so the bar hides
-   and its height variable zeroes out: every panel and map offset uses
-   var(--bottom-nav-h), so the layout reclaims the strip. ───────── */
-
+/* ───────── The dock (K1; the floating glass tab bar since the owner's
+   screen recording of 2026-12-10: "keep everything the same, only the
+   colour"; the owner chose terracotta the same day): navigation below the
+   header's width. One terracotta capsule that floats 21 px in from each
+   side and as low as the home indicator allows, five places of equal weight
+   in it: Home, Explore, the + (Plan), Friends and My trips. The place
+   showing stands on a white pill in terracotta. The pill is the one thing
+   that moves: it slides to a place tapped and follows a finger dragged
+   along the bar (BottomNav.jsx runs it), and a terracotta copy of the
+   places (.bottom-nav-sel) rides inside the pill, held still over the row,
+   so whatever the pill covers reads terracotta at every point of the way. This is the dock's one source: no
+   later layer restyles it. --bottom-nav-h is the bar and the gap under it.
+   Where the header shows, the bar hides and the variable is 0, so every
+   panel and map offset that reads it gets the strip back. ───────── */
 .bottom-nav {
+  --dock-icon: 24px;
+  --dock-stack-gap: 3px;
+  --icon-cut: var(--dock-cut);
   position: fixed;
-  bottom: 0; left: 0; right: 0;
-  z-index: var(--z-nav);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)); /* T905: Explore, Plan, My trips */
-  align-items: center;
-  /* 64 px plus the home-indicator inset (--bottom-nav-h carries both): the
-     slots keep --tap-main on a notched phone, where the old 86 px box with
-     the inset inside it left them 34 px (1.3a "Fouten"). */
-  height: var(--bottom-nav-h);
-  padding: var(--space-2) var(--space-2) calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  /* Chrome that recedes (T391, brief V4-1): the page ground, one --rule
-     hairline, no blur and no fourth shadow. */
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  left: 0;
+  right: 0;
+  bottom: var(--dock-float);
+  /* Above the pages that open over a tab (My trips, Friends, Account are
+     --z-shell + 1): the lifted pill stands over the bar's edge and must
+     not be cut. Dialogs (--z-modal) still cover it. */
+  z-index: calc(var(--z-shell) + 2);
+  box-sizing: border-box;
+  width: min(calc(100% - 2 * max(var(--dock-inset), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px))), var(--dock-max-w));
+  height: var(--dock-h);
+  margin-inline: auto;
+  padding: var(--dock-pad);
+  border-radius: var(--radius-pill);
+  background: var(--dock-glass);
+  box-shadow: var(--elev-dock);
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%;
+  transition: scale var(--dur-3) var(--ease-out);
+  /* The finger drags the pill along the bar (BottomNav.jsx), so the bar
+     takes every touch itself: no scroll, no text selection, no link
+     preview or link drag starts on it. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* While the page scrolls on, the bar shrinks toward the bottom edge and
+   keeps its icons, its words fading (Instagram's bar, owner 2026-12-10);
+   BottomNav.jsx sets the class. At --dock-small a place is still 44 px
+   tall. Scale, not size, so nothing under it moves and the pill, which
+   reads layout offsets, still lands. */
+.bottom-nav.is-small { scale: var(--dock-small); }
+.bottom-nav.is-small .bottom-nav-label { opacity: 0; }
+.bottom-nav.is-small .bottom-nav-glyph { translate: 0 calc((var(--text-micro) + var(--dock-stack-gap)) / 2); }
+/* The white edge: the strip under the bar and a little above it, where
+   the page fades into a light wash and a soft blur before it passes under
+   the white bar (the owner's recording). It takes no pointer and sits
+   under the bar, over every page. */
+.bottom-nav-edge {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--z-shell) + 2);
+  height: calc(var(--bottom-nav-h) + var(--space-7));
+  background: var(--dock-edge);
+  pointer-events: none;
+}
+/* The gloss: a one-pixel rim that catches the light top left and bottom
+   right, drawn as a ring so the glass inside stays clear. */
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--dock-rim);
+  -webkit-mask: linear-gradient(var(--mask-solid) 0 0) content-box, linear-gradient(var(--mask-solid) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mask-solid) 0 0) content-box exclude, linear-gradient(var(--mask-solid) 0 0);
+  pointer-events: none;
 }
 
+/* Five equal slots. Their centres are spaced so the first and the last
+   pill sit --dock-pad from the bar's ends, as in the recording, where the
+   pill is wider than a fifth of a phone's bar: the row's own inline padding
+   is what a pill overhangs its slot, (5 pills - the row) / 8, never below 0. */
+.bottom-nav-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: 100%;
+  padding-inline: max(0px, calc((5 * var(--dock-pill-w) - 100%) / 8));
+}
+
+/* The pill under the place showing: --dock-pill-w by --dock-cap-h, centred
+   in the bar; BottomNav.jsx sets its x. It takes no pointer. */
+.bottom-nav-ind {
+  position: absolute;
+  top: calc((var(--dock-h) - var(--dock-cap-h)) / 2);
+  left: 0;
+  width: var(--dock-pill-w);
+  height: var(--dock-cap-h);
+  border-radius: var(--radius-pill);
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+.bottom-nav-ind {
+  /* Over the row: the pill covers the place it stands on, and the copy in
+     it draws that place in terracotta. */
+  z-index: 2;
+  overflow: hidden;
+  background: var(--dock-pill);
+  opacity: 0;
+  transition: box-shadow var(--dur-2) var(--ease-out);
+}
+.bottom-nav-ind[data-on="true"] { opacity: 1; }
+/* Dragged, the pill lifts off the bar: a soft shadow, and BottomNav.jsx
+   scales it on its spring. */
+.bottom-nav.is-dragging .bottom-nav-ind { box-shadow: var(--elev-dock-lift); }
+/* The places again in terracotta, inside the pill: laid where the row is
+   (BottomNav.jsx sets its width and moves it against the pill), so the
+   place under the pill reads terracotta on white at every point of a slide
+   or a drag, half of one place and half of the next while it crosses. The
+   links are the row's; the pill is hidden from assistive tech. */
+.bottom-nav-sel {
+  position: absolute;
+  top: calc(var(--dock-pad) - (var(--dock-h) - var(--dock-cap-h)) / 2);
+  left: 0;
+  z-index: auto;
+  height: calc(var(--dock-h) - 2 * var(--dock-pad));
+  --icon-cut: var(--dock-pill);
+  color: var(--dock-ink);
+  will-change: transform;
+}
+.bottom-nav-sel .bottom-nav-item,
+.bottom-nav-sel .bottom-nav-icon { color: var(--dock-ink); }
+
+/* A place: its slot's full width and the pill's height as its target; the
+   glyph is the icon over its word: word white, icon cream on the bar (the
+   place showing takes its terracotta from the copy over it). */
 .bottom-nav-item {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  min-height: var(--tap-main);
-  border-radius: var(--radius-control);
-  color: var(--text-2);
-  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
-}
-.bottom-nav-item:active { transform: scale(0.97); }
-/* The section showing (T391, rule R4): a --select-bg pill behind its icon,
-   drawn by the sliding marker (60-v6-shell.css), the icon and label in
-   --select-ink. */
-.bottom-nav-item.active { color: var(--text); }
-.bottom-nav-icon { flex-shrink: 0; position: relative; z-index: 1; transition: color var(--dur-1) var(--ease-out); }
-.bottom-nav-item.active .bottom-nav-icon { color: var(--select-ink); }
-.bottom-nav-label {
-  max-width: 100%;
-  /* A tab name is a word, not a measured fact, so it is the sans in
-     sentence case (T186; it was uppercase mono). Five slots share the row:
-     10.5px keeps the longest labels (Destinations, Bestemmingen) whole
-     inside a 380px viewport. */
+  height: var(--dock-cap-h);
+  align-self: center;
+  border-radius: var(--radius-pill);
+  color: var(--dock-word);
   font-family: var(--ui);
   font-size: var(--text-micro);
-  font-weight: 600;
-  /* Never wrap: a wrapped label grows the row and collides with its
-     neighbours instead of staying inside its own tab. */
+  font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-2) var(--ease-out);
+}
+.bottom-nav-glyph {
+  display: grid;
+  justify-items: center;
+  gap: var(--dock-stack-gap);
+  transition: scale var(--dur-tick) var(--ease-tick), translate var(--dur-3) var(--ease-out);
+}
+.bottom-nav-icon { display: grid; place-items: center; width: var(--dock-icon); height: var(--dock-icon); color: var(--dock-mark); transition: color var(--dur-2) var(--ease-out); }
+.bottom-nav-label { display: block; transition: opacity var(--dur-2) var(--ease-out); }
+.bottom-nav-item:active .bottom-nav-glyph { scale: 0.94; }
+@media (hover: hover) {
+  .bottom-nav-item:not(.active):hover .bottom-nav-icon { color: var(--dock-word); }
+}
+.bottom-nav-item:focus-visible { outline: var(--stroke-focus) solid var(--dock-word); outline-offset: calc(-1 * var(--stroke-focus)); }
+/* The place showing sits under the pill, so its focus ring is drawn on
+   the pill, in terracotta. */
+.bottom-nav:has(.bottom-nav-item.active:focus-visible) .bottom-nav-ind { outline: var(--stroke-focus) solid var(--dock-ink); outline-offset: calc(-1 * var(--stroke-focus)); }
+/* What waits on you in Friends, at the icon's top right, ringed by the
+   glass it sits on. */
+.bottom-nav-badge {
+  position: absolute;
+  z-index: 2;
+  top: 4px;
+  left: calc(50% + 5px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--dock-badge);
+  color: var(--dock-badge-text);
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  outline: 2px solid var(--dock-solid);
+}
+/* A plan waits on this device: a white dot at the +'s top right. */
+.bottom-nav-draft {
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 8px);
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--dock-dot);
+  outline: 2px solid var(--dock-solid);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-nav-item, .bottom-nav-icon, .header-nav-item { transition: none; }
-  .bottom-nav-item:active { transform: none; }
+  .bottom-nav, .bottom-nav-label, .bottom-nav-item, .bottom-nav-icon, .bottom-nav-glyph, .header-nav-item { transition: none; }
+  .bottom-nav-item:active .bottom-nav-glyph { scale: none; }
 }
 
-/* Narrow phones: a little less type before the longest translated labels
-   (Bestemmingen, Destinazioni) start truncating. */
-@media (max-width: 360px) {
-  .bottom-nav { padding-left: var(--space-1); padding-right: var(--space-1); }
+/* The shell splits at 1024 px (the layout still splits at 768): from there
+   the header replaces the bar, below it there is no header, so the room a
+   layout keeps for one is 0. Must come after the base .bottom-nav rule (same
+   specificity) so display:none wins the cascade. */
+@media (min-width: 1024px) {
+  :root { --bottom-nav-h: 0px; --dock-clear: 0px; }
+  .bottom-nav, .bottom-nav-edge { display: none; }
 }
-
-/* Desktop: the header tabs replace the bar entirely. Must come after the base
-   .bottom-nav rule (same specificity) so display:none wins the cascade. */
-@media (min-width: 769px) {
-  :root { --bottom-nav-h: 0px; }
-  .bottom-nav { display: none; }
+@media (max-width: 1023px) {
+  :root { --header-h: 0px; }
+}
+/* A small phone: at 360 px a slot is 59 px and the pill 74, so the pill under
+   Plan covered the end of "Entdecken" and the start of its neighbour. The bar
+   takes 13 px more on each side, the pill gives up 2, and every word in the six
+   languages stands clear of it. */
+@media (max-width: 389px) {
+  .bottom-nav { --dock-inset: 8px; --dock-pill-w: 72px; }
+  .bottom-nav-item { letter-spacing: -0.02em; }
 }
 
 /* ───────── Filter bar (Map tab only, sits below the app header) ───────── */
@@ -637,3 +785,12 @@ body:has(.tpage[aria-modal="true"], .rgnp[aria-modal="true"], .destp[aria-modal=
 
 /* T1037: Plan's inner screens wear their own page bar; the app head steps aside. */
 .top-bar.is-hidden { display: none; }
+
+/* K1, trip overview (decision 2026-12-10): a trip opened from My trips is a
+   layer of Reizen (shell/tripsLayer.js). One colour to the very top: the
+   ground under the status bar, the bare top bar and the page are its sand. */
+html.is-trip-layer, html.is-trip-layer body { background: var(--plan-sand); }
+html.is-trip-layer .top-bar { background: var(--plan-sand); border-bottom: 0; }
+html.is-trip-layer .pf:has(.tpg-reel) { background-image: none; }
+/* The day's head was the pale stone over a sand day (owner shot 05). */
+html.is-trip-layer .day-ws .tpage-bar.dayh, html.is-trip-layer .day-ws .dayws-pagebar { background: var(--plan-sand); }

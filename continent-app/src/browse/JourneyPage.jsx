@@ -47,7 +47,7 @@ import {
 import { PlaneIcon } from '../components/TransportIcons.jsx';
 
 /**
- * Carta's trip page, v2 (T913, on the place and trip template of the owner's
+ * Viantra's trip page, v2 (T913, on the place and trip template of the owner's
  * approved spec of 2026-10-30; v1 was T431 on the item pages' system).
  *
  * The same family as the place page (DestinationPage.jsx): the photographs
@@ -563,7 +563,10 @@ export function JourneyPage({
     }).filter(Boolean)
     : [];
 
-  const planTrip = onPlanTrip || (trip.countryCode ? () => {
+  // G12 B2 (S8): the route's own stops go along (the seed places them on
+  // the catalogue), not only the country; the address form stays the
+  // fallback where no opener is wired.
+  const planTrip = onPlanTrip ? () => onPlanTrip(trip, stops) : (trip.countryCode ? () => {
     const url = `${window.location.pathname}?tab=trip&cc=${encodeURIComponent(trip.countryCode)}`;
     leaveTo(() => window.location.assign(url));
   } : null);

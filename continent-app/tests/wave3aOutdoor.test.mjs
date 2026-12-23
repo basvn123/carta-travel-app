@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { outdoorRow, outdoorScore, outdoorRating, outdoorGradeKey } from "../src/lib/outdoorRow.js";
 import { aroundCategories, AROUND_KINDS } from "../src/lib/destOverview.js";
-import { SUITABILITY, tripSuitability, gradeStepOf } from "../src/lib/trailCards.js";
+import { SUITABILITY, tripSuitability, tripGrade } from "../src/lib/trailCards.js";
 
 test("REQ-data-4: outdoorRow reads `o` first and falls back to the legacy keys", () => {
   const stamped = {
@@ -59,12 +59,9 @@ test("REQ-data-6: the suitability chip is allYear, and a file with only winter s
   assert.ok(!tripSuitability({ f: { sd: ["family"] } }).includes("allYear"));
 });
 
-test("REQ-data-7: T5 estimated needs a tag; a derived alpine is no step", () => {
-  assert.deepEqual(gradeStepOf({ grade: "alpine", derived: true }), { step: 0, est: true });
-  assert.deepEqual(gradeStepOf({ grade: "alpine", tagged: true }), { step: 5, est: false });
-  assert.deepEqual(gradeStepOf({ grade: "very_hard", derived: true }), { step: 4, est: true });
-  assert.deepEqual(gradeStepOf({ sacTag: 5, grade: "alpine", derived: true }), { step: 5, est: false });
-  assert.deepEqual(gradeStepOf({}), { step: 0, est: true });
+test("REQ-data-7: a derived alpine never reads as one (lib/trailCards.js tripGrade)", () => {
+  assert.equal(tripGrade({ f: { g: "alpine", gs: "derived" } }), "very_hard");
+  assert.equal(tripGrade({ f: { g: "alpine", gs: "tagged" } }), "alpine");
 });
 
 test("REQ-data-4: the three screens read an outdoor row through outdoorRow.js only", () => {

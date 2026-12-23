@@ -1,5 +1,5 @@
 /**
- * The trip price (T702, plan "Carta prijslogica Explore" F6): what a whole
+ * The trip price (T702, plan "Viantra prijslogica Explore" F6): what a whole
  * planned trip costs, from the engine. Moved here from lib/tripTotal.js
  * (T432, where the wizard and the planner were made to price one trip with
  * one function); tripTotal.js keeps the receipt lines and re-exports this.
@@ -22,8 +22,8 @@
  * trip keeps. Pure: no React, no i18n.
  */
 import { tripDaysBetween, drivingEstimate } from '../runtime_pricing.js';
-import { combineTripLegs, ownFlightTransfers, pickLegMode } from '../trip_planner_pricing.js';
-import { legTransportOptions, airportTransferOptions, transferModesFromKm } from '../transport.js';
+import { combineTripLegs, pickLegMode } from '../trip_planner_pricing.js';
+import { legTransportOptions } from '../transport.js';
 import { originHome, destAnchor } from '../origins.js';
 import { accessCost, homeCandidates } from '../airportReach.js';
 import { pickLeg, legCost, fitsHours, fitsPrefs } from '../flights/flights.js';
@@ -35,6 +35,7 @@ import { rule } from './config.js';
 import { carHire, carLocalCost, carModelOf } from './car.js';
 import { tripRequest, quoteStay } from './stay.js';
 import { sumParts } from './gaps.js';
+import { extrasFor, hasExtras } from './extras.js';
 
 const CAR = rule('car.model');   // T691: the one car model's fallbacks
 
@@ -51,7 +52,11 @@ export { PLANNER_BAG } from './request.js';
 
 const NO_DESTINATIONS = Object.freeze({});
 
-/** Airport-transfer choice as { in, out }. Accepts the legacy single string. */
+/** The places a journey the traveller booked lands at and leaves from. */
+const ends = (inDest, outDest) => ({ in_from_id: inDest?.id ?? null, out_from_id: outDest?.id ?? null });
+
+/** The airport-transfer choice an older trip stored, as { in, out }. Nothing
+ *  prices it since K1 (note 86): it is only carried, so no saved trip loses it. */
 export function normalizeTransferMode(v) {
   if (typeof v === 'string') return { in: v, out: v };
   return { in: v?.in || 'auto', out: v?.out || 'auto' };
@@ -84,7 +89,7 @@ export function tripStopDetails(stops, destinations, tripStart) {
 }
 
 // A stop with an air route of its own: its own anchor airport, with a last
-// leg Carta can price (origins.js). No fare is involved since T511.
+// leg Viantra can price (origins.js). No fare is involved since T511.
 const hasRoutes = (d) => d && Object.keys(d.routes || {}).length > 0;
 
 /**
@@ -129,33 +134,66 @@ function heldAsLeg(h) {
   };
 }
 
+/**
+ * The party (T458, T702): everyone 12 and over counts as an adult;
+ * children 3 to 11 take a seat, a bed and a child's share of meals and
+ * public fares (config party.shares, the same shares the day price reads);
+ * babies 0 to 2 sit on a lap. Cars are priced per car and need a seat for
+ * everyone. `groupSize` (the seats Viantra prices beds and legs for) is
+ * adults plus children. Exported for the finder's price floor (G12).
+ */
+export function tripParty(state) {
+  // The planner's counts go through partyOf, the one normaliser (E2): adults and children come out as they
+  // went in (they are clamped to the seats first, so partyOf keeps them), the baby cap is its limit.
+  const adultsIn = Math.max(1, Math.min(MAX_PARTY, Math.round(state?.groupSize || 1)));
+  const childrenIn = Math.max(0, Math.min(MAX_PARTY - adultsIn, Math.round(state?.children || 0)));
+  const norm = partyOf({ group_size: adultsIn + childrenIn, children: childrenIn, babies: state?.babies });
+  const { adults, children } = norm;
+  // E2 (G-9): the baby cap is config party.limits max_babies, the one every screen reads; before, the room left in the party.
+  const babyRoom = MAX_PARTY - adults - children;
+  const babies = Math.max(0, Math.min(babyRoom, isOn('E2') ? norm.babies : Math.round(state?.babies || 0)));
+  const groupSize = adults + children;
+  return { adults, children, babies, groupSize, seats: groupSize + babies };
+}
+
+/**
+ * Each stop's bed and days for the party (quoteStay), null for a stop the
+ * catalogue lacks; a bed the traveller typed replaces the estimate. A stop
+ * may sleep its own way (T842, owner D2 2026-10-29): its stayTier prices
+ * that stop's beds; every other stop keeps the trip's. G12 early results:
+ * the finder's price floor (lib/recommend/trips.js priceFloor) reads these
+ * same figures before a trip is priced, so the floor is the quote's own beds
+ * and days and can never pass what the quote returns.
+ */
+export function stayCostsOf(stopDetails, state, destinations = NO_DESTINATIONS) {
+  const ownStays = state?.ownStays || {};
+  const request = tripRequest(state);
+  return stopDetails.map((s) => {
+    if (!s.dest) return null;
+    const req = s.stayTier ? { ...request, stay: s.stayTier } : request;
+    const est = quoteStay(s.dest, s.nights, s.arriveDate, req, destinations);
+    const own = paidEur(ownStays?.[s.destinationId]);
+    if (!est || !own) return est ? { ...est, ownAccom: false } : est;
+    return {
+      ...est,
+      estAccomTotal: est.accomTotal,
+      accomTotal: own,
+      ownAccom: true,
+      total: round2(own + est.groundTotal),
+    };
+  });
+}
+
 export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   const destinations = data?.destinations || NO_DESTINATIONS;
   const carModel = data?.meta?.car_model || null;
   const engineCar = carModelOf(data);
   const {
     stops = [], tripStart = '', transportPref = 'auto', legModes = {}, ownLegs = {},
-    ownStays = {}, anchorId = null, anchorOrigin = null,
+    anchorId = null, anchorOrigin = null,
     returnAnchorId = null, ownFlight = null, carHome = null,
   } = state || {};
-  // The party (T458, T702): everyone 12 and over counts as an adult;
-  // children 3 to 11 take a seat, a bed and a child's share of meals and
-  // public fares (config party.shares, the same shares the day price reads);
-  // babies 0 to 2 sit on a lap. Cars are priced per car and need a seat for
-  // everyone. `groupSize` (the seats Carta prices beds and legs for) is
-  // adults plus children.
-  // The planner's counts go through partyOf, the one normaliser (E2): adults and children come out as they
-  // went in (they are clamped to the seats first, so partyOf keeps them), the baby cap is its limit.
-  const adultsIn = Math.max(1, Math.min(MAX_PARTY, Math.round(state?.groupSize || 1)));
-  const childrenIn = Math.max(0, Math.min(MAX_PARTY - adultsIn, Math.round(state?.children || 0)));
-  const norm = partyOf({ group_size: adultsIn + childrenIn, children: childrenIn, babies: state?.babies });
-  const adults = norm.adults;
-  const children = norm.children;
-  // E2 (G-9): the baby cap is config party.limits max_babies, the one every screen reads; before, the room left in the party.
-  const babyRoom = MAX_PARTY - adults - children;
-  const babies = isOn('E2') ? Math.max(0, Math.min(norm.babies, babyRoom)) : Math.max(0, Math.min(babyRoom, Math.round(state?.babies || 0)));
-  const groupSize = adults + children;
-  const seats = groupSize + babies;
+  const { adults, children, babies, groupSize, seats } = tripParty(state);
   const party = { adults, children, babies, seats: groupSize };
   const weight = ticketShare(party);
   const PUBLIC = new Set(['train', 'bus', 'ferry', 'public']);
@@ -163,7 +201,6 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   const scaleModes = (modes) => Object.fromEntries(Object.entries(modes || {}).map(([k, v]) => [
     k, v && !v.own ? { ...v, eur_total: halfFor(k, v.eur_total), eur_pp: v.eur_pp } : v,
   ]));
-  const transferMode = normalizeTransferMode(state?.transferMode);
 
   const stopDetails = tripStopDetails(stops, destinations, tripStart);
   const plannedNights = stopDetails.reduce((sum, s) => sum + s.nights, 0);
@@ -173,7 +210,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   const returnDest = returnAnchorId ? destinations[returnAnchorId] : null;
   const tripHasCar = transportPref === 'car' || transportPref === 'owncar';
   // A typed figure for driving there in their own car (fuel, tolls, the lot)
-  // replaces Carta's drive estimate rather than vanishing beside it.
+  // replaces Viantra's drive estimate rather than vanishing beside it.
   const ownCarCost = transportPref === 'owncar' && ownFlight?.costTotal > 0
     ? round2(ownFlight.costTotal) : 0;
   // Which direction the typed figure covers. A hand-over names both halves
@@ -188,13 +225,9 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     const outDest = hasRoutes(returnDest)
       ? returnDest
       : (hasRoutes(last.dest) ? last.dest : (anchorDest || last.dest));
-    const withIds = (priced, inDest) => ({
-      ...priced,
-      in_from_id: inDest?.id ?? null,
-      out_from_id: outDest?.id ?? null,
-    });
+    const withIds = (priced, inDest) => ({ ...priced, ...ends(inDest, outDest) });
     const combine = (inDest) => combineTripLegs(
-      inDest, first.arriveDate, outDest, last.departDate, groupSize, anchorOrigin,
+      inDest, first.arriveDate, outDest, last.departDate, anchorOrigin,
       { allDests: destinations },
     );
     if (anchorDest) {
@@ -230,20 +263,16 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
       const inDest = anchorDest || routedIn || first.dest;
       const outDest = hasRoutes(returnDest) ? returnDest
         : (hasRoutes(last.dest) ? last.dest : (anchorDest || routedOut || last.dest));
-      flight = { ...own, ...ownFlightTransfers(routed, inDest, outDest, groupSize) };
+      flight = { ...own, ...ends(inDest, outDest) };
     } else {
       // A train, a bus or a ferry pulls into a station or a port in town, or
       // at the arrival the traveller named. Never at the routed flight's
-      // airport: that hop is an airport fact (it used to price a transfer
-      // from an airport nobody on a train goes through).
-      flight = {
-        ...own,
-        ...ownFlightTransfers(null, anchorDest || first.dest, last.dest, groupSize),
-      };
+      // airport, which nobody on a train goes through.
+      flight = { ...own, ...ends(anchorDest || first.dest, last.dest) };
     }
   }
 
-  // ---- Carta's flight there and home (T517) ------------------------------
+  // ---- Viantra's flight there and home (T517) ------------------------------
   // Google Flights' price for the flight the trip routes through, each way:
   // live for the exact day when the planner asked for it, else the sweep's
   // cheapest that day. A fare the traveller typed for a direction wins; a
@@ -252,7 +281,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   const cartaFlight = (() => {
     // An older record holds one typed total for both ways: it covers both.
     const typedPair = ownFlight && !split && ownFlight.costTotal > 0;
-    // T866: a flight the traveller booked is theirs, priced or not: Carta
+    // T866: a flight the traveller booked is theirs, priced or not: Viantra
     // does not put Google Flights' fare in its place.
     const flies = transportPref !== 'owncar' && !typedPair && !ownFlight?.booked && (!ownFlight || (ownFlight.mode || 'fly') === 'fly');
     const routed = routedFlight;
@@ -285,12 +314,19 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
       const side = (dir, from, to, date) => {
         const held = dir === 'out' ? heldOut : heldBack;
         const fits = held && fitsHours(held.dep, hours[dir] || 'any') && fitsPrefs(held, state?.flightPrefs || null);
-        const leg = fits ? heldAsLeg(held) : pickLeg({
+        const pick = () => pickLeg({
           file, live: live?.get?.(`${from}-${to}-${date}`) || null, dir,
           airport: dir === 'out' ? to : from, date, hours: hours[dir] || 'any',
           rank: state?.flightRank || 'price',
           prefs: state?.flightPrefs || null,
         });
+        // T855: a held flight on a nearby day (flightDate) is an estimate
+        // until the trip's own day is looked up live; a live flight on the
+        // exact day then wins, so the flight home is on the day of
+        // check-out. With no answer yet (loading, 502, rate limit) or no
+        // flight that day, the held fare stays and names its own day.
+        const exact = fits && held.flightDate && held.flightDate !== date && live?.get?.(`${from}-${to}-${date}`) ? pick() : null;
+        const leg = exact || (fits ? heldAsLeg(held) : pick());
         // T713: babies fly on a lap for a fee a leg (party.baby_lap_fee_leg),
         // the same fee Explore's way there adds (party.js flightPerSeat).
         const cost = leg ? legCost(leg, { paying, bagKey }) : null;
@@ -403,87 +439,6 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     }
   });
 
-  // ---- Airport (or arrival point) to the first bed, and back -------------
-  let anchorLegs = { in: null, out: null, anchor: null };
-  if (flight?.combinable || flight?.in_from_id || flight?.out_from_id) {
-    const hasRental = transportPref === 'car';
-    const legFor = (a, b, dir) => {
-      if (!a || !b) return null;
-      const raw = airportTransferOptions(a, b, groupSize, { carModel, hasRental });
-      if (!raw || !Object.keys(raw.modes).length) return null;
-      const opts = { ...raw, modes: scaleModes(raw.modes) };
-      const want = transferMode[dir];
-      const mode = want !== 'auto' ? want : opts.recommended;
-      const chosen = opts.modes[mode] || opts.modes[opts.recommended] || Object.values(opts.modes)[0];
-      return { ...opts, mode: chosen.mode, hours: chosen.hours, ground_eur_per_person: chosen.eur_pp, ground_total: chosen.eur_total, links: chosen.links };
-    };
-    const inFrom = flight.in_from_id ? destinations[flight.in_from_id] : null;
-    const outFrom = flight.out_from_id ? destinations[flight.out_from_id] : null;
-    anchorLegs = {
-      in: (inFrom && first && flight.in_from_id !== first.destinationId) ? legFor(inFrom, first.dest, 'in') : null,
-      out: (outFrom && last && flight.out_from_id !== last.destinationId) ? legFor(last.dest, outFrom, 'out') : null,
-      anchor: inFrom || null,
-      inCity: inFrom?.city || null,
-      outCity: outFrom?.city || null,
-    };
-  }
-
-  // ---- The runway to the bed, for stops flown straight into --------------
-  let flightTransfer = null;
-  if ((flight?.combinable || flight?.own) && flight.ground_total > 0) {
-    const iso2 = first?.dest?.iso2;
-    const fuelByIso = carModel?.fuel_price_by_iso2 || {};
-    const petrol = fuelByIso[iso2] ?? carModel?.fuel_price_eur_per_l ?? CAR.fuel_price_eur_per_l;
-    const consumption = carModel?.consumption_l_per_100km ?? CAR.consumption_l_per_100km;
-    const capacity = carModel?.car_capacity ?? CAR.car_capacity;
-    const hasRental = transportPref === 'car';
-    const kmOf = (eurPp, minutes) => (minutes > 0 ? (minutes / 60) * 42 : Math.max(1, (eurPp || 0) / 0.15));
-    const legOf = (eurPp, minutes) => (eurPp > 0
-      ? (() => {
-        const t = transferModesFromKm(kmOf(eurPp, minutes), groupSize, { petrol, consumption, capacity, hasRental, publicOverride: eurPp });
-        return t ? { ...t, modes: scaleModes(t.modes) } : t;
-      })()
-      : null);
-    const inT = legOf(flight.into_ground_eur, flight.into_ground_minutes);
-    const outT = legOf(flight.out_ground_eur, flight.out_ground_minutes);
-    if (inT || outT) {
-      const combined = {};
-      for (const k of new Set([...(inT ? Object.keys(inT.modes) : []), ...(outT ? Object.keys(outT.modes) : [])])) {
-        if ((inT && !inT.modes[k]) || (outT && !outT.modes[k])) continue;
-        const a = inT?.modes[k];
-        const b = outT?.modes[k];
-        combined[k] = {
-          mode: k,
-          eur_total: round2((a?.eur_total || 0) + (b?.eur_total || 0)),
-          eur_pp: round2((a?.eur_pp || 0) + (b?.eur_pp || 0)),
-          hours: round2((a?.hours || 0) + (b?.hours || 0)),
-        };
-      }
-      if (Object.keys(combined).length) {
-        const baseRec = (inT || outT).recommended;
-        const recommended = combined[baseRec] ? baseRec : Object.keys(combined)[0];
-        const pick = (dir) => (transferMode[dir] !== 'auto' && combined[transferMode[dir]] ? transferMode[dir] : recommended);
-        const modeIn = pick('in');
-        const modeOut = pick('out');
-        const inChosen = inT ? inT.modes[modeIn] : null;
-        const outChosen = outT ? outT.modes[modeOut] : null;
-        flightTransfer = {
-          modes: combined, recommended,
-          mode: modeIn === modeOut ? modeIn : null,
-          mode_in: modeIn, mode_out: modeOut,
-          ground_total: round2((inChosen?.eur_total || 0) + (outChosen?.eur_total || 0)),
-          // Each direction apart, for the route's own rows (T458).
-          in_total: round2(inChosen?.eur_total || 0),
-          out_total: round2(outChosen?.eur_total || 0),
-          ground_eur_per_person: round2((inChosen?.eur_pp || 0) + (outChosen?.eur_pp || 0)),
-          hours: round2((inChosen?.hours || 0) + (outChosen?.hours || 0)),
-          minutes: (flight.into_ground_minutes || 0) + (flight.out_ground_minutes || 0),
-          estimated: true,
-        };
-      }
-    }
-  }
-
   // ---- Their own car, from their own door --------------------------------
   let driveLegs = null;
   if (transportPref === 'owncar' && stopDetails.length) {
@@ -550,31 +505,16 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
   // ---- Beds and days, stop by stop ---------------------------------------
   // Each stop is the day price at the stop's own dates (T702): the same
   // engine row Explore and the destination page show, times the seats and
-  // the nights. A bed the traveller has booked and typed in replaces Carta's
-  // estimate for that stay; the days there stay Carta's.
-  // A stop may sleep its own way (T842, owner D2 2026-10-29): its stayTier
-  // prices that stop's beds; every other stop keeps the trip's.
+  // the nights. A bed the traveller has booked and typed in replaces Viantra's
+  // estimate for that stay; the days there stay Viantra's (stayCostsOf).
   const request = tripRequest(state);
-  const stayCosts = stopDetails.map((s) => {
-    if (!s.dest) return null;
-    const req = s.stayTier ? { ...request, stay: s.stayTier } : request;
-    const est = quoteStay(s.dest, s.nights, s.arriveDate, req, destinations);
-    const own = paidEur(ownStays?.[s.destinationId]);
-    if (!est || !own) return est ? { ...est, ownAccom: false } : est;
-    return {
-      ...est,
-      estAccomTotal: est.accomTotal,
-      accomTotal: own,
-      ownAccom: true,
-      total: round2(own + est.groundTotal),
-    };
-  });
+  const stayCosts = stayCostsOf(stopDetails, state, destinations);
 
   // ---- The parts, each once ------------------------------------------------
   const parts = {
     // What they typed for getting there and home (a fare, a ticket, the car).
     travel: round2(flight?.own || flight?.driving ? (flight.cost_total || 0) : 0),
-    // Carta's flight for each way they did not type, bags included (T517).
+    // Viantra's flight for each way they did not type, bags included (T517).
     flights: round2((cartaFlight?.out?.cost?.total || 0) + (cartaFlight?.back?.cost?.total || 0)),
     // T861: home to the airport and back (the drive and parking, or the
     // train), once the traveller has said which airports are in reach.
@@ -582,11 +522,9 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     // yet the trip is "without the flight" (as the finder's card says), and
     // the way to an airport is not counted either.
     airport: round2(cartaFlight && (cartaFlight.out?.cost || cartaFlight.back?.cost || ownOut || ownBack) ? (cartaFlight.access?.eur || 0) : 0),
-    // Runway to bed and bed to runway, plus a named arrival to the first stop.
-    transfers: round2(
-      ((flight?.combinable || flight?.own) ? (flightTransfer ? flightTransfer.ground_total : (flight.ground_total || 0)) : 0)
-      + (anchorLegs.in?.ground_total || 0) + (anchorLegs.out?.ground_total || 0),
-    ),
+    // K1 (note 86, owner): the airport to the bed and back is not priced in
+    // any trip. The key stays at 0 for the readers that add the parts up.
+    transfers: 0,
     // Driving there and home in their own car, when they have not typed it.
     drive: round2((ownOut ? 0 : (driveLegs?.out?.ground_total || 0)) + (ownBack ? 0 : (driveLegs?.home?.ground_total || 0))),
     between: round2(legs.reduce((n, l) => n + (l?.ground_total || 0), 0)),
@@ -596,6 +534,16 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
     beds: round2(stayCosts.reduce((n, s) => n + (s?.accomTotal || 0), 0)),
     days: round2(stayCosts.reduce((n, s) => n + (s?.groundTotal || 0), 0)),
   };
+  // K1 round 4: the travel style's own extras (lib/price/extras.js), once
+  // for the whole trip: the souvenirs for every paying seat, then the margin
+  // on every other part. Parts only when set, so a trip without extras
+  // holds exactly the parts it always did.
+  if (stopDetails.length && hasExtras(state?.extras)) {
+    const before = Object.values(parts).reduce((n, v) => n + v, 0);
+    const { souvenirsEur, marginEur } = extrasFor(state.extras, before, { people: groupSize });
+    if (souvenirsEur > 0) parts.souvenirs = souvenirsEur;
+    if (marginEur > 0) parts.margin = marginEur;
+  }
   const grandTotal = round2(Object.values(parts).reduce((n, v) => n + v, 0));
 
   // E1 (price/gaps.js): what the total leaves out. A stop with nights and no
@@ -624,7 +572,7 @@ export function quoteTrip(state, { data = null, countryInsights = null } = {}) {
 
   return {
     stopDetails, plannedNights, windowNights: tripDaysBetween(state?.tripStart, state?.tripEnd),
-    routedFlight, flight, cartaFlight, legs, anchorLegs, flightTransfer, driveLegs, carRental, carLocal, vignettes,
+    routedFlight, flight, cartaFlight, legs, driveLegs, carRental, carLocal, vignettes,
     stayCosts, tripHasCar, groupSize, parts, grandTotal, missing, complete: missing.length === 0, travelSplit, dayTrips,
     party: { adults, children, babies, head: groupSize, seats, weight },
     request,

@@ -72,7 +72,7 @@ export function estimateCostUsd({ provider, model, tokensIn, tokensOut, neurons,
   return Math.round(usd * 1e6) / 1e6;
 }
 
-/** The S2 columns migration 078 adds; dropped from a write the database refuses for a missing column. */
+/** The S2 columns migration 088 adds; dropped from a write the database refuses for a missing column. */
 export const S2_COLUMNS = ['tokens_thought', 'tokens_cached', 'grounded_queries', 'thinking'];
 
 /**
@@ -164,7 +164,7 @@ async function postDb(get, ev, fetchImpl, ms) {
     signal: AbortSignal.timeout(ms),
   });
   const res = await send(dbRow(ev));
-  // Functions deployed before migration 078 is applied: PostgREST refuses the
+  // Functions deployed before migration 088 is applied: PostgREST refuses the
   // S2 columns (PGRST204, or Postgres 42703). Write the row without them once,
   // so the call is still counted; any other refusal is left alone.
   if (res && res.status === 400) {

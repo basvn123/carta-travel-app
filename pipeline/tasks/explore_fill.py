@@ -134,7 +134,12 @@ TASKS = [
         "cmds": [
             [PY, "pipeline/beaches/enrich_beaches.py", "--max-hours", "6"],
             [PY, "pipeline/beaches/harvest_beach_walks.py"],
-            [PY, PUBLISH, "--layer", "beaches", "--", PY, "pipeline/beaches/export_beaches.py"],
+            # D25 (2026-12-10): the outdoor pages pass runs inside the publish,
+            # as in the beaches task: it owns `access`, `step_free`, `sea_temp`
+            # and the rest of OWNED["beaches"], so the gate judged a bare export
+            # and refused it on `access.parking N -> 0` in 36 of 40 countries.
+            [PY, PUBLISH, "--layer", "beaches", "--", PY, "pipeline/beaches/export_beaches.py",
+             "::", PY, "pipeline/outdoor/derive_outdoor_pages.py", "--layers", "beaches"],
         ],
         "partial_rc": 3,
         "note": ("enrich_beaches re-asks Overpass only for the beaches whose "

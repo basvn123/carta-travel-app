@@ -2,7 +2,7 @@
  * The price lines of a priced trip (trip finder TF1, T792).
  *
  * config/slots.json lists the slots (flight, stay, food, getting around,
- * things to do). Each names an adapter in ./adapters/ that prices it from
+ * things to do, the style's extras). Each names an adapter in ./adapters/ that prices it from
  * the engine's quote of the trip (lib/price/trip.js quoteTrip): an adapter
  * reads the quote's parts and asks the engine again for its options, it
  * never prices anything itself. This file turns an adapter's answer into
@@ -15,10 +15,12 @@
  *             planner's); null = not measured (drawn as NotYet, out of
  *             every sum, never 0)
  *   eurGroup  the same for the whole party (the foot's group total)
- *   owner     'carta' when question 7 left it to Carta, 'you' when the
+ *   owner     'carta' when question 7 left it to Viantra, 'you' when the
  *             traveller chooses it; a 'you' slot still counts at its
  *             typical price, so the total stays honest
  *   quality   live | measured | modelled | missing: stored, never drawn
+ *   absent    true when the trip has nothing to price in this slot (only
+ *             getting around, adapters/local.js): 0 in the sums, no line
  *
  * A new row plus an adapter adds a slot to every trip, the receipt and
  * question 7, with no other change: everything downstream walks the list.
@@ -30,6 +32,8 @@ import { stay } from './adapters/stay.js';
 import { food } from './adapters/food.js';
 import { local } from './adapters/local.js';
 import { activities } from './adapters/activities.js';
+import { normalizeExtras } from '../price/extras.js';
+import { extras } from './adapters/extras.js';
 
 export const QUALITIES = Object.freeze(['live', 'measured', 'modelled', 'missing']);
 const STATUSES = new Set(['live', 'notYet']);
@@ -49,15 +53,15 @@ function checkRows(rows) {
 export const SLOT_ROWS = checkRows(SLOTS.slots);
 
 /** The adapters by name. A row naming one that is missing prices as missing. */
-export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities });
+export const ADAPTERS = Object.freeze({ flight, stay, food, local, activities, extras });
 
 /** The slot ids question 7 ticks by default: every pickable slot that is live. */
 export function defaultPick(rows = SLOT_ROWS) {
   return rows.filter((r) => r.pickable && r.status === 'live').map((r) => r.id);
 }
 
-/** Whose pick a slot is: Carta's, or the traveller's (question 7). A slot the
- *  question does not offer stays Carta's; a notYet slot is nobody's pick. */
+/** Whose pick a slot is: Viantra's, or the traveller's (question 7). A slot the
+ *  question does not offer stays Viantra's; a notYet slot is nobody's pick. */
 export function ownerOf(row, pick = defaultPick()) {
   if (row.status === 'notYet') return 'you';
   if (!row.pickable) return 'carta';
@@ -75,12 +79,15 @@ export const perHead = (eurGroup, head) => (eurGroup == null ? null : cents(eurG
 const priced = (o, head) => ({
   ...o, eur: perHead(o.eurGroup, head), eurGroup: cents(o.eurGroup),
 });
-const withDeltas = (options, eur) => (options
-  ? options.map((o) => ({ ...o, delta: o.eur != null && eur != null ? o.eur - eur : null }))
+// `lift` is 1 + the style's margin (K1 round 4 follow-up): the margin is a
+// percent of every other part, so a swap moves the total by its own change
+// plus that share, and the delta a line picker prints says so.
+const withDeltas = (options, eur, lift = 1) => (options
+  ? options.map((o) => ({ ...o, delta: o.eur != null && eur != null ? cents((o.eur - eur) * lift) : null }))
   : null);
 
 /** One adapter answer as a slot. */
-function toSlot(row, out, head, owner) {
+function toSlot(row, out, head, owner, lift = 1) {
   const eur = perHead(out.eurGroup, head);
   const options = out.options?.length ? out.options.map((o) => priced(o, head)) : null;
   return {
@@ -91,16 +98,18 @@ function toSlot(row, out, head, owner) {
     eur,
     eurGroup: cents(out.eurGroup),
     pick: owner === 'carta' && out.pick ? priced(out.pick, head) : null,
-    options: withDeltas(options, eur),
+    options: withDeltas(options, eur, lift),
     because: out.because ?? null,
     quality: QUALITIES.includes(out.quality) ? out.quality : 'missing',
+    ...(out.absent ? { absent: true } : {}),
+    ...(lift !== 1 ? { lift } : {}),
   };
 }
 
 /**
  * Let each adapter set the planner setting it owns before the trip is
  * quoted (the stay tier, the Lifestyle), so the one quoteTrip call prices
- * Carta's picks.
+ * Viantra's picks.
  */
 export function prepareState(state, ctx = {}, { rows = SLOT_ROWS, adapters = ADAPTERS } = {}) {
   return rows.reduce((s, row) => adapters[row.adapter]?.prepare?.(s, ctx, row) || s, state);
@@ -113,16 +122,23 @@ export function prepareState(state, ctx = {}, { rows = SLOT_ROWS, adapters = ADA
  *   quote  the trip's one quoteTrip result
  *   state  the planner state it priced
  *   ctx    { data, countryInsights, pick, priority, stayTier, noCar, ... }
+ *
+ * An adapter answering { skip: true } has no line on this trip at all (the
+ * style's extras when the traveller set none): not a 0, not a "Not yet".
  */
 export function buildSlots(input, { rows = SLOT_ROWS, adapters = ADAPTERS } = {}) {
   const { quote, ctx = {} } = input;
   const head = Math.max(1, quote?.groupSize || 1);
   const pick = Array.isArray(ctx.pick) ? ctx.pick : defaultPick(rows);
-  const slots = rows.map((row) => {
+  const slots = [];
+  const pct = normalizeExtras(input.state?.extras).buffer_pct;
+  const lift = 1 + pct / 100;
+  for (const row of rows) {
     const a = adapters[row.adapter];
     const out = row.status === 'notYet' || !a?.price || !quote ? MISSING : (a.price({ ...input, row }) || MISSING);
-    return toSlot(row, out, head, ownerOf(row, pick));
-  });
+    if (out.skip) continue;
+    slots.push(toSlot(row, out, head, ownerOf(row, pick), row.adapter === 'extras' ? 1 : lift));
+  }
   return balanced(slots, head);
 }
 
@@ -150,12 +166,15 @@ function balanced(slots, head) {
 export function chooseOption(slot, optionId) {
   const o = slot?.options?.find((x) => x.id === optionId);
   if (!o || o.eur == null) return slot;
+  // The option says for itself whether it has anything to price.
+  const { absent: _was, ...rest } = slot;
   return {
-    ...slot,
+    ...rest,
+    ...(o.absent ? { absent: true } : {}),
     eur: o.eur,
     eurGroup: cents(o.eurGroup),
     pick: slot.owner === 'carta' ? { id: o.id, labelKey: o.labelKey, facts: o.facts, eur: o.eur, eurGroup: o.eurGroup } : null,
-    options: withDeltas(slot.options, o.eur),
+    options: withDeltas(slot.options, o.eur, slot.lift || 1),
   };
 }
 

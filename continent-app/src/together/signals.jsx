@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../i18n/index.jsx';
+import { Pressable } from '../components/ui/Pressable.jsx';
 import { Button } from '../components/ui/index.js';
 import { favKey } from '../lib/favorites.js';
 import { listTripCoplanners } from '../auth/coplanners.js';
@@ -8,11 +9,22 @@ import { computeOverlaps, friendStaysIn } from './overlaps.js';
 import { useTogether, friendIdsOf, stopsByTripOf, shareOf } from './useTogether.js';
 import { IS_FRIENDS_MOCK } from './friendsMock.js';
 import { ToneFace, ToneFaces, fmtShort, firstName, Block } from './parts.jsx';
+import { openFriend } from './openVrienden.js';
+
+/** A friend's face that opens their page in Vrienden (G16, block 6). */
+function FriendFaceLink({ id, name, emoji }) {
+  const { t } = useI18n();
+  return (
+    <Pressable type="button" className="tg-face-link" aria-label={t('vr.openFriend', { who: firstName(name) })} onClick={() => openFriend(id)}>
+      <ToneFace id={id} name={name} emoji={emoji} size="sm" />
+    </Pressable>
+  );
+}
 
 /**
  * Friends where decisions happen (T929): one line each, and only with data.
- * Every figure here is either Carta's own price model or a friend's own
- * Carta's own price model; what a friend's trip cost is never shown (owner,
+ * Every figure here is either Viantra's own price model or a friend's own
+ * Viantra's own price model; what a friend's trip cost is never shown (owner,
  * T937). A tip or a save shows only where that friend switched it on (056,
  * list_friend_shares), and a place no friend touched shows nothing at all.
  */
@@ -21,6 +33,13 @@ import { ToneFace, ToneFaces, fmtShort, firstName, Block } from './parts.jsx';
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
 export function planDayTogether(destId, date) {
   window.dispatchEvent(new CustomEvent('carta:plan-day', { detail: { destId, date } }));
+}
+
+/** G12 L15: ask App to plan a group trip (openPlan with source 'friends').
+ *  group: listGroupTrips' row; place: { destId, iso2, name } the group leans to. */
+// eslint-disable-next-line react-refresh/only-export-components -- a non-component export, as planDayTogether
+export function planGroupTrip(group, place = {}) {
+  window.dispatchEvent(new CustomEvent('carta:plan-group', { detail: { group, place } }));
 }
 
 /** Plans that meet for the signed-in account, Hide applied. */
@@ -107,7 +126,7 @@ export function FriendsHere({ destId, destinations }) {
     const showing = openTrip === r.trip.tripPlanId;
     return (
       <div className="tg-here-row" key={`${r.trip.tripPlanId}`}>
-        <ToneFace id={r.friendId} name={r.name} emoji={r.emoji} size="sm" />
+        <FriendFaceLink id={r.friendId} name={r.name} emoji={r.emoji} />
         <span>
           <Button variant="quiet" size="sm" className="tg-here-trip" aria-expanded={showing}
             onClick={() => setOpenTrip(showing ? '' : r.trip.tripPlanId)}>
@@ -126,7 +145,7 @@ export function FriendsHere({ destId, destinations }) {
         {going.map((r) => tripRow(r, t('tg.goes', { who: firstName(r.name), dates: fmtShort(r.trip.startDate, r.trip.endDate, lang, t('friends.dateJoin')) })))}
         {saved.map((r) => (
           <div className="tg-here-row" key={`s-${r.friendId}`}>
-            <ToneFace id={r.friendId} name={r.name} emoji={r.emoji} size="sm" />
+            <FriendFaceLink id={r.friendId} name={r.name} emoji={r.emoji} />
             <span><b>{t('tg.savedIt', { who: firstName(r.name) })}</b></span>
           </div>
         ))}

@@ -9,8 +9,10 @@ import assert from "node:assert/strict";
 import { withFlags } from "../src/lib/flags.js";
 import { toEur, isConverted } from "../src/lib/currency.js";
 import { groundSpendPerPerson } from "../src/lib/runtime_pricing.js";
-import { sumParts, budgetStanding, standingOf, comparePartialLast, orderByTotal, budgetCompared, budgetPartial } from "../src/lib/price/gaps.js";
+import { sumParts, budgetStanding, standingOf, comparePartialLast, orderByTotal, budgetPartial, spendStanding } from "../src/lib/price/gaps.js";
 import { quoteTrip, tripLines } from "../src/lib/tripTotal.js";
+import { budgetRulerFor } from "../src/lib/budgetBasis.js";
+import { tripVerdict } from "../src/lib/recommend/budgetCompass.js";
 import { costTiles } from "../src/lib/price/tiles.js";
 import { quoteNights } from "../src/lib/price/nights.js";
 import { budgetSearch, normalizeQuery } from "../src/lib/budgetSearch.js";
@@ -88,11 +90,20 @@ test("E1: Palma with no fare is never cheapest and a partial total is never fits
   assert.equal(NEW(() => standingOf({ eur: 1600, core: 1450, complete: true }, 1500).state), "tight");
 });
 
-test("E1: the day budget is held against bed plus food, not the flights too (H-8)", () => {
-  const trip = { slots: [{ id: "flight", eur: 400 }, { id: "stay", eur: 300 }, { id: "food", eur: 200 }], total: { perPerson: 900 } };
-  assert.equal(NEW(() => budgetCompared(trip, "day")), 500);
-  assert.equal(OLD(() => budgetCompared(trip, "day")), 900);
-  assert.equal(NEW(() => budgetCompared(trip, "trip")), 900);
+test("the day budget is held against bed plus food a night, not the flights too (H-8), and gaps.js is the decider", () => {
+  const trip = {
+    nights: 5, party: { head: 2 }, slots: [{ id: "flight", eur: 400 }, { id: "stay", eur: 300 }, { id: "food", eur: 200 }],
+    total: { perPerson: 900 }, quote: { parts: { beds: 600, days: 400, flights: 800 } },
+  };
+  for (const F of [NEW, OLD]) {
+    assert.equal(F(() => budgetRulerFor(trip, { kind: "day", eur: 90 })).delta, 10);
+    assert.equal(F(() => budgetRulerFor(trip, { kind: "total", eur: 1000 })).delta, -100);
+    assert.equal(F(() => tripVerdict(trip, { kind: "day", eur: 90 })).state, "over");
+    assert.equal(F(() => tripVerdict(trip, { kind: "day", eur: 99.5 })).state, "fits", "within half a euro is on budget");
+  }
+  assert.deepEqual(spendStanding(100, 90, { complete: false }), { state: "partial", delta: 10, overAlready: true });
+  assert.deepEqual(spendStanding(80, 90, { complete: false }), { state: "partial", delta: -10, overAlready: false });
+  assert.equal(spendStanding(null, 90).state, "partial");
   const noFlight = { slots: [{ id: "flight", eur: null }, { id: "stay", eur: 300 }, { id: "food", eur: 200 }], total: { perPerson: 500 } };
   assert.equal(NEW(() => budgetPartial(noFlight, "day")), false, "a day budget does not care about the flight");
   assert.equal(NEW(() => budgetPartial(noFlight, "trip")), true);

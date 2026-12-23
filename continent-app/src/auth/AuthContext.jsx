@@ -2,6 +2,11 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { getSupabase, authConfigured, mayHaveSession } from '../lib/supabaseClient.js';
 import { clearDeviceThings } from '../lib/deviceData.js';
 import { stopPersisting } from '../lib/urlState.js';
+import { signOutAll, signOutHere } from './signOut.js';
+
+/** N5: no pending persist may write the address mirror back after the clear;
+ *  the caller then leaves for the clean address (auth/signOut.js). */
+const clearForGood = () => { stopPersisting(); clearDeviceThings(); };
 
 const AuthContext = createContext(null);
 
@@ -98,7 +103,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // T1104 (ROADMAP I5): kept trips, bookmarked Carta trips, trips in
+  // T1104 (ROADMAP I5): kept trips, bookmarked Viantra trips, trips in
   // progress and the device trip follow the signed-in account
   // (auth/accountSync.js, migration 065). Loaded only once somebody is
   // signed in, so a guest's first paint carries none of it.
@@ -184,20 +189,13 @@ export function AuthProvider({ children }) {
     await supabase.auth.refreshSession();
   }, []);
 
-  // With clearDevice, this device's copy of the traveller's own things goes
-  // too (trips, plans, bookings, crew, chats; lib/deviceData.js). Sign-out asks
-  // first, because device trips are not all in the account (T1054, P-09).
+  // This device only (owner, 2026-12-22). With clearDevice, this device's copy
+  // of the traveller's own things goes too (trips, plans, bookings, crew,
+  // chats; lib/deviceData.js). Sign-out asks first, because device trips are
+  // not all in the account (T1054, P-09).
   const signOut = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    try {
-      await supabase.auth.signOut();
-    } finally {
-      // N5: no pending persist may write the mirror back after the clear;
-      // the caller then leaves for the clean address (AccountPanel). In
-      // `finally`: a failed remote sign-out still clears this device, so the
-      // page never lands on the clean address with the things still here.
-      if (clearDevice) { stopPersisting(); clearDeviceThings(); }
-    }
+    await signOutHere(supabase.auth, { clear: clearDevice ? clearForGood : null });
   }, []);
 
   /**
@@ -215,12 +213,11 @@ export function AuthProvider({ children }) {
     if (error) throw error;
   }, []);
 
-  /** Sign out on every device, this one included (T936, Account's Sign-in
-   *  and security). Supabase's 'global' scope revokes every refresh token. */
-  const signOutEverywhere = useCallback(async () => {
+  /** Sign out on every device, this one included (T936, Account's Security
+   *  and data). Asks the same question about this device's trips. */
+  const signOutEverywhere = useCallback(async ({ clearDevice = false } = {}) => {
     const supabase = await getSupabase();
-    const { error } = await supabase.auth.signOut({ scope: 'global' });
-    if (error) throw error;
+    await signOutAll(supabase.auth, { clear: clearDevice ? clearForGood : null });
   }, []);
 
   const sendPasswordReset = useCallback(async (email) => {
@@ -327,7 +324,7 @@ export function AuthProvider({ children }) {
     // other table with the traveller's rows, so the two reads below are only
     // for a project that has not pasted 069 yet.
     if ((Number(data?.schema) || 0) >= 4) return { ...data, account };
-    // T575: Ask Carta's chats in the account, read under their own RLS (054).
+    // T575: Ask Viantra's chats in the account, read under their own RLS (054).
     // A project without the table has none to give; any other failure stops
     // the export rather than hand over a file that leaves something out.
     let askChats = [];
@@ -385,6 +382,12 @@ export function AuthProvider({ children }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
+/** The auth context or null outside a provider (the trip page renders in tests without one). */
+export function useOptionalAuth() {
+  return useContext(AuthContext);
 }
 
 // eslint-disable-next-line react-refresh/only-export-components -- T1163 baseline: a non-component export kept here
