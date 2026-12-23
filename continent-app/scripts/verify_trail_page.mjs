@@ -142,7 +142,8 @@ await deep.locator('.tpage-v2').waitFor({ timeout: 60000 }).catch(() => {});
 await deep.waitForTimeout(2500);
 check('shared link opens the trail page', await deep.locator('.tpage-v2').isVisible().catch(() => false));
 check('shared link opens the right trail', (await deep.locator('.xp-head h1').first().innerText().catch(() => '')).trim() === cardName);
-check('shared link is stripped from the address bar', !deep.url().includes('trail='), deep.url());
+// K1: the page's address stays, so a reload opens the same page.
+check('the page keeps its address', deep.url().includes(link), deep.url());
 await deep.close();
 await context.close();
 

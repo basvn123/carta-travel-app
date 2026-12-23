@@ -183,9 +183,9 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 - Test: `continent-app/tests/keyStats.test.mjs` :: "crowds: no monthly series is the placeholder for a month, but the flag keeps the yearly level"
 
 ### SEASON-027 Quiet rail only in high season
-- Decides: when Explore shows the "quiet" rail.
-- Rule: only when the rail month is June to September; the rail month is the Explore month filter, else the traveller's month, else the shown departure month, else the current month.
-- Constant: literal `month >= 6 && month <= 9` in `continent-app/src/browse/ExploreTab.jsx:1155`; `railMonth` in `continent-app/src/browse/ExploreTab.jsx:433`
+- Decides: nothing any more. Explore has no rails since its final round (K1, 2026-12-22); quiet places are the filter "Not busy" (`continent-app/src/browse/filters/kindDefs.js`).
+- Rule: none.
+- Constant: none in the app now.
 - Test: no test
 
 ### SEASON-028 Crowd badge on the place page

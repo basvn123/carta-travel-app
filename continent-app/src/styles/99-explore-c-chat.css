@@ -214,7 +214,7 @@
 .xc-ai { margin-top: 10px; }
 /* On its own the button's words stand under the text, not its padding. */
 .xc-ai > .ai-report-btn { margin-left: calc(-1 * var(--space-3)); }
-.xc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; color: var(--umber-700); font-size: var(--text-xc-chip); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.xc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0; color: var(--umber-700); font-size: var(--text-xc-chip); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Earlier questions. */
 .xc-hs { display: grid; gap: 8px; }

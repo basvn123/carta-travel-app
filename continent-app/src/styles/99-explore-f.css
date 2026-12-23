@@ -8,6 +8,8 @@
 
 /* --- The page ------------------------------------------------------------ */
 .xf-shell { display: contents; }
+/* The outdoor kinds' old shell left room for the bar too: twice, from 769 px. */
+.places-shell:has(> .xf-shell, .xf-tab) { display: contents; }
 .explore-tab.xf-tab, .places-tab.xf-tab {
   --xf-gut: 16px;
   --xs2-gutter: var(--xf-gut);
@@ -295,7 +297,6 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
 @media (min-width: 700px) {
   .explore-tab.xf-tab, .places-tab.xf-tab { --xf-gut: 24px; }
   .xf-bar, .xf-minis.is-folded, .xf-findbar { padding-inline: 24px; }
-  .xf-ask { max-width: 620px; }
   .xf-tiles { grid-template-columns: repeat(6, 1fr); gap: 12px; }
   .xf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .xf-card.is-wide { grid-column: span 2; }
@@ -335,6 +336,7 @@ html.has-front .top-bar { background: transparent; border-bottom: 0; }
   .xf-card, .xf-card.is-wide, .xf-card.is-wide + .xf-card { height: 404px; contain-intrinsic-size: auto 404px; }
   .xf-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .xf-toast { bottom: 32px; }
+  .xf-ask { max-width: 620px; }
   .xf-find { inset: 0; padding-top: 0; background: var(--x-scrim); animation: xf-in var(--dur-2) var(--ease-out); }
   .xf-findbar, .xf-found { width: 100%; max-width: 640px; margin: 0 auto; box-sizing: border-box; background: var(--surface-page); }
   .xf-findbar { margin-top: 40px; padding: 18px 18px 8px; border-radius: var(--radius-xf-sheet); }

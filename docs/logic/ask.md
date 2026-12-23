@@ -123,8 +123,8 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-019 How many picks, kept apart
 - Decides: how many places an answer leads with and that two rows of one town never both show.
-- Rule: at most 6 picks; a row is skipped when it is the same city in the same country (two airports) or within 3 km of a pick already kept.
-- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:34` = 6; `samePlace` in `rank.js:167`; `LIMIT` in `continent-app/src/browse/ask/AskTurn.jsx:42` = 6
+- Rule: at most 6 picks, 7 in the chat; a row is skipped when it is the same city in the same country (two airports) or within 3 km of a pick already kept.
+- Constant: `PICKS` in `continent-app/src/lib/ask/rank.js:34` = 6; `samePlace` in `rank.js:167`; `LIMIT` in `continent-app/src/browse/ask/useAnswer.js:28` = 7
 - Test: no test
 
 ### ASK-020 Budget answer order
@@ -228,8 +228,8 @@ IDs are catalogue IDs only for now: the `// LOGIC: <ID>` / `# LOGIC: <ID>` tags 
 
 ### ASK-035 Cards and starters on screen
 - Decides: how many place cards and suggested questions show first.
-- Rule: 3 cards, "more places" adds 3 at a time up to the 6 picks; 3 of 7 starter questions show until "more".
-- Constant: `SHOWN_PLACES` in `continent-app/src/lib/ask/reply.js:14` = 3; `SHOWN` = 3 and `START` in `continent-app/src/browse/ask/AskChat.jsx:40` to `:41`
+- Rule: a row of up to 7 photo cards, "Show all" puts the whole answer on Explore's list; the written answer speaks of the first 3. The welcome offers up to 4 questions with a photo, the kind's or the page's own first (`promptsFor` in `continent-app/src/browse/ask/askPrompts.js`).
+- Constant: `SHOWN_PLACES` in `continent-app/src/lib/ask/reply.js:14` = 3; `SHOWN` in `continent-app/src/browse/ask/answerView.js:38` = 7; `SHOWN` in `continent-app/src/browse/ask/useAnswer.js:29` = 3
 - Test: no test
 
 ### ASK-036 On-device model

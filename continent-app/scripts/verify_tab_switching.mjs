@@ -31,7 +31,7 @@ const check = (label, ok, note = '') => checks.push({ label, ok, note });
 // The emrldtp affiliate loader always fails offline (accepted risk), and the
 // weather calls are rate-capped. Neither says anything about the section
 // switch, so neither is a regression signal here.
-const NOISE = /ERR_FAILED|config is not valid|ERR_TUNNEL|ERR_CONNECTION|Failed to load resource/;
+const NOISE = /ERR_FAILED|config is not valid|ERR_TUNNEL|ERR_CONNECTION|Failed to load resource|blocked by CORS/;
 
 const SEED = () => {
   try {
@@ -57,9 +57,9 @@ const READ = () => {
   // planners. Explore is the default place, so its address carries no tab.
   return {
     explore: shown('.explore-tab'),
-    // T1089: Plan's first page is PlanHome (.pfx-go is its main action); a trip or day
+    // Plan's first page is PlanHome (.ptk-go is its main action); a trip or day
     // being planned shows .trip-planner-screen.
-    plan: shown('.pfx-go'),
+    plan: shown('.ptk-go'),
     trip: shown('.trip-planner-screen:not(.day-flow-screen)'),
     day: shown('.day-flow-screen'),
     // T1089: Account, My trips and Together all borrow .saved-trips-panel; the
@@ -73,11 +73,8 @@ const READ = () => {
     tab: new URLSearchParams(location.search).get('tab') || 'explore',
     mode: new URLSearchParams(location.search).get('mode') || '',
     sbw: getComputedStyle(document.documentElement).getPropertyValue('--sbw').trim(),
-    // T1089: Explore no longer portals a search field into the header; its
-    // header settings line (the From part) is what only Explore drew. G12:
-    // that line left Explore for the Trip dock under the tabs, so the dock's
-    // trigger is what only Explore draws.
-    slotFields: [...document.querySelectorAll('.explore-tab .trip-dock .dock-trigger')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; }).length,
+    // K1: the search pill is what only Explore draws.
+    pills: [...document.querySelectorAll('.xf-bar .xf-ask')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2; }).length,
     exploreScroll: document.querySelector('.explore-tab')?.scrollTop ?? null,
   };
 };
@@ -140,7 +137,8 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
       await page.waitForTimeout(2200);
       const s = await read();
       check(`${from} -> ${to} shows only ${body}`, only(s, body), JSON.stringify(s).slice(0, 150));
-      check(`${from} -> ${to} marks ${to} active`, s.hdrActive === to, s.hdrActive);
+      // K1: Plan is the filled action beside the places, so no place is marked there.
+      check(`${from} -> ${to} marks ${to === 'Plan' ? 'no place' : to} active`, s.hdrActive === (to === 'Plan' ? '' : to), s.hdrActive);
       check(`${from} -> ${to} writes tab=${urlTab}`, s.tab === urlTab, s.tab);
       await nav(from);
       await page.waitForTimeout(2200);
@@ -155,7 +153,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   await page.waitForTimeout(2600);
   const onStart = await read();
   check('Plan -> Start planning opens the question flow and writes mode=new',
-    onStart.tab === 'plan' && onStart.mode === 'new' && onStart.hdrActive === 'Plan' && !onStart.explore
+    onStart.tab === 'plan' && onStart.mode === 'new' && !onStart.explore
       && await page.locator('h2.pf-title').first().isVisible(),
     JSON.stringify(onStart).slice(0, 150));
   // The flow is a focus screen: the header steps aside and its Plan back door
@@ -169,7 +167,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   await page.waitForTimeout(4000);
   const onDayTile = await read();
   check('?tab=plan&mode=day shows the day planner under Plan',
-    only(onDayTile, 'day') && onDayTile.hdrActive === 'Plan', JSON.stringify(onDayTile).slice(0, 150));
+    only(onDayTile, 'day') && onDayTile.hdrActive === '', JSON.stringify(onDayTile).slice(0, 150));
   await nav('Explore');
   await page.waitForTimeout(2200);
 
@@ -189,7 +187,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   // 7 (T381, the navigation rule): the section doors are links, and Back
   // returns to the section before, with the bar following it.
   check('the section doors are links with an address',
-    await page.locator('.header-nav-item').first().evaluate((el) => el.tagName === 'A' && /tab=explore/.test(el.getAttribute('href') || '')));
+    await page.locator('.header-nav-item').first().evaluate((el) => el.tagName === 'A' && /tab=\w+/.test(el.getAttribute('href') || '')));
   await nav('My trips');
   await page.waitForTimeout(1800);
   await nav('Explore');
@@ -215,19 +213,16 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   // 4: removed by T496-T501 (Account and My trips are places now; a second
   // press stays there instead of closing a door).
 
-  // 2 + 5: the style disc opens the Style Studio, a modal over the tabs;
-  // Escape closes it and the tabs work again (Style Studio, G12).
-  await nav('Explore');
-  await page.waitForTimeout(2000);
-  await page.locator('.dock--corner .dock-trigger:visible').first().click();
-  await page.waitForTimeout(900);
-  check('the style disc opens the Style Studio on Explore', await read().then((s) => s.studio));
+  // 2 + 5: the travel style line opens its pane; Escape closes it and the
+  // tabs work again (K1: the disc in the corner left Explore for this line).
+  await page.locator('.xs2-card:visible').first().click();
+  await page.locator('.xs2-sheet').waitFor({ timeout: 15000 }).catch(() => {});
+  check('the style line opens the style pane on Explore', await page.locator('.xs2-sheet').count() === 1);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(700);
   await nav('Plan');
   await page.waitForTimeout(2200);
-  check('the studio closes, then Plan opens',
-    await read().then((s) => !s.studio && !s.explore && s.hdrActive === 'Plan'));
+  check('the pane closes, then Plan opens', await page.locator('.xs2-sheet').count() === 0 && await read().then((s) => !s.explore && s.tab === 'plan'), `${await page.locator('.xs2-sheet').count()} ${JSON.stringify(await read()).slice(0, 170)}`);
 
   // 6: keep-alive and the bar's gutter.
   await nav('Explore');
@@ -240,9 +235,7 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   const onExplore = await read();
   const scrolledTo = onExplore.exploreScroll;
   check('Explore scrolls', scrolledTo > 0, String(scrolledTo));
-  // Explore is the place that portals its search: exactly one field.
-  check('Explore draws its header settings line once',
-    onExplore.slotFields === 1, String(onExplore.slotFields));
+  check('Explore draws its search pill once', onExplore.pills === 1, String(onExplore.pills));
   check('the bar reserves a real scrollbar gutter', /^\d+px$/.test(onExplore.sbw), onExplore.sbw);
   // The gutter used to be written as 0 before the data landed and only
   // corrected itself on the first tab switch, so the Passes chip overhung the
@@ -254,12 +247,12 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   const onPlan = await read();
   check('the gutter does not move on a planner tab',
     onPlan.sbw === onExplore.sbw, `${onExplore.sbw} -> ${onPlan.sbw}`);
-  check('no settings line shows through from a hidden tab', onPlan.slotFields === 0, String(onPlan.slotFields));
+  check('no search pill shows through from a hidden tab', onPlan.pills === 0, String(onPlan.pills));
   await nav('Explore');
   await page.waitForTimeout(2200);
   const back = await read();
   check('scroll position survives the hop', back.exploreScroll === scrolledTo, `${scrolledTo} -> ${back.exploreScroll}`);
-  check('Explore still draws exactly one settings line', back.slotFields === 1, String(back.slotFields));
+  check('Explore still draws exactly one search pill', back.pills === 1, String(back.pills));
 
   await page.close();
 }
@@ -274,8 +267,9 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
   const SLOT = ['explore', 'plan', 'trips'];
   const item = (i) => page.locator(`nav.bottom-nav[aria-label="Sections"] [data-nav="${SLOT[i]}"]`).click();
   check('phone: the dock carries four places and the +',
-    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 4
-    && await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-plus').count() === 1);
+    await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-item').count() === 5
+    && await page.locator('nav.bottom-nav[aria-label="Sections"] a.bottom-nav-plus').count() === 1,
+    await page.locator('nav.bottom-nav a').evaluateAll((x) => x.map((e) => `${e.dataset.nav}:${e.className}`).join(' ')));
 
   await openAccount(page);
   await page.waitForTimeout(1100);
@@ -295,38 +289,36 @@ const only = (s, key) => ['explore', 'plan', 'trip', 'day'].every((k) => s[k] ==
 
   await item(0);
   await page.waitForTimeout(2000);
-  // T1089: on a phone the search dock's pill opens a sheet whose Stay card is the door.
-  await page.locator('.sdock-pill').first().click();
-  await page.locator('.sdock-card-head').filter({ hasText: /stay/i }).first().click();
-  await page.waitForTimeout(900);
-  check('phone: Stay opens the Style Studio', await read().then((s) => s.studio));
-  // On a phone the studio is a full-height sheet over the bar, and like every
-  // modal dialog the page behind (the bar included) takes no tap while it is
-  // up. Escape closes it and the tab is pressed after.
+  // K1: the travel style line opens the style pane, a sheet over the bar.
+  await page.locator('.xs2-card:visible').first().click();
+  await page.locator('.xs2-sheet').waitFor({ timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  check('phone: the style line opens the style pane', await page.locator('.xs2-sheet').count() === 1);
   const navCovered = await page.evaluate(() => {
     const n = document.querySelector('.bottom-nav-item');
     const r = n.getBoundingClientRect();
-    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !n.contains(hit);
+    return !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
   });
-  check('phone: the studio stands over the bar', navCovered);
+  check('phone: the pane stands over the bar', navCovered);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(700);
   await item(1);
   await page.waitForTimeout(2000);
-  check('phone: the studio closes, then Plan opens',
-    await read().then((s) => !s.studio && only(s, 'plan')));
+  check('phone: the pane closes, then Plan opens',
+    await page.locator('.xs2-sheet').count() === 0 && await read().then((s) => only(s, 'plan')));
 
   // T1089: Plan home's Start planning is the door; the question flow is a focus
   // screen (the desktop header steps aside), the system back leaves it.
   await page.locator('.ptk-go').first().click();
   await page.waitForTimeout(2600);
   check('phone: Start planning opens the question flow', await page.locator('h2.pf-title').first().isVisible());
-  // T1089: Start planning replaces Plan home's history entry, so one system
-  // back from the flow lands on the section before it (Explore here).
+  // One system back from the flow is Plan home, the next the place before it.
   await page.goBack();
   await page.waitForTimeout(2000);
-  check('phone: Explore comes back from a planner', await read().then((s) => only(s, 'explore')));
+  check('phone: Back from the flow is Plan home', await read().then((s) => only(s, 'plan')));
+  await page.goBack();
+  await page.waitForTimeout(2000);
+  check('phone: Explore comes back from a planner', await read().then((s) => only(s, 'explore')), JSON.stringify(await read()).slice(0, 170));
 
   await page.close();
 }

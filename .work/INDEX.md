@@ -4,6 +4,7 @@ Every L1 and L2 run in this project, newest first. Each line links to its full r
 
 Format: `date · level · playbook · title: one-line result → report path`
 
+- 2026-12-23 · L2 · design · Explore, the final round (K1): the bar with six photo tiles, style cards in words, one card, one map and one filter for six kinds, the search screen, the clay guide with its chat on every page, one page frame with the honey score arch → `.work/2026-12-22-explore/report.md`
 - 2026-12-22 · L2 · design · Account as your passport (K1): the passport cover with your stamps, three doors, how you travel as six picture choices with sheets, the passport group on country pages, sign out per device, every setting in one place → `.work/2026-12-22-account/report.md`
 - 2026-12-22 · L2 · design · All tabs polish (K1): one warm ground on every tab, the photo to the very top, the Stijl row as the style's cover, the passport cover on Reizen, town names in the reader's language, the ride to the airport out of every price, tickets on the trip page, Vrienden's one board and clay covers → `.work/2026-12-22-all-tabs-polish/report.md`
 - 2026-12-16 · L2 · design · Plan round 2, the flow (K1): one flow with history back, the ticket on every question, the questions as tiles, resume with "Ga verder of nieuw", the trips list to swipe and as Bewaard cards with the flight slot, Help me kiezen as a side path, De reis with one figure and circles, Reisinstellingen on sand, Onderweg without a trip, the audit's bugs; shipped live (deploy 50a34829) → `.work/2026-12-16-plan-flow-r2/report.md`

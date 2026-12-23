@@ -123,6 +123,10 @@ const rightEdge = async (page, sel) => {
   // ── Language: in the Account panel, and it really switches. ──
   // T1089: Account is the header avatar on a phone now, not a bottom-bar item.
   // K1 (reel tabs v2): Account is the page face on a phone.
+  // K1 (Explore's final round): Explore has no face on a phone, as in the
+  // approved comp; the way to Account is the face on Home, Friends and My trips.
+  await page.locator('.bottom-nav [data-nav="together"]').click();
+  await page.waitForTimeout(2500);
   await page.locator('.page-face .account-door:visible').first().click();
   await page.waitForTimeout(900);
   // K1 (the account round): Help holds the way to Home; App holds the
@@ -144,6 +148,8 @@ const rightEdge = async (page, sel) => {
   await page.screenshot({ path: `${SHOTS}/top-bar-account-lang.png` });
 
   await opts.filter({ hasText: 'Deutsch' }).click();
+  // The German words are a file of their own, so wait for them, not for a time.
+  await page.waitForFunction((was) => [...document.querySelectorAll('.bottom-nav-item .bottom-nav-label')].at(-1)?.textContent.trim() !== was, passText.trim(), { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(700);
   const active = await page.locator('.ap-row:visible', { hasText: /Sprache|Language/ }).first().innerText().catch(() => '');
   check('picked language marked active', /deutsch/i.test(active), active.replace(/\s+/g, ' ').trim());

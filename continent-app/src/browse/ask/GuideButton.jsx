@@ -114,7 +114,9 @@ export function GuideButton({ place, doors = null }) {
   }, [here]);
 
   const at = subject ? `${subject.kind}:${subject.id}` : kind;
-  const saying = useSaying(at, here && !away);
+  // A link straight to a page: until that page is there, the front's question is not the one to ask.
+  const coming = !subject && /^#(dest|trail|beach|lake|mountain|cycle|country|region)=/.test(window.location.hash);
+  const saying = useSaying(at, here && !away && !coming);
   const lift = useLift(ref, here && !subject);
   if (!here) return null;
   const q = sayFor({ subject, kind }, t);
